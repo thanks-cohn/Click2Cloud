@@ -29,7 +29,9 @@ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 const pageUrl=`http://127.0.0.1:${server.address().port}/`;
 await mkdir(out,{recursive:true});
 await mkdir(join(profile,'Default'),{recursive:true});
-await writeFile(join(profile,'Default','Preferences'),JSON.stringify({extensions:{pinned_extensions:[id]}}));
+await writeFile(join(profile,'Default','Preferences'),JSON.stringify({
+ extensions:{pinned_extensions:[id],ui:{developer_mode:true}}
+}));
 let context;
 const input=(...args)=>execFileSync(process.env.C2C_SCREENSHOT_PYTHON??'python3',['tests/fixtures/screenshot-x11.py',...args]);
 async function waitFor(predicate,label){
@@ -104,7 +106,8 @@ try{
  report.version=await worker.evaluate(()=>chrome.runtime.getManifest().version);
  assert.equal(report.version,JSON.parse(await readFile('extension/manifest.json','utf8')).version);
  report.rows=await worker.evaluate(()=>click2cloud.registrar.inspect().desired.rows.map(({id,label,role,actionId})=>({id,label,role,actionId})));
- for(const name of ['page','image','link'])await nativeMenu(page,'first-install',name,{click:name==='page'});
+ // Verify the page contexts before the native click opens the sign-in panel.
+ for(const name of ['image','link','page'])await nativeMenu(page,'first-install',name,{click:name==='page'});
  const outcome=await waitFor(()=>worker.evaluate(async()=>(await chrome.storage.local.get('lastSave')).lastSave),'actual native click outcome');
  assert.equal(outcome.state,'blocked');
  await sleep(350);

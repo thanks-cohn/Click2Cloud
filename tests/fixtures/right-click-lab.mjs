@@ -130,8 +130,8 @@ export async function verifyRightClickFixture(manifestPath,{runtime,storage,opfs
   }
   outcome.cases.at(-1).elapsedMs=Math.round(performance.now()-started);
   await save();
-  const {status,code,phase,actual,warmInitialization}=outcome.cases.at(-1);
-  await report('case-complete',status,{status,code,phase,actual,warmInitialization});
+  const observation=outcome.cases.at(-1);
+  await report('case-complete',observation.status,observation);
  }
  return outcome.cases.every(item=>item.status==='OBSERVED');
  }finally{sockets.close();}
@@ -182,25 +182,30 @@ export async function verifyRightClickFixture(manifestPath,{runtime,storage,opfs
    const lifecycle={id:fixture.runtimeLifecycles.length+1,startedMs:elapsed(),readyMs:null,
     disposeStartedMs:null,disposedMs:null,stderrEndedMs:null,stderrClosedMs:null,resetWarnings:[]};
    fixture.runtimeLifecycles.push(lifecycle);
-   const mf=new Miniflare({modules:true,script:outputFiles[0].text,compatibilityDate:'2026-01-01',r2Buckets:['STORAGE'],
+   const runtime={bindings:metadata.bindings,lifecycle,nextSocketId:0};
+   runtime.mf=new Miniflare({modules:true,script:outputFiles[0].text,compatibilityDate:'2026-01-01',r2Buckets:['STORAGE'],
     durableObjects:{CLAIMS:{className:'RemoteClaims',useSQLite:true}},bindings,fetchMock:sourceMock,
     handleRuntimeStdio:(stdout,stderr)=>{
+     runtime.detachStdio?.();
      stdout.pipe(process.stdout,{end:false});stderr.pipe(process.stderr,{end:false});
      stderr.once('end',()=>{lifecycle.stderrEndedMs=elapsed();});
      stderr.once('close',()=>{lifecycle.stderrClosedMs=elapsed();});
-     createInterface({input:stderr,crlfDelay:Infinity}).on('line',line=>{
+     const lines=createInterface({input:stderr,crlfDelay:Infinity}).on('line',line=>{
       const detail=/(WSARecv|WSASend)(?:\(\))?[^#\r\n]{0,60}#(\d+)|ECONNRESET|Connection reset by peer/i.exec(line);
       if(detail&&lifecycle.resetWarnings.length<16)lifecycle.resetWarnings.push({
        atMs:elapsed(),kind:detail[1]??'connection-reset',errno:detail[2]?Number(detail[2]):null
       });
      });
+     runtime.detachStdio=()=>{
+      stdout.unpipe(process.stdout);stderr.unpipe(process.stderr);lines.close();
+      delete runtime.detachStdio;
+     };
     }
    });
-   const runtime={mf,bindings:metadata.bindings,lifecycle,nextSocketId:0};
    allWorkers.add(runtime);
    peakLocalRuntimes=Math.max(peakLocalRuntimes,allWorkers.size);
    const started=performance.now();
-   try{runtime.origin=(await mf.ready).origin;lifecycle.readyMs=elapsed();}
+   try{runtime.origin=(await runtime.mf.ready).origin;lifecycle.readyMs=elapsed();}
    catch(error){
     fixtureTransport.push({boundary:'workerd-startup',deployment:deployments+1,
      durationMs:Math.round(performance.now()-started),...safeTransportError(error)});
@@ -213,7 +218,11 @@ export async function verifyRightClickFixture(manifestPath,{runtime,storage,opfs
   };
   async function disposeWorker(worker){
    worker.lifecycle.disposeStartedMs=elapsed();
-   await worker.mf.dispose();
+   try{await worker.mf.dispose();}
+   finally{
+    // Miniflare may destroy the child pipes without ending its log transforms.
+    worker.detachStdio?.();
+   }
    worker.lifecycle.disposedMs=elapsed();
    allWorkers.delete(worker);
   }

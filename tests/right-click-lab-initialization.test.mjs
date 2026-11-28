@@ -13,11 +13,18 @@ async function observeFailedWarmProbe(warmProbeFault){
   case:83,mode:'depth',scenario:'endpoint-missing',prefix:'qa/folder/',filename:'depth-083.txt',
   payload:'warm initialization regression\n',capabilityFaults:['post-deploy','post-probe'],warmProbeFault
  }]}));
+ const stdioListeners=()=>[process.stdout,process.stderr].map(stream=>
+  ['unpipe','error','close','finish'].map(event=>stream.listenerCount(event)));
+ const initialListeners=stdioListeners();
  assert.equal(await verifyRightClickFixture(manifest,{
   buildInfo:{},accountId:'0'.repeat(32),bucketName:'native-fixture',
   cli:()=>assert.fail('warm initialization failure must prevent the scenario')
  }),false);
+ assert.deepEqual(stdioListeners(),initialListeners,'disposed Workerd must release its output listeners');
  const [observed]=JSON.parse(await readFile(join(directory,'observations.json'),'utf8')).cases;
+ const progress=(await readFile(join(directory,'progress.ndjson'),'utf8')).trim().split('\n').map(line=>JSON.parse(line));
+ assert.equal(progress.at(-1).phase,'case-complete');
+ assert.deepEqual(progress.at(-1).observation,observed);
  assert.equal(observed.status,'FAIL');
  assert.equal(observed.code,'ERR_ASSERTION');
  assert.equal(observed.phase,'fixture-initialization');
