@@ -67,22 +67,24 @@ async function nativeMenu(page, scenario, contextName, {click=false}={}){
  const offset=await page.evaluate(()=>({top:screenY+outerHeight-innerHeight,left:screenX}));
  const x=Math.round(offset.left+box.x+box.width/2),y=Math.round(offset.top+box.y+box.height/2);
  input('click',String(x),String(y),'3');
- await sleep(220);
  const base=join(out,`${scenario}-${contextName}`);
- const top=readScreen(base+'.png');
  // The extension tab and the side-panel title can both read REDOWN.
  // Find the label next to the context gesture, below Chrome's tab strip.
- const group=top.find(row=>/^REDOWN$/i.test(row[11])&&Number(row[7])>=offset.top&&Math.abs(Number(row[6])-x)<280);
+ const nearby=row=>Number(row[7])>=offset.top&&Math.abs(Number(row[6])-x)<280;
+ const {group,flat}=await waitFor(()=>{
+  const top=readScreen(base+'.png').filter(nearby);
+  const group=top.find(row=>/^REDOWN$/i.test(row[11]));
+  const flat=contextName==='page'?top.filter(row=>/^Cloudflare$/i.test(row[11])):[];
+  if(group||flat.length)return {group,flat};
+ },'Chrome to paint the '+contextName+' native menu');
  const point=row=>[String(Number(row[6])+Math.floor(Number(row[8])/2)),String(Number(row[7])+Math.floor(Number(row[9])/2))];
- if(!group&&contextName==='page'){
+ if(!group){
   // Chromium can render a single eligible extension action directly.
-  const flat=top.filter(row=>/^Cloudflare$/i.test(row[11])&&Number(row[7])>=offset.top&&Math.abs(Number(row[6])-x)<280);
   assert.equal(flat.length,1,'Chrome native page menu must have one Cloudflare action');
   if(click)input('click',...point(flat[0]));else input('key','Escape');
   report.scenarios.push({scenario,context:contextName,status:'PASS',proof:'OS-rendered flat native action',selected:click?'Cloudflare':null});
   return;
  }
- assert(group,'Chrome native REDOWN group missing: '+top.map(row=>row[11]).join(' '));
  // Select the actual parent row. Hover alone can leave a Chrome Views
  // submenu shut when the context menu opens under a stationary pointer.
  input('click',...point(group));

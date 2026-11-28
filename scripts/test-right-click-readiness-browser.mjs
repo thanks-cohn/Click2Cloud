@@ -24,7 +24,7 @@ const cert=join(directory,'fixture.pem'),certKey=join(directory,'fixture-key.pem
 execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-subj','/CN=right-click-fixture.example.com',
  '-days','1','-keyout',certKey,'-out',cert],{stdio:'ignore'});
 const sourceHost='right-click-fixture.example.com',sourceOrigin='https://'+sourceHost;
-const accountId='0'.repeat(32),bucketName='qatest',prefix='qa/QAleaf/';
+const accountId='0'.repeat(32),bucketName='archive',prefix='qa/QAleaf/';
 const target={provider:'cloudflare',connectionId:'cloudflare:'+accountId,accountId,bucketName,prefix};
 const apiToken='isolated-browser-fixture-token';
 const receipt={status:'RUNNING',build:BUILD_INFO,evidenceLayer:nativeInput?'native-Chromium-X11-local-Workerd-R2':'packaged-Chromium-registrar-dispatch-local-Workerd-R2',

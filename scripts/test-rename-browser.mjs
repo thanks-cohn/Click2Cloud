@@ -346,13 +346,14 @@ async function explorerEssentials(){
      const range=document.createRange();range.selectNodeContents(el);
      return {text:el.textContent,fits:range.getBoundingClientRect().right<=el.getBoundingClientRect().right+1};
     });
-    assert.deepEqual(headline,{text:'All Your Clouds. One Place.',fits:true});
+    assert.deepEqual(headline,{text:'All Your Clouds One Place',fits:true});
     headlineChecks++;
    }
    await page.setViewportSize({width:360,height:740});
    if(theme==='golden-age'&&color==='dark')await shot('remotes-slogan');
-   await page.getByRole('button',{name:'History',exact:true}).click();
-   await page.getByRole('heading',{name:'The Rest is History',exact:true}).waitFor();
+   await page.getByRole('button',{name:'More',exact:true}).click();
+   await page.getByRole('menuitem',{name:'History',exact:true}).click();
+   await page.getByRole('heading',{name:'History',exact:true}).waitFor();
    assert.equal(await page.getByText(/History is kept forever|Saved files and attempted saves/).count(),0);
    if(theme==='nostalgia'&&style==='dungeon-master'&&color==='dark')await shot('history-hero');
   }
