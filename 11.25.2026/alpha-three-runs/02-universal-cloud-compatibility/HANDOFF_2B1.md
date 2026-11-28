@@ -1,6 +1,117 @@
 # ReDown 0.3.32.6 · Checkpoint 2B.1
 
-**Candidate status** · implemented, owner acceptance open. This checkpoint preserves the existing extension ID, Cloudflare OAuth callback, signed Worker protocol and native relay wire. The production Worker bundle has the same digest as 0.3.32.5. The existing upload source store, journal and scheduler remain in place. [Execution index](PART_2_EXECUTION_INDEX.md)
+**Current status** · Reference Windows Laboratory passed. Final 2B.1 acceptance remains open. [Execution index](PART_2_EXECUTION_INDEX.md)
+
+## November 28 reference Windows checkpoint
+
+The owner verified ReDown 0.3.32.6 at [`6d37b52`](https://github.com/thanks-cohn/Click2Cloud/commit/6d37b52a47ff4eee6aeb347c5025cd35503a3b1c), seed `271127`. The reference Windows Laboratory passed **100/100**. Simple passed 34/34, Narrow 34/34 and Depth 32/32. There were 91 verified save scenarios, nine unauthorized saves correctly prevented and zero unexpected differences. Cases 52, 65 and 83 passed. The owner confirmed that all final observations agree with the structured progress records and summary. The original receipt is retained on the reference Windows machine at `lab-local/verification/right-click-a91ec9e4-4abe-439e-be87-5fbde73c0ff9`. This record preserves the owner's verification. The original Windows receipt files were unavailable in this workspace.
+
+The brief failed verdict was reproduced on Linux with Case 65 at the reference revision. The runner projected a subset of the observation into the terminal progress event and omitted `readinessProbes`. Python's independent verdict requires the original interrupted probe and its matching verified status. The truncated input printed `FAIL` while the complete checkpoint returned `PASS`. The runner now publishes the same complete observation it checkpoints.
+
+On the same reference revision, a 44-case Linux run with `--trace-warnings` reproduced all eight `SyncWriteStream` warnings. Each Workerd runtime piped two output streams to shared process output. Miniflare can destroy the underlying child streams during disposal while its logging transforms remain open, leaving the pipe listeners attached. The fixture now detaches both pipes and closes the stderr line reader after disposal or when replacing the streams. The existing negative test checks that both outputs return to their initial listener counts and that the final progress observation equals the checkpoint. The extension source digest, Worker code digest and OAuth identity match the reference build. [Continuation commit](https://github.com/thanks-cohn/Click2Cloud/commit/74a7e75f0b91e58e717fb9f29cf3cd47d7ae4ce8)
+
+### Acceptance evidence
+
+| Layer | Result |
+| --- | --- |
+| Owner reference Windows Laboratory | **PASS 100/100** at `6d37b52`. Paired Python/native relay, signed local Workerd and R2 fixture. |
+| Linux Laboratory after the runner fix | **PASS 100/100**. 91 verified saves, nine denials, 100 terminal progress observations matching the checkpoints, zero unexpected differences and zero listener warnings with tracing enabled. |
+| Packaged Chrome for Testing 158.0.8127.36 on Linux | **PASS** for installed appearance, Get URL against local HTTPS, six Rename operations, and File Explorer Essentials against local Worker/R2. The dedicated probe recorded Chrome rejecting the exact Chrome-wide Ctrl+Shift+F7 manifest declaration. |
+| Linux native menu input | **PASS** for eight native menu/lifecycle checks including lost-row recovery, extension reload and browser restart. The fresh native click passed in Simple, Narrow and Depth with one delivery, one exact publication and independently reopened SHA-256 per mode against local R2. X11 supplied mouse input to the browser. |
+| Reference Windows installed Chrome physical input | **OPEN**. Run the isolated mode-specific first-save steps below. |
+| Authorized live-provider publication and independently reopened bytes | **OPEN**. This session had no scoped live QA grant and made zero Cloudflare writes. |
+
+[Structured checkpoint evidence](FINAL_ACCEPTANCE_2B1.json)
+
+### GitHub Actions reconciliation
+
+The reference run passed hosted Windows Lab and failed in the Linux jobs. The continuation passed hosted Windows again, including 44/44 qualification cases and the isolated Cases 52, 65 and 83. The downloaded qualification artifacts for `74a7e75` contained 47 matching terminal observations and zero listener warnings. The Linux tests now wait for the actual native menu paint, use an unambiguous fixture bucket label, and check the current Explorer and History navigation. The native menu, three first-click local saves and File Explorer steps passed on hosted Linux at `7675db5`. Full JavaScript passed 890/890, focused JavaScript 754/754 and Right2Cloud 49/49. Python passed 29 with two Windows-only exclusions. [Reference run](https://github.com/thanks-cohn/Click2Cloud/actions/runs/46130214692) · [Hosted continuation run](https://github.com/thanks-cohn/Click2Cloud/actions/runs/46184925320)
+
+| Remaining CI step at `7675db5` | Reproduced finding and next step |
+| --- | --- |
+| Live History burst regression | The script opens an old top-level History button and expects retired row and notification contracts. Retarget the same pagination, privacy, focus and burst checks to the current Archive, its receipt store and `queue-history-changed` notifications. |
+| REDOWN P1 Shelf appearance and isolation | The old fixture expects six theme options and an earlier header, Remotes and History layout. Chrome is an approved seventh theme. Port the interaction and isolation assertions to the current Shelf while keeping the passing installed appearance suite. |
+| REDOWN filename search in the Shelf | The narrow-width header alignment assertion fails locally and in CI. Compare the measured geometry against the intended narrow Shelf layout before changing the assertion or CSS. |
+| CURRENT persistence and native-authority regression | The actual IndexedDB recovery stage passes locally and in CI. The subsequent boot-script step waits for the old punctuated Remotes headline. Update boot selectors for the current Shelf and rerun all later checks in that step. |
+| Installed Chrome screenshot save and retry | Native capture and the partial-save byte checks passed before the script reached obsolete grouped History selectors. The current Archive selected both exact verified files in a follow-up run. The blocked output was recoverable, yet Queue offered no Retry. The existing screenshot API retried only that output and verified its SHA-256. Repair the shared Queue eligibility in its consumer-recovery checkpoint and migrate the browser trial to the current UI. |
+| Compare palette and layout browser evidence | The current-side run rejects the approved seventh Chrome theme. Retain the pinned historical comparison and qualify the current palette, geometry and provider isolation through the current Shelf. |
+
+### Windows CMD handoff
+
+Open **CMD** at the root of the existing Click2Cloud clone. The detached worktree keeps the accepted reference checkout and receipts intact. Use an unused path for the worktree. Stop on any command failure.
+
+```cmd
+git fetch origin codex/redown-11-27-2026-part-2-3-continuation
+git merge-base --is-ancestor 6d37b52a47ff4eee6aeb347c5025cd35503a3b1c FETCH_HEAD
+git worktree add --detach "%TEMP%\redown-2b1-acceptance" FETCH_HEAD
+cd /d "%TEMP%\redown-2b1-acceptance"
+git rev-parse HEAD
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build:extension
+py -3 -m venv lab-local\.venv
+lab-local\.venv\Scripts\python.exe -m pip install -e 11.25.2026\live-python-lab\python
+set "P2=11.25.2026\alpha-three-runs\02-universal-cloud-compatibility"
+set "NODE_OPTIONS=--trace-warnings"
+call "%P2%\part2-lab.cmd" right-click --seed 271127 --cases 100 --timeout-seconds 2400 1>lab-local\2b1-candidate.json 2>lab-local\2b1-console.log
+echo Campaign exit code %ERRORLEVEL%
+type lab-local\2b1-candidate.json
+set "NODE_OPTIONS="
+```
+
+Retain the printed receipt directory and both redirected logs. Run these checks at the same CMD prompt.
+
+```cmd
+set "RECEIPT="
+for /f "delims=" %R in ('node -p "require('./lab-local/2b1-candidate.json').receipt"') do set "RECEIPT=%R"
+findstr /c:"case-complete" lab-local\2b1-console.log
+findstr /c:"MaxListenersExceededWarning" "%RECEIPT%\fixture.log"
+node -e "const f=require('node:fs'),p=process.argv[1];const read=n=>f.readFileSync(p+'/'+n,'utf8');const o=JSON.parse(read('observations.json')).cases,s=JSON.parse(read('summary.json')),r=read('progress.ndjson').trim().split('
+').map(JSON.parse).filter(x=>x.phase==='case-complete');require('node:assert/strict').deepEqual(r.map(x=>x.observation),o);require('node:assert/strict').deepEqual(s.counts,{PASS:100,FAIL:0,NOT_TESTED:0});console.log('100 matching progress observations and 100 final passes');" "%RECEIPT%"
+```
+
+The first `findstr` should print 100 terminal `PASS` lines, including Case 65. The warning search should return no matches. The reference Windows result already stands. This replay verifies the reporting and cleanup changes on the continuation.
+
+To exercise the packaged extension and the production dispatcher against local emulation on Windows, run:
+
+```cmd
+set "PATH=%ProgramFiles%\Git\usr\bin;%PATH%"
+where openssl
+npx playwright-core install chromium
+set "REDOWN_PLAYWRIGHT_CHROMIUM=1"
+node scripts\test-right-click-readiness-browser.mjs
+set "REDOWN_PLAYWRIGHT_CHROMIUM="
+```
+
+That packaged runner delivers through the registrar without physical menu input on Windows. For the installed Chrome gate, create three clean profiles and download the pinned test asset:
+
+```cmd
+set "P2_FIXTURE=https://raw.githubusercontent.com/thanks-cohn/Click2Cloud/6d37b52a47ff4eee6aeb347c5025cd35503a3b1c/tests/fixtures/images/picture.png"
+curl.exe --fail --location "%P2_FIXTURE%" --output "lab-local\2b1-picture.png"
+certutil -hashfile "lab-local\2b1-picture.png" SHA256
+for %M in (simple narrow depth) do start "" chrome.exe --user-data-dir="%TEMP%\redown-2b1-acceptance\lab-local\chrome-%M" --no-first-run chrome://extensions
+echo %CD%\dist\click2cloud
+echo %P2_FIXTURE%
+```
+
+Expected SHA-256 is `603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44`. In each profile enable Developer mode and use **Load unpacked** with the printed build path. Record Chrome version, extension version and menu evidence. For a scoped live test use a preapproved nonproduction account and a distinct empty QA prefix per mode. Sign in normally, configure only that profile's mode and close the Shelf. Open the printed fixture URL and physically right-click the image. Choose the exact approved menu target once. Record the rendered menu, time, target, original operation identity and any intervention. Verify the exact object independently. Repeat for a returning profile and a second approved destination.
+
+The read-only Laboratory helper can record the native route and reopen bytes under the authorized prefix. Install it once, then use the selected profile's **Download from an existing folder (read only)** pairing and its one-time **Copy CMD**. Use `simple`, `narrow` or `depth` and enter the exact prefix you approved.
+
+```cmd
+lab-local\.venv\Scripts\redown-lab.exe install-host --extension-id ajppphdiamdobknpamcheohmdbdbeoal
+set /p P2_MODE=Mode (simple, narrow, depth):
+set /p P2_QA_PREFIX=Approved QA prefix:
+lab-local\.venv\Scripts\redown-lab.exe right-click-inspect --mode "%P2_MODE%" --prefix "%P2_QA_PREFIX%" > "lab-local\%P2_MODE%-native-inspect.json"
+lab-local\.venv\Scripts\redown-lab.exe download-selection --retain-downloads --live --approve-cost-usd 0.10
+set /p P2_RETAINED_FILE=Full path to the retained picture.png:
+certutil -hashfile "%P2_RETAINED_FILE%" SHA256
+```
+
+Verify the readback key and SHA-256 against the pinned fixture, and retain the physical input record and provider receipt. Keep the scheduled reference Windows fault repetitions and the scoped live 100-file round trip at their assigned acceptance checkpoints. When the applicable 2B.1 gates are met, begin 2B.2 by tracing accepted-source ownership through the existing IndexedDB store, durable journal and alarm/startup scheduler. Exercise actual Shelf closure, restart and reconciliation of uncertain publication before retry. [Inherited fault handoff](HANDOFF.md) · [Durable transfer requirements](CODEX_REQUEST.md)
+
+## Earlier candidate and qualification history
+
+This checkpoint uses the existing extension ID, Cloudflare OAuth callback, signed Worker protocol and native relay wire. The production Worker bundle has the same digest as 0.3.32.5.
 
 ## What changed for the first save
 

@@ -24,7 +24,7 @@ The V1 feature set and product policies in the active specifications are frozen.
 No application implementation, provider mutation, browser experiment or runtime test is claimed by this scope-freeze audit. All test/acceptance gates remain governed by the active requests and their actual evidence.
 
 ## Lineage
-- Active runtime baseline: 0.3.32.5 (`ea8e1d8d495fe276de48063b1640340d3c2f7cce` evidence checkpoint); implementation commit `1627f59e6f759eb80fb2c4d9d5126abde312ecd5`. The authorized continuation branch starts at `79525bdee90e02b8acf988a9106aef0c86b98d5a`; use its latest verified tip. The older 0.3.32.4 baseline is historical ancestry/evidence only.
+- The 2B.1 Windows Laboratory reference is ReDown 0.3.32.6 at `6d37b52a47ff4eee6aeb347c5025cd35503a3b1c`. The 0.3.32.5 foundation is recorded at `ea8e1d8d495fe276de48063b1640340d3c2f7cce` with implementation `1627f59e6f759eb80fb2c4d9d5126abde312ecd5`. The authorized continuation starts at `79525bdee90e02b8acf988a9106aef0c86b98d5a`. Use the current tip and check its acceptance status in the [Part 2 execution index](alpha-three-runs/02-universal-cloud-compatibility/PART_2_EXECUTION_INDEX.md).
 - Part 3 inherits the exact later owner-accepted Part 2 descendant. Verify ancestry, build and evidence; use the dependency ledger. No reimplementation of accepted shared foundations merely because Part 3 is beginning.
 - Older planning, continuity and fixture branches are historical references only, not authorized implementation targets; no automatic merges or cherry-picks. Preserve the current branch and verified code.
 - Full Onyx overhaul remains separate and last, after approved Run 3 integration. Do not pull unrelated redesign into prior stages. Keep existing approved UI and essential polish.
@@ -39,6 +39,18 @@ The approved narrow V1 shortcut extension is domain-based contextual reuse of th
 
 ## Latest owner direction — minimal scope and fault segmentation
 Keep Google Drive drive.file and only My Drive/ReDown new external-save destinations; no new Google scope or mandatory appDataFolder. Qualify authorized items, not full Drive. In 2B.1 preserve compatible Workers rather than upgrade on build digest change and ensure independent on-login/on-demand Simple/Narrow/Depth. In 2B.2 recover individual jobs without blocking independently eligible work and bound storage; 2B.3 existing Settings retention controls. 2C–2E use immutable identity and thin provider adapters, 2D/2F crash-safe settlement, 2G/3 sustain and regress. Follow active Part 2 detailed owner decisions. No new phase or framework.
+
+## Part 3 addition — local captures without a cloud account
+
+November 28 owner direction. Implement this in Part 3 after Part 2 acceptance. ReDown must be useful to someone who never connects a cloud account.
+
+- Offer unlimited free local screenshots and unlimited free local full-page screenshots (LongShot). Local capture and saving work independently of cloud authentication and remotely hosted Workers.
+- Use the unified Shortcut API for visible-area and full-page capture. Support four saving behaviors through the same capture flow: Chrome's default download location, Chrome's native Save As dialog, a ReDown destination selector, and preconfigured direct-to-cloud saving.
+- Reuse the destination selector. For basic providers offer the ReDown folder or cloud root. For Cloudflare offer actual authorized buckets and directories. This is the future capture destination contract.
+- Show local and remote captures together in History, with capture type and last known location. Use `chrome.downloads.show()` for local **GO TO** and `chrome.downloads.open()` for local **OPEN**. Offer **Copy Path** and preserve the History entry when a file has moved or been deleted. Show the last known path and explain when Chrome can no longer reveal or open the file.
+- Evaluate the proposed five free remote saves per month alongside the existing commercial plan before changing any allowance. Local captures stay unlimited in the proposal.
+
+Qualify both capture types in a disconnected installed Chrome profile, all four saving behaviors, shortcut dispatch, and local and remote History actions after restart. Verify unavailable files and real provider saves through their respective paths.
 
 ## Authoritative execution sequence
 | Order | Assignment | Acceptance / dependency |
