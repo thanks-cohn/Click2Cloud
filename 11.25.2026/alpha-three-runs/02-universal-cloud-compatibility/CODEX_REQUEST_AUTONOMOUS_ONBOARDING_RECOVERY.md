@@ -1,8 +1,11 @@
-# ReDown — P0: Autonomous Onboarding and Self-Recovery
+# ReDown — P0: Reliable Saving, Autonomous Onboarding and Source Recovery
 ## November 29, 2026 — The Road to One Billion
 
 **Working branch:** `codex/redown-11-28-2026-virgin-account-onboarding`
-**Reference checkpoint:** `4991629a86705f8920280a26a09a898a538e7d33`
+**Current implementation baseline:** `4bccedc64a780fca01035bccdeb7c61c062ac015`
+**Historical virgin incident reference:** `4991629a86705f8920280a26a09a898a538e7d33`
+
+**Authoritative consolidated request:** Read all sections, especially 16–21, before implementation. The latest sections govern when earlier requirements conflict. Preserve prior demonstrated repairs; investigate the new public-bucket and source-dependent media failures. This replaces the unexecuted follow-up.
 
 ## 1. The governing vision
 
@@ -178,7 +181,7 @@ Locate the actual implementation in Git history. Determine why this behavior dis
 
 Where approval or destination selection is needed:
 - Open the correct interface automatically.
-- Preselect the appropriate private destination when unambiguous.
+- Preselect the appropriate authorized destination when unambiguous; support intentionally public destinations as specified in section 17.
 - Highlight the meaningful Save or approval action.
 - Temporarily de-emphasize unrelated setup controls.
 - Retain cancellation and disconnection.
@@ -242,7 +245,7 @@ Exercise Simple, Narrow and Depth using production-equivalent paths. Verify no d
 
 ## 13. Acceptance criteria
 
-Primary acceptance: a complete stranger installing ReDown with a genuinely new R2 account.
+Primary acceptance: both a complete stranger installing ReDown with a genuinely new R2 account and an established customer using public/private destinations, images and ordinary downloadable media, as detailed in sections 16–21.
 
 Following appropriate connection authorization and R2 activation:
 - No manual bucket creation.
@@ -264,7 +267,7 @@ Do not confuse successful Laboratory simulation with completed real Cloudflare a
 
 Do not regress the demonstrated live recovery, established four-bucket campaign, portable manifest improvements or Simple, Narrow and Depth behavior.
 
-Read the prior CODEX_REQUEST_VIRGIN_ACCOUNT.md, HANDOFF_VIRGIN_ACCOUNT.md, VIRGIN_ACCOUNT_FEASIBILITY.md and VIRGIN_ACCOUNT_EVIDENCE.json alongside this follow-up. This request prioritizes live onboarding recovery and does not erase unresolved acceptance gates.
+Read the prior CODEX_REQUEST_VIRGIN_ACCOUNT.md, HANDOFF_VIRGIN_ACCOUNT.md, VIRGIN_ACCOUNT_FEASIBILITY.md and VIRGIN_ACCOUNT_EVIDENCE.json alongside this follow-up. This request prioritizes reliable saving and live onboarding recovery and does not erase unresolved acceptance gates.
 
 Preserve the architecture that works. Investigate equivalent failure patterns where directly relevant without uncontrollable scope expansion. Resolve ordinary engineering decisions autonomously using the vision. Favor coherent repairs over additional subsystems.
 
@@ -286,3 +289,101 @@ Do not merge into the parent branch or prematurely advance beyond applicable qua
 The objective is not to make the error message disappear. The objective is to make the customer unaware that the recoverable error ever occurred.
 
 **Install. Connect. Save.**
+
+## 16. P0 — Latest evidence and mandatory baseline decision
+
+This is a consolidated assignment, not an optional addendum. The owner reports that the previous follow-up was not accepted or executed. The current verified branch head before this request is `4bccedc64a780fca01035bccdeb7c61c062ac015`. The implementation checkpoint for the established-account repair is `c89d97d93df3692dbe59201ff4f55f556d33a2b9`.
+
+Read HANDOFF_ESTABLISHED_ACCOUNT_RECOVERY.md, ESTABLISHED_ACCOUNT_RECOVERY_EVIDENCE.json, HANDOFF_AUTONOMOUS_ONBOARDING_RECOVERY.md and the older virgin-account handoff before changing code. Do not repeat completed work without a reason.
+
+Reference matrix:
+- `f276e1996c3c66a13d9b89fd1543e7381289131e`: earlier continuation. Owner reported ordinary saving recovered after hiding Google Drive, Dropbox and OneDrive; Cloudflare remained enabled. Exact original callback failure unknown.
+- `4991629a86705f8920280a26a09a898a538e7d33`: virgin account originally blocked at worker-prepared; explicit resume recovered the same installation and subsequent native saves.
+- `f7941206030aad31993426086ee605fc93d9e3c5`: owner observed INITIAL_BUCKET_PUBLIC; changing provider visibility did not restore saving.
+- `4bccedc64a780fca01035bccdeb7c61c062ac015`: two earlier architectural defects repaired in fixtures, but full live acceptance and full seeded qualification on this revision remain open. Owner now reports that ordinary images and the MDN public sample MP4 save successfully, while another MP4 produces the message "Save source unavailable. See History for details."
+
+The latest handoff reproduces an unrelated Dropbox callback withholding a global native-generation ACK even though the exact Cloudflare item was acknowledged. It also reproduces stale Worker write proof blocking native saves while screenshots use direct R2 PUT/GET. The repairs permit a correctly acknowledged independent Cloudflare item to operate in a partial generation and refresh proof on an existing compatible Worker without requiring new deployment authority. These are demonstrated fixture repairs, not proof of the original live trigger.
+
+Preserve those improvements. Use the earlier continuation as a comparison and selective restoration reference, not an unconditional rollback that discards known fixes. If a simpler implementation is demonstrably better, document the before/after evidence and port only necessary changes. Work and push on the designated branch; no merge or destructive rewrite of older checkpoints.
+
+## 17. P0 — A public bucket is a legitimate destination
+
+Investigate INITIAL_BUCKET_PUBLIC and the actual guided fallback on the latest runtime. Do not assume the earlier public-bucket behavior is fixed by the established-account repair.
+
+A fresh browser installation and an empty cloud account are different conditions. Existing customers may intentionally use public R2 buckets, custom domains and development URLs. Public readability alone is not an error and does not imply public write access.
+
+An explicitly selected and authorized public destination must be usable. Preserve its existing privacy and domain settings; no silent changes. Prefer an unambiguous existing authorized selection. For automatic first-time setup with no selection, choose or establish a suitable destination without unnecessary interactions; default new infrastructure to private where appropriate. If there is an existing public redown bucket and no valid selection, immediately offer a usable destination choice, including the public bucket with a clear indication that files there may be publicly readable, or a private alternative. One meaningful selection/Save action should complete the preparation. Never leave a collision with a public bucket as a dead end.
+
+Revisit the six earlier fixture cases counted as passing because public-bucket adoption was refused. Refusal alone does not qualify ordinary onboarding; demonstrate successful continuation to an appropriate authorized destination with verified bytes. Do not turn a valid user's ordinary storage choice into an artificial setup barrier.
+
+Test cross-product cases: fresh/established browser installation, empty/established cloud account, public/private buckets, one/all providers enabled, saved/absent default, reinstall, update and restart. Preserve customer-selected destination and infrastructure. Do not require clearing Chrome's cache, removing other providers or manually preparing a destination.
+
+## 18. P0 — New MP4 failure: investigate WHY and WHAT actually fails
+
+Owner observations on 4bccedc:
+- Ordinary image saves work.
+- An original MP4 save reports "Save source unavailable. See History for details."
+- The public control MP4 at https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4 successfully saves.
+- Exact original source URL, response status, raw operation reason and independent byte comparison have not been provided. Obtain sanitized owner evidence if needed; do not infer the site, contents or failure cause.
+
+This successful control disproves a blanket claim that MP4 saving is broken. It does not prove broad media compatibility. It isolates a source-dependent difference; determine which one.
+
+Trace the actual native gesture through sourceFromClick, canonical source normalization, URL and filename handling, worker transport, signed intent, source acquisition, streaming body, R2 destination write, verification and History. Start with right2cloud-module/src/source-fetch.mjs, right2cloud-module/src/common.mjs, right2cloud-module/src/cloudflare-worker.mjs, src/cloudflare/public-egress.mjs, src/cloudflare/transport.mjs, src/cloudflare/worker.mjs, src/core/source-capture.mjs, extension/background.mjs and the actual deployed Worker code/version.
+
+The inspected source-fetch implementation emits SOURCE_UNAVAILABLE for a non-successful response, absent body or unexpected redirected response. The remote fetch is independent of Chrome's currently loaded media and normally omits browser credentials and referrer. The friendly message is not sufficient to identify the underlying response. Verify the actual raw reason instead of assuming the error arose at the obvious line.
+
+Answer:
+1. Is the native click capturing the correct downloadable resource or a page/player URL, blob, manifest or expired reference?
+2. What is the exact stage and sanitized status of the failed operation? Did it reach the Worker, open source headers, receive bytes, begin destination publication or terminate before a write?
+3. Do the browser and Worker see materially different source responses? Is the source directly accessible, transiently unavailable, expired, subject to a provider access requirement, or otherwise incompatible with this acquisition path?
+4. Does media response handling incorrectly accept a partial HTTP response as a complete object, reject valid redirects or lengths, mishandle filename/content type, or fail during streaming? Is the current behavior a regression against f276e19 or an existing limitation?
+5. What existing browser download/capture, authorized file upload and desktop relay capabilities can be reused for a legitimate fallback? Which source classes can they actually handle?
+6. Which failure outcomes can be recovered autonomously, which need a normal provider action, and which truly cannot be downloaded? Explain concrete evidence, not generic policy language.
+
+Investigate source URL types and response contracts, HTTP/HTTPS support where appropriate, valid signed URLs, redirect behavior, range and length semantics, normal content-disposition, media MIME types, timeouts, cancellation and interrupted streams. Inspect existing implementation and documented platform capabilities. Do not introduce new blanket restrictions merely to satisfy artificial fixtures. Do not disable certificate verification, forward session secrets to remote Workers, evade source access controls, circumvent DRM or silently widen customer permissions. These are engineering boundaries, not reasons to refuse ordinary permitted downloads.
+
+## 19. Acquisition strategy — saving is the product
+
+The first priority is delivering the file the user chose to the exact destination they chose, with truthful verification. A successful denial is not a successful save.
+
+Prefer true remote: use the direct Worker acquisition path when it can retrieve the complete authorized object. Preserve its benefits, including no full local download and low disk usage.
+
+When direct acquisition fails for a source that the user is legitimately able and permitted to download using the browser, investigate and implement the smallest coherent browser-assisted or existing relay fallback. Use normal supported browser download/file APIs, existing upload paths and canonical transfer accounting. Prefer ordinary customer actions already authorized by the original save gesture. If a site requires the user to sign in or use its normal download action, explain just that requirement; do not impersonate another session or evade an access denial. For an unsupported protected stream, be truthful about the limitation.
+
+Determine whether Chrome can obtain the complete file through its supported download mechanisms and whether ReDown can subsequently transfer those bytes using the established uploader. Where a fallback needs temporary disk or bounded staging, document the actual resource implications, avoid unbounded buffering, preserve user files, and clean up only ReDown-owned temporary data after confirmed completion. Do not label a browser-assisted transfer as true remote. Do not force unnecessary local downloads for sources that already work remotely.
+
+Use one logical operation identity, one destination and one authoritative completion/History path across attempts. A fallback may start only once prior publication is proven absent or reconciled. Avoid duplicate uploads, partial MP4s, HTML saved as video and misleading success. For media that can be legally downloaded, verify the full expected bytes, not merely a thumbnail, fragment, playlist or first range. Preserve filename and content type where supported. Reuse canonical Queue recovery and source-lifetime mechanisms rather than inventing a parallel engine.
+
+The customer should simply right-click and save. Do not expose them to source header terminology or internal transfer architecture. Show understandable progress only when necessary, a clear meaningful next action for genuine external requirements, and accurate completion. Keep detailed reasons in diagnostics.
+
+## 20. Media and established-account qualification — mandatory
+
+Extend the existing Laboratory and production-equivalent browser tests; no new disconnected simulation framework.
+
+Media regression matrix using non-sensitive, permitted test files:
+- Public MDN sample MP4 as the successful live control; pin a reference digest at test time if available.
+- Controlled public MP4 and WebM, a normal image, and non-media file controls.
+- Direct downloadable source with legitimate signed URL and normal redirects, full response, valid range behavior and invalid/partial responses.
+- Source unavailable in the remote fixture but downloadable through a supported, user-authorized browser path; prove fallback saves complete exact bytes.
+- Unavailable/expired source, cancellation, source interruption and uncertain publication; prove truthful outcome and no duplicate publication.
+- Large streaming video, including 100 MB target if resources permit, plus bounded concurrency; no false success on a truncated file.
+- Simple, Narrow and Depth, same-profile alternating image/video/screenshot saves, exact public/private destinations.
+- All four providers enabled, isolated unrelated callback failure, stale proof, restart, runtime update and session refresh.
+
+Use actual production components and independently retrieve and compare destination bytes (SHA-256 or exact byte comparison). Keep negative controls for genuinely unavailable or unauthorized sources; do not count those as successful ordinary downloads. Preserve established-account and virgin-account outage tests. Identify which scenarios failed on the reference and passed after repair.
+
+The original failing MP4 remains a separate live acceptance case. If the owner source cannot be accessed, produce a sanitized read-only diagnostic procedure, a reproducible fixture where evidence permits, and explicit owner-run verification instructions. The successful MDN test is not a substitute for the failing source.
+
+## 21. Final execution priority and acceptance ratchet
+
+Order the session: inspect the real source and prior evidence; reproduce known failures; repair the smallest shared causes; verify live-equivalent ordinary authorized saves; record what remains. No cosmetic expansion, new feature work or gratuitous refactor before the save foundation is sound.
+
+For every blocking check, ask what invariant it protects, whether it is genuinely needed for this operation, whether its scope is too broad, and how it can recover automatically. Remove redundant local prerequisites and avoid requiring capabilities irrelevant to the requested operation. Preserve existing authorization, exact destination and verified completion boundaries. Simplicity is measured by how reliably the customer can finish, not by how many failure codes the system defines.
+
+Acceptance requires actual successful native saving after login/R2 activation, recovery without unrelated provider toggles, usable intentionally public destinations, successful image and ordinary downloadable MP4/WebM bytes, restart continuity and truthful History. Record separately what is fixture-proven, owner-reported, independently verified live and still untested.
+
+The prior 896/896 unit results, focused established-account qualification and virgin outage replay are a starting reference, not the final acceptance of the candidate. Run the necessary focused regressions first and full campaigns as the session permits; never hide open gates.
+
+Time contract remains 45 minutes, handoff at minute 35, commit and verify remote push by minute 45. Return exact Windows CMD commands, pinned revision, test evidence and a concise WHY/WHAT root-cause report. If the original source details or live permissions are unavailable, identify that limitation without pretending to have fixed the original failure.
+
+**The product must save, not merely explain why it didn't.**
