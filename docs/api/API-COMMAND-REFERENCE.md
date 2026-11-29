@@ -288,7 +288,7 @@ await invoke('getProviderConnections', {});
 
 Reads the current authorization state and pending identity verification. Poll or revisit after the browser OAuth flow has started.
 
-Returns CONNECTED, CONNECTING, VERIFYING or DISCONNECTED and observed permissions. This call alone cannot begin login.
+Returns CONNECTED, CONNECTING, VERIFYING or DISCONNECTED and observed permissions. A verified GUI connection can also report its retained initialization outcome. This call alone cannot begin login or grant setup authority.
 
 **Access and status** · `inspect` · registry effectful `false` · implemented.
 
@@ -304,7 +304,7 @@ await invoke('loginStatus', {});
 
 Starts the existing interactive Cloudflare OAuth flow. Pass verifyOnly to verify existing authority without the explicit login initialization path.
 
-Returns connection status and, after a normal connected login, a separate initialization outcome when attempted. The action requires host interaction and may prepare authorized Cloudflare resources.
+Returns connection status and a separate initialization outcome. With the host's provisioning authority, a normal disclosed GUI Connect records a session-scoped intent so the background can continue setup through Shelf closure or service-worker restart. An agent still needs its own host grant and confirmation.
 
 **Access and status** · `auth` · registry effectful `true` · implemented.
 
@@ -416,7 +416,7 @@ await invoke('selectCloudflareAccount', {"accountId":"fixture"});
 
 Checks the selected account’s activation state and returns the supported remediation. R2 activation is a provider-managed interaction.
 
-Returns an activation outcome such as a manual-action requirement. The call requires confirmation and does not guarantee activation.
+Returns the selected Cloudflare checkout URL only when inactivity is established. The caller may open that URL after confirmation. Cloudflare owns checkout, and the existing setup can resume after the customer returns.
 
 **Access and status** · `configure` · registry effectful `true` · implemented.
 

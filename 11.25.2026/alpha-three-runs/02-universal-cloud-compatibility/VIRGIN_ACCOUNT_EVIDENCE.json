@@ -1,0 +1,479 @@
+{
+  "schema": "redown.virgin-account.qualification/1",
+  "date": "2026-11-28",
+  "workBranch": "codex/redown-11-28-2026-virgin-account-onboarding",
+  "base": "7c5a0a034e8ea72c2eadb2f05180b2b6cdade3d9",
+  "parentHead": "f276e1996c3c66a13d9b89fd1543e7381289131e",
+  "implementationRecorded": "428a6b6ab87ea37b73a93c691ef9d01f089d8db7",
+  "diagnosticRevision": "7e102108ea3aae36b57c8cb848e454bc144182a9",
+  "status": "LOCAL_QUALIFICATION_WITH_OPEN_LIVE_AND_CI_GATES",
+  "cloudflareConnector": {
+    "accountClass": "established",
+    "bucketInventoryReadable": true,
+    "workersSubdomainConfigured": true,
+    "remoteWrites": 0,
+    "productionExtensionGrantsObserved": false
+  },
+  "establishedCandidate": {
+    "status": "PASS",
+    "seed": 271127,
+    "revision": "428a6b6ab87ea37b73a93c691ef9d01f089d8db7",
+    "sourceDigest": "3a97df7a1d67a244b9c7ca6171efc503d257d8e61b0e3ffcda8b278e2e503711",
+    "workerCodeDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+    "extensionVersion": "0.3.32.6",
+    "platform": "linux",
+    "nodeVersion": "24.22.1",
+    "elapsedSeconds": 334.965,
+    "counts": {
+      "PASS": 100,
+      "FAIL": 0,
+      "NOT_TESTED": 0
+    },
+    "evidenceLayer": "paired-python/native-loopback-production-registrar-signed-workerd-r2",
+    "receiptDirectory": "right-click-880e1fc2-1290-457d-b9ac-acec1e3ce3aa",
+    "sha256": {
+      "scenario-plan.json": "ece8bd1a0ccbe41d0c20fe16776da456441ef2201bebbf7344a953e6629a4fa2",
+      "observations.json": "231a6440109d21ee32ecfbc02351a6a4060fbe2b8d5fef34306ece7def2ac466",
+      "summary.json": "a5251db60bdcd836841d95d2b8226a18fd63160cccbfea90343647c9d9db3c95",
+      "progress.ndjson": "5c06d2fafbaa829d1e8723432401cf43ab9b33db8f7e1b9df9ccb701e4cbcad0",
+      "fixture.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "terminalObservationsMatch": 100,
+    "listenerWarnings": 0
+  },
+  "virginCandidate": {
+    "state": "IN_PROGRESS"
+  },
+  "linuxNativeVirgin": {
+    "status": "PASS",
+    "seed": 281126,
+    "build": {
+      "workerCodeDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+      "extensionVersion": "0.3.32.6",
+      "revision": "7e102108ea3aae36b57c8cb848e454bc144182a9",
+      "sourceDigest": "d6cada8e74e79002146f59a8635771f769b5eb81219c36257e5ced4c562713a1",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+    "remoteCloudflareWrites": 0,
+    "receiptDirectory": "right-click-browser-zCfySp",
+    "receiptSha256": "87e6823e63da5fed7ceb39629593a041942c60b5d4d96bc8fde236bfb8be4a23",
+    "scenarioPlan": [
+      "fresh"
+    ],
+    "terminalObservationsMatch": 1,
+    "progressSha256": "ad8463811db24db16518037d445868c3c216b1cdcd89ef673be4136447b59c68",
+    "scenarios": [
+      {
+        "case": 1,
+        "mode": "simple",
+        "variant": "fresh",
+        "status": "PASS",
+        "initialBuckets": 0,
+        "interventionsAfterConnect": 0,
+        "welcomeDismissal": "Thanks!",
+        "bucketCreates": 1,
+        "subdomainCreates": 1,
+        "deployments": 1,
+        "originalOperationId": "7f021818-c2f3-4d01-b1b2-63e8a7686228",
+        "verifiedKey": "first-fresh.txt",
+        "sha256": "41c80f5e920f381d2f7beed0d0787a9441aa8f1b6e697b42a766df9e6af3cf44",
+        "publicationRequests": 2,
+        "visibleMenu": [
+          "REDOWN",
+          "Cloudflare"
+        ],
+        "shelfOpened": false
+      }
+    ],
+    "counts": {
+      "PASS": 1
+    },
+    "verifiedFirstSaves": 1
+  },
+  "linuxNativeEstablishedModes": {
+    "status": "PASS",
+    "build": {
+      "workerCodeDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+      "extensionVersion": "0.3.32.6",
+      "revision": "428a6b6ab87ea37b73a93c691ef9d01f089d8db7",
+      "sourceDigest": "3a97df7a1d67a244b9c7ca6171efc503d257d8e61b0e3ffcda8b278e2e503711",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+    "remoteCloudflareWrites": 0,
+    "receiptDirectory": "right-click-browser-tjoUMb",
+    "receiptSha256": "43e515ba0cd48577b04212456420174782acd3254cfd5b3e464d31ddc04ddd48",
+    "scenarios": [
+      {
+        "mode": "simple",
+        "status": "PASS",
+        "browser": "158.0.8127.36",
+        "visibleMenu": [
+          "REDOWN",
+          "REDOWN"
+        ],
+        "menuGeneration": 2,
+        "actualAppliedGeneration": 2,
+        "operationId": "2ea9ccfc-1553-42c8-b768-53dcfdc64e43",
+        "key": "qa/QAleaf/first-simple.txt",
+        "sha256": "c87a50ae93618edf2147254dad6096e06c6cfa46606d6f698b0c77eb0aeba3c3",
+        "verifiedObjects": 1,
+        "deployments": 1,
+        "publicationRequests": 1,
+        "shelfOpened": false
+      },
+      {
+        "mode": "nested",
+        "status": "PASS",
+        "browser": "158.0.8127.36",
+        "visibleMenu": [
+          "REDOWN",
+          "Cloudflare",
+          "archive",
+          "qa",
+          "QANarrow"
+        ],
+        "menuGeneration": 2,
+        "actualAppliedGeneration": 2,
+        "operationId": "024e82a8-716d-41a9-898c-1e023a6cb676",
+        "key": "qa/QAleaf/first-nested.txt",
+        "sha256": "125bb1e2b5dea48198c0a6159777631b7971e648d368fd698bc286d0b583b242",
+        "verifiedObjects": 1,
+        "deployments": 1,
+        "publicationRequests": 1,
+        "shelfOpened": false
+      },
+      {
+        "mode": "depth",
+        "status": "PASS",
+        "browser": "158.0.8127.36",
+        "visibleMenu": [
+          "REDOWN",
+          "Cloudflare",
+          "qa",
+          "QAleaf"
+        ],
+        "menuGeneration": 2,
+        "actualAppliedGeneration": 2,
+        "operationId": "cb0ac91b-b751-4bd7-b775-fd59e32d27b5",
+        "key": "qa/QAleaf/first-depth.txt",
+        "sha256": "79b500879f9bcd640e64e65533b0ef5a7d00ec241e2ed348085b6a033240f17a",
+        "verifiedObjects": 1,
+        "deployments": 1,
+        "publicationRequests": 1,
+        "shelfOpened": false
+      }
+    ],
+    "counts": {
+      "PASS": 3
+    },
+    "verifiedFirstSaves": 0
+  },
+  "unitTests": {
+    "full": {
+      "tests": 893,
+      "pass": 893,
+      "fail": 0,
+      "skipped": 0
+    },
+    "focused": {
+      "tests": 757,
+      "pass": 757,
+      "fail": 0,
+      "skipped": 0
+    },
+    "right2cloud": {
+      "tests": 49,
+      "pass": 49,
+      "fail": 0,
+      "skipped": 0
+    },
+    "python": {
+      "pass": 29,
+      "skipped": 2,
+      "windowsOnly": true
+    }
+  },
+  "portableManifest": {
+    "state": "PASS",
+    "proofClass": "REAL_CHROMIUM_SETTINGS_AND_CURRENT_INDEXEDDB_WITH_FIXTURE_CLOUDFLARE_AND_NATIVE_CALLBACKS",
+    "checks": [
+      "Debug OFF: keyboard controls, persisted all-mode export, browser Blob download; no remote writes",
+      "Offline export reads canonical persisted settings without cloud access",
+      "Clean isolated CURRENT: one-file 6 Simple + 6 Narrow + 25 discovered Depth actions, exact before/after parent tree, restart-resumed pending draft, atomic Apply and native fixture ACK",
+      "Second import skips identical routes and retains Default",
+      "A single disclosed Apply provisions one missing bucket and commits the verified menu through the existing API",
+      "Picker cancellation reports no success; File System Access success awaits close"
+    ],
+    "pageErrors": []
+  },
+  "filenameShelf": {
+    "errors": [],
+    "measurements": {
+      "warmPath": {
+        "coldUiMs": 111.00062699999762,
+        "warmUiMs": 51.58408200000122,
+        "providerReadsBeforeSearch": 1,
+        "providerReadsAfterCold": 3,
+        "providerReadsAfterWarm": 3
+      }
+    },
+    "gates": [
+      {
+        "name": "responsive search, header and keyboard shortcuts in all aesthetics at 320, 360 and 1280px",
+        "state": "PASS"
+      },
+      {
+        "name": "Enter-only search, complete provider paging, result continuation, Unicode and warm IndexedDB reuse",
+        "state": "PASS"
+      },
+      {
+        "name": "persisted cache after reload, simultaneous Shelf tabs, account isolation and programmatic File API",
+        "state": "PASS"
+      },
+      {
+        "name": "search result folder navigation, exact scope, mkdir invalidation and Go to path",
+        "state": "PASS"
+      },
+      {
+        "name": "external change refresh and honest stale offline results",
+        "state": "PASS"
+      },
+      {
+        "name": "partial inventory and obsolete results after navigation during paging",
+        "state": "PASS"
+      },
+      {
+        "name": "blocked filename IndexedDB leaves ordinary listing and cloud search working",
+        "state": "PASS"
+      }
+    ]
+  },
+  "currentRecovery": {
+    "gates": [
+      {
+        "gate": "baseline-six-config-rows-absent-native-583",
+        "state": "REPRODUCED"
+      },
+      {
+        "gate": "C2C-PERSIST-1-fresh-versus-established-absence-direct-read-and-write",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-1-six-rows-absent-native-583-remaining-approval-history-preserved",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-2-complete-atomic-boundary-and-restart-proof",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-3-missing-generation-intact-native-stale-and-corruption",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-4-journal-only-checkpoint-only-no-fake-defaults",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-4-every-put-and-precommit-aborts-leave-old-state",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-4-after-commit-response-loss-idempotent-retry-and-concurrency",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-4-open-faults-versionchange-no-silent-reinitialization",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-5-50-store-reopens-no-state-or-approval-change",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-6-preview-complete-external-backup-preserve-apply-ACK-idempotency",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-6-native-partial-no-source-conflicts-stale-preview-preservation-failure",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-7-bounded-corruption-properties-no-mutation",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-4-real-browser-Worker-termination-during-and-after-transaction",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-4-first-commit-and-checkpoint-fault-coverage",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-6-complete-local-journal-recovery-and-surviving-conflicts",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-6-interrupted-external-boundary-rejects-mixed-Depth-policy",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-3-native-clear-and-save-block-after-authority-loss",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-performance-direct-read-before-after",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-4-0.3.12-to-0.3.13-to-fixed-same-origin-upgrade",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-3-concurrent-config-change-invalidates-compiled-menu-before-generation-advance",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-6-partial-journal-same-revision-disagreement-is-conflict",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-6-opaque-filesystem-handle-preserved-in-original-IDB",
+        "state": "PASS"
+      },
+      {
+        "gate": "C2C-PERSIST-5-health-backup-status-does-not-create-absent-database",
+        "state": "PASS"
+      },
+      {
+        "gate": "composition-and-local-MP4-survive-50-reopens-before-real-browser-crash",
+        "state": "PASS"
+      },
+      {
+        "gate": "ratchet-baseline-post-commit-reconcile-hides-durable-restoration",
+        "state": "REPRODUCED"
+      },
+      {
+        "gate": "ratchet-owner-confirmed-rebuild",
+        "state": "PASS"
+      },
+      {
+        "gate": "ratchet-rebuild-blocks-missing-copy-revoked-authority-and-changed-native-proof",
+        "state": "PASS"
+      },
+      {
+        "gate": "ratchet-committed-rebuild-retains-visible-result-when-native-reconcile-unavailable",
+        "state": "PASS"
+      },
+      {
+        "gate": "ratchet-baseline-rebuild-replaces-out-of-grant-native-account",
+        "state": "REPRODUCED"
+      },
+      {
+        "gate": "ratchet-rebuild-account-scope-includes-replaced-native-history",
+        "state": "PASS"
+      },
+      {
+        "gate": "ratchet-health-discovery-trace-support-zero-durable-mutation",
+        "state": "PASS"
+      },
+      {
+        "gate": "real-Chromium-SIGKILL-and-same-profile-process-restart",
+        "state": "PASS"
+      }
+    ]
+  },
+  "boot": {
+    "errors": [],
+    "gates": [
+      {
+        "gate": "baseline-transient-IDB-open-poisons-lifetime-startup-and-login",
+        "state": "REPRODUCED"
+      },
+      {
+        "gate": "baseline-nested-control-bubbles-into-layout-container-tab-handler",
+        "state": "REPRODUCED"
+      },
+      {
+        "gate": "retained-document-reopen-remotes-own-window-only-no-focus-reset",
+        "state": "PASS"
+      },
+      {
+        "gate": "50-reloads-remotes-session-destinations-no-side-effects",
+        "state": "PASS"
+      },
+      {
+        "gate": "full-browser-process-restart-production-modules-real-IDB-fixture-Chrome-storage",
+        "state": "PASS"
+      },
+      {
+        "gate": "production-boot-login-healthy",
+        "state": "PASS"
+      },
+      {
+        "gate": "production-boot-login-transient",
+        "state": "PASS"
+      },
+      {
+        "gate": "production-boot-login-acl",
+        "state": "PASS"
+      },
+      {
+        "gate": "production-boot-login-slow",
+        "state": "PASS"
+      },
+      {
+        "gate": "production-boot-login-corrupt",
+        "state": "PASS"
+      },
+      {
+        "gate": "production-boot-login-missing",
+        "state": "PASS"
+      },
+      {
+        "gate": "real-Shelf-confirmed-rebuild-and-sanitized-Help",
+        "state": "PASS"
+      },
+      {
+        "gate": "production-boot-login-lost",
+        "state": "PASS"
+      },
+      {
+        "gate": "production-boot-login-native-fail",
+        "state": "PASS"
+      },
+      {
+        "gate": "production-boot-login-native-hold",
+        "state": "PASS"
+      },
+      {
+        "gate": "production-boot-login-offline",
+        "state": "PASS"
+      },
+      {
+        "gate": "production-boot-login-token-offline",
+        "state": "PASS"
+      },
+      {
+        "gate": "production-boot-login-cancel",
+        "state": "PASS"
+      }
+    ]
+  },
+  "openGates": [
+    "OWNER_VIRGIN_RAW_ARCHIVE_UNAVAILABLE",
+    "OWNER_REFERENCE_MANIFEST_AND_RECEIPTS_UNAVAILABLE",
+    "REAL_VIRGIN_EXTENSION_OAUTH_AND_CLOUDFLARE_READBACK",
+    "WINDOWS_PHYSICAL_NATIVE_INPUT",
+    "BROWSER_EXIT_BEFORE_FIRST_CLICK_HAS_DURABLE_JOB_OWNERSHIP",
+    "LEGACY_HISTORY_CUSTOMER_BROWSER_CONTRACT",
+    "P1_SHELF_APPEARANCE_BROWSER_CONTRACT",
+    "SCREENSHOT_QUEUE_RETRY_AND_LEGACY_ARCHIVE_CONTRACT",
+    "PALETTE_COMPARISON_FIXTURE_CONTRACT"
+  ]
+}

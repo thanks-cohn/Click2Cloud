@@ -2,6 +2,8 @@
 **Owner-directed post-audit revision, 2026-11-27.**
 The authorized branch is `codex/redown-11-27-2026-part-2-3-continuation`. Work on its latest verified tip. The historical 0.3.32.5 foundation is recorded at `ea8e1d8d495fe276de48063b1640340d3c2f7cce`.
 
+The November 28 owner follow-up runs on `codex/redown-11-28-2026-virgin-account-onboarding`, with the continuation above held as the reference. Finish virgin-account and applicable 2B.1 acceptance on the designated branch before advancing. [P0 request](CODEX_REQUEST_VIRGIN_ACCOUNT.md) · [Virgin-account handoff](HANDOFF_VIRGIN_ACCOUNT.md)
+
 ## Current session: 2B.1 — independent Worker and menu readiness
 Status · **REFERENCE WINDOWS LAB PASS / 2B.1 ACCEPTANCE OPEN**. ReDown 0.3.32.6 at `6d37b52a47ff4eee6aeb347c5025cd35503a3b1c` passed the owner's seed `271127` campaign, 100/100. Continuation `74a7e75f0b91e58e717fb9f29cf3cd47d7ae4ce8` repairs Laboratory reporting and listener cleanup. Hosted qualification at `7675db525bb57512eaed3ad1f1da80e9ad0892bc` passes Windows Lab and Linux native first save in all three modes against local R2. Installed Windows native input, authorized live first-use and the remaining browser CI failures require resolution. 2B.2 begins after the applicable gates. [Current handoff](HANDOFF_2B1.md#november-28-reference-windows-checkpoint) · [Evidence](FINAL_ACCEPTANCE_2B1.json)
 

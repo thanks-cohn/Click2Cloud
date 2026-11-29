@@ -23,7 +23,7 @@ export async function createWorkflowFixture(){
   }catch(e){json(res,{success:false,code:'FIXTURE_BOUNDARY_FAILED'},500);}return true;
  }
  async function run({launch,install,origin,results,evidence}){
-  const profile=await mkdtemp(join(tmpdir(),'c2c-login-workflow-'));let context=await launch(profile);await install(context);let page=await context.newPage();await page.goto(origin+'/extension/app.html?case=workflow');await page.getByRole('heading',{name:'All Your Clouds. One Place.'}).waitFor();receipts.push({id:crypto.randomUUID(),stage:'Shelf-opens',state:'PASS'});
+  const profile=await mkdtemp(join(tmpdir(),'c2c-login-workflow-'));let context=await launch(profile);await install(context);let page=await context.newPage();await page.goto(origin+'/extension/app.html?case=workflow');await page.getByRole('heading',{name:'All Your Clouds One Place'}).waitFor();receipts.push({id:crypto.randomUUID(),stage:'Shelf-opens',state:'PASS'});
   async function saveAndVerify(n){
    const native=await page.evaluate(()=>click2cloud.registrar.inspect());assert(!native.pending);assert.equal(native.acknowledgedGeneration,native.desired.generation);assert.equal(native.desired.rows.filter(r=>r.parentId===null).length,4);const row=native.desired.rows.find(r=>r.role==='save'&&r.target?.bucketName==='redown');assert(row);assert(!row.label.includes('Set up'));
    receipts.push({id:crypto.randomUUID(),stage:'native-registration',state:'PASS',generation:native.acknowledgedGeneration,proofClass:'FIXTURE_CHROME_CALLBACK_ACK_NOT_INSTALLED_CHROME'});
@@ -35,15 +35,15 @@ export async function createWorkflowFixture(){
   let config;
   for(let n=1;n<=3;n++){
    await page.evaluate(()=>{bootFixture.loginResponse=null;});
-   await page.getByRole('button',{name:'Log in',exact:true}).click();
+   await page.locator('#login').click();
    await page.waitForFunction(()=>bootFixture.loginResponse);
-   await page.getByRole('button',{name:'Open File Explorer',exact:true}).waitFor();
+   await page.locator('#browse').waitFor();
    const response=await page.evaluate(()=>bootFixture.loginResponse);receipts.push({id:response.receipt.operationId,stage:'login-'+n,state:'PASS',result:response.data.state,initialization:response.data.initialization.code});assert.equal(response.data.initialization.state,'completed',JSON.stringify(response.data.initialization));assert.equal(await page.getByRole('button',{name:'Authorize automatic setup',exact:true}).count(),0);assert.equal(await page.getByRole('dialog').isVisible(),false);
    const current=await page.evaluate(()=>bootFixture.snapshot());assert.equal(current.product.defaultTarget.bucketName,'redown');assert.equal(current.configs.simple.destinations.length,1);if(config)assert.deepEqual(current.configs,config.configs);config=current;
    await saveAndVerify(n);
-   if(n<3){await page.getByRole('button',{name:'Sign out',exact:true}).click();await page.getByRole('button',{name:'Log in',exact:true}).waitFor();assert.deepEqual((await page.evaluate(()=>bootFixture.snapshot())).configs,config.configs);receipts.push({id:crypto.randomUUID(),stage:'logout-'+n,state:'PASS'});}
+   if(n<3){await page.getByRole('button',{name:'Sign out',exact:true}).click();await page.locator('#login').waitFor();assert.deepEqual((await page.evaluate(()=>bootFixture.snapshot())).configs,config.configs);receipts.push({id:crypto.randomUUID(),stage:'logout-'+n,state:'PASS'});}
   }
-  assert.equal(creates,1);assert.equal(uploads,1);await context.close();context=await launch(profile);await install(context);page=await context.newPage();await page.goto(origin+'/extension/app.html?case=workflow');await page.getByRole('button',{name:'Open File Explorer',exact:true}).waitFor();await page.evaluate(()=>bootFixture.startupListener());await page.waitForFunction(()=>{const e=click2cloud.registrar.inspect();return e.desired&&!e.pending&&e.acknowledgedGeneration===e.desired.generation;});assert.deepEqual((await page.evaluate(()=>bootFixture.snapshot())).configs,config.configs);await saveAndVerify(4);receipts.push({id:crypto.randomUUID(),stage:'full-browser-process-restart-and-save',state:'PASS'});
+  assert.equal(creates,1);assert.equal(uploads,1);await context.close();context=await launch(profile);await install(context);page=await context.newPage();await page.goto(origin+'/extension/app.html?case=workflow');await page.locator('#browse').waitFor();await page.evaluate(()=>bootFixture.startupListener());await page.waitForFunction(()=>{const e=click2cloud.registrar.inspect();return e.desired&&!e.pending&&e.acknowledgedGeneration===e.desired.generation;});assert.deepEqual((await page.evaluate(()=>bootFixture.snapshot())).configs,config.configs);await saveAndVerify(4);receipts.push({id:crypto.randomUUID(),stage:'full-browser-process-restart-and-save',state:'PASS'});
   results.push({gate:'login-ready-native-dispatch-local-workerd-R2-logout-relogin-restart',state:'PASS',bucketCreates:creates,workerUploads:uploads,operations:receipts,evidenceClass:'REAL_APP_BACKGROUND_IDB_WORKERD_R2_DO; FIXTURE_CHROME_OAUTH_MANAGEMENT_SOURCE; NOT_LIVE_OR_INSTALLED'});await page.screenshot({path:join(evidence,'login-ready.png')});await context.close();await rm(profile,{recursive:true,force:true});
  }
  return{handle,run,dispose:()=>mf?.dispose()};
