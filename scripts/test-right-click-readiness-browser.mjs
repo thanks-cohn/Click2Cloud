@@ -415,8 +415,12 @@ async function qualifyVirgin(variant){
      await waitFor(()=>run.workerPaths.slice(previouslyObserved).includes('/capabilities'),
       'the alarm to wake the stopped service worker',55_000);
      // Playwright can keep the same Worker handle across MV3 restarts.
-     await attachWorker(context.serviceWorkers()[0]??sw);
-     assert.notEqual(await sw.evaluate(()=>click2cloud.registrar.inspect().epoch),priorEpoch);
+     const replacement=await waitFor(async()=>{
+      const worker=context.serviceWorkers()[0]??sw;
+      const epoch=await worker.evaluate(()=>click2cloud.registrar.inspect().epoch).catch(()=>null);
+      return epoch!=null&&epoch!==priorEpoch?worker:null;
+     },'the replacement service-worker epoch');
+     await attachWorker(replacement);
     }else await context.close();
     if(restartingClick)await assert.rejects(restartingClick);
     if(!workerRestart)await open();
