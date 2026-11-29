@@ -1,3 +1,4 @@
+import {createTrueRemoteWelcome} from './true-remote-welcome.mjs';
 import {createBasicProviderCards} from './basic-provider-cards.mjs';
 import {createBasicDiagnosticsExport} from './basic-diagnostics-export.mjs';
 import {wireImmersiveView} from './immersive-view.mjs';
@@ -99,7 +100,7 @@ function quietFeedback(value,attention,noticeKey){
  else if(value==='Saved and independently verified.')notifications.show(value,{key:noticeKey});
 }
 const status=(s,{attention,noticeKey}={})=>{const el=$('#status'),value=String(s??'');el.dataset.diagnostic='';el.dataset.code='';if(/^\d+ items|^Ready ·|^Saved \d+/.test(value)){el.hidden=true;el.textContent='';return;}const raw=/^[A-Z][A-Z0-9_]+$/.test(value);if(raw){el.dataset.code=value;el.dataset.diagnostic=value;}if(value.startsWith('Click2Cloud could not start'))el.dataset.diagnostic=value;el.textContent=raw?(names[value]??'The operation could not be completed. Inspect the relevant panel for details.'):value.startsWith('Click2Cloud could not start')?'Click2Cloud could not start. Your saved data was kept. Use Retry or inspect engine diagnostics.':value==='OK'?'The operation could not be confirmed.':value;el.hidden=!debugMode||!value;quietFeedback(value,attention,noticeKey);};
-const names={DEFAULT_DESTINATION_UNAVAILABLE:'This location cannot be used as the default. Check access and menu visibility.',SAVED_DESTINATIONS_RESTORED:'Saved destinations restored',PROVENANCE_TOO_LARGE:'The selected menu snapshot and filenames exceed R2’s 2 KiB metadata limit. Shorten the menu titles or path; nothing was written.',PROVENANCE_INVALID:'The saved object’s menu metadata could not be validated. The save is not verified.',PROVENANCE_TARGET_MISMATCH:'The menu snapshot does not match the authorized destination. The save was stopped.',OBJECT_CHANGED:'The object changed while it was being read. Refresh and try again.',RANGE_RESPONSE_INVALID:'The object changed or its byte range could not be verified.',OBJECT_IDENTITY_UNAVAILABLE:'Cloudflare did not return a usable strong object identity. The read was stopped safely.',DOWNLOAD_WRITE_UNCONFIRMED:'The local file size did not match the R2 object. Download completion could not be verified.',R2_STATUS_UNKNOWN:'Cloudflare R2 access is not confirmed. Review the HTTP status and provider codes below, check selected-account R2 access, then log in again.',R2_CONFIRMED_INACTIVE:'Enable R2 for the selected account in Cloudflare, then log in again. No bucket or Worker was created.',INSUFFICIENT_SCOPE:'Cloudflare did not grant the required access. Update Cloudflare permissions and log in again; saved destinations remain.',NATIVE_APPLY_INCOMPLETE:'Cloudflare is prepared, but Chrome did not acknowledge the menu. Reload the existing extension and log in again; saved destinations remain.',ACCOUNT_AMBIGUOUS:'Use Review save setup in Remotes to choose the authorized Cloudflare account.',PROFILE_COPY_INVALID:'Choose the complete private profile copy produced by the local preservation tool.',PROFILE_COPY_MISMATCH:'The private copy no longer matches its verified manifest. No configuration was changed.',PROFILE_COPY_INCOMPLETE:'The selected copy is missing required extension storage evidence.',RECOVERY_PRESERVATION_REQUIRED:'Verify and attach your private profile copy before rebuilding.',REBUILD_REQUIRES_ABSENT_CONFIGURATION:'Surviving configuration needs validated recovery or review; it will not be replaced.',OWNER_CHOICES_REQUIRED:'Choose the new destination, mode and options explicitly.',PREVIOUS_BACKUP_REQUIRES_REVIEW:'The existing recovery folder was kept. Review it before changing the preservation location.',TRANSIENT_API_FAILURE:'Cloudflare could not be reached. Your saved connection and destinations were kept. Try Log in again when the network is available.',OAUTH_IDENTITY_UNVERIFIED:'Cloudflare account identity has not been verified. Use Check account authorization.',PROVIDER_AUTH_POLICY_DENIED:'Cloudflare denied sign-in. Review access for this account, then try Log in again.',OAUTH_CALLBACK_REJECTED:'The sign-in callback did not match the pending request. Start Log in again.',LOGIN_IN_PROGRESS:'A sign-in is already pending. Complete or cancel that provider window.',OAUTH_CANCELLED:'Sign-in cancelled. Your saved data was kept.',REAUTH_REQUIRED:'Cloudflare needs you to sign in again. Saved destinations and setup approval are kept.',TOKEN_EXPIRED:'Cloudflare needs you to sign in again. Saved destinations and setup approval are kept.',ENGINE_NO_RESPONSE:'The local service did not answer. Reopen the Shelf or inspect extension service-worker diagnostics; saved data was not changed.',ENGINE_RECEIVER_MISSING:'Chrome has not started the extension service yet. Try the control again.',ENGINE_RESPONSE_CHANNEL_CLOSED:'Chrome interrupted the local connection. Try the control again; no configuration was replaced.',ENGINE_MESSAGE_SEND_FAILED:'The local extension connection failed. Try the control again.',ENGINE_READ_TIMEOUT:'The local service is taking too long. Other independent controls remain available.',STORAGE_ACCESS_UNAVAILABLE:'Chrome credential storage is unavailable. Reopen the extension after checking browser storage policy; saved data was not replaced.',STORAGE_UNAVAILABLE:'Saved local configuration could not be read. Authentication is independent; do not clear extension storage.',CURRENT_READ_UNAVAILABLE:'Saved local configuration could not be read. Nothing was replaced. Inspect local storage diagnostics.',HTTP_401:'Your session needs to reconnect before this object can be read.',HTTP_403:'This object read was denied. Check the account and object-read permissions.',HTTP_404:'This object no longer exists at this location. Refresh the folder.',HTTP_429:'The provider is busy. Wait and retry the read.',WORKER_DESTINATION_SCOPE_REQUIRED:'The existing Worker is scoped to a different folder. Review bucket access in Remotes. Cloudflare resources are unchanged.',CONFIGURATION_CONFLICT:'Conflicting saved configuration versions require validated recovery. Setup stopped without replacing them.',CONFIGURATION_RECORD_MISSING:'Saved configuration records are missing. Stop setup and use validated recovery; existing data was not overwritten.',CONFIGURATION_CORRUPT:'Saved configuration could not be validated. Stop setup and use validated recovery.',SETUP_APPROVAL_RECORD_MISSING:'Previous setup is recorded, but its approval ledger is missing. Inspect or recover local setup records before approving new work.',WORKER_UPGRADE_APPROVAL_REQUIRED:'Update this existing destination’s Worker to match this Click2Cloud version and enable verified save metadata. Your session, bucket and saved choices are kept.',WORKER_FILE_API_REPAIR_REQUIRED:'Update this existing destination’s Worker to enable file actions. No file action was started.',OAUTH_REGISTERED_SCOPES_REJECTED:'Cloudflare rejected the nine registered permissions. Have the client owner confirm the saved registration; your existing connection and destinations were kept.',WORKER_CREATE_PERMISSION_REQUIRED:'Reauthorize Cloudflare with Workers Admin to create the pending Worker. Existing resources and setup approval were kept.',AUTHORIZATION_DENIED:'This save is not authorized. Check the destination and public HTTPS source.',SOURCE_DENIED:'This source is not eligible public HTTPS.',SOURCE_ADDRESS_DENIED:'The source resolves to a private or special-use network address.',SOURCE_EGRESS_UNAVAILABLE:'The source could not be read through Cloudflare’s HTTPS fetch. Inspect its source-stage diagnostic; no verified save was reported.',SOURCE_STALLED:'The source stopped making progress.',RESOURCE_BUSY:'Remote capacity is busy. No write was attempted; try a fresh click later.',R2_SINGLE_PUT_LIMIT:'This file exceeds the current conditional R2 upload service limit. Safe multipart completion is not verified.',OPERATION_INTERRUPTED:'This remote operation was interrupted. Inspect it before any new save.',SOURCE_UNAVAILABLE:'The remote source could not be read. No verified save was reported.',SIZE_LIMIT:'The source exceeds the supported remote-transfer limit.',BUFFER_LIMIT:'This source needs more buffering than the supported limit.',WRITE_UNCONFIRMED:'The write is uncertain. Inspect the destination before retrying.',RECONCILE_READ_ONLY:'The transfer result is uncertain. Inspect the receipt before retrying.',OPERATION_ALREADY_CLAIMED:'This operation was already submitted. Inspect its receipt; it was not replayed.',VERIFICATION_MISMATCH:'Destination verification did not match. Inspect before retrying.',TRANSPORT_UNAVAILABLE:'The private save connection could not be reached. Check Cloudflare setup/status.',PROVIDER_NOT_IMPLEMENTED:'This provider is not available yet. No file was saved.',REMOTE_SOURCE_REQUIRED:'Cloudflare saves require an eligible public HTTPS source; local file bytes are not uploaded.',REMOTE_EXPLORER_SOURCE_UNAVAILABLE:'This Explorer file has no authorized remote-fetch source. Cloudflare cannot stage it through the browser.',WORKER_SETUP_REQUIRED:'Prepare Cloudflare in Remotes before saving.',AUTH_REQUIRED:'Log in to browse this connection.',OAUTH_CANCELLED_OR_UNAVAILABLE:'Sign-in cancelled or unavailable. Retry when ready.',OAUTH_REDIRECT_SETUP_REQUIRED:'Connection setup required. The registered callback does not match this installation.',AUTHORIZED_WORKER_TRANSPORT_UNAVAILABLE:'Saving needs an authenticated Click2Cloud Worker transport. No bytes were uploaded.',EXTERNAL_RECOVERY_UNAVAILABLE:'Choose and authorize an external backup folder first.',REVISION_CONFLICT:'Configuration changed. Refresh and try again.',SCOPE_UNAUTHORIZED:'This account is not authorized.',PROVIDER_READ_FAILED:'The provider could not list this location. Retry Refresh.'};
+const names={DEFAULT_DESTINATION_UNAVAILABLE:'This location cannot be used as the default. Check access and menu visibility.',SAVED_DESTINATIONS_RESTORED:'Saved destinations restored',PROVENANCE_TOO_LARGE:'The selected menu snapshot and filenames exceed R2’s 2 KiB metadata limit. Shorten the menu titles or path; nothing was written.',PROVENANCE_INVALID:'The saved object’s menu metadata could not be validated. The save is not verified.',PROVENANCE_TARGET_MISMATCH:'The menu snapshot does not match the authorized destination. The save was stopped.',OBJECT_CHANGED:'The object changed while it was being read. Refresh and try again.',RANGE_RESPONSE_INVALID:'The object changed or its byte range could not be verified.',OBJECT_IDENTITY_UNAVAILABLE:'Cloudflare did not return a usable strong object identity. The read was stopped safely.',DOWNLOAD_WRITE_UNCONFIRMED:'The local file size did not match the R2 object. Download completion could not be verified.',R2_STATUS_UNKNOWN:'Cloudflare R2 access is not confirmed. Review the HTTP status and provider codes below, check selected-account R2 access, then log in again.',R2_CONFIRMED_INACTIVE:'Enable R2 for the selected account in Cloudflare, then log in again. No bucket or Worker was created.',INSUFFICIENT_SCOPE:'Cloudflare did not grant the required access. Update Cloudflare permissions and log in again; saved destinations remain.',NATIVE_APPLY_INCOMPLETE:'Cloudflare is prepared, but Chrome did not acknowledge the menu. Reload the existing extension and log in again; saved destinations remain.',ACCOUNT_AMBIGUOUS:'Use Review save setup in Remotes to choose the authorized Cloudflare account.',PROFILE_COPY_INVALID:'Choose the complete private profile copy produced by the local preservation tool.',PROFILE_COPY_MISMATCH:'The private copy no longer matches its verified manifest. No configuration was changed.',PROFILE_COPY_INCOMPLETE:'The selected copy is missing required extension storage evidence.',RECOVERY_PRESERVATION_REQUIRED:'Verify and attach your private profile copy before rebuilding.',REBUILD_REQUIRES_ABSENT_CONFIGURATION:'Surviving configuration needs validated recovery or review; it will not be replaced.',OWNER_CHOICES_REQUIRED:'Choose the new destination, mode and options explicitly.',PREVIOUS_BACKUP_REQUIRES_REVIEW:'The existing recovery folder was kept. Review it before changing the preservation location.',TRANSIENT_API_FAILURE:'Cloudflare could not be reached. Your saved connection and destinations were kept. Try Log in again when the network is available.',OAUTH_IDENTITY_UNVERIFIED:'Cloudflare account identity has not been verified. Use Check account authorization.',PROVIDER_AUTH_POLICY_DENIED:'Cloudflare denied sign-in. Review access for this account, then try Log in again.',OAUTH_CALLBACK_REJECTED:'The sign-in callback did not match the pending request. Start Log in again.',LOGIN_IN_PROGRESS:'A sign-in is already pending. Complete or cancel that provider window.',OAUTH_CANCELLED:'Sign-in cancelled. Your saved data was kept.',REAUTH_REQUIRED:'Cloudflare needs you to sign in again. Saved destinations and setup approval are kept.',TOKEN_EXPIRED:'Cloudflare needs you to sign in again. Saved destinations and setup approval are kept.',ENGINE_NO_RESPONSE:'The local service did not answer. Reopen the Shelf or inspect extension service-worker diagnostics; saved data was not changed.',ENGINE_RECEIVER_MISSING:'Chrome has not started the extension service yet. Try the control again.',ENGINE_RESPONSE_CHANNEL_CLOSED:'Chrome interrupted the local connection. Try the control again; no configuration was replaced.',ENGINE_MESSAGE_SEND_FAILED:'The local extension connection failed. Try the control again.',ENGINE_READ_TIMEOUT:'The local service is taking too long. Other independent controls remain available.',STORAGE_ACCESS_UNAVAILABLE:'Chrome credential storage is unavailable. Reopen the extension after checking browser storage policy; saved data was not replaced.',STORAGE_UNAVAILABLE:'Saved local configuration could not be read. Authentication is independent; do not clear extension storage.',CURRENT_READ_UNAVAILABLE:'Saved local configuration could not be read. Nothing was replaced. Inspect local storage diagnostics.',HTTP_401:'Your session needs to reconnect before this object can be read.',HTTP_403:'This object read was denied. Check the account and object-read permissions.',HTTP_404:'This object no longer exists at this location. Refresh the folder.',HTTP_429:'The provider is busy. Wait and retry the read.',WORKER_DESTINATION_SCOPE_REQUIRED:'The existing Worker is scoped to a different folder. Review bucket access in Remotes. Cloudflare resources are unchanged.',CONFIGURATION_CONFLICT:'Conflicting saved configuration versions require validated recovery. Setup stopped without replacing them.',CONFIGURATION_RECORD_MISSING:'Saved configuration records are missing. Stop setup and use validated recovery; existing data was not overwritten.',CONFIGURATION_CORRUPT:'Saved configuration could not be validated. Stop setup and use validated recovery.',SETUP_APPROVAL_RECORD_MISSING:'Previous setup is recorded, but its approval ledger is missing. Inspect or recover local setup records before approving new work.',WORKER_UPGRADE_APPROVAL_REQUIRED:'Update this existing destination’s Worker to match this Click2Cloud version and enable verified save metadata. Your session, bucket and saved choices are kept.',WORKER_FILE_API_REPAIR_REQUIRED:'Update this existing destination’s Worker to enable file actions. No file action was started.',OAUTH_REGISTERED_SCOPES_REJECTED:'Cloudflare rejected the nine registered permissions. Have the client owner confirm the saved registration; your existing connection and destinations were kept.',WORKER_CREATE_PERMISSION_REQUIRED:'Reauthorize Cloudflare with Workers Admin to create the pending Worker. Existing resources and setup approval were kept.',AUTHORIZATION_DENIED:'This save is not authorized. Check the destination and public HTTPS source.',SOURCE_DENIED:'This source is not eligible public HTTPS.',SOURCE_ADDRESS_DENIED:'The source resolves to a private or special-use network address.',SOURCE_EGRESS_UNAVAILABLE:'The source could not be read through Cloudflare’s HTTPS fetch. Inspect its source-stage diagnostic; no verified save was reported.',SOURCE_PARTIAL_CONTENT:'The source returned only part of the file. No verified save was reported.',SOURCE_STALLED:'The source stopped making progress.',RESOURCE_BUSY:'Remote capacity is busy. No write was attempted; try a fresh click later.',R2_SINGLE_PUT_LIMIT:'This file exceeds the current conditional R2 upload service limit. Safe multipart completion is not verified.',OPERATION_INTERRUPTED:'This remote operation was interrupted. Inspect it before any new save.',SOURCE_UNAVAILABLE:'The remote source could not be read. No verified save was reported.',SIZE_LIMIT:'The source exceeds the supported remote-transfer limit.',BUFFER_LIMIT:'This source needs more buffering than the supported limit.',WRITE_UNCONFIRMED:'The write is uncertain. Inspect the destination before retrying.',RECONCILE_READ_ONLY:'The transfer result is uncertain. Inspect the receipt before retrying.',OPERATION_ALREADY_CLAIMED:'This operation was already submitted. Inspect its receipt; it was not replayed.',VERIFICATION_MISMATCH:'Destination verification did not match. Inspect before retrying.',TRANSPORT_UNAVAILABLE:'The private save connection could not be reached. Check Cloudflare setup/status.',PROVIDER_NOT_IMPLEMENTED:'This provider is not available yet. No file was saved.',REMOTE_SOURCE_REQUIRED:'Cloudflare saves require an eligible public HTTPS source; local file bytes are not uploaded.',REMOTE_EXPLORER_SOURCE_UNAVAILABLE:'This Explorer file has no authorized remote-fetch source. Cloudflare cannot stage it through the browser.',WORKER_SETUP_REQUIRED:'Prepare Cloudflare in Remotes before saving.',AUTH_REQUIRED:'Log in to browse this connection.',OAUTH_CANCELLED_OR_UNAVAILABLE:'Sign-in cancelled or unavailable. Retry when ready.',OAUTH_REDIRECT_SETUP_REQUIRED:'Connection setup required. The registered callback does not match this installation.',AUTHORIZED_WORKER_TRANSPORT_UNAVAILABLE:'Saving needs an authenticated Click2Cloud Worker transport. No bytes were uploaded.',EXTERNAL_RECOVERY_UNAVAILABLE:'Choose and authorize an external backup folder first.',REVISION_CONFLICT:'Configuration changed. Refresh and try again.',SCOPE_UNAUTHORIZED:'This account is not authorized.',PROVIDER_READ_FAILED:'The provider could not list this location. Retry Refresh.'};
 let configurationIssue=null;
 let state,connection={state:'UNKNOWN',accounts:[]},view='remotes',source=null,entries=[],selected=new Set(),history=[],historyAt=-1,cursor='',loading=false,sort={key:'displayName',direction:1},anchor=0,listingEpoch=0;
 let filenameSearch=null,browseNeedsRefresh=false;
@@ -138,7 +139,7 @@ const listingReader=createListingReader(async(t,cursor,signal,fresh)=>{
  if(r.state!=='completed')throw Error(names[r.code]??r.code??'Provider listing unavailable.');
  return r.data;
 },{ttlMs:0,maxPages:0});
-async function api(method,params={}, {quiet=false,readTimeout=0,signal,reconnect=true}={}) {
+async function api(method,params={}, {quiet=false,readTimeout=0,signal,reconnect=true,acceptOutcome=false}={}) {
   signal?.throwIfAborted();
   let result,timer,abort;
   try{
@@ -152,7 +153,7 @@ async function api(method,params={}, {quiet=false,readTimeout=0,signal,reconnect
   signal?.throwIfAborted();
   if(result==null)throw Object.assign(Error('ENGINE_NO_RESPONSE'),{code:'ENGINE_NO_RESPONSE',method,stage:'transport'});
   if(typeof result!=='object'||!['completed','partial','failed','blocked','uncertain','cancelled'].includes(result.state))throw Object.assign(Error('ENGINE_RESPONSE_INVALID'),{code:'ENGINE_RESPONSE_INVALID',method,stage:'transport'});
-  if(result.state!=='completed'&&!(result.state==='partial'&&result.data?.configuration)){const code=result.code??'ENGINE_REQUEST_FAILED';if(reconnect)reconnectAfter(code);const err=Object.assign(Error(names[code]??code),{code,outcome:result.state,method,stage:result.diagnostic?.stage??'api',diagnostic:result.diagnostic});if(!quiet)status(err.message,{attention:true});throw err;}
+  if(result.state!=='completed'&&!(result.state==='partial'&&result.data?.configuration)&&!(acceptOutcome&&result.data)){const code=result.code??'ENGINE_REQUEST_FAILED';if(reconnect)reconnectAfter(code);const err=Object.assign(Error(names[code]??code),{code,outcome:result.state,method,stage:result.diagnostic?.stage??'api',diagnostic:result.diagnostic});if(!quiet)status(err.message,{attention:true});throw err;}
   return result.data;
 }
 const explorerExports=createExplorerExports({api,esc,dialog,closeDialog,onPreferencesChange:hideContext});
@@ -283,13 +284,100 @@ function renderConnection(){
   listen('#verify-login','click',()=>login('#verify-login',{verifyOnly:true}));listen('#login','click',()=>login());
   listen('#cancel-login','click',async()=>{await api('loginCancel');await connections();});listen('#browse','click',()=>show('explorer'));
 }
+const welcomeToTrueRemote=createTrueRemoteWelcome({document,storage:localStorage,
+  prepare:async()=>{
+    const prepared=await api('initializeCloudflare',{resume:true},{quiet:true,acceptOutcome:true});
+    if(prepared.state==='completed')await finishCloudflareSetup(prepared,prepared.target);
+    else {cloudflareState=prepared;renderRemotes();}
+  },onError:error=>status(error.message)});
+let cloudflareLoginInFlight=false;
+const needsDestinationChoice=code=>['INITIAL_BUCKET_PUBLIC','INITIAL_BUCKET_PRIVACY_UNVERIFIED','CHOOSE_DESTINATION',
+  'ACCOUNT_AMBIGUOUS','DESTINATION_UNAVAILABLE','SELECTED_BUCKET_MISSING'].includes(code);
+const needsR2Activation=code=>['NOT_ACTIVATED','R2_CONFIRMED_INACTIVE','R2_MANUAL_ACTION_REQUIRED'].includes(code);
 async function login(selector='#login',params={}) {
   const intent=viewEpoch;
   $(selector)?.setAttribute('disabled','');status('Complete the provider sign-in to connect Cloudflare.');
+  cloudflareLoginInFlight=true;
   const pending=api('loginBegin',params);
-  // Status reflects the pending attempt; it never initiates scans or navigation.
   setTimeout(()=>void connections().catch(()=>{}),250);
-  try{const result=await pending;cloudflareState=result.initialization??null;if(cloudflareState?.state==='completed')await finishCloudflareSetup(cloudflareState,selectedCloudflareTarget());status(result.state==='CONNECTED'?(cloudflareState?.selectedReady?'Prepared and verified · make a new right-click to save.':cloudflareState?'Cloudflare connected · '+(names[cloudflareState.code]??cloudflareState.code)+' · '+(cloudflareState.stage??'cloudflare-initialization'):'Cloudflare connected.'):result.state==='VERIFYING'?'Authorization received; account verification pending.':'Cloudflare sign-in is still in progress.');}catch(error){status(error.message);}finally{await connections();if(view==='remotes'&&intent===viewEpoch)renderRemotes();}
+  try{
+    const result=await pending;
+    cloudflareState=result.initialization??null;
+    if(cloudflareState?.initialDefault&&view==='remotes'&&intent===viewEpoch)welcomeToTrueRemote(cloudflareState.target.accountId);
+    if(cloudflareState?.code==='CLOUDFLARE_READY')await finishCloudflareSetup(cloudflareState,selectedCloudflareTarget());
+    status(result.state==='CONNECTED'?(cloudflareState?.selectedReady?'Ready for right-click saving.':
+      cloudflareState?'Cloudflare connected · '+(names[cloudflareState.code]??cloudflareState.code):'Cloudflare connected.'):
+      result.state==='VERIFYING'?'Authorization received; account verification pending.':'Cloudflare sign-in is still in progress.');
+  }catch(error){status(error.message);}
+  finally{
+    cloudflareLoginInFlight=false;
+    await connections();
+    if(view==='remotes'&&intent===viewEpoch){
+      renderRemotes();
+      if(needsDestinationChoice(cloudflareState?.code))void guidedCloudflareDestination().catch(error=>status(error.message));
+    }
+  }
+}
+async function continueAfterR2Activation(){
+  const accountId=cloudflareState?.accountId??(connection.accounts?.length===1?connection.accounts[0].id:null);
+  if(!accountId)return guidedCloudflareDestination();
+  const result=await api('openCloudflareActivation',{accountId},{quiet:true,acceptOutcome:true});
+  if(result.state==='completed'){
+    await finishCloudflareSetup(result,result.target);
+    if(result.initialDefault)welcomeToTrueRemote(accountId);
+  }else{
+    cloudflareState={...result,accountId};
+    renderRemotes();
+    if(needsDestinationChoice(result.code))await guidedCloudflareDestination();
+  }
+}
+async function guidedCloudflareDestination(){
+  const intent=viewEpoch, selected=connection.accounts??[], configuration=await refreshState();
+  if(intent!==viewEpoch||!selected.length)return;
+  const reason=cloudflareState?.code??shelfRequest?.code;
+  const suggestion=cloudflareState?.accountId??configuration.product.cloudflare.selectedAccountId;
+  dialog('Manage Destinations',`<p>${reason==='INITIAL_BUCKET_PUBLIC'?'The existing redown bucket is publicly readable. Choose it or another bucket for your files.':
+    'Choose where ReDown will save your files.'}</p>
+    ${selected.length>1?`<label>Cloudflare account <select id="guided-account"><option value="">Choose an account</option>${selected.map(item=>
+      `<option value="${esc(item.id)}" ${item.id===suggestion?'selected':''}>${esc(accountLabel(item,selected))}</option>`).join('')}</select></label>`:''}
+    <label>Cloudflare bucket <select id="guided-bucket" disabled></select></label>
+    <p id="guided-visibility" class="muted" role="status"></p>
+    <p class="muted">Save prepares the selected bucket’s Worker and writes a small verification file. Cloudflare usage may incur charges.</p>`,
+    `<div class="dialog-foot">${saveFeedback}<button id="cancel" type="button">Cancel</button><button id="save" class="primary" disabled>Save</button></div>`);
+  const selectAccount=$('#guided-account'), bucket=$('#guided-bucket'), hint=$('#guided-visibility'), save=$('#save');
+  let accountId, choices=[], request=0;
+  function describe(){
+    const choice=choices.find(item=>item.bucketName===bucket.value);
+    save.disabled=!choice;
+    hint.textContent=choice?{public:'Files in this bucket may be publicly readable.',private:'This bucket has no enabled public domains.',
+      unknown:'Public visibility could not be verified. Check Cloudflare before saving private files.'}[choice.visibility]:'';
+  }
+  async function load(){
+    const ticket=++request;
+    accountId=selectAccount?.value??selected[0].id;
+    choices=[];bucket.replaceChildren();bucket.disabled=true;save.disabled=true;
+    if(!accountId){hint.textContent='Choose an account to see its buckets.';return;}
+    hint.textContent='Checking authorized buckets…';
+    try{
+      const options=await api('inspectCloudflare',{destinationAccountId:accountId},{quiet:true});
+      if(ticket!==request||!bucket.isConnected)return;
+      choices=options.destinationChoices??[];
+      choices.sort((a,b)=>Number(b.visibility==='private')-Number(a.visibility==='private')||a.bucketName.localeCompare(b.bucketName));
+      for(const choice of choices)bucket.add(new Option(choice.bucketName+(choice.visibility==='public'?' · Public':choice.visibility==='private'?' · Private':''),choice.bucketName));
+      if(!choices.length){hint.textContent='No accessible buckets found. Activate R2 or choose another account.';return;}
+      bucket.disabled=false;describe();
+      if(!selectAccount||document.activeElement===selectAccount)bucket.focus();
+    }catch(error){if(ticket===request&&hint.isConnected)hint.textContent=error.message;}
+  }
+  selectAccount?.addEventListener('change',load);
+  bucket.addEventListener('change',describe);
+  listen('#cancel','click',closeDialog);
+  const session={base:configuration,changes:[]};
+  bindDestinationSave(session,'simple',()=>[{type:'makeDefault',ensureSimple:true,target:{provider:'cloudflare',accountId,
+    connectionId:'cloudflare:'+accountId,bucketName:bucket.value,prefix:''}}],async result=>{
+    cloudflareState=null;closeDialog();renderRemotes();status(completedDestinationMessage(result));
+  });
+  await load();
 }
 function workerFailureMarkup(d){
  if(d?.context==='r2')return `<p role="alert">Check R2 access in Cloudflare, then log in again.</p><details><summary>R2 Bucket Discovery</summary><p>R2 bucket discovery · HTTP ${esc(d.httpStatus??'not received')} · Cloudflare codes ${esc((d.providerCodes??[]).join(', ')||'not returned')}. ${esc(names[d.code]??'Check R2 access for the selected Cloudflare account, then log in again.')}</p></details>`;
@@ -336,8 +424,14 @@ function workerUpdateMarkup(readiness){
 }
 function ordinarySetupReview(){
  if(connection?.state!=='CONNECTED')return '';
- if(shelfRequest?.target)return cloudflareState?.selectedReady?'':'<button id="review-selected">Review save setup</button>';
+ if(shelfRequest?.target&&!needsDestinationChoice(cloudflareState?.code))return cloudflareState?.selectedReady?'':'<button id="review-selected">Review save setup</button>';
  const code=cloudflareState?.code??cloudflareState?.state??shelfRequest?.code;
+ if(needsDestinationChoice(code))return '<button id="get-started" class="primary">Get Started</button>';
+ if(needsR2Activation(code)){
+  const id=cloudflareState?.accountId??connection.accounts?.[0]?.id;
+  return (id?`<p><a href="https://dash.cloudflare.com/${encodeURIComponent(id)}/r2/overview" target="_blank" rel="noopener">Open Cloudflare R2</a></p>`:'')+
+   '<button id="confirm-r2-active">Check R2 and continue</button>';
+ }
  return ['SETUP_RESUME_REQUIRED','SETUP_APPROVAL_RECORD_MISSING','REPAIR_REQUIRED','WORKER_SETUP_REQUIRED','ACCOUNT_AMBIGUOUS','CHOOSE_DESTINATION','DESTINATION_UNAVAILABLE','NOT_ACTIVATED','R2_CONFIRMED_INACTIVE'].includes(code)
   ?'<button id="review-selected">Review save setup</button>':'';
 }
@@ -356,6 +450,8 @@ function renderRemotes(){
   focusedProvider?.focus({preventScroll:true});
   $('#remotes-connection').append(connectionElement);connectionElement.hidden=false;renderConnection();
   listen('#update-worker','click',()=>authorizeCloudflare(cloudflareState.accountId,cloudflareState.target));listen('#reauthorize-worker','click',()=>login('#reauthorize-worker'));listen('#resume-worker','click',resumeWorkerSetup);listen('#authorize-setup','click',()=>authorizeCloudflare(cloudflareState.accountId,selectedCloudflareTarget()));listen('#prepare-selected','click',resumeWorkerSetup);listen('#review-selected','click',cloudflarePanel);listen('#authorize-selected','click',()=>authorizeCloudflare(selectedCloudflareTarget()?.accountId,selectedCloudflareTarget()));listen('#cloudflare-setup','click',()=>{if(debugMode)return cloudflarePanel();});listen('#remote-history','click',()=>{if(debugMode)return show('history');});applyDebugMode(debugMode);
+  listen('#get-started','click',()=>guidedCloudflareDestination().catch(error=>status(error.message)));
+  listen('#confirm-r2-active','click',()=>continueAfterR2Activation().catch(error=>status(error.message)));
   listen('#open-explorer','click',async()=>{await show('explorer');});
   bindRecovery();
 }
@@ -365,6 +461,11 @@ async function focusShelf({live=false}={}){
   if(live&&view!=='remotes'&&request.opening?.state==='opened')await show('remotes');
   if(view==='remotes'&&request.opening?.state!=='badge-only')basicCards.showRecovery(request.provider);
   return false;
+ }
+ if(request?.provider==='manage-destinations'){
+  if(live&&view!=='remotes'&&request.opening?.state==='opened')await show('remotes');
+  if(view==='remotes'&&connection.state==='CONNECTED')void guidedCloudflareDestination().catch(error=>status(error.message));
+  return true;
  }
  if(request?.provider==='cloudflare'&&request.target){
   try{const readiness=await api('checkCloudflareR2',{accountId:request.target.accountId,target:request.target},{quiet:true}),native=readiness.state==='READY'?await api('inspectNativeACK',{}, {quiet:true}):null;if(shelfRequest!==request)return false;const ready=selectedSetupReady(request.target,readiness,native);cloudflareState={...readiness,target:request.target,accountId:request.target.accountId,selectedReady:ready,code:ready?'CLOUDFLARE_READY':selectedSetupCode(readiness,request.code)};}
@@ -1660,7 +1761,7 @@ async function renderSettings(){
       const section=document.createElement('section');section.className='card';
       section.innerHTML='<h2>Default Location</h2><button id="clear-default">Remove Default Location</button>';
       page.append(section);
-  listen('#clear-default','click',async()=>{if(confirm('Remove the default destination? Cloud files are kept. If all saved destinations are also removed, the next login can initialize redown again.')){await change({type:'clearDefault'});await renderSettings();}});
+  listen('#clear-default','click',async()=>{if(confirm('Remove the default destination? Cloud files are kept. Choose a new default in Manage Destinations when you are ready.')){await change({type:'clearDefault'});await renderSettings();}});
     }
   }
 }
@@ -1745,6 +1846,10 @@ async function downloadEntry(entry){
 
 chrome.runtime.onMessage?.addListener((message,sender)=>{
  if(sender?.id!==chrome.runtime.id)return;
+ if(message?.channel==='cloudflare-initial-destination'){
+  if(cloudflareLoginInFlight&&view==='remotes')welcomeToTrueRemote(message.accountId);
+  return;
+ }
  if(['shelf-history-show','shelf-explorer-search'].includes(message?.channel)){
   const requestedAt=viewEpoch;
   void shelfWindow.then(async id=>{

@@ -56,3 +56,30 @@ test('notification preference uses canonical config API independently of provide
  const api=createEngineApi({current:{read:async()=>structuredClone(state),findRetry:async()=>null,commitProduct:async next=>{state={product:{...next.product,revision:1},configs:next.configs};return {};}},engine:{compile:async()=>({rows:[]}),apply:async()=>({state:'completed'})},getInventory:async()=>({scopes:[]}),recovery:{writeVerified:async()=>({})},authorize:async()=>true});
  const result=await api.invoke({version:'3+1.1',method:'commitConfigChange',params:{expectedRevision:0,idempotencyKey:'preferences',changes:[...Array.from({length:65},()=>({type:'setTheme',theme:'light'})),{type:'setAutoOpenAttention',visible:false}]}},'gui');assert.equal(result.state,'completed',JSON.stringify(result));assert.equal(state.product.autoOpenAttention,false);assert(state.product.providerVisibility.cloudflare);assert.equal(state.product.defaultTarget,null);
 });
+
+test('the browser navigation callback and launch result share the verified OAuth result',async()=>{
+ let tokenStarted,releaseToken,tokenCount=0;
+ const exchanging=new Promise(resolve=>{tokenStarted=resolve;});
+ const waitForToken=new Promise(resolve=>{releaseToken=resolve;});
+ const f=fixture(async url=>{
+  if(url.endsWith('/oauth2/token')){
+   tokenCount++;
+   tokenStarted();
+   await waitForToken;
+   return token();
+  }
+  return Response.json({success:true,result:[{id:'a'}]});
+ });
+ f.chrome.identity.launchWebAuthFlow=async({url})=>{
+  const callback=f.chrome.identity.getRedirectURL()+'?code=one-use&state='+new URL(url).searchParams.get('state');
+  f.listeners[0]({frameId:0,url:callback});
+  await exchanging;
+  return callback;
+ };
+ const login=f.auth.connect();
+ const early=await Promise.race([login,new Promise(resolve=>setTimeout(()=>resolve(null),30))]);
+ releaseToken();
+ assert.equal(early,null,'login must wait for the callback that is exchanging the code');
+ assert.equal((await login).state,'CONNECTED');
+ assert.equal(tokenCount,1);
+});

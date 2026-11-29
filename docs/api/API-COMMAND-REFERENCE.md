@@ -364,7 +364,7 @@ await invoke('initializeCloudflare', {"resume":true});
 
 ### inspectCloudflare
 
-<!-- method-contract {"name":"inspectCloudflare","scope":"inspect","effectful":false,"status":"implemented","input":"ff1b2d8857c8e4a2cd87b566a798c5d1cd937fe8a13363e59a51231b4b328939","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+<!-- method-contract {"name":"inspectCloudflare","scope":"inspect","effectful":false,"status":"implemented","input":"3638e1f7fd546775b8b2607b595418d30adaea4ed6031c39c82c17c59d9f5a71","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
 
 Reads the onboarding summary, selected account and save readiness as observed by the host. Use this to diagnose missing setup authority independently of OAuth success.
 
@@ -372,7 +372,7 @@ Returns onboarding, status, provider limits and source policy. Rendered Chrome e
 
 **Access and status** · `inspect` · registry effectful `false` · implemented.
 
-**Input** · Empty object. A trailing `?` marks an optional field.
+**Input** · `destinationAccountId?` selects an authorized account for guided bucket discovery.
 
 ```js
 await invoke('inspectCloudflare', {});
@@ -416,7 +416,7 @@ await invoke('selectCloudflareAccount', {"accountId":"fixture"});
 
 Checks the selected account’s activation state and returns the supported remediation. R2 activation is a provider-managed interaction.
 
-Returns an activation outcome such as a manual-action requirement. The call requires confirmation and does not guarantee activation.
+If R2 is active and the caller has setup authority, this joins the same initializer as login and reuses existing approval. Otherwise it returns the account state and the applicable provider action.
 
 **Access and status** · `configure` · registry effectful `true` · implemented.
 

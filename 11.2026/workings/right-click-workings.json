@@ -9200,19 +9200,15 @@
     "auditStatus": "SOURCE_VERIFIED",
     "sourceCommit": "fbb0a2514b1ccbe45ed49abecb4b5e541fb7ae09",
     "sourceFiles": {
-      "extension/basic-diagnostics-export.mjs": "6fed1977d469fac859d47b8437015d9c54da3be473f089ad363b18ba63f6e2fe",
-      "extension/shelf-notifications.mjs": "c2b06969909b4489f8fc2f065cb8c6c4441fc0c76ad6c03afc1dd1df1e161197",
-      "extension/icons/dropbox.png": "bcd4086d0ab87a9e7cec659bd4e2cf540eec842ad86c02960345d6cfcca41044",
-      "extension/icons/onedrive.png": "91cc763a5080b0d097378a6e5a3de9dc5275f950562a708bf6945354e9f7b00c",
-      "extension/icons/google-drive.png": "ed05c9e6ac1ccd9356b9684247009913d4d9bb6a77d18282ddc4feef729cdc89",
       "extension/aesthetic.css": "e6351371cf7a0b394e1d5c7a3c652c7c429929bc965a2704dfc48c0bfffa9d34",
-      "extension/app.css": "6ffbfbcd5a605817a0642870729cb009a17c49363f05a624bbbfc3ca7a6c8d4f",
+      "extension/app.css": "833912e29603bd75c0d7aa71bc110613f034cd602cf1402f96fd12d7cb5f335d",
       "extension/app.html": "b7e3da6b1cffb8a6e3de020032fb5bdd303dd10c5464d3695ae9424b50f26388",
-      "extension/app.mjs": "4841db6b0b318e076a936dcaa62f1112851622749b57624b707287d136452fee",
-      "extension/background.mjs": "4680dfe92d9349f58e14ac867bc9adae8a97647d6933c781c2a1f99a8cf5cee0",
+      "extension/app.mjs": "973a5032a145f25bf42e34d8a019e4bba0f66b905d0173990b2935864fc0be48",
+      "extension/background.mjs": "ddf6ac080ea66dd09ce78a0edf9d81d5a32d324cc8c65d9d92e495d3cef02f8d",
+      "extension/basic-diagnostics-export.mjs": "6fed1977d469fac859d47b8437015d9c54da3be473f089ad363b18ba63f6e2fe",
       "extension/basic-provider-cards.mjs": "c291d4d9034fa3bd6bb9f2edfbbdb578fd0d40fe8e45cbcd811567b0a24166ad",
       "extension/cloudflare-labels.mjs": "d8150c3c6da73c9c74acf993c9980795a0d0243039c442377aa5100c47f7f257",
-      "extension/cloudflare-setup-view.mjs": "aa8386ccc6c8cb4e13d34b3598c0d7c301dfaa2f16eb2f83e2c469ee7a8bae71",
+      "extension/cloudflare-setup-view.mjs": "64b567e718e4a19b0857efc6667b9ee1815039e375778bd97b18247c34874790",
       "extension/depth-destinations.css": "e3914876aa3057657aebfead4690ed599f69b835feccf73d6bcf11f19d8aed97",
       "extension/explorer-details-columns.mjs": "b4a0a3a6cf8c7cd73558ca5454bd4deaa34165fd6a8c6a4d0da04329ee81b7b5",
       "extension/explorer-exports.mjs": "a36be11eb4d9cc915f8a7861352715e541a69e0c88ec7ece5f5fe70310403f0e",
@@ -9223,16 +9219,19 @@
       "extension/history-destination-urls.mjs": "c8cab337805a2baafa44c62ce6950b3d5a39da16ac81681cb677bd87e3df397c",
       "extension/history-page.mjs": "fdbcf6c5ce6d3b9f96fec20ae8b7ddcd9e3cf0b360d70d25b35491133e840f5d",
       "extension/icon.png": "6f3f12fed7a5fd2033677fde36f7ba386f1a635c876f33449d544b73643f7740",
+      "extension/icons/dropbox.png": "bcd4086d0ab87a9e7cec659bd4e2cf540eec842ad86c02960345d6cfcca41044",
+      "extension/icons/google-drive.png": "ed05c9e6ac1ccd9356b9684247009913d4d9bb6a77d18282ddc4feef729cdc89",
+      "extension/icons/onedrive.png": "91cc763a5080b0d097378a6e5a3de9dc5275f950562a708bf6945354e9f7b00c",
       "extension/icons/redown-128.png": "4e7e2a436979c76f2122326a906c6047886bf1c4912dc431a9207afb2127997b",
       "extension/icons/redown-16.png": "4cb27e124297d4389aeef27b0b03b6349bb6733f33257fcc60b27dcb69fdd451",
       "extension/icons/redown-32.png": "dcd006e3cbac98a1486e355e98d77377438e1396ea67d2a4ff288b5e4a819598",
       "extension/icons/redown-48.png": "571394fbc0b7be4b1e72b5e25dd94e8d03007cec1932493687205ffd33c50a92",
-      "extension/immersive-view.mjs": "54118740edba65eed8426c492586c8b4282e71ead46394fa73d2cc1d657d5e23",
-      "extension/manifest-panel.mjs": "f07e728e4a26e8945b914bf56f1c26ef8897d59a11e303614eb9c1699c107adf",
       "extension/icons/redown-success-128.png": "234c4c05e19a808d4767a60faec0e444c625348a95c06c5852b2f8a39050753d",
       "extension/icons/redown-success-16.png": "798a02de050164b0a8be5ccf59ae03bada0de9feebc7717935e77851e708231c",
       "extension/icons/redown-success-32.png": "b0c013e341bf7699e07a3e3267b8e4389f450dd102958658403b83dabdcffb5d",
       "extension/icons/redown-success-48.png": "c4f2c6aeae721a6b3323d428d07e6dd91f1d72f22b2810a9772f45fc34ce7f28",
+      "extension/immersive-view.mjs": "54118740edba65eed8426c492586c8b4282e71ead46394fa73d2cc1d657d5e23",
+      "extension/manifest-panel.mjs": "f07e728e4a26e8945b914bf56f1c26ef8897d59a11e303614eb9c1699c107adf",
       "extension/manifest.json": "1fe805157aff3812048008b330b459f636357faf310b7f69730e0871d015a241",
       "extension/mirror.css": "b73a14eacd71cf4d690928aeae813f3d3ae27ff75aecf1aab6a061f61716e907",
       "extension/mirror.html": "6fcd9440e4b07060a03ffaf831adfebb21c264a81a5e94d4d205d6fa9f9db5ce",
@@ -9241,6 +9240,7 @@
       "extension/recorder-panel.mjs": "a55ca4fe9f8e3b740166460899459a374c63e4620bb20231c687345360980eb0",
       "extension/screenshot-background.mjs": "ba061a02df604f19bc5d145c5bb8179611c11f95ee36a182f5ee8c585b247acc",
       "extension/screenshot-page.mjs": "6bdd2ea4fa7a2809046de2e2ee84c1caee6fa8daaa06ba3628d509da57701dad",
+      "extension/shelf-notifications.mjs": "c2b06969909b4489f8fc2f065cb8c6c4441fc0c76ad6c03afc1dd1df1e161197",
       "extension/shortcut-settings.mjs": "04f6f7930d8ae3bbdf61e38e88d2209fed497e2e7e31f5217c5a02631b293b2e",
       "extension/themes/components.css": "1c9846c44d01ea5cf40f9bae6ba5ee91133696dc8c204198a5d9c5fe5f2027df",
       "extension/themes/dungeon-master.css": "f86933e42bfabeae24537e2347b46fff6ca106230954664d23e099b1056d7454",
@@ -9249,27 +9249,27 @@
       "extension/themes/heroine.css": "d87ffb9cf5a1507e234999b4c186ba71e4f9a6e3800d76932d12b1be0dcabda3",
       "extension/themes/kawaii.css": "94cc7714c35063477609e8286f75cfc02fd810dc35675c0be3990bc46f055d8f",
       "extension/themes/oceania.css": "2d3406a5766510109314d85242371fe9590655fb9a547ae9334bddf7ca73325b",
+      "extension/true-remote-welcome.mjs": "78ce6f3dae650d02acb084f6d0fd76034aae514eb6982e26450e9b8bd42e62b0",
       "right2cloud-module/src/cloudflare-r2-writer.mjs": "783c946420cec6cc77dd1d42058c5c1892e17a515ed919e79791c6624c5fb8a2",
       "right2cloud-module/src/cloudflare-worker.mjs": "37911044110cad6b4249e525f608550d51b5c42e6c6acc08193e7c890d263566",
       "right2cloud-module/src/common.mjs": "36c438bf7ad78d3f93d98f86cd65f143d5f285817ba1ed1b38cf863d5028e4e9",
       "right2cloud-module/src/index.mjs": "ee762ad1323b06ad0a91ed766804381578a7c3d254afe75d3a1c72e9e7fc6e82",
       "right2cloud-module/src/provenance.mjs": "ad605964b193fdb5ceb18938200a8a500ab7d54628302151b6e64063d1bf5500",
       "right2cloud-module/src/public-address.mjs": "927b75ba63d0e555eeee045ac2ecb46e104e4a31ee8a47bab97fe620b5d34e51",
-      "right2cloud-module/src/source-fetch.mjs": "184a954c82c70a07fa7e082b72ea05a37b97489efe2d4ecdb9b6e242208c6330",
+      "right2cloud-module/src/source-fetch.mjs": "c3ac3aaee7d538982b83b7fb97a5a56ffd3e84a13d7ae2dc57f22a86f6906520",
       "right2cloud-module/src/verification.mjs": "14d70fa60497b44869d218e0b7eb5c5c7d6a0fcee4f62dcb5fe9e7ee1cf62f7e",
       "src/aesthetic/host.mjs": "4a536f75a9c5aea1b3e5aca942c5c4eaeafff90ca55c6b8d4aa18fe4b63a6768",
       "src/aesthetic/packages.mjs": "93cb34c53d622e2dbe42f833db750c3c092dda60d3e7c16ea9f8a116ed90ec63",
       "src/api/client.mjs": "2bd30643c09bed5bb58d974106addd32ffcde6a9d15919dcb435be6f26788403",
-      "src/api/config.mjs": "67741e4ca8a42073378b5fa56156ef40471c0a6587a667731ebce26c082a303c",
+      "src/api/config.mjs": "206e7bab4b48accc70906458fa3ac4fcfa443cdf96f6e17d22bd0fa79ae9eb95",
       "src/api/explorer-context-menu.mjs": "95c4a0a58757ac43d204b531dd07aa67c99de08c29f4f8e4eb359b21ce7738f5",
       "src/api/gateway.mjs": "c5b2c7a7c8450026e21ed817719f8c703e4eff8ceae8797c6acf4c7292eeca1b",
       "src/api/menu-view.mjs": "0e2fd6ede812b94d280f223fdc2cf08f591f9133b17cdb6d79f0bf448301ceba",
       "src/api/permissions.mjs": "46937906b8c1587f771e14b759a0aa152acd274cbf45962a0e26347dfaad759c",
-      "src/api/service.mjs": "0623b8c8342543f0b29781d162e81024d1f57aef01d734f6e717bbaa60d0f160",
+      "src/api/service.mjs": "f46b032fb3a714cbd5a7d06dac05239c316d1295771027ccbd5fb0227670288f",
       "src/api/shortcuts.mjs": "e294d5fabcd88fbd8090506cf5617de0d9bd6685d4566619feb1c54ef34f7db7",
       "src/api/whole-cloud.mjs": "9e74238b00704b2e7978c3af7786752ce29729015d706230e930701ab472c5d7",
-      "src/auth/cloudflare-oauth.mjs": "92e44670b1a591c5ebe75e61476fb3a53badd1555260f7db1b6bee3521ef85f8",
-      "src/basic/save-protocol.mjs": "c8e606dbcbef5462a786b4dbedd5d9d8d69674cda8083ab9f6face5862e5587a",
+      "src/auth/cloudflare-oauth.mjs": "423cce3c12f424294c36d933537419b44a876e229e6f47fea2041468ac6c8e26",
       "src/basic/config.js": "11e72ea53d8f266ad7450eb299aec69e14d32366545dad5a050c0c8fab251640",
       "src/basic/host.mjs": "19d96974795b6eebe14cc9f7ec4b9872de100f5f69d5e29579bee1a6695ee363",
       "src/basic/lib/api.js": "2a83fd701f68292ea770ffbe1da8ca0cb010a51d3b220956174c179466f99356",
@@ -9281,6 +9281,7 @@
       "src/basic/lib/store.js": "a1ac5734f6484de9cc2fcee8720bebf29ed3a2497a47b6e26a57ec8b7cd8ece8",
       "src/basic/lib/zip.js": "98be5eef6e07f99357cf28d1966aa299b9a00f6bdbeafff0ab677ecb4059dac9",
       "src/basic/providers/index.js": "fac68775a2170e22a7ad9c65678512f4a7197abc4e65b80e3a0575b2dd4543d2",
+      "src/basic/save-protocol.mjs": "c8e606dbcbef5462a786b4dbedd5d9d8d69674cda8083ab9f6face5862e5587a",
       "src/basic/vendor/fflate.js": "8cc1f687e0159e977addb6b85e274dbd11e622cf151f4fcb7b85d49622ea43e7",
       "src/build-info.mjs": "05f1ef0012afe352e69ec15097413bf49e655b12df21c59f19208c3532749f9f",
       "src/chrome/command-bindings.mjs": "aa19442d7508b30e27c3363ca0affaefbf6890e99192fcdcc114736d87f7dfa5",
@@ -9289,16 +9290,16 @@
       "src/chrome/debug-preference.mjs": "06a0137bdb32692495182a25580188e6bb3fe8d2c025b9eaf542c9acc5bf3990",
       "src/chrome/mirror.mjs": "39718d94a1ef8c7e8571ab1a8c1c1c94b0a8792dd7f8d1bc74fe39c0c02aad4d",
       "src/chrome/provider-panel.mjs": "f8dee4664dc9eda087802fbb7d0f8e5e0eccda228fe410461a31bc32a97c8d1a",
-      "src/chrome/registrar.mjs": "5439ead09e28f0f90774eddc00400eb16feb8a1741d59dae017a5dfc37885317",
+      "src/chrome/registrar.mjs": "dde09e3235343b58efeb0e0023781d08124d63d3806cc9693740e4b6c002a682",
       "src/chrome/screenshot-menu.mjs": "a0a7a5b749721def90387ddc52ef6cbd3f2e30fa9cf41a98cc6eb4048026ee21",
       "src/chrome/trusted-sender.mjs": "77f25fc9f459abd3f55a37200436c02a32a3c1bda214d5e3a4b0f1d974b9ec32",
       "src/chrome/visible-tab-screenshot.mjs": "e991f22723f02fd367e5669d33cc50e742c2dde2c155675872e45750a20c1ecb",
-      "src/cloudflare/deployment.mjs": "c29bfc8bab9e1f0e3c5cde7d82deafc7f7deb86b0519b6fe771a79f81260c942",
+      "src/cloudflare/deployment.mjs": "3563664420fc00db836ce7b5f240bb2d3dddff5fb827f45516652fff41b77857",
       "src/cloudflare/file-transport.mjs": "69922c6f6ea8098ab9cfa6dcd03326fe774d2cfb3d37c463f55de98ea588c1e6",
       "src/cloudflare/files.mjs": "c4ae42b72be96a04c89f6c7d57cfb17e28a19fd8347b2d92ceefc6ce040122b2",
       "src/cloudflare/inventory.mjs": "6c503961e9e7738d1c96eb45eacb94d0c62060bc941d74f524eea458fce9c151",
       "src/cloudflare/manifest-locations.mjs": "0ebd97a59c23a4dac5ace564d9a136d35f242ed65ab533cf083be0f6a86f1c88",
-      "src/cloudflare/onboarding.mjs": "7da25105e8e49579d84ef608678b6ac92c69a784ac02949b5253b7baf7f700c3",
+      "src/cloudflare/onboarding.mjs": "5ef06bfda198efb8e335549c3665678788a2dd3d95a40732eeada198930b9933",
       "src/cloudflare/public-address.mjs": "f0d153e901707c88997e486d5f5c5caaeb10f22b33e62cd61234a3fdf069eb20",
       "src/cloudflare/public-egress.mjs": "f94ceab1436917373906b825f6970a7a808b5bba97ce4d255bd5dafa029ec68c",
       "src/cloudflare/r2-public-domains.mjs": "d774e02b55cf0e65e7d749bb0222d1f6490b44e434308fb9be5dba0d7f10dcec",
@@ -9306,18 +9307,18 @@
       "src/cloudflare/screenshot-direct-upload.mjs": "19c477f270be1b1b1de2afbfbc4b5113044f00ccc177611596dab929545a5ddd",
       "src/cloudflare/screenshot-wire.mjs": "0026483e1eec5b72daecdff5f8d28c08ffa16806ad4a56e64085f6816e1d90d0",
       "src/cloudflare/screenshot-worker.mjs": "f1ab47d33036675eb1c878aa9ee297c11ec93fd0812b1f0628df3c71310e57f3",
-      "src/cloudflare/transport.mjs": "4800b66179821ff52ffa44b9eb983c76f87bbc56e3abaf28f74578d5735caebf",
+      "src/cloudflare/transport.mjs": "e10986e54727a7db65940403dd30bd1d63e89dc44e66a1a68c8751edd9dd7ba8",
       "src/cloudflare/wire.mjs": "12a5a32d2846d215d97dc33d1ab1e88929f527c1a2d3d73de80ced903d128dd0",
       "src/cloudflare/worker.mjs": "5a1ea1ea1bad2f79845a6f80d83b4d2ffc7f5a3b4fd1e7e460df75e13d0fc57d",
       "src/cloudflare/writer-registry.mjs": "140cac665a60a952dbb730a88c3f31a0f0067b727be91adc1a307a98b077c401",
       "src/core/action-resolver.mjs": "c4b4710bec835196ddfb4c7079cf682b775a01b83e8dc1b19d47a4a6ce2acbfa",
       "src/core/boundary-observation.mjs": "9d064e09b515f687c3d8bddeea1e919b7b17973c324516859e8ec495df075c0d",
       "src/core/composite-menu.mjs": "d7ef5963f9fd4474ae7c03c3f3c5a4b9b7e393bcaf6a2b44d3f7a54e80bfb3e0",
-      "src/core/engine.mjs": "fb688dcf9d9b1c1e3e8ea1336eb469ce81b0626fcc02742deb4552dae8448c6a",
+      "src/core/engine.mjs": "096a0c7e86209e1f334e5a94537522cddd3f912ab1be16aed466fc1482bbb589",
       "src/core/menu-compiler.mjs": "a20da101804200abaa25577c5113770e57aa7359d4618ed4170b2a2015a876b2",
       "src/core/menu-identity.mjs": "e5ebf6059cfc57b373c33a2eb84a6b3d6f482b3152bfe2bccbaf999fc497143d",
       "src/core/menu-provenance.mjs": "1b0044640d068729d5d260ac3be558dcedae5c5e4322c0039726ead80eb3c987",
-      "src/core/menu-spec.mjs": "e61ef4a8152df2f7da88633c06ec8abf240aa030ed1a7007a740ee2670dc4d7d",
+      "src/core/menu-spec.mjs": "60a0882c0c67b16e470534f2b86acc437c5581b87a8c7c1228ce89ff76f90bbc",
       "src/core/save-dispatcher.mjs": "2542bf157025975f5e469128bd09e071d3ce6b8794beb476e3cbc5e57351d429",
       "src/core/source-capture.mjs": "249c21765f5eb2d9b74c04f49984f5dcd230e537e533e907eb7b55615ce57ff6",
       "src/dashboard/controls.mjs": "7d723ebacf860bfa8e05edf6afcfc643108f19fa2ff545ac80ef62e0c12c48aa",
@@ -9364,8 +9365,8 @@
       "src/manifest/schema.mjs": "cba93d4eb18b8ea9a7e5cdf08b7e84b742f897ffd567e5338c2de6cb2ad173af",
       "src/manifest/service.mjs": "794c990f587a9c1189dd439f19fd4ca63bf022fe7d93ad60f101fed5a9b36ece",
       "src/modes/depth/index.mjs": "fe368fed7b0d97af61770ee967ae93074614f57afc6f503e1b8c28a2718fe195",
-      "src/modes/depth/native-click.mjs": "a3a7d48ec218247394cc5552c647f124119ee16fac91d753107de5301b6ec892",
-      "src/modes/nested/index.mjs": "c14c5460d85d981d32d2f1dfacdaf958e601ed99b000f30fd245db8c9314c4ad",
+      "src/modes/depth/native-click.mjs": "075707804bd5bac465c0f6dabe286d2cf7294169f4b532c5409faf48136492b6",
+      "src/modes/nested/index.mjs": "3cdda1eccd6fccc15d971b2a25ab44534ddc34687111723345878648f2dbd77b",
       "src/modes/simple/index.mjs": "bb545006f78605134494fe9914d3e4da71c0e0e81658503217fe98f0b7a611e5",
       "src/persistence/backup.mjs": "4859e595415478098fd097bd22a7622e80ec4715926ddd528cc829f6aaf9bbcf",
       "src/persistence/current-store.mjs": "b538df6a7498504a51b154b4c79481811539a53202e3efb4a83a6dc677cad8cf",
@@ -9424,11 +9425,13 @@
         "sourceRefs": [
           {
             "path": "extension/background.mjs",
-            "symbol": "function scheduleNative"
+            "symbol": "function scheduleNative",
+            "line": 534
           },
           {
             "path": "src/chrome/registrar.mjs",
-            "symbol": "async function upsert"
+            "symbol": "async function upsert",
+            "line": 87
           }
         ],
         "verification": {
@@ -9461,7 +9464,7 @@
           {
             "path": "extension/background.mjs",
             "symbol": "dispatch:async",
-            "line": 110
+            "line": 372
           }
         ],
         "verification": {
@@ -9493,7 +9496,7 @@
           {
             "path": "extension/background.mjs",
             "symbol": "chrome.action.onClicked",
-            "line": 167
+            "line": 515
           }
         ],
         "verification": {
@@ -9590,7 +9593,7 @@
           {
             "path": "src/api/service.mjs",
             "symbol": "async function invoke",
-            "line": 134
+            "line": 332
           }
         ],
         "verification": {
@@ -9624,7 +9627,7 @@
           {
             "path": "src/core/menu-spec.mjs",
             "symbol": "const promoted=",
-            "line": 123
+            "line": 126
           }
         ],
         "verification": {
@@ -9658,7 +9661,7 @@
           {
             "path": "src/core/menu-spec.mjs",
             "symbol": "if(active.length===1&&!hierarchy)",
-            "line": 135
+            "line": 145
           }
         ],
         "verification": {
@@ -9692,7 +9695,7 @@
           {
             "path": "src/core/menu-spec.mjs",
             "symbol": "const parent=add({id,label,origin,placement:'provider:cloudflare'})",
-            "line": 137
+            "line": 147
           }
         ],
         "verification": {
@@ -9726,7 +9729,7 @@
           {
             "path": "src/core/menu-spec.mjs",
             "symbol": "providerVisibility",
-            "line": 76
+            "line": 78
           }
         ],
         "verification": {
@@ -9760,7 +9763,7 @@
           {
             "path": "src/core/menu-spec.mjs",
             "symbol": "const defaultAssigned=",
-            "line": 114
+            "line": 117
           }
         ],
         "verification": {
@@ -9828,7 +9831,7 @@
           {
             "path": "src/core/menu-spec.mjs",
             "symbol": "const candidates=",
-            "line": 112
+            "line": 115
           }
         ],
         "verification": {
@@ -9862,7 +9865,7 @@
           {
             "path": "src/core/menu-spec.mjs",
             "symbol": "const root=",
-            "line": 160
+            "line": 181
           }
         ],
         "verification": {
@@ -9954,14 +9957,14 @@
         "preconditions": "Explicit Log in",
         "trigger": "auth",
         "guard": "Exact registered redirect/scopes, PKCE, persisted unexpired attempt and same-owner connecting guard; explicit user gesture",
-        "actual": "Normal explicit Login authenticates first independently of CURRENT, then validates durable state and existing provisioning/account authority, authorizes/reuses setup through canonical initialization, verifies readiness and native ACK. OAuth stays CONNECTED if setup is blocked; initialization has a separate operation ID/stage. verifyOnly/status/startup do not provision.",
+        "actual": "Interactive Login verifies OAuth first, then uses the authorized account and existing setup ledger to prepare saving. The account remains connected when setup needs attention.",
         "apiMethods": [
           "loginBegin"
         ],
         "identity": "symbolic SELECTED_PROVIDER / AUTHORIZED_CONNECTION / SELECTED_ACCOUNT / CHOSEN_BUCKET / EXACT_PREFIX; never inferred from website context",
         "nextState": "CONNECTED plus separately completed/blocked/partial initialization; never claim READY without native ACK and verified R2 readiness.",
-        "uiEffect": "Remotes Login disclosure includes optional billable setup; no second setup approval for normal Login. Direct Sign out remains usable without Settings.",
-        "externalResourceEffect": "After verified OAuth and authorization: create/reuse redown only for truly empty durable configuration; reuse/prepare Worker; retained readback probe. No provisioning from passive boot/status.",
+        "uiEffect": "First login shows Welcome to True Remote once the default is committed. X, Skip and Start Saving join login’s initializer.",
+        "externalResourceEffect": "Fresh authorized setup creates or reuses the private redown bucket and verifies a Worker write. Startup resumes only retained approved work after transient failures.",
         "persistence": "Session PKCE attempt; tokens local trusted storage",
         "errors": [
           "LOGIN_IN_PROGRESS",
@@ -9973,17 +9976,17 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function connect",
-            "line": 70
+            "line": 81
           },
           {
             "path": "src/api/service.mjs",
-            "symbol": "if(method==='loginBegin'&&!params.verifyOnly",
-            "line": 215
+            "symbol": "if(method==='loginBegin'&&data?.state==='CONNECTED')",
+            "line": 454
           },
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function initializeAccount",
-            "line": 54
+            "line": 87
           }
         ],
         "verification": {
@@ -9991,7 +9994,7 @@
           "status": "LOCAL_PASS_LIVE_BLOCKED",
           "testFile": "tests/nine-scopes-parity.test.mjs",
           "integration": "tests/cloudflare-integration.test.mjs",
-          "browser": "scripts/test-product-browser.mjs"
+          "browser": "scripts/test-boot-login-browser.mjs"
         },
         "contractViolation": null,
         "currentOwnerOverride": "0.3.16 explicit Login runs canonical authorized save preparation AFTER successful OAuth; result.initialization separately reports failure, preserves saved destinations and established-loss fence; no passive provisioning."
@@ -10017,8 +10020,8 @@
         "sourceRefs": [
           {
             "path": "src/auth/cloudflare-oauth.mjs",
-            "symbol": "async function completeCallback",
-            "line": 56
+            "symbol": "function completeCallback",
+            "line": 60
           }
         ],
         "verification": {
@@ -10052,7 +10055,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "chrome.webNavigation",
-            "line": 106
+            "line": 130
           }
         ],
         "verification": {
@@ -10087,7 +10090,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function verifyIdentity",
-            "line": 47
+            "line": 49
           }
         ],
         "verification": {
@@ -10122,7 +10125,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function status",
-            "line": 102
+            "line": 126
           }
         ],
         "verification": {
@@ -10156,7 +10159,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function access",
-            "line": 80
+            "line": 91
           }
         ],
         "verification": {
@@ -10188,7 +10191,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function token",
-            "line": 41
+            "line": 43
           }
         ],
         "verification": {
@@ -10220,7 +10223,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function request",
-            "line": 90
+            "line": 101
           }
         ],
         "verification": {
@@ -10283,7 +10286,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function cancel",
-            "line": 101
+            "line": 125
           }
         ],
         "verification": {
@@ -10348,7 +10351,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "const diagnostic=",
-            "line": 23
+            "line": 52
           }
         ],
         "verification": {
@@ -10383,7 +10386,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async activation",
-            "line": 166
+            "line": 468
           }
         ],
         "verification": {
@@ -10417,7 +10420,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function r2",
-            "line": 19
+            "line": 48
           }
         ],
         "verification": {
@@ -10450,7 +10453,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function checkFresh",
-            "line": 31
+            "line": 60
           }
         ],
         "verification": {
@@ -10483,7 +10486,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function initializeAccount",
-            "line": 54
+            "line": 87
           }
         ],
         "verification": {
@@ -10510,7 +10513,7 @@
         ],
         "identity": "symbolic SELECTED_PROVIDER / AUTHORIZED_CONNECTION / SELECTED_ACCOUNT / CHOSEN_BUCKET / EXACT_PREFIX; never inferred from website context",
         "nextState": "Saved configuration and consent remain authoritative. Destination commit refreshes only exact new target readiness and waits for canonical Chrome ACK. Existing same-bucket verified write plus a current exact scoped Worker capability can serve new folders, without reprovisioning. Genuine scope/build/permission blockers remain in Shelf.",
-        "uiEffect": "On intended login/initialization with no saved target/default, exact existing redown root is reused untouched; ordinary Simple registration and Default are committed after verified probe.",
+        "uiEffect": "An authorized existing private redown root is persisted before the welcome. Public or unverified visibility opens a guided bucket choice. A retained verified Worker is reused.",
         "externalResourceEffect": "Necessary approved Worker/DO/probe only",
         "persistence": "Staged setup operation and CURRENT revision",
         "errors": [],
@@ -10519,12 +10522,12 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "const exists=",
-            "line": 104
+            "line": 144
           },
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function initializeAccount",
-            "line": 54
+            "line": 87
           }
         ],
         "verification": {
@@ -10541,24 +10544,24 @@
         "preconditions": "Approved first setup; confirmed active and redown absent",
         "trigger": "setup",
         "guard": "Explicit provision approval and exact CURRENT/session/target guards",
-        "actual": "Only globally empty valid durable configuration with no Default, authorized account, active R2 and saved/new explicit account approval may initialize redown on next user login. Passive status/deletion/restart never creates resources. Recheck global saved state during setup; concurrent foreign-account assignments abort fallback.",
+        "actual": "An empty, valid configuration without an intentional removal may receive an automatic redown root after authorized discovery. Existing assignments and custom defaults are preserved.",
         "apiMethods": [
           "approveCloudflareSetup",
           "repairCloudflareDestination",
           "inspectCloudflareSetup"
         ],
         "identity": "symbolic SELECTED_PROVIDER / AUTHORIZED_CONNECTION / SELECTED_ACCOUNT / CHOSEN_BUCKET / EXACT_PREFIX; never inferred from website context",
-        "nextState": "Only globally empty valid durable configuration with no Default, authorized account, active R2 and saved/new explicit account approval may initialize redown on next user login. Passive status/deletion/restart never creates resources. Recheck global saved state during setup; concurrent foreign-account assignments abort fallback.",
+        "nextState": "Commit the exact private bucket root, retain pending setup until the Worker readback is verified, then apply the native menu.",
         "uiEffect": "Only an approved demonstrably-active selected account with required grants and empty configuration creates redown once. Dispatch ledger + read-only rediscovery handles lost create responses.",
         "externalResourceEffect": "Bucket create plus necessary approved Worker/DO/probe",
         "persistence": "Staged setup operation and CURRENT revision",
         "errors": [],
-        "retry": "No blind write replay. Explicit inspection after uncertainty. See specific source guard.",
+        "retry": "Bounded browser alarms resume a stored, authorized setup. Uncertain writes are inspected by original identity.",
         "sourceRefs": [
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "bucket-create-dispatched",
-            "line": 121
+            "line": 145
           }
         ],
         "verification": {
@@ -10591,7 +10594,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function setupLocked",
-            "line": 85
+            "line": 124
           }
         ],
         "verification": {
@@ -10628,17 +10631,17 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "const recovered=",
-            "line": 117
+            "line": 170
           },
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "const setupApproved=",
-            "line": 13
+            "line": 28
           },
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function checkFresh",
-            "line": 31
+            "line": 60
           }
         ],
         "verification": {
@@ -10671,7 +10674,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "await provisioner.markVerified",
-            "line": 141
+            "line": 226
           }
         ],
         "verification": {
@@ -10704,7 +10707,7 @@
           {
             "path": "src/cloudflare/deployment.mjs",
             "symbol": "async prepare",
-            "line": 33
+            "line": 80
           }
         ],
         "verification": {
@@ -10753,7 +10756,7 @@
         "preconditions": "Ready exact-target native/API save",
         "trigger": "save",
         "guard": "Current session, actor account, ACK generation and target binding",
-        "actual": "Engine owns ready native resolution. Scoped Worker preparation is read locally; live bucket authority is rechecked before dispatch and after independent R2 HEAD proof. Read-only polls are operation-local, and History progress does not gate the remote write.",
+        "actual": "The shared dispatcher retains the selected source and target while an approved unready Worker is prepared. Current OAuth and exact native acknowledgement fence publication. An independently acknowledged Cloudflare route can save while another provider has a failed callback.",
         "apiMethods": [
           "dispatchSave",
           "invokeProviderAction"
@@ -10769,17 +10772,17 @@
           {
             "path": "src/core/engine.mjs",
             "symbol": "const selectedRemote=",
-            "line": 96
+            "line": 99
           },
           {
             "path": "src/cloudflare/transport.mjs",
             "symbol": "async save({target",
-            "line": 64
+            "line": 162
           },
           {
             "path": "src/chrome/registrar.mjs",
             "symbol": "if(dispatchOwnsAuthorization)",
-            "line": 197
+            "line": 301
           }
         ],
         "verification": {
@@ -10811,7 +10814,7 @@
           {
             "path": "right2cloud-module/src/source-fetch.mjs",
             "symbol": "sourceFromClick",
-            "line": 25
+            "line": 37
           }
         ],
         "verification": {
@@ -10845,7 +10848,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function invoke",
-            "line": 151
+            "line": 453
           }
         ],
         "verification": {
@@ -11061,7 +11064,7 @@
           {
             "path": "src/cloudflare/transport.mjs",
             "symbol": "verifyObject:",
-            "line": 46
+            "line": 224
           }
         ],
         "verification": {
@@ -11127,7 +11130,7 @@
           {
             "path": "extension/app.mjs",
             "symbol": "async function remoteHistory",
-            "line": 441
+            "line": 1819
           }
         ],
         "verification": {
@@ -11164,17 +11167,17 @@
           {
             "path": "extension/app.mjs",
             "symbol": "async function loadListing",
-            "line": 204
+            "line": 737
           },
           {
             "path": "src/api/service.mjs",
             "symbol": "method==='enterExplorer'",
-            "line": 178
+            "line": 419
           },
           {
             "path": "extension/app.mjs",
             "symbol": "async function enterExplorer",
-            "line": 29
+            "line": 114
           },
           {
             "path": "src/explorer/image-preview.mjs",
@@ -11262,7 +11265,7 @@
           {
             "path": "extension/app.mjs",
             "symbol": "function selectRow",
-            "line": 242
+            "line": 934
           }
         ],
         "verification": {
@@ -11354,7 +11357,7 @@
           {
             "path": "extension/app.mjs",
             "symbol": "async function openEntry",
-            "line": 275
+            "line": 984
           },
           {
             "path": "src/explorer/r2-adapter.mjs",
@@ -11369,7 +11372,7 @@
           {
             "path": "extension/app.mjs",
             "symbol": "async function downloadEntry",
-            "line": 454
+            "line": 1834
           }
         ],
         "verification": {
@@ -11432,7 +11435,7 @@
           {
             "path": "extension/background.mjs",
             "symbol": "const fileApi=",
-            "line": 66
+            "line": 189
           }
         ],
         "verification": {
@@ -11464,7 +11467,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "provider!=='cloudflare'",
-            "line": 37
+            "line": 66
           }
         ],
         "verification": {
@@ -11530,7 +11533,7 @@
           {
             "path": "extension/app.mjs",
             "symbol": "stageBackupRoot",
-            "line": 65
+            "line": 185
           }
         ],
         "verification": {
@@ -11560,7 +11563,7 @@
           {
             "path": "extension/background.mjs",
             "symbol": "const debugApi=",
-            "line": 150
+            "line": 462
           }
         ],
         "verification": {
@@ -11600,7 +11603,7 @@
           {
             "path": "extension/background.mjs",
             "symbol": "chrome.runtime.onMessage.addListener",
-            "line": 152
+            "line": 464
           },
           {
             "path": "src/chrome/trusted-sender.mjs",
@@ -11648,7 +11651,7 @@
           {
             "path": "extension/app.mjs",
             "symbol": "async function api",
-            "line": 41
+            "line": 142
           }
         ],
         "verification": {
@@ -11691,7 +11694,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function initializeAccount",
-            "line": 54
+            "line": 87
           }
         ],
         "verification": {
@@ -11731,7 +11734,7 @@
           {
             "path": "extension/background.mjs",
             "symbol": "const readinessTargets=",
-            "line": 97
+            "line": 265
           }
         ],
         "verification": {
@@ -11772,12 +11775,12 @@
           {
             "path": "src/cloudflare/deployment.mjs",
             "symbol": "export function safeWorkerDiagnostic",
-            "line": 13
+            "line": 14
           },
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "worker-preparation-blocked",
-            "line": 124
+            "line": 192
           }
         ],
         "verification": {
@@ -11820,12 +11823,12 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "failure.sessionScopes.length>0",
-            "line": 74
+            "line": 113
           },
           {
             "path": "extension/app.mjs",
             "symbol": "function renderRemotes",
-            "line": 132
+            "line": 440
           }
         ],
         "verification": {
@@ -11861,12 +11864,12 @@
           {
             "path": "right2cloud-module/src/source-fetch.mjs",
             "symbol": "export function sourceMetadata",
-            "line": 32
+            "line": 44
           },
           {
             "path": "extension/app.mjs",
             "symbol": "Original source",
-            "line": 443
+            "line": 1822
           }
         ],
         "verification": {
@@ -11909,7 +11912,7 @@
           {
             "path": "src/api/service.mjs",
             "symbol": "method==='fileAction'",
-            "line": 421
+            "line": 489
           },
           {
             "path": "src/cloudflare/files.mjs",
@@ -11972,7 +11975,7 @@
           {
             "path": "src/chrome/registrar.mjs",
             "symbol": "await beforeApply(spec)",
-            "line": 115
+            "line": 148
           }
         ],
         "verification": {
@@ -12008,7 +12011,7 @@
           {
             "path": "extension/background.mjs",
             "symbol": "readEstablishment:",
-            "line": 34
+            "line": 52
           }
         ],
         "verification": {
@@ -12026,7 +12029,7 @@
           {
             "path": "src/api/service.mjs",
             "symbol": "async function restorePreview",
-            "line": 82
+            "line": 265
           }
         ],
         "verification": {
@@ -12044,7 +12047,7 @@
           {
             "path": "extension/app.mjs",
             "symbol": "function recoveryCard",
-            "line": 50
+            "line": 170
           }
         ],
         "verification": {
@@ -12113,7 +12116,7 @@
           {
             "path": "src/api/service.mjs",
             "symbol": "async function rebuildPreview",
-            "line": 107
+            "line": 290
           }
         ],
         "verification": {
@@ -12145,7 +12148,7 @@
         "preconditions": "Configured exact Cloudflare Depth bucket/descendant, validated CURRENT, current native ACK, live account grants",
         "trigger": "Native Depth preflight or trusted selected-destination preparation",
         "guard": "Original target and covering configured scope; durable prior approval or explicit confirmed setup; remote owned binding inspection; no scope widening",
-        "actual": "Missing plan creates and persists one real Worker plan at digest(accountId,bucketName); pending creation and probe resume idempotently. Fresh scoped capability and verified R2 probe precede native regeneration. Stale code and signing renewal require explicit approval. The original source is never retained or replayed; a fresh click uses the common saver.",
+        "actual": "An acknowledged Depth route enters the common dispatcher, which prepares only the configured target with live authority. The original gesture continues once readback verifies the Worker.",
         "apiMethods": [
           "recoverCloudflareDestination",
           "checkCloudflareR2",
@@ -12154,7 +12157,7 @@
           "dispatchSave"
         ],
         "identity": "Exact selected account/connection/bucket/prefix; Default and other-mode buckets are never recovery fallbacks",
-        "nextState": "Prepared only after current transport proof and exact actionable native ACK; original click remains not saved / FRESH_CLICK_REQUIRED",
+        "nextState": "The unchanged, acknowledged route completes the original save with one verified publication. Recovery stops if the route or authorization changed.",
         "uiEffect": "Exact target preparation card, one informed authorization where needed, bounded permission/scope/uncertainty reasons; no unconditional ready text",
         "externalResourceEffect": "Only approved selected-bucket Worker/DO deployment or owned repair and small retained readiness object; actual source save requires a fresh gesture",
         "persistence": "Per-bucket remoteTransport digest registry and destination-recovery private setup ledger; no saved destination/Default/Quick changes",
@@ -12171,24 +12174,29 @@
         "retry": "Read-only inspect by original probe identity after uncertainty; no source replay, no duplicate confirmed ready deployment",
         "sourceRefs": [
           {
-            "path": "src/modes/depth/native-click.mjs",
-            "symbol": "if(recover)"
+            "path": "src/cloudflare/onboarding.mjs",
+            "symbol": "async function ensureSaveReady",
+            "line": 440
           },
           {
             "path": "src/cloudflare/onboarding.mjs",
-            "symbol": "async function recoverDestinationLocked"
+            "symbol": "async function recoverDestinationLocked",
+            "line": 243
           },
           {
             "path": "src/cloudflare/deployment.mjs",
-            "symbol": "renewSigning=false"
+            "symbol": "renewSigning=false",
+            "line": 80
           },
           {
             "path": "src/api/service.mjs",
-            "symbol": "if(method==='recoverCloudflareDestination')"
+            "symbol": "if(method==='recoverCloudflareDestination')",
+            "line": 379
           },
           {
             "path": "extension/cloudflare-setup-view.mjs",
-            "symbol": "export function selectedSetupReady"
+            "symbol": "export function selectedSetupReady",
+            "line": 7
           }
         ],
         "verification": {
@@ -12266,7 +12274,8 @@
         "sourceRefs": [
           {
             "path": "src/chrome/registrar.mjs",
-            "symbol": "stage:'native.identity'"
+            "symbol": "stage:'native.identity'",
+            "line": 280
           },
           {
             "path": "src/recorder/provider-observation.mjs",
@@ -12334,15 +12343,18 @@
         "sourceRefs": [
           {
             "path": "src/modes/nested/index.mjs",
-            "symbol": "structuralAncestor:true"
+            "symbol": "structuralAncestor:true",
+            "line": 55
           },
           {
             "path": "src/core/menu-spec.mjs",
-            "symbol": "retainedAncestors"
+            "symbol": "retainedAncestors",
+            "line": 127
           },
           {
             "path": "extension/background.mjs",
-            "symbol": "const narrowTargets="
+            "symbol": "const narrowTargets=",
+            "line": 259
           },
           {
             "path": "src/core/menu-provenance.mjs",
@@ -12357,15 +12369,17 @@
       },
       {
         "id": "DEPTH_GESTURE_CAPABILITY_REUSE",
-        "actual": "One Depth gesture may reuse a privately held exact ready observation for at most 10s, with fresh session/account/plan/verified proof/prefix/revocation checks. Expiration requires status; changed bindings deny. No uncertain-write replay.",
+        "actual": "Depth observes the shared save dispatcher. Its Worker preparation and exact target authorization follow the same path as Simple and Narrow.",
         "sourceRefs": [
           {
             "path": "src/cloudflare/transport.mjs",
-            "symbol": "async authorizeReady"
+            "symbol": "async authorizeReady",
+            "line": 149
           },
           {
             "path": "src/modes/depth/native-click.mjs",
-            "symbol": "const authorizeClick="
+            "symbol": "result=await run(authorize)",
+            "line": 20
           }
         ],
         "verification": {
@@ -12455,22 +12469,22 @@
           {
             "path": "src/api/service.mjs",
             "symbol": "function saveTargets",
-            "line": 127
+            "line": 218
           },
           {
             "path": "src/api/service.mjs",
             "symbol": "async function prepareSelected",
-            "line": 163
+            "line": 254
           },
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function recoverDestinationLocked",
-            "line": 168
+            "line": 243
           },
           {
             "path": "extension/app.mjs",
             "symbol": "function bindDestinationSave",
-            "line": 411
+            "line": 1416
           }
         ],
         "verification": {
@@ -12573,7 +12587,7 @@
           {
             "path": "extension/app.mjs",
             "symbol": "shelf-history-show",
-            "line": 1202
+            "line": 1853
           }
         ],
         "verification": {
@@ -15457,7 +15471,7 @@
       "historicalReadinessFailures": "UNEXPLAINED",
       "configurationMigration": "NONE"
     },
-    "digest": "2afb0742d8da79d42759efc4df5826df10c3c550490c20c6fbce0ea04993d800",
+    "digest": "bb25936ed92c82c91d317447f759252d0e3b145ab0c37b334309dd0bd879f60a",
     "portableManifestSourceBaseline": "384961b15dab4e199b4e7a0b3b868ef45a910d72",
     "customerHistoryQuietFeedback": {
       "apiOwner": "3+1.1 dispatchSave / inspectRemoteHistory",

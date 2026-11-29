@@ -103,3 +103,21 @@ test('attention inspection preserves exact Depth descendant and invalid target n
  const f=fixture(),status=await f.c.inspect();assert.deepEqual(status.status.target,child);
  f.requested={...b,prefix:'outside/'};const invalid=await f.c.inspect();assert.equal(invalid.status.code,'TARGET_NOT_CONFIGURED');assert.equal(invalid.status.target.prefix,'outside/');
 });
+
+test('a compatible retained Worker refreshes stale write proof without management grants or redeployment',async()=>{
+ const f=fixture({approved:false});
+ const retained={state:'ready',name:'retained-worker',url:'https://retained.fixture.workers.dev',
+  accountId:'a',bucketName:'depth-b',protocol:'click2cloud-remote-2',prefixScope:'',codeDigest:'fixture',secret:'fixture'};
+ f.provisioner.lookup=async()=>structuredClone(retained);
+ f.provisioner.prepare=async()=>assert.fail('Refreshing proof must not redeploy the Worker');
+ f.oauth.authority=async()=>({sessionId:'session',accounts:[{id:'a'}],scopes:['workers-r2.read','workers-r2.write']});
+ const mark=f.provisioner.markVerified;
+ let verified=false;
+ f.provisioner.markVerified=async target=>{await mark(target);verified=true;};
+ f.transport.status=async()=>verified?{state:'READY'}:{state:'PREPARED',code:'WRITE_PROOF_REQUIRED'};
+ const result=await f.c.ensureSaveReady(child,{mode:'depth',authorize:async()=>true});
+ assert.equal(result.state,'completed');
+ assert.deepEqual(result.target,child);
+ assert.equal(f.calls.filter(call=>call.kind==='probe').length,1);
+ assert(!f.records.has('approval:a'));
+});

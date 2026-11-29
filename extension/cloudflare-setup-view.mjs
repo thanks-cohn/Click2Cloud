@@ -8,8 +8,10 @@ export function selectedSetupReady(target,readiness,native){
  if(!target||readiness?.state!=='READY'||readiness.fromCache!==false||!readiness.target||targetKey(readiness.target)!==targetKey(target))return false;
  const worker=readiness.worker;
  if(worker?.state!=='READY'||!worker.proof||!Number.isFinite(worker.checkedAt)||!worker.destination||targetKey(worker.destination)!==targetKey(target))return false;
- if(native?.pending||!Number.isSafeInteger(native?.acknowledgedGeneration)||native.acknowledgedGeneration!==native.desired?.generation)return false;
- return !!native.desired.rows?.some(row=>row.role==='save'&&row.enabled&&row.visible!==false&&row.actionKind==='save'&&row.target&&targetKey(row.target)===targetKey(target));
+ if(!native?.desired||native.pending)return false;
+ const fullAck=native.acknowledgedGeneration===native.desired.generation;
+ return !!native.desired.rows?.some(row=>(fullAck||native.cloudflareAcknowledgedItems?.includes(row.id))&&
+  row.role==='save'&&row.enabled&&row.visible!==false&&row.actionKind==='save'&&row.target&&targetKey(row.target)===targetKey(target));
 }
 
 export function selectedSetupLabel(target,accounts=[]){

@@ -90,9 +90,14 @@ if(removed.target.provider==='cloudflare'&&!next.product.defaultTarget&&!Object.
       if(c.ensureSimple&&!rows.some(row=>targetKey(row.target)===targetKey(target))){
         rows.push({id:stableId('destination','simple'+targetKey(target)),target,order:rows.length});
       }
+      if(p.defaultTarget?.provider==='cloudflare'&&targetKey(p.defaultTarget)!==targetKey(target))
+        p.cloudflare.pending=p.cloudflare.pending.filter(account=>account!==p.defaultTarget.accountId);
       p.defaultTarget=target;p.cloudflare.removed=p.cloudflare.removed.filter(a=>a!==target.accountId);
     }
-    else if(c.type==='clearDefault'){if(p.defaultTarget?.provider==='cloudflare')p.cloudflare.removed=[...new Set([...p.cloudflare.removed,p.defaultTarget.accountId])];p.defaultTarget=null;}
+    else if(c.type==='clearDefault'){if(p.defaultTarget?.provider==='cloudflare'){
+      p.cloudflare.removed=[...new Set([...p.cloudflare.removed,p.defaultTarget.accountId])];
+      p.cloudflare.pending=p.cloudflare.pending.filter(account=>account!==p.defaultTarget.accountId);
+    }p.defaultTarget=null;}
     else if(c.type==='setAutoOpenAttention')p.autoOpenAttention=c.visible;
     else if(c.type==='setTheme')p.theme=c.theme;
     else if(c.type==='setView')p.view=c.view;

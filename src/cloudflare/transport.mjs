@@ -11,7 +11,8 @@ import {SCREENSHOT_PLAN_BYTES,screenshotBody,validateScreenshotIntent} from './s
 // evidence only. Dispatch still needs live OAuth authority and Worker checks.
 // The exact c337e41 Worker supports the same signed save/file protocol.
 const release0320WorkerDigest='c7V2KvPfvPzNTga8RlR_Tl8AUL7AVGsI1kvc1yDO210';
-export const previousWorkerDigests=Object.freeze([release0320WorkerDigest,'Nyd2B_8P0CiVwmx9-r1H1k2vcwtywH0MeTMmNL1bCrM']);
+const reconstructionFoundationDigest='WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI';
+export const previousWorkerDigests=Object.freeze([release0320WorkerDigest,'Nyd2B_8P0CiVwmx9-r1H1k2vcwtywH0MeTMmNL1bCrM',reconstructionFoundationDigest]);
 const matchesBuild=(plan,expected,compatible)=>!expected||plan.codeDigest===expected||compatible.includes(plan.codeDigest)&&(!plan.sourceBucket||plan.codeDigest===release0320WorkerDigest);
 export function preparedDestination(plan,target,expectedCodeDigest,compatible=[]){
  const d=remoteDestination(target);
@@ -21,6 +22,19 @@ export function preparedDestination(plan,target,expectedCodeDigest,compatible=[]
  if(plan.prefixScope&&d.prefix!==plan.prefixScope&&!d.prefix.startsWith(plan.prefixScope+'/'))return {state:'blocked',code:'WORKER_DESTINATION_SCOPE_REQUIRED'};
  return plan.codeDigest&&Object.values(plan.verifiedTargets??{}).some(proof=>proof.codeDigest===plan.codeDigest)
   ?{state:'READY'}:{state:'PREPARED',code:'WRITE_PROOF_REQUIRED'};
+}
+
+function checkProbeProof(result,destination,operationId){
+ if(result.state!=='verified')return result;
+ const prefix=[destination.prefix,'.click2cloud-readiness',operationId].filter(Boolean).join('/');
+ const exact={...destination,prefix};
+ const receipt=result.receipt;
+ const size=new TextEncoder().encode('Click2Cloud readback '+operationId).byteLength;
+ if(result.code==='R2_READBACK_BYTES'&&result.proofKind==='independent-get-byte-comparison'&&
+    result.operationId===operationId&&receipt?.operationId===operationId&&equal(result.destination,exact)&&
+    equal(receipt.destination,exact)&&receipt.key===prefix+'/readiness.txt'&&receipt.size===size&&
+    typeof receipt.etag==='string'&&receipt.etag&&typeof receipt.version==='string'&&receipt.version)return result;
+ return {state:'uncertain',code:'READINESS_PROOF_MISMATCH',operationId,destination};
 }
 
 export function createRemoteTransport({oauth,lookup,fetch:fetcher=globalThis.fetch,authorizeSource=async()=>true,verifyAuthority=async()=>true,clock=Date.now,record=async()=>{},pollIntervalMs=1000,expectedCodeDigest=null,compatibleCodeDigests=[]}){
@@ -47,7 +61,11 @@ export function createRemoteTransport({oauth,lookup,fetch:fetcher=globalThis.fet
   const deadline=AbortSignal.any([AbortSignal.timeout(30000),...(signal?[signal]:[])]);
   let response;try{response=await fetcher(c.url+path,{method:'POST',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',headers:{authorization:'Bearer '+c.token,'content-type':'application/json'},body:JSON.stringify(input),signal:deadline});}catch{fail('TRANSPORT_UNAVAILABLE');}
   passiveObservation(onObservation,{stage:'provider.request',durationMs:performance.now()-requestStarted,outcome:'ok'});
-  const value=await boundedJSON(response);if(!response.ok&&!['blocked','uncertain'].includes(value.state))fail('TRANSPORT_UNAVAILABLE');return value;
+  let value;
+  try{value=await boundedJSON(response);}catch(error){throw Object.assign(error,{httpStatus:response.status});}
+  if(!response.ok&&!['blocked','uncertain'].includes(value.state))
+   throw Object.assign(Error('TRANSPORT_UNAVAILABLE'),{code:'TRANSPORT_UNAVAILABLE',httpStatus:response.status});
+  return value;
  }
  function pollDelay(ms,signal){
   return new Promise((resolve,reject)=>{
@@ -139,8 +157,9 @@ export function createRemoteTransport({oauth,lookup,fetch:fetcher=globalThis.fet
   async status(target,{sourceBucket}={}){try{const selected=await lookup(target,sourceBucket);if(selected&&!matchesBuild(selected,expectedCodeDigest,compatibleCodeDigests))fail('WORKER_UPGRADE_APPROVAL_REQUIRED');const c=await cap(target,{sourceBucket}),r=await post(c,'/capabilities',{});if(!await recheck(c,target))fail('AUTHORIZATION_REVOKED');if(r.state!=='completed'||r.protocol!==PROTOCOL||!equal(r.destination,c.destination)||!r.storageBound||!r.durableClaims||!r.conditionalCreate||sourceBucket&&(r.sourceBucket!==sourceBucket||!r.sourceBound))fail(r.code??'WORKER_NOT_READY');const plan=await lookup(target,sourceBucket);if(plan.codeDigest&&r.codeDigest!==plan.codeDigest)fail('WORKER_BUILD_MISMATCH');// R2 binding/write authority is bucket-wide. A current exact scoped capability
   // plus a same-code verified write in THIS bucket is reusable for new folders.
   // The Worker still rejects prefix escape before returning capabilities.
-  const exact=plan.verifiedTargets?.[c.destination.prefix],proof=(exact?.codeDigest===plan.codeDigest?exact:null)??Object.values(plan.verifiedTargets??{}).find(p=>p.codeDigest===plan.codeDigest),ready=!!proof&&!!plan.codeDigest&&proof.codeDigest===plan.codeDigest;const result={state:ready?'READY':'PREPARED',proof:ready?(exact?.codeDigest===plan.codeDigest?'exact-destination-write':'same-bucket-write-and-current-scoped-capability'):null,destination:target,sourcePolicy:r.sourcePolicy,transfer:r.transfer,multipartConditionalCompletion:r.multipartConditionalCompletion,checkedAt:clock()};if(ready&&await planIdentity(plan)===c.planIdentity)readyProofs.set(result,{at:clock(),sessionId:c.sessionId,destination:c.destination,planIdentity:c.planIdentity});return result;}catch(e){return {state:'blocked',code:/^[A-Z_]+$/.test(e.code??'')?e.code:'WORKER_UNAVAILABLE'};}},
-  async save({target,source,provenance,operationId=crypto.randomUUID(),signal,authorize=async()=>true,onBoundary,onObservation,dispatchPreparationMs,readinessMs}){
+  const exact=plan.verifiedTargets?.[c.destination.prefix],proof=(exact?.codeDigest===plan.codeDigest?exact:null)??Object.values(plan.verifiedTargets??{}).find(p=>p.codeDigest===plan.codeDigest),ready=!!proof&&!!plan.codeDigest&&proof.codeDigest===plan.codeDigest;const result={state:ready?'READY':'PREPARED',proof:ready?(exact?.codeDigest===plan.codeDigest?'exact-destination-write':'same-bucket-write-and-current-scoped-capability'):null,destination:target,sourcePolicy:r.sourcePolicy,transfer:r.transfer,multipartConditionalCompletion:r.multipartConditionalCompletion,checkedAt:clock()};if(ready&&await planIdentity(plan)===c.planIdentity)readyProofs.set(result,{at:clock(),sessionId:c.sessionId,destination:c.destination,planIdentity:c.planIdentity});return result;}catch(e){return {state:'blocked',code:/^[A-Z_]+$/.test(e.code??'')?e.code:'WORKER_UNAVAILABLE',
+   ...(Number.isInteger(e.httpStatus)&&e.httpStatus>=100&&e.httpStatus<=599?{httpStatus:e.httpStatus}:{})};}},
+  async save({target,source,provenance,operationId=crypto.randomUUID(),signal,authorize=async()=>true,prepare,onBoundary,onObservation,dispatchPreparationMs,readinessMs}){
    // A transfer can retain polling and network state while the remote Worker
    // runs. Reject excess work immediately; there is no URL or promise queue.
    if(activeSaves>=maxActiveSaves)return {state:'blocked',code:'RESOURCE_BUSY',operationId};
@@ -159,7 +178,19 @@ export function createRemoteTransport({oauth,lookup,fetch:fetcher=globalThis.fet
      recordingProgress=true;
      void Promise.resolve().then(()=>recordOperation(value)).catch(()=>{}).finally(()=>{recordingProgress=false;});
     };
+    if(prepare&&(!await authorize()||!await authorizeSource(source)))return {state:'blocked',code:'AUTHORIZATION_DENIED',operationId,destination};
     recordProgress({state:'pending',code:'REMOTE_PREPARING',operationId,destination});
+    if(prepare){
+     let readiness;
+     try{readiness=await timed('readinessMs','worker.readiness',()=>prepare(target,{authorize,signal}));}
+     catch(error){readiness={state:signal?.aborted?'cancelled':'blocked',code:signal?.aborted?'SAVE_CANCELLED':/^[A-Z_]+$/.test(error.code??'')?error.code:'WORKER_RECOVERY_FAILED'};}
+     if(readiness.state!=='completed'){
+      const result={state:readiness.state,code:readiness.code,operationId,destination,timings,stage:'worker-readiness',
+       ...(readiness.requiredAction?{requiredAction:readiness.requiredAction}:{})};
+      try{await recordOperation(result);}catch{/* Keep the original prepublication outcome. */}
+      return result;
+     }
+    }
     // An instance lasts one operation; imported module URL/promise retention ends here.
     const saver=createRemoteSaver({authorize:()=>timed('intentAuthorizationMs','intent',async()=>await authorize()&&await authorizeSource(source)),
      getPreparedWorkerCapability:()=>timed('capabilityMs','worker.capability',()=>cap(target,{use:'save',operationId,source,provenance,live:false})),
@@ -224,7 +255,7 @@ export function createRemoteTransport({oauth,lookup,fetch:fetcher=globalThis.fet
    }
   },
   async probe({target,operationId=crypto.randomUUID(),authorize=async()=>true}){if(!await authorize())return {state:'blocked',code:'AUTHORIZATION_DENIED'};const c=await cap(target,{use:'probe',operationId});let result;try{result=await post(c,'/probe',{});}catch{return {state:'uncertain',code:'READINESS_RECONCILE_REQUIRED',operationId,destination:remoteDestination(target)};}if(!await recheck(c,target)||!await authorize())return {state:'uncertain',code:'AUTHORIZATION_LOST',operationId};return result;},
-  async probeStatus(target,operationId){const c=await cap(target),result=await post(c,'/probe-status',{operationId});if(!await recheck(c,target))return {state:'uncertain',code:'AUTHORIZATION_LOST',operationId};return result;},
+  async probeStatus(target,operationId,{signal}={}){const c=await cap(target),result=await post(c,'/probe-status',{operationId},signal);if(!await recheck(c,target,{matchPlan:true}))return {state:'uncertain',code:'AUTHORIZATION_LOST',operationId};return checkProbeProof(result,c.destination,operationId);},
   async cancel(target,operationId){const c=await cap(target,{use:'cancel',operationId});return post(c,'/cancel',{});},
   async inspectOperation(target,operationId){const c=await cap(target);const r=await post(c,'/operation',{operationId});if(!await recheck(c,target))fail('AUTHORIZATION_REVOKED');return r;},
   async inspect(target,receipt){const c=await cap(target,{use:'save',operationId:receipt.operationId,source:{}});return post(c,'/verify',receipt);},

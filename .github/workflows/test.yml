@@ -17,6 +17,21 @@ jobs:
       - run: npm run test:focused
       - run: node --test right2cloud-module/tests/module.test.mjs
       - run: npm run build:extension
+      - name: Known-good reconstruction onboarding and media
+        if: ${{ !cancelled() }}
+        env:
+          C2C_CHROME_EXECUTABLE: /usr/bin/google-chrome
+          C2C_BOOT_EVIDENCE: ${{ runner.temp }}/redown-reconstruction
+        run: |
+          C2C_BOOT_WORKFLOW=1 node scripts/test-boot-login-browser.mjs
+          node scripts/replay-reconstruction-media.mjs
+      - name: Upload reconstruction browser fixtures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: redown-reconstruction-browser
+          path: ${{ runner.temp }}/redown-reconstruction
+          if-no-files-found: ignore
       - name: Live History burst regression
         env:
           C2C_CHROME_EXECUTABLE: /usr/bin/google-chrome
@@ -62,7 +77,6 @@ jobs:
           node scripts/test-current-recovery-browser.mjs
           C2C_BOOT_EVIDENCE="${{ runner.temp }}/click2cloud-boot" node scripts/test-boot-login-browser.mjs
           C2C_BOOT_BASELINE_LOSS=1 C2C_BOOT_BEFORE_ROOT=/tmp/c2c-current-baseline C2C_BOOT_EVIDENCE="${{ runner.temp }}/click2cloud-original-shelf" node scripts/test-boot-login-browser.mjs
-          C2C_BOOT_WORKFLOW=1 C2C_BOOT_EVIDENCE="${{ runner.temp }}/click2cloud-login-workflow" node scripts/test-boot-login-browser.mjs
           C2C_GALLERY_GEOMETRY=1 C2C_GALLERY_LOADING=1 C2C_GALLERY_NAVIGATION=1 C2C_IMAGE_EVIDENCE="${{ runner.temp }}/click2cloud-image-read" node scripts/test-image-gallery-browser.mjs
           mkdir -p /tmp/c2c-working-checkpoint
           git archive 3b24320138ff0ebbf50a0e6a912a5d2800038676 | tar -x -C /tmp/c2c-working-checkpoint

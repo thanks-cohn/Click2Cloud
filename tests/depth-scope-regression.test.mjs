@@ -38,11 +38,24 @@ test('Depth exception matrix: exact target/action identity and nested actions ac
  }
  assert(checked>500);
 });
-test('non-Narrow non-Depth composition stays byte-identical; Narrow intentionally gains actual bucket boundary',async()=>{
+test('historical non-Narrow/non-Depth projection is preserved through the Basic provider release',async()=>{
  const expected=JSON.parse(await readFile(new URL('../codex/11.13.2026-0355/EVIDENCE/non-depth-baseline.json',import.meta.url)));
  const unchanged=scenarios().filter(s=>!s.product.show.depth&&!s.product.show.nested);
  const names=new Set(unchanged.map(s=>s.name));
- const actual=unchanged.map(input=>({name:input.name,digest:digest(compileMenuSpec(input))}));
+ const actual=unchanged.map(input=>{
+  const projection=structuredClone(compileMenuSpec(input));
+  const basic=projection.rows.filter(row=>row.role==='provider-action'&&row.providerAction!=='cloudflare');
+  assert.deepEqual(basic.map(row=>row.providerAction),['google-drive','dropbox','onedrive']);
+  // 8edc19c shipped these providers for content gestures. Verify their current
+  // contract before reconstructing the frozen 08f7d29 historical digest.
+  for(const row of basic){
+   assert.deepEqual(row.contexts,['image','link','video','audio']);
+   assert.equal(row.reason,'PROVIDER_ACTION');
+   row.contexts.push('page');
+   row.reason='PROVIDER_NOT_IMPLEMENTED';
+  }
+  return {name:input.name,digest:digest(projection)};
+ });
  assert.deepEqual(actual,expected.filter(s=>names.has(s.name)));
  for(const input of scenarios().filter(s=>!s.product.show.depth&&s.product.show.nested)){
   const spec=compileMenuSpec(input),leaf=spec.rows.find(r=>r.origin.mode==='nested'&&r.role==='save'&&r.target.prefix==='Images/same/');
