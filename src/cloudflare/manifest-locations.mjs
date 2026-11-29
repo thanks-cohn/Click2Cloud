@@ -7,12 +7,36 @@ const safeCode=e=>/^[A-Z][A-Z0-9_]+$/.test(e?.code??'')?e.code:'LOCATION_CHECK_U
 // Never derives account authority from a file. No redown/default/config changes.
 export function createManifestLocations({oauth,provisioner,transport,current}){
  async function identity(){return oauth.authority();}
- async function bucket(t){
-  const r=await oauth.request('/accounts/'+encodeURIComponent(t.accountId)+'/r2/buckets/'+encodeURIComponent(t.bucketName)),b=await r.json();
+ async function bucket(t,expectedSession){
+  const r=await oauth.request('/accounts/'+encodeURIComponent(t.accountId)+'/r2/buckets/'+encodeURIComponent(t.bucketName),{expectedSession}),b=await r.json();
   if(r.ok&&b.success===true&&b.result?.name===t.bucketName)return {state:'EXISTS'};
   // Auth/transport/unknown 404s must not manufacture a create instruction.
   if(r.status===404&&b.success===false&&b.errors?.some(e=>[10006,10007,1001].includes(Number(e.code))&&/bucket.*(not found|does not exist)|specified bucket does not exist/i.test(e.message??'')))return {state:'MISSING'};
   return {state:r.status===401?'NEEDS_LOGIN':r.status===403?'NO_PERMISSION':'UNKNOWN',code:r.status===403?'BUCKET_PERMISSION_DENIED':'BUCKET_LOOKUP_UNCONFIRMED'};
+ }
+ async function resolveMapping(bindings,mapping,permitted){
+  let auth;
+  try{auth=await identity();}catch{return {};}
+  const unresolved=bindings.filter(binding=>binding.provider==='cloudflare'&&!Object.hasOwn(mapping,binding.slot)&&
+   !auth.accounts.some(account=>account.id===binding.accountHint));
+  const resolved=Object.create(null);
+  // Only compare a bounded set of exact bucket names after checking actor and
+  // account authority. A missing or unreadable comparison cannot prove uniqueness.
+  if(unresolved.length*auth.accounts.length>64)return resolved;
+  for(const binding of unresolved){
+   const comparisons=await Promise.all(auth.accounts.map(async account=>{
+    const target=normalizeTarget({provider:'cloudflare',accountId:account.id,connectionId:'cloudflare:'+account.id,
+     bucketName:binding.bucketName,prefix:''});
+    try{return {target,state:await permitted(target)===true?(await bucket(target,auth.sessionId)).state:'UNKNOWN'};}
+    catch{return {target,state:'UNKNOWN'};}
+   }));
+   const matches=comparisons.filter(result=>result.state==='EXISTS');
+   if(matches.length===1&&comparisons.every(result=>['MISSING','EXISTS'].includes(result.state))){
+    const {accountId,connectionId}=matches[0].target;
+    resolved[binding.slot]={accountId,connectionId};
+   }
+  }
+  try{return (await identity()).sessionId===auth.sessionId?resolved:{};}catch{return {};}
  }
  async function inspect(targets){
   let a;try{a=await identity();}catch(e){return targets.map(target=>({target,state:'NEEDS_LOGIN',code:safeCode(e),ready:false}));}
@@ -102,5 +126,5 @@ export function createManifestLocations({oauth,provisioner,transport,current}){
   await check();await save({ready:status.state==='READY'});return {state:status.state==='READY'?'completed':'blocked',code:status.state==='READY'?'LOCATION_READY':status.code??'WORKER_NOT_READY',target:t,progress};
   }catch(e){return {state:'blocked',code:safeCode(e),target:t,progress};}
  }
- return Object.freeze({inspect,plan,create});
+ return Object.freeze({inspect,plan,create,resolveMapping});
 }

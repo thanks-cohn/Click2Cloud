@@ -20,6 +20,7 @@ export function diagnoseCloudflare(response,body,{context='r2',scopes,requiredSc
  else if(/insufficient_scope/i.test(challenge)||missingScopes.length||/insufficient scope|missing (?:required )?scope|required scope/.test(messages)){code='INSUFFICIENT_SCOPE';evidence=missingScopes.length?'verified-grants':'provider-scope-error';}
  else if(/invalid_token/i.test(challenge)||/invalid (?:access )?token|token (?:has )?expired/.test(messages)||httpStatus===401){code=/expired/.test(messages)?'TOKEN_EXPIRED':'REAUTH_REQUIRED';evidence=/invalid_token/i.test(challenge)?'www-authenticate':httpStatus===401?'http-401':'provider-auth-error';}
  else if(/account mismatch|invalid account identifier|account (?:id|identifier) (?:is )?invalid|account.*does not match/.test(messages)){code='WRONG_ACCOUNT';evidence='provider-account-error';}
+ else if(context==='r2'&&httpStatus===403&&providerCodes.some(code=>Number(code)===10042)){code='R2_CONFIRMED_INACTIVE';evidence='r2-not-entitled';}
  else if(/\br2\b.*\bnot (?:enabled|activated)\b|\br2\b.*\bsubscription (?:is )?(?:inactive|disabled)\b/.test(messages)){code='R2_CONFIRMED_INACTIVE';evidence='explicit-r2-unavailable';}
  else if(httpStatus===429||httpStatus===408||httpStatus>=500){code='TRANSIENT_API_FAILURE';evidence='http-transient';}
  else if(context==='worker'&&httpStatus===403){code='WORKER_PERMISSION_DENIED';}
@@ -33,6 +34,7 @@ async function errorBody(response){
 /** Sole OAuth owner. Tokens/PKCE stay in trusted Chrome storage, never API results. */
 export function createCloudflareOAuth({chrome,fetch=globalThis.fetch,clock=Date.now,onConnected=async()=>{},onStatus=()=>{}}={}){
  const key='click2cloudOAuth',attemptKey='click2cloudOAuthAttempt',fenceKey='click2cloudOAuthEpoch';let refreshing,connecting=false,generation=0,mutations=Promise.resolve();
+ const callbacks=new Map();
  const registeredScopes=CLOUDFLARE_SCOPES;
  const registeredRedirect='https://ajppphdiamdobknpamcheohmdbdbeoal.chromiumapp.org/cloudflare';
  const read=async()=>(await chrome.storage.local.get(key))[key],attempt=async()=>(await chrome.storage.session.get(attemptKey))[attemptKey],fence=async()=>(await chrome.storage.session.get(fenceKey))[fenceKey];
@@ -50,10 +52,22 @@ export function createCloudflareOAuth({chrome,fetch=globalThis.fetch,clock=Date.
   try{do{const r=await fetch('https://api.cloudflare.com/client/v4/accounts?per_page=50'+(page>1?'&page='+page:''),{headers:{authorization:'Bearer '+initial.accessToken},redirect:'error',signal:AbortSignal.timeout(30000)}),b=await r.json().catch(()=>null);
    if(!r.ok||b?.success!==true||!Array.isArray(b.result)){const d=diagnoseCloudflare(r,b,{context:'identity'});throw failure(d.code,d);}accounts.push(...b.result.map(a=>({id:a.id,name:a.name})));total=b.result_info?.total_pages??1;if(!Number.isSafeInteger(total)||total<page)throw failure('OAUTH_IDENTITY_UNVERIFIED');page++;
   }while(page<=total);if(!accounts.length||accounts.some(a=>typeof a.id!=='string'||!a.id))throw failure('OAUTH_IDENTITY_UNVERIFIED');
-   await critical(async()=>{const current=await read();if(current?.sessionId!==initial.sessionId||await fence()!==initialFence)throw failure('AUTH_SESSION_CHANGED');await store({...current,accounts,identityPending:false,diagnostic:null});if(initial.identityPending)await chrome.storage.session.set({[attemptKey]:{phase:'connected'}});});return accounts;
+   let becameConnected=false;
+   await critical(async()=>{const current=await read();if(current?.sessionId!==initial.sessionId||await fence()!==initialFence)throw failure('AUTH_SESSION_CHANGED');becameConnected=current.identityPending===true;await store({...current,accounts,identityPending:false,diagnostic:null});if(becameConnected)await chrome.storage.session.set({[attemptKey]:{phase:'connected'}});});
+   if(becameConnected){connecting=false;try{await onConnected();}catch{/* Notification failure cannot undo verified authentication. */}}
+   return accounts;
   }catch(e){const code=e.code??'TRANSIENT_API_FAILURE';await critical(async()=>{const current=await read();if(current?.sessionId===initial.sessionId&&await fence()===initialFence)await store({...current,identityPending:true,diagnostic:{code,...(e.diagnostic?{httpStatus:e.diagnostic.httpStatus,providerCodes:e.diagnostic.providerCodes,evidence:e.diagnostic.evidence}:{})}});});throw failure(code,e.diagnostic);}
  }
- async function completeCallback(callback,{fromEvent=false}={}){
+ // Both Chrome delivery paths may observe the same redirect while the code is
+ // being exchanged. Join its result before the caller branches on connection state.
+ function completeCallback(callback,options){
+  const active=callbacks.get(callback);
+  if(active)return active;
+  const task=consumeCallback(callback,options).finally(()=>callbacks.delete(callback));
+  callbacks.set(callback,task);
+  return task;
+ }
+ async function consumeCallback(callback,{fromEvent=false}={}){
   let claimed;
   await critical(async()=>{const a=await attempt();if(!a||a.phase!=='authorizing')return;let result;try{result=new URL(callback);}catch{if(fromEvent)return;throw failure('OAUTH_CALLBACK_REJECTED');}const expected=new URL(a.redirect);
    if(result.origin!==expected.origin||result.pathname!==expected.pathname||result.searchParams.get('state')!==a.state||a.expires<clock()){if(fromEvent)return;throw failure('OAUTH_CALLBACK_REJECTED');}
@@ -62,17 +76,19 @@ export function createCloudflareOAuth({chrome,fetch=globalThis.fetch,clock=Date.
   });
   if(!claimed){if((await attempt())?.phase==='connected')connecting=false;return status();}
   try{const data=await token({grant_type:'authorization_code',code:claimed.code,redirect_uri:claimed.redirect,code_verifier:claimed.verifier}),granted=typeof data.scope==='string'?data.scope.split(' '):claimed.scopes;
-   const session={sessionId:random(),accessToken:data.access_token,refreshToken:data.refresh_token??null,expiresAt:clock()+Number(data.expires_in)*1000,scopes:granted,scopeEvidence:typeof data.scope==='string'?'provider-returned':'oauth-default-requested',accounts:[],identityPending:true,diagnostic:null};
+   const session={sessionId:random(),accessToken:data.access_token,refreshToken:data.refresh_token??null,expiresAt:clock()+Number(data.expires_in)*1000,scopes:granted,scopeEvidence:typeof data.scope==='string'?'provider-returned':'oauth-default-requested',accounts:[],identityPending:true,diagnostic:null,prepareCloud:claimed.prepareCloud===true};
    await critical(async()=>{const a=await attempt();if(a?.state!==claimed.state||a.phase!=='exchanging'||await fence()!==claimed.state)throw failure('OAUTH_CANCELLED');await store(session);await chrome.storage.session.set({[attemptKey]:{phase:'verifying',expires:claimed.expires}});});
-   await verifyIdentity(session.sessionId);await critical(async()=>{if((await read())?.sessionId!==session.sessionId||await fence()!==claimed.state)throw failure('AUTH_SESSION_CHANGED');await chrome.storage.session.set({[attemptKey]:{phase:'connected'}});});connecting=false;try{await onConnected();}catch{/* Notification failure cannot undo verified authentication. */}return status();
+   await verifyIdentity(session.sessionId);
+   if((await read())?.sessionId!==session.sessionId||await fence()!==claimed.state)throw failure('AUTH_SESSION_CHANGED');
+   return status();
   }catch(e){const a=await attempt();if(await fence()===claimed.state&&(a?.phase==='exchanging'||a?.phase==='verifying'))await chrome.storage.session.set({[attemptKey]:{phase:'failed',code:e.code??'TRANSIENT_API_FAILURE'}});throw failure(e.code??'TRANSIENT_API_FAILURE',e.diagnostic);}
  }
- async function connect(scopes=registeredScopes){
+ async function connect(scopes=registeredScopes,{prepareCloud=false}={}){
   const prior=await attempt();if(connecting||['authorizing','exchanging','verifying'].includes(prior?.phase)&&prior.expires>clock())throw failure('LOGIN_IN_PROGRESS');
   if(chrome.identity.getRedirectURL('cloudflare')!==registeredRedirect)throw failure('OAUTH_REDIRECT_SETUP_REQUIRED');
   if(!Array.isArray(scopes)||scopes.join(' ')!==registeredScopes.join(' '))throw failure('OAUTH_REGISTERED_SCOPES_REQUIRED');
   connecting=true;const epoch=++generation,state=random(),verifier=random(),redirect=registeredRedirect,challenge=base64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))));
-  try{if(epoch!==generation)throw failure('OAUTH_CANCELLED');await chrome.storage.session.set({[fenceKey]:state,[attemptKey]:{state,verifier,redirect,scopes,phase:'authorizing',expires:clock()+300000}});
+  try{if(epoch!==generation)throw failure('OAUTH_CANCELLED');await chrome.storage.session.set({[fenceKey]:state,[attemptKey]:{state,verifier,redirect,scopes,prepareCloud,phase:'authorizing',expires:clock()+300000}});
    const url=new URL('https://dash.cloudflare.com/oauth2/auth');url.search=new URLSearchParams({client_id:CLIENT_ID,redirect_uri:redirect,response_type:'code',scope:scopes.join(' '),state,code_challenge:challenge,code_challenge_method:'S256'});
    const callback=await chrome.identity.launchWebAuthFlow({url:url.href,interactive:true});if(epoch!==generation)throw failure('OAUTH_CANCELLED');return await completeCallback(callback);
   }catch(e){const a=await attempt();if(a?.state===state)await chrome.storage.session.set({[attemptKey]:{phase:'failed',code:e.code??'OAUTH_CANCELLED_OR_UNAVAILABLE'}});throw failure(e.code??'OAUTH_CANCELLED_OR_UNAVAILABLE',e.diagnostic);}finally{connecting=false;}
@@ -113,9 +129,30 @@ export function createCloudflareOAuth({chrome,fetch=globalThis.fetch,clock=Date.
  }
  async function cancel(){generation++;connecting=false;await chrome.storage.session.set({[fenceKey]:random(),[attemptKey]:{phase:'cancelled'}});return status();}
  async function status(){const s=await read(),a=await attempt(),busy=['authorizing','exchanging','verifying'].includes(a?.phase)&&a.expires>clock(),verified=s&&Array.isArray(s.accounts)&&s.accounts.length>0&&!s.identityPending,live=s&&!s.reconnectRequired&&(s.expiresAt>clock()||s.refreshToken);
-  const result={state:busy||connecting?'CONNECTING':live&&s.identityPending?'VERIFYING':live&&verified?'CONNECTED':'DISCONNECTED',authenticated:!!live,refreshSupported:!!s?.refreshToken,identityVerified:!!verified,diagnostic:s?.diagnostic??(a?.code?{code:a.code}:null),provider:'cloudflare',permissions:cloudflareGrantStatus(s),connections:live&&verified?s.accounts.map(a=>({provider:'cloudflare',connectionId:'cloudflare:'+a.id,accountId:a.id,connected:true})):[],accounts:live&&verified?s.accounts:[],scopes:live?s.scopes:[],scopeEvidence:s?.scopeEvidence??'legacy',redirectUri:registeredRedirect};try{onStatus(result);}catch{}return result;}
+  const result={state:busy||connecting?'CONNECTING':live&&s.identityPending?'VERIFYING':live&&verified?'CONNECTED':'DISCONNECTED',authenticated:!!live,refreshSupported:!!s?.refreshToken,identityVerified:!!verified,diagnostic:s?.diagnostic??(a?.code?{code:a.code}:null),provider:'cloudflare',permissions:cloudflareGrantStatus(s),connections:live&&verified?s.accounts.map(a=>({provider:'cloudflare',connectionId:'cloudflare:'+a.id,accountId:a.id,connected:true})):[],accounts:live&&verified?s.accounts:[],scopes:live?s.scopes:[],scopeEvidence:s?.scopeEvidence??'legacy',redirectUri:registeredRedirect,
+   ...(live&&verified&&s.prepareCloud?{initialization:s.setupOutcome??{state:'preparing',code:'SETUP_IN_PROGRESS'},...(s.showWelcome?{showWelcome:true}:{})}:{})};try{onStatus(result);}catch{}return result;}
  async function authority(){let s=await access();if(s.identityPending){await verifyIdentity(s.sessionId);s=await read();}if(!Array.isArray(s.accounts)||!s.accounts.length)throw failure('OAUTH_IDENTITY_UNVERIFIED');return {sessionId:s.sessionId,accounts:s.accounts,scopes:s.scopes,scopeEvidence:s.scopeEvidence??'legacy'};}
+ async function initializationIntent({resume=false}={}){
+  const s=await read(),a=await attempt();
+  if(s?.prepareCloud!==true||s.identityPending||s.reconnectRequired||!s.accounts?.length||
+     ['authorizing','exchanging','verifying'].includes(a?.phase)&&a.expires>clock()||
+     s.setupOutcome&&(!resume||s.setupOutcome.state==='completed'))return null;
+  return s.sessionId;
+ }
+ async function finishInitialization(sessionId,{state,code,stage}){
+  await critical(async()=>{
+   const s=await read();
+   if(s?.sessionId===sessionId&&s.prepareCloud===true)
+    await store({...s,setupOutcome:{state,code,stage}});
+  });
+ }
+ async function offerWelcome(sessionId){
+  await critical(async()=>{
+   const s=await read();
+   if(s?.sessionId===sessionId&&s.prepareCloud===true&&!s.showWelcome)await store({...s,showWelcome:true});
+  });
+ }
  // Exact registered callback + state/expiry + single claim, with no tab/window owner.
  chrome.webNavigation?.onBeforeNavigate?.addListener(details=>{if(details.frameId===0)void completeCallback(details.url,{fromEvent:true}).catch(()=>{});},{url:[{hostEquals:new URL(registeredRedirect).hostname}]});
- return Object.freeze({connect,request,status,authority,cancel,async disconnect(){await cancel();await critical(async()=>{const task=mutations.then(()=>chrome.storage.local.remove(key));mutations=task.catch(()=>{});await task;});return status();}});
+ return Object.freeze({connect,request,status,authority,initializationIntent,finishInitialization,offerWelcome,cancel,async disconnect(){await cancel();await critical(async()=>{const task=mutations.then(()=>chrome.storage.local.remove(key));mutations=task.catch(()=>{});await task;});return status();}});
 }

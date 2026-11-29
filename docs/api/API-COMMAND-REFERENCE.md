@@ -186,7 +186,7 @@ await invoke('previewMenuManifest', {"json":"{\"kind\":\"click2cloud.menu-manife
 
 ### inspectManifestBindings
 
-<!-- method-contract {"name":"inspectManifestBindings","scope":"configure","effectful":true,"status":"implemented","input":"1e55597ae9d5ddae9e9f60b5ae50ba4fc52cb86187b758871251dddab48263a5","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+<!-- method-contract {"name":"inspectManifestBindings","scope":"configure","effectful":true,"status":"implemented","input":"107a90f8f3dc784ebd5ee0e064e588179fa84c27858cdd96a4264599be8e4e02","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
 
 Evaluates an import draft against destination account mappings and the chosen conflict policy. Reinspect after changing a mapping, the policy or the configuration revision.
 
@@ -194,7 +194,7 @@ Returns actionable classifications and a preview token. Cloud locations and reco
 
 **Access and status** · `configure` · registry effectful `true` · implemented.
 
-**Input** · `draftId` (string), `mapping?` (object), `options?` (object). A trailing `?` marks an optional field.
+**Input** · `draftId` (string), `mapping?` (object), `options?` (object). A trailing `?` marks an optional field. `autoMap?` matches an unavailable original account to exactly one authorized existing bucket when every eligible comparison is conclusive.
 
 ```js
 await invoke('inspectManifestBindings', {"draftId":"fixture-draft","mapping":{"fixture":{"accountId":"fixture","connectionId":"cloudflare:fixture"}}});

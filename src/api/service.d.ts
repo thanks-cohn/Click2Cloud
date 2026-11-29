@@ -37,7 +37,7 @@ export interface ExportObject {key:string;bucket:string;provider:string;size:num
 export interface ExportUrl {url:string;domain:string;status:'verified-domain';provenance:'cloudflare-r2-active-custom-domain'|'cloudflare-r2-enabled-managed-domain'}
 export interface Methods {
  exportMenuManifest:{};getMenuManifestDraft:{};previewMenuManifest:{json:string};discardMenuManifest:{draftId:string};
- inspectManifestBindings:{draftId:string;mapping?:Record<string,{accountId:string;connectionId:string}>;options?:{policy:'skip-identical'|'add-alongside'|'replace-selected';replaceIds?:string[];applyPreferences?:boolean}};
+ inspectManifestBindings:{draftId:string;mapping?:Record<string,{accountId:string;connectionId:string}>;options?:{policy:'skip-identical'|'add-alongside'|'replace-selected';replaceIds?:string[];applyPreferences?:boolean};autoMap?:boolean};
  commitMenuManifest:ManifestDraftAction&{partial:boolean};provisionMenuManifest:ManifestDraftAction;undoMenuManifest:{expectedRevision:number;idempotencyKey:string};
  getHistoryPreferences:{};setHistoryPreferences:Omit<HistoryPreferences,'expandScreenshotHostURL'>&{expandScreenshotHostURL?:boolean};
  recoverCloudflareDestination:{target:Target;expectedRevision?:number;idempotencyKey?:string;authorizeSetup?:boolean;screenshotUpgrade?:boolean};
@@ -98,8 +98,8 @@ export interface Results {
  searchDirectoryNames:DirectoryNameResult;
  enterExplorer:{state:string;code?:string;accounts:{id:string;name?:string}[];buckets:{name:string}[];target:Target|null;preferred:Target|null;accountId?:string};
  initializeCloudflare:CloudflareSetupResult;
- loginBegin:Results['loginStatus']&{initialization?:CloudflareSetupResult&{stage?:string;operationId?:string}};
- loginStatus:{state:'CONNECTED'|'CONNECTING'|'VERIFYING'|'DISCONNECTED';authenticated:boolean;refreshSupported?:boolean;identityVerified:boolean;permissions?:CloudflareGrantStatus;diagnostic?:{code:string}|null};
+ loginBegin:Results['loginStatus'];
+ loginStatus:{state:'CONNECTED'|'CONNECTING'|'VERIFYING'|'DISCONNECTED';authenticated:boolean;refreshSupported?:boolean;identityVerified:boolean;permissions?:CloudflareGrantStatus;diagnostic?:{code:string}|null;showWelcome?:true;initialization?:(CloudflareSetupResult&{stage?:string;operationId?:string;onboardingMs?:number})|{state:'preparing';code:'SETUP_IN_PROGRESS'}};
  inspectShelfAttention:{provider:string;view:'provider'|'manage-destinations';code:string;opening:{state:string;code?:string};target?:Target}|null;openCloudflareDestinations:{state:'completed'};
  inspectCloudflare:{onboarding:{initialized:string[];pending:string[];selectedAccountId:string|null;removed:string[];setupAuthorized?:boolean};status:CloudflareReadiness;limits:{totalFilePolicy:null;buffering:string};sourcePolicy:{kind:string;privateNetworks:boolean;browserCredentials:boolean;networkGuarantee:string}};
  checkCloudflareR2:CloudflareReadiness;selectCloudflareAccount:CloudflareReadiness;

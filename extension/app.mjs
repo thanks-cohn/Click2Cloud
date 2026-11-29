@@ -153,13 +153,79 @@ async function enterExplorer(){
     listingError=reconnectBrowseNotice;
     $('#tree').replaceChildren();
     status(reconnectBrowseNotice);
-   }
+   }else if(['PREPARING','NOT_ACTIVATED','INSUFFICIENT_PERMISSION','NETWORK_UNAVAILABLE','UNKNOWN'].includes(r.state)){
+    listingError=cloudCaption(r);
+    status(listingError);
+   }else listingError='';
    renderExplorer();
   }
  })().finally(()=>{if(enteringExplorer===attempt)enteringExplorer=null;});return attempt.promise;
 }
 let explorerAccountId=null;
 let shelfRequest=null,cloudflareState=null,reconnectNeeded=false,confirmExplorerDelete=true;
+const welcomeKey='redownCloudflareWelcomeSeen';
+const activationKey='redownR2ActivationPending';
+let welcomeVisible=false,welcomeChecking=false,welcomeSeen=false,activationChecking=false;
+const connectDisclosure='ReDown prepares private cloud storage and a save connection, and verifies it with a small file. Cloudflare charges may apply.';
+const activationCodes=new Set(['R2_CONFIRMED_INACTIVE','NOT_ACTIVATED']);
+const permissionCodes=new Set(['INSUFFICIENT_SCOPE','INSUFFICIENT_PERMISSION','WORKER_CREATE_PERMISSION_REQUIRED','WORKER_PERMISSION_DENIED']);
+function cloudCaption(state){
+ const code=state?.code??state?.state;
+ if(state?.state==='preparing'||code==='PREPARING'||code==='SETUP_IN_PROGRESS')return 'Preparing your cloud…';
+ if(activationCodes.has(code))return 'Activate R2 to continue';
+ if(reconnectCodes.has(code)||permissionCodes.has(code))return 'Reconnect to continue';
+ if(code==='ACCOUNT_AMBIGUOUS')return 'Choose a Cloudflare account';
+ if(code==='WORKERS_SUBDOMAIN_UNAVAILABLE')return 'Finish setting up Workers in Cloudflare';
+ if(code==='INITIAL_BUCKET_PUBLIC')return 'Choose a private destination to continue';
+ if(state?.state==='completed'||state?.state==='READY')return 'Ready';
+ return 'Cloud setup is paused. Check again to continue.';
+}
+async function maybeWelcome(){
+ if(welcomeSeen||welcomeChecking||connection.state!=='CONNECTED'||!connection.showWelcome||!chrome.storage?.local)return;
+ welcomeChecking=true;
+ try{
+  const stored=await chrome.storage.local.get(welcomeKey);
+  welcomeSeen=true;
+  if(stored[welcomeKey])return;
+  welcomeVisible=true;
+  if(view==='remotes')renderRemotes();
+  await chrome.storage.local.set({[welcomeKey]:true});
+ }finally{welcomeChecking=false;}
+}
+function dismissWelcome(){
+ welcomeVisible=false;
+ if(view==='remotes')renderRemotes();
+}
+async function retryCloudPreparation(){
+ const result=await api('initializeCloudflare',{resume:true},{quiet:true});
+ cloudflareState=result;
+ if(result.state==='completed')await refreshState({quiet:true});
+ await connections();
+ if(view==='remotes')renderRemotes();
+ return result;
+}
+async function activateR2(){
+ const accountId=cloudflareState?.accountId??state?.product?.cloudflare?.selectedAccountId??
+  (connection.accounts.length===1?connection.accounts[0].id:null);
+ if(!accountId)return cloudflarePanel();
+ const activation=await api('openCloudflareActivation',{accountId},{quiet:true});
+ if(activation.code==='R2_ALREADY_ACTIVE')return retryCloudPreparation();
+ if(!activation.url){cloudflareState=activation.readiness;return retryCloudPreparation();}
+ await chrome.storage?.session?.set({[activationKey]:accountId});
+ await chrome.tabs.create({url:activation.url});
+}
+async function checkReturnedActivation(){
+ if(activationChecking||document.visibilityState==='hidden'||!chrome.storage?.session)return;
+ activationChecking=true;
+ try{
+  const accountId=(await chrome.storage.session.get(activationKey))[activationKey];
+  if(!accountId||connection.state!=='CONNECTED'||!connection.accounts.some(account=>account.id===accountId))return;
+  const result=await retryCloudPreparation();
+  if(!activationCodes.has(result.code))await chrome.storage.session.remove(activationKey);
+ }finally{activationChecking=false;}
+}
+window.addEventListener('focus',()=>{void checkReturnedActivation().catch(()=>{});});
+document.addEventListener('visibilitychange',()=>{void checkReturnedActivation().catch(()=>{});});
 const deletePreference='explorerConfirmDeleteV1';
 let dividerMode='alternate';
 const dividerReady=chrome.storage?.local?.get(dividerCycleKey).then(value=>{dividerMode=normalizeDividerMode(value[dividerCycleKey]);}).catch(()=>{});
@@ -297,6 +363,8 @@ async function connections() {
   const changed=before!==JSON.stringify([connection.state,connection.accounts]);
   if(connection.state==='CONNECTED'){reconnectNeeded=false;explorerReconnectNotified=false;}
   if(reconnectCodes.has(connection.diagnostic?.code)||connection.state==='DISCONNECTED'&&connection.identityVerified)reconnectNeeded=true;
+  await maybeWelcome().catch(()=>{});
+  if(ticket!==connectionEpoch)return;
   renderConnection();
   imageReader.clear();clearThumbnails();
   if(!changed)return;
@@ -328,22 +396,37 @@ function renderConnection(){
     const button=document.createElement('button');button.id='sign-out';button.type='button';button.textContent='Sign Out';
     $('#manage-slot').append(button);listen('#manage-slot #sign-out','click',signOut);
   }
-  const caption={CONNECTED:'Connected',CONNECTING:'Signing in…',VERIFYING:'Authorization received. Checking account access…',
+  const preparation=connection.initialization;
+  const caption={CONNECTED:preparation?cloudCaption(preparation):'Connected',CONNECTING:'Connecting…',VERIFYING:'Connecting…',
     DISCONNECTED:'Not connected',UNKNOWN:'Checking connection…'}[connection.state]??'Connection status unavailable';
-  const updatePermissions=connection.permissions?.needsReconsent?'<button id="reauthorize">Update Cloudflare permissions</button>':'';
-  const controls=connected?(inExplorer?'':'<button id="browse" class="cf-connection-primary" data-authenticated title="Open File Explorer" aria-label="Connected · Open File Explorer">Connected</button><button id="sign-out">Sign out</button>')+updatePermissions:
+  const code=preparation?.code,preparing=preparation?.state==='preparing';
+  let recovery='';
+  if(activationCodes.has(code))recovery='<button id="activate-r2">Activate R2</button>';
+  else if(permissionCodes.has(code)||reconnectCodes.has(code))recovery='<button id="reauthorize">Reconnect</button>';
+  else if(code==='ACCOUNT_AMBIGUOUS'||code==='INITIAL_BUCKET_PUBLIC'||code==='SETUP_APPROVAL_RECORD_MISSING')recovery='<button id="connection-review">Choose or review destination</button>';
+  else if(code==='WORKERS_SUBDOMAIN_UNAVAILABLE')recovery='<button id="open-workers-setup">Open Cloudflare</button>';
+  else if(preparation&&!preparing&&preparation.state!=='completed')recovery='<button id="check-preparation">Check again</button>';
+  else if(!preparation&&connection.permissions?.needsReconsent)recovery='<button id="reauthorize">Update Cloudflare permissions</button>';
+  const browseLabel=!preparation||preparation.state==='completed'?caption:'Open File Explorer';
+  const controls=connected?(inExplorer?'':'<button id="browse" class="cf-connection-primary" data-authenticated title="Open File Explorer" aria-label="'+(browseLabel==='Open File Explorer'?browseLabel:browseLabel+' · Open File Explorer')+'">'+browseLabel+'</button><button id="sign-out">Sign out</button>')+recovery:
     connection.state==='CONNECTING'?'<button id="cancel-login">Cancel sign-in</button>':
     connection.state==='VERIFYING'?'<button id="verify-login">Check account authorization</button>':
     connection.state==='DISCONNECTED'? `<button id="login" class="${inExplorer?'':'cf-connection-primary'} ${reconnectNeeded?'reconnect-needed':''}">${reconnectNeeded?'Reconnect':inExplorer?'Log In':'Connect to Cloudflare'}</button>`:
     connection.state==='UNKNOWN'?'':'<button id="check-connection">Check connection</button>';
-  const showCaption=inExplorer||!['DISCONNECTED','CONNECTED'].includes(connection.state);
+  const showCaption=inExplorer||connected&&preparation&&preparation.state!=='completed'||!['DISCONNECTED','CONNECTED'].includes(connection.state);
   const connectionIssue=names[connection.diagnostic?.code];
   connectionElement.innerHTML=`${inExplorer?'<strong>☁ Cloudflare</strong>':''}${showCaption?`<p class="muted">${caption}</p>`:''}${connectionIssue?
-    '<p class="muted" role="status">'+esc(connectionIssue)+'</p>':''}${controls}`;
+    '<p class="muted" role="status">'+esc(connectionIssue)+'</p>':''}${controls}${connection.state==='DISCONNECTED'||recovery.includes('id="reauthorize"')?'<p class="muted cf-setup-disclosure">'+connectDisclosure+'</p>':''}`;
   listen('#connection #sign-out','click',signOut);listen('#reauthorize','click',()=>login('#reauthorize'));
   listen('#verify-login','click',()=>login('#verify-login',{verifyOnly:true}));listen('#login','click',()=>login());
   listen('#cancel-login','click',async()=>{await api('loginCancel');await connections();});listen('#browse','click',()=>show('explorer'));
   listen('#check-connection','click',connections);
+  listen('#activate-r2','click',activateR2);listen('#check-preparation','click',retryCloudPreparation);
+  listen('#connection-review','click',cloudflarePanel);
+  listen('#open-workers-setup','click',async()=>{
+   const accountId=cloudflareState?.accountId??state?.product?.cloudflare?.selectedAccountId??(connection.accounts.length===1?connection.accounts[0].id:null);
+   if(accountId)await chrome.tabs.create({url:'https://dash.cloudflare.com/'+encodeURIComponent(accountId)+'/workers-and-pages'});
+  });
 }
 async function login(selector='#login',params={}) {
   const intent=viewEpoch;
@@ -351,7 +434,11 @@ async function login(selector='#login',params={}) {
   const pending=api('loginBegin',params);
   // Status reflects the pending attempt; it never initiates scans or navigation.
   setTimeout(()=>void connections().catch(()=>{}),250);
-  try{const result=await pending;cloudflareState=result.initialization??null;if(cloudflareState?.state==='completed')await finishCloudflareSetup(cloudflareState,selectedCloudflareTarget());status(result.state==='CONNECTED'?(cloudflareState?.selectedReady?(document.documentElement.dataset.aesthetic==='standard'?'Prepared and verified · make a new right-click to save.':'Cloudflare connected.') :cloudflareState?'Cloudflare connected · '+(names[cloudflareState.code]??cloudflareState.code)+' · '+(cloudflareState.stage??'cloudflare-initialization'):'Cloudflare connected.'):result.state==='VERIFYING'?'Authorization received; account verification pending.':'Cloudflare sign-in is still in progress.');}catch(error){status(error.message);}finally{await connections();if(view==='remotes'&&intent===viewEpoch)renderRemotes();}
+  try{
+   const result=await pending;cloudflareState=result.initialization??null;
+   if(cloudflareState?.state==='completed')await refreshState({quiet:true});
+   status(result.state==='CONNECTED'?(cloudflareState?cloudCaption(cloudflareState):'Cloudflare connected.'):'Connecting…');
+  }catch(error){status(error.message);}finally{await connections();if(view==='remotes'&&intent===viewEpoch)renderRemotes();}
 }
 function workerFailureMarkup(d){
  if(d?.context==='r2')return `<p role="alert">Check R2 access in Cloudflare, then log in again.</p><details><summary>R2 Bucket Discovery</summary><p>R2 bucket discovery · HTTP ${esc(d.httpStatus??'not received')} · Cloudflare codes ${esc((d.providerCodes??[]).join(', ')||'not returned')}. ${esc(names[d.code]??'Check R2 access for the selected Cloudflare account, then log in again.')}</p></details>`;
@@ -457,12 +544,19 @@ function renderRemotes(){
   if(view!=='remotes')return;
   connectionElement.remove();
   const focusedProvider=document.activeElement?.closest('.remote-provider')?document.activeElement:null;
+  const welcome=welcomeVisible?`<section class="card cf-welcome" aria-labelledby="cf-welcome-title">
+    <div class="cf-welcome-head"><h2 id="cf-welcome-title">Welcome to ReDown!</h2><button type="button" data-welcome-dismiss aria-label="Dismiss welcome">×</button></div>
+    <p>We're excited to share our little world with you.</p>
+    <p>Feel free to explore the possibilities of remote saving. Simply right-click, save, and you're done!</p>
+    <div class="cf-welcome-actions"><button type="button" class="cf-connection-primary" data-welcome-dismiss>Thanks!</button><button type="button" data-welcome-dismiss>Skip</button></div>
+    </section>`:'';
   $('#main').innerHTML=`<section class="page remotes-page">
     <div class="remotes-intro"><h1 class="remotes-headline"><span>All Your Clouds</span> <span>One Place</span></h1></div>
-    <div id="basic-provider-slot"></div>
+    ${welcome}<div id="basic-provider-slot"></div>
     <h2 class="remote-interlude"><span>The Future Is NOW</span><span>True Remote Is Here</span></h2>
-    <div class="card remote-cloudflare"><h2><span class="cf-legacy-mark">☁</span><svg class="cf-chrome-mark" viewBox="0 0 48 32" aria-hidden="true"><path fill="#f48120" d="M4 25a8 8 0 0 1 9-9 13 13 0 0 1 25 2l-3 7Z"/><path fill="#faae40" d="M37 17a7 7 0 1 1 3 12H34Z"/><path fill="#f48120" d="M3 27h30v3H3Z"/></svg> Cloudflare R2</h2><div id="remotes-connection"></div></div>${setupStatusMarkup()}${connection?.state==='CONNECTED'&&cloudflareState?.code==='SETUP_APPROVAL_REQUIRED'?'<p>Automatic setup needs your approval: prepare the selected account’s destinations, create/reuse redown only when none exist, and verify a small retained file. Cloudflare may charge for usage.</p><button id="authorize-setup">Authorize automatic setup</button>':''}${workerUpdateMarkup(cloudflareState)}${workerFailureMarkup(cloudflareState?.diagnostic)}${ordinarySetupReview()}<button id="cloudflare-setup" class="remote-v1-copy">Review Cloudflare setup</button>${configurationIssue?recoveryCard():''}</section>`;
+    <div class="card remote-cloudflare"><h2><span class="cf-legacy-mark">☁</span><svg class="cf-chrome-mark" viewBox="0 0 48 32" aria-hidden="true"><path fill="#f48120" d="M4 25a8 8 0 0 1 9-9 13 13 0 0 1 25 2l-3 7Z"/><path fill="#faae40" d="M37 17a7 7 0 1 1 3 12H34Z"/><path fill="#f48120" d="M3 27h30v3H3Z"/></svg> Cloudflare R2</h2><div id="remotes-connection"></div></div>${connection.initialization?'':setupStatusMarkup()}${!connection.initialization&&connection?.state==='CONNECTED'&&cloudflareState?.code==='SETUP_APPROVAL_REQUIRED'?'<p>Automatic setup needs your approval: prepare the selected account’s destinations, create/reuse redown only when none exist, and verify a small retained file. Cloudflare may charge for usage.</p><button id="authorize-setup">Authorize automatic setup</button>':''}${connection.initialization?cloudflareState?.diagnostic?'<details><summary>Cloudflare diagnostics</summary><pre>'+esc(JSON.stringify(cloudflareState.diagnostic,null,2))+'</pre></details>':'':workerUpdateMarkup(cloudflareState)+workerFailureMarkup(cloudflareState?.diagnostic)+ordinarySetupReview()}<button id="cloudflare-setup" class="remote-v1-copy">Review Cloudflare setup</button>${configurationIssue?recoveryCard():''}</section>`;
   if(aesthetic.getActive().id!=='standard')$('#cloudflare-setup')?.remove();
+  for(const button of $$('[data-welcome-dismiss]'))button.addEventListener('click',dismissWelcome);
   basicCards.mount($('#basic-provider-slot'));
   focusedProvider?.focus({preventScroll:true});
   $('#remotes-connection').append(connectionElement);connectionElement.hidden=false;renderConnection();
@@ -2028,7 +2122,7 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
  }
  if(message?.channel==='shelf-opened'){const intent=viewEpoch;void shelfWindow.then(id=>{if(id!==null&&id===message.windowId&&intent===viewEpoch){closeDialog();return show('remotes');}}).catch(e=>status(e.message));return;}
  if(message?.channel==='shelf-attention'){void focusShelf({live:true}).catch(e=>status(e.message));return;}
- if(message?.channel==='connection-changed'){explorerUpload?.invalidate();void (async()=>{const before=JSON.stringify([connection?.state,connection?.accounts]);listingReader.invalidate();await connections();if(view==='explorer'&&connection.state==='CONNECTED'&&before===JSON.stringify([connection.state,connection.accounts])&&source)await reloadCurrentDirectory();if(view==='remotes'&&$('#remotes-connection'))renderRemotes();})().catch(e=>status(e.message));return;}
+ if(message?.channel==='connection-changed'){explorerUpload?.invalidate();void (async()=>{const before=JSON.stringify([connection?.state,connection?.accounts]);listingReader.invalidate();await connections();if(view==='explorer'&&connection.state==='CONNECTED'&&before===JSON.stringify([connection.state,connection.accounts])){if(source)await reloadCurrentDirectory();else await enterExplorer();}if(view==='remotes'&&$('#remotes-connection'))renderRemotes();})().catch(e=>status(e.message));return;}
  if(message?.channel==='engine-navigation'&&message.target){if(view!=='explorer')return;void navigate(message.target,true,true).catch(e=>status(e.message));return;}
  if(message?.channel==='filename-inventory-changed'){
   if(source&&view==='explorer'&&message.scopes?.some(d=>scopeKey(source)===scopeKey(d)&&

@@ -5,6 +5,7 @@ import {resolveMenuAction} from './action-resolver.mjs';
 import {captureSelectedBytes,captureSelectedStream} from './source-capture.mjs';
 import {dispatchSave} from './save-dispatcher.mjs';
 import {operationIdentity,observe,passiveObservation} from './boundary-observation.mjs';
+import {targetKey} from './menu-identity.mjs';
 import {location,key} from '../explorer/file-api.mjs';
 
 export function createEngine({current,registrar,providers,getAuthorization,authorizeSource,fetchSource,
@@ -54,9 +55,10 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
     }
     return result;
   }
-  async function save({itemId,generation,context='image',source,signal,attentionContext,depthAuthorization,observation,onAccepted}={}) {
+  async function save({itemId,generation,context='image',source,signal,attentionContext,depthAuthorization,observation,onAccepted,
+    expectedSession,restrictedTarget,remoteOperationId=crypto.randomUUID(),operationId=operationIdentity(),dispatchStarted=performance.now()}={}) {
     passiveObservation(observation,{stage:'dispatch.enter'});
-    const dispatchStarted=performance.now(),operationId=operationIdentity(),scope={operationId,generation};
+    const scope={operationId,generation};
     let priorBoundary=0;
     // These are actual sequential prerequisites in this owner, not inferred
     // correlations between temporally adjacent independent operations.
@@ -76,6 +78,8 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
     const finish=outcome=>{try{onSaveOutcome(outcome);}catch{}return outcome;};
     try {
       const durable=await current.read();if(durable.generation.desired!==generation||durable.generation.applied!==generation)return finish({state:'blocked',code:'STALE_GENERATION',operationId});
+      if(restrictedTarget&&targetKey(durable.product.defaultTarget??{})!==targetKey(restrictedTarget))
+        return finish({state:'blocked',code:'AUTHORIZATION_REVOKED',operationId});
       const spec=menus.get(generation);
       const authorizeTarget=spec?.rows.find(r=>r.id===itemId)?.origin?.mode==='depth'&&typeof depthAuthorization==='function'?depthAuthorization:getAuthorization;
       if(spec&&compiledIntent.has(spec)&&compiledIntent.get(spec)!==menuIntent(durable))return finish({state:'blocked',code:'STALE_CONFIGURATION',operationId});
@@ -85,11 +89,25 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
         const native=registrar.inspect(),resolved=resolveMenuAction(spec,{itemId,generation,context,acknowledgedGeneration:!native.pending&&native.desired?.generation===generation?native.acknowledgedGeneration:null,authorizedTargets:[]});
         if(resolved.state!=='completed')return finish(resolved);
         if(!onProviderAction)return finish({state:'blocked',code:'PROVIDER_SETUP_UNAVAILABLE'});
-        return finish(await onProviderAction({provider:resolved.action.providerAction,attentionContext,emptyAssignment:resolved.action.providerAction==='cloudflare',source,signal,generation,...(onAccepted?{onAccepted}:{}),dispatchPreparationMs:Math.round(performance.now()-dispatchStarted),authorize:async()=>{const n=registrar.inspect();return !n.pending&&n.desired?.generation===generation&&n.acknowledgedGeneration===generation;}}));
+        const dispatchPrepared=async({target,sessionId})=>{
+          const active=registrar.inspect(),next=active.desired;
+          const row=next?.rows.find(r=>r.role==='save'&&r.target&&targetKey(r.target)===targetKey(target)&&
+            r.visible&&r.enabled&&r.contexts.includes(context));
+          if(!row||active.pending||next.generation!==active.acknowledgedGeneration)
+            return {state:'blocked',code:'DESTINATION_NOT_REGISTERED',operationId};
+          return save({itemId:row.id,generation:next.generation,context,source,signal,attentionContext,observation,onAccepted,
+            expectedSession:sessionId,restrictedTarget:target,remoteOperationId,operationId,dispatchStarted});
+        };
+        const result=await onProviderAction({provider:resolved.action.providerAction,attentionContext,emptyAssignment:resolved.action.providerAction==='cloudflare',
+          source,signal,generation,onAccepted,dispatchPrepared,dispatchPreparationMs:Math.round(performance.now()-dispatchStarted),
+          authorize:async()=>{const n=registrar.inspect();return !n.pending&&n.desired?.generation===generation&&n.acknowledgedGeneration===generation;}});
+        // The transition re-enters this dispatcher, which owns the completion.
+        return result.operationId===operationId?result:finish({...result,operationId});
       }
       let auth;
       try{auth=await authorizeTarget(spec?.rows.find(r=>r.id===itemId)?.target);}
       catch{observe(saveSink,'auth.check','failed','AUTH_CHECK_FAILED',scope);blockRemaining('auth.check');throw Object.assign(Error('Authorization could not be checked'),{code:'AUTH_CHECK_FAILED'});}
+      if(expectedSession&&auth?.sessionId!==expectedSession)return finish({state:'blocked',code:'AUTHORIZATION_REVOKED',operationId});
       if(!auth?.sessionId||!Array.isArray(auth.authorizedTargets)) {
         observe(saveSink,'auth.check','blocked','AUTH_REQUIRED',scope);
         blockRemaining('auth.check');
@@ -113,7 +131,7 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
         const authorize=async()=>{
           const latest=await authorizeTarget(resolved.action.target),saved=await current.read(),native=registrar.inspect();
           const active=native.desired,activeGeneration=active?.generation;
-          if(latest?.sessionId!==auth.sessionId||native.pending||activeGeneration!==native.acknowledgedGeneration||
+          if(latest?.sessionId!==auth.sessionId||restrictedTarget&&targetKey(saved.product.defaultTarget??{})!==targetKey(restrictedTarget)||native.pending||activeGeneration!==native.acknowledgedGeneration||
              saved.generation.desired!==activeGeneration||saved.generation.applied!==activeGeneration||
              !active||active!==spec&&!compiledIntent.has(active)||
              compiledIntent.has(active)&&compiledIntent.get(active)!==menuIntent(saved))return false;
@@ -124,7 +142,7 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
             acknowledgedGeneration:native.acknowledgedGeneration,authorizedTargets:latest.authorizedTargets});
           return currentRoute.state==='completed'&&currentRoute.action.actionId===resolved.action.actionId;
         };
-        const out=await selectedRemote({target:resolved.action.target,source,...(resolved.action.provenance?{provenance:resolved.action.provenance}:{}),operationId:crypto.randomUUID(),signal,authorize,...(onAccepted?{onAccepted}:{}),dispatchPreparationMs:Math.round(performance.now()-dispatchStarted),onObservation:observation,onBoundary:(stage,outcome,code)=>observe(saveSink,stage,outcome,code,scope)});
+        const out=await selectedRemote({target:resolved.action.target,source,...(resolved.action.provenance?{provenance:resolved.action.provenance}:{}),operationId:remoteOperationId,signal,authorize,...(onAccepted?{onAccepted}:{}),dispatchPreparationMs:Math.round(performance.now()-dispatchStarted),onObservation:observation,onBoundary:(stage,outcome,code)=>observe(saveSink,stage,outcome,code,scope)});
         if(out.state==='verified'){if(out.completionPending)return finish({...out,state:'partial',code:'COMPLETION_PENDING',remoteOperationId:out.operationId,operationId});observe(saveSink,'completion.history','started','REMOTE_COMPLETION_STARTED',scope);try{await onVerifiedCompletion?.(out);}catch{observe(saveSink,'completion.history','failed','REMOTE_COMPLETION_PENDING',scope);return finish({...out,state:'partial',code:'COMPLETION_PENDING',remoteOperationId:out.operationId,operationId});}observe(saveSink,'completion.history','ok','REMOTE_COMPLETION_RECORDED',scope);return finish({...out,state:'completed',completion:'verified',remoteOperationId:out.operationId,operationId});}
         return finish(out);
       }
@@ -149,9 +167,11 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
       // No raw host/provider errors enter the UI/export; uncertain writes must not be replayed.
       if(activeStage==='capture.acquire')blockRemaining('capture.acquire');
       if(activeStage==='resolver'){observe(saveSink,'resolver','failed','RESOLVE_FAILED',scope);blockRemaining('resolver');}
-      const safeCodes=['CONFIGURATION_RECORD_MISSING','CONFIGURATION_CORRUPT','CONFIGURATION_CONFLICT','STORAGE_UNAVAILABLE','STREAMING_PROVIDER_REQUIRED','AUTH_REVOKED','AUTH_CHECK_FAILED','CAPTURE_DENIED','CAPTURE_INVALID','CAPTURE_UNAVAILABLE','CAPTURE_SIZE_LIMIT','CAPTURE_INTERRUPTED','CAPTURE_TIMEOUT','CAPTURE_FAILED','UPLOAD_UNCONFIRMED','VERIFIER_UNAVAILABLE','RECEIPT_UNVERIFIED','VERIFY_UNCERTAIN'];
+      const blockedCodes=['AUTH_REVOKED','AUTHORIZATION_REVOKED','REAUTH_REQUIRED','TOKEN_EXPIRED','AUTH_SESSION_CHANGED','INSUFFICIENT_SCOPE',
+        'CONFIGURATION_RECORD_MISSING','CONFIGURATION_CORRUPT','CONFIGURATION_CONFLICT','STORAGE_UNAVAILABLE'];
+      const safeCodes=[...blockedCodes,'STREAMING_PROVIDER_REQUIRED','AUTH_CHECK_FAILED','CAPTURE_DENIED','CAPTURE_INVALID','CAPTURE_UNAVAILABLE','CAPTURE_SIZE_LIMIT','CAPTURE_INTERRUPTED','CAPTURE_TIMEOUT','CAPTURE_FAILED','UPLOAD_UNCONFIRMED','VERIFIER_UNAVAILABLE','RECEIPT_UNVERIFIED','VERIFY_UNCERTAIN'];
       const code=safeCodes.includes(error?.code)?error.code:'SAVE_FAILED';
-      return finish({state:error?.uncertain||code.includes('UNCONFIRMED')||code.includes('UNVERIFIED')?'uncertain':error?.name==='AbortError'||code==='CAPTURE_INTERRUPTED'?'cancelled':['AUTH_REVOKED','CONFIGURATION_RECORD_MISSING','CONFIGURATION_CORRUPT','CONFIGURATION_CONFLICT','STORAGE_UNAVAILABLE'].includes(code)?'blocked':'failed',code,operationId});
+      return finish({state:error?.uncertain||code.includes('UNCONFIRMED')||code.includes('UNVERIFIED')?'uncertain':error?.name==='AbortError'||code==='CAPTURE_INTERRUPTED'?'cancelled':blockedCodes.includes(code)?'blocked':'failed',code,operationId});
     }
   }
   // Explorer uses the same save resolver/dispatcher as Chrome native menus. It

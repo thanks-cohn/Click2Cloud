@@ -40,3 +40,24 @@ test('manifest Create Yes prepares canonical Worker and independent local R2 pro
   }
  }finally{await mf?.dispose();}
 });
+
+test('portable manifest auto-mapping requires one authorized existing bucket and complete comparisons',async()=>{
+ const {createManifestLocations}=await import('../src/cloudflare/manifest-locations.mjs');
+ const binding={slot:'restore',provider:'cloudflare',accountHint:'old',connectionHint:'cloudflare:old',bucketName:'photos'};
+ let other='missing';
+ const oauth={
+  authority:async()=>({sessionId:'manifest-session',accounts:[{id:'one'},{id:'two'}]}),
+  request:async(path,{expectedSession})=>{
+   assert.equal(expectedSession,'manifest-session');
+   if(path.includes('/one/')||other==='exists')return Response.json({success:true,result:{name:'photos'}});
+   if(other==='missing')return Response.json({success:false,errors:[{code:10006,message:'Bucket not found'}]},{status:404});
+   return Response.json({success:false,errors:[{code:10000}]},{status:403});
+  }
+ };
+ const locations=createManifestLocations({oauth});
+ const map=async(permitted=()=>true)=>({...await locations.resolveMapping([binding],{},permitted)});
+ assert.deepEqual(await map(),{restore:{accountId:'one',connectionId:'cloudflare:one'}});
+ other='exists';assert.deepEqual(await map(),{});
+ other='denied';assert.deepEqual(await map(),{});
+ other='missing';assert.deepEqual(await map(target=>target.accountId==='one'),{});
+});

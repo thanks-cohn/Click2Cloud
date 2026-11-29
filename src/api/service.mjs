@@ -37,7 +37,7 @@ const draftParams={draftId:str,previewToken:str,expectedRevision:num,idempotency
 const manifestDefinitions={
  exportMenuManifest:['inspect',obj()],getMenuManifestDraft:['inspect',obj()],
  previewMenuManifest:['configure',obj({json:{type:'string',minLength:1,maxLength:2097152,multiline:true}},['json'])],
- inspectManifestBindings:['configure',obj({draftId:str,mapping:{type:'object',additionalProperties:obj({accountId:str,connectionId:str},['accountId','connectionId'])},options:manifestOptions},['draftId'])],
+ inspectManifestBindings:['configure',obj({draftId:str,mapping:{type:'object',additionalProperties:obj({accountId:str,connectionId:str},['accountId','connectionId'])},options:manifestOptions,autoMap:bool},['draftId'])],
  discardMenuManifest:['configure',obj({draftId:str},['draftId'])],
  commitMenuManifest:['configure',obj({...draftParams,partial:bool},['draftId','previewToken','expectedRevision','idempotencyKey','partial'])],
  provisionMenuManifest:['provision',obj(draftParams,['draftId','previewToken','expectedRevision','idempotencyKey'])],
@@ -101,7 +101,7 @@ export function organizationSuggestion(spec,product) {
   return {count,eligible:count>=7&&product.suggestionDismissed!==signature,signature};
 }
 /** Same source-owned API for GUI and separately granted local agents. No network listener. */
-export function createEngineApi({engine,current,fileApi,oauth,getInventory,authorize,confirm=async()=>false,navigate=async()=>{},recovery,wholeCloud,recoveryCrawl,cloudflare,attention,diagnostics,breadcrumbs,readNative=async()=>null,scheduleNative,readStorageHealth=async()=>({state:'UNOBSERVED'}),readState=context=>current.read(context),prepareFileWorker,manifestStore=createManifestStore(),manifestLocations,shortcutStore,onHistoryPreferenceChange,readCustomDomains,readManagedDomain,enableManagedDomain,readExportOptions}={}) {
+export function createEngineApi({engine,current,fileApi,oauth,getInventory,authorize,confirm=async()=>false,navigate=async()=>{},recovery,wholeCloud,recoveryCrawl,cloudflare,attention,diagnostics,breadcrumbs,readNative=async()=>null,scheduleNative,prepareConnectedCloud,readStorageHealth=async()=>({state:'UNOBSERVED'}),readState=context=>current.read(context),prepareFileWorker,manifestStore=createManifestStore(),manifestLocations,shortcutStore,onHistoryPreferenceChange,readCustomDomains,readManagedDomain,enableManagedDomain,readExportOptions}={}) {
   if(!engine||!current||typeof authorize!=='function')throw TypeError('Trusted owners required');
   let queue=Promise.resolve(),nativeQueue=Promise.resolve(),traceInspector;
   async function bucketPublicDomains(source, confirmed) {
@@ -318,6 +318,47 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
     if(native.state!=='completed')return {...data,native,state:'partial',code:'NATIVE_APPLY_INCOMPLETE'};
     const readiness=nativeReadiness({state:'READY',target:data.target});return {...data,native,...(readiness.state!=='READY'?{state:'blocked',code:readiness.code}:{})};
   }
+  // Shared by loginBegin and recovery of the same verified GUI Connect intent.
+  // The host supplies the persisted OAuth session fence, never an API parameter.
+  async function initializeConnection(data,actor,{traceId,expectedSession,onFirstConnection}={}){
+    let stage='configuration';
+    const operationId=crypto.randomUUID();
+    const observationId=traceId??operationIdentity(),started=performance.now();
+    const observeInitialization=(outcome,code)=>observe(diagnostics?.emit,'cloudflare.onboarding',outcome,code,{operationId:observationId});
+    observeInitialization('started','CLOUDFLARE_PREPARATION_STARTED');
+    try{
+      const saved=await loadCurrent({operationId:traceId});
+      const hasSaved=!!saved.product.defaultTarget||Object.values(saved.configs).some(config=>(config.destinations??config.scopes).length);
+      stage='authorization';
+      if(await authorize({actor,scope:'provision',method:'initializeCloudflare',params:{},bindings:(data.accounts??[]).map(a=>({accountId:a.id}))})!==true)fail('PERMISSION_DENIED');
+      if(!hasSaved&&!saved.product.cloudflare.initialized.length){
+        try{await onFirstConnection?.();}catch{/* Welcome rendering does not gate preparation. */}
+      }
+      stage='cloudflare-initialization';
+      if(!cloudflare)fail('CLOUDFLARE_HOST_UNAVAILABLE');
+      const prepared=await cloudflare.initialize({authorizeSetup:true,resume:true,expectedSession,onObservation:event=>{
+        observeInitialization(event.outcome,event.code);
+        if([400,401,403,404,409,429,500,502,503,504].includes(event.httpStatus))
+          observeInitialization(event.outcome,'HTTP_'+event.httpStatus);
+      }});
+      if(hasSaved&&prepared.code!=='AUTHORIZATION_REVOKED')void Promise.resolve(cloudflare.primeConfigured?.((data.accounts??[]).map(a=>a.id))).catch(()=>{});
+      stage='native-registration';
+      let initialization=prepared;
+      if(prepared.state==='completed')initialization=await finishInitialization(prepared,{refreshDepthReadiness:false});
+      else if(hasSaved&&prepared.code!=='AUTHORIZATION_REVOKED'){
+        // Other saved routes remain available if this target needs attention.
+        const native=await applyCurrent({saveSelection:[]});
+        initialization=prepared.code==='CHOOSE_DESTINATION'&&native.state==='completed'
+          ?{state:'completed',code:'SAVED_DESTINATIONS_RESTORED',stage,native}:{...prepared,native};
+      }
+      observeInitialization(initialization.state==='completed'?'ok':initialization.state,initialization.code);
+      return {...initialization,operationId,stage:initialization.stage??(initialization.native?.state&&initialization.native.state!=='completed'?stage:prepared.state==='completed'?'ready':'cloudflare-initialization'),onboardingMs:Math.round(performance.now()-started)};
+    }catch(error){
+      const code=/^[A-Z][A-Z0-9_]{1,79}$/.test(error.code??'')?error.code:'INITIALIZATION_FAILED';
+      observeInitialization('blocked',code);
+      return {state:'blocked',code,stage,operationId,...(safeWorkerDiagnostic(error.diagnostic)?{diagnostic:safeWorkerDiagnostic(error.diagnostic)}:{})};
+    }
+  }
   async function invoke(request,actor,{screenshotHistory=false,signal}={}) {
     const operationId=crypto.randomUUID(),traceId=operationIdentity(),requestStarted=performance.now(),inspectOnly=['getEngineHealth','describeCapabilities','requestRestorePreview'].includes(request?.method);const traceMethodIndex=toolRegistry.findIndex(t=>t.name===request?.method)+1;const startSignal=inspectOnly?0:observe(diagnostics?.emit,'api.invoke','started','API_INVOKE_STARTED',{operationId:traceId},[],traceMethodIndex);
     try {
@@ -351,10 +392,17 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
         else if(['initializeCloudflare','inspectCloudflare','checkCloudflareR2','selectCloudflareAccount','openCloudflareActivation','approveCloudflareSetup','repairCloudflareDestination','recoverCloudflareDestination','invokeProviderAction','inspectRemoteHistory','inspectRemoteReceipt'].includes(method)){
           if(!cloudflare)fail('CLOUDFLARE_HOST_UNAVAILABLE');
           if(['openCloudflareActivation','approveCloudflareSetup','repairCloudflareDestination','invokeProviderAction'].includes(method)&&await confirm({actor,scope,method,params})!==true)fail('CONFIRMATION_REQUIRED');
-          if(method==='initializeCloudflare'){data=await finishInitialization(await cloudflare.initialize(params));}
+          if(method==='initializeCloudflare'){
+            const continued=actor==='gui'&&params.resume===true?await prepareConnectedCloud?.({resume:true}):null;
+            data=continued??await finishInitialization(await cloudflare.initialize(params));
+          }
           if(method==='inspectCloudflare'){data=await cloudflare.inspect();data.status=nativeReadiness(data.status);}
           if(method==='checkCloudflareR2')data=nativeReadiness(await cloudflare.check(params.accountId,params.target));
-          if(method==='selectCloudflareAccount')data=await cloudflare.select(params.accountId);
+          if(method==='selectCloudflareAccount'){
+            data=await cloudflare.select(params.accountId);
+            if(actor==='gui'&&data.state!=='ACCOUNT_AMBIGUOUS')
+              await prepareConnectedCloud?.({resume:true});
+          }
           if(method==='openCloudflareActivation')data=await cloudflare.activation(params.accountId);
           if(method==='approveCloudflareSetup'||method==='repairCloudflareDestination'){data=await cloudflare.setup({...params,repair:method==='repairCloudflareDestination'});if(data.state==='completed')data=await finishInitialization(data);}
           // Existing approval can resume this exact configured bucket. New
@@ -406,14 +454,25 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
             const listed=await fileApi.run('accounts',{});if(listed.state!=='completed')fail(listed.code??'PROVIDER_READ_FAILED');
             const accounts=listed.data.accounts.filter(x=>a.accounts.some(y=>y.id===x.id)),valid=t=>t?.provider==='cloudflare'&&t.connectionId==='cloudflare:'+t.accountId&&accounts.some(x=>x.id===t.accountId);
             const candidates=[preferred,state.product.defaultTarget].filter(valid),byAccount=new Map();
-            const bucketsFor=async accountId=>{if(byAccount.has(accountId))return byAccount.get(accountId);let cursor,buckets=[];do{const r=await fileApi.run('buckets',{accountId,...(cursor?{cursor}:{})});if(r.state!=='completed')fail(r.code??'PROVIDER_READ_FAILED');buckets.push(...r.data.buckets);cursor=r.data.cursor;}while(cursor);byAccount.set(accountId,buckets);return buckets;};
-            let chosen;for(const t of candidates)if((await bucketsFor(t.accountId)).some(b=>b.name===t.bucketName)){chosen=t;break;}
+            const bucketsFor=async accountId=>{
+              if(byAccount.has(accountId))return byAccount.get(accountId);
+              const inventory=await cloudflare?.inventory?.(accountId);
+              if(inventory){byAccount.set(accountId,inventory);return inventory;}
+              let cursor,buckets=[];
+              do{const r=await fileApi.run('buckets',{accountId,...(cursor?{cursor}:{})});if(r.state!=='completed')fail(r.code??'PROVIDER_READ_FAILED');buckets.push(...r.data.buckets);cursor=r.data.cursor;}while(cursor);
+              const result={state:'ACTIVE',buckets};byAccount.set(accountId,result);return result;
+            };
+            let chosen;for(const t of candidates)if((await bucketsFor(t.accountId)).buckets?.some(b=>b.name===t.bucketName)){chosen=t;break;}
             const accountId=chosen?.accountId??(accounts.some(x=>x.id===state.product.cloudflare.selectedAccountId)?state.product.cloudflare.selectedAccountId:null)??(accounts.length===1?accounts[0].id:null);
             if(!accountId)data={state:'CHOOSE_ACCOUNT',accounts,buckets:[],target:null,preferred};
             else {
-              const buckets=await bucketsFor(accountId),bucket=chosen?.bucketName??buckets.find(b=>b.name==='redown')?.name??(buckets.length===1?buckets[0].name:null),t=chosen??(bucket?{provider:'cloudflare',connectionId:'cloudflare:'+accountId,accountId,bucketName:bucket,prefix:''}:null);
-              if(t){if(await authorize({actor,scope,method,params,bindings:t})!==true)fail('PERMISSION_DENIED');await navigate(t,actor);}
-              data={state:t?'completed':'CHOOSE_BUCKET',accounts,accountId,buckets,target:t,preferred};
+              const availability=await bucketsFor(accountId);
+              if(availability.state!=='ACTIVE')data={...availability,accounts,buckets:[],target:null,preferred};
+              else{
+                const {buckets}=availability,bucket=chosen?.bucketName??buckets.find(b=>b.name==='redown')?.name??(buckets.length===1?buckets[0].name:null),t=chosen??(bucket?{provider:'cloudflare',connectionId:'cloudflare:'+accountId,accountId,bucketName:bucket,prefix:''}:null);
+                if(t){if(await authorize({actor,scope,method,params,bindings:t})!==true)fail('PERMISSION_DENIED');await navigate(t,actor);}
+                data={state:t?'completed':a.initialization?.state==='preparing'?'PREPARING':'CHOOSE_BUCKET',accounts,accountId,buckets,target:t,preferred};
+              }
             }
           }
         }
@@ -433,41 +492,17 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
         else if(method==='getProviderConnections'||method==='loginStatus')data=await oauth.status();
         else if(['loginBegin','loginCancel','disconnect'].includes(method)) {
           if(await confirm({actor,method,params})!==true)fail('HUMAN_INTERACTION_REQUIRED');
-          if(method==='loginBegin'&&params.verifyOnly){await oauth.authority();data=await oauth.status();}else data=await oauth[{loginBegin:'connect',loginCancel:'cancel',disconnect:'disconnect'}[method]]();
+          if(method==='loginBegin'&&params.verifyOnly){await oauth.authority();data=await oauth.status();}else if(method==='loginBegin')data=await oauth.connect(undefined,{prepareCloud:actor==='gui'&&!!prepareConnectedCloud});else data=await oauth[method==='loginCancel'?'cancel':'disconnect']();
           if(method==='loginBegin'&&data?.state==='CONNECTED'){
             // OAuth and local menu maintenance can finish independently of
             // provisioning, even on a first login with no saved destinations.
             if(scheduleNative)scheduleNative('NATIVE_LOGIN');
           }
-          // Explicit Login includes authorized save preparation. Authentication
-          // stays successful even if local state or provider setup is blocked.
           if(method==='loginBegin'&&!params.verifyOnly&&data?.state==='CONNECTED'){
-            let stage='configuration';const initializationId=crypto.randomUUID();
-            try{
-              const saved=await loadCurrent({operationId:traceId});
-              const hasSaved=!!saved.product.defaultTarget||Object.values(saved.configs).some(config=>(config.destinations??config.scopes).length);
-              stage='authorization';
-              if(await authorize({actor,scope:'provision',method:'initializeCloudflare',params:{},bindings:(data.accounts??[]).map(a=>({accountId:a.id}))})!==true)fail('PERMISSION_DENIED');
-              stage='cloudflare-initialization';
-              if(!cloudflare)fail('CLOUDFLARE_HOST_UNAVAILABLE');
-              const prepared=await cloudflare.initialize({authorizeSetup:true,resume:true});
-              if(hasSaved)void Promise.resolve(cloudflare.primeConfigured?.((data.accounts??[]).map(a=>a.id))).catch(()=>{});
-              stage='native-registration';
-              let initialization=prepared;
-              if(prepared.state==='completed')initialization=await finishInitialization(prepared,{refreshDepthReadiness:false});
-              else if(hasSaved){
-                // A setup issue for one target or the absence of a preferred
-                // target must not keep other saved routes in signed-out mode.
-                const native=await applyCurrent({saveSelection:[]});
-                initialization=prepared.code==='CHOOSE_DESTINATION'&&native.state==='completed'
-                  ?{state:'completed',code:'SAVED_DESTINATIONS_RESTORED',stage:'native-registration',native}
-                  :{...prepared,native};
-              }
-              data={...data,initialization:{...initialization,operationId:initializationId,stage:initialization.stage??(initialization.native?.state&&initialization.native.state!=='completed'?'native-registration':prepared.state==='completed'?'ready':'cloudflare-initialization')}};
-            }catch(error){
-              const code=/^[A-Z][A-Z0-9_]{1,79}$/.test(error.code??'')?error.code:'INITIALIZATION_FAILED';
-              data={...data,initialization:{state:'blocked',code,stage,operationId:initializationId,...(safeWorkerDiagnostic(error.diagnostic)?{diagnostic:safeWorkerDiagnostic(error.diagnostic)}:{})}};
-            }
+            const initialization=actor==='gui'&&prepareConnectedCloud
+              ?await prepareConnectedCloud({fromLogin:true})??data.initialization
+              :await initializeConnection(data,actor,{traceId});
+            if(initialization)data={...data,initialization};
           }
 
         }
@@ -770,5 +805,5 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
       const task=queue.then(work,work);queue=task.catch(()=>{});return await task;
     } catch(error){if(!inspectOnly)observe(diagnostics?.emit,'api.invoke','failed',REASON_CODES.includes(error?.code)?error.code:'API_INVOKE_FAILED',{operationId:traceId},startSignal?[startSignal]:[],traceMethodIndex);const code=/^[A-Z][A-Z0-9_]+$/.test(error?.code??error?.message)?error.code??error.message:'OPERATION_FAILED';return {version:'3+1.1',state:['PERMISSION_DENIED','AUTH_REQUIRED','HUMAN_INTERACTION_REQUIRED','EXTERNAL_RECOVERY_UNAVAILABLE'].includes(code)?'blocked':'failed',code,...(safeWorkerDiagnostic(error?.diagnostic)?{diagnostic:safeWorkerDiagnostic(error.diagnostic)}:error?.diagnostic?.stage==='current-read'?{diagnostic:error.diagnostic}:{}),receipt:{operationId,traceId,method:request?.method??null}};}
   }
-  return Object.freeze({invoke,tools:toolRegistry,reconcile});
+  return Object.freeze({invoke,initializeConnection,tools:toolRegistry,reconcile});
 }

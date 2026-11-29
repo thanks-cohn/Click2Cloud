@@ -172,6 +172,14 @@ jobs:
           C2C_SCREENSHOT_PYTHON: /usr/bin/python3
           REDOWN_NATIVE_INPUT: '1'
         run: xvfb-run -a -s "-screen 0 1400x1000x24" node scripts/test-right-click-readiness-browser.mjs
+      - name: Installed Chrome virgin Cloudflare account laboratory
+        if: ${{ !cancelled() }}
+        env:
+          C2C_CHROME_EXECUTABLE: ${{ runner.temp }}/chrome-linux64/chrome
+          REDOWN_VIRGIN_ONBOARDING: '1'
+          REDOWN_VIRGIN_SEED: '281126'
+          REDOWN_VIRGIN_CASES: '16'
+        run: node scripts/test-right-click-readiness-browser.mjs
       - name: Upload first native save evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -179,6 +187,7 @@ jobs:
           name: click2cloud-native-first-save
           path: |
             lab-local/verification/right-click-browser-*/summary.json
+            lab-local/verification/right-click-browser-*/progress.ndjson
             lab-local/verification/right-click-browser-*/*.png
           if-no-files-found: error
       - name: Installed Chrome P1 appearance

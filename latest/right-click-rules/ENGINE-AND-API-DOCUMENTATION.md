@@ -1222,3 +1222,32 @@ initialization failure experiments still fail before scenario dispatch. Case
 65 still exercises an interrupted setup probe during a save, and Case 83
 still exercises the endpoint replacement and capability retry. User publication
 uses its existing operation status and receipt reconciliation.
+
+## P0 virgin Cloudflare account
+
+`3+1.1 loginBegin` owns the disclosed interactive Cloudflare connection. The
+verified browser OAuth session carries the approved initial setup intent. The
+background resumes an unfinished intent for that same session and coalesces it
+with the caller of `loginBegin`. Passive `loginStatus` reads the outcome.
+`selectCloudflareAccount` can continue the same disclosed setup for the chosen
+account. `openCloudflareActivation` returns the provider checkout destination
+only after confirmed inactivity. The customer's browser opens it on request and
+`initializeCloudflare({resume:true})` rechecks the same approval on return.
+
+`enterExplorer`, `checkCloudflareR2` and initialization use the shared R2
+bucket-list parser. Empty read access, inactive subscription, auth rejection and
+an unclassified response have distinct results. The initializer retains exact
+account, bucket, probe identity and native acknowledgement. The discovery/setup
+timeline uses the existing Glaciaring boundary and SECURE exports retain
+enumerated reasons only.
+
+`3+1.1 dispatchSave` and native delivery remain the owners of saving. With an
+acknowledged initial Cloudflare gesture, exact account and source, the first
+click may join the existing verified Connect flight. It freezes `redown/` and
+the session, then enters the same dispatcher with its original operation identity
+after the new route is acknowledged. Revoked sessions, changed Defaults and
+unregistered routes block. No generic provider click selects an unrelated
+destination. Setup resumption does not imply individual click recovery across
+browser process exit.
+
+[Feasibility and provider contracts](../../11.25.2026/alpha-three-runs/02-universal-cloud-compatibility/VIRGIN_ACCOUNT_FEASIBILITY.md)

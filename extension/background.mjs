@@ -42,7 +42,7 @@ import {createDiagnostics} from '../src/glaciaring/index.mjs';
 import {createAgentDebugApi} from '../src/glaciaring/agent-api.mjs';
 import {createDebugHost} from '../src/chrome/debug-host.mjs';
 import {createProvisioner} from '../src/cloudflare/deployment.mjs';
-import {createVerifiedBucket} from '../src/cloudflare/inventory.mjs';
+import {createVerifiedBucket,readBucketPage} from '../src/cloudflare/inventory.mjs';
 import {createFileTransport} from '../src/cloudflare/file-transport.mjs';
 import {createR2PublicDomains} from '../src/cloudflare/r2-public-domains.mjs';
 import {createRemoteTransport,preparedDestination} from '../src/cloudflare/transport.mjs';
@@ -99,7 +99,12 @@ const basic=createBasicHost({chrome,trustedStorage,onVerified:receipt=>{
 },observeAttempt:row=>accountQueueReceipt(basicReceipt,row)});
 const attention=createShelfAttention({chrome,preference:()=>attentionPreference,
  onOpened:info=>{saveNotice.shelfOpened(info.windowId);return shelfHistory.opened(info);},notify:()=>{void dailyBadge.refresh();}});
-const oauth=createCloudflareOAuth({chrome,onStatus:s=>{connectionObservation=s;},onConnected:async()=>{snapshots.clear();try{await chrome.runtime.sendMessage({channel:'connection-changed'});}catch{}}});
+const notifyConnection=()=>{void chrome.runtime.sendMessage({channel:'connection-changed'}).catch(()=>{});};
+const oauth=createCloudflareOAuth({chrome,onStatus:s=>{connectionObservation=s;},onConnected:()=>{
+ snapshots.clear();
+ notifyConnection();
+ void prepareGuiCloud().catch(()=>{});
+}});
 let inventory={revision:0,scopes:[]},inventoryHydrated=false,engine,revoking=false;
 async function loadCloudInventory(signal){
  if(inventoryHydrated)return;
@@ -130,7 +135,13 @@ async function checkSelectedBucket(target,auth,write=true,signal){
 const remote=createRemoteTransport({expectedCodeDigest:BUILD_INFO.workerCodeDigest,oauth,lookup:provisioner.lookup,verifyAuthority:checkSelectedBucket,record:recordRemote,authorizeSource:async s=>{try{sourceURL(s.url);return !s.bytes;}catch{return false;}}});
 const snapshots=new Map();
 async function remoteReady(target,signal){const a=await oauth.status();signal?.throwIfAborted();if(a.state!=='CONNECTED'||!a.accounts.some(x=>x.id===target.accountId))return false;const k=targetKey(target),snapshot=snapshots.get(k);if(snapshot&&Date.now()-snapshot.at<10000)return true;const r=await remote.status(target);signal?.throwIfAborted();if(r.state==='READY'){if(snapshots.size>=128)snapshots.delete(snapshots.keys().next().value);snapshots.set(k,{at:Date.now(),ready:true});}return r.state==='READY';}
-const cloudflare=createCloudflareOnboarding({current,oauth:setupOauth,inspectBucket:checkSelectedBucket,provisioner:{...provisioner,markVerified:async(t,sessionId)=>{await provisioner.markVerified(t,sessionId);snapshots.clear();}},transport:remote,readRequestedTarget:async()=>(await attention.read())?.target,openShelf:(provider,target,details)=>attention.attend(provider??'cloudflare',target,details),record:recordRemote,history:options=>current.readRemoteResults(options)});
+const cloudflare=createCloudflareOnboarding({current,oauth:setupOauth,inspectBucket:checkSelectedBucket,
+ joinInitialPreparation:sessionId=>prepareGuiCloud({sessionId}),
+ inspectInitialBucketPrivacy:async(target,sessionId)=>{
+  const [managed,domains]=await Promise.all([publicDomains.readManagedDomain(target,sessionId),publicDomains.readCustomDomains(target,sessionId)]);
+  return managed.enabled===false&&domains.every(domain=>domain.enabled===false);
+ },
+ provisioner:{...provisioner,markVerified:async(t,sessionId)=>{await provisioner.markVerified(t,sessionId);snapshots.clear();}},transport:remote,readRequestedTarget:async()=>(await attention.read())?.target,openShelf:(provider,target,details)=>attention.attend(provider??'cloudflare',target,details),record:recordRemote,history:options=>current.readRemoteResults(options)});
 
 function onVerifiedCurrent(row){
  const transmission=row.kind!=='screenshot-to-cloud'||row.state==='confirmed';
@@ -147,18 +158,21 @@ async function recordRemote(value){
 const executeFileMessage=createFileTransport({remote});
 
 async function send(message,{signal}={}) {
-  let path,field;
   if(message.type==='cfCreateBucket')return createVerifiedBucket(setupOauth,message);
   if(['cfCreateFolder','cfTransferObjects','cfRenameEntry','cfDeleteObjects'].includes(message.type))return executeFileMessage(message);
   if(message.type==='cfAccounts'){const status=await oauth.status();return {ok:true,accounts:status.accounts??[],cursor:''};}
-  else if(message.type==='cfBuckets'){
-    const status=await oauth.status();if(!status.accounts?.some(a=>a.id===message.accountId))throw Error('SCOPE_UNAUTHORIZED');
-    const page=/^page:([1-9][0-9]*)$/.exec(message.cursor??'');path='/accounts/'+encodeURIComponent(message.accountId)+'/r2/buckets?per_page=1000'+(page?'&page='+page[1]:message.cursor?'&cursor='+encodeURIComponent(message.cursor):'');field='buckets';
-  } else throw Object.assign(Error('AUTHORIZED_WORKER_TRANSPORT_UNAVAILABLE'),{code:'AUTHORIZED_WORKER_TRANSPORT_UNAVAILABLE'});
-  const response=await oauth.request(path,{signal}),body=await response.json();
-  if(!response.ok||body.success!==true)throw Object.assign(Error('PROVIDER_READ_FAILED'),{code:'PROVIDER_READ_FAILED'});
+  if(message.type!=='cfBuckets')throw Object.assign(Error('AUTHORIZED_WORKER_TRANSPORT_UNAVAILABLE'),{code:'AUTHORIZED_WORKER_TRANSPORT_UNAVAILABLE'});
+  const auth=await oauth.authority();
+  if(!auth.accounts.some(a=>a.id===message.accountId))throw Object.assign(Error(),{code:'SCOPE_UNAUTHORIZED'});
+  const query=new URLSearchParams({per_page:'1000'}),page=/^page:([1-9][0-9]*)$/.exec(message.cursor??'');
+  if(page)query.set('page',page[1]);else if(message.cursor)query.set('cursor',message.cursor);
+  const {response,body,buckets}=await readBucketPage(oauth,message.accountId,query,{signal,expectedSession:auth.sessionId,requiredScopes:['workers-r2.read']});
+  if(!buckets){
+    const diagnostic=diagnoseCloudflare(response,body,{context:'r2'});
+    throw Object.assign(Error(diagnostic.code),{code:diagnostic.code,diagnostic});
+  }
   const numericPage=Number(/^page:([1-9][0-9]*)$/.exec(message.cursor??'')?.[1]??1),nextPage=numericPage<(body.result_info?.total_pages??1)?'page:'+(numericPage+1):'';if((body.result?.truncated||body.result_info?.is_truncated)&&!body.result?.cursor&&!body.result_info?.cursor&&!nextPage)throw Error('PROVIDER_PAGINATION_UNAVAILABLE');
-  return {ok:true,[field]:field==='buckets'?body.result.buckets.map(b=>({name:b.name})):body.result.map(a=>({id:a.id,name:a.name})),cursor:body.result?.cursor??body.result_info?.cursor??nextPage};
+  return {ok:true,buckets,cursor:body.result?.cursor??body.result_info?.cursor??nextPage};
 }
 const baseFileApi=createClick2CloudFileApi({send,http:{request:oauth.request,boundedFetch:fetch}});
 const providerFileApi=coalesceFileReads(Object.freeze({...baseFileApi,capabilities:baseFileApi.capabilities.filter(op=>['readChunk','accounts','buckets','list','listRaw','stat','preview','readStream','mkdir','copy','move','rename','delete','createBucket','upload'].includes(op)),async run(operation,input={},options={}) {
@@ -351,7 +365,7 @@ const readNativeRegistration=async()=>(await chrome.storage.local.get('nativeReg
 const rightClickObservation=createRightClickObservation({readCurrent,inspectNative:()=>registrar.inspect(),
  readPlan:provisioner.lookup,readResult:current.readRemoteResult,
  readLastOperation:async()=>(await chrome.storage.local.get('lastSave')).lastSave?.operationId,readConnection:oauth.status});
-const registrar=createChromeRegistrar({chrome,epoch:workerEpoch,readRegistration:readNativeRegistration,retiredRoots:['click2cloud-screenshot'],observeClick:observeDeliveredClick,depthClick,readDepthClickRow:async id=>(await readNativeRegistration())?.desired?.rows.find(r=>r.id===id&&r.origin?.mode==='depth'),beforeApply:async spec=>{const s=await readCurrent();if(s.generation.desired!==spec.generation||spec.mode==='composite'&&spec.modeRevision!==s.product.revision)throw Object.assign(Error(),{code:'STALE_GENERATION'});},onGesture:(info,tab)=>{projectile.arm(info,tab);const native=registrar.inspect(),row=native.desired?.rows.find(r=>r.id===String(info.menuItemId)),provider=row?.providerAction??row?.origin?.provider;attention.gesture(info,tab,{provider,enabled:!!row&&!native.pending&&native.acknowledgedGeneration===native.desired?.generation&&['save','provider-action'].includes(row.role),needsAttention:!basicMenuProvider(provider)&&(row?.role==='provider-action'||row?.actionKind==='attention'||connectionObservation?.state==='DISCONNECTED')});
+const registrar=createChromeRegistrar({chrome,epoch:workerEpoch,readRegistration:readNativeRegistration,retiredRoots:['click2cloud-screenshot'],observeClick:observeDeliveredClick,depthClick,readDepthClickRow:async id=>(await readNativeRegistration())?.desired?.rows.find(r=>r.id===id&&r.origin?.mode==='depth'),beforeApply:async spec=>{const s=await readCurrent();if(s.generation.desired!==spec.generation||spec.mode==='composite'&&spec.modeRevision!==s.product.revision)throw Object.assign(Error(),{code:'STALE_GENERATION'});},onGesture:(info,tab)=>{projectile.arm(info,tab);const native=registrar.inspect(),row=native.desired?.rows.find(r=>r.id===String(info.menuItemId)),provider=row?.providerAction??row?.origin?.provider;attention.gesture(info,tab,{provider,enabled:!!row&&!native.pending&&native.acknowledgedGeneration===native.desired?.generation&&['save','provider-action'].includes(row.role),needsAttention:!basicMenuProvider(provider)&&!(provider==='cloudflare'&&(loginSetupFlight||connectionObservation?.initialization?.state==='preparing'))&&(row?.role==='provider-action'||row?.actionKind==='attention'||connectionObservation?.state==='DISCONNECTED')});
 },beforeClick:async info=>{
     const native=registrar.inspect(),itemId=String(info.menuItemId);
     const delivered=native.desired?.rows.find(r=>r.id===itemId);
@@ -418,7 +432,7 @@ const recovery={verifyProfileCopy:async()=>{const h=await current.readBackupRoot
 },status:async()=>{try{await external();return {state:'AVAILABLE',evidence:'user-authorized-directory',windowsKnownFolder:'BLOCKED_NATIVE_COMPANION_REQUIRED'};}catch{return {state:'BLOCKED',code:'EXTERNAL_RECOVERY_UNAVAILABLE',windowsKnownFolder:'BLOCKED_NATIVE_COMPANION_REQUIRED'};}},...Object.fromEntries(['readNamespace','writeNamespace','readVerified','writeVerified','exportVerified','preserveEvidence'].map(m=>[m,async(...args)=>(await external())[m](...args)]))};
 const cloudJobs=createWholeCloudJobs({recovery,fileApi,isAuthorized:async i=>{const stopped=(await chrome.storage.local.get('outlineStoppedAccounts')).outlineStoppedAccounts??[];if(stopped.includes(i.accountId))return false;const s=await oauth.status();return i.provider==='cloudflare'&&i.connectionId==='cloudflare:'+i.accountId&&s.state==='CONNECTED'&&s.accounts.some(a=>a.id===i.accountId);}});
 const wholeCloud={...cloudJobs,enable:async(i,options)=>{const result=await cloudJobs.enable(i,options);const stopped=(await chrome.storage.local.get('outlineStoppedAccounts')).outlineStoppedAccounts??[];await chrome.storage.local.set({outlineStoppedAccounts:stopped.filter(a=>a!==i.accountId)});return result;}};
-const oauthForApi={...oauth,connect:()=>oauth.connect(),disconnect:async()=>{
+const oauthForApi={...oauth,disconnect:async()=>{
   const status=await oauth.status();revoking=true;snapshots.clear();
   pythonLab.revoke('AUTHORIZATION_REVOKED');
   await localDownloads.revoke().catch(()=>{});
@@ -451,7 +465,33 @@ const manifestLocations=createManifestLocations({oauth,current,provisioner,trans
 const readExportOptions=async()=>exportOptions((await chrome.storage.local.get(exportPreferenceKey).catch(()=>({})))[exportPreferenceKey]);
 const publicDomains=createR2PublicDomains({oauth,assertConnected});
 const shortcutStore=createShortcutStore(chrome.storage.local,listCommands(toolRegistry));
-const api=createEngineApi({engine,current,shortcutStore,onHistoryPreferenceChange:dailyBadge.refresh,readExportOptions,...publicDomains,manifestLocations,diagnostics,breadcrumbs,readStorageHealth:async()=>{const storage=globalThis.navigator?.storage;if(!storage?.estimate||!storage?.persisted)return {state:'UNOBSERVED'};const [persistent,usage]=await Promise.all([storage.persisted(),storage.estimate()]);return {state:'OBSERVED_READ_ONLY',persistent,usageBytes:Number.isFinite(usage.usage)?usage.usage:null,quotaBytes:Number.isFinite(usage.quota)?usage.quota:null,pastDeletionCause:'UNKNOWN'};},readNative:readNativeRegistration,scheduleNative,readState:readCurrent,fileApi,cloudflare,prepareFileWorker:cloudflare.ensureFileWorker,oauth:oauthForApi,recovery,wholeCloud,recoveryCrawl,getInventory,attention,navigate:async(target,actor)=>{await chrome.storage.session.set({explorerLocation:target});if(actor!=='gui')try{await chrome.runtime.sendMessage({channel:'engine-navigation',target});}catch{}},
+let loginSetupFlight,loginSetupResult;
+async function prepareGuiCloud({resume=false,sessionId,fromLogin=false}={}){
+ if(revoking)return null;
+ const intent=await oauth.initializationIntent({resume});
+ if(intent&&sessionId&&intent!==sessionId)return null;
+ if(loginSetupFlight?.sessionId&&(loginSetupFlight.sessionId===(intent??sessionId)))return loginSetupFlight.task;
+ if(!intent){
+  if(fromLogin&&loginSetupResult&&
+     (await oauth.authority().catch(()=>null))?.sessionId===loginSetupResult.sessionId)return loginSetupResult.result;
+  return null;
+ }
+ const flight={sessionId:intent};
+ loginSetupFlight=flight;
+ flight.task=(async()=>{
+  const result=await api.initializeConnection(await oauth.status(),'gui',{expectedSession:intent,onFirstConnection:async()=>{
+   await oauth.offerWelcome(intent);
+   notifyConnection();
+  }});
+  await oauth.finishInitialization(intent,result);
+  loginSetupResult={sessionId:intent,result};
+  notifyConnection();
+  return result;
+ })().finally(()=>{if(loginSetupFlight===flight)loginSetupFlight=null;});
+ notifyConnection();
+ return flight.task;
+}
+const api=createEngineApi({engine,current,shortcutStore,onHistoryPreferenceChange:dailyBadge.refresh,readExportOptions,...publicDomains,manifestLocations,diagnostics,breadcrumbs,readStorageHealth:async()=>{const storage=globalThis.navigator?.storage;if(!storage?.estimate||!storage?.persisted)return {state:'UNOBSERVED'};const [persistent,usage]=await Promise.all([storage.persisted(),storage.estimate()]);return {state:'OBSERVED_READ_ONLY',persistent,usageBytes:Number.isFinite(usage.usage)?usage.usage:null,quotaBytes:Number.isFinite(usage.quota)?usage.quota:null,pastDeletionCause:'UNKNOWN'};},readNative:readNativeRegistration,scheduleNative,prepareConnectedCloud:prepareGuiCloud,readState:readCurrent,fileApi,cloudflare,prepareFileWorker:cloudflare.ensureFileWorker,oauth:oauthForApi,recovery,wholeCloud,recoveryCrawl,getInventory,attention,navigate:async(target,actor)=>{await chrome.storage.session.set({explorerLocation:target});if(actor!=='gui')try{await chrome.runtime.sendMessage({channel:'engine-navigation',target});}catch{}},
   authorize:r=>r.actor==='gui'||permissions.authorize(r),confirm:r=>r.actor==='gui'||permissions.confirm(r)});
 const gateway=createAgentGateway({api});
 const debugApi=createAgentDebugApi({diagnostics,getMenu:g=>engine.getMenu(g??registrar.inspect().desired?.generation),getEvidence:engine.getEvidence,authorize:(_r,c)=>c?.grant??false});
@@ -907,6 +947,7 @@ for(const event of [chrome.runtime.onInstalled,chrome.runtime.onStartup])event?.
  if(details?.reason==='install')void chrome.storage.local.set({[screenshotShortcutSetupKey]:true}).catch(()=>{});
 });
 scheduleNative('NATIVE_ACTIVATION');
+void prepareGuiCloud().catch(()=>{});
 void oauth.status().then(status=>status.state==='CONNECTED'&&cloudflare.primeConfigured(
  status.accounts.map(account=>account.id),{resumeOnly:true})).catch(()=>{});
 // Developer/native-companion integration only. No website, content-script,

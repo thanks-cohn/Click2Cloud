@@ -15,10 +15,14 @@ export function createManifestService({current,readCurrent,store,locations,oauth
  const allTargets=w=>[...new Map([...w.simple,...w.nested,...w.depth,...(w.defaultTarget?[{target:w.defaultTarget}]:[])].map(r=>[targetKey(r.target),r.target])).values()];
  const authorized=async(actor,method,params,bindings)=>{if(await authorize({actor,method,params,scope:method==='provisionMenuManifest'?'provision':'configure',bindings})!==true)fail('PERMISSION_DENIED');};
  const publicDraft=d=>d?copy({id:d.id,manifest:d.manifest,mapping:d.mapping,counts:manifestCounts(d.manifest),options:d.options,preview:d.preview??null,progress:d.progress??[],pending:d.pending??null,creationApproved:!!d.approvedPlan}):null;
- async function inspect(saved,{mapping,options}={},actor){
+ async function inspect(saved,{mapping,options,autoMap=false}={},actor){
   const d=saved.draft,m=d.manifest;await authorized(actor,'inspectManifestBindings',{},allTargets(manifestTargets(m,d.mapping)));
   if(mapping){const slots=new Set(m.bindings.map(b=>b.slot));if(Object.keys(mapping).some(k=>!slots.has(k)))fail('MANIFEST_MAPPING_INVALID');d.mapping=copy(mapping);}
   if(options)d.options=copy(options);
+  if(autoMap&&!d.approvedPlan&&locations.resolveMapping){
+   const permitted=target=>authorize({actor,method:'inspectManifestBindings',params:{autoMap:true},scope:'configure',bindings:[target]});
+   d.mapping={...d.mapping,...await locations.resolveMapping(m.bindings,d.mapping,permitted)};
+  }
   const wanted=manifestTargets(m,d.mapping),targets=allTargets(wanted);
   await authorized(actor,'inspectManifestBindings',{},targets);
   const results=await locations.inspect(targets),ancestorsWanted=[...new Map(wanted.nested.filter(r=>!r.hidden).flatMap(r=>['',...ancestors(r.target.prefix)].map(prefix=>({...r.target,prefix}))).map(t=>[targetKey(t),t])).values()].filter(t=>!targets.some(x=>targetKey(x)===targetKey(t)));

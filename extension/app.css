@@ -162,7 +162,7 @@ dialog:has([data-gallery]) #download-stream{flex:none;align-self:flex-start}
  .app-header :is(nav>button,#header-more,#theme):focus-visible{outline-offset:-2px}
 }
 @media(max-width:320px){
- .app-header{--header-gap:3px;--header-padding:5px}
+ .app-header{--header-gap:3px}
  .app-header nav>button{padding-inline:2px}
 }
 .header-more{flex:none}
@@ -500,3 +500,10 @@ dialog[data-file-preview]:not([data-immersive]) .dialog-head button {flex:none;m
 :root:not([data-aesthetic=standard]) #programmatic-access {display:none}
 #explorer-upload-progress{inline-size:clamp(64px,15vw,120px);block-size:8px;accent-color:var(--accent)}
 #preview-text{max-inline-size:100%;max-block-size:min(55vh,480px);overflow:auto;white-space:pre;overscroll-behavior:contain}
+
+.cf-setup-disclosure { max-width: 44ch; margin-block: .65rem 0; }
+.cf-welcome { display: grid; gap: .65rem; padding: 1rem; margin-block: 0 1rem; }
+.cf-welcome h2, .cf-welcome p { margin: 0; }
+.cf-welcome-head, .cf-welcome-actions { display: flex; align-items: center; gap: .6rem; }
+.cf-welcome-head { justify-content: space-between; }
+.cf-welcome-actions { justify-content: flex-end; }

@@ -1,6 +1,6 @@
 import {intentFor,stableId,targetKey} from '../src/core/menu-identity.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
-import {createWriter} from '../src/recorder/writer.mjs';import {FIELDS,materialize,secureBasic,capacity,summary} from '../src/recorder/schema.mjs';import {createRecorder} from '../src/recorder/recorder.mjs';
+import {createWriter} from '../src/recorder/writer.mjs';import {FIELDS,materialize,secureBasic,secureEvent,capacity,summary} from '../src/recorder/schema.mjs';import {createRecorder} from '../src/recorder/recorder.mjs';
 const later=()=>new Promise(ok=>setImmediate(ok));
 test('R02 late write retains ownership through actual settlement',async()=>{let settle;const writes=[];const writer=createWriter({delayMs:100000,commit:async batch=>{writes.push(batch);if(writes.length===1)await new Promise(ok=>settle=ok);return 1;}});writer.push(1);const pending=writer.flush();await later();writer.push(2);const again=writer.flush();await later();assert.equal(writes.length,1);settle();await Promise.all([pending,again]);await writer.drain();assert.deepEqual(writes,[[1],[2]]);writer.close();});
 test('R03 late rejection preserves first batch and serial retry, bounded suffix',async()=>{let reject;let calls=0;const writer=createWriter({delayMs:100000,maxQueue:2,commit:async()=>{calls++;if(calls===1)await new Promise((_,no)=>reject=no);return 1;}});writer.push(1);const pending=writer.flush();await later();writer.push(2);writer.push(3);assert.equal(writer.push(4),false);reject(Error('denied'));await pending;assert.equal(calls,1);assert.equal(writer.inspect().failures,1);await writer.drain();assert.equal(writer.inspect().pending,0);assert.equal(writer.inspect().dropped,2);writer.close();});
@@ -22,3 +22,12 @@ test('F05/F07 Stop fences a Start that has not settled; Basic remains on',async(
 test('R08 bounded byte pressure cannot allocate an unlimited rich queue',async()=>{const w=createWriter({maxQueueBytes:2048,sizeOf:v=>v.length,delayMs:100000,commit:async()=>1});assert(w.push('x'.repeat(1024)));assert(w.push('x'.repeat(1024)));assert.equal(w.push('x'),false);assert.equal(w.inspect().queueBytes,2048);await w.drain();w.close();});
 
 test('R04/B12 synchronous DB-open failure is isolated, and Basic retries after recovery',async()=>{const db=memory();let available=false,calls=0;const r=createRecorder({basicFactory:()=>{calls++;if(!available)throw Object.assign(Error('denied'),{name:'QuotaExceededError'});return db;},richFactory:()=>{throw Error('unavailable');}});await r.ready;assert.equal((await r.status()).basic.state,'UNAVAILABLE');available=true;const id=crypto.randomUUID();r.observe({attemptId:id,stage:'CLICK_RECEIVED'});r.observe({attemptId:id,stage:'native.terminal',result:{state:'failed'}});await r.drain();assert.equal(db.rows.size,1);assert(calls>=2);r.close();});
+
+test('SECURE retains only the established onboarding and save reason vocabulary',()=>{
+ for(const reasonCode of ['R2_STATUS_UNKNOWN','R2_CONFIRMED_INACTIVE','SETUP_APPROVAL_REQUIRED','WORKER_PERMISSION_DENIED']){
+  assert.equal(secureBasic({reasonCode}).reasonCode,reasonCode);
+  assert.equal(secureEvent({reasonCode}).reasonCode,reasonCode);
+ }
+ assert.equal(secureBasic({reasonCode:'PRIVATE_ACCOUNT_CANARY'}).reasonCode,null);
+ assert.equal(secureEvent({reasonCode:'PRIVATE_ACCOUNT_CANARY'}).reasonCode,null);
+});
