@@ -402,6 +402,16 @@ async function qualifyVirgin(variant){
    assert.equal(run.publications.length,0);
    assert.equal(run.capabilityFailures,8);
    assert.equal(run.deployStarted,1);
+   if(process.env.REDOWN_EXPECT_NO_RECOVERY!=='1'){
+    const preparing=await sw.evaluate(async()=>(await click2cloud.api.invoke({
+     version:'3+1.1',method:'inspectCloudflare',params:{}
+    },'gui')).data);
+    assert.equal(preparing.status.state,'PREPARING');
+    assert.equal(preparing.onboarding.checkpoint.stage,'worker-prepared');
+    assert.equal(preparing.onboarding.recovery.latestOutcome.code,'TRANSPORT_UNAVAILABLE');
+    assert(preparing.onboarding.recovery.nextRetryAt>0);
+    interruptedSetup.preparingReported=true;
+   }
    if(restartRecovery){
     if(workerRestart){
      const priorEpoch=await sw.evaluate(()=>click2cloud.registrar.inspect().epoch);
@@ -414,13 +424,41 @@ async function qualifyVirgin(variant){
      run.capabilityOffline=false;
      await waitFor(()=>run.workerPaths.slice(previouslyObserved).includes('/capabilities'),
       'the alarm to wake the stopped service worker',55_000);
-     // Playwright can keep the same Worker handle across MV3 restarts.
-     const replacement=await waitFor(async()=>{
-      const worker=context.serviceWorkers()[0]??sw;
-      const epoch=await worker.evaluate(()=>click2cloud.registrar.inspect().epoch).catch(()=>null);
-      return epoch!=null&&epoch!==priorEpoch?worker:null;
-     },'the replacement service-worker epoch');
-     await attachWorker(replacement);
+     // Observe the replacement through the official API after the alarm has
+     // already reached the Worker. The original Playwright handle can be stale.
+     const observer=await context.newPage();
+     await observer.goto(shelfURL());
+     const api=(method,params={})=>observer.evaluate(input=>chrome.runtime.sendMessage(input),
+      {channel:'engine',version:'3+1.1',method,params});
+     const acknowledged=await waitFor(async()=>{
+      const snapshot=(await api('inspectNativeACK')).data;
+      if(!snapshot?.epoch||snapshot.epoch===priorEpoch||snapshot.pending||
+       snapshot.acknowledgedGeneration!==snapshot.desired?.generation)return null;
+      const row=snapshot.desired.rows.find(item=>item.role==='save'&&item.enabled&&
+       item.target?.bucketName===bucketName&&item.target.prefix==='');
+      return row?{row,epoch:snapshot.epoch,generation:snapshot.acknowledgedGeneration}:null;
+     },'the replacement service-worker epoch and verified route',25_000);
+     if(restartingClick)await assert.rejects(restartingClick);
+     const {onboarding, status:readiness}=(await api('inspectCloudflare')).data;
+     assert.equal(readiness.state,'READY');
+     assert.equal(onboarding.checkpoint.stage,'complete');
+     assert.equal(onboarding.checkpoint.firstFailure.code,'TRANSPORT_UNAVAILABLE');
+     assert.equal(run.publications.length,0);
+     const completed=await api('dispatchSave',{itemId:acknowledged.row.id,generation:acknowledged.generation,
+      context:'link',source:{url:sourceOrigin+'/'+following,filename:following},idempotencyKey:'worker-restart-followup'});
+     assert.equal(completed.data?.completion,'verified',JSON.stringify(completed).slice(0,350));
+     const [worker]=run.workers.values(),r2=await worker.mf.getR2Bucket('STORAGE');
+     const saved=await r2.get(following);
+     assert(saved);
+     const hash=sha(run.sources.get('/'+following));
+     assert.equal(sha(await saved.arrayBuffer()),hash);
+     assert.equal(await r2.get(run.filename),null);
+     assert.equal(run.deployStarted,1);
+     assert.equal(run.publications.length,1);
+     return {mode:'simple',variant,status:'PASS',interruptedSetup,capabilityFailures:run.capabilityFailures,
+      serviceWorkerStopped:true,distinctWorkerEpochs:true,originalClickVerified:false,
+      followupPath:'scoped dispatchSave after observed Chrome acknowledgement',verifiedKey:following,sha256:hash,
+      publicationRequests:run.publications.length,deployments:run.deployStarted};
     }else await context.close();
     if(restartingClick)await assert.rejects(restartingClick);
     if(!workerRestart)await open();
