@@ -1,0 +1,13 @@
+# Experimental vision — Screen recording
+November 29, 2026 | Proposed, not implemented
+
+## Customer experience
+Explore a simple, dependable browser-based recording utility alongside Screenshot, LongShot and Save Page as PDF. A customer deliberately starts and stops a recording, sees a truthful recording indicator and elapsed time, and can save locally without a cloud account or to an explicitly selected authorized cloud destination where supported. Consider tab recording first, then screen/window recording only after feasibility and privacy review. No covert or automatic recording. Audio capture is an optional future capability requiring appropriate user choice and actual supported permission.
+
+## Feasibility and reliability
+Evaluate supported Chrome capture mechanisms (tabCapture, getDisplayMedia, offscreen documents and MediaRecorder as applicable) rather than inventing a recording engine. Confirm actual Chrome/OS behavior, permissions, indicator lifecycle and supported output formats. WebM is a candidate; MP4 only if actual browser-supported encoding and valid playable output are demonstrated. No unnecessary transcoding or broad permissions. Avoid unbounded memory buffering, define bounded recording/disk/storage behavior, handle long sessions and preserve recoverable data where feasible. Never claim a completed recording or crash recovery without playable output evidence. A capture or recording failure must not interfere with ordinary saves, screenshots, playback or other transfers.
+
+## Shared foundations and acceptance
+Reuse canonical capture, destination, transfer, verification, Queue, History, local download and feedback contracts; no competing transfer engine. Stop and release capture tracks on cancellation/termination, respect browser selection and consent, avoid capturing unintended tabs/windows or sensitive content without deliberate choice. A recording requires genuine user-initiated authorization; do not request repeated unrelated permissions.
+
+Prototype in isolation after MP4/WebM playback, durable transfer recovery and screenshot/LongShot foundations are dependable. Test short and longer synthetic recordings, actual playback/seek/duration, interruptions, low resources, browser/worker lifecycle, cancellation, permission denial/revocation, local and authorized cloud output, independent readback, and isolation from ordinary saves. Record actual platform and format limits. The owner is concerned that unreliable recording would damage product trust; defer public availability until reliability is demonstrated. Experimental only; no active implementation assignment or V1 gate.

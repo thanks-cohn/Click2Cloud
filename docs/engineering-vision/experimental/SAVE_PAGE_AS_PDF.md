@@ -1,0 +1,13 @@
+# Experimental vision — Save Page as PDF
+November 29, 2026 | Proposed, not implemented
+
+## Customer experience
+Right-click a webpage and select ReDown → Save Page as PDF. Save the current page directly without requiring a manual visit to Chrome's print interface whenever a dependable supported direct route is available. Reuse the chosen Onyx interface, existing native menu conventions and capture destination resolver. Offer default local downloads, native Save As, a destination selector and direct saving to the chosen authorized cloud (Cloudflare R2, Google Drive, OneDrive, Dropbox) as supported. Local capture should be useful without signing into a cloud.
+
+## Feasibility
+Evaluate after LongShot. Prefer a genuine PDF that preserves selectable text, links, pagination and document structure when supported. Investigate browser-native PDF generation (including DevTools Page.printToPDF), LongShot-derived image PDF and supported HTML-to-PDF rendering approaches. A raster PDF is not equivalent to selectable-text output; describe the distinction truthfully. Test actual fidelity and browser compatibility before choosing an architecture. Do not add debugger permission or other powerful permissions without explicit owner review of necessity, warnings, trust and release impact. If direct capture cannot be supported reliably, retain a clearly labeled native print fallback rather than promising silent PDF generation. Do not bypass actual browser or site restrictions.
+
+## Shared foundations and acceptance
+Use the same canonical operation identity, authorized destination resolution, local download handling, cloud transfer, verification, Queue, History, feedback and optional shortcut registry as appropriate. No new transfer engine, duplicate accounting or contextual website-list requirement for ordinary native right-click saves. Record capture type and actual destination; local location is last known, with supported Open, Go To and Copy Path. Keep source capture and transfer failures distinct.
+
+Qualify with synthetic and permitted pages: ordinary text, links, images, multi-page layout, long pages, dynamic content, interrupted capture, unsupported/restricted pages, memory limits, correct PDF opening, independent byte readback for cloud saves, cancellation, repeat saves and no impact on other operations. No release claims until supported combinations are tested. Experimental only; not a V1 commitment or authorization to implement now.
