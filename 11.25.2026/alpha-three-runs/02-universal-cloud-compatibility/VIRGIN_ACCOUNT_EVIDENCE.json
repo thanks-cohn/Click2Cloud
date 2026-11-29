@@ -2110,7 +2110,19 @@
       "A single disclosed Apply provisions one missing bucket and commits the verified menu through the existing API",
       "Picker cancellation reports no success; File System Access success awaits close"
     ],
-    "pageErrors": []
+    "pageErrors": [],
+    "scopedCliExport": {
+      "status": "PASS",
+      "entryPoint": "agent-client --method exportMenuManifest --params-file",
+      "api": "3+1.1",
+      "verified": [
+        "canonical registered method",
+        "portable manifest schema",
+        "exact nested prefix"
+      ],
+      "evidenceLayer": "local fixture CURRENT through trusted API host",
+      "remoteWrites": 0
+    }
   },
   "filenameShelf": {
     "errors": [],
@@ -2396,7 +2408,25 @@
       "CURRENT persistence and native-authority composite regression",
       "Installed Chrome screenshot save and retry",
       "Compare palette and layout browser evidence"
-    ]
+    ],
+    "followUp": {
+      "run": "https://github.com/thanks-cohn/Click2Cloud/actions/runs/46230566800",
+      "revision": "0525f6319b8d15228d8d6aa898be705b99dc8859",
+      "status": "COMPLETED_WITH_REMAINING_FAILURES",
+      "compositeLocalFindings": {
+        "historicalOnDiskLoss": "REPRODUCED",
+        "currentIndexedDBAndBoot": "PASS",
+        "verifiedWorkflow": "PASS",
+        "galleryAfterTemporarySelectorUpdate": {
+          "status": "FAIL",
+          "landscapeFrameShiftPx": 50.5
+        },
+        "phasedNarrowAfterTemporarySelectorUpdate": {
+          "status": "FAIL",
+          "location": "File Explorer disabled in fixture"
+        }
+      }
+    }
   },
   "openGates": [
     "OWNER_VIRGIN_RAW_ARCHIVE_UNAVAILABLE",
