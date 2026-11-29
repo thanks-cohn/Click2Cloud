@@ -9203,8 +9203,8 @@
       "extension/aesthetic.css": "0bf0e8e1e0c74c66c4c5a7d9e43d60185d9100e28692f2ff3af0e73b3ed74cbd",
       "extension/app.css": "216a88523853587d41559040644683b32ac97c7c940b7898743c0c2fd2cb6732",
       "extension/app.html": "ee17a11bc4e45da7687309d82d1efbd07c8cd3051dff4d6814b6c3eb070edf7a",
-      "extension/app.mjs": "0a185f24ce11d6f48821f8e4b86e4c4109e48897a363fdb4cd1c92208ac69ba7",
-      "extension/background.mjs": "ef3a30f9a7f87395b359c06526f87a09efcd83e47c138964db9e06c12a82c6bb",
+      "extension/app.mjs": "f9214d7d7acec17b8f44386a44c085137cdcb14541a863078b0c1c2ac5ce72f8",
+      "extension/background.mjs": "a6d7682a72d97aa365a65f847b9ffa52c1266b01f8ed7544526ce1821fbc8351",
       "extension/basic-diagnostics-export.mjs": "6fed1977d469fac859d47b8437015d9c54da3be473f089ad363b18ba63f6e2fe",
       "extension/basic-history-preview.mjs": "f1e096e9322c421ef7fc3f5f07fab3536617422441ce7eecea1fa55a589c061e",
       "extension/basic-provider-cards.mjs": "20d5248fed062072d5d52af16a41b5dca0027c59e4ea4e937883601b1828ce18",
@@ -9324,7 +9324,7 @@
       "src/chrome/python-lab/spool.mjs": "093687d8ca1f1cd2a52c5afc98ee818ed886db9b3f7f6d45cd15d1fe18629516",
       "src/chrome/python-lab/vendor/sha256.mjs": "d1cc9098f317cf4c5c1652090f680cd4303a9854e345845199ccdae64269c79e",
       "src/chrome/receipt-delivery.mjs": "01805e2eba62c34930c92fef123940d2e57ac6954ac8be51f9a73c3086539e57",
-      "src/chrome/registrar.mjs": "5439ead09e28f0f90774eddc00400eb16feb8a1741d59dae017a5dfc37885317",
+      "src/chrome/registrar.mjs": "dde09e3235343b58efeb0e0023781d08124d63d3806cc9693740e4b6c002a682",
       "src/chrome/save-notice.mjs": "1c20f090f7950e57be73afd0e8cc8c5dd1d7af6bc09b1f6241ed249064dfa2a9",
       "src/chrome/screenshot-menu.mjs": "a0a7a5b749721def90387ddc52ef6cbd3f2e30fa9cf41a98cc6eb4048026ee21",
       "src/chrome/transfer-outcome.mjs": "49ac3e8f7669e1b9c3ed78f8aa13c23cafbfdd8722c0a9d3c2b13bce7d3c02ac",
@@ -9336,7 +9336,7 @@
       "src/cloudflare/files.mjs": "c4ae42b72be96a04c89f6c7d57cfb17e28a19fd8347b2d92ceefc6ce040122b2",
       "src/cloudflare/inventory.mjs": "93e9c135b8874756b07a8a58d2df8f252f18698aa8dd3f9d3564bbedaf734016",
       "src/cloudflare/manifest-locations.mjs": "645fa8caad47a84c2ad86516ad56bc94a4e1d01e64f11a919e7ab3d355589ad0",
-      "src/cloudflare/onboarding.mjs": "efd03b195ae6429d651bd2d6aa4d1bb1ee1c232a244cb139ebeac780ee554e27",
+      "src/cloudflare/onboarding.mjs": "39037c859f49a81a247e754f16766d895a4a30eae6c07e2e3fe2a5a96c193509",
       "src/cloudflare/public-address.mjs": "f0d153e901707c88997e486d5f5c5caaeb10f22b33e62cd61234a3fdf069eb20",
       "src/cloudflare/public-egress.mjs": "f94ceab1436917373906b825f6970a7a808b5bba97ce4d255bd5dafa029ec68c",
       "src/cloudflare/r2-public-domains.mjs": "d774e02b55cf0e65e7d749bb0222d1f6490b44e434308fb9be5dba0d7f10dcec",
@@ -9351,7 +9351,7 @@
       "src/core/action-resolver.mjs": "c4b4710bec835196ddfb4c7079cf682b775a01b83e8dc1b19d47a4a6ce2acbfa",
       "src/core/boundary-observation.mjs": "9d064e09b515f687c3d8bddeea1e919b7b17973c324516859e8ec495df075c0d",
       "src/core/composite-menu.mjs": "d7ef5963f9fd4474ae7c03c3f3c5a4b9b7e393bcaf6a2b44d3f7a54e80bfb3e0",
-      "src/core/engine.mjs": "3d8ccae66b7277b8875fd5a4795fe4f5a220154cedfe0fe0057debfc3ba2a02b",
+      "src/core/engine.mjs": "75f84aec06254001ad660d7412d98f256f6bf119300155da2f634901e73abe5f",
       "src/core/menu-compiler.mjs": "a20da101804200abaa25577c5113770e57aa7359d4618ed4170b2a2015a876b2",
       "src/core/menu-identity.mjs": "9a5450a7d2e18d638569ba97119a5a0038d44fa26aae35916ebc76583df44700",
       "src/core/menu-provenance.mjs": "1b0044640d068729d5d260ac3be558dcedae5c5e4322c0039726ead80eb3c987",
@@ -15807,6 +15807,11 @@
       "qualification": "scripts/test-right-click-readiness-browser.mjs",
       "statusMethod": "inspectCloudflare",
       "fixtureIsLiveProvider": false
+    },
+    "establishedAccountRecovery": {
+      "handoff": "11.25.2026/alpha-three-runs/02-universal-cloud-compatibility/HANDOFF_ESTABLISHED_ACCOUNT_RECOVERY.md",
+      "nativePartialAcknowledgement": "Only a current Cloudflare save route with every ancestor acknowledged and only unrelated top-level Basic callback failures can dispatch. Full generation remains partial.",
+      "retainedWorker": "An authenticated compatible owned plan may refresh exact write proof under current R2 authority without managing the Worker."
     }
   },
   "changeLog": [

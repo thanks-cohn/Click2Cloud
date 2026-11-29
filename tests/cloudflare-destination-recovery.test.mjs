@@ -153,7 +153,7 @@ test('explicit approval resumes the stable pending operation despite a fresh cal
 test('same-bucket pre-probe sibling setup resumes its original bound target and then checks clicked capability',async()=>{
  for(const legacy of [false,true]){
   const f=fixture(),pointer=legacy?'initialization:a':'destination-recovery:'+await digest(['a','depth-b']);f.plans.set('b',{state:'ready',prefixScope:''});f.records.set(pointer,{idempotencyKey:'stable-root'});f.records.set('a:stable-root',{accountId:'a',target:b,scopeTarget:b,stage:'worker-prepared'});
-  const out=await f.c.recoverDestination({target:child,authorizeSetup:true,idempotencyKey:'new-ui-request'});assert.equal(out.code,'CLOUDFLARE_READY');assert.deepEqual(out.target,child);assert.deepEqual(out.probeTarget,b);assert.deepEqual(f.calls.find(x=>x.kind==='probe').target,b);assert.equal(f.calls.filter(x=>x.kind==='prepare').length,1);assert.equal(f.records.get('a:stable-root').stage,'complete');
+  const out=await f.c.recoverDestination({target:child,authorizeSetup:true,idempotencyKey:'new-ui-request'});assert.equal(out.code,'CLOUDFLARE_READY');assert.deepEqual(out.target,child);assert.deepEqual(out.probeTarget,b);assert.deepEqual(f.calls.find(x=>x.kind==='probe').target,b);assert.equal(f.calls.filter(x=>x.kind==='prepare').length,0);assert.equal(f.records.get('a:stable-root').stage,'complete');
  }
 });
 test('configuration removal during preparation stops before readiness write',async()=>{

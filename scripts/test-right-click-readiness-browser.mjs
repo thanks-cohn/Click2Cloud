@@ -17,6 +17,7 @@ const extension=resolve('dist/click2cloud');
 const {BUILD_INFO}=await import(pathToFileURL(join(extension,'src/build-info.mjs')));
 const nativeInput=process.env.REDOWN_NATIVE_INPUT==='1';
 const virgin=process.env.REDOWN_VIRGIN_ONBOARDING==='1';
+const established=process.env.REDOWN_ESTABLISHED_RECOVERY;
 const modes=process.env.REDOWN_RIGHT_CLICK_MODE?[process.env.REDOWN_RIGHT_CLICK_MODE]:['simple','nested','depth'];
 const output=resolve('lab-local','verification');
 await mkdir(output,{recursive:true});
@@ -30,7 +31,7 @@ const bucketName=virgin?'redown':'archive',prefix=virgin?'':'qa/QAleaf/';
 const target={provider:'cloudflare',connectionId:'cloudflare:'+accountId,accountId,bucketName,prefix};
 const apiToken='isolated-browser-fixture-token';
 const receipt={status:'RUNNING',build:BUILD_INFO,evidenceLayer:nativeInput?'native-Chromium-X11-local-Workerd-R2':'packaged-Chromium-registrar-dispatch-local-Workerd-R2',
- remoteCloudflareWrites:0,...(virgin?{suite:'virgin-account-onboarding'}:{}),scenarios:[]};
+ remoteCloudflareWrites:0,...(virgin?{suite:'virgin-account-onboarding'}:established?{suite:'established-account-recovery',fault:established}:{}),scenarios:[]};
 const {outputFiles}=await build({entryPoints:[join(extension,'src/cloudflare/worker.mjs')],bundle:true,write:false,format:'esm',platform:'browser',
  plugins:[{name:'local-public-source-fixture',setup(builder){
   builder.onResolve({filter:/public-egress\.mjs$/},()=>({path:fileURLToPath(new URL('../tests/fixtures/public-egress.mjs',import.meta.url))}));
@@ -56,7 +57,7 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
   if(address.hostname===sourceHost){
    if(address.pathname==='/')return send('<title>ReDown isolated source</title><p style="margin:100px"><a href="/'+run.filename+'">Fixture source</a></p>',200,'text/html');
    if(address.pathname==='/'+run.filename)return send(run.content,200,'text/plain');
-   if(virgin&&run.sources.has(address.pathname))return send(run.sources.get(address.pathname),200,'text/plain');
+   if(run.sources?.has(address.pathname))return send(run.sources.get(address.pathname),200,'text/plain');
    return send('',404);
   }
   const deployed=run?.workers.get(address.hostname.split('.')[0]);
@@ -64,8 +65,9 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
    if(!deployed)return send('',404);
    const chunks=[];for await(const chunk of req)chunks.push(chunk);
    run.workerPaths.push(address.pathname);
-   if(address.pathname==='/capabilities'&&run.capabilityOffline){
-    run.capabilityFailures++;
+   if(address.pathname==='/capabilities'&&(run.capabilityOffline||run.capabilityFaults>0)){
+    run.capabilityFailures=(run.capabilityFailures??0)+1;
+    if(run.capabilityFaults>0)run.capabilityFaults--;
     return req.socket.destroy();
    }
    if(address.pathname==='/remote-save'){
@@ -95,6 +97,14 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
   }
   if(virgin&&address.hostname==='dash.cloudflare.com')
    return send('<title>Cloudflare activation fixture</title>',200,'text/html');
+  if(established==='oauth-refresh'&&address.hostname==='dash.cloudflare.com'&&address.pathname==='/oauth2/token'){
+   const form=new URLSearchParams(await readBody());
+   assert.equal(form.get('grant_type'),'refresh_token');
+   assert.equal(form.get('refresh_token'),'established-refresh-fixture');
+   run.refreshes=(run.refreshes??0)+1;
+   const scopes=CLOUDFLARE_SCOPES.filter(scope=>!scope.startsWith('workers-scripts.'));
+   return send(JSON.stringify({access_token:apiToken,expires_in:3600,scope:scopes.join(' ')}));
+  }
   if(address.hostname!=='api.cloudflare.com'||req.headers.authorization!=='Bearer '+apiToken)return send('',403);
   if(virgin&&run.grantRevoked)return providerError(401,10000,'Invalid access token');
   if(virgin&&address.pathname==='/client/v4/accounts')
@@ -132,6 +142,21 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
    return delimiter&&slash>=0?json({objects:[],delimited:[selected+rest.slice(0,slash+1)]}):
     json({objects:[{key,size:8,etag:'fixture-etag',uploaded:'2026-11-27T00:00:00Z'}],delimited:[]});
   }
+  if(established&&requestedBucket===bucketName&&bucketSuffix[0]==='objects'&&bucketSuffix.length>1){
+   const key=bucketSuffix.slice(1).map(decodeURIComponent).join('/');
+   const [worker]=run.workers.values(),r2=await worker.mf.getR2Bucket('STORAGE');
+   if(req.method==='GET'){
+    const saved=await r2.get(key);
+    return saved?send(Buffer.from(await saved.arrayBuffer()),200,'image/png'):json(null,404);
+   }
+   assert.equal(req.method,'PUT');
+   assert.equal(req.headers['if-none-match'],'*');
+   if(await r2.head(key))return json(null,412);
+   const chunks=[];for await(const chunk of req)chunks.push(chunk);
+   const png=Buffer.concat(chunks);
+   await r2.put(key,png);run.screenshotWrites++;
+   return json({key,size:png.length});
+  }
   if(address.pathname===account+'/workers/subdomain'){
    if(!virgin)return json({subdomain:'right-click-fixture'});
    if(req.method==='PUT'){
@@ -167,7 +192,7 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
     assert.equal(bindings.ACCOUNT_ID,accountId);assert.equal(bindings.BUCKET_NAME,run.expectedBucket??bucketName);
     assert.equal(bindings.CODE_DIGEST,BUILD_INFO.workerCodeDigest);
     const mock=createFetchMock();mock.disableNetConnect();
-    for(const [path,content] of virgin?run.sources:[['/'+run.filename,run.content]])
+    for(const [path,content] of run.sources??[['/'+run.filename,run.content]])
      mock.get(sourceOrigin).intercept({path}).reply(()=>{
       const available=!run.sourceUnavailable,body=available?content:'';
       return {statusCode:available?200:404,data:body,
@@ -653,21 +678,24 @@ try{
   let release;
   run={filename:'first-'+mode+'.txt',content:'First '+mode+' file via packaged extension\n',
    workers:new Map(),workerPaths:[],publications:[],nativeClicks:[],sidePanels:0,errors:[],deployStarted:0,held:true,hold:new Promise(resolve=>{release=resolve;})};
-  let registration;
+  const nextFile='returning-'+mode+'.txt',nextBytes='Exact returning '+mode+' request\n';
+  if(established){run.sources=new Map([['/'+run.filename,run.content],['/'+nextFile,nextBytes]]);run.screenshotWrites=0;}
+  let registration,establishedEvidence;
   try{
    const executablePath=process.env.C2C_CHROME_EXECUTABLE??(process.env.REDOWN_PLAYWRIGHT_CHROMIUM==='1'?chromium.executablePath():process.platform==='win32'?
      join(process.env.ProgramFiles??'C:\\Program Files','Google','Chrome','Application','chrome.exe'):'/usr/bin/chromium');
-   context=await chromium.launchPersistentContext(join(directory,'profile-'+mode),{
+   const launch=bundle=>chromium.launchPersistentContext(join(directory,'profile-'+mode),{
     headless:!nativeInput,executablePath,ignoreDefaultArgs:['--disable-extensions'],
     viewport:nativeInput?null:{width:900,height:650},args:['--no-sandbox','--no-proxy-server','--ignore-certificate-errors',
      '--enable-unsafe-extension-debugging','--window-size=1220,900','--window-position=0,0',
-     '--disable-extensions-except='+extension,'--load-extension='+extension,
-     `--host-resolver-rules=MAP api.cloudflare.com 127.0.0.1:${port}, MAP *.${'right-click-fixture.workers.dev'} 127.0.0.1:${port}, MAP ${sourceHost} 127.0.0.1:${port}, MAP * ~NOTFOUND`]
+     '--disable-extensions-except='+bundle,'--load-extension='+bundle,
+     `--host-resolver-rules=MAP api.cloudflare.com 127.0.0.1:${port}, MAP dash.cloudflare.com 127.0.0.1:${port}, MAP *.right-click-fixture.workers.dev 127.0.0.1:${port}, MAP ${sourceHost} 127.0.0.1:${port}, MAP * ~NOTFOUND`]
    });
+   context=await launch(process.env.REDOWN_ESTABLISHED_BASE_EXTENSION?resolve(process.env.REDOWN_ESTABLISHED_BASE_EXTENSION):extension);
    // The launch flags already load this unpacked extension. Issuing a
    // second CDP install while Chromium is still starting can create another
    // service-worker owner and invalidates the one-gesture experiment.
-   const sw=context.serviceWorkers()[0]??await context.waitForEvent('serviceworker',{timeout:12000});
+   let sw=context.serviceWorkers()[0]??await context.waitForEvent('serviceworker',{timeout:12000});
    assert.equal(context.serviceWorkers().filter(worker=>worker.url()===sw.url()).length,1);
    sw.on('console',message=>{
     if(message.text().startsWith('RightClickFixtureDelivery:'))run.nativeClicks.push(message.text().slice('RightClickFixtureDelivery:'.length));
@@ -725,6 +753,110 @@ try{
    assert(object);assert.equal(sha(await object.arrayBuffer()),sha(run.content));
    const published=(await r2.list()).objects.filter(item=>!item.key.includes('.click2cloud-readiness/'));
    assert.deepEqual(published.map(item=>item.key),[key]);
+   if(established){
+    let nativePartial;
+    if(established==='provider-visibility'){
+     nativePartial=await sw.evaluate(async id=>{
+      const change=async visible=>{
+       const {product}=await click2cloud.current.read();
+       return click2cloud.api.invoke({version:'3+1.1',method:'commitConfigChange',params:{
+        changes:[{type:'setProviderMenuVisibility',provider:'dropbox',visible}],expectedRevision:product.revision,
+        idempotencyKey:crypto.randomUUID()}},'gui');
+      };
+      await change(false);
+      const menus=chrome.contextMenus,create=menus.create.bind(menus),update=menus.update.bind(menus);
+      menus.create=(properties,callback)=>{
+       if(properties.title==='Dropbox')throw Error('Fixture: Dropbox registration rejected');
+       return create(properties,callback);
+      };
+      menus.update=(itemId,properties,callback)=>{
+       if(properties.title==='Dropbox')throw Error('Fixture: Dropbox registration rejected');
+       return update(itemId,properties,callback);
+      };
+      const result=await change(true),native=click2cloud.registrar.inspect(),saved=await click2cloud.current.read();
+      return {code:result.data?.native?.code,acknowledgedGeneration:native.acknowledgedGeneration,
+       desiredGeneration:native.desired?.generation,enabledProviders:saved.product.providerVisibility,
+       failedItems:native.acknowledgements.filter(ack=>ack.state!=='acknowledged').length,
+       cloudflareItemStable:native.desired?.rows.some(row=>row.id===id&&row.enabled)};
+     },route.id);
+     assert.equal(nativePartial.code,'NATIVE_APPLY_INCOMPLETE');
+     assert.equal(nativePartial.acknowledgedGeneration,null);
+     assert.equal(nativePartial.failedItems,1);
+     assert(nativePartial.cloudflareItemStable&&Object.values(nativePartial.enabledProviders).every(Boolean));
+    }
+    const png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jWZkAAAAASUVORK5CYII=';
+    const digest=createHash('sha256').update(JSON.stringify([target.accountId,target.bucketName])).digest('base64url');
+    const before=await sw.evaluate(async({bucket,fault})=>{
+     const key='remoteTransport:'+bucket;
+     const data=await chrome.storage.local.get([key,'click2cloudOAuth']),plan=data[key];
+     if(!plan?.verifiedTargets||!Object.keys(plan.verifiedTargets).length)throw Error('Missing verified starting plan');
+     if(fault==='stale-proof'||fault==='oauth-refresh'){
+      const login=fault==='oauth-refresh'?
+       {...data.click2cloudOAuth,expiresAt:Date.now()-1000,refreshToken:'established-refresh-fixture'}:
+       {...data.click2cloudOAuth,sessionId:'renewed-isolated-browser-session',
+        scopes:data.click2cloudOAuth.scopes.filter(scope=>!scope.startsWith('workers-scripts.'))};
+      await chrome.storage.local.set({[key]:{...plan,verifiedTargets:{'':{codeDigest:'stale-proof-from-prior-build'}}},
+       click2cloudOAuth:login});
+      await click2cloud.current.writeSetupOperation('approval:destination:'+bucket,null);
+     }
+     return {worker:plan.name,binding:plan.prefixScope,proofCount:Object.keys(plan.verifiedTargets).length};
+    },{bucket:digest,fault:established});
+    if(established==='restart'||established==='update'){
+     const previousEpoch=await sw.evaluate(()=>click2cloud.registrar.inspect().epoch);
+     await context.close();
+     context=await launch(extension);
+     sw=context.serviceWorkers()[0]??await context.waitForEvent('serviceworker',{timeout:12000});
+     await waitFor(()=>sw.evaluate(({id,previousEpoch})=>{
+      const current=click2cloud.registrar.inspect();
+      return current.epoch!==previousEpoch&&!current.pending&&current.acknowledgedGeneration===current.desired?.generation&&
+       current.desired?.rows.some(row=>row.id===id&&row.enabled);
+     },{id:route.id,previousEpoch}),'established Chrome menu after restart');
+    }
+    const observer=await context.newPage();
+    await observer.goto(new URL('/extension/mirror.html',sw.url()).href);
+    const shot=()=>observer.evaluate(async({target,png})=>{
+     const [{createDirectScreenshotUpload},{createCloudflareOAuth},{screenshotDigest,screenshotFilename}]=await Promise.all([
+      import(chrome.runtime.getURL('src/cloudflare/screenshot-direct-upload.mjs')),
+      import(chrome.runtime.getURL('src/auth/cloudflare-oauth.mjs')),import(chrome.runtime.getURL('src/cloudflare/screenshot-wire.mjs'))]);
+     const oauth=createCloudflareOAuth({chrome}),uploader=createDirectScreenshotUpload(oauth);
+     const {sessionId}=await uploader.authority();
+     await uploader.checkBucket(target,sessionId);
+     const captureId=crypto.randomUUID(),outputId=captureId+'-1',key=target.prefix+screenshotFilename(captureId,outputId);
+     const image=Uint8Array.from(atob(png),char=>char.charCodeAt(0)),checksum=await screenshotDigest(image);
+     const result=await uploader.deliver({output:{outputId,key,target},captureId,image,byteLength:image.length,imageDigest:checksum,
+      sessionId,trace:()=>{}});
+     return {state:result.state,method:result.method,verification:result.verification,checksum,key,captureId};
+    },{target,png});
+    if(established==='capability-outage'){
+     await delay(10_100);
+     run.capabilityFaults=4;
+    }
+    const screenshot=await shot();
+    assert.equal(screenshot.state,'confirmed');
+    const screenshotObject=await r2.get(screenshot.key);
+    assert(screenshotObject);assert.equal(sha(await screenshotObject.arrayBuffer()),sha(Buffer.from(png,'base64')));
+    const [ordinary,parallel]=await Promise.all([
+     sw.evaluate(({id,url})=>click2cloud.registrar.handleClick({menuItemId:id,linkUrl:url}),{id:route.id,url:sourceOrigin+'/'+nextFile}),
+     shot()
+    ]);
+    await observer.close();
+    const saved=await r2.get(prefix+nextFile),parallelObject=await r2.get(parallel.key);
+    assert.equal(parallel.state,'confirmed');
+    assert(parallelObject);assert.equal(sha(await parallelObject.arrayBuffer()),screenshot.checksum);
+    establishedEvidence={fault:established,before,screenshot,parallelScreenshot:parallel,ordinary:{state:ordinary.state,code:ordinary.code,
+     completion:ordinary.completion??null,operationId:ordinary.remoteOperationId??ordinary.operationId},
+     independentNativeReadback:saved?sha(await saved.arrayBuffer()):null,capabilityFailures:run.capabilityFailures??0,
+     screenshotWrites:run.screenshotWrites,deployments:run.deployStarted,refreshes:run.refreshes??0,
+     ...(nativePartial?{nativePartial}:{}),
+     ...(established==='update'||established==='restart'?{newRegistrarEpoch:true}:{})};
+    assert.equal(ordinary.completion,'verified',ordinary.code);
+    assert.equal(establishedEvidence.independentNativeReadback,sha(nextBytes));
+    assert.equal(run.deployStarted,1);assert.equal(run.workers.size,1);
+    assert.equal(run.screenshotWrites,2);assert.equal(run.publications.length,2);
+    assert.equal(new Set(run.publications.map(item=>item.operationId)).size,2);
+    if(established==='capability-outage')assert.equal(run.capabilityFailures,4);
+    if(established==='oauth-refresh')assert.equal(run.refreshes,1);
+   }
    const configuration=await sw.evaluate(()=>click2cloud.current.read());
    assert.deepEqual(Object.keys(configuration.configs).filter(key=>(configuration.configs[key].destinations??configuration.configs[key].scopes).length),[mode]);
    assert.equal(context.pages().filter(page=>page.url().includes('/extension/app.html')).length,0);
@@ -733,10 +865,11 @@ try{
    assert.deepEqual(run.errors,[]);
    receipt.scenarios.push({mode,status:'PASS',browser:context.browser().version(),visibleMenu,menuGeneration:route.generation,
     actualAppliedGeneration:configuration.generation.applied,operationId:observed.operationId,key,sha256:sha(run.content),
-    verifiedObjects:1,deployments:1,publicationRequests:1,shelfOpened:false});
+    verifiedObjects:1,deployments:1,publicationRequests:run.publications.length,shelfOpened:false,...(establishedEvidence?{established:establishedEvidence}:{})});
   }catch(error){
    receipt.scenarios.push({mode,status:'FAIL',code:error.code??error.name,message:error.message.slice(0,300),fixtureErrors:run.errors,
-    deployStarted:run.deployStarted,workerPaths:run.workerPaths,publications:run.publications,nativeClicks:run.nativeClicks});
+    deployStarted:run.deployStarted,workerPaths:run.workerPaths,publications:run.publications,nativeClicks:run.nativeClicks,
+    ...(establishedEvidence?{established:establishedEvidence}:{})});
   }finally{
    release();
    await context?.close();

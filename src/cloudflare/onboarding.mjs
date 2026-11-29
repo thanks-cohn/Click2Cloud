@@ -362,7 +362,9 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
    flight=(async()=>{
     const options={target,expectedSession:auth.sessionId,preserveReadyScope:true,onObservation};
     let result=await recoverDestination(options);
-    for(let retry=0;retry<2&&result.state==='blocked'&&['TRANSIENT_API_FAILURE','CLOUDFLARE_RESPONSE_INVALID','TOKEN_EXPIRED'].includes(result.code);retry++){
+    for(let retry=0;retry<2&&result.state==='blocked'&&
+     (['TRANSIENT_API_FAILURE','CLOUDFLARE_RESPONSE_INVALID','TOKEN_EXPIRED'].includes(result.code)||
+      result.stage==='worker-capability'&&transientWorkerCodes.has(result.code));retry++){
      report('started','WORKER_PREPARATION_RECONCILING');
      await new Promise(resolve=>setTimeout(resolve,200*2**retry));
      result=await recoverDestination(options);
@@ -447,7 +449,18 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
   if(requiresSigningRepair&&!authorizeSetup)return blocked(initialStatus.code,{requiredAction:'AUTHORIZE_WORKER_REPAIR'});
   // Temporary inability to inspect a known Worker is not evidence it needs
   // redeployment. An exact readiness check is enough for the routine path.
-  if(initialStatus.code&&!expandScope&&!requiresUpgrade&&!requiresSigningRepair&&!missingEndpoint&&!['WORKER_SETUP_REQUIRED','WRITE_PROOF_REQUIRED','WORKER_NOT_READY'].includes(initialStatus.code))return blocked(initialStatus.code);
+  if(initialStatus.code&&!expandScope&&!requiresUpgrade&&!requiresSigningRepair&&!missingEndpoint&&!['WORKER_SETUP_REQUIRED','WRITE_PROOF_REQUIRED','WORKER_NOT_READY'].includes(initialStatus.code))
+   return blocked(initialStatus.code,{stage:'worker-capability'});
+  // PREPARED comes from a signed, compatible Worker at this exact destination.
+  // Refreshing its write proof neither manages infrastructure nor widens scope.
+  const proofOnly=!authorizeSetup&&!screenshotUpgrade&&initialStatus.state==='PREPARED'&&plan?.state==='ready';
+  const canContinue=async candidate=>{
+   if(!proofOnly)return destinationApproved(candidate);
+   const retained=await provisioner.lookup(candidate);
+   return retained?.state==='ready'&&retained.name===plan.name&&retained.url===plan.url&&
+    retained.secret===plan.secret&&retained.codeDigest===plan.codeDigest&&retained.protocol===plan.protocol&&
+    retained.prefixScope===plan.prefixScope&&retained.accountId===plan.accountId&&retained.bucketName===plan.bucketName;
+  };
   if(inspectBucket){
    if(await inspectBucket(target,auth)!==true)return blocked('AUTHORIZATION_DENIED');
   }else{
@@ -456,11 +469,12 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
    if(!status.buckets.some(b=>b.name===target.bucketName))return blocked('SELECTED_BUCKET_MISSING');
   }
   if(typeof current.writeSetupOperation!=='function'||typeof current.readSetupOperation!=='function')return blocked('SETUP_LEDGER_UNAVAILABLE');
-  if(!await destinationApproved(target)){
+  if(!proofOnly&&!await destinationApproved(target)){
    if(!authorizeSetup)return blocked('SETUP_APPROVAL_REQUIRED',{requiredAction:'AUTHORIZE_EXACT_DESTINATION_SETUP'});
    await retainApproval();
   }
-  const missing=['workers-r2.write'].filter(x=>!auth.scopes?.includes(x));if(!hasWorkerWriteScope(auth.scopes))missing.push('workers-scripts.write');
+  const missing=['workers-r2.write'].filter(x=>!auth.scopes?.includes(x));
+  if(!proofOnly&&!hasWorkerWriteScope(auth.scopes))missing.push('workers-scripts.write');
   if(!Array.isArray(auth.scopes)||missing.length)return blocked('INSUFFICIENT_SCOPE',{diagnostic:{code:'INSUFFICIENT_SCOPE',missingScopes:missing}});
   const pointerKey='destination-recovery:'+bucketKey;let pointer=await current.readSetupOperation(pointerKey);
   let existing=pointer&&await current.readSetupOperation(accountId+':'+pointer.idempotencyKey);
@@ -471,7 +485,7 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
    const stillAuthorized=async()=>{
     if((await oauth.authority()).sessionId!==auth.sessionId)fail('AUTHORIZATION_REVOKED');
     const now=await current.read(),clickedScope=selectedScope(now),originalScope=configuredScope(now,probeTarget);
-    if(!clickedScope||targetKey(clickedScope)!==targetKey(scope)||!originalScope||targetKey(originalScope)!==targetKey(probeScope)||!await destinationApproved(target)||!await destinationApproved(probeTarget))fail('DESTINATIONS_CHANGED_DURING_SETUP');
+    if(!clickedScope||targetKey(clickedScope)!==targetKey(scope)||!originalScope||targetKey(originalScope)!==targetKey(probeScope)||!await canContinue(target)||!await canContinue(probeTarget))fail('DESTINATIONS_CHANGED_DURING_SETUP');
    };
    try{
     const probe=await reconcileReadinessProbe(transport,probeTarget,operationId,stillAuthorized);
@@ -492,7 +506,7 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
    if(resumed.state!=='completed')return {...resumed,target,setupTarget};
    const stillAuthorized=async()=>{
     const now=await current.read(),clickedScope=selectedScope(now);
-    if((await oauth.authority()).sessionId!==auth.sessionId||!clickedScope||targetKey(clickedScope)!==targetKey(scope)||!await destinationApproved(target))fail('DESTINATIONS_CHANGED_DURING_SETUP');
+    if((await oauth.authority()).sessionId!==auth.sessionId||!clickedScope||targetKey(clickedScope)!==targetKey(scope)||!await canContinue(target))fail('DESTINATIONS_CHANGED_DURING_SETUP');
    };
    let readiness;
    try{
@@ -531,7 +545,7 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
   const progress=async(stage,extra={})=>{progressRecord={...progressRecord,stage,...extra};await current.writeSetupOperation(setupId,progressRecord);};
   const stillSelected=async()=>{
    if((await oauth.authority()).sessionId!==auth.sessionId)fail('AUTHORIZATION_REVOKED');
-   const now=await current.read(),currentScope=selectedScope(now);if(!currentScope||targetKey(currentScope)!==targetKey(scope)||!await destinationApproved(target))fail('DESTINATIONS_CHANGED_DURING_SETUP');return true;
+   const now=await current.read(),currentScope=selectedScope(now);if(!currentScope||targetKey(currentScope)!==targetKey(scope)||!await canContinue(target))fail('DESTINATIONS_CHANGED_DURING_SETUP');return true;
   };
   try{
    await stillSelected();
@@ -540,19 +554,18 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
     probe=await reconcileReadinessProbe(transport,target,prior.operationId,stillSelected);
     if(!probe)return {state:'uncertain',code:'SETUP_PROBE_REQUIRES_INSPECTION',accountId,target,operationId:prior.operationId};
    }else{
-    if(!prior)await progress('approved');
-    // Preserve a retained scope. A missing plan uses its configured scope;
-    // neither a child click nor the Default can widen an existing plan.
-    const currentPlan=await provisioner.lookup?.(target);
-    const prepareOptions={approved:true,prefixScope:expandScope?'':currentPlan?.prefixScope??'',...(expandScope?{expandScope:true}:{}),
-      inspect:true,rebuild:(authorizeSetup||incompatible)&&requiresUpgrade,renewSigning:!screenshotUpgrade&&authorizeSetup&&requiresSigningRepair,
-      retryDenied:true,expectedSession:auth.sessionId,...(missingEndpoint?{recoverMissing:true}:{}),...(screenshotUpgrade?{updateOnly:true}:{})};
-    try{await provisioner.prepare(target,prepareOptions);}catch(error){
-     // A pending plan can reveal its older build only during owned settings
-     // inspection. Explicit repair approval covers that discovered upgrade;
-     // an automatic recovery leaves it pending for informed authorization.
-     if(!authorizeSetup||screenshotUpgrade&&error.code==='WORKER_SIGNING_RENEWAL_APPROVAL_REQUIRED'||!['WORKER_UPGRADE_APPROVAL_REQUIRED','WORKER_BUILD_MISMATCH','WORKER_SIGNING_RENEWAL_APPROVAL_REQUIRED'].includes(error.code))throw error;
-     await provisioner.prepare(target,{...prepareOptions,rebuild:true,renewSigning:!screenshotUpgrade&&error.code==='WORKER_SIGNING_RENEWAL_APPROVAL_REQUIRED'});
+    if(!proofOnly){
+     if(!prior)await progress('approved');
+     // Preserve a retained scope. A missing plan uses its configured scope.
+     const currentPlan=await provisioner.lookup?.(target);
+     const prepareOptions={approved:true,prefixScope:expandScope?'':currentPlan?.prefixScope??'',...(expandScope?{expandScope:true}:{}),
+       inspect:true,rebuild:(authorizeSetup||incompatible)&&requiresUpgrade,renewSigning:!screenshotUpgrade&&authorizeSetup&&requiresSigningRepair,
+       retryDenied:true,expectedSession:auth.sessionId,...(missingEndpoint?{recoverMissing:true}:{}),...(screenshotUpgrade?{updateOnly:true}:{})};
+     try{await provisioner.prepare(target,prepareOptions);}catch(error){
+      // Only informed approval covers an upgrade discovered during inspection.
+      if(!authorizeSetup||screenshotUpgrade&&error.code==='WORKER_SIGNING_RENEWAL_APPROVAL_REQUIRED'||!['WORKER_UPGRADE_APPROVAL_REQUIRED','WORKER_BUILD_MISMATCH','WORKER_SIGNING_RENEWAL_APPROVAL_REQUIRED'].includes(error.code))throw error;
+      await provisioner.prepare(target,{...prepareOptions,rebuild:true,renewSigning:!screenshotUpgrade&&error.code==='WORKER_SIGNING_RENEWAL_APPROVAL_REQUIRED'});
+     }
     }
     await progress('worker-prepared');
     await stillSelected();
