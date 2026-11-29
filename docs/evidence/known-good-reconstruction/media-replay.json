@@ -1,0 +1,1223 @@
+{
+  "proof": "Production registrar, engine, transport and Workerd with controlled Chrome callbacks, management and source network. Independent local R2 object SHA-256.",
+  "reports": [
+    {
+      "revision": "cd4c8dd3bc11700376d30da050d6050a0eb1edb9",
+      "workerDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+      "cases": [
+        {
+          "mode": "simple",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "denied.mp4",
+          "result": "blocked",
+          "code": "SOURCE_UNAVAILABLE",
+          "httpStatus": 403,
+          "sourceStage": "headers",
+          "bytes": 0
+        },
+        {
+          "mode": "simple",
+          "filename": "partial.mp4",
+          "result": "verified",
+          "code": "R2_HEAD_VERSION_SIZE",
+          "httpStatus": null,
+          "sourceStage": null,
+          "bytes": 1000
+        },
+        {
+          "mode": "simple",
+          "filename": "full-range.mp4",
+          "result": "verified",
+          "code": "R2_HEAD_VERSION_SIZE",
+          "httpStatus": null,
+          "sourceStage": null,
+          "bytes": 1942
+        },
+        {
+          "mode": "nested",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 2
+        },
+        {
+          "mode": "depth",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 3
+        }
+      ]
+    },
+    {
+      "revision": "ea8e1d8d495fe276de48063b1640340d3c2f7cce",
+      "workerDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+      "cases": [
+        {
+          "mode": "simple",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "denied.mp4",
+          "result": "blocked",
+          "code": "SOURCE_UNAVAILABLE",
+          "httpStatus": 403,
+          "sourceStage": "headers",
+          "bytes": 0
+        },
+        {
+          "mode": "simple",
+          "filename": "partial.mp4",
+          "result": "verified",
+          "code": "R2_HEAD_VERSION_SIZE",
+          "httpStatus": null,
+          "sourceStage": null,
+          "bytes": 1000
+        },
+        {
+          "mode": "simple",
+          "filename": "full-range.mp4",
+          "result": "verified",
+          "code": "R2_HEAD_VERSION_SIZE",
+          "httpStatus": null,
+          "sourceStage": null,
+          "bytes": 1942
+        },
+        {
+          "mode": "nested",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 2
+        },
+        {
+          "mode": "depth",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 3
+        }
+      ]
+    },
+    {
+      "revision": "6d37b52a47ff4eee6aeb347c5025cd35503a3b1c",
+      "workerDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+      "cases": [
+        {
+          "mode": "simple",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "denied.mp4",
+          "result": "blocked",
+          "code": "SOURCE_UNAVAILABLE",
+          "httpStatus": 403,
+          "sourceStage": "headers",
+          "bytes": 0
+        },
+        {
+          "mode": "simple",
+          "filename": "partial.mp4",
+          "result": "verified",
+          "code": "R2_HEAD_VERSION_SIZE",
+          "httpStatus": null,
+          "sourceStage": null,
+          "bytes": 1000
+        },
+        {
+          "mode": "simple",
+          "filename": "full-range.mp4",
+          "result": "verified",
+          "code": "R2_HEAD_VERSION_SIZE",
+          "httpStatus": null,
+          "sourceStage": null,
+          "bytes": 1942
+        },
+        {
+          "mode": "nested",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 2
+        },
+        {
+          "mode": "depth",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 3
+        }
+      ]
+    },
+    {
+      "revision": "f276e1996c3c66a13d9b89fd1543e7381289131e",
+      "workerDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+      "cases": [
+        {
+          "mode": "simple",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "denied.mp4",
+          "result": "blocked",
+          "code": "SOURCE_UNAVAILABLE",
+          "httpStatus": 403,
+          "sourceStage": "headers",
+          "bytes": 0
+        },
+        {
+          "mode": "simple",
+          "filename": "partial.mp4",
+          "result": "verified",
+          "code": "R2_HEAD_VERSION_SIZE",
+          "httpStatus": null,
+          "sourceStage": null,
+          "bytes": 1000
+        },
+        {
+          "mode": "simple",
+          "filename": "full-range.mp4",
+          "result": "verified",
+          "code": "R2_HEAD_VERSION_SIZE",
+          "httpStatus": null,
+          "sourceStage": null,
+          "bytes": 1942
+        },
+        {
+          "mode": "nested",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 2
+        },
+        {
+          "mode": "depth",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 3
+        }
+      ]
+    },
+    {
+      "revision": "4991629a86705f8920280a26a09a898a538e7d33",
+      "workerDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+      "cases": [
+        {
+          "mode": "simple",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "denied.mp4",
+          "result": "blocked",
+          "code": "SOURCE_UNAVAILABLE",
+          "httpStatus": 403,
+          "sourceStage": "headers",
+          "bytes": 0
+        },
+        {
+          "mode": "simple",
+          "filename": "partial.mp4",
+          "result": "verified",
+          "code": "R2_HEAD_VERSION_SIZE",
+          "httpStatus": null,
+          "sourceStage": null,
+          "bytes": 1000
+        },
+        {
+          "mode": "simple",
+          "filename": "full-range.mp4",
+          "result": "verified",
+          "code": "R2_HEAD_VERSION_SIZE",
+          "httpStatus": null,
+          "sourceStage": null,
+          "bytes": 1942
+        },
+        {
+          "mode": "nested",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 2
+        },
+        {
+          "mode": "depth",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 3
+        }
+      ]
+    },
+    {
+      "revision": "f7941206030aad31993426086ee605fc93d9e3c5",
+      "workerDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+      "cases": [
+        {
+          "mode": "simple",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "denied.mp4",
+          "result": "blocked",
+          "code": "SOURCE_UNAVAILABLE",
+          "httpStatus": 403,
+          "sourceStage": "headers",
+          "bytes": 0
+        },
+        {
+          "mode": "simple",
+          "filename": "partial.mp4",
+          "result": "verified",
+          "code": "R2_HEAD_VERSION_SIZE",
+          "httpStatus": null,
+          "sourceStage": null,
+          "bytes": 1000
+        },
+        {
+          "mode": "simple",
+          "filename": "full-range.mp4",
+          "result": "verified",
+          "code": "R2_HEAD_VERSION_SIZE",
+          "httpStatus": null,
+          "sourceStage": null,
+          "bytes": 1942
+        },
+        {
+          "mode": "nested",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 2
+        },
+        {
+          "mode": "depth",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 3
+        }
+      ]
+    },
+    {
+      "revision": "4bccedc64a780fca01035bccdeb7c61c062ac015",
+      "workerDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+      "cases": [
+        {
+          "mode": "simple",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "denied.mp4",
+          "result": "blocked",
+          "code": "SOURCE_UNAVAILABLE",
+          "httpStatus": 403,
+          "sourceStage": "headers",
+          "bytes": 0
+        },
+        {
+          "mode": "simple",
+          "filename": "partial.mp4",
+          "result": "verified",
+          "code": "R2_HEAD_VERSION_SIZE",
+          "httpStatus": null,
+          "sourceStage": null,
+          "bytes": 1000
+        },
+        {
+          "mode": "simple",
+          "filename": "full-range.mp4",
+          "result": "verified",
+          "code": "R2_HEAD_VERSION_SIZE",
+          "httpStatus": null,
+          "sourceStage": null,
+          "bytes": 1942
+        },
+        {
+          "mode": "nested",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 2
+        },
+        {
+          "mode": "depth",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 3
+        }
+      ]
+    },
+    {
+      "revision": "7e69563f461c6ed8c5a0dcdd1edc878e1d63b3b0",
+      "workerDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "cases": [
+        {
+          "mode": "simple",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "clip.mp4",
+          "result": "verified",
+          "key": "qa/leaf/clip.mp4",
+          "bytes": 6904,
+          "sha256": "ce2af74c7635f0ae448a4c20e46b3b586bbf7c8e955f0fc7143d973cdad97c67",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "sample.mp4",
+          "result": "verified",
+          "key": "qa/leaf/sample.mp4",
+          "bytes": 12379,
+          "sha256": "2c1eb7477bd734c6acdada766232169facd4a132b728acd1d1877cc8ceb1a596",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "sample.webm",
+          "result": "verified",
+          "key": "qa/leaf/sample.webm",
+          "bytes": 10834,
+          "sha256": "86ab944305c7db701d5be0ce16198ca7cf589b130d73229ccc2590c17e80650c",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "reconstruction-large.bin",
+          "result": "verified",
+          "key": "qa/leaf/reconstruction-large.bin",
+          "bytes": 104857600,
+          "sha256": "7ce34ff157ed2ac989bdcce6bc71c6f326859276cbacbb3566a079ecf22f6c37",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "denied.mp4",
+          "result": "blocked",
+          "code": "SOURCE_UNAVAILABLE",
+          "httpStatus": 403,
+          "sourceStage": "headers",
+          "bytes": 0
+        },
+        {
+          "mode": "simple",
+          "filename": "partial.mp4",
+          "result": "blocked",
+          "code": "SOURCE_PARTIAL_CONTENT",
+          "httpStatus": 206,
+          "sourceStage": "headers",
+          "bytes": 0
+        },
+        {
+          "mode": "simple",
+          "filename": "full-range.mp4",
+          "result": "verified",
+          "code": "R2_HEAD_VERSION_SIZE",
+          "httpStatus": null,
+          "sourceStage": null,
+          "bytes": 1942
+        },
+        {
+          "mode": "nested",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "clip.mp4",
+          "result": "verified",
+          "key": "qa/leaf/clip.mp4",
+          "bytes": 6904,
+          "sha256": "ce2af74c7635f0ae448a4c20e46b3b586bbf7c8e955f0fc7143d973cdad97c67",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "sample.mp4",
+          "result": "verified",
+          "key": "qa/leaf/sample.mp4",
+          "bytes": 12379,
+          "sha256": "2c1eb7477bd734c6acdada766232169facd4a132b728acd1d1877cc8ceb1a596",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "sample.webm",
+          "result": "verified",
+          "key": "qa/leaf/sample.webm",
+          "bytes": 10834,
+          "sha256": "86ab944305c7db701d5be0ce16198ca7cf589b130d73229ccc2590c17e80650c",
+          "generation": 2
+        },
+        {
+          "mode": "depth",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "clip.mp4",
+          "result": "verified",
+          "key": "qa/leaf/clip.mp4",
+          "bytes": 6904,
+          "sha256": "ce2af74c7635f0ae448a4c20e46b3b586bbf7c8e955f0fc7143d973cdad97c67",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "sample.mp4",
+          "result": "verified",
+          "key": "qa/leaf/sample.mp4",
+          "bytes": 12379,
+          "sha256": "2c1eb7477bd734c6acdada766232169facd4a132b728acd1d1877cc8ceb1a596",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "sample.webm",
+          "result": "verified",
+          "key": "qa/leaf/sample.webm",
+          "bytes": 10834,
+          "sha256": "86ab944305c7db701d5be0ce16198ca7cf589b130d73229ccc2590c17e80650c",
+          "generation": 3
+        }
+      ]
+    }
+  ]
+}
