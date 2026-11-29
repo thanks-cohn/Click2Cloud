@@ -37,7 +37,15 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
     retain(spec);
     const result=await registrar.apply(spec);
     if(result.state==='completed'&&result.appliedGeneration===spec.generation&&state.generation.applied!==spec.generation) {
-      try{await current.acknowledgeGeneration(spec.generation);}catch{return {...result,state:'partial',code:'PERSISTENCE_FAILED'};}
+      try{await current.acknowledgeGeneration(spec.generation);}
+      catch{
+        try{
+          // Reconcile a lost local acknowledgement against the same owner.
+          const latest=await current.read();
+          if(latest.generation.desired!==spec.generation)return {...result,state:'blocked',code:'STALE_GENERATION'};
+          if(latest.generation.applied!==spec.generation)await current.acknowledgeGeneration(spec.generation);
+        }catch{return {...result,state:'partial',code:'PERSISTENCE_FAILED'};}
+      }
     }
     return result;
   }

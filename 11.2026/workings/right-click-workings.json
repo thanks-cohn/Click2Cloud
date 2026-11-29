@@ -9266,7 +9266,7 @@
       "src/api/gateway.mjs": "c5b2c7a7c8450026e21ed817719f8c703e4eff8ceae8797c6acf4c7292eeca1b",
       "src/api/menu-view.mjs": "0e2fd6ede812b94d280f223fdc2cf08f591f9133b17cdb6d79f0bf448301ceba",
       "src/api/permissions.mjs": "46937906b8c1587f771e14b759a0aa152acd274cbf45962a0e26347dfaad759c",
-      "src/api/service.mjs": "f46b032fb3a714cbd5a7d06dac05239c316d1295771027ccbd5fb0227670288f",
+      "src/api/service.mjs": "c62819cb62947f838e4875f0f79e376887dc7681fc4a67b0af267d934d34223a",
       "src/api/shortcuts.mjs": "e294d5fabcd88fbd8090506cf5617de0d9bd6685d4566619feb1c54ef34f7db7",
       "src/api/whole-cloud.mjs": "9e74238b00704b2e7978c3af7786752ce29729015d706230e930701ab472c5d7",
       "src/auth/cloudflare-oauth.mjs": "423cce3c12f424294c36d933537419b44a876e229e6f47fea2041468ac6c8e26",
@@ -9314,7 +9314,7 @@
       "src/core/action-resolver.mjs": "c4b4710bec835196ddfb4c7079cf682b775a01b83e8dc1b19d47a4a6ce2acbfa",
       "src/core/boundary-observation.mjs": "9d064e09b515f687c3d8bddeea1e919b7b17973c324516859e8ec495df075c0d",
       "src/core/composite-menu.mjs": "d7ef5963f9fd4474ae7c03c3f3c5a4b9b7e393bcaf6a2b44d3f7a54e80bfb3e0",
-      "src/core/engine.mjs": "096a0c7e86209e1f334e5a94537522cddd3f912ab1be16aed466fc1482bbb589",
+      "src/core/engine.mjs": "4656aa77f28b14c45ce5ee3139b2501f7fdf5af297ab475f124ef4f3c3132084",
       "src/core/menu-compiler.mjs": "a20da101804200abaa25577c5113770e57aa7359d4618ed4170b2a2015a876b2",
       "src/core/menu-identity.mjs": "e5ebf6059cfc57b373c33a2eb84a6b3d6f482b3152bfe2bccbaf999fc497143d",
       "src/core/menu-provenance.mjs": "1b0044640d068729d5d260ac3be558dcedae5c5e4322c0039726ead80eb3c987",
@@ -9593,7 +9593,7 @@
           {
             "path": "src/api/service.mjs",
             "symbol": "async function invoke",
-            "line": 332
+            "line": 337
           }
         ],
         "verification": {
@@ -9981,7 +9981,7 @@
           {
             "path": "src/api/service.mjs",
             "symbol": "if(method==='loginBegin'&&data?.state==='CONNECTED')",
-            "line": 454
+            "line": 459
           },
           {
             "path": "src/cloudflare/onboarding.mjs",
@@ -10772,7 +10772,7 @@
           {
             "path": "src/core/engine.mjs",
             "symbol": "const selectedRemote=",
-            "line": 99
+            "line": 107
           },
           {
             "path": "src/cloudflare/transport.mjs",
@@ -11172,7 +11172,7 @@
           {
             "path": "src/api/service.mjs",
             "symbol": "method==='enterExplorer'",
-            "line": 419
+            "line": 424
           },
           {
             "path": "extension/app.mjs",
@@ -11912,7 +11912,7 @@
           {
             "path": "src/api/service.mjs",
             "symbol": "method==='fileAction'",
-            "line": 489
+            "line": 494
           },
           {
             "path": "src/cloudflare/files.mjs",
@@ -12191,7 +12191,7 @@
           {
             "path": "src/api/service.mjs",
             "symbol": "if(method==='recoverCloudflareDestination')",
-            "line": 379
+            "line": 384
           },
           {
             "path": "extension/cloudflare-setup-view.mjs",
@@ -15471,7 +15471,7 @@
       "historicalReadinessFailures": "UNEXPLAINED",
       "configurationMigration": "NONE"
     },
-    "digest": "c6c8001af5998ecf210bd664fb0264fb92e0f04d33b254860d1539591eb76063",
+    "digest": "2f8ef914076c340b29d6b136694ce988acd96201957a90987b0c967f67b04a60",
     "portableManifestSourceBaseline": "384961b15dab4e199b4e7a0b3b868ef45a910d72",
     "customerHistoryQuietFeedback": {
       "apiOwner": "3+1.1 dispatchSave / inspectRemoteHistory",

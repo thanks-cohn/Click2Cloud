@@ -314,7 +314,12 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
   async function finishInitialization(data,{refreshDepthReadiness=true}={}){
     const native=await applyCurrent({refreshDepthReadiness});
     const readiness=nativeReadiness({state:'READY',target:data.target});
-    if(native.state!=='completed'&&(!engine.getEvidence||readiness.state!=='READY'))return {...data,native,state:'partial',code:'NATIVE_APPLY_INCOMPLETE'};
+    if(native.state!=='completed'){
+      const desired=engine.getEvidence?.()?.desired;
+      const route=desired?.rows?.find(row=>row.role==='save'&&row.target&&data.target&&targetKey(row.target)===targetKey(data.target));
+      const exactAck=native.code==='NATIVE_APPLY_INCOMPLETE'&&route&&engine.cloudflareRouteAcknowledged?.(route.id,desired.generation);
+      if(!exactAck)return {...data,native,state:'partial',code:'NATIVE_APPLY_INCOMPLETE'};
+    }
     return {...data,native,...(readiness.state!=='READY'?{state:'blocked',code:readiness.code}:{})};
   }
   let cloudflareInitialization;
