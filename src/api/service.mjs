@@ -338,8 +338,8 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
       if(!cloudflare)fail('CLOUDFLARE_HOST_UNAVAILABLE');
       const prepared=await cloudflare.initialize({authorizeSetup:true,resume:true,expectedSession,onObservation:event=>{
         observeInitialization(event.outcome,event.code);
-        if([400,401,403,404,409,429,500,502,503,504].includes(event.httpStatus))
-          observeInitialization(event.outcome,'HTTP_'+event.httpStatus);
+        const httpCode=`HTTP_${event.httpStatus}`;
+        if(REASON_CODES.includes(httpCode))observeInitialization(event.outcome,httpCode);
       }});
       if(hasSaved&&prepared.code!=='AUTHORIZATION_REVOKED')void Promise.resolve(cloudflare.primeConfigured?.((data.accounts??[]).map(a=>a.id))).catch(()=>{});
       stage='native-registration';

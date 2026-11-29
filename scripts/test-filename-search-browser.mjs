@@ -200,7 +200,7 @@ async function browseLayout() {
         for (const item of ['#back','#forward','#up','#refresh','#toolbar-more']) assert(await page.locator(item).isVisible());
         const theme = await page.locator('#theme').boundingBox();
         const remotes = await page.locator('header [data-view=remotes]').boundingBox();
-        assert(width-theme.x-theme.width >= 6 && Math.abs(theme.y+theme.height/2-remotes.y-remotes.height/2)<=5);
+        assert(width-theme.x-theme.width >= 6 && Math.abs(theme.y+theme.height/2-remotes.y-remotes.height/2)<=5, 'Header alignment '+JSON.stringify({appearance,width,theme,remotes}));
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         assert.equal(await requestCount(),0,'layout caused a search API call');
         await shot(`${appearance}-${width}-${rows}-rows`);
