@@ -4,6 +4,8 @@ The authorized branch is `codex/redown-11-27-2026-part-2-3-continuation`. Work o
 
 The November 28 owner follow-up runs on `codex/redown-11-28-2026-virgin-account-onboarding`, with the continuation above held as the reference. Finish virgin-account and applicable 2B.1 acceptance on the designated branch before advancing. [P0 request](CODEX_REQUEST_VIRGIN_ACCOUNT.md) · [Virgin-account handoff](HANDOFF_VIRGIN_ACCOUNT.md)
 
+The November 29 follow-up reproduced the live virgin failure at `4991629` and qualified autonomous resume against local packaged Chrome and Workerd/R2. Runtime `70d5246` resumes the same setup from a durable Chrome wake and keeps the original failure in the inspection API. Live virgin acceptance, installed Windows physical input and the applicable 2B.1 gates remain open. [Recovery request](CODEX_REQUEST_AUTONOMOUS_ONBOARDING_RECOVERY.md) · [Handoff and Windows CMD](HANDOFF_AUTONOMOUS_ONBOARDING_RECOVERY.md) · [Qualification](AUTONOMOUS_ONBOARDING_EVIDENCE.json)
+
 ## Current session: 2B.1 — independent Worker and menu readiness
 Status · **REFERENCE WINDOWS LAB PASS / 2B.1 ACCEPTANCE OPEN**. ReDown 0.3.32.6 at `6d37b52a47ff4eee6aeb347c5025cd35503a3b1c` passed the owner's seed `271127` campaign, 100/100. Continuation `74a7e75f0b91e58e717fb9f29cf3cd47d7ae4ce8` repairs Laboratory reporting and listener cleanup. Hosted qualification at `7675db525bb57512eaed3ad1f1da80e9ad0892bc` passes Windows Lab and Linux native first save in all three modes against local R2. Installed Windows native input, authorized live first-use and the remaining browser CI failures require resolution. 2B.2 begins after the applicable gates. [Current handoff](HANDOFF_2B1.md#november-28-reference-windows-checkpoint) · [Evidence](FINAL_ACCEPTANCE_2B1.json)
 

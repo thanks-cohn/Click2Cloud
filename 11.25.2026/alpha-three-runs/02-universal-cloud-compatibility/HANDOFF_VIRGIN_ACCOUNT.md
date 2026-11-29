@@ -1,5 +1,7 @@
 # ReDown virgin-account handoff
 
+The November 29 follow-up covers the live `TRANSPORT_UNAVAILABLE` incident, autonomous recovery qualification and current Windows CMD reproduction. [Autonomous onboarding recovery handoff](HANDOFF_AUTONOMOUS_ONBOARDING_RECOVERY.md)
+
 **Branch** `codex/redown-11-28-2026-virgin-account-onboarding`
 
 **Implementation checkpoint** `428a6b6ab87ea37b73a93c691ef9d01f089d8db7`
