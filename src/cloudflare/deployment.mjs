@@ -1,5 +1,6 @@
 import {diagnoseCloudflare,hasWorkerWriteScope,hasWorkerCreateScope,CLOUDFLARE_SCOPES} from '../auth/cloudflare-oauth.mjs';
 import {PROTOCOL,remoteDestination,fail,digest} from './wire.mjs';
+import {passiveObservation} from '../core/boundary-observation.mjs';
 export const WORKER_MODULES=['src/cloudflare/worker.mjs','src/cloudflare/files.mjs','src/cloudflare/screenshot-wire.mjs','src/cloudflare/screenshot-worker.mjs','src/cloudflare/wire.mjs','src/cloudflare/resources.mjs','src/cloudflare/writer-registry.mjs','src/cloudflare/public-egress.mjs','src/cloudflare/public-address.mjs',...['cloudflare-worker','cloudflare-r2-writer','source-fetch','verification','common','public-address','provenance'].map(n=>'right2cloud-module/src/'+n+'.mjs')];
 // Official endpoint permission alternatives are recorded in the accompanying
 // Cloudflare OpenAPI evidence. OAuth scope names are not account-role grants.
@@ -8,6 +9,7 @@ const WORKER_OPERATIONS={
  'account-subdomain-create':{method:'PUT',endpoint:'/accounts/{account_id}/workers/subdomain',permissions:['Workers Scripts Write','Workers Admin']},
  'script-settings-read':{method:'GET',endpoint:'/accounts/{account_id}/workers/scripts/{script_name}/settings',permissions:['Workers Scripts Write','Workers Scripts Read','Workers Admin','Workers Editor','Workers Content Read-Only','Workers Metadata Read-Only','Individual Workers Admin','Individual Workers Editor','Individual Workers Content Read-Only','Individual Workers Metadata Read-Only','Workers Tail Read']},
  'script-upload':{method:'PUT',endpoint:'/accounts/{account_id}/workers/scripts/{script_name}',permissions:['Workers Scripts Write','Workers Admin','Workers Editor','Individual Workers Admin','Individual Workers Editor']},
+ 'script-subdomain-read':{method:'GET',endpoint:'/accounts/{account_id}/workers/scripts/{script_name}/subdomain',permissions:['Workers Scripts Read','Workers Scripts Write','Workers Admin','Workers Editor','Individual Workers Admin','Individual Workers Editor']},
  'script-subdomain-enable':{method:'POST',endpoint:'/accounts/{account_id}/workers/scripts/{script_name}/subdomain',permissions:['Workers Scripts Write','Workers Admin','Workers Editor','Individual Workers Admin','Individual Workers Editor']}
 };
 const PUBLIC_SCOPES=[...CLOUDFLARE_SCOPES,'workers-scripts.read','workers-scripts.write','offline_access'];
@@ -86,7 +88,7 @@ export function createProvisioner({request,readModule,load,store,authority=async
   }
  }
 
- return Object.freeze({async prepare(target,{prefixScope,approved=false,rebuild=false,retryDenied=false,inspect=false,renewSigning=false,workerName,expandScope=false,sourceBucket,updateOnly=false,recoverMissing=false,expectedSession,bootstrapSubdomain=false}={}){
+ return Object.freeze({async prepare(target,{prefixScope,approved=false,rebuild=false,retryDenied=false,inspect=false,renewSigning=false,workerName,expandScope=false,sourceBucket,updateOnly=false,recoverMissing=false,expectedSession,bootstrapSubdomain=false,onObservation}={}){
   if(!approved)fail('SETUP_APPROVAL_REQUIRED');const d=remoteDestination(target),key=await planKey(d,sourceBucket);
   return withPlanLock(key,async()=>{
   if(sourceBucket===d.bucketName)sourceBucket=undefined;
@@ -108,6 +110,21 @@ export function createProvisioner({request,readModule,load,store,authority=async
   if(plan?.state==='ready'&&!rebuild&&!inspect&&!recoverMissing)return plan;
   const base='/accounts/'+encodeURIComponent(d.accountId)+'/workers';
   const sub=await accountSubdomain(base,d.accountId,auth,bootstrapSubdomain);
+  const observe=code=>passiveObservation(onObservation,{outcome:'ok',code});
+  const enableRoute=async()=>{
+   const path=base+'/scripts/'+plan.name+'/subdomain';
+   if(plan.routeRequested||plan.failure?.operation==='script-subdomain-enable'){
+    const route=await json(path,{},'script-subdomain-read',{...auth,workerIntent:'inspect'},true);
+    if(route?.enabled===true){
+     observe('CLOUDFLARE_WORKER_ROUTE_RECONCILED');
+     return;
+    }
+   }
+   plan={...plan,routeRequested:true};
+   await savePlan(plan);
+   await json(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({enabled:true})},'script-subdomain-enable',{...auth,workerIntent:'update'});
+   observe('CLOUDFLARE_WORKER_ROUTE_ACKNOWLEDGED');
+  };
   let recoveredMissing=false,workerIntent=plan?'update':'create';
   if(plan?.state==='pending'||plan&&(rebuild||inspect||recoverMissing)){
    const readSettings=()=>json(base+'/scripts/'+plan.name+'/settings',{},'script-settings-read',{...auth,workerIntent:'inspect'},true);
@@ -136,8 +153,9 @@ export function createProvisioner({request,readModule,load,store,authority=async
      return plan;
     }
     if(plan.state==='pending'&&!renewing&&!expanding&&desiredBinding&&deployedDigest===plan.codeDigest){
-     await json(base+'/scripts/'+plan.name+'/subdomain',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({enabled:true})},'script-subdomain-enable',{...auth,workerIntent:'update'});
-     const {failure,previousBinding,signingRenewalPending,...resumed}=plan;
+     observe('CLOUDFLARE_WORKER_DEPLOYMENT_RECONCILED');
+     await enableRoute();
+     const {failure,previousBinding,signingRenewalPending,routeRequested,...resumed}=plan;
      plan={...resumed,state:'ready',url:'https://'+plan.name+'.'+sub.subdomain+'.workers.dev'};
      await savePlan(plan);return plan;
     }
@@ -162,9 +180,11 @@ export function createProvisioner({request,readModule,load,store,authority=async
     {name:'SIGNING_KEY',type:'secret_text',text:secret}],...(!updating?{migrations:{new_tag:'v1',new_sqlite_classes:['RemoteClaims']}}:{})})],{type:'application/json'}));
   for(const [path,source] of sources)form.append(path,new Blob([source],{type:'application/javascript+module'}),path);
   await json(base+'/scripts/'+name,{method:'PUT',body:form},'script-upload',auth);
-  await json(base+'/scripts/'+name+'/subdomain',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({enabled:true})},'script-subdomain-enable',{...auth,workerIntent:'update'});
+  observe('CLOUDFLARE_WORKER_UPLOAD_ACKNOWLEDGED');
+  await enableRoute();
  if(!/^[a-z0-9-]+$/.test(sub?.subdomain??''))fail('WORKER_ADDRESS_UNAVAILABLE');
-  delete plan.failure;delete plan.signingRenewalPending;delete plan.previousBinding;plan={...plan,state:'ready',url:'https://'+name+'.'+sub.subdomain+'.workers.dev'};await savePlan(plan);return plan;
+  delete plan.failure;delete plan.signingRenewalPending;delete plan.previousBinding;delete plan.routeRequested;
+  plan={...plan,state:'ready',url:'https://'+name+'.'+sub.subdomain+'.workers.dev'};await savePlan(plan);return plan;
   }catch(error){const diagnostic=safeWorkerDiagnostic(error.diagnostic);if(diagnostic){if(plan)await savePlan({...plan,failure:diagnostic});throw workerError(diagnostic);}throw error;}
   });
  },async markVerified(target,sessionId){

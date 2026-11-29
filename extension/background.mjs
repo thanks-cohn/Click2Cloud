@@ -103,7 +103,7 @@ const notifyConnection=()=>{void chrome.runtime.sendMessage({channel:'connection
 const oauth=createCloudflareOAuth({chrome,onStatus:s=>{connectionObservation=s;},onConnected:()=>{
  snapshots.clear();
  notifyConnection();
- void prepareGuiCloud().catch(()=>{});
+ wakeCloudPreparation();
 }});
 let inventory={revision:0,scopes:[]},inventoryHydrated=false,engine,revoking=false;
 async function loadCloudInventory(signal){
@@ -136,7 +136,7 @@ const remote=createRemoteTransport({expectedCodeDigest:BUILD_INFO.workerCodeDige
 const snapshots=new Map();
 async function remoteReady(target,signal){const a=await oauth.status();signal?.throwIfAborted();if(a.state!=='CONNECTED'||!a.accounts.some(x=>x.id===target.accountId))return false;const k=targetKey(target),snapshot=snapshots.get(k);if(snapshot&&Date.now()-snapshot.at<10000)return true;const r=await remote.status(target);signal?.throwIfAborted();if(r.state==='READY'){if(snapshots.size>=128)snapshots.delete(snapshots.keys().next().value);snapshots.set(k,{at:Date.now(),ready:true});}return r.state==='READY';}
 const cloudflare=createCloudflareOnboarding({current,oauth:setupOauth,inspectBucket:checkSelectedBucket,
- joinInitialPreparation:sessionId=>prepareGuiCloud({sessionId}),
+ joinInitialPreparation:joinInitialCloudPreparation,
  inspectInitialBucketPrivacy:async(target,sessionId)=>{
   const [managed,domains]=await Promise.all([publicDomains.readManagedDomain(target,sessionId),publicDomains.readCustomDomains(target,sessionId)]);
   return managed.enabled===false&&domains.every(domain=>domain.enabled===false);
@@ -432,8 +432,9 @@ const recovery={verifyProfileCopy:async()=>{const h=await current.readBackupRoot
 },status:async()=>{try{await external();return {state:'AVAILABLE',evidence:'user-authorized-directory',windowsKnownFolder:'BLOCKED_NATIVE_COMPANION_REQUIRED'};}catch{return {state:'BLOCKED',code:'EXTERNAL_RECOVERY_UNAVAILABLE',windowsKnownFolder:'BLOCKED_NATIVE_COMPANION_REQUIRED'};}},...Object.fromEntries(['readNamespace','writeNamespace','readVerified','writeVerified','exportVerified','preserveEvidence'].map(m=>[m,async(...args)=>(await external())[m](...args)]))};
 const cloudJobs=createWholeCloudJobs({recovery,fileApi,isAuthorized:async i=>{const stopped=(await chrome.storage.local.get('outlineStoppedAccounts')).outlineStoppedAccounts??[];if(stopped.includes(i.accountId))return false;const s=await oauth.status();return i.provider==='cloudflare'&&i.connectionId==='cloudflare:'+i.accountId&&s.state==='CONNECTED'&&s.accounts.some(a=>a.id===i.accountId);}});
 const wholeCloud={...cloudJobs,enable:async(i,options)=>{const result=await cloudJobs.enable(i,options);const stopped=(await chrome.storage.local.get('outlineStoppedAccounts')).outlineStoppedAccounts??[];await chrome.storage.local.set({outlineStoppedAccounts:stopped.filter(a=>a!==i.accountId)});return result;}};
-const oauthForApi={...oauth,disconnect:async()=>{
+const oauthForApi={...oauth,scheduleActivationCheck:async accountId=>armCloudPreparation(await oauth.scheduleActivationCheck(accountId)),disconnect:async()=>{
   const status=await oauth.status();revoking=true;snapshots.clear();
+  for(const waiter of firstSaveWaiters)waiter.resolve({state:'blocked',code:'AUTHORIZATION_REVOKED'});
   pythonLab.revoke('AUTHORIZATION_REVOKED');
   await localDownloads.revoke().catch(()=>{});
   try{
@@ -465,32 +466,94 @@ const manifestLocations=createManifestLocations({oauth,current,provisioner,trans
 const readExportOptions=async()=>exportOptions((await chrome.storage.local.get(exportPreferenceKey).catch(()=>({})))[exportPreferenceKey]);
 const publicDomains=createR2PublicDomains({oauth,assertConnected});
 const shortcutStore=createShortcutStore(chrome.storage.local,listCommands(toolRegistry));
+const cloudPreparationAlarm='redown-cloud-preparation';
 let loginSetupFlight,loginSetupResult;
+const firstSaveWaiters=new Set();
+function resolveFirstSaves(sessionId,result){
+ for(const waiter of firstSaveWaiters)if(waiter.sessionId===sessionId)waiter.resolve(result);
+}
+async function joinInitialCloudPreparation(sessionId,signal){
+ if(firstSaveWaiters.size>=32)return {state:'blocked',code:'RESOURCE_BUSY'};
+ // The fourth scheduled attempt may start after four minutes once earlier
+ // request and control-plane times are included.
+ const deadline=AbortSignal.any([AbortSignal.timeout(8*60_000),...(signal?[signal]:[])]);
+ if(deadline.aborted)return {state:'blocked',code:'CANCELLED'};
+ let waiter,abort;
+ const settled=new Promise(resolve=>{
+  waiter={sessionId,resolve};
+  abort=()=>resolve({state:'blocked',code:signal?.aborted?'CANCELLED':'SETUP_IN_PROGRESS'});
+  deadline.addEventListener('abort',abort,{once:true});
+ });
+ firstSaveWaiters.add(waiter);
+ try{
+  const active=async()=>{
+   const result=await prepareGuiCloud({sessionId});
+   const next=await oauth.initializationIntent();
+   if(next?.sessionId===sessionId)return settled;
+   return result??(loginSetupResult?.sessionId===sessionId?loginSetupResult.result:null);
+  };
+  return await Promise.race([active(),settled]);
+ }finally{
+  firstSaveWaiters.delete(waiter);
+  deadline.removeEventListener('abort',abort);
+ }
+}
+async function armCloudPreparation(nextAt){
+ if(nextAt==null)return;
+ const alarm=await chrome.alarms.get(cloudPreparationAlarm);
+ if(alarm?.scheduledTime!==nextAt)await chrome.alarms.create(cloudPreparationAlarm,{when:nextAt});
+}
+function wakeCloudPreparation(){
+ void prepareGuiCloud().catch(()=>lifecycle('CLOUDFLARE_RECOVERY_UNAVAILABLE'));
+}
 async function prepareGuiCloud({resume=false,sessionId,fromLogin=false}={}){
  if(revoking)return null;
  const intent=await oauth.initializationIntent({resume});
- if(intent&&sessionId&&intent!==sessionId)return null;
- if(loginSetupFlight?.sessionId&&(loginSetupFlight.sessionId===(intent??sessionId)))return loginSetupFlight.task;
+ if(intent&&sessionId&&intent.sessionId!==sessionId)return null;
+ if(loginSetupFlight?.sessionId&&(loginSetupFlight.sessionId===(intent?.sessionId??sessionId)))return loginSetupFlight.task;
  if(!intent){
   if(fromLogin&&loginSetupResult&&
      (await oauth.authority().catch(()=>null))?.sessionId===loginSetupResult.sessionId)return loginSetupResult.result;
   return null;
  }
- const flight={sessionId:intent};
+ if(intent.nextAt>Date.now()){
+  await armCloudPreparation(intent.nextAt);
+  return null;
+ }
+ const flight={sessionId:intent.sessionId};
  loginSetupFlight=flight;
  flight.task=(async()=>{
-  const result=await api.initializeConnection(await oauth.status(),'gui',{expectedSession:intent,onFirstConnection:async()=>{
-   await oauth.offerWelcome(intent);
+  const id=flight.sessionId,schedule=await oauth.beginInitialization(id,{resume});
+  if(!schedule){
+   resolveFirstSaves(id,{state:'blocked',code:'SETUP_IN_PROGRESS'});
+   notifyConnection();
+   return null;
+  }
+  await armCloudPreparation(schedule.nextAt).catch(()=>lifecycle('CLOUDFLARE_RECOVERY_UNAVAILABLE'));
+  if(schedule.attempts>1)lifecycle('CLOUDFLARE_RECOVERY_STARTED','started');
+  const result=await api.initializeConnection(await oauth.status(),'gui',{expectedSession:id,expectedAccountId:intent.accountId,
+   expectedTarget:intent.target,previousOutcome:intent.previousOutcome,onFirstConnection:async()=>{
+   await oauth.offerWelcome(id);
    notifyConnection();
   }});
-  await oauth.finishInitialization(intent,result);
-  loginSetupResult={sessionId:intent,result};
+  const recovery=await oauth.finishInitialization(id,result);
+  loginSetupResult={sessionId:id,result};
+  if(recovery?.nextAt!=null){
+   await armCloudPreparation(recovery.nextAt).catch(()=>lifecycle('CLOUDFLARE_RECOVERY_UNAVAILABLE'));
+   lifecycle('CLOUDFLARE_RECOVERY_SCHEDULED','pending');
+  }else{
+   resolveFirstSaves(id,result);
+   // A stale flight must never clear a newer Connect's alarm.
+   if(loginSetupFlight===flight&&recovery)await chrome.alarms.clear(cloudPreparationAlarm).catch(()=>{});
+  }
   notifyConnection();
   return result;
  })().finally(()=>{if(loginSetupFlight===flight)loginSetupFlight=null;});
  notifyConnection();
  return flight.task;
 }
+chrome.alarms.onAlarm.addListener(alarm=>{if(alarm.name===cloudPreparationAlarm)wakeCloudPreparation();});
+chrome.runtime.onStartup.addListener(wakeCloudPreparation);
 const api=createEngineApi({engine,current,shortcutStore,onHistoryPreferenceChange:dailyBadge.refresh,readExportOptions,...publicDomains,manifestLocations,diagnostics,breadcrumbs,readStorageHealth:async()=>{const storage=globalThis.navigator?.storage;if(!storage?.estimate||!storage?.persisted)return {state:'UNOBSERVED'};const [persistent,usage]=await Promise.all([storage.persisted(),storage.estimate()]);return {state:'OBSERVED_READ_ONLY',persistent,usageBytes:Number.isFinite(usage.usage)?usage.usage:null,quotaBytes:Number.isFinite(usage.quota)?usage.quota:null,pastDeletionCause:'UNKNOWN'};},readNative:readNativeRegistration,scheduleNative,prepareConnectedCloud:prepareGuiCloud,readState:readCurrent,fileApi,cloudflare,prepareFileWorker:cloudflare.ensureFileWorker,oauth:oauthForApi,recovery,wholeCloud,recoveryCrawl,getInventory,attention,navigate:async(target,actor)=>{await chrome.storage.session.set({explorerLocation:target});if(actor!=='gui')try{await chrome.runtime.sendMessage({channel:'engine-navigation',target});}catch{}},
   authorize:r=>r.actor==='gui'||permissions.authorize(r),confirm:r=>r.actor==='gui'||permissions.confirm(r)});
 const gateway=createAgentGateway({api});
@@ -947,7 +1010,7 @@ for(const event of [chrome.runtime.onInstalled,chrome.runtime.onStartup])event?.
  if(details?.reason==='install')void chrome.storage.local.set({[screenshotShortcutSetupKey]:true}).catch(()=>{});
 });
 scheduleNative('NATIVE_ACTIVATION');
-void prepareGuiCloud().catch(()=>{});
+wakeCloudPreparation();
 void oauth.status().then(status=>status.state==='CONNECTED'&&cloudflare.primeConfigured(
  status.accounts.map(account=>account.id),{resumeOnly:true})).catch(()=>{});
 // Developer/native-companion integration only. No website, content-script,

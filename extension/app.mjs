@@ -169,6 +169,8 @@ let welcomeVisible=false,welcomeChecking=false,welcomeSeen=false,activationCheck
 const connectDisclosure='ReDown prepares private cloud storage and a save connection, and verifies it with a small file. Cloudflare charges may apply.';
 const activationCodes=new Set(['R2_CONFIRMED_INACTIVE','NOT_ACTIVATED']);
 const permissionCodes=new Set(['INSUFFICIENT_SCOPE','INSUFFICIENT_PERMISSION','WORKER_CREATE_PERMISSION_REQUIRED','WORKER_PERMISSION_DENIED']);
+const guidedConnectionCodes=new Set(['ACCOUNT_AMBIGUOUS','INITIAL_BUCKET_PUBLIC','SETUP_APPROVAL_RECORD_MISSING','CHOOSE_DESTINATION']);
+let guidedConnection;
 function cloudCaption(state){
  const code=state?.code??state?.state;
  if(state?.state==='preparing'||code==='PREPARING'||code==='SETUP_IN_PROGRESS')return 'Preparing your cloud…';
@@ -195,6 +197,77 @@ async function maybeWelcome(){
 function dismissWelcome(){
  welcomeVisible=false;
  if(view==='remotes')renderRemotes();
+}
+async function showConnectionGuidance(code,{manual=false}={}){
+ if(!guidedConnectionCodes.has(code)||welcomeVisible||view!=='remotes')return;
+ if(!manual&&($('#dialog').open||guidedConnection===code))return;
+ guidedConnection=code;
+ const cancel='<button type="button" id="guide-cancel">Cancel</button><button type="button" id="guide-sign-out">Sign out</button>';
+ function guide(body,action){
+  dialog('Destinations',body,'<div class="dialog-foot cf-setup-guide">'+cancel+action+'</div>');
+  listen('#guide-cancel','click',closeDialog);
+  listen('#guide-sign-out','click',async event=>{closeDialog();await signOut(event);});
+ }
+ if(code==='ACCOUNT_AMBIGUOUS'){
+  const accounts=connection.accounts??[];
+  guide('<p>Choose which Cloudflare account ReDown should prepare for saving.</p><label>Authorized account <select id="cf-account"><option value="">Choose an account</option>'+
+   accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(accountLabel(a,accounts))+'</option>').join('')+'</select></label>',
+   '<button type="button" id="guide-account" class="cf-guide-action" disabled>Continue</button>');
+  const select=$('#cf-account'),action=$('#guide-account');
+  select.focus();
+  select.onchange=()=>{action.disabled=!select.value;};
+  listen('#guide-account','click',async()=>{
+   action.disabled=true;select.disabled=true;
+   try{await api('selectCloudflareAccount',{accountId:select.value});closeDialog();await connections();renderRemotes();}
+   finally{action.disabled=!select.value;select.disabled=false;}
+  });
+  return;
+ }
+ const ticket=viewEpoch,inspection=await api('inspectCloudflare',{}, {quiet:true});
+ if(ticket!==viewEpoch||connection.initialization?.code!==code||!manual&&$('#dialog').open)return;
+ if(code==='INITIAL_BUCKET_PUBLIC'){
+  const candidates=inspection.onboarding.privateDestinations??[];
+  if(!candidates.length){
+   guide('<p>The existing redown bucket is public. Choose a private bucket in File Explorer to save there.</p>',
+    '<button type="button" id="guide-browse" class="cf-guide-action">Open File Explorer</button>');
+   listen('#guide-browse','click',()=>{closeDialog();return show('explorer');});
+   $('#guide-browse').focus();
+   return;
+  }
+  await refreshState({quiet:true});
+  if(ticket!==viewEpoch||connection.initialization?.code!==code||!manual&&$('#dialog').open)return;
+  const session={base:state,changes:[]};
+  guide('<p>The existing redown bucket is public. Choose a private bucket for new saves.</p><label>Private bucket <select id="guide-target">'+
+   (candidates.length===1?'':'<option value="">Choose a bucket</option>')+
+   candidates.map((target,index)=>'<option value="'+index+'">'+esc(target.bucketName)+'</option>').join('')+
+   '</select></label><p class="muted">'+connectDisclosure+'</p>'+saveFeedback,
+   '<button type="button" id="save" class="cf-guide-action">Save</button>');
+  const select=$('#guide-target'),save=$('#save');
+  select.onchange=()=>{save.disabled=select.value==='';};
+  select.onchange();
+  (save.disabled?select:save).focus();
+  bindDestinationSave(session,'simple',()=>[{type:'makeDefault',ensureSimple:true,target:candidates[Number(select.value)]}],async()=>{
+   closeDialog();
+   await retryCloudPreparation();
+  },{beforeSave:async changes=>{
+   const latest=await api('inspectCloudflare',{}, {quiet:true});
+   if(!latest.onboarding.privateDestinations?.some(candidate=>targetKey(candidate)===targetKey(changes[0].target)))
+    throw Error('Cloudflare could not verify that this bucket is private.');
+  }});
+  return;
+ }
+ const target=inspection.status.target;
+ if(code==='SETUP_APPROVAL_RECORD_MISSING'&&target){
+  guide('<p>Allow ReDown to prepare saving to <strong>'+esc(destinationPath(target))+'</strong>.</p><p class="muted">'+connectDisclosure+'</p>',
+   '<button id="guide-approve" class="cf-guide-action">Allow saving</button>');
+  listen('#guide-approve','click',async()=>{
+   closeDialog();
+   if((await authorizeCloudflare(target.accountId,target,{confirmed:true}))?.state==='completed')await retryCloudPreparation();
+  });
+  $('#guide-approve').focus();
+  return;
+ }
+ await manager();
 }
 async function retryCloudPreparation(){
  const result=await api('initializeCloudflare',{resume:true},{quiet:true});
@@ -403,7 +476,7 @@ function renderConnection(){
   let recovery='';
   if(activationCodes.has(code))recovery='<button id="activate-r2">Activate R2</button>';
   else if(permissionCodes.has(code)||reconnectCodes.has(code))recovery='<button id="reauthorize">Reconnect</button>';
-  else if(code==='ACCOUNT_AMBIGUOUS'||code==='INITIAL_BUCKET_PUBLIC'||code==='SETUP_APPROVAL_RECORD_MISSING')recovery='<button id="connection-review">Choose or review destination</button>';
+  else if(guidedConnectionCodes.has(code))recovery='<button id="connection-review">Choose save location</button>';
   else if(code==='WORKERS_SUBDOMAIN_UNAVAILABLE')recovery='<button id="open-workers-setup">Open Cloudflare</button>';
   else if(preparation&&!preparing&&preparation.state!=='completed')recovery='<button id="check-preparation">Check again</button>';
   else if(!preparation&&connection.permissions?.needsReconsent)recovery='<button id="reauthorize">Update Cloudflare permissions</button>';
@@ -422,7 +495,7 @@ function renderConnection(){
   listen('#cancel-login','click',async()=>{await api('loginCancel');await connections();});listen('#browse','click',()=>show('explorer'));
   listen('#check-connection','click',connections);
   listen('#activate-r2','click',activateR2);listen('#check-preparation','click',retryCloudPreparation);
-  listen('#connection-review','click',cloudflarePanel);
+  listen('#connection-review','click',()=>showConnectionGuidance(code,{manual:true}));
   listen('#open-workers-setup','click',async()=>{
    const accountId=cloudflareState?.accountId??state?.product?.cloudflare?.selectedAccountId??(connection.accounts.length===1?connection.accounts[0].id:null);
    if(accountId)await chrome.tabs.create({url:'https://dash.cloudflare.com/'+encodeURIComponent(accountId)+'/workers-and-pages'});
@@ -546,8 +619,9 @@ function renderRemotes(){
   const focusedProvider=document.activeElement?.closest('.remote-provider')?document.activeElement:null;
   const welcome=welcomeVisible?`<section class="card cf-welcome" aria-labelledby="cf-welcome-title">
     <div class="cf-welcome-head"><h2 id="cf-welcome-title">Welcome to ReDown!</h2><button type="button" data-welcome-dismiss aria-label="Dismiss welcome">×</button></div>
-    <p>We're excited to share our little world with you.</p>
-    <p>Feel free to explore the possibilities of remote saving. Simply right-click, save, and you're done!</p>
+    <p>Thanks for connecting your Cloudflare R2 account.</p>
+    <p>Right-click to save remotely, or choose your favorite save locations in File Explorer.</p>
+    <p>♡ The ReDown Team</p>
     <div class="cf-welcome-actions"><button type="button" class="cf-connection-primary" data-welcome-dismiss>Thanks!</button><button type="button" data-welcome-dismiss>Skip</button></div>
     </section>`:'';
   $('#main').innerHTML=`<section class="page remotes-page">
@@ -564,6 +638,9 @@ function renderRemotes(){
   listen('#open-explorer','click',async()=>{await show('explorer');});
   bindRecovery();
   renderRepair();
+  const guidance=connection.initialization?.code;
+  if(!guidedConnectionCodes.has(guidance))guidedConnection=null;
+  else void showConnectionGuidance(guidance).catch(error=>status(error.message));
 }
 async function focusShelf({live=false}={}){
  const request=await api('inspectShelfAttention',{}, {quiet:true});shelfRequest=request;
@@ -571,6 +648,11 @@ async function focusShelf({live=false}={}){
   if(live&&view!=='remotes'&&request.opening?.state==='opened')await show('remotes');
   if(view==='remotes'&&request.opening?.state!=='badge-only')basicCards.showRecovery(request.provider);
   return false;
+ }
+ if(request?.view==='manage-destinations'&&connection.state==='CONNECTED'&&!welcomeVisible&&!$('#dialog').open&&
+    (!live||request.opening?.state==='opened')){
+  await manager();
+  return true;
  }
  if(request?.provider==='cloudflare'&&request.target){
   try{const readiness=await api('checkCloudflareR2',{accountId:request.target.accountId,target:request.target},{quiet:true}),native=readiness.state==='READY'?await api('inspectNativeACK',{}, {quiet:true}):null;if(shelfRequest!==request)return false;const ready=selectedSetupReady(request.target,readiness,native);cloudflareState={...readiness,target:request.target,accountId:request.target.accountId,selectedReady:ready,code:ready?'CLOUDFLARE_READY':selectedSetupCode(readiness,request.code)};}
@@ -1624,7 +1706,7 @@ function popupFooter(){return '<div id="level-action"></div><div class="show-con
 function destinationDraft(session){
   return session.changes.length?applyConfigChanges(session.base,session.changes):session.base;
 }
-function bindDestinationSave(session,mode,readChanges,afterSave){
+function bindDestinationSave(session,mode,readChanges,afterSave,{beforeSave}={}){
   listen('#save','click',async()=>{
     const button=$('#save'),feedback=$('#destination-save-status');
     const setFeedback=text=>{feedback.textContent=text;feedback.hidden=!text;};
@@ -1642,6 +1724,7 @@ function bindDestinationSave(session,mode,readChanges,afterSave){
       }
       const attempt=session.attempt;
       setFeedback('Saving configuration, checking destination readiness and applying the Chrome menu…');
+      if(!session.attempt.persisted)await beforeSave?.(changes);
       const result=await change(attempt.changes,{...attempt,confirmed:true});
       if(!button.isConnected||!$('#dialog').open)return;
       if(result.native.state!=='completed'){
@@ -2030,11 +2113,11 @@ async function bootstrap(){
 }
 void bootstrap();
 
-async function authorizeCloudflare(accountId,target){
+async function authorizeCloudflare(accountId,target,{confirmed=false}={}){
  target=target??(shelfRequest?.provider==='cloudflare'?shelfRequest.target:null);
  const code=cloudflareState?.code??cloudflareState?.worker?.code,renewal=['CAPABILITY_DENIED','WORKER_SIGNING_RENEWAL_APPROVAL_REQUIRED'].includes(code);
- if(!target&&!confirm('Authorize Cloudflare R2 setup? This may prepare a private save Worker, create or reuse redown if no destinations exist, and store a small verification file. Cloudflare may charge for usage.'))return;
- if(target&&!confirm('Authorize preparation for '+selectedSetupLabel(target,connection?.accounts)+'? '+(renewal?'Click2Cloud will renew the shared signing key for this bucket’s private save Worker; all its folder saves use that renewed connection. ':'Click2Cloud may create or repair its private save Worker for all paths in this bucket. ')+'It will retain a small R2 verification file. Cloudflare may charge for usage. Existing cloud objects and saved destinations are kept. This does not retry the original source.'))return;
+ if(!confirmed&&!target&&!confirm('Authorize Cloudflare R2 setup? This may prepare a private save Worker, create or reuse redown if no destinations exist, and store a small verification file. Cloudflare may charge for usage.'))return;
+ if(!confirmed&&target&&!confirm('Authorize preparation for '+selectedSetupLabel(target,connection?.accounts)+'? '+(renewal?'Click2Cloud will renew the shared signing key for this bucket’s private save Worker; all its folder saves use that renewed connection. ':'Click2Cloud may create or repair its private save Worker for all paths in this bucket. ')+'It will retain a small R2 verification file. Cloudflare may charge for usage. Existing cloud objects and saved destinations are kept. This does not retry the original source.'))return;
  const button=$('#authorize-setup')??$('#cf-authorize')??$('#update-worker');if(button)button.disabled=true;
  try{await refreshState();const out=await api(target?'recoverCloudflareDestination':'approveCloudflareSetup',{...(target?{target,authorizeSetup:true}:{accountId}),expectedRevision:state.product.revision,idempotencyKey:crypto.randomUUID()});return await finishCloudflareSetup(out,target);}
  catch(e){cloudflareState={state:'PROVISIONING_BLOCKED',code:e.code,diagnostic:e.diagnostic,...(target?{target,accountId:target.accountId}:{accountId})};if(shelfRequest)shelfRequest={...shelfRequest,code:e.code};renderRemotes();status('Not saved · '+(e.code??'SETUP_FAILED')+' · '+e.message);}

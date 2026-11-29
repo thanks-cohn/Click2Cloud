@@ -507,3 +507,9 @@ dialog[data-file-preview]:not([data-immersive]) .dialog-head button {flex:none;m
 .cf-welcome-head, .cf-welcome-actions { display: flex; align-items: center; gap: .6rem; }
 .cf-welcome-head { justify-content: space-between; }
 .cf-welcome-actions { justify-content: flex-end; }
+.cf-guide-action:not(:disabled) { outline: 2px solid currentColor; outline-offset: 2px; }
+.cf-guide-action:focus-visible { outline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .cf-guide-action:not(:disabled) { animation: cf-guide-focus 2s ease-in-out 3; }
+  @keyframes cf-guide-focus { 50% { outline-offset: 5px; } }
+}

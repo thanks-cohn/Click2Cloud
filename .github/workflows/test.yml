@@ -180,6 +180,13 @@ jobs:
           REDOWN_VIRGIN_SEED: '281126'
           REDOWN_VIRGIN_CASES: '16'
         run: node scripts/test-right-click-readiness-browser.mjs
+      - name: Recover an authorized virgin setup after the capability retry window
+        if: ${{ !cancelled() }}
+        env:
+          C2C_CHROME_EXECUTABLE: ${{ runner.temp }}/chrome-linux64/chrome
+          REDOWN_VIRGIN_ONBOARDING: '1'
+          REDOWN_VIRGIN_CASE: capability-outage
+        run: node scripts/test-right-click-readiness-browser.mjs
       - name: Upload first native save evidence
         if: always()
         uses: actions/upload-artifact@v4

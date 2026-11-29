@@ -13,6 +13,58 @@ test('diagnosis distinguishes grants, token challenge, wrong account, inactive R
 test('wrong account is rejected locally and does not send a request with another account token',async()=>{const f=fixture(async()=>{throw Error('must not fetch');});f.seed();await assert.rejects(f.auth.request('/accounts/foreign/r2/buckets'),{code:'WRONG_ACCOUNT'});assert.equal(f.calls.length,0);});
 test('token issuance followed by temporary identity failure remains pending and can recover read-only',async()=>{let down=true;const f=fixture(async(u)=>u.includes('/oauth2/token')?token():down?Response.json({errors:[]},{status:503}):Response.json({success:true,result:[{id:'a',name:'A'}]}));await assert.rejects(f.auth.connect(),{code:'TRANSIENT_API_FAILURE'});assert.equal((await f.auth.status()).state,'VERIFYING');assert(f.local.click2cloudOAuth.accessToken);down=false;assert.deepEqual((await f.auth.authority()).accounts,[{id:'a',name:'A'}]);assert.equal((await f.auth.status()).state,'CONNECTED');assert.equal(f.calls.filter(c=>c.u.includes('/oauth2/token')).length,1);});
 test('persisted callback can finish in restarted owner; duplicate callback exchanges one code only',async()=>{let release,flowURL,exchanges=0;const f=fixture(async(u)=>{if(u.includes('/oauth2/token')){exchanges++;return token();}return Response.json({success:true,result:[{id:'a'}]});});f.chrome.identity.launchWebAuthFlow=({url})=>{flowURL=url;return new Promise(ok=>release=ok);};const original=f.auth.connect();while(!release)await new Promise(ok=>setImmediate(ok));const restarted=createCloudflareOAuth({chrome:f.chrome,fetch:f.fetch}),url=f.chrome.identity.getRedirectURL()+'?code=one-use&state='+new URL(flowURL).searchParams.get('state');for(const fn of f.listeners)fn({frameId:0,url});for(let i=0;i<100&&(await restarted.status()).state!=='CONNECTED';i++)await new Promise(ok=>setImmediate(ok));assert.equal((await restarted.status()).state,'CONNECTED');release(url);await original;assert.equal(exchanges,1);assert(!JSON.stringify(await restarted.status()).includes('fixture-new-token'));});
+
+test('an old transport-blocked Connect resumes on the same authorization with bounded durable backoff',async()=>{
+ const f=fixture(async()=>assert.fail('Scheduling must not contact Cloudflare'));
+ let now=Date.now();
+ const target={provider:'cloudflare',connectionId:'cloudflare:a',accountId:'a',bucketName:'redown',prefix:''};
+ const newOwner=()=>createCloudflareOAuth({chrome:f.chrome,fetch:f.fetch,clock:()=>now});
+ const outage={state:'blocked',code:'TRANSPORT_UNAVAILABLE',stage:'worker-capability',accountId:'a',target};
+ f.seed();
+ Object.assign(f.local.click2cloudOAuth,{prepareCloud:true,setupOutcome:{state:outage.state,code:outage.code,stage:outage.stage}});
+ let owner=newOwner();
+ assert.equal((await owner.initializationIntent()).nextAt,0);
+ for(const [index,delay] of [30_000,60_000,120_000,240_000,480_000,null].entries()){
+  assert.equal((await owner.beginInitialization('session')).attempts,index+1);
+  const recovery=await owner.finishInitialization('session',outage);
+  assert.equal(recovery.nextAt,delay===null?null:now+delay);
+  owner=newOwner();
+  if(delay!==null){
+   assert.deepEqual((await owner.status()).initialization,{state:'preparing',code:'SETUP_IN_PROGRESS'});
+   assert.deepEqual((await owner.initializationIntent()).target,target);
+   assert.equal(await owner.beginInitialization('session'),null);
+   now+=delay;
+  }
+ }
+ assert.equal(await owner.initializationIntent(),null);
+ assert.equal((await owner.status()).initialization.code,outage.code);
+ assert.equal((await owner.beginInitialization('session',{resume:true})).attempts,1);
+ await owner.finishInitialization('session',{state:'completed',code:'CLOUDFLARE_READY'});
+ assert.equal(await owner.initializationIntent({resume:true}),null);
+ const summary=await owner.inspectInitialization();
+ assert.equal(summary.latestOutcome.code,'CLOUDFLARE_READY');
+ assert(!JSON.stringify(summary).includes('fixture-'));
+});
+
+test('an interrupted setup can be reclaimed but denial and a changed OAuth session stop automatic work',async()=>{
+ const f=fixture(async()=>assert.fail('Scheduling must not contact Cloudflare'));
+ const make=()=>createCloudflareOAuth({chrome:f.chrome,fetch:f.fetch});
+ f.seed();
+ f.local.click2cloudOAuth.prepareCloud=true;
+ const first=make();
+ await first.beginInitialization('session');
+ const restarted=make();
+ assert.equal((await restarted.initializationIntent()).nextAt,0);
+ assert.equal((await restarted.beginInitialization('session')).attempts,2);
+ await restarted.finishInitialization('session',{state:'blocked',code:'WORKER_PERMISSION_DENIED'});
+ assert.equal(await restarted.initializationIntent(),null);
+ await restarted.beginInitialization('session',{resume:true});
+ f.local.click2cloudOAuth.sessionId='replacement';
+ assert.equal(await first.finishInitialization('session',{state:'completed',code:'CLOUDFLARE_READY'}),null);
+ assert.equal((await restarted.status()).initialization.state,'preparing');
+ await restarted.disconnect();
+ assert.equal(await restarted.initializationIntent(),null);
+});
 test('Shelf gesture keeps existing open policy while OFF and rejected-open fallback stay OS-silent',async()=>{
  for(const mode of ['on','off','rejected']){
   const calls=[],data={},badges=[];

@@ -13,7 +13,7 @@ import {targetKey,scopeKey,normalizeTarget,ancestors} from '../core/menu-identit
 import {levelHidden} from '../modes/nested/index.mjs';
 import {passiveObservation} from '../core/boundary-observation.mjs';
 
-const transientWorkerCodes=new Set(['TRANSPORT_UNAVAILABLE','RESPONSE_INVALID','WORKER_UNAVAILABLE','TRANSIENT_API_FAILURE']);
+const transientWorkerCodes=new Set(['TRANSPORT_UNAVAILABLE','RESPONSE_INVALID','WORKER_UNAVAILABLE','TRANSIENT_API_FAILURE','SERVICE_UNAVAILABLE','RESOURCE_BUSY']);
 const propagatingWorkerCodes=new Set([...transientWorkerCodes,'WORKER_ENDPOINT_MISSING','WORKER_BUILD_MISMATCH']);
 const probeRejectedBeforeWrite=new Set(['AUTHORIZATION_DENIED','AUTHORIZATION_REVOKED','CAPABILITY_DENIED','BINDING_MISMATCH','OPERATION_INVALID','ROUTE_DENIED']);
 export const readinessProbeRejected=result=>result?.state==='blocked'&&(result.preDispatch===true||probeRejectedBeforeWrite.has(result.code));
@@ -50,12 +50,26 @@ export async function reconcileReadinessProbe(transport,target,operationId,reval
 
 export async function readWorkerStatus(transport,target,revalidate,{afterDeploy=false,onObservation,sourceBucket,maxAttempts=afterDeploy?8:3}={}){
  const baseDelay=afterDeploy?250:150,retryCodes=afterDeploy?propagatingWorkerCodes:transientWorkerCodes;
+ const attempts=[];
  for(let attempt=1;;attempt++){
-  const status=await transport.status(target,{sourceBucket,onObservation});
+  const started=performance.now();
+  let request;
+  const status=await transport.status(target,{sourceBucket,onObservation:event=>{
+   request=event;
+   passiveObservation(onObservation,{...event,attempt});
+  }});
+  const durationMs=Math.round(performance.now()-started);
   if(status.state==='READY'||afterDeploy&&status.state==='PREPARED')return status;
+  attempts.push({attempt,durationMs,httpStatus:request?.httpStatus??null,
+   requestClass:request?.code??'WORKER_CAPABILITY_NOT_SENT'});
   passiveObservation(onObservation,{
-   stage:'worker.health',outcome:status.state==='PREPARED'?'pending':'blocked',code:status.code??'WRITE_PROOF_REQUIRED'});
-  if(attempt===maxAttempts||!retryCodes.has(status.code))return status;
+   stage:'worker.health',outcome:status.state==='PREPARED'?'pending':'blocked',code:status.code??'WRITE_PROOF_REQUIRED',
+   attempt,durationMs});
+  if(attempt===maxAttempts||!retryCodes.has(status.code)){
+   const exhausted=attempt===maxAttempts&&retryCodes.has(status.code);
+   if(afterDeploy&&exhausted)passiveObservation(onObservation,{outcome:'blocked',code:'WORKER_CAPABILITY_RETRY_EXHAUSTED',attempt});
+   return {...status,diagnostic:{attempts:attempt,exhausted,firstAttempt:attempts[0],lastAttempt:attempts.at(-1)}};
+  }
   await new Promise(resolve=>setTimeout(resolve,Math.min(2000,baseDelay*2**(attempt-1))));
   await revalidate();
  }
@@ -107,17 +121,18 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
   }
   const state=hasSaved(s)?'CHOOSE_DESTINATION':await setupApproved(accountId)?'SETUP_RESUME_REQUIRED':s.product.cloudflare.initialized.includes(accountId)?'SETUP_APPROVAL_RECORD_MISSING':'SETUP_APPROVAL_REQUIRED';return {state,...(state==='SETUP_APPROVAL_RECORD_MISSING'?{code:state}:{}),accountId};
  }
- // Only explicit login/initialization invokes this path; status and boot stay read-only.
+ // GUI Connect and its persisted recovery use the same scoped setup operation.
  async function initialize(options={}){
   const auth=await oauth.authority(),s=await current.read();
   if(options.expectedSession&&options.expectedSession!==auth.sessionId)fail('AUTHORIZATION_REVOKED');
   const configured=savedTargets(s),preferred=s.product.defaultTarget?.accountId??s.product.cloudflare.selectedAccountId;
   const accountId=preferred??(new Set(configured.map(t=>t.accountId)).size===1?configured[0]?.accountId:null)??(auth.accounts.length===1?auth.accounts[0].id:null);
   if(!accountId)return {state:'blocked',code:'ACCOUNT_AMBIGUOUS'};
+  if(options.expectedAccountId&&options.expectedAccountId!==accountId)return {state:'blocked',code:'DESTINATIONS_CHANGED_DURING_SETUP'};
   if(!auth.accounts.some(a=>a.id===accountId))return {state:'blocked',code:'WRONG_ACCOUNT'};
   return withSetupLock(accountId,()=>initializeAccount(accountId,{...options,expectedSession:auth.sessionId}));
  }
- async function initializeAccount(accountId,{resume=false,authorizeSetup=false,expectedSession,onObservation}={}){
+ async function initializeAccount(accountId,{resume=false,authorizeSetup=false,expectedSession,expectedTarget,previousOutcome,onObservation}={}){
   const auth=await account(accountId);const s=await current.read(),configured=savedTargets(s);
   if(auth.sessionId!==expectedSession)fail('AUTHORIZATION_REVOKED');
   passiveObservation(onObservation,{outcome:'ok',code:'CLOUDFLARE_ACCOUNT_VERIFIED'});
@@ -126,6 +141,8 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
   // Link a legacy default-only target locally, without requiring cloud mutations.
   if(s.product.defaultTarget&&!hasAssignments(s)){const next=applyConfigChanges(s,[{type:'createDestination',mode:'simple',target:s.product.defaultTarget}]);await current.commitProduct({...next,expectedRevision:s.product.revision,idempotencyKey:'link-default:'+s.product.revision,fingerprint:targetKey(s.product.defaultTarget)});}
   const target=s.product.defaultTarget??(targets.length===1?targets[0]:null);
+  const intended=target??initialTarget(accountId);
+  if(expectedTarget&&targetKey(intended)!==targetKey(expectedTarget))return {state:'blocked',code:'DESTINATIONS_CHANGED_DURING_SETUP'};
   if(!target&&hasSaved(s))return {state:'blocked',code:'CHOOSE_DESTINATION',accountId};
   let readiness=await check(accountId,target);
   for(let retry=0;retry<2&&['TRANSIENT_API_FAILURE','PROVIDER_RESPONSE_INVALID','R2_STATUS_UNKNOWN'].includes(readiness.code);retry++){
@@ -148,15 +165,15 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
    passiveObservation(onObservation,{outcome:'ok',code:'CLOUDFLARE_SETUP_AUTHORIZED'});
   }
   if(!await setupApproved(accountId))return {state:'blocked',code:s.product.cloudflare.initialized.includes(accountId)?'SETUP_APPROVAL_RECORD_MISSING':'SETUP_APPROVAL_REQUIRED',accountId,target};
-  const chosen=target??initialTarget(accountId);
+  const chosen=intended;
   const pointer=await current.readSetupOperation?.('initialization:'+accountId),pending=pointer&&await current.readSetupOperation?.(accountId+':'+pointer.idempotencyKey);
   const failure=safeWorkerDiagnostic(pending?.failure);resume=resume||!!(failure&&auth.scopeEvidence==='provider-returned'&&auth.scopes?.includes('workers-scripts.admin')&&failure.sessionScopes.length>0&&!failure.sessionScopes.includes('workers-scripts.admin'));if(failure&&!resume)return {state:'blocked',code:failure.code,accountId,diagnostic:failure};
   const idempotencyKey=pending&&!pending.result&&targetKey(pending.target)===targetKey(chosen)?pointer.idempotencyKey:'v1:'+crypto.randomUUID();
   await current.writeSetupOperation?.('initialization:'+accountId,{idempotencyKey});
-  return setupLocked({accountId,target,repair:!!target,automatic:true,resume,expectedSession,bootstrapSubdomain:authorizeSetup,onObservation,expectedRevision:(await current.read()).product.revision,idempotencyKey});
+  return setupLocked({accountId,target,repair:!!target,automatic:true,resume,expectedSession,bootstrapSubdomain:authorizeSetup,onObservation,previousOutcome,expectedRevision:(await current.read()).product.revision,idempotencyKey});
  }
  function setup(params){return withSetupLock(params.accountId,()=>setupLocked(params));}
- async function setupLocked({accountId,expectedRevision,idempotencyKey,repair=false,target:repairTarget,automatic=false,resume=false,expectedSession,bootstrapSubdomain=false,onObservation}){
+ async function setupLocked({accountId,expectedRevision,idempotencyKey,repair=false,target:repairTarget,automatic=false,resume=false,expectedSession,bootstrapSubdomain=false,onObservation,previousOutcome}){
   const started=performance.now(),auth=await account(accountId);let s=await current.read();
   if(expectedSession&&auth.sessionId!==expectedSession)fail('AUTHORIZATION_REVOKED');
   const setupId=accountId+':'+idempotencyKey,prior=await current.readSetupOperation?.(setupId);
@@ -190,6 +207,12 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
   await current.writeSetupOperation?.('initialization:'+accountId,{idempotencyKey});
   let progressRecord=prior??{};
   const progress=async(stage,extra={})=>{progressRecord={...progressRecord,accountId,target,stage,...extra};await current.writeSetupOperation?.(setupId,progressRecord);};
+  const rememberFailure=(stage,code,diagnostic)=>{
+   const failure={stage,code,observedAt:Date.now(),...(diagnostic?{diagnostic}:{})};
+   return progress(stage,{firstFailure:progressRecord.firstFailure??failure,lastFailure:failure});
+  };
+  if(prior?.stage==='worker-prepared'&&!prior.firstFailure&&previousOutcome?.code==='TRANSPORT_UNAVAILABLE')
+   await progress(prior.stage,{firstFailure:{stage:prior.stage,code:previousOutcome.code,observedAt:null}});
   const stillSelected=async()=>{if((await oauth.authority()).sessionId!==auth.sessionId||!await setupApproved(accountId))fail('AUTHORIZATION_REVOKED');const now=await current.read();if(initial){if(hasSaved(now))fail('DESTINATIONS_CHANGED_DURING_SETUP');}else if(!savedTargets(now).some(t=>targetKey(t)===targetKey(target))||targetKey(now.product.defaultTarget??{})!==targetKey(selected??{}))fail('DESTINATIONS_CHANGED_DURING_SETUP');return now;};
   // This ledger is written by confirmed setup or the disclosed, verified Connect
   // flow. Status checks and native clicks cannot grant themselves setup authority.
@@ -235,17 +258,20 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
     const again=await r2(accountId);
     accepted=again.state==='ACTIVE'&&again.buckets.some(b=>b.name===target.bucketName);
    }
-   if(!accepted)return {state:'uncertain',code:'BUCKET_CREATE_UNCONFIRMED'};
+   if(!accepted){
+    await rememberFailure('bucket-create-dispatched','BUCKET_CREATE_UNCONFIRMED');
+    return {state:'uncertain',code:'BUCKET_CREATE_UNCONFIRMED',accountId,target};
+   }
   }
   observe('ok','CLOUDFLARE_BUCKET_VERIFIED');
-  if(!recovered)await progress('bucket-confirmed');
+  if(!recovered&&!['worker-prepared','worker-preparation-blocked'].includes(prior?.stage))await progress('bucket-confirmed');
   await stillSelected();const provisioningStarted=performance.now();
   if(!recovered){
    for(let attempt=0;;attempt++){
     try{
      await provisioner.prepare(target,{approved:true,rebuild:repair&&!automatic,
       retryDenied:resume||repair&&!automatic||attempt>0,bootstrapSubdomain:initial&&bootstrapSubdomain,
-      expectedSession:auth.sessionId});
+      expectedSession:auth.sessionId,onObservation});
      break;
     }catch(error){
      const diagnostic=safeWorkerDiagnostic(error.diagnostic);
@@ -256,6 +282,7 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
       await stillSelected();
       continue;
      }
+     await rememberFailure('worker-preparation-blocked',diagnostic.code,{httpStatus:diagnostic.httpStatus});
      await progress('worker-preparation-blocked',{failure:diagnostic});
      return {state:'blocked',code:diagnostic.code,accountId,target,diagnostic};
     }
@@ -268,8 +295,13 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
    // workers.dev route propagation can briefly return non-JSON after a successful
    // upload. Retry only read-only capabilities, never a write/probe dispatch.
    await stillSelected();
-   const capability=await readWorkerStatus(transport,target,stillSelected,{afterDeploy:true});
-   if(!['READY','PREPARED'].includes(capability.state))return {state:'blocked',code:capability.code??'WORKER_NOT_READY',stage:'worker-capability',accountId,target};
+   const capability=await readWorkerStatus(transport,target,stillSelected,{afterDeploy:true,onObservation});
+   if(!['READY','PREPARED'].includes(capability.state)){
+    const code=capability.code??'WORKER_NOT_READY';
+    await rememberFailure('worker-prepared',code,capability.diagnostic);
+    return {state:'blocked',code,stage:'worker-capability',accountId,target};
+   }
+   observe('ok','CLOUDFLARE_WORKER_CAPABILITY_VERIFIED');
   }
   await stillSelected();
   const operationId=prior?.operationId??crypto.randomUUID();
@@ -283,7 +315,12 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
      return {state:'blocked',code:initialProbe.code,operationId};
     }
     probe=await reconcileReadinessProbe(transport,target,operationId,stillSelected,{initial:initialProbe});
-    if(!probe){passiveObservation(record,{...initialProbe,kind:'readiness',timings:{...initialProbe.timings,provisionMs}});return {state:'uncertain',code:initialProbe.code??'READINESS_WRITE_UNVERIFIED',operationId};}
+    if(!probe){
+     passiveObservation(record,{...initialProbe,kind:'readiness',timings:{...initialProbe.timings,provisionMs}});
+     const code=initialProbe.code??'READINESS_WRITE_UNVERIFIED';
+     await rememberFailure('probe-dispatched',code);
+     return {state:'uncertain',code,operationId,accountId,target};
+    }
    }
    passiveObservation(record,{...probe,kind:'readiness',timings:{...probe.timings,provisionMs}});
    observe('ok','CLOUDFLARE_PROBE_VERIFIED');
@@ -610,16 +647,19 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
     const accountId=s.product.cloudflare.selectedAccountId??(status.accounts.length===1?status.accounts[0].id:null);
     if(accountId&&status.accounts.some(a=>a.id===accountId)&&await authorize()){
      const target=initialTarget(accountId),auth=await account(accountId);
-     const prepared=await joinInitialPreparation(auth.sessionId);
+     const prepared=await joinInitialPreparation(auth.sessionId,signal);
      signal?.throwIfAborted();
-     if(prepared?.state==='completed'&&prepared.target&&targetKey(prepared.target)===targetKey(target)){
+     if(!prepared||prepared.state==='completed'){
+      if((await oauth.authority()).sessionId!==auth.sessionId)return {state:'blocked',code:'AUTHORIZATION_REVOKED'};
       const active=await current.read();
-      if(targetKey(active.product.defaultTarget??{})!==targetKey(target)||
-         (await account(accountId)).sessionId!==auth.sessionId)return {state:'blocked',code:'AUTHORIZATION_REVOKED'};
-      return dispatchPrepared({target,sessionId:auth.sessionId});
+      if(targetKey(active.product.defaultTarget??{})===targetKey(target)&&
+         (!prepared||prepared.target&&targetKey(prepared.target)===targetKey(target)))
+       return dispatchPrepared({target,sessionId:auth.sessionId});
+      if(hasSaved(active))return {state:'blocked',code:'DESTINATIONS_CHANGED_DURING_SETUP'};
      }
      if(prepared&&prepared.state!=='completed'){
-      await openShelf('cloudflare',undefined,{code:prepared.code,context:attentionContext});
+      if(!['SETUP_IN_PROGRESS','CANCELLED','RESOURCE_BUSY','AUTHORIZATION_REVOKED'].includes(prepared.code))
+       await openShelf('cloudflare',undefined,{code:prepared.code,context:attentionContext});
       return {state:'blocked',code:prepared.code,requiredAction:prepared.code,accountId};
      }
     }
@@ -639,7 +679,37 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
    return {state:['ACTIVE','NOT_ACTIVATED'].includes(result.state)?'completed':'blocked',code:result.state==='ACTIVE'?'R2_ALREADY_ACTIVE':'R2_MANUAL_ACTION_REQUIRED',readiness:result,
     ...(result.state==='NOT_ACTIVATED'?{accountId,url:'https://dash.cloudflare.com/'+encodeURIComponent(accountId)+'/r2/overview'}:{})};
   },
-  async inspect(){const s=await current.read(),candidate=await readRequestedTarget(),valid=candidate&&configuredScope(s,candidate)?candidate:null;const status=candidate&&!valid?{state:'REPAIR_REQUIRED',code:'TARGET_NOT_CONFIGURED',accountId:candidate.accountId,target:candidate}:await check(valid?.accountId,valid),pointer=status.accountId&&await current.readSetupOperation?.(valid?'destination-recovery:'+await digest([valid.accountId,valid.bucketName]):'initialization:'+status.accountId),pending=pointer&&await current.readSetupOperation?.(status.accountId+':'+pointer.idempotencyKey),failure=!pending?.result&&safeWorkerDiagnostic(pending?.failure);return {onboarding:{...s.product.cloudflare,setupAuthorized:valid?await destinationApproved(valid):status.accountId?await setupApproved(status.accountId):false},status:failure?{...status,state:'PROVISIONING_BLOCKED',code:failure.code,diagnostic:failure}:status,limits:{totalFilePolicy:null,buffering:'bounded spool; final R2 conditional PUT service limits apply'},sourcePolicy:{kind:'public-https-native-fetch',privateNetworks:false,browserCredentials:false,networkGuarantee:'Public-address DNS preflight and per-hop HTTPS validation; native fetch re-resolves, so DNS rebinding is not fully pinned'}};},
+  async inspect({suggestPrivateDestination=false}={}){
+   const s=await current.read(),candidate=await readRequestedTarget(),valid=candidate&&configuredScope(s,candidate)?candidate:null;
+   const status=candidate&&!valid?{state:'REPAIR_REQUIRED',code:'TARGET_NOT_CONFIGURED',accountId:candidate.accountId,target:candidate}:await check(valid?.accountId,valid);
+   const accountId=status.accountId;
+   const readCheckpoint=async key=>{
+    const pointer=await current.readSetupOperation?.(key);
+    return pointer&&await current.readSetupOperation?.(accountId+':'+pointer.idempotencyKey);
+   };
+   const pending=accountId&&await readCheckpoint('initialization:'+accountId);
+   const requested=valid&&await readCheckpoint('destination-recovery:'+await digest([valid.accountId,valid.bucketName]));
+   const contextual=valid?requested:pending,failure=!contextual?.result&&safeWorkerDiagnostic(contextual?.failure);
+   const checkpoint=pending&&{stage:pending.stage,probeOutcome:pending.probeOutcome??null,
+    firstFailure:pending.firstFailure??null,lastFailure:pending.lastFailure??null};
+   let privateDestinations;
+   if(suggestPrivateDestination&&inspectInitialBucketPrivacy&&accountId&&!hasSaved(s)){
+    const inventory=await r2(accountId),names=inventory.buckets?.map(bucket=>bucket.name).filter(name=>name!=='redown')??[];
+    if(names.length<=8&&inventory.state==='ACTIVE'){
+     const auth=await account(accountId);
+     const checked=await Promise.allSettled(names.map(async bucketName=>{
+      const target={...initialTarget(accountId),bucketName};
+      return await inspectInitialBucketPrivacy(target,auth.sessionId)?target:null;
+     }));
+     if(checked.every(result=>result.status==='fulfilled'))privateDestinations=checked.map(result=>result.value).filter(Boolean);
+    }
+   }
+   return {onboarding:{...s.product.cloudflare,setupAuthorized:valid?await destinationApproved(valid):accountId?await setupApproved(accountId):false,
+    checkpoint:checkpoint??null,...(privateDestinations?{privateDestinations}:{})},
+    status:failure?{...status,state:'PROVISIONING_BLOCKED',code:failure.code,diagnostic:failure}:status,
+    limits:{totalFilePolicy:null,buffering:'bounded spool; final R2 conditional PUT service limits apply'},
+    sourcePolicy:{kind:'public-https-native-fetch',privateNetworks:false,browserCredentials:false,networkGuarantee:'Public-address DNS preflight and per-hop HTTPS validation; native fetch re-resolves, so DNS rebinding is not fully pinned'}};
+  },
   async receipt({operationId,target:explicitTarget}){
    const saved=await current.readRemoteResult?.(operationId)??(await history()).find(x=>x.operationId===operationId);const d=saved?.destination;
    const target=explicitTarget??(d?{provider:'cloudflare',connectionId:d.connectionId,accountId:d.accountId,bucketName:d.bucketName,prefix:d.prefix?d.prefix+'/':''}:null);

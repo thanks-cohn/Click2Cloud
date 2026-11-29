@@ -36,11 +36,12 @@ const {outputFiles}=await build({entryPoints:[join(extension,'src/cloudflare/wor
   builder.onResolve({filter:/public-egress\.mjs$/},()=>({path:fileURLToPath(new URL('../tests/fixtures/public-egress.mjs',import.meta.url))}));
  }}]});
 const sha=value=>createHash('sha256').update(Buffer.from(value)).digest('hex');
-const waitFor=async (check,label)=>{
- for(let attempt=0;attempt<100;attempt++){
+const waitFor=async (check,label,timeout=12_000)=>{
+ const end=Date.now()+timeout;
+ do{
   const result=await check();if(result)return result;
   await delay(120);
- }
+ }while(Date.now()<end);
  throw Error('Timeout waiting for '+label);
 };
 
@@ -63,6 +64,10 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
    if(!deployed)return send('',404);
    const chunks=[];for await(const chunk of req)chunks.push(chunk);
    run.workerPaths.push(address.pathname);
+   if(address.pathname==='/capabilities'&&run.capabilityOffline){
+    run.capabilityFailures++;
+    return req.socket.destroy();
+   }
    if(address.pathname==='/remote-save'){
     const {operationId,destination}=JSON.parse(Buffer.concat(chunks).toString());
     run.publications.push({operationId,prefix:destination.prefix});
@@ -82,6 +87,7 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
     assert.equal(kind,'refresh_token');
     assert.equal(form.get('refresh_token'),'fixture-refresh-token');
     run.refreshes++;
+    if(run.grantRevoked)return send(JSON.stringify({error:'invalid_grant'}),400);
    }
    const scopes=run.denied?CLOUDFLARE_SCOPES.filter(scope=>scope!=='workers-r2.write'):CLOUDFLARE_SCOPES;
    return send(JSON.stringify({access_token:apiToken,refresh_token:'fixture-refresh-token',
@@ -90,6 +96,7 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
   if(virgin&&address.hostname==='dash.cloudflare.com')
    return send('<title>Cloudflare activation fixture</title>',200,'text/html');
   if(address.hostname!=='api.cloudflare.com'||req.headers.authorization!=='Bearer '+apiToken)return send('',403);
+  if(virgin&&run.grantRevoked)return providerError(401,10000,'Invalid access token');
   if(virgin&&address.pathname==='/client/v4/accounts')
    return json([{id:accountId,name:'Virgin fixture account'},...(run.variant==='multiple'?[{id:otherAccountId,name:'Other fixture account'}]:[])]);
   const account='/client/v4/accounts/'+accountId,buckets=account+'/r2/buckets';
@@ -110,10 +117,14 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
    }
    return json({buckets:[...run.buckets].map(name=>({name}))});
   }
-  if(address.pathname===buckets+'/'+bucketName)return !virgin||run.buckets.has(bucketName)?json({name:bucketName}):json(null,404);
-  if(virgin&&address.pathname===buckets+'/'+bucketName+'/domains/managed')return json({enabled:run.variant==='public'});
-  if(virgin&&address.pathname===buckets+'/'+bucketName+'/domains/custom')return json({domains:[]});
-  if(address.pathname===buckets+'/'+bucketName+'/objects'){
+  const bucketRoute=address.pathname.startsWith(buckets+'/')?address.pathname.slice(buckets.length+1).split('/'):null;
+  const [requestedBucket,...bucketSuffix]=bucketRoute??[],suffixPath=bucketSuffix.join('/');
+  if(requestedBucket&&(!virgin?requestedBucket===bucketName:run.buckets.has(requestedBucket))){
+   if(!suffixPath)return json({name:requestedBucket});
+   if(virgin&&suffixPath==='domains/managed')return json({enabled:requestedBucket==='redown'&&run.variant.startsWith('public')});
+   if(virgin&&suffixPath==='domains/custom')return json({domains:[]});
+  }
+  if(suffixPath==='objects'&&requestedBucket===(run.expectedBucket??bucketName)){
    const selected=address.searchParams.get('prefix')??'',delimiter=address.searchParams.get('delimiter');
    const key=(virgin?'qa/QAleaf/':prefix)+'existing.txt';
    if(!key.startsWith(selected))return json({objects:[],delimited:[]});
@@ -138,19 +149,30 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
    const [,name,suffix]=script;
    const retained=run.workers.get(name);
    if(suffix==='/settings')return retained?json({bindings:retained.bindings}):json(null,404);
-   if(suffix==='/subdomain'&&req.method==='POST'&&retained)return json({enabled:true});
+   if(suffix==='/subdomain'&&retained){
+    if(req.method==='GET')return json({enabled:retained.routeEnabled===true});
+    if(req.method==='POST'){
+     run.routeWrites=(run.routeWrites??0)+1;
+     retained.routeEnabled=true;
+     if(virgin&&run.variant==='route-lost-ack'&&run.routeWrites===1)return providerError(503,10001,'Acknowledgement unavailable');
+     return json({enabled:true});
+    }
+   }
    if(!suffix&&req.method==='PUT'){
     const chunks=[];let bytes=0;
     for await(const chunk of req){bytes+=chunk.length;if(bytes>4*1024**2)throw Error('Fixture module request too large');chunks.push(chunk);}
     const form=await new Response(Buffer.concat(chunks),{headers:{'content-type':req.headers['content-type']}}).formData();
     const metadata=JSON.parse(await form.get('metadata').text());
     const bindings=Object.fromEntries(metadata.bindings.filter(row=>'text' in row).map(row=>[row.name,row.text]));
-    assert.equal(bindings.ACCOUNT_ID,accountId);assert.equal(bindings.BUCKET_NAME,bucketName);
+    assert.equal(bindings.ACCOUNT_ID,accountId);assert.equal(bindings.BUCKET_NAME,run.expectedBucket??bucketName);
     assert.equal(bindings.CODE_DIGEST,BUILD_INFO.workerCodeDigest);
     const mock=createFetchMock();mock.disableNetConnect();
     for(const [path,content] of virgin?run.sources:[['/'+run.filename,run.content]])
-     mock.get(sourceOrigin).intercept({path}).reply(200,content,
-      {headers:{'content-length':String(Buffer.byteLength(content)),'content-type':'text/plain'}}).persist();
+     mock.get(sourceOrigin).intercept({path}).reply(()=>{
+      const available=!run.sourceUnavailable,body=available?content:'';
+      return {statusCode:available?200:404,data:body,
+       responseOptions:{headers:{'content-length':String(Buffer.byteLength(body)),'content-type':'text/plain'}}};
+     }).persist();
     run.deployStarted++;
     if(run.held)await run.hold;
     const mf=new Miniflare({modules:true,script:outputFiles[0].text,compatibilityDate:'2026-01-01',r2Buckets:['STORAGE'],
@@ -197,15 +219,24 @@ async function pressNative(page,labels,mode){
 
 async function qualifyVirgin(variant){
  const {port}=service.address(),profile=join(directory,'profile-'+variant);
- let release,shelf,sw,visibleMenu=null;
+ const recoveryCase=variant.startsWith('capability-outage');
+ const workerRestart=variant==='capability-outage-worker-restart';
+ const restartRecovery=variant==='capability-outage-restart'||workerRestart;
+ const sourceGone=variant==='capability-outage-source-gone';
+ const grantRevoked=variant==='capability-outage-revoked';
+ const concurrent=variant==='concurrent'||variant==='capability-outage-concurrent';
+ const guidedSave=variant==='public-alternative';
+ let release,shelf,sw,visibleMenu=null,interruptedSetup;
  const following='second-'+variant+'.txt';
  run={variant,filename:'first-'+variant+'.txt',content:'Virgin '+variant+' verified file\n',
   workers:new Map(),workerPaths:[],publications:[],nativeClicks:[],sidePanels:0,errors:[],deployStarted:0,
   bucketCreates:0,subdomainCreates:0,inventoryReads:0,exchanges:0,refreshes:0,subdomain:null,
-  buckets:new Set(variant==='unrelated'?['customer-archive']:['existing','public'].includes(variant)?[bucketName]:[]),
-  active:variant!=='activation',denied:variant==='permission',recovered:false,
+  buckets:new Set(guidedSave?[bucketName,'private-saves']:variant==='unrelated'?['customer-archive']:['existing','public'].includes(variant)?[bucketName]:[]),
+  expectedBucket:guidedSave?'private-saves':bucketName,
+  active:!variant.startsWith('activation'),denied:variant==='permission',recovered:false,
+  capabilityOffline:recoveryCase,capabilityFailures:0,
   held:true,hold:new Promise(resolve=>{release=resolve;})};
- if(['existing','unrelated','public'].includes(variant))run.subdomain='right-click-fixture';
+ if(guidedSave||['existing','unrelated','public'].includes(variant))run.subdomain='right-click-fixture';
  run.sources=new Map([['/'+run.filename,run.content],['/'+following,'Second save for '+variant+'\n']]);
  const open=async(profilePath=profile)=>{
   context=await chromium.launchPersistentContext(profilePath,{
@@ -217,7 +248,10 @@ async function qualifyVirgin(variant){
     '--host-resolver-rules=MAP api.cloudflare.com 127.0.0.1:'+port+', MAP dash.cloudflare.com 127.0.0.1:'+port+
     ', MAP *.workers.dev 127.0.0.1:'+port+', MAP '+sourceHost+' 127.0.0.1:'+port+', MAP * ~NOTFOUND']
   });
-  sw=context.serviceWorkers()[0]??await context.waitForEvent('serviceworker',{timeout:12000});
+  await attachWorker(context.serviceWorkers()[0]??await context.waitForEvent('serviceworker',{timeout:12000}));
+ };
+ const attachWorker=async worker=>{
+  sw=worker;
   sw.on('console',message=>{
    if(message.text().startsWith('RightClickFixtureDelivery:'))run.nativeClicks.push(message.text().slice('RightClickFixtureDelivery:'.length));
    if(message.text()==='RightClickFixtureShelfOpened')run.sidePanels++;
@@ -240,16 +274,16 @@ async function qualifyVirgin(variant){
  };
  const shelfURL=()=>new URL('/extension/app.html',sw.url()).href;
  const status=()=>sw.evaluate(()=>click2cloud.api.invoke({version:'3+1.1',method:'loginStatus',params:{}},'gui')).then(result=>result.data);
- const route=kind=>sw.evaluate(kind=>{
+ const route=kind=>sw.evaluate(({kind,bucketName})=>{
   const {desired,acknowledgedGeneration,pending}=click2cloud.registrar.inspect();
   if(pending||desired?.generation!==acknowledgedGeneration)return null;
   const row=desired.rows.find(row=>row.enabled&&(kind==='initial'?row.providerAction==='cloudflare':
-   row.role==='save'&&row.target?.bucketName==='redown'&&row.target.prefix===''));
+   row.role==='save'&&row.target?.bucketName===bucketName&&row.target.prefix===''));
   if(!row)return null;
   const labels=[row.label];let parent=row;
   while((parent=desired.rows.find(item=>item.id===parent.parentId)))labels.unshift(parent.label);
   return {id:row.id,labels,generation:desired.generation};
- },kind);
+ },{kind,bucketName:run.expectedBucket});
  const click=(id,filename)=>sw.evaluate(({id,url})=>click2cloud.registrar.handleClick({menuItemId:id,linkUrl:url}),
   {id,url:sourceOrigin+'/'+filename});
  const verified=()=>sw.evaluate(async()=> (await chrome.storage.local.get('lastSave')).lastSave);
@@ -282,12 +316,16 @@ async function qualifyVirgin(variant){
    assert.deepEqual(run.errors,[]);
    return {mode:'simple',variant,status:'PASS',outcome:blocked.initialization.code,initialBuckets,publicationRequests:0};
   }
-  if(variant==='activation'){
+  if(variant.startsWith('activation')){
+   const dashboard=context.waitForEvent('page',{timeout:10_000});
    await shelf.getByRole('button',{name:'Activate R2',exact:true}).click();
+   await (await dashboard).waitForURL('https://dash.cloudflare.com/**/r2/overview');
    assert.equal(run.bucketCreates,0);assert.equal(run.deployStarted,0);
    run.active=true;interventionCount++;
-   await shelf.bringToFront();
-   await shelf.evaluate(()=>window.dispatchEvent(new Event('focus')));
+   if(variant==='activation'){
+    await shelf.bringToFront();
+    await shelf.evaluate(()=>window.dispatchEvent(new Event('focus')));
+   }else await shelf.close();
   }
   if(variant==='permission'){
    assert.equal(run.bucketCreates,0);assert.equal(run.deployStarted,0);
@@ -303,16 +341,125 @@ async function qualifyVirgin(variant){
   }
   if(variant==='multiple'){
    assert.equal(run.bucketCreates,0);assert.equal(run.deployStarted,0);
-   await shelf.getByRole('button',{name:'Choose or review destination',exact:true}).click();
-   // The account choice is the only decision carried into preparation.
-   await shelf.getByLabel('Authorized account').selectOption(accountId);
+   const dialog=shelf.getByRole('dialog',{name:'Destinations',exact:true});
+   await dialog.getByLabel('Authorized account').selectOption(accountId);
+   await dialog.getByRole('button',{name:'Continue',exact:true}).click();
    interventionCount++;
   }
-  await waitFor(()=>run.deployStarted===1,'virgin worker preparation');
-  await shelf.getByRole('heading',{name:'Welcome to ReDown!'}).waitFor({state:'hidden'});
-  await shelf.close();
+  if(guidedSave){
+   const dialog=shelf.getByRole('dialog',{name:'Destinations',exact:true});
+   const save=dialog.getByRole('button',{name:'Save',exact:true});
+   await save.waitFor();
+   assert.equal(await dialog.getByLabel('Private bucket').locator('option:checked').innerText(),run.expectedBucket);
+   assert.equal(run.deployStarted,0);
+   await save.click();
+   interventionCount++;
+  }
+  await waitFor(()=>run.deployStarted===1,'virgin worker preparation',variant==='activation-closed'?45_000:12_000);
+  if(!guidedSave&&!shelf.isClosed())await shelf.close();
   const submissions=[];
-  if(variant==='restart'){
+  let verifiedFilename=run.filename;
+  if(guidedSave){
+   run.held=false;release();
+   const ready=await waitFor(()=>route('ready'),'native ready after guided Save');
+   await waitFor(async()=>(await status()).initialization?.state==='completed','completed onboarding after guided Save');
+   await shelf.close();
+   submissions.push(click(ready.id,run.filename));
+  }else if(recoveryCase){
+   let restartingClick;
+   {
+    const active=await waitFor(()=>route('initial'),'acknowledged initial save action');
+    if(nativeInput)visibleMenu=await pressNative(page,active.labels,variant);
+    else{
+     const first=click(active.id,run.filename);
+     first.catch(()=>{});
+     if(restartRecovery)restartingClick=first;
+     else submissions.push(first);
+     if(concurrent){
+      const second=click(active.id,following);second.catch(()=>{});submissions.push(second);
+     }
+    }
+   }
+   run.held=false;release();
+   interruptedSetup=await waitFor(async()=>{
+    if(run.capabilityFailures<8)return null;
+    return sw.evaluate(async accountId=>{
+     const {current}=click2cloud;
+     const {click2cloudOAuth:login}=await chrome.storage.local.get('click2cloudOAuth');
+     if(login?.setupOutcome?.code!=='TRANSPORT_UNAVAILABLE')return null;
+     const ptr=await current.readSetupOperation('initialization:'+accountId);
+     const op=ptr&&await current.readSetupOperation(accountId+':'+ptr.idempotencyKey);
+     const auth=await current.readSetupOperation('approval:'+accountId);
+     const {product}=await current.read();
+     return {approved:auth?.approved===true,setupKey:ptr?.idempotencyKey,stage:op?.stage,
+      outcome:login.setupOutcome.code,failure:op?.firstFailure?.code??null,defaultSet:!!product.defaultTarget,
+      failureDetails:op?.firstFailure?.diagnostic??null};
+    },accountId);
+   },'persisted worker-prepared with exhausted initial capability attempts',25_000);
+   assert.equal(interruptedSetup.approved,true);
+   assert.equal(interruptedSetup.stage,'worker-prepared');
+   assert.equal(interruptedSetup.defaultSet,false);
+   assert.equal(run.publications.length,0);
+   assert.equal(run.capabilityFailures,8);
+   assert.equal(run.deployStarted,1);
+   if(restartRecovery){
+    if(workerRestart){
+     const priorEpoch=await sw.evaluate(()=>click2cloud.registrar.inspect().epoch);
+     const previouslyObserved=run.workerPaths.length;
+     const cdp=await context.newCDPSession(page);
+     await cdp.send('ServiceWorker.enable');
+     await cdp.send('ServiceWorker.stopAllWorkers');
+     await cdp.detach();
+     // The actual alarm must wake the next worker.
+     run.capabilityOffline=false;
+     await waitFor(()=>run.workerPaths.slice(previouslyObserved).includes('/capabilities'),
+      'the alarm to wake the stopped service worker',55_000);
+     // Playwright can keep the same Worker handle across MV3 restarts.
+     await attachWorker(context.serviceWorkers()[0]??sw);
+     assert.notEqual(await sw.evaluate(()=>click2cloud.registrar.inspect().epoch),priorEpoch);
+    }else await context.close();
+    if(restartingClick)await assert.rejects(restartingClick);
+    if(!workerRestart)await open();
+   }
+   const holdMs=Number(process.env.REDOWN_VIRGIN_OUTAGE_HOLD_MS??0);
+   if(holdMs)await delay(holdMs);
+   run.sourceUnavailable=sourceGone;
+   run.grantRevoked=grantRevoked;
+   run.capabilityOffline=false;
+   if(grantRevoked){
+    await waitFor(async()=>(await status()).state==='DISCONNECTED','revoked authorization stops recovery',50_000);
+    const result=(await Promise.all(submissions))[0];
+    assert.notEqual(result.completion,'verified');
+    assert.equal(run.publications.length,0);
+    assert(!run.workerPaths.includes('/probe'));
+    assert.equal(run.deployStarted,1);
+    return {mode:'simple',variant,status:'PASS',interruptedSetup,refreshes:run.refreshes,
+     finalConnection:'DISCONNECTED',publicationRequests:0,completed:false};
+   }
+   const ready=await waitFor(()=>route('ready'),'autonomous verified native registration',
+    process.env.REDOWN_EXPECT_NO_RECOVERY==='1'?6000:125_000);
+   const final=await sw.evaluate(async accountId=>{
+    const {current}=click2cloud;
+    const ptr=await current.readSetupOperation('initialization:'+accountId);
+    const op=ptr&&await current.readSetupOperation(accountId+':'+ptr.idempotencyKey);
+    return {setupKey:ptr.idempotencyKey,stage:op.stage,failure:op.firstFailure?.code??null};
+   },accountId);
+   assert.deepEqual(final,{setupKey:interruptedSetup.setupKey,stage:'complete',failure:'TRANSPORT_UNAVAILABLE'});
+   await waitFor(async()=>(await status()).initialization?.state==='completed','settled onboarding state');
+   const inspection=await sw.evaluate(async()=>(await click2cloud.api.invoke({
+    version:'3+1.1',method:'inspectCloudflare',params:{}
+   },'gui')).data);
+   assert.equal(inspection.status.state,'READY');
+   assert.equal(inspection.onboarding.checkpoint.firstFailure.code,'TRANSPORT_UNAVAILABLE');
+   assert.equal(inspection.onboarding.checkpoint.firstFailure.diagnostic.attempts,8);
+   assert.equal(inspection.onboarding.recovery.latestOutcome.code,'CLOUDFLARE_READY');
+   assert.equal(inspection.onboarding.recovery.nextRetryAt,null);
+   if(restartRecovery){
+    assert.equal(run.publications.length,0,'the pre-admission click must not be replayed after process shutdown');
+    verifiedFilename=following;
+    submissions.push(click(ready.id,verifiedFilename));
+   }
+  }else if(variant==='restart'){
    await context.close();
    run.held=false;release();
    await waitFor(()=>run.workers.size===1,'the interrupted deployed Worker');
@@ -323,30 +470,43 @@ async function qualifyVirgin(variant){
    const active=await waitFor(()=>route('initial'),'Cloudflare action while preparation is held');
    if(nativeInput)visibleMenu=await pressNative(page,active.labels,variant);
    else submissions.push(click(active.id,run.filename));
-   if(variant==='concurrent')submissions.push(click(active.id,following));
+   if(concurrent)submissions.push(click(active.id,following));
    await delay(180);
    assert.equal(run.publications.length,0);
    run.held=false;release();
   }
   const dispatched=await Promise.all(submissions);
+  if(sourceGone){
+   const failed=dispatched[0];
+   assert(failed&&['failed','blocked'].includes(failed.state),JSON.stringify(failed));
+   assert.notEqual(failed.completion,'verified');
+   assert.equal(run.publications.length,1);
+   const [worker]=run.workers.values(),r2=await worker.mf.getR2Bucket('STORAGE');
+   assert.equal(await r2.get(run.filename),null);
+   assert.equal(run.deployStarted,1);
+   return {mode:'simple',variant,status:'PASS',interruptedSetup,publicationRequests:run.publications.length,
+    verified:false,code:failed.code,independentObjectFound:false};
+  }
   for(const item of dispatched)assert.equal(item.completion,'verified',JSON.stringify(item).slice(0,400));
   const observed=await awaitVerified();
   if(nativeInput&&variant!=='restart')assert.deepEqual(run.nativeClicks,[firstRoute.id]);
   assert.equal(run.deployStarted,1);
-  assert.equal(run.bucketCreates,initialBuckets&&run.buckets.has(bucketName)&&variant==='existing'?0:1);
-  assert.equal(run.subdomainCreates,['existing','unrelated'].includes(variant)?0:1);
-  assert.equal(run.publications.length,variant==='concurrent'?2:1);
+  if(variant==='route-lost-ack')assert.equal(run.routeWrites,1);
+  assert.equal(run.bucketCreates,guidedSave||variant==='existing'?0:1);
+  assert.equal(run.subdomainCreates,guidedSave||['existing','unrelated'].includes(variant)?0:1);
+  assert.equal(run.publications.length,concurrent?2:1);
   assert.equal(new Set(run.publications.map(row=>row.operationId)).size,run.publications.length);
   assert(run.publications.every(row=>row.prefix===''));
   const [worker]=run.workers.values(),r2=await worker.mf.getR2Bucket('STORAGE');
-  const first=await r2.get(run.filename);
-  assert(first);assert.equal(sha(await first.arrayBuffer()),sha(run.content));
-  if(variant==='concurrent'){
+  const first=await r2.get(verifiedFilename),verifiedBytes=run.sources.get('/'+verifiedFilename);
+  assert(first);assert.equal(sha(await first.arrayBuffer()),sha(verifiedBytes));
+  if(restartRecovery)assert.equal(await r2.get(run.filename),null);
+  if(concurrent){
    const concurrent=await r2.get(following);
    assert(concurrent);assert.equal(sha(await concurrent.arrayBuffer()),sha(run.sources.get('/'+following)));
   }
   const config=await sw.evaluate(()=>click2cloud.current.read());
-  assert.deepEqual(config.product.defaultTarget,target);
+  assert.deepEqual(config.product.defaultTarget,{...target,bucketName:run.expectedBucket});
   assert.equal(config.configs.simple.destinations.length,1);
   assert.equal((await sw.evaluate(()=>chrome.runtime.getContexts({contextTypes:['SIDE_PANEL']}))).length,0);
   assert.equal(run.sidePanels,0);
@@ -404,13 +564,18 @@ async function qualifyVirgin(variant){
   if(variant==='unrelated')assert(run.buckets.has('customer-archive'));
   return {mode:'simple',variant,status:'PASS',initialBuckets,interventionsAfterConnect:interventionCount,welcomeDismissal:dismissed,
    bucketCreates:run.bucketCreates,subdomainCreates:run.subdomainCreates,deployments:run.deployStarted,
-   originalOperationId:observed.operationId,verifiedKey:run.filename,sha256:sha(run.content),
-   publicationRequests:run.publications.length,visibleMenu,shelfOpened:false,...(additionalMode?{additionalMode,additionalKey}:{})};
+   ...(restartRecovery?{verifiedOperationId:observed.operationId}:{originalOperationId:observed.operationId}),
+   verifiedKey:verifiedFilename,sha256:sha(verifiedBytes),
+   publicationRequests:run.publications.length,visibleMenu,shelfOpened:false,
+   ...(interruptedSetup?{interruptedSetup,restartedDuringOutage:restartRecovery,serviceWorkerStopped:workerRestart,
+    originalClickVerified:!restartRecovery,capabilityFailures:run.capabilityFailures}:{}),
+   ...(additionalMode?{additionalMode,additionalKey}:{})};
  }catch(error){
   const last=sw?await verified().catch(()=>null):null;
   const connection=sw?await status().catch(()=>null):null;
   return {mode:'simple',variant,status:'FAIL',code:error.code??error.name,message:error.message.slice(0,400),
-   preparation:connection?.initialization,last,fixtureErrors:run.errors,deployStarted:run.deployStarted,workerPaths:run.workerPaths};
+   preparation:connection?.initialization,last,fixtureErrors:run.errors,deployStarted:run.deployStarted,workerPaths:run.workerPaths,
+   ...(interruptedSetup?{interruptedSetup,capabilityFailures:run.capabilityFailures}:{})};
  }finally{
   release();
   await context?.close().catch(()=>{});
@@ -427,7 +592,9 @@ try{
   const seed=Number(process.env.REDOWN_VIRGIN_SEED??281126),count=Number(process.env.REDOWN_VIRGIN_CASES??cases.length);
   const replay=process.env.REDOWN_VIRGIN_CASE;
   assert(Number.isSafeInteger(seed)&&seed>=0&&Number.isSafeInteger(count)&&count>0&&count<=100);
-  assert(!replay||cases.includes(replay),'Unknown virgin scenario');
+  const focusedCases=['capability-outage','capability-outage-restart','capability-outage-worker-restart','capability-outage-concurrent',
+   'capability-outage-source-gone','capability-outage-revoked','activation-closed','public-alternative','route-lost-ack'];
+  assert(!replay||[...cases,...focusedCases].includes(replay),'Unknown virgin scenario');
   const plan=replay?[replay]:Array.from({length:Math.ceil(count/cases.length)},(_,block)=>
    [...cases].sort((a,b)=>sha(seed+':'+block+':'+a).localeCompare(sha(seed+':'+block+':'+b)))).flat().slice(0,count);
   receipt.seed=seed;

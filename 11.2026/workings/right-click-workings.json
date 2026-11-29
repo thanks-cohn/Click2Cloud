@@ -9201,10 +9201,10 @@
     "sourceCommit": "Tracked hashes for the Part 1 implementation lineage based on 1bad4007678fd3f2dcb628a3681598850feeb36e",
     "sourceFiles": {
       "extension/aesthetic.css": "0bf0e8e1e0c74c66c4c5a7d9e43d60185d9100e28692f2ff3af0e73b3ed74cbd",
-      "extension/app.css": "59bcb612d7f3d9dc18576a50ec8a6776596338f37d7f67e9b30c2aed42414d0d",
+      "extension/app.css": "216a88523853587d41559040644683b32ac97c7c940b7898743c0c2fd2cb6732",
       "extension/app.html": "ee17a11bc4e45da7687309d82d1efbd07c8cd3051dff4d6814b6c3eb070edf7a",
-      "extension/app.mjs": "23d2811c35897182653ffc4cf5110e4202b69904141817de0328cb73135e8133",
-      "extension/background.mjs": "df39cf32037f5d22d259d8ed00a2cb4275d81888041e6f76b9aa2bc32cedf131",
+      "extension/app.mjs": "0a185f24ce11d6f48821f8e4b86e4c4109e48897a363fdb4cd1c92208ac69ba7",
+      "extension/background.mjs": "ef3a30f9a7f87395b359c06526f87a09efcd83e47c138964db9e06c12a82c6bb",
       "extension/basic-diagnostics-export.mjs": "6fed1977d469fac859d47b8437015d9c54da3be473f089ad363b18ba63f6e2fe",
       "extension/basic-history-preview.mjs": "f1e096e9322c421ef7fc3f5f07fab3536617422441ce7eecea1fa55a589c061e",
       "extension/basic-provider-cards.mjs": "20d5248fed062072d5d52af16a41b5dca0027c59e4ea4e937883601b1828ce18",
@@ -9284,10 +9284,10 @@
       "src/api/gateway.mjs": "c5b2c7a7c8450026e21ed817719f8c703e4eff8ceae8797c6acf4c7292eeca1b",
       "src/api/menu-view.mjs": "0e2fd6ede812b94d280f223fdc2cf08f591f9133b17cdb6d79f0bf448301ceba",
       "src/api/permissions.mjs": "46937906b8c1587f771e14b759a0aa152acd274cbf45962a0e26347dfaad759c",
-      "src/api/service.mjs": "06d85051baa40e5a45ceac18ca9d734c912ff71fa01048536cb3236ade3395a4",
+      "src/api/service.mjs": "261c537b5898f1cda1b7a83e023d9152242f2ba1f14e8d2c5caa8c00f224968b",
       "src/api/shortcuts.mjs": "e294d5fabcd88fbd8090506cf5617de0d9bd6685d4566619feb1c54ef34f7db7",
       "src/api/whole-cloud.mjs": "9e74238b00704b2e7978c3af7786752ce29729015d706230e930701ab472c5d7",
-      "src/auth/cloudflare-oauth.mjs": "af30793e776a2615b6c44e82d6dda135c2d82aee6f3c4f114ae59e0b3e43b5f9",
+      "src/auth/cloudflare-oauth.mjs": "0bd3ee27c5c8d5fc6970126480ebe75da559a7b0fb75fae713d7a9f14df6f108",
       "src/basic/config.js": "11e72ea53d8f266ad7450eb299aec69e14d32366545dad5a050c0c8fab251640",
       "src/basic/host.mjs": "cdb7996da26f6d6033c0aa7f770b2e5cbb5497f7d2772a6844cb11d6cc7bbb0f",
       "src/basic/lib/api.js": "531eb490ff0324840ead26841dea638a540ed50866b9aab1c8f7e1a8651d8057",
@@ -9331,12 +9331,12 @@
       "src/chrome/trusted-sender.mjs": "77f25fc9f459abd3f55a37200436c02a32a3c1bda214d5e3a4b0f1d974b9ec32",
       "src/chrome/upload-receipt-policy.mjs": "876d789235451953a118c4a09a7fe19fd12bae95b539910ef43702b001c825ec",
       "src/chrome/visible-tab-screenshot.mjs": "e991f22723f02fd367e5669d33cc50e742c2dde2c155675872e45750a20c1ecb",
-      "src/cloudflare/deployment.mjs": "d38d05c17f79f48fa91af536d5514cb92ca9b6ea934b12a72f739509560b4a2f",
+      "src/cloudflare/deployment.mjs": "c7607e3b9b2650e4600642f90d9860dda3724bf7b6cf1a8095d63178b9f3f0fb",
       "src/cloudflare/file-transport.mjs": "db292cf710ec9da580888594e68e3db5059eb6ff11dd510f81302cac11268518",
       "src/cloudflare/files.mjs": "c4ae42b72be96a04c89f6c7d57cfb17e28a19fd8347b2d92ceefc6ce040122b2",
       "src/cloudflare/inventory.mjs": "93e9c135b8874756b07a8a58d2df8f252f18698aa8dd3f9d3564bbedaf734016",
       "src/cloudflare/manifest-locations.mjs": "645fa8caad47a84c2ad86516ad56bc94a4e1d01e64f11a919e7ab3d355589ad0",
-      "src/cloudflare/onboarding.mjs": "8fee418f9fcf733597d7d82e09a5dfc73f5c169711cebe538c1a644c55e14f53",
+      "src/cloudflare/onboarding.mjs": "efd03b195ae6429d651bd2d6aa4d1bb1ee1c232a244cb139ebeac780ee554e27",
       "src/cloudflare/public-address.mjs": "f0d153e901707c88997e486d5f5c5caaeb10f22b33e62cd61234a3fdf069eb20",
       "src/cloudflare/public-egress.mjs": "f94ceab1436917373906b825f6970a7a808b5bba97ce4d255bd5dafa029ec68c",
       "src/cloudflare/r2-public-domains.mjs": "d774e02b55cf0e65e7d749bb0222d1f6490b44e434308fb9be5dba0d7f10dcec",
@@ -9344,7 +9344,7 @@
       "src/cloudflare/screenshot-direct-upload.mjs": "19c477f270be1b1b1de2afbfbc4b5113044f00ccc177611596dab929545a5ddd",
       "src/cloudflare/screenshot-wire.mjs": "0026483e1eec5b72daecdff5f8d28c08ffa16806ad4a56e64085f6816e1d90d0",
       "src/cloudflare/screenshot-worker.mjs": "f1ab47d33036675eb1c878aa9ee297c11ec93fd0812b1f0628df3c71310e57f3",
-      "src/cloudflare/transport.mjs": "a6d48d3218315e79ec2d597eb5281a4944afd24d304d6a2c37a3184fba1507b8",
+      "src/cloudflare/transport.mjs": "1c3dac6519a694c631e899e7e333d81fd2fd7164449ba3c53c511e8470cc65c2",
       "src/cloudflare/wire.mjs": "12a5a32d2846d215d97dc33d1ab1e88929f527c1a2d3d73de80ced903d128dd0",
       "src/cloudflare/worker.mjs": "5a1ea1ea1bad2f79845a6f80d83b4d2ffc7f5a3b4fd1e7e460df75e13d0fc57d",
       "src/cloudflare/writer-registry.mjs": "140cac665a60a952dbb730a88c3f31a0f0067b727be91adc1a307a98b077c401",
@@ -9387,7 +9387,7 @@
       "src/explorer/search-file-api.mjs": "9059f90323a7c6df761083af0817bbee7e08347f9fee50023e41478e222180bc",
       "src/glaciaring/agent-api.mjs": "ff4d6c360799c5010d87acbd0cf09bf3b266b3ff27c67121f7d3c6fa4046f01e",
       "src/glaciaring/breadcrumbs.mjs": "8bc0402ab039f1f4dbc202a32f6d9c2be1612b746220ba42cdfee358ab083f4b",
-      "src/glaciaring/catalog.mjs": "bbb9d5aaf18876ba1a6f83ab54c03842a810680799963ec5d13702e137c01dc8",
+      "src/glaciaring/catalog.mjs": "eadf0671dbed66248ad950b285ef46dc1968c3253d46b4647f885587e5bb64f9",
       "src/glaciaring/index.mjs": "1d0762320b0ffff2dc768a1ff494f19171b819ad03b23020de80cb77134e90c0",
       "src/glaciaring/reliability.mjs": "4cb85bec8ea3b1ce664c436648756f868a179d3fd2709f78e801dcfba784e032",
       "src/glaciaring/support-report.mjs": "89ddf6b76469492630b2978dbdd4ea590fbb47b43bdfb3a4d9e5d6ccbc207443",
@@ -10081,14 +10081,14 @@
         "preconditions": "MV3 restarts during consent",
         "trigger": "auth",
         "guard": "See exact hash-bound source guard; current behavior: Filtered callback listener in same OAuth owner can claim persisted attempt after restart; actual Chrome identity event delivery remains unverified",
-        "actual": "Resume the already authorized preparation of the verified matching session during service-worker activation. Without retained authorization, startup is read-only.",
+        "actual": "Chrome startup and the one-shot alarm resume the verified matching Connect from its durable checkpoint.",
         "apiMethods": [
           "loginStatus"
         ],
         "identity": "symbolic SELECTED_PROVIDER / AUTHORIZED_CONNECTION / SELECTED_ACCOUNT / CHOSEN_BUCKET / EXACT_PREFIX; never inferred from website context",
-        "nextState": "Resume the already authorized preparation of the verified matching session during service-worker activation. Without retained authorization, startup is read-only.",
+        "nextState": "The persisted backoff remains authoritative across worker and browser restarts.",
         "uiEffect": "Safe status/diagnostic through canonical API; no token exposure or automatic resource mutation",
-        "externalResourceEffect": "none",
+        "externalResourceEffect": "Only previously authorized setup writes after an exact session and destination check.",
         "persistence": "Existing trusted session/local OAuth or canonical CURRENT owners as applicable; no new token store",
         "errors": [
           "See current sourceErrorInventory and exact source branch"
@@ -10411,7 +10411,7 @@
         "preconditions": "Non403 failing R2 response",
         "trigger": "r2",
         "guard": "See exact hash-bound source guard; current behavior: Explicit inactive R2 remains unavailable, returns before resource changes; legacy activation API is read-only manual-remedy status with no navigation",
-        "actual": "Positive inactivity evidence returns the selected Cloudflare activation URL. Checkout remains customer controlled, then the prior authorized setup resumes on return.",
+        "actual": "Positive inactivity returns the Cloudflare activation URL. Choosing Activate R2 schedules a bounded recheck even after the Shelf closes.",
         "apiMethods": [
           "checkCloudflareR2",
           "openCloudflareActivation"
@@ -10799,7 +10799,7 @@
         "preconditions": "Ready exact-target native/API save",
         "trigger": "save",
         "guard": "Current session, actor account, ACK generation and target binding",
-        "actual": "The initial acknowledged Cloudflare action can join its exact session setup, freeze the root target and continue with the original operation after native ACK. Configured routes keep their existing exact authorization and verification.",
+        "actual": "An acknowledged first click keeps its exact source, target, authorization and operation through scheduled recovery while the original service worker owns the gesture.",
         "apiMethods": [
           "dispatchSave",
           "invokeProviderAction"
@@ -10808,7 +10808,7 @@
         "nextState": "The initial acknowledged Cloudflare action can join its exact session setup, freeze the root target and continue with the original operation after native ACK. Configured routes keep their existing exact authorization and verification.",
         "uiEffect": "Pending badge on an acknowledged warm gesture. Verified completion or an actionable/uncertain result follows.",
         "externalResourceEffect": "Authorized Worker receives source transiently",
-        "persistence": "none",
+        "persistence": "The setup checkpoint is durable. A pre-admission gesture is held in memory until canonical remote dispatch.",
         "errors": [],
         "retry": "No blind write replay. Explicit inspection after uncertainty. See specific source guard.",
         "sourceRefs": [
@@ -10874,13 +10874,13 @@
         "preconditions": "Unready/disconnected/empty provider action",
         "trigger": "save",
         "guard": "See exact hash-bound source guard; current behavior: Provider-focused Shelf/manager or cause-specific notification; no popup/tab fallback and no false login for pending identity",
-        "actual": "Shelf shows precise last failed endpoint/method/status/numeric codes and corrective action, with safe diagnostics and explicit Resume after correction; no repeated setup approval or new wizard.",
+        "actual": "An eligible virgin first click joins canonical preparation and its scheduled recovery. Guided actions are shown for genuine prerequisites.",
         "apiMethods": [
           "invokeProviderAction"
         ],
         "identity": "symbolic SELECTED_PROVIDER / AUTHORIZED_CONNECTION / SELECTED_ACCOUNT / CHOSEN_BUCKET / EXACT_PREFIX; never inferred from website context",
-        "nextState": "Shelf shows precise last failed endpoint/method/status/numeric codes and corrective action, with safe diagnostics and explicit Resume after correction; no repeated setup approval or new wizard.",
-        "uiEffect": "Shelf shows precise last failed endpoint/method/status/numeric codes and corrective action, with safe diagnostics and explicit Resume after correction; no repeated setup approval or new wizard.",
+        "nextState": "Transfer continues for its original exact target when verified readiness and native acknowledgement succeed.",
+        "uiEffect": "Preparing your cloud during recoverable interruption; focused account or destination guidance when customer action is required.",
         "externalResourceEffect": "none",
         "persistence": "Existing trusted session/local OAuth or canonical CURRENT owners as applicable; no new token store",
         "errors": [
@@ -15798,6 +15798,14 @@
         "dispatchSave"
       ],
       "qualification": "scripts/test-right-click-readiness-browser.mjs",
+      "fixtureIsLiveProvider": false
+    },
+    "autonomousOnboardingRecovery": {
+      "request": "11.25.2026/alpha-three-runs/02-universal-cloud-compatibility/CODEX_REQUEST_AUTONOMOUS_ONBOARDING_RECOVERY.md",
+      "handoff": "11.25.2026/alpha-three-runs/02-universal-cloud-compatibility/HANDOFF_AUTONOMOUS_ONBOARDING_RECOVERY.md",
+      "baseline": "4991629a86705f8920280a26a09a898a538e7d33",
+      "qualification": "scripts/test-right-click-readiness-browser.mjs",
+      "statusMethod": "inspectCloudflare",
       "fixtureIsLiveProvider": false
     }
   },

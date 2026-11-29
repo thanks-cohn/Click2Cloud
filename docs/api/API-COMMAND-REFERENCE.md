@@ -368,7 +368,7 @@ await invoke('initializeCloudflare', {"resume":true});
 
 Reads the onboarding summary, selected account and save readiness as observed by the host. Use this to diagnose missing setup authority independently of OAuth success.
 
-Returns onboarding, status, provider limits and source policy. Rendered Chrome entries and actual save behavior require separate evidence.
+Returns onboarding, status, provider limits and source policy. `onboarding.checkpoint` reports the last persisted stage and sanitized first and latest failures. `onboarding.recovery` reports the attempt count, the next wake where applicable, and the latest outcome. The current status can be `PREPARING` during recovery and can reach `READY` while the checkpoint still retains the original failure. Rendered Chrome entries and actual save behavior require separate evidence.
 
 **Access and status** · `inspect` · registry effectful `false` · implemented.
 

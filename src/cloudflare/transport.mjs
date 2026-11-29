@@ -13,6 +13,17 @@ import {SCREENSHOT_PLAN_BYTES,screenshotBody,validateScreenshotIntent} from './s
 // decided by the authenticated protocol and capability response.
 const release0320WorkerDigest='c7V2KvPfvPzNTga8RlR_Tl8AUL7AVGsI1kvc1yDO210';
 export const previousWorkerDigests=Object.freeze([release0320WorkerDigest,'Nyd2B_8P0CiVwmx9-r1H1k2vcwtywH0MeTMmNL1bCrM']);
+function capabilityNetworkClass(error,deadline){
+ if(deadline.aborted&&deadline.reason?.name==='TimeoutError')return 'WORKER_CAPABILITY_TIMEOUT';
+ if(deadline.aborted)return 'WORKER_CAPABILITY_ABORTED';
+ // Fetch generally exposes only TypeError. Use an explicit Chromium network
+ // category when present and never retain the raw exception or its URL.
+ const reason=/\bERR_([A-Z_]+)\b/.exec(error?.message??'')?.[1];
+ if(reason==='NAME_NOT_RESOLVED'||reason?.startsWith('DNS_'))return 'WORKER_CAPABILITY_DNS';
+ if(reason?.startsWith('CERT_')||reason?.startsWith('SSL_'))return 'WORKER_CAPABILITY_TLS';
+ if(['TOO_MANY_REDIRECTS','UNSAFE_REDIRECT','INVALID_REDIRECT'].includes(reason))return 'WORKER_CAPABILITY_REDIRECT';
+ return 'WORKER_CAPABILITY_NETWORK_UNKNOWN';
+}
 export function preparedDestination(plan,target){
  const d=remoteDestination(target);
  if(plan?.state!=='ready')return {state:'blocked',code:'WORKER_SETUP_REQUIRED'};
@@ -75,10 +86,30 @@ export function createRemoteTransport({oauth,lookup,fetch:fetcher=globalThis.fet
  async function post(c,path,input,signal,onObservation){
   const requestStarted=performance.now();
   const deadline=AbortSignal.any([AbortSignal.timeout(30000),...(signal?[signal]:[])]);
-  let response;try{response=await fetcher(c.url+path,{method:'POST',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',headers:{authorization:'Bearer '+c.token,'content-type':'application/json'},body:JSON.stringify(input),signal:deadline});}catch{fail('TRANSPORT_UNAVAILABLE');}
-  passiveObservation(onObservation,{stage:'provider.request',durationMs:performance.now()-requestStarted,outcome:'ok'});
-  if(path==='/capabilities'&&response.status===404){await response.body?.cancel().catch(()=>{});fail('WORKER_ENDPOINT_MISSING');}
-  const value=await boundedJSON(response);if(!response.ok&&!['blocked','uncertain'].includes(value.state))fail('TRANSPORT_UNAVAILABLE');return value;
+  const capability=path==='/capabilities';
+  const report=(outcome,code,httpStatus)=>passiveObservation(onObservation,{stage:'provider.request',
+   durationMs:Math.round(performance.now()-requestStarted),outcome,code,httpStatus});
+  let response;
+  try{response=await fetcher(c.url+path,{method:'POST',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',headers:{authorization:'Bearer '+c.token,'content-type':'application/json'},body:JSON.stringify(input),signal:deadline});}
+  catch(error){if(capability)report('failed',capabilityNetworkClass(error,deadline));fail('TRANSPORT_UNAVAILABLE');}
+  if(capability&&response.status===404){
+   report('blocked','WORKER_ENDPOINT_MISSING',response.status);
+   await response.body?.cancel().catch(()=>{});
+   fail('WORKER_ENDPOINT_MISSING');
+  }
+  let value;
+  try{value=await boundedJSON(response);}
+  catch(error){
+   if(capability)report('failed',deadline.aborted?capabilityNetworkClass(error,deadline):'WORKER_CAPABILITY_RESPONSE_INVALID',response.status);
+   if(capability&&[401,403].includes(response.status))fail('CAPABILITY_DENIED');
+   throw error;
+  }
+  if(!response.ok&&!['blocked','uncertain'].includes(value.state)){
+   if(capability)report('blocked','WORKER_CAPABILITY_HTTP_ERROR',response.status);
+   fail(capability&&[401,403].includes(response.status)?'CAPABILITY_DENIED':'TRANSPORT_UNAVAILABLE');
+  }
+  report(response.ok?'ok':'blocked',capability?'WORKER_CAPABILITY_HTTP_RESPONSE':undefined,response.status);
+  return value;
  }
  function checkCapabilities(c,features){
   if(features.state!=='completed')fail(features.code??'WORKER_NOT_READY');

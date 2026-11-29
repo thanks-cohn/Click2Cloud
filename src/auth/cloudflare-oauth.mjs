@@ -8,6 +8,21 @@ const base64=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').repla
 const random=()=>base64(crypto.getRandomValues(new Uint8Array(32)));
 const localLocks=new WeakMap();
 const failure=(code,diagnostic)=>Object.assign(Error(code),{code,...(diagnostic?{diagnostic}:{})});
+const setupBackoff=[30_000,60_000,120_000,240_000,480_000];
+const setupWatchdogMs=5*60_000;
+const waitingForActivation=outcome=>['R2_CONFIRMED_INACTIVE','NOT_ACTIVATED'].includes(outcome?.code);
+const recoverableSetupCodes=new Set([
+ 'TRANSPORT_UNAVAILABLE','RESPONSE_INVALID','WORKER_UNAVAILABLE','WORKER_ENDPOINT_MISSING','SERVICE_UNAVAILABLE','RESOURCE_BUSY',
+ 'TRANSIENT_API_FAILURE','PROVIDER_RESPONSE_INVALID','CLOUDFLARE_RESPONSE_INVALID','NETWORK_UNAVAILABLE',
+ 'BUCKET_CREATE_UNCONFIRMED','SETUP_PROBE_REQUIRES_INSPECTION','READINESS_RECONCILE_REQUIRED',
+ 'READINESS_WRITE_UNVERIFIED','READINESS_UNVERIFIED','NATIVE_APPLY_INCOMPLETE','REVISION_CONFLICT'
+]);
+function recoverableSetup(result){
+ if(result?.code==='R2_STATUS_UNKNOWN')return result.diagnostic?.httpStatus>=500;
+ if(result?.code==='SETUP_COMPLETION_PENDING')
+  return !['AUTHORIZATION_REVOKED','AUTH_SESSION_CHANGED','AUTH_REQUIRED','REAUTH_REQUIRED','WRONG_ACCOUNT','DESTINATIONS_CHANGED_DURING_SETUP'].includes(result.cause);
+ return recoverableSetupCodes.has(result?.code);
+}
 export function diagnoseCloudflare(response,body,{context='r2',scopes,requiredScopes=[]}={}){
  const errors=Array.isArray(body?.errors)?body.errors:[];
  const httpStatus=response?.status??null,challenge=response?.headers?.get('www-authenticate')??'',messages=[body?.error,...errors.map(e=>e?.message)].filter(x=>typeof x==='string').join(' ').toLowerCase();
@@ -130,20 +145,66 @@ export function createCloudflareOAuth({chrome,fetch=globalThis.fetch,clock=Date.
  async function cancel(){generation++;connecting=false;await chrome.storage.session.set({[fenceKey]:random(),[attemptKey]:{phase:'cancelled'}});return status();}
  async function status(){const s=await read(),a=await attempt(),busy=['authorizing','exchanging','verifying'].includes(a?.phase)&&a.expires>clock(),verified=s&&Array.isArray(s.accounts)&&s.accounts.length>0&&!s.identityPending,live=s&&!s.reconnectRequired&&(s.expiresAt>clock()||s.refreshToken);
   const result={state:busy||connecting?'CONNECTING':live&&s.identityPending?'VERIFYING':live&&verified?'CONNECTED':'DISCONNECTED',authenticated:!!live,refreshSupported:!!s?.refreshToken,identityVerified:!!verified,diagnostic:s?.diagnostic??(a?.code?{code:a.code}:null),provider:'cloudflare',permissions:cloudflareGrantStatus(s),connections:live&&verified?s.accounts.map(a=>({provider:'cloudflare',connectionId:'cloudflare:'+a.id,accountId:a.id,connected:true})):[],accounts:live&&verified?s.accounts:[],scopes:live?s.scopes:[],scopeEvidence:s?.scopeEvidence??'legacy',redirectUri:registeredRedirect,
-   ...(live&&verified&&s.prepareCloud?{initialization:s.setupOutcome??{state:'preparing',code:'SETUP_IN_PROGRESS'},...(s.showWelcome?{showWelcome:true}:{})}:{})};try{onStatus(result);}catch{}return result;}
+   ...(live&&verified&&s.prepareCloud?{initialization:s.setupRecovery?.nextAt!=null&&!waitingForActivation(s.setupOutcome)||!s.setupOutcome
+    ?{state:'preparing',code:'SETUP_IN_PROGRESS'}:s.setupOutcome,...(s.showWelcome?{showWelcome:true}:{})}:{})};try{onStatus(result);}catch{}return result;}
  async function authority(){let s=await access();if(s.identityPending){await verifyIdentity(s.sessionId);s=await read();}if(!Array.isArray(s.accounts)||!s.accounts.length)throw failure('OAUTH_IDENTITY_UNVERIFIED');return {sessionId:s.sessionId,accounts:s.accounts,scopes:s.scopes,scopeEvidence:s.scopeEvidence??'legacy'};}
  async function initializationIntent({resume=false}={}){
   const s=await read(),a=await attempt();
   if(s?.prepareCloud!==true||s.identityPending||s.reconnectRequired||!s.accounts?.length||
      ['authorizing','exchanging','verifying'].includes(a?.phase)&&a.expires>clock()||
-     s.setupOutcome&&(!resume||s.setupOutcome.state==='completed'))return null;
-  return s.sessionId;
+     s.setupOutcome?.state==='completed')return null;
+  const recovery=s.setupRecovery;
+  // Pre-recovery releases saved the failure without a schedule. Adopt only
+  // known recoverable outcomes from those installs.
+  if(!resume&&(recovery?.nextAt===null||!recovery&&s.setupOutcome&&!recoverableSetup(s.setupOutcome)))return null;
+  return {sessionId:s.sessionId,nextAt:resume||recovery?.running?0:recovery?.nextAt??0,
+   previousOutcome:s.setupOutcome,...(resume?{}:{accountId:recovery?.accountId,target:recovery?.target})};
  }
- async function finishInitialization(sessionId,{state,code,stage}){
-  await critical(async()=>{
+ async function beginInitialization(sessionId,{resume=false}={}){
+  return critical(async()=>{
    const s=await read();
-   if(s?.sessionId===sessionId&&s.prepareCloud===true)
-    await store({...s,setupOutcome:{state,code,stage}});
+   if(s?.sessionId!==sessionId||s.prepareCloud!==true||s.reconnectRequired||s.setupOutcome?.state==='completed')return null;
+   const previous=s.setupRecovery,attempts=(resume?0:previous?.attempts??0)+1;
+   if(!resume&&previous&&(previous.nextAt===null||!previous.running&&previous.nextAt>clock()))return null;
+   if(attempts>setupBackoff.length+1){
+    await store({...s,setupOutcome:{state:'blocked',code:s.setupOutcome?.code??'INITIALIZATION_FAILED',stage:s.setupOutcome?.stage},
+     setupRecovery:{...previous,running:false,nextAt:null}});
+    return null;
+   }
+   const setupRecovery={...(resume?{activationRequested:previous?.activationRequested===true}:previous),
+    attempts,running:true,nextAt:clock()+setupWatchdogMs};
+   await store({...s,setupRecovery});
+   return setupRecovery;
+  });
+ }
+ async function finishInitialization(sessionId,result){
+  return critical(async()=>{
+   const s=await read();
+   if(s?.sessionId!==sessionId||s.prepareCloud!==true)return null;
+   const {state,code,stage,accountId,target}=result;
+   const attempts=s.setupRecovery?.attempts??1;
+   const activationRequested=s.setupRecovery?.activationRequested===true&&waitingForActivation(result);
+   const delay=state!=='completed'&&!s.reconnectRequired&&(activationRequested||recoverableSetup(result))?setupBackoff[attempts-1]:null;
+   const setupRecovery={...s.setupRecovery,attempts,running:false,nextAt:delay==null?null:clock()+delay,
+    activationRequested,...(accountId?{accountId}:{}),...(target?{target}:{})};
+   await store({...s,setupOutcome:{state,code,stage},setupRecovery});
+   return setupRecovery;
+  });
+ }
+ async function inspectInitialization(){
+  const s=await read();
+  if(s?.prepareCloud!==true)return null;
+  const {attempts=0,nextAt=null}=s.setupRecovery??{};
+  return {attempts,nextRetryAt:nextAt,latestOutcome:s.setupOutcome??null};
+ }
+ async function scheduleActivationCheck(accountId){
+  return critical(async()=>{
+   const s=await read();
+   if(s?.prepareCloud!==true||s.reconnectRequired||!s.accounts?.some(account=>account.id===accountId)||!waitingForActivation(s.setupOutcome))return null;
+   if(s.setupRecovery?.activationRequested&&s.setupRecovery.nextAt!=null)return s.setupRecovery.nextAt;
+   const nextAt=clock()+setupBackoff[0];
+   await store({...s,setupRecovery:{accountId,activationRequested:true,attempts:0,nextAt}});
+   return nextAt;
   });
  }
  async function offerWelcome(sessionId){
@@ -154,5 +215,5 @@ export function createCloudflareOAuth({chrome,fetch=globalThis.fetch,clock=Date.
  }
  // Exact registered callback + state/expiry + single claim, with no tab/window owner.
  chrome.webNavigation?.onBeforeNavigate?.addListener(details=>{if(details.frameId===0)void completeCallback(details.url,{fromEvent:true}).catch(()=>{});},{url:[{hostEquals:new URL(registeredRedirect).hostname}]});
- return Object.freeze({connect,request,status,authority,initializationIntent,finishInitialization,offerWelcome,cancel,async disconnect(){await cancel();await critical(async()=>{const task=mutations.then(()=>chrome.storage.local.remove(key));mutations=task.catch(()=>{});await task;});return status();}});
+ return Object.freeze({connect,request,status,authority,initializationIntent,beginInitialization,finishInitialization,inspectInitialization,scheduleActivationCheck,offerWelcome,cancel,async disconnect(){await cancel();await critical(async()=>{const task=mutations.then(()=>chrome.storage.local.remove(key));mutations=task.catch(()=>{});await task;});return status();}});
 }
