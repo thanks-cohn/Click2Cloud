@@ -86,8 +86,9 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
  }
  async function initializeAccount(accountId,{resume=false,authorizeSetup=false,pendingOnly=false}={}){
   const auth=await account(accountId);const s=await current.read(),configured=savedTargets(s);
-  const pointer=await current.readSetupOperation?.('initialization:'+accountId);
-  const pending=pointer&&await current.readSetupOperation?.(accountId+':'+pointer.idempotencyKey);
+  const pointerKey='initialization:'+accountId;
+  let pointer=await current.readSetupOperation?.(pointerKey);
+  let pending=pointer&&await current.readSetupOperation?.(accountId+':'+pointer.idempotencyKey);
   if(pendingOnly&&(!pending||!await setupApproved(accountId)))return {state:'blocked',code:'NO_PENDING_SETUP'};
   if(s.product.defaultTarget&&(s.product.defaultTarget.provider!=='cloudflare'||s.product.defaultTarget.accountId!==accountId))return {state:'blocked',code:'DEFAULT_ACCOUNT_MISMATCH'};
   const targets=configured.filter(t=>t.accountId===accountId);
@@ -102,6 +103,15 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
   }
   const chosen=target??initialTarget(accountId);
   if(pendingOnly&&targetKey(pending.target)!==targetKey(chosen))return {state:'blocked',code:'DESTINATIONS_CHANGED_DURING_SETUP'};
+  if(!target&&!pending&&await setupApproved(accountId)){
+   // Record the authorized intent before discovery can fail. A later wake
+   // must rediscover this same account and confirm its bucket before setup.
+   pointer={idempotencyKey:'v1:'+crypto.randomUUID()};
+   pending={accountId,target:chosen,stage:'approved',initialDefault:true};
+   await current.writeSetupOperation(accountId+':'+pointer.idempotencyKey,pending);
+   await current.writeSetupOperation(pointerKey,pointer);
+   try{await onInitializationPending(accountId);}catch{/* Setup intent is durable. */}
+  }
   const readiness=await check(accountId,target);
   if(readiness.state==='READY'&&!s.product.cloudflare.pending.includes(accountId))return {state:'completed',code:'CLOUDFLARE_READY',target:readiness.target};
   if(!['SETUP_APPROVAL_REQUIRED','SETUP_RESUME_REQUIRED','SETUP_APPROVAL_RECORD_MISSING','REPAIR_REQUIRED','CHOOSE_DESTINATION','READY'].includes(readiness.state))return {state:'blocked',code:readiness.code??readiness.state,stage:readiness.worker?'worker-readiness':'r2-readiness',accountId,...(readiness.diagnostic?{diagnostic:readiness.diagnostic}:{})};

@@ -21,6 +21,13 @@ const sources = {
 };
 const extraMedia = process.env.C2C_REPLAY_MDN_MP4;
 if (extraMedia) sources['flower.mp4'] = {type:'video/mp4', bytes:await readFile(extraMedia), context:'video'};
+const referenceMedia = process.env.C2C_REPLAY_REFERENCE_MEDIA;
+if (referenceMedia) {
+  for (const filename of ['clip.mp4','sample.mp4','sample.webm']) {
+    sources[filename] = {type:filename.endsWith('.webm')?'video/webm':'video/mp4',
+      bytes:await readFile(join(referenceMedia,filename)),context:'video'};
+  }
+}
 const sourceOrigin = 'https://raw.githubusercontent.com';
 const accountId = 'replay-fixture';
 const target = {provider:'cloudflare', connectionId:'cloudflare:'+accountId, accountId, bucketName:'controlled-media', prefix:'qa/leaf/'};
@@ -104,6 +111,19 @@ async function run(revision, checkout) {
         await bucket.delete(receipt.key);
       }
       if (mode!=='simple') continue;
+      if (process.env.C2C_REPLAY_LARGE==='1') {
+        const filename='reconstruction-large.bin',size=100*1024*1024;
+        const result=await gesture('/'+filename,'link');
+        assert.equal(result.completion,'verified',JSON.stringify({code:result.code,diagnostic:result.diagnostic}));
+        const object=await bucket.get(target.prefix+filename);
+        assert.equal(object?.size,size);
+        const actual=createHash('sha256'),expected=createHash('sha256'),chunk=Buffer.alloc(65536,37);
+        for await (const bytes of object.body) actual.update(bytes);
+        for (let offset=0;offset<size;offset+=chunk.length) expected.update(chunk);
+        const sha256=actual.digest('hex');
+        assert.equal(sha256,expected.digest('hex'));
+        report.cases.push({mode,filename,result:'verified',key:result.receipt.key,bytes:size,sha256,generation:spec.generation});
+      }
       for (const [filename, expectation] of [['denied.mp4','blocked'],['partial.mp4',revision==='working-tree'?'blocked':'observe'],['full-range.mp4','verified']]) {
         const result = await gesture('/'+filename,'video');
         const object = await bucket.get(target.prefix+filename);

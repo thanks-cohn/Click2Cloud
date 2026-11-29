@@ -14,12 +14,12 @@ export async function createWorkflowFixture(){
  for(const [filename,source] of Object.entries(sources))mock.get(originSource).intercept({path:'/'+filename})
   .reply(200,source.bytes,{headers:{'content-type':source.type,'content-length':String(source.bytes.length)}}).persist();
  mock.get(originSource).intercept({path:'/redirect?signature=controlled&filename=ordinary.txt'}).reply(302,'',{headers:{location:originSource+'/ordinary.txt'}}).persist();
- let mf,bindings,buckets,uploads,creates,remoteSaves,holdDeployment,releaseDeployment,capabilitiesUnavailable,publicRedown,probeRequests,r2Inactive,loseProbeReply;
+ let mf,bindings,buckets,uploads,creates,remoteSaves,holdDeployment,releaseDeployment,capabilitiesUnavailable,publicRedown,probeRequests,r2Inactive,loseProbeReply,r2Unavailable;
  const receipts=[];
  async function reset(scenario){
   await mf?.dispose();mf=null;bindings=[];uploads=0;creates=0;remoteSaves=0;probeRequests=0;
   publicRedown=scenario==='public';capabilitiesUnavailable=scenario==='recovery';
-  r2Inactive=scenario==='activation';loseProbeReply=scenario==='lost-probe';
+  r2Inactive=scenario==='activation';loseProbeReply=scenario==='lost-probe';r2Unavailable=scenario==='r2-recovery';
   buckets=new Set(publicRedown?['redown','private-alternative']:scenario==='existing'?['redown']:[]);
   holdDeployment=['x','skip','start','concurrent','cold-save'].includes(scenario)?new Promise(ok=>{releaseDeployment=ok;}):null;
  }
@@ -41,7 +41,8 @@ export async function createWorkflowFixture(){
    const path=remote.pathname.replace('/client/v4','');
    if(path.endsWith('/r2/buckets')&&req.method==='POST'){buckets.add('redown');creates++;json(res,{success:true,result:{name:'redown'}});}
    else if(path.endsWith('/r2/buckets')){
-    if(r2Inactive)json(res,{success:false,errors:[{message:'R2 is not enabled'}]},400);
+    if(r2Unavailable)json(res,{success:false,errors:[{message:'Fixture temporary R2 outage'}]},503);
+    else if(r2Inactive)json(res,{success:false,errors:[{message:'R2 is not enabled'}]},400);
     else json(res,{success:true,result:{buckets:[...buckets].map(name=>({name}))}});
    }
    else if(path.endsWith('/domains/managed'))json(res,{success:true,result:{enabled:publicRedown&&path.includes('/redown/')}});
@@ -65,7 +66,7 @@ export async function createWorkflowFixture(){
   throw Error('Timed out waiting for '+label);
  }
  async function run({launch,install,origin,results,evidence}){
-  const chosen=process.env.C2C_RECONSTRUCTION_CASES?.split(',')??['x','skip','start','open','absent','concurrent','ready','existing','public','activation','recovery','cold-save','lost-probe'];
+  const chosen=process.env.C2C_RECONSTRUCTION_CASES?.split(',')??['x','skip','start','open','absent','concurrent','ready','existing','public','activation','recovery','r2-recovery','cold-save','lost-probe'];
   for(const scenario of chosen){
    await reset(scenario);
    const profile=await mkdtemp(join(tmpdir(),'redown-welcome-'+scenario+'-'));
@@ -109,7 +110,7 @@ export async function createWorkflowFixture(){
      const activate=page.getByRole('button',{name:'Check R2 and continue'});
      await activate.waitFor();assert.equal(uploads,0);r2Inactive=false;
      await activate.click();await welcome.waitFor();
-    }else if(scenario!=='absent'){
+    }else if(!['absent','r2-recovery'].includes(scenario)){
      await welcome.waitFor();
      assert.equal(await page.evaluate(()=>click2cloud.current.read().then(s=>s.product.defaultTarget.prefix)), '');
      if(holdDeployment){
@@ -131,12 +132,13 @@ export async function createWorkflowFixture(){
      }
     }
     await page.waitForFunction(()=>bootFixture.loginResponse,{},{timeout:35000});
-    if(scenario==='recovery'){
+    if(['recovery','r2-recovery'].includes(scenario)){
      const interrupted=await page.evaluate(()=>bootFixture.loginResponse.data.initialization);
-     assert.equal(interrupted.stage,'worker-capability');assert.equal(probeRequests,0);
+     assert.equal(interrupted.stage,scenario==='recovery'?'worker-capability':'r2-readiness');
+     assert.equal(probeRequests,0);if(scenario==='r2-recovery')assert.equal(creates,0);
      assert(await page.evaluate(()=>chrome.alarms.get('cloudflare-initialization')));
      await context.close();context=await launch(profile);await openShelf();
-     capabilitiesUnavailable=false;
+     capabilitiesUnavailable=false;r2Unavailable=false;
      await page.evaluate(()=>bootFixture.fireAlarm('cloudflare-initialization'));
      await waitFor(page,()=>click2cloud.current.read().then(s=>s.product.cloudflare.initialized.includes('fixture-account')),'recovered authorization');
      assert(!await page.evaluate(()=>bootFixture.requests.includes('initializeCloudflare')));
@@ -145,9 +147,10 @@ export async function createWorkflowFixture(){
      assert.equal(response.data.initialization.state,'completed',JSON.stringify(response.data.initialization));
     }
     if(scenario==='ready'){
+     await page.waitForFunction(()=>bootFixture.responses.some(row=>row.request.method==='initializeCloudflare'));
      await page.getByRole('button',{name:'Sign out',exact:true}).click();
      await page.evaluate(()=>{bootFixture.loginResponse=null;});
-     await page.getByRole('button',{name:'Log in',exact:true}).click();
+     await page.locator('#login').click();
      await page.waitForFunction(()=>bootFixture.loginResponse);
      assert.equal(await welcome.count(),0);assert.equal(uploads,1);assert.equal(probeRequests,1);
     }
