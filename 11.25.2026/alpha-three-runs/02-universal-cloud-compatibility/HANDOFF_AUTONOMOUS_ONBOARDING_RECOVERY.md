@@ -7,6 +7,8 @@
 
 ReDown now retries the same authorized Connect after a temporary initialization failure. The deployed Worker and approved bucket stay in place. Once ReDown verifies the private destination and receives Chrome's menu acknowledgement, an eligible waiting click resumes with its original source and target. The existing connection disclosure covers this preparation. [Machine-readable qualification](AUTONOMOUS_ONBOARDING_EVIDENCE.json)
 
+The established-account addendum includes the owner's provider-visibility recovery, the independent native acknowledgement and Worker-proof findings, Windows replay commands and its own qualification. [Established Cloudflare save recovery](HANDOFF_ESTABLISHED_ACCOUNT_RECOVERY.md)
+
 ## What caused the live blockage
 
 | Question | Finding |

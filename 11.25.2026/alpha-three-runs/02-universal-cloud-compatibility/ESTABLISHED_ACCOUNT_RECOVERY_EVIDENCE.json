@@ -1,0 +1,1053 @@
+{
+  "schema": "redown.established-account-recovery.qualification/1",
+  "date": "2026-11-29",
+  "runtime": "c89d97d93df3692dbe59201ff4f55f556d33a2b9",
+  "live": {
+    "providerWritesDuringQualification": 0,
+    "allProvidersEnabledAcceptance": "NOT_TESTED",
+    "exactCause": "UNOBSERVED",
+    "reportedRecovery": "Disabled Google Drive, Dropbox and OneDrive. Chrome reapplied the menu and saving resumed."
+  },
+  "packagedRuntimeBefore": {
+    "staleProof": [
+      {
+        "status": "FAIL",
+        "build": {
+          "workerCodeDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+          "extensionVersion": "0.3.32.6",
+          "revision": "f276e1996c3c66a13d9b89fd1543e7381289131e",
+          "sourceDigest": "1901e639b89b2f9d21d8d2de523bbdc5ab1bac09ffe6af3aaef6764a88f9174a",
+          "apiVersion": "3+1.1",
+          "remoteProtocol": "click2cloud-remote-2"
+        },
+        "evidenceLayer": "packaged-Chromium-registrar-dispatch-local-Workerd-R2",
+        "remoteCloudflareWrites": 0,
+        "suite": "established-account-recovery",
+        "fault": "stale-proof",
+        "scenarios": [
+          {
+            "mode": "simple",
+            "status": "FAIL",
+            "code": "ERR_ASSERTION",
+            "message": "SETUP_APPROVAL_REQUIRED\n+ actual - expected\n\n+ undefined\n- 'verified'\n",
+            "fixtureErrors": [],
+            "deployStarted": 1,
+            "workerPaths": [
+              "/capabilities",
+              "/probe",
+              "/capabilities",
+              "/capabilities",
+              "/remote-save",
+              "/verify",
+              "/capabilities"
+            ],
+            "publications": [
+              {
+                "operationId": "d460413c-a141-4781-ab5e-b9f4f6cb2629",
+                "prefix": "qa/QAleaf"
+              }
+            ],
+            "nativeClicks": [],
+            "established": {
+              "fault": "stale-proof",
+              "before": {
+                "worker": "click2cloud-r2-d3b9a2f24bcd4c09ab1e",
+                "binding": "",
+                "proofCount": 1
+              },
+              "screenshot": {
+                "state": "confirmed",
+                "method": "direct-r2-object-api",
+                "verification": "direct-r2-get-sha256",
+                "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+                "key": "qa/QAleaf/Screenshot-4662ee3d-28a3-4cc4-a444-d59a5832340a-1.png",
+                "captureId": "4662ee3d-28a3-4cc4-a444-d59a5832340a"
+              },
+              "parallelScreenshot": {
+                "state": "confirmed",
+                "method": "direct-r2-object-api",
+                "verification": "direct-r2-get-sha256",
+                "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+                "key": "qa/QAleaf/Screenshot-6c7996df-1895-41fd-986e-c202fcd6cd5b-1.png",
+                "captureId": "6c7996df-1895-41fd-986e-c202fcd6cd5b"
+              },
+              "ordinary": {
+                "state": "blocked",
+                "code": "SETUP_APPROVAL_REQUIRED",
+                "completion": null,
+                "operationId": "bcc5a0f8-be83-428c-865a-50842bf4db17"
+              },
+              "independentNativeReadback": null,
+              "capabilityFailures": 0,
+              "screenshotWrites": 2,
+              "deployments": 1
+            }
+          }
+        ],
+        "sourceReceiptSha256": "2b49a00d04d7bbf9c7c16141b2e52488e4600ec8cd543d3e3af5eafda4f4744f"
+      },
+      {
+        "status": "FAIL",
+        "build": {
+          "workerCodeDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+          "extensionVersion": "0.3.32.6",
+          "revision": "4991629a86705f8920280a26a09a898a538e7d33",
+          "sourceDigest": "d6cada8e74e79002146f59a8635771f769b5eb81219c36257e5ced4c562713a1",
+          "apiVersion": "3+1.1",
+          "remoteProtocol": "click2cloud-remote-2"
+        },
+        "evidenceLayer": "packaged-Chromium-registrar-dispatch-local-Workerd-R2",
+        "remoteCloudflareWrites": 0,
+        "suite": "established-account-recovery",
+        "fault": "stale-proof",
+        "scenarios": [
+          {
+            "mode": "simple",
+            "status": "FAIL",
+            "code": "ERR_ASSERTION",
+            "message": "SETUP_APPROVAL_REQUIRED\n+ actual - expected\n\n+ undefined\n- 'verified'\n",
+            "fixtureErrors": [],
+            "deployStarted": 1,
+            "workerPaths": [
+              "/capabilities",
+              "/probe",
+              "/capabilities",
+              "/capabilities",
+              "/remote-save",
+              "/verify",
+              "/capabilities"
+            ],
+            "publications": [
+              {
+                "operationId": "d46d6cb0-7610-481e-b7e7-2e76015fbe61",
+                "prefix": "qa/QAleaf"
+              }
+            ],
+            "nativeClicks": [],
+            "established": {
+              "fault": "stale-proof",
+              "before": {
+                "worker": "click2cloud-r2-f530bc9594f246699239",
+                "binding": "",
+                "proofCount": 1
+              },
+              "screenshot": {
+                "state": "confirmed",
+                "method": "direct-r2-object-api",
+                "verification": "direct-r2-get-sha256",
+                "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+                "key": "qa/QAleaf/Screenshot-807499e4-b48a-495e-801b-5b3429113784-1.png",
+                "captureId": "807499e4-b48a-495e-801b-5b3429113784"
+              },
+              "parallelScreenshot": {
+                "state": "confirmed",
+                "method": "direct-r2-object-api",
+                "verification": "direct-r2-get-sha256",
+                "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+                "key": "qa/QAleaf/Screenshot-b00467cf-015d-48ed-a51f-3bb74e501013-1.png",
+                "captureId": "b00467cf-015d-48ed-a51f-3bb74e501013"
+              },
+              "ordinary": {
+                "state": "blocked",
+                "code": "SETUP_APPROVAL_REQUIRED",
+                "completion": null,
+                "operationId": "186cb5b1-a111-4dfc-8239-6fa0eb396593"
+              },
+              "independentNativeReadback": null,
+              "capabilityFailures": 0,
+              "screenshotWrites": 2,
+              "deployments": 1
+            }
+          }
+        ],
+        "sourceReceiptSha256": "9a96234520a98adbbb48f7f1ab1a12538e7f00bb9e22558931b9045341b101a6"
+      },
+      {
+        "status": "FAIL",
+        "build": {
+          "workerCodeDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+          "extensionVersion": "0.3.32.6",
+          "revision": "f7941206030aad31993426086ee605fc93d9e3c5",
+          "sourceDigest": "746c7c335b19bb8dfb65a2a2ba16fbe42830dd192e667dd49f29b5ef1912e262",
+          "apiVersion": "3+1.1",
+          "remoteProtocol": "click2cloud-remote-2"
+        },
+        "evidenceLayer": "packaged-Chromium-registrar-dispatch-local-Workerd-R2",
+        "remoteCloudflareWrites": 0,
+        "suite": "established-account-recovery",
+        "fault": "stale-proof",
+        "scenarios": [
+          {
+            "mode": "simple",
+            "status": "FAIL",
+            "code": "ERR_ASSERTION",
+            "message": "SETUP_APPROVAL_REQUIRED\n+ actual - expected\n\n+ undefined\n- 'verified'\n",
+            "fixtureErrors": [],
+            "deployStarted": 1,
+            "workerPaths": [
+              "/capabilities",
+              "/probe",
+              "/capabilities",
+              "/capabilities",
+              "/remote-save",
+              "/verify",
+              "/capabilities"
+            ],
+            "publications": [
+              {
+                "operationId": "f56904ce-fe07-40a2-a6cf-6dda656c88f8",
+                "prefix": "qa/QAleaf"
+              }
+            ],
+            "nativeClicks": [],
+            "established": {
+              "fault": "stale-proof",
+              "before": {
+                "worker": "click2cloud-r2-c15494364f53402a9086",
+                "binding": "",
+                "proofCount": 1
+              },
+              "screenshot": {
+                "state": "confirmed",
+                "method": "direct-r2-object-api",
+                "verification": "direct-r2-get-sha256",
+                "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+                "key": "qa/QAleaf/Screenshot-1ea349a5-61c2-489a-8f66-83c0be9c0867-1.png",
+                "captureId": "1ea349a5-61c2-489a-8f66-83c0be9c0867"
+              },
+              "parallelScreenshot": {
+                "state": "confirmed",
+                "method": "direct-r2-object-api",
+                "verification": "direct-r2-get-sha256",
+                "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+                "key": "qa/QAleaf/Screenshot-e2e45215-d9d8-4887-93c0-0338230483d5-1.png",
+                "captureId": "e2e45215-d9d8-4887-93c0-0338230483d5"
+              },
+              "ordinary": {
+                "state": "blocked",
+                "code": "SETUP_APPROVAL_REQUIRED",
+                "completion": null,
+                "operationId": "25430bf3-3b15-4369-bdd2-7661f24b2af1"
+              },
+              "independentNativeReadback": null,
+              "capabilityFailures": 0,
+              "screenshotWrites": 2,
+              "deployments": 1
+            }
+          }
+        ],
+        "sourceReceiptSha256": "575b56d6c64f17a85a4b02784df20e0bb8dbe9c82e7b5861ffa8cc12f6f3942f"
+      }
+    ],
+    "providerVisibility": {
+      "status": "FAIL",
+      "build": {
+        "workerCodeDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+        "extensionVersion": "0.3.32.6",
+        "revision": "4991629a86705f8920280a26a09a898a538e7d33",
+        "sourceDigest": "d6cada8e74e79002146f59a8635771f769b5eb81219c36257e5ced4c562713a1",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "packaged-Chromium-registrar-dispatch-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "suite": "established-account-recovery",
+      "fault": "provider-visibility",
+      "scenarios": [
+        {
+          "mode": "simple",
+          "status": "FAIL",
+          "code": "ERR_ASSERTION",
+          "message": "NATIVE_GENERATION_UNACKNOWLEDGED\n+ actual - expected\n\n+ undefined\n- 'verified'\n",
+          "fixtureErrors": [],
+          "deployStarted": 1,
+          "workerPaths": [
+            "/capabilities",
+            "/probe",
+            "/capabilities",
+            "/capabilities",
+            "/remote-save",
+            "/verify"
+          ],
+          "publications": [
+            {
+              "operationId": "ffcbf9a0-44dd-4a57-93a0-216454e3015b",
+              "prefix": "qa/QAleaf"
+            }
+          ],
+          "nativeClicks": [],
+          "established": {
+            "fault": "provider-visibility",
+            "before": {
+              "worker": "click2cloud-r2-d09515cee89c4af980c1",
+              "binding": "",
+              "proofCount": 1
+            },
+            "screenshot": {
+              "state": "confirmed",
+              "method": "direct-r2-object-api",
+              "verification": "direct-r2-get-sha256",
+              "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+              "key": "qa/QAleaf/Screenshot-5d2ed666-1552-4d92-aea6-e2711e9b97ec-1.png",
+              "captureId": "5d2ed666-1552-4d92-aea6-e2711e9b97ec"
+            },
+            "parallelScreenshot": {
+              "state": "confirmed",
+              "method": "direct-r2-object-api",
+              "verification": "direct-r2-get-sha256",
+              "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+              "key": "qa/QAleaf/Screenshot-12a9a025-ec31-4fa5-884e-6ed33408efc9-1.png",
+              "captureId": "12a9a025-ec31-4fa5-884e-6ed33408efc9"
+            },
+            "ordinary": {
+              "state": "blocked",
+              "code": "NATIVE_GENERATION_UNACKNOWLEDGED",
+              "completion": null
+            },
+            "independentNativeReadback": null,
+            "capabilityFailures": 0,
+            "screenshotWrites": 2,
+            "deployments": 1,
+            "refreshes": 0,
+            "nativePartial": {
+              "code": "NATIVE_APPLY_INCOMPLETE",
+              "acknowledgedGeneration": null,
+              "desiredGeneration": 4,
+              "enabledProviders": {
+                "google-drive": true,
+                "dropbox": true,
+                "onedrive": true,
+                "cloudflare": true
+              },
+              "failedItems": 1,
+              "cloudflareItemStable": true
+            }
+          }
+        }
+      ],
+      "sourceReceiptSha256": "77c4288dc69cb9bfe3e73221d26a45836813a7eff858ba9ce916d9c55d57cca1"
+    }
+  },
+  "packagedRuntimeAfter": {
+    "committed-menu": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+        "extensionVersion": "0.3.32.6",
+        "revision": "c89d97d93df3692dbe59201ff4f55f556d33a2b9",
+        "sourceDigest": "6b138809773fa8a5bb69774ba0aa4fe67891483a731a36e1fcbe71796aa3a288",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "packaged-Chromium-registrar-dispatch-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "suite": "established-account-recovery",
+      "fault": "provider-visibility",
+      "scenarios": [
+        {
+          "mode": "simple",
+          "status": "PASS",
+          "browser": "158.0.8127.36",
+          "visibleMenu": null,
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 3,
+          "operationId": "35587886-3a30-4d0c-a953-e8a5c24c3977",
+          "key": "qa/QAleaf/first-simple.txt",
+          "sha256": "c87a50ae93618edf2147254dad6096e06c6cfa46606d6f698b0c77eb0aeba3c3",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 2,
+          "shelfOpened": false,
+          "established": {
+            "fault": "provider-visibility",
+            "before": {
+              "worker": "click2cloud-r2-5124fa2bb6574e82b66d",
+              "binding": "",
+              "proofCount": 1
+            },
+            "screenshot": {
+              "state": "confirmed",
+              "method": "direct-r2-object-api",
+              "verification": "direct-r2-get-sha256",
+              "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+              "key": "qa/QAleaf/Screenshot-ff6db7c0-261d-4b5b-a3d4-a13f490fbc4c-1.png",
+              "captureId": "ff6db7c0-261d-4b5b-a3d4-a13f490fbc4c"
+            },
+            "parallelScreenshot": {
+              "state": "confirmed",
+              "method": "direct-r2-object-api",
+              "verification": "direct-r2-get-sha256",
+              "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+              "key": "qa/QAleaf/Screenshot-ec91b796-173d-40e6-a87d-c82b9f5dd64c-1.png",
+              "captureId": "ec91b796-173d-40e6-a87d-c82b9f5dd64c"
+            },
+            "ordinary": {
+              "state": "completed",
+              "code": "R2_HEAD_VERSION_SIZE",
+              "completion": "verified",
+              "operationId": "180ece77-5075-40fe-82f4-963269091a3d"
+            },
+            "independentNativeReadback": "83cfc68124af98e06de2f52efe03a20e92caac0ce1beff71270abc76fbfd9e49",
+            "capabilityFailures": 0,
+            "screenshotWrites": 2,
+            "deployments": 1,
+            "refreshes": 0,
+            "nativePartial": {
+              "code": "NATIVE_APPLY_INCOMPLETE",
+              "acknowledgedGeneration": null,
+              "desiredGeneration": 4,
+              "enabledProviders": {
+                "google-drive": true,
+                "dropbox": true,
+                "onedrive": true,
+                "cloudflare": true
+              },
+              "failedItems": 1,
+              "cloudflareItemStable": true
+            }
+          }
+        }
+      ],
+      "sourceReceiptSha256": "c6c8c0e339385774ac59d419ea4fc993ead4063a3cee52ee9cde854cca9ba1f4"
+    },
+    "committed-stale": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+        "extensionVersion": "0.3.32.6",
+        "revision": "c89d97d93df3692dbe59201ff4f55f556d33a2b9",
+        "sourceDigest": "6b138809773fa8a5bb69774ba0aa4fe67891483a731a36e1fcbe71796aa3a288",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "packaged-Chromium-registrar-dispatch-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "suite": "established-account-recovery",
+      "fault": "stale-proof",
+      "scenarios": [
+        {
+          "mode": "simple",
+          "status": "PASS",
+          "browser": "158.0.8127.36",
+          "visibleMenu": null,
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 2,
+          "operationId": "12069e41-9f86-45aa-abbc-634fe09ba388",
+          "key": "qa/QAleaf/first-simple.txt",
+          "sha256": "c87a50ae93618edf2147254dad6096e06c6cfa46606d6f698b0c77eb0aeba3c3",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 2,
+          "shelfOpened": false,
+          "established": {
+            "fault": "stale-proof",
+            "before": {
+              "worker": "click2cloud-r2-d84e564c77c6453bb7d5",
+              "binding": "",
+              "proofCount": 1
+            },
+            "screenshot": {
+              "state": "confirmed",
+              "method": "direct-r2-object-api",
+              "verification": "direct-r2-get-sha256",
+              "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+              "key": "qa/QAleaf/Screenshot-50f7d532-587d-40ba-a30a-6ab87efe4796-1.png",
+              "captureId": "50f7d532-587d-40ba-a30a-6ab87efe4796"
+            },
+            "parallelScreenshot": {
+              "state": "confirmed",
+              "method": "direct-r2-object-api",
+              "verification": "direct-r2-get-sha256",
+              "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+              "key": "qa/QAleaf/Screenshot-7bbdd8e5-6583-418e-b1cf-713c99cc1b14-1.png",
+              "captureId": "7bbdd8e5-6583-418e-b1cf-713c99cc1b14"
+            },
+            "ordinary": {
+              "state": "completed",
+              "code": "R2_HEAD_VERSION_SIZE",
+              "completion": "verified",
+              "operationId": "5fd7b96c-b588-49dd-ac6c-3b07ebc3a63d"
+            },
+            "independentNativeReadback": "83cfc68124af98e06de2f52efe03a20e92caac0ce1beff71270abc76fbfd9e49",
+            "capabilityFailures": 0,
+            "screenshotWrites": 2,
+            "deployments": 1,
+            "refreshes": 0
+          }
+        }
+      ],
+      "sourceReceiptSha256": "2b6d9cb41db893e7205ae5ca207f25278bafbb70a8e8f9cbab9ae09d016b5bbd"
+    },
+    "committed-virgin": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+        "extensionVersion": "0.3.32.6",
+        "revision": "c89d97d93df3692dbe59201ff4f55f556d33a2b9",
+        "sourceDigest": "6b138809773fa8a5bb69774ba0aa4fe67891483a731a36e1fcbe71796aa3a288",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "packaged-Chromium-registrar-dispatch-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "suite": "virgin-account-onboarding",
+      "scenarios": [
+        {
+          "case": 1,
+          "mode": "simple",
+          "variant": "capability-outage",
+          "status": "PASS",
+          "initialBuckets": 0,
+          "interventionsAfterConnect": 0,
+          "welcomeDismissal": "Thanks!",
+          "bucketCreates": 1,
+          "subdomainCreates": 1,
+          "deployments": 1,
+          "originalOperationId": "a02c41db-8fbf-4d36-b9f1-da1991e34827",
+          "verifiedKey": "first-capability-outage.txt",
+          "sha256": "f78d99db57faf1c44064c305705b5732381116cac1856f74137b197dd205837f",
+          "publicationRequests": 1,
+          "visibleMenu": null,
+          "shelfOpened": false,
+          "interruptedSetup": {
+            "approved": true,
+            "setupKey": "v1:c9b3536a-2353-4ec2-8713-9e5c915ab9e7",
+            "stage": "worker-prepared",
+            "outcome": "TRANSPORT_UNAVAILABLE",
+            "failure": "TRANSPORT_UNAVAILABLE",
+            "defaultSet": false,
+            "failureDetails": {
+              "attempts": 8,
+              "exhausted": true,
+              "firstAttempt": {
+                "attempt": 1,
+                "durationMs": 43,
+                "httpStatus": null,
+                "requestClass": "WORKER_CAPABILITY_NETWORK_UNKNOWN"
+              },
+              "lastAttempt": {
+                "attempt": 8,
+                "durationMs": 12,
+                "httpStatus": null,
+                "requestClass": "WORKER_CAPABILITY_NETWORK_UNKNOWN"
+              }
+            },
+            "preparingReported": true
+          },
+          "restartedDuringOutage": false,
+          "serviceWorkerStopped": false,
+          "originalClickVerified": true,
+          "capabilityFailures": 8
+        }
+      ],
+      "seed": 281126,
+      "scenarioPlan": [
+        "capability-outage"
+      ],
+      "sourceReceiptSha256": "785c301902de790433a723c7f604d53e9a4aedf2acc3d1369e551f38d766ef5b"
+    }
+  },
+  "developmentRuntimeQualification": {
+    "stale-after": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+        "extensionVersion": "0.3.32.6",
+        "revision": "f7941206030aad31993426086ee605fc93d9e3c5",
+        "sourceDigest": "acea2552892d241ffc8a767a9dd81a956a0e50adc3d50dc0eb1b32bcd0eab44a",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "packaged-Chromium-registrar-dispatch-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "suite": "established-account-recovery",
+      "fault": "stale-proof",
+      "scenarios": [
+        {
+          "mode": "simple",
+          "status": "PASS",
+          "browser": "158.0.8127.36",
+          "visibleMenu": null,
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 2,
+          "operationId": "99e74764-3d73-40b9-81e4-4852c622f585",
+          "key": "qa/QAleaf/first-simple.txt",
+          "sha256": "c87a50ae93618edf2147254dad6096e06c6cfa46606d6f698b0c77eb0aeba3c3",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 2,
+          "shelfOpened": false,
+          "established": {
+            "fault": "stale-proof",
+            "before": {
+              "worker": "click2cloud-r2-d5a48d04694c47e18706",
+              "binding": "",
+              "proofCount": 1
+            },
+            "screenshot": {
+              "state": "confirmed",
+              "method": "direct-r2-object-api",
+              "verification": "direct-r2-get-sha256",
+              "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+              "key": "qa/QAleaf/Screenshot-3048951f-8e2c-4c46-8952-4364bf34412c-1.png",
+              "captureId": "3048951f-8e2c-4c46-8952-4364bf34412c"
+            },
+            "parallelScreenshot": {
+              "state": "confirmed",
+              "method": "direct-r2-object-api",
+              "verification": "direct-r2-get-sha256",
+              "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+              "key": "qa/QAleaf/Screenshot-6160459c-952e-47fb-9515-a675920e294a-1.png",
+              "captureId": "6160459c-952e-47fb-9515-a675920e294a"
+            },
+            "ordinary": {
+              "state": "completed",
+              "code": "R2_HEAD_VERSION_SIZE",
+              "completion": "verified",
+              "operationId": "2ee7d15f-5b04-466f-9c95-a136686bd04a"
+            },
+            "independentNativeReadback": "83cfc68124af98e06de2f52efe03a20e92caac0ce1beff71270abc76fbfd9e49",
+            "capabilityFailures": 0,
+            "screenshotWrites": 2,
+            "deployments": 1
+          }
+        },
+        {
+          "mode": "nested",
+          "status": "PASS",
+          "browser": "158.0.8127.36",
+          "visibleMenu": null,
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 2,
+          "operationId": "85176a72-7733-416f-afbb-6ef53df7c355",
+          "key": "qa/QAleaf/first-nested.txt",
+          "sha256": "125bb1e2b5dea48198c0a6159777631b7971e648d368fd698bc286d0b583b242",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 2,
+          "shelfOpened": false,
+          "established": {
+            "fault": "stale-proof",
+            "before": {
+              "worker": "click2cloud-r2-538c8c8c811549e3a092",
+              "binding": "",
+              "proofCount": 1
+            },
+            "screenshot": {
+              "state": "confirmed",
+              "method": "direct-r2-object-api",
+              "verification": "direct-r2-get-sha256",
+              "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+              "key": "qa/QAleaf/Screenshot-07101488-27be-4ce1-9fda-ace3c1c09ab2-1.png",
+              "captureId": "07101488-27be-4ce1-9fda-ace3c1c09ab2"
+            },
+            "parallelScreenshot": {
+              "state": "confirmed",
+              "method": "direct-r2-object-api",
+              "verification": "direct-r2-get-sha256",
+              "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+              "key": "qa/QAleaf/Screenshot-82dfe622-1b17-44a2-b8f5-29c63093bb35-1.png",
+              "captureId": "82dfe622-1b17-44a2-b8f5-29c63093bb35"
+            },
+            "ordinary": {
+              "state": "completed",
+              "code": "R2_HEAD_VERSION_SIZE",
+              "completion": "verified",
+              "operationId": "09f179f7-5193-4f6f-bfbd-8b44ba859b19"
+            },
+            "independentNativeReadback": "a159bf9f8d491d0b314b1bab4d826387c04b36fafc3d5ce95c22b6c7dc528ef7",
+            "capabilityFailures": 0,
+            "screenshotWrites": 2,
+            "deployments": 1
+          }
+        },
+        {
+          "mode": "depth",
+          "status": "PASS",
+          "browser": "158.0.8127.36",
+          "visibleMenu": null,
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 2,
+          "operationId": "a63cdac6-2377-4661-9468-c3ba3cf9772b",
+          "key": "qa/QAleaf/first-depth.txt",
+          "sha256": "79b500879f9bcd640e64e65533b0ef5a7d00ec241e2ed348085b6a033240f17a",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 2,
+          "shelfOpened": false,
+          "established": {
+            "fault": "stale-proof",
+            "before": {
+              "worker": "click2cloud-r2-40d855c19d2244d9a882",
+              "binding": "",
+              "proofCount": 1
+            },
+            "screenshot": {
+              "state": "confirmed",
+              "method": "direct-r2-object-api",
+              "verification": "direct-r2-get-sha256",
+              "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+              "key": "qa/QAleaf/Screenshot-b05ae984-8a3b-4050-bedc-8a7231fbfaa1-1.png",
+              "captureId": "b05ae984-8a3b-4050-bedc-8a7231fbfaa1"
+            },
+            "parallelScreenshot": {
+              "state": "confirmed",
+              "method": "direct-r2-object-api",
+              "verification": "direct-r2-get-sha256",
+              "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+              "key": "qa/QAleaf/Screenshot-48b4eb0e-44c6-443b-be16-213824f84201-1.png",
+              "captureId": "48b4eb0e-44c6-443b-be16-213824f84201"
+            },
+            "ordinary": {
+              "state": "completed",
+              "code": "R2_HEAD_VERSION_SIZE",
+              "completion": "verified",
+              "operationId": "26cc692a-2378-4000-8214-a382881c0735"
+            },
+            "independentNativeReadback": "4b124345d3ddeb74226a50f9051ba77eacd68f78af22b65d9149c3d9e21fb116",
+            "capabilityFailures": 0,
+            "screenshotWrites": 2,
+            "deployments": 1
+          }
+        }
+      ],
+      "sourceReceiptSha256": "38bfdd51f1345e88045af2aedb8f0132686a1c8bbed7d4d6259afe3ea606fe5b"
+    },
+    "expired-after": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+        "extensionVersion": "0.3.32.6",
+        "revision": "f7941206030aad31993426086ee605fc93d9e3c5",
+        "sourceDigest": "6b138809773fa8a5bb69774ba0aa4fe67891483a731a36e1fcbe71796aa3a288",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "packaged-Chromium-registrar-dispatch-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "suite": "established-account-recovery",
+      "fault": "capability-outage",
+      "scenarios": [
+        {
+          "mode": "simple",
+          "status": "PASS",
+          "browser": "158.0.8127.36",
+          "visibleMenu": null,
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 2,
+          "operationId": "1ba057fb-8e41-458d-836a-e4ebed4b93e9",
+          "key": "qa/QAleaf/first-simple.txt",
+          "sha256": "c87a50ae93618edf2147254dad6096e06c6cfa46606d6f698b0c77eb0aeba3c3",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 2,
+          "shelfOpened": false,
+          "established": {
+            "fault": "capability-outage",
+            "before": {
+              "worker": "click2cloud-r2-bed4559c385c48ffa87a",
+              "binding": "",
+              "proofCount": 1
+            },
+            "screenshot": {
+              "state": "confirmed",
+              "method": "direct-r2-object-api",
+              "verification": "direct-r2-get-sha256",
+              "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+              "key": "qa/QAleaf/Screenshot-b33d12dc-fc5d-4e83-9629-d34ed953c1a2-1.png",
+              "captureId": "b33d12dc-fc5d-4e83-9629-d34ed953c1a2"
+            },
+            "parallelScreenshot": {
+              "state": "confirmed",
+              "method": "direct-r2-object-api",
+              "verification": "direct-r2-get-sha256",
+              "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+              "key": "qa/QAleaf/Screenshot-af05943b-c9ab-4ef9-899b-c3d22d4344c1-1.png",
+              "captureId": "af05943b-c9ab-4ef9-899b-c3d22d4344c1"
+            },
+            "ordinary": {
+              "state": "completed",
+              "code": "R2_HEAD_VERSION_SIZE",
+              "completion": "verified",
+              "operationId": "68fb24fe-d45e-4f57-9288-4069734cc167"
+            },
+            "independentNativeReadback": "83cfc68124af98e06de2f52efe03a20e92caac0ce1beff71270abc76fbfd9e49",
+            "capabilityFailures": 4,
+            "screenshotWrites": 2,
+            "deployments": 1,
+            "refreshes": 0
+          }
+        }
+      ],
+      "sourceReceiptSha256": "30d37c7ab06a065899f6d43e2ab500ed99aa3773145741a142a78ac395ca4987"
+    },
+    "restart": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+        "extensionVersion": "0.3.32.6",
+        "revision": "f7941206030aad31993426086ee605fc93d9e3c5",
+        "sourceDigest": "acea2552892d241ffc8a767a9dd81a956a0e50adc3d50dc0eb1b32bcd0eab44a",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "packaged-Chromium-registrar-dispatch-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "suite": "established-account-recovery",
+      "fault": "restart",
+      "scenarios": [
+        {
+          "mode": "simple",
+          "status": "PASS",
+          "browser": "158.0.8127.36",
+          "visibleMenu": null,
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 3,
+          "operationId": "6dbfd06f-a610-4ca2-a041-9fe2553b5a32",
+          "key": "qa/QAleaf/first-simple.txt",
+          "sha256": "c87a50ae93618edf2147254dad6096e06c6cfa46606d6f698b0c77eb0aeba3c3",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 2,
+          "shelfOpened": false,
+          "established": {
+            "fault": "restart",
+            "before": {
+              "worker": "click2cloud-r2-d20819dcb5554174bea6",
+              "binding": "",
+              "proofCount": 1
+            },
+            "screenshot": {
+              "state": "confirmed",
+              "method": "direct-r2-object-api",
+              "verification": "direct-r2-get-sha256",
+              "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+              "key": "qa/QAleaf/Screenshot-a506054e-9e28-4728-819f-3d4ede16aa60-1.png",
+              "captureId": "a506054e-9e28-4728-819f-3d4ede16aa60"
+            },
+            "parallelScreenshot": {
+              "state": "confirmed",
+              "method": "direct-r2-object-api",
+              "verification": "direct-r2-get-sha256",
+              "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+              "key": "qa/QAleaf/Screenshot-b09c92b7-e2f5-4953-96d1-10d236027e74-1.png",
+              "captureId": "b09c92b7-e2f5-4953-96d1-10d236027e74"
+            },
+            "ordinary": {
+              "state": "completed",
+              "code": "R2_HEAD_VERSION_SIZE",
+              "completion": "verified",
+              "operationId": "a77ff393-ba5c-4b96-8640-ce26076461bd"
+            },
+            "independentNativeReadback": "83cfc68124af98e06de2f52efe03a20e92caac0ce1beff71270abc76fbfd9e49",
+            "capabilityFailures": 0,
+            "screenshotWrites": 2,
+            "deployments": 1,
+            "refreshes": 0,
+            "newRegistrarEpoch": true
+          }
+        }
+      ],
+      "sourceReceiptSha256": "31419e62d04ada5d6ca351af08fc676ffe0209ba6fc8913f54de0f3586c90262"
+    },
+    "update": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+        "extensionVersion": "0.3.32.6",
+        "revision": "f7941206030aad31993426086ee605fc93d9e3c5",
+        "sourceDigest": "acea2552892d241ffc8a767a9dd81a956a0e50adc3d50dc0eb1b32bcd0eab44a",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "packaged-Chromium-registrar-dispatch-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "suite": "established-account-recovery",
+      "fault": "update",
+      "scenarios": [
+        {
+          "mode": "simple",
+          "status": "PASS",
+          "browser": "158.0.8127.36",
+          "visibleMenu": null,
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 3,
+          "operationId": "1785458e-2e4d-46cd-98ca-183f4f0a08d1",
+          "key": "qa/QAleaf/first-simple.txt",
+          "sha256": "c87a50ae93618edf2147254dad6096e06c6cfa46606d6f698b0c77eb0aeba3c3",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 2,
+          "shelfOpened": false,
+          "established": {
+            "fault": "update",
+            "before": {
+              "worker": "click2cloud-r2-7b00e57af7154c2b9e33",
+              "binding": "",
+              "proofCount": 1
+            },
+            "screenshot": {
+              "state": "confirmed",
+              "method": "direct-r2-object-api",
+              "verification": "direct-r2-get-sha256",
+              "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+              "key": "qa/QAleaf/Screenshot-66642665-7b2f-4eb4-95d9-8ed30f3567dd-1.png",
+              "captureId": "66642665-7b2f-4eb4-95d9-8ed30f3567dd"
+            },
+            "parallelScreenshot": {
+              "state": "confirmed",
+              "method": "direct-r2-object-api",
+              "verification": "direct-r2-get-sha256",
+              "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+              "key": "qa/QAleaf/Screenshot-e9f47ef3-87fa-4c57-abb9-30b32336fee3-1.png",
+              "captureId": "e9f47ef3-87fa-4c57-abb9-30b32336fee3"
+            },
+            "ordinary": {
+              "state": "completed",
+              "code": "R2_HEAD_VERSION_SIZE",
+              "completion": "verified",
+              "operationId": "1c3daecf-d2c4-4983-8076-191eb35e9ae4"
+            },
+            "independentNativeReadback": "83cfc68124af98e06de2f52efe03a20e92caac0ce1beff71270abc76fbfd9e49",
+            "capabilityFailures": 0,
+            "screenshotWrites": 2,
+            "deployments": 1,
+            "refreshes": 0,
+            "newRegistrarEpoch": true
+          }
+        }
+      ],
+      "sourceReceiptSha256": "9792d4a4d6b525a48744394564de5a1b3552c74f9922b2067152181b8b3aa9f0"
+    },
+    "refresh": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+        "extensionVersion": "0.3.32.6",
+        "revision": "f7941206030aad31993426086ee605fc93d9e3c5",
+        "sourceDigest": "acea2552892d241ffc8a767a9dd81a956a0e50adc3d50dc0eb1b32bcd0eab44a",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "packaged-Chromium-registrar-dispatch-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "suite": "established-account-recovery",
+      "fault": "oauth-refresh",
+      "scenarios": [
+        {
+          "mode": "simple",
+          "status": "PASS",
+          "browser": "158.0.8127.36",
+          "visibleMenu": null,
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 2,
+          "operationId": "a866ce7c-1b59-4fe6-84e6-265288db4c9e",
+          "key": "qa/QAleaf/first-simple.txt",
+          "sha256": "c87a50ae93618edf2147254dad6096e06c6cfa46606d6f698b0c77eb0aeba3c3",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 2,
+          "shelfOpened": false,
+          "established": {
+            "fault": "oauth-refresh",
+            "before": {
+              "worker": "click2cloud-r2-fdd1e9d28371495cbd0a",
+              "binding": "",
+              "proofCount": 1
+            },
+            "screenshot": {
+              "state": "confirmed",
+              "method": "direct-r2-object-api",
+              "verification": "direct-r2-get-sha256",
+              "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+              "key": "qa/QAleaf/Screenshot-0c08ae5d-6ac1-4ed8-a3ad-4d9d05424082-1.png",
+              "captureId": "0c08ae5d-6ac1-4ed8-a3ad-4d9d05424082"
+            },
+            "parallelScreenshot": {
+              "state": "confirmed",
+              "method": "direct-r2-object-api",
+              "verification": "direct-r2-get-sha256",
+              "checksum": "9f81650ff972f04ecb98e05d93c4cc65f22fb721385b8529d3ae3c00d479f786",
+              "key": "qa/QAleaf/Screenshot-bc31f275-201c-4a43-a83a-dafc799269ff-1.png",
+              "captureId": "bc31f275-201c-4a43-a83a-dafc799269ff"
+            },
+            "ordinary": {
+              "state": "completed",
+              "code": "R2_HEAD_VERSION_SIZE",
+              "completion": "verified",
+              "operationId": "ea3bc77b-2053-4ebf-8f5d-d769e6a3539b"
+            },
+            "independentNativeReadback": "83cfc68124af98e06de2f52efe03a20e92caac0ce1beff71270abc76fbfd9e49",
+            "capabilityFailures": 0,
+            "screenshotWrites": 2,
+            "deployments": 1,
+            "refreshes": 1
+          }
+        }
+      ],
+      "sourceReceiptSha256": "276e88ba19944594b92e9ac551c9c595070bcfed255107603d28badacbd2ab10"
+    }
+  },
+  "visibilityCallbackBoundary": {
+    "reference": {
+      "case": "independent-provider-ack",
+      "before": {
+        "generation": 1,
+        "fullAcknowledgement": false,
+        "nativeCode": "NATIVE_APPLY_INCOMPLETE",
+        "save": "NATIVE_GENERATION_UNACKNOWLEDGED"
+      },
+      "after": {
+        "generation": 2,
+        "acknowledgedGeneration": 2,
+        "save": "verified"
+      },
+      "sameCloudflareItem": true,
+      "sameCloudflareAction": true,
+      "transfers": 1
+    },
+    "candidate": {
+      "case": "independent-provider-ack",
+      "before": {
+        "generation": 1,
+        "fullAcknowledgement": false,
+        "nativeCode": "NATIVE_APPLY_INCOMPLETE",
+        "save": "verified"
+      },
+      "after": {
+        "generation": 2,
+        "acknowledgedGeneration": 2,
+        "save": "verified"
+      },
+      "sameCloudflareItem": true,
+      "sameCloudflareAction": true,
+      "transfers": 2
+    }
+  },
+  "focusedJavaScript": {
+    "tests": 73,
+    "pass": 73,
+    "fail": 0,
+    "skipped": 0
+  },
+  "invariantTests": {
+    "tests": 10,
+    "pass": 10,
+    "fail": 0,
+    "skipped": 0
+  },
+  "extensionBuild": "PASS",
+  "apiCommandDocs": "PASS",
+  "pending": [
+    "Owner physical installed acceptance with every provider enabled",
+    "Alternating Screenshot, Simple, Narrow and Depth in one established profile",
+    "Managed store update and Windows physical native input",
+    "Full seeded campaigns on the addendum runtime"
+  ],
+  "fullJavaScript": {
+    "tests": 896,
+    "pass": 896,
+    "fail": 0,
+    "skipped": 0
+  }
+}
