@@ -1422,7 +1422,8 @@ History playback compares the unified verified card with the durable
 `inspectRemoteHistory` receipt and resolves the exact location through
 `openRemoteResult`. Explorer uses `fileMetadata` to compare the selected
 listing identity with the exact provider object. A renamed History record uses
-its updated exact key and version metadata. Both views use `readFileChunk`
+its updated exact key and version metadata. MP4, WebM, MP3, compatible M4V, PCM WAV and AAC M4A use the same path.
+Both views use `readFileChunk`
 with its existing strong ETag and bounded range checks. The existing streaming
 downloads remain available for identifiable files beyond the 64 MiB inline
 limit. Player cleanup follows Shelf dialog replacement, navigation and

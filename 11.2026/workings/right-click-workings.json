@@ -9236,7 +9236,7 @@
       "extension/aesthetic.css": "0bf0e8e1e0c74c66c4c5a7d9e43d60185d9100e28692f2ff3af0e73b3ed74cbd",
       "extension/app.css": "90fe198d1d472c48703a0089ff062159fdc82fe434d1780435123673a7b71b06",
       "extension/app.html": "ee17a11bc4e45da7687309d82d1efbd07c8cd3051dff4d6814b6c3eb070edf7a",
-      "extension/app.mjs": "99318976d5aa2621a5c4545224cdaebaa210091527266dce7027d2296c9ef9f3",
+      "extension/app.mjs": "3685d3d1f22516b445c9613118356626f7cf37913f99c22ffda8e8a15eb1219f",
       "extension/background.mjs": "d501b2cb437339b0b172cf006f25e194e7f822fe5816eb8839e89a0c776e4968",
       "extension/basic-diagnostics-export.mjs": "6fed1977d469fac859d47b8437015d9c54da3be473f089ad363b18ba63f6e2fe",
       "extension/basic-history-preview.mjs": "f1e096e9322c421ef7fc3f5f07fab3536617422441ce7eecea1fa55a589c061e",
@@ -9463,7 +9463,7 @@
       "src/screenshot/retry-cache.mjs": "8e0d83dd44edf73621d75f2ccb332939ed86386099452debfcd91571451b27e0",
       "src/screenshot/rules.mjs": "c30da758a2b2dd635d0ff507ef03cd1101cb0e4a4a073e0b16f748c63931e9c9",
       "extension/saved-media-player.mjs": "1dcc50eff7638223098ab57205796c6b5d05f801ee72b2b7bd33f617010d7474",
-      "src/explorer/saved-media.mjs": "c660a8a4b125ad9abc8e84b273194963905e0dc2c4bc39ac963fdc3d8cacbacc"
+      "src/explorer/saved-media.mjs": "810904ab0ec500882f03cf8585f3133758bd547ae4e3ecf3d675d2522fcda744"
     },
     "entrypoints": [
       "ENTRY_REGISTER",

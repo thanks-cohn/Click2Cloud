@@ -6,7 +6,9 @@ const formats = Object.freeze({
  mp4: 'video/mp4',
  m4v: 'video/mp4',
  webm: 'video/webm',
- mp3: 'audio/mpeg'
+ mp3: 'audio/mpeg',
+ wav: 'audio/wav',
+ m4a: 'audio/mp4'
 });
 const fail = code => { throw Object.assign(Error(code), {code}); };
 const identity = (size, etag) => {

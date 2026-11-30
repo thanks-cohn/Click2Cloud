@@ -14,7 +14,7 @@ const ranges = ({offset, length}) => completed({
 });
 
 test('saved media recognizes only advertised media types and excludes folders', () => {
- for (const [ext, type] of [['MP4','video/mp4'],['m4v','video/mp4'],['webm','video/webm'],['mp3','audio/mpeg'],['png',null],['txt',null],['wav',null],['m4a',null]]) {
+ for (const [ext, type] of [['MP4','video/mp4'],['m4v','video/mp4'],['webm','video/webm'],['mp3','audio/mpeg'],['png',null],['txt',null],['wav','audio/wav'],['m4a','audio/mp4'],['ogg',null]]) {
   assert.equal(savedMediaType({key:'qa/example.'+ext}),type);
  }
  assert.equal(savedMediaType({key:'name.mp4',folder:true}),null);
