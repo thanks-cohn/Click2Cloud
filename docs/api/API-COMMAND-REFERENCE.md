@@ -1415,3 +1415,16 @@ The Keyboard Shortcuts card is last in ordinary Settings. The resolver ignores t
 | `file.refreshExplorer` | api | Unassigned | Read the current folder from the provider |
 
 The three UI commands use Shelf presentation state. The refresh command uses the active authorized directory and the existing File API method. There is no downloadable receipt API for bulk archives and no terminal result is stored in History as a bulk-download record.
+
+### Saved private R2 media in the 0.3.32.6 Shelf
+
+History playback compares the unified verified card with the durable
+`inspectRemoteHistory` receipt and resolves the exact location through
+`openRemoteResult`. Explorer uses `fileMetadata` to compare the selected
+listing identity with the exact provider object. A renamed History record uses
+its updated exact key and version metadata. Both views use `readFileChunk`
+with its existing strong ETag and bounded range checks. The existing streaming
+downloads remain available for identifiable files beyond the 64 MiB inline
+limit. Player cleanup follows Shelf dialog replacement, navigation and
+connection changes. Existing image, text and Basic provider preview interfaces
+keep their scope and permissions.

@@ -34,6 +34,8 @@ import {wireExplorerUpload} from './explorer-upload.mjs';
 import {dividerCycleKey,normalizeDividerMode} from '../src/explorer/layout.mjs';
 import {installShortcuts} from './shortcut-settings.mjs';
 import {createExplorerExports} from './explorer-exports.mjs';
+import {createSavedMediaPlayer} from './saved-media-player.mjs';
+import {explorerMediaObject,savedMediaType} from '../src/explorer/saved-media.mjs';
 import {selectedSetupReady,selectedSetupLabel,selectedSetupCode} from './cloudflare-setup-view.mjs';
 let fileClipboard=null;
 const fileClipboardKey='explorerClipboardV1';
@@ -200,6 +202,11 @@ async function api(method,params={}, {quiet=false,readTimeout=0,signal,reconnect
   return result.data;
 }
 const explorerExports=createExplorerExports({api,esc,dialog,closeDialog,onPreferencesChange:hideContext});
+const savedMediaPlayer=createSavedMediaPlayer({
+ dialog:(title,content)=>dialog(title,content,'',false,true),
+ closeDialog,api,report:message=>status(message,{attention:true})
+});
+window.addEventListener('pagehide',()=>savedMediaPlayer.reset());
 const shortcuts=installShortcuts({
  invoke:(method,params)=>api(method,params,{quiet:true}),
  context:()=>({view,activeDirectory:!!source&&connection?.state==='CONNECTED'}),
@@ -277,8 +284,9 @@ async function change(changes,{confirmed=false,expectedRevision=state.product.re
   return r;
 }
 function listen(selector,event,fn){$(selector)?.addEventListener(event,e=>{try{Promise.resolve(fn(e)).catch(error=>status(error.message,{attention:true}));}catch(error){status(error.message,{attention:true});}});}
-function closeDialog(){immersiveView?.dispose();immersiveView=null;$('#dialog').removeAttribute('data-immersive');stopGalleryVisual();const returnKey=galleryReturnKey;gallery=null;galleryReturnKey=null;previewAbort?.abort();previewEpoch++;if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}$('#dialog').close();if(returnKey&&view==='explorer'){const i=listingOrder.index(returnKey);if(i!==undefined){focusIndex=i;focusRow(i);}}}
+function closeDialog(){savedMediaPlayer.reset();immersiveView?.dispose();immersiveView=null;$('#dialog').removeAttribute('data-immersive');stopGalleryVisual();const returnKey=galleryReturnKey;gallery=null;galleryReturnKey=null;previewAbort?.abort();previewEpoch++;if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}$('#dialog').close();if(returnKey&&view==='explorer'){const i=listingOrder.index(returnKey);if(i!==undefined){focusIndex=i;focusRow(i);}}}
 function dialog(title,body,footer='',debugOnly=false,filePreview=false) {
+  savedMediaPlayer.reset();
   marquee?.cancel();
   const wasOpen=$('#dialog').open,focusedId=$('#dialog').contains(document.activeElement)?document.activeElement.id:null;
   $('#dialog').toggleAttribute('data-debug-only-dialog',debugOnly);
@@ -303,7 +311,7 @@ async function connections() {
   explorerUpload?.invalidate();
   navigationEpoch++;previewEpoch++;
   if(filenameSearch){resetFilenameSearch();selected.clear();focusIndex=0;anchor=0;}
-  if(previewUrl||$('#preview-state'))closeDialog();
+  if(previewUrl||$('#preview-state')||$('[data-saved-media]'))closeDialog();
   listingReader.invalidate();imageReader.clear();clearThumbnails();treeFolders.clear();treeEpoch++;treeNodes.clear();
   $('#tree').replaceChildren();bucketTargets.length=0;
   if(connection.state!=='CONNECTED'){
@@ -565,6 +573,7 @@ const queuePage=createQueuePage({service:queueService,screenshotRequest,openRemo
  inspectReceipt:operationId=>api('inspectRemoteReceipt',{operationId},{quiet:true,reconnect:false,readTimeout:25000}),
 });
 const historyUI=createHistoryArchive({service:queueService,metadataPreference:historyV2Preference,api,screenshotRequest,
+ playMedia:savedMediaPlayer.open,
  rename:renameHistoryRecord, renameError:error=>fileError('Rename',error),
  canRead:record=>record.provider==='cloudflare'&&connection?.state==='CONNECTED'&&
    connection.accounts?.some(account=>account.id===record.destination?.account),
@@ -662,7 +671,7 @@ function markCurrentSearchStale(){
  filenameSearch.error='Results may have changed. Use Refresh to recheck.';
  renderFiles();
 }
-async function show(next){if(next==='downloads'&&!debugMode)return;if(next!==view){notifications.clear();basicCards.clearSuccesses();}if(next!=='history')historyUI.stop();if(next!=='queue')queuePage.stop();if(next!=='screenshot')screenshotUI.stop();const ticket=++viewEpoch;if(view==='explorer'&&next!=='explorer'){
+async function show(next){if(next==='downloads'&&!debugMode)return;if(next!==view){savedMediaPlayer.close();notifications.clear();basicCards.clearSuccesses();}if(next!=='history')historyUI.stop();if(next!=='queue')queuePage.stop();if(next!=='screenshot')screenshotUI.stop();const ticket=++viewEpoch;if(view==='explorer'&&next!=='explorer'){
  explorerScroll=$('#files')?.scrollTop??0;
 }if(next!=='remotes')restoreConnection();if(next!=='explorer'){marquee?.cancel();clearDropFolder();finishSearchIntent();explorerUpload?.invalidate();explorerLayoutUI?.hide();stopThumbnailJobs();if(gallery)closeDialog();}view=next;void shelfView('view',next).catch(()=>{});$('#shell').dataset.view=next;$('#main').inert=false;hideContext();$$('header [data-view]').forEach(button=>{
  const active=button.dataset.view===next;
@@ -1051,6 +1060,15 @@ function galleryControls(e){return `<div class="gallery-controls"><button id="ga
 function moveGallery(direction){if(!gallery)return;const next=galleryStep(ordered(),gallery.key,direction);if(next)void openEntry(next).catch(e=>status(imageMessage(e.code)));}
 async function openEntry(e){
  if(e.folder)return navigate({...source,prefix:e.key});
+ if(source?.provider==='cloudflare'&&savedMediaType(e)){
+  const target=structuredClone(source);
+  closeDialog();
+  return savedMediaPlayer.open({
+   title:e.displayName??e.key.split('/').at(-1),key:e.key,
+   resolve:(read,signal)=>explorerMediaObject(read,target,e,signal),
+   download:resource=>explorerExports.download(target,resource,'original')
+  });
+ }
  const continuing=!!(isImage(e)&&immersiveView&&$('#dialog').open&&$('[data-gallery]'));
  stopGalleryVisual();previewAbort?.abort();const controller=new AbortController();previewAbort=controller;const ticket=++previewEpoch,captured=structuredClone(source),started=performance.now(),image=isImage(e),text=isTextPreview(e.key);
  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
@@ -2051,7 +2069,7 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
  if(message?.channel==='cloudflare-initial-destination'&&typeof message.accountId==='string'){if(view==='remotes')showTrueRemoteWelcome(message.accountId);return;}
  if(message?.channel==='shelf-opened'){const intent=viewEpoch;void shelfWindow.then(id=>{if(id!==null&&id===message.windowId&&intent===viewEpoch){closeDialog();return show('remotes');}}).catch(e=>status(e.message));return;}
  if(message?.channel==='shelf-attention'){void focusShelf({live:true}).catch(e=>status(e.message));return;}
- if(message?.channel==='connection-changed'){explorerUpload?.invalidate();void (async()=>{const before=JSON.stringify([connection?.state,connection?.accounts]);listingReader.invalidate();await connections();if(view==='explorer'&&connection.state==='CONNECTED'&&before===JSON.stringify([connection.state,connection.accounts])&&source)await reloadCurrentDirectory();if(view==='remotes'&&$('#remotes-connection'))renderRemotes();})().catch(e=>status(e.message));return;}
+ if(message?.channel==='connection-changed'){savedMediaPlayer.close();explorerUpload?.invalidate();void (async()=>{const before=JSON.stringify([connection?.state,connection?.accounts]);listingReader.invalidate();await connections();if(view==='explorer'&&connection.state==='CONNECTED'&&before===JSON.stringify([connection.state,connection.accounts])&&source)await reloadCurrentDirectory();if(view==='remotes'&&$('#remotes-connection'))renderRemotes();})().catch(e=>status(e.message));return;}
  if(message?.channel==='engine-navigation'&&message.target){if(view!=='explorer')return;void navigate(message.target,true,true).catch(e=>status(e.message));return;}
  if(message?.channel==='filename-inventory-changed'){
   if(source&&view==='explorer'&&message.scopes?.some(d=>scopeKey(source)===scopeKey(d)&&

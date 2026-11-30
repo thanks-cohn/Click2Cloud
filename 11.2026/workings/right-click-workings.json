@@ -9234,9 +9234,9 @@
     "sourceCommit": "Tracked hashes for the Part 1 implementation lineage based on 1bad4007678fd3f2dcb628a3681598850feeb36e",
     "sourceFiles": {
       "extension/aesthetic.css": "0bf0e8e1e0c74c66c4c5a7d9e43d60185d9100e28692f2ff3af0e73b3ed74cbd",
-      "extension/app.css": "be271732c1035fafe83a666998184755df353ea89dc2e67b8dc1813c02be1e59",
+      "extension/app.css": "90fe198d1d472c48703a0089ff062159fdc82fe434d1780435123673a7b71b06",
       "extension/app.html": "ee17a11bc4e45da7687309d82d1efbd07c8cd3051dff4d6814b6c3eb070edf7a",
-      "extension/app.mjs": "e92b49d959454ee27f4debe202a848472263f33c8e260603722cffb8a2ac27df",
+      "extension/app.mjs": "99318976d5aa2621a5c4545224cdaebaa210091527266dce7027d2296c9ef9f3",
       "extension/background.mjs": "d501b2cb437339b0b172cf006f25e194e7f822fe5816eb8839e89a0c776e4968",
       "extension/basic-diagnostics-export.mjs": "6fed1977d469fac859d47b8437015d9c54da3be473f089ad363b18ba63f6e2fe",
       "extension/basic-history-preview.mjs": "f1e096e9322c421ef7fc3f5f07fab3536617422441ce7eecea1fa55a589c061e",
@@ -9253,7 +9253,7 @@
       "extension/explorer-operation-feedback.mjs": "3feacf3eb555e53fc340ed62d1b05bb628aba1b9499548cedaf6878ff2b72253",
       "extension/explorer-upload.mjs": "9426625b087ab2ba918d1ad988d2f728463d2bdf165fb049c62bed1238788273",
       "extension/history-destination-urls.mjs": "c8cab337805a2baafa44c62ce6950b3d5a39da16ac81681cb677bd87e3df397c",
-      "extension/history-v2-cards.mjs": "84d00d2cb4be2f10f9c10e8df0c5dcb448075436521ff869d7ff784ee8aa7ec9",
+      "extension/history-v2-cards.mjs": "4199b544ab003f98d19c91c0e3b5f64552e0e1999c473be467c9a1158f49c32c",
       "extension/history-v2-preferences.mjs": "a77564a8c17a912f7ef5b5c13834d51f3cd299637f23e1f7199d070a04c482a2",
       "extension/icon.png": "6f3f12fed7a5fd2033677fde36f7ba386f1a635c876f33449d544b73643f7740",
       "extension/icons/chrome-moon-dark.svg": "2bea00751eb05ff9bfcacfd1cb652dd777d815713eb241baa9edfbb7829ed5d6",
@@ -9280,7 +9280,7 @@
       "extension/navigation.mjs": "e4d53ec8572bedbc4344dffa13afbc27d69a90a5c0c7a5580e68a619f682794d",
       "extension/projectile.js": "0f45e6b34682c4b4dd316e3f62b7b613bb5609692e4bc81a0da495b05834dccd",
       "extension/python-lab-settings.mjs": "5442e1441e390bedd8a18c36f9536266bb3c085c0450ff0b81c3abb6ba964f14",
-      "extension/queue-page.mjs": "e210d2367685a8ba820c8d57af4cb096b885b422c82663013791064daa032831",
+      "extension/queue-page.mjs": "ee13a23b11f3b4818f1b4e667c90442e65c9a64fb6462f5a5ced49efeebd43b5",
       "extension/queue-service.mjs": "082da1e5f4121e770b4048d461196ae547fdb85d85e8a85aea741bbf33dba114",
       "extension/queue-settings.mjs": "59b3528440310897fe332c7944d9e815644b7f61c4b25596c520eafa894f803a",
       "extension/recorder-panel.css": "88f0585dca6657875ecc8c1aab19ae9bb17bafee76d8151afbfbc05e0d60a1d3",
@@ -9461,7 +9461,9 @@
       "src/recorder/writer.mjs": "d5c2783cb953a6be4b9f032121fa0e042356d1cef8d7150bf478030bcef37303",
       "src/screenshot/capture.mjs": "dd145dcbaa16a245b6b30a5960d45e62429aa017e8d217ee45c251ff27373486",
       "src/screenshot/retry-cache.mjs": "8e0d83dd44edf73621d75f2ccb332939ed86386099452debfcd91571451b27e0",
-      "src/screenshot/rules.mjs": "c30da758a2b2dd635d0ff507ef03cd1101cb0e4a4a073e0b16f748c63931e9c9"
+      "src/screenshot/rules.mjs": "c30da758a2b2dd635d0ff507ef03cd1101cb0e4a4a073e0b16f748c63931e9c9",
+      "extension/saved-media-player.mjs": "1dcc50eff7638223098ab57205796c6b5d05f801ee72b2b7bd33f617010d7474",
+      "src/explorer/saved-media.mjs": "c660a8a4b125ad9abc8e84b273194963905e0dc2c4bc39ac963fdc3d8cacbacc"
     },
     "entrypoints": [
       "ENTRY_REGISTER",

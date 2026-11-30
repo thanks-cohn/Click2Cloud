@@ -500,3 +500,17 @@ dialog[data-file-preview]:not([data-immersive]) .dialog-head button {flex:none;m
 :root:not([data-aesthetic=standard]) #programmatic-access {display:none}
 #explorer-upload-progress{inline-size:clamp(64px,15vw,120px);block-size:8px;accent-color:var(--accent)}
 #preview-text{max-inline-size:100%;max-block-size:min(55vh,480px);overflow:auto;white-space:pre;overscroll-behavior:contain}
+
+/* Saved media uses the existing file preview dialog and one native media element. */
+.saved-media-player [data-media-surface]:empty { display: none; }
+.saved-media-player video, .saved-media-player audio {
+  display: block;
+  width: 100%;
+  margin-block-end: .75rem;
+}
+.saved-media-player video {
+  max-height: 65vh;
+  background: #000;
+  object-fit: contain;
+}
+#true-remote-welcome { width: min(450px, calc(100vw - 24px)); }

@@ -1,3 +1,4 @@
+import {historyMediaObject,savedMediaType} from '../src/explorer/saved-media.mjs';
 import {hashBlob,incrementalSHA256} from '../src/recorder/archive-stream.mjs';
 import {createImageReader,isImage,readPreviewBytes} from '../src/explorer/image-preview.mjs';
 import {withHistoryDownload} from '../src/queue/zip.mjs';
@@ -110,7 +111,7 @@ function previewRetry(record,error,feedback,retry,isCurrent){
   return button;
 }
 
-export function createHistoryCards({api,screenshotRequest,goTo,canRead,signal,preferences,isFirstPage,visibility,rename,renameError,selectFolderRepresentative,onGalleryClosed}) {
+export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia,signal,preferences,isFirstPage,visibility,rename,renameError,selectFolderRepresentative,onGalleryClosed}) {
   const rows = [], names = new Map(), thumbnails = new WeakMap(), previews = new Map(), visible = new Set(), pending = new Map(), metadata = [];
   const reader = createImageReader(read,{maxBytes:12*1024*1024,maxEntries:2});
   const retryCache=createScreenshotRetryCache();
@@ -162,8 +163,8 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,signal,pr
     if (object.checksum && await hashBlob(result.blob,signal) !== object.checksum) throw Error('RESULT_CHANGED');
     return result;
   }
-  async function download(record,signal) {
-    const object = await locate(record,signal);
+  async function download(record,signal,resolved) {
+    const object = resolved ?? await locate(record,signal);
     signal.throwIfAborted();
     if ((!object.etag&&!object.checksum)||!Number.isSafeInteger(object.size)) throw Error('RESULT_LOOKUP_FAILED');
     return withHistoryDownload(filename(record.filename),async write => {
@@ -561,6 +562,17 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,signal,pr
         finally{check.disabled=false;}
       });
       actions.append(check);
+    }
+    if(playMedia&&!basic&&record.kind!=='screenshot'&&record.status==='verified'&&record.etag&&
+      savedMediaType({key:record.destination?.key})){
+      const play=action('Play',()=>playMedia({
+        title:record.filename,key:record.destination.key,
+        resolve:(read,signal)=>historyMediaObject(read,record,signal,locate),
+        download:(object,signal)=>download(record,signal,object)
+      }));
+      play.setAttribute('aria-label','Play '+record.filename);
+      play.disabled=canRead(record)===false;
+      actions.append(play);
     }
     const previewable=basic ? record.status==='verified'&&!!basicImageMime(record) :
       retainedScreenshot(record)||record.status==='verified'&&isImage({key:record.destination?.key ?? record.filename ?? ''});
