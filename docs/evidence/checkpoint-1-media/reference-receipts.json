@@ -1,0 +1,2053 @@
+{
+  "pinnedLinuxPythonLaboratoryReruns": [
+    {
+      "revision": "6d37b52a47ff4eee6aeb347c5025cd35503a3b1c",
+      "sourceDigest": "1901e639b89b2f9d21d8d2de523bbdc5ab1bac09ffe6af3aaef6764a88f9174a",
+      "workerCodeDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+      "extensionVersion": "0.3.32.6",
+      "seed": 271127,
+      "platform": "linux",
+      "nodeVersion": "24.22.1",
+      "counts": {
+        "FAIL": 0,
+        "NOT_TESTED": 0,
+        "PASS": 100
+      },
+      "elapsedSeconds": 448.261,
+      "runnerExitCode": 0,
+      "stopCode": null,
+      "nativeInput": "NOT_TESTED",
+      "liveProvider": "NOT_TESTED",
+      "modeCounts": {
+        "simple": 34,
+        "nested": 34,
+        "depth": 32
+      },
+      "verified": 91,
+      "preventedUnauthorized": 9,
+      "caseVerdicts": [
+        {
+          "case": 1,
+          "mode": "simple",
+          "scenario": "cold",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 2,
+          "mode": "simple",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 3,
+          "mode": "nested",
+          "scenario": "cold",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 4,
+          "mode": "nested",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 5,
+          "mode": "depth",
+          "scenario": "cold",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 6,
+          "mode": "depth",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 7,
+          "mode": "simple",
+          "scenario": "returning",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 8,
+          "mode": "nested",
+          "scenario": "compatible-build",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 9,
+          "mode": "depth",
+          "scenario": "transient-health",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 10,
+          "mode": "simple",
+          "scenario": "revoked",
+          "status": "PASS",
+          "verified": false
+        },
+        {
+          "case": 11,
+          "mode": "nested",
+          "scenario": "sibling",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 12,
+          "mode": "simple",
+          "scenario": "lost-deploy-ack",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 13,
+          "mode": "depth",
+          "scenario": "endpoint-missing",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 14,
+          "mode": "nested",
+          "scenario": "evicted-setup",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 15,
+          "mode": "depth",
+          "scenario": "cold",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 16,
+          "mode": "depth",
+          "scenario": "endpoint-missing",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 17,
+          "mode": "depth",
+          "scenario": "evicted-setup",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 18,
+          "mode": "simple",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 19,
+          "mode": "simple",
+          "scenario": "transient-health",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 20,
+          "mode": "nested",
+          "scenario": "lost-deploy-ack",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 21,
+          "mode": "nested",
+          "scenario": "sibling",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 22,
+          "mode": "depth",
+          "scenario": "transient-health",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 23,
+          "mode": "nested",
+          "scenario": "revoked",
+          "status": "PASS",
+          "verified": false
+        },
+        {
+          "case": 24,
+          "mode": "nested",
+          "scenario": "endpoint-missing",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 25,
+          "mode": "nested",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 26,
+          "mode": "nested",
+          "scenario": "evicted-setup",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 27,
+          "mode": "depth",
+          "scenario": "revoked",
+          "status": "PASS",
+          "verified": false
+        },
+        {
+          "case": 28,
+          "mode": "nested",
+          "scenario": "compatible-build",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 29,
+          "mode": "simple",
+          "scenario": "cold",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 30,
+          "mode": "depth",
+          "scenario": "returning",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 31,
+          "mode": "simple",
+          "scenario": "lost-deploy-ack",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 32,
+          "mode": "simple",
+          "scenario": "compatible-build",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 33,
+          "mode": "simple",
+          "scenario": "evicted-setup",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 34,
+          "mode": "simple",
+          "scenario": "sibling",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 35,
+          "mode": "simple",
+          "scenario": "revoked",
+          "status": "PASS",
+          "verified": false
+        },
+        {
+          "case": 36,
+          "mode": "simple",
+          "scenario": "endpoint-missing",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 37,
+          "mode": "depth",
+          "scenario": "sibling",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 38,
+          "mode": "nested",
+          "scenario": "transient-health",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 39,
+          "mode": "depth",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 40,
+          "mode": "nested",
+          "scenario": "returning",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 41,
+          "mode": "simple",
+          "scenario": "returning",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 42,
+          "mode": "depth",
+          "scenario": "lost-deploy-ack",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 43,
+          "mode": "depth",
+          "scenario": "compatible-build",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 44,
+          "mode": "nested",
+          "scenario": "cold",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 45,
+          "mode": "nested",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 46,
+          "mode": "depth",
+          "scenario": "endpoint-missing",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 47,
+          "mode": "simple",
+          "scenario": "cold",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 48,
+          "mode": "simple",
+          "scenario": "revoked",
+          "status": "PASS",
+          "verified": false
+        },
+        {
+          "case": 49,
+          "mode": "depth",
+          "scenario": "revoked",
+          "status": "PASS",
+          "verified": false
+        },
+        {
+          "case": 50,
+          "mode": "nested",
+          "scenario": "endpoint-missing",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 51,
+          "mode": "nested",
+          "scenario": "evicted-setup",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 52,
+          "mode": "simple",
+          "scenario": "transient-health",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 53,
+          "mode": "simple",
+          "scenario": "returning",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 54,
+          "mode": "depth",
+          "scenario": "lost-deploy-ack",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 55,
+          "mode": "nested",
+          "scenario": "sibling",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 56,
+          "mode": "nested",
+          "scenario": "compatible-build",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 57,
+          "mode": "depth",
+          "scenario": "transient-health",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 58,
+          "mode": "nested",
+          "scenario": "lost-deploy-ack",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 59,
+          "mode": "nested",
+          "scenario": "returning",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 60,
+          "mode": "depth",
+          "scenario": "compatible-build",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 61,
+          "mode": "depth",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 62,
+          "mode": "simple",
+          "scenario": "evicted-setup",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 63,
+          "mode": "simple",
+          "scenario": "lost-deploy-ack",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 64,
+          "mode": "simple",
+          "scenario": "endpoint-missing",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 65,
+          "mode": "depth",
+          "scenario": "evicted-setup",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 66,
+          "mode": "depth",
+          "scenario": "cold",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 67,
+          "mode": "nested",
+          "scenario": "cold",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 68,
+          "mode": "depth",
+          "scenario": "sibling",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 69,
+          "mode": "simple",
+          "scenario": "sibling",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 70,
+          "mode": "simple",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 71,
+          "mode": "nested",
+          "scenario": "transient-health",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 72,
+          "mode": "simple",
+          "scenario": "compatible-build",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 73,
+          "mode": "nested",
+          "scenario": "revoked",
+          "status": "PASS",
+          "verified": false
+        },
+        {
+          "case": 74,
+          "mode": "depth",
+          "scenario": "returning",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 75,
+          "mode": "simple",
+          "scenario": "evicted-setup",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 76,
+          "mode": "nested",
+          "scenario": "endpoint-missing",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 77,
+          "mode": "simple",
+          "scenario": "lost-deploy-ack",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 78,
+          "mode": "simple",
+          "scenario": "compatible-build",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 79,
+          "mode": "depth",
+          "scenario": "evicted-setup",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 80,
+          "mode": "nested",
+          "scenario": "evicted-setup",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 81,
+          "mode": "simple",
+          "scenario": "revoked",
+          "status": "PASS",
+          "verified": false
+        },
+        {
+          "case": 82,
+          "mode": "depth",
+          "scenario": "transient-health",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 83,
+          "mode": "depth",
+          "scenario": "endpoint-missing",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 84,
+          "mode": "simple",
+          "scenario": "returning",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 85,
+          "mode": "depth",
+          "scenario": "returning",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 86,
+          "mode": "simple",
+          "scenario": "endpoint-missing",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 87,
+          "mode": "nested",
+          "scenario": "returning",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 88,
+          "mode": "nested",
+          "scenario": "compatible-build",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 89,
+          "mode": "nested",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 90,
+          "mode": "depth",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 91,
+          "mode": "nested",
+          "scenario": "sibling",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 92,
+          "mode": "nested",
+          "scenario": "lost-deploy-ack",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 93,
+          "mode": "simple",
+          "scenario": "cold",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 94,
+          "mode": "simple",
+          "scenario": "sibling",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 95,
+          "mode": "simple",
+          "scenario": "transient-health",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 96,
+          "mode": "nested",
+          "scenario": "transient-health",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 97,
+          "mode": "depth",
+          "scenario": "compatible-build",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 98,
+          "mode": "depth",
+          "scenario": "sibling",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 99,
+          "mode": "nested",
+          "scenario": "revoked",
+          "status": "PASS",
+          "verified": false
+        },
+        {
+          "case": 100,
+          "mode": "depth",
+          "scenario": "lost-deploy-ack",
+          "status": "PASS",
+          "verified": true
+        }
+      ],
+      "sha256": {
+        "scenario-plan.json": "ece8bd1a0ccbe41d0c20fe16776da456441ef2201bebbf7344a953e6629a4fa2",
+        "observations.json": "495105e57d190325984344ad784608a327996d657c2af7999e0ab46fe8e7097c",
+        "progress.ndjson": "f721a0314f1b2b43dd33b89e25c3ffeedb4534f697f740921f1321d0a13ae180",
+        "summary.json": "11f3ef4d563cd77d7dddd241b9e436d660ea0820987e8455b675917a0c3c3ffe",
+        "fixture.log": "3532480c3c95dea3abbac7e87306afaf79a52c3ee671dae042f367daee273bf8"
+      },
+      "fixtureMaxListenerWarnings": 8,
+      "consolePasses": 99,
+      "consoleFailures": [
+        "[65/100] case 65 depth evicted-setup | case-complete | FAIL | case 5.1s | campaign 281.3s"
+      ]
+    },
+    {
+      "revision": "74a7e75f0b91e58e717fb9f29cf3cd47d7ae4ce8",
+      "sourceDigest": "1901e639b89b2f9d21d8d2de523bbdc5ab1bac09ffe6af3aaef6764a88f9174a",
+      "workerCodeDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+      "extensionVersion": "0.3.32.6",
+      "seed": 271127,
+      "platform": "linux",
+      "nodeVersion": "24.22.1",
+      "counts": {
+        "FAIL": 0,
+        "NOT_TESTED": 0,
+        "PASS": 100
+      },
+      "elapsedSeconds": 314.644,
+      "runnerExitCode": 0,
+      "stopCode": null,
+      "nativeInput": "NOT_TESTED",
+      "liveProvider": "NOT_TESTED",
+      "modeCounts": {
+        "simple": 34,
+        "nested": 34,
+        "depth": 32
+      },
+      "verified": 91,
+      "preventedUnauthorized": 9,
+      "caseVerdicts": [
+        {
+          "case": 1,
+          "mode": "simple",
+          "scenario": "cold",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 2,
+          "mode": "simple",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 3,
+          "mode": "nested",
+          "scenario": "cold",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 4,
+          "mode": "nested",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 5,
+          "mode": "depth",
+          "scenario": "cold",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 6,
+          "mode": "depth",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 7,
+          "mode": "simple",
+          "scenario": "returning",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 8,
+          "mode": "nested",
+          "scenario": "compatible-build",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 9,
+          "mode": "depth",
+          "scenario": "transient-health",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 10,
+          "mode": "simple",
+          "scenario": "revoked",
+          "status": "PASS",
+          "verified": false
+        },
+        {
+          "case": 11,
+          "mode": "nested",
+          "scenario": "sibling",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 12,
+          "mode": "simple",
+          "scenario": "lost-deploy-ack",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 13,
+          "mode": "depth",
+          "scenario": "endpoint-missing",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 14,
+          "mode": "nested",
+          "scenario": "evicted-setup",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 15,
+          "mode": "depth",
+          "scenario": "cold",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 16,
+          "mode": "depth",
+          "scenario": "endpoint-missing",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 17,
+          "mode": "depth",
+          "scenario": "evicted-setup",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 18,
+          "mode": "simple",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 19,
+          "mode": "simple",
+          "scenario": "transient-health",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 20,
+          "mode": "nested",
+          "scenario": "lost-deploy-ack",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 21,
+          "mode": "nested",
+          "scenario": "sibling",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 22,
+          "mode": "depth",
+          "scenario": "transient-health",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 23,
+          "mode": "nested",
+          "scenario": "revoked",
+          "status": "PASS",
+          "verified": false
+        },
+        {
+          "case": 24,
+          "mode": "nested",
+          "scenario": "endpoint-missing",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 25,
+          "mode": "nested",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 26,
+          "mode": "nested",
+          "scenario": "evicted-setup",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 27,
+          "mode": "depth",
+          "scenario": "revoked",
+          "status": "PASS",
+          "verified": false
+        },
+        {
+          "case": 28,
+          "mode": "nested",
+          "scenario": "compatible-build",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 29,
+          "mode": "simple",
+          "scenario": "cold",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 30,
+          "mode": "depth",
+          "scenario": "returning",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 31,
+          "mode": "simple",
+          "scenario": "lost-deploy-ack",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 32,
+          "mode": "simple",
+          "scenario": "compatible-build",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 33,
+          "mode": "simple",
+          "scenario": "evicted-setup",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 34,
+          "mode": "simple",
+          "scenario": "sibling",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 35,
+          "mode": "simple",
+          "scenario": "revoked",
+          "status": "PASS",
+          "verified": false
+        },
+        {
+          "case": 36,
+          "mode": "simple",
+          "scenario": "endpoint-missing",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 37,
+          "mode": "depth",
+          "scenario": "sibling",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 38,
+          "mode": "nested",
+          "scenario": "transient-health",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 39,
+          "mode": "depth",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 40,
+          "mode": "nested",
+          "scenario": "returning",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 41,
+          "mode": "simple",
+          "scenario": "returning",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 42,
+          "mode": "depth",
+          "scenario": "lost-deploy-ack",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 43,
+          "mode": "depth",
+          "scenario": "compatible-build",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 44,
+          "mode": "nested",
+          "scenario": "cold",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 45,
+          "mode": "nested",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 46,
+          "mode": "depth",
+          "scenario": "endpoint-missing",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 47,
+          "mode": "simple",
+          "scenario": "cold",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 48,
+          "mode": "simple",
+          "scenario": "revoked",
+          "status": "PASS",
+          "verified": false
+        },
+        {
+          "case": 49,
+          "mode": "depth",
+          "scenario": "revoked",
+          "status": "PASS",
+          "verified": false
+        },
+        {
+          "case": 50,
+          "mode": "nested",
+          "scenario": "endpoint-missing",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 51,
+          "mode": "nested",
+          "scenario": "evicted-setup",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 52,
+          "mode": "simple",
+          "scenario": "transient-health",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 53,
+          "mode": "simple",
+          "scenario": "returning",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 54,
+          "mode": "depth",
+          "scenario": "lost-deploy-ack",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 55,
+          "mode": "nested",
+          "scenario": "sibling",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 56,
+          "mode": "nested",
+          "scenario": "compatible-build",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 57,
+          "mode": "depth",
+          "scenario": "transient-health",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 58,
+          "mode": "nested",
+          "scenario": "lost-deploy-ack",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 59,
+          "mode": "nested",
+          "scenario": "returning",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 60,
+          "mode": "depth",
+          "scenario": "compatible-build",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 61,
+          "mode": "depth",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 62,
+          "mode": "simple",
+          "scenario": "evicted-setup",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 63,
+          "mode": "simple",
+          "scenario": "lost-deploy-ack",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 64,
+          "mode": "simple",
+          "scenario": "endpoint-missing",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 65,
+          "mode": "depth",
+          "scenario": "evicted-setup",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 66,
+          "mode": "depth",
+          "scenario": "cold",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 67,
+          "mode": "nested",
+          "scenario": "cold",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 68,
+          "mode": "depth",
+          "scenario": "sibling",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 69,
+          "mode": "simple",
+          "scenario": "sibling",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 70,
+          "mode": "simple",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 71,
+          "mode": "nested",
+          "scenario": "transient-health",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 72,
+          "mode": "simple",
+          "scenario": "compatible-build",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 73,
+          "mode": "nested",
+          "scenario": "revoked",
+          "status": "PASS",
+          "verified": false
+        },
+        {
+          "case": 74,
+          "mode": "depth",
+          "scenario": "returning",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 75,
+          "mode": "simple",
+          "scenario": "evicted-setup",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 76,
+          "mode": "nested",
+          "scenario": "endpoint-missing",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 77,
+          "mode": "simple",
+          "scenario": "lost-deploy-ack",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 78,
+          "mode": "simple",
+          "scenario": "compatible-build",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 79,
+          "mode": "depth",
+          "scenario": "evicted-setup",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 80,
+          "mode": "nested",
+          "scenario": "evicted-setup",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 81,
+          "mode": "simple",
+          "scenario": "revoked",
+          "status": "PASS",
+          "verified": false
+        },
+        {
+          "case": 82,
+          "mode": "depth",
+          "scenario": "transient-health",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 83,
+          "mode": "depth",
+          "scenario": "endpoint-missing",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 84,
+          "mode": "simple",
+          "scenario": "returning",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 85,
+          "mode": "depth",
+          "scenario": "returning",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 86,
+          "mode": "simple",
+          "scenario": "endpoint-missing",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 87,
+          "mode": "nested",
+          "scenario": "returning",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 88,
+          "mode": "nested",
+          "scenario": "compatible-build",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 89,
+          "mode": "nested",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 90,
+          "mode": "depth",
+          "scenario": "registration-race",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 91,
+          "mode": "nested",
+          "scenario": "sibling",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 92,
+          "mode": "nested",
+          "scenario": "lost-deploy-ack",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 93,
+          "mode": "simple",
+          "scenario": "cold",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 94,
+          "mode": "simple",
+          "scenario": "sibling",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 95,
+          "mode": "simple",
+          "scenario": "transient-health",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 96,
+          "mode": "nested",
+          "scenario": "transient-health",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 97,
+          "mode": "depth",
+          "scenario": "compatible-build",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 98,
+          "mode": "depth",
+          "scenario": "sibling",
+          "status": "PASS",
+          "verified": true
+        },
+        {
+          "case": 99,
+          "mode": "nested",
+          "scenario": "revoked",
+          "status": "PASS",
+          "verified": false
+        },
+        {
+          "case": 100,
+          "mode": "depth",
+          "scenario": "lost-deploy-ack",
+          "status": "PASS",
+          "verified": true
+        }
+      ],
+      "sha256": {
+        "scenario-plan.json": "ece8bd1a0ccbe41d0c20fe16776da456441ef2201bebbf7344a953e6629a4fa2",
+        "observations.json": "85d99f284184dd83e28b374c7edd1cccd9d2d5b9c7ab4b048bf0eab746b620ca",
+        "progress.ndjson": "fe651bc27ec26fd4f75e1e270a3a92fb9247870fb6d22a5955ab98d4f4d900b9",
+        "summary.json": "98bc57bdd0c9b02c9efd3a35b96f88a4d8b37544c3be2c8e77fe512ae91b97ee",
+        "fixture.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "fixtureMaxListenerWarnings": 0,
+      "consolePasses": 100,
+      "consoleFailures": []
+    }
+  ],
+  "candidatePythonLaboratory": {
+    "status": "BLOCKED",
+    "code": "RIGHT_CLICK_FIXTURE_REPOSITORY_REQUIRED",
+    "detail": null
+  },
+  "cloudflareWorkerdSaveReplays": [
+    {
+      "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+      "workerDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "cases": [
+        {
+          "mode": "simple",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "denied.mp4",
+          "result": "blocked",
+          "code": "SOURCE_UNAVAILABLE",
+          "httpStatus": 403,
+          "sourceStage": "headers",
+          "bytes": 0
+        },
+        {
+          "mode": "simple",
+          "filename": "partial.mp4",
+          "result": "blocked",
+          "code": "SOURCE_PARTIAL_CONTENT",
+          "httpStatus": 206,
+          "sourceStage": "headers",
+          "bytes": 0
+        },
+        {
+          "mode": "simple",
+          "filename": "full-range.mp4",
+          "result": "verified",
+          "code": "R2_HEAD_VERSION_SIZE",
+          "httpStatus": null,
+          "sourceStage": null,
+          "bytes": 1942
+        },
+        {
+          "mode": "nested",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 2
+        },
+        {
+          "mode": "depth",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 3
+        }
+      ]
+    },
+    {
+      "revision": "a5dbf7d64ff2b4f18fe7eeb5d1139df316105e28",
+      "workerDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "cases": [
+        {
+          "mode": "simple",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "denied.mp4",
+          "result": "blocked",
+          "code": "SOURCE_UNAVAILABLE",
+          "httpStatus": 403,
+          "sourceStage": "headers",
+          "bytes": 0
+        },
+        {
+          "mode": "simple",
+          "filename": "partial.mp4",
+          "result": "blocked",
+          "code": "SOURCE_PARTIAL_CONTENT",
+          "httpStatus": 206,
+          "sourceStage": "headers",
+          "bytes": 0
+        },
+        {
+          "mode": "simple",
+          "filename": "full-range.mp4",
+          "result": "verified",
+          "code": "R2_HEAD_VERSION_SIZE",
+          "httpStatus": null,
+          "sourceStage": null,
+          "bytes": 1942
+        },
+        {
+          "mode": "nested",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 2
+        },
+        {
+          "mode": "depth",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 3
+        }
+      ]
+    },
+    {
+      "revision": "f276e1996c3c66a13d9b89fd1543e7381289131e",
+      "workerDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+      "cases": [
+        {
+          "mode": "simple",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "denied.mp4",
+          "result": "blocked",
+          "code": "SOURCE_UNAVAILABLE",
+          "httpStatus": 403,
+          "sourceStage": "headers",
+          "bytes": 0
+        },
+        {
+          "mode": "simple",
+          "filename": "partial.mp4",
+          "result": "verified",
+          "code": "R2_HEAD_VERSION_SIZE",
+          "httpStatus": null,
+          "sourceStage": null,
+          "bytes": 1000
+        },
+        {
+          "mode": "simple",
+          "filename": "full-range.mp4",
+          "result": "verified",
+          "code": "R2_HEAD_VERSION_SIZE",
+          "httpStatus": null,
+          "sourceStage": null,
+          "bytes": 1942
+        },
+        {
+          "mode": "nested",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 2
+        },
+        {
+          "mode": "depth",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 3
+        }
+      ]
+    },
+    {
+      "revision": "working-tree",
+      "workerDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "cases": [
+        {
+          "mode": "simple",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 1
+        },
+        {
+          "mode": "simple",
+          "filename": "denied.mp4",
+          "result": "blocked",
+          "code": "SOURCE_UNAVAILABLE",
+          "httpStatus": 403,
+          "sourceStage": "headers",
+          "bytes": 0
+        },
+        {
+          "mode": "simple",
+          "filename": "partial.mp4",
+          "result": "blocked",
+          "code": "SOURCE_PARTIAL_CONTENT",
+          "httpStatus": 206,
+          "sourceStage": "headers",
+          "bytes": 0
+        },
+        {
+          "mode": "simple",
+          "filename": "full-range.mp4",
+          "result": "verified",
+          "code": "R2_HEAD_VERSION_SIZE",
+          "httpStatus": null,
+          "sourceStage": null,
+          "bytes": 1942
+        },
+        {
+          "mode": "nested",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 2
+        },
+        {
+          "mode": "nested",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 2
+        },
+        {
+          "mode": "depth",
+          "filename": "picture.png",
+          "result": "verified",
+          "key": "qa/leaf/picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "loading.mp4",
+          "result": "verified",
+          "key": "qa/leaf/loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "clip.webm",
+          "result": "verified",
+          "key": "qa/leaf/clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "generation": 3
+        },
+        {
+          "mode": "depth",
+          "filename": "ordinary.txt",
+          "result": "verified",
+          "key": "qa/leaf/ordinary.txt",
+          "bytes": 47,
+          "sha256": "2e5f8626aab77f1a0d8dddbdc8f0fd0538ec9d5e324d8d214b94dd0e2f4447d4",
+          "generation": 3
+        }
+      ]
+    }
+  ]
+}

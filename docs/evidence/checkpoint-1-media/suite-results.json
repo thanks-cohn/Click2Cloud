@@ -1,0 +1,184 @@
+{
+  "counts": {
+    "baseline-repository": {
+      "tests": 797,
+      "pass": 797,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "candidate-repository": {
+      "tests": 804,
+      "pass": 804,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "candidate-focused": {
+      "tests": 712,
+      "pass": 712,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "candidate-media-and-audits": {
+      "tests": 19,
+      "pass": 19,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "candidate-right2cloud": {
+      "tests": 49,
+      "pass": 49,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  },
+  "apiRegistry": {
+    "methods": 78,
+    "shortcuts": 3
+  },
+  "galleryBrowser": {
+    "baseline": [
+      {
+        "gate": "fresh-50-50-remotes-no-tree-clean-footer",
+        "state": "PASS"
+      },
+      {
+        "gate": "four-formats-real-decoded-thumbnail-pixels-bounded-two-reads",
+        "state": "PASS"
+      },
+      {
+        "gate": "actual-image-pixels-png",
+        "state": "PASS"
+      },
+      {
+        "gate": "actual-image-pixels-jpg",
+        "state": "PASS"
+      },
+      {
+        "gate": "actual-image-pixels-webp",
+        "state": "PASS"
+      },
+      {
+        "gate": "actual-image-pixels-gif",
+        "state": "PASS"
+      },
+      {
+        "gate": "stable-gallery-portrait-landscape-square-GIF-large-failed-slow-rapid-and-viewport-resize",
+        "state": "PASS"
+      },
+      {
+        "gate": "gateB-Settings-canonical-API-local-media-all5-types-replacement-reload-validation-reduced-motion-cleanup",
+        "state": "PASS"
+      },
+      {
+        "gate": "gateC-real-gallery-chevron-keyboard-pointer-first-last-focus-rapid-and-stable-controls",
+        "state": "PASS"
+      },
+      {
+        "gate": "browser-test",
+        "state": "FAIL",
+        "failure": "Immersive listener-count assertion at line 139"
+      }
+    ],
+    "candidate": [
+      {
+        "gate": "fresh-50-50-remotes-no-tree-clean-footer",
+        "state": "PASS"
+      },
+      {
+        "gate": "four-formats-real-decoded-thumbnail-pixels-bounded-two-reads",
+        "state": "PASS"
+      },
+      {
+        "gate": "actual-image-pixels-png",
+        "state": "PASS"
+      },
+      {
+        "gate": "actual-image-pixels-jpg",
+        "state": "PASS"
+      },
+      {
+        "gate": "actual-image-pixels-webp",
+        "state": "PASS"
+      },
+      {
+        "gate": "actual-image-pixels-gif",
+        "state": "PASS"
+      },
+      {
+        "gate": "stable-gallery-portrait-landscape-square-GIF-large-failed-slow-rapid-and-viewport-resize",
+        "state": "PASS"
+      },
+      {
+        "gate": "gateB-Settings-canonical-API-local-media-all5-types-replacement-reload-validation-reduced-motion-cleanup",
+        "state": "PASS"
+      },
+      {
+        "gate": "gateC-real-gallery-chevron-keyboard-pointer-first-last-focus-rapid-and-stable-controls",
+        "state": "PASS"
+      },
+      {
+        "gate": "browser-test",
+        "state": "FAIL",
+        "failure": "Immersive listener-count assertion at line 139"
+      }
+    ]
+  },
+  "productBrowser": {
+    "baseline": [
+      {
+        "gate": "installed-extension",
+        "state": "BLOCKED",
+        "code": "UNPACKED_EXTENSION_DISABLED_BY_ADMINISTRATOR"
+      },
+      {
+        "gate": "browser-run",
+        "state": "FAIL",
+        "reason": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'oauth.connect',\n+   'fixture.bucket.create',\n+   'fixture.worker.prepare'\n  ]\n"
+      }
+    ],
+    "candidate": [
+      {
+        "gate": "installed-extension",
+        "state": "BLOCKED",
+        "code": "UNPACKED_EXTENSION_DISABLED_BY_ADMINISTRATOR"
+      },
+      {
+        "gate": "quiet-login-wiring",
+        "state": "PASS",
+        "evidenceClass": "isolated-fixture"
+      },
+      {
+        "gate": "top-Explorer-first-click-expanded-selected-tree-and-file-list",
+        "state": "PASS",
+        "evidenceClass": "actual-GUI-canonical-API-fixture-provider",
+        "elapsedMs": 784
+      },
+      {
+        "gate": "browser-run",
+        "state": "FAIL",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#tree').getByText(/Saved location: fixture-bucket/) to be visible\u001b[22m\n"
+      }
+    ]
+  },
+  "installedRename": {
+    "status": "NOT_TESTED",
+    "reason": "UNPACKED_EXTENSION_DISABLED_BY_ADMINISTRATOR"
+  },
+  "nativeX11": {
+    "status": "NOT_TESTED",
+    "reason": "NO_X_SERVER"
+  },
+  "establishedAccountPackagedBrowserReference": {
+    "status": "NOT_TESTED",
+    "reason": "NO_EXTENSION_SERVICE_WORKER_IN_MANAGED_CHROMIUM"
+  },
+  "physicalWindowsAndLiveProviders": {
+    "status": "NOT_TESTED",
+    "liveWrites": 0
+  }
+}

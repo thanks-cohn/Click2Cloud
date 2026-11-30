@@ -91,6 +91,26 @@ The caller owns sink cleanup after an error and delivery verification after fina
 
 The optional tag mode embeds tags in verified bounded PNGs and can package originals with a tags companion for other formats. The all-metadata mode writes originals and metadata sidecars. Cloudflare’s exposed metadata fields vary. Current cloud tag writes, durable per-object URL editing and new custom-domain binding are gated by provider support for safe metadata replacement and explicit domain setup. [Export protocol and rollout status](EXPERIMENTAL-EXPORTS-0.3.20.md)
 
+## Scripted saved-media readback
+
+For History, use [`openRemoteResult`](#openremoteresult) to resolve the verified operation to its authorized target and exact object key. Keep the size and strong ETag from the saved receipt. The Shelf obtains that receipt through the targeted [`inspectRemoteHistory`](#inspectremotehistory) call. A host-authorized agent can inspect the operation through [`inspectRemoteReceipt`](#inspectremotereceipt) with the corresponding grant. Explorer starts with [`fileMetadata`](#filemetadata) and checks the returned identity against the selected listing entry.
+
+Pass the exact location and identity to the existing bounded-byte reader. The media helper assembles MP4, WebM, MP3 or compatible M4V under the 64 MiB inline limit. SHA-256 of the returned bytes can be compared with an independently generated source manifest.
+
+```js
+import {readSavedMedia} from './src/explorer/saved-media.mjs';
+
+// source, key, size and etag come from the exact authorized object or receipt.
+const media = await readSavedMedia(
+  params => call('readFileChunk', params),
+  {source, key, size, etag},
+  AbortSignal.timeout(120000)
+);
+const sha256 = await crypto.subtle.digest('SHA-256', await media.arrayBuffer());
+```
+
+The returned bytes establish retrieval. Actual playback requires a browser decoder. For full-file retrieval above the inline limit, use the existing Download flow or stream the same chunks to a caller-owned sink and reopen the output independently.
+
 ## Agent-readiness and future automation
 
 The existing trusted gateway lets a host grant narrow discovery, inspection and file methods to an authenticated local client. Scripts can compose authorized listing, exact-object metadata and byte reads, with evidence attached to each operation. Local streaming and output ownership stay with the calling client. Changes to remote data or configuration require the permission, context and confirmation of the underlying method.
