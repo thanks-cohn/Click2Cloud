@@ -1,6 +1,8 @@
 // Explicit allowlist: never imports the retired scenario atlas.
 for(const p of ['menu-compiler','canonical-menu','engine','chrome-registrar','persistence','universal-file-api','glaciaring','boundary-instrumentation','final-v3p1','oauth-v3p1','external-recovery-v3p1','main-merge-compatibility','cloudflare-integration','cloudflare-onboarding','cloudflare-deployment'])await import('./'+p+'.test.mjs');
 await import('./native-menu-lifecycle.test.mjs');
+await import('./virgin-setup.test.mjs');
+await import('./saved-media.test.mjs');
 
 await import('./p0-repair.test.mjs');
 

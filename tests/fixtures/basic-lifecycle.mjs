@@ -217,5 +217,6 @@ export async function basicLifecycleFixture({build, manifest, transient = null})
       sendMessage: message => fixture.messageOverride ? fixture.messageOverride(message) : send(message),
     }, document});
     cards.mount(section);
+    fixture.cardStatus=status=>cards.onStatus(status);
   };
 }

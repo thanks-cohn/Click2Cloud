@@ -114,7 +114,49 @@ async function measure(build) {
   } finally { await context.close(); }
 }
 
+async function verifyInteractive(page){
+  await page.evaluate(async () => {
+    const f = basicLifecycle;
+    f.interactiveRequests = [];
+    f.messageOverride = async ({op}) => {
+      if (op === 'saves.pending') return {ok:true, value:null};
+      if (op === 'providers.getStatus') return {ok:true,value:{connected:false,ready:false}};
+      f.interactiveRequests.push(op);
+      return new Promise(resolve => {f.finishInteractive=resolve;});
+    };
+    await f.mount();
+  });
+  const googleCard=page.getByRole('region',{name:'Google Drive'});
+  const connect=googleCard.locator('[data-connect]');
+  const feedback=googleCard.locator('[data-feedback]');
+  await connect.click();
+  await page.clock.fastForward(299000);
+  assert.equal(await feedback.getAttribute('data-code'),null);
+  assert.equal(await connect.getAttribute('aria-disabled'),'true');
+  await page.evaluate(()=>basicLifecycle.finishInteractive({ok:true,value:{ready:true,connected:true}}));
+  await googleCard.getByRole('button',{name:'Connected',exact:true}).waitFor();
+  assert.equal(await feedback.getAttribute('data-code'),null);
+  await connect.click();
+  await page.clock.fastForward(300100);
+  assert.equal(await feedback.getAttribute('data-code'),'BASIC_MESSAGE_TIMEOUT');
+  await page.evaluate(()=>basicLifecycle.cardStatus({provider:'google',ready:true,connected:true}));
+  assert.equal(await feedback.getAttribute('data-code'),null);
+  assert.deepEqual(await page.evaluate(()=>basicLifecycle.interactiveRequests),['auth.connect','auth.reconnect']);
+  evidence.checks.push({gate:'interactive-authorization-five-minute-window-and-late-status',result:'PASS'});
+}
+
 try {
+  if(process.env.C2C_BASIC_INTERACTIVE_ONLY==='1'){
+    const context=await browser.newContext();
+    try{
+      const build=builds['/baseline']?'/baseline':'/candidate';
+      const page=await fixturePage(context);
+      evidence.revision=await buildInfo(build);
+      await start(page,build);
+      await page.clock.install();
+      await verifyInteractive(page);
+    }finally{await context.close();}
+  }else{
   for (const build of Object.keys(builds)) await measure(build);
   const context = await browser.newContext();
   try {
@@ -245,6 +287,9 @@ try {
       assert.equal(await card.getByRole('button', {name: 'Refresh'}).getAttribute('aria-disabled'), null);
     }
     evidence.checks.push({gate: 'card-message-timeout-rejection-and-missing-response-recover-controls', result: 'PASS'});
+
+    await verifyInteractive(page);
+
   } finally { await context.close(); }
   const nativeContext = await browser.newContext();
   try {
@@ -330,6 +375,7 @@ try {
     assert.deepEqual(ready, {count:2, objectId:'fixture-onedrive-next', name:'one-click (1).txt', writes:2, popups:0, tabs:0});
     evidence.checks.push({gate:'already-authorized-native-onedrive-completes-with-one-click', result:ready});
   } finally { await nativeContext.close(); }
+  }
   assert.deepEqual(evidence.errors ?? [], []);
 } catch (error) {
   evidence.failure = error.stack;

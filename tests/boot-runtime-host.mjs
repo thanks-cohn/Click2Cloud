@@ -13,12 +13,38 @@ Object.defineProperty(window,'indexedDB',{configurable:true,value:{open(...args)
 for(const [kind,key] of [['local','bootChromeLocal'],['session','bootChromeSession']])chrome.storage[kind]={setAccessLevel:async()=>{fixture.counts.access++;if(mode==='acl'&&fixture.counts.access===1)throw Object.assign(Error(),{name:'UnknownError'});},get:async k=>{const data=JSON.parse(localStorage.getItem(key)??'{}');return typeof k==='string'?{[k]:data[k]}:data;},set:async v=>{const data=JSON.parse(localStorage.getItem(key)??'{}');localStorage.setItem(key,JSON.stringify({...data,...v}));},remove:async k=>{const d=JSON.parse(localStorage.getItem(key)??'{}');delete d[k];localStorage.setItem(key,JSON.stringify(d));}};
 if(mode==='lost'&&!localStorage.bootNativeLost){await chrome.storage.local.set({nativeRegistration:{desired:{generation:583,rows:[{role:'save',target:t}]},appliedGeneration:583,state:'applied'}});localStorage.bootNativeLost='1';}
 chrome.identity={getRedirectURL:()=> 'https://ajppphdiamdobknpamcheohmdbdbeoal.chromiumapp.org/cloudflare',launchWebAuthFlow:async({url})=>{fixture.counts.oauth++;const u=new URL(url),reply=u.searchParams.get('redirect_uri')+'?state='+encodeURIComponent(u.searchParams.get('state'))+'&code=fixture-code';if(fixture.holdLogin)return new Promise(ok=>fixture.completeLogin=()=>ok(reply));return reply;}};
-const menuItems=new Map();
-function nativeCallback(callback,message,commit){
+const nativeBurst=new URLSearchParams(location.search).get('audit')==='native';
+const menuItems=new Map(nativeBurst?JSON.parse(localStorage.burstNativeRows??'[]'):[]);
+const nativeEvents=[],nativeDispatches=[];
+const persistFixtureRows=()=>{if(nativeBurst)localStorage.burstNativeRows=JSON.stringify([...menuItems]);};
+function observeNative(operation,id,error){
+ if(nativeBurst&&nativeEvents.length<512)nativeEvents.push({operation,id,error,at:Math.round(performance.now())});
+}
+if(nativeBurst){
+ let interactiveGoogle=0,permissionRequests=0;
+ chrome.runtime.getManifest=()=>({version:'0.3.32.6',oauth2:{client_id:'fixture-google-client'}});
+ chrome.identity.getRedirectURL=path=>'https://'+chrome.runtime.id+'.chromiumapp.org/'+(path??'cloudflare');
+ chrome.identity.getAuthToken=async ({interactive})=>{
+  if(interactive)interactiveGoogle++;
+  return 'fixture-google';
+ };
+ chrome.permissions.request=async()=>{permissionRequests++;return false;};
+ fixture.burstPrompts=()=>({google:interactiveGoogle,oauth:fixture.counts.oauth,permissions:permissionRequests});
+ fixture.inspectNative=()=>({rows:[...menuItems.values()],events:nativeEvents,dispatches:nativeDispatches});
+ fixture.invokeNative=(id,context,url)=>{
+  const row=menuItems.get(id);
+  if(!row?.visible||!row.enabled||!row.contexts.includes(context))throw Error('Fixture context is ineligible');
+  if(nativeDispatches.length<512)nativeDispatches.push({id,context,filename:new URL(url).pathname.slice(1),at:Math.round(performance.now())});
+  fixture.nativeClick({menuItemId:id,pageUrl:'https://example.com/fixture',
+   ...(context==='link'?{linkUrl:url}:{srcUrl:url,mediaType:context})},{id:1});
+ };
+}
+function nativeCallback(callback,message,commit,operation,id){
  fixture.counts.native++;
  const finish=()=>{
   const failure=fixture.failNative?'fixture denied':message;
-  if(!failure)commit();
+  if(!failure){commit();persistFixtureRows();}
+  observeNative(operation,id,failure);
   chrome.runtime.lastError=failure?{message:failure}:null;
   try{callback();}finally{chrome.runtime.lastError=null;}
  };
@@ -29,12 +55,15 @@ const missing=id=>'Cannot find menu item with id '+id;
 chrome.contextMenus.create=(properties,callback)=>{
  fixture.nativeEntries??=[];fixture.nativeEntries.push(properties);
  return nativeCallback(callback,menuItems.has(properties.id)?'Cannot create item with duplicate id '+properties.id:null,
-  ()=>menuItems.set(properties.id,properties));
+  ()=>menuItems.set(properties.id,properties),'create',properties.id);
 };
 chrome.contextMenus.update=(id,patch,callback)=>nativeCallback(callback,menuItems.has(id)?null:missing(id),
- ()=>menuItems.set(id,{...menuItems.get(id),...patch}));
-chrome.contextMenus.remove=(id,callback)=>nativeCallback(callback,menuItems.has(id)?null:missing(id),()=>menuItems.delete(id));
-chrome.contextMenus.removeAll=callback=>{menuItems.clear();callback();};
-window.fetch=async(url,options={})=>{const path=String(url);if(path==='https://dash.cloudflare.com/oauth2/token'){fixture.counts.token++;if(fixture.tokenOffline)throw TypeError('fixture token offline');return Response.json({access_token:'synthetic-access',refresh_token:'synthetic-refresh',expires_in:3600});}if(path.startsWith('https://api.cloudflare.com/client/v4/accounts?')){fixture.counts.identity++;if(fixture.offline)throw TypeError('fixture offline');return Response.json({success:true,result:[{id:'fixture-account',name:'Fixture account'}]});}if(path.startsWith('https://api.cloudflare.com')||path.includes('.workers.dev')){if(mode==='workflow'){fixture.counts.otherCloud++;return fetchOriginal('/fixture-'+(path.includes('.workers.dev')?'worker':'cloud')+'?path='+encodeURIComponent(path),options);}fixture.counts.otherCloud++;if(!['GET','HEAD'].includes(options.method??'GET'))fixture.counts.resourceWrites++;throw Error('FIXTURE_CLOUD_WORK_FORBIDDEN');}return fetchOriginal(url,options);};
+ ()=>menuItems.set(id,{...menuItems.get(id),...patch}),'update',id);
+chrome.contextMenus.remove=(id,callback)=>nativeCallback(callback,menuItems.has(id)?null:missing(id),()=>menuItems.delete(id),'remove',id);
+chrome.contextMenus.removeAll=callback=>{menuItems.clear();persistFixtureRows();observeNative('removeAll',null,null);callback();};
+window.fetch=async(url,options={})=>{const path=String(url);
+ if(nativeBurst&&/^https:\/\/(?:raw\.githubusercontent\.com|www\.googleapis\.com|api\.dropboxapi\.com|content\.dropboxapi\.com|graph\.microsoft\.com|login\.microsoftonline\.com|tenant\.sharepoint\.com)\//.test(path))
+  return fetchOriginal('/fixture-basic?path='+encodeURIComponent(path),options);
+ if(path==='https://dash.cloudflare.com/oauth2/token'){fixture.counts.token++;if(fixture.tokenOffline)throw TypeError('fixture token offline');return Response.json({access_token:'synthetic-access',refresh_token:'synthetic-refresh',expires_in:3600});}if(path.startsWith('https://api.cloudflare.com/client/v4/accounts?')){fixture.counts.identity++;if(fixture.offline)throw TypeError('fixture offline');return Response.json({success:true,result:[{id:'fixture-account',name:'Fixture account'}]});}if(path.startsWith('https://api.cloudflare.com')||path.includes('.workers.dev')){if(mode==='workflow'){fixture.counts.otherCloud++;return fetchOriginal('/fixture-'+(path.includes('.workers.dev')?'worker':'cloud')+'?path='+encodeURIComponent(path),options);}fixture.counts.otherCloud++;if(!['GET','HEAD'].includes(options.method??'GET'))fixture.counts.resourceWrites++;throw Error('FIXTURE_CLOUD_WORK_FORBIDDEN');}return fetchOriginal(url,options);};
 fixture.failNative=mode==='native-fail';fixture.holdNative=mode==='native-hold';fixture.holdLogin=mode==='cancel';fixture.offline=mode==='offline';fixture.tokenOffline=mode==='token-offline';fixture.nativeCallbacks=[];
 await import((window.bootCodeRoot??'')+'/extension/background.mjs');fixture.engine=globalThis.click2cloud;fixture.hostReady=true;
