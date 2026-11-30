@@ -196,7 +196,7 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
     } catch(e) {signal('persistence.restore',e?.code==='BACKUP_AUTH_REQUIRED'?'blocked':'failed',e?.code==='BACKUP_AUTH_REQUIRED'?'BACKUP_AUTH_REQUIRED':'MIGRATION_QUARANTINED',operationId);throw e;}
   }
   // All modes, preferences and replay record share one CURRENT transaction.
-  async function commitProduct({product,configs,expectedRevision,idempotencyKey,fingerprint,traceContext,destinationSelection}) {
+  async function commitProduct({product,configs,expectedRevision,idempotencyKey,fingerprint,traceContext,destinationSelection,cloudflareSetup}) {
     const normalized=productState(product);
     const normalizedConfigs={};
     for(const mode of Object.keys(modeModules))normalizedConfigs[mode]=validateModeConfig(mode,configs[mode]);
@@ -208,6 +208,16 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
       const previous=durable.product;
       for(const mode of Object.keys(modeModules))if(normalizedConfigs[mode].revision!==durable.configs[mode].revision)fail('REVISION_CONFLICT');
       if(previous.revision!==expectedRevision)fail('REVISION_CONFLICT');
+      if(cloudflareSetup){
+        const {accountId,idempotencyKey,sessionId,record}=cloudflareSetup;
+        const pointer=(await request(stores.state.get('setup:initialization:'+accountId)))?.value;
+        const id='setup:'+accountId+':'+idempotencyKey;
+        const prior=(await request(stores.state.get(id)))?.value;
+        if(pointer?.idempotencyKey!==idempotencyKey||!prior||prior.accountId!==accountId||
+           targetKey(prior.target)!==targetKey(record.target))fail('DESTINATIONS_CHANGED_DURING_SETUP');
+        if(prior.sessionId&&prior.sessionId!==sessionId)fail('AUTHORIZATION_REVOKED');
+        stores.state.put({id,value:{...record,sessionId}});
+      }
       const current=productState({...normalized,revision:expectedRevision+1});
       stores.state.put({id:'product',value:current});rememberRows(stores,durable.map,['product',...Object.keys(modeModules).map(m=>'mode:'+m)]);
       for(const [mode,config] of Object.entries(normalizedConfigs)) {
@@ -388,6 +398,32 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
       }
       return job;
     }),
+    admitCloudflareSave:job=>commitBoundary(async s=>{
+      const saved=await loadState(s);boundary(s,saved);
+      const key='cloudflare-save:'+job.operationId;
+      const active=(await request(s.state.get('cloudflare-save-active')))?.value??[];
+      if(active.length>=32)fail('RESOURCE_BUSY');
+      if(await request(s.state.get(key)))fail('OPERATION_ID_REUSED');
+      s.state.add({id:key,value:{...job,stage:'preparing',attempt:0,at:clock()}});
+      s.state.put({id:'cloudflare-save-active',value:[...active,job.operationId]});
+    }),
+    readCloudflareSaves:()=>transact('readonly',async ({state})=>{
+      const active=(await request(state.get('cloudflare-save-active')))?.value??[];
+      return (await Promise.all(active.map(id=>request(state.get('cloudflare-save:'+id))))).filter(Boolean).map(row=>row.value);
+    }),
+    advanceCloudflareSave:(operationId,expected,patch)=>transact('readwrite',async ({state})=>{
+      const id='cloudflare-save:'+operationId,current=(await request(state.get(id)))?.value;
+      if(!current||!expected.includes(current.stage))return null;
+      if(patch){
+        const next={...current,...patch};
+        state.put({id,value:next});
+        return next;
+      }
+      const active=(await request(state.get('cloudflare-save-active')))?.value??[];
+      state.delete(id);
+      state.put({id:'cloudflare-save-active',value:active.filter(id=>id!==operationId)});
+      return current;
+    }),
     recordRemoteResult:async (value,{onVerified}={})=>{
       const {row,firstVerified}=await transact('readwrite',async s=>{
         if(typeof value.operationId!=='string'||!value.operationId)fail('OPERATION_INVALID');
@@ -519,6 +555,34 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
     setGalleryLoadingVisual:async input=>{const media=input.media?loadingMedia(input.media):null;return transact('readwrite',async s=>{const old=(await request(s.state.get('galleryLoadingVisual')))?.value??{revision:0,mode:'math'};const summary=loadingVisualSummary(old);if(input.expectedRevision!==summary.revision)throw error('REVISION_CONFLICT');const value={revision:summary.revision+1,mode:input.mode,...(!input.removeMedia&&old.media?{media:old.media}:{}),...(media?{media}:{})};if(value.mode==='media'&&!loadingVisualSummary(value).media)throw error('LOADING_MEDIA_REQUIRED');s.state.put({id:'galleryLoadingVisual',value});return loadingVisualSummary((await request(s.state.get('galleryLoadingVisual'))).value);});},
     readExplorerLocation:()=>transact('readonly',async s=>(await request(s.state.get('explorerLocation')))?.value??null),
     writeExplorerLocation:target=>transact('readwrite',async s=>{const value=normalizeTarget(target);s.state.put({id:'explorerLocation',value});return value;}),
+    admitCloudflareInitialization:input=>commitBoundary(async s=>{
+      const {accountId,target,idempotencyKey,sessionId,expectedRevision,expectedSetupId,recoverAssigned}=input;
+      const saved=await loadState(s);boundary(s,saved);
+      if(saved.product.revision!==expectedRevision)fail('REVISION_CONFLICT');
+      const pointerId='setup:initialization:'+accountId;
+      const pointer=(await request(s.state.get(pointerId)))?.value;
+      const oldId=pointer&&'setup:'+accountId+':'+pointer.idempotencyKey;
+      const prior=oldId&&(await request(s.state.get(oldId)))?.value;
+      if(expectedSetupId&&pointer?.idempotencyKey!==expectedSetupId)fail('DESTINATIONS_CHANGED_DURING_SETUP');
+      if(prior?.initialDefault&&!prior.result){
+        if(prior.accountId!==accountId||targetKey(prior.target)!==targetKey(target))fail('DESTINATIONS_CHANGED_DURING_SETUP');
+        s.state.put({id:oldId,value:{...prior,sessionId}});
+        return pointer;
+      }
+      if(prior&&!prior.result||saved.product.cloudflare.removed?.includes(accountId))fail('DESTINATIONS_CHANGED_DURING_SETUP');
+      const assigned=saved.product.defaultTarget&&targetKey(saved.product.defaultTarget)===targetKey(target)&&
+        saved.product.cloudflare.pending.includes(accountId);
+      const empty=!saved.product.defaultTarget&&!Object.values(saved.configs).some(config=>(config.destinations??config.scopes).length);
+      if(recoverAssigned?!assigned:!empty)fail('DESTINATIONS_CHANGED_DURING_SETUP');
+      const approvalId='setup:approval:'+accountId;
+      const approval=(await request(s.state.get(approvalId)))?.value;
+      if(recoverAssigned&&(approval?.accountId!==accountId||approval.approved!==true))fail('SETUP_APPROVAL_RECORD_MISSING');
+      if(approval?.accountId!==accountId||approval.approved!==true)
+        s.state.put({id:approvalId,value:{accountId,approved:true}});
+      s.state.put({id:'setup:'+accountId+':'+idempotencyKey,value:{accountId,target,sessionId,stage:'approved',initialDefault:true}});
+      s.state.put({id:pointerId,value:{idempotencyKey}});
+      return {idempotencyKey};
+    }),
     readSetupOperation:id=>transact('readonly',async s=>(await request(s.state.get('setup:'+id)))?.value??null),
     writeSetupOperation:(id,value)=>commitBoundary(async s=>{const saved=await loadState(s);boundary(s,saved);s.state.put({id:'setup:'+id,value});return value;}),
     read,inspect,evidence,readRecoveryCandidate,recoverProduct,getModeConfig,saveModeConfig,commitProduct,

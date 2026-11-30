@@ -7,6 +7,8 @@ import {configureBurst,createBurstPlan,createProviderBoundary,runBurst} from './
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 export async function createWorkflowFixture({runtimeRoot='.'}={}){
+ const packagedMetadata=await readFile(resolve(runtimeRoot,'src/build-info.mjs'),'utf8');
+ const backgroundAdmission=packagedMetadata.includes('0.3.32.7');
  const code=(await build({entryPoints:[resolve(runtimeRoot,'src/cloudflare/worker.mjs')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022',plugins:[{name:'source-network-fixture',setup(b){b.onResolve({filter:/public-egress\.mjs$/},()=>({path:fileURLToPath(new URL('./fixtures/public-egress.mjs',import.meta.url))}));}}]})).outputFiles[0].text;
  const originSource='https://raw.githubusercontent.com';
  const sources={
@@ -87,7 +89,7 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
   publicRedown=scenario==='public';capabilitiesUnavailable=scenario==='recovery';
   r2Inactive=scenario==='activation';loseProbeReply=scenario==='lost-probe';r2Unavailable=scenario==='r2-recovery';
   buckets=new Set(publicRedown?['redown','private-alternative']:scenario==='existing'?['redown']:[]);
-  holdDeployment=['x','skip','start','concurrent','cold-save'].includes(scenario)?new Promise(ok=>{releaseDeployment=ok;}):null;
+  holdDeployment=['x','skip','start','escape','concurrent','cold-save'].includes(scenario)?new Promise(ok=>{releaseDeployment=ok;}):null;
  }
  const json=(res,data,status=200)=>{res.writeHead(status,{'content-type':'application/json'});res.end(JSON.stringify(data));};
  async function handle(req,res){const u=new URL(req.url,'http://localhost');if(!u.pathname.startsWith('/fixture-'))return false;
@@ -197,15 +199,17 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
        ...(mediaType==='link'?{linkUrl:url}:{srcUrl:url,mediaType})},{id:1}),{id:row.id,url,mediaType:source.context});
     }
     assert.equal(uploads,0);
+    const initialization=async()=>{
+     await page.waitForFunction(()=>bootFixture.loginResponse);
+     return backgroundAdmission
+      ?waitFor(page,()=>bootFixture.notices.at(-1),'background initialization result',35000)
+      :page.evaluate(()=>bootFixture.loginResponse.data.initialization);
+    };
     await page.locator('#login').click();
     if(scenario==='public'){
-     await page.waitForFunction(()=>bootFixture.loginResponse);
-     const declined=await page.evaluate(async()=>({
-      initialization:bootFixture.loginResponse.data.initialization,
-      defaultTarget:(await click2cloud.current.read()).product.defaultTarget
-     }));
-     assert.equal(declined.initialization.code,'INITIAL_BUCKET_PUBLIC');
-     assert.equal(declined.defaultTarget,null);
+     const declined=await initialization();
+     assert.equal(declined.code,'INITIAL_BUCKET_PUBLIC');
+     assert.equal(await page.evaluate(()=>click2cloud.current.read().then(s=>s.product.defaultTarget)),null);
      assert.equal(creates,0);assert.equal(uploads,0);
      const chosen=await page.evaluate(async()=>{
       const s=await click2cloud.current.read();
@@ -218,8 +222,7 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
      });
      assert.equal(chosen.state,'completed',JSON.stringify(chosen));
     }else if(scenario==='activation'){
-     await page.waitForFunction(()=>bootFixture.loginResponse);
-     const declined=await page.evaluate(()=>bootFixture.loginResponse.data.initialization);
+     const declined=await initialization();
      assert.equal(declined.code,'R2_CONFIRMED_INACTIVE');
      assert.equal(creates,0);assert.equal(uploads,0);
      r2Inactive=false;
@@ -233,12 +236,16 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
       assert.equal(await page.evaluate(()=>click2cloud.current.read().then(s=>s.product.cloudflare.initialized.length)),0);
       assert.equal(probeRequests,0);
      }
-     if(scenario==='ready')await page.waitForFunction(()=>bootFixture.loginResponse?.data?.initialization?.state==='completed');
+     if(scenario==='ready')assert.equal((await initialization()).state,'completed');
      const action=playbackMode||burst||renameAudit?'Start Saving':{x:'Close',skip:'Skip',start:'Start Saving',ready:'Start Saving','cold-save':'Start Saving'}[scenario];
      if(action)await welcome.getByRole('button',{name:action,exact:true}).click();
+     if(scenario==='escape')await page.keyboard.press('Escape');
      if(scenario==='concurrent')await welcome.evaluate(dialog=>{const [close,skip,start]=dialog.querySelectorAll('button');close.click();skip.click();start.click();});
      if(holdDeployment){
-      assert.equal(await page.evaluate(()=>bootFixture.requests.filter(method=>method==='initializeCloudflare').length),0);
+      if(backgroundAdmission){
+       await page.waitForFunction(()=>bootFixture.requests.filter(method=>method==='initializeCloudflare').length===1);
+       assert.equal(await page.evaluate(()=>bootFixture.loginResponse?.data?.initialization?.code),'CLOUDFLARE_PREPARING');
+      }else assert.equal(await page.evaluate(()=>bootFixture.requests.filter(method=>method==='initializeCloudflare').length),0);
       if(scenario==='cold-save'){
        await nativeClick(await getNative(),'loading.mp4');
        assert.equal(remoteSaves,0);
@@ -248,7 +255,7 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
     }
     await page.waitForFunction(()=>bootFixture.loginResponse,{},{timeout:35000});
     if(['recovery','r2-recovery'].includes(scenario)){
-     const interrupted=await page.evaluate(()=>bootFixture.loginResponse.data.initialization);
+     const interrupted=await initialization();
      assert.equal(interrupted.stage,scenario==='recovery'?'worker-capability':'r2-readiness');
      assert.equal(probeRequests,0);if(scenario==='r2-recovery')assert.equal(creates,0);
      assert(await page.evaluate(()=>chrome.alarms.get('cloudflare-initialization')));
@@ -258,8 +265,8 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
      await waitFor(page,()=>click2cloud.current.read().then(s=>s.product.cloudflare.initialized.includes('fixture-account')),'recovered authorization');
      assert(!await page.evaluate(()=>bootFixture.requests.includes('initializeCloudflare')));
     }else if(!['public','activation'].includes(scenario)){
-     const response=await page.evaluate(()=>bootFixture.loginResponse);
-     assert.equal(response.data.initialization.state,'completed',JSON.stringify(response.data.initialization));
+     const prepared=await initialization();
+     assert.equal(prepared.state,'completed',JSON.stringify(prepared));
     }
     if(scenario==='ready'){
      await page.getByRole('button',{name:'Sign out',exact:true}).click();
@@ -387,7 +394,8 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
     },'one History entry and one badge increment');
     assert.equal(accounting.operationId,saved.operationId);
     assert.equal(subdomainCreates,scenario==='virgin-subdomain'?1:0);
-    const proof={scenario,status:'PASS',accounting,subdomainCreates,key:saved.receipt.key,bytes:readback.size,sha256:readback.sha256,operationId:saved.operationId,
+    const welcomeResumeCalls=await page.evaluate(()=>bootFixture.requests.filter(method=>method==='initializeCloudflare').length);
+    const proof={scenario,status:'PASS',accounting,subdomainCreates,welcomeResumeCalls,key:saved.receipt.key,bytes:readback.size,sha256:readback.sha256,operationId:saved.operationId,
      generation:spec.generation,bucketCreates:creates,workerDeployments:uploads,workerProbes:probeRequests,publications:remoteSaves};
     receipts.push(proof);
     if(scenario==='open')await page.screenshot({path:join(evidence,'welcome-to-true-remote.png')});

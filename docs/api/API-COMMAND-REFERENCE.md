@@ -304,7 +304,7 @@ await invoke('loginStatus', {});
 
 Starts the existing interactive Cloudflare OAuth flow. Pass verifyOnly to verify existing authority without the explicit login initialization path.
 
-Returns connection status and, after a normal connected login, a separate initialization outcome when attempted. The action requires host interaction and may prepare authorized Cloudflare resources.
+Returns the authorized connection and any durable setup admission, separately from verified readiness. Background execution prepares authorized Cloudflare resources. Inspect the returned setup operation or the destination readiness through the existing inspection methods. The action requires host interaction.
 
 **Access and status** · `auth` · registry effectful `true` · implemented.
 
@@ -348,15 +348,15 @@ await invoke('disconnect', {});
 
 ### initializeCloudflare
 
-<!-- method-contract {"name":"initializeCloudflare","scope":"provision","effectful":true,"status":"implemented","input":"b24aa9121c26fb408de859ebf78a8b012ff8a699fe16fe032c33c69c6ee42f01","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+<!-- method-contract {"name":"initializeCloudflare","scope":"provision","effectful":true,"status":"implemented","input":"b7d813389576da98b4cc77b2bfd83219f61ed78196159ddacf79710eea2b9a13","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
 
-Attempts authorized Cloudflare save initialization, optionally resuming the existing attempt. The setup owner reads saved configuration and retained approval before preparing any default.
+Attempts authorized Cloudflare save initialization. With an account ID, it resumes only that account’s retained pending default and joins the existing background preparation. The setup owner validates saved configuration, approval and the current session before preparing a default.
 
-Returns readiness, setup stage and native application evidence. Provisioning or a verification write can incur provider usage.
+Returns the setup outcome and stage. The explicit preparation path also reports native application evidence. Provisioning or a verification write can incur provider usage.
 
 **Access and status** · `provision` · registry effectful `true` · implemented.
 
-**Input** · `resume?` (boolean). A trailing `?` marks an optional field.
+**Input** · `resume?` (boolean), `accountId?` (string). A trailing `?` marks an optional field.
 
 ```js
 await invoke('initializeCloudflare', {"resume":true});

@@ -22,7 +22,8 @@ function observeNative(operation,id,error){
 }
 if(nativeBurst){
  let interactiveGoogle=0,permissionRequests=0;
- chrome.runtime.getManifest=()=>({version:'0.3.32.6',oauth2:{client_id:'fixture-google-client'}});
+ const runtimeBuild=(await import((window.bootCodeRoot??'')+'/src/build-info.mjs')).BUILD_INFO;
+ chrome.runtime.getManifest=()=>({version:runtimeBuild.extensionVersion,oauth2:{client_id:'fixture-google-client'}});
  chrome.identity.getRedirectURL=path=>'https://'+chrome.runtime.id+'.chromiumapp.org/'+(path??'cloudflare');
  chrome.identity.getAuthToken=async ({interactive})=>{
   if(interactive)interactiveGoogle++;

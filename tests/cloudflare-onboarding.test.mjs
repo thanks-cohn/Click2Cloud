@@ -6,7 +6,16 @@ import {createPermissions} from '../src/api/permissions.mjs';
 const t={provider:'cloudflare',connectionId:'cloudflare:a',accountId:'a',bucketName:'photos',prefix:'selected/'};
 function fixture({chosen=null,initialized=false,buckets=['redown','photos'],connected=true,failure=null}={}){
  let s={product:productState({defaultTarget:chosen,cloudflare:{initialized:initialized?['a']:[],pending:[],selectedAccountId:'a'}}),configs:{simple:{destinations:[]},nested:{destinations:[]},depth:{scopes:[]}}};const calls=[],reserved=new Set(),setupRecords=new Map();let ready=false;
- const current={readSetupOperation:async id=>setupRecords.get(id),writeSetupOperation:async(id,value)=>setupRecords.set(id,structuredClone(value)),read:async()=>structuredClone(s),commitProduct:async n=>{assert.equal(n.expectedRevision,s.product.revision);s={configs:n.configs,product:{...n.product,revision:s.product.revision+1}};},reserveOperation:async id=>{if(reserved.has(id))return false;reserved.add(id);return true;}};
+ const current={readSetupOperation:async id=>setupRecords.get(id),writeSetupOperation:async(id,value)=>setupRecords.set(id,structuredClone(value)),read:async()=>structuredClone(s),commitProduct:async n=>{assert.equal(n.expectedRevision,s.product.revision);s={configs:n.configs,product:{...n.product,revision:s.product.revision+1}};
+ if(n.cloudflareSetup){const {accountId,idempotencyKey,record}=n.cloudflareSetup;setupRecords.set(accountId+':'+idempotencyKey,record);}},reserveOperation:async id=>{if(reserved.has(id))return false;reserved.add(id);return true;}};
+ current.admitCloudflareInitialization=async({accountId,target,idempotencyKey,sessionId,expectedRevision,expectedSetupId})=>{
+  assert.equal(expectedRevision,s.product.revision);
+  const pointer='initialization:'+accountId,key=expectedSetupId??idempotencyKey,id=accountId+':'+key;
+  setupRecords.set('approval:'+accountId,{accountId,approved:true});
+  setupRecords.set(id,{accountId,target,stage:'approved',initialDefault:true,...setupRecords.get(id),sessionId});
+  setupRecords.set(pointer,{idempotencyKey:key});
+  return {idempotencyKey:key};
+ };
  const oauth={status:async()=>({state:connected?'CONNECTED':'DISCONNECTED',accounts:connected?[{id:'a',name:'A'}]:[]}),authority:async()=>{if(!connected)throw Object.assign(Error(),{code:'AUTH_REQUIRED'});return {sessionId:'s',accounts:[{id:'a'}],scopes:['workers-scripts.admin','workers-r2.read','workers-r2.write','workers-scripts.content_read','workers-scripts.edit'],scopeEvidence:'provider-returned'};},connect:async()=>{connected=true;calls.push('login');},request:async(_path,o={})=>{calls.push(o.method??'GET');if(o.method==='POST'){buckets.push('redown');return Response.json({success:true});}return failure?Response.json({success:false,errors:[{message:failure}]},{status:failure==='permission'?403:400}):Response.json({success:true,result:{buckets:buckets.map(name=>({name}))}});}};
  const transport={probe:async i=>{calls.push({target:i.target,probe:true});assert(await i.authorize());return {state:'verified',operationId:i.operationId,receipt:{key:i.target.prefix+'.click2cloud-readiness/readiness.txt'}};},status:async()=>({state:ready?'READY':'PREPARED'}),save:async i=>{calls.push({target:i.target,source:i.source});assert(await i.authorize());return {state:'verified',operationId:'verified',receipt:{key:i.target.prefix+i.source.filename}};}};
  const provisioner={prepare:async target=>{calls.push({prepare:target});},markVerified:async()=>{ready=true;}};const c=createCloudflareOnboarding({current,oauth,transport,provisioner,openShelf:async(provider)=>{calls.push(provider==='manage-destinations'?'manage':'shelf');},openActivation:async()=>{calls.push('activation');}});
@@ -89,24 +98,33 @@ function loginApi(f,{allowed=true,nativeFailure=false}={}){
  f.oauth.connect=async()=>{f.calls.push('login');return f.oauth.status();};
  return createEngineApi({current:f.current,engine:{compile:async()=>({}),apply:async()=>({state:nativeFailure?'blocked':'completed',code:nativeFailure?'NATIVE_ACK_ERROR':'OK'})},oauth:f.oauth,cloudflare:f.c,getInventory:async()=>({}),authorize:async r=>r.method!=='initializeCloudflare'||allowed,confirm:async()=>true});
 }
-test('explicit Login automatically authorizes and initializes redown; repeated login preserves exact targets and approval',async()=>{
+test('explicit Login admits approved redown before preparation and returning login retains the exact destination',async()=>{
  const f=fixture({buckets:[]}),api=loginApi(f),call=()=>api.invoke({version:'3+1.1',method:'loginBegin',params:{}},'gui');
- for(let i=0;i<3;i++){const r=await call();assert.equal(r.state,'completed');assert.equal(r.data.state,'CONNECTED');assert.equal(r.data.initialization.code,'CLOUDFLARE_READY');assert.equal(r.data.initialization.native.state,'completed');assert.equal(f.state.product.defaultTarget.bucketName,'redown');assert.equal(f.state.configs.simple.destinations.length,1);assert.equal((await f.current.readSetupOperation('approval:a')).approved,true);}
- assert.equal(f.calls.filter(x=>x==='POST').length,1);assert.equal(f.calls.filter(x=>x?.prepare).length,1);assert.equal(f.calls.filter(x=>x?.probe).length,1);
+ const r=await call();
+ assert.equal(r.state,'completed');assert.equal(r.data.state,'CONNECTED');
+ assert.equal(r.data.initialization.code,'CLOUDFLARE_PREPARING');
+ assert.equal(f.state.product.defaultTarget,null);assert.deepEqual(f.calls,['login']);
+ assert.equal((await f.current.readSetupOperation('approval:a')).approved,true);
+ const prepared=await api.resumeCloudflare('a',{expectedSetupId:r.data.initialization.operationId});
+ assert.equal(prepared.code,'CLOUDFLARE_READY');
+ assert.equal(f.state.product.defaultTarget.bucketName,'redown');
+ assert.equal(f.state.configs.simple.destinations.length,1);
+ for(let i=0;i<2;i++)assert.equal((await call()).data.initialization.code,'SAVED_DESTINATIONS_RETAINED');
+ for(const predicate of [x=>x==='POST',x=>x?.prepare,x=>x?.probe])assert.equal(f.calls.filter(predicate).length,1);
 });
 test('Login cannot silently acquire an agent provisioning grant; authentication remains connected',async()=>{
  const f=fixture({buckets:[]}),api=loginApi(f,{allowed:false}),r=await api.invoke({version:'3+1.1',method:'loginBegin',params:{}},'agent');assert.equal(r.state,'completed');assert.equal(r.data.state,'CONNECTED');assert.equal(r.data.initialization.code,'PERMISSION_DENIED');assert.equal(r.data.initialization.stage,'authorization');assert(!f.calls.includes('POST'));assert.equal(await f.current.readSetupOperation('approval:a'),undefined);
 });
 test('Login preserves a custom default; blocked native acknowledgement never claims saving ready',async()=>{
- const f=fixture({chosen:t,initialized:true}),api=loginApi(f,{nativeFailure:true}),r=await api.invoke({version:'3+1.1',method:'loginBegin',params:{}},'gui');assert.equal(r.state,'completed');assert.equal(r.data.state,'CONNECTED');assert.equal(r.data.initialization.code,'NATIVE_APPLY_INCOMPLETE');assert.deepEqual(f.state.product.defaultTarget,t);assert(!f.calls.includes('POST'));assert.equal(f.state.configs.simple.destinations.length,1);
+ const f=fixture({chosen:t,initialized:true}),api=loginApi(f,{nativeFailure:true}),r=await api.invoke({version:'3+1.1',method:'loginBegin',params:{}},'gui');assert.equal(r.state,'completed');assert.equal(r.data.state,'CONNECTED');assert.equal(r.data.initialization.code,'SAVED_DESTINATIONS_RETAINED');assert.notEqual((await api.reconcile()).state,'completed');assert.deepEqual(f.state.product.defaultTarget,t);assert(!f.calls.includes('POST'));assert.equal(f.state.configs.simple.destinations.length,1);
 });
 test('Login reports real R2 activation or permission failures while preserving auth and avoiding writes',async()=>{
- for(const failure of ['R2 is not enabled','permission']){const f=fixture({failure}),api=loginApi(f),r=await api.invoke({version:'3+1.1',method:'loginBegin',params:{}},'gui');assert.equal(r.state,'completed');assert.equal(r.data.state,'CONNECTED');assert.equal(r.data.initialization.state,'blocked');assert.notEqual(r.data.initialization.code,'CLOUDFLARE_READY');assert(!f.calls.includes('POST'));assert(!f.calls.some(x=>x?.prepare));}
+ for(const failure of ['R2 is not enabled','permission']){const f=fixture({failure}),api=loginApi(f),r=await api.invoke({version:'3+1.1',method:'loginBegin',params:{}},'gui');assert.equal(r.state,'completed');assert.equal(r.data.state,'CONNECTED');assert.equal(r.data.initialization.state,'pending');const result=await api.resumeCloudflare('a');assert.equal(result.state,'blocked');assert.notEqual(result.code,'CLOUDFLARE_READY');assert(!f.calls.includes('POST'));assert(!f.calls.some(x=>x?.prepare));}
 });
 
 test('new Worker route propagation retries read-only capability before exactly one readiness write',async()=>{
- const f=fixture({buckets:[]}),status=f.transport.status;let attempts=0;f.transport.status=async()=>++attempts<4?{state:'blocked',code:'RESPONSE_INVALID'}:status();const api=loginApi(f),r=await api.invoke({version:'3+1.1',method:'loginBegin',params:{}},'gui');assert.equal(r.data.initialization.state,'completed');assert(attempts>=4);assert.equal(f.calls.filter(x=>x?.probe).length,1);assert.equal(f.calls.filter(x=>x?.prepare).length,1);assert.equal(f.calls.filter(x=>x==='POST').length,1);
+ const f=fixture({buckets:[]}),status=f.transport.status;let attempts=0;f.transport.status=async()=>++attempts<4?{state:'blocked',code:'RESPONSE_INVALID'}:status();const api=loginApi(f),r=await api.invoke({version:'3+1.1',method:'loginBegin',params:{}},'gui');assert.equal(r.data.initialization.state,'pending');assert.equal((await api.resumeCloudflare('a')).state,'completed');assert(attempts>=4);assert.equal(f.calls.filter(x=>x?.probe).length,1);assert.equal(f.calls.filter(x=>x?.prepare).length,1);assert.equal(f.calls.filter(x=>x==='POST').length,1);
 });
 test('denied capability stops before readiness write rather than retrying or claiming a usable destination',async()=>{
- const f=fixture({buckets:[]});f.transport.status=async()=>({state:'blocked',code:'CAPABILITY_DENIED'});const r=await loginApi(f).invoke({version:'3+1.1',method:'loginBegin',params:{}},'gui');assert.equal(r.data.state,'CONNECTED');assert.equal(r.data.initialization.state,'blocked');assert.equal(r.data.initialization.code,'CAPABILITY_DENIED');assert.equal(r.data.initialization.stage,'worker-capability');assert(!f.calls.some(x=>x?.probe));assert.equal(f.state.product.defaultTarget.bucketName,'redown');assert.deepEqual(f.state.product.cloudflare.initialized,[]);
+ const f=fixture({buckets:[]});f.transport.status=async()=>({state:'blocked',code:'CAPABILITY_DENIED'});const api=loginApi(f),r=await api.invoke({version:'3+1.1',method:'loginBegin',params:{}},'gui');assert.equal(r.data.state,'CONNECTED');assert.equal(r.data.initialization.state,'pending');const result=await api.resumeCloudflare('a');assert.equal(result.state,'blocked');assert.equal(result.code,'CAPABILITY_DENIED');assert.equal(result.stage,'worker-capability');assert(!f.calls.some(x=>x?.probe));assert.equal(f.state.product.defaultTarget.bucketName,'redown');assert.deepEqual(f.state.product.cloudflare.initialized,[]);
 });

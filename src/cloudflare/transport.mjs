@@ -12,6 +12,8 @@ import {SCREENSHOT_PLAN_BYTES,screenshotBody,validateScreenshotIntent} from './s
 // Kept for callers reporting historical build identities. Compatibility is
 // decided by the authenticated protocol and capability response.
 const release0320WorkerDigest='c7V2KvPfvPzNTga8RlR_Tl8AUL7AVGsI1kvc1yDO210';
+// 9119f6a and 55df128 ship identical Worker modules with complete-206 validation.
+const provenCompleteSourceDigest='ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI';
 export const previousWorkerDigests=Object.freeze([release0320WorkerDigest,'Nyd2B_8P0CiVwmx9-r1H1k2vcwtywH0MeTMmNL1bCrM']);
 export function preparedDestination(plan,target){
  const d=remoteDestination(target);
@@ -36,7 +38,7 @@ function checkProbeProof(result,destination,operationId){
  return {state:'uncertain',code:'READINESS_PROOF_MISMATCH',operationId,destination};
 }
 
-export function createRemoteTransport({oauth,lookup,fetch:fetcher=globalThis.fetch,authorizeSource=async()=>true,verifyAuthority=async()=>true,clock=Date.now,record=async()=>{},pollIntervalMs=1000,expectedCodeDigest=null}){
+export function createRemoteTransport({oauth,lookup,fetch:fetcher=globalThis.fetch,authorizeSource=async()=>true,verifyAuthority=async()=>true,clock=Date.now,record=async()=>{},pollIntervalMs=1000,expectedCodeDigest=null,requireCompleteSource=false}){
  // Per-gesture capability evidence, never persisted or shared across clicks.
  // Fresh OAuth, plan, prefix and verifyAuthority checks still run before each use.
  const readyProofs=new WeakMap();
@@ -80,13 +82,15 @@ export function createRemoteTransport({oauth,lookup,fetch:fetcher=globalThis.fet
   if(path==='/capabilities'&&response.status===404){await response.body?.cancel().catch(()=>{});fail('WORKER_ENDPOINT_MISSING');}
   const value=await boundedJSON(response);if(!response.ok&&!['blocked','uncertain'].includes(value.state))fail('TRANSPORT_UNAVAILABLE');return value;
  }
- function checkCapabilities(c,features){
+ function checkCapabilities(c,features,{remoteSave=false}={}){
   if(features.state!=='completed')fail(features.code??'WORKER_NOT_READY');
   if((expectedCodeDigest||c.codeDigest||features.codeDigest)&&features.codeDigest!==c.codeDigest)fail('WORKER_BUILD_MISMATCH');
   if(!equal(features.destination,c.destination)||c.sourceBucket&&(features.sourceBucket!==c.sourceBucket||!features.sourceBound))
    fail('WORKER_BINDING_MISMATCH');
   if(features.protocol!==PROTOCOL||!features.storageBound||!features.durableClaims||!features.conditionalCreate)
    fail('WORKER_PROTOCOL_INCOMPATIBLE');
+  if(remoteSave&&requireCompleteSource&&features.sourceCompleteness!=='validated-range-v1'&&c.codeDigest!==provenCompleteSourceDigest)
+   fail('WORKER_SOURCE_INTEGRITY_UPGRADE_REQUIRED');
  }
  function pollDelay(ms,signal){
   return new Promise((resolve,reject)=>{
@@ -191,11 +195,11 @@ export function createRemoteTransport({oauth,lookup,fetch:fetcher=globalThis.fet
    catch{return {sessionId:null,authorizedTargets:[]};}
   },
   filePlanCurrent:plan=>plan?.state==='ready'&&!!plan.secret&&plan.protocol===PROTOCOL,
-  async status(target,{sourceBucket,onObservation}={}){
+  async status(target,{sourceBucket,onObservation,remoteSave=false}={}){
    try{
     const c=await cap(target,{sourceBucket}),features=await post(c,'/capabilities',{},undefined,onObservation);
     if(!c.codeDigest)fail('WORKER_BUILD_MISMATCH');
-    checkCapabilities(c,features);
+    checkCapabilities(c,features,{remoteSave});
     const plan=await lookup(target,sourceBucket);
     if(!await recheck(c,target,{live:false})||!plan||await planIdentity(plan)!==c.planIdentity)fail('AUTHORIZATION_REVOKED');
     const exact=plan.verifiedTargets?.[c.destination.prefix];
@@ -206,9 +210,9 @@ export function createRemoteTransport({oauth,lookup,fetch:fetcher=globalThis.fet
     return result;
    }catch(error){return {state:'blocked',code:/^[A-Z][A-Z0-9_]+$/.test(error.code??'')?error.code:'WORKER_UNAVAILABLE'};}
   },
-  async save({target,source,provenance,operationId=crypto.randomUUID(),signal,authorize=async()=>true,prepare,onBoundary,onObservation,onAccepted,dispatchPreparationMs,readinessMs}){
+  async save({target,source,provenance,operationId=crypto.randomUUID(),signal,authorize=async()=>true,prepare,beforeDispatch,onBoundary,onObservation,onAccepted,dispatchPreparationMs,readinessMs}){
    // A transfer can retain polling and network state while the remote Worker
-   // runs. Reject excess work immediately; there is no URL or promise queue.
+   // runs. Reject excess concurrent execution immediately.
    if(activeSaves.has(operationId)||activeSaves.size>=maxActiveSaves)return {state:'blocked',code:'RESOURCE_BUSY',operationId};
    const controller=new AbortController();
    signal=signal?AbortSignal.any([signal,controller.signal]):controller.signal;
@@ -249,6 +253,7 @@ export function createRemoteTransport({oauth,lookup,fetch:fetcher=globalThis.fet
      let readiness;
      try{readiness=await timed('readinessMs','worker.capability',()=>prepare(target,{authorize,signal,onObservation}));}
      catch(error){return blocked(signal.aborted?'SAVE_CANCELLED':screenshotCode(error,'WORKER_RECOVERY_FAILED'),signal.aborted?'cancelled':'blocked');}
+     if(signal.aborted)return blocked('SAVE_CANCELLED','cancelled');
      if(readiness.state!=='completed')return blocked(readiness.code,readiness.state,{
       ...(readiness.requiredAction?{requiredAction:readiness.requiredAction}:{}),stage:readiness.stage??'worker-readiness'
      });
@@ -258,15 +263,17 @@ export function createRemoteTransport({oauth,lookup,fetch:fetcher=globalThis.fet
     const saver=createRemoteSaver({authorize:()=>timed('intentAuthorizationMs','intent',async()=>await authorize()&&await authorizeSource(source)),
      getPreparedWorkerCapability:()=>timed('capabilityMs','worker.capability',async()=>{
       const c=await cap(target,{use:'save',operationId,source,provenance,live:false});
-      if(expectedCodeDigest&&c.codeDigest!==expectedCodeDigest){
+      if(requireCompleteSource||expectedCodeDigest&&c.codeDigest!==expectedCodeDigest){
        const read=await cap(target,{live:false});
        if(read.sessionId!==c.sessionId||read.planIdentity!==c.planIdentity)fail('AUTHORIZATION_REVOKED');
-       checkCapabilities(c,await post(read,'/capabilities',{},signal,onObservation));
+       checkCapabilities(c,await post(read,'/capabilities',{},signal,onObservation),{remoteSave:true});
       }
       return c;
      }),
      recheckAuthorization:(_i,c)=>timed('authorizationRecheckMs','auth.check',async()=>await recheck(c,target,{matchPlan:true,reportDenial:!dispatched})&&await authorize()),
      authenticatedRequest:(c,intent,o)=>timed('workerRequestMs','transfer.upload',async()=>{
+      o.signal?.throwIfAborted();
+      if(beforeDispatch)await beforeDispatch(c);
       o.signal?.throwIfAborted();
       dispatched=job.submitted=true;
       passiveObservation(onObservation,{stage:'transfer.submitted',outcome:'ok',code:'REMOTE_SUBMISSION_ATTEMPTED'});
