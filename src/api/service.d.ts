@@ -32,10 +32,16 @@ export type Change =
 export interface Identity {provider:string;connectionId:string;accountId:string}
 export interface ShortcutCommand {commandId:string;label:string;category:string;context:string;defaultChord:string|null;shortcutEligible:boolean;requires?:string;effects:string;parameterBindings?:Record<string,string>;kind?:'api'|'ui';method?:keyof Methods;permission?:Tool['scope']}
 export interface ManifestDraftAction {draftId:string;previewToken:string;expectedRevision:number;idempotencyKey:string}
+export type ConfigurationManifestKind='redown.screenshot-manifest'|'redown.shortcuts-manifest';
+export interface AccountMapping {provider:'cloudflare'|'google'|'onedrive'|'dropbox';fromAccountId:string;fromRootId?:string;accountId:string;rootId?:string}
 export interface HistoryPreferences {range:'all'|'daily'|'weekly';previews:'all'|'first'|'closed';timezone:string;expandScreenshotHostURL:boolean}
 export interface ExportObject {key:string;bucket:string;provider:string;size:number|null;contentType:string|null;etag:string|null;version:string|null;lastModified:string|null;missing:string[];redacted:string[]}
 export interface ExportUrl {url:string;domain:string;status:'verified-domain';provenance:'cloudflare-r2-active-custom-domain'|'cloudflare-r2-enabled-managed-domain'}
 export interface Methods {
+ exportConfigurationManifest:{kind:ConfigurationManifestKind};validateConfigurationManifest:{json:string};
+ previewConfigurationManifest:{json:string;policy?:'merge'|'replace';mapping?:AccountMapping[]};
+ applyConfigurationManifest:{draftId:string;previewToken:string;decision?:'yes'|'no';replaceConfirmed?:boolean};
+ discardConfigurationManifest:{draftId:string};
  exportMenuManifest:{};getMenuManifestDraft:{};previewMenuManifest:{json:string};discardMenuManifest:{draftId:string};
  inspectManifestBindings:{draftId:string;mapping?:Record<string,{accountId:string;connectionId:string}>;options?:{policy:'skip-identical'|'add-alongside'|'replace-selected';replaceIds?:string[];applyPreferences?:boolean}};
  commitMenuManifest:ManifestDraftAction&{partial:boolean};provisionMenuManifest:ManifestDraftAction;undoMenuManifest:{expectedRevision:number;idempotencyKey:string};
@@ -80,12 +86,17 @@ export interface MenuRow {presentationId?:string;provenance?:SelectionProvenance
 export interface MenuSpec {schemaVersion:1;generation:number;revision:number;rows:MenuRow[];omissions:unknown[];composition?:MenuComposition}
 export interface RestorePreview {available:boolean;reason?:string;current:ConfigurationHealth;previewToken?:string;product?:unknown;configs?:unknown;provenance?:'VALIDATED_COMPLETE_LOCAL_JOURNAL'|'USER_AUTHORIZED_EXTERNAL_CHECKSUM_VERIFIED'|'NEW_OWNER_CONFIRMED_CONFIGURATION';nativePartial?:{target:Target;label:string}[];outcome?:'REBUILT_WITH_OWNER_CONFIRMATION';unknown?:string[];requiresPreservation?:boolean;nativeSalvage?:'PARTIAL_PROJECTION_ONLY_NOT_RESTORABLE'}
 export interface Results {
+ exportConfigurationManifest:{manifest:{kind:ConfigurationManifestKind;schemaVersion:1;exportedProductVersion:string;screenshots:unknown;shortcuts?:unknown}};
+ validateConfigurationManifest:{kind:ConfigurationManifestKind;valid:true;ruleCount:number};
+ previewConfigurationManifest:{draftId:string;previewToken:string;policy:'merge'|'replace';revisions:[number,number];decisionRequired:boolean;missing:Target[];creationPlan:unknown[];registration:unknown[];results:unknown[];rules:unknown[]};
+ applyConfigurationManifest:{applied:true;policy:'merge'|'replace';decision:'yes'|'no'|null;revisions:[number,number];changed:boolean;creations:unknown[];routes:unknown[];registration:unknown[];replayed?:true};
+ discardConfigurationManifest:{discarded:true};
  getHistoryPreferences:HistoryPreferences;setHistoryPreferences:HistoryPreferences;recoverCloudflareDestination:CloudflareSetupResult;
  listDirectoryObjects:{entries:ExportObject[];nextCursor:string|null};
  getPublicUrls:{domains:string[];managedDomain:string|null;managedPublicAccess:'enabled'|'disabled'|'unknown';domainCheckComplete:boolean;domainCheckCode?:string;checkedAt:string;file?:{objectId:string;bucket:string;key:string;relativePath:string;urlCount:number;urls:ExportUrl[]}};
  enableBucketPublicAccess:Results['getPublicUrls'];
  getExportObjectMetadata:ExportObject&{customMetadata:Record<string,string>|null;httpMetadata:Record<string,string>|null;tags:string[];availability:'observed'|'unobserved';tagBudget?:{used:number;limit:number;remaining:number;reserved:number;fits:boolean}};
- listCommands:{commands:ShortcutCommand[]};getShortcutBindings:{bindings:Record<string,string|null>};setShortcutBinding:Results['getShortcutBindings'];resetShortcutBindings:Results['getShortcutBindings'];
+ listCommands:{commands:ShortcutCommand[]};getShortcutBindings:{bindings:Record<string,string|null>;inactive:Record<string,{requested:string|null;reason:string}>;revision:number;requestedChrome:Record<string,string|null>};setShortcutBinding:{bindings:Record<string,string|null>};resetShortcutBindings:Results['setShortcutBinding'];
  getGalleryLoadingVisual:GalleryLoadingVisual;setGalleryLoadingVisual:GalleryLoadingVisual;
  requestRestorePreview:RestorePreview;restoreRightClickMenu:{configuration:unknown;native:{state:string;code?:string};preservation?:{state:'VERIFIED';checksum:string;filename:string;evidenceClass:'external-filesystem-readback'};requiresReconnect:true;outcome?:'REBUILT_WITH_OWNER_CONFIRMATION';originalStateRestored?:false;remoteSave?:'NOT_VERIFIED'};
  describeCapabilities:ReliabilityDescription|{version:Version;build:unknown;tools:Tool[];publicEndpoint:false};

@@ -357,7 +357,8 @@ export function createCoordinator({
         preview: undefined,
         retryable: expiresAt!==undefined,
         retryExpiresAt: expiresAt,
-        ...(capture?{captureNoPublication:state==='FAILED'&&!job.committing}:{}),
+        ...(capture?{captureNoPublication:state==='FAILED'&&!job.committing,
+          captureFolderUnavailable:state==='FAILED'&&!job.committing&&e.folderUnavailable===true}:{}),
         ...error,
         ...(warnings.has(id)
           ? { diagnosticsWarning: "DIAGNOSTICS_STORAGE_UNAVAILABLE" }
@@ -384,7 +385,7 @@ export function createCoordinator({
           "Use an 8–100 character request ID containing letters, numbers, underscores or hyphens.",
         );
     const identity = JSON.stringify(options.capture ? [input.provider, options.capture.identity,
-      options.capture.mode,options.capture.digest,input.hostUrl||'',options.capture.source.filename] : [
+      options.capture.mode,options.capture.digest,options.capture.source.filename] : [
         input.provider,
         input.sourceUrl,
         input.hostUrl || "",

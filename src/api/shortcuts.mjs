@@ -51,45 +51,84 @@ export function eventChord(event) {
 export function defaultBindings(commands) {
   return Object.fromEntries(commands.map(item => [item.commandId, item.defaultChord]));
 }
-export function resolveBindings(commands, record) {
-  const defaults = defaultBindings(commands);
-  if (record?.version !== 1 || !record.overrides || typeof record.overrides !== 'object' || Array.isArray(record.overrides)) return defaults;
-  const result = {...defaults};
-  for (const id of Object.keys(defaults)) {
-    if (!Object.hasOwn(record.overrides, id)) continue;
-    const value = record.overrides[id], chord = normalizeChord(value);
-    if (chord || value === null) result[id] = chord;
+export function shortcutConflict(left, right) {
+  if (left.context && right.context && left.context!==right.context) return false;
+  if (left.context==='website' && left.website?.value && right.website?.value) {
+    const a=left.website,b=right.website;
+    if(a.value!==b.value&&!(a.kind==='domain'&&b.value.endsWith('.'+a.value))&&
+      !(b.kind==='domain'&&a.value.endsWith('.'+b.value)))return false;
   }
-  const used = Object.values(result).filter(Boolean);
-  return new Set(used).size === used.length ? result : defaults;
+  return !(left.action==='screenshot'&&right.action==='screenshot'&&left.trigger===right.trigger&&left.source===right.source);
 }
+export function shortcutRecord(record) {
+  if (![1,2].includes(record?.version) || !record.overrides || typeof record.overrides!=='object'||Array.isArray(record.overrides))
+    return {version:2,revision:0,overrides:{},requestedChrome:{},dormantLocal:{}};
+  return {version:2,revision:record.version===2&&Number.isSafeInteger(record.revision)?record.revision:0,
+    overrides:{...record.overrides},requestedChrome:{...record.requestedChrome},dormantLocal:{...record.dormantLocal}};
+}
+export function resolveShortcutState(commands, source) {
+  const {overrides,requestedChrome,revision,dormantLocal}=shortcutRecord(source);
+  const bindings=defaultBindings(commands), inactive={};
+  const occupied=[];
+  const ordered=[...commands.filter(item=>!Object.hasOwn(overrides,item.commandId)),
+    ...commands.filter(item=>Object.hasOwn(overrides,item.commandId))];
+  for (const item of ordered) {
+    const {commandId}=item;
+    const requested=Object.hasOwn(overrides,commandId)?overrides[commandId]:item.defaultChord;
+    const chord=normalizeChord(requested);
+    const conflict=chord&&occupied.find(prior=>prior.chord===chord&&shortcutConflict(item,prior));
+    if (requested!==null&&(!chord||conflict)) {
+      inactive[commandId]={requested,reason:conflict?'SHORTCUT_COLLISION':'SHORTCUT_INVALID_OR_RESERVED',
+        ...(conflict?{conflict:conflict.commandId}:{})};
+      const fallback=item.defaultChord;
+      bindings[commandId]=fallback&&!occupied.some(prior=>prior.chord===fallback&&shortcutConflict(item,prior))?fallback:null;
+    } else bindings[commandId]=chord;
+    if(bindings[commandId])occupied.push({...item,chord:bindings[commandId]});
+  }
+  for (const [id,requested] of Object.entries(overrides))
+    if(!Object.hasOwn(bindings,id))inactive[id]={requested,reason:'SHORTCUT_COMMAND_UNKNOWN'};
+  for(const [id,binding] of Object.entries(dormantLocal))inactive[id]={requested:binding.requested,reason:
+    commands.some(item=>item.commandId===id)?'SHORTCUT_INACTIVE':'SHORTCUT_COMMAND_UNKNOWN'};
+  return {bindings,inactive,revision,requestedChrome};
+}
+export const resolveBindings=(commands,record)=>resolveShortcutState(commands,record).bindings;
 
 export function createShortcutStore(storage, commands) {
   let tail = Promise.resolve();
   const defaults = defaultBindings(commands);
-  const read = async () => resolveBindings(commands, (await storage.get(shortcutStorageKey))[shortcutStorageKey]);
-  function update(transform) {
-    const next = tail.then(async () => {
-      const bindings = transform(await read());
-      const overrides = Object.fromEntries(Object.entries(bindings).filter(([id, chord]) => defaults[id] !== chord));
-      await storage.set({[shortcutStorageKey]: {version: 1, overrides}});
-      return bindings;
-    });
+  const readRecord=async()=>shortcutRecord((await storage.get(shortcutStorageKey))[shortcutStorageKey]);
+  const details=async()=>resolveShortcutState(commands,await readRecord());
+  const read=async()=> (await details()).bindings;
+  function transact(work) {
+    const next = tail.then(work);
     tail = next.catch(() => {});
     return next;
   }
   function reject(code) { throw Object.assign(Error(code), {code}); }
   return Object.freeze({
-    read,
+    read, readRecord, details, transact,
+    commands,
     set(commandId, value) {
-      return update(bindings => {
+      return transact(async () => {
+        const state=await readRecord(), {bindings}=resolveShortcutState(commands,state);
         if (!Object.hasOwn(defaults, commandId)) reject('SHORTCUT_COMMAND_UNKNOWN');
         const chord = normalizeChord(value);
         if (value !== null && !chord) reject('SHORTCUT_INVALID_OR_RESERVED');
-        if (chord && Object.entries(bindings).some(([id, bound]) => id !== commandId && bound === chord)) reject('SHORTCUT_COLLISION');
-        return {...bindings, [commandId]: chord};
+        const selected=commands.find(item=>item.commandId===commandId);
+        if (chord && commands.some(item=>item.commandId!==commandId&&bindings[item.commandId]===chord&&shortcutConflict(selected,item)))
+          reject('SHORTCUT_COLLISION');
+        const overrides={...state.overrides},dormantLocal={...state.dormantLocal};
+        delete dormantLocal[commandId];
+        if(defaults[commandId]===chord)delete overrides[commandId];
+        else overrides[commandId]=chord;
+        await storage.set({[shortcutStorageKey]:{...state,revision:state.revision+1,overrides,dormantLocal}});
+        return {...bindings,[commandId]:chord};
       });
     },
-    reset: () => update(() => defaults)
+    reset: () => transact(async()=>{
+      const state=await readRecord();
+      await storage.set({[shortcutStorageKey]:{...state,revision:state.revision+1,overrides:{},dormantLocal:{}}});
+      return defaults;
+    })
   });
 }

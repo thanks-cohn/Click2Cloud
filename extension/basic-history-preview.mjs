@@ -1,12 +1,19 @@
 import {decodePreview, livePreviewLimit, previewError, previewMime, retainedPreviewLimit} from '../src/basic/lib/preview.mjs';
 
 export function basicImageMime(record) {
-  if (!['google','onedrive','dropbox'].includes(record.provider) || record.sourceApi !== `basic:${record.provider}` ||
+  if (!['google','onedrive','dropbox'].includes(record.provider) ||
+      (record.sourceApi !== `basic:${record.provider}` && record.kind!=='screenshot') ||
       record.status !== 'verified' || !record.sourceRecordId || !record.providerObjectId) return null;
   return previewMime(record.mime,record.filename);
 }
 
 export async function authorizeDropboxHistoryPreview(record,runtime=chrome.runtime){
+  if(record.kind==='screenshot'){
+    const out=await runtime.sendMessage({channel:'screenshot',method:'history-preview-consent',
+      params:{operationId:record.sourceRecordId,outputId:record.deliveryId}});
+    if(out?.state!=='completed')throw previewError(out?.code??'PREVIEW_PROVIDER_UNAVAILABLE');
+    return;
+  }
   const out=await runtime.sendMessage({channel:'redown-basic-v1',api:1,op:'auth.reconnect',
     input:{provider:'dropbox',previewId:record.sourceRecordId}});
   if(out?.ok!==true)throw previewError(out?.error?.code??'PREVIEW_PROVIDER_UNAVAILABLE');
@@ -19,7 +26,13 @@ export async function loadBasicHistoryImage(record, signal, runtime = chrome.run
   const accountId = record.destination?.account ?? null;
   signal.throwIfAborted();
   const requestId = crypto.randomUUID();
-  const send = (op,input) => runtime.sendMessage({channel:'redown-basic-v1',api:1,op,input});
+  const send = (op,input) => {
+    if(record.kind!=='screenshot')return runtime.sendMessage({channel:'redown-basic-v1',api:1,op,input});
+    const method=op==='history.cancelImagePreview'?'history-preview-cancel':'history-preview';
+    return runtime.sendMessage({channel:'screenshot',method,
+      params:{operationId:id,outputId:record.deliveryId,requestId}}).then(out=>
+      ({ok:out?.state==='completed',value:out?.data,error:{code:out?.code}}));
+  };
   let live = false, timeout;
   const deadline = new Promise((_,reject) => {
     timeout = setTimeout(() => {
@@ -42,6 +55,13 @@ export async function loadBasicHistoryImage(record, signal, runtime = chrome.run
     return response.value;
   }
   try {
+    if(record.kind==='screenshot'){
+      live=true;
+      const result=await read('history.readImagePreview',{requestId});
+      if(result?.mime!==mime)throw previewError('IMAGE_BYTES_INVALID');
+      const bytes=decodePreview(result.preview,mime,livePreviewLimit);
+      return {blob:new Blob([bytes],{type:mime}),label:'Live image from the provider'};
+    }
     const attempt = await read('history.get',{id});
     if (attempt?.id !== id || attempt.provider !== provider || attempt.objectId !== objectId ||
         attempt.state !== 'SAVED' || attempt.confirmed !== true ||

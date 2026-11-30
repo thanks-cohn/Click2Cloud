@@ -15,7 +15,7 @@ export function screenshotAggregate(outputs){
  return outputs.every(item=>item.state==='blocked')?'blocked':'failed';
 }
 
-export function createScreenshotCapture({chrome,rules,uploader,retryCache,record,read,notify=()=>{},progress=()=>{},transient=()=>{}}){
+export function createScreenshotCapture({chrome,rules,uploader,basic,retryCache,record,read,notify=()=>{},progress=()=>{},transient=()=>{}}){
  const active=new Set();
  let lastFeedbackCode,lastFeedbackAt=0;
  function trace(job,stage,outcome,details={}){
@@ -33,37 +33,52 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
  }
  async function deliver(job,image,{retry=false,sessionId,readOnly=false}={}){
   const {plan,captured}=job;
-  job.method=directScreenshotMethod;
+  const hasBasic=plan.outputs.some(output=>output.target.provider!=='cloudflare');
+  job.method=hasBasic?'provider-screenshot-publication':directScreenshotMethod;
   const indexes=plan.outputs.flatMap((_,index)=>{
    const output=job.outputs[index];
    return output.state==='confirmed'||!readOnly&&output.recoverable===false?[]:[index];
   });
   if(!indexes.length)return;
-  const attempt={startedAt:now(),requestedBytes:image?.size??0,method:directScreenshotMethod,
+  const attempt={startedAt:now(),requestedBytes:image?.size??0,method:job.method,
    outputIds:indexes.map(index=>plan.outputs[index].outputId),state:'started'};
   job.attempts.push(attempt);
   const attemptNumber=job.attempts.length;
   await checkpoint(job);
-  let authorityError;
-  try{
-   const latest=await uploader.authority();
-   if(!latest?.sessionId||latest.sessionId!==sessionId)throw screenshotError('AUTH_SESSION_CHANGED');
-  }catch(error){authorityError=error;}
-  let next=0;
-  async function uploadNext(){
-   while(next<indexes.length){
-    const index=indexes[next++],output=plan.outputs[index];
+  const cloudflare=indexes.filter(index=>plan.outputs[index].target.provider==='cloudflare');
+  const basicIndexes=indexes.filter(index=>plan.outputs[index].target.provider!=='cloudflare');
+  const authority=cloudflare.length?Promise.resolve().then(()=>uploader.authority()).then(latest=>
+   latest?.sessionId&&(!sessionId||latest.sessionId===sessionId)?{sessionId:latest.sessionId}:{code:'AUTH_SESSION_CHANGED'},
+  error=>({code:observedCode(error,'AUTH_REQUIRED')})):null;
+  const fallbackIndexes=new Set();
+  async function uploadNext(queue,lateFallback=false){
+   while(queue.length){
+    const index=queue.shift(),output=job.plan.outputs[index],isBasic=output.target.provider!=='cloudflare';
     const observe=(stage,outcome,details)=>{
      trace(job,stage,outcome,{outputId:output.outputId,attempt:attemptNumber,...details});
     };
     let result;
     try{
-     result=authorityError
-      ?{outputId:output.outputId,state:'blocked',code:observedCode(authorityError,'AUTH_REQUIRED'),recoverable:!!image,method:directScreenshotMethod}
-      :await uploader.deliver({output,captureId:plan.captureId,image,byteLength:captured.bytes,
-        imageDigest:captured.sha256,retry,sessionId,trace:observe});
+     if(isBasic){
+      const retained=await basic.readCapturedAttempt(output);
+      const row=image&&(!retained||retained.captureNoPublication===true)&&!readOnly?
+       await basic.publishCapture({output,image,digest:captured.sha256,hostUrl:plan.context.url,retry:retry||lateFallback}):retained;
+      if(image&&row?.captureFolderUnavailable&&output.resolved?.folder&&!readOnly)fallbackIndexes.add(index);
+      result=row?.state==='SAVED'&&row.confirmed===true?
+       {outputId:output.outputId,state:'confirmed',objectId:row.objectId,key:row.filename,
+        destination:row.destination,bytes:row.bytes,checksum:captured.sha256,verification:'basic-provider-content-confirmed'}:
+       {outputId:output.outputId,state:row?.state==='FAILED'?'failed':'unknown',
+        code:row?.code??(image?'BASIC_PUBLICATION_UNCONFIRMED':'SCREENSHOT_ORIGINAL_UNAVAILABLE'),
+        recoverable:!!image&&(!row||row.captureNoPublication===true)};
+     }else{
+      const credentials=await authority;
+      result=credentials.code?
+       {outputId:output.outputId,state:'blocked',code:credentials.code,recoverable:!!image,method:directScreenshotMethod}:
+       await uploader.deliver({output,captureId:plan.captureId,image,byteLength:captured.bytes,
+        imageDigest:captured.sha256,retry,sessionId:credentials.sessionId,trace:observe});
+     }
     }catch(error){
-     const code=observedCode(error,'SCREENSHOT_R2_UPLOAD_FAILED'),{httpStatus,providerCodes}=error?.diagnostic??{};
+     const code=observedCode(error,isBasic?'SCREENSHOT_BASIC_UPLOAD_FAILED':'SCREENSHOT_R2_UPLOAD_FAILED'),{httpStatus,providerCodes}=error?.diagnostic??{};
      result={outputId:output.outputId,state:'pending',code,httpStatus,providerCodes,recoverable:!!image,method:directScreenshotMethod};
     }
     if(!readOnly||result.state==='confirmed')job.outputs[index]={comparison:'not_checked',...result,at:now()};
@@ -76,8 +91,28 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
     if(previous!==job.state)await checkpoint(job);
    }
   }
-  await Promise.all(Array.from({length:Math.min(3,indexes.length)},uploadNext));
-  attempt.state=image?'direct-r2-completed':'readback-only';
+  await Promise.all([...Array.from({length:Math.min(2,basicIndexes.length)},()=>uploadNext(basicIndexes)),
+   ...Array.from({length:Math.min(3,cloudflare.length)},()=>uploadNext(cloudflare))]);
+  if(fallbackIndexes.size){
+   job.plan={...job.plan,outputs:[...job.plan.outputs]};
+   for(const index of [...fallbackIndexes].sort((left,right)=>right-left)){
+    const outputs=job.plan.outputs,output=outputs[index];
+    const sameRoot=plan.dedup?outputs.findIndex((other,position)=>position!==index&&other.target.provider===output.target.provider&&
+     other.target.accountId===output.target.accountId&&other.target.rootId===output.target.rootId&&!other.resolved?.folder):-1;
+    if(sameRoot>=0){
+     outputs[sameRoot]={...outputs[sameRoot],ruleIds:[...new Set([...outputs[sameRoot].ruleIds,...output.ruleIds])]};
+     outputs.splice(index,1);
+     job.outputs.splice(index,1);
+     (job.coalescedOutputs??=[]).push(output.outputId);
+    }else{
+     outputs[index]={...output,resolved:{...output.resolved,folder:null,fallback:true}};
+     await checkpoint(job);
+     await uploadNext([index],true);
+    }
+   }
+   job.state=screenshotAggregate(job.outputs);
+  }
+  attempt.state=image?(hasBasic?'delivery-completed':'direct-r2-completed'):'readback-only';
   attempt.finishedAt=now();
   if(job.state==='confirmed')await retryCache.remove(plan.operationId).catch(()=>{});
  }
@@ -100,27 +135,33 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
   active.add(ids.operationId);
   let source;
   try{
-   // Resolve the gesture's tab immediately so a slow auth refresh cannot
-   // capture a later tab. Native capture waits for authorization, and we try
-   // to record pending first. Denied admission leaves no History row.
-   const [authority,tabObservation]=await Promise.allSettled([
-    Promise.resolve().then(()=>uploader.authority()),openVisibleTabSource(chrome,tab,{trace:observe})
-   ]);
-   if(tabObservation.status==='fulfilled')source=tabObservation.value;
-   const sessionId=authority.value?.sessionId;
-   if(!sessionId)return admissionFailure(observedCode(authority.reason,'AUTH_REQUIRED'),source?.context.windowId??tab?.windowId);
-   await checkpoint(job);
+   let sessionId;
+   const authorizeR2=async()=>{
+    try{({sessionId}=await uploader.authority());}
+    catch(error){return observedCode(error,'AUTH_REQUIRED');}
+    return sessionId?null:'AUTH_REQUIRED';
+   };
+   if(!basic){
+    const denied=await authorizeR2();
+    if(denied)return admissionFailure(denied,tab?.windowId);
+   }
    try{
-    if(!source)throw tabObservation.reason;
+    source=await openVisibleTabSource(chrome,tab,{trace:observe});
     job.plan.context=source.context;
     if(expectedContext&&['tabId','windowId','url','documentId'].some(key=>source.context[key]!==expectedContext[key]))
      throw Object.assign(screenshotError('SCREENSHOT_PAGE_CHANGED'),{stage:'tab-observation'});
     const config=oneOff?{dedup:true}:await rules.change('initialize-default');
-    const plan=capturePlan({ids,config,context:source.context,oneOff:oneOff?screenshotTarget(oneOff):null,startedAt});
+    const plan=capturePlan({ids,config,context:source.context,oneOff:oneOff?screenshotTarget(oneOff):null,startedAt,
+     resolveBasic:basic?.resolveCaptureTarget});
     observe('RULES_MATCHED',plan?'ok':'no-match',{count:plan?.matchedRuleIds.length??0});
+    if(!sessionId&&(!plan?config.rules.length===0:plan.outputs.every(output=>output.target.provider==='cloudflare'))){
+     const denied=await authorizeR2();
+     if(denied)return admissionFailure(denied,source.context.windowId);
+    }
     if(!plan)throw Object.assign(screenshotError('SCREENSHOT_NO_MATCHING_RULES'),{stage:'rule-matching'});
     job.plan=plan;
     job.outputs=plan.outputs.map(({outputId})=>({outputId,state:'pending',comparison:'not_checked'}));
+    await checkpoint(job);
     const image=await source.capture();
     source.close();
     if(image.size<8||image.size>SCREENSHOT_BYTES)
@@ -148,8 +189,6 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
   if(active.size>=maxActiveScreenshots)throw screenshotError('SCREENSHOT_BUSY');
   active.add(operationId);
   try{
-   const {sessionId}=await uploader.authority();
-   if(!sessionId)throw screenshotError('AUTH_REQUIRED');
    const job=await read(operationId);
    if(!job?.captured||job.state==='confirmed'||job.outputs.every(output=>output.state==='confirmed'||!readOnly&&output.recoverable===false))
     throw screenshotError('SCREENSHOT_RETRY_UNAVAILABLE');
@@ -161,7 +200,7 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
    if(!readOnly)try{image=await retryCache.read(operationId);}catch{}
    if(image&&(image.size!==job.captured.bytes||await screenshotDigest(await image.arrayBuffer())!==job.captured.sha256))image=null;
    if(!image&&!readOnly)job.originalUnavailable=true;
-   await deliver(job,image,{retry:true,sessionId,readOnly});
+   await deliver(job,image,{retry:true,readOnly});
    return await finish(job);
   }finally{active.delete(operationId);}
  }

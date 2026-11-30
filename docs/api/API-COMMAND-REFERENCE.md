@@ -111,14 +111,14 @@ Run the fixture harness repeatedly without production credentials using `npm run
 
 ## Method index
 
-The source snapshot contains **78 callable methods** under API version **3+1.1**. The schema fingerprints below come from the canonical registry. The exact registry and examples are checked by `npm run check:api-docs`.
+The source snapshot contains **83 callable methods** under API version **3+1.1**. The schema fingerprints below come from the canonical registry. The exact registry and examples are checked by `npm run check:api-docs`.
 
 | Scope | Methods |
 | --- | --- |
 | auth | 3 |
-| configure | 17 |
+| configure | 20 |
 | execute | 5 |
-| inspect | 42 |
+| inspect | 44 |
 | provision | 6 |
 | restore | 5 |
 
@@ -1402,6 +1402,76 @@ Returns health, paginated traces or a support report. Its evidence is bounded an
 
 ```js
 await invoke('getEngineHealth', {"view":"health"});
+```
+
+### exportConfigurationManifest
+
+<!-- method-contract {"name":"exportConfigurationManifest","scope":"inspect","effectful":false,"status":"implemented","input":"7d556486d200b172a754ab87d53885067e50f0826be8062e751737036228be3d","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+
+Read current desired configuration as a versioned local manifest. The complete kind includes all screenshot rules and requested and effective browser assignments. The response contains no credentials or provider grants.
+
+**Access and status** · `inspect` · registry effectful `false` · implemented.
+
+**Input** · `kind`.
+
+```js
+await invoke('exportConfigurationManifest', {"kind":"redown.screenshot-manifest"});
+```
+
+### validateConfigurationManifest
+
+<!-- method-contract {"name":"validateConfigurationManifest","scope":"inspect","effectful":false,"status":"implemented","input":"6e8919ba2f9500523340d789aac018f27ad21de047469c4955f3a5af62b64c79","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+
+Parse the input under the shared byte and entry limits. Check both kinds and their shared screenshot section through the existing configuration validators. Return the canonical kind and rule count without staging a draft.
+
+**Access and status** · `inspect` · registry effectful `false` · implemented.
+
+**Input** · `json`.
+
+```js
+await invoke('validateConfigurationManifest', {"json":"{\"kind\":\"redown.screenshot-manifest\",\"schemaVersion\":1,\"exportedProductVersion\":\"0.3.32.8\",\"screenshots\":{\"schemaVersion\":1,\"revision\":0,\"dedup\":true,\"defaultHandled\":false,\"rules\":[]}}"});
+```
+
+### previewConfigurationManifest
+
+<!-- method-contract {"name":"previewConfigurationManifest","scope":"configure","effectful":true,"status":"implemented","input":"115a46d8213db86b5f1991de62e31c211b1308e44a639613475b8c4134222c54","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+
+Stage a revision- and actor-bound preview with exact account mappings. Probe referenced destinations read-only and separate unavailable outputs from healthy routes. Return a reviewed creation plan only for confirmed absent Cloudflare resources that can be recreated.
+
+**Access and status** · `configure` · registry effectful `true` · implemented.
+
+**Input** · `json`, `policy?`, `mapping?`.
+
+```js
+await invoke('previewConfigurationManifest', {"json":"{\"kind\":\"redown.screenshot-manifest\",\"schemaVersion\":1,\"exportedProductVersion\":\"0.3.32.8\",\"screenshots\":{\"schemaVersion\":1,\"revision\":0,\"dedup\":true,\"defaultHandled\":false,\"rules\":[]}}","policy":"merge"});
+```
+
+### applyConfigurationManifest
+
+<!-- method-contract {"name":"applyConfigurationManifest","scope":"configure","effectful":true,"status":"implemented","input":"77b1c897e54d3c1b0957f6375ae263f15f50ca120e3ac2c7ec43312e4b4db4d3","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+
+Apply the current preview as one local configuration change. Carry the explicit Yes or No decision for the reviewed missing Cloudflare destinations. Read back actual Chrome registration and leave unavailable entries dormant.
+
+**Access and status** · `configure` · registry effectful `true` · implemented.
+
+**Input** · `draftId`, `previewToken`, `decision?`, `replaceConfirmed?`.
+
+```js
+await invoke('applyConfigurationManifest', {"draftId":"draft-example","previewToken":"preview-example","decision":"no"});
+```
+
+### discardConfigurationManifest
+
+<!-- method-contract {"name":"discardConfigurationManifest","scope":"configure","effectful":true,"status":"implemented","input":"12baaba4b98115afe5946529b6b5963125c4e2873922b872bd38f9b36c31a2e1","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+
+Discard the specified preview owned by the caller. Keep the current screenshot settings and shortcut bindings. A discarded draft token cannot apply.
+
+**Access and status** · `configure` · registry effectful `true` · implemented.
+
+**Input** · `draftId`.
+
+```js
+await invoke('discardConfigurationManifest', {"draftId":"draft-example"});
 ```
 
 ## Shortcut and UI commands

@@ -42,7 +42,7 @@ const captureStages=['window-observation','tab-observation','page-eligibility','
  'capture-api','png-validation','r2-upload'];
 const browserErrors=['chrome-window-error','chrome-tabs-query-error','chrome-frame-error','chrome-rate-limit',
  'chrome-permission-denied','chrome-capture-error'];
-const screenshotMethod=value=>value==='direct-r2-object-api'?value:null;
+const screenshotMethod=value=>['direct-r2-object-api','provider-screenshot-publication'].includes(value)?value:null;
 const screenshotHttpStatus=value=>Number.isInteger(value)&&value>=100&&value<=599?value:null;
 const screenshotProviderCodes=value=>(Array.isArray(value)?value:[]).filter(item=>Number.isSafeInteger(item)||typeof item==='string'&&/^\d{1,16}$/.test(item)).slice(0,16);
 export function secureEvent(e){return {schemaVersion:2,runId:uuid(e.runId),sequence:Number.isSafeInteger(e.sequence)?e.sequence:null,attemptId:/^[a-f0-9-]{36}$/i.test(e.attemptId??'')?e.attemptId:null,workerEpoch:uuid(e.workerEpoch),menuGeneration:number(e.menuGeneration),engineOperationId:number(e.engineOperationId),remoteOperationId:uuid(e.remoteOperationId),reasonCode:null,stage:STAGES.includes(e.stage)?e.stage:'N/A',outcome:[...STATES,'started','ok','skipped','observed'].includes(e.outcome)?e.outcome:'N/A',monotonicMs:number(e.monotonicMs),timestampUtc:instant(e.timestampUtc),providerId:PROVIDERS.includes(e.providerId)?e.providerId:'other',mode:['simple','narrow','depth','other'].includes(e.mode)?e.mode:'other',context:['image','link','page','video','audio','other'].includes(e.context)?e.context:'other',metrics:Object.fromEntries(METRICS.map(k=>[k,number(e.metrics?.[k])])),availability:Object.fromEntries([...METRICS.filter(k=>number(e.metrics?.[k])===null),...['providerId','mode','context'].filter(k=>!e[k]||e[k]==='other')].map(k=>[k,{value:'N/A',reason:availabilityReason(e.availability?.[k]?.reason)}])),proofLevel:['independently_verified','provider_accepted','unknown'].includes(e.proofLevel)?e.proofLevel:'unknown',privacy:'SECURE',raw:Object.fromEntries(RAW_FIELDS.map(k=>[k,null])),rawAvailability:Object.fromEntries(RAW_FIELDS.map(k=>[k,{value:'N/A',reason:'redacted'}]))};}
@@ -83,7 +83,8 @@ export function screenshotReceipt(job,{secure=false}={}){
    if(!events.some(event=>['VERIFIED','PENDING','FAILED'].includes(event.stage)))traceGaps.push({stage:'OUTPUT_RESULT',outputId:outputId(id)});
    if(events.filter(event=>event.stage==='R2_PUT_SENT').length>events.filter(event=>event.stage==='R2_RESPONSE').length)
     traceGaps.push({stage:'R2_RESPONSE',outputId:outputId(id)});
-   if(events.some(event=>event.stage==='VERIFIED')&&!events.some(event=>event.stage==='R2_READBACK'&&event.outcome==='ok'))
+   if(plan.outputs.find(item=>item.outputId===id)?.target?.provider==='cloudflare'&&
+      events.some(event=>event.stage==='VERIFIED')&&!events.some(event=>event.stage==='R2_READBACK'&&event.outcome==='ok'))
     traceGaps.push({stage:'R2_READBACK',outputId:outputId(id)});
   }
  }
@@ -97,16 +98,18 @@ export function screenshotReceipt(job,{secure=false}={}){
   attempts:job.attempts.map(attempt=>({startedAt:instant(attempt.startedAt),finishedAt:instant(attempt.finishedAt),
    requestedBytes:number(attempt.requestedBytes),receivedBytes:number(attempt.receivedBytes),code:code(attempt.code),
    ...(attempt.method?{method:screenshotMethod(attempt.method)}:{}),
-   state:['started','worker-responded','direct-r2-completed','readback-only','unconfirmed'].includes(attempt.state)?attempt.state:'unconfirmed',
+   state:['started','worker-responded','direct-r2-completed','delivery-completed','readback-only','unconfirmed'].includes(attempt.state)?attempt.state:'unconfirmed',
    outputIds:attempt.outputIds.map(outputId).filter(Boolean)})),
   outputs:plan.outputs.map((target,index)=>{
    const observation=job.outputs[index]??{};
    return {outputId:outputId(target.outputId),ruleIds:target.ruleIds.map(uuid).filter(Boolean),state:state(observation.state),
     at:instant(observation.at),code:code(observation.code),bytes:number(observation.bytes),
     comparison:['match','mismatch','unknown','not_checked'].includes(observation.comparison)?observation.comparison:'not_checked',
-    verification:['independent-r2-head-sha256','direct-r2-get-sha256'].includes(observation.verification)?observation.verification:null,
+    verification:['independent-r2-head-sha256','direct-r2-get-sha256','basic-provider-content-confirmed'].includes(observation.verification)?observation.verification:null,
     ...(observation.method?{method:screenshotMethod(observation.method),httpStatus:screenshotHttpStatus(observation.httpStatus),
      providerCodes:screenshotProviderCodes(observation.providerCodes),recoverable:observation.recoverable===true}:{}),
-    ...(secure?{}:{destination:target.target,key:target.key,checksum:observation.checksum,etag:observation.etag,version:observation.version})};
+    ...(target.target?.provider!=='cloudflare'?{provider:target.target?.provider,recoverable:observation.recoverable===true}:{}),
+    ...(secure?{}:{destination:observation.destination??target.target,key:observation.key??target.key,
+     objectId:observation.objectId,checksum:observation.checksum,etag:observation.etag,version:observation.version})};
   })};
 }

@@ -1,6 +1,8 @@
 import {normalizeTarget,targetKey,scopeKey,stableId} from '../core/menu-identity.mjs';
 import {validateProduct} from '../api/config.mjs';
-import {manifestError} from './schema.mjs';
+import {manifestError,completeShortcutsManifestKind} from './schema.mjs';
+import {screenshotTarget} from '../screenshot/rules.mjs';
+import {normalizeChord,shortcutConflict,resolveShortcutState} from '../api/shortcuts.mjs';
 export function manifestTargets(m,mapping={}){
  const b=new Map(m.bindings.map(b=>[b.slot,b]));
  const resolve=t=>{const slot=b.get(t.slot),mapped=mapping[t.slot];return normalizeTarget({provider:slot.provider,accountId:mapped?.accountId??slot.accountHint,connectionId:mapped?.connectionId??slot.connectionHint,bucketName:slot.bucketName,prefix:t.prefix});};
@@ -41,4 +43,71 @@ export function buildImportCandidate(state,m,mapping,ready,{policy='skip-identic
  if(next.product.defaultTarget)for(const c of Object.values(next.configs))for(const r of c.destinations??[])if(targetKey(r.target)===targetKey(next.product.defaultTarget))r.quick=false;
  next.product.menuCustomized=true;
  return {configuration:validateProduct(next),changes,activated};
+}
+
+export function mapConfigurationTargets(manifest,mapping=[]){
+ const records=new Map();
+ const reference=(provider,accountId,rootId)=>JSON.stringify([provider,accountId,rootId??null]);
+ for(const row of mapping){
+  const key=reference(row.provider,row.fromAccountId,row.fromRootId);
+  if(records.has(key))manifestError('MANIFEST_MAPPING_INVALID');
+  records.set(key,row);
+ }
+ const used=new Set();
+ const rules=manifest.screenshots.rules.map(rule=>({...rule,destinations:rule.destinations.map(target=>{
+  const key=reference(target.provider,target.accountId,target.rootId),map=records.get(key);
+  if(!map)return target;
+  used.add(key);
+  return screenshotTarget({...target,accountId:map.accountId,...(target.provider==='cloudflare'?
+   {connectionId:'cloudflare:'+map.accountId}:{rootId:map.rootId})});
+ })}));
+ if(used.size!==records.size)manifestError('MANIFEST_MAPPING_INVALID');
+ return {...manifest,screenshots:{...manifest.screenshots,rules}};
+}
+
+export function buildConfigurationCandidate(current,manifest,commands,{policy='merge',chromeBindings=new Map()}={}){
+ const prior=current.screenshots,complete=manifest.kind===completeShortcutsManifestKind;
+ const rules=new Map((policy==='replace'?[]:prior.rules).map(rule=>[rule.ruleId,rule]));
+ const original=new Map(prior.rules.map(rule=>[rule.ruleId,rule]));
+ const ruleContent=rule=>JSON.stringify(canonical({...rule,revision:0}));
+ for(const item of manifest.screenshots.rules){
+  const last=original.get(item.ruleId);
+  rules.set(item.ruleId,last&&ruleContent(item)===ruleContent(last)?last:
+   {...item,revision:last?Math.max(last.revision+1,item.revision):item.revision});
+ }
+ const screenshots={...prior,rules:[...rules.values()],dedup:manifest.screenshots.dedup,
+  defaultHandled:policy==='replace'?manifest.screenshots.defaultHandled:!!prior.defaultHandled||manifest.screenshots.defaultHandled};
+ const screenshotChanged=JSON.stringify(canonical({...screenshots,defaultHandled:!!screenshots.defaultHandled}))!==
+  JSON.stringify(canonical({...prior,defaultHandled:!!prior.defaultHandled}));
+ if(screenshotChanged)screenshots.revision++;
+ const shortcuts=structuredClone(current.shortcuts), inactive=[];
+ if(complete){
+  if(policy==='replace'){shortcuts.overrides={};shortcuts.requestedChrome={};shortcuts.dormantLocal={};}
+  const byId=new Map(commands.map(item=>[item.commandId,item]));
+  for(const binding of manifest.shortcuts.local){
+   const {commandId,context,requested}=binding,command=byId.get(commandId);
+   const effective=resolveShortcutState(commands,shortcuts).bindings;
+   const chord=normalizeChord(requested);
+   const reason=!command?'SHORTCUT_COMMAND_UNKNOWN':command.context!==context?'SHORTCUT_CONTEXT_UNSUPPORTED':
+    requested!==null&&!chord?'SHORTCUT_INVALID_OR_RESERVED':chord&&commands.some(other=>
+     other.commandId!==commandId&&effective[other.commandId]===chord&&shortcutConflict(command,other))?'SHORTCUT_COLLISION':null;
+   if(reason){
+    shortcuts.dormantLocal[commandId]=binding;
+    if(policy==='replace'&&Object.hasOwn(current.shortcuts.overrides,commandId))
+     shortcuts.overrides[commandId]=current.shortcuts.overrides[commandId];
+    inactive.push({commandId,reason});
+   }else{
+    delete shortcuts.dormantLocal[commandId];
+    if(command.defaultChord===requested)delete shortcuts.overrides[commandId];
+    else shortcuts.overrides[commandId]=requested;
+   }
+  }
+  for(const {commandId,requested} of manifest.shortcuts.chrome){
+   if(chromeBindings.has(commandId)&&requested===chromeBindings.get(commandId))delete shortcuts.requestedChrome[commandId];
+   else shortcuts.requestedChrome[commandId]=requested;
+  }
+ }
+ const shortcutsChanged=complete&&JSON.stringify(canonical(shortcuts))!==JSON.stringify(canonical(current.shortcuts));
+ if(shortcutsChanged)shortcuts.revision++;
+ return {screenshots,shortcuts,screenshotChanged,shortcutsChanged,inactive};
 }

@@ -279,12 +279,12 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       true,
     );
     if (!begin.ok)
-      throw fail(
+      throw Object.assign(fail(
         "GOOGLE_SESSION_REJECTED",
         `Google could not start the upload (HTTP ${begin.status}).`,
         begin.status >= 500,
         begin.status,
-      );
+      ), {folderUnavailable:!!folder&&[403,404].includes(begin.status)});
     let endpoint;
     try {
       endpoint = new URL(begin.headers.get("location"));
@@ -531,7 +531,10 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
           },
         }),
       },
-    );
+    ).catch(error => {
+      if (folder&&[403,404].includes(error.httpStatus))error.folderUnavailable=true;
+      throw error;
+    });
     const endpoint = microsoftUploadURL(session.uploadUrl);
     let offset = 0,
       receipt;
@@ -684,7 +687,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       });
       if (!id) return null;
       const existing = await get(GOOGLE+'files/'+encodeURIComponent(id)+'?fields='+encodeURIComponent(fields));
-      if (existing.ok) return usable(await existing.json());
+      if (existing.ok) return null; // The root-scoped listing did not see this ID.
       if (existing.status!==404) return null;
       const created = await post(GOOGLE+'files?fields='+encodeURIComponent(fields),
         {id,name:'redown',mimeType:folderType,parents:['root']});

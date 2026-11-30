@@ -4,6 +4,7 @@ import {objectUrls,objectTags,safeObjectMetadata,verifiedDomains,verifiedDevelop
 import {apiShortcutMetadata,listCommands} from './shortcuts.mjs';
 import {locateSavedResult} from '../history/navigation.mjs';
 import {createManifestService,createManifestStore} from '../manifest/service.mjs';
+import {configurationManifestKinds} from '../manifest/schema.mjs';
 import {createAgentDebugApi} from '../glaciaring/agent-api.mjs';
 import {describeReliability} from '../glaciaring/reliability.mjs';
 import {supportReport} from '../glaciaring/support-report.mjs';
@@ -34,7 +35,16 @@ change.oneOf=Object.entries(changeFields).map(([type,fields])=>({...obj({type:{e
 const rebuild=obj({accountId:str,changes:arr(change),acknowledgeUnknown:{enum:[true]}},['accountId','changes','acknowledgeUnknown']);
 const manifestOptions=obj({policy:{enum:['skip-identical','add-alongside','replace-selected']},replaceIds:{type:'array',items:str,maxItems:4096},applyPreferences:bool},['policy','replaceIds','applyPreferences']);
 const draftParams={draftId:str,previewToken:str,expectedRevision:num,idempotencyKey:str};
+const manifestJson={type:'string',minLength:1,maxLength:2097152,multiline:true};
+const accountMapping=obj({provider:{enum:['cloudflare','google','onedrive','dropbox']},
+ fromAccountId:str,fromRootId:str,accountId:str,rootId:str},['provider','fromAccountId','accountId']);
 const manifestDefinitions={
+ exportConfigurationManifest:['inspect',obj({kind:{enum:configurationManifestKinds}},['kind'])],
+ validateConfigurationManifest:['inspect',obj({json:manifestJson},['json'])],
+ previewConfigurationManifest:['configure',obj({json:manifestJson,policy:{enum:['merge','replace']},
+  mapping:{type:'array',items:accountMapping,maxItems:4096}},['json'])],
+ applyConfigurationManifest:['configure',obj({draftId:str,previewToken:str,decision:{enum:['yes','no']},replaceConfirmed:bool},['draftId','previewToken'])],
+ discardConfigurationManifest:['configure',obj({draftId:str},['draftId'])],
  exportMenuManifest:['inspect',obj()],getMenuManifestDraft:['inspect',obj()],
  previewMenuManifest:['configure',obj({json:{type:'string',minLength:1,maxLength:2097152,multiline:true}},['json'])],
  inspectManifestBindings:['configure',obj({draftId:str,mapping:{type:'object',additionalProperties:obj({accountId:str,connectionId:str},['accountId','connectionId'])},options:manifestOptions},['draftId'])],
@@ -101,7 +111,7 @@ export function organizationSuggestion(spec,product) {
   return {count,eligible:count>=7&&product.suggestionDismissed!==signature,signature};
 }
 /** Same source-owned API for GUI and separately granted local agents. No network listener. */
-export function createEngineApi({engine,current,fileApi,oauth,getInventory,authorize,confirm=async()=>false,navigate=async()=>{},recovery,wholeCloud,recoveryCrawl,cloudflare,attention,diagnostics,breadcrumbs,readNative=async()=>null,scheduleNative,startCloudflareInitialization,onCloudflareLoginCommitted,cancelCloudflareSave,readStorageHealth=async()=>({state:'UNOBSERVED'}),readState=context=>current.read(context),prepareFileWorker,manifestStore=createManifestStore(),manifestLocations,shortcutStore,onHistoryPreferenceChange,readCustomDomains,readManagedDomain,enableManagedDomain,readExportOptions}={}) {
+export function createEngineApi({engine,current,fileApi,oauth,getInventory,authorize,confirm=async()=>false,navigate=async()=>{},recovery,wholeCloud,recoveryCrawl,cloudflare,attention,diagnostics,breadcrumbs,readNative=async()=>null,scheduleNative,startCloudflareInitialization,onCloudflareLoginCommitted,cancelCloudflareSave,readStorageHealth=async()=>({state:'UNOBSERVED'}),readState=context=>current.read(context),prepareFileWorker,manifestStore=createManifestStore(),manifestLocations,configurationManifest,shortcutStore,onHistoryPreferenceChange,readCustomDomains,readManagedDomain,enableManagedDomain,readExportOptions}={}) {
   if(!engine||!current||typeof authorize!=='function')throw TypeError('Trusted owners required');
   let queue=Promise.resolve(),nativeQueue=Promise.resolve(),traceInspector;
   async function bucketPublicDomains(source, confirmed) {
@@ -214,7 +224,9 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
     return task;
   }
   const reconcile=({refreshDepthReadiness=true,lifecycle=false}={})=>applyCurrent({refreshDepthReadiness,lifecycle,primeBasic:true});
-  const manifests=createManifestService({current,readCurrent:loadCurrent,store:manifestStore,locations:manifestLocations,oauth,authorize,confirm,applyCurrent,version:BUILD_INFO.extensionVersion});
+  const manifests=createManifestService({current,readCurrent:loadCurrent,store:manifestStore,locations:manifestLocations,oauth,authorize,confirm,
+   applyCurrent,version:BUILD_INFO.extensionVersion,
+   configuration:configurationManifest&&{...configurationManifest,shortcuts:shortcutStore}});
   // Save selects current visible routes. No cloud action is derived from rows
   // merely observed in Explorer, hidden entries or a previous menu generation.
   function saveTargets(state,params,prior){
@@ -350,7 +362,8 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
         else if(method==='listCommands')data={commands:listCommands(toolRegistry)};
         else if(['getShortcutBindings','setShortcutBinding','resetShortcutBindings'].includes(method)){
           if(!shortcutStore)fail('SHORTCUT_STORAGE_UNAVAILABLE');
-          data={bindings:await (method==='getShortcutBindings'?shortcutStore.read():method==='setShortcutBinding'?shortcutStore.set(params.commandId,params.chord):shortcutStore.reset())};
+          data=method==='getShortcutBindings'?await shortcutStore.details():
+           {bindings:await (method==='setShortcutBinding'?shortcutStore.set(params.commandId,params.chord):shortcutStore.reset())};
         }
         else if(method==='getGalleryLoadingVisual')data=await current.readGalleryLoadingVisual(params.includeMedia);
         else if(method==='setGalleryLoadingVisual')data=await current.setGalleryLoadingVisual(params);

@@ -1,7 +1,8 @@
 import {BUILD_INFO} from '../build-info.mjs';
 import {validateProduct} from '../api/config.mjs';
 import {scopeKey,stableId} from '../core/menu-identity.mjs';
-import {validateManifest} from './schema.mjs';
+import {validateManifest,parseConfigurationManifest,manifestError,completeShortcutsManifestKind} from './schema.mjs';
+import {safeUrl} from '../basic/lib/common.js';
 // Explicit allowlist: CURRENT provenance, revisions, native IDs, credentials,
 // setup approvals, remote listings, source URLs and recorder data never enter JSON.
 export function exportMenuManifest(state,version=BUILD_INFO.extensionVersion){
@@ -11,4 +12,26 @@ export function exportMenuManifest(state,version=BUILD_INFO.extensionVersion){
  const simple=routes('simple'),narrow=routes('nested'),depth=configs.depth.scopes.map(r=>({...r,target:target(r.target)}));
  const preferences={show:structuredClone(p.show),providerVisibility:structuredClone(p.providerVisibility),placement:structuredClone(p.placement),defaultTarget:p.defaultTarget?target(p.defaultTarget):null};
  return validateManifest({kind:'click2cloud.menu-manifest',schemaVersion:1,purpose:'personal-restore',exportedProductVersion:version,bindings,simple,narrow,depth,preferences});
+}
+
+export function exportConfigurationManifest({kind,screenshots,shortcutState,commands,chromeBindings,version=BUILD_INFO.extensionVersion}){
+ const {schemaVersion,revision,dedup,defaultHandled,rules}=screenshots;
+ const manifest={kind,schemaVersion:1,exportedProductVersion:version,
+  screenshots:{schemaVersion,revision,dedup,defaultHandled:Boolean(defaultHandled),rules:structuredClone(rules)}};
+ for(const rule of rules)for(const site of rule.websites){
+  if(site.kind==='url'&&safeUrl(site.value)!==site.value)
+   manifestError('MANIFEST_PRIVATE_WEBSITE_UNEXPORTABLE');
+ }
+ if(kind===completeShortcutsManifestKind){
+  const metadata=new Map(commands.map(item=>[item.commandId,item]));
+  const ids=new Set([...metadata.keys(),...Object.keys(shortcutState.overrides),...Object.keys(shortcutState.dormantLocal)]);
+  const chromeIds=new Set([...chromeBindings.keys(),...Object.keys(shortcutState.requestedChrome)]);
+  manifest.shortcuts={schemaVersion:1,revision:shortcutState.revision,local:[...ids].sort().map(commandId=>
+   shortcutState.dormantLocal[commandId]??{commandId,context:metadata.get(commandId)?.context??'unsupported',
+    requested:Object.hasOwn(shortcutState.overrides,commandId)?shortcutState.overrides[commandId]:metadata.get(commandId)?.defaultChord??null}),
+   chrome:[...chromeIds].sort().map(commandId=>({commandId,
+    requested:Object.hasOwn(shortcutState.requestedChrome,commandId)?shortcutState.requestedChrome[commandId]:chromeBindings.get(commandId)??null,
+    effective:chromeBindings.get(commandId)??null}))};
+ }
+ return parseConfigurationManifest(JSON.stringify(manifest));
 }

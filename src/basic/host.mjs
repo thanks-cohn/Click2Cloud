@@ -144,8 +144,8 @@ export function createBasicHost({chrome, trustedStorage, indexedDB = globalThis.
     await Promise.allSettled([...saved].filter(([, intent]) => intent?.recovery && !pendingExpired(intent, Date.now()))
       .map(async ([provider]) => (await durable()).coordinator.afterLogin(provider)));
   }
-  async function captureDestinations() {
-    return Promise.all(PROVIDERS.map(async ({id:provider,label}) => {
+  async function captureDestinations(selected) {
+    return Promise.all(PROVIDERS.filter(({id})=>!selected||id===selected).map(async ({id:provider,label}) => {
       const status = await auth.snapshot(provider);
       const [accountId,rootId] = auth.binding(provider) ?? [];
       return {provider,label,accounts:status.ready&&accountId?[{accountId,...(rootId?{rootId}:{})}]:[],
@@ -158,6 +158,16 @@ export function createBasicHost({chrome, trustedStorage, indexedDB = globalThis.
     if (row?.kind!=='screenshot'||row.provider!==target.provider) return null;
     return row;
   }
+  async function capturedHistory(method,output,requestId,owner) {
+    const row=await readCapturedAttempt(output);
+    if(row?.state!=='SAVED'||row.confirmed!==true||row.destination?.accountId!==output.target.accountId)
+      throw fail('PREVIEW_RECORD_UNAVAILABLE','The confirmed screenshot record is unavailable.');
+    const provider=output.target.provider;
+    if(method==='go-to')return api.invoke('providers.goTo',{provider});
+    if(method==='preview-consent')return api.invoke('auth.reconnect',{provider,previewId:row.id});
+    return api.invoke('history.readImagePreview',{id:row.id,provider,accountId:row.destination.accountId,
+      objectId:row.objectId,requestId},undefined,owner);
+  }
   async function publishCapture({output,image,digest,hostUrl,retry}) {
     const {store,coordinator} = await durable();
     const {target,resolved,outputId,key} = output;
@@ -165,14 +175,17 @@ export function createBasicHost({chrome, trustedStorage, indexedDB = globalThis.
     const capture = {...resolved,digest,
       source:{bytes:new Uint8Array(await image.arrayBuffer()),filename:key,mime:'image/png'},
       prepare:grant=>prepareCaptureFolder(output.preparePreferred?{...target,mode:'redown'}:target,grant)};
-    return coordinator.start({provider:target.provider,hostUrl,requestId}, {capture,retryCaptured:retry});
+    const row=await coordinator.start({provider:target.provider,hostUrl,requestId}, {capture,retryCaptured:retry});
+    if(row.captureFolderUnavailable)folderReadiness.delete(folderKey(target));
+    return row;
   }
   return {request:api.message,click,verifiedCount,
     cancel:async (provider,id)=>(await durable()).coordinator.cancel(provider,id),
     cancelAll:async ()=>(await durable()).coordinator.cancelAll(),
     expirePending:()=>ready?.coordinator.expirePending(),
     resumeRecovery,
-    resolveCaptureTarget,captureDestinations,publishCapture,readCapturedAttempt,
+    resolveCaptureTarget,captureDestinations,publishCapture,readCapturedAttempt,capturedHistory,
+    cancelCapturedPreview:(requestId,owner)=>api.invoke('history.cancelImagePreview',{requestId},undefined,owner),
     retry:async (provider,id)=>(await durable()).coordinator.retry(provider,id),
     historySource: async cursor => (await durable()).store.historySource(cursor)};
 }

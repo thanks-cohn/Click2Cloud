@@ -492,6 +492,12 @@ export async function openStore(
                 c.continue();
                 return;
               }
+              if(c.value.kind==='screenshot'&&['RECEIVED','AUTH_CHECK','SOURCE_CHECK'].includes(state)){
+                c.update({...c.value,state:'FAILED',code:'WORKER_INTERRUPTED_BEFORE_UPLOAD',captureNoPublication:true,
+                  updatedAt:new Date().toISOString()});
+                c.continue();
+                return;
+              }
               c.update({
                 ...c.value,
                 state: "UNCERTAIN",

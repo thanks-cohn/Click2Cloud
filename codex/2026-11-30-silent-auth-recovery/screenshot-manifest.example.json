@@ -1,0 +1,122 @@
+{
+  "kind": "redown.screenshot-manifest",
+  "schemaVersion": 1,
+  "exportedProductVersion": "0.3.32.7",
+  "screenshots": {
+    "schemaVersion": 1,
+    "revision": 1,
+    "dedup": true,
+    "defaultHandled": true,
+    "rules": [
+      {
+        "shortcut": "screenshot.capture.alt-q",
+        "ruleId": "c2c00000-0000-4000-a000-000000000001",
+        "name": "Preferred Google Drive",
+        "active": true,
+        "revision": 1,
+        "websites": [
+          {
+            "kind": "domain",
+            "value": "example.test"
+          }
+        ],
+        "destinations": [
+          {
+            "provider": "google",
+            "accountId": "qa-drive",
+            "mode": "redown"
+          }
+        ]
+      },
+      {
+        "shortcut": "screenshot.capture.alt-q",
+        "ruleId": "c2c00000-0000-4000-a000-000000000002",
+        "name": "OneDrive directly",
+        "active": true,
+        "revision": 1,
+        "websites": [
+          {
+            "kind": "host",
+            "value": "screenshot.example.test"
+          }
+        ],
+        "destinations": [
+          {
+            "provider": "onedrive",
+            "accountId": "qa-onedrive",
+            "rootId": "qa-drive-root",
+            "mode": "direct"
+          }
+        ]
+      },
+      {
+        "shortcut": "screenshot.capture.alt-q",
+        "ruleId": "c2c00000-0000-4000-a000-000000000003",
+        "name": "Dropbox and Cloudflare",
+        "active": true,
+        "revision": 1,
+        "websites": [
+          {
+            "kind": "host",
+            "value": "screenshot.example.test"
+          }
+        ],
+        "destinations": [
+          {
+            "provider": "dropbox",
+            "accountId": "qa-dropbox",
+            "rootId": "701",
+            "mode": "redown"
+          },
+          {
+            "provider": "cloudflare",
+            "connectionId": "cloudflare:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "accountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bucketName": "qa-screenshots",
+            "prefix": "Visual/"
+          }
+        ]
+      },
+      {
+        "shortcut": "screenshot.capture.alt-q",
+        "ruleId": "c2c00000-0000-4000-a000-000000000004",
+        "name": "Direct Google Drive",
+        "active": true,
+        "revision": 1,
+        "websites": [
+          {
+            "kind": "host",
+            "value": "screenshot.example.test"
+          }
+        ],
+        "destinations": [
+          {
+            "provider": "google",
+            "accountId": "qa-drive",
+            "mode": "direct"
+          }
+        ]
+      },
+      {
+        "chord": "Ctrl+Shift+K",
+        "ruleId": "c2c00000-0000-4000-a000-000000000005",
+        "name": "Webpage shortcut retained inactive",
+        "active": true,
+        "revision": 1,
+        "websites": [
+          {
+            "kind": "host",
+            "value": "screenshot.example.test"
+          }
+        ],
+        "destinations": [
+          {
+            "provider": "google",
+            "accountId": "qa-drive",
+            "mode": "redown"
+          }
+        ]
+      }
+    ]
+  }
+}

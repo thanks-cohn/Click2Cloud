@@ -1,7 +1,9 @@
 // Receipt projection shared by History writes and the Chrome badge.
 export function independentlyConfirmedScreenshot(output,outputId){
  return output?.state==='confirmed'&&(!output.outputId||output.outputId===outputId)&&
-  ['direct-r2-get-sha256','independent-r2-head-sha256'].includes(output.verification);
+  (['direct-r2-get-sha256','independent-r2-head-sha256'].includes(output.verification)||
+   output.verification==='basic-provider-content-confirmed'&&typeof output.objectId==='string'&&!!output.objectId&&
+   /^[a-f0-9]{64}$/.test(output.checksum??''));
 }
 
 export function hasVerifiedSave(row){

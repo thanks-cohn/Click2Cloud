@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import subprocess
 import sys
 import time
 import uuid
@@ -142,6 +143,9 @@ def parse(argv):
     doctor = commands.add_parser('doctor', help='Inspect offline or authenticated session capabilities without cloud mutations.')
     doctor.add_argument('--session', action='store_true')
     doctor.add_argument('--diagnostics', action='store_true', help='Print a shareable diagnostic report without private scope fields.')
+    configuration = commands.add_parser('configuration-manifest-replay', help='Replay a configuration manifest against disposable, authorized provider fixtures.')
+    configuration.add_argument('--kind', choices=('screenshot', 'complete'), required=True)
+    configuration.add_argument('--decision', choices=('yes', 'no'), required=True)
     click = commands.add_parser('right-click-inspect', help='Read scoped menu and save evidence without preparing a Worker.')
     click.add_argument('--mode', choices=MODES, required=True)
     click.add_argument('--prefix', required=True, help='Exact configured path inside the paired QA scope.')
@@ -369,6 +373,16 @@ def main(argv=None):
     started = time.monotonic()
     args = parse(argv)
     try:
+        if args.command == 'configuration-manifest-replay':
+            root = Path(__file__).resolve().parents[4]
+            environment = dict(os.environ, REDOWN_MANIFEST_REPLAY_KIND=args.kind,
+                               REDOWN_MANIFEST_REPLAY_DECISION=args.decision)
+            try:
+                return subprocess.run(['node', '--test', '--test-name-pattern=Laboratory manifest replay',
+                                       'tests/configuration-manifest.test.mjs'],
+                                      cwd=root, env=environment, timeout=40, check=False).returncode
+            except subprocess.TimeoutExpired as error:
+                raise LabError('MANIFEST_FIXTURE_TIMEOUT') from error
         if args.command == 'install-host':
             output(install(args.extension_id))
             return 0

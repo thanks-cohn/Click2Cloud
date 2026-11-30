@@ -7,7 +7,7 @@ const time = value => number(typeof value === 'string' ? Date.parse(value) : val
 const code = value => /^[A-Z][A-Z0-9_]{1,79}$/.test(value ?? '') ? value : null;
 const location = (value = {}, key) => ({
   account: text(value.accountId), connection: text(value.connectionId), bucket:text(value.bucketName),
-  folder:text(value.prefix), key:text(key), drive:text(value.rootId), namespace:text(value.namespace), path:text(value.path)
+  folder:text(value.prefix??value.folder), key:text(key), drive:text(value.rootId), namespace:text(value.namespace), path:text(value.path)
 });
 function base(source, id, fields) {
   const {terminalAt, requestedAt, updatedAt, ...rest} = fields;
@@ -21,7 +21,7 @@ function base(source, id, fields) {
 }
 
 export function basicReceipt(row) {
-  if (!row?.id || !['google','onedrive','dropbox'].includes(row.provider)) return [];
+  if (!row?.id || row.kind==='screenshot' || !['google','onedrive','dropbox'].includes(row.provider)) return [];
   const verified = row.state === 'SAVED' && row.confirmed === true && !!row.objectId;
   const terminal = ['SAVED','FAILED','UNCERTAIN','CANCELLED'].includes(row.state);
   const waiting = ['AWAITING_AUTH','AWAITING_SOURCE'].includes(row.state);
@@ -119,16 +119,16 @@ function screenshotReceipts(row, interrupted) {
     return [{...parent,terminal:true,status,terminalAt:time(record.finishedAt)??updatedAt,
       sortAt:time(record.finishedAt)??updatedAt??0,rank:1,code:interrupted?'SAVE_OUTCOME_UNCERTAIN':record.code}];
   }
-  return [parent,...outputs.map(output=>{
+  return [parent,...(row.screenshot.coalescedOutputs??[]).map(id=>base('screenshot',id,{...fields,removeJob:true})),...outputs.map(output=>{
     const verified=independentlyConfirmedScreenshot(observed.get(output.outputId),output.outputId);
     const terminal = verified || !!record.finishedAt;
     const terminalAt = terminal ? time(output.at) ?? time(record.finishedAt) ?? updatedAt : null;
     const status = verified?'verified':interrupted?'uncertain':!terminal?'uploading':
       ['failed','blocked'].includes(output.state)?output.state:'uncertain';
     return base('screenshot',output.outputId,{
-      ...fields,sourceRecordId:row.operationId,deliveryId:output.outputId,status,terminal,terminalAt,
+      ...fields,provider:output.provider??fields.provider,sourceRecordId:row.operationId,deliveryId:output.outputId,status,terminal,terminalAt,
       filename:output.key?.split('/').at(-1) ?? fields.filename,bytes:number(output.bytes)??fields.bytes,
-      destination:location(output.destination,output.key),providerObjectId:text(output.key),
+      destination:location(output.destination,output.key),providerObjectId:text(output.objectId??output.key),
       proofLevel:verified?output.verification:null,verifiedAt:verified?terminalAt:null,
       etag:text(output.etag),version:text(output.version),code:code(output.code),
       checksum:/^[0-9a-f]{64}$/.test(output.checksum??record.captured?.sha256??'')?output.checksum??record.captured.sha256:null,

@@ -1,5 +1,6 @@
 import {freeze,normalizeTarget,targetKey} from '../core/menu-identity.mjs';
 import {captureUuid,screenshotFilename} from '../cloudflare/screenshot-wire.mjs';
+import {PROVIDERS} from '../basic/lib/common.js';
 export {captureUuid};
 
 export const screenshotSignal='screenshot.capture';
@@ -35,38 +36,51 @@ export function matchesWebsite(websites,url){
    url.hostname===site.value||site.kind==='domain'&&url.hostname.endsWith('.'+site.value)));
 }
 export function screenshotTarget(target){
+ if(PROVIDERS.some(provider=>provider.id===target?.provider)){
+  const {provider,accountId,rootId,mode='redown'}=target;
+  const identifier=value=>typeof value==='string'&&value.length>0&&value.length<=256&&!/[\x00-\x1f]/.test(value);
+  if(!identifier(accountId)||!['redown','direct'].includes(mode)||
+    (provider==='google'?rootId!==undefined:!identifier(rootId)))throw screenshotError('SCREENSHOT_TARGET_INVALID');
+  return {provider,accountId,...(rootId?{rootId}:{}),mode};
+ }
  const normalized=normalizeTarget(target);
  if(normalized.provider!=='cloudflare'||normalized.connectionId!=='cloudflare:'+normalized.accountId)
   throw screenshotError('SCREENSHOT_TARGET_INVALID');
  return normalized;
 }
+export const screenshotTargetKey=target=>target.provider==='cloudflare'?targetKey(target):
+ JSON.stringify([target.provider,target.accountId,target.rootId??null,target.mode]);
 
-function validatedRule(value){
+export function validatedScreenshotRule(value){
  if(!value||!Array.isArray(value.websites)||!Array.isArray(value.destinations)||!value.destinations.length||
    !captureUuid(value.ruleId)||typeof value.active!=='boolean'||typeof value.name!=='string'||!value.name.trim()||
    !Number.isSafeInteger(value.revision)||value.revision<1)throw screenshotError('SCREENSHOT_RULE_INVALID');
  const websites=[...new Map(value.websites.map(site=>{const item=websiteCondition(site);return [JSON.stringify(item),item];})).values()];
- const destinations=[...new Map(value.destinations.map(input=>{const target=screenshotTarget(input);return [targetKey(target),target];})).values()];
+ const destinations=[...new Map(value.destinations.map(input=>{const target=screenshotTarget(input);return [screenshotTargetKey(target),target];})).values()];
  const shortcut=value.shortcut||null;
  if(shortcut&&!screenshotCommands.includes(shortcut))throw screenshotError('SCREENSHOT_RULE_INVALID');
- return {...(shortcut?{shortcut}:{}),ruleId:value.ruleId,name:value.name.trim(),active:value.active,revision:value.revision,websites,destinations};
+ const chord=value.chord??null;
+ if(chord!==null&&(shortcut||typeof chord!=='string'||chord.length>64||!chord.trim()||/[\x00-\x1f]/.test(chord)))
+  throw screenshotError('SCREENSHOT_RULE_INVALID');
+ return {...(shortcut?{shortcut}:{}),...(chord?{chord}:{}),ruleId:value.ruleId,name:value.name.trim(),active:value.active,revision:value.revision,websites,destinations};
 }
-const defaults=()=>({schemaVersion:1,revision:0,dedup:true,rules:[]});
+export function screenshotConfiguration(saved){
+ if(saved===undefined)return {schemaVersion:1,revision:0,dedup:true,rules:[]};
+ if(saved?.schemaVersion!==1||!Number.isSafeInteger(saved.revision)||saved.revision<0||
+   typeof saved.dedup!=='boolean'||!Array.isArray(saved.rules))throw screenshotError('SCREENSHOT_RULES_UNAVAILABLE');
+ const rules=saved.rules.map(validatedScreenshotRule);
+ if(new Set(rules.map(rule=>rule.ruleId)).size!==rules.length)throw screenshotError('SCREENSHOT_RULES_UNAVAILABLE');
+ return {...saved,rules};
+}
 export const screenshotDefaultName='Default Screenshots';
 
-export function createScreenshotRules({storage,authorizeTarget,discoverDefault=async()=>null}){
+export function createScreenshotRules({storage,authorizeTarget,discoverDefault=async()=>null,transact}){
  let writes=Promise.resolve();
  async function read(){
-  const saved=(await storage.get(screenshotPreference))[screenshotPreference];
-  if(saved===undefined)return defaults();
-  if(saved?.schemaVersion!==1||!Number.isSafeInteger(saved.revision)||typeof saved.dedup!=='boolean'||!Array.isArray(saved.rules))
-   throw screenshotError('SCREENSHOT_RULES_UNAVAILABLE');
-  const rules=saved.rules.map(validatedRule);
-  if(new Set(rules.map(rule=>rule.ruleId)).size!==rules.length)throw screenshotError('SCREENSHOT_RULES_UNAVAILABLE');
-  return {...saved,rules};
+  return screenshotConfiguration((await storage.get(screenshotPreference))[screenshotPreference]);
  }
  function change(method,params={}){
-  const work=writes.catch(()=>{}).then(async()=>{
+  const update=async()=>{
    const config=await read();
    if(['initialize-default','save-default','dismiss-default'].includes(method)){
     if(config.defaultHandled)return config;
@@ -77,7 +91,7 @@ export function createScreenshotRules({storage,authorizeTarget,discoverDefault=a
     if(!existing&&method!=='dismiss-default'){
      const inputs=method==='initialize-default'?[await discoverDefault()]:params.destinations;
      if(method==='initialize-default'&&!inputs[0])return config;
-     const rule=validatedRule({ruleId:crypto.randomUUID(),revision:1,name:screenshotDefaultName,
+     const rule=validatedScreenshotRule({ruleId:crypto.randomUUID(),revision:1,name:screenshotDefaultName,
       websites:[{kind:'all'}],destinations:inputs,shortcut:params.shortcut,active:true});
      if(method==='save-default')for(const target of rule.destinations)await authorizeTarget(target);
      config.rules.unshift(rule);
@@ -89,12 +103,15 @@ export function createScreenshotRules({storage,authorizeTarget,discoverDefault=a
    }else{
     const index=config.rules.findIndex(rule=>rule.ruleId===params.ruleId),prior=config.rules[index];
     if(params.ruleId&&!prior)throw screenshotError('SCREENSHOT_RULE_NOT_FOUND');
+    if(prior&&params.expectedRevision!==undefined&&prior.revision!==params.expectedRevision)throw screenshotError('SCREENSHOT_RULE_CHANGED');
     if(method==='save'){
      if(prior&&prior.revision!==params.expectedRevision)throw screenshotError('SCREENSHOT_RULE_CHANGED');
-     const rule=validatedRule({ruleId:prior?.ruleId??crypto.randomUUID(),revision:(prior?.revision??0)+1,
-      name:params.name,websites:params.websites,destinations:params.destinations,shortcut:Object.hasOwn(params,'shortcut')?params.shortcut:prior?.shortcut,active:prior?.active??true});
-     const previous=new Set(prior?.destinations.map(targetKey));
-     for(const target of rule.destinations)if(!previous.has(targetKey(target)))await authorizeTarget(target);
+     const rule=validatedScreenshotRule({ruleId:prior?.ruleId??crypto.randomUUID(),revision:(prior?.revision??0)+1,
+      name:params.name,websites:params.websites,destinations:params.destinations,
+      shortcut:Object.hasOwn(params,'shortcut')?params.shortcut:prior?.shortcut,
+      chord:Object.hasOwn(params,'shortcut')?null:prior?.chord,active:params.active??prior?.active??true});
+     const previous=new Set(prior?.destinations.map(screenshotTargetKey));
+     for(const target of rule.destinations)if(!previous.has(screenshotTargetKey(target)))await authorizeTarget(target);
      if(prior)config.rules[index]=rule;
      else config.rules.unshift(rule);
     }else if(method==='toggle'&&prior&&typeof params.active==='boolean'){
@@ -105,7 +122,9 @@ export function createScreenshotRules({storage,authorizeTarget,discoverDefault=a
    config.revision++;
    await storage.set({[screenshotPreference]:config});
    return config;
-  });
+  };
+  if(transact)return transact(update);
+  const work=writes.catch(()=>{}).then(update);
   writes=work;
   return work;
  }
@@ -116,25 +135,32 @@ export function screenshotIds(commandId){
  const operationId=crypto.randomUUID();
  return {commandId,signal:screenshotSignal,signalId:crypto.randomUUID(),captureId:crypto.randomUUID(),operationId,jobId:operationId};
 }
-export function capturePlan({ids,config,context,oneOff,startedAt}){
+export function capturePlan({ids,config,context,oneOff,startedAt,resolveBasic}){
  const claims=new Map(),matchedRules=[];
  const rules=oneOff?[{active:true,ruleId:null,websites:[],destinations:[oneOff]}]:config.rules;
  const url=ordinaryPage(context.url);
  if(!url)throw screenshotError('SCREENSHOT_PAGE_UNSUPPORTED');
  for(const rule of rules){
-  if(!rule.active||rule.shortcut&&rule.shortcut!==ids.commandId||!matchesWebsite(rule.websites,url))continue;
+  if(!rule.active||rule.chord||rule.shortcut&&rule.shortcut!==ids.commandId||!matchesWebsite(rule.websites,url))continue;
   if(rule.ruleId)matchedRules.push({ruleId:rule.ruleId,name:rule.name});
   for(const target of rule.destinations){
-   const identity=JSON.stringify([targetKey(target),config.dedup?null:rule.ruleId]);
-   if(!claims.has(identity))claims.set(identity,{target,ruleIds:new Set()});
-   const contributors=claims.get(identity).ruleIds;
-   if(rule.ruleId)contributors.add(rule.ruleId);
+   const resolved=target.provider==='cloudflare'?null:resolveBasic?.(target);
+   const location=resolved?JSON.stringify([target.provider,target.accountId,target.rootId??null,resolved.folder??null]):screenshotTargetKey(target);
+   const identity=JSON.stringify([location,config.dedup?null:rule.ruleId,config.dedup?null:screenshotTargetKey(target)]);
+   if(!claims.has(identity))claims.set(identity,{target,...(resolved?{resolved}:{}),ruleIds:new Set()});
+   const claim=claims.get(identity);
+   if(target.mode==='redown'){
+    claim.preparePreferred=true;
+    if(claim.target.mode==='direct')Object.assign(claim,{target,resolved});
+   }
+   if(rule.ruleId)claim.ruleIds.add(rule.ruleId);
   }
  }
  if(!claims.size)return null;
  const outputs=[...claims.values()].map((intent,index)=>{
   const outputId=ids.captureId+'-'+(index+1);
-  return {...intent,ruleIds:[...intent.ruleIds],outputId,key:intent.target.prefix+screenshotFilename(ids.captureId,outputId)};
+  const filename=screenshotFilename(ids.captureId,outputId);
+  return {...intent,ruleIds:[...intent.ruleIds],outputId,key:(intent.target.prefix??'')+filename};
  });
  return freeze({schemaVersion:1,...ids,startedAt,context,configurationVersion:oneOff?null:config.revision,
   dedup:config.dedup,matchedRuleIds:matchedRules.map(rule=>rule.ruleId),matchedRules,outputs});

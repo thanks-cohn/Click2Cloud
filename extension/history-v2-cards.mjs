@@ -543,12 +543,17 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     downloadFile.setAttribute('aria-label','Download '+(record.filename ?? 'saved file'));
     actions.append(downloadFile);
     }
-    if(record.status==='verified'&&!basic&&record.destination?.key&&canRead(record)!==false) {
+    if(record.status==='verified'&&record.destination?.key&&
+       (basic?record.kind==='screenshot':canRead(record)!==false)) {
       const go=action('GO TO',async()=>{
         go.disabled=true;
-        try{await goTo(record);}catch(error){feedback.textContent=errorMessage(error,'Saved location is unavailable.');}
+        try{
+          if(basic)await screenshotRequest('history-go-to',{operationId:record.sourceRecordId,outputId:record.deliveryId});
+          else await goTo(record);
+        }catch(error){feedback.textContent=errorMessage(error,'Saved location is unavailable.');}
         finally{go.disabled=false;}
       });
+      if(basic)go.title='Open provider website';
       go.dataset.go='';
       actions.append(go);
     }
