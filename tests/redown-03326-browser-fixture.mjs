@@ -9,6 +9,7 @@ const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 export async function createWorkflowFixture({runtimeRoot='.'}={}){
  const packagedMetadata=await readFile(resolve(runtimeRoot,'src/build-info.mjs'),'utf8');
  const backgroundAdmission=packagedMetadata.includes('0.3.32.7');
+ const functionalWelcome=backgroundAdmission||process.env.C2C_REQUIRE_WELCOME_RESUME==='1';
  const code=(await build({entryPoints:[resolve(runtimeRoot,'src/cloudflare/worker.mjs')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022',plugins:[{name:'source-network-fixture',setup(b){b.onResolve({filter:/public-egress\.mjs$/},()=>({path:fileURLToPath(new URL('./fixtures/public-egress.mjs',import.meta.url))}));}}]})).outputFiles[0].text;
  const originSource='https://raw.githubusercontent.com';
  const sources={
@@ -89,7 +90,7 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
   publicRedown=scenario==='public';capabilitiesUnavailable=scenario==='recovery';
   r2Inactive=scenario==='activation';loseProbeReply=scenario==='lost-probe';r2Unavailable=scenario==='r2-recovery';
   buckets=new Set(publicRedown?['redown','private-alternative']:scenario==='existing'?['redown']:[]);
-  holdDeployment=['x','skip','start','escape','concurrent','cold-save'].includes(scenario)?new Promise(ok=>{releaseDeployment=ok;}):null;
+  holdDeployment=['x','skip','start','escape','concurrent','concurrent-distinct','cold-save'].includes(scenario)?new Promise(ok=>{releaseDeployment=ok;}):null;
  }
  const json=(res,data,status=200)=>{res.writeHead(status,{'content-type':'application/json'});res.end(JSON.stringify(data));};
  async function handle(req,res){const u=new URL(req.url,'http://localhost');if(!u.pathname.startsWith('/fixture-'))return false;
@@ -136,10 +137,10 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
    else json(res,{success:false,errors:[{code:99999}]},404);
   }catch(e){console.error('Fixture provider boundary',u.pathname,e.message);json(res,{success:false,code:'FIXTURE_BOUNDARY_FAILED'},500);}return true;
  }
- async function waitFor(page, predicate, label, timeout=20000){
+ async function waitFor(page, predicate, label, timeout=20000, input){
   const until=Date.now()+timeout;
   while(Date.now()<until){
-   const result=await page.evaluate(predicate);
+   const result=await page.evaluate(predicate,input);
    if(result)return result;
    await page.waitForTimeout(75);
   }
@@ -186,6 +187,7 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
     };
     if(burst&&!burst.providers.includes('cloudflare')){await runMenuBurst();continue;}
     const welcome=page.getByRole('dialog',{name:'Welcome to True Remote.'});
+    const concurrentOperations=backgroundAdmission&&['concurrent','concurrent-distinct'].includes(scenario);
     const getNative=()=>waitFor(page,async()=>{
      const state=await click2cloud.current.read(),native=click2cloud.registrar.inspect();
      if(native.pending||!native.acknowledgedGeneration||native.acknowledgedGeneration!==native.desired?.generation||native.desired.modeRevision!==state.product.revision)return null;
@@ -240,14 +242,41 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
      const action=playbackMode||burst||renameAudit?'Start Saving':{x:'Close',skip:'Skip',start:'Start Saving',ready:'Start Saving','cold-save':'Start Saving'}[scenario];
      if(action)await welcome.getByRole('button',{name:action,exact:true}).click();
      if(scenario==='escape')await page.keyboard.press('Escape');
-     if(scenario==='concurrent')await welcome.evaluate(dialog=>{const [close,skip,start]=dialog.querySelectorAll('button');close.click();skip.click();start.click();});
+     if(['concurrent','concurrent-distinct'].includes(scenario))await welcome.evaluate(dialog=>{const [close,skip,start]=dialog.querySelectorAll('button');close.click();skip.click();start.click();});
      if(holdDeployment){
-      if(backgroundAdmission){
-       await page.waitForFunction(()=>bootFixture.requests.filter(method=>method==='initializeCloudflare').length===1);
-       assert.equal(await page.evaluate(()=>bootFixture.loginResponse?.data?.initialization?.code),'CLOUDFLARE_PREPARING');
+      if(functionalWelcome){
+       const query=()=>bootFixture.requests.filter(method=>method==='initializeCloudflare').length;
+       let triggerError;
+       try{await page.waitForFunction(()=>bootFixture.requests.filter(method=>method==='initializeCloudflare').length===1,{},{timeout:3500});}
+       catch(error){triggerError=error;}
+       const calls=await page.evaluate(query);
+       if(process.env.C2C_REQUIRE_WELCOME_RESUME==='1')
+        results.push({gate:'welcome-resume-trigger-with-held-deployment',state:calls===1?'PASS':'FAIL',scenario,initializeCalls:calls,expected:1});
+       if(triggerError)throw triggerError;
+       assert.equal(calls,1);
       }else assert.equal(await page.evaluate(()=>bootFixture.requests.filter(method=>method==='initializeCloudflare').length),0);
+      if(backgroundAdmission)
+       assert.equal(await page.evaluate(()=>bootFixture.loginResponse?.data?.initialization?.code),'CLOUDFLARE_PREPARING');
       if(scenario==='cold-save'){
        await nativeClick(await getNative(),'loading.mp4');
+       assert.equal(remoteSaves,0);
+      }
+      if(concurrentOperations){
+       const spec=await getNative();
+       await Promise.all(['picture.png','ordinary.txt'].map(file=>nativeClick(spec,file)));
+       const jobs=await waitFor(page,async()=>{
+        const current=await click2cloud.current.readCloudflareSaves();
+        return current.length===2?current.map(({operationId,filename,target})=>({operationId,filename,target})):null;
+       },'both distinct original saves admitted while deployment was held');
+       await page.evaluate(()=>bootFixture.fireAlarm('cloudflare-initialization'));
+       if(scenario==='concurrent'){
+        const job=jobs.find(job=>job.filename==='ordinary.txt');
+        const stopped=await page.evaluate(async({operationId,target})=>click2cloud.api.invoke({
+         version:'3+1.1',method:'cancelRemoteOperation',params:{operationId,target}
+        },'gui'),job);
+        assert.equal(stopped.data.state,'cancelling');
+        assert.equal((await page.evaluate(id=>click2cloud.current.readRemoteResult(id),job.operationId)).state,'cancelled');
+       }
        assert.equal(remoteSaves,0);
       }
       releaseDeployment();
@@ -370,8 +399,24 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
     }
     const spec=await getNative();
     assert.equal(spec.rows.filter(item=>item.parentId===null).length,4);
+    if(scenario==='concurrent-distinct'){
+     const results=await waitFor(page,async()=>{
+      const verified=(await click2cloud.current.readRemoteResults()).filter(item=>item.kind==='save'&&item.state==='verified');
+      return verified.length===2?verified:null;
+     },'both verified original saves');
+     const files=[];
+     for(const filename of ['picture.png','ordinary.txt']){
+      const readback=await (await page.request.get(origin+'/fixture-object?'+new URLSearchParams({key:filename,filename}))).json();
+      assert(readback.expected);
+      files.push({key:filename,bytes:readback.size,sha256:readback.sha256,operationId:results.find(result=>result.receipt.key===filename).operationId});
+     }
+     assert.equal(remoteSaves,2);assert.equal(uploads,1);assert.equal(probeRequests,1);
+     const proof={scenario,status:'PASS',files,publications:remoteSaves,workerDeployments:uploads,workerProbes:probeRequests};
+     receipts.push(proof);console.log(JSON.stringify(proof));
+     continue;
+    }
     const filename={x:'loading.mp4',skip:'clip.webm',start:'picture.png',absent:'ordinary.txt','cold-save':'loading.mp4'}[scenario]??'picture.png';
-    if(scenario!=='cold-save')await nativeClick(spec,filename);
+    if(scenario!=='cold-save'&&!concurrentOperations)await nativeClick(spec,filename);
     let saved;
     try{saved=await waitFor(page,async()=>{
       const all=await click2cloud.current.readRemoteResults();
@@ -385,17 +430,23 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
     assert(readback.expected);assert.equal(readback.size,saved.receipt.size);
     assert.equal(saved.receipt.key,filename);assert.equal(remoteSaves,1);assert.equal(uploads,1);assert.equal(probeRequests,1);
     assert.equal(creates,['public','existing'].includes(scenario)?0:1);
-    const accounting=await waitFor(page,async()=>{
+    if(concurrentOperations){
+     const skipped=await (await page.request.get(origin+'/fixture-object?key=ordinary.txt&filename=ordinary.txt')).json();
+     assert.equal(skipped.exists,false);
+    }
+    const accounting=await waitFor(page,async (hasCancelledSave)=>{
       const {createHistoryStore}=await import('/src/queue/store.mjs');
       bootFixture.historyObserver??=createHistoryStore();
       const history=await bootFixture.historyObserver.page();
-      if(history.total!==1||history.items[0]?.status!=='verified'||bootFixture.badgeText!=='1')return null;
-      return {historyCount:history.total,operationId:history.items[0].sourceRecordId,badge:bootFixture.badgeText};
-    },'one History entry and one badge increment');
+      const verified=history.items.filter(item=>item.status==='verified');
+      if(verified.length!==1||!hasCancelledSave&&history.total!==1||bootFixture.badgeText!=='1')return null;
+      return {verifiedHistoryCount:verified.length,historyCount:history.total,operationId:verified[0].sourceRecordId,badge:bootFixture.badgeText};
+    },'one verified History entry and one badge increment',20000,concurrentOperations);
     assert.equal(accounting.operationId,saved.operationId);
     assert.equal(subdomainCreates,scenario==='virgin-subdomain'?1:0);
     const welcomeResumeCalls=await page.evaluate(()=>bootFixture.requests.filter(method=>method==='initializeCloudflare').length);
-    const proof={scenario,status:'PASS',accounting,subdomainCreates,welcomeResumeCalls,key:saved.receipt.key,bytes:readback.size,sha256:readback.sha256,operationId:saved.operationId,
+    const proof={scenario,status:'PASS',accounting,subdomainCreates,welcomeResumeCalls,
+     ...(concurrentOperations?{cancelledSavePublished:false,alarmDuringSetup:true}:{}),key:saved.receipt.key,bytes:readback.size,sha256:readback.sha256,operationId:saved.operationId,
      generation:spec.generation,bucketCreates:creates,workerDeployments:uploads,workerProbes:probeRequests,publications:remoteSaves};
     receipts.push(proof);
     if(scenario==='open')await page.screenshot({path:join(evidence,'welcome-to-true-remote.png')});

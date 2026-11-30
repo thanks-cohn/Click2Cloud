@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {mkdir,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
+import {cp,mkdir,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {createServer} from 'node:https';
 import {join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -20,6 +20,10 @@ const modes=process.env.REDOWN_RIGHT_CLICK_MODE?[process.env.REDOWN_RIGHT_CLICK_
 const virgin=modes[0]==='virgin';
 const restart=virgin&&process.env.REDOWN_VIRGIN_RESTART==='1';
 const lostProbe=virgin&&process.env.REDOWN_VIRGIN_LOST_PROBE==='1';
+const earlyClose=virgin&&process.env.REDOWN_VIRGIN_EARLY_CLOSE==='1';
+const upgradeFrom=virgin&&process.env.REDOWN_VIRGIN_UPGRADE_FROM;
+const runtimeExtension=upgradeFrom?join(await mkdtemp(join(process.env.TMPDIR??'/tmp','redown-extension-update-')),'click2cloud'):extension;
+if(upgradeFrom)await cp(resolve(upgradeFrom),runtimeExtension,{recursive:true});
 const output=resolve(process.env.C2C_RIGHT_CLICK_EVIDENCE??'lab-local/verification');
 await mkdir(output,{recursive:true});
 const directory=await mkdtemp(join(output,'right-click-browser-'));
@@ -100,7 +104,13 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
    run.bucketExists=true;run.bucketCreates++;
    return json({name:bucketName});
   }
-  if(address.pathname===buckets)return json({buckets:run.bucketExists?[{name:bucketName}]:[]});
+  if(address.pathname===buckets){
+   if(earlyClose&&!run.discoveryStarted){
+    run.discoveryStarted=true;
+    await run.discovery;
+   }
+   return json({buckets:run.bucketExists?[{name:bucketName}]:[]});
+  }
   if(address.pathname===buckets+'/'+bucketName)return run.bucketExists?json({name:bucketName}):json(null,404);
   if(address.pathname===buckets+'/'+bucketName+'/domains/managed')return json({enabled:false});
   if(address.pathname===buckets+'/'+bucketName+'/domains/custom')return json({domains:[]});
@@ -176,9 +186,10 @@ async function pressNative(page,labels,mode){
 try{
  for(const mode of modes){
   const {port}=service.address();
-  let release;
+  let release,releaseDiscovery;
   run={filename:'first-'+mode+'.txt',content:'First '+mode+' file via packaged extension\n',
-   workers:new Map(),workerPaths:[],publications:[],nativeClicks:[],sidePanels:0,errors:[],deployStarted:0,oauthCallbacks:0,bucketExists:!virgin,bucketCreates:0,held:true,hold:new Promise(resolve=>{release=resolve;})};
+   workers:new Map(),workerPaths:[],publications:[],nativeClicks:[],sidePanels:0,errors:[],deployStarted:0,oauthCallbacks:0,bucketExists:!virgin,bucketCreates:0,held:true,hold:new Promise(resolve=>{release=resolve;}),
+   discovery:new Promise(resolve=>{releaseDiscovery=resolve;})};
   let registration;
   try{
    const executablePath=process.env.C2C_CHROME_EXECUTABLE??(process.env.REDOWN_PLAYWRIGHT_CHROMIUM==='1'?chromium.executablePath():process.platform==='win32'?
@@ -187,7 +198,7 @@ try{
     headless:!nativeInput,executablePath,ignoreDefaultArgs:['--disable-extensions'],
     viewport:nativeInput?null:{width:900,height:650},args:['--no-sandbox','--no-proxy-server','--ignore-certificate-errors',
      '--enable-unsafe-extension-debugging','--window-size=1220,900','--window-position=0,0',
-     '--disable-extensions-except='+extension,'--load-extension='+extension,
+     '--disable-extensions-except='+runtimeExtension,'--load-extension='+runtimeExtension,
      `--host-resolver-rules=MAP api.cloudflare.com 127.0.0.1:${port}, MAP dash.cloudflare.com 127.0.0.1:${port}, MAP *.${'right-click-fixture.workers.dev'} 127.0.0.1:${port}, MAP ${sourceHost} 127.0.0.1:${port}, MAP * ~NOTFOUND`]
    });
    context=await launch();
@@ -215,17 +226,54 @@ try{
     await shelf.goto('chrome-extension://ajppphdiamdobknpamcheohmdbdbeoal/extension/app.html');
     await shelf.locator('#login').click();
     const welcome=shelf.getByRole('dialog',{name:'Welcome to True Remote.'});
-    await welcome.waitFor({timeout:15000});
-    await waitFor(()=>run.deployStarted===1,'held provider deployment');
+    if(earlyClose){
+     await waitFor(()=>run.discoveryStarted,'held R2 inventory before default assignment');
+     await waitFor(async()=>/Cloudflare connected/i.test(await shelf.locator('#status').textContent()),'login returned with discovery held');
+     assert.equal(await welcome.count(),0);
+     assert.equal(run.deployStarted,0);
+    }else{
+     await welcome.waitFor({timeout:15000});
+     await waitFor(()=>run.deployStarted===1,'held provider deployment');
+     assert(await welcome.isVisible());
+    }
     assert.equal((await sw.evaluate(()=>click2cloud.api.invoke({version:'3+1.1',method:'loginStatus',params:{}},'gui'))).data.state,'CONNECTED');
     run.loginStatusWhileHeld=(await shelf.locator('#status').textContent()).trim();
     run.loginReturned=/Cloudflare connected/i.test(run.loginStatusWhileHeld);
     loginAt=Date.now();
-    assert(await welcome.isVisible());
     await shelf.close();
     assert(shelf.isClosed());
     assert.equal(context.pages().filter(item=>item.url().endsWith('/extension/app.html')).length,0);
     assert.equal((await sw.evaluate(()=>chrome.runtime.getContexts({contextTypes:['SIDE_PANEL']}))).length,0);
+    if(earlyClose){
+     releaseDiscovery();
+     await waitFor(()=>run.deployStarted===1,'held deployment after closing the Shelf before default assignment');
+    }
+    if(upgradeFrom){
+     const oldState=await sw.evaluate(()=>click2cloud.current.read());
+     assert.deepEqual(oldState.product.defaultTarget,target);
+     assert.deepEqual(oldState.product.cloudflare.pending,[accountId]);
+     assert.equal(await sw.evaluate(()=>chrome.runtime.getManifest().version),'0.3.32.6');
+     await context.close();
+     release();
+     await waitFor(()=>run.workers.size===1,'candidate deployment completed during upgrade');
+     await cp(extension,runtimeExtension,{recursive:true});
+     context=await launch();
+     sw=context.serviceWorkers()[0]??await context.waitForEvent('serviceworker',{timeout:12000});
+     await sw.evaluate(async()=>{
+      await click2cloud.ready;
+      chrome.contextMenus.onClicked.addListener(info=>console.log('RightClickFixtureDelivery:'+info.menuItemId));
+     });
+     sw.on('console',message=>{
+      if(message.text().startsWith('RightClickFixtureDelivery:'))run.nativeClicks.push(message.text().slice('RightClickFixtureDelivery:'.length));
+     });
+     assert.equal(await sw.evaluate(()=>chrome.runtime.getManifest().version),'0.3.32.7');
+     const updated=await sw.evaluate(()=>click2cloud.current.read());
+     assert.deepEqual(updated.product.defaultTarget,target);
+     assert.deepEqual(updated.configs,oldState.configs);
+     assert.deepEqual(updated.product.providerVisibility,oldState.product.providerVisibility);
+     page=context.pages()[0]??await context.newPage();
+     await page.goto(sourceOrigin+'/');
+    }
    }else{
     registration=sw.evaluate(async({mode,target})=>{
      const {api,current}=click2cloud,{product}=await current.read();
@@ -238,7 +286,7 @@ try{
     void registration.catch(()=>{});
     await waitFor(()=>run.deployStarted===1,'held provider deployment');
    }
-   assert.equal(run.workerPaths.length,0);
+   if(!upgradeFrom)assert.equal(run.workerPaths.length,0);
    const route=await waitFor(()=>sw.evaluate(({mode,target})=>{
     const {desired,acknowledgedGeneration,pending}=click2cloud.registrar.inspect();
     if(!desired||pending||acknowledgedGeneration!==desired.generation)return null;
@@ -259,7 +307,7 @@ try{
     void submission.catch(()=>{});
    }
    let originalOperationId;
-   if(virgin){
+   if(virgin&&!upgradeFrom){
     originalOperationId=await waitFor(()=>sw.evaluate(async()=>{
      const stored=await click2cloud.current.readCloudflareSaves?.();
      const pending=stored?.find(row=>row.stage==='preparing');
@@ -295,7 +343,7 @@ try{
    if(virgin){
     assert.equal(run.oauthCallbacks,1);
     assert.equal(run.bucketCreates,1);
-    assert.equal(observed.operationId,originalOperationId);
+    if(!upgradeFrom)assert.equal(observed.operationId,originalOperationId);
    }
    if(lostProbe){
     assert(run.probeReplyLost);
@@ -318,18 +366,19 @@ try{
    assert.deepEqual(run.errors,[]);
    const bytes=object.size;
    run.verifiedProof={operationId:observed.operationId,key,bytes,sha256:sha(run.content)};
-   if(virgin)assert.equal(run.loginReturned,true,'Login response waited on held Worker provisioning');
+   if(virgin&&!upgradeFrom)assert.equal(run.loginReturned,true,'Login response waited on held Worker provisioning');
    receipt.scenarios.push({mode,status:'PASS',browser:context.browser().version(),visibleMenu,menuGeneration:route.generation,
     actualAppliedGeneration:configuration.generation.applied,...run.verifiedProof,
     verifiedObjects:1,deployments:1,publicationRequests:1,shelfOpened:false,
-    ...(virgin?{shelfDestroyedWithWelcomeUntouched:true,backgroundRestarted:restart,oauthCallbacks:run.oauthCallbacks,
-     loginToMenuMs:menuAt-loginAt,gestureToAdmissionMs:acceptedAt-clickedAt,admissionThroughVerificationMs:Date.now()-acceptedAt,
+    ...(virgin?{shelfDestroyedWithWelcomeUntouched:!earlyClose,shelfDestroyedBeforeDefault:earlyClose,
+     backgroundRestarted:restart||!!upgradeFrom,upgradedInPlace:!!upgradeFrom,oauthCallbacks:run.oauthCallbacks,
+     loginToMenuMs:menuAt-loginAt,...(acceptedAt?{gestureToAdmissionMs:acceptedAt-clickedAt,admissionThroughVerificationMs:Date.now()-acceptedAt}:{}),
      lostProbeReply:!!run.probeReplyLost,probeWrites:run.workerPaths.filter(path=>path==='/probe').length}:{})});
   }catch(error){
    receipt.scenarios.push({mode,status:'FAIL',code:error.code??error.name,message:error.message.slice(0,300),fixtureErrors:run.errors,
     loginReturned:run.loginReturned,loginStatusWhileHeld:run.loginStatusWhileHeld,verifiedProof:run.verifiedProof,acceptedOperation:run.acceptedOperation,deployStarted:run.deployStarted,workerPaths:run.workerPaths,publications:run.publications,nativeClicks:run.nativeClicks});
   }finally{
-   release();
+   releaseDiscovery();release();
    await context?.close();
    await registration?.catch(()=>{});
    for(const worker of run.workers.values())await worker.mf.dispose();
@@ -340,7 +389,8 @@ try{
  process.exitCode=receipt.status==='PASS'?0:1;
 }finally{
  await new Promise(resolve=>service.close(resolve));
- await Promise.all([rm(cert,{force:true}),rm(certKey,{force:true})]);
+ await Promise.all([rm(cert,{force:true}),rm(certKey,{force:true}),
+  ...(upgradeFrom?[rm(resolve(runtimeExtension,'..'),{recursive:true,force:true})]:[])]);
  await writeFile(join(directory,'summary.json'),JSON.stringify(receipt,null,2)+'\n');
  console.log(JSON.stringify({...receipt,receipt:join(directory,'summary.json')},null,2));
 }

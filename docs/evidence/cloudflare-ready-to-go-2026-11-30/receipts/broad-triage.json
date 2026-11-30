@@ -1,0 +1,98 @@
+{
+  "paired": [
+    {
+      "runner": "product",
+      "status": "MATCHED_PREEXISTING_FAILURE",
+      "failureSignature": "All Your Clouds. One Place.",
+      "observations": {
+        "55df1287279cc376ae26e1408b4ab2100df3240f": {
+          "signatureObserved": true
+        },
+        "b7d47657b22ce29fd0425d17ce403d9e69717903": {
+          "signatureObserved": true
+        }
+      }
+    },
+    {
+      "runner": "release",
+      "status": "MATCHED_PREEXISTING_FAILURE",
+      "failureSignature": "All Your Clouds. One Place.",
+      "observations": {
+        "55df1287279cc376ae26e1408b4ab2100df3240f": {
+          "signatureObserved": true
+        },
+        "b7d47657b22ce29fd0425d17ce403d9e69717903": {
+          "signatureObserved": true
+        }
+      }
+    },
+    {
+      "runner": "gallery",
+      "status": "MATCHED_PREEXISTING_FAILURE",
+      "failureSignature": "All Your Clouds. One Place.",
+      "observations": {
+        "55df1287279cc376ae26e1408b4ab2100df3240f": {
+          "signatureObserved": true
+        },
+        "b7d47657b22ce29fd0425d17ce403d9e69717903": {
+          "signatureObserved": true
+        }
+      }
+    },
+    {
+      "runner": "screenshot",
+      "status": "MATCHED_PREEXISTING_FAILURE",
+      "failureSignature": "[data-screenshot-goto]",
+      "observations": {
+        "55df1287279cc376ae26e1408b4ab2100df3240f": {
+          "signatureObserved": true,
+          "uploadRequests": 4,
+          "checks": [
+            "Alt+Q with Shelf closed captured the HTTPS viewport and saved the exact PNG to the fresh redown/screenshots/ card",
+            "Three folder selections across three buckets and one Save produced one rule and zero uploads; Escape discarded the editor draft",
+            "Ctrl+Shift+Y with Shelf closed sent the same PNG to all three exact keys, including a bucket with a stale Worker record. Fixture HTTP 403 left two verified and one retryable"
+          ]
+        },
+        "b7d47657b22ce29fd0425d17ce403d9e69717903": {
+          "signatureObserved": true,
+          "uploadRequests": 4,
+          "checks": [
+            "Alt+Q with Shelf closed captured the HTTPS viewport and saved the exact PNG to the fresh redown/screenshots/ card",
+            "Three folder selections across three buckets and one Save produced one rule and zero uploads; Escape discarded the editor draft",
+            "Ctrl+Shift+Y with Shelf closed sent the same PNG to all three exact keys, including a bucket with a stale Worker record. Fixture HTTP 403 left two verified and one retryable"
+          ]
+        }
+      }
+    },
+    {
+      "runner": "basic",
+      "status": "MATCHED_PREEXISTING_FAILURE",
+      "failureSignature": "page.waitForFunction: Timeout 30000ms exceeded",
+      "observations": {
+        "55df1287279cc376ae26e1408b4ab2100df3240f": {
+          "signatureObserved": true
+        },
+        "b7d47657b22ce29fd0425d17ce403d9e69717903": {
+          "signatureObserved": true
+        }
+      }
+    }
+  ],
+  "attemptHistory": [
+    {
+      "runner": "full suite",
+      "failure": "source digest drift: new source tracked before CURRENT map update",
+      "resolution": "CURRENT map updated; immutable checks preserved"
+    },
+    {
+      "runner": "simultaneous full and focused",
+      "failure": "Recorder export EOFError from overlapping SECURE-10000.zip test path",
+      "resolution": "independent nonoverlapping rerun"
+    },
+    {
+      "runner": "screenshot",
+      "failure": "headless display unavailable, then missing Xlib",
+      "resolution": "paired headed reruns use same X11 and Python Xlib"
+    }
+  ]
+}

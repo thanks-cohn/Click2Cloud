@@ -1,0 +1,20 @@
+{
+  "sourceRevision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+  "runtimeSourceDirty": false,
+  "evidenceClass": "REAL_CHROMIUM_PRODUCTION_APP_AND_BACKGROUND_REAL_IDB_FIXTURE_CHROME_OAUTH_NETWORK_NOT_INSTALLED_MV3_OR_WINDOWS",
+  "packageBuild": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "0.3.32.7",
+    "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+    "sourceDigest": "5c8c8ed1ce46d999f3619419939394e7a215869be67213835b4ac550e0a3229e",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "results": [
+    {
+      "gate": "runtime-browser-test",
+      "state": "FAIL",
+      "error": "Error: Timed out waiting for one History entry and one badge increment\n    at waitFor (file:///workspace/Click2Cloud/tests/redown-03326-browser-fixture.mjs:146:9)\n    at async Object.run (file:///workspace/Click2Cloud/tests/redown-03326-browser-fixture.mjs:424:22)\n    at async file:///workspace/Click2Cloud/scripts/test-boot-login-browser.mjs:27:15"
+    }
+  ]
+}

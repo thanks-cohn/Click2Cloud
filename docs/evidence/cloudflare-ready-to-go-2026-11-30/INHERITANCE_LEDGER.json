@@ -2,223 +2,1213 @@
   "donor": "9119f6a22971d6ee234e166d432e6a3841742432",
   "candidate": "55df1287279cc376ae26e1408b4ab2100df3240f",
   "evidenceBase": "7f97e4cedffbef64f1d320e919ae1f6097b32f70",
-  "runtime": null,
+  "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
   "rows": [
     {
       "id": "01",
       "contract": "OAuth and setup authority",
-      "donor": {
-        "path": "src/api/service.mjs",
-        "symbol": "loginBegin / authorize"
-      },
-      "candidate": {
-        "path": "src/api/service.mjs",
-        "symbol": "loginBegin / authorize"
-      },
-      "final": null,
-      "disposition": "OPEN",
-      "tests": [
-        "AUTH"
+      "donor": [
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "src/api/service.mjs",
+          "symbol": "const prepared=await prepareCloudflare",
+          "line": 475,
+          "blob": "21d3b86692110815c4b3ce879ded825206042bb1"
+        },
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "src/auth/cloudflare-oauth.mjs",
+          "symbol": "async function consumeCallback",
+          "line": 67,
+          "blob": "96766e174f9a0c02fd3b6f8fb56cada4708bb1fd"
+        }
       ],
-      "evidence": []
+      "candidate": [
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "src/api/service.mjs",
+          "symbol": "if(method==='loginBegin'&&!params.verifyOnly",
+          "line": 444,
+          "blob": "23e17e5daf784111532b9a2e9ff52255f7d99258"
+        },
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "src/auth/cloudflare-oauth.mjs",
+          "symbol": "async function consumeCallback",
+          "line": 67,
+          "blob": "5304378d970e63d9fb257e8adf6e52b794ab95e6"
+        }
+      ],
+      "final": [
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "src/api/service.mjs",
+          "symbol": "if(method==='loginBegin'&&!params.verifyOnly",
+          "line": 448,
+          "blob": "cbaa4d924eb7828c76a53f9a958dc8f7b5419af5"
+        },
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "src/auth/cloudflare-oauth.mjs",
+          "symbol": "async function consumeCallback",
+          "line": 67,
+          "blob": "5304378d970e63d9fb257e8adf6e52b794ab95e6"
+        },
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "async function admitInitialization",
+          "line": 131,
+          "blob": "2970f629c7a04178617f3a6f01e4c2ca469c8b73"
+        }
+      ],
+      "disposition": "ADAPTED WITH PROVEN EQUIVALENCE",
+      "tests": [
+        "CONTINUITY",
+        "NATIVE",
+        "EARLY",
+        "BASE-DONOR",
+        "BASE-RECIPIENT"
+      ],
+      "evidence": [
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "CONTINUITY"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "NATIVE"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "EARLY"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "BASE-DONOR"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "BASE-RECIPIENT"
+        }
+      ],
+      "changeIds": [
+        "CF01",
+        "CF02"
+      ],
+      "dependencies": [
+        "02",
+        "03"
+      ],
+      "rationale": "The donor verifies OAuth and checks separate provision authority. In the recipient the connected login response awaited full setup. The repair keeps OAuth identity unchanged and returns a separate durable setup admission before provider work.",
+      "safeguards": [
+        "PKCE, exact client/redirect, current account and scopes",
+        "independent authorization and explicit provisioning grant"
+      ]
     },
     {
       "id": "02",
       "contract": "Virgin private R2 default",
-      "donor": {
-        "path": "src/cloudflare/onboarding.mjs",
-        "symbol": "initialize / setupLocked / r2"
-      },
-      "candidate": {
-        "path": "src/cloudflare/onboarding.mjs",
-        "symbol": "initialize / setupLocked / r2"
-      },
-      "final": null,
-      "disposition": "OPEN",
-      "tests": [
-        "DEFAULT"
+      "donor": [
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "const initialTarget=",
+          "line": 8,
+          "blob": "3b911f4c0ba2f2cfa75361c93c0e9388a1c6bd50"
+        },
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "const exists=",
+          "line": 154,
+          "blob": "3b911f4c0ba2f2cfa75361c93c0e9388a1c6bd50"
+        }
       ],
-      "evidence": []
+      "candidate": [
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "const initialTarget=",
+          "line": 7,
+          "blob": "a7c5c0435eea5385ea397c9eea5ba297ebb4df0c"
+        },
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "const exists=",
+          "line": 190,
+          "blob": "a7c5c0435eea5385ea397c9eea5ba297ebb4df0c"
+        }
+      ],
+      "final": [
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "const initialTarget=",
+          "line": 7,
+          "blob": "2970f629c7a04178617f3a6f01e4c2ca469c8b73"
+        },
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "async function setupLocked",
+          "line": 233,
+          "blob": "2970f629c7a04178617f3a6f01e4c2ca469c8b73"
+        },
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "extension/background.mjs",
+          "symbol": "async function inspectInitialBucketPrivacy",
+          "line": 210,
+          "blob": "364c7b686505ee11fbccf436486fbd13b0d71593"
+        }
+      ],
+      "disposition": "ADAPTED WITH PROVEN EQUIVALENCE",
+      "tests": [
+        "NATIVE",
+        "EARLY",
+        "UPGRADE",
+        "WELCOME",
+        "CONTINUITY"
+      ],
+      "evidence": [
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "NATIVE"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "EARLY"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "UPGRADE"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "WELCOME"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "CONTINUITY"
+        }
+      ],
+      "changeIds": [
+        "CF02"
+      ],
+      "dependencies": [
+        "03",
+        "06",
+        "07"
+      ],
+      "rationale": "The donor root and bucket confirmation checks remain in the same production setup owner. The assigned root is available before provider readiness. Existing choices and explicit removal prevent fallback.",
+      "safeguards": [
+        "same account, exact lowercase private redown bucket root",
+        "no activation, alternate guesses, or duplicate resources"
+      ]
     },
     {
       "id": "03",
       "contract": "Durable intent and exact identity",
-      "donor": {
-        "path": "src/cloudflare/onboarding.mjs",
-        "symbol": "initializeAccount / setupLocked"
-      },
-      "candidate": {
-        "path": "src/cloudflare/onboarding.mjs",
-        "symbol": "initializeAccount / setupLocked"
-      },
-      "final": null,
-      "disposition": "OPEN",
-      "tests": [
-        "ADMISSION"
+      "donor": [
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "async function initializeAccount",
+          "line": 87,
+          "blob": "3b911f4c0ba2f2cfa75361c93c0e9388a1c6bd50"
+        },
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "const progress=",
+          "line": 165,
+          "blob": "3b911f4c0ba2f2cfa75361c93c0e9388a1c6bd50"
+        }
       ],
-      "evidence": []
+      "candidate": [
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "async function initializeAccount",
+          "line": 125,
+          "blob": "a7c5c0435eea5385ea397c9eea5ba297ebb4df0c"
+        },
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "src/persistence/current-store.mjs",
+          "symbol": "writeSetupOperation:",
+          "line": 523,
+          "blob": "80bee5f4093dab272cd8907e2d46ef8d194cf47d"
+        }
+      ],
+      "final": [
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "src/persistence/current-store.mjs",
+          "symbol": "admitCloudflareInitialization:input",
+          "line": 558,
+          "blob": "71314175328c41227e20a3a4bab96e6c16e6b041"
+        },
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "src/persistence/current-store.mjs",
+          "symbol": "if(cloudflareSetup)",
+          "line": 211,
+          "blob": "71314175328c41227e20a3a4bab96e6c16e6b041"
+        },
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "async function pendingInitialization",
+          "line": 118,
+          "blob": "2970f629c7a04178617f3a6f01e4c2ca469c8b73"
+        }
+      ],
+      "disposition": "ADAPTED WITH PROVEN EQUIVALENCE",
+      "tests": [
+        "CONTINUITY",
+        "RESTART",
+        "UPGRADE",
+        "CONCURRENCY"
+      ],
+      "evidence": [
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "CONTINUITY"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "RESTART"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "UPGRADE"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "CONCURRENCY"
+        }
+      ],
+      "changeIds": [
+        "CF02"
+      ],
+      "dependencies": [
+        "05",
+        "07"
+      ],
+      "rationale": "Use the existing CURRENT setup namespace. Atomic approval, pointer and exact setup record precede wake. Restore a valid candidate-era approval/marker in place. Scope, session and revision identify the checkpoint.",
+      "safeguards": [
+        "legacy ledger compatible",
+        "durable exact target",
+        "atomic product and completion receipt"
+      ]
     },
     {
       "id": "04",
       "contract": "Pending default and ready fast path",
-      "donor": {
-        "path": "extension/background.mjs",
-        "symbol": "remoteSave / onInitialDestination"
-      },
-      "candidate": {
-        "path": "extension/background.mjs",
-        "symbol": "remoteSave / onInitialDestination"
-      },
-      "final": null,
-      "disposition": "OPEN",
-      "tests": [
-        "COLD"
+      "donor": [
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "extension/background.mjs",
+          "symbol": "const pendingDefault=",
+          "line": 406,
+          "blob": "3f027f5a25a4049205a1479f88c4caf655faef03"
+        }
       ],
-      "evidence": []
+      "candidate": [
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "extension/background.mjs",
+          "symbol": "prepare:cloudflare.ensureSaveReady",
+          "line": 463,
+          "blob": "d1a34fc0e8bcd7462f44dbcb1eeaa49f384dd39a"
+        }
+      ],
+      "final": [
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "extension/background.mjs",
+          "symbol": "async function prepareCloudflareSave",
+          "line": 498,
+          "blob": "364c7b686505ee11fbccf436486fbd13b0d71593"
+        },
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "extension/background.mjs",
+          "symbol": "cloudflareSaves.save(input)",
+          "line": 537,
+          "blob": "364c7b686505ee11fbccf436486fbd13b0d71593"
+        }
+      ],
+      "disposition": "ADAPTED WITH PROVEN EQUIVALENCE",
+      "tests": [
+        "NATIVE",
+        "RESTART",
+        "MODES",
+        "CONCURRENCY"
+      ],
+      "evidence": [
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "NATIVE"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "RESTART"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "MODES"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "CONCURRENCY"
+        }
+      ],
+      "changeIds": [
+        "CF01",
+        "CF03"
+      ],
+      "dependencies": [
+        "04A",
+        "08",
+        "09"
+      ],
+      "rationale": "Restore donor pending-default dispatch. Candidate ordinary recovery had the wrong ownership for that scope. A completed pending operation can fall through only to live exact-target readiness.",
+      "safeguards": [
+        "same session, target and setup binding",
+        "ordinary established reuse",
+        "existing native engine ACK"
+      ]
     },
     {
       "id": "04W",
       "contract": "Optional Welcome triggers",
-      "donor": {
-        "path": "extension/app.mjs",
-        "symbol": "showTrueRemoteWelcome"
-      },
-      "candidate": {
-        "path": "extension/app.mjs",
-        "symbol": "showTrueRemoteWelcome"
-      },
-      "final": null,
-      "disposition": "OPEN",
-      "tests": [
-        "WELCOME"
+      "donor": [
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "extension/app.mjs",
+          "symbol": "function showTrueRemoteWelcome",
+          "line": null,
+          "blob": "d98881f2f6923017498e6502e5dcc3bdedee2fff",
+          "missing": true
+        },
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "extension/true-remote-welcome.mjs",
+          "symbol": "void prepare().catch(onError)",
+          "line": 29,
+          "blob": "7fa8ef592663ddad6e026d640b3706c3bdab11e6"
+        }
       ],
-      "evidence": []
+      "candidate": [
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "extension/app.mjs",
+          "symbol": "function showTrueRemoteWelcome",
+          "line": 358,
+          "blob": "64074a36ab51bed73ef952d59c93e607e1ad8ee0"
+        }
+      ],
+      "final": [
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "extension/app.mjs",
+          "symbol": "function showTrueRemoteWelcome",
+          "line": 365,
+          "blob": "5750c41b50454dafeb1e9e58d0267b7027243ef2"
+        },
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "extension/app.mjs",
+          "symbol": "void api('initializeCloudflare',{accountId,resume:true}",
+          "line": 379,
+          "blob": "5750c41b50454dafeb1e9e58d0267b7027243ef2"
+        }
+      ],
+      "disposition": "ADAPTED WITH PROVEN EQUIVALENCE",
+      "tests": [
+        "WELCOME",
+        "WELCOME-DONOR",
+        "WELCOME-RECIPIENT",
+        "CONCURRENCY"
+      ],
+      "evidence": [
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "WELCOME"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "WELCOME-DONOR"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "WELCOME-RECIPIENT"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "CONCURRENCY"
+        }
+      ],
+      "changeIds": [
+        "CF05"
+      ],
+      "dependencies": [
+        "04A"
+      ],
+      "rationale": "Transplant the proven donor once-only action into the existing dialog. The recipient used only dismissal. No cosmetic changes to the dialog.",
+      "safeguards": [
+        "account-scoped provision method",
+        "unconditional optional dismissal",
+        "same coordinator"
+      ]
     },
     {
       "id": "04A",
       "contract": "Service resume and initialize contract",
-      "donor": {
-        "path": "src/api/service.mjs",
-        "symbol": "prepareCloudflare / resumeCloudflare"
-      },
-      "candidate": {
-        "path": "src/api/service.mjs",
-        "symbol": "prepareCloudflare / resumeCloudflare"
-      },
-      "final": null,
-      "disposition": "OPEN",
-      "tests": [
-        "RESUME"
+      "donor": [
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "src/api/service.mjs",
+          "symbol": "function prepareCloudflare",
+          "line": 326,
+          "blob": "21d3b86692110815c4b3ce879ded825206042bb1"
+        },
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "src/api/service.mjs",
+          "symbol": "resumeCloudflare:async accountId",
+          "line": 777,
+          "blob": "21d3b86692110815c4b3ce879ded825206042bb1"
+        }
       ],
-      "evidence": []
+      "candidate": [
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "src/api/service.mjs",
+          "symbol": "resumeCloudflare",
+          "line": null,
+          "blob": "23e17e5daf784111532b9a2e9ff52255f7d99258",
+          "missing": true
+        },
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "extension/background.mjs",
+          "symbol": "result=await cloudflare.initialize",
+          "line": 166,
+          "blob": "d1a34fc0e8bcd7462f44dbcb1eeaa49f384dd39a"
+        }
+      ],
+      "final": [
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "src/api/service.mjs",
+          "symbol": "async function resumeCloudflare",
+          "line": 321,
+          "blob": "cbaa4d924eb7828c76a53f9a958dc8f7b5419af5"
+        },
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "const key=JSON.stringify([accountId,auth.sessionId",
+          "line": 172,
+          "blob": "2970f629c7a04178617f3a6f01e4c2ca469c8b73"
+        },
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "extension/background.mjs",
+          "symbol": "await api.resumeCloudflare(attempt.accountId",
+          "line": 193,
+          "blob": "364c7b686505ee11fbccf436486fbd13b0d71593"
+        }
+      ],
+      "disposition": "ADAPTED WITH PROVEN EQUIVALENCE",
+      "tests": [
+        "WELCOME",
+        "NATIVE",
+        "RESTART",
+        "CONCURRENCY",
+        "API"
+      ],
+      "evidence": [
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "WELCOME"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "NATIVE"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "RESTART"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "CONCURRENCY"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "API"
+        }
+      ],
+      "changeIds": [
+        "CF01",
+        "CF02",
+        "CF06"
+      ],
+      "dependencies": [
+        "05",
+        "07",
+        "09"
+      ],
+      "rationale": "Restore the missing facade and exact join contract. Reuse the existing API name and scoped account parameter. Login, Welcome, native preflight, explicit pending recovery and wake converge on one onboarding owner.",
+      "safeguards": [
+        "scoped authorization and separate confirmation where required",
+        "setup ID, OAuth, exact target and session fences"
+      ]
     },
     {
       "id": "05",
       "contract": "Scheduler restart and interrupted setup",
-      "donor": {
-        "path": "extension/background.mjs",
-        "symbol": "armInitialization / wakeInitialization"
-      },
-      "candidate": {
-        "path": "extension/background.mjs",
-        "symbol": "armInitialization / wakeInitialization"
-      },
-      "final": null,
-      "disposition": "OPEN",
-      "tests": [
-        "RESTART"
+      "donor": [
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "extension/background.mjs",
+          "symbol": "onInitializationPending",
+          "line": 143,
+          "blob": "3f027f5a25a4049205a1479f88c4caf655faef03"
+        },
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "async function initialize",
+          "line": 74,
+          "blob": "3b911f4c0ba2f2cfa75361c93c0e9388a1c6bd50"
+        }
       ],
-      "evidence": []
+      "candidate": [
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "extension/background.mjs",
+          "symbol": "async function resumeInitialization",
+          "line": 158,
+          "blob": "d1a34fc0e8bcd7462f44dbcb1eeaa49f384dd39a"
+        },
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "extension/background.mjs",
+          "symbol": "async function ensureInitializationAlarm",
+          "line": 141,
+          "blob": "d1a34fc0e8bcd7462f44dbcb1eeaa49f384dd39a"
+        }
+      ],
+      "final": [
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "extension/background.mjs",
+          "symbol": "async function restoreInitializationAlarm",
+          "line": 158,
+          "blob": "364c7b686505ee11fbccf436486fbd13b0d71593"
+        },
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "extension/background.mjs",
+          "symbol": "async function resumeInitialization",
+          "line": 180,
+          "blob": "364c7b686505ee11fbccf436486fbd13b0d71593"
+        }
+      ],
+      "disposition": "ADAPTED WITH PROVEN EQUIVALENCE",
+      "tests": [
+        "CONTINUITY",
+        "RESTART",
+        "EARLY",
+        "UPGRADE",
+        "WELCOME"
+      ],
+      "evidence": [
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "CONTINUITY"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "RESTART"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "EARLY"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "UPGRADE"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "WELCOME"
+        }
+      ],
+      "changeIds": [
+        "CF01",
+        "CF02"
+      ],
+      "dependencies": [
+        "03",
+        "04A"
+      ],
+      "rationale": "Retain the recipient alarm ownership and align it to the donor resume facade. A recoverable committed ID survives wake failure and browser restart. Bookkeeping is serialized without holding the lock for provider I/O.",
+      "safeguards": [
+        "bounded attempts",
+        "revalidate account and session",
+        "compare active attempt before settling"
+      ]
     },
     {
       "id": "06",
       "contract": "Worker and capability compatibility",
-      "donor": {
-        "path": "src/cloudflare/deployment.mjs",
-        "symbol": "prepare / markVerified"
-      },
-      "candidate": {
-        "path": "src/cloudflare/deployment.mjs",
-        "symbol": "prepare / markVerified"
-      },
-      "final": null,
-      "disposition": "OPEN",
-      "tests": [
-        "WORKER"
+      "donor": [
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "src/cloudflare/deployment.mjs",
+          "symbol": "const readSettings=",
+          "line": 96,
+          "blob": "ba65c8680c431e87cfe2b0b5b4868f6c1e0732c5"
+        },
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "src/cloudflare/worker.mjs",
+          "symbol": "async probeProof",
+          "line": 41,
+          "blob": "7978c65c1272cc92fefd1794644827791410a19f"
+        }
       ],
-      "evidence": []
+      "candidate": [
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "src/cloudflare/deployment.mjs",
+          "symbol": "if(plan?.state==='pending'||plan&&(rebuild||inspect||recoverMissing))",
+          "line": 113,
+          "blob": "a72cd22adab6dbe3c25bb576ee31939dec8aeacb"
+        },
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "src/cloudflare/worker.mjs",
+          "symbol": "async probeProof",
+          "line": 41,
+          "blob": "7978c65c1272cc92fefd1794644827791410a19f"
+        }
+      ],
+      "final": [
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "src/cloudflare/deployment.mjs",
+          "symbol": "const readSettings=",
+          "line": 114,
+          "blob": "8cf67a1cf9d97a536241564a72dd8762b6b7a7b4"
+        },
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "src/cloudflare/transport.mjs",
+          "symbol": "const provenCompleteSourceDigest=",
+          "line": 16,
+          "blob": "dea470191e33f83b490b79fad960cd630c02ea16"
+        },
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "src/cloudflare/worker.mjs",
+          "symbol": "async probeProof",
+          "line": 41,
+          "blob": "7978c65c1272cc92fefd1794644827791410a19f"
+        }
+      ],
+      "disposition": "ADAPTED WITH PROVEN EQUIVALENCE",
+      "tests": [
+        "SOURCE",
+        "WELCOME",
+        "LOST-PROBE",
+        "UPGRADE",
+        "CONTINUITY"
+      ],
+      "evidence": [
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "SOURCE"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "WELCOME"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "LOST-PROBE"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "UPGRADE"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "CONTINUITY"
+        }
+      ],
+      "changeIds": [
+        "CF04"
+      ],
+      "dependencies": [
+        "02",
+        "07"
+      ],
+      "rationale": "Restore the donor read-only deployed-settings reconciliation loop directly. Preserve recipient plan locking/fences and exact modules. Both pins match the qualified Worker digest; only missing integrity guarantees require an authorized bound update.",
+      "safeguards": [
+        "binding, prefix, signed capability, account and scope preserved",
+        "no version-only redeploy",
+        "complete-source checks and conditional Worker claims"
+      ]
     },
     {
       "id": "07",
       "contract": "Probe and verified durable completion",
-      "donor": {
-        "path": "src/cloudflare/onboarding.mjs",
-        "symbol": "reconcileReadinessProbe / setupLocked"
-      },
-      "candidate": {
-        "path": "src/cloudflare/onboarding.mjs",
-        "symbol": "reconcileReadinessProbe / setupLocked"
-      },
-      "final": null,
-      "disposition": "OPEN",
-      "tests": [
-        "PROBE"
+      "donor": [
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "async function setupLocked",
+          "line": 134,
+          "blob": "3b911f4c0ba2f2cfa75361c93c0e9388a1c6bd50"
+        },
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "probeStatus",
+          "line": 19,
+          "blob": "3b911f4c0ba2f2cfa75361c93c0e9388a1c6bd50"
+        }
       ],
-      "evidence": []
+      "candidate": [
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "async function setupLocked",
+          "line": 171,
+          "blob": "a7c5c0435eea5385ea397c9eea5ba297ebb4df0c"
+        },
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "reconcileReadinessProbe",
+          "line": 33,
+          "blob": "a7c5c0435eea5385ea397c9eea5ba297ebb4df0c"
+        }
+      ],
+      "final": [
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "export async function reconcileReadinessProbe",
+          "line": 33,
+          "blob": "2970f629c7a04178617f3a6f01e4c2ca469c8b73"
+        },
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "cloudflareSetup:{accountId",
+          "line": 362,
+          "blob": "2970f629c7a04178617f3a6f01e4c2ca469c8b73"
+        },
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "src/persistence/current-store.mjs",
+          "symbol": "if(cloudflareSetup)",
+          "line": 211,
+          "blob": "71314175328c41227e20a3a4bab96e6c16e6b041"
+        }
+      ],
+      "disposition": "ADAPTED WITH PROVEN EQUIVALENCE",
+      "tests": [
+        "LOST-PROBE",
+        "WELCOME",
+        "UPGRADE",
+        "CONTINUITY"
+      ],
+      "evidence": [
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "LOST-PROBE"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "WELCOME"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "UPGRADE"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "CONTINUITY"
+        }
+      ],
+      "changeIds": [
+        "CF02",
+        "CF04"
+      ],
+      "dependencies": [
+        "03",
+        "06"
+      ],
+      "rationale": "Both versions verify actual probe bytes. The repair keeps the prior exact operation, reconciles a lost reply read-only, and records completion plus pending-marker transition atomically.",
+      "safeguards": [
+        "probe evidence distinct from save result",
+        "fenced late setup results",
+        "same exact probe ID"
+      ]
     },
     {
       "id": "08",
       "contract": "Accepted native save, receipts and publication",
-      "donor": {
-        "path": "src/cloudflare/transport.mjs",
-        "symbol": "save / inspectOperation"
-      },
-      "candidate": {
-        "path": "src/cloudflare/transport.mjs",
-        "symbol": "save / inspectOperation"
-      },
-      "final": null,
-      "disposition": "OPEN",
-      "tests": [
-        "SAVE"
+      "donor": [
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "src/cloudflare/transport.mjs",
+          "symbol": "async save({target",
+          "line": 162,
+          "blob": "6e9f1ee0d085dd2a58a65b5982bd07a93f4beb21"
+        },
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "src/cloudflare/worker.mjs",
+          "symbol": "async operation",
+          "line": 24,
+          "blob": "7978c65c1272cc92fefd1794644827791410a19f"
+        }
       ],
-      "evidence": []
+      "candidate": [
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "src/cloudflare/transport.mjs",
+          "symbol": "async save({target",
+          "line": 209,
+          "blob": "21e845144632f8f126828389730778f415aa80fb"
+        },
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "extension/background.mjs",
+          "symbol": "async function recordRemote",
+          "line": 191,
+          "blob": "d1a34fc0e8bcd7462f44dbcb1eeaa49f384dd39a"
+        }
+      ],
+      "final": [
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "src/chrome/cloudflare-save-continuity.mjs",
+          "symbol": "export function createCloudflareSaveContinuity",
+          "line": 28,
+          "blob": "d16a16863a38bd0e94c8435ef417508e7605bb8f"
+        },
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "src/cloudflare/transport.mjs",
+          "symbol": "if(beforeDispatch)",
+          "line": 276,
+          "blob": "dea470191e33f83b490b79fad960cd630c02ea16"
+        },
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "extension/background.mjs",
+          "symbol": "async function recordRemote",
+          "line": 227,
+          "blob": "364c7b686505ee11fbccf436486fbd13b0d71593"
+        }
+      ],
+      "disposition": "ADAPTED WITH PROVEN EQUIVALENCE",
+      "tests": [
+        "NATIVE",
+        "RESTART",
+        "CONTINUITY",
+        "CONCURRENCY",
+        "ESTABLISHED",
+        "SOURCE"
+      ],
+      "evidence": [
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "NATIVE"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "RESTART"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "CONTINUITY"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "CONCURRENCY"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "ESTABLISHED"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "SOURCE"
+        }
+      ],
+      "changeIds": [
+        "CF03",
+        "CF04"
+      ],
+      "dependencies": [
+        "04",
+        "07",
+        "09"
+      ],
+      "rationale": "Production transport and receipt pipeline carry one original save through bounded readiness across eviction. CURRENT retains a private continuation until submission or terminal state. After possible submission, reconciliation stays read-only.",
+      "safeguards": [
+        "original operation/target/provenance",
+        "same live ACK route on restart",
+        "once-only Worker claim, History/badge dedup",
+        "pre-dispatch cancel isolated"
+      ]
     },
     {
       "id": "09",
       "contract": "Established Simple, Narrow and Depth recovery",
-      "donor": {
-        "path": "src/cloudflare/onboarding.mjs",
-        "symbol": "ensureSaveReady / recoverDestination"
-      },
-      "candidate": {
-        "path": "src/cloudflare/onboarding.mjs",
-        "symbol": "ensureSaveReady / recoverDestination"
-      },
-      "final": null,
-      "disposition": "OPEN",
-      "tests": [
-        "MODES"
+      "donor": [
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "async function ensureSaveReady",
+          "line": 450,
+          "blob": "3b911f4c0ba2f2cfa75361c93c0e9388a1c6bd50"
+        },
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "async function recoverDestination",
+          "line": 253,
+          "blob": "3b911f4c0ba2f2cfa75361c93c0e9388a1c6bd50"
+        }
       ],
-      "evidence": []
+      "candidate": [
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "async function ensureSaveReady",
+          "line": 306,
+          "blob": "a7c5c0435eea5385ea397c9eea5ba297ebb4df0c"
+        },
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "async function recoverDestinationLocked",
+          "line": 372,
+          "blob": "a7c5c0435eea5385ea397c9eea5ba297ebb4df0c"
+        }
+      ],
+      "final": [
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "async function ensureSaveReady",
+          "line": 377,
+          "blob": "2970f629c7a04178617f3a6f01e4c2ca469c8b73"
+        },
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "async function recoverDestinationLocked",
+          "line": 443,
+          "blob": "2970f629c7a04178617f3a6f01e4c2ca469c8b73"
+        },
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "extension/background.mjs",
+          "symbol": "async authorizeRoute(job)",
+          "line": 525,
+          "blob": "364c7b686505ee11fbccf436486fbd13b0d71593"
+        }
+      ],
+      "disposition": "ADAPTED WITH PROVEN EQUIVALENCE",
+      "tests": [
+        "MODES",
+        "ESTABLISHED",
+        "NATIVE",
+        "BASIC",
+        "CONCURRENCY"
+      ],
+      "evidence": [
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "MODES"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "ESTABLISHED"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "NATIVE"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "BASIC"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "CONCURRENCY"
+        }
+      ],
+      "changeIds": [
+        "CF03",
+        "CF04"
+      ],
+      "dependencies": [
+        "06",
+        "07",
+        "08"
+      ],
+      "rationale": "Retain newer scoped generation, Narrow ancestor and Depth safety with donor-style coalescing and exact session checks. Proven Worker is reused across ordinary established saves.",
+      "safeguards": [
+        "Narrow/Depth independent",
+        "no other mode prewarm",
+        "no changed compiler, registrar or Basic owners"
+      ]
     },
     {
       "id": "10",
       "contract": "Production boundary, packaging and preservation",
-      "donor": {
-        "path": "extension/background.mjs",
-        "symbol": "engine / api / Chrome callbacks"
-      },
-      "candidate": {
-        "path": "extension/background.mjs",
-        "symbol": "engine / api / Chrome callbacks"
-      },
-      "final": null,
-      "disposition": "OPEN",
-      "tests": [
-        "PACKAGE"
+      "donor": [
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "scripts/build-extension.mjs",
+          "symbol": "workerCodeDigest",
+          "line": 22,
+          "blob": "67c1511dda979c2f92c96e3b28445a2f9fe511dd"
+        },
+        {
+          "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+          "path": "extension/background.mjs",
+          "symbol": "const registrar=createChromeRegistrar",
+          "line": 345,
+          "blob": "3f027f5a25a4049205a1479f88c4caf655faef03"
+        }
       ],
-      "evidence": []
+      "candidate": [
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "scripts/build-extension.mjs",
+          "symbol": "workerCodeDigest",
+          "line": 22,
+          "blob": "74a3b15bb0477913ccf13aaf612011c2743498af"
+        },
+        {
+          "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+          "path": "extension/background.mjs",
+          "symbol": "const registrar=createChromeRegistrar",
+          "line": 405,
+          "blob": "d1a34fc0e8bcd7462f44dbcb1eeaa49f384dd39a"
+        }
+      ],
+      "final": [
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "scripts/build-extension.mjs",
+          "symbol": "workerCodeDigest",
+          "line": 22,
+          "blob": "74a3b15bb0477913ccf13aaf612011c2743498af"
+        },
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "extension/background.mjs",
+          "symbol": "const registrar=createChromeRegistrar",
+          "line": 441,
+          "blob": "364c7b686505ee11fbccf436486fbd13b0d71593"
+        },
+        {
+          "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+          "path": "extension/manifest.json",
+          "symbol": "\"version\": \"0.3.32.7\"",
+          "line": 6,
+          "blob": "280241cd5da2ea4ac8f8a9fc14c800b4142860da"
+        }
+      ],
+      "disposition": "ADAPTED WITH PROVEN EQUIVALENCE",
+      "tests": [
+        "PACKAGE",
+        "PROTECTED",
+        "BASIC",
+        "MEDIA",
+        "MODES",
+        "API",
+        "FULL"
+      ],
+      "evidence": [
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "PACKAGE"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "PROTECTED"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "BASIC"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "MEDIA"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "MODES"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "API"
+        },
+        {
+          "manifest": "EVIDENCE_MANIFEST.json",
+          "id": "FULL"
+        }
+      ],
+      "changeIds": [
+        "CF05",
+        "CF06",
+        "CF07"
+      ],
+      "dependencies": [
+        "01",
+        "04",
+        "04W",
+        "04A",
+        "08"
+      ],
+      "rationale": "Build exact 0.3.32.7 runtime with existing Chrome identity, registry and packaging. Preserve dedicated Basic/Media and unrelated production bytes. Installed tests used the extracted ZIP.",
+      "safeguards": [
+        "matched protected blob hashes",
+        "exact source and Worker digests, package checksum and ID",
+        "Windows/live acceptance kept open"
+      ]
+    }
+  ],
+  "openAcceptance": [
+    {
+      "gate": "OWNER_WINDOWS_LIVE",
+      "status": "OPEN",
+      "note": "Separate physical Windows native and genuine authorized provider acceptance as described in HANDOFF.md."
+    },
+    {
+      "gate": "FIELD_CAUSAL_RECEIPT",
+      "status": "OPEN",
+      "note": "Historical exact Windows stage and typed receipt were not captured. Controlled references discriminate confirmed source and login defects."
     }
   ]
 }

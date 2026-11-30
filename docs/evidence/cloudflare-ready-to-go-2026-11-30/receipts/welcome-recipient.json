@@ -1,0 +1,27 @@
+{
+  "sourceRevision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+  "runtimeSourceDirty": false,
+  "evidenceClass": "REAL_CHROMIUM_PRODUCTION_APP_AND_BACKGROUND_REAL_IDB_FIXTURE_CHROME_OAUTH_NETWORK_NOT_INSTALLED_MV3_OR_WINDOWS",
+  "packageBuild": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "0.3.32.6",
+    "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+    "sourceDigest": "8a53c7046c52cb1264dfa8114c785e5af3989f6e556b4b045f7f7212995f4213",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "results": [
+    {
+      "gate": "welcome-resume-trigger-with-held-deployment",
+      "state": "FAIL",
+      "scenario": "x",
+      "initializeCalls": 0,
+      "expected": 1
+    },
+    {
+      "gate": "runtime-browser-test",
+      "state": "FAIL",
+      "error": "page.waitForFunction: Timeout 3500ms exceeded.\n    at Object.run (/workspace/Click2Cloud/tests/redown-03326-browser-fixture.mjs:250:23)\n    at async file:///workspace/Click2Cloud/scripts/test-boot-login-browser.mjs:27:15"
+    }
+  ]
+}

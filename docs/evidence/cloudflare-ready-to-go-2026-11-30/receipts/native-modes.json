@@ -1,0 +1,77 @@
+{
+  "status": "PASS",
+  "build": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "0.3.32.7",
+    "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+    "sourceDigest": "5c8c8ed1ce46d999f3619419939394e7a215869be67213835b4ac550e0a3229e",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+  "remoteCloudflareWrites": 0,
+  "scenarios": [
+    {
+      "mode": "simple",
+      "status": "PASS",
+      "browser": "158.0.8127.88",
+      "visibleMenu": [
+        "REDOWN",
+        "REDOWN"
+      ],
+      "menuGeneration": 2,
+      "actualAppliedGeneration": 2,
+      "operationId": "dca174f4-c0c3-4187-aa27-f19a0c2f056d",
+      "key": "qa/QAleaf/first-simple.txt",
+      "bytes": 41,
+      "sha256": "c87a50ae93618edf2147254dad6096e06c6cfa46606d6f698b0c77eb0aeba3c3",
+      "verifiedObjects": 1,
+      "deployments": 1,
+      "publicationRequests": 1,
+      "shelfOpened": false
+    },
+    {
+      "mode": "nested",
+      "status": "PASS",
+      "browser": "158.0.8127.88",
+      "visibleMenu": [
+        "REDOWN",
+        "Cloudflare",
+        "archive",
+        "qa",
+        "QANarrow"
+      ],
+      "menuGeneration": 2,
+      "actualAppliedGeneration": 2,
+      "operationId": "57afd75e-9d4f-4bbe-a096-d5a8a1da3d8b",
+      "key": "qa/QAleaf/first-nested.txt",
+      "bytes": 41,
+      "sha256": "125bb1e2b5dea48198c0a6159777631b7971e648d368fd698bc286d0b583b242",
+      "verifiedObjects": 1,
+      "deployments": 1,
+      "publicationRequests": 1,
+      "shelfOpened": false
+    },
+    {
+      "mode": "depth",
+      "status": "PASS",
+      "browser": "158.0.8127.88",
+      "visibleMenu": [
+        "REDOWN",
+        "Cloudflare",
+        "qa",
+        "QAleaf"
+      ],
+      "menuGeneration": 2,
+      "actualAppliedGeneration": 2,
+      "operationId": "8ded0ec4-a2fc-4143-9d6f-c25873662923",
+      "key": "qa/QAleaf/first-depth.txt",
+      "bytes": 40,
+      "sha256": "79b500879f9bcd640e64e65533b0ef5a7d00ec241e2ed348085b6a033240f17a",
+      "verifiedObjects": 1,
+      "deployments": 1,
+      "publicationRequests": 1,
+      "shelfOpened": false
+    }
+  ]
+}

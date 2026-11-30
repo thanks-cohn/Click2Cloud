@@ -1,0 +1,48 @@
+[
+  {
+    "id": "FULL",
+    "status": "PASS",
+    "counts": {
+      "tests": 909,
+      "pass": 909,
+      "fail": 0
+    },
+    "details": null
+  },
+  {
+    "id": "FOCUSED",
+    "status": "PASS",
+    "counts": {
+      "tests": 766,
+      "pass": 766,
+      "fail": 0
+    },
+    "details": null
+  },
+  {
+    "id": "CONTINUITY",
+    "status": "PASS",
+    "counts": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0
+    },
+    "details": null
+  },
+  {
+    "id": "RIGHT2CLOUD",
+    "status": "PASS",
+    "counts": {
+      "tests": 50,
+      "pass": 50,
+      "fail": 0
+    },
+    "details": null
+  },
+  {
+    "id": "API",
+    "status": "PASS",
+    "counts": null,
+    "details": "78 API methods and 3 shortcut commands"
+  }
+]

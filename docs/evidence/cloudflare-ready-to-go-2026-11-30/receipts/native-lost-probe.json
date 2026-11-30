@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "build": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "0.3.32.7",
+    "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+    "sourceDigest": "5c8c8ed1ce46d999f3619419939394e7a215869be67213835b4ac550e0a3229e",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+  "remoteCloudflareWrites": 0,
+  "scenarios": [
+    {
+      "mode": "virgin",
+      "status": "PASS",
+      "browser": "158.0.8127.88",
+      "visibleMenu": [
+        "REDOWN",
+        "REDOWN"
+      ],
+      "menuGeneration": 2,
+      "actualAppliedGeneration": 3,
+      "operationId": "7e510751-51a5-4888-ae87-729ad56efd90",
+      "key": "first-virgin.txt",
+      "bytes": 41,
+      "sha256": "5d9ce3fea7078d181acca4a516efb0a95702eb33c52a230578f576975fb1295c",
+      "verifiedObjects": 1,
+      "deployments": 1,
+      "publicationRequests": 1,
+      "shelfOpened": false,
+      "shelfDestroyedWithWelcomeUntouched": true,
+      "backgroundRestarted": false,
+      "oauthCallbacks": 1,
+      "loginToMenuMs": 100,
+      "gestureToAdmissionMs": 6806,
+      "admissionThroughVerificationMs": 5199,
+      "lostProbeReply": true,
+      "probeWrites": 1
+    }
+  ]
+}

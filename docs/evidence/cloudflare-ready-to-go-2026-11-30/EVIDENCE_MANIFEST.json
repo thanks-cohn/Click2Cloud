@@ -1,0 +1,238 @@
+{
+  "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+  "donor": "9119f6a22971d6ee234e166d432e6a3841742432",
+  "recipient": "55df1287279cc376ae26e1408b4ab2100df3240f",
+  "acceptance": {
+    "implementation": "QUALIFIED_CONTROLLED",
+    "package": "VERIFIED",
+    "ownerPhysicalWindowsLive": "OPEN"
+  },
+  "artifacts": {
+    "NATIVE": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "native-Chromium-X11-local-Workerd-R2",
+      "result": "PASS",
+      "path": "receipts/native-virgin.json",
+      "bytes": 1292,
+      "sha256": "23e936d5f6bdbe88f2501af901ccd06f40351c5111f71f0e93c8b5eb9020a0cb"
+    },
+    "RESTART": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "native-Chromium-X11-local-Workerd-R2",
+      "result": "PASS",
+      "path": "receipts/native-restart.json",
+      "bytes": 1291,
+      "sha256": "071b78567ea092a7b969b887617611e5e2af8b144bcb45b3de1bc6ca6aec247b"
+    },
+    "LOST-PROBE": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "native-Chromium-X11-local-Workerd-R2",
+      "result": "PASS",
+      "path": "receipts/native-lost-probe.json",
+      "bytes": 1289,
+      "sha256": "26d8baa392a8d462b7bfe16536e36cfb2dae2d6bbc3bac60b0f6c0948fba12a2"
+    },
+    "MODES": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "native-Chromium-X11-local-Workerd-R2",
+      "result": "PASS",
+      "path": "receipts/native-modes.json",
+      "bytes": 2199,
+      "sha256": "230680471fdbecf961b720df8c6e61965d70538d27aecfb5f3e294f44b9117da"
+    },
+    "EARLY": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "native-Chromium-X11-local-Workerd-R2",
+      "result": "PASS",
+      "path": "receipts/native-early.json",
+      "bytes": 1366,
+      "sha256": "1a170474dde1fd118b5d5f2e0aca8eab18ec15b3ac3821eaacb0b13c529df34a"
+    },
+    "UPGRADE": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "native-Chromium-X11-local-Workerd-R2",
+      "result": "PASS",
+      "path": "receipts/native-upgrade.json",
+      "bytes": 1283,
+      "sha256": "954142723f2de91578b28ef2316ce43c610d9f6523d62d5e60747d65d307a4df"
+    },
+    "BASE-DONOR": {
+      "runtime": "9119f6a22971d6ee234e166d432e6a3841742432",
+      "layer": "native-Chromium-X11-local-Workerd-R2",
+      "result": "FAIL",
+      "path": "receipts/native-donor.json",
+      "bytes": 1494,
+      "sha256": "aac0675567be51b502d9c728d881434e2d7dfa3ac21f3891ee73be0c055cb27d"
+    },
+    "BASE-RECIPIENT": {
+      "runtime": "55df1287279cc376ae26e1408b4ab2100df3240f",
+      "layer": "native-Chromium-X11-local-Workerd-R2",
+      "result": "FAIL",
+      "path": "receipts/native-recipient.json",
+      "bytes": 1496,
+      "sha256": "cfc4d7ef14cbf49a3af338212851f20fb05fa98583fa524109f3939f347b3a50"
+    },
+    "WELCOME": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "REAL_CHROMIUM_PRODUCTION_APP_AND_BACKGROUND_REAL_IDB_FIXTURE_CHROME_OAUTH_NETWORK_NOT_INSTALLED_MV3_OR_WINDOWS",
+      "result": "PASS",
+      "path": "receipts/welcome.json",
+      "bytes": 10889,
+      "sha256": "0702a9e04a1225896628c3575fcbc381e82b350748aad7833ee0d1bb46e9e40e"
+    },
+    "CONCURRENCY": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "REAL_CHROMIUM_PRODUCTION_APP_AND_BACKGROUND_REAL_IDB_FIXTURE_CHROME_OAUTH_NETWORK_NOT_INSTALLED_MV3_OR_WINDOWS",
+      "result": "PASS",
+      "path": "receipts/concurrency.json",
+      "bytes": 2358,
+      "sha256": "dfe1cdd58096b83093427dba35e0320dcd2aa4e644929e59f78fa2f320bbe132"
+    },
+    "BASIC": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "REAL_CHROMIUM_PRODUCTION_APP_AND_BACKGROUND_REAL_IDB_FIXTURE_CHROME_OAUTH_NETWORK_NOT_INSTALLED_MV3_OR_WINDOWS",
+      "result": "PASS",
+      "path": "receipts/basic-bursts.json",
+      "bytes": 81550,
+      "sha256": "9958dae089d989c1aff54f4fb135af284528db33fccce309d5414247cffc0b07"
+    },
+    "MEDIA": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "REAL_CHROMIUM_PRODUCTION_APP_AND_BACKGROUND_REAL_IDB_FIXTURE_CHROME_OAUTH_NETWORK_NOT_INSTALLED_MV3_OR_WINDOWS",
+      "result": "PASS",
+      "path": "receipts/media.json",
+      "bytes": 22056,
+      "sha256": "4caecfadd84923da219989b723212c5fd1bd37844b8830277c9f87ade7d8f300"
+    },
+    "WELCOME-DONOR": {
+      "runtime": "9119f6a22971d6ee234e166d432e6a3841742432",
+      "layer": "REAL_CHROMIUM_PRODUCTION_APP_AND_BACKGROUND_REAL_IDB_FIXTURE_CHROME_OAUTH_NETWORK_NOT_INSTALLED_MV3_OR_WINDOWS",
+      "result": "TRIGGER_PASS_LATER_FIXTURE_BLOCKED",
+      "path": "receipts/welcome-donor.json",
+      "bytes": 1236,
+      "sha256": "213764df22a86946735082332950647612a1acd4ff45318d74b66759eab54baa"
+    },
+    "WELCOME-RECIPIENT": {
+      "runtime": "55df1287279cc376ae26e1408b4ab2100df3240f",
+      "layer": "REAL_CHROMIUM_PRODUCTION_APP_AND_BACKGROUND_REAL_IDB_FIXTURE_CHROME_OAUTH_NETWORK_NOT_INSTALLED_MV3_OR_WINDOWS",
+      "result": "TRIGGER_ABSENT",
+      "path": "receipts/welcome-recipient.json",
+      "bytes": 1084,
+      "sha256": "956486ba24be71ee3086df50fce0d1176d80ffdb3755d3942b62ffa321c87aa6"
+    },
+    "SOURCE": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "production transport and local Workerd/R2, three revisions",
+      "result": "PASS",
+      "path": "receipts/source-compatibility.json",
+      "bytes": 13755,
+      "sha256": "e079953f62eccfcc50654c67b997b51f7176a4a914beb05dc641816757186923"
+    },
+    "ESTABLISHED": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "production registrar, signed transport and independent local R2 readback",
+      "result": "PASS",
+      "path": "receipts/established-116.json",
+      "bytes": 32111,
+      "sha256": "7a15f9cb9f11305f70aa628031eeaf3b689048a67ea66713cc751bdedab50251"
+    },
+    "BASIC-INTERACTIVE": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "Chromium package and simulated provider grant boundary",
+      "result": "PASS",
+      "path": "receipts/basic-interactive.json",
+      "bytes": 347,
+      "sha256": "3a31a429b2d1984391934c58ff049837a8ab518778e820edad3b5e64f783e407"
+    },
+    "CONCURRENCY-FIRST-ATTEMPT": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "packaged browser fixture",
+      "result": "TEST_ASSERTION_REVISED",
+      "path": "receipts/concurrency-failed-attempt.json",
+      "bytes": 1046,
+      "sha256": "518b9f719a3b3841d694b4a1e80aea8a44ce4d595a0cca858f798d1888666fdb"
+    },
+    "FULL": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "source and locally executed deterministic tests",
+      "result": "PASS",
+      "path": "receipts/unit-and-contract-summary.json",
+      "bytes": 725,
+      "sha256": "b33fd1191ef2bb10930ca99c05c181f8ea8a7c369245216bbc007c97b808adbb"
+    },
+    "FOCUSED": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "source and locally executed deterministic tests",
+      "result": "PASS",
+      "path": "receipts/unit-and-contract-summary.json",
+      "bytes": 725,
+      "sha256": "b33fd1191ef2bb10930ca99c05c181f8ea8a7c369245216bbc007c97b808adbb"
+    },
+    "CONTINUITY": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "source and locally executed deterministic tests",
+      "result": "PASS",
+      "path": "receipts/unit-and-contract-summary.json",
+      "bytes": 725,
+      "sha256": "b33fd1191ef2bb10930ca99c05c181f8ea8a7c369245216bbc007c97b808adbb"
+    },
+    "RIGHT2CLOUD": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "source and locally executed deterministic tests",
+      "result": "PASS",
+      "path": "receipts/unit-and-contract-summary.json",
+      "bytes": 725,
+      "sha256": "b33fd1191ef2bb10930ca99c05c181f8ea8a7c369245216bbc007c97b808adbb"
+    },
+    "API": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "source and locally executed deterministic tests",
+      "result": "PASS",
+      "path": "receipts/unit-and-contract-summary.json",
+      "bytes": 725,
+      "sha256": "b33fd1191ef2bb10930ca99c05c181f8ea8a7c369245216bbc007c97b808adbb"
+    },
+    "BROAD": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "matched runner triage",
+      "result": "MATCHED_PREEXISTING_FAILURES",
+      "path": "receipts/broad-triage.json",
+      "bytes": 3587,
+      "sha256": "d4fae6cbf406f01d9ca48e022f231e1c741f8e2c4755141d99ea56e5892698fe"
+    },
+    "PACKAGE": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "exact clean runtime archive",
+      "result": "PASS",
+      "path": "REDOWN-0.3.32.7-b7d4765-unpacked.zip",
+      "bytes": 807945,
+      "sha256": "a961d04d797d362db5170aafbb795e95bab64569dc4411bade18a047b7deec86",
+      "buildInfo": {
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "extensionVersion": "0.3.32.7",
+        "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+        "sourceDigest": "5c8c8ed1ce46d999f3619419939394e7a215869be67213835b4ac550e0a3229e",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+      "files": 241
+    },
+    "PROTECTED": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "immutable Git blob comparison",
+      "result": "PASS",
+      "path": "PROTECTED_BLOBS.tsv",
+      "bytes": 4643,
+      "sha256": "6994223ac4db85abf4965320b5c913a64a9d9778b9d68c6b1091ce99a9b49e3a"
+    },
+    "LEDGER": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "layer": "pinned source and evidence index",
+      "result": "CHECKED",
+      "path": "INHERITANCE_LEDGER.json",
+      "bytes": 38364,
+      "sha256": "3c22e7ef455681436d7b4f6a0bae92da87c1325b40220ca34303129c5bafb1f7"
+    }
+  }
+}

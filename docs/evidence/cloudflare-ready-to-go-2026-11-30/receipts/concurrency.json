@@ -1,0 +1,66 @@
+{
+  "sourceRevision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+  "runtimeSourceDirty": false,
+  "evidenceClass": "REAL_CHROMIUM_PRODUCTION_APP_AND_BACKGROUND_REAL_IDB_FIXTURE_CHROME_OAUTH_NETWORK_NOT_INSTALLED_MV3_OR_WINDOWS",
+  "packageBuild": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "0.3.32.7",
+    "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+    "sourceDigest": "5c8c8ed1ce46d999f3619419939394e7a215869be67213835b4ac550e0a3229e",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "results": [
+    {
+      "gate": "first-login-welcome-and-readback",
+      "state": "PASS",
+      "operations": [
+        {
+          "scenario": "concurrent",
+          "status": "PASS",
+          "accounting": {
+            "verifiedHistoryCount": 1,
+            "historyCount": 2,
+            "operationId": "2171a2c8-0c62-492c-83a0-6adf8875f4ea",
+            "badge": "1"
+          },
+          "subdomainCreates": 0,
+          "welcomeResumeCalls": 1,
+          "cancelledSavePublished": false,
+          "alarmDuringSetup": true,
+          "key": "picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "operationId": "2171a2c8-0c62-492c-83a0-6adf8875f4ea",
+          "generation": 3,
+          "bucketCreates": 1,
+          "workerDeployments": 1,
+          "workerProbes": 1,
+          "publications": 1
+        },
+        {
+          "scenario": "concurrent-distinct",
+          "status": "PASS",
+          "files": [
+            {
+              "key": "picture.png",
+              "bytes": 290,
+              "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+              "operationId": "5b0f338f-f36f-4d48-8732-a4df289b3174"
+            },
+            {
+              "key": "ordinary.txt",
+              "bytes": 37,
+              "sha256": "b8bef10ebb51fa52c5441091000a1f261c1e7739a7fa43a2a62e4067488ca441",
+              "operationId": "82a135c8-1eb9-4802-98cf-0ce52035f431"
+            }
+          ],
+          "publications": 2,
+          "workerDeployments": 1,
+          "workerProbes": 1
+        }
+      ],
+      "evidenceClass": "REAL_APP_BACKGROUND_IDB_WORKERD_R2_DO; FIXTURE_CHROME_OAUTH_MANAGEMENT_SOURCE; NOT_LIVE_OR_INSTALLED"
+    }
+  ]
+}

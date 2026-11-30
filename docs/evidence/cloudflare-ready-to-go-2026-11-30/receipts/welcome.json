@@ -1,0 +1,322 @@
+{
+  "sourceRevision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+  "runtimeSourceDirty": false,
+  "evidenceClass": "REAL_CHROMIUM_PRODUCTION_APP_AND_BACKGROUND_REAL_IDB_FIXTURE_CHROME_OAUTH_NETWORK_NOT_INSTALLED_MV3_OR_WINDOWS",
+  "packageBuild": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "0.3.32.7",
+    "revision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+    "sourceDigest": "5c8c8ed1ce46d999f3619419939394e7a215869be67213835b4ac550e0a3229e",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "results": [
+    {
+      "gate": "first-login-welcome-and-readback",
+      "state": "PASS",
+      "operations": [
+        {
+          "scenario": "x",
+          "status": "PASS",
+          "accounting": {
+            "historyCount": 1,
+            "operationId": "b13d6fca-b829-413d-ad0f-da069e97a54c",
+            "badge": "1"
+          },
+          "subdomainCreates": 0,
+          "welcomeResumeCalls": 1,
+          "key": "loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "operationId": "b13d6fca-b829-413d-ad0f-da069e97a54c",
+          "generation": 3,
+          "bucketCreates": 1,
+          "workerDeployments": 1,
+          "workerProbes": 1,
+          "publications": 1
+        },
+        {
+          "scenario": "skip",
+          "status": "PASS",
+          "accounting": {
+            "historyCount": 1,
+            "operationId": "98820397-5777-4980-8459-d24454b0c2a1",
+            "badge": "1"
+          },
+          "subdomainCreates": 0,
+          "welcomeResumeCalls": 1,
+          "key": "clip.webm",
+          "bytes": 4937,
+          "sha256": "c87df88243b09ada2320071059a412b4ae1f56522c1bd39e67d8004239118903",
+          "operationId": "98820397-5777-4980-8459-d24454b0c2a1",
+          "generation": 3,
+          "bucketCreates": 1,
+          "workerDeployments": 1,
+          "workerProbes": 1,
+          "publications": 1
+        },
+        {
+          "scenario": "start",
+          "status": "PASS",
+          "accounting": {
+            "historyCount": 1,
+            "operationId": "bb973d20-41ca-421a-8e3b-14a68a74fe47",
+            "badge": "1"
+          },
+          "subdomainCreates": 0,
+          "welcomeResumeCalls": 1,
+          "key": "picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "operationId": "bb973d20-41ca-421a-8e3b-14a68a74fe47",
+          "generation": 3,
+          "bucketCreates": 1,
+          "workerDeployments": 1,
+          "workerProbes": 1,
+          "publications": 1
+        },
+        {
+          "scenario": "escape",
+          "status": "PASS",
+          "accounting": {
+            "historyCount": 1,
+            "operationId": "1115e472-5c18-4b49-af96-96c37d1e7090",
+            "badge": "1"
+          },
+          "subdomainCreates": 0,
+          "welcomeResumeCalls": 1,
+          "key": "picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "operationId": "1115e472-5c18-4b49-af96-96c37d1e7090",
+          "generation": 3,
+          "bucketCreates": 1,
+          "workerDeployments": 1,
+          "workerProbes": 1,
+          "publications": 1
+        },
+        {
+          "scenario": "concurrent",
+          "status": "PASS",
+          "accounting": {
+            "historyCount": 1,
+            "operationId": "7f7d74d4-7dca-4714-874b-6698d5787d21",
+            "badge": "1"
+          },
+          "subdomainCreates": 0,
+          "welcomeResumeCalls": 1,
+          "key": "picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "operationId": "7f7d74d4-7dca-4714-874b-6698d5787d21",
+          "generation": 3,
+          "bucketCreates": 1,
+          "workerDeployments": 1,
+          "workerProbes": 1,
+          "publications": 1
+        },
+        {
+          "scenario": "cold-save",
+          "status": "PASS",
+          "accounting": {
+            "historyCount": 1,
+            "operationId": "0a60499f-dd1d-42af-9cc4-10787ff02eab",
+            "badge": "1"
+          },
+          "subdomainCreates": 0,
+          "welcomeResumeCalls": 1,
+          "key": "loading.mp4",
+          "bytes": 1942,
+          "sha256": "84712b5f4c57a3ee813905daaca89562bfdc3921ea28a23b1460a276267a86e4",
+          "operationId": "0a60499f-dd1d-42af-9cc4-10787ff02eab",
+          "generation": 3,
+          "bucketCreates": 1,
+          "workerDeployments": 1,
+          "workerProbes": 1,
+          "publications": 1
+        },
+        {
+          "scenario": "open",
+          "status": "PASS",
+          "accounting": {
+            "historyCount": 1,
+            "operationId": "11023d2f-0e42-45c2-8fba-0b63bde625d6",
+            "badge": "1"
+          },
+          "subdomainCreates": 0,
+          "welcomeResumeCalls": 0,
+          "key": "picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "operationId": "11023d2f-0e42-45c2-8fba-0b63bde625d6",
+          "generation": 3,
+          "bucketCreates": 1,
+          "workerDeployments": 1,
+          "workerProbes": 1,
+          "publications": 1
+        },
+        {
+          "scenario": "absent",
+          "status": "PASS",
+          "accounting": {
+            "historyCount": 1,
+            "operationId": "1d647d7f-2e42-4f97-8484-fc9daff3c71b",
+            "badge": "1"
+          },
+          "subdomainCreates": 0,
+          "welcomeResumeCalls": 0,
+          "key": "ordinary.txt",
+          "bytes": 37,
+          "sha256": "b8bef10ebb51fa52c5441091000a1f261c1e7739a7fa43a2a62e4067488ca441",
+          "operationId": "1d647d7f-2e42-4f97-8484-fc9daff3c71b",
+          "generation": 3,
+          "bucketCreates": 1,
+          "workerDeployments": 1,
+          "workerProbes": 1,
+          "publications": 1
+        },
+        {
+          "scenario": "existing",
+          "status": "PASS",
+          "accounting": {
+            "historyCount": 1,
+            "operationId": "75545510-9d64-4e71-bc6d-229080f53a0d",
+            "badge": "1"
+          },
+          "subdomainCreates": 0,
+          "welcomeResumeCalls": 0,
+          "key": "picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "operationId": "75545510-9d64-4e71-bc6d-229080f53a0d",
+          "generation": 3,
+          "bucketCreates": 0,
+          "workerDeployments": 1,
+          "workerProbes": 1,
+          "publications": 1
+        },
+        {
+          "scenario": "lost-probe",
+          "status": "PASS",
+          "accounting": {
+            "historyCount": 1,
+            "operationId": "7ca20564-11b6-4681-90a2-3a1dd3f29ae5",
+            "badge": "1"
+          },
+          "subdomainCreates": 0,
+          "welcomeResumeCalls": 0,
+          "key": "picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "operationId": "7ca20564-11b6-4681-90a2-3a1dd3f29ae5",
+          "generation": 3,
+          "bucketCreates": 1,
+          "workerDeployments": 1,
+          "workerProbes": 1,
+          "publications": 1
+        },
+        {
+          "scenario": "virgin-subdomain",
+          "status": "PASS",
+          "accounting": {
+            "historyCount": 1,
+            "operationId": "95dbce60-f77a-494b-874a-2e2342addd83",
+            "badge": "1"
+          },
+          "subdomainCreates": 1,
+          "welcomeResumeCalls": 0,
+          "key": "picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "operationId": "95dbce60-f77a-494b-874a-2e2342addd83",
+          "generation": 3,
+          "bucketCreates": 1,
+          "workerDeployments": 1,
+          "workerProbes": 1,
+          "publications": 1
+        },
+        {
+          "scenario": "public",
+          "status": "PASS",
+          "accounting": {
+            "historyCount": 1,
+            "operationId": "40ed2947-bc4d-48b5-a696-b83885355603",
+            "badge": "1"
+          },
+          "subdomainCreates": 0,
+          "welcomeResumeCalls": 0,
+          "key": "picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "operationId": "40ed2947-bc4d-48b5-a696-b83885355603",
+          "generation": 2,
+          "bucketCreates": 0,
+          "workerDeployments": 1,
+          "workerProbes": 1,
+          "publications": 1
+        },
+        {
+          "scenario": "activation",
+          "status": "PASS",
+          "accounting": {
+            "historyCount": 1,
+            "operationId": "6f8ca68c-867c-473f-9da6-e531a39c828c",
+            "badge": "1"
+          },
+          "subdomainCreates": 0,
+          "welcomeResumeCalls": 0,
+          "key": "picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "operationId": "6f8ca68c-867c-473f-9da6-e531a39c828c",
+          "generation": 3,
+          "bucketCreates": 1,
+          "workerDeployments": 1,
+          "workerProbes": 1,
+          "publications": 1
+        },
+        {
+          "scenario": "recovery",
+          "status": "PASS",
+          "accounting": {
+            "historyCount": 1,
+            "operationId": "c1b48e88-5e74-4248-880e-0ad30f1432cf",
+            "badge": "1"
+          },
+          "subdomainCreates": 0,
+          "welcomeResumeCalls": 0,
+          "key": "picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "operationId": "c1b48e88-5e74-4248-880e-0ad30f1432cf",
+          "generation": 3,
+          "bucketCreates": 1,
+          "workerDeployments": 1,
+          "workerProbes": 1,
+          "publications": 1
+        },
+        {
+          "scenario": "r2-recovery",
+          "status": "PASS",
+          "accounting": {
+            "historyCount": 1,
+            "operationId": "f79fc6ad-0c68-4cf3-9246-71af0e0d1f12",
+            "badge": "1"
+          },
+          "subdomainCreates": 0,
+          "welcomeResumeCalls": 0,
+          "key": "picture.png",
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+          "operationId": "f79fc6ad-0c68-4cf3-9246-71af0e0d1f12",
+          "generation": 3,
+          "bucketCreates": 1,
+          "workerDeployments": 1,
+          "workerProbes": 1,
+          "publications": 1
+        }
+      ],
+      "evidenceClass": "REAL_APP_BACKGROUND_IDB_WORKERD_R2_DO; FIXTURE_CHROME_OAUTH_MANAGEMENT_SOURCE; NOT_LIVE_OR_INSTALLED"
+    }
+  ]
+}

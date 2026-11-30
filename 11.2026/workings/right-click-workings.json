@@ -15,7 +15,11 @@
     "observations": [
       {
         "id": "C01-C02",
-        "owners": ["src/cloudflare/onboarding.mjs#initializeAccount", "extension/background.mjs#wakeInitialization", "src/cloudflare/deployment.mjs#accountSubdomain"],
+        "owners": [
+          "src/cloudflare/onboarding.mjs#initializeAccount",
+          "extension/background.mjs#wakeInitialization",
+          "src/cloudflare/deployment.mjs#accountSubdomain"
+        ],
         "when": "Confirmed authorized virgin setup with durable empty assignments and no removed or ambiguous default",
         "effect": "A confirmed private root is durably assigned and registered before Worker readiness. A bounded alarm resumes the original approved setup.",
         "runtimeEvidence": "FIXTURE"
@@ -9231,13 +9235,13 @@
   },
   "currentImplementation": {
     "auditStatus": "SOURCE_VERIFIED",
-    "sourceCommit": "Tracked hashes for the Part 1 implementation lineage based on 1bad4007678fd3f2dcb628a3681598850feeb36e",
+    "sourceCommit": "b7d47657b22ce29fd0425d17ce403d9e69717903",
     "sourceFiles": {
       "extension/aesthetic.css": "0bf0e8e1e0c74c66c4c5a7d9e43d60185d9100e28692f2ff3af0e73b3ed74cbd",
       "extension/app.css": "90fe198d1d472c48703a0089ff062159fdc82fe434d1780435123673a7b71b06",
       "extension/app.html": "ee17a11bc4e45da7687309d82d1efbd07c8cd3051dff4d6814b6c3eb070edf7a",
-      "extension/app.mjs": "3685d3d1f22516b445c9613118356626f7cf37913f99c22ffda8e8a15eb1219f",
-      "extension/background.mjs": "d501b2cb437339b0b172cf006f25e194e7f822fe5816eb8839e89a0c776e4968",
+      "extension/app.mjs": "508b7e31f40f8401a9acdbe350577f5ccdf5bc63f6e6c50bedd13cbd847e1e4a",
+      "extension/background.mjs": "6af4c85d0e23688f22e6ef6107d7cad62c044dcfcfb9564f7ead0b408bc3255d",
       "extension/basic-diagnostics-export.mjs": "6fed1977d469fac859d47b8437015d9c54da3be473f089ad363b18ba63f6e2fe",
       "extension/basic-history-preview.mjs": "f1e096e9322c421ef7fc3f5f07fab3536617422441ce7eecea1fa55a589c061e",
       "extension/basic-provider-cards.mjs": "b4e1612b75756f8ceffaebc46d628f7166f12f7a29991a8f9cdc4b970d712098",
@@ -9273,7 +9277,7 @@
       "extension/icons/redown-success-48.png": "c4f2c6aeae721a6b3323d428d07e6dd91f1d72f22b2810a9772f45fc34ce7f28",
       "extension/immersive-view.mjs": "761fec575f44bd244605a31cb96e70102dad2032820e8383c29c9abf4fbd98f6",
       "extension/manifest-panel.mjs": "f07e728e4a26e8945b914bf56f1c26ef8897d59a11e303614eb9c1699c107adf",
-      "extension/manifest.json": "7a2b6ab0a9cb8edac4f8ab8f03536eae744b94aa51451eb873da4c893291e106",
+      "extension/manifest.json": "a4445db09f51c4bc6e402a3f7758ff7d65342358baf292ead84cf6d3c1dc82b3",
       "extension/mirror.css": "b73a14eacd71cf4d690928aeae813f3d3ae27ff75aecf1aab6a061f61716e907",
       "extension/mirror.html": "6fcd9440e4b07060a03ffaf831adfebb21c264a81a5e94d4d205d6fa9f9db5ce",
       "extension/mirror.mjs": "009aa2782f3ecaa70face9575c45cbde3de98ee649ab8fed5e9ab99310ae75e9",
@@ -9285,6 +9289,7 @@
       "extension/queue-settings.mjs": "59b3528440310897fe332c7944d9e815644b7f61c4b25596c520eafa894f803a",
       "extension/recorder-panel.css": "88f0585dca6657875ecc8c1aab19ae9bb17bafee76d8151afbfbc05e0d60a1d3",
       "extension/recorder-panel.mjs": "a55ca4fe9f8e3b740166460899459a374c63e4620bb20231c687345360980eb0",
+      "extension/saved-media-player.mjs": "1dcc50eff7638223098ab57205796c6b5d05f801ee72b2b7bd33f617010d7474",
       "extension/screenshot-background.mjs": "457edc2cf6c186918cb286eef9682db9bc5f684f87e1131e674f8bd54005a788",
       "extension/screenshot-page.mjs": "46c9e60718327f8ee283304c5140680b49ae03c8e784c94583a7598c6fc26c24",
       "extension/shelf-notifications.mjs": "caff85f0b2d0cb1907b30db0ba480331a7ca0080d4bdf783671b6503c7e23f14",
@@ -9317,7 +9322,7 @@
       "src/api/gateway.mjs": "c5b2c7a7c8450026e21ed817719f8c703e4eff8ceae8797c6acf4c7292eeca1b",
       "src/api/menu-view.mjs": "0e2fd6ede812b94d280f223fdc2cf08f591f9133b17cdb6d79f0bf448301ceba",
       "src/api/permissions.mjs": "46937906b8c1587f771e14b759a0aa152acd274cbf45962a0e26347dfaad759c",
-      "src/api/service.mjs": "e8898b8b1ca8ad4947c2efb370a301d1fa16b4a9501e7d4658faf8084e101f53",
+      "src/api/service.mjs": "145537da1fbae7c1659c5fd27d5f79448381514c8b03eb57afcf3144e89bcbcd",
       "src/api/shortcuts.mjs": "e294d5fabcd88fbd8090506cf5617de0d9bd6685d4566619feb1c54ef34f7db7",
       "src/api/whole-cloud.mjs": "9e74238b00704b2e7978c3af7786752ce29729015d706230e930701ab472c5d7",
       "src/auth/cloudflare-oauth.mjs": "31cd76099e8fcc55b86441b191c4e65bd9347640161ca426f79261411167f675",
@@ -9336,7 +9341,8 @@
       "src/basic/providers/index.js": "af6d8826d073f8cd5d028e5232afddfdaf340ae05f6b1dd0b72fded9a368ebf2",
       "src/basic/save-protocol.mjs": "c8e606dbcbef5462a786b4dbedd5d9d8d69674cda8083ab9f6face5862e5587a",
       "src/basic/vendor/fflate.js": "8cc1f687e0159e977addb6b85e274dbd11e622cf151f4fcb7b85d49622ea43e7",
-      "src/build-info.mjs": "326ed8787c6ec45614b6951a8d57fbb349ef33cb0f6442bf47e54fc810e9b2e9",
+      "src/build-info.mjs": "de45253f4a77d73872adbcabcf013291a64f37ec2005951a273edfbc021082cf",
+      "src/chrome/cloudflare-save-continuity.mjs": "0a2ca33d5aa2dd877b3869cb6e1197b5ba2f23ce4d20b4f09d7201d2e865b69b",
       "src/chrome/command-bindings.mjs": "aa19442d7508b30e27c3363ca0affaefbf6890e99192fcdcc114736d87f7dfa5",
       "src/chrome/daily-badge.mjs": "936580d6b71a714c20f7517fc80bee12d3c29ed459774a8908ca984577895b36",
       "src/chrome/debug-host.mjs": "866ef7433b6447805c280b10d00e2768b38c3eb12762f27e8ab2e1e4859200dd",
@@ -9364,12 +9370,12 @@
       "src/chrome/trusted-sender.mjs": "77f25fc9f459abd3f55a37200436c02a32a3c1bda214d5e3a4b0f1d974b9ec32",
       "src/chrome/upload-receipt-policy.mjs": "876d789235451953a118c4a09a7fe19fd12bae95b539910ef43702b001c825ec",
       "src/chrome/visible-tab-screenshot.mjs": "e991f22723f02fd367e5669d33cc50e742c2dde2c155675872e45750a20c1ecb",
-      "src/cloudflare/deployment.mjs": "8effe85ae18ed0c49b9efcab0d890aa8292eb253d99a04db66082c6b096003ad",
+      "src/cloudflare/deployment.mjs": "d444ed4bb430646af800614ea88006869f1672d487594ea56be274663fa0b12b",
       "src/cloudflare/file-transport.mjs": "db292cf710ec9da580888594e68e3db5059eb6ff11dd510f81302cac11268518",
       "src/cloudflare/files.mjs": "c4ae42b72be96a04c89f6c7d57cfb17e28a19fd8347b2d92ceefc6ce040122b2",
       "src/cloudflare/inventory.mjs": "6c503961e9e7738d1c96eb45eacb94d0c62060bc941d74f524eea458fce9c151",
       "src/cloudflare/manifest-locations.mjs": "6d08e7bf2579810b8228ae87ebc1786e0e2a03113adaff5bb69ff8419ba2b768",
-      "src/cloudflare/onboarding.mjs": "f901a6ee8d3fbd2166025359a560244e4399b9e12ba8a6ff2a1dda82ec16cd28",
+      "src/cloudflare/onboarding.mjs": "39f3a4260f51fa6482c4158875d03304aedcfa87943514751840d1e0f6344d12",
       "src/cloudflare/public-address.mjs": "f0d153e901707c88997e486d5f5c5caaeb10f22b33e62cd61234a3fdf069eb20",
       "src/cloudflare/public-egress.mjs": "f94ceab1436917373906b825f6970a7a808b5bba97ce4d255bd5dafa029ec68c",
       "src/cloudflare/r2-public-domains.mjs": "d774e02b55cf0e65e7d749bb0222d1f6490b44e434308fb9be5dba0d7f10dcec",
@@ -9377,7 +9383,7 @@
       "src/cloudflare/screenshot-direct-upload.mjs": "19c477f270be1b1b1de2afbfbc4b5113044f00ccc177611596dab929545a5ddd",
       "src/cloudflare/screenshot-wire.mjs": "0026483e1eec5b72daecdff5f8d28c08ffa16806ad4a56e64085f6816e1d90d0",
       "src/cloudflare/screenshot-worker.mjs": "f1ab47d33036675eb1c878aa9ee297c11ec93fd0812b1f0628df3c71310e57f3",
-      "src/cloudflare/transport.mjs": "a6d48d3218315e79ec2d597eb5281a4944afd24d304d6a2c37a3184fba1507b8",
+      "src/cloudflare/transport.mjs": "835c616fbbc31daf87a5b55f7df0fa94a778dbb9d0a2be3364b7154674e5ee38",
       "src/cloudflare/wire.mjs": "12a5a32d2846d215d97dc33d1ab1e88929f527c1a2d3d73de80ced903d128dd0",
       "src/cloudflare/worker.mjs": "5a1ea1ea1bad2f79845a6f80d83b4d2ffc7f5a3b4fd1e7e460df75e13d0fc57d",
       "src/cloudflare/writer-registry.mjs": "140cac665a60a952dbb730a88c3f31a0f0067b727be91adc1a307a98b077c401",
@@ -9417,10 +9423,11 @@
       "src/explorer/r2-adapter.mjs": "71479d32b611583baae47300dc5e40dfc090ab6859dcb26508cb1b0a24bf32d9",
       "src/explorer/read-coalescer.mjs": "a6a4906fc54e0a0e61234756bf7a262ffdd801ae258b67a8afae72b3bfae8e5f",
       "src/explorer/save-provider.mjs": "20d846a78bee30ee774b7a35181fffd8db450805f97482f86f64f4394efc758d",
+      "src/explorer/saved-media.mjs": "810904ab0ec500882f03cf8585f3133758bd547ae4e3ecf3d675d2522fcda744",
       "src/explorer/search-file-api.mjs": "9059f90323a7c6df761083af0817bbee7e08347f9fee50023e41478e222180bc",
       "src/glaciaring/agent-api.mjs": "ff4d6c360799c5010d87acbd0cf09bf3b266b3ff27c67121f7d3c6fa4046f01e",
       "src/glaciaring/breadcrumbs.mjs": "8bc0402ab039f1f4dbc202a32f6d9c2be1612b746220ba42cdfee358ab083f4b",
-      "src/glaciaring/catalog.mjs": "b95c7c8f928d0f495781c85b39bb01c2e23f4befb32fb11cf9e522e805afa30f",
+      "src/glaciaring/catalog.mjs": "0fa7e4d6b5561b69dbc360808922a3fa94fa2db6b7dc79551c41001f403f7487",
       "src/glaciaring/index.mjs": "1d0762320b0ffff2dc768a1ff494f19171b819ad03b23020de80cb77134e90c0",
       "src/glaciaring/reliability.mjs": "4cb85bec8ea3b1ce664c436648756f868a179d3fd2709f78e801dcfba784e032",
       "src/glaciaring/support-report.mjs": "89ddf6b76469492630b2978dbdd4ea590fbb47b43bdfb3a4d9e5d6ccbc207443",
@@ -9440,7 +9447,7 @@
       "src/modes/nested/index.mjs": "3cdda1eccd6fccc15d971b2a25ab44534ddc34687111723345878648f2dbd77b",
       "src/modes/simple/index.mjs": "bb545006f78605134494fe9914d3e4da71c0e0e81658503217fe98f0b7a611e5",
       "src/persistence/backup.mjs": "4859e595415478098fd097bd22a7622e80ec4715926ddd528cc829f6aaf9bbcf",
-      "src/persistence/current-store.mjs": "99e503342cad2b296dc9e7ebae58fecaadd792c908c83e4d9d3b66191448e44d",
+      "src/persistence/current-store.mjs": "91d6ee3883d958b73c8e481c4038856ace647a0c454f4c52d2e149e3fc2760dc",
       "src/persistence/external-recovery.mjs": "b504a73b76dc53864de870056b7636a74b11259f58db1e10a5be73a4eb8cd336",
       "src/persistence/node-files.mjs": "81f8b801bbb75769e16afd7608cb54e01538f7c43bc241af376cb1c30071249e",
       "src/persistence/profile-preservation.mjs": "38482da515ec9214119dccdc186f9ac21bb0fc9139db88b23b44fefb2a345f32",
@@ -9461,9 +9468,7 @@
       "src/recorder/writer.mjs": "d5c2783cb953a6be4b9f032121fa0e042356d1cef8d7150bf478030bcef37303",
       "src/screenshot/capture.mjs": "dd145dcbaa16a245b6b30a5960d45e62429aa017e8d217ee45c251ff27373486",
       "src/screenshot/retry-cache.mjs": "8e0d83dd44edf73621d75f2ccb332939ed86386099452debfcd91571451b27e0",
-      "src/screenshot/rules.mjs": "c30da758a2b2dd635d0ff507ef03cd1101cb0e4a4a073e0b16f748c63931e9c9",
-      "extension/saved-media-player.mjs": "1dcc50eff7638223098ab57205796c6b5d05f801ee72b2b7bd33f617010d7474",
-      "src/explorer/saved-media.mjs": "810904ab0ec500882f03cf8585f3133758bd547ae4e3ecf3d675d2522fcda744"
+      "src/screenshot/rules.mjs": "c30da758a2b2dd635d0ff507ef03cd1101cb0e4a4a073e0b16f748c63931e9c9"
     },
     "entrypoints": [
       "ENTRY_REGISTER",
@@ -10035,44 +10040,54 @@
         "preconditions": "Explicit Log in",
         "trigger": "auth",
         "guard": "Exact registered redirect/scopes, PKCE, persisted unexpired attempt and same-owner connecting guard; explicit user gesture",
-        "actual": "Normal explicit Login authenticates first independently of CURRENT, then validates durable state and existing provisioning/account authority, authorizes/reuses setup through canonical initialization, verifies readiness and native ACK. OAuth stays CONNECTED if setup is blocked; initialization has a separate operation ID/stage. verifyOnly/status/startup do not provision.",
+        "actual": "Explicit OAuth validates authority independently of CURRENT. An authorized virgin setup commits a private desired target, approval, setup ID and session locally, then arms background wake. Login returns while Worker preparation can remain pending. Existing destinations and explicit removal take precedence.",
         "apiMethods": [
           "loginBegin"
         ],
         "identity": "symbolic SELECTED_PROVIDER / AUTHORIZED_CONNECTION / SELECTED_ACCOUNT / CHOSEN_BUCKET / EXACT_PREFIX; never inferred from website context",
-        "nextState": "CONNECTED plus separately completed/blocked/partial initialization; never claim READY without native ACK and verified R2 readiness.",
+        "nextState": "CONNECTED plus a separate setup admission receipt. Readiness and native ACK are independently observed.",
         "uiEffect": "Remotes Login disclosure includes optional billable setup; no second setup approval for normal Login. Direct Sign out remains usable without Settings.",
-        "externalResourceEffect": "After verified OAuth and authorization: create/reuse redown only for truly empty durable configuration; reuse/prepare Worker; retained readback probe. No provisioning from passive boot/status.",
-        "persistence": "Session PKCE attempt; tokens local trusted storage",
+        "externalResourceEffect": "Existing initialization waits for positive R2 discovery and actual provider authority. It resumes authorized pending state on startup after interruption.",
+        "persistence": "Session PKCE and trusted tokens. CURRENT approval/setup intent and a bounded Chrome alarm for the same setup identity.",
         "errors": [
           "LOGIN_IN_PROGRESS",
           "OAUTH_CALLBACK_REJECTED",
           "OAUTH_SCOPE_MISMATCH"
         ],
-        "retry": "No blind write replay. Explicit inspection after uncertainty. See specific source guard.",
+        "retry": "Use the existing alarm and setup ledger to recover the exact operation. Verify the current session, revision and target before an external effect.",
         "sourceRefs": [
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function connect",
-            "line": 70
+            "line": 81
           },
           {
             "path": "src/api/service.mjs",
             "symbol": "if(method==='loginBegin'&&!params.verifyOnly",
-            "line": 440
+            "line": 448
           },
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function initializeAccount",
-            "line": 65
+            "line": 181
+          },
+          {
+            "path": "src/persistence/current-store.mjs",
+            "symbol": "admitCloudflareInitialization:input",
+            "line": 558
+          },
+          {
+            "path": "extension/background.mjs",
+            "symbol": "function armInitialization(",
+            "line": 149
           }
         ],
         "verification": {
-          "level": "SOURCE_LOCAL_BROWSER_AND_LOCAL_WORKERD",
-          "status": "LOCAL_PASS_LIVE_BLOCKED",
-          "testFile": "tests/nine-scopes-parity.test.mjs",
-          "integration": "tests/cloudflare-integration.test.mjs",
-          "browser": "scripts/test-product-browser.mjs"
+          "level": "INSTALLED_CHROME_LINUX_CONTROLLED_PROVIDER",
+          "status": "PASS",
+          "testFile": "tests/cloudflare-continuity.test.mjs",
+          "browser": "scripts/test-right-click-readiness-browser.mjs",
+          "evidence": "docs/evidence/cloudflare-ready-to-go-2026-11-30/"
         },
         "contractViolation": null,
         "currentOwnerOverride": "0.3.16 explicit Login runs canonical authorized save preparation AFTER successful OAuth; result.initialization separately reports failure, preserves saved destinations and established-loss fence; no passive provisioning."
@@ -10580,7 +10595,7 @@
         "preconditions": "Approved first setup; redown exists",
         "trigger": "setup",
         "guard": "Explicit provision approval and exact CURRENT/session/target guards",
-        "actual": "Saved configuration and consent remain authoritative. Destination commit refreshes only exact new target readiness and waits for canonical Chrome ACK. Existing same-bucket verified write plus a current exact scoped Worker capability can serve new folders, without reprovisioning. Genuine scope/build/permission blockers remain in Shelf.",
+        "actual": "Route exact virgin pending default through canonical resume; other targets use established scoped recovery. Reuse a compatible healthy Worker after authenticated inspection. Reconcile uncertain deployment and probe read-only before further mutation.",
         "apiMethods": [
           "approveCloudflareSetup",
           "repairCloudflareDestination",
@@ -10590,8 +10605,8 @@
           "inspectCloudflare"
         ],
         "identity": "symbolic SELECTED_PROVIDER / AUTHORIZED_CONNECTION / SELECTED_ACCOUNT / CHOSEN_BUCKET / EXACT_PREFIX; never inferred from website context",
-        "nextState": "Saved configuration and consent remain authoritative. Destination commit refreshes only exact new target readiness and waits for canonical Chrome ACK. Existing same-bucket verified write plus a current exact scoped Worker capability can serve new folders, without reprovisioning. Genuine scope/build/permission blockers remain in Shelf.",
-        "uiEffect": "On intended login/initialization with no saved target/default, exact existing redown root is reused untouched; ordinary Simple registration and Default are committed after verified probe.",
+        "nextState": "Private initial default and route become available before Worker proof. Final CURRENT completion records the verified probe and clears pending atomically.",
+        "uiEffect": "Welcome dismissal optionally resumes. Closing the Shelf with Welcome untouched leaves background preparation admissible.",
         "externalResourceEffect": "Necessary approved Worker/DO/probe only",
         "persistence": "Staged setup operation and CURRENT revision",
         "errors": [],
@@ -10600,20 +10615,30 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "const exists=",
-            "line": 115
+            "line": 252
           },
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function initializeAccount",
-            "line": 65
+            "line": 181
+          },
+          {
+            "path": "src/api/service.mjs",
+            "symbol": "async function resumeCloudflare",
+            "line": 321
+          },
+          {
+            "path": "extension/background.mjs",
+            "symbol": "async function prepareCloudflareSave",
+            "line": 498
           }
         ],
         "verification": {
-          "level": "SOURCE_AND_LOCAL_BROWSER_FIXTURES",
-          "testFile": "tests/zero-stutter.test.mjs",
-          "destinationTest": "tests/destination-ready.test.mjs",
-          "evidence": "docs/evidence/zero-stutter",
-          "installedWindows": "BLOCKED_UNVERIFIED"
+          "level": "INSTALLED_CHROME_LINUX_CONTROLLED_PROVIDER",
+          "status": "PASS",
+          "testFile": "tests/cloudflare-continuity.test.mjs",
+          "browser": "scripts/test-right-click-readiness-browser.mjs",
+          "evidence": "docs/evidence/cloudflare-ready-to-go-2026-11-30/"
         },
         "contractViolation": null
       },
@@ -10622,14 +10647,14 @@
         "preconditions": "Approved first setup; confirmed active and redown absent",
         "trigger": "setup",
         "guard": "Explicit provision approval and exact CURRENT/session/target guards",
-        "actual": "Only globally empty valid durable configuration with no Default, authorized account, active R2 and saved/new explicit account approval may initialize redown on next user login. Passive status/deletion/restart never creates resources. Recheck global saved state during setup; concurrent foreign-account assignments abort fallback.",
+        "actual": "Only an unambiguous authorized account with active R2 and durable approval can establish the exact private redown root when no saved destination/default exists. Startup may resume an already approved prior operation. Explicitly removed defaults stay removed.",
         "apiMethods": [
           "approveCloudflareSetup",
           "repairCloudflareDestination",
           "inspectCloudflareSetup"
         ],
         "identity": "symbolic SELECTED_PROVIDER / AUTHORIZED_CONNECTION / SELECTED_ACCOUNT / CHOSEN_BUCKET / EXACT_PREFIX; never inferred from website context",
-        "nextState": "Only globally empty valid durable configuration with no Default, authorized account, active R2 and saved/new explicit account approval may initialize redown on next user login. Passive status/deletion/restart never creates resources. Recheck global saved state during setup; concurrent foreign-account assignments abort fallback.",
+        "nextState": "Ordinary Simple default is stored after bucket confirmation and before Worker readiness. Provider proof advances the same setup record to complete.",
         "uiEffect": "Only an approved demonstrably-active selected account with required grants and empty configuration creates redown once. Dispatch ledger + read-only rediscovery handles lost create responses.",
         "externalResourceEffect": "Bucket create plus necessary approved Worker/DO/probe",
         "persistence": "Staged setup operation and CURRENT revision",
@@ -10639,7 +10664,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "bucket-create-dispatched",
-            "line": 132
+            "line": 302
           }
         ],
         "verification": {
@@ -10831,10 +10856,10 @@
       },
       {
         "id": "SAVE_EXACT",
-        "preconditions": "Ready exact-target native/API save",
+        "preconditions": "Exact effective native/API route, possibly still preparing",
         "trigger": "save",
         "guard": "Current session, actor account, ACK generation and target binding",
-        "actual": "Engine owns ready native resolution. Scoped Worker preparation is read locally; live bucket authority is rechecked before dispatch and after independent R2 HEAD proof. Read-only polls are operation-local, and History progress does not gate the remote write.",
+        "actual": "Engine resolves the authorized exact ACK route. CURRENT privately keeps the operation through bounded readiness recovery. Signed transport checks exact capability and live bucket authority, then uses the Worker claim, independent proof and the existing receipt path.",
         "apiMethods": [
           "dispatchSave",
           "invokeProviderAction"
@@ -10843,32 +10868,37 @@
         "nextState": "Cloudflare remote path before browser capture; no UI on success",
         "uiEffect": "Pending badge on an acknowledged warm gesture. Verified completion or an actionable/uncertain result follows.",
         "externalResourceEffect": "Authorized Worker receives source transiently",
-        "persistence": "none",
+        "persistence": "Private CURRENT continuation with original ID, session, route, exact target and transient source URL. Remove URL at cancellation, dispatch or expiration.",
         "errors": [],
-        "retry": "No blind write replay. Explicit inspection after uncertainty. See specific source guard.",
+        "retry": "Retry recoverable preparation before dispatch. After possible remote submission inspect the same Worker and claim without replay.",
         "sourceRefs": [
           {
             "path": "src/core/engine.mjs",
             "symbol": "const selectedRemote=",
-            "line": 96
+            "line": 117
           },
           {
             "path": "src/cloudflare/transport.mjs",
             "symbol": "async save({target",
-            "line": 156
+            "line": 213
           },
           {
             "path": "src/chrome/registrar.mjs",
             "symbol": "if(dispatchOwnsAuthorization)",
-            "line": 283
+            "line": 305
+          },
+          {
+            "path": "src/chrome/cloudflare-save-continuity.mjs",
+            "symbol": "export function createCloudflareSaveContinuity",
+            "line": 28
           }
         ],
         "verification": {
-          "level": "SOURCE_OBSERVED",
+          "level": "INSTALLED_CHROME_LINUX_CONTROLLED_PROVIDER",
           "status": "PASS",
-          "meaning": "Source behavior observed, not live certification",
-          "testFile": "tests/nov06-native-menu.test.mjs",
-          "runtime": "NOT_TESTED_INSTALLED_OR_LIVE"
+          "testFile": "tests/cloudflare-continuity.test.mjs",
+          "browser": "scripts/test-right-click-readiness-browser.mjs",
+          "evidence": "docs/evidence/cloudflare-ready-to-go-2026-11-30/"
         },
         "contractViolation": null
       },
@@ -11096,15 +11126,15 @@
         "preconditions": "Potential write but response/persistence lost",
         "trigger": "save",
         "guard": "Durable prepared key and final expected length/opID",
-        "actual": "Read-only inspectRemoteReceipt completes the API request independently of stored transfer state/code. Original failed result remains nested data; reconciliation stays separate. Actual inspection exceptions yield failed envelope and visible Shelf error with saved result retained; no write replay.",
+        "actual": "After marking a possible submission, automatic recovery and inspectRemoteReceipt reconcile the exact existing Worker operation using read-only proof. Missing durable claim evidence can remain uncertain. No blind publication replay.",
         "apiMethods": [
           "inspectRemoteReceipt"
         ],
         "identity": "symbolic SELECTED_PROVIDER / AUTHORIZED_CONNECTION / SELECTED_ACCOUNT / CHOSEN_BUCKET / EXACT_PREFIX; never inferred from website context",
-        "nextState": "Read-only inspectRemoteReceipt completes the API request independently of stored transfer state/code. Original failed result remains nested data; reconciliation stays separate. Actual inspection exceptions yield failed envelope and visible Shelf error with saved result retained; no write replay.",
+        "nextState": "A verified exact receipt advances CURRENT. Genuine ambiguity remains inspectable.",
         "uiEffect": "Reported through existing GUI/API outcome",
         "externalResourceEffect": "none",
-        "persistence": "none",
+        "persistence": "Current operation ID and phase are kept through bounded reconciliation. The private source URL is already removed.",
         "errors": [],
         "retry": "No blind write replay. Explicit inspection after uncertainty. See specific source guard.",
         "sourceRefs": [
@@ -11112,6 +11142,11 @@
             "path": "src/cloudflare/worker.mjs",
             "symbol": "async operation",
             "line": 24
+          },
+          {
+            "path": "src/chrome/cloudflare-save-continuity.mjs",
+            "symbol": "if(job.stage==='submitted')",
+            "line": 52
           }
         ],
         "verification": {
@@ -12932,9 +12967,9 @@
         "scope": "provision",
         "version": "3+1.1",
         "effectful": true,
-        "owner": "src/api/service.mjs:invoke",
-        "authorization": "Same trusted scopes and account bindings, current transfer authority and applicable confirmation",
-        "coverage": "See zero-stutter evidence; installed Windows unverified"
+        "owner": "src/api/service.mjs:resumeCloudflare → src/cloudflare/onboarding.mjs:initialize",
+        "authorization": "Existing provision scope and exact account. Scoped resume requires a pending retained setup and the current authorized session.",
+        "coverage": "Packaged browser Welcome and controlled native first save, including restart and lost probe."
       },
       {
         "method": "inspectShelfAttention",
@@ -15819,6 +15854,11 @@
       "base": "1bad4007678fd3f2dcb628a3681598850feeb36e",
       "handoff": "11.25.2026/alpha-three-runs/01-reliability-foundation/HANDOFF.md",
       "scope": "R2 local uploads and downloads, scoped Python Laboratory, receipts, and upload History; tests and remaining acceptance are in the handoff."
+    },
+    "cloudflareReadyToGo03327": {
+      "runtime": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+      "evidence": "docs/evidence/cloudflare-ready-to-go-2026-11-30/",
+      "ownerWindowsLive": "OPEN"
     }
   },
   "changeLog": [

@@ -1,0 +1,27 @@
+{
+  "sourceRevision": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+  "runtimeSourceDirty": false,
+  "evidenceClass": "REAL_CHROMIUM_PRODUCTION_APP_AND_BACKGROUND_REAL_IDB_FIXTURE_CHROME_OAUTH_NETWORK_NOT_INSTALLED_MV3_OR_WINDOWS",
+  "packageBuild": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "0.3.24",
+    "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+    "sourceDigest": "9bcd24c4e862efa6c2685355e785fe613b4bcd5064df503a082bd74cf3ab6b93",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "results": [
+    {
+      "gate": "welcome-resume-trigger-with-held-deployment",
+      "state": "PASS",
+      "scenario": "x",
+      "initializeCalls": 1,
+      "expected": 1
+    },
+    {
+      "gate": "runtime-browser-test",
+      "state": "FAIL",
+      "error": "page.evaluate: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:41555/src/queue/store.mjs\n    at waitFor (/workspace/Click2Cloud/tests/redown-03326-browser-fixture.mjs:143:28)\n    at Object.run (/workspace/Click2Cloud/tests/redown-03326-browser-fixture.mjs:437:28)\n    at async file:///workspace/Click2Cloud/scripts/test-boot-login-browser.mjs:27:15"
+    }
+  ]
+}

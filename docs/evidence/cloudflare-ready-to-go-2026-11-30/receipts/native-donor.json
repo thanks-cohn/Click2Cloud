@@ -1,0 +1,48 @@
+{
+  "status": "FAIL",
+  "build": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "0.3.24",
+    "revision": "9119f6a22971d6ee234e166d432e6a3841742432",
+    "sourceDigest": "9bcd24c4e862efa6c2685355e785fe613b4bcd5064df503a082bd74cf3ab6b93",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+  "remoteCloudflareWrites": 0,
+  "scenarios": [
+    {
+      "mode": "virgin",
+      "status": "FAIL",
+      "code": "ERR_ASSERTION",
+      "message": "Login response waited on held Worker provisioning\n\nfalse !== true\n",
+      "fixtureErrors": [],
+      "loginReturned": false,
+      "loginStatusWhileHeld": "Complete the provider sign-in to connect Cloudflare.",
+      "verifiedProof": {
+        "operationId": "8ce97ce3-ea37-4231-9684-4ef227a08581",
+        "key": "first-virgin.txt",
+        "bytes": 41,
+        "sha256": "5d9ce3fea7078d181acca4a516efb0a95702eb33c52a230578f576975fb1295c"
+      },
+      "acceptedOperation": "8ce97ce3-ea37-4231-9684-4ef227a08581",
+      "deployStarted": 1,
+      "workerPaths": [
+        "/capabilities",
+        "/probe",
+        "/capabilities",
+        "/remote-save",
+        "/verify"
+      ],
+      "publications": [
+        {
+          "operationId": "8ce97ce3-ea37-4231-9684-4ef227a08581",
+          "prefix": ""
+        }
+      ],
+      "nativeClicks": [
+        "c2c:provider-entry:89a372375b51a98e"
+      ]
+    }
+  ]
+}

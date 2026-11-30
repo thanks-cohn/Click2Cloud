@@ -178,3 +178,23 @@ test('native save qualification accepts the proven Worker digest and gates unkno
  assert.equal((await transport.status(target,{remoteSave:true})).code,'WORKER_SOURCE_INTEGRITY_UPGRADE_REQUIRED');
  assert.equal((await transport.status(target)).state,'READY');
 });
+
+test('an exhausted preparation expires only that operation and a later authorized save can finish',async t=>{
+ const current=newStore();
+ t.after(()=>current.close());
+ const f=fixture(current);
+ const first=operation(),next=operation();
+ const held=deferred(),entered=deferred();
+ const original=f.start(async()=>{entered.resolve();await held.promise;return {state:'blocked',code:'TRANSPORT_UNAVAILABLE'};});
+ const pending=original.save(first);
+ await entered.promise;
+ await current.advanceCloudflareSave(first.operationId,['preparing'],{attempt:5,lastCode:'TRANSPORT_UNAVAILABLE'});
+ f.advance(31_000);
+ const background=f.start(async()=>({state:'completed',code:'CLOUDFLARE_READY'}));
+ await background.resume();
+ assert.equal((await current.readRemoteResult(first.operationId)).code,'CLOUDFLARE_PREPARATION_EXHAUSTED');
+ assert.equal((await background.save(next)).state,'verified');
+ assert.deepEqual(f.publications,[next.operationId]);
+ held.resolve();
+ await pending;
+});
