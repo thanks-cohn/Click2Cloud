@@ -380,7 +380,8 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
     assert.equal(creates,['public','existing'].includes(scenario)?0:1);
     const accounting=await waitFor(page,async()=>{
       const {createHistoryStore}=await import('/src/queue/store.mjs');
-      const history=await createHistoryStore().page();
+      bootFixture.historyObserver??=createHistoryStore();
+      const history=await bootFixture.historyObserver.page();
       if(history.total!==1||history.items[0]?.status!=='verified'||bootFixture.badgeText!=='1')return null;
       return {historyCount:history.total,operationId:history.items[0].sourceRecordId,badge:bootFixture.badgeText};
     },'one History entry and one badge increment');
