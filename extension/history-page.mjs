@@ -2,6 +2,7 @@ import {screenshotMessage} from './screenshot-page.mjs';
 import {mountLoadingVisual} from '../src/explorer/loading-visual.mjs';
 import {customerRows,historyPage,historyGroups,historyDefaults,exportHistory} from '../src/history/model.mjs';
 import {isImage,createImageReader} from '../src/explorer/image-preview.mjs';
+import {historyMediaObject,savedMediaType} from '../src/explorer/saved-media.mjs';
 import {screenshotDigest} from '../src/cloudflare/screenshot-wire.mjs';
 import {wireHistoryDestinationUrls} from './history-destination-urls.mjs';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -10,7 +11,7 @@ const screenshotFile=receipt=>receipt.outputs.find(output=>output.state==='confi
 const screenshotName=receipt=>(screenshotFile(receipt)??receipt.outputs.find(output=>output.key))?.key.split('/').at(-1)??'Screenshot';
 const previewLimit=4*1024*1024,screenshotPreviewLimit=12*1024*1024;
 const historyLookupBatch=64,maxDirtyOperations=2048;
-export function createHistoryPage({api,goTo,screenshotRequest,retryScreenshot,loadingSelection=async()=>({mode:'math'})}){
+export function createHistoryPage({api,goTo,playMedia,screenshotRequest,retryScreenshot,loadingSelection=async()=>({mode:'math'})}){
  let epoch=0,controller,observer,urls=[],page=1,prefs={...historyDefaults},rows=[],manual=new Map(),pending=new Map(),active=0,wake=()=>{};
  const hostDisclosures=new Map();
  let mountEpoch=0,mounted=false,loading=false,refreshTimer,historyRevision=0,refreshing=false,reload=false;
@@ -112,8 +113,9 @@ export function createHistoryPage({api,goTo,screenshotRequest,retryScreenshot,lo
     `<button data-screenshot-retry="${esc(r.operationId)}">${expired?'Check unconfirmed files in R2':'Retry unconfirmed files'}</button>`:''}<p class="history-action" role="status"></p></details></article>`;
  }
  function row(r){if(r.screenshot)return screenshotRow(r);const image=r.canGoTo&&isImage({key:r.objectKey}),open=image&&expanded(r.operationId)||manual.get(r.operationId)===true;
+ const playable=r.canGoTo&&savedMediaType({key:r.objectKey});
  const metadata=r.savedFileMetadata;let parsed;try{parsed=JSON.parse(metadata?.customMetadata?.click2cloud);}catch{}
- return `<article class="history-row" data-operation="${esc(r.operationId)}"><div class="history-line"><span class="history-dot ${r.status}" aria-hidden="true"></span><span class="history-status">${esc(r.statusLabel)}</span><strong>${esc(r.filename??'Filename not captured')}</strong>${r.canGoTo?`<button data-history-goto="${esc(r.operationId)}">GO TO</button>`:''}<time datetime="${esc(r.timestamp)}">${esc(r.timestamp?new Date(r.timestamp).toLocaleString(undefined,{timeZone:prefs.timezone}):'Date not captured')}</time></div><p class="history-action" role="status"></p><details data-history-more="${esc(r.operationId)}" ${open?'open':''}><summary>More</summary>${image?'<div class="history-preview" data-preview="'+esc(r.operationId)+'"><p>Image preview loads when visible.</p></div>':''}<details><summary>Source &amp; Links</summary><p>${esc(r.hostPageTitle??r.hostname??'Page name not captured')}</p>${link(r.hostPageURL,'Host page URL')}${link(r.sourceURL,'Original source URL')}<p>Public object URL: ${esc(r.availability.publicObjectURLs)}</p><p>Destination: ${esc(r.bucket??'Not captured')} / ${esc(r.objectKey??r.prefix??'Not captured')}</p></details><details><summary>Metadata</summary><p>${esc(r.metadataAvailability)}${r.metadataRedacted?' · sensitive fields redacted':''}</p>${metadata?'<pre>'+esc(JSON.stringify(metadata,null,2))+'</pre>'+(parsed?'<p>Parsed click2cloud provenance</p><pre>'+esc(JSON.stringify(parsed,null,2))+'</pre>':''):''}</details></details></article>`;
+ return `<article class="history-row" data-operation="${esc(r.operationId)}"><div class="history-line"><span class="history-dot ${r.status}" aria-hidden="true"></span><span class="history-status">${esc(r.statusLabel)}</span><strong>${esc(r.filename??'Filename not captured')}</strong>${playable?`<button type="button" data-history-play aria-label="Play ${esc(r.filename)}">Play</button>`:''}${r.canGoTo?`<button data-history-goto="${esc(r.operationId)}">GO TO</button>`:''}<time datetime="${esc(r.timestamp)}">${esc(r.timestamp?new Date(r.timestamp).toLocaleString(undefined,{timeZone:prefs.timezone}):'Date not captured')}</time></div><p class="history-action" role="status"></p><details data-history-more="${esc(r.operationId)}" ${open?'open':''}><summary>More</summary>${image?'<div class="history-preview" data-preview="'+esc(r.operationId)+'"><p>Image preview loads when visible.</p></div>':''}<details><summary>Source &amp; Links</summary><p>${esc(r.hostPageTitle??r.hostname??'Page name not captured')}</p>${link(r.hostPageURL,'Host page URL')}${link(r.sourceURL,'Original source URL')}<p>Public object URL: ${esc(r.availability.publicObjectURLs)}</p><p>Destination: ${esc(r.bucket??'Not captured')} / ${esc(r.objectKey??r.prefix??'Not captured')}</p></details><details><summary>Metadata</summary><p>${esc(r.metadataAvailability)}${r.metadataRedacted?' · sensitive fields redacted':''}</p>${metadata?'<pre>'+esc(JSON.stringify(metadata,null,2))+'</pre>'+(parsed?'<p>Parsed click2cloud provenance</p><pre>'+esc(JSON.stringify(parsed,null,2))+'</pre>':''):''}</details></details></article>`;
  }
  function render(openGroups=new Map()){resetPreviews();controller=new AbortController();const ticket=epoch,result=historyPage(rows,{page,range:prefs.range,timezone:prefs.timezone});page=result.page;
  const isOpen=(key,initial)=>openGroups.get(key)??initial;
@@ -127,6 +129,11 @@ export function createHistoryPage({api,goTo,screenshotRequest,retryScreenshot,lo
   catch(error){if(feedback.isConnected)feedback.textContent=goToError(error);}
   finally{button.disabled=false;}
  };};
+ document.querySelectorAll('[data-history-play]').forEach(button=>{
+  const record=result.items.find(item=>item.operationId===button.closest('article').dataset.operation);
+  button.onclick=()=>void playMedia({title:record.filename,key:record.objectKey,
+   resolve:(read,signal)=>historyMediaObject(read,record.operationId,record.objectKey,signal)});
+ });
  document.querySelectorAll('[data-history-goto]').forEach(button=>goToButton(button,[button.dataset.historyGoto],button.closest('article').querySelector('.history-action')));
  for(const item of document.querySelectorAll('.history-screenshot')){
   const operationId=item.dataset.operation,receipt=rows.find(row=>row.operationId===operationId)?.screenshot;

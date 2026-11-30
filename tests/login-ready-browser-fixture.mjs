@@ -1,6 +1,10 @@
 // Only fixture boundaries: Chrome callbacks, OAuth/management API and source
 // network. Actual Shelf/background, API, IDB, Worker, DO and R2 code execute.
 import assert from 'node:assert/strict';import {Miniflare,createFetchMock} from 'miniflare';import {build} from 'esbuild';import {mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';import{join}from'node:path';import{tmpdir}from'node:os';import{fileURLToPath}from'node:url';import{createHash}from'node:crypto';
+import {playbackSources,runPlayback} from './saved-media-browser-fixture.mjs';
+import {configureBurst,createBurstPlan,createProviderBoundary,runBurst} from './native-menu-burst-fixture.mjs';
+
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 export async function createWorkflowFixture(){
  const code=(await build({entryPoints:['src/cloudflare/worker.mjs'],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022',plugins:[{name:'source-network-fixture',setup(b){b.onResolve({filter:/public-egress\.mjs$/},()=>({path:fileURLToPath(new URL('./fixtures/public-egress.mjs',import.meta.url))}));}}]})).outputFiles[0].text;
  const originSource='https://raw.githubusercontent.com';
@@ -8,16 +12,75 @@ export async function createWorkflowFixture(){
   'picture.png':{type:'image/png',bytes:await readFile('tests/fixtures/images/picture.png'),context:'image'},
   'loading.mp4':{type:'video/mp4',bytes:await readFile('tests/fixtures/images/loading.mp4'),context:'video'},
   'clip.webm':{type:'video/webm',bytes:await readFile('tests/fixtures/images/clip.webm'),context:'video'},
-  'ordinary.txt':{type:'text/plain',bytes:Buffer.from('Ordinary file from a signed redirect\n'),context:'link'}
+  'ordinary.txt':{type:'text/plain',bytes:Buffer.from('Ordinary file from a signed redirect\n'),context:'link'},
+  'parallel.txt':{type:'text/plain',bytes:Buffer.from('Independent save during playback preparation\n'),context:'link'},
+  ...await playbackSources()
  };
  const mock=createFetchMock();mock.disableNetConnect();
  for(const [filename,source] of Object.entries(sources))mock.get(originSource).intercept({path:'/'+filename})
   .reply(200,source.bytes,{headers:{'content-type':source.type,'content-length':String(source.bytes.length)}}).persist();
  mock.get(originSource).intercept({path:'/redirect?signature=controlled&filename=ordinary.txt'}).reply(302,'',{headers:{location:originSource+'/ordinary.txt'}}).persist();
  let mf,bindings,buckets,uploads,creates,remoteSaves,holdDeployment,releaseDeployment,capabilitiesUnavailable,publicRedown,probeRequests,r2Inactive,loseProbeReply,r2Unavailable;
- const receipts=[];
+ const receipts=[],playback=[],bursts=[];
+ const basicBoundary=createProviderBoundary();
+ let burst;
+ let playbackMode,rangedReads,readFault,releaseRead;
+ const readControl={
+  set(fault){releaseRead?.();releaseRead=undefined;readFault=fault;},
+  async waitForRange(count){
+   const cutoff=Date.now()+15000;
+   while(rangedReads<count&&Date.now()<cutoff)await new Promise(resolve=>setTimeout(resolve,25));
+   assert(rangedReads>=count,'The fixture never received the expected Range request');
+  }
+ };
+ async function readR2Object(req,res,path){
+  const key=path.split('/objects/')[1].split('/').map(decodeURIComponent).join('/');
+  const store=await mf.getR2Bucket('STORAGE'),object=await store.get(key);
+  if(!object){json(res,{success:false},404);return;}
+  if(req.headers['if-match']&&req.headers['if-match']!==object.httpEtag){json(res,{success:false},412);return;}
+  const bytes=Buffer.from(await object.arrayBuffer());
+  const match=/^bytes=(\d+)-(\d+)$/.exec(req.headers.range??'');
+  if(readFault==='full'||!match){res.writeHead(200,{etag:object.httpEtag,'content-length':bytes.length});res.end(bytes);return;}
+  rangedReads++;
+  if(readFault==='hold')await new Promise(resolve=>{releaseRead=resolve;});
+  const denied={offline:503,expired:401,denied:403}[readFault];
+  if(denied){json(res,{success:false},denied);return;}
+  const start=Number(match[1]),last=Math.min(Number(match[2]),bytes.length-1);
+  if(start>last){res.writeHead(416,{etag:object.httpEtag,'content-range':'bytes */'+bytes.length});res.end();return;}
+  const body=bytes.subarray(start,last+1);
+  res.writeHead(206,{etag:object.httpEtag,'content-range':`bytes ${start}-${last}/${bytes.length}`});
+  res.end(readFault==='partial'?body.subarray(0,Math.max(0,body.length-3)):body);
+ }
+ async function listR2Objects(req,res,remote){
+  const store=await mf?.getR2Bucket('STORAGE');
+  if(!store){json(res,{success:true,result:{objects:[],delimited:[]}});return;}
+  const prefix=remote.searchParams.get('prefix')??'',delimiter=remote.searchParams.get('delimiter')??'';
+  const listing=await store.list({prefix,...(delimiter?{delimiter}:{})});
+  const objects=listing.objects.map(({key,size,etag,version,uploaded})=>({key,size,etag,version,uploaded}));
+  const delimited=new Set(listing.delimitedPrefixes);
+  for(const folder of ['qa/','qa/leaf/'])if(delimiter&&folder.startsWith(prefix)&&folder!==prefix){
+   const immediate=folder.slice(prefix.length).split('/')[0]+'/';
+   delimited.add(prefix+immediate);
+  }
+  json(res,{success:true,result:{objects,delimited:[...delimited]}});
+ }
  async function reset(scenario){
   await mf?.dispose();mf=null;bindings=[];uploads=0;creates=0;remoteSaves=0;probeRequests=0;
+  burst=scenario.startsWith('burst-')?await createBurstPlan(scenario,Number(process.env.C2C_BURST_SEED??271127),Number(process.env.C2C_BURST_COUNT??10)):null;
+  if(burst){
+   basicBoundary.reset(burst);
+   for(const item of burst.files.values()){
+    if(item.provider!=='cloudflare')continue;
+    const intercepted=mock.get(originSource).intercept({path:'/'+item.filename});
+    if(item.fault==='deny')intercepted.reply(403,'Fixture denied source');
+    else{
+     const response=intercepted.reply(200,item.bytes,{headers:{'content-type':item.type,'content-length':String(item.bytes.length)}});
+     if(item.fault==='hold')response.delay(1500);
+    }
+   }
+  }
+  playbackMode=scenario.startsWith('playback-')?scenario.slice('playback-'.length):null;
+  rangedReads=0;readControl.set(null);
   publicRedown=scenario==='public';capabilitiesUnavailable=scenario==='recovery';
   r2Inactive=scenario==='activation';loseProbeReply=scenario==='lost-probe';r2Unavailable=scenario==='r2-recovery';
   buckets=new Set(publicRedown?['redown','private-alternative']:scenario==='existing'?['redown']:[]);
@@ -26,7 +89,8 @@ export async function createWorkflowFixture(){
  const json=(res,data,status=200)=>{res.writeHead(status,{'content-type':'application/json'});res.end(JSON.stringify(data));};
  async function handle(req,res){const u=new URL(req.url,'http://localhost');if(!u.pathname.startsWith('/fixture-'))return false;
   try{
-   if(u.pathname==='/fixture-object'){const key=u.searchParams.get('key'),b=await mf.getR2Bucket('STORAGE'),obj=await b.get(key),bytes=obj?Buffer.from(await obj.arrayBuffer()):null;json(res,{exists:!!obj,size:bytes?.length,sha256:bytes?createHash('sha256').update(bytes).digest('hex'):null,expected:bytes?.equals(sources[u.searchParams.get('filename')]?.bytes??Buffer.alloc(0)),metadata:obj?.customMetadata?.click2cloud?JSON.parse(obj.customMetadata.click2cloud):null});return true;}
+   if(u.pathname==='/fixture-basic'){await basicBoundary.handle(req,res,u.searchParams.get('path'));return true;}
+   if(u.pathname==='/fixture-object'){const key=u.searchParams.get('key'),b=await mf.getR2Bucket('STORAGE'),obj=await b.get(key),bytes=obj?Buffer.from(await obj.arrayBuffer()):null;json(res,{exists:!!obj,size:bytes?.length,sha256:bytes?sha256(bytes):null,expected:bytes?.equals(sources[u.searchParams.get('filename')]?.bytes??Buffer.alloc(0)),metadata:obj?.customMetadata?.click2cloud?JSON.parse(obj.customMetadata.click2cloud):null});return true;}
    const remote=new URL(u.searchParams.get('path')),request=new Request('http://local'+u.pathname,{method:req.method,headers:req.headers,...(!['GET','HEAD'].includes(req.method)?{body:req,duplex:'half'}:{})});
    if(u.pathname==='/fixture-worker'){
     if(remote.pathname==='/capabilities'&&capabilitiesUnavailable){res.writeHead(503);res.end('Fixture capability unavailable');return true;}
@@ -47,6 +111,8 @@ export async function createWorkflowFixture(){
    }
    else if(path.endsWith('/domains/managed'))json(res,{success:true,result:{enabled:publicRedown&&path.includes('/redown/')}});
    else if(path.endsWith('/domains/custom'))json(res,{success:true,result:{domains:[]}});
+   else if((playbackMode||burst)&&path.includes('/r2/buckets/')&&path.includes('/objects/'))await readR2Object(req,res,path);
+   else if((playbackMode||burst)&&path.endsWith('/objects'))await listR2Objects(req,res,remote);
    else if(path.endsWith('/objects'))json(res,{success:true,result:{objects:[{key:'qa/leaf/sample.txt',size:8,etag:'fixture'}],delimited:[]}});
    else if([...buckets].some(name=>path.endsWith('/r2/buckets/'+name)))json(res,{success:true,result:{name:path.split('/').at(-1)}});
    else if(path.endsWith('/workers/subdomain'))json(res,{success:true,result:{subdomain:'fixture'}});
@@ -75,12 +141,36 @@ export async function createWorkflowFixture(){
     await install(context);
     if(scenario==='absent')await context.route('**/extension/true-remote-welcome.mjs',route=>route.fulfill({contentType:'text/javascript',body:'export const createTrueRemoteWelcome = () => () => {};'}));
     page=await context.newPage();
-    await page.goto(origin+'/extension/app.html?case=workflow');
+    await page.goto(origin+'/extension/app.html?case=workflow'+(burst?'&audit=native':''));
     await page.getByRole('heading',{name:'All Your Clouds. One Place.'}).waitFor();
     await page.waitForFunction(()=>bootFixture.hostReady);
    };
    try{
     await openShelf();
+    const runMenuBurst=async()=>{
+     if(mf&&burst.mode!=='simple')await (await mf.getR2Bucket('STORAGE')).put('qa/leaf/.fixture-listing.txt','Nested folder inventory fixture');
+     await configureBurst(page,burst);
+     const openBackground=async()=>{
+      await install(context);
+      await context.route('**/tests/native-menu-burst-blank.html?*',route=>route.fulfill({
+       contentType:'text/html',body:'<!doctype html><title>Native menu test host</title>'
+      }));
+      const background=await context.newPage();
+      await background.goto(origin+'/tests/native-menu-burst-blank.html?case=workflow&audit=native');
+      await background.waitForFunction(()=>bootFixture.hostReady);
+      return background;
+     };
+     await page.close();page=await openBackground();
+     const result=await runBurst({page,plan:burst,boundary:basicBoundary,remoteRequests:()=>remoteSaves,
+      readCloud:async key=>(await page.request.get(origin+'/fixture-object?'+new URLSearchParams({key}))).json(),
+      restart:async()=>{
+       await context.close();
+       context=await launch(profile);page=await openBackground();return page;
+      }});
+     page=result.page;const evidence={scenario,...result.evidence};bursts.push(evidence);
+     console.log(JSON.stringify(evidence));
+    };
+    if(burst&&!burst.providers.includes('cloudflare')){await runMenuBurst();continue;}
     const welcome=page.getByRole('dialog',{name:'Welcome to True Remote.'});
     const getNative=()=>waitFor(page,async()=>{
      const state=await click2cloud.current.read(),native=click2cloud.registrar.inspect();
@@ -89,8 +179,8 @@ export async function createWorkflowFixture(){
     },'current native acknowledgement');
     async function nativeClick(spec,filename){
      const row=spec.rows.find(item=>item.role==='save'&&item.target?.bucketName==='redown');
-     const source=sources[filename],link=source.context==='link';
-     const url=originSource+'/'+(link?'redirect?signature=controlled&filename=ordinary.txt':filename);
+     const source=sources[filename];
+     const url=originSource+'/'+(filename==='ordinary.txt'?'redirect?signature=controlled&filename=ordinary.txt':filename);
      await page.evaluate(({id,url,mediaType})=>bootFixture.nativeClick({menuItemId:id,
        ...(mediaType==='link'?{linkUrl:url}:{srcUrl:url,mediaType})},{id:1}),{id:row.id,url,mediaType:source.context});
     }
@@ -118,7 +208,7 @@ export async function createWorkflowFixture(){
       assert.equal(probeRequests,0);
      }
      if(scenario==='ready')await page.waitForFunction(()=>bootFixture.loginResponse?.data?.initialization?.state==='completed');
-     const action={x:'Close',skip:'Skip',start:'Start Saving',ready:'Start Saving','cold-save':'Start Saving'}[scenario];
+     const action=playbackMode||burst?'Start Saving':{x:'Close',skip:'Skip',start:'Start Saving',ready:'Start Saving','cold-save':'Start Saving'}[scenario];
      if(action)await welcome.getByRole('button',{name:action,exact:true}).click();
      if(scenario==='concurrent')await welcome.evaluate(dialog=>{const [close,skip,start]=dialog.querySelectorAll('button');close.click();skip.click();start.click();});
      if(holdDeployment){
@@ -159,6 +249,55 @@ export async function createWorkflowFixture(){
     const config=await page.evaluate(()=>click2cloud.current.read());
     assert.deepEqual(config.product.defaultTarget,{provider:'cloudflare',connectionId:'cloudflare:fixture-account',accountId:'fixture-account',bucketName:'redown',prefix:''});
     assert.equal(config.configs.simple.destinations.length,1);
+    if(burst){await runMenuBurst();continue;}
+    if(playbackMode){
+     assert(['simple','nested','depth'].includes(playbackMode),'Unknown playback mode '+playbackMode);
+     const prefix=playbackMode==='simple'?'':'qa/leaf/';
+     if(playbackMode!=='simple'){
+      await (await mf.getR2Bucket('STORAGE')).put(prefix+'.fixture-listing.txt','Nested folder inventory fixture');
+      const configured=await page.evaluate(async ({mode,prefix})=>{
+       const state=await click2cloud.current.read(),root=state.product.defaultTarget;
+       const changes=[{type:'setShowInChrome',show:{simple:false,nested:mode==='nested',depth:mode==='depth',flat:false}}];
+       if(mode==='nested'){
+        const target={...root,prefix};
+        const listed=await click2cloud.api.invoke({version:'3+1.1',method:'listFolders',params:{source:target}},'gui');
+        if(listed.state!=='completed')throw Error('Could not establish test folder inventory '+listed.code);
+        changes.push({type:'createDestination',mode:'nested',target,label:'Playback folder'});
+       }
+       else changes.push({type:'setDepthDisplayBuckets',scopes:[{target:root,maxDepth:5}]});
+       return click2cloud.api.invoke({version:'3+1.1',method:'commitConfigChange',params:{
+        changes,expectedRevision:state.product.revision,idempotencyKey:'playback-'+mode
+       }},'gui');
+      },{mode:playbackMode,prefix});
+      assert.equal(configured.state,'completed',JSON.stringify(configured));
+     }
+     const playable=['pattern.mp4','pattern.webm','tone.mp3','pattern.m4v'];
+     const files=playbackMode==='simple'?[...playable,'damaged.mp4','picture.png','ordinary.txt']:playable;
+     const spec=await getNative(),row=spec.rows.find(item=>item.role==='save'&&item.origin.mode===playbackMode&&item.target?.prefix===prefix);
+     assert(row?.enabled,JSON.stringify(spec.rows.map(item=>[item.label,item.origin?.mode,item.target?.prefix,item.actionKind])));
+     const playbackReceipt=await runPlayback({
+      page,files,mode:playbackMode,prefix,readFault:readControl.set,
+      counts:()=>({rangedReads,waitForRange:readControl.waitForRange}),
+      save:async filename=>{
+       await nativeClick({...spec,rows:[row]},filename);
+       const until=Date.now()+20000;
+       while(Date.now()<until){
+        const result=await page.evaluate(async key=>(await click2cloud.current.readRemoteResults())
+         .find(item=>item.kind==='save'&&item.state==='verified'&&item.receipt?.key===key),prefix+filename);
+        if(result)return result;
+        await page.waitForTimeout(75);
+       }
+       throw Error('Timed out waiting for verified save '+filename);
+      },
+      readback:async (result,filename)=>(await page.request.get(origin+'/fixture-object?'+new URLSearchParams({key:result.receipt.key,filename}))).json(),
+      replace:async key=>(await mf.getR2Bucket('STORAGE')).put(key,'controlled replacement')
+     });
+     assert.equal(remoteSaves,files.length+(playbackMode==='simple'?1:0));
+     assert.equal(uploads,1);
+     const proof={scenario,status:'PASS',generation:spec.generation,publications:remoteSaves,rangedReads,...playbackReceipt};
+     playback.push(proof);console.log(JSON.stringify(proof));
+     continue;
+    }
     const spec=await getNative();
     assert.equal(spec.rows.filter(item=>item.parentId===null).length,4);
     const filename={x:'loading.mp4',skip:'clip.webm',start:'picture.png',absent:'ordinary.txt','cold-save':'loading.mp4'}[scenario]??'picture.png';
@@ -182,12 +321,20 @@ export async function createWorkflowFixture(){
     if(scenario==='open')await page.screenshot({path:join(evidence,'welcome-to-true-remote.png')});
     console.log(JSON.stringify(proof));
    }catch(error){
-    await writeFile(join(evidence,`workflow-${scenario}-failure.json`),JSON.stringify({error:String(error.stack),uploads,creates,remoteSaves,probeRequests},null,2));
+    const view=await page?.evaluate(()=>({
+     view:document.querySelector('#shell')?.dataset.view,
+     current:document.querySelector('#main')?.innerText.slice(0,1600),
+     requests:bootFixture.responses.slice(-16).map(({request,response})=>[request.method,response.code,response.state])
+    })).catch(()=>null);
+    await writeFile(join(evidence,`workflow-${scenario}-failure.json`),JSON.stringify({error:String(error.stack),uploads,creates,remoteSaves,probeRequests,view},null,2));
     throw error;
-   }finally{releaseDeployment?.();await context.close();await rm(profile,{recursive:true,force:true});}
+   }finally{basicBoundary.held()?.resolve();readControl.set(null);releaseDeployment?.();await context.close();await rm(profile,{recursive:true,force:true});}
   }
-  results.push({gate:'first-login-welcome-and-readback',state:'PASS',operations:receipts,
-   evidenceClass:'REAL_APP_BACKGROUND_IDB_WORKERD_R2_DO; FIXTURE_CHROME_OAUTH_MANAGEMENT_SOURCE; NOT_LIVE_OR_INSTALLED'});
+  const evidenceClass='REAL_APP_BACKGROUND_IDB_WORKERD_R2_DO; FIXTURE_CHROME_OAUTH_MANAGEMENT_SOURCE; NOT_LIVE_OR_INSTALLED';
+  if(receipts.length)results.push({gate:'first-login-welcome-and-readback',state:'PASS',operations:receipts,evidenceClass});
+  if(playback.length)results.push({gate:'saved-media-browser-playback',state:'PASS',operations:playback,evidenceClass});
+  if(bursts.length)results.push({gate:'native-menu-burst-audit',state:'PASS',operations:bursts,
+   evidenceClass:'PRODUCTION_BACKGROUND_PROVIDERS_AND_DURABLE_STATE_WITH_TEST_CHROME_CALLBACKS; OS_RENDERING_NOT_TESTED'});
  }
 
  return{handle,run,dispose:()=>mf?.dispose()};

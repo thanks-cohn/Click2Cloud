@@ -401,3 +401,20 @@ dialog:has([data-gallery]) .dialog-body{gap:10px;padding:12px clamp(8px,2.5vw,20
 #true-remote-welcome .dialog-body p:last-child{margin-bottom:0;color:var(--accent)}
 #dialog:has(#guided-bucket) #save:not(:disabled){animation:guided-save-outline 2s ease-in-out 3}
 @keyframes guided-save-outline{50%{box-shadow:0 0 0 4px var(--focus)}}
+
+.saved-media-player [data-media-surface]:empty { display: none; }
+.saved-media-player video, .saved-media-player audio {
+  display: block;
+  width: 100%;
+  margin-block-end: .75rem;
+}
+.saved-media-player video {
+  max-height: 65vh;
+  background: #000;
+  object-fit: contain;
+}
+[data-play-file] { margin-inline-start: .45rem; }
+#files td:has([data-play-file]) .file-item-name { max-width: calc(100% - 4.5rem); }
+.file-tile:has([data-play-file]) { position: relative; }
+.grid-tiles[data-masonry] .file-tile:has([data-play-file]) { position: absolute; }
+.file-tile [data-play-file] { position: absolute; inset: .35rem .35rem auto auto; }

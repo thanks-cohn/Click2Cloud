@@ -7,6 +7,8 @@ import {createAestheticHost} from '../src/aesthetic/host.mjs';
 const aesthetic=createAestheticHost({root:document.documentElement,storage:chrome.storage?.local});
 const aestheticReady=aesthetic.restore();
 import {createHistoryPage} from './history-page.mjs';
+import {createSavedMediaPlayer} from './saved-media-player.mjs';
+import {explorerMediaObject,savedMediaType} from '../src/explorer/saved-media.mjs';
 import {manifestCard,mountManifestPanel} from './manifest-panel.mjs';
 import {mountLoadingVisual} from '../src/explorer/loading-visual.mjs';
 import {loadingMedia,LOADING_MEDIA_MAX_BYTES} from '../src/explorer/loading-visual-config.mjs';
@@ -223,8 +225,11 @@ async function change(changes,{confirmed=false,expectedRevision=state.product.re
   return r;
 }
 function listen(selector,event,fn){$(selector)?.addEventListener(event,e=>{try{Promise.resolve(fn(e)).catch(error=>status(error.message,{attention:true}));}catch(error){status(error.message,{attention:true});}});}
-function closeDialog(){immersiveView?.dispose();immersiveView=null;$('#dialog').removeAttribute('data-immersive');stopGalleryVisual();const returnKey=galleryReturnKey;gallery=null;galleryReturnKey=null;previewAbort?.abort();previewEpoch++;if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}$('#dialog').close();if(returnKey&&view==='explorer'){const i=listingOrder.index(returnKey);if(i!==undefined){focusIndex=i;focusRow(i);}}}
+const mediaPlayer=createSavedMediaPlayer({dialog,closeDialog,api,download:downloadEntry,report:status});
+window.addEventListener('pagehide',mediaPlayer.close);
+function closeDialog(){mediaPlayer.reset();immersiveView?.dispose();immersiveView=null;$('#dialog').removeAttribute('data-immersive');stopGalleryVisual();const returnKey=galleryReturnKey;gallery=null;galleryReturnKey=null;previewAbort?.abort();previewEpoch++;if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}$('#dialog').close();if(returnKey&&view==='explorer'){const i=listingOrder.index(returnKey);if(i!==undefined){focusIndex=i;focusRow(i);}}}
 function dialog(title,body,footer='',debugOnly=false) {
+  mediaPlayer.reset();
   marquee?.cancel();
   const wasOpen=$('#dialog').open,focusedId=$('#dialog').contains(document.activeElement)?document.activeElement.id:null;
   $('#dialog').toggleAttribute('data-debug-only-dialog',debugOnly);
@@ -245,6 +250,7 @@ async function connections() {
   renderConnection();
   imageReader.clear();clearThumbnails();
   if(!changed)return;
+  mediaPlayer.close();
   navigationEpoch++;previewEpoch++;
   if(filenameSearch){resetFilenameSearch();selected.clear();focusIndex=0;anchor=0;}
   if(previewUrl||$('#preview-state'))closeDialog();
@@ -520,7 +526,7 @@ async function revealListedFile(key,target){
 }
 const screenshotUI=createScreenshotPage({api,dialog,closeDialog,esc,connectedAccounts:()=>connection.accounts??[]});
 let historyNavigation=0;
-const historyUI=createHistoryPage({api,screenshotRequest,retryScreenshot:operationId=>screenshotRequest('retry',{operationId}),loadingSelection:getGalleryVisualSelection,goTo:async (operationId,outputId)=>{
+const historyUI=createHistoryPage({api,playMedia:mediaPlayer.open,screenshotRequest,retryScreenshot:operationId=>screenshotRequest('retry',{operationId}),loadingSelection:getGalleryVisualSelection,goTo:async (operationId,outputId)=>{
  const ticket=++historyNavigation,previousView=viewEpoch;
  const result=outputId?await screenshotRequest('history-output',{operationId,outputId}):await api('openRemoteResult',{operationId},{quiet:true});
  if(ticket!==historyNavigation||previousView!==viewEpoch||view!=='history')return;
@@ -615,7 +621,7 @@ function markCurrentSearchStale(){
  filenameSearch.error='Results may have changed. Use Refresh to recheck.';
  renderFiles();
 }
-async function show(next){if(next==='downloads'&&!debugMode)return;if(next!==view)notifications.clear();if(next!=='history')historyUI.stop();if(next!=='screenshot')screenshotUI.stop();const ticket=++viewEpoch;if(view==='explorer'&&next!=='explorer'){
+async function show(next){if(next==='downloads'&&!debugMode)return;if(next!==view){mediaPlayer.close();notifications.clear();}if(next!=='history')historyUI.stop();if(next!=='screenshot')screenshotUI.stop();const ticket=++viewEpoch;if(view==='explorer'&&next!=='explorer'){
  explorerScroll=$('#files')?.scrollTop??0;
 }if(next!=='remotes')restoreConnection();if(next!=='explorer'){marquee?.cancel();clearDropFolder();finishSearchIntent();explorerLayoutUI?.hide();stopThumbnailJobs();if(gallery)closeDialog();}view=next;void shelfView('view',next).catch(()=>{});$('#shell').dataset.view=next;$('#main').inert=false;hideContext();$$('header nav [data-view]').forEach(button=>{
  const active=button.dataset.view===next;
@@ -844,10 +850,17 @@ function renderFiles(){
   });
   bindFileDrag(el);
   el.addEventListener('scroll',scheduleWindow,{passive:true});
-  el.onclick=event=>{if(marquee.takeClick())return;const row=event.target.closest('[data-index]');if(!row)return;selectRow(Number(row.dataset.index),event);row.focus({preventScroll:true});};
-  el.ondblclick=event=>{const row=event.target.closest('[data-index]');if(row)void openEntry(ordered()[Number(row.dataset.index)]).catch(e=>status(e.message));};
+  el.onclick=event=>{
+   if(marquee.takeClick())return;
+   const row=event.target.closest('[data-index]');
+   if(!row)return;
+   const index=Number(row.dataset.index);
+   if(event.target.closest('[data-play-file]')){void openEntry(ordered()[index]).catch(error=>status(error.message));return;}
+   selectRow(index,event);row.focus({preventScroll:true});
+  };
+  el.ondblclick=event=>{if(event.target.closest('[data-play-file]'))return;const row=event.target.closest('[data-index]');if(row)void openEntry(ordered()[Number(row.dataset.index)]).catch(e=>status(e.message));};
   el.oncontextmenu=event=>{const row=event.target.closest('[data-index]');event.preventDefault();if(!row){if(source)void contextFor(source,null,event.clientX,event.clientY);return;}const i=Number(row.dataset.index),e=ordered()[i];if(!selected.has(e.key))selectRow(i,{});focusIndex=i;void contextFor(e.folder?{...source,prefix:e.key}:source,e,event.clientX,event.clientY);};
-  el.onkeydown=event=>{if(event.defaultPrevented||event.isComposing||$('#dialog').open||!$('#context').hidden||event.target.closest('input,textarea,select,[contenteditable]'))return;
+  el.onkeydown=event=>{if(event.defaultPrevented||event.isComposing||$('#dialog').open||!$('#context').hidden||event.target.closest('input,textarea,select,[contenteditable],[data-play-file]'))return;
    const row=event.target.closest('[data-index]'),rows=ordered(),i=row?Number(row.dataset.index):focusIndex;
    const cols=displayView()==='grid'&&!imageGrid(rows)?gridWindow(rows.length,0,viewportHeight,viewportWidth).columns:1;
    const control=event.ctrlKey||event.metaKey,key=event.key,plain=!control&&!event.altKey&&!event.shiftKey;
@@ -899,6 +912,9 @@ function renderListingCaption(){
  const text=filenameSearch?searchCaption(filenameSearch):listingError?(entries.length?'Unavailable · showing previous verified listing.':listingError):loading?(entries.length?'Refreshing · previous verified listing.':'Loading authorized contents…'):'';
  if(status.textContent!==text)status.textContent=text;
 }
+function playFileButton(entry){
+ return savedMediaType(entry)?`<button type="button" data-play-file aria-label="Play ${esc(entry.displayName??fileLeaf(entry))}">Play</button>`:'';
+}
 function renderWindow(){
  const el=$('#files');if(!el||el.hidden||view!=='explorer')return;if(viewportWidth<1||viewportHeight<1){stopThumbnailJobs();return;}const grid=displayView()==='grid',body=grid?el.querySelector('.grid-tiles'):el.querySelector('tbody');if(!body)return;const rows=ordered();
  const masonry=grid&&imageGrid(rows);
@@ -908,7 +924,7 @@ function renderWindow(){
  if(renderedWindow?.body===body&&renderedWindow.rows===rows&&renderedWindow.start===range.start&&renderedWindow.end===range.end&&renderedWindow.columns===range.columns){syncThumbnails();return;}const focused=el.contains(document.activeElement)?document.activeElement.dataset.index:null;renderedWindow={body,rows,start:range.start,end:range.end,columns:range.columns};
  const icon=e=>e.folder?'📁':'▤',label=e=>esc(e.displayName??e.key),spacer=height=>height?grid?`<div class="row-spacer" aria-hidden="true" style="grid-column:1/-1;height:${height}px"></div>`:`<tr aria-hidden="true" class="row-spacer"><td colspan="4" style="height:${height}px;padding:0;border:0"></td></tr>`:'';
  if(grid){body.style.gridTemplateColumns=`repeat(${range.columns},minmax(0,1fr))`;body.setAttribute('aria-rowcount',String(Math.ceil(rows.length/range.columns)));body.setAttribute('aria-colcount',String(range.columns));}
- body.innerHTML=spacer(range.top)+rows.slice(range.start,range.end).map((e,j)=>{const i=range.start+j,attrs=`tabindex="${i===focusIndex?'0':'-1'}" data-index="${i}" aria-rowindex="${grid?Math.floor(i/range.columns)+1:i+2}" aria-selected="${selected.has(e.key)}"`;return grid?`${i%range.columns===0?'<div role="row" class="tile-row">':''}<div role="gridcell" aria-colindex="${i%range.columns+1}" class="file-tile" ${attrs}><div data-file-drag draggable="true"><span aria-hidden="true">${icon(e)}</span><div class="tile-label" title="${label(e)}">${label(e)}</div></div></div>${(i+1)%range.columns===0||i===range.end-1?'</div>':''}`:`<tr ${attrs}><td><span class="file-item-name" data-file-drag draggable="true" title="${label(e)}"><span class="${e.folder?'folder-icon':'file-icon'}" aria-hidden="true">${icon(e)}</span>${label(e)}</span></td><td><span class="file-cell-text">${esc(e.uploaded??e.last_modified??'—')}</span></td><td><span class="file-cell-text">${e.folder?'File folder':esc(e.key.split('.').at(-1)?.toUpperCase()??'File')}</span></td><td><span class="file-cell-text">${e.folder?'':Number.isFinite(Number(e.size))?Number(e.size).toLocaleString()+' B':'—'}</span></td></tr>`;}).join('')+spacer(grid?range.total-Math.ceil(range.end/range.columns)*range.rowHeight:(rows.length-range.end)*40);
+ body.innerHTML=spacer(range.top)+rows.slice(range.start,range.end).map((e,j)=>{const i=range.start+j,attrs=`tabindex="${i===focusIndex?'0':'-1'}" data-index="${i}" aria-rowindex="${grid?Math.floor(i/range.columns)+1:i+2}" aria-selected="${selected.has(e.key)}"`;return grid?`${i%range.columns===0?'<div role="row" class="tile-row">':''}<div role="gridcell" aria-colindex="${i%range.columns+1}" class="file-tile" ${attrs}><div data-file-drag draggable="true"><span aria-hidden="true">${icon(e)}</span><div class="tile-label" title="${label(e)}">${label(e)}</div></div>${playFileButton(e)}</div>${(i+1)%range.columns===0||i===range.end-1?'</div>':''}`:`<tr ${attrs}><td><span class="file-item-name" data-file-drag draggable="true" title="${label(e)}"><span class="${e.folder?'folder-icon':'file-icon'}" aria-hidden="true">${icon(e)}</span>${label(e)}</span>${playFileButton(e)}</td><td><span class="file-cell-text">${esc(e.uploaded??e.last_modified??'—')}</span></td><td><span class="file-cell-text">${e.folder?'File folder':esc(e.key.split('.').at(-1)?.toUpperCase()??'File')}</span></td><td><span class="file-cell-text">${e.folder?'':Number.isFinite(Number(e.size))?Number(e.size).toLocaleString()+' B':'—'}</span></td></tr>`;}).join('')+spacer(grid?range.total-Math.ceil(range.end/range.columns)*range.rowHeight:(rows.length-range.end)*40);
  syncThumbnails();if(focused!==undefined&&focused!==null)(body.querySelector(`[data-index="${focused}"]`)??el).focus({preventScroll:true});
 }
 function renderImageGrid(el,body,rows,masonry){
@@ -926,7 +942,7 @@ function renderImageGrid(el,body,rows,masonry){
  body.innerHTML=visible.map(i=>{
   const {top,left,width,height,media,column}=masonry.tiles[i],entry=rows[i],label=esc(entry.displayName??entry.key);
   const geometry=`top:${top}px;left:${left}px;width:${width}px;height:${height}px;--pin-image-size:${media}px`;
-  return `<div role="row" class="tile-row" aria-rowindex="${i+1}"><div class="file-tile" role="gridcell" data-index="${i}" aria-colindex="${column+1}" tabindex="${i===focusIndex?0:-1}" aria-selected="${selected.has(entry.key)}" style="${geometry}"><div data-file-drag draggable="true"><span aria-hidden="true">${entry.folder?'📁':'▤'}</span><div class="tile-label" title="${label}">${label}</div></div></div></div>`;
+  return `<div role="row" class="tile-row" aria-rowindex="${i+1}"><div class="file-tile" role="gridcell" data-index="${i}" aria-colindex="${column+1}" tabindex="${i===focusIndex?0:-1}" aria-selected="${selected.has(entry.key)}" style="${geometry}"><div data-file-drag draggable="true"><span aria-hidden="true">${entry.folder?'📁':'▤'}</span><div class="tile-label" title="${label}">${label}</div></div>${playFileButton(entry)}</div></div>`;
  }).join('');
  syncThumbnails();
  if(focused!=null)(body.querySelector(`[data-index="${focused}"]`)??el).focus({preventScroll:true});
@@ -983,6 +999,11 @@ function galleryControls(e){return `<div class="gallery-controls"><button id="ga
 function moveGallery(direction){if(!gallery)return;const next=galleryStep(ordered(),gallery.key,direction);if(next)void openEntry(next).catch(e=>status(imageMessage(e.code)));}
 async function openEntry(e){
  if(e.folder)return navigate({...source,prefix:e.key});
+ if(savedMediaType(e)){
+  const captured=structuredClone(source);
+  return mediaPlayer.open({title:e.displayName??fileLeaf(e),key:e.key,
+   resolve:(read,signal)=>explorerMediaObject(read,captured,e,signal)});
+ }
  stopGalleryVisual();previewAbort?.abort();const controller=new AbortController();previewAbort=controller;const ticket=++previewEpoch,captured=structuredClone(source),started=performance.now(),image=isImage(e),text=/\.(txt|md|json|csv|log)$/i.test(e.key);
  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
  if(image){galleryReturnKey??=e.key;gallery={key:e.key,target:captured};selected=new Set([e.key]);focusIndex=listingOrder.index(e.key)??0;updateSelection();}else{gallery=null;galleryReturnKey=null;}
@@ -1831,10 +1852,10 @@ async function remoteHistory(cursor=null,append=[]){
  $$('[data-cancel-operation]').forEach(b=>b.onclick=async()=>{const result=await api('cancelRemoteOperation',{operationId:b.dataset.cancelOperation,target:(()=>{const d=rows.find(r=>r.operationId===b.dataset.cancelOperation).destination;return {provider:'cloudflare',connectionId:d.connectionId,accountId:d.accountId,bucketName:d.bucketName,prefix:d.prefix?d.prefix+'/':''};})()});status(result.code??'Cancellation requested; inspect the receipt before retrying.');b.disabled=true;});
  listen('#more-results','click',()=>remoteHistory(page.nextCursor,rows));
 }
-async function downloadEntry(entry){
+async function downloadEntry(entry,target=source){
  if(!window.showSaveFilePicker)throw Error('Streaming Download requires Chrome file-system access.');
  status('Preparing download…');
- const captured=structuredClone(source),handle=await window.showSaveFilePicker({suggestedName:entry.displayName??entry.key.split('/').at(-1)});let writer,offset=0;
+ const captured=structuredClone(target),handle=await window.showSaveFilePicker({suggestedName:entry.displayName??entry.key.split('/').at(-1)});let writer,offset=0;
  try{
   const result=await readPreviewBytes(p=>api('readFileChunk',p,{quiet:true}),{source:captured,key:entry.key,etag:entry.etag,size:entry.size},{limit:Number.MAX_SAFE_INTEGER,concurrency:1,onChunk:async bytes=>{writer??=await handle.createWritable();await writer.write(bytes);offset+=bytes.length;status('Downloading '+offset.toLocaleString()+' bytes');}});
   if(offset!==result.total)throw Error('RANGE_RESPONSE_INVALID');writer??=await handle.createWritable();await writer.close();

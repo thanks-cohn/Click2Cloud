@@ -93,3 +93,5 @@ import './basic-core.test.mjs';
 import './basic-diagnostics-export.test.mjs';
 
 import './basic-intent.test.mjs';
+
+await import('./saved-media.test.mjs');

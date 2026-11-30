@@ -1,0 +1,34 @@
+{
+  "pattern.mp4": {
+    "source": "pattern.mp4",
+    "type": "video/mp4",
+    "codec": "H.264",
+    "bytes": 126901,
+    "duration": 2.416667,
+    "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c"
+  },
+  "pattern.webm": {
+    "source": "pattern.webm",
+    "type": "video/webm",
+    "codec": "VP9",
+    "bytes": 115837,
+    "duration": 2.417,
+    "sha256": "0603eceda42ebf01309bf92ecb8d665f14aaf9cb7a4b7f24ea9d2bbb820e6375"
+  },
+  "tone.mp3": {
+    "source": "tone.mp3",
+    "type": "audio/mpeg",
+    "codec": "MP3",
+    "bytes": 29510,
+    "duration": 2.429388,
+    "sha256": "e89aaf5a67cc34f021a0dc342de2beaaf38617138cfe0ae391733c197e3c94fa"
+  },
+  "pattern.m4v": {
+    "source": "pattern.mp4",
+    "type": "video/x-m4v",
+    "codec": "H.264",
+    "bytes": 126901,
+    "duration": 2.416667,
+    "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c"
+  }
+}

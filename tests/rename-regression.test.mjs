@@ -62,7 +62,7 @@ async function fixture(t,{codeDigest=currentDigest,deployedDigest=codeDigest,pre
    authorize:async({scope})=>scope==='execute',confirm:async()=>true});
  }
  let api=boot();
- return {storage,requests,receipts,preparations,
+ return {storage,requests,receipts,preparations,connection:oauth.status,
   restart:()=>{api=boot();},disconnect:()=>{connected=false;},reconnect:()=>{connected=true;sessionId='fixture-new-session';},
   denyWrite:()=>{canWrite=false;},loseResponse:()=>{dropResponse=true;},corruptReceipt:()=>{corruptReceipt=true;},
   changeDefault:()=>{defaultTarget={...defaultTarget,bucketName:'another-default'};},
@@ -136,6 +136,30 @@ test('ordinary Rename identifies missing, incompatible and out-of-scope plans an
  assert.equal(f.requests.includes('/files'),false);
  assert(await f.storage.head(oldKey));
  assert.deepEqual(f.preparations,[]);
+});
+
+test('Rename audit: connected bucket can reject the exact ordinary file before any Worker HTTP request',async t=>{
+ const f=await fixture(t);
+ const plan=f.changePlan(value=>value),unpublished=prefix+'never-published.png';
+ for(const [reason,change] of [
+  ['no retained plan',()=>undefined],
+  ['pending retained plan',()=>({...plan,state:'pending'})],
+  ['wrong protocol',()=>({...plan,protocol:'click2cloud-remote-1'})],
+  ['wrong bucket in the found plan',()=>({...plan,bucketName:'different-bucket'})],
+  ['wrong account in the found plan',()=>({...plan,accountId:'different-account'})],
+  ['cross-bucket binding',()=>({...plan,sourceBucket:'different-bucket'})]
+ ]){
+  f.changePlan(change);
+  assert.equal((await f.connection()).state,'CONNECTED',reason);
+  const result=await f.rename(oldKey,'never-published.png');
+  assert.equal(result.code,'WORKER_SETUP_REQUIRED',reason);
+  assert.deepEqual(f.requests,[],reason);
+  assert.deepEqual(f.preparations,[],reason);
+  assert.equal(f.receipts.at(-1).destination.prefix,'Projects/2026',reason);
+  assert.equal(f.receipts.at(-1).state,'failed',reason);
+  assert.equal(await f.storage.head(unpublished),null,reason);
+  assert.deepEqual(new Uint8Array(await (await f.storage.get(oldKey)).arrayBuffer()),contents,reason);
+ }
 });
 
 test('a lost Rename response requires inspection and has no verified receipt',async t=>{
