@@ -134,7 +134,7 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
   // Link a legacy default-only target locally, without requiring cloud mutations.
   if(s.product.defaultTarget&&!hasAssignments(s)){const next=applyConfigChanges(s,[{type:'createDestination',mode:'simple',target:s.product.defaultTarget}]);await current.commitProduct({...next,expectedRevision:s.product.revision,idempotencyKey:'link-default:'+s.product.revision,fingerprint:targetKey(s.product.defaultTarget)});}
   const target=s.product.defaultTarget??(targets.length===1?targets[0]:null);
-  if(!target&&(hasSaved(s)||s.product.cloudflare.removed?.includes(accountId)))return {state:'blocked',code:'CHOOSE_DESTINATION',accountId};
+  if(!target&&(hasSaved(s)||pendingOnly&&s.product.cloudflare.removed?.includes(accountId)))return {state:'blocked',code:'CHOOSE_DESTINATION',accountId};
   const chosen=target??initialTarget(accountId);
   if(pendingOnly&&targetKey(pending.target)!==targetKey(chosen))
    return {state:'blocked',code:'DESTINATIONS_CHANGED_DURING_SETUP',accountId};
@@ -147,7 +147,6 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
    pending={accountId,target:chosen,stage:'approved',initialDefault:true};
    await current.writeSetupOperation(accountId+':'+pointer.idempotencyKey,pending);
    await current.writeSetupOperation(pointerKey,pointer);
-
   }
   if(!pendingOnly&&pending?.initialDefault&&!pending.result&&targetKey(pending.target)===targetKey(chosen)){
    try{await onInitializationPending(accountId,pointer.idempotencyKey);}catch{/* Durable intent survives an alarm failure. */}
@@ -179,7 +178,8 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
   if(selected&&(selected.provider!=='cloudflare'||selected.accountId!==accountId))fail('WRONG_ACCOUNT');
   if(repairTarget&&(!repair||!configured.some(t=>targetKey(t)===targetKey(repairTarget))))fail('TARGET_NOT_CONFIGURED');
   const original=repairTarget??selected??(configured.length===1?configured[0]:null);
-  if(!original&&(hasSaved(s)||automatic&&s.product.cloudflare.removed?.includes(accountId)))return {state:'blocked',code:'CHOOSE_DESTINATION',accountId};
+  if(!original&&hasSaved(s))return {state:'blocked',code:'CHOOSE_DESTINATION',accountId};
+  const removedBefore=s.product.cloudflare.removed?.includes(accountId)??false;
   const target=original??initialTarget(accountId),initial=!original,initialDefault=initial||prior?.initialDefault===true;
   if(prior&&targetKey(prior.target)!==targetKey(target))fail('IDEMPOTENCY_CONFLICT');
   return withSetupLock(scopeKey(target),async()=>{
@@ -215,7 +215,7 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
    if((await oauth.authority()).sessionId!==auth.sessionId||!await setupApproved(accountId))fail('AUTHORIZATION_REVOKED');
    const now=await current.read();
    const same=initial&&!expectedDefault
-    ?!hasSaved(now)&&!(automatic&&now.product.cloudflare.removed?.includes(accountId))
+    ?!hasSaved(now)&&(now.product.cloudflare.removed?.includes(accountId)??false)===removedBefore
     :savedTargets(now).some(t=>targetKey(t)===targetKey(target))&&targetKey(now.product.defaultTarget??{})===targetKey(expectedDefault??{});
    if(!same)fail('DESTINATIONS_CHANGED_DURING_SETUP');
    return now;
