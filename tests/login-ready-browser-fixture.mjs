@@ -2,6 +2,7 @@
 // network. Actual Shelf/background, API, IDB, Worker, DO and R2 code execute.
 import assert from 'node:assert/strict';import {Miniflare,createFetchMock} from 'miniflare';import {build} from 'esbuild';import {mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';import{join}from'node:path';import{tmpdir}from'node:os';import{fileURLToPath}from'node:url';import{createHash}from'node:crypto';
 import {playbackSources,runPlayback} from './saved-media-browser-fixture.mjs';
+import {digest} from '../src/cloudflare/wire.mjs';
 import {configureBurst,createBurstPlan,createProviderBoundary,runBurst} from './native-menu-burst-fixture.mjs';
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -21,10 +22,10 @@ export async function createWorkflowFixture(){
   .reply(200,source.bytes,{headers:{'content-type':source.type,'content-length':String(source.bytes.length)}}).persist();
  mock.get(originSource).intercept({path:'/redirect?signature=controlled&filename=ordinary.txt'}).reply(302,'',{headers:{location:originSource+'/ordinary.txt'}}).persist();
  let mf,bindings,buckets,uploads,creates,remoteSaves,holdDeployment,releaseDeployment,capabilitiesUnavailable,publicRedown,probeRequests,r2Inactive,loseProbeReply,r2Unavailable;
- const receipts=[],playback=[],bursts=[];
+ const receipts=[],playback=[],bursts=[],renameAudits=[];
  const basicBoundary=createProviderBoundary();
  let burst;
- let playbackMode,rangedReads,readFault,releaseRead;
+ let playbackMode,renameAudit,workerRequestCount,rangedReads,readFault,releaseRead;
  const readControl={
   set(fault){releaseRead?.();releaseRead=undefined;readFault=fault;},
   async waitForRange(count){
@@ -80,7 +81,8 @@ export async function createWorkflowFixture(){
    }
   }
   playbackMode=scenario.startsWith('playback-')?scenario.slice('playback-'.length):null;
-  rangedReads=0;readControl.set(null);
+  renameAudit=scenario==='rename-audit';
+  workerRequestCount=0;rangedReads=0;readControl.set(null);
   publicRedown=scenario==='public';capabilitiesUnavailable=scenario==='recovery';
   r2Inactive=scenario==='activation';loseProbeReply=scenario==='lost-probe';r2Unavailable=scenario==='r2-recovery';
   buckets=new Set(publicRedown?['redown','private-alternative']:scenario==='existing'?['redown']:[]);
@@ -93,6 +95,7 @@ export async function createWorkflowFixture(){
    if(u.pathname==='/fixture-object'){const key=u.searchParams.get('key'),b=await mf.getR2Bucket('STORAGE'),obj=await b.get(key),bytes=obj?Buffer.from(await obj.arrayBuffer()):null;json(res,{exists:!!obj,size:bytes?.length,sha256:bytes?sha256(bytes):null,expected:bytes?.equals(sources[u.searchParams.get('filename')]?.bytes??Buffer.alloc(0)),metadata:obj?.customMetadata?.click2cloud?JSON.parse(obj.customMetadata.click2cloud):null});return true;}
    const remote=new URL(u.searchParams.get('path')),request=new Request('http://local'+u.pathname,{method:req.method,headers:req.headers,...(!['GET','HEAD'].includes(req.method)?{body:req,duplex:'half'}:{})});
    if(u.pathname==='/fixture-worker'){
+    workerRequestCount++;
     if(remote.pathname==='/capabilities'&&capabilitiesUnavailable){res.writeHead(503);res.end('Fixture capability unavailable');return true;}
     if(remote.pathname==='/remote-save')remoteSaves++;
     if(remote.pathname==='/probe')probeRequests++;
@@ -111,8 +114,8 @@ export async function createWorkflowFixture(){
    }
    else if(path.endsWith('/domains/managed'))json(res,{success:true,result:{enabled:publicRedown&&path.includes('/redown/')}});
    else if(path.endsWith('/domains/custom'))json(res,{success:true,result:{domains:[]}});
-   else if((playbackMode||burst)&&path.includes('/r2/buckets/')&&path.includes('/objects/'))await readR2Object(req,res,path);
-   else if((playbackMode||burst)&&path.endsWith('/objects'))await listR2Objects(req,res,remote);
+   else if((playbackMode||burst||renameAudit)&&path.includes('/r2/buckets/')&&path.includes('/objects/'))await readR2Object(req,res,path);
+   else if((playbackMode||burst||renameAudit)&&path.endsWith('/objects'))await listR2Objects(req,res,remote);
    else if(path.endsWith('/objects'))json(res,{success:true,result:{objects:[{key:'qa/leaf/sample.txt',size:8,etag:'fixture'}],delimited:[]}});
    else if([...buckets].some(name=>path.endsWith('/r2/buckets/'+name)))json(res,{success:true,result:{name:path.split('/').at(-1)}});
    else if(path.endsWith('/workers/subdomain'))json(res,{success:true,result:{subdomain:'fixture'}});
@@ -208,7 +211,7 @@ export async function createWorkflowFixture(){
       assert.equal(probeRequests,0);
      }
      if(scenario==='ready')await page.waitForFunction(()=>bootFixture.loginResponse?.data?.initialization?.state==='completed');
-     const action=playbackMode||burst?'Start Saving':{x:'Close',skip:'Skip',start:'Start Saving',ready:'Start Saving','cold-save':'Start Saving'}[scenario];
+     const action=playbackMode||burst||renameAudit?'Start Saving':{x:'Close',skip:'Skip',start:'Start Saving',ready:'Start Saving','cold-save':'Start Saving'}[scenario];
      if(action)await welcome.getByRole('button',{name:action,exact:true}).click();
      if(scenario==='concurrent')await welcome.evaluate(dialog=>{const [close,skip,start]=dialog.querySelectorAll('button');close.click();skip.click();start.click();});
      if(holdDeployment){
@@ -250,6 +253,44 @@ export async function createWorkflowFixture(){
     assert.deepEqual(config.product.defaultTarget,{provider:'cloudflare',connectionId:'cloudflare:fixture-account',accountId:'fixture-account',bucketName:'redown',prefix:''});
     assert.equal(config.configs.simple.destinations.length,1);
     if(burst){await runMenuBurst();continue;}
+    if(renameAudit){
+     const key='qa/leaf/picture.png',newKey='qa/leaf/never-written.png';
+     const store=await mf.getR2Bucket('STORAGE'),data=sources['picture.png'].bytes;
+     const original=await store.put(key,data,{httpMetadata:{contentType:'image/png'}});
+     await page.getByRole('button',{name:'File Explorer',exact:true}).click();
+     const filePane=page.locator('#files');
+     await filePane.getByText('qa',{exact:true}).dblclick();
+     await filePane.getByText('leaf',{exact:true}).dblclick();
+     const row=page.locator('#files [data-index]').filter({hasText:'picture.png'});
+     await row.click({button:'right'});
+     await page.locator('#context').getByRole('menuitem',{name:'Rename',exact:true}).click();
+     const dialog=page.getByRole('dialog',{name:'Rename',exact:true});
+     await dialog.getByLabel('New name').fill('never-written');
+     const planKey='remoteTransport:'+await digest(['fixture-account','redown']);
+     const connected=await page.evaluate(async storageKey=>{
+      const retained=(await chrome.storage.local.get(storageKey))[storageKey];
+      if(retained?.state!=='ready')throw Error('Fixture did not retain a ready Worker plan');
+      await chrome.storage.local.remove(storageKey);
+      return (await chrome.runtime.sendMessage({channel:'engine',version:'3+1.1',method:'loginStatus',params:{}})).data.state;
+     },planKey);
+     const before=workerRequestCount;
+     await dialog.getByRole('button',{name:'Save',exact:true}).click();
+     const message='This bucket has no ready file connection. Review this bucket in Remotes.';
+     await dialog.getByText(message,{exact:true}).waitFor();
+     const response=await page.evaluate(()=>bootFixture.responses.findLast(row=>row.request.method==='fileAction').response);
+     assert.equal(connected,'CONNECTED');
+     assert.equal(response.code,'WORKER_SETUP_REQUIRED');
+     assert.equal(workerRequestCount-before,0);
+     const after=await store.get(key);
+     assert.equal(after.version,original.version);
+     assert.equal(sha256(Buffer.from(await after.arrayBuffer())),sha256(data));
+     assert.equal(await store.head(newKey),null);
+     const proof={scenario,status:'REPRODUCED',fault:'removed exact ready plan in disposable fixture',
+      connection:connected,key,issueCode:response.code,message,workerRequests:workerRequestCount-before,
+      oldObjectSameVersion:true,reopenedSha256:sha256(data),newObjectExists:false};
+     renameAudits.push(proof);console.log(JSON.stringify(proof));
+     continue;
+    }
     if(playbackMode){
      assert(['simple','nested','depth'].includes(playbackMode),'Unknown playback mode '+playbackMode);
      const prefix=playbackMode==='simple'?'':'qa/leaf/';
@@ -272,7 +313,7 @@ export async function createWorkflowFixture(){
       assert.equal(configured.state,'completed',JSON.stringify(configured));
      }
      const playable=['pattern.mp4','pattern.webm','tone.mp3','pattern.m4v'];
-     const files=playbackMode==='simple'?[...playable,'damaged.mp4','picture.png','ordinary.txt']:playable;
+     const files=playbackMode==='simple'?[...playable,'damaged.mp4','picture.png','ordinary.txt','deferred.wav']:playable;
      const spec=await getNative(),row=spec.rows.find(item=>item.role==='save'&&item.origin.mode===playbackMode&&item.target?.prefix===prefix);
      assert(row?.enabled,JSON.stringify(spec.rows.map(item=>[item.label,item.origin?.mode,item.target?.prefix,item.actionKind])));
      const playbackReceipt=await runPlayback({
@@ -333,6 +374,7 @@ export async function createWorkflowFixture(){
   const evidenceClass='REAL_APP_BACKGROUND_IDB_WORKERD_R2_DO; FIXTURE_CHROME_OAUTH_MANAGEMENT_SOURCE; NOT_LIVE_OR_INSTALLED';
   if(receipts.length)results.push({gate:'first-login-welcome-and-readback',state:'PASS',operations:receipts,evidenceClass});
   if(playback.length)results.push({gate:'saved-media-browser-playback',state:'PASS',operations:playback,evidenceClass});
+  if(renameAudits.length)results.push({gate:'rename-readiness-audit',state:'REPRODUCED',operations:renameAudits,evidenceClass});
   if(bursts.length)results.push({gate:'native-menu-burst-audit',state:'PASS',operations:bursts,
    evidenceClass:'PRODUCTION_BACKGROUND_PROVIDERS_AND_DURABLE_STATE_WITH_TEST_CHROME_CALLBACKS; OS_RENDERING_NOT_TESTED'});
  }

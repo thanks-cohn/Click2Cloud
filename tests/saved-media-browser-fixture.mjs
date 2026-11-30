@@ -13,6 +13,13 @@ export async function playbackSources() {
   sources[filename] = {bytes,type:entry.type,context:filename.endsWith('.mp3')?'link':'video'};
  }
  sources['damaged.mp4'] = {bytes:Buffer.from('truncated MP4 without a movie header'),type:'video/mp4',context:'video'};
+ const wave=Buffer.alloc(44+800);
+ wave.write('RIFF',0);wave.writeUInt32LE(wave.length-8,4);wave.write('WAVEfmt ',8);
+ wave.writeUInt32LE(16,16);wave.writeUInt16LE(1,20);wave.writeUInt16LE(1,22);
+ wave.writeUInt32LE(8000,24);wave.writeUInt32LE(8000,28);wave.writeUInt16LE(1,32);wave.writeUInt16LE(8,34);
+ wave.write('data',36);wave.writeUInt32LE(800,40);
+ for(let i=44;i<wave.length;i++)wave[i]=128+Math.round(60*Math.sin((i-44)*2*Math.PI*580/8000));
+ sources['deferred.wav'] = {bytes:wave,type:'audio/wav',context:'link'};
  return sources;
 }
 
@@ -160,7 +167,7 @@ export async function runPlayback({page,files,mode,prefix,save,readback,readFaul
  assert.match(await damaged.getByRole('alert').textContent(),/could not (open|decode)/);
  assert(await damaged.getByRole('button',{name:'Download',exact:true}).isEnabled());
  await damaged.getByRole('button',{name:'Close',exact:true}).click();
- for (const filename of ['picture.png','ordinary.txt'])
+ for (const filename of ['picture.png','ordinary.txt','deferred.wav'])
   assert.equal(await historyPlay(filename).count(),0);
  readFault('full');
  await historyPlay('pattern.mp4').click();
@@ -180,6 +187,18 @@ export async function runPlayback({page,files,mode,prefix,save,readback,readFaul
   negative.push({fault,code:actual});
  }
  readFault(null);
+ const offline = page.getByRole('dialog',{name:'pattern.mp4'});
+ await page.context().setOffline(true);
+ try {
+  await historyPlay('pattern.mp4').click();
+  const code=await offline.getByRole('alert').getAttribute('data-code');
+  assert.match(code,/^(RESULT_LOOKUP_FAILED|TRANSIENT_API_FAILURE|ENGINE_READ_TIMEOUT)$/);
+  assert.equal(await offline.locator('video').count(),0);
+  negative.push({fault:'browser-offline',code});
+  await offline.getByRole('button',{name:'Close',exact:true}).click();
+ } finally {
+  await page.context().setOffline(false);
+ }
  await verifyExplorer();
  await page.locator('#files [data-index]').filter({hasText:'pattern.webm'}).click({button:'right'});
  await page.locator('#context').getByRole('menuitem',{name:'Preview',exact:true}).click();
@@ -191,6 +210,9 @@ export async function runPlayback({page,files,mode,prefix,save,readback,readFaul
  await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
  await page.locator('#files [data-index]').filter({hasText:'ordinary.txt'}).dblclick();
  await page.getByText('Ordinary file from a signed redirect',{exact:false}).last().waitFor();
+ await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
+ await page.locator('#files [data-index]').filter({hasText:'deferred.wav'}).dblclick();
+ await page.getByRole('dialog').getByText('Inline preview unavailable for this type.').waitFor();
  await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
 
  readFault('hold');
@@ -239,6 +261,6 @@ export async function runPlayback({page,files,mode,prefix,save,readback,readFaul
  negative.push({fault:'expired',code:expiredCode});
  return {reported,negative,damageRejected:true,repeatedOpenClose:true,staleReadCancelled:true,
   imagePreview:true,ordinaryPreview:true,downloadReopened:true,streamFallback200:true,
-  explorerContextPreview:true,disconnectedPlayerReleased:true,
+  explorerContextPreview:true,disconnectedPlayerReleased:true,deferredWaveRejected:true,
   parallelSave:{key:ordinary.receipt.key,bytes:ordinaryProof.size,sha256:ordinaryProof.sha256}};
 }
