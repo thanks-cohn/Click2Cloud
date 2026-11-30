@@ -78,7 +78,9 @@ export function applyConfigChanges(state,changes) {
         if(c.type==='deleteDestinationConfig'){const removed=all.splice(i,1)[0];
           if(p.defaultTarget&&targetKey(p.defaultTarget)===targetKey(removed.target)&&!Object.values(next.configs).some(cfg=>(cfg.destinations??cfg.scopes??[]).some(d=>targetKey(d.target)===targetKey(removed.target)))){
             const survivors=[...new Map(Object.entries(next.configs).filter(([mode])=>p.show[mode]).flatMap(([,cfg])=>(cfg.destinations??cfg.scopes??[]).filter(d=>!d.hidden&&d.target.provider==='cloudflare').map(d=>[targetKey(d.target),d.target]))).values()];
-            p.defaultTarget=survivors.length===1?survivors[0]:null;p.cloudflare.removed=[...new Set([...p.cloudflare.removed,removed.target.accountId])];
+            p.defaultTarget=survivors.length===1?survivors[0]:null;
+            p.cloudflare.pending=p.cloudflare.pending.filter(account=>account!==removed.target.accountId);
+            p.cloudflare.removed=[...new Set([...p.cloudflare.removed,removed.target.accountId])];
           }
 if(removed.target.provider==='cloudflare'&&!next.product.defaultTarget&&!Object.values(next.configs).some(c=>(c.destinations??c.scopes??[]).some(d=>d.target.provider==='cloudflare'&&d.target.accountId===removed.target.accountId)))p.cloudflare.removed=[...new Set([...p.cloudflare.removed,removed.target.accountId])];}
         else {for(const k of ['label','levels','hidden','quick','order','visibilityMode'])if(Object.hasOwn(c,k)){if(k==='label'&&!c[k])delete all[i].label;else all[i][k]=c[k];}if(c.quick===true&&p.defaultTarget&&targetKey(p.defaultTarget)===targetKey(all[i].target))p.defaultTarget=null;}
@@ -90,9 +92,17 @@ if(removed.target.provider==='cloudflare'&&!next.product.defaultTarget&&!Object.
       if(c.ensureSimple&&!rows.some(row=>targetKey(row.target)===targetKey(target))){
         rows.push({id:stableId('destination','simple'+targetKey(target)),target,order:rows.length});
       }
+      if(p.defaultTarget?.provider==='cloudflare'&&targetKey(p.defaultTarget)!==targetKey(target))
+        p.cloudflare.pending=p.cloudflare.pending.filter(account=>account!==p.defaultTarget.accountId);
       p.defaultTarget=target;p.cloudflare.removed=p.cloudflare.removed.filter(a=>a!==target.accountId);
     }
-    else if(c.type==='clearDefault'){if(p.defaultTarget?.provider==='cloudflare')p.cloudflare.removed=[...new Set([...p.cloudflare.removed,p.defaultTarget.accountId])];p.defaultTarget=null;}
+    else if(c.type==='clearDefault'){
+      if(p.defaultTarget?.provider==='cloudflare'){
+        p.cloudflare.removed=[...new Set([...p.cloudflare.removed,p.defaultTarget.accountId])];
+        p.cloudflare.pending=p.cloudflare.pending.filter(account=>account!==p.defaultTarget.accountId);
+      }
+      p.defaultTarget=null;
+    }
     else if(c.type==='setAutoOpenAttention')p.autoOpenAttention=c.visible;
     else if(c.type==='setTheme')p.theme=c.theme;
     else if(c.type==='setView')p.view=c.view;

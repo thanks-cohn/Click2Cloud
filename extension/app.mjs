@@ -345,6 +345,28 @@ function renderConnection(){
   listen('#cancel-login','click',async()=>{await api('loginCancel');await connections();});listen('#browse','click',()=>show('explorer'));
   listen('#check-connection','click',connections);
 }
+// Informational only. The background has already committed and registered the
+// assigned destination independently of this Shelf document.
+function showTrueRemoteWelcome(accountId){
+ const key='trueRemoteWelcome:'+accountId;
+ if($('#true-remote-welcome'))return;
+ try{if(localStorage.getItem(key))return;}catch{/* The popup is optional. */}
+ const welcome=document.createElement('dialog');
+ welcome.id='true-remote-welcome';
+ welcome.setAttribute('aria-labelledby','true-remote-welcome-title');
+ welcome.innerHTML='<div class="dialog-head"><h2 id="true-remote-welcome-title">Welcome to True Remote.</h2><button type="button" aria-label="Close">×</button></div>'+
+  '<div class="dialog-body"><p>Right-click a file on a webpage and choose Cloudflare to save it directly to your cloud.</p></div>'+
+  '<div class="dialog-foot"><button type="button">Skip</button><button type="button" class="primary">Start Saving</button></div>';
+ const dismiss=()=>{
+  try{localStorage.setItem(key,'seen');}catch{/* Only the presentation preference is affected. */}
+  welcome.close();
+  welcome.remove();
+ };
+ for(const button of welcome.querySelectorAll('button'))button.addEventListener('click',dismiss);
+ welcome.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
+ document.body.append(welcome);
+ welcome.showModal();
+}
 async function login(selector='#login',params={}) {
   const intent=viewEpoch;
   $(selector)?.setAttribute('disabled','');status('Complete the provider sign-in to connect Cloudflare.');
@@ -2026,6 +2048,7 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
    notifications.show([attempt.message,attempt.nextAction].filter(Boolean).join(' ')||'Provider save did not complete.',{key:saveNoticeKey(attempt.id,attempt.state),error:true});
   return;
  }
+ if(message?.channel==='cloudflare-initial-destination'&&typeof message.accountId==='string'){if(view==='remotes')showTrueRemoteWelcome(message.accountId);return;}
  if(message?.channel==='shelf-opened'){const intent=viewEpoch;void shelfWindow.then(id=>{if(id!==null&&id===message.windowId&&intent===viewEpoch){closeDialog();return show('remotes');}}).catch(e=>status(e.message));return;}
  if(message?.channel==='shelf-attention'){void focusShelf({live:true}).catch(e=>status(e.message));return;}
  if(message?.channel==='connection-changed'){explorerUpload?.invalidate();void (async()=>{const before=JSON.stringify([connection?.state,connection?.accounts]);listingReader.invalidate();await connections();if(view==='explorer'&&connection.state==='CONNECTED'&&before===JSON.stringify([connection.state,connection.accounts])&&source)await reloadCurrentDirectory();if(view==='remotes'&&$('#remotes-connection'))renderRemotes();})().catch(e=>status(e.message));return;}

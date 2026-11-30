@@ -130,7 +130,58 @@ async function checkSelectedBucket(target,auth,write=true,signal){
 const remote=createRemoteTransport({expectedCodeDigest:BUILD_INFO.workerCodeDigest,oauth,lookup:provisioner.lookup,verifyAuthority:checkSelectedBucket,record:recordRemote,authorizeSource:async s=>{try{sourceURL(s.url);return !s.bytes;}catch{return false;}}});
 const snapshots=new Map();
 async function remoteReady(target,signal){const a=await oauth.status();signal?.throwIfAborted();if(a.state!=='CONNECTED'||!a.accounts.some(x=>x.id===target.accountId))return false;const k=targetKey(target),snapshot=snapshots.get(k);if(snapshot&&Date.now()-snapshot.at<10000)return true;const r=await remote.status(target);signal?.throwIfAborted();if(r.state==='READY'){if(snapshots.size>=128)snapshots.delete(snapshots.keys().next().value);snapshots.set(k,{at:Date.now(),ready:true});}return r.state==='READY';}
-const cloudflare=createCloudflareOnboarding({current,oauth:setupOauth,inspectBucket:checkSelectedBucket,provisioner:{...provisioner,markVerified:async(t,sessionId)=>{await provisioner.markVerified(t,sessionId);snapshots.clear();}},transport:remote,readRequestedTarget:async()=>(await attention.read())?.target,openShelf:(provider,target,details)=>attention.attend(provider??'cloudflare',target,details),record:recordRemote,history:options=>current.readRemoteResults(options)});
+const cloudflareInitializationAlarm='cloudflare-initialization';
+const cloudflareInitializationRetry='cloudflareInitializationRetry';
+const initializationDelays=[0.5,1,2,4,8];
+const initializationRetryable=new Set([
+ 'TRANSPORT_UNAVAILABLE','RESPONSE_INVALID','WORKER_UNAVAILABLE','TRANSIENT_API_FAILURE','WORKER_ENDPOINT_MISSING',
+ 'CLOUDFLARE_RESPONSE_INVALID','SERVICE_UNAVAILABLE','BUCKET_CREATE_UNCONFIRMED','SETUP_PROBE_REQUIRES_INSPECTION',
+ 'READINESS_RECONCILE_REQUIRED','SETUP_COMPLETION_PENDING','WORKERS_SUBDOMAIN_UNAVAILABLE'
+]);
+async function ensureInitializationAlarm(){
+ if(!chrome.alarms?.get)return;
+ const saved=(await chrome.storage.local.get(cloudflareInitializationRetry))[cloudflareInitializationRetry];
+ if(saved&&saved.attempt<initializationDelays.length&&!await chrome.alarms.get(cloudflareInitializationAlarm))
+  await chrome.alarms.create(cloudflareInitializationAlarm,{delayInMinutes:initializationDelays[saved.attempt]});
+}
+async function armInitialization(accountId,idempotencyKey){
+ if(!chrome.alarms?.get)return;
+ const saved=(await chrome.storage.local.get(cloudflareInitializationRetry))[cloudflareInitializationRetry];
+ if(saved?.idempotencyKey!==idempotencyKey)
+  await chrome.storage.local.set({[cloudflareInitializationRetry]:{accountId,idempotencyKey,attempt:0}});
+ await ensureInitializationAlarm();
+}
+let initializationWake;
+function wakeInitialization(){
+ return initializationWake??=(resumeInitialization().finally(()=>{initializationWake=null;}));
+}
+async function resumeInitialization(){
+ const saved=(await chrome.storage.local.get(cloudflareInitializationRetry))[cloudflareInitializationRetry];
+ if(!saved||saved.attempt>=initializationDelays.length)return;
+ const next={...saved,attempt:saved.attempt+1};
+ await chrome.storage.local.set({[cloudflareInitializationRetry]:next});
+ let result;
+ try{
+  await readCurrent();
+  result=await cloudflare.initialize({accountId:saved.accountId,pendingOnly:true,expectedSetupId:saved.idempotencyKey,resume:true});
+ }catch(error){result={code:error.code??'TRANSIENT_API_FAILURE'};}
+ if(result.state==='completed'||result.code==='NO_PENDING_SETUP')await scheduleNative('NATIVE_LOGIN');
+ const active=(await chrome.storage.local.get(cloudflareInitializationRetry))[cloudflareInitializationRetry];
+ if(active?.idempotencyKey!==saved.idempotencyKey)return;
+ if(initializationRetryable.has(result.code)&&next.attempt<initializationDelays.length)await ensureInitializationAlarm();
+ else await chrome.storage.local.remove(cloudflareInitializationRetry);
+}
+async function inspectInitialBucketPrivacy(target,sessionId){
+ const [managed,domains]=await Promise.all([
+  publicDomains.readManagedDomain(target,sessionId),publicDomains.readCustomDomains(target,sessionId)
+ ]);
+ return managed.enabled===false&&domains.every(domain=>domain.enabled===false);
+}
+const cloudflare=createCloudflareOnboarding({current,oauth:setupOauth,inspectBucket:checkSelectedBucket,
+ inspectInitialBucketPrivacy,onInitializationPending:armInitialization,onInitialDestination:target=>{
+  scheduleNative('NATIVE_LOGIN');
+  void chrome.runtime.sendMessage({channel:'cloudflare-initial-destination',accountId:target.accountId}).catch(()=>{});
+ },provisioner:{...provisioner,markVerified:async(t,sessionId)=>{await provisioner.markVerified(t,sessionId);snapshots.clear();}},transport:remote,readRequestedTarget:async()=>(await attention.read())?.target,openShelf:(provider,target,details)=>attention.attend(provider??'cloudflare',target,details),record:recordRemote,history:options=>current.readRemoteResults(options)});
 
 function onVerifiedCurrent(row){
  const transmission=row.kind!=='screenshot-to-cloud'||row.state==='confirmed';
@@ -862,6 +913,7 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
 chrome.action.onClicked.addListener(tab=>{void attention.manual(tab);});
 void chrome.sidePanel?.setOptions({path:'extension/app.html',enabled:true}).catch(()=>{});
 chrome.alarms.onAlarm.addListener(alarm=>{
+ if(alarm.name===cloudflareInitializationAlarm)void wakeInitialization().catch(()=>{});
  if(alarm.name===QUEUE_CLEANUP_ALARM)void Promise.all([queueHistory.maintainJobs(),basic.expirePending()]).then(()=>
   chrome.runtime.sendMessage({channel:'queue-history-changed'})).catch(()=>{});
  if(alarm.name===HISTORY_CLEANUP_ALARM)void queueHistory.maintain().catch(()=>{
@@ -912,6 +964,7 @@ for(const event of [chrome.runtime.onInstalled,chrome.runtime.onStartup])event?.
  if(details?.reason==='install')void chrome.storage.local.set({[screenshotShortcutSetupKey]:true}).catch(()=>{});
 });
 scheduleNative('NATIVE_ACTIVATION');
+void ensureInitializationAlarm().catch(()=>{});
 void oauth.status().then(status=>status.state==='CONNECTED'&&cloudflare.primeConfigured(
  status.accounts.map(account=>account.id),{resumeOnly:true})).catch(()=>{});
 // Developer/native-companion integration only. No website, content-script,

@@ -4,6 +4,7 @@ export const WORKER_MODULES=['src/cloudflare/worker.mjs','src/cloudflare/files.m
 // Official endpoint permission alternatives are recorded in the accompanying
 // Cloudflare OpenAPI evidence. OAuth scope names are not account-role grants.
 const WORKER_OPERATIONS={
+ 'account-subdomain-create':{method:'PUT',endpoint:'/accounts/{account_id}/workers/subdomain',permissions:['Workers Scripts Write','Workers Admin']},
  'account-subdomain-read':{method:'GET',endpoint:'/accounts/{account_id}/workers/subdomain',permissions:['Workers Scripts Write','Workers Scripts Read']},
  'script-settings-read':{method:'GET',endpoint:'/accounts/{account_id}/workers/scripts/{script_name}/settings',permissions:['Workers Scripts Write','Workers Scripts Read','Workers Admin','Workers Editor','Workers Content Read-Only','Workers Metadata Read-Only','Individual Workers Admin','Individual Workers Editor','Individual Workers Content Read-Only','Individual Workers Metadata Read-Only','Workers Tail Read']},
  'script-upload':{method:'PUT',endpoint:'/accounts/{account_id}/workers/scripts/{script_name}',permissions:['Workers Scripts Write','Workers Admin','Workers Editor','Individual Workers Admin','Individual Workers Editor']},
@@ -41,7 +42,51 @@ export function createProvisioner({request,readModule,load,store,authority=async
   }return body.result;
  }
 
- return Object.freeze({async prepare(target,{prefixScope,approved=false,rebuild=false,retryDenied=false,inspect=false,renewSigning=false,workerName,expandScope=false,sourceBucket,updateOnly=false,recoverMissing=false,expectedSession}={}){
+ const validSubdomain=result=>typeof result?.subdomain==='string'&&/^[a-z0-9][a-z0-9-]*[a-z0-9]$/.test(result.subdomain);
+ async function accountSubdomain(base,accountId,auth,bootstrap){
+  const settings={...auth,workerIntent:'account-settings'};
+  const read=()=>json(base+'/subdomain',{},'account-subdomain-read',settings);
+  try{
+   const existing=await read();
+   if(validSubdomain(existing))return existing;
+   // A malformed successful response is insufficient evidence of absence.
+   fail('WORKER_ADDRESS_UNAVAILABLE');
+  }catch(error){
+   if(error.code!=='WORKERS_SUBDOMAIN_UNAVAILABLE'||!bootstrap||!hasWorkerCreateScope(auth?.scopes))
+    throw error;
+  }
+  const accountHash=await digest(['redown-workers-subdomain',accountId]);
+  const name='redown-'+accountHash.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,22);
+  const key='account-subdomain:'+accountHash;
+  // Once sent, reconcile a lost acknowledgement by reading the account.
+  // Never update a subdomain that is already configured.
+  if(!await load(key)){
+   await store(key,{dispatched:true});
+   try{
+    const result=await json(base+'/subdomain',{method:'PUT',headers:{'content-type':'application/json'},
+     body:JSON.stringify({subdomain:name})},'account-subdomain-create',settings);
+    if(validSubdomain(result))return result;
+   }catch(error){
+    if(!['TRANSIENT_API_FAILURE','CLOUDFLARE_RESPONSE_INVALID','WORKER_REQUEST_REJECTED'].includes(error.code)){
+     // A denied request can be attempted after the account's authority changes.
+     if(['REAUTH_REQUIRED','TOKEN_EXPIRED','INSUFFICIENT_SCOPE','WORKER_PERMISSION_DENIED'].includes(error.code))await store(key,null);
+     throw error;
+    }
+   }
+  }
+  for(let attempt=0;;attempt++){
+   try{
+    const existing=await read();
+    if(validSubdomain(existing))return existing;
+    fail('WORKER_ADDRESS_UNAVAILABLE');
+   }catch(error){
+    if(attempt===2||!['WORKERS_SUBDOMAIN_UNAVAILABLE','TRANSIENT_API_FAILURE'].includes(error.code))throw error;
+    await new Promise(resolve=>setTimeout(resolve,150*2**attempt));
+   }
+  }
+ }
+
+ return Object.freeze({async prepare(target,{prefixScope,approved=false,rebuild=false,retryDenied=false,inspect=false,renewSigning=false,workerName,expandScope=false,sourceBucket,updateOnly=false,recoverMissing=false,expectedSession,bootstrapSubdomain=false}={}){
   if(!approved)fail('SETUP_APPROVAL_REQUIRED');const d=remoteDestination(target),key=await planKey(d,sourceBucket);
   return withPlanLock(key,async()=>{
   if(sourceBucket===d.bucketName)sourceBucket=undefined;
@@ -62,7 +107,8 @@ export function createProvisioner({request,readModule,load,store,authority=async
   if(plan&&prefixScope!==(plan.prefixScope??'')&&!expanding)fail('WORKER_DESTINATION_SCOPE_REQUIRED');
   if(plan?.state==='ready'&&!rebuild&&!inspect&&!recoverMissing)return plan;
   const base='/accounts/'+encodeURIComponent(d.accountId)+'/workers';
-  const sub=await json(base+'/subdomain',{},'account-subdomain-read',{...auth,workerIntent:'account-settings'});if(!/^[a-z0-9-]+$/.test(sub?.subdomain??''))fail('WORKER_ADDRESS_UNAVAILABLE');
+  const sub=bootstrapSubdomain?await withPlanLock('subdomain:'+d.accountId,()=>accountSubdomain(base,d.accountId,auth,true)):
+   await accountSubdomain(base,d.accountId,auth,false);
   let recoveredMissing=false,workerIntent=plan?'update':'create';
   if(plan?.state==='pending'||plan&&(rebuild||inspect||recoverMissing)){
    const settings=await json(base+'/scripts/'+plan.name+'/settings',{},'script-settings-read',{...auth,workerIntent:'inspect'},true);

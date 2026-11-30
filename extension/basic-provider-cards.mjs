@@ -6,8 +6,8 @@ const providers = [
   ['dropbox', 'Dropbox', 'dropbox.png'],
 ];
 const actionTimeout = {
-  'auth.connect': 120000,
-  'auth.reconnect': 120000,
+  'auth.connect': 300000,
+  'auth.reconnect': 300000,
   'auth.refresh': 45000,
   'providers.getStatus': 45000,
   'saves.resume': 120000,
@@ -113,7 +113,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       <button type="button" data-continue hidden>Continue save</button>`;
     const get = key => section.querySelector('[data-' + key + ']');
     const card = {
-      label, connect: get('connect'), refresh: get('refresh'),
+      label, connect: get('connect'), refresh: get('refresh'), feedback: get('feedback'),
       availability: get('availability'), continueSave: get('continue'), activity: get('activity'),
       operation: 'auth.connect', revision: 0, attemptRevision: 0, active: 0,
     };
@@ -215,6 +215,11 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     const card = cards.get(status?.provider);
     if (!card || typeof status.ready !== 'boolean' || typeof status.connected !== 'boolean') return;
     card.revision++;
+    if(status.ready&&status.connected&&card.feedback.dataset.code==='BASIC_MESSAGE_TIMEOUT'){
+      delete card.feedback.dataset.code;
+      card.feedback.textContent='';
+      card.problem=false;
+    }
     paint(card, status);
   }
   function onAttempt(item) {

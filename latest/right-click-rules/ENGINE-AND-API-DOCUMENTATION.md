@@ -1237,3 +1237,23 @@ its own account authorization.
 The existing Right2Cloud `sourceFetch` accepts HTTP 206 only when the identity
 range covers the complete object and the available Content-Length agrees.
 Rejected partial replies stop at headers before an object writer can run.
+
+## REDOWN 0.3.32.6 candidate virgin setup
+
+`loginBegin` retains its existing provisioning authorization. On a confirmed
+empty profile, `initializeAccount` writes the approved account and `redown/`
+intent before inventory. `setupLocked` verifies creation or existing privacy
+before it commits the exact Simple assignment and Default. The background
+reconciles Chrome immediately, and the existing save resolver can wait for
+shared bucket preparation. Verified readiness remains separate from assignment.
+Removing or changing the intended destination fences recovery. An existing
+inventory with no private `redown` and no chosen target requires selection.
+The welcome controls dismiss an informational dialog. They carry no setup or
+menu authority.
+
+Only a matching incomplete setup ledger with existing account approval can
+continue from the bounded initialization alarm. Each wake rechecks the original
+account and destination. Uncertain bucket or probe writes are inspected before
+continuing. For an approved virgin setup, a confirmed missing Workers.dev
+subdomain and create-capable authorization may initialize the account subdomain
+under the existing deployment owner. Existing subdomains are reused.
