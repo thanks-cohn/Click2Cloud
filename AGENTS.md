@@ -1,5 +1,10 @@
 # AGENTS.md — ReDown continuation: current owner instructions
 
+## Branch-local active owner assignment — November 30, 2026
+
+On `codex/redown-03326-virgin-onboarding-and-media` only, the active immediate implementation assignment is [0.3.32.6 virgin onboarding and saved-media playback](docs/requests/CODEX_03326_VIRGIN_ONBOARDING_AND_MEDIA.md). The owner explicitly authorizes this descendant of preserved `f276e1996c3c66a13d9b89fd1543e7381289131e`. Read the mandatory vision first, then this assignment; it supersedes the inherited branch name and immediate checkpoint order below only for this branch. Keep 0.3.32.6 as the implementation foundation. Other historical requirements remain applicable where compatible; do not advance unrelated stages. The 0.3.24 forensic branch remains independent and unchanged. No automatic release.
+
+
 **Effective November 27, 2026. This file replaces the obsolete November 5–9 execution instructions on this branch.** Do not treat historical "current", "P0", "mandatory next", "read first", or "override" labels in old requests, diagrams, issues, handoffs or Git revisions as active assignments. They are evidence and reference material only. Latest explicit owner directions and the active specifications listed below control this branch. The old AGENTS.md remains available in Git history (pre-replacement commit `07837aed1c7644adfdb42bd6a4497e3b2fb37653`).
 
 ## Authorized branch and first action
