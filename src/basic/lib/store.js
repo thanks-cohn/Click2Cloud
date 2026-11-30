@@ -246,7 +246,15 @@ export async function openStore(
       });
     }),
     getAttempt: (id) => read("attempts", id),
-    begin: (attempt) =>
+    captureSalt: () => run(['meta'], 'readwrite', async tx => {
+      const meta = tx.objectStore('meta');
+      const existing = await req(meta.get('captureSalt'));
+      if (existing) return existing;
+      const salt = crypto.randomUUID();
+      await req(meta.put(salt,'captureSalt'));
+      return salt;
+    }),
+    begin: (attempt, retryCaptured) =>
       run(["attempts", "ledger"], "readwrite", async (tx) => {
         const existing = await req(tx.objectStore("attempts").get(attempt.id));
         if (existing) {
@@ -256,7 +264,11 @@ export async function openStore(
               "This request ID belongs to a different save.",
               "Use a new request ID for a new save.",
             );
-          return { created: false, attempt: existing };
+          if (!(retryCaptured && attempt.kind==='screenshot' && existing.kind==='screenshot' &&
+                existing.state==='FAILED' && existing.captureNoPublication===true))
+            return { created: false, attempt: existing };
+          await req(tx.objectStore('attempts').put({...attempt,createdAt:existing.createdAt}));
+          return { created: true, attempt };
         }
         if (await req(tx.objectStore("ledger").get(attempt.id)))
           throw fail(
@@ -316,19 +328,19 @@ export async function openStore(
           const ledger = tx.objectStore("ledger"),
             meta = tx.objectStore("meta");
           if (!(await req(ledger.get(id)))) {
-            next.badgeVerifiedAt = Date.parse(next.updatedAt);
+            if (next.kind!=='screenshot') next.badgeVerifiedAt = Date.parse(next.updatedAt);
             await req(
               ledger.add({
                 id,
                 provider: a.provider,
                 objectId: patch.objectId,
-                verifiedAt: next.badgeVerifiedAt,
+                ...(next.badgeVerifiedAt===undefined?{}:{verifiedAt:next.badgeVerifiedAt}),
                 badgeIndexed: true,
               }),
             );
             const count = (await req(meta.get("count"))) || 0;
             await req(meta.put(count + 1, "count"));
-            await addBadgeCount(meta, next.badgeVerifiedAt);
+            if(next.badgeVerifiedAt!==undefined) await addBadgeCount(meta, next.badgeVerifiedAt);
             firstVerified = true;
           }
         }
@@ -430,39 +442,23 @@ export async function openStore(
         await req(tx.objectStore("events").clear());
         return { cleared: true };
       }),
-    // Keyset pages for export: bounded reads; never collect unlimited logs in RAM.
-    eventChunk: (after = 0, limit = 100, upper = Infinity) =>
-      run(
-        ["events"],
-        "readonly",
-        (tx) =>
-          new Promise((resolve, reject) => {
-            const items = [];
-            const r = tx
-              .objectStore("events")
-              .openCursor(IDBKeyRange.lowerBound(after, true));
-            r.onerror = () => reject(r.error);
-            r.onsuccess = () => {
-              const c = r.result;
-              if (!c || c.key > upper || items.length >= limit)
-                return resolve(items);
-              items.push(c.value);
-              c.continue();
-            };
-          }),
-      ),
-    eventLastId: () =>
-      run(
-        ["events"],
-        "readonly",
-        (tx) =>
-          new Promise((resolve, reject) => {
-            const r = tx.objectStore("events").openCursor(null, "prev");
-            r.onerror = () => reject(r.error);
-            r.onsuccess = () => resolve(r.result?.key || 0);
-          }),
-      ),
-    recover: (signal) =>
+    // One transaction supplies both archive formats, including during clear or pruning.
+    diagnosticsSnapshot: collect => run(['events', 'meta'], 'readonly', async tx => {
+      const preferences = {...DEFAULTS, ...(await req(tx.objectStore('meta').get('settings')))};
+      await new Promise((resolve, reject) => {
+        const request = tx.objectStore('events').openCursor();
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const cursor = request.result;
+          if (!cursor) return resolve();
+          try { collect(cursor.value); }
+          catch (error) { reject(error); return; }
+          cursor.continue();
+        };
+      });
+      return preferences;
+    }),
+    recover: (signal, sessionIntents) =>
       run(["attempts"], "readwrite", async (tx) => {
         let count = 0;
         const index = tx.objectStore("attempts").index("state");
@@ -480,8 +476,16 @@ export async function openStore(
             r.onsuccess = () => {
               const c = r.result;
               if (!c) return resolve();
+              const intent = sessionIntents?.get(c.value.provider);
+              if (state === 'AUTH_CHECK' && intent?.id === c.value.id && intent.recovery &&
+                  !pendingExpired(intent, Date.now())) {
+                c.update({...c.value, state: 'AWAITING_AUTH', code: 'AUTH_CHANGED', resumeUntil: intent.expiresAt});
+                c.continue();
+                return;
+              }
               if (WAITING.has(state)) {
-                if (pendingExpired({expiresAt: c.value.resumeUntil}, Date.now()))
+                if (pendingExpired({expiresAt: c.value.resumeUntil}, Date.now()) ||
+                    sessionIntents && intent?.id !== c.value.id)
                   c.update({...c.value, state: "FAILED", code: "PENDING_SAVE_EXPIRED", resumeUntil: undefined,
                     message: "The pending save expired before any cloud write.",
                     nextAction: "Start a fresh save from the original item.", updatedAt: new Date().toISOString()});

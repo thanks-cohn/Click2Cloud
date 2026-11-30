@@ -598,7 +598,14 @@ export function createAuth({
       return publish(result);
     });
   }
-  return {status, snapshot, connect, reconnect: connect, authorization,
+  function authorizationTransition(id) {
+    valid(id);
+    const slot = slots[id];
+    if (slot.login) return slot.login.result;
+    if (slot.check && slot.check.ticket !== slot.epoch) return slot.check.result.catch(() => {});
+    return null;
+  }
+  return {status, snapshot, connect, reconnect: connect, authorization, authorizationTransition,
     token: async id => (await authorization(id)).accessToken,
     binding: id => slots[id]?.binding ?? null,
     refresh: id => status(id, true)};

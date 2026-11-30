@@ -380,6 +380,7 @@ test("ZIP valid local archive, retained events including URLs/speed, exports whi
   const files = unzipSync(bytes);
   assert.deepEqual(Object.keys(files), [
     "events.jsonl",
+    "raw.json",
     "summary.json",
     "README.txt",
   ]);
@@ -389,6 +390,9 @@ test("ZIP valid local archive, retained events including URLs/speed, exports whi
     .trim()
     .split("\n")
     .map(JSON.parse);
+  assert.deepEqual(JSON.parse(strFromU8(files['raw.json'])), {schemaVersion: 1, events});
+  assert.equal(summary.operationCount, 1);
+  assert.equal(summary.outcomes.SAVED, 1);
   assert.equal(events.at(-1).speedBps, 30);
   assert.equal(events.at(-1).hostUrl, input.hostUrl);
   assert.ok(!strFromU8(files["events.jsonl"]).includes("secret-token"));

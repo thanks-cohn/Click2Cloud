@@ -7,7 +7,11 @@ import {passiveObservation} from '../../core/boundary-observation.mjs';
 const stopped=()=>fail('SAVE_CANCELLED','Save cancelled before the provider committed the file.');
 const MAX_ACTIVE_SAVES = 2;
 const authorizeOnClick = new Set(["AUTH_REQUIRED", "AUTH_REVOKED", "AUTH_SCOPE_REQUIRED"]);
-const awaitGesture = new Set(["AUTH_CONNECTING", "AUTH_GESTURE_REQUIRED"]);
+const transientAuth = new Set(['AUTH_CHANGED', 'AUTH_CONNECTING', 'AUTH_NETWORK', 'AUTH_CHECK_TIMEOUT']);
+export const DEFAULT_AUTH_RECOVERY_ATTEMPTS = 3;
+const authRecoveryDelay = ordinal => ordinal === 0 ? 0 : ordinal === 1 ? 500 : 1000;
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+const authChanged = () => fail('AUTH_CHANGED', 'Authorization changed while checking access.');
 const expired = () => fail("PENDING_SAVE_EXPIRED", "This pending save expired or its browser session ended.",
   "Start a fresh save from the original item.");
 export function createCoordinator({
@@ -20,7 +24,11 @@ export function createCoordinator({
   intents,
   onVerified = () => {},
   now = () => Date.now(),
+  maxAuthRecoveryAttempts = DEFAULT_AUTH_RECOVERY_ATTEMPTS,
+  delay = pause,
 }) {
+  if (!Number.isSafeInteger(maxAuthRecoveryAttempts) || maxAuthRecoveryAttempts < 0 || maxAuthRecoveryAttempts > 10)
+    throw new RangeError('maxAuthRecoveryAttempts must be an integer between 0 and 10');
   const running = new Map(),
     warnings = new Set(), cancelling = new Set(), retrying = new Set();
   let stopping=false;
@@ -57,20 +65,14 @@ export function createCoordinator({
     try { await notify(attempt); } catch {}
     return attempt;
   }
-  async function execute(input, id, {native = false, resume, interactive = native, onAccepted, retry}, job) {
+  async function execute(input, id, {native = false, resume, interactive = native, onAccepted, retry, capture, retryCaptured}, job) {
     const {provider} = input;
     const {signal}=job.controller;
     const waitFor=promise=>wait(promise,signal);
     const createdAt = new Date().toISOString();
-    const identity = JSON.stringify([
-      provider,
-      input.sourceUrl,
-      input.hostUrl || "",
-      input.filename || "",
-    ]);
     const digest = await crypto.subtle.digest(
       "SHA-256",
-      new TextEncoder().encode(identity),
+      new TextEncoder().encode(job.identity),
     );
     const requestHash = Array.from(new Uint8Array(digest), (b) =>
       b.toString(16).padStart(2, "0"),
@@ -85,6 +87,7 @@ export function createCoordinator({
       createdAt,
       updatedAt: createdAt,
       state: "RECEIVED",
+      ...(capture?{kind:'screenshot'}:{}),
       ...(retry?{parentAttemptId:retry.id}:{})
     };
     if (resume) {
@@ -92,15 +95,16 @@ export function createCoordinator({
       if (!a || a.provider !== provider || a.requestHash !== requestHash || !WAITING.has(a.state))
         throw fail("PENDING_SAVE_NOT_RESUMABLE", "The original save is no longer waiting.");
     } else {
-      const started = await store.begin(a);
+      const started = await store.begin(a, retryCaptured);
       if (!started.created) return started.attempt;
       await event(a, "RECEIVED");
     }
     const canWait = native && !!intents;
-    let retained = resume, keepWaiting = false, binding=resume?.identity??retry?.identity;
-    async function park(state, error, identity) {
-      const intent = {id, input, identity,
-        expiresAt: retained?.expiresAt ?? now() + CONTINUE_WINDOW_MS};
+    let retained = resume, keepWaiting = false, binding=resume?.identity??retry?.identity??capture?.identity;
+    async function park(state, error, recovery = retained?.recovery) {
+      const intent = {id, input, identity: binding,
+        expiresAt: retained?.expiresAt ?? now() + CONTINUE_WINDOW_MS,
+        ...(recovery ? {recovery} : {})};
       if (pendingExpired(intent, now())) throw expired();
       signal.throwIfAborted();
       await intents.keep(provider, intent, now());
@@ -112,6 +116,73 @@ export function createCoordinator({
     const verify = () => auth.authorization
       ? auth.authorization(provider)
       : auth.token(provider).then(accessToken => ({accessToken}));
+    const bind = grant => {
+      if (binding && !identityMatches(provider, binding, grant.identity))
+        throw fail('AUTH_ACCOUNT_CHANGED', 'This pending save belongs to the original account or root.');
+      if (grant.isCurrent?.() === false) throw authChanged();
+      binding = grant.identity;
+      return grant;
+    };
+    const withinIntent = async work => {
+      if (pendingExpired(retained, now())) throw expired();
+      const deadline = AbortSignal.timeout(retained.expiresAt - now());
+      try { return await wait(work(), AbortSignal.any([signal, deadline])); }
+      catch (error) { if (deadline.aborted && !signal.aborted) throw expired(); throw error; }
+    };
+    async function recoverAuthorization(initialError) {
+      if (!canWait) throw initialError;
+      let error = initialError;
+      const recovery = retained?.recovery ?? {used: 0, limit: maxAuthRecoveryAttempts, nextCheckAt: now()};
+      if (!recovery.limit) throw error;
+      binding ??= auth.binding?.(provider);
+      await park('AWAITING_AUTH', error, recovery);
+      while (recovery.used < recovery.limit) {
+        const remainingDelay = recovery.nextCheckAt - now();
+        if (remainingDelay > 0) await withinIntent(() => delay(remainingDelay));
+        let transition = auth.authorizationTransition?.(provider);
+        if (transition) {
+          const began = now();
+          try { await withinIntent(() => transition); }
+          catch (failure) { if (!transientAuth.has(failure.code)) throw failure; error = failure; }
+          await event(a, 'AUTH_WAIT', 'Uncertain', {durationMs: Math.max(0, now() - began)});
+        }
+        if (pendingExpired(retained, now())) throw expired();
+        signal.throwIfAborted();
+        // Persist the reservation before checking credentials. An interrupted
+        // check consumes its reservation and never extends the original lease.
+        const ordinal = ++recovery.used;
+        recovery.nextCheckAt = now() + authRecoveryDelay(ordinal);
+        await intents.keep(provider, {...retained, recovery}, now());
+        const began = now();
+        try {
+          let grant;
+          for (;;) {
+            try { grant = bind(await withinIntent(verify)); break; }
+            catch (failure) {
+              transition = failure.code === 'AUTH_CONNECTING' && auth.authorizationTransition?.(provider);
+              if (!transition) throw failure;
+              await withinIntent(() => transition);
+            }
+          }
+          await event(a, 'AUTH_RECOVERY_CHECK', 'Success', {ordinal, budget: recovery.limit, durationMs: Math.max(0, now() - began)});
+          return grant;
+        } catch (failure) {
+          await event(a, 'AUTH_RECOVERY_CHECK', 'Failure', {ordinal, budget: recovery.limit,
+            code: safeError(failure).code, durationMs: Math.max(0, now() - began)});
+          if (!transientAuth.has(failure.code)) {
+            // A failed first consent exchange cannot manufacture a grant.
+            if (failure.code === 'AUTH_REQUIRED' && error.code === 'AUTH_NETWORK') throw error;
+            throw failure;
+          }
+          error = failure;
+          recovery.nextCheckAt = now() + authRecoveryDelay(ordinal);
+          await intents.keep(provider, {...retained, recovery}, now());
+        }
+      }
+      await event(a, 'AUTH_RECOVERY_EXHAUSTED', 'Failure', {code: safeError(error).code,
+        ordinal: recovery.used, budget: recovery.limit});
+      throw error;
+    }
     const setStage = async state => {
       a = await store.patch(id, {state, code: undefined, message: undefined, nextAction: undefined});
       await event(a, state);
@@ -119,59 +190,77 @@ export function createCoordinator({
     let uploadStarted = false;
     try {
       signal.throwIfAborted();
-      publicSource(input.sourceUrl);
+      if (!capture) publicSource(input.sourceUrl);
       if (resume && pendingExpired(resume, now())) throw expired();
-      await setStage("AUTH_CHECK");
+      if (!resume) await setStage("AUTH_CHECK");
       // Obtain a live, account-verified token once. Shelf status is only a
       // projection and cannot authorize a durable save.
       let grant;
-      try {
-        grant = await waitFor(verify());
-      } catch (error) {
-        signal.throwIfAborted();
-        if (!canWait || !interactive || !(authorizeOnClick.has(error.code) || awaitGesture.has(error.code))) throw error;
-        await park("AWAITING_AUTH", error, retained?.identity ?? auth.binding?.(provider));
-        try { await waitFor(auth.connect(provider)); }
-        catch (loginError) {
+      if (resume?.recovery) grant = await recoverAuthorization(fail(a.code ?? 'AUTH_CHANGED', a.message));
+      else {
+        try { grant = bind(await waitFor(verify())); }
+        catch (error) {
           signal.throwIfAborted();
-          if (!awaitGesture.has(loginError.code)) throw loginError;
-          a = await store.patch(id, safeError(loginError));
-          keepWaiting = true;
-          return await publish(a);
+          if (transientAuth.has(error.code)) grant = await recoverAuthorization(error);
+          else {
+            if (!canWait || !interactive || !authorizeOnClick.has(error.code) && error.code !== 'AUTH_GESTURE_REQUIRED') throw error;
+            binding ??= auth.binding?.(provider);
+            await park('AWAITING_AUTH', error);
+            try {
+              const began = now();
+              try { await withinIntent(() => auth.connect(provider)); }
+              finally { await event(a, 'AUTH_WAIT', 'Uncertain', {durationMs: Math.max(0, now() - began)}); }
+              grant = bind(await withinIntent(verify));
+            } catch (loginError) {
+              signal.throwIfAborted();
+              if (transientAuth.has(loginError.code)) grant = await recoverAuthorization(loginError);
+              else if (loginError.code === 'AUTH_GESTURE_REQUIRED') {
+                a = await store.patch(id, safeError(loginError));
+                keepWaiting = true;
+                return await publish(a);
+              } else throw loginError;
+            }
+          }
         }
-        grant = await waitFor(verify());
       }
-      if (binding && !identityMatches(provider, binding, grant.identity))
-        throw fail("AUTH_ACCOUNT_CHANGED", "This pending save belongs to the original account or root.");
       if (retained && pendingExpired(retained, now())) throw expired();
-      binding=grant.identity;
       await setStage("SOURCE_CHECK");
       let source;
       try {
-        source = await acquire(input,signal);
+        source = capture?.source ?? await acquire(input,signal);
         signal.throwIfAborted();
         if(retry?.filename)source.filename=retry.filename;
       }
       catch (error) {
         if (!canWait || error.code !== "SOURCE_PERMISSION_REQUIRED") throw error;
-        await park("AWAITING_SOURCE", error, grant.identity);
+        await park("AWAITING_SOURCE", error, null);
         keepWaiting = true;
         return await publish(a);
       }
       signal.throwIfAborted();
       if (retained && pendingExpired(retained, now())) throw expired();
-      a = await store.patch(id, {
-        filename: source.filename,
-        mime: source.mime,
-        bytes: source.bytes.byteLength,
-        preview: source.preview,
-        state: "UPLOADING",
-        cancellable:true,
-      });
+      if (capture) {
+        passiveObservation(() => capture.prepare?.(grant));
+        await event(a, 'DESTINATION_RESOLVED', 'Success', {requestedMode:capture.mode,
+          destinationMode:capture.folder?'redown':'direct', ...(capture.fallback?{code:'PREFERRED_FOLDER_NOT_READY'}:{})});
+      }
+      for (;;) {
+        if (grant.isCurrent?.() === false) grant = await recoverAuthorization(authChanged());
+        a = await store.patch(id, {
+          filename: source.filename,
+          mime: source.mime,
+          bytes: source.bytes.byteLength,
+          preview: source.preview,
+          state: "UPLOADING",
+          cancellable:true,
+        });
+        await event(a, "UPLOADING");
+        if (grant.isCurrent?.() !== false) break;
+      }
       if (native && !resume) passiveObservation(onAccepted);
-      await event(a, "UPLOADING");
       const began = now();
       signal.throwIfAborted();
+      if (retained && pendingExpired(retained, now())) throw expired();
       uploadStarted = true;
       const receipt = await adapters[provider].upload({
         bytes: source.bytes,
@@ -187,6 +276,7 @@ export function createCoordinator({
         mime: source.mime,
         token: grant.accessToken,
         expectedRoot: provider === "onedrive" ? grant.identity?.[1] : undefined,
+        ...(capture?.folder?{folder:capture.folder}:{}),
         attemptId: id,
         onConfirming: async () => {
           a = await store.patch(id, { state: "CONFIRMING" });
@@ -218,6 +308,7 @@ export function createCoordinator({
       const durationMs = Math.max(0, now() - began);
       const savedTo = {
         provider, accountId: grant.identity?.[0],
+        ...(capture?{mode:capture.folder?'redown':'direct',folder:capture.folder??null}:{}),
         ...(provider === "dropbox" ? {namespace: grant.identity?.[1], path: receipt.path ?? null} : {}),
         ...(provider === "onedrive" ? {rootId: grant.identity?.[1]} : {}),
       };
@@ -235,7 +326,7 @@ export function createCoordinator({
           : {}),
         message: "Provider confirmed the saved file.",
         nextAction: "View the file on the provider website.",
-      }, onVerified);
+      }, capture ? undefined : onVerified);
       await event(a, "SAVED", "Success", {
         bytes: a.bytes,
         durationMs,
@@ -266,6 +357,7 @@ export function createCoordinator({
         preview: undefined,
         retryable: expiresAt!==undefined,
         retryExpiresAt: expiresAt,
+        ...(capture?{captureNoPublication:state==='FAILED'&&!job.committing}:{}),
         ...error,
         ...(warnings.has(id)
           ? { diagnosticsWarning: "DIAGNOSTICS_STORAGE_UNAVAILABLE" }
@@ -291,7 +383,8 @@ export function createCoordinator({
           "INVALID_REQUEST_ID",
           "Use an 8–100 character request ID containing letters, numbers, underscores or hyphens.",
         );
-      const identity = JSON.stringify([
+    const identity = JSON.stringify(options.capture ? [input.provider, options.capture.identity,
+      options.capture.mode,options.capture.digest,input.hostUrl||'',options.capture.source.filename] : [
         input.provider,
         input.sourceUrl,
         input.hostUrl || "",
@@ -418,6 +511,9 @@ export function createCoordinator({
   return {
     start, pending, resume, cancel, cancelAll, expirePending, retry,
     async afterLogin(provider) {
+      const intent = await intents?.get(provider);
+      const active = intent && running.get(intent.id);
+      if (active) return active.promise;
       const waiting = await pending(provider);
       if (waiting?.state === "AWAITING_AUTH") return resume(provider, waiting.id, false);
     },

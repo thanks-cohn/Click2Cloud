@@ -415,7 +415,7 @@ function observeDeliveredClick(delivery){
  };
 }
 let screenshots;
-const screenshotHost=()=>screenshots??=createScreenshotBackground({chrome,oauth:setupOauth,current,fileApi,onVerified:onVerifiedCurrent,
+const screenshotHost=()=>screenshots??=createScreenshotBackground({chrome,oauth:setupOauth,current,fileApi,basic,onVerified:onVerifiedCurrent,
  onConfirmed:id=>saveNotice.saved('cloudflare','cloudflare:'+id),
  observeResult:row=>accountQueueReceipt(currentReceipt,row),historyUrls:async(method,output,params)=>{
  if(method==='history-connect-domain'){
@@ -470,12 +470,9 @@ const registrar=createChromeRegistrar({chrome,epoch:workerEpoch,readRegistration
     const provider=basicMenuProvider(action.providerAction);
     if(provider){
       const result=await basic.click(provider,info,tab,onAccepted);
-      if(result.state==='pending'||result.state==='failed'&&/^(?:AUTH_|OAUTH_CONFIG_REQUIRED$)/.test(result.code)){
-        // Basic owns the click-time authorization and the failed save outcome.
-        // Some Chrome versions reject sidePanel.open after the async check.
+      if(result.state==='pending'){
         try{
-          const opening=await attention.attend(action.providerAction,undefined,{code:result.code,context:attention.context(info)});
-          if(opening.state==='blocked')await chrome.tabs.create({url:chrome.runtime.getURL('extension/app.html')});
+          await attention.attend(action.providerAction,undefined,{code:result.code,context:attention.context(info)});
         }catch{/* The original provider failure remains available in the Shelf. */}
       }
       return result;
@@ -1042,6 +1039,7 @@ for(const event of [chrome.runtime.onInstalled,chrome.runtime.onStartup])event?.
 scheduleNative('NATIVE_ACTIVATION');
 void readCurrent().then(restoreInitializationAlarm).catch(()=>{});
 void cloudflareSaves.resume().catch(()=>{});
+void basic.resumeRecovery().catch(()=>{});
 void oauth.status().then(status=>status.state==='CONNECTED'&&cloudflare.primeConfigured(
  status.accounts.map(account=>account.id),{resumeOnly:true})).catch(()=>{});
 // Developer/native-companion integration only. No website, content-script,
