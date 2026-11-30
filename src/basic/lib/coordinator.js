@@ -188,6 +188,7 @@ export function createCoordinator({
       await event(a, state);
     };
     let uploadStarted = false;
+    let transferBegan;
     try {
       signal.throwIfAborted();
       if (!capture) publicSource(input.sourceUrl);
@@ -198,6 +199,7 @@ export function createCoordinator({
       let grant;
       if (resume?.recovery) grant = await recoverAuthorization(fail(a.code ?? 'AUTH_CHANGED', a.message));
       else {
+        const authEpoch = auth.epoch?.(provider);
         try { grant = bind(await waitFor(verify())); }
         catch (error) {
           signal.throwIfAborted();
@@ -207,6 +209,7 @@ export function createCoordinator({
             binding ??= auth.binding?.(provider);
             await park('AWAITING_AUTH', error);
             try {
+              if (auth.epoch?.(provider)!==authEpoch||auth.authorizationTransition?.(provider))throw authChanged();
               const began = now();
               try { await withinIntent(() => auth.connect(provider)); }
               finally { await event(a, 'AUTH_WAIT', 'Uncertain', {durationMs: Math.max(0, now() - began)}); }
@@ -254,11 +257,11 @@ export function createCoordinator({
           state: "UPLOADING",
           cancellable:true,
         });
-        await event(a, "UPLOADING");
+        await event(a, "UPLOADING", 'Uncertain', {requestedBytes:source.bytes.byteLength});
         if (grant.isCurrent?.() !== false) break;
       }
       if (native && !resume) passiveObservation(onAccepted);
-      const began = now();
+      transferBegan = now();
       signal.throwIfAborted();
       if (retained && pendingExpired(retained, now())) throw expired();
       uploadStarted = true;
@@ -305,7 +308,7 @@ export function createCoordinator({
           ),
           { uncertain: true },
         );
-      const durationMs = Math.max(0, now() - began);
+      const durationMs = Math.max(0, now() - transferBegan);
       const savedTo = {
         provider, accountId: grant.identity?.[0],
         ...(capture?{mode:capture.folder?'redown':'direct',folder:capture.folder??null}:{}),
@@ -367,6 +370,7 @@ export function createCoordinator({
       await event(a, state, state === "FAILED" ? "Failure" : state === "CANCELLED" ? "Cancelled" : "Uncertain", {
         code: error.code,
         cause: error.message,
+        ...(uploadStarted?{requestedBytes:a.bytes,durationMs:Math.max(0,now()-transferBegan)}:{}),
         ...(Number.isInteger(e.httpStatus) ? { httpStatus: e.httpStatus } : {}),
       });
     } finally {

@@ -28,6 +28,7 @@ const families=[
  ['shortcuts','src/api/shortcuts.mjs','tests/release-0320.test.mjs',['C2C-AGENT-1'],['listCommands','getShortcutBindings','setShortcutBinding','resetShortcutBindings']],
  ['history-preferences','src/persistence/current-store.mjs','tests/history.test.mjs',['C2C-AGENT-1','C2C-PERSIST-2'],['getHistoryPreferences','setHistoryPreferences']],
  ['manifest','src/manifest/service.mjs','tests/portable-menu-manifest.test.mjs',['C2C-PERSIST-1','C2C-PERSIST-2','C2C-AGENT-1','C2C-PROOF-1'],['exportMenuManifest','getMenuManifestDraft','previewMenuManifest','inspectManifestBindings','discardMenuManifest','commitMenuManifest','provisionMenuManifest','undoMenuManifest']],
+ ['configuration-manifest','src/manifest/service.mjs','tests/configuration-manifest.test.mjs',['C2C-PERSIST-2','C2C-PERSIST-4','C2C-AGENT-1'],['exportConfigurationManifest','validateConfigurationManifest','previewConfigurationManifest','applyConfigurationManifest','discardConfigurationManifest']],
  ['authentication','src/auth/cloudflare-oauth.mjs','tests/boot-login.test.mjs',['C2C-PERSIST-5'],['loginBegin','loginStatus','loginCancel','disconnect','getProviderConnections']],
  ['configuration','src/api/config.mjs','tests/final-v3p1.test.mjs',['C2C-PERSIST-1','C2C-PERSIST-2'],['getGalleryLoadingVisual','setGalleryLoadingVisual','getConfiguration','listDestinations','previewConfigChange','commitConfigChange','getOrganizationSuggestion','selectCloudflareAccount','openCloudflareDestinations','openCloudflareActivation']],
  ['native','src/core/engine.mjs','tests/nov06-native-menu.test.mjs',['C2C-PERSIST-3'],['previewContextMenu','inspectMenuTree','previewNativeMenu','inspectNativeACK','reconcileNativeMenu','inspectShelfAttention']],
@@ -48,6 +49,12 @@ export function describeReliability(tools,boundaries,build){
    precondition:tool.effectful?'HOST_PROVISION_GRANT_AND_BUCKET_WIDE_CONSENT':'HOST_INSPECT_GRANT_AND_AUTHORIZED_BUCKET',
    postcondition:tool.effectful?'PROVIDER_CONFIRMED_CONFIGURATION_OR_EXPLICIT_FAILURE':'READ_ONLY_OBSERVATION',
    retry:'READ_CURRENT_BUCKET_DOMAINS_BEFORE_RETRY',tests:[test,'scripts/test-get-url-browser.mjs']
+ }:family==='configuration-manifest'?{
+   authority:'HOST_GRANT_AND_EXACT_ACCOUNT',storageOwner:'Existing screenshot rules and Shortcut API configuration in Chrome local storage',
+   dependencies:['trusted-configuration-storage','exact-account-mapping','reviewed-approval-for-missing-Cloudflare-creation'],
+   completionEvidence:tool.effectful?'REVISION_BOUND_CONFIGURATION_RECEIPT':'READ_ONLY_RESULT',
+   postcondition:'ATOMIC_LOCAL_CONFIGURATION_WITH_INACTIVE_UNAVAILABLE_ENTRIES',
+   retry:'DRAFT_REVISION_AND_EXACT_CREATION_PLAN_RECONCILIATION'
  }: {})};});
  return {version:1,build,permissionPolicy,operations,invariants,failures,boundaries,coverage:'PARTIAL',gaps:['ORIGINAL_PHYSICAL_DELETION_UNKNOWN','OWNER_PROFILE_UNAVAILABLE','INSTALLED_WINDOWS_NOT_VERIFIED','NOT_ALL_BOUNDARIES_HAVE_EXPLICIT_CAUSAL_EDGES','FAMILY_DEPENDENCIES_ARE_NOT_A_COMPLETE_DYNAMIC_CALL_GRAPH','STATIC_GUI_ANALYSIS_DOES_NOT_PROVE_DYNAMIC_CALL_COVERAGE'],executionAuthority:'CANONICAL_API_WITH_HOST_GRANTS_ONLY'};
 }

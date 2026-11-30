@@ -547,3 +547,20 @@ test('Basic verified accounting resumes a bounded old-ledger audit and retains d
     store.close();
   }
 });
+
+test('Basic RAW export discloses actual retention and clear gaps even when no events remain',async()=>{
+ const store=await fresh();
+ try{
+  await store.updateSettings({diagnosticsCap:1});
+  await store.event({stage:'RECEIVED',attemptId:'fixture'});
+  await store.event({stage:'AWAITING_AUTH',attemptId:'fixture'});
+  const retained=await exportDiagnostics(store);
+  assert.equal(retained.summary.outcomes.PENDING,1);
+  assert.equal(retained.summary.missingBeforeOrBetween,1);
+  await store.diagnosticsClear();
+  const cleared=await exportDiagnostics(store);
+  assert.deepEqual(cleared.summary.omissionsSinceCountingBegan,{retention:1,clear:1});
+  assert.equal(cleared.summary.count,0);
+  assert.deepEqual(JSON.parse(strFromU8(unzipSync(cleared.bytes)['raw.json'])).events,[]);
+ }finally{store.close();}
+});

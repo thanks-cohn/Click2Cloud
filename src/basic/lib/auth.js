@@ -607,6 +607,7 @@ export function createAuth({
   }
   return {status, snapshot, connect, reconnect: connect, authorization, authorizationTransition,
     token: async id => (await authorization(id)).accessToken,
+    epoch: id => slots[id]?.epoch,
     binding: id => slots[id]?.binding ?? null,
     refresh: id => status(id, true)};
 }

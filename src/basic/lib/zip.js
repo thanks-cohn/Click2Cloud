@@ -19,7 +19,10 @@ export async function exportDiagnostics(
     previousId = event.id;
     if (event.attemptId) {
       const terminal = ['SAVED', 'FAILED', 'CANCELLED', 'UNCERTAIN'].includes(event.stage);
-      if (terminal || !operations.has(event.attemptId)) operations.set(event.attemptId, terminal ? event.stage : 'INCOMPLETE');
+      if (terminal) operations.set(event.attemptId,event.stage);
+      else if (['AWAITING_AUTH','AWAITING_SOURCE'].includes(event.stage)) operations.set(event.attemptId,'PENDING');
+      else if (!operations.has(event.attemptId)||['RECEIVED','AUTH_CHECK','SOURCE_CHECK','UPLOADING','CONFIRMING'].includes(event.stage))
+        operations.set(event.attemptId,'INCOMPLETE');
     }
   });
   const chunks = [];
@@ -47,7 +50,7 @@ export async function exportDiagnostics(
     raw.push(line);
   }
   raw.push(strToU8(']}'), true);
-  const outcomes = {SAVED: 0, FAILED: 0, CANCELLED: 0, UNCERTAIN: 0, INCOMPLETE: 0};
+  const outcomes = {SAVED: 0, FAILED: 0, CANCELLED: 0, UNCERTAIN: 0, PENDING: 0, INCOMPLETE: 0};
   for (const outcome of operations.values()) outcomes[outcome]++;
   const summary = {
     version: "0.1.0",
@@ -56,6 +59,7 @@ export async function exportDiagnostics(
     operationCount: operations.size,
     outcomes,
     missingBeforeOrBetween,
+    omissionsSinceCountingBegan:{retention:settings.gaps?.retention??0,clear:settings.gaps?.clear??0},
     retention:
       settings.diagnosticsCap === null ? "unlimited" : settings.diagnosticsCap,
     collectionEnabled: settings.diagnosticsEnabled,

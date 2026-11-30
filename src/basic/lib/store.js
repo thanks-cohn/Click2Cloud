@@ -152,6 +152,9 @@ export async function openStore(
     const n = await req(store.count());
     let remove = n - cap;
     if (remove <= 0) return;
+    const meta=tx.objectStore('meta');
+    const gaps=await req(meta.get('diagnosticsGaps'))??{};
+    await req(meta.put({...gaps,retention:(gaps.retention??0)+remove},'diagnosticsGaps'));
     await new Promise((resolve, reject) => {
       const cursor = store.openCursor();
       cursor.onerror = () => reject(cursor.error);
@@ -438,8 +441,12 @@ export async function openStore(
     diagnosticsForAttempt: (id, input) =>
       list("events", { ...input, attemptId: id }),
     diagnosticsClear: () =>
-      run(["events"], "readwrite", async (tx) => {
-        await req(tx.objectStore("events").clear());
+      run(['events','meta'], 'readwrite', async tx => {
+        const events=tx.objectStore('events'),meta=tx.objectStore('meta');
+        const removed=await req(events.count());
+        const gaps=await req(meta.get('diagnosticsGaps'))??{};
+        await req(events.clear());
+        await req(meta.put({...gaps,clear:(gaps.clear??0)+removed},'diagnosticsGaps'));
         return { cleared: true };
       }),
     // One transaction supplies both archive formats, including during clear or pruning.
@@ -456,7 +463,7 @@ export async function openStore(
           cursor.continue();
         };
       });
-      return preferences;
+      return {...preferences,gaps:await req(tx.objectStore('meta').get('diagnosticsGaps'))??{}};
     }),
     recover: (signal, sessionIntents) =>
       run(["attempts"], "readwrite", async (tx) => {

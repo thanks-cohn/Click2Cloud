@@ -170,3 +170,24 @@ test('Chrome shutdown loses the session intent and marks the retained pending sa
   assert.equal((await f.store.getAttempt(f.input.requestId)).code,'PENDING_SAVE_EXPIRED');
   assert.equal(f.counts.write,0);
 });
+
+test('an explicit login finishing while the save parks does not open another OAuth window',async t=>{
+ let checks=0,epoch=0,prompts=0;
+ const auth={
+  epoch:()=>epoch,
+  async authorization(){if(!checks++)throw error('AUTH_REQUIRED');return grant;},
+  async connect(){prompts++;throw Error('A redundant OAuth window would open');},
+ };
+ const f=await fixture(t,'dropbox',auth);
+ const keep=f.intents.keep;
+ f.intents.keep=async (...args)=>{
+  if(!epoch)epoch++;
+  return keep(...args);
+ };
+ const saved=await f.coordinator().start(f.input,{native:true});
+ assert.equal(saved.state,'SAVED');
+ assert.equal(saved.id,f.input.requestId);
+ assert.equal(checks,2);
+ assert.equal(prompts,0);
+ assert.deepEqual(f.counts,{read:1,write:1});
+});
