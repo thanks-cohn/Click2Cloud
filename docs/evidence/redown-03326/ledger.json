@@ -1,30 +1,1647 @@
 {
-  "status": "INCOMPLETE",
+  "status": "IMPLEMENTATION_CANDIDATE_AWAITING_OWNER_ACCEPTANCE",
   "foundation": "f276e1996c3c66a13d9b89fd1543e7381289131e",
   "golden": "8c3fd4d4b380049da8efb0e96404e242b225c326",
   "historical": "cd4c8dd3bc11700376d30da050d6050a0eb1edb9",
   "protectedInventory": {
     "completeTree": "P-tree.tsv",
     "historicalLineage": "H-P-log.txt",
-    "directComparisons": ["H-G-paths.tsv", "H-P-paths.tsv", "G-P-paths.tsv"],
+    "directComparisons": [
+      "H-G-paths.tsv",
+      "H-P-paths.tsv",
+      "G-P-paths.tsv"
+    ],
     "features": [
-      {"id":"P01","owners":["extension/app.mjs","extension/queue-page.mjs","extension/history-v2-cards.mjs","extension/history-destination-urls.mjs","src/history","src/queue"],"protect":"Consolidated provider History, exact records, source and provider links, previews, destination filters and grouping, preferences, retention, verified completion and retry"},
-      {"id":"P02","owners":["extension/app.mjs","extension/basic-history-preview.mjs","src/explorer","src/cloudflare/file-transport.mjs"],"protect":"Explorer list/details/grid, navigation/search, rename and file actions, image/gallery/immersive, text, downloads, manifest read/write and authenticated ETag validation"},
-      {"id":"P03","owners":["extension/app.css","extension/themes","src/aesthetic","extension/shelf-notifications.mjs"],"protect":"Later Shelf aesthetic and placement preferences, layout, color and contrast, presentation-only feedback"},
-      {"id":"P04","owners":["extension/background.mjs","src/screenshot","src/chrome/shortcut-store.mjs"],"protect":"Screenshot commands, capture and transfer workflow, shortcuts, existing permissions"},
-      {"id":"P05","owners":["src/chrome/local-upload-service.mjs","src/persistence","src/queue","extension/background.mjs","src/cloudflare/transport.mjs"],"protect":"Durable local source acceptance, bounded retention, upload journal, scheduler, Queue, retry and uncertain-publication reconciliation"},
-      {"id":"P06","owners":["src/auth","src/basic","src/api","extension/background.mjs"],"protect":"Four-provider account binding, narrow grants, OAuth expiry/denials, independent Basic, unified History accounting"},
-      {"id":"P07","owners":["src/core","src/modes","src/chrome/registrar.mjs","src/cloudflare/onboarding.mjs"],"protect":"Exact menu/action identity, independent modes, ownership/readiness, saved default/settings and persistent recovery"},
-      {"id":"P08","owners":["src/api/service.mjs","src/chrome/python-lab","11.25.2026/live-python-lab","src/recorder","src/glaciaring","right2cloud-module"],"protect":"Production API, scoped Python Laboratory, diagnostics, privacy and bounded resources"}
+      {
+        "id": "P01",
+        "owners": [
+          "extension/app.mjs",
+          "extension/queue-page.mjs",
+          "extension/history-v2-cards.mjs",
+          "extension/history-destination-urls.mjs",
+          "src/history",
+          "src/queue"
+        ],
+        "protect": "Consolidated provider History, exact records, source and provider links, previews, destination filters and grouping, preferences, retention, verified completion and retry"
+      },
+      {
+        "id": "P02",
+        "owners": [
+          "extension/app.mjs",
+          "extension/basic-history-preview.mjs",
+          "src/explorer",
+          "src/cloudflare/file-transport.mjs"
+        ],
+        "protect": "Explorer list/details/grid, navigation/search, rename and file actions, image/gallery/immersive, text, downloads, manifest read/write and authenticated ETag validation"
+      },
+      {
+        "id": "P03",
+        "owners": [
+          "extension/app.css",
+          "extension/themes",
+          "src/aesthetic",
+          "extension/shelf-notifications.mjs"
+        ],
+        "protect": "Later Shelf aesthetic and placement preferences, layout, color and contrast, presentation-only feedback"
+      },
+      {
+        "id": "P04",
+        "owners": [
+          "extension/background.mjs",
+          "src/screenshot",
+          "src/chrome/shortcut-store.mjs"
+        ],
+        "protect": "Screenshot commands, capture and transfer workflow, shortcuts, existing permissions"
+      },
+      {
+        "id": "P05",
+        "owners": [
+          "src/chrome/local-upload-service.mjs",
+          "src/persistence",
+          "src/queue",
+          "extension/background.mjs",
+          "src/cloudflare/transport.mjs"
+        ],
+        "protect": "Durable local source acceptance, bounded retention, upload journal, scheduler, Queue, retry and uncertain-publication reconciliation"
+      },
+      {
+        "id": "P06",
+        "owners": [
+          "src/auth",
+          "src/basic",
+          "src/api",
+          "extension/background.mjs"
+        ],
+        "protect": "Four-provider account binding, narrow grants, OAuth expiry/denials, independent Basic, unified History accounting"
+      },
+      {
+        "id": "P07",
+        "owners": [
+          "src/core",
+          "src/modes",
+          "src/chrome/registrar.mjs",
+          "src/cloudflare/onboarding.mjs"
+        ],
+        "protect": "Exact menu/action identity, independent modes, ownership/readiness, saved default/settings and persistent recovery"
+      },
+      {
+        "id": "P08",
+        "owners": [
+          "src/api/service.mjs",
+          "src/chrome/python-lab",
+          "11.25.2026/live-python-lab",
+          "src/recorder",
+          "src/glaciaring",
+          "right2cloud-module"
+        ],
+        "protect": "Production API, scoped Python Laboratory, diagnostics, privacy and bounded resources"
+      }
     ]
   },
   "gains": [
-    {"id":"C01","source":"c9fafd7 and 9119f6a, initializeAccount/setupLocked; Onyx-compatible privacy reads","owner":"src/cloudflare/onboarding.mjs setupLocked; extension/background.mjs publicDomains","original":"Account/setup approval and lowercase redown creation exist; positive POST alone admits creation, an existing redown has no privacy fence, and removal is checked in invoke only.","plan":"Retain the setup owner. Confirm creation through an independent inventory read, inspect existing redown privacy, retain explicit removal, and require a choice when there are established buckets without redown.","implementation":"PENDING","qualification":"NOT_TESTED"},
-    {"id":"C02","source":"c9fafd7,b0a7957; G durable setup pointer, readiness and retry alarm","owner":"src/cloudflare/onboarding.mjs initializeAccount/setupLocked; extension/background.mjs; src/api/service.mjs; src/cloudflare/deployment.mjs","original":"P has advanced configured-target recovery and shared probe reconciliation. Virgin setup waits to commit the destination until after the Worker probe, and lacks startup/alarm resume for pre-discovery intent.","plan":"Retain P locks/probe/status. Record explicitly approved virgin setup before discovery, publish the confirmed exact default and reconcile its menu before readiness, and resume only the same persisted intent with bounded retries. Preserve management fences. Evaluate missing workers.dev subdomain bootstrap separately.","implementation":"PENDING","qualification":"NOT_TESTED"},
-    {"id":"C03","source":"c9fafd7, G cloudflare-oauth.mjs; matched callback fixture","owner":"src/auth/cloudflare-oauth.mjs completeCallback/connect; extension/app.mjs and src/basic/lib/auth.js inspected for interactive deadlines","original":"P claims one exchange but the duplicate launch result can return CONNECTING while the navigation-owned exchange is in flight. Cloudflare PKCE expires after 5 minutes; Basic interactive owner uses a 10-minute window.","plan":"Join the same callback promise, retain validation, cancellation, expiry and network request timeouts. Keep existing Basic deadline unless a shorter UI-owned wait is demonstrated.","implementation":"PENDING","qualification":"FAIL"},
-    {"id":"C04","source":"c9fafd7,7e69563; G exact route/ancestor acknowledgement and conditional generations","owner":"src/chrome/registrar.mjs handleClickBase; src/core/engine.mjs save; extension/background.mjs beforeClick","original":"P already reconciles the same-generation CURRENT acknowledgement and revalidates exact active action after readiness. A distinct Basic row failure still blocks Cloudflare due to the global ACK gate.","plan":"Keep global partial status. Admit only a current exact Cloudflare save whose ancestors have current persisted fixture/native ACKs and whose only failed records are independent Basic roots. Require current session, configuration and action at publication.","implementation":"PENDING","qualification":"FAIL"},
-    {"id":"C05","source":"c9fafd7; G source-fetch and retrospective Workerd replay","owner":"right2cloud-module/src/source-fetch.mjs sourceFetch","original":"P treats slice Content-Length as total and publishes incomplete HTTP 206.","plan":"Adapt G complete-range header check before streamed publication; preserve stream length verification and HTTP 200 behavior.","implementation":"PENDING","qualification":"FAIL"},
-    {"id":"C06","source":"2217752 and 5094202; saved-media handoff","owner":"extension/app.mjs openEntry/shared dialog; extension/history-v2-cards.mjs createHistoryCards; extension/history-v2.mjs and queue-page.mjs lifetime; src/explorer/image-preview.mjs readPreviewBytes","original":"P has unified History plus exact R2 image/text/download and an optional existing Dropbox image-read grant. R2 media opens generic unavailable preview.","plan":"Adapt the donor media resolver/player into existing History and Explorer owners, using the existing trusted identity and byte APIs. Keep 64 MiB and a single active object URL, abort/release on close and navigation, and qualify native decoding before enabling extra formats.","implementation":"PENDING","qualification":"NOT_TESTED"},
-    {"id":"C07","source":"5094202 and G receipt harness; P existing Python/CMD","owner":"tests and scripts only","original":"P has Python fixture cases, native harness and later browser tests; G adds scripted virgin cases, 125 callback burst and real player decoding receipts.","plan":"Adapt the existing browser fixture controls and run exact hash/readback, callback, media and Python regressions on the integrated package. Keep golden and protected results with evidence layers.","implementation":"PENDING","qualification":"NOT_TESTED"}
-  ]
+    {
+      "id": "C01",
+      "source": "c9fafd7 and 9119f6a, initializeAccount/setupLocked; Onyx-compatible privacy reads",
+      "owner": "src/cloudflare/onboarding.mjs setupLocked; extension/background.mjs publicDomains",
+      "original": "Account/setup approval and lowercase redown creation exist; positive POST alone admits creation, an existing redown has no privacy fence, and removal is checked in invoke only.",
+      "plan": "Retain the setup owner. Confirm creation through an independent inventory read, inspect existing redown privacy, retain explicit removal, and require a choice when there are established buckets without redown.",
+      "implementation": "INTEGRATED",
+      "qualification": "PASS",
+      "qualificationLayer": "exact source, controlled fixture or installed Linux as listed in HANDOFF.md",
+      "commits": "5270783, 84ff9da, 55df128",
+      "receipts": [
+        "tests/virgin-setup.test.mjs",
+        "tests/issue4-v1.test.mjs",
+        "onboarding.json"
+      ],
+      "outcome": "P was repaired without replacing saved targets. P explicit next-login fallback remains. Unequal or missing eligible inventory requires selection.",
+      "migration": "Existing identities, grants, durable formats and unrelated owners retained. Rollback through dependent commits in reverse order."
+    },
+    {
+      "id": "C02",
+      "source": "c9fafd7,b0a7957; G durable setup pointer, readiness and retry alarm",
+      "owner": "src/cloudflare/onboarding.mjs initializeAccount/setupLocked; extension/background.mjs; src/api/service.mjs; src/cloudflare/deployment.mjs",
+      "original": "P has advanced configured-target recovery and shared probe reconciliation. Virgin setup waits to commit the destination until after the Worker probe, and lacks startup/alarm resume for pre-discovery intent.",
+      "plan": "Retain P locks/probe/status. Record explicitly approved virgin setup before discovery, publish the confirmed exact default and reconcile its menu before readiness, and resume only the same persisted intent with bounded retries. Preserve management fences. Evaluate missing workers.dev subdomain bootstrap separately.",
+      "implementation": "INTEGRATED",
+      "qualification": "PASS",
+      "qualificationLayer": "exact source, controlled fixture or installed Linux as listed in HANDOFF.md",
+      "commits": "5270783, 07753c6, 84ff9da",
+      "receipts": [
+        "onboarding.json",
+        "native-first.json",
+        "python-candidate-run.json"
+      ],
+      "outcome": "Approved intent, early default and bounded setup recovery verified in the local fixture. Existing scheduler and journal preserved.",
+      "migration": "Existing identities, grants, durable formats and unrelated owners retained. Rollback through dependent commits in reverse order."
+    },
+    {
+      "id": "C03",
+      "source": "c9fafd7, G cloudflare-oauth.mjs; matched callback fixture",
+      "owner": "src/auth/cloudflare-oauth.mjs completeCallback/connect; extension/app.mjs and src/basic/lib/auth.js inspected for interactive deadlines",
+      "original": "P claims one exchange but the duplicate launch result can return CONNECTING while the navigation-owned exchange is in flight. Cloudflare PKCE expires after 5 minutes; Basic interactive owner uses a 10-minute window.",
+      "plan": "Join the same callback promise, retain validation, cancellation, expiry and network request timeouts. Keep existing Basic deadline unless a shorter UI-owned wait is demonstrated.",
+      "implementation": "INTEGRATED",
+      "qualification": "PASS",
+      "qualificationLayer": "exact source, controlled fixture or installed Linux as listed in HANDOFF.md",
+      "commits": "422a449, 5270783",
+      "receipts": [
+        "first-patch.log",
+        "P-matched.log",
+        "basic-window-baseline.json",
+        "basic-window.json"
+      ],
+      "outcome": "The original callback finishes after one exchange. Basic interactive display gives five minutes; later verified status clears the warning.",
+      "migration": "Existing identities, grants, durable formats and unrelated owners retained. Rollback through dependent commits in reverse order."
+    },
+    {
+      "id": "C04",
+      "source": "c9fafd7,7e69563; G exact route/ancestor acknowledgement and conditional generations",
+      "owner": "src/chrome/registrar.mjs handleClickBase; src/core/engine.mjs save; extension/background.mjs beforeClick",
+      "original": "P already reconciles the same-generation CURRENT acknowledgement and revalidates exact active action after readiness. A distinct Basic row failure still blocks Cloudflare due to the global ACK gate.",
+      "plan": "Keep global partial status. Admit only a current exact Cloudflare save whose ancestors have current persisted fixture/native ACKs and whose only failed records are independent Basic roots. Require current session, configuration and action at publication.",
+      "implementation": "INTEGRATED",
+      "qualification": "PASS",
+      "qualificationLayer": "exact source, controlled fixture or installed Linux as listed in HANDOFF.md",
+      "commits": "422a449, 07753c6",
+      "receipts": [
+        "first-patch.log",
+        "cold-before.json",
+        "onboarding.json",
+        "native-first.json",
+        "burst.json"
+      ],
+      "outcome": "Independent Basic root failure and matching reconciliation no longer prevent the same eligible cloud save. Global partial status, changed-target and session fences retained.",
+      "migration": "Existing identities, grants, durable formats and unrelated owners retained. Rollback through dependent commits in reverse order."
+    },
+    {
+      "id": "C05",
+      "source": "c9fafd7; G source-fetch and retrospective Workerd replay",
+      "owner": "right2cloud-module/src/source-fetch.mjs sourceFetch",
+      "original": "P treats slice Content-Length as total and publishes incomplete HTTP 206.",
+      "plan": "Adapt G complete-range header check before streamed publication; preserve stream length verification and HTTP 200 behavior.",
+      "implementation": "INTEGRATED",
+      "qualification": "PASS",
+      "qualificationLayer": "exact source, controlled fixture or installed Linux as listed in HANDOFF.md",
+      "commits": "422a449",
+      "receipts": [
+        "PG-source-replay.log",
+        "source-replay.json",
+        "final-right2cloud.log"
+      ],
+      "outcome": "Incomplete 206 publishes zero objects in the revised Worker. P positive complete responses and large-file streaming retained.",
+      "migration": "Existing identities, grants, durable formats and unrelated owners retained. Rollback through dependent commits in reverse order."
+    },
+    {
+      "id": "C06",
+      "source": "2217752 and 5094202; saved-media handoff",
+      "owner": "extension/app.mjs openEntry/shared dialog; extension/history-v2-cards.mjs createHistoryCards; extension/history-v2.mjs and queue-page.mjs lifetime; src/explorer/image-preview.mjs readPreviewBytes",
+      "original": "P has unified History plus exact R2 image/text/download and an optional existing Dropbox image-read grant. R2 media opens generic unavailable preview.",
+      "plan": "Adapt the donor media resolver/player into existing History and Explorer owners, using the existing trusted identity and byte APIs. Keep 64 MiB and a single active object URL, abort/release on close and navigation, and qualify native decoding before enabling extra formats.",
+      "implementation": "INTEGRATED",
+      "qualification": "PASS",
+      "qualificationLayer": "exact source, controlled fixture or installed Linux as listed in HANDOFF.md",
+      "commits": "6f1c926, 55df128",
+      "receipts": [
+        "media-unit.log",
+        "playback.json"
+      ],
+      "outcome": "Existing History/Explorer owners decode twelve checkpoint files and two selected audio extensions, preserving capture, previews and downloads.",
+      "migration": "Existing identities, grants, durable formats and unrelated owners retained. Rollback through dependent commits in reverse order."
+    },
+    {
+      "id": "C07",
+      "source": "5094202 and G receipt harness; P existing Python/CMD",
+      "owner": "tests and scripts only",
+      "original": "P has Python fixture cases, native harness and later browser tests; G adds scripted virgin cases, 125 callback burst and real player decoding receipts.",
+      "plan": "Adapt the existing browser fixture controls and run exact hash/readback, callback, media and Python regressions on the integrated package. Keep golden and protected results with evidence layers.",
+      "implementation": "INTEGRATED",
+      "qualification": "PASS",
+      "qualificationLayer": "exact source, controlled fixture or installed Linux as listed in HANDOFF.md",
+      "commits": "18f6f2d, 48698e8",
+      "receipts": [
+        "HANDOFF.md",
+        "burst.json",
+        "established-116.json",
+        "python-candidate-campaign.json.gz"
+      ],
+      "outcome": "Full local regressions and independently verified 116 targets. The original authorized live inventory and historical incident are separate open evidence.",
+      "migration": "Existing identities, grants, durable formats and unrelated owners retained. Rollback through dependent commits in reverse order."
+    }
+  ],
+  "package": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "0.3.32.6",
+    "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+    "sourceDigest": "8a53c7046c52cb1264dfa8114c785e5af3989f6e556b4b045f7f7212995f4213",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2",
+    "archive": "REDOWN-0.3.32.6-55df128-unpacked.zip",
+    "sha256": "e2d170a44922ea0764b9d95a9bf7fed701bc919e0ce890f02f78c475a6f8b4c3",
+    "bytes": 797403,
+    "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "unpackedFiles": 240
+  },
+  "foundationComparison": {
+    "H_to_G": {
+      "commits": 25,
+      "paths": 80,
+      "audit": "H-G-log.txt"
+    },
+    "H_to_P": {
+      "commits": 351,
+      "paths": 532,
+      "audit": "H-P-log.txt"
+    },
+    "G_to_P": {
+      "paths": 562,
+      "audit": "G-P-paths.tsv"
+    },
+    "protectedRuntimeComparison": {
+      "full": 890,
+      "focused": 754,
+      "verifiedFixtureLab": 100
+    },
+    "candidateRuntimeComparison": {
+      "full": 902,
+      "focused": 766,
+      "right2cloud": 50,
+      "verifiedFixtureLab": 100
+    },
+    "goldenRuntimeComparison": {
+      "full": 804,
+      "onboarding": 14
+    }
+  },
+  "preservedEquivalents": [
+    {
+      "behavior": "Lost CURRENT generation ACK revalidation and immutable target/session check",
+      "owner": "src/core/engine.mjs applyNative/save",
+      "implementation": "ALREADY_PRESENT_VERIFIED",
+      "qualification": "PASS",
+      "evidence": "final-full.log"
+    },
+    {
+      "behavior": "Exact-bucket deployment recovery and readiness probe readback",
+      "owner": "src/cloudflare/onboarding.mjs recoverDestinationLocked and reconcileReadinessProbe",
+      "implementation": "ALREADY_PRESENT_VERIFIED",
+      "qualification": "PASS",
+      "evidence": "python-candidate-run.json"
+    },
+    {
+      "behavior": "Durable IndexedDB upload source ownership, journal, scheduler and Queue",
+      "owner": "src/chrome/local-upload-service.mjs and extension/background.mjs",
+      "implementation": "ALREADY_PRESENT_VERIFIED",
+      "qualification": "PASS",
+      "evidence": "final-full.log"
+    },
+    {
+      "behavior": "Unified History, existing Basic image preview, screenshot capture, menus, authorized grants and Linux native input",
+      "owner": "P01\u2013P08 exact protected inventory",
+      "implementation": "ALREADY_PRESENT_VERIFIED",
+      "qualification": "PASS",
+      "evidence": "HANDOFF.md"
+    }
+  ],
+  "openGates": [
+    {
+      "id": "WINDOWS",
+      "status": "BLOCKED",
+      "reason": "No physical Windows Chrome in this environment.",
+      "procedure": "WINDOWS.md"
+    },
+    {
+      "id": "LIVE-CLOUDFLARE",
+      "status": "BLOCKED",
+      "reason": "No authorized empty/established QA account or live provisioning grant. Valid provider authority remains required.",
+      "procedure": "WINDOWS.md"
+    },
+    {
+      "id": "LIVE-BASIC",
+      "status": "BLOCKED",
+      "reason": "Genuine interactive sign-in, MFA and independent live readback require each scoped Basic QA authorization.",
+      "procedure": "WINDOWS.md"
+    },
+    {
+      "id": "HISTORICAL-116",
+      "status": "HISTORICAL_ARTIFACT_MISSING",
+      "reason": "Owner-specific live route manifest and original receipts were unavailable. Local adaptation is retained, with owner substitution pending.",
+      "procedure": "WINDOWS.md"
+    },
+    {
+      "id": "HISTORICAL-INCIDENT",
+      "status": "HISTORICAL_ARTIFACT_MISSING",
+      "reason": "The original exact debug text and loaded build correlation were unavailable. No attribution is made.",
+      "procedure": "AUDIT.md"
+    },
+    {
+      "id": "BASIC-EXACT-MEDIA",
+      "status": "BLOCKED",
+      "reason": "Existing Basic receipts do not have a durable immutable saved media version or content digest. The existing optional Dropbox image permission remains scoped.",
+      "procedure": "PRESERVATION.md"
+    },
+    {
+      "id": "BROAD-BROWSER",
+      "status": "FAIL",
+      "preExisting": true,
+      "reason": "Older Product, Gallery and screenshot shell selectors fail at equivalent stages on P and candidate. Browser regression receipts retain the exact failures.",
+      "procedure": "HANDOFF.md"
+    }
+  ],
+  "pathCoverage": {
+    "11.2026/workings/right-click-workings.json": {
+      "status": "M",
+      "requirements": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -11,2 +11,35 @@",
+          "requirements": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "C06",
+            "C07"
+          ]
+        },
+        {
+          "range": "@@ -9203,9 +9236,9 @@",
+          "requirements": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "C06",
+            "C07"
+          ]
+        },
+        {
+          "range": "@@ -9222,3 +9255,3 @@",
+          "requirements": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "C06",
+            "C07"
+          ]
+        },
+        {
+          "range": "@@ -9249,3 +9282,3 @@",
+          "requirements": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "C06",
+            "C07"
+          ]
+        },
+        {
+          "range": "@@ -9274,3 +9307,3 @@",
+          "requirements": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "C06",
+            "C07"
+          ]
+        },
+        {
+          "range": "@@ -9281,3 +9314,3 @@",
+          "requirements": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "C06",
+            "C07"
+          ]
+        },
+        {
+          "range": "@@ -9289,3 +9322,3 @@",
+          "requirements": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "C06",
+            "C07"
+          ]
+        },
+        {
+          "range": "@@ -9326,3 +9359,3 @@",
+          "requirements": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "C06",
+            "C07"
+          ]
+        },
+        {
+          "range": "@@ -9333,3 +9366,3 @@",
+          "requirements": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "C06",
+            "C07"
+          ]
+        },
+        {
+          "range": "@@ -9338,3 +9371,3 @@",
+          "requirements": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "C06",
+            "C07"
+          ]
+        },
+        {
+          "range": "@@ -9353,3 +9386,3 @@",
+          "requirements": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "C06",
+            "C07"
+          ]
+        },
+        {
+          "range": "@@ -9430,3 +9463,5 @@",
+          "requirements": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "C06",
+            "C07"
+          ]
+        }
+      ]
+    },
+    "11.25.2026/alpha-three-runs/02-universal-cloud-compatibility/PART_2_EXECUTION_INDEX.md": {
+      "status": "M",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "AGENTS.md": {
+      "status": "M",
+      "requirements": [
+        "INPUT"
+      ]
+    },
+    "docs/api/API-COMMAND-REFERENCE.md": {
+      "status": "M",
+      "requirements": [
+        "C06"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -1417 +1417,15 @@ The Keyboard Shortcuts card is last in ordinary Settings. The resolver ignores t",
+          "requirements": [
+            "C06"
+          ]
+        }
+      ]
+    },
+    "docs/evidence/redown-03326/AUDIT.md": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/C-product.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/G-P-paths.tsv": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/G-P-stat.txt": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/G-full.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/G-matched.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/G-virgin-source.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/H-G-log.txt": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/H-G-paths.tsv": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/H-G-stat.txt": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/H-P-log.txt": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/H-P-paths.tsv": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/H-P-stat.txt": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/HANDOFF.md": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/P-focused.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/P-full.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/P-gallery.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/P-matched.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/P-onboarding.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/P-product.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/P-release-browser.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/P-screenshot.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/P-tree.tsv": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/P-virgin-source.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/PG-source-replay.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/PRESERVATION.md": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/REDOWN-0.3.32.6-55df128-unpacked.zip": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/WINDOWS.md": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/accounting-fixture-attempt.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/basic-broad-attempt.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/basic-window-baseline.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/basic-window.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/burst.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/candidate-paths.tsv": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/cold-before.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/cold-intermediate.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/continuity-unit.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/established-116.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/final-focused.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/final-full.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/final-gallery.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/final-release-browser.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/final-right2cloud.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/final-screenshot.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/first-patch.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/golden-onboarding.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/installed-managed-blocker.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/installed-shelf.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/installed-stale-check.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/ledger.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/media-unit.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/native-first.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/native-menu.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/onboarding-patch.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/onboarding.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/package.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/playback-fixture-attempt.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/playback.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/protected-onboarding.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/python-baseline-campaign.json.gz": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/python-baseline-run.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/python-candidate-campaign.json.gz": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/python-candidate-run.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/route-race-unit.log": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/evidence/redown-03326/source-replay.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "docs/requests/CODEX_03326_VIRGIN_ONBOARDING_AND_MEDIA.md": {
+      "status": "A",
+      "requirements": [
+        "INPUT"
+      ]
+    },
+    "extension/app.css": {
+      "status": "M",
+      "requirements": [
+        "C02",
+        "C06"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -502 +502,15 @@ dialog[data-file-preview]:not([data-immersive]) .dialog-head button {flex:none;m",
+          "requirements": [
+            "C02",
+            "C06"
+          ]
+        }
+      ]
+    },
+    "extension/app.mjs": {
+      "status": "M",
+      "requirements": [
+        "C01",
+        "C02",
+        "C06"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -36,2 +36,4 @@ import {installShortcuts} from './shortcut-settings.mjs';",
+          "requirements": [
+            "C06"
+          ]
+        },
+        {
+          "range": "@@ -132,3 +134,3 @@ const status=(s,{attention,noticeKey}={})=>{const el=$('#status');",
+          "requirements": [
+            "C01"
+          ]
+        },
+        {
+          "range": "@@ -202,2 +204,7 @@ async function api(method,params={}, {quiet=false,readTimeout=0,signal,reconnect",
+          "requirements": [
+            "C06"
+          ]
+        },
+        {
+          "range": "@@ -279,4 +286,5 @@ async function change(changes,{confirmed=false,expectedRevision=state.product.re",
+          "requirements": [
+            "C06"
+          ]
+        },
+        {
+          "range": "@@ -305,3 +313,3 @@ async function connections() {",
+          "requirements": [
+            "C06"
+          ]
+        },
+        {
+          "range": "@@ -347,2 +355,24 @@ function renderConnection(){",
+          "requirements": [
+            "C02"
+          ]
+        },
+        {
+          "range": "@@ -545,2 +575,3 @@ const queuePage=createQueuePage({service:queueService,screenshotRequest,openRemo",
+          "requirements": [
+            "C06"
+          ]
+        },
+        {
+          "range": "@@ -642,3 +673,3 @@ function markCurrentSearchStale(){",
+          "requirements": [
+            "C06"
+          ]
+        },
+        {
+          "range": "@@ -1031,2 +1062,11 @@ async function openEntry(e){",
+          "requirements": [
+            "C06"
+          ]
+        },
+        {
+          "range": "@@ -2028,5 +2068,6 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{",
+          "requirements": [
+            "C02"
+          ]
+        }
+      ]
+    },
+    "extension/background.mjs": {
+      "status": "M",
+      "requirements": [
+        "C02",
+        "C04"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -132,3 +132,54 @@ const snapshots=new Map();",
+          "requirements": [
+            "C02"
+          ]
+        },
+        {
+          "range": "@@ -364,2 +415,7 @@ const registrar=createChromeRegistrar({chrome,epoch:workerEpoch,readRegistration",
+          "requirements": [
+            "C04"
+          ]
+        },
+        {
+          "range": "@@ -859,2 +915,3 @@ void chrome.sidePanel?.setOptions({path:'extension/app.html',enabled:true}).catc",
+          "requirements": [
+            "C02"
+          ]
+        },
+        {
+          "range": "@@ -909,2 +966,3 @@ for(const event of [chrome.runtime.onInstalled,chrome.runtime.onStartup])event?.",
+          "requirements": [
+            "C02"
+          ]
+        }
+      ]
+    },
+    "extension/basic-provider-cards.mjs": {
+      "status": "M",
+      "requirements": [
+        "C03"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -8,4 +8,4 @@ const providers = [",
+          "requirements": [
+            "C03"
+          ]
+        },
+        {
+          "range": "@@ -115,3 +115,3 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE",
+          "requirements": [
+            "C03"
+          ]
+        },
+        {
+          "range": "@@ -217,2 +217,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE",
+          "requirements": [
+            "C03"
+          ]
+        }
+      ]
+    },
+    "extension/history-v2-cards.mjs": {
+      "status": "M",
+      "requirements": [
+        "C06"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -1 +1,2 @@",
+          "requirements": [
+            "C06"
+          ]
+        },
+        {
+          "range": "@@ -112,3 +113,3 @@ function previewRetry(record,error,feedback,retry,isCurrent){",
+          "requirements": [
+            "C06"
+          ]
+        },
+        {
+          "range": "@@ -164,4 +165,4 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,signal,pr",
+          "requirements": [
+            "C06"
+          ]
+        },
+        {
+          "range": "@@ -564,2 +565,13 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,signal,pr",
+          "requirements": [
+            "C06"
+          ]
+        }
+      ]
+    },
+    "extension/queue-page.mjs": {
+      "status": "M",
+      "requirements": [
+        "C06"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -149,3 +149,3 @@ export function mountLiveJobs(parent,{service,openRemotes,inspectReceipt,screens",
+          "requirements": [
+            "C06"
+          ]
+        },
+        {
+          "range": "@@ -189,3 +189,3 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea",
+          "requirements": [
+            "C06"
+          ]
+        }
+      ]
+    },
+    "extension/saved-media-player.mjs": {
+      "status": "A",
+      "requirements": [
+        "C06"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -0,0 +1,113 @@",
+          "requirements": [
+            "C06"
+          ]
+        }
+      ]
+    },
+    "latest/right-click-rules/ENGINE-AND-API-DOCUMENTATION.md": {
+      "status": "M",
+      "requirements": [
+        "C01",
+        "C02",
+        "C04",
+        "C05"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -1224 +1224,42 @@ still exercises the endpoint replacement and capability retry. User publication",
+          "requirements": [
+            "C01",
+            "C02",
+            "C04",
+            "C05"
+          ]
+        }
+      ]
+    },
+    "right2cloud-module/src/source-fetch.mjs": {
+      "status": "M",
+      "requirements": [
+        "C05"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -13,4 +13,16 @@ export async function sourceFetch(raw,{fetch:fetcher,signal,maxBytes=Number.MAX_",
+          "requirements": [
+            "C05"
+          ]
+        }
+      ]
+    },
+    "right2cloud-module/tests/module.test.mjs": {
+      "status": "M",
+      "requirements": [
+        "C05"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -43 +43,19 @@ test('expired Worker authorization and prewrite revocation perform no PUT',async",
+          "requirements": [
+            "C05"
+          ]
+        }
+      ]
+    },
+    "scripts/replay-reconstruction-media.mjs": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "scripts/test-basic-reliability-browser.mjs": {
+      "status": "M",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "scripts/test-boot-login-browser.mjs": {
+      "status": "M",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "src/api/config.mjs": {
+      "status": "M",
+      "requirements": [
+        "C01",
+        "C02"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -80,3 +80,5 @@ export function applyConfigChanges(state,changes) {",
+          "requirements": [
+            "C01",
+            "C02"
+          ]
+        },
+        {
+          "range": "@@ -92,5 +94,13 @@ if(removed.target.provider==='cloudflare'&&!next.product.defaultTarget&&!Object.",
+          "requirements": [
+            "C01",
+            "C02"
+          ]
+        }
+      ]
+    },
+    "src/auth/cloudflare-oauth.mjs": {
+      "status": "M",
+      "requirements": [
+        "C03"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -22,2 +22,3 @@ export function diagnoseCloudflare(response,body,{context='r2',scopes,requiredSc",
+          "requirements": [
+            "C03"
+          ]
+        },
+        {
+          "range": "@@ -35,2 +36,3 @@ export function createCloudflareOAuth({chrome,fetch=globalThis.fetch,clock=Date.",
+          "requirements": [
+            "C03"
+          ]
+        },
+        {
+          "range": "@@ -55,3 +57,12 @@ export function createCloudflareOAuth({chrome,fetch=globalThis.fetch,clock=Date.",
+          "requirements": [
+            "C03"
+          ]
+        }
+      ]
+    },
+    "src/chrome/registrar.mjs": {
+      "status": "M",
+      "requirements": [
+        "C04"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -250,2 +250,23 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,",
+          "requirements": [
+            "C04"
+          ]
+        },
+        {
+          "range": "@@ -259,3 +280,4 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,",
+          "requirements": [
+            "C04"
+          ]
+        },
+        {
+          "range": "@@ -283,3 +305,3 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,",
+          "requirements": [
+            "C04"
+          ]
+        },
+        {
+          "range": "@@ -333,3 +355,3 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,",
+          "requirements": [
+            "C04"
+          ]
+        }
+      ]
+    },
+    "src/cloudflare/deployment.mjs": {
+      "status": "M",
+      "requirements": [
+        "C02"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -6,2 +6,3 @@ export const WORKER_MODULES=['src/cloudflare/worker.mjs','src/cloudflare/files.m",
+          "requirements": [
+            "C02"
+          ]
+        },
+        {
+          "range": "@@ -43,3 +44,47 @@ export function createProvisioner({request,readModule,load,store,authority=async",
+          "requirements": [
+            "C02"
+          ]
+        },
+        {
+          "range": "@@ -64,3 +109,4 @@ export function createProvisioner({request,readModule,load,store,authority=async",
+          "requirements": [
+            "C02"
+          ]
+        }
+      ]
+    },
+    "src/cloudflare/onboarding.mjs": {
+      "status": "M",
+      "requirements": [
+        "C01",
+        "C02"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -6,2 +6,3 @@ const hasAssignments=s=>Object.values(s.configs).some(c=>(c.destinations??c.scop",
+          "requirements": [
+            "C01",
+            "C02"
+          ]
+        },
+        {
+          "range": "@@ -61,3 +62,3 @@ export async function readWorkerStatus(transport,target,revalidate,{afterDeploy=",
+          "requirements": [
+            "C01",
+            "C02"
+          ]
+        },
+        {
+          "range": "@@ -107,15 +108,25 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,",
+          "requirements": [
+            "C01",
+            "C02"
+          ]
+        },
+        {
+          "range": "@@ -125,6 +136,23 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,",
+          "requirements": [
+            "C01",
+            "C02"
+          ]
+        },
+        {
+          "range": "@@ -136,4 +164,2 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,",
+          "requirements": [
+            "C01",
+            "C02"
+          ]
+        },
+        {
+          "range": "@@ -155,3 +181,4 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,",
+          "requirements": [
+            "C01",
+            "C02"
+          ]
+        },
+        {
+          "range": "@@ -162,2 +189,5 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,",
+          "requirements": [
+            "C01",
+            "C02"
+          ]
+        },
+        {
+          "range": "@@ -166,3 +196,11 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,",
+          "requirements": [
+            "C01",
+            "C02"
+          ]
+        },
+        {
+          "range": "@@ -172,5 +210,14 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,",
+          "requirements": [
+            "C01",
+            "C02"
+          ]
+        },
+        {
+          "range": "@@ -183,7 +230,35 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,",
+          "requirements": [
+            "C01",
+            "C02"
+          ]
+        },
+        {
+          "range": "@@ -213,6 +288,5 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,",
+          "requirements": [
+            "C01",
+            "C02"
+          ]
+        }
+      ]
+    },
+    "src/core/engine.mjs": {
+      "status": "M",
+      "requirements": [
+        "C04"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -14,3 +14,3 @@ export function createEngine({current,registrar,providers,getAuthorization,autho",
+          "requirements": [
+            "C04"
+          ]
+        },
+        {
+          "range": "@@ -30,3 +30,8 @@ export function createEngine({current,registrar,providers,getAuthorization,autho",
+          "requirements": [
+            "C04"
+          ]
+        },
+        {
+          "range": "@@ -77,4 +82,7 @@ export function createEngine({current,registrar,providers,getAuthorization,autho",
+          "requirements": [
+            "C04"
+          ]
+        },
+        {
+          "range": "@@ -105,3 +113,3 @@ export function createEngine({current,registrar,providers,getAuthorization,autho",
+          "requirements": [
+            "C04"
+          ]
+        },
+        {
+          "range": "@@ -113,6 +121,24 @@ export function createEngine({current,registrar,providers,getAuthorization,autho",
+          "requirements": [
+            "C04"
+          ]
+        },
+        {
+          "range": "@@ -123,3 +149,3 @@ export function createEngine({current,registrar,providers,getAuthorization,autho",
+          "requirements": [
+            "C04"
+          ]
+        }
+      ]
+    },
+    "src/explorer/saved-media.mjs": {
+      "status": "A",
+      "requirements": [
+        "C06"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -0,0 +1,80 @@",
+          "requirements": [
+            "C06"
+          ]
+        }
+      ]
+    },
+    "tests/boot-runtime-host.mjs": {
+      "status": "M",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "tests/cloudflare-onboarding.test.mjs": {
+      "status": "M",
+      "requirements": [
+        "C01",
+        "C02"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -110,3 +110,3 @@ test('new Worker route propagation retries read-only capability before exactly o",
+          "requirements": [
+            "C01",
+            "C02"
+          ]
+        }
+      ]
+    },
+    "tests/engine.test.mjs": {
+      "status": "M",
+      "requirements": [
+        "C04"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -3,2 +3,3 @@ import assert from 'node:assert/strict';",
+          "requirements": [
+            "C04"
+          ]
+        },
+        {
+          "range": "@@ -70 +71,53 @@ test('transient CURRENT acknowledgement failure retries the same generation and",
+          "requirements": [
+            "C04"
+          ]
+        }
+      ]
+    },
+    "tests/final-focused.mjs": {
+      "status": "M",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "tests/fixtures/basic-lifecycle.mjs": {
+      "status": "M",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "tests/fixtures/images/clip.webm": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "tests/fixtures/public-egress.mjs": {
+      "status": "M",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "tests/fixtures/saved-media/README.md": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "tests/fixtures/saved-media/manifest.json": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "tests/fixtures/saved-media/pattern.mp4": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "tests/fixtures/saved-media/pattern.webm": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "tests/fixtures/saved-media/tone.m4a": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "tests/fixtures/saved-media/tone.mp3": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "tests/fixtures/saved-media/tone.wav": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "tests/issue4-v1.test.mjs": {
+      "status": "M",
+      "requirements": [
+        "C01",
+        "C02"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -41,3 +41,3 @@ test('partial probe completion resumes after worker restart without a duplicate",
+          "requirements": [
+            "C01",
+            "C02"
+          ]
+        }
+      ]
+    },
+    "tests/native-menu-burst-fixture.mjs": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "tests/nov07-auth-shelf.test.mjs": {
+      "status": "M",
+      "requirements": [
+        "C03"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -58 +58,27 @@ test('notification preference uses canonical config API independently of provide",
+          "requirements": [
+            "C03"
+          ]
+        }
+      ]
+    },
+    "tests/redown-03326-browser-fixture.mjs": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "tests/saved-media-browser-fixture.mjs": {
+      "status": "A",
+      "requirements": [
+        "C07"
+      ]
+    },
+    "tests/saved-media.test.mjs": {
+      "status": "A",
+      "requirements": [
+        "C06"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -0,0 +1,116 @@",
+          "requirements": [
+            "C06"
+          ]
+        }
+      ]
+    },
+    "tests/virgin-setup.test.mjs": {
+      "status": "A",
+      "requirements": [
+        "C01",
+        "C02"
+      ],
+      "hunks": [
+        {
+          "range": "@@ -0,0 +1,100 @@",
+          "requirements": [
+            "C01",
+            "C02"
+          ]
+        }
+      ]
+    }
+  }
 }

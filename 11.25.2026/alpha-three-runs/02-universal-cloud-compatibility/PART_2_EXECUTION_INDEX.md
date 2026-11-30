@@ -1,4 +1,7 @@
 # Part 2 execution index — single next-task authority
+
+**Branch-local REDOWN 0.3.32.6 candidate** — The active virgin onboarding and saved-media assignment is integrated at runtime `55df1287279cc376ae26e1408b4ab2100df3240f`. Current package, comparative audit and evidence are recorded in the [candidate handoff](../../../docs/evidence/redown-03326/HANDOFF.md). Physical Windows and authorized live acceptance remain open. The historical 2B.1 sequence below is preserved.
+
 **Owner-directed post-audit revision, 2026-11-27.**
 The authorized branch is `codex/redown-11-27-2026-part-2-3-continuation`. Work on its latest verified tip. The historical 0.3.32.5 foundation is recorded at `ea8e1d8d495fe276de48063b1640340d3c2f7cce`.
 

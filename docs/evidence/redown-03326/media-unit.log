@@ -1,0 +1,19 @@
+✔ saved media recognizes only advertised media types and excludes folders (2.562852ms)
+✔ Explorer resolves an authorized exact object and refuses stale listing proof (1.739726ms)
+✔ History keeps the receipt ETag for every range and rejects a different account, key, or unverified result (0.912843ms)
+✔ ordered bounded ranges reconstruct every byte and never follow a source URL (11.970826ms)
+✔ incomplete, replaced or missing range identity cannot create playable bytes (21.675019ms)
+✔ size, weak identity, unsupported media and cancellation stop requests at their earliest boundary (3.658273ms)
+✔ workings baseline remains immutable and current map covers source paths, rules and API operations (34.711416ms)
+✔ routing, OAuth, onboarding or Explorer source changes require a current workings update (8.310932ms)
+✔ restoration baseline remains immutable and distinct from repaired CURRENT (0.554219ms)
+✔ pre-permanence behavior/source snapshot is immutable (0.265302ms)
+✔ zero-stutter pre-change source snapshot stays immutable (0.234646ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 278.800122

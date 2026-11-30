@@ -1,0 +1,21 @@
+{
+  "sourceRevision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+  "runtimeSourceDirty": false,
+  "evidenceClass": "REAL_CHROMIUM_PRODUCTION_APP_AND_BACKGROUND_REAL_IDB_FIXTURE_CHROME_OAUTH_NETWORK_NOT_INSTALLED_MV3_OR_WINDOWS",
+  "packageBuild": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "0.3.32.6",
+    "revision": "55df1287279cc376ae26e1408b4ab2100df3240f",
+    "sourceDigest": "8a53c7046c52cb1264dfa8114c785e5af3989f6e556b4b045f7f7212995f4213",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "results": [
+    {
+      "gate": "runtime-browser-test",
+      "state": "FAIL",
+      "error": "page.evaluate: TypeError: indexedDB.cmp is not a function\n    at selection (http://127.0.0.1:40557/src/queue/store.mjs:129:19)\n    at http://127.0.0.1:40557/src/queue/store.mjs:287:21\n    at run (http://127.0.0.1:40557/src/queue/store.mjs:117:28)\n    at async eval (eval at evaluate (:290:30), <anonymous>:3:21)\n    at async <anonymous>:316:30\n    at waitFor (/workspace/Click2Cloud/tests/redown-03326-browser-fixture.mjs:140:28)\n    at Object.run (/workspace/Click2Cloud/tests/redown-03326-browser-fixture.mjs:381:28)\n    at async file:///workspace/Click2Cloud/scripts/test-boot-login-browser.mjs:27:15"
+    }
+  ],
+  "errors": []
+}

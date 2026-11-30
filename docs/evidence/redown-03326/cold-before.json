@@ -1,0 +1,21 @@
+{
+  "sourceRevision": "6f1c926465a77a2bb8e06ec478c2ba49faadf328",
+  "runtimeSourceDirty": false,
+  "evidenceClass": "REAL_CHROMIUM_PRODUCTION_APP_AND_BACKGROUND_REAL_IDB_FIXTURE_CHROME_OAUTH_NETWORK_NOT_INSTALLED_MV3_OR_WINDOWS",
+  "packageBuild": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "0.3.32.6",
+    "revision": "6f1c926465a77a2bb8e06ec478c2ba49faadf328",
+    "sourceDigest": "d40a3ecd8eebe95788b6072f8e820a34a08b85e3790e88500945571a7dbc4649",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "results": [
+    {
+      "gate": "runtime-browser-test",
+      "state": "FAIL",
+      "error": "Error: {\"lastSave\":{\"state\":\"blocked\",\"code\":\"AUTHORIZATION_REVOKED\",\"operationId\":\"e99fae1f-e48e-4135-a1f0-e11e73b3ff54\",\"completion\":null,\"requiredAction\":null},\"records\":[{\"kind\":\"readiness\",\"operationId\":\"c1874dfa-1a5c-4ead-b487-ec766d6bf563\",\"state\":\"verified\",\"code\":\"R2_READBACK_BYTES\",\"destination\":{\"provider\":\"cloudflare-r2\",\"connectionId\":\"cloudflare:fixture-account\",\"accountId\":\"fixture-account\",\"bucketName\":\"redown\",\"prefix\":\".click2cloud-readiness/c1874dfa-1a5c-4ead-b487-ec766d6bf563\",\"conflictPolicy\":\"keep-both\"},\"receipt\":{\"destination\":{\"provider\":\"cloudflare-r2\",\"connectionId\":\"cloudflare:fixture-account\",\"accountId\":\"fixture-account\",\"bucketName\":\"redown\",\"prefix\":\".click2cloud-readiness/c1874dfa-1a5c-4ead-b487-ec766d6bf563\",\"conflictPolicy\":\"keep-both\"},\"key\":\".click2cloud-readiness/c1874dfa-1a5c-4ead-b487-ec766d6bf563/readiness.txt\",\"size\":57,\"etag\":\"27ae3af8a96a4e32f7a424f93ba48e3d\",\"version\":\"d175039a22cf48d0f27dca34ce499768\",\"operationId\":\"c1874dfa-1a5c-4ead-b487-ec766d6bf563\"},\"proofKind\":\"independent-get-byte-comparison\",\"timings\":{\"provisionMs\":3538},\"at\":1796063041611,\"updatedAt\":1796063041611},{\"kind\":\"save\",\"operationId\":\"e99fae1f-e48e-4135-a1f0-e11e73b3ff54\",\"state\":\"blocked\",\"code\":\"AUTHORIZATION_REVOKED\",\"destination\":{\"provider\":\"cloudflare-r2\",\"connectionId\":\"cloudflare:fixture-account\",\"accountId\":\"fixture-account\",\"bucketName\":\"redown\",\"prefix\":\"\",\"conflictPolicy\":\"keep-both\"},\"timings\":{\"pollCount\":0,\"dispatchPreparationMs\":4,\"intentAuthorizationMs\":62,\"readinessMs\":3232},\"historyContext\":{\"hostPageURL\":null,\"sourceURL\":\"https://raw.githubusercontent.com/loading.mp4\",\"hostPageTitle\":null,\"hostname\":null},\"attemptedFilename\":\"loading.mp4\",\"saveMode\":\"simple\",\"at\":1796063038370,\"updatedAt\":1796063041665}]}\n    at Object.run (file:///workspace/Click2Cloud/tests/redown-03326-browser-fixture.mjs:366:12)\n    at async file:///workspace/Click2Cloud/scripts/test-boot-login-browser.mjs:27:15"
+    }
+  ],
+  "errors": []
+}

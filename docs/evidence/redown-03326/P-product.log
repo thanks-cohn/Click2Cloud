@@ -1,0 +1,17 @@
+
+> click2cloud@0.3.32.6 test:browser
+> node scripts/test-product-browser.mjs
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('heading', { name: 'All Your Clouds. One Place.' }) to be visible[22m
+
+    at /workspace/work/redown-03326/P/scripts/test-product-browser.mjs:15:117 {
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.1
