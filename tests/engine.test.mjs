@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createEngine} from '../src/core/engine.mjs';
+import {productState} from '../src/api/config.mjs';
 import {createChromeRegistrar} from '../src/chrome/registrar.mjs';
 import {createDiagnostics} from '../src/glaciaring/index.mjs';
 import {callbackChrome,target} from '../scripts/glaciaring-fixtures.mjs';
@@ -67,4 +68,56 @@ test('transient CURRENT acknowledgement failure retries the same generation and 
   assert.equal(result.state,'completed');
   assert.equal(h.calls.length,1);
  }finally{h.registrar.close();}
+});
+test('an unrelated disconnected provider callback cannot block an acknowledged Cloudflare route',async()=>{
+ const destination={provider:'cloudflare',connectionId:'cloudflare:a',accountId:'a',bucketName:'archive',prefix:'Pictures/'};
+ const state={product:productState(),configs:{simple:{destinations:[{id:'pictures',target:destination}]},
+  nested:{destinations:[]},depth:{scopes:[]}},generation:{desired:0,applied:null}};
+ const current={read:async()=>structuredClone(state),setDesiredGeneration:async g=>{state.generation.desired=g;},
+  acknowledgeGeneration:async g=>{state.generation.applied=g;}};
+ const calls=[],f=callbackChrome();
+ const originalCreate=f.chrome.contextMenus.create;
+ f.chrome.contextMenus.create=(properties,callback)=>{
+  if(properties.title==='Dropbox')throw Error('independent provider mutation failed');
+  return originalCreate(properties,callback);
+ };
+ f.chrome.contextMenus.remove=(id,callback)=>queueMicrotask(callback);
+ let engine;
+ const getAuthorization=async()=>({sessionId:'established',authorizedTargets:[destination]});
+ const registrar=createChromeRegistrar({...f,persist:async()=>{},getAuthorization,dispatchOwnsAuthorization:true,
+  isIndependentProvider:provider=>['google-drive','dropbox','onedrive'].includes(provider),
+  dispatch:(action,{info,generation})=>engine.save({itemId:info.menuItemId,generation,context:'link',
+   source:{filename:'fixture.txt',url:info.linkUrl}})});
+ engine=createEngine({current,registrar,getAuthorization,providerSetupActions:true,remoteSave:async input=>{
+  assert(await input.authorize());calls.push({target:input.target,operationId:input.operationId,source:input.source.url});
+  return {state:'verified',operationId:input.operationId};
+ }});
+ const compile=()=>engine.compile({mode:'composite',inventory:{scopes:[{target:{...destination,prefix:''},
+  authorized:true,workerReady:true,complete:true,folders:['Pictures/']}]},product:state.product});
+ try{
+  const multi=await compile(),row=multi.rows.find(row=>row.role==='save');
+  assert.deepEqual(multi.rows.filter(row=>row.role==='provider-action').map(row=>row.providerAction),['google-drive','dropbox','onedrive']);
+  const partial=await engine.apply(multi);
+  assert.equal(partial.code,'NATIVE_APPLY_INCOMPLETE');
+  assert.equal(registrar.inspect().acknowledgedGeneration,null);
+  assert.equal(state.generation.applied,null);
+  const click={menuItemId:row.id,linkUrl:'https://fixture.example/first.txt'};
+  const before=await registrar.handleClick(click);
+  assert.equal(before.completion,'verified');
+  assert.equal(calls.length,1);
+  assert.equal(registrar.inspect().acknowledgedGeneration,null);
+  for(const provider of ['google-drive','dropbox','onedrive'])state.product.providerVisibility[provider]=false;
+  state.product.revision++;
+  const cloudOnly=await compile(),retained=cloudOnly.rows.find(row=>row.role==='save');
+  assert.equal(retained.id,row.id);assert.equal(retained.actionId,row.actionId);assert.deepEqual(retained.target,row.target);
+  assert.equal((await engine.apply(cloudOnly)).state,'completed');
+  const after=await registrar.handleClick({...click,linkUrl:'https://fixture.example/second.txt'});
+  assert.equal(after.completion,'verified');
+  for(const call of calls)assert.deepEqual(call.target,destination);
+  assert.equal(new Set(calls.map(call=>call.operationId)).size,2);
+  if(process.env.REDOWN_VISIBILITY_EVIDENCE==='1')console.log(JSON.stringify({case:'independent-provider-ack',
+   before:{generation:multi.generation,fullAcknowledgement:false,nativeCode:partial.code,save:before.code??before.completion},
+   after:{generation:cloudOnly.generation,acknowledgedGeneration:registrar.inspect().acknowledgedGeneration,save:after.completion},
+   sameCloudflareItem:retained.id===row.id,sameCloudflareAction:retained.actionId===row.actionId,transfers:calls.length}));
+ }finally{registrar.close();}
 });

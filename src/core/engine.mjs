@@ -75,8 +75,11 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
     try{diagnostics?.declareOperation?.(operationId,expectedSave);}catch{}
     const finish=outcome=>{try{onSaveOutcome(outcome);}catch{}return outcome;};
     try {
-      const durable=await current.read();if(durable.generation.desired!==generation||durable.generation.applied!==generation)return finish({state:'blocked',code:'STALE_GENERATION',operationId});
-      const spec=menus.get(generation);
+      const scopedAck=(spec,state)=>!!spec&&compiledIntent.get(spec)===menuIntent(state)&&
+        registrar.cloudflareRouteAcknowledged?.(itemId,spec.generation)===true;
+      const durable=await current.read(),spec=menus.get(generation);
+      if(durable.generation.desired!==generation||durable.generation.applied!==generation&&!scopedAck(spec,durable))
+        return finish({state:'blocked',code:'STALE_GENERATION',operationId});
       const authorizeTarget=spec?.rows.find(r=>r.id===itemId)?.origin?.mode==='depth'&&typeof depthAuthorization==='function'?depthAuthorization:getAuthorization;
       if(spec&&compiledIntent.has(spec)&&compiledIntent.get(spec)!==menuIntent(durable))return finish({state:'blocked',code:'STALE_CONFIGURATION',operationId});
       if(!spec)return finish({state:'blocked',code:'STALE_GENERATION',operationId});
@@ -103,7 +106,7 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
       // after that await, never reuse an observation from before it.
       const native=registrar.inspect();
       const resolved=resolveMenuAction(spec,{itemId,generation,context,acknowledgedGeneration:
-        native.pending||native.desired?.generation!==generation?null:native.acknowledgedGeneration,
+        native.pending||native.desired?.generation!==generation?null:scopedAck(spec,durable)?generation:native.acknowledgedGeneration,
         authorizedTargets:auth.authorizedTargets,sink:saveSink,operationId});
       if(resolved.state!=='completed'){blockRemaining('resolver');const row=spec?.rows.find(r=>r.id===itemId);if(row?.target?.provider==='cloudflare'&&['SCOPE_UNAUTHORIZED','ITEM_DISABLED'].includes(resolved.code)&&onProviderAction)return finish(await onProviderAction({provider:'cloudflare',requestedTarget:row.target,setupOnly:true,attentionContext,generation}));return finish({...resolved,operationId});}
       const selectedRemote=resolved.action.target.provider==='cloudflare'?remoteSave:remoteSavers[resolved.action.target.provider];
@@ -113,15 +116,16 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
         const authorize=async()=>{
           const latest=await authorizeTarget(resolved.action.target),saved=await current.read(),native=registrar.inspect();
           const active=native.desired,activeGeneration=active?.generation;
-          if(latest?.sessionId!==auth.sessionId||native.pending||activeGeneration!==native.acknowledgedGeneration||
-             saved.generation.desired!==activeGeneration||saved.generation.applied!==activeGeneration||
+          const ack=scopedAck(active,saved)||
+            activeGeneration===native.acknowledgedGeneration&&saved.generation.applied===activeGeneration;
+          if(latest?.sessionId!==auth.sessionId||native.pending||!ack||saved.generation.desired!==activeGeneration||
              !active||active!==spec&&!compiledIntent.has(active)||
              compiledIntent.has(active)&&compiledIntent.get(active)!==menuIntent(saved))return false;
           // A reconciliation that retains the identical route may finish
           // while preparation is in flight. Revalidate the frozen identity
           // against the current ACK and decline any changed or removed route.
           const currentRoute=resolveMenuAction(active,{itemId,generation:activeGeneration,context,
-            acknowledgedGeneration:native.acknowledgedGeneration,authorizedTargets:latest.authorizedTargets});
+            acknowledgedGeneration:activeGeneration,authorizedTargets:latest.authorizedTargets});
           return currentRoute.state==='completed'&&currentRoute.action.actionId===resolved.action.actionId;
         };
         const out=await selectedRemote({target:resolved.action.target,source,...(resolved.action.provenance?{provenance:resolved.action.provenance}:{}),operationId:crypto.randomUUID(),signal,authorize,...(onAccepted?{onAccepted}:{}),dispatchPreparationMs:Math.round(performance.now()-dispatchStarted),onObservation:observation,onBoundary:(stage,outcome,code)=>observe(saveSink,stage,outcome,code,scope)});

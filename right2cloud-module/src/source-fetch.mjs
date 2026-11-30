@@ -11,8 +11,20 @@ export async function sourceFetch(raw,{fetch:fetcher,signal,maxBytes=Number.MAX_
   const location=res.headers.get('location');await res.body?.cancel();if(!location)fail('REDIRECT_DENIED');u=publicUrl(new URL(location,u).href);
  }
  if(!res.ok||!res.body||res.redirected){await res.body?.cancel();throw Object.assign(Error('SOURCE_UNAVAILABLE'),{code:'SOURCE_UNAVAILABLE',httpStatus:res.status,sourceStage:'headers'});}
- const rawLength=res.headers.get('content-length'),length=rawLength===null||!['','identity'].includes(res.headers.get('content-encoding')??'')?null:Number(rawLength);
+ const rawLength=res.headers.get('content-length'),identityEncoding=['','identity'].includes(res.headers.get('content-encoding')??'');
+ let length=rawLength===null||!identityEncoding?null:Number(rawLength);
  if(length!==null&&(!/^\d+$/.test(rawLength)||!Number.isSafeInteger(length)||length<0))fail('SOURCE_LENGTH_INVALID');
+ // A partial response can report the slice length as Content-Length. It
+ // only describes the requested file when the range covers the entire object.
+ if(res.status===206){
+  const range=/^bytes 0-(\d+)\/(\d+)$/.exec(res.headers.get('content-range')??'');
+  const total=Number(range?.[2]),end=Number(range?.[1]);
+  if(!identityEncoding||!Number.isSafeInteger(total)||total<1||end!==total-1||length!==null&&length!==total){
+   await res.body.cancel();
+   throw Object.assign(Error('SOURCE_PARTIAL_CONTENT'),{code:'SOURCE_PARTIAL_CONTENT',httpStatus:206,sourceStage:'headers'});
+  }
+  length=total;
+ }
  if(length>maxBytes){await res.body.cancel();fail('SIZE_LIMIT');}
  const type=(res.headers.get('content-type')||'application/octet-stream').split(';')[0].trim().toLowerCase();
  const contentType=/^[a-zA-Z0-9!#$&^_.+-]+\/[a-zA-Z0-9!#$&^_.+-]+$/.test(type)?type:'application/octet-stream';

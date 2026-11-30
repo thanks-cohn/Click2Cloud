@@ -20,6 +20,7 @@ export function diagnoseCloudflare(response,body,{context='r2',scopes,requiredSc
  else if(/insufficient_scope/i.test(challenge)||missingScopes.length||/insufficient scope|missing (?:required )?scope|required scope/.test(messages)){code='INSUFFICIENT_SCOPE';evidence=missingScopes.length?'verified-grants':'provider-scope-error';}
  else if(/invalid_token/i.test(challenge)||/invalid (?:access )?token|token (?:has )?expired/.test(messages)||httpStatus===401){code=/expired/.test(messages)?'TOKEN_EXPIRED':'REAUTH_REQUIRED';evidence=/invalid_token/i.test(challenge)?'www-authenticate':httpStatus===401?'http-401':'provider-auth-error';}
  else if(/account mismatch|invalid account identifier|account (?:id|identifier) (?:is )?invalid|account.*does not match/.test(messages)){code='WRONG_ACCOUNT';evidence='provider-account-error';}
+ else if(context==='r2'&&httpStatus===403&&providerCodes.some(code=>Number(code)===10042)){code='R2_CONFIRMED_INACTIVE';evidence='r2-not-entitled';}
  else if(/\br2\b.*\bnot (?:enabled|activated)\b|\br2\b.*\bsubscription (?:is )?(?:inactive|disabled)\b/.test(messages)){code='R2_CONFIRMED_INACTIVE';evidence='explicit-r2-unavailable';}
  else if(httpStatus===429||httpStatus===408||httpStatus>=500){code='TRANSIENT_API_FAILURE';evidence='http-transient';}
  else if(context==='worker'&&httpStatus===403){code='WORKER_PERMISSION_DENIED';}
@@ -33,6 +34,7 @@ async function errorBody(response){
 /** Sole OAuth owner. Tokens/PKCE stay in trusted Chrome storage, never API results. */
 export function createCloudflareOAuth({chrome,fetch=globalThis.fetch,clock=Date.now,onConnected=async()=>{},onStatus=()=>{}}={}){
  const key='click2cloudOAuth',attemptKey='click2cloudOAuthAttempt',fenceKey='click2cloudOAuthEpoch';let refreshing,connecting=false,generation=0,mutations=Promise.resolve();
+ const callbacks=new Map();
  const registeredScopes=CLOUDFLARE_SCOPES;
  const registeredRedirect='https://ajppphdiamdobknpamcheohmdbdbeoal.chromiumapp.org/cloudflare';
  const read=async()=>(await chrome.storage.local.get(key))[key],attempt=async()=>(await chrome.storage.session.get(attemptKey))[attemptKey],fence=async()=>(await chrome.storage.session.get(fenceKey))[fenceKey];
@@ -53,7 +55,16 @@ export function createCloudflareOAuth({chrome,fetch=globalThis.fetch,clock=Date.
    await critical(async()=>{const current=await read();if(current?.sessionId!==initial.sessionId||await fence()!==initialFence)throw failure('AUTH_SESSION_CHANGED');await store({...current,accounts,identityPending:false,diagnostic:null});if(initial.identityPending)await chrome.storage.session.set({[attemptKey]:{phase:'connected'}});});return accounts;
   }catch(e){const code=e.code??'TRANSIENT_API_FAILURE';await critical(async()=>{const current=await read();if(current?.sessionId===initial.sessionId&&await fence()===initialFence)await store({...current,identityPending:true,diagnostic:{code,...(e.diagnostic?{httpStatus:e.diagnostic.httpStatus,providerCodes:e.diagnostic.providerCodes,evidence:e.diagnostic.evidence}:{})}});});throw failure(code,e.diagnostic);}
  }
- async function completeCallback(callback,{fromEvent=false}={}){
+ // Chrome can deliver the same PKCE redirect through navigation and the
+ // interactive sign-in result. Both callers need the verified outcome.
+ async function completeCallback(callback,options){
+  const active=callbacks.get(callback);
+  if(active)return active;
+  const task=consumeCallback(callback,options).finally(()=>callbacks.delete(callback));
+  callbacks.set(callback,task);
+  return task;
+ }
+ async function consumeCallback(callback,{fromEvent=false}={}){
   let claimed;
   await critical(async()=>{const a=await attempt();if(!a||a.phase!=='authorizing')return;let result;try{result=new URL(callback);}catch{if(fromEvent)return;throw failure('OAUTH_CALLBACK_REJECTED');}const expected=new URL(a.redirect);
    if(result.origin!==expected.origin||result.pathname!==expected.pathname||result.searchParams.get('state')!==a.state||a.expires<clock()){if(fromEvent)return;throw failure('OAUTH_CALLBACK_REJECTED');}

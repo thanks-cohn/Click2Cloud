@@ -9,6 +9,32 @@
   "generatedBy": "Codex source audit; no private runtime data",
   "generatedAt": "2026-11-07T20:06:30.059876+00:00",
   "sourceRevisionPolicy": "Exact source hashes; documentation-only commits do not invalidate unchanged source. Runtime certification remains separate.",
+  "redown03326Candidate": {
+    "foundation": "f276e1996c3c66a13d9b89fd1543e7381289131e",
+    "evidence": "docs/evidence/redown-03326/AUDIT.md",
+    "observations": [
+      {
+        "id": "C04",
+        "owners": [
+          "src/chrome/registrar.mjs#cloudflareRouteAcknowledged",
+          "extension/background.mjs#beforeClick",
+          "src/core/engine.mjs#save"
+        ],
+        "when": "Current persisted partial registration with failures limited to independent Basic roots and a current exact Cloudflare row plus ancestor ACKs",
+        "effect": "Eligible exact route may enter existing dispatch. Global ACK stays partial and current authority and route identity constrain publication.",
+        "runtimeEvidence": "FIXTURE"
+      },
+      {
+        "id": "C05",
+        "owners": [
+          "right2cloud-module/src/source-fetch.mjs#sourceFetch"
+        ],
+        "when": "An origin returns HTTP 206",
+        "effect": "Require identity encoding, a complete byte range and consistent length before publication.",
+        "runtimeEvidence": "FIXTURE"
+      }
+    ]
+  },
   "bootstrapPriorToAudit": {
     "schemaVersion": "1.0.0",
     "project": "Click2Cloud",
@@ -9204,7 +9230,7 @@
       "extension/app.css": "be271732c1035fafe83a666998184755df353ea89dc2e67b8dc1813c02be1e59",
       "extension/app.html": "ee17a11bc4e45da7687309d82d1efbd07c8cd3051dff4d6814b6c3eb070edf7a",
       "extension/app.mjs": "86ae06e04776429d3a837f894ba5b161e7e7023fb8277524b3c2d6afbd6332b3",
-      "extension/background.mjs": "66d7f198afa0325a0d62cc4cff2f3ef20a4919296436d80b7f3a57417b8446f1",
+      "extension/background.mjs": "e54ea78261a6c3f2decf52027e554226fe8197136361d2e6fb955d0c462f1a50",
       "extension/basic-diagnostics-export.mjs": "6fed1977d469fac859d47b8437015d9c54da3be473f089ad363b18ba63f6e2fe",
       "extension/basic-history-preview.mjs": "f1e096e9322c421ef7fc3f5f07fab3536617422441ce7eecea1fa55a589c061e",
       "extension/basic-provider-cards.mjs": "20d5248fed062072d5d52af16a41b5dca0027c59e4ea4e937883601b1828ce18",
@@ -9272,7 +9298,7 @@
       "right2cloud-module/src/index.mjs": "ee762ad1323b06ad0a91ed766804381578a7c3d254afe75d3a1c72e9e7fc6e82",
       "right2cloud-module/src/provenance.mjs": "ad605964b193fdb5ceb18938200a8a500ab7d54628302151b6e64063d1bf5500",
       "right2cloud-module/src/public-address.mjs": "927b75ba63d0e555eeee045ac2ecb46e104e4a31ee8a47bab97fe620b5d34e51",
-      "right2cloud-module/src/source-fetch.mjs": "184a954c82c70a07fa7e082b72ea05a37b97489efe2d4ecdb9b6e242208c6330",
+      "right2cloud-module/src/source-fetch.mjs": "c3ac3aaee7d538982b83b7fb97a5a56ffd3e84a13d7ae2dc57f22a86f6906520",
       "right2cloud-module/src/verification.mjs": "14d70fa60497b44869d218e0b7eb5c5c7d6a0fcee4f62dcb5fe9e7ee1cf62f7e",
       "src/aesthetic/host.mjs": "62cf6b0b5173548de5953e43c833bd45928e1e32a548d4755c5da6acb23263ce",
       "src/aesthetic/packages.mjs": "451d099ab9ae77ecd733ee277c3cbb15d05068cd4d1fe3c2936c6d887dda8893",
@@ -9287,7 +9313,7 @@
       "src/api/service.mjs": "e8898b8b1ca8ad4947c2efb370a301d1fa16b4a9501e7d4658faf8084e101f53",
       "src/api/shortcuts.mjs": "e294d5fabcd88fbd8090506cf5617de0d9bd6685d4566619feb1c54ef34f7db7",
       "src/api/whole-cloud.mjs": "9e74238b00704b2e7978c3af7786752ce29729015d706230e930701ab472c5d7",
-      "src/auth/cloudflare-oauth.mjs": "92e44670b1a591c5ebe75e61476fb3a53badd1555260f7db1b6bee3521ef85f8",
+      "src/auth/cloudflare-oauth.mjs": "31cd76099e8fcc55b86441b191c4e65bd9347640161ca426f79261411167f675",
       "src/basic/config.js": "11e72ea53d8f266ad7450eb299aec69e14d32366545dad5a050c0c8fab251640",
       "src/basic/host.mjs": "cdb7996da26f6d6033c0aa7f770b2e5cbb5497f7d2772a6844cb11d6cc7bbb0f",
       "src/basic/lib/api.js": "531eb490ff0324840ead26841dea638a540ed50866b9aab1c8f7e1a8651d8057",
@@ -9324,7 +9350,7 @@
       "src/chrome/python-lab/spool.mjs": "093687d8ca1f1cd2a52c5afc98ee818ed886db9b3f7f6d45cd15d1fe18629516",
       "src/chrome/python-lab/vendor/sha256.mjs": "d1cc9098f317cf4c5c1652090f680cd4303a9854e345845199ccdae64269c79e",
       "src/chrome/receipt-delivery.mjs": "01805e2eba62c34930c92fef123940d2e57ac6954ac8be51f9a73c3086539e57",
-      "src/chrome/registrar.mjs": "5439ead09e28f0f90774eddc00400eb16feb8a1741d59dae017a5dfc37885317",
+      "src/chrome/registrar.mjs": "909166f2d100afeb3677b1fc843a268b81619e9249fc756f23dbddc9ab222055",
       "src/chrome/save-notice.mjs": "1c20f090f7950e57be73afd0e8cc8c5dd1d7af6bc09b1f6241ed249064dfa2a9",
       "src/chrome/screenshot-menu.mjs": "a0a7a5b749721def90387ddc52ef6cbd3f2e30fa9cf41a98cc6eb4048026ee21",
       "src/chrome/transfer-outcome.mjs": "49ac3e8f7669e1b9c3ed78f8aa13c23cafbfdd8722c0a9d3c2b13bce7d3c02ac",
@@ -9351,7 +9377,7 @@
       "src/core/action-resolver.mjs": "c4b4710bec835196ddfb4c7079cf682b775a01b83e8dc1b19d47a4a6ce2acbfa",
       "src/core/boundary-observation.mjs": "9d064e09b515f687c3d8bddeea1e919b7b17973c324516859e8ec495df075c0d",
       "src/core/composite-menu.mjs": "d7ef5963f9fd4474ae7c03c3f3c5a4b9b7e393bcaf6a2b44d3f7a54e80bfb3e0",
-      "src/core/engine.mjs": "bd3c0cbe747ed6bb46a86e6826693bdd6dc8299dd835096f54935de7e73e1c4a",
+      "src/core/engine.mjs": "5bdf1db46ceedab5df51482c6ca95540e98cd976c76c12d668b9c50603c6c53a",
       "src/core/menu-compiler.mjs": "a20da101804200abaa25577c5113770e57aa7359d4618ed4170b2a2015a876b2",
       "src/core/menu-identity.mjs": "9a5450a7d2e18d638569ba97119a5a0038d44fa26aae35916ebc76583df44700",
       "src/core/menu-provenance.mjs": "1b0044640d068729d5d260ac3be558dcedae5c5e4322c0039726ead80eb3c987",

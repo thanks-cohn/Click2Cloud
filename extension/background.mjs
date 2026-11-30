@@ -362,6 +362,11 @@ const registrar=createChromeRegistrar({chrome,epoch:workerEpoch,readRegistration
       if(state.product.providerVisibility[delivered.providerAction]!==true)throw Object.assign(Error(),{code:'STALE_GENERATION'});
       if(native.desired.generation===state.generation.desired)return;
     }
+    if(!revoking&&registrar.cloudflareRouteAcknowledged(itemId,native.desired?.generation)){
+      const state=await readCurrent(),active=registrar.inspect().desired;
+      if(active===native.desired&&state.generation.desired===active.generation&&engine.matchesCurrent(active,state)&&
+        registrar.cloudflareRouteAcknowledged(itemId,active.generation))return;
+    }
     const retained=native.lastAcknowledged?null:await readNativeRegistration();
     const previous=native.lastAcknowledged??(retained?.state==='acknowledged'?retained.desired:null);
     const priorBasic=retained?.desired?.rows.find(r=>r.id===itemId&&basicMenuProvider(r.providerAction));

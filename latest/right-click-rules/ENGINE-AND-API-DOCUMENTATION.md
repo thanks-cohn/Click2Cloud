@@ -1222,3 +1222,18 @@ initialization failure experiments still fail before scenario dispatch. Case
 65 still exercises an interrupted setup probe during a save, and Case 83
 still exercises the endpoint replacement and capability retry. User publication
 uses its existing operation status and receipt reconciliation.
+
+## REDOWN 0.3.32.6 candidate peer registration and source completeness
+
+`createChromeRegistrar.cloudflareRouteAcknowledged` accepts the current Cloudflare
+save row only when every ancestor has a current ACK and the persisted partial
+generation failed exclusively on independent Basic provider roots. The global
+`inspectNativeACK` observation stays partial. The background rechecks CURRENT,
+then `createEngine.save` validates the exact route, configuration, context and
+OAuth session again before publication. Stale items, failed ancestors, revoked
+authority and unsaved partial ACKs remain fenced. The existing Basic path keeps
+its own account authorization.
+
+The existing Right2Cloud `sourceFetch` accepts HTTP 206 only when the identity
+range covers the complete object and the available Content-Length agrees.
+Rejected partial replies stop at headers before an object writer can run.
