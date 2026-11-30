@@ -17,3 +17,7 @@ The assignment branch began at `f31b4a2`. Its only differences from the protecte
 ## Planned deltas
 
 C01–C07 are the machine-readable pre-change preservation entries. Source changes must remain in the existing owners and use the existing API, provider permissions, session/identity and durable state. Each subsequent commit records its change and qualification. The source replay, package and fixtures remain distinct from physical Windows Chrome and live provider authority.
+
+## Cold save during the candidate's readiness transition
+
+The packaged `6f1c926` run passed untouched and absent Welcome. In the cold-save control, setup published the default and the customer callback arrived while deployment was held. Exactly one probe verified. The same admitted save then reported `AUTHORIZATION_REVOKED` before publication despite the same account and target. The final initialization menu reconcile can overlap reauthorization after `ensureSaveReady`. An in-flight registration is correctly unusable as an ACK, but a matching pending apply can be awaited before revalidating. C04 adds one bounded join of the existing engine apply task for the identical compiled intent and action. Failed, changed or unacknowledged routes still stop.

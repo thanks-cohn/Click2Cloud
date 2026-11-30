@@ -9384,7 +9384,7 @@
       "src/core/action-resolver.mjs": "c4b4710bec835196ddfb4c7079cf682b775a01b83e8dc1b19d47a4a6ce2acbfa",
       "src/core/boundary-observation.mjs": "9d064e09b515f687c3d8bddeea1e919b7b17973c324516859e8ec495df075c0d",
       "src/core/composite-menu.mjs": "d7ef5963f9fd4474ae7c03c3f3c5a4b9b7e393bcaf6a2b44d3f7a54e80bfb3e0",
-      "src/core/engine.mjs": "5bdf1db46ceedab5df51482c6ca95540e98cd976c76c12d668b9c50603c6c53a",
+      "src/core/engine.mjs": "d5db4791c41ca43f3b9c9176809ef42cbd61a2bf46c8378b2302aba0978447a7",
       "src/core/menu-compiler.mjs": "a20da101804200abaa25577c5113770e57aa7359d4618ed4170b2a2015a876b2",
       "src/core/menu-identity.mjs": "9a5450a7d2e18d638569ba97119a5a0038d44fa26aae35916ebc76583df44700",
       "src/core/menu-provenance.mjs": "1b0044640d068729d5d260ac3be558dcedae5c5e4322c0039726ead80eb3c987",

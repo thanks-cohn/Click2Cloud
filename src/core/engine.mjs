@@ -12,7 +12,7 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
   if(typeof current?.read!=='function'||typeof registrar?.apply!=='function'||typeof getAuthorization!=='function') throw TypeError('Trusted current state, native registrar and authorization owner required');
   if(!Number.isSafeInteger(maxSnapshots)||maxSnapshots<1||maxSnapshots>256)throw TypeError('Invalid menu retention budget');
   const sink=typeof diagnostics==='function'?diagnostics:diagnostics?.emit;
-  const menus=new Map(),compiledIntent=new WeakMap();
+  const menus=new Map(),compiledIntent=new WeakMap(),applying=new Map();
   const menuIntent=state=>JSON.stringify({configs:state.configs,...Object.fromEntries(['show','defaultTarget','providerVisibility','placement','menuCustomized'].map(k=>[k,state.product?.[k]]))});
   let evictedGenerations=0;
   const trustedExplorerSources=new WeakSet();
@@ -28,7 +28,12 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
       generation:generation??state.generation.desired+1,sink,operationId:operationIdentity()});
     compiledIntent.set(spec,menuIntent({configs:configs??state.configs,product:product??state.product}));return spec;
   }
-  async function apply(spec) {
+  function apply(spec) {
+    const task=applyNative(spec).finally(()=>{if(applying.get(spec)===task)applying.delete(spec);});
+    applying.set(spec,task);
+    return task;
+  }
+  async function applyNative(spec) {
     if(spec.coverage?.rowsComplete===false)return {state:'blocked',code:'MENU_BUDGET_EXCEEDED'};
     const state=await current.read();
     if(compiledIntent.has(spec)&&compiledIntent.get(spec)!==menuIntent(state))return {state:'blocked',code:'STALE_CONFIGURATION'};
@@ -114,7 +119,24 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
         observe(saveSink,'capture.acquire','skipped','TRUE_REMOTE_ONLY',scope);
         if(typeof selectedRemote!=='function')return finish({state:'blocked',code:'REMOTE_TRANSPORT_REQUIRED',operationId});
         const authorize=async()=>{
-          const latest=await authorizeTarget(resolved.action.target),saved=await current.read(),native=registrar.inspect();
+          let latest=await authorizeTarget(resolved.action.target);
+          let saved=await current.read(),native=registrar.inspect();
+          if(latest?.sessionId!==auth.sessionId)return false;
+          // Preparation can finish while the initialization reconcile is
+          // applying the identical route. Wait once for its durable ACK.
+          if(native.pending||saved.generation.applied!==saved.generation.desired){
+            const intent=menuIntent(saved);
+            const replacement=[...applying].find(([pending])=>pending.generation>=saved.generation.desired&&
+              compiledIntent.get(pending)===intent&&pending.rows.some(row=>row.id===itemId&&row.actionId===resolved.action.actionId));
+            if(replacement){
+              let timer;
+              try{await Promise.race([replacement[1],new Promise(resolve=>{timer=setTimeout(resolve,5000);})]);}
+              catch{return false;}
+              finally{clearTimeout(timer);}
+              latest=await authorizeTarget(resolved.action.target);
+              saved=await current.read();native=registrar.inspect();
+            }
+          }
           const active=native.desired,activeGeneration=active?.generation;
           const ack=scopedAck(active,saved)||
             activeGeneration===native.acknowledgedGeneration&&saved.generation.applied===activeGeneration;

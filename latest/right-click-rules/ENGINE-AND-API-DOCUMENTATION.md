@@ -1257,3 +1257,9 @@ account and destination. Uncertain bucket or probe writes are inspected before
 continuing. For an approved virgin setup, a confirmed missing Workers.dev
 subdomain and create-capable authorization may initialize the account subdomain
 under the existing deployment owner. Existing subdomains are reused.
+
+If a save already admitted on that route finishes preparation during a
+replacement apply, the engine waits up to five seconds for the existing apply
+only when its compiled intent and exact action still match. It then rereads
+CURRENT, native ACK and OAuth before publication. There is no synthetic ACK or
+retry of the publication.
