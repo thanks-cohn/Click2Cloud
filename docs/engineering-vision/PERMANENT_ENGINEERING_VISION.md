@@ -22,6 +22,22 @@ The customer's responsibility is to choose what to save and where to save it. Re
 
 GUI, native context menus, shortcuts, screenshots, Queue, Laboratory and future integrations are interfaces to shared production capabilities. Use one authoritative application-operation contract, exact logical operation identity, destination and outcome, with provider-specific adapters and scoped authorization. Human and agent paths should share the applicable admission, recovery, verification and cancellation behavior. Repair once; benefit every applicable interface. Presentation must not independently determine success.
 
+### Architecture — API reuse before API creation
+
+**Maximum programmatic accessibility with minimum architectural duplication.** API Everything, Where Sensible means making existing production capabilities accessible, not proliferating interfaces or creating a new execution layer for each feature. Prefer established platform/provider APIs and the existing first-party contracts wherever they meet the requirement. Keep provider-specific differences behind thin adapters; do not reproduce provider functionality unnecessarily.
+
+Before implementing or exposing a capability, an agent must:
+
+1. Discover existing callable methods, schemas, registries, domain services, provider APIs and relevant tests.
+2. Identify the authoritative owner of the operation, its state, readiness, recovery and verified outcome.
+3. Reuse or extend that owner's existing contract wherever sensible. GUI, native input, shortcuts, Laboratory, CLI and future agent interfaces must converge on the same applicable production behavior.
+4. Introduce a new interface only for a genuinely distinct capability or necessary transport boundary; explain why existing contracts cannot reasonably serve it. Keep adapters thin and avoid chains of reactive mini-APIs, duplicate validation/dispatch logic, competing state machines and parallel success authorities.
+5. Demonstrate through source inspection and appropriate regression evidence that the change does not create a competing implementation or state owner. Update the existing versioned registry, schemas, documentation and capability discovery when the callable contract changes.
+
+Different interfaces and specialized modules are legitimate when they have distinct responsibilities. Do not confuse a large centralized file with conceptual unity: clear modular ownership behind one canonical contract is preferable to a monolith. Do not create an API merely to increase method count, nor force unrelated operations through an unsuitable abstraction.
+
+Maintain an inspectable operation-to-owner map as the system evolves. A cold-start agent should be able to locate the actual production owner and determine which entry points reuse it without reconstructing prior conversations. Before V1 qualification, a read-only API ownership and duplication audit should identify overlapping implementations, unnecessary wrapper chains, bypass paths and missing programmatic access; record evidence and propose the smallest justified repairs. This is a standing architecture principle and proposed qualification check, not authorization to refactor or interrupt the active roadmap. Preserve demonstrated working behavior and defer changes outside approved scope.
+
 ## 4. Persistence is fundamental
 
 Preserve accepted intent, exact authorized destination, progress, recoverable sources and outcomes across interruptions wherever technically possible. Treat the existing IndexedDB source persistence, durable upload journal and background scheduler as critical production infrastructure. Repair and qualify them in place before inventing replacements. Maintain bounded source retention, durable recovery records and safe cleanup. Verify actual execution after Shelf closure, worker eviction and browser restart. Do not claim execution while Chrome is completely closed, or promise safe Shelf closure before independent ownership is proven. If a phase genuinely depends on the Shelf, say so before that phase.
