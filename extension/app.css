@@ -151,26 +151,28 @@ dialog:has([data-gallery]) #download-stream{flex:none;align-self:flex-start}
 .app-header{
  --header-gap:clamp(5px,1vw,12px);
  --header-padding:clamp(6px,2vw,18px);
- --header-height:56px;
+ --header-height:80px;
  --theme-size:36px;
- position:relative;z-index:5;display:grid;grid-template-columns:auto minmax(0,1fr) auto;
- align-items:center;flex:none;gap:var(--header-gap);min-height:var(--header-height);padding:5px var(--header-padding);
+ position:relative;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto;
+ align-items:center;flex:none;gap:2px var(--header-gap);padding:4px var(--header-padding);
  border-bottom:1px solid var(--line);background:var(--panel);
 }
 .brand-lockup img{display:block}
 .app-header nav,.header-controls{display:flex;min-inline-size:0;align-items:center;gap:clamp(2px,1vw,6px)}
 .app-header :is(nav>button,#header-more,#theme){min-block-size:36px;padding:5px clamp(5px,1.2vw,10px);border:0}
-.app-header nav>button{flex:none;min-inline-size:34px;white-space:nowrap}
+.app-header nav{grid-column:1/-1;min-block-size:32px;overflow:clip}
+.app-header nav>button{flex:none;min-inline-size:34px;min-block-size:32px;white-space:nowrap}
+.app-header nav>button:focus-visible{outline-offset:-2px}
 .app-header #theme{display:grid;place-items:center;inline-size:var(--theme-size);block-size:var(--theme-size);padding:0;font-size:20px}
 :root:not([data-theme=light]) .theme-moon,:root[data-theme=light] .theme-sun{display:none}
 @media(max-width:460px){
  .app-header nav,.header-controls{gap:3px}
- .app-header nav>button{padding-inline:4px;font-size:clamp(11px,3.4vw,13px)}
+ .app-header nav>button{padding-inline:5px}
  .app-header :is(nav>button,#header-more,#theme):focus-visible{outline-offset:-2px}
 }
 @media(max-width:320px){
  .app-header{--header-gap:3px;--header-padding:5px}
- .app-header nav>button{padding-inline:2px}
+ .app-header nav>button{padding-inline:4px}
 }
 .header-more{flex:none}
 #header-more{min-inline-size:36px;font-size:18px;line-height:1}

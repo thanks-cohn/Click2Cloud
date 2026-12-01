@@ -1,23 +1,22 @@
 export const navigationDefaults = Object.freeze({
-  explorer:'main', remotes:'main', queue:'main', history:'more', screenshot:'more', settings:'more'
+  explorer:'main', remotes:'main', queue:'main', screenshot:'main', history:'main', settings:'more'
 });
+const legacyDefaults={explorer:'main',remotes:'main',queue:'main',history:'more',screenshot:'more',settings:'more'};
+const legacyOrder=Object.keys(legacyDefaults);
 const preference = 'shelfNavigationPlacementV1';
-export const maxMainTabs = 4;
 const knownTabs = Object.keys(navigationDefaults);
 const mainTabs = value => value.order.filter(id => value[id] === 'main');
 export function normalizeNavigation(value) {
-  const previous = Object.keys(value ?? {}).filter(id => Object.hasOwn(navigationDefaults,id));
-  // Legacy settings projected the built-in order. For overfull records keep
-  // their recoverable order. An explicit array survives storage key sorting.
-  const savedOrder = Array.isArray(value?.order) ? value.order.filter(id => knownTabs.includes(id)) :
-    previous.filter(id => value[id] === 'main').length > maxMainTabs ? previous : knownTabs;
+  if(!value || legacyOrder.every(id=>value[id]===legacyDefaults[id])&&
+     (!Array.isArray(value.order)||value.order.length===legacyOrder.length&&value.order.every((id,index)=>id===legacyOrder[index])))
+    return {...navigationDefaults};
+  const previous = Object.keys(value).filter(id => Object.hasOwn(navigationDefaults,id));
+  const savedOrder = Array.isArray(value.order) ? value.order.filter(id => knownTabs.includes(id)) : previous;
   const order = [...new Set([...savedOrder,...knownTabs])];
-  let count = 0;
   return Object.fromEntries(order.map(id => {
-    const placement = value?.[id];
-    const next = ['main','more'].includes(placement) || placement === 'gone' && id !== 'settings'
-      ? placement : navigationDefaults[id];
-    return [id, next === 'main' && ++count > maxMainTabs ? 'more' : next];
+    const placement = value[id];
+    return [id,['main','more'].includes(placement) || placement==='gone'&&id!=='settings'
+      ? placement : navigationDefaults[id]];
   }));
 }
 function normalizePreference(value) {
@@ -29,40 +28,55 @@ export function installNavigation({header, menu, more, open, storage = chrome.st
   const buttons = new Map([...header.querySelectorAll('[data-view]'),...menu.querySelectorAll('[data-view]')].filter(button =>
     Object.hasOwn(navigationDefaults,button.dataset.view)).map(button=>[button.dataset.view,button]));
   let placements = normalizePreference(), editor, writes = Promise.resolve();
+  let measuredWidth=-1;
+  function putInOrder(parent,items) {
+    items.forEach((button,index)=>{
+      const existing=parent.children[index];
+      if(existing!==button)parent.insertBefore(button,existing??null);
+    });
+  }
   function fit() {
     const focused = header.contains(document.activeElement) || menu.contains(document.activeElement)
       ? document.activeElement : null;
     const main = mainTabs(placements).map(id => buttons.get(id));
     for (const [id,button] of buttons) button.hidden = placements[id] === 'gone';
-    header.replaceChildren(...main);
-    const edge = Math.min(header.getBoundingClientRect().right,more.getBoundingClientRect().left-3);
-    const last = main.findIndex(button => button.getBoundingClientRect().right > edge + 0.5);
-    const visible = new Set(last < 0 ? main : main.slice(0,last));
-    const overflow = [];
-    for (const id of placements.order) {
-      const button = buttons.get(id);
-      if (visible.has(button)) button.removeAttribute('role');
-      else {
+    putInOrder(header,main);
+    const edge=header.getBoundingClientRect().right-parseFloat(getComputedStyle(header).paddingRight);
+    const last=main.findIndex(button=>button.getBoundingClientRect().right>edge+.5);
+    const visible=new Set(last<0?main:main.slice(0,last));
+    const overflow=[];
+    for(const id of placements.order){
+      const button=buttons.get(id);
+      if(visible.has(button))button.removeAttribute('role');
+      else{
         button.setAttribute('role','menuitem');
         overflow.push(button);
       }
     }
-    menu.prepend(...overflow);
-    if (focused) (focused.hidden || menu.hidden && menu.contains(focused) ? more : focused).focus({preventScroll:true});
+    putInOrder(menu,overflow);
+    measuredWidth=header.clientWidth;
+    if(focused){
+      const target=focused.hidden||menu.hidden&&menu.contains(focused)?more:focused;
+      if(document.activeElement!==target)target.focus({preventScroll:true});
+    }
   }
   function paint(value) {
     placements = normalizePreference(value);
     fit();
     editor?.(placements);
   }
+  let frame;
+  function queueFit() {
+    if(frame===undefined)frame=requestAnimationFrame(()=>{frame=undefined;fit();});
+  }
   fit();
-  new ResizeObserver(fit).observe(header);
-  window.addEventListener('resize',fit);
+  new ResizeObserver(()=>{if(header.clientWidth!==measuredWidth)queueFit();}).observe(header);
+  window.addEventListener('resize',queueFit);
   // Theme and font changes can resize tabs while the grid track stays fixed.
-  new MutationObserver(fit).observe(document.documentElement,{
+  new MutationObserver(queueFit).observe(document.documentElement,{
     attributeFilter:['data-aesthetic','data-nostalgia-style','data-theme','style']
   });
-  document.fonts?.addEventListener('loadingdone',fit);
+  document.fonts?.addEventListener('loadingdone',queueFit);
   for (const [id,button] of buttons) button.onclick = () => open(id);
   const locked = work => globalThis.navigator?.locks ? navigator.locks.request(preference,work) : work();
   const needsRepair = saved => saved && (JSON.stringify(saved.order) !== JSON.stringify(placements.order) ||
@@ -114,15 +128,14 @@ export function installNavigation({header, menu, more, open, storage = chrome.st
         select.id = 'placement-'+id;
         label.htmlFor = select.id;
         label.textContent = name;
-        const main = new Option('Main tab','main');
-        select.add(main);
+        select.add(new Option('Main tab','main'));
         select.add(new Option('More menu','more'));
         if (id !== 'settings') select.add(new Option('Gone','gone'));
         select.onchange = () => {
           const place = select.value;
           save(value => {
             if (place !== 'main') return {...value,[id]:place};
-            if (value[id] === 'main' || mainTabs(value).length >= maxMainTabs) return value;
+            if (value[id] === 'main') return value;
             return {...value,[id]:place,order:[...value.order.filter(key=>key!==id),id]};
           });
         };
@@ -141,16 +154,15 @@ export function installNavigation({header, menu, more, open, storage = chrome.st
         const earlier=move(-1,'↑','Move earlier'),later=move(1,'↓','Move later');
         controls.append(select,earlier,later);
         row.append(label,controls);
-        fields.set(id,{select,main,earlier,later});
+        fields.set(id,{select,earlier,later});
         list.append(row);
       }
       editor = value => {
         if (!section.isConnected) return;
         const group = mainTabs(value);
-        for (const [id,{select,main,earlier,later}] of fields) {
+        for (const [id,{select,earlier,later}] of fields) {
           const index = group.indexOf(id);
           select.value = value[id];
-          main.disabled = index < 0 && group.length >= maxMainTabs;
           earlier.hidden = later.hidden = index < 0;
           earlier.disabled = index <= 0;
           later.disabled = index === group.length-1;

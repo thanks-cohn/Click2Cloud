@@ -19,7 +19,7 @@ const basic=id=>({id,provider:'google',state:'SAVED',confirmed:true,objectId:'re
 
 test('navigation repairs Settings and ignores the Downloads entry',()=>{
   assert.deepEqual(normalizeNavigation({settings:'gone',explorer:'gone',queue:'more',downloads:'main'}),{
-    settings:'more',explorer:'gone',queue:'more',history:'more',screenshot:'more',remotes:'main'
+    settings:'more',explorer:'gone',queue:'more',history:'main',screenshot:'main',remotes:'main'
   });
 });
 

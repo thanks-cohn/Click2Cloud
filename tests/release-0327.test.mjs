@@ -29,14 +29,19 @@ function memoryStorage(data={}) {
   }};
 }
 
-test('Old placement objects keep their order, send excess main tabs to More and keep Settings reachable',()=>{
+test('Old placement objects keep their order and all registered Main placements',()=>{
   assert.deepEqual(normalizeNavigation(),navigationDefaults);
   const value = normalizeNavigation({history:'main',settings:'main',queue:'main',explorer:'main',remotes:'main',screenshot:'main'});
   const order = Object.keys(value);
   assert.deepEqual(order,['history','settings','queue','explorer','remotes','screenshot']);
-  assert.deepEqual(Object.values(value),['main','main','main','main','more','more']);
+  assert.deepEqual(Object.values(value),Array(6).fill('main'));
   const serialized = Object.fromEntries(Object.entries({...value,order}).sort());
   assert.deepEqual(Object.keys(normalizeNavigation(serialized)),order);
+  const prior={explorer:'main',remotes:'main',queue:'main',history:'more',screenshot:'more',settings:'more'};
+  assert.deepEqual(normalizeNavigation({...prior,order:Object.keys(prior)}),navigationDefaults);
+  const custom=normalizeNavigation({...prior,history:'gone'});
+  assert.equal(custom.history,'gone');
+  assert.equal(custom.screenshot,'more');
   assert.equal(normalizeNavigation({settings:'gone',screenshot:'gone'}).settings,'more');
   assert.equal(normalizeNavigation({settings:'gone',screenshot:'gone'}).screenshot,'gone');
 });
