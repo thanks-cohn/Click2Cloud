@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {mkdir,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
+import {cp,mkdir,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {createServer} from 'node:https';
 import {join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -15,6 +15,7 @@ import {AUTH_SCOPES} from '../src/basic/lib/auth.js';
 import {CLOUDFLARE_SCOPES} from '../src/auth/cloudflare-oauth.mjs';
 
 const extension=resolve(process.env.C2C_RIGHT_CLICK_PACKAGE_ROOT??'dist/click2cloud');
+const upgradeRoot=process.env.C2C_RIGHT_CLICK_UPGRADE_ROOT&&resolve(process.env.C2C_RIGHT_CLICK_UPGRADE_ROOT);
 const {BUILD_INFO}=await import(pathToFileURL(join(extension,'src/build-info.mjs')));
 const nativeInput=process.env.REDOWN_NATIVE_INPUT==='1';
 const repeatNative=nativeInput&&process.env.REDOWN_REPEAT_NATIVE==='1';
@@ -24,6 +25,7 @@ const virgin=modes[0]==='virgin';
 const basicFirst=(process.env.REDOWN_BASIC_FIRST??'').split(',').filter(Boolean);
 const basicNames={google:'Google Drive',onedrive:'OneDrive',dropbox:'Dropbox'};
 const otherBuckets=virgin&&process.env.REDOWN_R2_INVENTORY==='populated';
+const baselineBlock=otherBuckets&&process.env.REDOWN_EXPECT_BASELINE_BLOCK==='1';
 const existingRedown=virgin&&['private','public'].includes(process.env.REDOWN_R2_INVENTORY);
 const publicRedown=virgin&&process.env.REDOWN_R2_INVENTORY==='public';
 const imageFirst=virgin&&process.env.REDOWN_FIRST_IMAGE==='1';
@@ -221,13 +223,15 @@ try{
    bucketExists:!virgin||existingRedown,bucketCreates:0,held:true,hold:new Promise(resolve=>{release=resolve;})};
   let registration;
   try{
+   const installedPath=upgradeRoot?join(directory,'installed-'+mode):extension;
+   if(upgradeRoot)await cp(extension,installedPath,{recursive:true});
    const executablePath=process.env.C2C_CHROME_EXECUTABLE??(process.env.REDOWN_PLAYWRIGHT_CHROMIUM==='1'?chromium.executablePath():process.platform==='win32'?
      join(process.env.ProgramFiles??'C:\\Program Files','Google','Chrome','Application','chrome.exe'):'/usr/bin/chromium');
    const launch=()=>chromium.launchPersistentContext(join(directory,'profile-'+mode),{
     headless:!nativeInput,executablePath,ignoreDefaultArgs:['--disable-extensions'],
     viewport:nativeInput?null:{width:900,height:650},args:['--no-sandbox','--no-proxy-server','--ignore-certificate-errors',
      '--enable-unsafe-extension-debugging','--window-size=1220,900','--window-position=0,0',
-     '--disable-extensions-except='+extension,'--load-extension='+extension,
+     '--disable-extensions-except='+installedPath,'--load-extension='+installedPath,
      '--host-resolver-rules='+['api.cloudflare.com','dash.cloudflare.com','*.right-click-fixture.workers.dev',sourceHost,...basicHosts]
       .map(host=>'MAP '+host+' 127.0.0.1:'+port).join(', ')+', MAP * ~NOTFOUND']
    });
@@ -261,6 +265,9 @@ try{
    if(virgin){
     const shelf=await context.newPage();
     await shelf.goto('chrome-extension://ajppphdiamdobknpamcheohmdbdbeoal/extension/app.html');
+    if(baselineBlock)await shelf.evaluate(()=>chrome.runtime.onMessage.addListener(message=>{
+     if(message.channel==='cloudflare-initialization-result')globalThis.fixtureInitialization=message.result;
+    }));
     const screenshotState=()=>shelf.evaluate(async()=>(await chrome.runtime.sendMessage({channel:'screenshot',method:'read'})).data);
     const basicSessions=()=>shelf.evaluate(async()=>{
      const values=await chrome.storage.local.get(null);
@@ -297,6 +304,17 @@ try{
      basicBefore=await basicSessions();
     }
     await shelf.locator('#login').click();
+    if(baselineBlock){
+     assert.equal(BUILD_INFO.extensionVersion,'0.3.32.7');
+     const observed=await waitFor(()=>shelf.evaluate(()=>globalThis.fixtureInitialization),'Base V2 setup result');
+     assert.equal(observed.code,'CHOOSE_DESTINATION');
+     assert.equal(run.oauthCallbacks,1);assert.equal(run.deployStarted,0);assert.equal(run.bucketCreates,0);
+     const state=await sw.evaluate(()=>click2cloud.current.read());
+     assert.equal(state.product.defaultTarget,null);
+     assert.equal(state.configs.simple.destinations.length,0);
+     receipt.scenarios.push({mode,status:'PASS',observedBaselineBlock:observed.code,oauthCallbacks:1,bucketCreates:0,deployments:0});
+     continue;
+    }
     if(publicRedown){
      await shelf.getByText(/bucket is public/i).first().waitFor({timeout:15000});
      assert.equal(run.deployStarted,0);assert.equal(run.bucketCreates,0);
@@ -501,9 +519,45 @@ try{
    }
    run.verifiedProof={operationId:observed.operationId,key,bytes,sha256:sha(run.content)};
    if(virgin)assert.equal(run.loginReturned,true,'Login response waited on held Worker provisioning');
+   let upgrade;
+   if(upgradeRoot){
+    assert.equal(BUILD_INFO.extensionVersion,'0.3.32.7');
+    await context.close();
+    await rm(installedPath,{recursive:true});
+    await cp(upgradeRoot,installedPath,{recursive:true});
+    context=await launch();
+    const extensions=await context.newPage();
+    await extensions.goto('chrome://extensions/');
+    const developerMode=extensions.locator('extensions-toolbar #devMode');
+    if(await developerMode.getAttribute('aria-pressed')!=='true')await developerMode.click();
+    const card=extensions.locator('extensions-item').filter({hasText:'REDOWN'});
+    await card.locator('#dev-reload-button').click();
+    await card.getByText('0.3.32.9',{exact:true}).waitFor();
+    await extensions.close();
+    const migrated=await waitFor(async()=>{
+     const current=context.serviceWorkers().at(-1);
+     return current?.evaluate(async ({accountId,operationId})=>{
+      const state=await click2cloud.current.read();
+      const {data}=await click2cloud.api.invoke({version:'3+1.1',method:'describeCapabilities',params:{}},'gui');
+      if(data.build.extensionVersion!=='0.3.32.9'||!state.product.cloudflare.defaultAccounts?.includes(accountId)||
+         state.product.cloudflare.pending.includes(accountId))return null;
+      const ready=click2cloud.registrar.inspect();
+      if(ready.pending||ready.acknowledgedGeneration!==ready.desired?.generation)return null;
+      return {state,build:data.build,result:await click2cloud.current.readRemoteResult(operationId)};
+     },{accountId,operationId:observed.operationId}).catch(()=>null);
+    },'in-place provider default migration');
+    assert.deepEqual(migrated.state.configs,configuration.configs);
+    assert.deepEqual(migrated.state.product.defaultTarget,configuration.product.defaultTarget);
+    assert.equal(migrated.result?.state,'verified');
+    assert.equal(run.deployStarted,1);assert.equal(run.bucketCreates,1);
+    assert.equal(run.publications.length,1);
+    assert.equal(run.workerPaths.filter(path=>path==='/probe').length,1);
+    upgrade={build:migrated.build,routePreserved:true,legacyRoutingDefaultPreserved:true,verifiedReceiptPreserved:true,
+     extraBucketCreates:0,extraWorkerDeployments:0,extraProbeWrites:0};
+   }
    receipt.scenarios.push({mode,status:'PASS',browser:context.browser().version(),visibleMenu,menuGeneration:route.generation,
     actualAppliedGeneration:configuration.generation.applied,...run.verifiedProof,
-    verifiedObjects:1,deployments:1,publicationRequests:1,shelfOpened:false,...(repeated?{repeated}:{}),...(cancelledLogin?{cancelledLogin}:{}),
+    verifiedObjects:1,deployments:1,publicationRequests:1,shelfOpened:false,...(repeated?{repeated}:{}),...(cancelledLogin?{cancelledLogin}:{}),...(upgrade?{upgrade}:{}),
     ...(virgin?{shelfDestroyedWithWelcomeUntouched:true,backgroundRestarted:restart,oauthCallbacks:run.oauthCallbacks,
      loginOrder:[...basicFirst,'cloudflare'],userScreenshotAssignmentRetained:basicFirst.length>0,
      bucketCreates:run.bucketCreates,sourceKind:imageFirst?'image':'link',
@@ -516,6 +570,7 @@ try{
    release();
    await context?.close();
    await registration?.catch(()=>{});
+   if(upgradeRoot)await rm(join(directory,'installed-'+mode),{recursive:true,force:true});
    for(const worker of run.workers.values())await worker.mf.dispose();
    await rm(join(directory,'profile-'+mode),{recursive:true,force:true});
   }

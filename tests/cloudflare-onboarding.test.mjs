@@ -160,3 +160,19 @@ test('a public redown blocks initial setup before a route, Worker or probe is cr
  assert.deepEqual(f.state.configs.simple.destinations,[]);
  assert(!f.calls.some(call=>call==='POST'||call.prepare||call.probe));
 });
+
+test('an approved provider-default recheck reproves recreated redown and preserves exact save routing',async()=>{
+ const buckets=['redown','photos'],f=fixture({buckets});
+ const {operationId}=await f.c.admitInitialization();
+ assert.equal((await f.c.initialize({accountId:'a',expectedSetupId:operationId,pendingOnly:true})).state,'completed');
+ const prior=structuredClone(f.state.configs),target=cloudflareDefault(f.state.product,'a');
+ buckets.shift();
+ assert.equal((await f.c.check('a',target)).code,'SELECTED_BUCKET_MISSING');
+ assert.equal((await f.c.check('a')).code,'SETUP_RESUME_REQUIRED');
+ assert.equal(f.calls.filter(x=>x==='POST').length,0);
+ assert.equal((await f.c.initialize()).code,'CLOUDFLARE_READY');
+ assert.equal(f.calls.filter(x=>x==='POST').length,1);
+ assert.equal(f.calls.filter(x=>x?.probe).length,2);
+ assert.deepEqual(f.state.configs,prior);
+ assert.equal(f.state.product.defaultTarget,null);
+});
