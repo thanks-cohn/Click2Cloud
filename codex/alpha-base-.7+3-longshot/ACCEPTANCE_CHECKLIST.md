@@ -26,6 +26,7 @@ This is a mandatory companion to [CODEX_REQUEST.md](CODEX_REQUEST.md), not a sep
 - [ ] No silent truncation, wrong-tab pixels, false verified publication, unbounded capture or resource use.
 - [ ] Capture pacing accounts for ordinary screenshot competition and Chrome quota; no arbitrary global redesign.
 - [ ] Capture/preview envelope measured before admitting LongShot; compressed and decoded dimensions, memory, transport and provider limits respected.
+- [ ] Fixed V1 LongShot size ceiling of 12 MiB inclusive: boundary tested; over-limit captures restore page state, do not upload or truncate, and display “LongShot too long!” Existing oversized saved records retain verified state and supported download actions. Other failure reasons remain accurate; no new capacity settings or protocol-limit expansion.
 - [ ] Fresh narrow MV3 module independently tested in current packaged Chrome before save integration; legacy reference only; licenses preserved where applicable.
 - [ ] Actual integrated capture evidence; required gate passed, committed and pushed.
 
