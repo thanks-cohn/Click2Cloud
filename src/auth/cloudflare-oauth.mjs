@@ -62,8 +62,8 @@ export function createCloudflareOAuth({chrome,fetch=globalThis.fetch,clock=Date.
    if(!r.ok||b?.success!==true||!Array.isArray(b.result)){const d=diagnoseCloudflare(r,b,{context:'identity'});throw failure(d.code,d);}accounts.push(...b.result.map(a=>({id:a.id,name:a.name})));total=b.result_info?.total_pages??1;if(!Number.isSafeInteger(total)||total<page)throw failure('OAUTH_IDENTITY_UNVERIFIED');page++;
   }while(page<=total);if(!accounts.length||accounts.some(a=>typeof a.id!=='string'||!a.id))throw failure('OAUTH_IDENTITY_UNVERIFIED');
    const intent=initial.setupConsent;
-   const setupAccount=intent?.prepare&&(intent.accountId??
-    (accounts.length===1?accounts[0].id:await resolveSetupAccount(accounts).catch(()=>null)));
+   const setupAccount=intent?.prepare&&(Object.hasOwn(intent,'accountId')?intent.accountId:
+    accounts.length===1?accounts[0].id:await resolveSetupAccount(accounts).catch(()=>null));
    const setupConsent=intent?.prepare?{...intent,accountId:accounts.some(a=>a.id===setupAccount)?setupAccount:null}:null;
    await critical(async()=>{const current=await read();if(current?.sessionId!==initial.sessionId||await fence()!==initialFence)throw failure('AUTH_SESSION_CHANGED');const previous=current.screenshotConnections??current.accounts?.map(({id})=>({id,at:null}))??[];const at=clock();
     const screenshotConnections=accounts.map(({id})=>previous.find(item=>item.id===id)??{id,at});

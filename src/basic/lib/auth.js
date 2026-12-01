@@ -494,7 +494,8 @@ export function createAuth({
     slot.recentLoginGrant = slot.checked = undefined;
     const pending = (slot.commit ?? Promise.resolve()).catch(() => {}).then(async () => {
       const old = await load(id);
-      const record = {connected:false,signedOut:true,identity:old?.identity,scopes:old?.scopes};
+      const record = {connected:false,signedOut:true,identity:old?.identity,scopes:old?.scopes,
+        screenshotConnectedAt:old?.screenshotConnectedAt};
       await storage(() => chrome.storage.local.set({[key(id)]:record}));
       if (slot.epoch !== ticket) throw changed();
       rememberRecord(id, record);
@@ -660,7 +661,7 @@ export function createAuth({
         const identity = await probe(id, candidate.accessToken, previewIdentity??expected, signal, true);
         record = {...candidate, identity, connected: true};
       }
-      record.screenshotConnectedAt = previous?.connected && identityMatches(id, expected, record.identity)
+      record.screenshotConnectedAt = (previous?.connected || previous?.signedOut) && identityMatches(id, expected, record.identity)
         ? previous.screenshotConnectedAt ?? null : now();
       await save(id, record, ticket, signal, true);
       if (slot.epoch !== ticket + 1) throw changed();

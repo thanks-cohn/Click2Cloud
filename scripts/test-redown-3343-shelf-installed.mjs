@@ -30,12 +30,21 @@ async function wait(check,label){
  }
  throw Error('Timed out: '+label);
 }
-async function start(packagePath,profile){
+async function start(packagePath,profile,{reload=false}={}){
  context=await chromium.launchPersistentContext(join(scratch,profile),{
   headless:false,executablePath:process.env.C2C_CHROME_EXECUTABLE,
   viewport:null,ignoreDefaultArgs:['--disable-extensions'],args:['--no-sandbox','--enable-unsafe-extension-debugging',
    '--window-size=1250,900','--window-position=0,0','--disable-extensions-except='+packagePath,'--load-extension='+packagePath]});
  report.browser=context.browser().version();
+ if(reload){
+  const manage=await context.newPage();await manage.goto('chrome://extensions/');
+  const developer=manage.locator('extensions-toolbar #devMode');
+  if(await developer.getAttribute('aria-pressed')!=='true')await developer.click();
+  const item=manage.locator('extensions-item#ajppphdiamdobknpamcheohmdbdbeoal');
+  await item.locator('#dev-reload-button').click();
+  await item.getByText(BUILD_INFO.extensionVersion,{exact:true}).waitFor();
+  await manage.close();
+ }
  const shelf=await openInstalledShelf(context);
  await wait(()=>shelf.evaluate(()=>!!document.querySelector('header [data-view=remotes]:enabled')),'Shelf ready');
  return shelf;
@@ -99,6 +108,7 @@ try{
  assert.equal((await settings('gallery')).mode,'harmonic');
  await shelf.close();
  shelf=await openInstalledShelf(context);
+ await wait(()=>shelf.evaluate(()=>!!document.querySelector('header [data-view=remotes]:enabled')),'reopened Shelf ready');
  assert.equal((await settings('history')).mode,'media');
 
  await open(shelf,'settings');
@@ -207,7 +217,7 @@ try{
   assert.equal(saved.state,'completed');
   await context.close();
   await rm(unpacked,{recursive:true});await cp(packaged,unpacked,{recursive:true});
-  shelf=await start(unpacked,'upgrade');
+  shelf=await start(unpacked,'upgrade',{reload:true});
   assert.deepEqual((await tabs(shelf)).main,defaultTabs);
   const result=await call(shelf,'getGalleryLoadingVisual',{includeMedia:true});
   assert.equal(result.data.revision,1);assert.equal(result.data.media.base64,png);

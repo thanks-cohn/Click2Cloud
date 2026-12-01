@@ -496,6 +496,8 @@ test("provider logout fences the old grant, removes credentials and survives res
     const restarted = f.restart();
     assert.equal((await restarted.snapshot(id)).phase, "disconnected");
     await assert.rejects(restarted.authorization(id), {code:"AUTH_SIGNED_OUT"});
+    f.advance(1000);
     assert.equal((await restarted.connect(id)).ready, true);
+    assert.equal(f.store["redownRemoteBasicV1:auth:" + id].screenshotConnectedAt,record.screenshotConnectedAt);
   }
 });
