@@ -1,0 +1,959 @@
+[
+  {
+    "scenario": "burst-google",
+    "seed": 271127,
+    "count": 10,
+    "mode": "simple",
+    "providers": [
+      "google"
+    ],
+    "status": "PASS",
+    "nativeRendering": "NOT_TESTED",
+    "sourceFailure": true,
+    "serialEnd": 5,
+    "concurrentBatch": 2,
+    "siteCount": 0,
+    "upgradesOrManualRepairs": 0,
+    "additionalPrompts": 0,
+    "firstEpoch": 1670297022,
+    "lastEpoch": 4248796299,
+    "results": [
+      {
+        "provider": "google",
+        "context": "image",
+        "filename": "burst-271127-00.png",
+        "state": "verified",
+        "key": "google-1",
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "bytes": 290
+      },
+      {
+        "provider": "google",
+        "context": "video",
+        "filename": "burst-271127-01.mp4",
+        "state": "verified",
+        "key": "google-2",
+        "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+        "bytes": 126901
+      },
+      {
+        "provider": "google",
+        "context": "video",
+        "filename": "burst-271127-02.mp4",
+        "state": "expected denial",
+        "code": "SOURCE_HTTP_ERROR"
+      },
+      {
+        "provider": "google",
+        "context": "video",
+        "filename": "burst-271127-03.mp4",
+        "state": "verified",
+        "key": "google-3",
+        "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+        "bytes": 126901
+      },
+      {
+        "provider": "google",
+        "context": "link",
+        "filename": "burst-271127-04.txt",
+        "state": "verified",
+        "key": "google-4",
+        "sha256": "6aefeaee319065ccb4c2a1fda96047049519ee0c4dca5c12ac9ec5197b88b5ad",
+        "bytes": 19
+      },
+      {
+        "provider": "google",
+        "context": "image",
+        "filename": "burst-271127-05.png",
+        "state": "verified",
+        "key": "google-5",
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "bytes": 290
+      },
+      {
+        "provider": "google",
+        "context": "video",
+        "filename": "burst-271127-06.mp4",
+        "state": "verified",
+        "key": "google-6",
+        "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+        "bytes": 126901
+      },
+      {
+        "provider": "google",
+        "context": "video",
+        "filename": "burst-271127-07.mp4",
+        "state": "verified",
+        "key": "google-7",
+        "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+        "bytes": 126901
+      },
+      {
+        "provider": "google",
+        "context": "link",
+        "filename": "burst-271127-08.txt",
+        "state": "verified",
+        "key": "google-8",
+        "sha256": "d0296a423774595bc88c530dcadcb6b283b7d3f03537f428354e9cf87d648ec1",
+        "bytes": 19
+      },
+      {
+        "provider": "google",
+        "context": "link",
+        "filename": "burst-271127-09.txt",
+        "state": "verified",
+        "key": "google-9",
+        "sha256": "625ec6f9e995b607e51a5b3a39a3b16b3d1bd572ce8eb7b1f5663c11f8045769",
+        "bytes": 19
+      }
+    ],
+    "snapshots": [
+      {
+        "label": "cold background with Shelf closed",
+        "epoch": 1670297022,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:ddb2a5cd46965023"
+        ]
+      },
+      {
+        "label": "first verified serial transfer",
+        "epoch": 1670297022,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:ddb2a5cd46965023"
+        ]
+      },
+      {
+        "label": "while transfer remained pending",
+        "epoch": 1670297022,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:ddb2a5cd46965023"
+        ]
+      },
+      {
+        "label": "after source failure, while eligible rows remain",
+        "epoch": 1670297022,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:ddb2a5cd46965023"
+        ]
+      },
+      {
+        "label": "next eligible context after burst-271127-03.mp4",
+        "epoch": 1670297022,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:ddb2a5cd46965023"
+        ]
+      },
+      {
+        "label": "next eligible context after burst-271127-04.txt",
+        "epoch": 1670297022,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:ddb2a5cd46965023"
+        ]
+      },
+      {
+        "label": "after serial burst",
+        "epoch": 1670297022,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:ddb2a5cd46965023"
+        ]
+      },
+      {
+        "label": "browser restarted and reconciled with Shelf closed",
+        "epoch": 4248796299,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:ddb2a5cd46965023"
+        ]
+      },
+      {
+        "label": "after 2 concurrent callbacks",
+        "epoch": 4248796299,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:ddb2a5cd46965023"
+        ]
+      },
+      {
+        "label": "after 2 concurrent callbacks",
+        "epoch": 4248796299,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:ddb2a5cd46965023"
+        ]
+      },
+      {
+        "label": "after 1 concurrent callbacks",
+        "epoch": 4248796299,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:ddb2a5cd46965023"
+        ]
+      },
+      {
+        "label": "after all delivered callbacks",
+        "epoch": 4248796299,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:ddb2a5cd46965023"
+        ]
+      }
+    ],
+    "epochs": [
+      {
+        "epoch": 1670297022,
+        "events": [
+          {
+            "operation": "update",
+            "id": "c2c:provider-entry:ddb2a5cd46965023",
+            "error": null,
+            "at": 515
+          }
+        ],
+        "dispatches": [
+          {
+            "id": "c2c:provider-entry:ddb2a5cd46965023",
+            "context": "image",
+            "filename": "burst-271127-00.png",
+            "at": 609
+          },
+          {
+            "id": "c2c:provider-entry:ddb2a5cd46965023",
+            "context": "video",
+            "filename": "burst-271127-01.mp4",
+            "at": 687
+          },
+          {
+            "id": "c2c:provider-entry:ddb2a5cd46965023",
+            "context": "video",
+            "filename": "burst-271127-02.mp4",
+            "at": 751
+          },
+          {
+            "id": "c2c:provider-entry:ddb2a5cd46965023",
+            "context": "video",
+            "filename": "burst-271127-03.mp4",
+            "at": 900
+          },
+          {
+            "id": "c2c:provider-entry:ddb2a5cd46965023",
+            "context": "link",
+            "filename": "burst-271127-04.txt",
+            "at": 1057
+          }
+        ]
+      },
+      {
+        "epoch": 4248796299,
+        "events": [
+          {
+            "operation": "update",
+            "id": "c2c:provider-entry:ddb2a5cd46965023",
+            "error": null,
+            "at": 426
+          }
+        ],
+        "dispatches": [
+          {
+            "id": "c2c:provider-entry:ddb2a5cd46965023",
+            "context": "image",
+            "filename": "burst-271127-05.png",
+            "at": 472
+          },
+          {
+            "id": "c2c:provider-entry:ddb2a5cd46965023",
+            "context": "video",
+            "filename": "burst-271127-06.mp4",
+            "at": 474
+          },
+          {
+            "id": "c2c:provider-entry:ddb2a5cd46965023",
+            "context": "video",
+            "filename": "burst-271127-07.mp4",
+            "at": 550
+          },
+          {
+            "id": "c2c:provider-entry:ddb2a5cd46965023",
+            "context": "link",
+            "filename": "burst-271127-08.txt",
+            "at": 551
+          },
+          {
+            "id": "c2c:provider-entry:ddb2a5cd46965023",
+            "context": "link",
+            "filename": "burst-271127-09.txt",
+            "at": 627
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "burst-onedrive",
+    "seed": 271127,
+    "count": 10,
+    "mode": "simple",
+    "providers": [
+      "onedrive"
+    ],
+    "status": "PASS",
+    "nativeRendering": "NOT_TESTED",
+    "sourceFailure": true,
+    "serialEnd": 5,
+    "concurrentBatch": 2,
+    "siteCount": 0,
+    "upgradesOrManualRepairs": 0,
+    "additionalPrompts": 0,
+    "firstEpoch": 593654961,
+    "lastEpoch": 1798869037,
+    "results": [
+      {
+        "provider": "onedrive",
+        "context": "image",
+        "filename": "burst-271127-00.png",
+        "state": "verified",
+        "key": "onedrive-1",
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "bytes": 290
+      },
+      {
+        "provider": "onedrive",
+        "context": "video",
+        "filename": "burst-271127-01.mp4",
+        "state": "verified",
+        "key": "onedrive-2",
+        "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+        "bytes": 126901
+      },
+      {
+        "provider": "onedrive",
+        "context": "video",
+        "filename": "burst-271127-02.mp4",
+        "state": "expected denial",
+        "code": "SOURCE_HTTP_ERROR"
+      },
+      {
+        "provider": "onedrive",
+        "context": "video",
+        "filename": "burst-271127-03.mp4",
+        "state": "verified",
+        "key": "onedrive-3",
+        "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+        "bytes": 126901
+      },
+      {
+        "provider": "onedrive",
+        "context": "link",
+        "filename": "burst-271127-04.txt",
+        "state": "verified",
+        "key": "onedrive-4",
+        "sha256": "6aefeaee319065ccb4c2a1fda96047049519ee0c4dca5c12ac9ec5197b88b5ad",
+        "bytes": 19
+      },
+      {
+        "provider": "onedrive",
+        "context": "image",
+        "filename": "burst-271127-05.png",
+        "state": "verified",
+        "key": "onedrive-5",
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "bytes": 290
+      },
+      {
+        "provider": "onedrive",
+        "context": "video",
+        "filename": "burst-271127-06.mp4",
+        "state": "verified",
+        "key": "onedrive-6",
+        "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+        "bytes": 126901
+      },
+      {
+        "provider": "onedrive",
+        "context": "video",
+        "filename": "burst-271127-07.mp4",
+        "state": "verified",
+        "key": "onedrive-7",
+        "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+        "bytes": 126901
+      },
+      {
+        "provider": "onedrive",
+        "context": "link",
+        "filename": "burst-271127-08.txt",
+        "state": "verified",
+        "key": "onedrive-8",
+        "sha256": "d0296a423774595bc88c530dcadcb6b283b7d3f03537f428354e9cf87d648ec1",
+        "bytes": 19
+      },
+      {
+        "provider": "onedrive",
+        "context": "link",
+        "filename": "burst-271127-09.txt",
+        "state": "verified",
+        "key": "onedrive-9",
+        "sha256": "625ec6f9e995b607e51a5b3a39a3b16b3d1bd572ce8eb7b1f5663c11f8045769",
+        "bytes": 19
+      }
+    ],
+    "snapshots": [
+      {
+        "label": "cold background with Shelf closed",
+        "epoch": 593654961,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:2fd331323c9add35"
+        ]
+      },
+      {
+        "label": "first verified serial transfer",
+        "epoch": 593654961,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:2fd331323c9add35"
+        ]
+      },
+      {
+        "label": "while transfer remained pending",
+        "epoch": 593654961,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:2fd331323c9add35"
+        ]
+      },
+      {
+        "label": "after source failure, while eligible rows remain",
+        "epoch": 593654961,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:2fd331323c9add35"
+        ]
+      },
+      {
+        "label": "next eligible context after burst-271127-03.mp4",
+        "epoch": 593654961,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:2fd331323c9add35"
+        ]
+      },
+      {
+        "label": "next eligible context after burst-271127-04.txt",
+        "epoch": 593654961,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:2fd331323c9add35"
+        ]
+      },
+      {
+        "label": "after serial burst",
+        "epoch": 593654961,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:2fd331323c9add35"
+        ]
+      },
+      {
+        "label": "browser restarted and reconciled with Shelf closed",
+        "epoch": 1798869037,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:2fd331323c9add35"
+        ]
+      },
+      {
+        "label": "after 2 concurrent callbacks",
+        "epoch": 1798869037,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:2fd331323c9add35"
+        ]
+      },
+      {
+        "label": "after 2 concurrent callbacks",
+        "epoch": 1798869037,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:2fd331323c9add35"
+        ]
+      },
+      {
+        "label": "after 1 concurrent callbacks",
+        "epoch": 1798869037,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:2fd331323c9add35"
+        ]
+      },
+      {
+        "label": "after all delivered callbacks",
+        "epoch": 1798869037,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:2fd331323c9add35"
+        ]
+      }
+    ],
+    "epochs": [
+      {
+        "epoch": 593654961,
+        "events": [
+          {
+            "operation": "update",
+            "id": "c2c:provider-entry:2fd331323c9add35",
+            "error": null,
+            "at": 629
+          }
+        ],
+        "dispatches": [
+          {
+            "id": "c2c:provider-entry:2fd331323c9add35",
+            "context": "image",
+            "filename": "burst-271127-00.png",
+            "at": 702
+          },
+          {
+            "id": "c2c:provider-entry:2fd331323c9add35",
+            "context": "video",
+            "filename": "burst-271127-01.mp4",
+            "at": 784
+          },
+          {
+            "id": "c2c:provider-entry:2fd331323c9add35",
+            "context": "video",
+            "filename": "burst-271127-02.mp4",
+            "at": 848
+          },
+          {
+            "id": "c2c:provider-entry:2fd331323c9add35",
+            "context": "video",
+            "filename": "burst-271127-03.mp4",
+            "at": 1000
+          },
+          {
+            "id": "c2c:provider-entry:2fd331323c9add35",
+            "context": "link",
+            "filename": "burst-271127-04.txt",
+            "at": 1075
+          }
+        ]
+      },
+      {
+        "epoch": 1798869037,
+        "events": [
+          {
+            "operation": "update",
+            "id": "c2c:provider-entry:2fd331323c9add35",
+            "error": null,
+            "at": 402
+          }
+        ],
+        "dispatches": [
+          {
+            "id": "c2c:provider-entry:2fd331323c9add35",
+            "context": "image",
+            "filename": "burst-271127-05.png",
+            "at": 452
+          },
+          {
+            "id": "c2c:provider-entry:2fd331323c9add35",
+            "context": "video",
+            "filename": "burst-271127-06.mp4",
+            "at": 454
+          },
+          {
+            "id": "c2c:provider-entry:2fd331323c9add35",
+            "context": "video",
+            "filename": "burst-271127-07.mp4",
+            "at": 571
+          },
+          {
+            "id": "c2c:provider-entry:2fd331323c9add35",
+            "context": "link",
+            "filename": "burst-271127-08.txt",
+            "at": 572
+          },
+          {
+            "id": "c2c:provider-entry:2fd331323c9add35",
+            "context": "link",
+            "filename": "burst-271127-09.txt",
+            "at": 656
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "burst-dropbox",
+    "seed": 271127,
+    "count": 10,
+    "mode": "simple",
+    "providers": [
+      "dropbox"
+    ],
+    "status": "PASS",
+    "nativeRendering": "NOT_TESTED",
+    "sourceFailure": true,
+    "serialEnd": 5,
+    "concurrentBatch": 2,
+    "siteCount": 0,
+    "upgradesOrManualRepairs": 0,
+    "additionalPrompts": 0,
+    "firstEpoch": 2800178893,
+    "lastEpoch": 3048527695,
+    "results": [
+      {
+        "provider": "dropbox",
+        "context": "image",
+        "filename": "burst-271127-00.png",
+        "state": "verified",
+        "key": "id:dropbox-1",
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "bytes": 290
+      },
+      {
+        "provider": "dropbox",
+        "context": "video",
+        "filename": "burst-271127-01.mp4",
+        "state": "verified",
+        "key": "id:dropbox-2",
+        "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+        "bytes": 126901
+      },
+      {
+        "provider": "dropbox",
+        "context": "video",
+        "filename": "burst-271127-02.mp4",
+        "state": "expected denial",
+        "code": "SOURCE_HTTP_ERROR"
+      },
+      {
+        "provider": "dropbox",
+        "context": "video",
+        "filename": "burst-271127-03.mp4",
+        "state": "verified",
+        "key": "id:dropbox-3",
+        "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+        "bytes": 126901
+      },
+      {
+        "provider": "dropbox",
+        "context": "link",
+        "filename": "burst-271127-04.txt",
+        "state": "verified",
+        "key": "id:dropbox-4",
+        "sha256": "6aefeaee319065ccb4c2a1fda96047049519ee0c4dca5c12ac9ec5197b88b5ad",
+        "bytes": 19
+      },
+      {
+        "provider": "dropbox",
+        "context": "image",
+        "filename": "burst-271127-05.png",
+        "state": "verified",
+        "key": "id:dropbox-5",
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "bytes": 290
+      },
+      {
+        "provider": "dropbox",
+        "context": "video",
+        "filename": "burst-271127-06.mp4",
+        "state": "verified",
+        "key": "id:dropbox-6",
+        "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+        "bytes": 126901
+      },
+      {
+        "provider": "dropbox",
+        "context": "video",
+        "filename": "burst-271127-07.mp4",
+        "state": "verified",
+        "key": "id:dropbox-7",
+        "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+        "bytes": 126901
+      },
+      {
+        "provider": "dropbox",
+        "context": "link",
+        "filename": "burst-271127-08.txt",
+        "state": "verified",
+        "key": "id:dropbox-8",
+        "sha256": "d0296a423774595bc88c530dcadcb6b283b7d3f03537f428354e9cf87d648ec1",
+        "bytes": 19
+      },
+      {
+        "provider": "dropbox",
+        "context": "link",
+        "filename": "burst-271127-09.txt",
+        "state": "verified",
+        "key": "id:dropbox-9",
+        "sha256": "625ec6f9e995b607e51a5b3a39a3b16b3d1bd572ce8eb7b1f5663c11f8045769",
+        "bytes": 19
+      }
+    ],
+    "snapshots": [
+      {
+        "label": "cold background with Shelf closed",
+        "epoch": 2800178893,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:0251fec64383f085"
+        ]
+      },
+      {
+        "label": "first verified serial transfer",
+        "epoch": 2800178893,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:0251fec64383f085"
+        ]
+      },
+      {
+        "label": "while transfer remained pending",
+        "epoch": 2800178893,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:0251fec64383f085"
+        ]
+      },
+      {
+        "label": "after source failure, while eligible rows remain",
+        "epoch": 2800178893,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:0251fec64383f085"
+        ]
+      },
+      {
+        "label": "next eligible context after burst-271127-03.mp4",
+        "epoch": 2800178893,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:0251fec64383f085"
+        ]
+      },
+      {
+        "label": "next eligible context after burst-271127-04.txt",
+        "epoch": 2800178893,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:0251fec64383f085"
+        ]
+      },
+      {
+        "label": "after serial burst",
+        "epoch": 2800178893,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:0251fec64383f085"
+        ]
+      },
+      {
+        "label": "browser restarted and reconciled with Shelf closed",
+        "epoch": 3048527695,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:0251fec64383f085"
+        ]
+      },
+      {
+        "label": "after 2 concurrent callbacks",
+        "epoch": 3048527695,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:0251fec64383f085"
+        ]
+      },
+      {
+        "label": "after 2 concurrent callbacks",
+        "epoch": 3048527695,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:0251fec64383f085"
+        ]
+      },
+      {
+        "label": "after 1 concurrent callbacks",
+        "epoch": 3048527695,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:0251fec64383f085"
+        ]
+      },
+      {
+        "label": "after all delivered callbacks",
+        "epoch": 3048527695,
+        "generation": 2,
+        "callbackCount": 1,
+        "chromeErrors": [],
+        "eligibleRows": [
+          "c2c:provider-entry:0251fec64383f085"
+        ]
+      }
+    ],
+    "epochs": [
+      {
+        "epoch": 2800178893,
+        "events": [
+          {
+            "operation": "update",
+            "id": "c2c:provider-entry:0251fec64383f085",
+            "error": null,
+            "at": 345
+          }
+        ],
+        "dispatches": [
+          {
+            "id": "c2c:provider-entry:0251fec64383f085",
+            "context": "image",
+            "filename": "burst-271127-00.png",
+            "at": 407
+          },
+          {
+            "id": "c2c:provider-entry:0251fec64383f085",
+            "context": "video",
+            "filename": "burst-271127-01.mp4",
+            "at": 481
+          },
+          {
+            "id": "c2c:provider-entry:0251fec64383f085",
+            "context": "video",
+            "filename": "burst-271127-02.mp4",
+            "at": 545
+          },
+          {
+            "id": "c2c:provider-entry:0251fec64383f085",
+            "context": "video",
+            "filename": "burst-271127-03.mp4",
+            "at": 792
+          },
+          {
+            "id": "c2c:provider-entry:0251fec64383f085",
+            "context": "link",
+            "filename": "burst-271127-04.txt",
+            "at": 865
+          }
+        ]
+      },
+      {
+        "epoch": 3048527695,
+        "events": [
+          {
+            "operation": "update",
+            "id": "c2c:provider-entry:0251fec64383f085",
+            "error": null,
+            "at": 451
+          }
+        ],
+        "dispatches": [
+          {
+            "id": "c2c:provider-entry:0251fec64383f085",
+            "context": "image",
+            "filename": "burst-271127-05.png",
+            "at": 477
+          },
+          {
+            "id": "c2c:provider-entry:0251fec64383f085",
+            "context": "video",
+            "filename": "burst-271127-06.mp4",
+            "at": 479
+          },
+          {
+            "id": "c2c:provider-entry:0251fec64383f085",
+            "context": "video",
+            "filename": "burst-271127-07.mp4",
+            "at": 642
+          },
+          {
+            "id": "c2c:provider-entry:0251fec64383f085",
+            "context": "link",
+            "filename": "burst-271127-08.txt",
+            "at": 643
+          },
+          {
+            "id": "c2c:provider-entry:0251fec64383f085",
+            "context": "link",
+            "filename": "burst-271127-09.txt",
+            "at": 823
+          }
+        ]
+      }
+    ]
+  }
+]

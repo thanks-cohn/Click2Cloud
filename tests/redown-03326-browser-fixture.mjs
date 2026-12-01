@@ -8,7 +8,7 @@ import {configureBurst,createBurstPlan,createProviderBoundary,runBurst} from './
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 export async function createWorkflowFixture({runtimeRoot='.'}={}){
  const packagedMetadata=await readFile(resolve(runtimeRoot,'src/build-info.mjs'),'utf8');
- const backgroundAdmission=packagedMetadata.includes('0.3.32.7');
+ const backgroundAdmission=/\b0\.3\.32\.(?:[7-9]|[1-9][0-9]+)\b/.test(packagedMetadata);
  const functionalWelcome=backgroundAdmission||process.env.C2C_REQUIRE_WELCOME_RESUME==='1';
  const code=(await build({entryPoints:[resolve(runtimeRoot,'src/cloudflare/worker.mjs')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022',plugins:[{name:'source-network-fixture',setup(b){b.onResolve({filter:/public-egress\.mjs$/},()=>({path:fileURLToPath(new URL('./fixtures/public-egress.mjs',import.meta.url))}));}}]})).outputFiles[0].text;
  const originSource='https://raw.githubusercontent.com';

@@ -9235,7 +9235,7 @@
   },
   "currentImplementation": {
     "auditStatus": "SOURCE_VERIFIED",
-    "sourceCommit": "b7d47657b22ce29fd0425d17ce403d9e69717903",
+    "sourceCommit": "48c90530f0429c90a121c8ead101bceed52aa860",
     "sourceFiles": {
       "extension/aesthetic.css": "0bf0e8e1e0c74c66c4c5a7d9e43d60185d9100e28692f2ff3af0e73b3ed74cbd",
       "extension/app.css": "90fe198d1d472c48703a0089ff062159fdc82fe434d1780435123673a7b71b06",

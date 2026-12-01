@@ -1,0 +1,720 @@
+{
+  "state": "PASS",
+  "browser": "158.0.8127.88",
+  "build": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "0.3.32.8",
+    "revision": "48c90530f0429c90a121c8ead101bceed52aa860",
+    "sourceDigest": "7d0f1485192fe571f52d7425226c7d8331c4ae2a706b9e3835bf3f44f48b091c",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "manifestReceipt": [
+    1,
+    1
+  ],
+  "records": [
+    {
+      "label": "Cloudflare disconnected",
+      "operationId": "c849bf85-9aab-4e76-947f-37b53b911540",
+      "state": "partial",
+      "configured": 4,
+      "bytes": 10621,
+      "sha256": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c",
+      "outputs": [
+        {
+          "destination": {
+            "provider": "google",
+            "accountId": "qa-drive",
+            "mode": "direct",
+            "folder": null
+          },
+          "state": "confirmed",
+          "checksum": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "destination": {
+            "provider": "onedrive",
+            "accountId": "qa-onedrive",
+            "mode": "direct",
+            "folder": null,
+            "rootId": "qa-drive-root"
+          },
+          "state": "confirmed",
+          "checksum": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "destination": {
+            "provider": "dropbox",
+            "accountId": "qa-dropbox",
+            "mode": "direct",
+            "folder": null,
+            "namespace": "701",
+            "path": "/Screenshot-ccdb5d11-4512-400e-abf7-8de3c4b04aaf-3.png"
+          },
+          "state": "confirmed",
+          "checksum": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "state": "blocked",
+          "code": "AUTH_REQUIRED"
+        }
+      ]
+    },
+    {
+      "label": "Cloudflare connected, PUT unavailable",
+      "operationId": "af65ad56-9704-43d4-beec-96cd1981010d",
+      "state": "partial",
+      "configured": 5,
+      "bytes": 10621,
+      "sha256": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c",
+      "outputs": [
+        {
+          "destination": {
+            "provider": "google",
+            "accountId": "qa-drive",
+            "mode": "redown",
+            "folder": "google-redown"
+          },
+          "state": "confirmed",
+          "checksum": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "destination": {
+            "provider": "onedrive",
+            "accountId": "qa-onedrive",
+            "mode": "direct",
+            "folder": null,
+            "rootId": "qa-drive-root"
+          },
+          "state": "confirmed",
+          "checksum": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "destination": {
+            "provider": "dropbox",
+            "accountId": "qa-dropbox",
+            "mode": "redown",
+            "folder": "/redown",
+            "namespace": "701",
+            "path": "/redown/Screenshot-4d592b16-6015-4eff-8016-87f5c1aab7db-3.png"
+          },
+          "state": "confirmed",
+          "checksum": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "state": "pending",
+          "code": "R2_OBJECT_UNCONFIRMED"
+        },
+        {
+          "destination": {
+            "provider": "google",
+            "accountId": "qa-drive",
+            "mode": "direct",
+            "folder": null
+          },
+          "state": "confirmed",
+          "checksum": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c",
+          "verification": "basic-provider-content-confirmed"
+        }
+      ]
+    },
+    {
+      "label": "All four providers",
+      "operationId": "848d3438-e26f-4def-b3e4-f73491a1b9f1",
+      "state": "confirmed",
+      "configured": 5,
+      "bytes": 10621,
+      "sha256": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c",
+      "outputs": [
+        {
+          "destination": {
+            "provider": "google",
+            "accountId": "qa-drive",
+            "mode": "redown",
+            "folder": "google-redown"
+          },
+          "state": "confirmed",
+          "checksum": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "destination": {
+            "provider": "onedrive",
+            "accountId": "qa-onedrive",
+            "mode": "direct",
+            "folder": null,
+            "rootId": "qa-drive-root"
+          },
+          "state": "confirmed",
+          "checksum": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "destination": {
+            "provider": "dropbox",
+            "accountId": "qa-dropbox",
+            "mode": "redown",
+            "folder": "/redown",
+            "namespace": "701",
+            "path": "/redown/Screenshot-769501dc-aace-4f54-b332-f1bfb45fc995-3.png"
+          },
+          "state": "confirmed",
+          "checksum": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "state": "confirmed",
+          "code": null,
+          "checksum": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c",
+          "verification": "direct-r2-get-sha256"
+        },
+        {
+          "destination": {
+            "provider": "google",
+            "accountId": "qa-drive",
+            "mode": "direct",
+            "folder": null
+          },
+          "state": "confirmed",
+          "checksum": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c",
+          "verification": "basic-provider-content-confirmed"
+        }
+      ]
+    },
+    {
+      "label": "Prepared Google folder rejected before publication",
+      "operationId": "7a6144ee-57de-4bca-9ae7-dcb53c04bcdf",
+      "state": "confirmed",
+      "configured": 4,
+      "bytes": 20414,
+      "sha256": "ee10dd08db9ce1a331eb0a0d769fa050a302a550e50ca911e1bd86d4a25d94bd",
+      "outputs": [
+        {
+          "destination": {
+            "provider": "onedrive",
+            "accountId": "qa-onedrive",
+            "mode": "direct",
+            "folder": null,
+            "rootId": "qa-drive-root"
+          },
+          "state": "confirmed",
+          "checksum": "ee10dd08db9ce1a331eb0a0d769fa050a302a550e50ca911e1bd86d4a25d94bd",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "destination": {
+            "provider": "dropbox",
+            "accountId": "qa-dropbox",
+            "mode": "redown",
+            "folder": "/redown",
+            "namespace": "701",
+            "path": "/redown/Screenshot-56480591-8fd3-417f-9641-b887e440b49a-3.png"
+          },
+          "state": "confirmed",
+          "checksum": "ee10dd08db9ce1a331eb0a0d769fa050a302a550e50ca911e1bd86d4a25d94bd",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "state": "confirmed",
+          "code": null,
+          "checksum": "ee10dd08db9ce1a331eb0a0d769fa050a302a550e50ca911e1bd86d4a25d94bd",
+          "verification": "direct-r2-get-sha256"
+        },
+        {
+          "destination": {
+            "provider": "google",
+            "accountId": "qa-drive",
+            "mode": "direct",
+            "folder": null
+          },
+          "state": "confirmed",
+          "checksum": "ee10dd08db9ce1a331eb0a0d769fa050a302a550e50ca911e1bd86d4a25d94bd",
+          "verification": "basic-provider-content-confirmed"
+        }
+      ]
+    },
+    {
+      "label": "Basic-only routes with Cloudflare disconnected",
+      "operationId": "fc347f8a-fe8c-484e-9756-832c2e83598f",
+      "state": "confirmed",
+      "configured": 4,
+      "bytes": 20377,
+      "sha256": "a3f739930b19136648d5b68ad82b50af3bc315121eef7bd6c4f650c20d13eefd",
+      "outputs": [
+        {
+          "destination": {
+            "provider": "google",
+            "accountId": "qa-drive",
+            "mode": "direct",
+            "folder": null
+          },
+          "state": "confirmed",
+          "checksum": "a3f739930b19136648d5b68ad82b50af3bc315121eef7bd6c4f650c20d13eefd",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "destination": {
+            "provider": "onedrive",
+            "accountId": "qa-onedrive",
+            "mode": "direct",
+            "folder": null,
+            "rootId": "qa-drive-root"
+          },
+          "state": "confirmed",
+          "checksum": "a3f739930b19136648d5b68ad82b50af3bc315121eef7bd6c4f650c20d13eefd",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "destination": {
+            "provider": "dropbox",
+            "accountId": "qa-dropbox",
+            "mode": "direct",
+            "folder": null,
+            "namespace": "701",
+            "path": "/Screenshot-8666a659-6e0d-48b4-97b6-6cdf8e1348a9-3.png"
+          },
+          "state": "confirmed",
+          "checksum": "a3f739930b19136648d5b68ad82b50af3bc315121eef7bd6c4f650c20d13eefd",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "destination": {
+            "provider": "dropbox",
+            "accountId": "qa-dropbox",
+            "mode": "redown",
+            "folder": "/redown",
+            "namespace": "701",
+            "path": "/redown/Screenshot-8666a659-6e0d-48b4-97b6-6cdf8e1348a9-4.png"
+          },
+          "state": "confirmed",
+          "checksum": "a3f739930b19136648d5b68ad82b50af3bc315121eef7bd6c4f650c20d13eefd",
+          "verification": "basic-provider-content-confirmed"
+        }
+      ]
+    },
+    {
+      "label": "Basic-only after both optional folders prepare",
+      "operationId": "1884f2eb-6ff7-4097-ae02-fc347ad8b006",
+      "state": "confirmed",
+      "configured": 6,
+      "bytes": 24177,
+      "sha256": "edbfcc8d4dd6b6ed1a76681a51aa9b4e601ab8395795aece8737377c9ba074a1",
+      "outputs": [
+        {
+          "destination": {
+            "provider": "google",
+            "accountId": "qa-drive",
+            "mode": "redown",
+            "folder": "google-redown"
+          },
+          "state": "confirmed",
+          "checksum": "edbfcc8d4dd6b6ed1a76681a51aa9b4e601ab8395795aece8737377c9ba074a1",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "destination": {
+            "provider": "onedrive",
+            "accountId": "qa-onedrive",
+            "mode": "direct",
+            "folder": null,
+            "rootId": "qa-drive-root"
+          },
+          "state": "confirmed",
+          "checksum": "edbfcc8d4dd6b6ed1a76681a51aa9b4e601ab8395795aece8737377c9ba074a1",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "destination": {
+            "provider": "dropbox",
+            "accountId": "qa-dropbox",
+            "mode": "direct",
+            "folder": null,
+            "namespace": "701",
+            "path": "/Screenshot-72516e46-fe0c-4d85-a045-4bd2764c4f09-3.png"
+          },
+          "state": "confirmed",
+          "checksum": "edbfcc8d4dd6b6ed1a76681a51aa9b4e601ab8395795aece8737377c9ba074a1",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "destination": {
+            "provider": "onedrive",
+            "accountId": "qa-onedrive",
+            "mode": "redown",
+            "folder": "graph-redown",
+            "rootId": "qa-drive-root"
+          },
+          "state": "confirmed",
+          "checksum": "edbfcc8d4dd6b6ed1a76681a51aa9b4e601ab8395795aece8737377c9ba074a1",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "destination": {
+            "provider": "dropbox",
+            "accountId": "qa-dropbox",
+            "mode": "redown",
+            "folder": "/redown",
+            "namespace": "701",
+            "path": "/redown/Screenshot-72516e46-fe0c-4d85-a045-4bd2764c4f09-5.png"
+          },
+          "state": "confirmed",
+          "checksum": "edbfcc8d4dd6b6ed1a76681a51aa9b4e601ab8395795aece8737377c9ba074a1",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "destination": {
+            "provider": "google",
+            "accountId": "qa-drive",
+            "mode": "direct",
+            "folder": null
+          },
+          "state": "confirmed",
+          "checksum": "edbfcc8d4dd6b6ed1a76681a51aa9b4e601ab8395795aece8737377c9ba074a1",
+          "verification": "basic-provider-content-confirmed"
+        }
+      ]
+    },
+    {
+      "label": "A Basic provider becomes unavailable after capture",
+      "operationId": "0f677167-1058-4ef8-9280-45a6cdeb3929",
+      "state": "partial",
+      "configured": 6,
+      "bytes": 25126,
+      "sha256": "6fcacf053ebc4029e242d096865045b13ba99080f89ef2ada3e63ec2b4d38aa6",
+      "outputs": [
+        {
+          "destination": {
+            "provider": "google",
+            "accountId": "qa-drive",
+            "mode": "redown",
+            "folder": "google-redown"
+          },
+          "state": "confirmed",
+          "checksum": "6fcacf053ebc4029e242d096865045b13ba99080f89ef2ada3e63ec2b4d38aa6",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "state": "failed",
+          "code": "AUTH_READINESS_HTTP"
+        },
+        {
+          "destination": {
+            "provider": "dropbox",
+            "accountId": "qa-dropbox",
+            "mode": "direct",
+            "folder": null,
+            "namespace": "701",
+            "path": "/Screenshot-042b1d29-6df3-43b1-9510-1c4cdea278b5-3.png"
+          },
+          "state": "confirmed",
+          "checksum": "6fcacf053ebc4029e242d096865045b13ba99080f89ef2ada3e63ec2b4d38aa6",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "state": "failed",
+          "code": "AUTH_READINESS_HTTP"
+        },
+        {
+          "destination": {
+            "provider": "dropbox",
+            "accountId": "qa-dropbox",
+            "mode": "redown",
+            "folder": "/redown",
+            "namespace": "701",
+            "path": "/redown/Screenshot-042b1d29-6df3-43b1-9510-1c4cdea278b5-5.png"
+          },
+          "state": "confirmed",
+          "checksum": "6fcacf053ebc4029e242d096865045b13ba99080f89ef2ada3e63ec2b4d38aa6",
+          "verification": "basic-provider-content-confirmed"
+        },
+        {
+          "destination": {
+            "provider": "google",
+            "accountId": "qa-drive",
+            "mode": "direct",
+            "folder": null
+          },
+          "state": "confirmed",
+          "checksum": "6fcacf053ebc4029e242d096865045b13ba99080f89ef2ada3e63ec2b4d38aa6",
+          "verification": "basic-provider-content-confirmed"
+        }
+      ]
+    }
+  ],
+  "historyLookup": "google",
+  "historyPreview": "verified original PNG digest",
+  "retry": {
+    "state": "confirmed",
+    "providers": [
+      "onedrive"
+    ],
+    "publications": 2,
+    "captures": 1
+  },
+  "uploads": [
+    {
+      "provider": "google",
+      "id": "google-10884206-1149-4612-b7c7-9f70f9d7e52f",
+      "where": "root",
+      "name": "Screenshot-ccdb5d11-4512-400e-abf7-8de3c4b04aaf-1.png",
+      "bytes": 10621,
+      "sha256": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c"
+    },
+    {
+      "provider": "onedrive",
+      "id": "onedrive-dc9c1023-529f-4b10-9630-88c11a01407b",
+      "where": "qa-drive-root",
+      "name": "Screenshot-ccdb5d11-4512-400e-abf7-8de3c4b04aaf-2.png",
+      "bytes": 10621,
+      "sha256": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c"
+    },
+    {
+      "provider": "dropbox",
+      "id": "id:dropbox-702da0ed-de82-4c0b-a6c6-0bf071362c60",
+      "where": "/Screenshot-ccdb5d11-4512-400e-abf7-8de3c4b04aaf-3.png",
+      "name": "Screenshot-ccdb5d11-4512-400e-abf7-8de3c4b04aaf-3.png",
+      "bytes": 10621,
+      "sha256": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c"
+    },
+    {
+      "provider": "google",
+      "id": "google-4ae6072f-f6dc-4bb6-85e3-edd93696d001",
+      "where": "google-redown",
+      "name": "Screenshot-4d592b16-6015-4eff-8016-87f5c1aab7db-1.png",
+      "bytes": 10621,
+      "sha256": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c"
+    },
+    {
+      "provider": "onedrive",
+      "id": "onedrive-d2e06fbb-607e-4158-8ca2-88d2587a7c3f",
+      "where": "qa-drive-root",
+      "name": "Screenshot-4d592b16-6015-4eff-8016-87f5c1aab7db-2.png",
+      "bytes": 10621,
+      "sha256": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c"
+    },
+    {
+      "provider": "dropbox",
+      "id": "id:dropbox-c0695069-518f-4bb2-94d7-b4d20940f9d1",
+      "where": "/redown/Screenshot-4d592b16-6015-4eff-8016-87f5c1aab7db-3.png",
+      "name": "Screenshot-4d592b16-6015-4eff-8016-87f5c1aab7db-3.png",
+      "bytes": 10621,
+      "sha256": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c"
+    },
+    {
+      "provider": "google",
+      "id": "google-a53d67c6-4206-4c35-979e-8ef0463408dd",
+      "where": "root",
+      "name": "Screenshot-4d592b16-6015-4eff-8016-87f5c1aab7db-5.png",
+      "bytes": 10621,
+      "sha256": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c"
+    },
+    {
+      "provider": "cloudflare",
+      "id": "Visual/Screenshot-769501dc-aace-4f54-b332-f1bfb45fc995-4.png",
+      "where": "qa-screenshots",
+      "name": "Visual/Screenshot-769501dc-aace-4f54-b332-f1bfb45fc995-4.png",
+      "bytes": 10621,
+      "sha256": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c"
+    },
+    {
+      "provider": "google",
+      "id": "google-2ee13c38-d355-4e3d-8ebb-bcbe77d4a94a",
+      "where": "google-redown",
+      "name": "Screenshot-769501dc-aace-4f54-b332-f1bfb45fc995-1.png",
+      "bytes": 10621,
+      "sha256": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c"
+    },
+    {
+      "provider": "onedrive",
+      "id": "onedrive-69b96128-51b4-4d31-a864-a4f4febd61be",
+      "where": "qa-drive-root",
+      "name": "Screenshot-769501dc-aace-4f54-b332-f1bfb45fc995-2.png",
+      "bytes": 10621,
+      "sha256": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c"
+    },
+    {
+      "provider": "google",
+      "id": "google-bf4afcc0-7a79-49a4-84c0-b3233952dab2",
+      "where": "root",
+      "name": "Screenshot-769501dc-aace-4f54-b332-f1bfb45fc995-5.png",
+      "bytes": 10621,
+      "sha256": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c"
+    },
+    {
+      "provider": "dropbox",
+      "id": "id:dropbox-d51846fa-2a0c-46f6-921f-055b612003f8",
+      "where": "/redown/Screenshot-769501dc-aace-4f54-b332-f1bfb45fc995-3.png",
+      "name": "Screenshot-769501dc-aace-4f54-b332-f1bfb45fc995-3.png",
+      "bytes": 10621,
+      "sha256": "8c306fc325f8bd264ca7147376b6cd1e63908559dd6d3d28cd85be8b86c4ca9c"
+    },
+    {
+      "provider": "cloudflare",
+      "id": "Visual/Screenshot-56480591-8fd3-417f-9641-b887e440b49a-4.png",
+      "where": "qa-screenshots",
+      "name": "Visual/Screenshot-56480591-8fd3-417f-9641-b887e440b49a-4.png",
+      "bytes": 20414,
+      "sha256": "ee10dd08db9ce1a331eb0a0d769fa050a302a550e50ca911e1bd86d4a25d94bd"
+    },
+    {
+      "provider": "onedrive",
+      "id": "onedrive-cb90828c-d24f-445c-9cd2-4ccff41615b8",
+      "where": "qa-drive-root",
+      "name": "Screenshot-56480591-8fd3-417f-9641-b887e440b49a-2.png",
+      "bytes": 20414,
+      "sha256": "ee10dd08db9ce1a331eb0a0d769fa050a302a550e50ca911e1bd86d4a25d94bd"
+    },
+    {
+      "provider": "dropbox",
+      "id": "id:dropbox-9f93ba9b-252a-4a4f-a634-266203890f89",
+      "where": "/redown/Screenshot-56480591-8fd3-417f-9641-b887e440b49a-3.png",
+      "name": "Screenshot-56480591-8fd3-417f-9641-b887e440b49a-3.png",
+      "bytes": 20414,
+      "sha256": "ee10dd08db9ce1a331eb0a0d769fa050a302a550e50ca911e1bd86d4a25d94bd"
+    },
+    {
+      "provider": "google",
+      "id": "google-559d430d-b2f3-4255-bb79-3b12a412b6b3",
+      "where": "root",
+      "name": "Screenshot-56480591-8fd3-417f-9641-b887e440b49a-5.png",
+      "bytes": 20414,
+      "sha256": "ee10dd08db9ce1a331eb0a0d769fa050a302a550e50ca911e1bd86d4a25d94bd"
+    },
+    {
+      "provider": "google",
+      "id": "google-763ebd60-d3c5-4c27-8b5f-7d8c8c4bed87",
+      "where": "root",
+      "name": "Screenshot-8666a659-6e0d-48b4-97b6-6cdf8e1348a9-1.png",
+      "bytes": 20377,
+      "sha256": "a3f739930b19136648d5b68ad82b50af3bc315121eef7bd6c4f650c20d13eefd"
+    },
+    {
+      "provider": "onedrive",
+      "id": "onedrive-a5f70a9f-b6c2-488a-9af5-f382ba51afe7",
+      "where": "qa-drive-root",
+      "name": "Screenshot-8666a659-6e0d-48b4-97b6-6cdf8e1348a9-2.png",
+      "bytes": 20377,
+      "sha256": "a3f739930b19136648d5b68ad82b50af3bc315121eef7bd6c4f650c20d13eefd"
+    },
+    {
+      "provider": "dropbox",
+      "id": "id:dropbox-b1215b2f-d925-4024-8535-6c6dd3316e96",
+      "where": "/Screenshot-8666a659-6e0d-48b4-97b6-6cdf8e1348a9-3.png",
+      "name": "Screenshot-8666a659-6e0d-48b4-97b6-6cdf8e1348a9-3.png",
+      "bytes": 20377,
+      "sha256": "a3f739930b19136648d5b68ad82b50af3bc315121eef7bd6c4f650c20d13eefd"
+    },
+    {
+      "provider": "dropbox",
+      "id": "id:dropbox-08e62158-9999-4e52-acf5-6fbda8dffb46",
+      "where": "/redown/Screenshot-8666a659-6e0d-48b4-97b6-6cdf8e1348a9-4.png",
+      "name": "Screenshot-8666a659-6e0d-48b4-97b6-6cdf8e1348a9-4.png",
+      "bytes": 20377,
+      "sha256": "a3f739930b19136648d5b68ad82b50af3bc315121eef7bd6c4f650c20d13eefd"
+    },
+    {
+      "provider": "google",
+      "id": "google-7e265fcf-bc99-4379-8745-5cb81cc7bc23",
+      "where": "google-redown",
+      "name": "Screenshot-72516e46-fe0c-4d85-a045-4bd2764c4f09-1.png",
+      "bytes": 24177,
+      "sha256": "edbfcc8d4dd6b6ed1a76681a51aa9b4e601ab8395795aece8737377c9ba074a1"
+    },
+    {
+      "provider": "onedrive",
+      "id": "onedrive-b22260db-4dcc-42b2-9a1d-a1faeea66c40",
+      "where": "qa-drive-root",
+      "name": "Screenshot-72516e46-fe0c-4d85-a045-4bd2764c4f09-2.png",
+      "bytes": 24177,
+      "sha256": "edbfcc8d4dd6b6ed1a76681a51aa9b4e601ab8395795aece8737377c9ba074a1"
+    },
+    {
+      "provider": "dropbox",
+      "id": "id:dropbox-93112c7d-d903-4b9d-9789-b38dccb64fa4",
+      "where": "/Screenshot-72516e46-fe0c-4d85-a045-4bd2764c4f09-3.png",
+      "name": "Screenshot-72516e46-fe0c-4d85-a045-4bd2764c4f09-3.png",
+      "bytes": 24177,
+      "sha256": "edbfcc8d4dd6b6ed1a76681a51aa9b4e601ab8395795aece8737377c9ba074a1"
+    },
+    {
+      "provider": "onedrive",
+      "id": "onedrive-be3f3db2-b80f-4a81-890c-d2c1b9bd91af",
+      "where": "graph-redown",
+      "name": "Screenshot-72516e46-fe0c-4d85-a045-4bd2764c4f09-4.png",
+      "bytes": 24177,
+      "sha256": "edbfcc8d4dd6b6ed1a76681a51aa9b4e601ab8395795aece8737377c9ba074a1"
+    },
+    {
+      "provider": "dropbox",
+      "id": "id:dropbox-738030d0-5847-47fc-b8a0-826c8a7f2db9",
+      "where": "/redown/Screenshot-72516e46-fe0c-4d85-a045-4bd2764c4f09-5.png",
+      "name": "Screenshot-72516e46-fe0c-4d85-a045-4bd2764c4f09-5.png",
+      "bytes": 24177,
+      "sha256": "edbfcc8d4dd6b6ed1a76681a51aa9b4e601ab8395795aece8737377c9ba074a1"
+    },
+    {
+      "provider": "google",
+      "id": "google-90b293da-d5e3-455f-9bb3-ce5e7f3628e3",
+      "where": "root",
+      "name": "Screenshot-72516e46-fe0c-4d85-a045-4bd2764c4f09-6.png",
+      "bytes": 24177,
+      "sha256": "edbfcc8d4dd6b6ed1a76681a51aa9b4e601ab8395795aece8737377c9ba074a1"
+    },
+    {
+      "provider": "google",
+      "id": "google-397a99ca-e43f-4dda-a79f-ad94e2df009e",
+      "where": "google-redown",
+      "name": "Screenshot-042b1d29-6df3-43b1-9510-1c4cdea278b5-1.png",
+      "bytes": 25126,
+      "sha256": "6fcacf053ebc4029e242d096865045b13ba99080f89ef2ada3e63ec2b4d38aa6"
+    },
+    {
+      "provider": "dropbox",
+      "id": "id:dropbox-7fdd7b1c-358e-4c9b-adaa-0554a40eba00",
+      "where": "/Screenshot-042b1d29-6df3-43b1-9510-1c4cdea278b5-3.png",
+      "name": "Screenshot-042b1d29-6df3-43b1-9510-1c4cdea278b5-3.png",
+      "bytes": 25126,
+      "sha256": "6fcacf053ebc4029e242d096865045b13ba99080f89ef2ada3e63ec2b4d38aa6"
+    },
+    {
+      "provider": "dropbox",
+      "id": "id:dropbox-c5f3aa06-007d-4448-b776-17fa778b6328",
+      "where": "/redown/Screenshot-042b1d29-6df3-43b1-9510-1c4cdea278b5-5.png",
+      "name": "Screenshot-042b1d29-6df3-43b1-9510-1c4cdea278b5-5.png",
+      "bytes": 25126,
+      "sha256": "6fcacf053ebc4029e242d096865045b13ba99080f89ef2ada3e63ec2b4d38aa6"
+    },
+    {
+      "provider": "google",
+      "id": "google-39e8aa0b-a0fe-43f5-add8-f8194ff59990",
+      "where": "root",
+      "name": "Screenshot-042b1d29-6df3-43b1-9510-1c4cdea278b5-6.png",
+      "bytes": 25126,
+      "sha256": "6fcacf053ebc4029e242d096865045b13ba99080f89ef2ada3e63ec2b4d38aa6"
+    },
+    {
+      "provider": "onedrive",
+      "id": "onedrive-74b6aade-fb62-4a88-bc27-b1f0bdfaeea5",
+      "where": "qa-drive-root",
+      "name": "Screenshot-042b1d29-6df3-43b1-9510-1c4cdea278b5-2.png",
+      "bytes": 25126,
+      "sha256": "6fcacf053ebc4029e242d096865045b13ba99080f89ef2ada3e63ec2b4d38aa6"
+    },
+    {
+      "provider": "onedrive",
+      "id": "onedrive-150d7e9b-d338-462c-ae3c-5d1f0f7a6af0",
+      "where": "graph-redown",
+      "name": "Screenshot-042b1d29-6df3-43b1-9510-1c4cdea278b5-4.png",
+      "bytes": 25126,
+      "sha256": "6fcacf053ebc4029e242d096865045b13ba99080f89ef2ada3e63ec2b4d38aa6"
+    }
+  ],
+  "fixtureErrors": []
+}

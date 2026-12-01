@@ -1,0 +1,74 @@
+[
+  {
+    "state": "PASS",
+    "evidence": "production API with isolated provider fixtures",
+    "kind": "redown.screenshot-manifest",
+    "decision": "yes",
+    "rules": 5,
+    "missing": 1,
+    "creations": [
+      {
+        "state": "completed",
+        "code": "LOCATION_READY",
+        "target": {
+          "provider": "cloudflare",
+          "connectionId": "cloudflare:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "accountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "bucketName": "qa-screenshots",
+          "prefix": "Visual/"
+        }
+      }
+    ],
+    "ready": 5,
+    "exportKind": "redown.screenshot-manifest",
+    "publications": 0
+  },
+  {
+    "state": "PASS",
+    "evidence": "production API with isolated provider fixtures",
+    "kind": "redown.screenshot-manifest",
+    "decision": "no",
+    "rules": 5,
+    "missing": 1,
+    "creations": [],
+    "ready": 4,
+    "exportKind": "redown.screenshot-manifest",
+    "publications": 0
+  },
+  {
+    "state": "PASS",
+    "evidence": "production API with isolated provider fixtures",
+    "kind": "redown.shortcuts-manifest",
+    "decision": "yes",
+    "rules": 5,
+    "missing": 1,
+    "creations": [
+      {
+        "state": "completed",
+        "code": "LOCATION_READY",
+        "target": {
+          "provider": "cloudflare",
+          "connectionId": "cloudflare:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "accountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "bucketName": "qa-screenshots",
+          "prefix": "Visual/"
+        }
+      }
+    ],
+    "ready": 5,
+    "exportKind": "redown.shortcuts-manifest",
+    "publications": 0
+  },
+  {
+    "state": "PASS",
+    "evidence": "production API with isolated provider fixtures",
+    "kind": "redown.shortcuts-manifest",
+    "decision": "no",
+    "rules": 5,
+    "missing": 1,
+    "creations": [],
+    "ready": 4,
+    "exportKind": "redown.shortcuts-manifest",
+    "publications": 0
+  }
+]

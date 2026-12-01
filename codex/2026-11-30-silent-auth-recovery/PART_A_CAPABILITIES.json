@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "overall": "PARTIAL",
+  "branch": "codex/2026-11-30-silent-auth-recovery",
+  "baseline": "e71d27418c39e17b4b94feb73cc5bb56655cca7b",
+  "runtime": "48c90530f0429c90a121c8ead101bceed52aa860",
+  "capabilities": [
+    {
+      "id": "silent-auth-original-intent",
+      "owner": "src/basic/lib/coordinator.js:createCoordinator / src/basic/lib/auth.js:createAuth",
+      "status": {
+        "fixture": "PASS",
+        "packaged": "NOT_TESTED",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [
+        "../../tests/basic-silent-recovery.test.mjs"
+      ],
+      "remaining": "Reproduce the original native Dropbox Windows OAuth incident. Qualify actual worker eviction during an interactive OAuth callback."
+    },
+    {
+      "id": "basic-protected-transfers",
+      "owner": "src/basic/host.mjs:createBasicHost / src/basic/providers/index.js:createAdapters",
+      "status": {
+        "fixture": "PASS",
+        "packaged": "PASS",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [
+        "evidence/basic-seed-271127.json"
+      ]
+    },
+    {
+      "id": "no-automatic-shelf-tab",
+      "owner": "extension/background.mjs:Basic native dispatch",
+      "status": {
+        "fixture": "PASS",
+        "packaged": "NOT_TESTED",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [
+        "../../extension/background.mjs"
+      ],
+      "remaining": "Qualify blocked Shelf attention through native packaged Basic authorization."
+    },
+    {
+      "id": "basic-destination-choices-and-fallback",
+      "owner": "src/basic/host.mjs:resolveCaptureTarget / src/basic/providers/index.js:prepareFolder",
+      "status": {
+        "fixture": "PASS",
+        "packaged": "PASS",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [
+        "evidence/installed-screenshot-matrix.json"
+      ],
+      "remaining": "Qualify Dropbox definitive stale-folder rejection after a finish request. Ambiguous finish remains fenced. No historical Basic screenshot-specific folder existed in the pinned runtime."
+    },
+    {
+      "id": "basic-diagnostics-raw",
+      "owner": "src/basic/lib/api.js:diagnostics.exportZip / src/basic/lib/zip.js:exportDiagnostics",
+      "status": {
+        "fixture": "PASS",
+        "packaged": "NOT_TESTED",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [
+        "../../tests/basic-core.test.mjs",
+        "../../tests/basic-silent-recovery.test.mjs"
+      ],
+      "remaining": "Exercise the owner export picker with representative live provider runs."
+    },
+    {
+      "id": "all-provider-screenshot-native-command",
+      "owner": "src/screenshot/capture.mjs:createScreenshotCapture / extension/screenshot-background.mjs:createScreenshotBackground",
+      "status": {
+        "fixture": "PASS",
+        "packaged": "PASS",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [
+        "evidence/installed-screenshot-matrix.json",
+        "../../tests/screenshot.test.mjs"
+      ]
+    },
+    {
+      "id": "additive-dedup-and-convergence",
+      "owner": "src/screenshot/rules.mjs:capturePlan / src/screenshot/capture.mjs:deliver",
+      "status": {
+        "fixture": "PASS",
+        "packaged": "PASS",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [
+        "evidence/installed-screenshot-matrix.json",
+        "../../tests/screenshot.test.mjs"
+      ],
+      "remaining": "Packaged witness covers initial and late convergence. Dedup OFF is covered by the screenshot fixtures."
+    },
+    {
+      "id": "retained-original-and-retry",
+      "owner": "src/screenshot/retry-cache.mjs:createScreenshotRetryCache / src/screenshot/capture.mjs:retry",
+      "status": {
+        "fixture": "PASS",
+        "packaged": "PASS",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [
+        "evidence/installed-screenshot-matrix.json",
+        "../../tests/screenshot.test.mjs"
+      ],
+      "remaining": "Packaged Basic expiry and eviction require an additional run. The existing R2 fixture tests cache-policy expiry and wrong-tab rejection."
+    },
+    {
+      "id": "screenshot-history-preview-and-go-to",
+      "owner": "src/history/screenshot-output.mjs:retainedScreenshotOutput / src/basic/host.mjs:capturedHistory",
+      "status": {
+        "fixture": "PASS",
+        "packaged": "PASS",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [
+        "evidence/installed-screenshot-matrix.json"
+      ],
+      "remaining": "Installed Google History lookup and preview verified. Test provider GO TO clicks and the other live-preview providers separately."
+    },
+    {
+      "id": "scope-aware-shortcut-persistence",
+      "owner": "src/api/shortcuts.mjs:shortcutConflict,resolveShortcutState,createShortcutStore",
+      "status": {
+        "fixture": "PASS",
+        "packaged": "PASS",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [
+        "../../tests/configuration-manifest.test.mjs",
+        "evidence/installed-screenshot-matrix.json"
+      ],
+      "remaining": "Current supported local configurable actions are Explorer actions. Website rules share registered Chrome commands."
+    },
+    {
+      "id": "arbitrary-webpage-chord-viewport-capture",
+      "owner": "src/chrome/visible-tab-screenshot.mjs:openVisibleTabSource",
+      "status": {
+        "fixture": "BLOCKED",
+        "packaged": "BLOCKED",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [
+        "evidence/contextual-capture.json",
+        "CONTEXTUAL_CAPTURE.md"
+      ],
+      "remaining": "Registered Chrome commands remain an alternate entry point. No browser grants were expanded."
+    },
+    {
+      "id": "screenshot-manifest-export",
+      "owner": "src/manifest/service.mjs:configurationManifestService / src/manifest/schema.mjs:parseConfigurationManifest",
+      "status": {
+        "fixture": "PASS",
+        "packaged": "PASS",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [
+        "../../tests/configuration-manifest.test.mjs",
+        "evidence/installed-screenshot-matrix.json",
+        "configuration-manifest.schema.json"
+      ]
+    },
+    {
+      "id": "screenshot-manifest-preview-apply-readback",
+      "owner": "src/manifest/service.mjs:configurationManifestService / src/manifest/schema.mjs:parseConfigurationManifest",
+      "status": {
+        "fixture": "PASS",
+        "packaged": "PASS",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [
+        "../../tests/configuration-manifest.test.mjs",
+        "evidence/installed-screenshot-matrix.json",
+        "configuration-manifest.schema.json"
+      ]
+    },
+    {
+      "id": "complete-manifest-export",
+      "owner": "src/manifest/service.mjs:configurationManifestService / src/manifest/schema.mjs:parseConfigurationManifest",
+      "status": {
+        "fixture": "PASS",
+        "packaged": "PASS",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [
+        "../../tests/configuration-manifest.test.mjs",
+        "evidence/installed-screenshot-matrix.json",
+        "configuration-manifest.schema.json"
+      ]
+    },
+    {
+      "id": "complete-manifest-preview-apply-readback",
+      "owner": "src/manifest/service.mjs:configurationManifestService / src/manifest/schema.mjs:parseConfigurationManifest",
+      "status": {
+        "fixture": "PASS",
+        "packaged": "PASS",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [
+        "../../tests/configuration-manifest.test.mjs",
+        "evidence/installed-screenshot-matrix.json",
+        "configuration-manifest.schema.json"
+      ]
+    },
+    {
+      "id": "manifest-missing-cloudflare-yes-no",
+      "owner": "src/manifest/service.mjs:configurationManifestService / src/cloudflare/manifest-locations.mjs:createManifestLocations",
+      "status": {
+        "fixture": "PASS",
+        "packaged": "NOT_TESTED",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [
+        "evidence/manifest-decisions.json",
+        "../../tests/menu-manifest-workerd.test.mjs"
+      ],
+      "remaining": "Run the new manifest kinds through installed Cloudflare creation with authorized isolated accounts and exact plan/readback."
+    },
+    {
+      "id": "configuration-manifest-cmd-python-replay",
+      "owner": "11.25.2026/live-python-lab/python/redown_live_lab/cli.py:main",
+      "status": {
+        "fixture": "PASS",
+        "packaged": "NOT_TESTED",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [
+        "evidence/manifest-decisions.json"
+      ],
+      "remaining": "Run the documented commands on Windows. Live native-messaging file-transfer grants do not provide configuration authority."
+    },
+    {
+      "id": "virgin-cloudflare-native-save",
+      "owner": "src/api/service.mjs:resumeCloudflare / extension/background.mjs:registrar",
+      "status": {
+        "fixture": "PASS",
+        "packaged": "PASS",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [
+        "evidence/a-core-native-virgin.json"
+      ],
+      "remaining": "Installed Linux proof is tied to the A-core package. Complete Windows and live checks."
+    },
+    {
+      "id": "protected-media-playback",
+      "owner": "src/queue/receipts.mjs:currentReceipt / extension/history-v2-cards.mjs:createHistoryCards",
+      "status": {
+        "fixture": "PASS",
+        "packaged": "FAIL",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [
+        "evidence/a-core-media-transport.json"
+      ],
+      "remaining": "A-functional expanded browser playback runner stopped during initialization. See regression triage."
+    },
+    {
+      "id": "part-b-integration",
+      "owner": "PART_B.md",
+      "status": {
+        "fixture": "NOT_TESTED",
+        "packaged": "NOT_TESTED",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [],
+      "remaining": "Pending dependent customer integration and RC1 qualification."
+    },
+    {
+      "id": "customized-chrome-command-website-capture",
+      "owner": "chrome://extensions/shortcuts \u2192 extension/background.mjs:chrome.commands.onCommand \u2192 src/screenshot/rules.mjs:capturePlan",
+      "status": {
+        "fixture": "PASS",
+        "packaged": "PASS",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [
+        "CONTEXTUAL_CAPTURE.md",
+        "evidence/customized-chrome-command.json"
+      ]
+    }
+  ]
+}

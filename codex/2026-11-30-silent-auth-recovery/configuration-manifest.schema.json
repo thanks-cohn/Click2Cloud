@@ -1,0 +1,396 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReDown configuration manifests, version 1",
+  "description": "The runtime additionally enforces UTF-8 bytes, aggregate entry count, unique stable IDs, normalized targets and account authorization.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "redown.screenshot-manifest"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "exportedProductVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "screenshots": {
+          "$ref": "#/$defs/screenshots"
+        }
+      },
+      "required": [
+        "kind",
+        "schemaVersion",
+        "exportedProductVersion",
+        "screenshots"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "redown.shortcuts-manifest"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "exportedProductVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "screenshots": {
+          "$ref": "#/$defs/screenshots"
+        },
+        "shortcuts": {
+          "$ref": "#/$defs/shortcuts"
+        }
+      },
+      "required": [
+        "kind",
+        "schemaVersion",
+        "exportedProductVersion",
+        "screenshots",
+        "shortcuts"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "screenshots": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "dedup": {
+          "type": "boolean"
+        },
+        "defaultHandled": {
+          "type": "boolean"
+        },
+        "rules": {
+          "type": "array",
+          "maxItems": 4096,
+          "items": {
+            "$ref": "#/$defs/rule"
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "revision",
+        "dedup",
+        "defaultHandled",
+        "rules"
+      ],
+      "additionalProperties": false
+    },
+    "shortcuts": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "local": {
+          "type": "array",
+          "maxItems": 4096,
+          "items": {
+            "type": "object",
+            "properties": {
+              "commandId": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9._-]{1,128}$"
+              },
+              "context": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9._-]{1,128}$"
+              },
+              "requested": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "commandId",
+              "context",
+              "requested"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "chrome": {
+          "type": "array",
+          "maxItems": 4096,
+          "items": {
+            "type": "object",
+            "properties": {
+              "commandId": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9._-]{1,128}$"
+              },
+              "requested": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "effective": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "commandId",
+              "requested",
+              "effective"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "revision",
+        "local",
+        "chrome"
+      ],
+      "additionalProperties": false
+    },
+    "website": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "all"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "host",
+                "domain",
+                "url"
+              ]
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "rule": {
+      "type": "object",
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "websites": {
+          "type": "array",
+          "maxItems": 4096,
+          "items": {
+            "$ref": "#/$defs/website"
+          }
+        },
+        "destinations": {
+          "type": "array",
+          "maxItems": 4096,
+          "items": {
+            "$ref": "#/$defs/target"
+          },
+          "minItems": 1
+        },
+        "shortcut": {
+          "enum": [
+            "screenshot.capture.alt-q",
+            "screenshot.capture.ctrl-shift-y",
+            null
+          ]
+        },
+        "chord": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "ruleId",
+        "revision",
+        "name",
+        "active",
+        "websites",
+        "destinations"
+      ],
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "shortcut",
+          "chord"
+        ],
+        "properties": {
+          "shortcut": {
+            "type": "string"
+          },
+          "chord": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "target": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "const": "cloudflare"
+            },
+            "accountId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "connectionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "bucketName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "prefix": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 2048
+            }
+          },
+          "required": [
+            "provider",
+            "accountId",
+            "connectionId",
+            "bucketName",
+            "prefix"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "const": "google"
+            },
+            "accountId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "mode": {
+              "enum": [
+                "redown",
+                "direct"
+              ]
+            }
+          },
+          "required": [
+            "provider",
+            "accountId",
+            "mode"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "enum": [
+                "onedrive",
+                "dropbox"
+              ]
+            },
+            "accountId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "mode": {
+              "enum": [
+                "redown",
+                "direct"
+              ]
+            },
+            "rootId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "required": [
+            "provider",
+            "accountId",
+            "mode",
+            "rootId"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

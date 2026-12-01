@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "build": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "0.3.32.8",
+    "revision": "b1cb6332c131fffe1d97f08264dd26f0292a7a4d",
+    "sourceDigest": "5f2adacb81242739b7e90f23a4351b22261925bccd563ba950409d3a4e538e67",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+  "remoteCloudflareWrites": 0,
+  "scenarios": [
+    {
+      "mode": "virgin",
+      "status": "PASS",
+      "browser": "158.0.8127.88",
+      "visibleMenu": [
+        "REDOWN",
+        "REDOWN"
+      ],
+      "menuGeneration": 2,
+      "actualAppliedGeneration": 3,
+      "operationId": "892ff8ba-7203-454d-b82f-534a09508d74",
+      "key": "first-virgin.txt",
+      "bytes": 41,
+      "sha256": "5d9ce3fea7078d181acca4a516efb0a95702eb33c52a230578f576975fb1295c",
+      "verifiedObjects": 1,
+      "deployments": 1,
+      "publicationRequests": 1,
+      "shelfOpened": false,
+      "shelfDestroyedWithWelcomeUntouched": true,
+      "shelfDestroyedBeforeDefault": false,
+      "backgroundRestarted": false,
+      "upgradedInPlace": false,
+      "oauthCallbacks": 1,
+      "loginToMenuMs": 26,
+      "gestureToAdmissionMs": 2792,
+      "admissionThroughVerificationMs": 3551,
+      "lostProbeReply": false,
+      "probeWrites": 1
+    }
+  ]
+}

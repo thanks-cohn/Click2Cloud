@@ -1,0 +1,47 @@
+{
+  "browser": "158.0.8127.88",
+  "version": "0.3.32.7",
+  "delivered": {
+    "trusted": true,
+    "code": "KeyK"
+  },
+  "contextual": {
+    "captured": false,
+    "message": "Either the '<all_urls>' or 'activeTab' permission is required."
+  },
+  "commands": [
+    {
+      "description": "",
+      "name": "_execute_action",
+      "shortcut": ""
+    },
+    {
+      "description": "Capture a screenshot to cloud",
+      "name": "screenshot.capture.alt-q",
+      "shortcut": "Alt+Q"
+    },
+    {
+      "description": "Capture a screenshot to cloud (second shortcut)",
+      "name": "screenshot.capture.ctrl-shift-y",
+      "shortcut": "Ctrl+Shift+Y"
+    },
+    {
+      "description": "Open File Explorer and focus filename search",
+      "name": "shelf.explorer.search",
+      "shortcut": "Alt+Shift+F"
+    },
+    {
+      "description": "Open or close Shelf History",
+      "name": "shelf.history.toggle",
+      "shortcut": "Alt+Shift+H"
+    }
+  ],
+  "native": {
+    "captured": true
+  },
+  "additionalPermissions": false,
+  "shelfOpened": false,
+  "revision": "461ac83b8c01efc4dd0283269929c9fd30f03b61",
+  "classification": "BLOCKED_CONTEXTUAL_CAPTURE_WITH_EXISTING_GRANTS",
+  "evidenceClass": "installed Linux Chrome for Testing, X11 input"
+}

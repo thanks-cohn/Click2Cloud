@@ -9,6 +9,7 @@ import {chromium} from 'playwright-core';
 import {dropboxHash} from '../src/basic/providers/index.js';
 
 const packageRoot=resolve(process.env.C2C_EXTENSION_PATH??'dist/click2cloud');
+const customizeShortcut=process.env.C2C_SCREENSHOT_CUSTOMIZE==='1';
 const profile=await mkdtemp(join(tmpdir(),'redown-part-a-'));
 const cert=join(profile,'cert.pem'),key=join(profile,'key.pem');
 const site='screenshot.example.test';
@@ -19,7 +20,7 @@ const screenshotManifest=await readFile(new URL('screenshot-manifest.example.jso
 const account='a'.repeat(32),session='2c200000-0000-4000-8000-000000000001';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const uploads=[],sessions=new Map(),errors=[];
-let r2='denied',staleGoogle=false;
+let r2='denied',staleGoogle=false,oneDriveInterrupted=false;
 const win=(ms=100)=>new Promise(resolve=>setTimeout(resolve,ms));
 async function until(read,message){
  for(let n=0;n<180;n++){const value=await read();if(value)return value;await win();}
@@ -61,6 +62,7 @@ const server=createServer({key:await readFile(key),cert:await readFile(cert)},as
     return json({id});
    }
    const row=uploads.find(row=>row.id===id);
+   if(row&&url.searchParams.get('alt')==='media')return res.writeHead(200,{'content-type':'image/png','content-length':row.bytes}).end(row.data);
    if(row)return json({id,name:row.name,parents:[row.where],size:row.bytes,trashed:false,sha256Checksum:row.sha256});
   }
   if(url.hostname==='api.dropboxapi.com'){
@@ -82,7 +84,7 @@ const server=createServer({key:await readFile(key),cert:await readFile(cert)},as
    }
   }
   if(url.hostname==='graph.microsoft.com'){
-   if(path==='/v1.0/me')return json({id:'qa-onedrive'});
+   if(path==='/v1.0/me')return oneDriveInterrupted?json({error:'fixture-unavailable'},503):json({id:'qa-onedrive'});
    if(path==='/v1.0/me/drive/root')return json({id:'qa-drive-root'});
    if(path==='/v1.0/me/drive/root:/redown')return json({id:'graph-redown',name:'redown',folder:{},parentReference:{id:'qa-drive-root'}});
    if(path.endsWith('/createUploadSession')){
@@ -134,6 +136,16 @@ try{
  const worker=browser.serviceWorkers()[0]??await browser.waitForEvent('serviceworker',{timeout:10_000});
  const input=(...args)=>execFileSync(process.env.C2C_SCREENSHOT_PYTHON??'python3',['tests/fixtures/screenshot-x11.py',...args]);
  const page=browser.pages()[0]??await browser.newPage();
+ let keyAssignment;
+ if(customizeShortcut){
+  const settings=await browser.newPage();
+  await settings.goto('chrome://extensions/shortcuts');
+  await settings.getByRole('button',{name:'Edit shortcut Capture a screenshot to cloud for REDOWN',exact:true}).click();
+  input('key','Control_L','Shift_L','k');
+  keyAssignment=await until(async()=>(await worker.evaluate(()=>chrome.commands.getAll())).find(command=>
+   command.name==='screenshot.capture.alt-q'&&command.shortcut==='Ctrl+Shift+K'),'effective customized Chrome command');
+  await settings.close();
+ }
  await page.goto('https://'+site+'/');
  await page.bringToFront();
  await page.locator('h1').click();
@@ -171,7 +183,8 @@ try{
  async function gesture(label){
   const existing=new Set((await read()).map(row=>row.plan.operationId));
   assert.equal(await worker.evaluate(async()=>(await chrome.runtime.getContexts({contextTypes:['SIDE_PANEL']})).length),0);
-  input('key','Alt_L','q');
+  if(keyAssignment)input('key','Control_L','Shift_L','k');
+  else input('key','Alt_L','q');
   const captured=await until(async()=>(await read()).find(row=>row.finishedAt&&!existing.has(row.plan.operationId)),label);
   assert.equal(captured.trace.filter(event=>event.stage==='PNG_CAPTURED').length,1);
   records.push({label,operationId:captured.plan.operationId,state:captured.state,configured:captured.plan.outputs.length,
@@ -237,16 +250,38 @@ try{
  assert.deepEqual(uploads.slice(before).filter(row=>row.provider==='dropbox').map(row=>row.where.split('/').slice(0,-1).join('/')).sort(),['','/redown']);
  const app=await browser.newPage();
  await app.goto(worker.url().split('/extension/')[0]+'/extension/app.html');
+ const screenshotCall=(method,params)=>app.evaluate(({method,params})=>chrome.runtime.sendMessage({channel:'screenshot',method,params}),{method,params});
  const googleOutput=prepared.plan.outputs.find(output=>output.target.provider==='google');
- const history=await app.evaluate(({operationId,outputId})=>chrome.runtime.sendMessage({channel:'screenshot',method:'history-output',
-  params:{operationId,outputId}}),{operationId:prepared.plan.operationId,outputId:googleOutput.outputId});
+ const lookup={operationId:prepared.plan.operationId,outputId:googleOutput.outputId};
+ const history=await screenshotCall('history-output',lookup);
  assert.equal(history.state,'completed',JSON.stringify(history));
  assert.equal(history.data.target.provider,'google');
  assert.equal(history.data.object.size,prepared.captured.bytes);
+ const preview=await screenshotCall('history-preview',{...lookup,requestId:crypto.randomUUID()});
+ assert.equal(preview.state,'completed',JSON.stringify(preview));
+ assert.equal(sha(Buffer.from(preview.data.preview.split(',')[1],'base64')),prepared.captured.sha256);
+ await page.bringToFront();input('focus');
+ await win(650);
+ oneDriveInterrupted=true;
+ const interrupted=await gesture('A Basic provider becomes unavailable after capture');
+ assert.equal(interrupted.state,'partial');
+ const unsettled=interrupted.outputs.filter(row=>row.state!=='confirmed');
+ assert.equal(unsettled.length,2);
+ assert(unsettled.every(row=>row.code==='AUTH_READINESS_HTTP'&&row.recoverable));
+ oneDriveInterrupted=false;
+ before=uploads.length;
+ const retried=await screenshotCall('retry',{operationId:interrupted.plan.operationId});
+ assert.equal(retried.state,'completed');
+ assert.equal(retried.data.state,'confirmed');
+ assert.equal(retried.data.trace.filter(event=>event.stage==='PNG_CAPTURED').length,1);
+ assert.deepEqual(uploads.slice(before).map(row=>row.provider).sort(),['onedrive','onedrive']);
+ assert(uploads.slice(before).every(row=>row.sha256===interrupted.captured.sha256));
  await app.close();
  const build=await worker.evaluate(async()=>(await click2cloud.api.invoke({version:'3+1.1',method:'describeCapabilities',params:{}},'gui')).data.build);
  console.log(JSON.stringify({state:'PASS',browser:browser.browser().version(),build,manifestReceipt:applied.revisions,records,
-  historyLookup:history.data.target.provider,uploads:uploads.map(({data,...row})=>row),fixtureErrors:errors},null,2));
+  keyAssignment,historyLookup:history.data.target.provider,historyPreview:'verified original PNG digest',
+  retry:{state:retried.data.state,providers:['onedrive'],publications:uploads.length-before,captures:1},
+  uploads:uploads.map(({data,...row})=>row),fixtureErrors:errors},null,2));
 } catch(error) {
  console.error(JSON.stringify({state:'FAIL',error:error.message,records,fixtureErrors:errors},null,2));
  throw error;
