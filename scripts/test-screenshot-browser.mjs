@@ -260,7 +260,9 @@ try{
  checks.push('Current History GO TO selected each verified R2 file in its exact destination.');
  const failed=app.locator('[data-record-id="screenshot:'+partial.plan.outputs[2].outputId+'"]');
  await failed.getByRole('button',{name:'Check receipt',exact:true}).click();
- await failed.getByRole('status').filter({hasText:'remain unconfirmed'}).waitFor();
+ await wait(async()=>(await receipts()).find(job=>job.plan.operationId===partial.plan.operationId&&
+  job.attempts.length>partial.attempts.length&&job.attempts.at(-1).state==='readback-only'),
+  'History receipt check finished without a write');
  assert.equal(uploads.length,4,'Receipt check is read-only');
  await app.getByRole('button',{name:'Queue',exact:true}).click();
  await app.getByRole('button',{name:'Retry',exact:true}).click();

@@ -1,0 +1,140 @@
+{
+  "build": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "0.3.32.7",
+    "revision": "a6145ec11e232b1b3ba27b7f30bb9dd4b38bd116",
+    "sourceDigest": "7f488fa61b183f25e4faff634320021d2ba40732f0b5330a49c5f64b958bf3b1",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "screenshots": [
+    {
+      "provider": "google",
+      "bytes": 6685,
+      "sha256": "078d30be84170e37cf7c16069129ff9c0d87ebeabdb44b265cb0cbd96632ec79",
+      "cloudflareRequests": 0,
+      "proof": "provider-checksum",
+      "visibleDefault": true,
+      "shortcut": "Alt+Q",
+      "guiFixtureLogin": true,
+      "history": true,
+      "rawExport": true
+    },
+    {
+      "provider": "google",
+      "bytes": 17376,
+      "sha256": "019714ce4ff2194e8b8c5eb015bbe27d270045415f5b50e6f826fb7660aafd7d",
+      "cloudflareRequests": 0,
+      "proof": "provider-checksum",
+      "visibleDefault": true,
+      "shortcut": "Ctrl+Shift+Y",
+      "guiFixtureLogin": true,
+      "history": true,
+      "rawExport": true
+    },
+    {
+      "provider": "onedrive",
+      "bytes": 6685,
+      "sha256": "078d30be84170e37cf7c16069129ff9c0d87ebeabdb44b265cb0cbd96632ec79",
+      "cloudflareRequests": 0,
+      "proof": "provider-checksum",
+      "visibleDefault": true,
+      "shortcut": "Alt+Q",
+      "guiFixtureLogin": true,
+      "history": true,
+      "rawExport": true
+    },
+    {
+      "provider": "onedrive",
+      "bytes": 16800,
+      "sha256": "5f85dc4676999b2fb047a1a3314e94ee1774db5fbfef23b4ea8de37ce671a3a2",
+      "cloudflareRequests": 0,
+      "proof": "provider-checksum",
+      "visibleDefault": true,
+      "shortcut": "Ctrl+Shift+Y",
+      "guiFixtureLogin": true,
+      "history": true,
+      "rawExport": true
+    },
+    {
+      "provider": "dropbox",
+      "bytes": 6685,
+      "sha256": "078d30be84170e37cf7c16069129ff9c0d87ebeabdb44b265cb0cbd96632ec79",
+      "cloudflareRequests": 0,
+      "proof": "provider-checksum",
+      "visibleDefault": true,
+      "shortcut": "Alt+Q",
+      "guiFixtureLogin": true,
+      "history": true,
+      "rawExport": true
+    },
+    {
+      "provider": "dropbox",
+      "bytes": 16739,
+      "sha256": "7a98c72cd6209c47803d9fbd763ee8b5ba710b31d9fa56d720af5b35dcd208d0",
+      "cloudflareRequests": 0,
+      "proof": "provider-checksum",
+      "visibleDefault": true,
+      "shortcut": "Ctrl+Shift+Y",
+      "guiFixtureLogin": true,
+      "history": true,
+      "rawExport": true
+    },
+    {
+      "provider": "cloudflare",
+      "shortcut": "Alt+Q",
+      "bytes": 7468,
+      "sha256": "fed5661628fac4576a4846e933442077bb57156d0e2a6c1044c18b6e1e86d6e9",
+      "proof": "direct-r2-get-sha256",
+      "visibleDefault": true,
+      "guiFixtureLogin": true,
+      "history": true
+    },
+    {
+      "provider": "cloudflare",
+      "shortcut": "Ctrl+Shift+Y",
+      "bytes": 17861,
+      "sha256": "e9dc95395a36b200a2aad8d56b8829032f97d3f132bde4c1c2510ef524ef683b",
+      "proof": "direct-r2-get-sha256",
+      "visibleDefault": true,
+      "guiFixtureLogin": true,
+      "history": true
+    }
+  ],
+  "configuration": [
+    "An explicit R2 rule overrides a Basic default, and a Basic rule overrides an explicit R2 default",
+    "All three card replacements, reverse switches, cancelled edits, and real publication/History with zero R2 calls on Basic routes",
+    "Restart, unavailable explicit selection, disabled disconnected card choice, Automatic restoration and promotion after removal"
+  ],
+  "reconciliation": {
+    "provider": "dropbox",
+    "verifiedBytes": true,
+    "lostAcknowledgement": true,
+    "duplicateWrites": 0,
+    "cloudflareRequests": 0
+  },
+  "stalledR2": {
+    "histories": [
+      "1de134c2-ab7c-4741-aa00-f1d1cf48bef9-2",
+      "1de134c2-ab7c-4741-aa00-f1d1cf48bef9-3"
+    ],
+    "finishedBeforeR2": false,
+    "independentBasicByteProof": true,
+    "finalStates": [
+      "blocked",
+      "confirmed",
+      "confirmed"
+    ]
+  },
+  "connectionOrder": {
+    "connected": [
+      "dropbox",
+      "google"
+    ],
+    "reconnected": "dropbox",
+    "effective": "dropbox",
+    "preservedChronology": true,
+    "independentByteProof": true,
+    "cloudflareRequests": 0
+  }
+}

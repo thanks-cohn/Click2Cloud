@@ -179,7 +179,44 @@ const rules=app=>app.evaluate(async()=>{
  if(result.state!=='completed')throw Error(result.code);
  return result.data;
 });
+async function reverseOrder(){
+ fixture={provider:'reverse-order',cloudflare:0,providers:fixtureRows()};
+ const context=await launch('reverse-order');
+ try{
+  const sw=await worker(context);
+  const app=await context.newPage();await app.goto(appUrl);
+  await basicLogin(app,'dropbox');
+  await basicLogin(app,'google');
+  const positions=()=>sw.evaluate(async()=>{
+   const prefix='redownRemoteBasicV1:auth:';
+   const keys=[prefix+'dropbox',prefix+'google'];
+   const data=await chrome.storage.local.get(keys);
+   return keys.map(key=>data[key].screenshotConnectedAt);
+  });
+  const chronology=await positions();
+  assert(chronology[0]<chronology[1]);
+  const dropbox=app.getByRole('region',{name:'Dropbox',exact:true});
+  await dropbox.getByRole('button',{name:'Connected',exact:true}).click();
+  await dropbox.getByRole('button',{name:'Connected',exact:true}).waitFor();
+  assert.deepEqual(await positions(),chronology);
+  await open(app,'Screenshots');
+  const defaults=app.locator('[data-default-target]');
+  await defaults.locator('option').filter({hasText:'Google Drive · Connected'}).waitFor({state:'attached'});
+  await app.getByText('Automatic uses Dropbox.',{exact:true}).waitFor();
+  const page=context.pages()[0];await page.goto('https://'+site+'/reverse-order');
+  await press(page,shortcuts[0][2]);
+  const job=await wait(async()=>(await reviews(sw)).find(row=>row.finishedAt),'first eligible account after reconnect');
+  assert.equal(job.state,'confirmed');
+  assert.deepEqual(job.plan.outputs.map(output=>output.target.provider),['dropbox']);
+  assert.equal(digest(providerBytes(job,job.outputs[0])),job.captured.sha256);
+  assert.equal(fixture.cloudflare,0);
+  return {connected:['dropbox','google'],reconnected:'dropbox',effective:'dropbox',preservedChronology:true,
+   independentByteProof:true,cloudflareRequests:0};
+ }finally{await context.close();}
+}
 try{
+ if(process.env.C2C_SCREENSHOT_ORDER_ONLY==='1')evidence.connectionOrder=await reverseOrder();
+ else {
  for(const provider of (process.env.C2C_SCREENSHOT_SKIP_BASIC==='1'?[]:targets)){
   fixture={provider,cloudflare:0,providers:fixtureRows()};
   const context=await launch(provider);
@@ -543,6 +580,8 @@ try{
    await verify(['onedrive']);
    evidence.configuration.push('Restart, unavailable explicit selection, disabled disconnected card choice, Automatic restoration and promotion after removal');
   }finally{releaseR2?.();await context?.close();}
+ }
+ if(process.env.C2C_SCREENSHOT_BASIC_ONLY!=='1')evidence.connectionOrder=await reverseOrder();
  }
 }finally{
  await new Promise(resolve=>server.close(resolve));

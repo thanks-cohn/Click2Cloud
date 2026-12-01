@@ -1,0 +1,15 @@
+npm test at a6145ec11e232b1b3ba27b7f30bb9dd4b38bd116
+ℹ {"clicks":100,"p50Ms":10.65,"p95Ms":10.87,"p99Ms":10.89,"processRssBefore":535457792,"processRssSampledPeak":535457792,"processRssAfterIdle":535457792}
+ℹ {"clicks":500,"p50Ms":41.55,"p95Ms":44.45,"p99Ms":45.6,"processRssBefore":535457792,"processRssSampledPeak":535457792,"processRssAfterIdle":534007808}
+ℹ {"clicks":1000,"p50Ms":60.79,"p95Ms":62.97,"p99Ms":63.07,"processRssBefore":534007808,"processRssSampledPeak":535842816,"processRssAfterIdle":535842816}
+ℹ {"commands":10,"accepted":2,"busy":8,"peakUploadTasks":6,"blobBytes":580,"busyAdmissionMs":0.17}
+ℹ {"commands":50,"accepted":2,"busy":48,"peakUploadTasks":6,"blobBytes":580,"busyAdmissionMs":0.16}
+ℹ {"commands":100,"accepted":2,"busy":98,"peakUploadTasks":6,"blobBytes":580,"busyAdmissionMs":0.28}
+ℹ tests 921
+ℹ suites 0
+ℹ pass 921
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 85738.511076

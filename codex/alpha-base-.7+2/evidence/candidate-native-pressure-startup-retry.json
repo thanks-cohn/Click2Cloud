@@ -1,0 +1,26 @@
+{
+  "status": "FAIL",
+  "build": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "0.3.32.7",
+    "revision": "a6145ec11e232b1b3ba27b7f30bb9dd4b38bd116",
+    "sourceDigest": "7f488fa61b183f25e4faff634320021d2ba40732f0b5330a49c5f64b958bf3b1",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+  "remoteCloudflareWrites": 0,
+  "scenarios": [
+    {
+      "mode": "nested",
+      "status": "FAIL",
+      "code": "TimeoutError",
+      "message": "browserContext.waitForEvent: Timeout 12000ms exceeded while waiting for event \"serviceworker\"",
+      "fixtureErrors": [],
+      "deployStarted": 0,
+      "workerPaths": [],
+      "publications": [],
+      "nativeClicks": []
+    }
+  ]
+}
