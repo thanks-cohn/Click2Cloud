@@ -19,6 +19,7 @@ const upgradeRoot=process.env.C2C_RIGHT_CLICK_UPGRADE_ROOT&&resolve(process.env.
 const {BUILD_INFO}=await import(pathToFileURL(join(extension,'src/build-info.mjs')));
 const upgradeBuild=upgradeRoot&&(await import(pathToFileURL(join(upgradeRoot,'src/build-info.mjs')))).BUILD_INFO;
 const nativeInput=process.env.REDOWN_NATIVE_INPUT==='1';
+const checkSetupNotice=process.env.REDOWN_SETUP_NOTICE_CHECK==='1';
 const repeatNative=nativeInput&&process.env.REDOWN_REPEAT_NATIVE==='1';
 const cancelNative=nativeInput&&process.env.REDOWN_CANCEL_NATIVE==='1';
 const modes=process.env.REDOWN_RIGHT_CLICK_MODE?[process.env.REDOWN_RIGHT_CLICK_MODE]:['simple','nested','depth'];
@@ -255,7 +256,7 @@ try{
     if(message.text().startsWith('RightClickFixtureDelivery:'))run.nativeClicks.push(message.text().slice('RightClickFixtureDelivery:'.length));
     if(message.text()==='RightClickFixtureShelfOpened')run.sidePanels++;
    });
-   await sw.evaluate(async({accountId,apiToken,scopes,virgin,repeatNative})=>{
+   await sw.evaluate(async({accountId,apiToken,scopes,virgin,repeatNative,checkSetupNotice})=>{
     await click2cloud.ready;
     if(repeatNative){
      const counts=globalThis.fixtureNativeMutations={create:0,update:0,remove:0,removeAll:0};
@@ -264,11 +265,22 @@ try{
       chrome.contextMenus[method]=function(...args){counts[method]++;return original.apply(this,args);};
      }
     }
+    if(checkSetupNotice){
+     const create=chrome.notifications.create.bind(chrome.notifications);
+     globalThis.fixtureSetupNotices=[];
+     chrome.notifications.create=(id,options,...args)=>{
+      if(id==='cloudflare-initialization'){
+       globalThis.fixtureSetupNotices.push(options.title);
+       return Promise.reject(Error('Isolated notification surface failure'));
+      }
+      return create(id,options,...args);
+     };
+    }
     chrome.contextMenus.onClicked.addListener(info=>console.log('RightClickFixtureDelivery:'+info.menuItemId));
     chrome.sidePanel.onOpened?.addListener(()=>console.log('RightClickFixtureShelfOpened'));
     if(!virgin)await chrome.storage.local.set({click2cloudOAuth:{sessionId:'isolated-browser-session',accessToken:apiToken,
      expiresAt:Date.now()+3600000,scopes,scopeEvidence:'provider-returned',accounts:[{id:accountId,name:'Isolated fixture'}]}});
-   },{accountId,apiToken,scopes:CLOUDFLARE_SCOPES,virgin,repeatNative});
+   },{accountId,apiToken,scopes:CLOUDFLARE_SCOPES,virgin,repeatNative,checkSetupNotice});
    let page=context.pages()[0]??await context.newPage();
    await page.goto(sourceOrigin+'/');await sourceShape(page).waitFor();
    let loginAt,menuAt,acceptedAt,clickedAt,recoveredPublic;
@@ -455,6 +467,10 @@ try{
     run.acceptedOperation=originalOperationId;
    }
    assert.equal(run.workerPaths.filter(path=>path==='/remote-save').length,0);
+   if(checkSetupNotice){
+    const notices=await sw.evaluate(()=>globalThis.fixtureSetupNotices);
+    assert.deepEqual(notices,['Getting ready…']);
+   }
    if(restart){
     await context.close();
     release();
@@ -590,6 +606,17 @@ try{
     }finally{releaseBurst?.();run.burst=null;run.filename=previousFile;}
    }
    run.verifiedProof={operationId:observed.operationId,key,bytes,sha256:sha(run.content)};
+   let setupNotice;
+   if(checkSetupNotice){
+    setupNotice=await waitFor(()=>sw.evaluate(async()=>{
+     if(!globalThis.fixtureSetupNotices.includes('Ready to save'))return null;
+     const native=click2cloud.registrar.inspect();
+     const current=await click2cloud.current.read();
+     return {titles:globalThis.fixtureSetupNotices,desired:current.generation.desired,
+      acknowledged:native.acknowledgedGeneration,notificationRejected:true};
+    }),'ready feedback after Worker and native ACK');
+    assert.equal(setupNotice.desired,setupNotice.acknowledged);
+   }
    if(virgin)assert.equal(run.loginReturned,true,'Login response waited on held Worker provisioning');
    let upgrade;
    if(upgradeRoot&&!recoveredPublic){
@@ -643,7 +670,7 @@ try{
    }
    receipt.scenarios.push({mode,status:'PASS',browser:context.browser().version(),visibleMenu,menuGeneration:route.generation,
     actualAppliedGeneration:configuration.generation.applied,...run.verifiedProof,
-    verifiedObjects:1,deployments:1,publicationRequests:1,shelfOpened:false,...(repeated?{repeated}:{}),...(cancelledLogin?{cancelledLogin}:{}),...(upgrade?{upgrade}:{}),...(recoveredPublic?{recoveredPublic}:{}),
+    verifiedObjects:1,deployments:1,publicationRequests:1,shelfOpened:false,...(repeated?{repeated}:{}),...(cancelledLogin?{cancelledLogin}:{}),...(upgrade?{upgrade}:{}),...(recoveredPublic?{recoveredPublic}:{}),...(setupNotice?{setupNotice}:{}),
     ...(virgin?{shelfDestroyedWithWelcomeUntouched:true,backgroundRestarted:restart,oauthCallbacks:run.oauthCallbacks,
      loginOrder:[...basicFirst,'cloudflare'],userScreenshotAssignmentRetained:basicFirst.length>0,
      bucketCreates:run.bucketCreates,domainCalls:run.domainCalls,inventoryCase:inventoryCase??'empty',sourceKind:imageFirst?'image':'link',

@@ -663,5 +663,64 @@
         "probeWrites": 1
       }
     ]
+  },
+  "setupNotification": {
+    "status": "PASS",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.1",
+      "revision": "f8e0e6cbdabd4962eaa53645662dd7844fe34df9",
+      "sourceDigest": "13204ecce7bac251dc665214e018174ee17b5dcc9ecda4e6abbd73cc19286c7c",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+    "remoteCloudflareWrites": 0,
+    "scenarios": [
+      {
+        "mode": "virgin",
+        "status": "PASS",
+        "browser": "143.0.7499.4",
+        "visibleMenu": [
+          "REDOWN",
+          "REDOWN"
+        ],
+        "menuGeneration": 2,
+        "actualAppliedGeneration": 3,
+        "operationId": "8a88291b-ec1d-4051-95c7-fc2c78c704a5",
+        "key": "first-virgin.png",
+        "bytes": 70,
+        "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+        "verifiedObjects": 1,
+        "deployments": 1,
+        "publicationRequests": 1,
+        "shelfOpened": false,
+        "setupNotice": {
+          "titles": [
+            "Getting ready\u2026",
+            "Ready to save"
+          ],
+          "desired": 3,
+          "acknowledged": 3,
+          "notificationRejected": true
+        },
+        "shelfDestroyedWithWelcomeUntouched": true,
+        "backgroundRestarted": false,
+        "oauthCallbacks": 1,
+        "loginOrder": [
+          "cloudflare"
+        ],
+        "userScreenshotAssignmentRetained": false,
+        "bucketCreates": 1,
+        "domainCalls": [],
+        "inventoryCase": "empty",
+        "sourceKind": "image",
+        "loginToMenuMs": 35,
+        "gestureToAdmissionMs": 4273,
+        "admissionThroughVerificationMs": 4043,
+        "lostProbeReply": false,
+        "probeWrites": 1
+      }
+    ]
   }
 }
