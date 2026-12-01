@@ -1,0 +1,47 @@
+{
+  "status": "PASS",
+  "build": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "0.3.32.7",
+    "revision": "e4fef8fe9b515ba7a8a39b3baa1754eede69d7e6",
+    "sourceDigest": "55964530e555bcf05243dd72efb684d88a349f1c374b749c1fd08fee915770ab",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+  "remoteCloudflareWrites": 0,
+  "scenarios": [
+    {
+      "mode": "nested",
+      "status": "PASS",
+      "browser": "143.0.7499.4",
+      "visibleMenu": [
+        "REDOWN",
+        "Cloudflare",
+        "archive",
+        "qa",
+        "QANarrow"
+      ],
+      "menuGeneration": 2,
+      "actualAppliedGeneration": 2,
+      "operationId": "92296b7e-f01f-4011-a77d-7341c5a4c740",
+      "key": "qa/QAleaf/first-nested.txt",
+      "bytes": 41,
+      "sha256": "125bb1e2b5dea48198c0a6159777631b7971e648d368fd698bc286d0b583b242",
+      "verifiedObjects": 1,
+      "deployments": 1,
+      "publicationRequests": 1,
+      "shelfOpened": false,
+      "cancelledLogin": {
+        "provider": "dropbox",
+        "code": "AUTH_CANCELLED",
+        "visibleMenu": [
+          "REDOWN",
+          "Dropbox"
+        ],
+        "verifiedTarget": "qa/QAleaf/first-nested.txt",
+        "verifiedAfterCancellation": true
+      }
+    }
+  ]
+}

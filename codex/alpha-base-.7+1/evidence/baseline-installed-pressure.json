@@ -1,0 +1,59 @@
+{
+  "status": "PASS",
+  "build": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "0.3.32.7",
+    "revision": "e7f9da05485f3961a2adf831e7cea3489b6271ac",
+    "sourceDigest": "5c8c8ed1ce46d999f3619419939394e7a215869be67213835b4ac550e0a3229e",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+  "remoteCloudflareWrites": 0,
+  "scenarios": [
+    {
+      "mode": "nested",
+      "status": "PASS",
+      "browser": "143.0.7499.4",
+      "visibleMenu": [
+        "REDOWN",
+        "Cloudflare",
+        "archive",
+        "qa",
+        "QANarrow"
+      ],
+      "menuGeneration": 2,
+      "actualAppliedGeneration": 2,
+      "operationId": "6d694422-51a7-4246-a09a-2fe397553988",
+      "key": "qa/QAleaf/first-nested.txt",
+      "bytes": 41,
+      "sha256": "125bb1e2b5dea48198c0a6159777631b7971e648d368fd698bc286d0b583b242",
+      "verifiedObjects": 1,
+      "deployments": 1,
+      "publicationRequests": 1,
+      "shelfOpened": false,
+      "repeated": {
+        "sequential": 5,
+        "overlapping": 10,
+        "verifiedOverlapping": 4,
+        "busyOverlapping": 6,
+        "allExactTargets": true,
+        "deliveredClicks": 16,
+        "publicationRequests": 16,
+        "menuPlanSha256": "4421176126e56c088900f58d85bb74f91866e6349bc4526eccbe7722652a1578",
+        "observedMutationsBefore": {
+          "create": 9,
+          "update": 9,
+          "remove": 1,
+          "removeAll": 0
+        },
+        "observedMutationsAfter": {
+          "create": 9,
+          "update": 9,
+          "remove": 1,
+          "removeAll": 0
+        }
+      }
+    }
+  ]
+}

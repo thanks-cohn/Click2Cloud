@@ -1,0 +1,46 @@
+[
+  {
+    "enabled": false,
+    "operations": 30,
+    "operationsMs": 501.81745300000006,
+    "medianOperationMs": 5.790113000000019,
+    "diagnosticTransactions": 0,
+    "attemptTransactions": 210,
+    "eventWrites": 0,
+    "retainedJsonlBytes": 0,
+    "fixtureHttpCalls": 100
+  },
+  {
+    "enabled": true,
+    "operations": 30,
+    "operationsMs": 539.0719660000001,
+    "medianOperationMs": 12.35367999999994,
+    "diagnosticTransactions": 180,
+    "attemptTransactions": 210,
+    "eventWrites": 180,
+    "retainedJsonlBytes": 70252,
+    "fixtureHttpCalls": 100
+  },
+  {
+    "enabled": true,
+    "operations": 30,
+    "operationsMs": 417.8484330000001,
+    "medianOperationMs": 5.100144,
+    "diagnosticTransactions": 180,
+    "attemptTransactions": 210,
+    "eventWrites": 180,
+    "retainedJsonlBytes": 70311,
+    "fixtureHttpCalls": 100
+  },
+  {
+    "enabled": false,
+    "operations": 30,
+    "operationsMs": 472.9025660000002,
+    "medianOperationMs": 9.209818999999698,
+    "diagnosticTransactions": 0,
+    "attemptTransactions": 210,
+    "eventWrites": 0,
+    "retainedJsonlBytes": 0,
+    "fixtureHttpCalls": 100
+  }
+]

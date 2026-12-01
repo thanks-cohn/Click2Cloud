@@ -16,6 +16,8 @@ import {CLOUDFLARE_SCOPES} from '../src/auth/cloudflare-oauth.mjs';
 const extension=resolve(process.env.C2C_RIGHT_CLICK_PACKAGE_ROOT??'dist/click2cloud');
 const {BUILD_INFO}=await import(pathToFileURL(join(extension,'src/build-info.mjs')));
 const nativeInput=process.env.REDOWN_NATIVE_INPUT==='1';
+const repeatNative=nativeInput&&process.env.REDOWN_REPEAT_NATIVE==='1';
+const cancelNative=nativeInput&&process.env.REDOWN_CANCEL_NATIVE==='1';
 const modes=process.env.REDOWN_RIGHT_CLICK_MODE?[process.env.REDOWN_RIGHT_CLICK_MODE]:['simple','nested','depth'];
 const virgin=modes[0]==='virgin';
 const restart=virgin&&process.env.REDOWN_VIRGIN_RESTART==='1';
@@ -53,7 +55,8 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
  try{
   if(address.hostname===sourceHost){
    if(address.pathname==='/')return send('<title>ReDown isolated source</title><p style="margin:100px"><a href="/'+run.filename+'">Fixture source</a></p>',200,'text/html');
-   if(address.pathname==='/'+run.filename)return send(run.content,200,'text/plain');
+   if(address.pathname==='/'+run.filename||repeatNative&&/^\/repeat-\d+\.txt$/.test(address.pathname))
+    return send(run.content,200,'text/plain');
    return send('',404);
   }
   const deployed=run?.workers.get(address.hostname.split('.')[0]);
@@ -61,13 +64,20 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
    if(!deployed)return send('',404);
    const chunks=[];for await(const chunk of req)chunks.push(chunk);
    run.workerPaths.push(address.pathname);
+   let publication;
    if(address.pathname==='/remote-save'){
-    const {operationId,destination}=JSON.parse(Buffer.concat(chunks).toString());
-    run.publications.push({operationId,prefix:destination.prefix});
+    const {operationId,destination,source}=JSON.parse(Buffer.concat(chunks).toString());
+    publication={operationId,prefix:destination.prefix,...(repeatNative?{filename:new URL(source.url).pathname.slice(1)}:{})};
+    run.publications.push(publication);
+    if(run.burst)await run.burst;
    }
    const response=await deployed.mf.dispatchFetch(address.href,{method:req.method,headers:{
     authorization:req.headers.authorization,'content-type':req.headers['content-type']},body:Buffer.concat(chunks)});
    const body=await response.text();
+   if(repeatNative&&publication){
+    const {state,code}=JSON.parse(body);
+    Object.assign(publication,{state,code});
+   }
    if(lostProbe&&address.pathname==='/probe'&&!run.probeReplyLost){
     run.probeReplyLost=true;
     return send('Controlled response loss after Worker received the probe',503,'text/plain');
@@ -128,8 +138,10 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
     assert.equal(bindings.ACCOUNT_ID,accountId);assert.equal(bindings.BUCKET_NAME,bucketName);
     assert.equal(bindings.CODE_DIGEST,BUILD_INFO.workerCodeDigest);
     const mock=createFetchMock();mock.disableNetConnect();
-    mock.get(sourceOrigin).intercept({path:'/'+run.filename}).reply(200,run.content,
-     {headers:{'content-length':String(Buffer.byteLength(run.content)),'content-type':'text/plain'}}).persist();
+    const sourceHeaders={headers:{'content-length':String(Buffer.byteLength(run.content)),'content-type':'text/plain'}};
+    mock.get(sourceOrigin).intercept({path:'/'+run.filename}).reply(200,run.content,sourceHeaders).persist();
+    if(repeatNative)mock.get(sourceOrigin).intercept({path:/^\/repeat-\d+\.txt$/})
+      .reply(200,run.content,sourceHeaders).delay(2000).persist();
     run.deployStarted++;
     if(run.held)await run.hold;
     const mf=new Miniflare({modules:true,script:outputFiles[0].text,compatibilityDate:'2026-01-01',r2Buckets:['STORAGE'],
@@ -200,13 +212,20 @@ try{
     if(message.text().startsWith('RightClickFixtureDelivery:'))run.nativeClicks.push(message.text().slice('RightClickFixtureDelivery:'.length));
     if(message.text()==='RightClickFixtureShelfOpened')run.sidePanels++;
    });
-   await sw.evaluate(async({accountId,apiToken,scopes,virgin})=>{
+   await sw.evaluate(async({accountId,apiToken,scopes,virgin,repeatNative})=>{
     await click2cloud.ready;
+    if(repeatNative){
+     const counts=globalThis.fixtureNativeMutations={create:0,update:0,remove:0,removeAll:0};
+     for(const method of Object.keys(counts)){
+      const original=chrome.contextMenus[method];
+      chrome.contextMenus[method]=function(...args){counts[method]++;return original.apply(this,args);};
+     }
+    }
     chrome.contextMenus.onClicked.addListener(info=>console.log('RightClickFixtureDelivery:'+info.menuItemId));
     chrome.sidePanel.onOpened?.addListener(()=>console.log('RightClickFixtureShelfOpened'));
     if(!virgin)await chrome.storage.local.set({click2cloudOAuth:{sessionId:'isolated-browser-session',accessToken:apiToken,
      expiresAt:Date.now()+3600000,scopes,scopeEvidence:'provider-returned',accounts:[{id:accountId,name:'Isolated fixture'}]}});
-   },{accountId,apiToken,scopes:CLOUDFLARE_SCOPES,virgin});
+   },{accountId,apiToken,scopes:CLOUDFLARE_SCOPES,virgin,repeatNative});
    let page=context.pages()[0]??await context.newPage();
    await page.goto(sourceOrigin+'/');await page.getByRole('link',{name:'Fixture source'}).waitFor();
    let loginAt,menuAt,acceptedAt,clickedAt;
@@ -317,11 +336,91 @@ try{
    assert.equal(run.sidePanels,0);
    assert.deepEqual(run.errors,[]);
    const bytes=object.size;
+   let cancelledLogin;
+   if(cancelNative&&!virgin){
+    const dropboxId=await sw.evaluate(()=>{
+     const {desired}=click2cloud.registrar.inspect();
+     globalThis.fixtureLoginWindows=0;
+     chrome.identity.launchWebAuthFlow=async()=>{
+      globalThis.fixtureLoginWindows++;
+      throw Error('The user did not approve access.');
+     };
+     return desired.rows.find(row=>row.providerAction==='dropbox').id;
+    });
+    const cancelledMenu=await pressNative(page,['Dropbox'],mode+'-cancelled-login');
+    const cancelled=await waitFor(()=>sw.evaluate(async()=>{
+     const result=(await chrome.storage.local.get('lastSave')).lastSave;
+     return result?.code==='AUTH_CANCELLED'?result:null;
+    }),'the cancelled Dropbox consent outcome');
+    assert.equal(await sw.evaluate(()=>globalThis.fixtureLoginWindows),1);
+    assert.deepEqual(cancelledMenu,['REDOWN','Dropbox']);
+    assert.equal(run.nativeClicks.at(-1),dropboxId);
+    assert.equal(run.publications.length,1);
+    assert.deepEqual(await pressNative(page,route.labels,mode+'-after-cancel'),visibleMenu);
+    await waitFor(()=>run.publications.length===2,'the unrelated valid R2 route after cancelled consent');
+    assert.equal(run.nativeClicks.at(-1),route.id);
+    const valid=await waitFor(()=>sw.evaluate(async()=>{
+     const result=(await chrome.storage.local.get('lastSave')).lastSave;
+     return result?.completion==='verified'?result:null;
+    }),'verified R2 receipt after cancelled consent');
+    assert.notEqual(valid.operationId,observed.operationId);
+    cancelledLogin={provider:'dropbox',code:cancelled.code,visibleMenu:cancelledMenu,
+     verifiedTarget:key,verifiedAfterCancellation:true};
+   }
+   let repeated;
+   if(repeatNative&&!virgin){
+    const nativeState=async()=>sw.evaluate(()=>{
+     const {desired,acknowledgedGeneration}=click2cloud.registrar.inspect();
+     return {plan:{desired,acknowledgedGeneration},mutations:globalThis.fixtureNativeMutations};
+    });
+    const before=await nativeState();
+    const previousFile=run.filename;
+    let releaseBurst;
+    const submit=async number=>{
+     const name='repeat-'+number+'.txt';
+     await page.getByRole('link',{name:'Fixture source'}).evaluate((link,href)=>{link.href='/'+href;},name);
+     assert.deepEqual(await pressNative(page,route.labels,`${mode}-repeat-${number}`),visibleMenu);
+     return name;
+    };
+    const waitFile=async filename=>waitFor(async()=>{
+     const saved=await r2.get(prefix+filename);
+     return saved&&sha(await saved.arrayBuffer())===sha(run.content);
+    },'independent R2 bytes for '+filename);
+    try{
+     for(let number=1;number<=5;number++)await waitFile(await submit(number));
+     run.burst=new Promise(resolve=>{releaseBurst=resolve;});
+     const overlapping=[];
+     for(let number=6;number<=15;number++)overlapping.push(await submit(number));
+     await waitFor(()=>run.publications.length===16,'all overlapping provider writes admitted');
+     releaseBurst();
+     run.burst=null;
+     const burst=run.publications.slice(6);
+     await waitFor(()=>burst.every(item=>item.state),'all overlapping provider replies');
+     for(const item of burst){
+      assert(overlapping.includes(item.filename));
+      if(item.state==='blocked'){
+       assert.equal(item.code,'RESOURCE_BUSY');
+       assert.equal(await r2.get(prefix+item.filename),null);
+      }else await waitFile(item.filename);
+     }
+     const blocked=burst.filter(item=>item.code==='RESOURCE_BUSY').length;
+     assert(blocked>0&&blocked<10,'The burst must actually exercise capacity while a healthy route still saves.');
+     assert(run.nativeClicks.every(id=>id===route.id));
+     assert.equal(run.nativeClicks.length,16);
+     assert.equal(new Set(run.publications.map(item=>item.operationId)).size,16);
+     const after=await nativeState();
+     assert.deepEqual(after,before);
+     repeated={sequential:5,overlapping:10,verifiedOverlapping:10-blocked,busyOverlapping:blocked,
+      allExactTargets:true,deliveredClicks:run.nativeClicks.length,
+      publicationRequests:run.publications.length,menuPlanSha256:sha(JSON.stringify(after.plan)),
+      observedMutationsBefore:before.mutations,observedMutationsAfter:after.mutations};
+    }finally{releaseBurst?.();run.burst=null;run.filename=previousFile;}
+   }
    run.verifiedProof={operationId:observed.operationId,key,bytes,sha256:sha(run.content)};
    if(virgin)assert.equal(run.loginReturned,true,'Login response waited on held Worker provisioning');
    receipt.scenarios.push({mode,status:'PASS',browser:context.browser().version(),visibleMenu,menuGeneration:route.generation,
     actualAppliedGeneration:configuration.generation.applied,...run.verifiedProof,
-    verifiedObjects:1,deployments:1,publicationRequests:1,shelfOpened:false,
+    verifiedObjects:1,deployments:1,publicationRequests:1,shelfOpened:false,...(repeated?{repeated}:{}),...(cancelledLogin?{cancelledLogin}:{}),
     ...(virgin?{shelfDestroyedWithWelcomeUntouched:true,backgroundRestarted:restart,oauthCallbacks:run.oauthCallbacks,
      loginToMenuMs:menuAt-loginAt,gestureToAdmissionMs:acceptedAt-clickedAt,admissionThroughVerificationMs:Date.now()-acceptedAt,
      lostProbeReply:!!run.probeReplyLost,probeWrites:run.workerPaths.filter(path=>path==='/probe').length}:{})});
