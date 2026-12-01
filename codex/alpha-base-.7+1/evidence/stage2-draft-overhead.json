@@ -1,0 +1,34 @@
+[
+  {
+    "enabled": false,
+    "elapsedMs": 43.188800000000015,
+    "writes": 120,
+    "storageBytes": 157620,
+    "traceBytes": 0,
+    "verified": 30
+  },
+  {
+    "enabled": true,
+    "elapsedMs": 25.170885999999996,
+    "writes": 120,
+    "storageBytes": 295509,
+    "traceBytes": 138249,
+    "verified": 30
+  },
+  {
+    "enabled": true,
+    "elapsedMs": 23.951242000000036,
+    "writes": 120,
+    "storageBytes": 295488,
+    "traceBytes": 138228,
+    "verified": 30
+  },
+  {
+    "enabled": false,
+    "elapsedMs": 35.03904700000004,
+    "writes": 120,
+    "storageBytes": 157620,
+    "traceBytes": 0,
+    "verified": 30
+  }
+]

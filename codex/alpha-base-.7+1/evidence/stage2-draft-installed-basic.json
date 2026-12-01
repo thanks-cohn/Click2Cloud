@@ -1,0 +1,40 @@
+{
+  "screenshots": [
+    {
+      "provider": "google",
+      "bytes": 6593,
+      "sha256": "781fa835febab98ad6be601b8e7af8bec48e93a77218293936078ba4d7d7d34c",
+      "cloudflareRequests": 0,
+      "proof": "provider-checksum",
+      "visibleDefault": true,
+      "actualAltQ": true,
+      "guiFixtureLogin": true,
+      "history": true,
+      "rawExport": true
+    },
+    {
+      "provider": "onedrive",
+      "bytes": 6593,
+      "sha256": "781fa835febab98ad6be601b8e7af8bec48e93a77218293936078ba4d7d7d34c",
+      "cloudflareRequests": 0,
+      "proof": "provider-checksum",
+      "visibleDefault": true,
+      "actualAltQ": true,
+      "guiFixtureLogin": true,
+      "history": true,
+      "rawExport": true
+    },
+    {
+      "provider": "dropbox",
+      "bytes": 6593,
+      "sha256": "781fa835febab98ad6be601b8e7af8bec48e93a77218293936078ba4d7d7d34c",
+      "cloudflareRequests": 0,
+      "proof": "provider-checksum",
+      "visibleDefault": true,
+      "actualAltQ": true,
+      "guiFixtureLogin": true,
+      "history": true,
+      "rawExport": true
+    }
+  ]
+}
