@@ -13,6 +13,7 @@ const req = (r) =>
 const badgeAuditKey = ["badge-audit", 1];
 const badgeMinute = "badge-minute";
 const auditPageSize = 64;
+const diagnosticQueueLimit = 128;
 const minuteOf = at => Math.floor(at / 60_000);
 function legacyVerifiedAt(attempt, receipt) {
   if (attempt?.state !== "SAVED" || attempt.confirmed !== true ||
@@ -117,6 +118,36 @@ export async function openStore(
     ...DEFAULTS,
     ...(await read("meta", "settings")),
   });
+  // Diagnostic writes only use the events store. In particular they do not
+  // acquire a read-write lock on meta, which also owns the verified save ledger.
+  let diagnosticTail = Promise.resolve(), diagnosticPolicy, pendingEvents = 0, eventWriteFailures = 0;
+  function diagnosticWrite(write) {
+    const next = diagnosticTail.then(write);
+    diagnosticTail = next.catch(() => {});
+    return next;
+  }
+  async function recordEvent(event) {
+    try {
+      if (pendingEvents >= diagnosticQueueLimit) throw fail("DIAGNOSTICS_BUSY", "The diagnostic write queue is full.");
+      pendingEvents++;
+      try {
+        return await diagnosticWrite(async () => {
+          diagnosticPolicy ??= await settings();
+          if (!diagnosticPolicy.diagnosticsEnabled) return { recorded: false };
+          return run(["events"], "readwrite", async tx => {
+            await req(tx.objectStore("events").add(event));
+            await prune(tx, diagnosticPolicy.diagnosticsCap);
+            return { recorded: true };
+          });
+        });
+      } finally {
+        pendingEvents--;
+      }
+    } catch (error) {
+      eventWriteFailures++;
+      throw error;
+    }
+  }
   let auditComplete = false;
   async function auditBadge() {
     if (auditComplete) return true;
@@ -220,15 +251,18 @@ export async function openStore(
     settings,
     updateSettings: async (input) => {
       validateSettings(input);
-      return run(["meta", "events"], "readwrite", async (tx) => {
-        const s = {
-          ...DEFAULTS,
-          ...(await req(tx.objectStore("meta").get("settings"))),
-          ...input,
-        };
-        await req(tx.objectStore("meta").put(s, "settings"));
-        await prune(tx, s.diagnosticsCap);
-        return s;
+      return diagnosticWrite(async () => {
+        diagnosticPolicy = await run(["meta", "events"], "readwrite", async (tx) => {
+          const s = {
+            ...DEFAULTS,
+            ...(await req(tx.objectStore("meta").get("settings"))),
+            ...input,
+          };
+          await req(tx.objectStore("meta").put(s, "settings"));
+          await prune(tx, s.diagnosticsCap);
+          return s;
+        });
+        return diagnosticPolicy;
       });
     },
     latestOutcome: (provider) => run(["attempts"], "readonly", (tx) => {
@@ -411,59 +445,53 @@ export async function openStore(
         });
         return { deleted };
       }),
-    event: (event) =>
-      run(["events", "meta"], "readwrite", async (tx) => {
-        const s = {
-          ...DEFAULTS,
-          ...(await req(tx.objectStore("meta").get("settings"))),
-        };
-        if (!s.diagnosticsEnabled) return { recorded: false };
-        await req(tx.objectStore("events").add(event));
-        await prune(tx, s.diagnosticsCap);
-        return { recorded: true };
-      }),
-    diagnosticsList: (input) => list("events", input),
-    diagnosticsForAttempt: (id, input) =>
-      list("events", { ...input, attemptId: id }),
-    diagnosticsClear: () =>
-      run(["events"], "readwrite", async (tx) => {
+    event: recordEvent,
+    diagnosticsList: async input => {
+      await diagnosticTail;
+      return list("events", input);
+    },
+    diagnosticsForAttempt: async (id, input) => {
+      await diagnosticTail;
+      return list("events", { ...input, attemptId: id });
+    },
+    diagnosticsClear: () => diagnosticWrite(() =>
+      run(["events"], "readwrite", async tx => {
         await req(tx.objectStore("events").clear());
         return { cleared: true };
-      }),
-    // Keyset pages for export: bounded reads; never collect unlimited logs in RAM.
-    eventChunk: (after = 0, limit = 100, upper = Infinity) =>
-      run(
-        ["events"],
-        "readonly",
-        (tx) =>
-          new Promise((resolve, reject) => {
-            const items = [];
-            const r = tx
-              .objectStore("events")
-              .openCursor(IDBKeyRange.lowerBound(after, true));
-            r.onerror = () => reject(r.error);
-            r.onsuccess = () => {
-              const c = r.result;
-              if (!c || c.key > upper || items.length >= limit)
-                return resolve(items);
-              items.push(c.value);
-              c.continue();
-            };
-          }),
-      ),
-    eventLastId: () =>
-      run(
-        ["events"],
-        "readonly",
-        (tx) =>
-          new Promise((resolve, reject) => {
-            const r = tx.objectStore("events").openCursor(null, "prev");
-            r.onerror = () => reject(r.error);
-            r.onsuccess = () => resolve(r.result?.key || 0);
-          }),
-      ),
-    recover: (signal) =>
-      run(["attempts"], "readwrite", async (tx) => {
+      })),
+    // A readonly events-only transaction gives both raw files identical input
+    // even if recording, pruning or clearing is requested during export.
+    eventSnapshot: visit => diagnosticWrite(async () => {
+      const config = await settings();
+      return run(["events"], "readonly", tx => new Promise((resolve, reject) => {
+        const failures = eventWriteFailures;
+        const r = tx.objectStore("events").openCursor();
+        r.onerror = () => reject(r.error);
+        r.onsuccess = () => {
+          const c = r.result;
+          if (!c) return resolve({settings: config, eventWriteFailuresSinceOpen: failures});
+          try {
+            visit(c.value);
+            c.continue();
+          } catch (error) {
+            reject(error);
+          }
+        };
+      }));
+    }),
+    async recover(signal) {
+      const observations = [];
+      let omitted = 0;
+      const recordRecovery = (attempt, failedStage) => {
+        if (observations.length >= diagnosticQueueLimit) {
+          omitted++;
+          return;
+        }
+        observations.push({timestamp: attempt.updatedAt, attemptId: attempt.id, provider: attempt.provider,
+          stage: attempt.state, outcome: attempt.state === "FAILED" ? "Failure" : "Uncertain",
+          failedStage, bytes: attempt.bytes, code: attempt.code, cause: attempt.message});
+      };
+      const result = await run(["attempts"], "readwrite", async (tx) => {
         let count = 0;
         const index = tx.objectStore("attempts").index("state");
         for (const state of [
@@ -481,14 +509,17 @@ export async function openStore(
               const c = r.result;
               if (!c) return resolve();
               if (WAITING.has(state)) {
-                if (pendingExpired({expiresAt: c.value.resumeUntil}, Date.now()))
-                  c.update({...c.value, state: "FAILED", code: "PENDING_SAVE_EXPIRED", resumeUntil: undefined,
+                if (pendingExpired({expiresAt: c.value.resumeUntil}, Date.now())) {
+                  const next = {...c.value, state: "FAILED", code: "PENDING_SAVE_EXPIRED", resumeUntil: undefined,
                     message: "The pending save expired before any cloud write.",
-                    nextAction: "Start a fresh save from the original item.", updatedAt: new Date().toISOString()});
+                    nextAction: "Start a fresh save from the original item.", updatedAt: new Date().toISOString()};
+                  c.update(next);
+                  recordRecovery(next, state);
+                }
                 c.continue();
                 return;
               }
-              c.update({
+              const next = {
                 ...c.value,
                 state: "UNCERTAIN",
                 code: "WORKER_INTERRUPTED",
@@ -496,13 +527,21 @@ export async function openStore(
                 nextAction:
                   "Check the provider for the file before retrying; no automatic replay.",
                 updatedAt: new Date().toISOString(),
-              });
+              };
+              c.update(next);
+              recordRecovery(next, state);
               count++;
               c.continue();
             };
           });
         }
         return { interrupted: count };
-      }, signal),
+      }, signal);
+      if (omitted) void settings().then(config => {
+        if (config.diagnosticsEnabled) eventWriteFailures += omitted;
+      }).catch(() => {});
+      for (const observation of observations) void recordEvent(observation).catch(() => {});
+      return result;
+    },
   };
 }

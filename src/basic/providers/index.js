@@ -363,6 +363,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       size: Number(object.size),
       confirmed: true,
       requestedName: filename,
+      byteVerification: object.sha256Checksum ? "provider-checksum" : "content-readback",
     };
   }
   async function dropbox({ bytes, filename, token, onConfirming, onCommitting, signal }) {
@@ -498,6 +499,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       size: object.size,
       confirmed: true,
       requestedName: filename,
+      byteVerification: "provider-checksum",
       ...(typeof object.path_display === "string" && object.path_display.startsWith("/") &&
         object.path_display.length <= 4096 ? {path: object.path_display} : {}),
     };
@@ -655,6 +657,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       size: object.size,
       confirmed: true,
       requestedName: filename,
+      byteVerification: object.file.hashes?.sha256Hash ? "provider-checksum" : "content-readback",
     };
   }
   const adapters = { google, dropbox, onedrive };

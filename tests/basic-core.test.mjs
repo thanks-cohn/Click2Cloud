@@ -380,6 +380,7 @@ test("ZIP valid local archive, retained events including URLs/speed, exports whi
   const files = unzipSync(bytes);
   assert.deepEqual(Object.keys(files), [
     "events.jsonl",
+    "raw.json",
     "summary.json",
     "README.txt",
   ]);
@@ -389,6 +390,9 @@ test("ZIP valid local archive, retained events including URLs/speed, exports whi
     .trim()
     .split("\n")
     .map(JSON.parse);
+  assert.deepEqual(JSON.parse(strFromU8(files["raw.json"])), events);
+  assert.deepEqual(JSON.parse(strFromU8(files["summary.json"])), JSON.parse(JSON.stringify(summary)));
+  assert.deepEqual({...summary.outcomeEventCounts}, {Pending: 5, Success: 1});
   assert.equal(events.at(-1).speedBps, 30);
   assert.equal(events.at(-1).hostUrl, input.hostUrl);
   assert.ok(!strFromU8(files["events.jsonl"]).includes("secret-token"));
@@ -398,6 +402,80 @@ test("ZIP valid local archive, retained events including URLs/speed, exports whi
   assert.equal((await store.historyList()).total, 1);
   await store.diagnosticsClear();
   assert.equal((await store.counter()).count, 1);
+  store.close();
+});
+test("export snapshots survive a concurrent clear, retention gaps, and failed event writes", async () => {
+  const store = await fresh();
+  await store.updateSettings({diagnosticsCap: 2});
+  for (const stage of ["RECEIVED", "AUTH_CHECK", "CANCELLED"]) await store.event({stage});
+  const original = IDBObjectStore.prototype.add;
+  IDBObjectStore.prototype.add = function (...args) {
+    if (this.name === "events") throw new DOMException("full", "QuotaExceededError");
+    return original.apply(this, args);
+  };
+  try {
+    await assert.rejects(store.event({stage: "FAILED"}), {name: "QuotaExceededError"});
+  } finally {
+    IDBObjectStore.prototype.add = original;
+  }
+  const exporting = exportDiagnostics(store);
+  const clear = store.diagnosticsClear();
+  await store.event({stage: "LATER"});
+  await clear;
+  const {bytes, summary} = await exporting;
+  const files = unzipSync(bytes);
+  const retained = JSON.parse(strFromU8(files["raw.json"]));
+  assert.deepEqual(retained.map(row => row.stage), ["AUTH_CHECK", "CANCELLED"]);
+  assert.deepEqual(strFromU8(files["events.jsonl"]).trim().split("\n").map(JSON.parse), retained);
+  assert.equal(summary.count, retained.length);
+  assert.equal(summary.coverage.idsBeforeFirstRetainedRecord, 1);
+  assert.equal(summary.coverage.eventWriteFailuresSinceOpen, 1);
+  assert.deepEqual((await store.diagnosticsList()).items.map(row => row.stage), ["LATER"]);
+  await store.diagnosticsClear();
+  const empty = await exportDiagnostics(store);
+  assert.equal(empty.summary.count, 0);
+  assert.equal(empty.summary.coverage.idsBeforeFirstRetainedRecord, null);
+  assert.equal(strFromU8(unzipSync(empty.bytes)["raw.json"]), "[]");
+  store.close();
+});
+
+test("a stalled recorder cannot delay provider publication or the durable History receipt", async () => {
+  const store = await fresh();
+  let release, timer;
+  const stalled = new Promise(resolve => { release = resolve; });
+  let observed = false;
+  const task = coordinator({...store, event: () => stalled}, {
+    observe: row => { if (row.state === "SAVED") observed = true; },
+  }).start(input);
+  try {
+    const result = await Promise.race([task, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(Error("Publication waited for optional diagnostics")), 500);
+    })]);
+    assert.equal(result.state, "SAVED");
+    assert.equal((await store.getAttempt(result.id)).state, "SAVED");
+    assert.equal((await store.counter()).count, 1);
+    assert.equal(observed, true);
+  } finally {
+    clearTimeout(timer);
+    release();
+    await task;
+    store.close();
+  }
+});
+
+test("recovery exports durable interruption without guessing provider acknowledgement", async () => {
+  const store = await fresh();
+  const id = "interrupted-fixture";
+  await store.begin({id, provider: "onedrive", state: "RECEIVED", createdAt: "2026-01-01"});
+  await store.patch(id, {state: "UPLOADING", bytes: 12});
+  assert.deepEqual(await store.recover(), {interrupted: 1});
+  const [event] = (await store.diagnosticsForAttempt(id)).items;
+  assert.equal(event.stage, "UNCERTAIN");
+  assert.equal(event.failedStage, "UPLOADING");
+  assert.equal(event.code, "WORKER_INTERRUPTED");
+  assert.equal(event.bytes, 12);
+  assert.equal(event.providerAcknowledged, undefined);
+  assert.equal((await store.getAttempt(id)).updatedAt, event.timestamp);
   store.close();
 });
 test("quota failure atomically rolls back both saved History and counter; optional logging quota does not break core", async () => {

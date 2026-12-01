@@ -75,7 +75,11 @@ for (const provider of ['google','dropbox','onedrive'])
       assert.equal((await f.coordinator.start(f.input,{native:true})).id, a.id);
       assert.deepEqual(f.counts(), {logins:1, reads:1, writes:1});
       const events = (await f.store.diagnosticsForAttempt(a.id)).items;
-      assert(events.some(e => e.stage === 'AWAITING_AUTH'));
+      const pending = events.find(e => e.stage === 'AWAITING_AUTH');
+      assert.equal(pending?.outcome, 'Pending');
+      assert.equal(pending.code, 'AUTH_REQUIRED');
+      assert.equal(pending.attemptId, a.id);
+      assert(pending.authorizationMs >= 0);
       assert(!JSON.stringify(events).includes('private-query'));
       assert(!JSON.stringify(a).includes('private-query'));
     } finally {f.store.close();}
@@ -135,16 +139,22 @@ test('A missing user gesture leaves an auth intent that an explicit Sign In can 
   } finally {f.store.close();}
 });
 
-test('A cancelled native consent never resumes or writes',async()=>{
-  const f = await fixture('google',{connected:false,login:()=>{throw fail('AUTH_CANCELLED','Consent cancelled.');}});
-  try {
-    const row = await f.coordinator.start(f.input,{native:true});
-    assert.equal(row.code,'AUTH_CANCELLED');
-    assert.equal(row.state,'FAILED');
-    assert.deepEqual(f.session,{});
-    assert.deepEqual(f.counts(),{logins:1,reads:0,writes:0});
-  } finally {f.store.close();}
-});
+for (const provider of ['google','dropbox','onedrive'])
+  test(`${provider}: cancelled consent is reported without resuming or writing`,async()=>{
+    const f = await fixture(provider,{connected:false,login:()=>{throw fail('AUTH_CANCELLED','Consent cancelled.');}});
+    try {
+      const row = await f.coordinator.start(f.input,{native:true});
+      assert.equal(row.code,'AUTH_CANCELLED');
+      assert.equal(row.state,'FAILED');
+      assert.deepEqual(f.session,{});
+      assert.deepEqual(f.counts(),{logins:1,reads:0,writes:0});
+      const [terminal] = (await f.store.diagnosticsForAttempt(row.id)).items;
+      assert.equal(terminal.outcome, 'Cancelled');
+      assert.equal(terminal.code, 'AUTH_CANCELLED');
+      assert.equal(terminal.failedStage, 'AUTH_CHECK');
+      assert.equal(terminal.attemptId, row.id);
+    } finally {f.store.close();}
+  });
 
 for (const [condition, code] of [['changed account','AUTH_ACCOUNT_CHANGED'],['expired','PENDING_SAVE_EXPIRED']])
   test(`A resumed intent with a ${condition} lease cannot read or upload`,async()=>{

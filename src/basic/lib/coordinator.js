@@ -22,29 +22,22 @@ export function createCoordinator({
   now = () => Date.now(),
 }) {
   const running = new Map(),
-    warnings = new Set(), cancelling = new Set(), retrying = new Set();
+    cancelling = new Set(), retrying = new Set();
   let stopping=false;
-  async function event(a, stage, outcome = "Uncertain", extra = {}) {
-    try { void Promise.resolve(observe(a)).catch(() => {}); } catch { /* History is optional. */ }
-    try {
-      await store.event({
-        timestamp: new Date().toISOString(),
-        attemptId: a.id,
-        provider: a.provider,
-        stage,
-        outcome,
-        hostUrl: a.hostUrl,
-        sourceUrl: a.sourceUrl,
-        ...extra,
-      });
-    } catch {
-      warnings.add(a.id);
-      try {
-        await store.noteDiagnosticsWarning(a.id);
-      } catch {
-        /* Core save remains independent of optional log quota. */
-      }
-    }
+  function event(a, stage, outcome = "Pending", extra = {}, onFailure = () => true) {
+    try { void Promise.resolve(observe(a)).catch(() => {}); } catch { /* Queue observation is independent. */ }
+    void Promise.resolve().then(() => store.event({
+      timestamp: a.updatedAt,
+      attemptId: a.id,
+      provider: a.provider,
+      stage,
+      outcome,
+      hostUrl: a.hostUrl,
+      sourceUrl: a.sourceUrl,
+      ...extra,
+    })).catch(async () => {
+      if (onFailure()) await store.noteDiagnosticsWarning(a.id);
+    }).catch(() => {});
   }
   async function keepRetry(provider,descriptor){
     const evicted=await intents.keepRetry(provider,descriptor,now());
@@ -87,6 +80,12 @@ export function createCoordinator({
       state: "RECEIVED",
       ...(retry?{parentAttemptId:retry.id}:{})
     };
+    let diagnosticsFailed = false;
+    const record = (stage, outcome, extra) => event(a, stage, outcome, extra, () => {
+      if (diagnosticsFailed) return false;
+      diagnosticsFailed = true;
+      return true;
+    });
     if (resume) {
       a = await store.getAttempt(id);
       if (!a || a.provider !== provider || a.requestHash !== requestHash || !WAITING.has(a.state))
@@ -94,10 +93,21 @@ export function createCoordinator({
     } else {
       const started = await store.begin(a);
       if (!started.created) return started.attempt;
-      await event(a, "RECEIVED");
+      record("RECEIVED");
     }
     const canWait = native && !!intents;
     let retained = resume, keepWaiting = false, binding=resume?.identity??retry?.identity;
+    let phase = "SOURCE_VALIDATION", authorizationStarted, authorizationMs, uploadStartedAt, acknowledgedAt;
+    let requestedDestination;
+    const elapsed = (start, end = performance.now()) =>
+      start === undefined ? undefined : Math.max(0, end - start);
+    const transferEvidence = () => ({
+      bytes: a.bytes,
+      requestedDestination,
+      authorizationMs,
+      uploadMs: elapsed(uploadStartedAt, acknowledgedAt),
+      providerAcknowledged: acknowledgedAt === undefined ? undefined : true,
+    });
     async function park(state, error, identity) {
       const intent = {id, input, identity,
         expiresAt: retained?.expiresAt ?? now() + CONTINUE_WINDOW_MS};
@@ -107,14 +117,15 @@ export function createCoordinator({
       retained = intent;
       const info = safeError(error);
       a = await store.patch(id, {state, ...info, resumeUntil: intent.expiresAt});
-      await event(a, state, "Uncertain", {code: info.code});
+      record(state, "Pending", {code: info.code, cause: info.message, authorizationMs, requestedDestination});
     }
     const verify = () => auth.authorization
       ? auth.authorization(provider)
       : auth.token(provider).then(accessToken => ({accessToken}));
-    const setStage = async state => {
+    const setStage = async (state, evidence) => {
       a = await store.patch(id, {state, code: undefined, message: undefined, nextAction: undefined});
-      await event(a, state);
+      phase = state;
+      record(state, undefined, evidence);
     };
     let uploadStarted = false;
     try {
@@ -125,27 +136,38 @@ export function createCoordinator({
       // Obtain a live, account-verified token once. Shelf status is only a
       // projection and cannot authorize a durable save.
       let grant;
+      authorizationStarted = performance.now();
       try {
         grant = await waitFor(verify());
       } catch (error) {
         signal.throwIfAborted();
         if (!canWait || !interactive || !(authorizeOnClick.has(error.code) || awaitGesture.has(error.code))) throw error;
+        authorizationMs = elapsed(authorizationStarted);
         await park("AWAITING_AUTH", error, retained?.identity ?? auth.binding?.(provider));
         try { await waitFor(auth.connect(provider)); }
         catch (loginError) {
           signal.throwIfAborted();
           if (!awaitGesture.has(loginError.code)) throw loginError;
-          a = await store.patch(id, safeError(loginError));
+          const info = safeError(loginError);
+          a = await store.patch(id, info);
+          record("AWAITING_AUTH", "Pending", {code: info.code, cause: info.message,
+            authorizationMs: elapsed(authorizationStarted)});
           keepWaiting = true;
           return await publish(a);
         }
         grant = await waitFor(verify());
       }
+      authorizationMs = elapsed(authorizationStarted);
       if (binding && !identityMatches(provider, binding, grant.identity))
         throw fail("AUTH_ACCOUNT_CHANGED", "This pending save belongs to the original account or root.");
       if (retained && pendingExpired(retained, now())) throw expired();
       binding=grant.identity;
-      await setStage("SOURCE_CHECK");
+      requestedDestination = {
+        provider, accountId: grant.identity?.[0],
+        ...(provider === "dropbox" ? {namespace: grant.identity?.[1]}
+          : {rootId: provider === "onedrive" ? grant.identity?.[1] : "root"}),
+      };
+      await setStage("SOURCE_CHECK", {authorizationMs, requestedDestination});
       let source;
       try {
         source = await acquire(input,signal);
@@ -169,10 +191,14 @@ export function createCoordinator({
         cancellable:true,
       });
       if (native && !resume) passiveObservation(onAccepted);
-      await event(a, "UPLOADING");
+      requestedDestination = {...requestedDestination, filename: source.filename,
+        ...(provider === "dropbox" ? {path: "/" + source.filename} : {})};
+      phase = "UPLOADING";
+      record(phase, undefined, {bytes: a.bytes, requestedDestination, authorizationMs});
       const began = now();
       signal.throwIfAborted();
       uploadStarted = true;
+      uploadStartedAt = performance.now();
       const receipt = await adapters[provider].upload({
         bytes: source.bytes,
         signal,
@@ -189,13 +215,16 @@ export function createCoordinator({
         expectedRoot: provider === "onedrive" ? grant.identity?.[1] : undefined,
         attemptId: id,
         onConfirming: async () => {
+          acknowledgedAt = performance.now();
           a = await store.patch(id, { state: "CONFIRMING" });
-          await event(a, "CONFIRMING");
+          phase = "CONFIRMING";
+          record(phase, undefined, transferEvidence());
         },
       });
       if (a.state !== "CONFIRMING") {
         a = await store.patch(id, { state: "CONFIRMING" });
-        await event(a, "CONFIRMING");
+        phase = "CONFIRMING";
+        record(phase, undefined, {bytes: a.bytes, requestedDestination, authorizationMs});
       }
       if (
         receipt?.confirmed !== true ||
@@ -216,6 +245,7 @@ export function createCoordinator({
           { uncertain: true },
         );
       const durationMs = Math.max(0, now() - began);
+      const evidence = {...transferEvidence(), verificationMs: elapsed(acknowledgedAt)};
       const savedTo = {
         provider, accountId: grant.identity?.[0],
         ...(provider === "dropbox" ? {namespace: grant.identity?.[1], path: receipt.path ?? null} : {}),
@@ -230,14 +260,17 @@ export function createCoordinator({
         objectId: receipt.id,
         destination: savedTo,
         durationMs,
-        ...(warnings.has(id)
+        ...(diagnosticsFailed
           ? { diagnosticsWarning: "DIAGNOSTICS_STORAGE_UNAVAILABLE" }
           : {}),
         message: "Provider confirmed the saved file.",
         nextAction: "View the file on the provider website.",
       }, onVerified);
-      await event(a, "SAVED", "Success", {
-        bytes: a.bytes,
+      record("SAVED", "Success", {
+        ...evidence,
+        providerAcknowledged: true,
+        providerConfirmed: true,
+        byteVerification: receipt.byteVerification ?? "unavailable",
         durationMs,
         objectId: a.objectId,
         destination: savedTo,
@@ -248,6 +281,8 @@ export function createCoordinator({
     } catch (e) {
       const cancelled=signal.aborted&&!job.committing;
       const error=safeError(cancelled?stopped():e);
+      if (phase === "AUTH_CHECK") authorizationMs = elapsed(authorizationStarted);
+      const evidence = {...transferEvidence(), verificationMs: elapsed(acknowledgedAt)};
       const state=cancelled?'CANCELLED':e.uncertain||(uploadStarted&&!e.definitive)?'UNCERTAIN':'FAILED';
       let expiresAt;
       const until=retained?.expiresAt??retry?.expiresAt??now()+CONTINUE_WINDOW_MS;
@@ -267,11 +302,15 @@ export function createCoordinator({
         retryable: expiresAt!==undefined,
         retryExpiresAt: expiresAt,
         ...error,
-        ...(warnings.has(id)
+        ...(diagnosticsFailed
           ? { diagnosticsWarning: "DIAGNOSTICS_STORAGE_UNAVAILABLE" }
           : {}),
       });
-      await event(a, state, state === "FAILED" ? "Failure" : state === "CANCELLED" ? "Cancelled" : "Uncertain", {
+      const outcome = cancelled || error.code === "AUTH_CANCELLED" ? "Cancelled" :
+        state === "FAILED" ? "Failure" : "Uncertain";
+      record(state, outcome, {
+        ...evidence,
+        failedStage: phase,
         code: error.code,
         cause: error.message,
         ...(Number.isInteger(e.httpStatus) ? { httpStatus: e.httpStatus } : {}),
@@ -279,7 +318,7 @@ export function createCoordinator({
     } finally {
       if (retained && !keepWaiting) await intents.remove(provider, id).catch(() => {});
     }
-    if (warnings.has(id))
+    if (diagnosticsFailed)
       a = { ...a, diagnosticsWarning: "DIAGNOSTICS_STORAGE_UNAVAILABLE" };
     return publish(a);
   }
@@ -313,7 +352,6 @@ export function createCoordinator({
       const job={identity,provider:input.provider,controller:new AbortController(),committing:false};
       const promise = execute(input, id, options,job).finally(() => {
         running.delete(id);
-        warnings.delete(id);
       });
       job.promise=promise;
       running.set(id, job);
@@ -358,7 +396,7 @@ export function createCoordinator({
       const result=await store.finish(id,{state:'CANCELLED',...safeError(stopped()),resumeUntil:undefined,
         retryable:expiresAt!==undefined,retryExpiresAt:expiresAt});
       await intents?.remove(provider,id).catch(()=>{});
-      await event(result,'CANCELLED','Cancelled');
+      event(result,'CANCELLED','Cancelled',{failedStage:row.state,code:result.code,cause:result.message});
       await publish(result);
       return {state:result.state==='CANCELLED'?'cancelled':'finished'};
     }finally{cancelling.delete(id);}
@@ -385,7 +423,7 @@ export function createCoordinator({
         const row=await store.getAttempt(intent.id);
         if(row?.provider===provider&&WAITING.has(row.state)){
           const result=await store.finish(row.id,{state:'FAILED',...safeError(expired()),resumeUntil:undefined});
-          await event(result,'FAILED','Failure',{code:result.code});
+          event(result,'FAILED','Failure',{failedStage:row.state,code:result.code,cause:result.message});
           await publish(result);
         }
         await intents.remove(provider,intent.id);

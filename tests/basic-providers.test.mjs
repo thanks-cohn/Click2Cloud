@@ -145,7 +145,9 @@ for (const provider of ["google", "dropbox", "onedrive"]) {
 for (const provider of ["google", "onedrive"]) {
   test(`${provider}: absent server SHA256 falls back to exact streamed byte readback`, async () => {
     const f = fixture(provider, { checksum: false });
-    assert.equal((await f.adapters[provider].upload(value)).confirmed, true);
+    const result = await f.adapters[provider].upload(value);
+    assert.equal(result.confirmed, true);
+    assert.equal(result.byteVerification, "content-readback");
     assert.equal(f.calls.at(-1).redirect, "follow");
   });
   test(`${provider}: wrong readback bytes remain uncertain`, async () => {
@@ -343,8 +345,7 @@ for (const provider of ["google", "dropbox", "onedrive"]) {
     const c = createCoordinator({
       store,
       auth: {
-        status: async () => ({ ready: true }),
-        token: async () => value.token,
+        authorization: async () => ({accessToken: value.token, identity: ["fixture-account", "root"]}),
       },
       adapters,
       acquire,
@@ -361,11 +362,21 @@ for (const provider of ["google", "dropbox", "onedrive"]) {
         (await store.historyList()).items[0].objectId,
         saved.objectId,
       );
-      const eventStages = (
-        await store.diagnosticsForAttempt(saved.id)
-      ).items.map((e) => e.stage);
-      assert.ok(eventStages.includes("CONFIRMING"));
-      assert.ok(eventStages.includes("SAVED"));
+      const events = (await store.diagnosticsForAttempt(saved.id)).items.reverse();
+      assert.deepEqual(events.map(e => e.stage), ["RECEIVED", "AUTH_CHECK", "SOURCE_CHECK", "UPLOADING", "CONFIRMING", "SAVED"]);
+      assert(events.every(e => e.provider === provider && e.attemptId === saved.id));
+      const [, , , sending, acknowledged, terminal] = events;
+      assert.equal(sending.requestedDestination.accountId, "fixture-account");
+      assert.equal(sending.requestedDestination.filename, "image.png");
+      assert.equal(sending.bytes, value.bytes.length);
+      assert(sending.authorizationMs >= 0);
+      assert.equal(acknowledged.providerAcknowledged, true);
+      assert.equal(acknowledged.byteVerification, undefined);
+      assert.equal(terminal.providerConfirmed, true);
+      assert.equal(terminal.byteVerification, "provider-checksum");
+      assert(terminal.uploadMs >= 0 && terminal.verificationMs >= 0);
+      assert.deepEqual(terminal.destination, saved.destination);
+      assert(!JSON.stringify(events).includes(value.token));
       const before = f.calls.length;
       await c.start(input);
       assert.equal(f.calls.length, before);
@@ -387,8 +398,7 @@ for (const provider of ["google", "dropbox", "onedrive"]) {
     const c = createCoordinator({
       store,
       auth: {
-        status: async () => ({ ready: true }),
-        token: async () => value.token,
+        authorization: async () => ({accessToken: value.token, identity: ["fixture-account", "root"]}),
       },
       adapters: f.adapters,
       acquire: (input) =>
@@ -410,6 +420,15 @@ for (const provider of ["google", "dropbox", "onedrive"]) {
       assert.equal(result.state, "UNCERTAIN");
       assert.equal((await store.counter()).count, 0);
       assert.equal((await store.historyList()).total, 1);
+      const [event] = (await store.diagnosticsForAttempt(result.id)).items;
+      assert.equal(event.stage, "UNCERTAIN");
+      assert.equal(event.outcome, "Uncertain");
+      assert.equal(event.failedStage, "CONFIRMING");
+      assert.equal(event.providerAcknowledged, true);
+      assert.equal(event.providerConfirmed, undefined);
+      assert.equal(event.byteVerification, undefined);
+      assert.equal(event.code, result.code);
+      assert.equal(event.bytes, value.bytes.length);
     } finally {
       store.close();
     }
@@ -423,8 +442,7 @@ for (const provider of ["google", "dropbox", "onedrive"]) {
     const c = createCoordinator({
       store,
       auth: {
-        status: async () => ({ ready: true }),
-        token: async () => value.token,
+        authorization: async () => ({accessToken: value.token, identity: ["fixture-account", "root"]}),
       },
       adapters,
       acquire: (input) =>
@@ -444,8 +462,76 @@ for (const provider of ["google", "dropbox", "onedrive"]) {
       });
       assert.equal(result.state, "FAILED");
       assert.equal((await store.counter()).count, 0);
+      const [event] = (await store.diagnosticsForAttempt(result.id)).items;
+      assert.equal(event.outcome, "Failure");
+      assert.equal(event.failedStage, "UPLOADING");
+      assert.equal(event.code, result.code);
+      assert.equal(event.requestedDestination.accountId, "fixture-account");
+      assert.equal(event.destination, undefined);
+      assert.equal(event.providerAcknowledged, undefined);
     } finally {
       store.close();
     }
+  });
+}
+
+if (process.env.C2C_BASIC_DIAGNOSTICS_BENCHMARK === "1") {
+  test("measure Basic diagnostic overhead with comparable provider operations", async t => {
+    const records = [];
+    const keys = ["google", "dropbox", "onedrive"];
+    for (const enabled of [false, true, true, false]) {
+      const store = await openStore(indexedDB, "diagnostics-benchmark-" + crypto.randomUUID());
+      const fixtures = Object.fromEntries(keys.map(provider => [provider, fixture(provider)]));
+      const adapters = Object.fromEntries(keys.map(provider => [provider, fixtures[provider].adapters[provider]]));
+      const c = createCoordinator({store, adapters,
+        auth: {authorization: async () => ({accessToken: value.token, identity: ["fixture-account", "root"]})},
+        acquire: async () => value,
+      });
+      try {
+        await store.updateSettings({diagnosticsEnabled: enabled});
+        const transaction = IDBDatabase.prototype.transaction;
+        let diagnosticTransactions = 0, attemptTransactions = 0, eventWrites = 0;
+        const add = IDBObjectStore.prototype.add;
+        IDBDatabase.prototype.transaction = function (stores, mode, ...args) {
+          if (mode === "readwrite") {
+            if ([stores].flat().includes("events")) diagnosticTransactions++;
+            if ([stores].flat().includes("attempts")) attemptTransactions++;
+          }
+          return transaction.call(this, stores, mode, ...args);
+        };
+        IDBObjectStore.prototype.add = function (...args) {
+          if (this.name === "events") eventWrites++;
+          return add.apply(this, args);
+        };
+        const durations = [];
+        const started = performance.now();
+        let operationsMs, events;
+        try {
+          for (let repeat = 0; repeat < 10; repeat++) {
+            for (const provider of keys) {
+              const before = performance.now();
+              const receipt = await c.start({provider, sourceUrl: "https://files.example/image.png"});
+              durations.push(performance.now() - before);
+              assert.equal(receipt.state, "SAVED");
+            }
+          }
+          operationsMs = performance.now() - started;
+          const first = await store.diagnosticsList({pageSize: 100});
+          events = [...first.items];
+          for (let page = 2; page <= first.pages; page++)
+            events.push(...(await store.diagnosticsList({page, pageSize: 100})).items);
+        } finally {
+          IDBObjectStore.prototype.add = add;
+          IDBDatabase.prototype.transaction = transaction;
+        }
+        assert.equal((await store.counter()).count, 30);
+        assert.equal(events.length, enabled ? 180 : 0);
+        records.push({enabled, operations: durations.length, operationsMs,
+          medianOperationMs: durations.sort((a, b) => a - b)[14], diagnosticTransactions, attemptTransactions,
+          eventWrites, retainedJsonlBytes: Buffer.byteLength(events.map(event => JSON.stringify(event) + "\n").join("")),
+          fixtureHttpCalls: Object.values(fixtures).reduce((count, item) => count + item.calls.length, 0)});
+      } finally { store.close(); }
+    }
+    t.diagnostic(JSON.stringify(records));
   });
 }

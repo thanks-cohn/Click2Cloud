@@ -92,8 +92,8 @@ async function measure(build) {
     for (let i = 0; i < 20; i++) {
       const started = Date.now();
       await page.evaluate(() => basicLifecycle.mount());
-      await page.waitForFunction(() => [...document.querySelectorAll('[data-readiness]')].filter(
-        row => row.textContent === 'Authorized for this provider.').length === 3);
+      await page.waitForFunction(() =>
+        document.querySelectorAll('[data-connect][data-authenticated]').length === 3);
       mounted.push(Date.now() - started);
     }
     const after = await metrics();
@@ -239,10 +239,11 @@ try {
       return {readiness: statuses.map(r => r.value.reason), ...f.snapshot()};
     }, menu);
     await page.waitForFunction(() => basicLifecycle.read('local').lastSave?.code === 'AUTH_NETWORK');
-    for (const name of ['message', 'installed', 'command', 'menu.click'])
-      assert.equal(startup.listeners[name], 1);
-    assert.equal(startup.listeners.startup, 2); // Native startup and Queue retention.
-    assert.equal(startup.listeners.alarm, 3); // Daily badge, Queue retention and recovery.
+    for (const name of ['installed', 'command', 'menu.click'])
+      assert.equal(startup.listeners[name], 1, name);
+    assert.equal(startup.listeners.message, 2); // Engine and save notifications.
+    assert.equal(startup.listeners.startup, 4); // Native, History, downloads and uploads.
+    assert.equal(startup.listeners.alarm, 5); // History/Queue, badge, downloads, uploads and whole-cloud.
     assert.deepEqual(startup.readiness, ['AUTH_NETWORK', 'READY', 'READY']);
     assert.equal(startup.popups, 0);
     assert.deepEqual((await page.evaluate(() => basicLifecycle.call('counter.get'))).value, {count: 1});

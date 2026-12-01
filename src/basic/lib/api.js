@@ -171,7 +171,11 @@ export function createApi({auth, chrome, durable, afterAuth, previewAdapters}) {
       case "diagnostics.clear":
         return data.diagnosticsClear();
       case "diagnostics.exportZip": {
-        const { bytes, filename } = await exportDiagnostics(data);
+        const { bytes, filename } = await exportDiagnostics(data).catch(error => {
+          if (error?.code === "EXPORT_TOO_LARGE") throw error;
+          throw fail("STORAGE_UNAVAILABLE", "Basic diagnostics could not be read from local storage.",
+            "Try the export again when storage is available.");
+        });
         const downloadId = await chrome.downloads.download({
           url: zipDataUrl(bytes),
           filename,
