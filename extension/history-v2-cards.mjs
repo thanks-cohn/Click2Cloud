@@ -68,7 +68,8 @@ const previewMessage = error => ({
   IMAGE_BYTES_INVALID:'The image bytes could not be validated.',
   IMAGE_HEADER_UNAVAILABLE:'The image dimensions could not be read safely.',
   PREVIEW_TIMEOUT:'The preview took too long. Try opening it again.',
-  PREVIEW_BUSY:'Other images are loading. Try opening this preview again.'
+  PREVIEW_BUSY:'Other images are loading. Try opening this preview again.',
+  IMAGE_DECODE_FAILED:'Image decode failed.'
 })[error.code ?? error.message] ?? errorMessage(error,'Preview unavailable. The history record is retained.');
 const filename = name => {
   let safe = String(name ?? '').replace(/[<>:"/\\|?*\x00-\x1f\x7f]/g,'_').replace(/^[.\s]+|[.\s]+$/g,'').slice(0,180);
@@ -207,7 +208,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
             if(card){
               const object=card.querySelector('[data-provider-object]');
               if(object)object.textContent=record.providerObjectId;
-              const thumbnail=card.querySelector('.history-preview img');
+              const thumbnail=card.querySelector('[data-history-preview-image]');
               if(thumbnail){
                 thumbnail.alt=record.filename;
                 thumbnail.closest('button')?.setAttribute('aria-label','Preview '+record.filename);
@@ -329,12 +330,39 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
   }
   function releasePreview(slot) {
     pending.get(slot)?.abort();
-    const image = slot.querySelector('img');
+    const image = slot.querySelector('[data-history-preview-image]');
     if (image) {
-      image.onload = image.onerror = null;
       URL.revokeObjectURL(image.src);
       thumbnails.delete(previews.get(slot));
       slot.replaceChildren();
+    }
+  }
+  async function decodePreview(blob, filename, signal) {
+    signal.throwIfAborted();
+    const image = new Image();
+    const url = URL.createObjectURL(blob);
+    image.alt = filename;
+    image.decoding = 'async';
+    image.dataset.historyPreviewImage = '';
+    let cancel;
+    const aborted = new Promise((_,reject)=>{
+      cancel = () => {
+        image.removeAttribute('src');
+        reject(signal.reason);
+      };
+    });
+    signal.addEventListener('abort',cancel,{once:true});
+    try {
+      image.src = url;
+      await Promise.race([image.decode(),aborted]);
+      signal.throwIfAborted();
+      return image;
+    } catch (error) {
+      URL.revokeObjectURL(url);
+      signal.throwIfAborted();
+      throw Object.assign(Error('IMAGE_DECODE_FAILED'),{cause:error});
+    } finally {
+      signal.removeEventListener('abort',cancel);
     }
   }
   const observer = new IntersectionObserver(entries=>{
@@ -360,11 +388,8 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       try{
         const result=await loadPreview(record,4*1024*1024,signal,1);
         signal.throwIfAborted();
-        const image=new Image();
-        image.alt=record.filename;
-        url=URL.createObjectURL(result.blob);
-        image.src=url;
-        await image.decode();
+        const image=await decodePreview(result.blob,record.filename,signal);
+        url=image.src;
         signal.throwIfAborted();
         const chosen=selected??await selectFolderRepresentative(folder.recordId,candidate.operationId);
         signal.throwIfAborted();
@@ -384,10 +409,13 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     if (signal.aborted || previewDialog) return;
     for(const slot of visible){
       if(pending.size>=2)break;
-      if(slot.dataset.failed || slot.querySelector('img') || pending.has(slot) || !slot.parentElement.open)continue;
+      if(slot.dataset.failed || slot.querySelector('[data-history-preview-image]') || pending.has(slot) || !slot.parentElement.open)continue;
       const record=previews.get(slot);
       const ctrl=new AbortController();
       pending.set(slot,ctrl);
+      const loading=node('span','Loading image…','history-preview-status');
+      loading.setAttribute('role','status');
+      slot.replaceChildren(loading);
       void (async()=>{
         try{
           if(slot.dataset.folderRepresentative==='true'){
@@ -399,30 +427,27 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
           }
           const result=await loadPreview(record,4*1024*1024,ctrl.signal,1);
           ctrl.signal.throwIfAborted();
-          const image=new Image();
-          image.alt=record.filename;
-          image.decoding='async';
-          image.onerror=()=>{
-            releasePreview(slot);
-            slot.dataset.failed='true';slot.textContent='Image decode failed.';
-          };
+          const image=await decodePreview(result.blob,record.filename,ctrl.signal);
+          if(ctrl.signal.aborted){URL.revokeObjectURL(image.src);return;}
           const open=action('',()=>gallery(record,open));
           open.className='history-thumbnail';open.setAttribute('aria-label','Preview '+record.filename);
           open.append(image);slot.replaceChildren(open);
           thumbnails.set(record,result);
-          image.src=URL.createObjectURL(result.blob);
         }catch(error){
           if(!ctrl.signal.aborted){
             const message=previewMessage(error);
             if(record.provider!=='cloudflare'||!record.destination?.key||error.message!=='PREVIEW_SIZE_LIMIT'){
               const feedback=node('span',slot.dataset.folderRepresentative==='true'?'Folder':message);
+              const group=node('div',null,'history-preview-status');
+              group.setAttribute('role','status');
               const retry=previewRetry(record,error,feedback,()=>{
                 delete slot.dataset.failed;
                 slot.replaceChildren();
                 pump();
               },()=>!signal.aborted&&slot.isConnected);
-              slot.replaceChildren(feedback);
-              if(retry)slot.append(retry);
+              group.append(feedback);
+              if(retry)group.append(retry);
+              slot.replaceChildren(group);
             }
             else{
               const open=action(message,()=>gallery(record,open));
@@ -432,7 +457,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
             }
             slot.dataset.failed='true';
           }
-        }finally{pending.delete(slot);if(!signal.aborted)pump();}
+        }finally{loading.remove();pending.delete(slot);if(!signal.aborted)pump();}
       })();
     }
   }
@@ -471,7 +496,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     media.append(node('summary','Media'));
     media.open=preferences.previews==='all'||preferences.previews==='first'&&isFirstPage;
     if(representative||record.folderUpload.candidates?.length){
-      const slot=node('div',null,'history-preview');
+      const slot=node('div',null,'history-preview history-preview-frame');
       slot.dataset.folderRepresentative='true';
       previews.set(slot,record);
       media.append(slot);
@@ -584,7 +609,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       return detail;
     };
     function thumbnail(container){
-      const slot=node('div',null,'history-preview');
+      const slot=node('div',null,'history-preview history-preview-frame');
       previews.set(slot,record);
       container.append(slot);observer.observe(slot);
       container.addEventListener('toggle',()=>{

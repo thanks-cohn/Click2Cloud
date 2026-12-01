@@ -471,7 +471,10 @@ dialog:has([data-gallery]) .dialog-body{gap:10px;padding:12px clamp(8px,2.5vw,20
 .history-cloudflare-location>.history-path-end{min-inline-size:0;display:flex;justify-content:flex-end;overflow:hidden}
 .history-path-end>span{flex:none}
 .queue-image-dialog[data-retained-preview]:not([data-immersive]) .image-frame img.preview{object-fit:scale-down}
-.queue-history-card .history-preview img{display:block;max-inline-size:100%;max-block-size:180px;object-fit:contain}
+.history-preview-frame{inline-size:min(100%,240px);aspect-ratio:4 / 3;min-height:0;overflow:hidden;border-radius:5px;background:var(--bg);display:grid;place-items:center}
+.history-preview-frame>button.history-thumbnail{position:absolute;inset:0;inline-size:100%;block-size:100%;padding:0}
+.history-preview-frame [data-history-preview-image]{display:block;inline-size:100%;block-size:100%;object-fit:contain}
+.history-preview-status{position:absolute;inset:4px;display:grid;place-content:center;gap:4px;text-align:center;overflow:auto;font-size:.85em}
 .queue-image-dialog[data-immersive] [role=status]:empty{display:none}
 .queue-image-dialog[data-immersive] .image-frame{min-height:0}
 
