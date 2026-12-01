@@ -556,7 +556,7 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
     readExplorerLocation:()=>transact('readonly',async s=>(await request(s.state.get('explorerLocation')))?.value??null),
     writeExplorerLocation:target=>transact('readwrite',async s=>{const value=normalizeTarget(target);s.state.put({id:'explorerLocation',value});return value;}),
     admitCloudflareInitialization:input=>commitBoundary(async s=>{
-      const {accountId,target,idempotencyKey,sessionId,expectedRevision,expectedSetupId,recoverAssigned}=input;
+      const {accountId,target,idempotencyKey,sessionId,expectedRevision,expectedSetupId,reuseApprovalOnly}=input;
       const saved=await loadState(s);boundary(s,saved);
       if(saved.product.revision!==expectedRevision)fail('REVISION_CONFLICT');
       const pointerId='setup:initialization:'+accountId;
@@ -564,21 +564,18 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
       const oldId=pointer&&'setup:'+accountId+':'+pointer.idempotencyKey;
       const prior=oldId&&(await request(s.state.get(oldId)))?.value;
       if(expectedSetupId&&pointer?.idempotencyKey!==expectedSetupId)fail('DESTINATIONS_CHANGED_DURING_SETUP');
+      const approvalId='setup:approval:'+accountId;
+      const approval=(await request(s.state.get(approvalId)))?.value;
+      if(reuseApprovalOnly&&(approval?.accountId!==accountId||approval.approved!==true))fail('SETUP_APPROVAL_RECORD_MISSING');
+      if(!reuseApprovalOnly&&(!approval?.privateRedown||approval.accountId!==accountId||approval.approved!==true))
+        s.state.put({id:approvalId,value:{accountId,approved:true,privateRedown:true}});
       if(prior?.initialDefault&&!prior.result){
         if(prior.accountId!==accountId||targetKey(prior.target)!==targetKey(target))fail('DESTINATIONS_CHANGED_DURING_SETUP');
+        if(reuseApprovalOnly&&prior.sessionId&&prior.sessionId!==sessionId)fail('AUTHORIZATION_REVOKED');
         s.state.put({id:oldId,value:{...prior,sessionId}});
         return pointer;
       }
-      if(prior&&!prior.result||saved.product.cloudflare.removed?.includes(accountId))fail('DESTINATIONS_CHANGED_DURING_SETUP');
-      const assigned=saved.product.defaultTarget&&targetKey(saved.product.defaultTarget)===targetKey(target)&&
-        saved.product.cloudflare.pending.includes(accountId);
-      const empty=!saved.product.defaultTarget&&!Object.values(saved.configs).some(config=>(config.destinations??config.scopes).length);
-      if(recoverAssigned?!assigned:!empty)fail('DESTINATIONS_CHANGED_DURING_SETUP');
-      const approvalId='setup:approval:'+accountId;
-      const approval=(await request(s.state.get(approvalId)))?.value;
-      if(recoverAssigned&&(approval?.accountId!==accountId||approval.approved!==true))fail('SETUP_APPROVAL_RECORD_MISSING');
-      if(approval?.accountId!==accountId||approval.approved!==true)
-        s.state.put({id:approvalId,value:{accountId,approved:true}});
+      if(prior&&!prior.result)fail('SETUP_IN_PROGRESS');
       s.state.put({id:'setup:'+accountId+':'+idempotencyKey,value:{accountId,target,sessionId,stage:'approved',initialDefault:true}});
       s.state.put({id:pointerId,value:{idempotencyKey}});
       return {idempotencyKey};

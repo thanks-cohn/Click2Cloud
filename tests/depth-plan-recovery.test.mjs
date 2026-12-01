@@ -241,7 +241,8 @@ test('absent Depth B plan is created for B, verified, persisted and reused; Narr
    const cleared=await api.invoke(commit([{type:'clearDefault'}],'clear-default-for-returning-login'),'gui');
    assert.equal(cleared.state,'completed');
    const relogin=await api.invoke({version:'3+1.1',method:'loginBegin',params:{}},'gui');
-   assert.equal(relogin.data.initialization.code,'SAVED_DESTINATIONS_RETAINED');
+   assert.equal(relogin.data.initialization.code,'CLOUDFLARE_PREPARING');
+   assert.equal((await current.read()).product.defaultTarget,null);
    assert.equal((await api.reconcile({refreshDepthReadiness:false,lifecycle:true})).state,'completed');
    assert.equal((await api.invoke(commit([{type:'setShowInChrome',show:{...noDepth,depth:true}}],'show-depth',['depth']),'gui')).state,'completed');
    historyOutage=true;

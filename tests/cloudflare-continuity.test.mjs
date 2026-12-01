@@ -32,7 +32,7 @@ test('the exact authorized setup survives loss of the wake between admission and
  assert.equal(pending.stage,'approved');
  assert.equal(pending.sessionId,sessionId);
  assert.deepEqual(pending.target,target);
- assert.deepEqual(await current.readSetupOperation('approval:'+accountId),{accountId,approved:true});
+ assert.deepEqual(await current.readSetupOperation('approval:'+accountId),{accountId,approved:true,privateRedown:true});
  assert.equal((await current.read()).product.defaultTarget,null);
  const recovered=await onboarding.admitInitialization({reuseApprovalOnly:true});
  assert.equal(recovered.operationId,pending.idempotencyKey);
@@ -41,7 +41,7 @@ test('the exact authorized setup survives loss of the wake between admission and
  assert.equal((await onboarding.initialize({accountId,expectedSession:'revoked',pendingOnly:true})).code,'AUTHORIZATION_REVOKED');
 });
 
-test('approved candidate-era marker recovers in place, preserving unrelated choices and refusing a removed default',async t=>{
+test('approved candidate-era marker recovers in place, preserving unrelated choices and a deliberately removed menu route',async t=>{
  const current=newStore();
  t.after(()=>current.close());
  const commit=async (changes,amend=()=>{})=>{
@@ -64,8 +64,8 @@ test('approved candidate-era marker recovers in place, preserving unrelated choi
  await commit([{type:'deleteDestinationConfig',mode:'simple',id:row.id}]);
  const removed=await current.read();
  assert.deepEqual(removed.product.cloudflare.removed,[accountId]);
- assert.equal((await onboarding.admitInitialization({reuseApprovalOnly:true})).code,'SAVED_DESTINATIONS_RETAINED');
- assert.equal(await onboarding.pendingInitialization(accountId),null);
+ assert.equal((await onboarding.admitInitialization({reuseApprovalOnly:true})).operationId,admitted.operationId);
+ assert.deepEqual((await onboarding.pendingInitialization(accountId)).target,target);
  assert.deepEqual(await current.read(),removed);
 });
 

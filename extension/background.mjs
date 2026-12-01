@@ -1,3 +1,4 @@
+import {cloudflareDefault, redownTarget} from '../src/api/config.mjs';
 import {createHistoryStore,HISTORY_CLEANUP_ALARM,QUEUE_CLEANUP_ALARM} from '../src/queue/store.mjs';
 import {basicReceipt,currentReceipt,folderUploadReceipts,localDownloadReceipt} from '../src/queue/receipts.mjs';
 import {BASIC_CHANNEL, basicMenuProvider, createBasicHost} from '../src/basic/host.mjs';
@@ -138,7 +139,7 @@ const cloudflareInitializationRetry='cloudflareInitializationRetry';
 const cloudflareSaveAlarm='cloudflare-save-continuity';
 const initializationDelays=[0.5,1,2,4,8];
 const initializationRetryable=new Set([
- 'TRANSPORT_UNAVAILABLE','RESPONSE_INVALID','WORKER_UNAVAILABLE','TRANSIENT_API_FAILURE','WORKER_ENDPOINT_MISSING',
+ 'TRANSPORT_UNAVAILABLE','RESPONSE_INVALID','WORKER_UNAVAILABLE','TRANSIENT_API_FAILURE','WORKER_ENDPOINT_MISSING','REVISION_CONFLICT',
  'CLOUDFLARE_RESPONSE_INVALID','SERVICE_UNAVAILABLE','BUCKET_CREATE_UNCONFIRMED','SETUP_PROBE_REQUIRES_INSPECTION',
  'R2_CONFIRMED_INACTIVE','READINESS_RECONCILE_REQUIRED','READINESS_WRITE_UNVERIFIED','SETUP_COMPLETION_PENDING','WORKERS_SUBDOMAIN_UNAVAILABLE'
 ]);
@@ -194,6 +195,16 @@ async function resumeInitialization(){
  try{
   result=await api.resumeCloudflare(attempt.accountId,{expectedSetupId:attempt.idempotencyKey,expectedSession:attempt.sessionId});
  }catch(error){result={code:error.code??'TRANSIENT_API_FAILURE'};}
+ let nativeSaveReady=false;
+ if(result.state==='completed'||result.code==='NO_PENDING_SETUP'){
+  const scheduled=scheduleNative('NATIVE_LOGIN');
+  await scheduled.catch(()=>{});
+  if(nativeAttempt&&nativeAttempt!==scheduled)await nativeAttempt.catch(()=>{});
+  const evidence=registrar.inspect(),state=await readCurrent();
+  nativeSaveReady=!!result.target&&!evidence.pending&&evidence.acknowledgedGeneration===state.generation.desired&&
+   engine.matchesCurrent(evidence.desired,state)&&evidence.desired?.rows.some(row=>row.role==='save'&&row.actionKind==='save'&&
+    row.enabled&&row.visible!==false&&row.target&&targetKey(row.target)===targetKey(result.target));
+ }
  const retrying=initializationRetryable.has(result.code)&&attempt.attempt<initializationDelays.length;
  await withCloudflareSetupLock(current,'initialization-wake',async()=>{
   const active=(await chrome.storage.local.get(cloudflareInitializationRetry))[cloudflareInitializationRetry];
@@ -203,9 +214,8 @@ async function resumeInitialization(){
    await chrome.storage.local.set({[cloudflareInitializationRetry]:{...attempt,stopped:true}});
    await chrome.alarms.clear(cloudflareInitializationAlarm);
   }
-  if(result.state==='completed'||result.code==='NO_PENDING_SETUP')scheduleNative('NATIVE_LOGIN');
   void chrome.runtime.sendMessage({channel:'cloudflare-initialization-result',result:{
-   state:result.state,code:result.code,stage:result.stage,retrying
+   state:result.state,code:result.code,stage:result.stage,retrying,nativeSaveReady
   }}).catch(()=>{});
  });
 }
@@ -498,14 +508,14 @@ function showSaveBusy(){
  return true;
 }
 async function prepareCloudflareSave(target,options){
- const saved=await readCurrent(),pendingDefault=saved.product.defaultTarget&&
-  targetKey(saved.product.defaultTarget)===targetKey(target)&&saved.product.cloudflare.pending.includes(target.accountId);
- if(!pendingDefault)return cloudflare.ensureSaveReady(target,options);
+ const saved=await readCurrent();
+ if(targetKey(redownTarget(target.accountId))!==targetKey(target))return cloudflare.ensureSaveReady(target,options);
+ let pending=await cloudflare.pendingInitialization(target.accountId,{target});
+ if(!pending&&!saved.product.cloudflare.pending.includes(target.accountId))return cloudflare.ensureSaveReady(target,options);
  if(options.signal?.aborted||!await options.authorize())return {state:'blocked',code:'AUTHORIZATION_REVOKED'};
- let pending=await cloudflare.pendingInitialization(target.accountId,{state:saved,target});
  if(!pending){
   const admitted=await cloudflare.admitInitialization({reuseApprovalOnly:true,requestedAccountId:target.accountId});
-  if(admitted.state!=='pending')return admitted.state==='completed'?{state:'blocked',code:'NO_PENDING_SETUP'}:admitted;
+  if(admitted.state!=='pending')return admitted.state==='completed'?cloudflare.ensureSaveReady(target,options):admitted;
   pending=await cloudflare.pendingInitialization(target.accountId,{target});
  }
  const result=pending?await api.resumeCloudflare(target.accountId,{
@@ -513,8 +523,7 @@ async function prepareCloudflareSave(target,options){
  }):{state:'blocked',code:'NO_PENDING_SETUP'};
  if(result.code==='NO_PENDING_SETUP'){
   const latest=await readCurrent();
-  if(!latest.product.cloudflare.pending.includes(target.accountId)&&latest.product.defaultTarget&&
-     targetKey(latest.product.defaultTarget)===targetKey(target))return cloudflare.ensureSaveReady(target,options);
+  if(!latest.product.cloudflare.pending.includes(target.accountId)&&cloudflareDefault(latest.product,target.accountId))return cloudflare.ensureSaveReady(target,options);
  }
  return result;
 }

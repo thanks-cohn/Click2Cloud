@@ -355,7 +355,7 @@ function renderConnection(){
   const showCaption=inExplorer||!['DISCONNECTED','CONNECTED'].includes(connection.state);
   const connectionIssue=names[connection.diagnostic?.code];
   connectionElement.innerHTML=`${inExplorer?'<strong>☁ Cloudflare</strong>':''}${showCaption?`<p class="muted">${caption}</p>`:''}${connectionIssue?
-    '<p class="muted" role="status">'+esc(connectionIssue)+'</p>':''}${controls}`;
+    '<p class="muted" role="status">'+esc(connectionIssue)+'</p>':''}${controls}${connection.state==='DISCONNECTED'?'<p class="muted">Cloudflare authorization lets ReDown create or reuse a private redown bucket, prepare its save Worker, and retain a small verification file. Cloudflare may charge for usage.</p>':''}`;
   listen('#connection #sign-out','click',signOut);listen('#reauthorize','click',()=>login('#reauthorize'));
   listen('#verify-login','click',()=>login('#verify-login',{verifyOnly:true}));listen('#login','click',()=>login());
   listen('#cancel-login','click',async()=>{await api('loginCancel');await connections();});listen('#browse','click',()=>show('explorer'));
@@ -504,7 +504,7 @@ function renderRemotes(){
     <div class="remotes-intro"><h1 class="remotes-headline"><span>All Your Clouds</span> <span>One Place</span></h1></div>
     <div id="basic-provider-slot"></div>
     <h2 class="remote-interlude"><span>The Future Is NOW</span><span>True Remote Is Here</span></h2>
-    <div class="card remote-cloudflare"><h2><span class="cf-legacy-mark">☁</span><svg class="cf-chrome-mark" viewBox="0 0 48 32" aria-hidden="true"><path fill="#f48120" d="M4 25a8 8 0 0 1 9-9 13 13 0 0 1 25 2l-3 7Z"/><path fill="#faae40" d="M37 17a7 7 0 1 1 3 12H34Z"/><path fill="#f48120" d="M3 27h30v3H3Z"/></svg> Cloudflare R2</h2><div id="remotes-connection"></div></div>${setupStatusMarkup()}${connection?.state==='CONNECTED'&&cloudflareState?.code==='SETUP_APPROVAL_REQUIRED'?'<p>Automatic setup needs your approval: prepare the selected account’s destinations, create/reuse redown only when none exist, and verify a small retained file. Cloudflare may charge for usage.</p><button id="authorize-setup">Authorize automatic setup</button>':''}${workerUpdateMarkup(cloudflareState)}${workerFailureMarkup(cloudflareState?.diagnostic)}${ordinarySetupReview()}<button id="cloudflare-setup" class="remote-v1-copy">Review Cloudflare setup</button>${configurationIssue?recoveryCard():''}</section>`;
+    <div class="card remote-cloudflare"><h2><span class="cf-legacy-mark">☁</span><svg class="cf-chrome-mark" viewBox="0 0 48 32" aria-hidden="true"><path fill="#f48120" d="M4 25a8 8 0 0 1 9-9 13 13 0 0 1 25 2l-3 7Z"/><path fill="#faae40" d="M37 17a7 7 0 1 1 3 12H34Z"/><path fill="#f48120" d="M3 27h30v3H3Z"/></svg> Cloudflare R2</h2><div id="remotes-connection"></div></div>${setupStatusMarkup()}${connection?.state==='CONNECTED'&&cloudflareState?.code==='SETUP_APPROVAL_REQUIRED'?'<p>Automatic setup needs your approval: create or reuse the selected account’s private redown bucket, prepare its save Worker, and retain a small verification file. Cloudflare may charge for usage.</p><button id="authorize-setup">Authorize automatic setup</button>':''}${workerUpdateMarkup(cloudflareState)}${workerFailureMarkup(cloudflareState?.diagnostic)}${ordinarySetupReview()}<button id="cloudflare-setup" class="remote-v1-copy">Review Cloudflare setup</button>${configurationIssue?recoveryCard():''}</section>`;
   if(aesthetic.getActive().id!=='standard')$('#cloudflare-setup')?.remove();
   basicCards.mount($('#basic-provider-slot'));
   focusedProvider?.focus({preventScroll:true});
@@ -1952,7 +1952,7 @@ async function renderSettings(){
       const section=document.createElement('section');section.className='card';
       section.innerHTML='<h2>Default Location</h2><button id="clear-default">Remove Default Location</button>';
       page.append(section);
-  listen('#clear-default','click',async()=>{if(confirm('Remove the default destination? Cloud files are kept. If all saved destinations are also removed, the next login can initialize redown again.')){await change({type:'clearDefault'});await renderSettings();}});
+  listen('#clear-default','click',async()=>{if(confirm('Remove the default destination? Cloud files are kept.')){await change({type:'clearDefault'});await renderSettings();}});
     }
   }
   if(settingsPage.isConnected){
@@ -1992,7 +1992,7 @@ void bootstrap();
 async function authorizeCloudflare(accountId,target){
  target=target??(shelfRequest?.provider==='cloudflare'?shelfRequest.target:null);
  const code=cloudflareState?.code??cloudflareState?.worker?.code,renewal=['CAPABILITY_DENIED','WORKER_SIGNING_RENEWAL_APPROVAL_REQUIRED'].includes(code);
- if(!target&&!confirm('Authorize Cloudflare R2 setup? This may prepare a private save Worker, create or reuse redown if no destinations exist, and store a small verification file. Cloudflare may charge for usage.'))return;
+ if(!target&&!confirm('Authorize Cloudflare R2 setup? This may prepare a private save Worker, create or reuse the private redown bucket, and store a small verification file. Cloudflare may charge for usage.'))return;
  if(target&&!confirm('Authorize preparation for '+selectedSetupLabel(target,connection?.accounts)+'? '+(renewal?'Click2Cloud will renew the shared signing key for this bucket’s private save Worker; all its folder saves use that renewed connection. ':'Click2Cloud may create or repair its private save Worker for all paths in this bucket. ')+'It will retain a small R2 verification file. Cloudflare may charge for usage. Existing cloud objects and saved destinations are kept. This does not retry the original source.'))return;
  const button=$('#authorize-setup')??$('#cf-authorize')??$('#update-worker');if(button)button.disabled=true;
  try{await refreshState();const out=await api(target?'recoverCloudflareDestination':'approveCloudflareSetup',{...(target?{target,authorizeSetup:true}:{accountId}),expectedRevision:state.product.revision,idempotencyKey:crypto.randomUUID()});return await finishCloudflareSetup(out,target);}
@@ -2000,7 +2000,7 @@ async function authorizeCloudflare(accountId,target){
 }
 async function cloudflarePanel(){
  const ticket=++viewEpoch,result=await api('inspectCloudflare');if(ticket!==viewEpoch)return;
- const target=selectedCloudflareTarget()??result.status?.target,accounts=connection?.accounts??[];
+ const target=shelfRequest?.target??result.status?.target,accounts=connection?.accounts??[];
  let readiness=target?await api('checkCloudflareR2',{accountId:target.accountId,target},{quiet:true}):result.status,ready=false;
  if(target&&readiness.state==='READY'){const native=await api('inspectNativeACK',{}, {quiet:true});ready=selectedSetupReady(target,readiness,native);if(!ready)readiness={...readiness,state:'NATIVE_APPLY_INCOMPLETE',code:'NATIVE_APPLY_INCOMPLETE'};}
  if(ticket!==viewEpoch)return;
@@ -2008,7 +2008,7 @@ async function cloudflarePanel(){
  cloudflareState={...readiness,code,selectedReady:ready,...(target?{target,accountId}:{} )};
  const needsApproval=['SETUP_APPROVAL_REQUIRED','SETUP_APPROVAL_RECORD_MISSING','WORKER_UPGRADE_APPROVAL_REQUIRED','WORKER_BUILD_MISMATCH','CAPABILITY_DENIED','WORKER_SIGNING_RENEWAL_APPROVAL_REQUIRED'].includes(code);
  const setupNeeded=accountId&&!readiness.diagnostic&&['SETUP_APPROVAL_REQUIRED','SETUP_RESUME_REQUIRED','SETUP_APPROVAL_RECORD_MISSING','REPAIR_REQUIRED'].includes(readiness.state)&&!['WORKER_UPGRADE_APPROVAL_REQUIRED','WORKER_BUILD_MISMATCH','CAPABILITY_DENIED','WORKER_SIGNING_RENEWAL_APPROVAL_REQUIRED','WORKER_DESTINATION_SCOPE_REQUIRED'].includes(code);
- $('#main').innerHTML=`<section class="page"><h1>Cloudflare R2</h1>${target?'<h2>Save setup</h2><p>'+esc(selectedSetupLabel(target,accounts))+'</p>':''}<p role="status">${esc(ready?'Prepared and verified · make a new right-click to save.':(target?'Not saved · '+code+' · ':'')+(names[code]??readinessNames[readiness.state]??code))}</p>${!shelfRequest?.target&&accounts.length>1?'<label>Authorized account<select id="cf-account"><option value="">Choose an account</option>'+accounts.map(a=>'<option value="'+esc(a.id)+'" '+(a.id===accountId?'selected':'')+'>'+esc(accountLabel(a))+'</option>').join('')+'</select></label>':''}${workerUpdateMarkup(cloudflareState)}${workerFailureMarkup(readiness.diagnostic)}${setupNeeded?'<p>'+(target?'Prepare this exact bucket and folder using saved approval, or authorize preparation once if needed. No original source is replayed. Cloudflare may charge for Worker/R2 usage and a small retained verification file.':result.onboarding.setupAuthorized?'Setup approval is already saved. Resume the same interrupted operation after correcting Cloudflare access.':'Authorize automatic setup for this account: create/reuse redown only when no destinations or default exist, prepare saved destinations, and verify a small retained readiness file. Cloudflare may charge for usage. Cloud files are never deleted.')+'</p><button id="cf-authorize">'+(target?(!needsApproval&&result.onboarding.setupAuthorized?'Resume setup':'Authorize selected destination'):(result.onboarding.setupAuthorized?'Inspect / resume existing setup':'Authorize automatic setup'))+'</button>':''}<button id="cf-remotes">Back to Remotes</button><details><summary>Advanced Diagnostics</summary><pre>${esc(JSON.stringify({state:readiness.state,code,worker:readiness.worker?.code,target:target?destinationPath(target):undefined},null,2))}</pre><button id="cf-refresh">Refresh status</button></details></section>`;
+ $('#main').innerHTML=`<section class="page"><h1>Cloudflare R2</h1>${target?'<h2>Save setup</h2><p>'+esc(selectedSetupLabel(target,accounts))+'</p>':''}<p role="status">${esc(ready?'Ready for right-click saves.':(target?'Not saved · '+code+' · ':'')+(names[code]??readinessNames[readiness.state]??code))}</p>${!shelfRequest?.target&&accounts.length>1?'<label>Authorized account<select id="cf-account"><option value="">Choose an account</option>'+accounts.map(a=>'<option value="'+esc(a.id)+'" '+(a.id===accountId?'selected':'')+'>'+esc(accountLabel(a))+'</option>').join('')+'</select></label>':''}${workerUpdateMarkup(cloudflareState)}${workerFailureMarkup(readiness.diagnostic)}${setupNeeded?'<p>'+(target?'Prepare this exact bucket and folder using saved approval, or authorize preparation once if needed. No original source is replayed. Cloudflare may charge for Worker/R2 usage and a small retained verification file.':result.onboarding.setupAuthorized?'Setup approval is already saved. Resume the same interrupted operation after correcting Cloudflare access.':'Authorize automatic setup for this account: create or reuse the private redown bucket, prepare its save Worker, and retain a small verification file. Cloudflare may charge for usage. Cloud files are never deleted.')+'</p><button id="cf-authorize">'+(target?(!needsApproval&&result.onboarding.setupAuthorized?'Resume setup':'Authorize selected destination'):(result.onboarding.setupAuthorized?'Inspect / resume existing setup':'Authorize automatic setup'))+'</button>':''}<button id="cf-remotes">Back to Remotes</button><details><summary>Advanced Diagnostics</summary><pre>${esc(JSON.stringify({state:readiness.state,code,worker:readiness.worker?.code,target:target?destinationPath(target):undefined},null,2))}</pre><button id="cf-refresh">Refresh status</button></details></section>`;
  listen('#update-worker','click',()=>authorizeCloudflare(accountId,target));listen('#reauthorize-worker','click',()=>login('#reauthorize-worker'));listen('#resume-worker','click',resumeWorkerSetup);listen('#cf-account','change',async e=>{if(!e.target.value)return;await api('selectCloudflareAccount',{accountId:e.target.value});cloudflareState=await api('checkCloudflareR2',{accountId:e.target.value});await refreshState();await cloudflarePanel();});
  listen('#cf-authorize','click',async()=>{if(needsApproval||!result.onboarding.setupAuthorized)return authorizeCloudflare(accountId,target);return resumeWorkerSetup();});
  listen('#cf-refresh','click',cloudflarePanel);listen('#cf-remotes','click',()=>show('remotes'));
@@ -2089,7 +2089,11 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
  }
  if(message?.channel==='cloudflare-initialization-result'&&message.result?.code!=='NO_PENDING_SETUP'){
   const result=message.result;
-  if(view==='remotes'&&result?.code&&(!result.retrying||result.code==='R2_CONFIRMED_INACTIVE'))status(result.state==='completed'?'Cloudflare is ready to save.':names[result.code]??result.code);
+  if(view==='remotes'&&result?.code&&(!result.retrying||result.code==='R2_CONFIRMED_INACTIVE')){
+   cloudflareState={...result,selectedReady:result.nativeSaveReady};
+   renderRemotes();
+   status(result.state==='completed'?(result.nativeSaveReady?'Cloudflare is ready to save.':'Cloudflare’s private redown bucket is prepared.'):names[result.code]??result.code);
+  }
   return;
  }
  if(message?.channel==='cloudflare-initial-destination'&&typeof message.accountId==='string'){if(view==='remotes')showTrueRemoteWelcome(message.accountId);return;}

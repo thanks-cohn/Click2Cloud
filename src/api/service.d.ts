@@ -101,7 +101,7 @@ export interface Results {
  loginBegin:Results['loginStatus']&{initialization?:CloudflareSetupResult&{stage?:string;operationId?:string}};
  loginStatus:{state:'CONNECTED'|'CONNECTING'|'VERIFYING'|'DISCONNECTED';authenticated:boolean;refreshSupported?:boolean;identityVerified:boolean;permissions?:CloudflareGrantStatus;diagnostic?:{code:string}|null};
  inspectShelfAttention:{provider:string;view:'provider'|'manage-destinations';code:string;opening:{state:string;code?:string};target?:Target}|null;openCloudflareDestinations:{state:'completed'};
- inspectCloudflare:{onboarding:{initialized:string[];pending:string[];selectedAccountId:string|null;removed:string[];setupAuthorized?:boolean};status:CloudflareReadiness;limits:{totalFilePolicy:null;buffering:string};sourcePolicy:{kind:string;privateNetworks:boolean;browserCredentials:boolean;networkGuarantee:string}};
+ inspectCloudflare:{onboarding:{defaultAccounts:string[];initialized:string[];pending:string[];selectedAccountId:string|null;removed:string[];setupAuthorized?:boolean};status:CloudflareReadiness;limits:{totalFilePolicy:null;buffering:string};sourcePolicy:{kind:string;privateNetworks:boolean;browserCredentials:boolean;networkGuarantee:string}};
  checkCloudflareR2:CloudflareReadiness;selectCloudflareAccount:CloudflareReadiness;
  openCloudflareActivation:{state:'completed'|'blocked';code?:string;url?:string;setupPending?:boolean;accountId?:string};
  approveCloudflareSetup:CloudflareSetupResult;repairCloudflareDestination:CloudflareSetupResult;invokeProviderAction:RemoteOperation;dispatchSave:RemoteOperation;
