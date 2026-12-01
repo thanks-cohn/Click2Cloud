@@ -16,3 +16,7 @@ Audited the full assignment and selected Base V2 source at a6145ec11e232b1b3ba27
 | Duplicate instructions | Main request had inline checklist | Single companion checklist with main request authoritative; checklist cannot authorize new features. |
 
 No production files changed by this audit. Exact fork name has not been independently verified; original upstream fallback remains valid. No tests or live writes performed.
+
+## Owner clarification — final V1 scope
+
+12 MiB is the existing screenshot upload ceiling and an aspirational preview upper target, not a promise of safe universal preview capacity. Prove a meaningful common supported envelope across all four providers and document any smaller verified limits without reducing existing ordinary screenshot support. Preserve saved-file status on preview failures. The main request now requires a separate post-implementation LIMITATIONS_AND_FINAL_AUDIT.md with measured capacity, remaining limitations, risk audit and follow-up proposals. No capacity expansion or new settings are authorized merely to reach the target. This clarification is still preflight planning, not measured implementation evidence.
