@@ -15,6 +15,10 @@ Two objectives only, in order:
 
 No LongShot, scroll-and-stitch, GoFullPage import/study, PDF, chord+click, capacity-setting changes, expanded local subsystem, redesign, or unrelated changes. Existing limits remain; investigate and document genuine size constraints rather than expanding protocol or globally raising preview limits. No public release or deployed Worker changes without separate authorization.
 
+## Mandatory preflight safeguards
+
+Read [PREFLIGHT_AUDIT.md](PREFLIGHT_AUDIT.md) before making runtime edits. Apply its targeted preventative constraints within the two existing objectives; verify source leads against actual call sites. The audit is not a proven diagnosis or authorization for speculative refactoring. In particular preserve intentional clear-default, exact initialization approval and native route acknowledgement, separate screenshot defaults, and use actual screenshot receipts rather than fabricated ordinary Basic records. Verify original preview bytes and exact account/root/object; keep existing capacity limits and read-only preview semantics. At final delivery distinguish owner-symptom nonreproduction, fixture repair and live owner confirmation; do not label a nonreproduced issue fixed. No LongShot or unrelated work.
+
 ## Stage 1 — functionality and investigation first
 
 Read prior qualification at https://github.com/thanks-cohn/Click2Cloud/blob/c8f1d85e7b9c7fdf19f1a514611eb439287f7108/codex/alpha-base-.7%2B2/QUALIFICATION.md and relevant prior assignments. Establish matched baseline from exact runtime using actual installed Chrome and isolated provider fixtures. Audit the actual Cloudflare ordinary save, first-login, default assignment, persistence, readiness preparation, and native dispatch owners, rather than assuming a screenshot routing bug.
