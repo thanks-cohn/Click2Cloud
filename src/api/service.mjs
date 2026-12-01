@@ -460,7 +460,7 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
               data={...data,initialization:{operationId,stage,...initialization}};
               if(initialization.state==='pending')startCloudflareInitialization?.();
               if(initialization.state==='pending'||initialization.state==='completed'){
-                void Promise.resolve(cloudflare.primeConfigured?.((data.accounts??[]).map(a=>a.id),{excludeRedown:true})).catch(()=>{});
+                void Promise.resolve(cloudflare.primeConfigured?.((data.accounts??[]).map(a=>a.id),{resumeOnly:true,excludeRedown:true})).catch(()=>{});
               }
             }catch(error){
               const code=/^[A-Z][A-Z0-9_]{1,79}$/.test(error.code??'')?error.code:'INITIALIZATION_FAILED';

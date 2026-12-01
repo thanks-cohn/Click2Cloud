@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {mkdir,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
+import {cp,mkdir,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {createServer} from 'node:https';
 import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -48,7 +48,7 @@ const server=createServer({key:await readFile(key),cert:await readFile(cert)},as
   host.includes('cloudflare')?'cloudflare':'onedrive';
  try{
   if(host===site){
-   if(path.endsWith('.png'))return res.writeHead(200,{'content-type':pngMime}).end(ordinaryImage);
+   if(path.endsWith('.png'))return res.writeHead(200,{'content-type':pngMime,'content-length':ordinaryImage.length}).end(ordinaryImage);
    return res.writeHead(200,{'content-type':'text/html'})
     .end('<title>Local PNG fixture</title><body style="background:#572987">Screenshot fixture '+path+
      '<p style="margin:100px"><img src="'+path+'.png" alt="Original fixture image" width="120" height="100"></p></body>');
@@ -166,8 +166,8 @@ const launch=(name,packagePath=extension)=>chromium.launchPersistentContext(join
  args:['--no-sandbox','--no-proxy-server','--ignore-certificate-errors','--window-size=1200,850',
   '--disable-extensions-except='+packagePath,'--load-extension='+packagePath,
   '--host-resolver-rules='+hosts.map(host=>'MAP '+host+' 127.0.0.1:'+port).join(', ')+', MAP * ~NOTFOUND']});
-const worker=async context=>{
- const sw=context.serviceWorkers()[0]??await context.waitForEvent('serviceworker',{timeout:12000});
+const worker=async (context,selected)=>{
+ const sw=selected??context.serviceWorkers()[0]??await context.waitForEvent('serviceworker',{timeout:12000});
  await sw.evaluate(()=>{
   chrome.identity.getAuthToken=async ({scopes})=>({token:'disposable-fixture-token',grantedScopes:scopes});
   chrome.identity.launchWebAuthFlow=async ({url})=>{
@@ -222,10 +222,22 @@ async function nativeBasicSave(context,provider,suffix){
  },'native Basic menu '+label);
  try{
   const redown=await locate('redown');
-  input('move',...redown.center);
+  input('click',...redown.center);
   const route=await locate(remotes[provider].split(' ')[0].toLowerCase(),redown.left+20);
   input('click',...route.center);
-  const object=await wait(()=>fixture.providers[provider].writes.find(row=>row.name===filename),'native Basic publication');
+  let object;
+  try{object=await wait(()=>fixture.providers[provider].writes.find(row=>row.name===filename),'native Basic publication');}
+  catch(error){
+   const inspect=await context.newPage();
+   try{
+    await inspect.goto(appUrl);
+    const result=await inspect.evaluate(provider=>chrome.runtime.sendMessage({
+     channel:'redown-basic-v1',api:1,op:'history.latestOutcome',input:{provider}
+    }),provider);
+    error.message+=' '+JSON.stringify({code:result.value?.code,state:result.value?.state});
+   }finally{await inspect.close();}
+   throw error;
+  }
   assert.deepEqual(object.body,ordinaryImage);
   const history=await context.newPage();
   try{
@@ -291,7 +303,9 @@ const rules=app=>app.evaluate(async()=>{
 try{
  for(const provider of (process.env.C2C_SCREENSHOT_SKIP_BASIC==='1'?[]:targets)){
   fixture={provider,cloudflare:0,providers:fixtureRows()};
-  let context=await launch(provider,upgradeBase);
+  const installedPath=upgradeBase?join(profile,'installed-'+provider):extension;
+  if(upgradeBase)await cp(upgradeBase,installedPath,{recursive:true});
+  let context=await launch(provider,installedPath);
   try{
    const sw=await worker(context);
    const saved=[];
@@ -394,8 +408,31 @@ try{
     evidence.reconciliation={provider,verifiedBytes:true,lostAcknowledgement:true,duplicateWrites:0,cloudflareRequests:0};
    }
    const from=await installed(sw);
-   await context.close();context=await launch(provider);
-   const coldWorker=await worker(context);
+   await context.close();
+   if(upgradeBase){
+    await rm(installedPath,{recursive:true});
+    await cp(extension,installedPath,{recursive:true});
+   }
+   context=await launch(provider,installedPath);
+   if(upgradeBase){
+    const extensions=await context.newPage();
+    await extensions.goto('chrome://extensions/');
+    const toolbar=extensions.locator('extensions-toolbar');
+    const developerMode=toolbar.locator('#devMode');
+    await developerMode.waitFor();
+    if(await developerMode.getAttribute('aria-pressed')!=='true')await developerMode.click();
+    const card=extensions.locator('extensions-item').filter({hasText:'REDOWN'});
+    await card.locator('#dev-reload-button').click();
+    assert.match(await card.innerText(),/0\.3\.32\.9/);
+    evidence.displayedVersion='0.3.32.9';
+    await extensions.close();
+   }
+   const coldWorker=await wait(async()=>{
+    const sw=context.serviceWorkers().at(-1);
+    const identity=await sw&&await installed(sw).catch(()=>null);
+    return identity?.build?.extensionVersion===identity?.version?sw:null;
+   },'current installed package');
+   await worker(context,coldWorker);
    const to=evidence.installed=await installed(coldWorker);
    assert.equal(to.version,to.version_name);assert.equal(to.version,to.build.extensionVersion);
    assert.equal(to.id,from.id);

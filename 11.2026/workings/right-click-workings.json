@@ -9322,7 +9322,7 @@
       "src/api/gateway.mjs": "c5b2c7a7c8450026e21ed817719f8c703e4eff8ceae8797c6acf4c7292eeca1b",
       "src/api/menu-view.mjs": "0e2fd6ede812b94d280f223fdc2cf08f591f9133b17cdb6d79f0bf448301ceba",
       "src/api/permissions.mjs": "46937906b8c1587f771e14b759a0aa152acd274cbf45962a0e26347dfaad759c",
-      "src/api/service.mjs": "7041f70899851da973efc50997f1348e800a8f8b98e13598f1919dc98601c148",
+      "src/api/service.mjs": "50cef9e4a91f8cdfafcac01b0755c96511e8f4c04e3544df6287fabbabf73750",
       "src/api/shortcuts.mjs": "e294d5fabcd88fbd8090506cf5617de0d9bd6685d4566619feb1c54ef34f7db7",
       "src/api/whole-cloud.mjs": "9e74238b00704b2e7978c3af7786752ce29729015d706230e930701ab472c5d7",
       "src/auth/cloudflare-oauth.mjs": "c78ff52ed3a8292663d65014dd242fe7e4af97561f409086dfb296a7552b8b6b",
