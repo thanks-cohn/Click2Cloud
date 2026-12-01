@@ -26,7 +26,7 @@ This is a mandatory companion to [CODEX_REQUEST.md](CODEX_REQUEST.md), not a sep
 - [ ] No silent truncation, wrong-tab pixels, false verified publication, unbounded capture or resource use.
 - [ ] Capture pacing accounts for ordinary screenshot competition and Chrome quota; no arbitrary global redesign.
 - [ ] Capture/preview envelope measured before admitting LongShot; compressed and decoded dimensions, memory, transport and provider limits respected.
-- [ ] Fixed V1 LongShot size ceiling of 12 MiB inclusive: boundary tested; over-limit captures restore page state, do not upload or truncate, and display “LongShot too long!” Existing oversized saved records retain verified state and supported download actions. Other failure reasons remain accurate; no new capacity settings or protocol-limit expansion.
+- [ ] Existing 12 MiB upload ceiling preserved; practical safe preview/capture envelope tested and documented (12 MiB preview target, not a mandatory blanket increase). New oversize captures fail truthfully before upload and restore state; existing oversized previews show “LongShot too long!” without changing verified save status or supported downloads. Other failures remain accurate.
 - [ ] Fresh narrow MV3 module independently tested in current packaged Chrome before save integration; legacy reference only; licenses preserved where applicable.
 - [ ] Actual integrated capture evidence; required gate passed, committed and pushed.
 
@@ -70,6 +70,8 @@ This is a mandatory companion to [CODEX_REQUEST.md](CODEX_REQUEST.md), not a sep
 - [ ] base-v2 tag and unrelated branches untouched; no PDF, chord+click, pricing or unrelated redesign.
 
 ## 7. Final delivery
+- [ ] LIMITATIONS_AND_FINAL_AUDIT.md committed: per-provider tested capacity, unsupported/deferred cases with causes and reproduction, separate preview/upload expansion plan, changed-file/architecture/resource audit and unresolved risks.
+- [ ] Meaningful supported core flows verified across all four providers; documented out-of-envelope refusals are acceptable, but in-envelope defects or missing core functionality are not passed.
 - [ ] All three milestones complete in order; do not advance past an unmet mandatory engineering gate.
 - [ ] Meaningful secret-free recoverable work pushed regularly, not just at the end.
 - [ ] Final one consolidated runtime SHA, build identity, reproducible package/hash, exact replay steps, changed-file audit and visual evidence.
