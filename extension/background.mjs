@@ -1,6 +1,7 @@
 import {createHistoryStore,HISTORY_CLEANUP_ALARM,QUEUE_CLEANUP_ALARM} from '../src/queue/store.mjs';
 import {basicReceipt,currentReceipt,folderUploadReceipts,localDownloadReceipt} from '../src/queue/receipts.mjs';
 import {BASIC_CHANNEL, basicMenuProvider, createBasicHost} from '../src/basic/host.mjs';
+import {createScreenshotConnections} from '../src/screenshot/connections.mjs';
 import {createScreenshotBackground} from './screenshot-background.mjs';
 import {exportOptions,exportPreferenceKey} from '../src/explorer/export-preferences.mjs';
 import {showUploadsInHistoryKey} from '../src/history/upload-preference.mjs';
@@ -98,6 +99,7 @@ const basic=createBasicHost({chrome,trustedStorage,onVerified:receipt=>{
  saveNotice.saved(receipt.provider,'basic:'+receipt.id);
  return dailyBadge.recordBasicVerified(receipt.badgeVerifiedAt);
 },observeAttempt:row=>accountQueueReceipt(basicReceipt,row)});
+const screenshotConnections=createScreenshotConnections({chrome,trustedStorage,basicConnection:basic.screenshotConnection});
 const attention=createShelfAttention({chrome,preference:()=>attentionPreference,
  onOpened:info=>{saveNotice.shelfOpened(info.windowId);return shelfHistory.opened(info);},notify:()=>{void dailyBadge.refresh();}});
 const oauth=createCloudflareOAuth({chrome,onStatus:s=>{connectionObservation=s;},onConnected:()=>snapshots.clear()});
@@ -415,8 +417,8 @@ function observeDeliveredClick(delivery){
  };
 }
 let screenshots;
-const screenshotHost=()=>screenshots??=createScreenshotBackground({chrome,oauth:setupOauth,current,fileApi,onVerified:onVerifiedCurrent,
- onConfirmed:id=>saveNotice.saved('cloudflare','cloudflare:'+id),
+const screenshotHost=()=>screenshots??=createScreenshotBackground({chrome,oauth:setupOauth,current,fileApi,screenshotConnections,basic:basic.screenshot,onVerified:onVerifiedCurrent,
+ onConfirmed:(provider,id)=>saveNotice.saved(provider,'screenshot:'+id),
  observeResult:row=>accountQueueReceipt(currentReceipt,row),historyUrls:async(method,output,params)=>{
  if(method==='history-connect-domain'){
   if(params.confirmed!==true)throw Object.assign(Error('CONFIRMATION_REQUIRED'),{code:'CONFIRMATION_REQUIRED'});
@@ -888,10 +890,11 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
         return {state:receipt?'verified':'uncertain'};
       }
       if(action==='retry'){
+        if(job.terminal&&job.kind==='screenshot'&&job.recoverable&&job.retryExpiresAt>Date.now()&&
+           ['failed','blocked','uncertain'].includes(job.status))
+          return screenshotHost().request('retry',{operationId:job.sourceRecordId});
         if(!job.terminal||!['cancelled','failed'].includes(job.status)||job.retryExpiresAt<=Date.now())
           throw Error('QUEUE_RETRY_UNAVAILABLE');
-        if(job.kind==='screenshot'&&job.recoverable&&job.retryExpiresAt>Date.now())
-          return screenshotHost().request('retry',{operationId:job.sourceRecordId});
         if(job.sourceApi?.startsWith('basic:')&&job.retryable&&job.retryExpiresAt>Date.now())
           return basic.retry(job.provider,job.sourceRecordId);
         throw Error('QUEUE_RETRY_UNAVAILABLE');

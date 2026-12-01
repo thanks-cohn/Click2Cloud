@@ -557,7 +557,8 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
         check.disabled=true;
         try{
           const result=await screenshotRequest('reconcile',{operationId:record.sourceRecordId});
-          feedback.textContent=result.state==='confirmed'?'Screenshot files verified.':'Some screenshot files remain unconfirmed.';
+          feedback.textContent=result.state==='confirmed'?'Screenshot files verified.':
+           result.code==='SCREENSHOT_EVIDENCE_UNAVAILABLE'?'The original publication could not be proven.':'Some screenshot files remain unconfirmed.';
         }catch(error){feedback.textContent=errorMessage(error,'Could not verify the screenshot. Check Remotes.');}
         finally{check.disabled=false;}
       });
@@ -574,7 +575,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       play.disabled=canRead(record)===false;
       actions.append(play);
     }
-    const previewable=basic ? record.status==='verified'&&!!basicImageMime(record) :
+    const previewable=basic ? record.kind!=='screenshot'&&record.status==='verified'&&!!basicImageMime(record) :
       retainedScreenshot(record)||record.status==='verified'&&isImage({key:record.destination?.key ?? record.filename ?? ''});
     if(previewable)rows.push(record);
     const details=node('details');

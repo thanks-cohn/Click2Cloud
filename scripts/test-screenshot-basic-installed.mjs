@@ -1,0 +1,553 @@
+// Installed MV3 and both registered native commands. Chrome's identity response and the provider
+// HTTPS server are disposable fixtures. Unmapped network hosts are denied.
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {mkdir,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
+import {createServer} from 'node:https';
+import {join,resolve} from 'node:path';
+import {tmpdir} from 'node:os';
+import {setTimeout as delay} from 'node:timers/promises';
+import {chromium} from 'playwright-core';
+import {AUTH_SCOPES} from '../src/basic/lib/auth.js';
+import {CLOUDFLARE_SCOPES} from '../src/auth/cloudflare-oauth.mjs';
+import {dropboxHash} from '../src/basic/providers/index.js';
+
+const profile=await mkdtemp(join(tmpdir(),'redown-basic-screenshot-'));
+const key=join(profile,'key.pem'),cert=join(profile,'cert.pem');
+execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-subj','/CN=screenshot-fixture.example',
+ '-days','1','-keyout',key,'-out',cert],{stdio:'ignore'});
+const extension=resolve('dist/click2cloud'),site='screenshot-fixture.example',account='isolated-account',root='2345678';
+const targets=['google','onedrive','dropbox'];
+const cloudAccount='a'.repeat(32), r2Base='/client/v4/accounts/'+cloudAccount+'/r2/buckets';
+const remotes={google:'Google Drive',onedrive:'OneDrive',dropbox:'Dropbox'};
+const hosts=[site,'www.googleapis.com','api.dropboxapi.com','content.dropboxapi.com','graph.microsoft.com',
+ 'login.microsoftonline.com','fixture.sharepoint.com','api.cloudflare.com','dash.cloudflare.com'];
+const appUrl='chrome-extension://ajppphdiamdobknpamcheohmdbdbeoal/extension/app.html';
+const pngMime='image/png';
+const fixtureRows=()=>Object.fromEntries(targets.map(provider=>[provider,{provider,writes:[],sessions:new Map()}]));
+const scope=provider=>(provider==='cloudflare'?CLOUDFLARE_SCOPES:AUTH_SCOPES[provider]).join(' ');
+const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+const evidence={screenshots:[],configuration:[]};
+const visual=process.env.C2C_SCREENSHOT_VISUALS;
+if(visual)await mkdir(visual,{recursive:true});
+const shot=(page,name)=>visual?page.screenshot({path:join(visual,name+'.png'),fullPage:true}):null;
+const shortcuts=[
+ ['screenshot.capture.alt-q','Alt+Q',['Alt_L','q']],
+ ['screenshot.capture.ctrl-shift-y','Ctrl+Shift+Y',['Control_L','Shift_L','y']]
+];
+let fixture;
+const server=createServer({key:await readFile(key),cert:await readFile(cert)},async(req,res)=>{
+ const url=new URL(req.url,'https://'+req.headers.host);
+ const json=(data,status=200,headers={})=>res.writeHead(status,{'content-type':'application/json',...headers}).end(JSON.stringify(data));
+ const path=url.pathname,method=req.method,host=url.hostname;
+ const provider=host.includes('googleapis')?'google':host.includes('dropbox')?'dropbox':
+  host.includes('cloudflare')?'cloudflare':'onedrive';
+ try{
+  if(host===site)return res.writeHead(200,{'content-type':'text/html'})
+   .end('<title>Local PNG fixture</title><body style="background:#572987">Screenshot fixture '+path+'</body>');
+  const chunks=[];for await(const chunk of req)chunks.push(chunk);
+  const body=Buffer.concat(chunks);
+  if(path.endsWith('/oauth2/token')||path.endsWith('/oauth2/v2.0/token'))
+   return json({access_token:'disposable-fixture-token',refresh_token:'disposable-fixture-refresh',expires_in:3600,scope:scope(provider)});
+  if(provider==='cloudflare'){
+   fixture.cloudflare++;
+   if(!fixture.r2||fixture.failCloud)return json({success:false},503);
+   const r2=(result,status=200)=>json({success:status===200,result},status);
+   if(path==='/client/v4/accounts')return r2([{id:cloudAccount,name:'Isolated R2 account'}]);
+   if(path===r2Base)return r2({buckets:[{name:'redown'},{name:'archive'}]});
+   if(!path.startsWith(r2Base+'/'))return r2(null,404);
+   const [bucket,resource,...parts]=path.slice(r2Base.length+1).split('/');
+   if(!resource)return r2({name:bucket});
+   if(resource==='domains')return r2(parts[0]==='managed'?{enabled:false}:{domains:[]});
+   if(resource!=='objects')return r2(null,404);
+   if(!parts.length)return r2({objects:[],delimited:url.searchParams.get('prefix')?[]:['Evidence/']});
+   const key=parts.map(decodeURIComponent).join('/'),id=bucket+'/'+key;
+   if(method==='PUT'){
+    if(fixture.holdR2){
+     fixture.r2Entered=true;
+     await fixture.holdR2;
+     return r2(null,403);
+    }
+    if(fixture.r2.objects.has(id))return r2(null,412);
+    fixture.r2.objects.set(id,body);
+    fixture.r2.writes.push({key,body,bucket});
+    return r2({key,size:body.length});
+   }
+   const bytes=fixture.r2.objects.get(id);
+   if(!bytes)return r2(null,404);
+   return res.writeHead(200,{'content-type':pngMime,'content-length':bytes.length}).end(bytes);
+  }
+  const row=fixture.providers[provider];
+  if(path.endsWith('/about'))return json({user:{permissionId:account}});
+  if(path==='/v1.0/me')return json({id:account});
+  if(path.endsWith('/drive/root'))return json({id:root});
+  if(path.endsWith('/get_current_account'))return json({account_id:account,root_info:{home_namespace_id:root}});
+  if(path.endsWith('/list_folder'))return json({entries:[],has_more:false});
+  if(path==='/upload/drive/v3/files'&&method==='POST'){
+   const data=JSON.parse(body);assert.deepEqual(data.parents,['root']);
+   const id='google-'+row.sessions.size;
+   row.sessions.set(id,data.name);
+   return json({},200,{location:'https://www.googleapis.com/upload/drive/'+id});
+  }
+  if(path.endsWith('/createUploadSession')){
+   assert(path.includes('/items/'+root+':/'));
+   const id='onedrive-'+row.sessions.size;
+   row.sessions.set(id,decodeURIComponent(path.split(':/')[1]));
+   return json({uploadUrl:'https://fixture.sharepoint.com/put/'+id});
+  }
+  if(path.endsWith('/upload_session/start'))return json({session_id:'fixture-session'});
+  if(path.endsWith('/upload_session/finish')){
+   const path=JSON.parse(req.headers['dropbox-api-arg']).commit.path;
+   assert(/^\/Screenshot-[^/]+\.png$/.test(path));
+   const id='id:dropbox-'+row.writes.length;
+   row.writes.push({id,name:path.slice(1),body});
+   if(fixture.loseDropboxAck){
+    fixture.loseDropboxAck=false;
+    // The provider committed the bytes, but returned no usable receipt.
+    return json({error:'fixture-acknowledgement-lost'},503);
+   }
+   return json({'.tag':'file',id,rev:'rev',name:path.slice(1),size:body.length,
+    content_hash:await dropboxHash(body),path_display:path});
+  }
+  if(method==='PUT'){
+   const id=path.split('/').at(-1),name=row.sessions.get(id);
+   assert(name);
+   row.writes.push({id,name,body});
+   return json({id,name},201);
+  }
+  const id=provider==='dropbox'?JSON.parse(body).path:decodeURIComponent(path.split('/').at(-1));
+  const saved=row.writes.find(item=>item.id===id||'/'+item.name===id);
+  if(provider==='dropbox'&&saved)
+   return json({'.tag':'file',id:saved.id,rev:'rev',name:saved.name,size:saved.body.length,
+    content_hash:await dropboxHash(saved.body),path_display:'/'+saved.name});
+  if(provider==='onedrive'&&saved)
+   return json({id:saved.id,name:saved.name,size:saved.body.length,parentReference:{id:root},file:{hashes:{sha256Hash:digest(saved.body)}}});
+  if(provider==='google'&&saved)
+   return json({id:saved.id,name:saved.name,size:String(saved.body.length),trashed:false,sha256Checksum:digest(saved.body)});
+  return json({},404);
+ }catch(error){fixture.error=error.message;return json({},500);}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const port=server.address().port;
+const wait=async(fn,label)=>{
+ for(let i=0;i<100;i++){const result=await fn();if(result)return result;await delay(100);}
+ throw Error('Timeout: '+label+' '+JSON.stringify({provider:fixture.provider,error:fixture.error,providerWrites:Object.values(fixture.providers).map(row=>row.writes.length)}));
+};
+const launch=name=>chromium.launchPersistentContext(join(profile,name),{headless:false,
+ executablePath:process.env.C2C_CHROME_EXECUTABLE,viewport:null,ignoreDefaultArgs:['--disable-extensions'],
+ args:['--no-sandbox','--no-proxy-server','--ignore-certificate-errors','--window-size=1200,850',
+  '--disable-extensions-except='+extension,'--load-extension='+extension,
+  '--host-resolver-rules='+hosts.map(host=>'MAP '+host+' 127.0.0.1:'+port).join(', ')+', MAP * ~NOTFOUND']});
+const worker=async context=>{
+ const sw=context.serviceWorkers()[0]??await context.waitForEvent('serviceworker',{timeout:12000});
+ await sw.evaluate(()=>{
+  chrome.identity.getAuthToken=async ({scopes})=>({token:'disposable-fixture-token',grantedScopes:scopes});
+  chrome.identity.launchWebAuthFlow=async ({url})=>{
+   const request=new URL(url),cb=new URL(request.searchParams.get('redirect_uri'));
+   cb.searchParams.set('state',request.searchParams.get('state'));
+   cb.searchParams.set('code','disposable-fixture-code');return cb.href;
+  };
+ });
+ const bindings=await sw.evaluate(()=>chrome.commands.getAll());
+ for(const [command,key] of shortcuts)assert.equal(bindings.find(entry=>entry.name===command)?.shortcut,key);
+ return sw;
+};
+const open=async(app,name)=>{
+ await app.locator('#header-more').click();
+ await app.getByRole('menuitem',{name,exact:true}).click();
+};
+const basicLogin=async(app,provider)=>{
+ const card=app.getByRole('region',{name:remotes[provider],exact:true});
+ await card.getByRole('button',{name:'Connect',exact:true}).click();
+ await card.getByRole('button',{name:'Connected',exact:true}).waitFor({timeout:10000});
+};
+const reviews=sw=>sw.evaluate(()=>click2cloud.current.readScreenshotReceipts());
+const press=async(page,keys)=>{
+ await page.bringToFront();
+ execFileSync('python3',['tests/fixtures/screenshot-x11.py','focus']);
+ execFileSync('python3',['tests/fixtures/screenshot-x11.py','key',...keys]);
+};
+function providerBytes(job,output){
+ const index=job.plan.outputs.findIndex(item=>item.outputId===output.outputId);
+ const intended=job.plan.outputs[index];
+ return intended.target.provider==='cloudflare'?fixture.r2.objects.get(intended.target.bucketName+'/'+intended.key):
+  fixture.providers[intended.target.provider].writes.find(file=>file.id===output.objectId)?.body;
+}
+const rules=app=>app.evaluate(async()=>{
+ const result=await chrome.runtime.sendMessage({channel:'screenshot',method:'read'});
+ if(result.state!=='completed')throw Error(result.code);
+ return result.data;
+});
+try{
+ for(const provider of (process.env.C2C_SCREENSHOT_SKIP_BASIC==='1'?[]:targets)){
+  fixture={provider,cloudflare:0,providers:fixtureRows()};
+  const context=await launch(provider);
+  try{
+   const sw=await worker(context);
+   const accountName=remotes[provider];
+   const app=await context.newPage();
+   await app.goto('chrome-extension://ajppphdiamdobknpamcheohmdbdbeoal/extension/app.html');
+   const card=app.getByRole('region',{name:accountName,exact:true});
+   await card.getByRole('button',{name:'Connect',exact:true}).click();
+   await card.getByRole('button',{name:'Connected',exact:true}).waitFor({timeout:10000});
+   await app.locator('#header-more').click();
+   await app.getByRole('menuitem',{name:'Screenshots',exact:true}).click();
+   await app.locator('[data-default-target]:enabled').waitFor({timeout:8000});
+   assert.equal(await app.locator('[data-default-target]').inputValue(),'');
+   const choices=app.locator('[data-default-target] option');
+   await choices.filter({hasText:accountName+' · Connected'}).waitFor({state:'attached'});
+   assert.deepEqual(await choices.allTextContents(),['Automatic',...['Google Drive','Dropbox','OneDrive','Cloudflare R2']
+    .map(name=>name+' · '+(name===accountName?'Connected':'Unavailable'))]);
+   assert.equal(await choices.filter({hasText:'Unavailable'}).count(),3);
+   assert.equal(await app.getByText('Cloudflare Directories',{exact:true}).filter({visible:true}).count(),0);
+   await shot(app,'screenshots-'+provider+'-only');
+   await app.close();
+   const page=context.pages()[0];await page.goto('https://'+site+'/');await page.bringToFront();
+   const operations=new Set();
+   for(const [command,shortcut,keys] of shortcuts){
+   await page.bringToFront();
+   execFileSync('python3',['tests/fixtures/screenshot-x11.py','focus']);
+   execFileSync('python3',['tests/fixtures/screenshot-x11.py','key',...keys]);
+   const job=await wait(async()=>sw.evaluate(async command=>(await click2cloud.current.readScreenshotReceipts())
+    .find(row=>row.finishedAt&&row.plan.commandId===command),command),'native '+shortcut+' publication');
+   assert(!operations.has(job.plan.operationId));operations.add(job.plan.operationId);
+   assert.equal(job.state,'confirmed',JSON.stringify({code:job.code,outputs:job.outputs}));
+   assert.equal(job.plan.outputs.length,1);assert.equal(job.plan.outputs[0].target.provider,provider);
+   assert.equal(job.outputs[0].destination.accountId,account);
+   const png=providerBytes(job,job.outputs[0]);
+   assert.equal(digest(png),job.captured.sha256);
+   const history=await context.newPage();
+   await history.goto('chrome-extension://ajppphdiamdobknpamcheohmdbdbeoal/extension/app.html');
+   await history.locator('#header-more').click();
+   await history.getByRole('menuitem',{name:'History',exact:true}).click();
+   await history.locator(`[data-provider="${provider}"]`).filter({hasText:job.outputs[0].filename}).waitFor({timeout:10000});
+   await shot(history,'history-'+provider+'-'+(shortcut==='Alt+Q'?'alt-q':'ctrl-shift-y'));
+   const exported=await history.evaluate(async ({operationId,outputId})=>{
+    const request=(method,params)=>chrome.runtime.sendMessage({channel:'screenshot',method,params});
+    const locate=await request('history-output',{operationId,outputId});
+    const call=async(method,params)=>{
+     const reply=await chrome.runtime.sendMessage({channel:'recorder',version:2,method,params});
+     if(reply.state!=='completed')throw Error(reply.code);
+     return reply.data;
+    };
+    await call('debug',{enabled:true});
+    const snapshot=await call('snapshot',{scope:'screenshot-to-cloud'});
+    const {exportComplete}=await import('/src/recorder/export.mjs');
+    const {unzipSync,strFromU8}=await import('/src/basic/vendor/fflate.js');
+    const archive=await exportComplete({snapshot,privacy:'RAW',consent:true,getPage:params=>call('page',{...params,snapshotId:snapshot.id})});
+    const files=unzipSync(new Uint8Array(await archive.blob.arrayBuffer()));
+    const raw=strFromU8(files['screenshot-receipts.jsonl']).trim().split('\n').map(line=>JSON.parse(line))
+     .find(row=>row.operationId===operationId);
+    return {locate,raw};
+   },{operationId:job.plan.operationId,outputId:job.outputs[0].outputId});
+   assert.equal(exported.locate.data.confirmed,true);
+   assert.equal(exported.raw.outputs[0].provider,provider);
+   assert.equal(exported.raw.outputs[0].actualDestination.accountId,account);
+   assert.equal(exported.raw.outputs[0].providerAcknowledged,true);
+   assert.equal(exported.raw.captured.sha256,job.captured.sha256);
+   assert.deepEqual(exported.raw.traceGaps,[]);
+   assert.equal(fixture.cloudflare,0);
+   evidence.screenshots.push({provider,bytes:png.length,sha256:job.captured.sha256,cloudflareRequests:fixture.cloudflare,
+    proof:job.outputs[0].verification,visibleDefault:true,shortcut,guiFixtureLogin:true,history:true,rawExport:true});
+   await history.close();
+   }
+   assert.equal((await reviews(sw)).length,2);
+   if(provider==='dropbox'){
+    fixture.loseDropboxAck=true;
+    const writes=fixture.providers.dropbox.writes;
+    const before=writes.length;
+    await delay(650);
+    await press(page,shortcuts[0][2]);
+    const uncertain=await wait(async()=>(await reviews(sw)).find(job=>job.finishedAt&&!operations.has(job.plan.operationId)),
+     'lost Dropbox final response');
+    assert.equal(uncertain.state,'unknown');
+    assert.equal(writes.length,before+1);
+    const history=await context.newPage();await history.goto(appUrl);await open(history,'History');
+    const id=uncertain.outputs[0].outputId;
+    const card=history.locator('[data-record-id="screenshot:'+id+'"]');
+    await card.getByRole('button',{name:'Check receipt',exact:true}).click();
+    const recovered=await wait(async()=>(await reviews(sw)).find(job=>job.plan.operationId===uncertain.plan.operationId&&job.state==='confirmed'),
+     'read-only Dropbox reconciliation');
+    assert.equal(writes.length,before+1);
+    assert.equal(digest(providerBytes(recovered,recovered.outputs[0])),recovered.captured.sha256);
+    assert.equal(recovered.outputs[0].providerAcknowledged,null);
+    await wait(async()=>/verified/i.test(await card.innerText()),'verified recovered History');
+    assert.equal(fixture.cloudflare,0);
+    await shot(history,'history-dropbox-reconciled');
+    evidence.reconciliation={provider,verifiedBytes:true,lostAcknowledgement:true,duplicateWrites:0,cloudflareRequests:0};
+   }
+  }finally{await context.close();}
+ }
+ if(process.env.C2C_SCREENSHOT_BASIC_ONLY!=='1'){
+  fixture={provider:'cloudflare',cloudflare:0,providers:fixtureRows(),r2:{objects:new Map(),writes:[]}};
+  const cloud=await launch('cloudflare');
+  try{
+   const sw=await worker(cloud);
+   let app=await cloud.newPage();await app.goto(appUrl);
+   await app.locator('#login').click();
+   const signed=app.getByRole('button',{name:'Sign out'});
+   await signed.waitFor({timeout:15000});
+   const welcome=app.locator('#true-remote-welcome');
+   await welcome.waitFor({timeout:10000});
+   await welcome.getByRole('button',{name:'Close',exact:true}).click();
+   await welcome.waitFor({state:'hidden'});
+   await open(app,'Screenshots');
+   const selector=app.locator('[data-default-target]');
+   await selector.locator('option').filter({hasText:'Cloudflare R2 · Connected'}).waitFor({state:'attached'});
+   assert.equal(await selector.inputValue(),'');
+   assert.equal((await rules(app)).rules.length,0);
+   await shot(app,'screenshots-r2-only');
+   const page=cloud.pages()[0];await page.goto('https://'+site+'/r2-only');
+   for(const [command,shortcut,keys] of shortcuts){
+    const before=fixture.r2.writes.length;
+    await press(page,keys);
+    const job=await wait(async()=>(await reviews(sw)).find(item=>item.finishedAt&&item.plan.commandId===command),shortcut+' R2 publication');
+    assert.equal(job.state,'confirmed',JSON.stringify(job.outputs));
+    assert.equal(job.plan.outputs.length,1);
+    assert.equal(job.plan.outputs[0].target.accountId,cloudAccount);
+    const png=providerBytes(job,job.outputs[0]);
+    assert.equal(digest(png),job.captured.sha256);
+    assert.equal(fixture.r2.writes.length,before+1);
+    await app.bringToFront();await open(app,'History');
+    await app.locator('[data-record-id="screenshot:'+job.outputs[0].outputId+'"]').waitFor();
+    await shot(app,'history-r2-'+(shortcut==='Alt+Q'?'alt-q':'ctrl-shift-y'));
+    await open(app,'Screenshots');
+    evidence.screenshots.push({provider:'cloudflare',shortcut,bytes:png.length,sha256:job.captured.sha256,
+     proof:job.outputs[0].verification,visibleDefault:true,guiFixtureLogin:true,history:true});
+   }
+  }finally{await cloud.close();}
+
+  fixture={provider:'mixed',cloudflare:0,providers:fixtureRows(),r2:{objects:new Map(),writes:[]}};
+  let context=await launch('mixed'),releaseR2;
+  try{
+   let sw=await worker(context);
+   let app=await context.newPage();await app.goto(appUrl);
+   await basicLogin(app,'google');
+   await basicLogin(app,'dropbox');
+   await basicLogin(app,'onedrive');
+   // R2 uses the existing verified fixture credential shape. No live login
+   // or native menu configuration is necessary for screenshot use.
+   await sw.evaluate(async ({accountId,scopes})=>{
+    await click2cloud.ready;
+    await chrome.storage.local.set({click2cloudOAuth:{sessionId:'isolated-r2',accessToken:'disposable-fixture-token',
+     expiresAt:Date.now()+3600000,scopes,scopeEvidence:'provider-returned',accounts:[{id:accountId,name:'Isolated R2 account'}],
+     screenshotConnections:[{id:accountId,at:Date.now()}]}});
+   },{accountId:cloudAccount,scopes:CLOUDFLARE_SCOPES});
+   await open(app,'Screenshots');
+   let selection=app.locator('[data-default-target]');
+   await selection.locator('option').filter({hasText:'Cloudflare R2 · Connected'}).waitFor({state:'attached'});
+   const choose=async(name,control=selection)=>{await control.selectOption({label:name+' · Connected'});};
+   const native=async()=>sw.evaluate(async()=>{
+    await click2cloud.ready;
+    const registration=await chrome.storage.local.get('nativeRegistration');
+    const current=await click2cloud.current.read();
+    return {desired:registration.nativeRegistration.desired,generation:current.generation,product:current.product};
+   });
+   const before=await native();
+   let page=context.pages()[0];await page.goto('https://'+site+'/unruled');
+   let seen=new Set();
+   const known=async()=>{
+    for(const row of await reviews(sw))seen.add(row.plan.operationId);
+   };
+   const next=async(final=true)=>wait(async()=>(await reviews(sw)).find(row=>
+    !seen.has(row.plan.operationId)&&(final?row.finishedAt:row.captured)),'new screenshot result');
+   const verify=async(providers,{keys=shortcuts[0][2],history=true}={})=>{
+    await known();
+    await press(page,keys);
+    const job=await next();
+    assert.equal(job.state,'confirmed',JSON.stringify({code:job.code,outputs:job.outputs}));
+    assert.deepEqual(job.plan.outputs.map(output=>output.target.provider),providers);
+    for(const output of job.outputs)assert.equal(digest(providerBytes(job,output)),job.captured.sha256);
+    if(history){
+     await app.bringToFront();
+     await open(app,'History');
+     for(const output of job.outputs)await app.locator('[data-record-id="screenshot:'+output.outputId+'"]').waitFor();
+     await open(app,'Screenshots');
+    }
+    return job;
+   };
+
+   assert.equal(await selection.inputValue(),'');
+   const automaticCloudCalls=fixture.cloudflare;
+   fixture.failCloud=true;
+   await verify(['google'],{history:false});
+   assert.equal(fixture.cloudflare,automaticCloudCalls);
+   fixture.failCloud=false;
+   await choose('Dropbox');await wait(async()=>(await rules(app)).defaultTarget?.provider==='dropbox','saved Dropbox default');
+   await shot(app,'screenshots-explicit-dropbox');
+   await verify(['dropbox']);
+   await choose('OneDrive');await wait(async()=>(await rules(app)).defaultTarget?.provider==='onedrive','saved OneDrive default');
+   assert.equal(await app.locator('[data-default-folder] fieldset').isVisible(),false);
+   await choose('Cloudflare R2');
+   const defaultFolders=app.locator('[data-default-folder] fieldset');
+   await defaultFolders.waitFor();
+   await defaultFolders.getByRole('button',{name:'Choose folders'}).click();
+   await defaultFolders.getByRole('button',{name:'Isolated R2 account'}).click();
+   await defaultFolders.getByRole('button',{name:'Browse redown'}).click();
+   await defaultFolders.getByRole('checkbox',{name:'Evidence',exact:true}).check();
+   await shot(app,'screenshots-cloudflare-directories');
+   await defaultFolders.getByRole('button',{name:'Save default folder'}).click();
+   await wait(async()=>(await rules(app)).defaultTarget?.provider==='cloudflare','saved R2 default');
+   await verify(['cloudflare'],{keys:shortcuts[1][2]});
+   await choose('Google Drive');await wait(async()=>(await rules(app)).defaultTarget?.provider==='google','saved Drive default');
+   assert.equal(await defaultFolders.isVisible(),false);
+
+   const form=app.locator('#screenshot-form');
+   const folder=async control=>{
+    const show=control.getByRole('button',{name:'Choose folders',exact:true});
+    await show.click();
+    const account=control.getByRole('button',{name:'Isolated R2 account',exact:true});
+    await account.click();
+    const browse=control.getByRole('button',{name:'Browse redown'});
+    await browse.click();
+    await control.getByRole('checkbox',{name:'Evidence',exact:true}).check();
+   };
+   const website='https://'+site+'/rule';
+   await form.getByLabel('Website scope').selectOption('url');
+   await form.getByRole('textbox',{name:'Website',exact:true}).fill(website);
+   await form.getByLabel('Screenshot Shortcut').selectOption(shortcuts[0][0]);
+   await choose('Cloudflare R2',form.locator('[data-rule-provider]'));
+   await folder(form);
+   await form.getByRole('button',{name:'Save',exact:true}).click();
+   let rule=await wait(async()=>(await rules(app)).rules.find(rule=>rule.websites[0]?.value===website),'saved Cloudflare-only rule');
+   const ruleId=rule.ruleId;
+   const edit=()=>app.locator('[data-rule-edit="'+ruleId+'"]');
+   const modal=app.locator('#screenshot-editor');
+   const modalProvider=modal.locator('[data-rule-provider]');
+   await page.goto(website);
+   await verify(['cloudflare']); // Website rule wins over explicit Google Drive.
+
+   for(const provider of targets){
+    await edit().click();
+    assert.equal(await modalProvider.inputValue(),'cloudflare');
+    await choose(remotes[provider],modalProvider);
+    assert.equal(await modal.getByText('Cloudflare Directories',{exact:true}).filter({visible:true}).count(),0);
+    await shot(app,'card-replace-with-'+provider);
+    await modal.getByRole('button',{name:'Save',exact:true}).click();
+    await modal.waitFor({state:'hidden'});
+    rule=(await rules(app)).rules.find(item=>item.ruleId===ruleId);
+    assert.equal(rule.destinations.length,1);
+    assert.equal(rule.destinations[0].provider,provider);
+    assert.equal(rule.shortcut,shortcuts[0][0]);
+    assert.equal(rule.websites[0].value,website);
+    assert.equal(rule.active,true);
+    assert.equal((await rules(app)).defaultTarget.provider,'google');
+    await edit().click();
+    assert.match(await modalProvider.inputValue(),new RegExp(provider));
+    await choose('Cloudflare R2',modalProvider);
+    await modal.getByRole('button',{name:'Cancel',exact:true}).click();
+    assert.equal((await rules(app)).rules.find(item=>item.ruleId===ruleId).destinations[0].provider,provider);
+    if(provider==='google'){
+     await choose('Cloudflare R2');
+     const picker=app.locator('[data-default-folder]');
+     await folder(picker);
+     await picker.getByRole('button',{name:'Save default folder'}).click();
+     await wait(async()=>(await rules(app)).defaultTarget?.provider==='cloudflare','R2 default with Basic rule');
+    }
+    const requests=fixture.cloudflare;
+    fixture.failCloud=true;
+    const result=await verify([provider],{history:false});
+    const lookup=await app.evaluate(({operationId,outputId})=>chrome.runtime.sendMessage({channel:'screenshot',
+     method:'history-output',params:{operationId,outputId}}),{operationId:result.plan.operationId,outputId:result.outputs[0].outputId});
+    assert.equal(lookup.data?.confirmed,true);
+    assert.equal(fixture.cloudflare,requests,'Basic card capture and exact History lookup made no Cloudflare calls');
+    fixture.failCloud=false;
+    if(provider==='google'){
+     await choose('Google Drive');
+     await wait(async()=>(await rules(app)).defaultTarget?.provider==='google','restored explicit Drive default');
+     evidence.configuration.push('An explicit R2 rule overrides a Basic default, and a Basic rule overrides an explicit R2 default');
+    }
+    await app.bringToFront();await open(app,'History');
+    await app.locator('[data-record-id="screenshot:'+result.outputs[0].outputId+'"]').waitFor();
+    await open(app,'Screenshots');
+    await edit().click();
+    await choose('Cloudflare R2',modalProvider);
+    await folder(modal);
+    await shot(app,'card-cloudflare-directories');
+    await modal.getByRole('button',{name:'Save',exact:true}).click();
+    await modal.waitFor({state:'hidden'});
+    assert.equal((await rules(app)).rules.find(item=>item.ruleId===ruleId).destinations[0].provider,'cloudflare');
+   }
+   evidence.configuration.push('All three card replacements, reverse switches, cancelled edits, and real publication/History with zero R2 calls on Basic routes');
+
+   await edit().click();
+   const edited=modal.locator('[data-destination-to-edit]');
+   await edited.selectOption('-1');
+   await choose('Google Drive',modalProvider);
+   await edited.selectOption('-1');
+   await choose('Dropbox',modalProvider);
+   await modal.getByRole('button',{name:'Save',exact:true}).click();
+   await modal.waitFor({state:'hidden'});
+
+   fixture.holdR2=new Promise(resolve=>{releaseR2=resolve;});
+   await known();
+   await press(page,shortcuts[0][2]);
+   await wait(()=>fixture.r2Entered,'held-open R2 PUT');
+   const partial=await wait(async()=>{
+    const row=await next(false);
+    return row.outputs.filter(out=>out.state==='confirmed').length===2&&!row.finishedAt?row:null;
+   },'both Basic completions before R2 reply');
+   assert.deepEqual(partial.outputs.map(out=>out.state),['pending','confirmed','confirmed']);
+   await app.bringToFront();await open(app,'History');
+   const histories=[];
+   for(const output of partial.outputs.slice(1)){
+    assert.equal(digest(providerBytes(partial,output)),partial.captured.sha256);
+    const card=app.locator('[data-record-id="screenshot:'+output.outputId+'"]');
+    await card.waitFor();
+    assert.match(await card.innerText(),/verified/i);
+    histories.push(output.outputId);
+   }
+   await shot(app,'mixed-history-while-r2-stalled');
+   releaseR2();fixture.holdR2=null;
+   const terminal=await next();
+   assert.deepEqual(terminal.outputs.map(out=>out.state),['blocked','confirmed','confirmed']);
+   evidence.stalledR2={histories,finishedBeforeR2:false,independentBasicByteProof:true,finalStates:terminal.outputs.map(out=>out.state)};
+   await open(app,'Screenshots');
+   await edit().click();
+   await choose('Dropbox',modalProvider);
+   await modal.getByText(/Already assigned/).waitFor();
+   await modal.getByRole('button',{name:'Save',exact:true}).click();
+   await modal.waitFor({state:'hidden'});
+   assert.deepEqual((await rules(app)).rules.find(item=>item.ruleId===ruleId).destinations.map(x=>x.provider),['google','dropbox']);
+   await verify(['google','dropbox']);
+   assert.deepEqual(await native(),before,'Screenshot preferences and publications preserve native menu identity and settings');
+
+   await choose('Dropbox');await wait(async()=>(await rules(app)).defaultTarget?.provider==='dropbox','explicit default before restart');
+   await context.close();context=await launch('mixed');sw=await worker(context);
+   app=await context.newPage();await app.goto(appUrl);await open(app,'Screenshots');
+   selection=app.locator('[data-default-target]');
+   await selection.locator('option').filter({hasText:'Dropbox · Connected'}).waitFor({state:'attached'});
+   assert.match(await selection.inputValue(),/dropbox/);
+   assert.deepEqual((await rules(app)).rules.find(item=>item.ruleId===ruleId).destinations.map(x=>x.provider),['google','dropbox']);
+   page=context.pages()[0];await page.goto('https://'+site+'/unruled');
+   await verify(['dropbox']);
+   await sw.evaluate(()=>chrome.storage.local.remove('redownRemoteBasicV1:auth:dropbox'));
+   await selection.locator('option:disabled').filter({hasText:/Dropbox.*Unavailable/}).first().waitFor({state:'attached'});
+   const writesBefore=Object.values(fixture.providers).reduce((sum,row)=>sum+row.writes.length,0)+fixture.r2.writes.length;
+   await known();await press(page,shortcuts[0][2]);
+   const disconnected=await next();
+   assert.equal(disconnected.code,'SCREENSHOT_DESTINATION_UNAVAILABLE');
+   assert.equal(disconnected.plan.outputs[0].target.provider,'dropbox');
+   assert.equal(Object.values(fixture.providers).reduce((sum,row)=>sum+row.writes.length,0)+fixture.r2.writes.length,writesBefore);
+   await app.bringToFront();
+   await edit().click();
+   const unavailable=app.locator('#screenshot-editor [data-rule-provider] option').filter({hasText:'Dropbox · Unavailable'});
+   assert.equal(await unavailable.evaluate(option=>option.disabled),true);
+   await shot(app,'card-disconnected-dropbox');
+   await app.locator('#screenshot-editor').getByRole('button',{name:'Cancel',exact:true}).click();
+   await selection.selectOption('');
+   await wait(async()=>(await rules(app)).defaultTarget===null,'Automatic restoration');
+   await verify(['google']);
+   await sw.evaluate(()=>chrome.storage.local.remove('redownRemoteBasicV1:auth:google'));
+   await verify(['onedrive']);
+   evidence.configuration.push('Restart, unavailable explicit selection, disabled disconnected card choice, Automatic restoration and promotion after removal');
+  }finally{releaseR2?.();await context?.close();}
+ }
+}finally{
+ await new Promise(resolve=>server.close(resolve));
+ await rm(profile,{recursive:true,force:true});
+ const result=JSON.stringify(evidence,null,2)+'\n';
+ if(process.env.C2C_BASIC_SCREENSHOT_EVIDENCE)await writeFile(process.env.C2C_BASIC_SCREENSHOT_EVIDENCE,result);
+ console.log(result);
+}

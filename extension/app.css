@@ -249,6 +249,10 @@ button.development-url{background:#fff3d5;color:#502c06;border-color:#9a5d17}
 #screenshot-form fieldset,#screenshot-editor fieldset,#screenshot-here fieldset,#screenshot-one-off fieldset{
   min-width:0;border:1px solid var(--line);border-radius:var(--a-geometry-surface,6px);padding:10px;margin-block:8px 10px
 }
+label:has(>[data-default-target]),label:has(>[data-rule-provider]){
+  display:grid;justify-items:start;gap:4px;max-inline-size:100%
+}
+:is([data-default-target],[data-rule-provider]){min-inline-size:min(14rem,100%);max-inline-size:100%}
 .screenshot-site{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-block:4px}
 .screenshot-site :is(input,select),#screenshot-editor input{margin:0;min-width:0;max-width:100%}
 .screenshot-site input{flex:1 1 160px}

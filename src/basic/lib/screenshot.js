@@ -1,0 +1,104 @@
+import {identityMatches} from './auth.js';
+import {dropboxHash} from '../providers/index.js';
+import {fail,safeError} from './common.js';
+import {captureUuid,screenshotFilename} from '../../cloudflare/screenshot-wire.mjs';
+
+export const basicScreenshotMethod='basic-provider-upload';
+const uncertain=()=>fail('SCREENSHOT_PUBLICATION_UNCERTAIN','The original provider publication is unconfirmed.');
+
+export function createBasicScreenshotTransport(auth,adapters){
+ async function authorize({provider,accountId,rootId}){
+  const grant=await (auth.screenshotAuthorization??auth.authorization)(provider);
+  if(!identityMatches(provider,[accountId,...(rootId?[rootId]:[])],grant.identity))
+   throw fail('AUTH_ACCOUNT_CHANGED','The screenshot belongs to the original account and upload root.');
+  return grant;
+ }
+ async function deliver({output,captureId,bytes,byteLength,imageDigest,prior,readOnly,retry,trace,persist}){
+  const {target,key,outputId}=output;
+  const result=(state,code,more={})=>({outputId,state,code,method:basicScreenshotMethod,...more});
+  const originalCapture=captureId??outputId?.slice(0,36);
+  if(!captureUuid(originalCapture)||!new RegExp('^'+originalCapture+'-[1-9][0-9]*$').test(outputId)||
+     key!==screenshotFilename(originalCapture,outputId)){
+   return result('blocked','SCREENSHOT_TARGET_INVALID');
+  }
+  // A recovered in-flight or uncertain attempt can read from its original
+  // account, but needs durable pre-write evidence before another upload.
+  const reconcile=readOnly||retry&&prior?.safeRetry!==true;
+  const adapter=adapters[target.provider];
+  if(reconcile&&(!adapter?.reconcileScreenshot||!prior?.commitStarted&&!prior?.acknowledgement))
+   return result('unknown','SCREENSHOT_EVIDENCE_UNAVAILABLE');
+  const hasBytes=bytes instanceof Uint8Array&&bytes.length>0;
+  const size=byteLength??bytes?.length;
+  if(!hasBytes&&(!reconcile||!Number.isSafeInteger(size)||size<=0||size>12*1024*1024||
+      !/^[a-f0-9]{64}$/.test(imageDigest??'')||target.provider==='dropbox'&&!prior.dropboxContentHash))
+   return result(reconcile?'unknown':'blocked',reconcile?'SCREENSHOT_EVIDENCE_UNAVAILABLE':'SCREENSHOT_ORIGINAL_UNAVAILABLE');
+  const authStarted=performance.now();
+  let grant;
+  try{
+   grant=await authorize(target);
+   trace('AUTHORIZATION','ok',{elapsedMs:performance.now()-authStarted});
+  }catch(error){
+   const {code}=safeError(error);
+   trace('AUTHORIZATION','blocked',{code,elapsedMs:performance.now()-authStarted});
+   return result(reconcile?'unknown':'blocked',code,{failureStage:'authorization',
+    recoverable:!reconcile,safeRetry:!reconcile});
+  }
+  const started=performance.now();
+  let commitStarted=reconcile&&prior?.commitStarted===true;
+  let acknowledgement=prior?.acknowledgement, verificationStarted;
+  const signal=AbortSignal.timeout(25000);
+  let dropboxContentHash=prior?.dropboxContentHash;
+  try{
+   if(target.provider==='dropbox'&&hasBytes&&!dropboxContentHash)dropboxContentHash=await dropboxHash(bytes);
+   const evidence={byteLength:size,imageDigest,dropboxContentHash};
+   const input={bytes,evidence,filename:key,mime:'image/png',token:grant.accessToken,signal,
+    expectedRoot:target.provider==='onedrive'?grant.identity[1]:undefined};
+   const receipt=reconcile?
+    await adapter.reconcileScreenshot({...input,acknowledgement}):
+    await adapter.upload({...input,
+     beforeCommit:async()=>{
+      if(!grant.isCurrent())throw fail('AUTH_ACCOUNT_CHANGED','The screenshot authorization changed before upload.');
+      // Persist both the exact root for a legacy Dropbox binding and the
+      // commit fence before the provider receives a potentially final write.
+      await persist({commitStarted:true,safeRetry:false,verifiedIdentity:grant.identity,dropboxContentHash});
+      signal.throwIfAborted();
+     },
+     onCommitting(){
+      if(!grant.isCurrent())throw fail('AUTH_ACCOUNT_CHANGED','The screenshot authorization changed before upload.');
+      commitStarted=true;
+     },
+     onConfirming(){
+      verificationStarted=performance.now();
+      trace('PROVIDER_ACKNOWLEDGED','ok',{bytes:bytes.length,elapsedMs:verificationStarted-started});
+     },
+     onAcknowledged:async observed=>{
+      acknowledgement=observed;
+      await persist({acknowledgement,providerAcknowledged:true});
+     }
+    });
+   if(!grant.isCurrent())throw uncertain();
+   if(receipt.confirmed!==true||receipt.provider!==target.provider||!receipt.id||receipt.requestedName!==key||
+      receipt.size!==size||!['provider-checksum','content-readback'].includes(receipt.byteVerification))
+    throw Object.assign(fail('CONFIRMATION_MISMATCH','The provider receipt did not confirm the screenshot.'),{uncertain:true});
+   trace('BYTE_VERIFICATION','ok',{bytes:receipt.size,elapsedMs:performance.now()-(verificationStarted??started)});
+   const [accountId,root]=grant.identity;
+   return result('confirmed',null,{
+    bytes:receipt.size,comparison:'match',checksum:imageDigest,objectId:receipt.id,filename:receipt.name,
+    providerAcknowledged:verificationStarted!==undefined||!!acknowledgement||prior?.providerAcknowledged===true?true:null,
+    verification:receipt.byteVerification,
+    destination:{...target,accountId,...(target.provider==='dropbox'?{rootId:root,namespace:root,path:receipt.path??null}:
+     target.provider==='onedrive'?{rootId:root}:{})},
+   });
+  }catch(error){
+   const {code}=safeError(error);
+   const unknown=reconcile||commitStarted;
+   const failureStage=reconcile||verificationStarted!==undefined?'verification':'upload';
+   trace('BASIC_UPLOAD_RESULT',unknown?'unknown':'failed',{code,elapsedMs:performance.now()-started});
+   return result(unknown?'unknown':'failed',code,{failureStage,commitStarted,
+    verifiedIdentity:prior?.verifiedIdentity??grant.identity,dropboxContentHash,
+    ...(acknowledgement?{acknowledgement,providerAcknowledged:true}:{}),
+    recoverable:!unknown,safeRetry:!unknown});
+  }
+ }
+ return {authorize,deliver};
+}

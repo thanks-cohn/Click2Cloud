@@ -2052,6 +2052,14 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
   return;
  }
  if(message?.channel==='screenshot-history-changed')return;
+ if(message?.channel==='screenshot-output-confirmed'){
+  void shelfWindow.then(id=>{
+   if(message.windowId!=null&&id!==message.windowId)return;
+   notifications.show('Screenshot saved to '+message.provider+' · '+message.destination,
+    {key:'screenshot-output:'+message.outputId});
+  }).catch(()=>{});
+  return;
+ }
  if(message?.channel==='screenshot-result'){
   void shelfWindow.then(id=>{
    if(message.windowId!=null&&id!==message.windowId)return;

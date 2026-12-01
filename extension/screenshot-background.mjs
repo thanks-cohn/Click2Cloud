@@ -3,30 +3,64 @@ import {createScreenshotCapture} from '../src/screenshot/capture.mjs';
 import {createScreenshotRetryCache} from '../src/screenshot/retry-cache.mjs';
 import {captureHistoryContext,safeHistoryURL} from '../src/history/model.mjs';
 import {createDirectScreenshotUpload} from '../src/cloudflare/screenshot-direct-upload.mjs';
+import {screenshotProviderLabel} from '../src/screenshot/connections.mjs';
 import {retainedScreenshotOutput,matchScreenshotObject} from '../src/history/screenshot-output.mjs';
 
-export function createScreenshotBackground({chrome,oauth,current,fileApi,historyUrls,onVerified,onConfirmed,observeResult,retryCache=createScreenshotRetryCache()}){
+export function createScreenshotBackground({chrome,oauth,current,fileApi,screenshotConnections,basic,historyUrls,onVerified,onConfirmed,observeResult,retryCache=createScreenshotRetryCache()}){
  const storage=chrome.storage.local;
- const uploader=createDirectScreenshotUpload(oauth);
+ const r2=createDirectScreenshotUpload(oauth);
  const send=message=>chrome.runtime.sendMessage(message).catch(()=>{});
  async function authorizeTarget(input){
   const target=screenshotTarget(input);
+  if(target.provider!=='cloudflare'){
+   const grant=await basic.authorize(target);
+   return target.provider==='dropbox'&&!target.rootId?screenshotTarget({...target,rootId:grant.identity[1]}):target;
+  }
   const auth=await oauth.authority();
   if(!auth.accounts.some(account=>account.id===target.accountId))throw screenshotError('SCOPE_UNAUTHORIZED');
-  await uploader.checkBucket(target,auth.sessionId);
+  await r2.checkBucket(target,auth.sessionId);
   return target;
  }
- async function discoverDefault(){
-  try{
-   const auth=await oauth.authority();
-   const selected=auth.accounts.length===1?auth.accounts[0].id:(await current.read()).product.cloudflare.selectedAccountId;
-   if(!auth.accounts.some(account=>account.id===selected))return null;
-   const target={provider:'cloudflare',connectionId:'cloudflare:'+selected,accountId:selected,bucketName:'redown',prefix:'screenshots/'};
-   await uploader.checkBucket(target,auth.sessionId);
-   return target;
-  }catch{return null;}
- }
- const rules=createScreenshotRules({storage,authorizeTarget,discoverDefault});
+ const uploader={
+  connections:screenshotConnections.connected,
+  bind:screenshotConnections.bind,
+  async deliver(input){
+   const {output,binding,retry,trace,image}=input;
+   const {target,outputId}=output;
+   if(target.provider!=='cloudflare'){
+    if(!retry&&!binding){
+     const code='SCREENSHOT_DESTINATION_UNAVAILABLE';
+     trace('AUTHORIZATION','blocked',{code});
+     return {outputId,state:'blocked',code,failureStage:'authorization',recoverable:true,safeRetry:true};
+    }
+    return basic.deliver(input);
+   }
+   const began=performance.now();
+   let auth;
+   try{
+    if(!retry&&!binding)throw screenshotError('AUTH_REQUIRED');
+    auth=await r2.authority();
+    if(!auth.accounts.some(account=>account.id===target.accountId))
+     throw screenshotError('SCOPE_UNAUTHORIZED');
+    if(binding&&auth.sessionId!==binding.sessionId)throw screenshotError('AUTH_SESSION_CHANGED');
+    trace('AUTHORIZATION','ok',{elapsedMs:performance.now()-began});
+   }catch(error){
+    const code=error?.code??'AUTH_REQUIRED';
+    trace('AUTHORIZATION','blocked',{code,elapsedMs:performance.now()-began});
+    return {outputId,state:'blocked',code,failureStage:'authorization',recoverable:!!image};
+   }
+   let acknowledged=null,transferStarted;
+   const result=await r2.deliver({...input,sessionId:auth.sessionId,trace(stage,outcome,details){
+    if(stage==='R2_PUT_SENT')transferStarted=performance.now();
+    if(stage==='R2_RESPONSE'&&outcome==='ok')acknowledged=true;
+    trace(stage,outcome,{...details,...(transferStarted===undefined?{}:{elapsedMs:performance.now()-transferStarted})});
+   }});
+   return {...result,providerAcknowledged:acknowledged,
+    ...(result.state==='confirmed'?{destination:target}:{}),
+    ...(result.state!=='confirmed'?{failureStage:result.comparison?'verification':'r2-upload'}:{})};
+  },
+ };
+ const rules=createScreenshotRules({storage,authorizeTarget});
  const runner=createScreenshotCapture({chrome,rules,uploader,retryCache,
   async record(job){
    const saved=await current.recordRemoteResult({
@@ -41,26 +75,39 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,history
   read:async id=>{const row=await current.readRemoteResult(id);return row?.kind==='screenshot-to-cloud'?row.screenshot:null;},
   transient:outcome=>send({channel:'screenshot-result',transient:true,...outcome}),
   progress:job=>send({channel:'screenshot-result',operationId:job.plan.operationId,state:'uploading',windowId:job.plan.context?.windowId,total:job.outputs.length}),
-  async notify(job,{recorded}){
-   const confirmed=job.outputs.filter(output=>output.state==='confirmed').length;
-   if(recorded&&job.state==='confirmed'&&confirmed>0&&confirmed===job.outputs.length)onConfirmed?.(job.plan.operationId);
-   const retryable=job.outputs.filter(output=>job.cachedAt&&!job.originalUnavailable&&output.state!=='confirmed'&&output.recoverable).length;
-   const lastAttempt=job.attempts.at(-1);
-   for(const [index,result] of job.outputs.entries())if(result.state==='confirmed'&&lastAttempt?.outputIds.includes(result.outputId)){
-    const {target,key}=job.plan.outputs[index];
-    try{void Promise.resolve(fileApi.noteRemoteWrite({state:'verified',operationId:result.outputId,destination:{...target,provider:'cloudflare-r2',prefix:target.prefix.slice(0,-1)},receipt:{key}})).catch(()=>{});}
+  outputSettled({target,key},result,job){
+   onConfirmed?.(target.provider,result.outputId);
+   if(target.provider==='cloudflare'){
+    try{void Promise.resolve(fileApi.noteRemoteWrite({state:'verified',operationId:result.outputId,
+     destination:{...target,provider:'cloudflare-r2',prefix:target.prefix.slice(0,-1)},receipt:{key}})).catch(()=>{});}
     catch{}
    }
+   if(job.outputs.some(output=>output.state==='pending')){
+    const destination=target.provider==='cloudflare'?target.bucketName+'/'+target.prefix:target.accountId;
+    void send({channel:'screenshot-output-confirmed',operationId:job.plan.operationId,outputId:result.outputId,
+     windowId:job.plan.context?.windowId,provider:screenshotProviderLabel(target.provider),destination});
+   }
+  },
+  async notify(job,{recorded}){
+   const confirmed=job.outputs.filter(output=>output.state==='confirmed').length;
+   const retryable=job.outputs.filter(output=>job.cachedAt&&!job.originalUnavailable&&output.state!=='confirmed'&&output.recoverable).length;
    const code=job.code??(confirmed?undefined:job.outputs.find(output=>output.code)?.code);
-   await send({channel:'screenshot-result',operationId:job.plan.operationId,windowId:job.plan.context?.windowId,confirmed,total:job.outputs.length,state:job.state,code,recorded,retryable});
+   const destinations=job.plan.outputs.map(({target})=>screenshotProviderLabel(target.provider));
+   await send({channel:'screenshot-result',operationId:job.plan.operationId,windowId:job.plan.context?.windowId,
+    confirmed,total:job.outputs.length,state:job.state,code,recorded,retryable,destinations});
   }
  });
  async function historyOutput(params){
   if(!captureUuid(params.operationId)||typeof params.outputId!=='string')throw screenshotError('SCREENSHOT_REQUEST_INVALID');
   const output=retainedScreenshotOutput(await current.readRemoteResult(params.operationId),params);
+  if(output.target.provider!=='cloudflare'){
+   await basic.authorize(output.target);
+   return output.confirmed?{...output,object:{id:output.objectId,key:output.key,size:output.bytes}}:
+    {...output,object:null,code:'SCREENSHOT_OBJECT_UNCONFIRMED'};
+  }
   const auth=await oauth.authority();
   if(!auth.accounts.some(account=>account.id===output.target.accountId))throw screenshotError('SCOPE_UNAUTHORIZED');
-  await uploader.checkBucket(output.target,auth.sessionId);
+  await r2.checkBucket(output.target,auth.sessionId);
   if(!output.confirmed)return {...output,object:null,code:'SCREENSHOT_OBJECT_UNCONFIRMED'};
   const result=await fileApi.run('stat',{source:output.target,key:output.key});
   if(result.state!=='completed')throw screenshotError(result.code??'RESULT_LOOKUP_FAILED');
@@ -70,14 +117,16 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,history
   return {...output,object:{key:output.key,size:Number(object.size),etag:object.etag}};
  }
  async function request(method,params={}){
-  if(method==='read')return rules.change('initialize-default');
-  if(method==='suggest-default')return discoverDefault();
-  if(['save','toggle','delete','dedup','save-default','dismiss-default'].includes(method))return rules.change(method,params);
+  if(method==='read')return rules.read();
+  if(method==='destinations')return (await screenshotConnections.connected()).map(({target,label,connected})=>({target,label,connected}));
+  if(method==='suggest-default')return (await screenshotConnections.connected()).find(entry=>entry.connected!==false)?.target??null;
+  if(['save','toggle','delete','dedup','save-default','dismiss-default','select-default','diagnostics'].includes(method))return rules.change(method,params);
   if(['retry','reconcile'].includes(method)&&captureUuid(params.operationId))
    return runner.retry(params.operationId,{readOnly:method==='reconcile'});
   if(method==='history-output')return historyOutput(params);
   if(['history-public-urls','history-enable-public-urls','history-connect-domain'].includes(method)){
    const output=await historyOutput(params);
+   if(output.target.provider!=='cloudflare')throw screenshotError('SCREENSHOT_PUBLIC_URLS_UNSUPPORTED');
    if(!output.object)throw screenshotError(output.code);
    return historyUrls(method,output,params);
   }

@@ -19,16 +19,20 @@ function fixture(
   provider,
   {
     bytes = value.bytes,
+    filename = value.filename,
     mutate = (x) => x,
     interrupt = "",
     checksum = true,
     readback = bytes,
+    afterSend,
   } = {},
 ) {
   const calls = [];
   const request = async (url, options) => {
     calls.push({ url, ...options });
     if (interrupt && url.includes(interrupt)) throw Error("raw private body");
+    const override=await afterSend?.(url,options);
+    if(override)return override;
     if (provider === "google") {
       if (url.includes("uploadType"))
         return new Response("", {
@@ -39,15 +43,14 @@ function fixture(
         });
       if (options.method === "PUT") return json({ id: "google-id" });
       if (url.includes("alt=media")) return new Response(readback);
-      return json(
-        mutate({
+      const object=mutate({
           id: "google-id",
-          name: value.filename,
+          name: filename,
           size: String(bytes.length),
           trashed: false,
           ...(checksum ? { sha256Checksum: await sha256(bytes) } : {}),
-        }),
-      );
+      });
+      return json(url.includes("/files?q=")?{files:[object]}:object);
     }
     if (provider === "dropbox") {
       if (url.endsWith("/start")) return json({ session_id: "session" });
@@ -56,7 +59,7 @@ function fixture(
         ".tag": "file",
         id: "id:dropbox-id",
         rev: "revision",
-        name: value.filename,
+        name: filename,
         size: bytes.length,
         content_hash: await dropboxHash(bytes),
       };
@@ -71,14 +74,14 @@ function fixture(
       const range = options.headers["Content-Range"];
       const end = Number(range.split("-")[1].split("/")[0]);
       return end + 1 === bytes.length
-        ? json({ id: "onedrive-id", name: value.filename }, 201)
+        ? json({ id: "onedrive-id", name: filename }, 201)
         : json({ nextExpectedRanges: [`${end + 1}-`] }, 202);
     }
     if (url.endsWith("/content")) return new Response(readback);
     return json(
       mutate({
         id: "onedrive-id",
-        name: value.filename,
+        name: filename,
         size: bytes.length,
         parentReference: { id: "root" },
         file: { hashes: checksum ? { sha256Hash: await sha256(bytes) } : {} },
@@ -299,6 +302,7 @@ import { openStore } from "../src/basic/lib/store.js";
 import { acquireSource } from "../src/basic/lib/source.js";
 import { createCoordinator } from "../src/basic/lib/coordinator.js";
 import { basicSourceFromClick } from "../src/basic/host.mjs";
+import { createBasicScreenshotTransport } from "../src/basic/lib/screenshot.js";
 for (const provider of ["google", "dropbox", "onedrive"]) {
   test(`${provider}: native-click source bytes traverse real adapter proof, History and exactly-once ledger`, async () => {
     const f = fixture(provider),
@@ -472,6 +476,99 @@ for (const provider of ["google", "dropbox", "onedrive"]) {
     } finally {
       store.close();
     }
+  });
+}
+
+for (const provider of ["google", "dropbox", "onedrive"]) {
+  test(`${provider}: trusted screenshot bytes use the ordinary upload and exact account authorization`, async () => {
+    const captureId=crypto.randomUUID(), outputId=captureId+'-1', filename='Screenshot-'+outputId+'.png';
+    const f = fixture(provider, {filename});
+    let accountId = "fixture-account";
+    const transport = createBasicScreenshotTransport({
+      authorization: async () => ({identity:[accountId, "root"], accessToken:value.token, isCurrent:()=>true}),
+    },f.adapters);
+    const events = [];
+    const input = {captureId,output:{target:{provider,accountId,rootId:"root"},outputId,key:filename},
+      bytes:value.bytes,persist:async()=>{},trace:(...event)=>events.push(event)};
+    const result = await transport.deliver(input);
+    assert.equal(result.state,"confirmed");
+    assert.equal(result.bytes,value.bytes.byteLength);
+    assert.equal(result.verification,"provider-checksum");
+    assert.equal(result.destination.accountId,accountId);
+    assert.deepEqual(events.map(event=>event[0]),["AUTHORIZATION","PROVIDER_ACKNOWLEDGED","BYTE_VERIFICATION"]);
+    assert.deepEqual(f.calls.flatMap(call=>call.body instanceof Uint8Array?[...call.body]:[]),[...value.bytes]);
+    const calls = f.calls.length;
+    const unrelated = await transport.deliver({...input,retry:true,prior:{state:"unknown"}});
+    assert.equal(unrelated.state,"unknown");
+    assert(f.calls.slice(calls).every(call=>call.method!=="PUT"));
+    const reads=f.calls.length;
+    accountId="other-account";
+    const changed = await transport.deliver({...input,retry:true,prior:{safeRetry:true}});
+    assert.equal(changed.code,"AUTH_ACCOUNT_CHANGED");
+    assert.equal(f.calls.length,reads);
+  });
+}
+
+for(const provider of ["google","dropbox","onedrive"]){
+  test(`${provider}: interrupted screenshot receipts reconcile once without replay or a cached PNG`,async()=>{
+    const captureId=crypto.randomUUID(),outputId=captureId+"-1",filename="Screenshot-"+outputId+".png";
+    const root=provider==="google"?undefined:"root";
+    const identity=["original-account",...(root?[root]:[])];
+    const auth={authorization:async()=>({identity,accessToken:value.token,isCurrent:()=>true})};
+    const commit=(url,options)=>options.method==="PUT"||url.endsWith("/finish");
+    let persisted={},publicationCount=0,loseResponse=true,mutate=object=>object;
+    const f=fixture(provider,{filename,mutate:object=>mutate(object),afterSend(url,options){
+      if(!commit(url,options))return;
+      assert.equal(persisted.commitStarted,true);
+      assert.deepEqual([...options.body],[...value.bytes]);
+      publicationCount++;
+      if(loseResponse)throw Error("The isolated provider stored bytes and the final response was lost.");
+    }});
+    const base={captureId,output:{outputId,key:filename,target:{provider,accountId:identity[0],rootId:root}},
+      bytes:value.bytes,byteLength:value.bytes.length,imageDigest:await sha256(value.bytes),trace:()=>{},
+      async persist(fields){persisted={...persisted,...structuredClone(fields)};}};
+    const first=await createBasicScreenshotTransport(auth,f.adapters).deliver(base);
+    assert.equal(first.state,"unknown");
+    assert.equal(first.safeRetry,false);
+    assert.equal(publicationCount,1);
+    const restarted=createBasicScreenshotTransport(auth,f.adapters);
+    const check={...base,bytes:undefined,prior:structuredClone(persisted),retry:true,readOnly:true};
+    mutate=object=>({...object,size:100});
+    assert.equal((await restarted.deliver(check)).state,"unknown");
+    mutate=object=>object;
+    const recovered=await restarted.deliver(check);
+    assert.equal(recovered.state,"confirmed");
+    assert.equal(recovered.providerAcknowledged,null);
+    assert.equal(recovered.checksum,base.imageDigest);
+    assert.equal(publicationCount,1);
+
+    // If acknowledgement was received but its durable checkpoint failed,
+    // a restarted worker can still read by the original generation's name.
+    loseResponse=false;
+    persisted={};
+    const interrupted=await restarted.deliver({...base,async persist(fields){
+      if(fields.acknowledgement)throw Error("Interrupted receipt persistence");
+      persisted={...persisted,...fields};
+    }});
+    assert.equal(interrupted.state,"unknown");
+    assert.equal(persisted.commitStarted,true);
+    assert.equal((await restarted.deliver({...check,prior:persisted})).state,"confirmed");
+    assert.equal(publicationCount,2);
+
+    // A rejected pre-write request is safe to retry to its original binding.
+    let rejecting=true;
+    const preflight=fixture(provider,{filename,afterSend(url,options){
+      if(!rejecting||options.method!=="POST")return;
+      return json({},403);
+    }});
+    const transport=createBasicScreenshotTransport(auth,preflight.adapters);
+    const rejected=await transport.deliver(base);
+    assert.equal(rejected.state,"failed");
+    assert.equal(rejected.safeRetry,true);
+    rejecting=false;
+    const repeated=await transport.deliver({...base,retry:true,prior:rejected});
+    assert.equal(repeated.state,"confirmed");
+    assert.equal(preflight.calls.filter(call=>commit(call.url,call)).length,1);
   });
 }
 

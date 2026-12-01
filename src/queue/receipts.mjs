@@ -127,8 +127,10 @@ function screenshotReceipts(row, interrupted) {
       ['failed','blocked'].includes(output.state)?output.state:'uncertain';
     return base('screenshot',output.outputId,{
       ...fields,sourceRecordId:row.operationId,deliveryId:output.outputId,status,terminal,terminalAt,
-      filename:output.key?.split('/').at(-1) ?? fields.filename,bytes:number(output.bytes)??fields.bytes,
-      destination:location(output.destination,output.key),providerObjectId:text(output.key),
+      provider:output.provider??fields.provider,
+      filename:output.filename??output.key?.split('/').at(-1)??fields.filename,bytes:number(output.bytes)??fields.bytes,
+      destination:location(output.actualDestination??output.destination,output.provider==='cloudflare'?output.key:output.filename??output.key),
+      providerObjectId:text(output.objectId??output.key),
       proofLevel:verified?output.verification:null,verifiedAt:verified?terminalAt:null,
       etag:text(output.etag),version:text(output.version),code:code(output.code),
       checksum:/^[0-9a-f]{64}$/.test(output.checksum??record.captured?.sha256??'')?output.checksum??record.captured.sha256:null,

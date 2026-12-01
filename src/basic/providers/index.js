@@ -210,10 +210,10 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       reader.releaseLock();
     }
   }
-  async function proveContent(url, token, bytes) {
+  async function proveContent(url, token, bytes, signal, evidence) {
     const r = await request(
       url,
-      { headers: headers(token), redirect: "follow" },
+      { headers: headers(token), redirect: "follow", signal },
       true,
       true,
     );
@@ -225,22 +225,25 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       );
     const reader = r.body.getReader();
     let offset = 0;
+    const size=bytes?.length??evidence.byteLength;
+    const readback=bytes?null:new Uint8Array(size);
     try {
       for (;;) {
         const { value, done } = await reader.read();
         if (done) break;
         if (
-          offset + value.length > bytes.length ||
-          !value.every((byte, i) => byte === bytes[offset + i])
+          offset + value.length > size ||
+          bytes&&!value.every((byte, i) => byte === bytes[offset + i])
         )
           throw fail(
             "PROVIDER_BYTES_MISMATCH",
             "Saved bytes did not match the source.",
             true,
           );
+        readback?.set(value,offset);
         offset += value.length;
       }
-      if (offset !== bytes.length)
+      if (offset !== size || readback&&await sha256(readback)!==evidence.imageDigest)
         throw fail(
           "PROVIDER_BYTES_MISMATCH",
           "Saved bytes were truncated.",
@@ -258,7 +261,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       reader.releaseLock();
     }
   }
-  async function google({ bytes, filename, mime, token, onConfirming, onCommitting, signal }) {
+  async function google({ bytes, filename, mime, token, onConfirming, onCommitting, beforeCommit, onAcknowledged, signal }) {
     const begin = await request(
       "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id",
       {
@@ -302,6 +305,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
         "UPLOAD_ENDPOINT_INVALID",
         "Google returned an untrusted upload session.",
       );
+    if(beforeCommit)await beforeCommit();
     onCommitting?.();
     const receipt = await json(
       endpoint.href,
@@ -313,6 +317,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
           "Content-Range": `bytes 0-${bytes.length - 1}/${bytes.length}`,
         },
         body: bytes,
+        ...(beforeCommit?{signal}:{}),
       },
       true,
     );
@@ -323,16 +328,21 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
         true,
       );
     await onConfirming?.();
-    const object = await json(
+    if(onAcknowledged)await onAcknowledged({id:receipt.id});
+    return proveGoogle({receipt,bytes,filename,token,signal:beforeCommit?signal:undefined});
+  }
+  async function proveGoogle({receipt,bytes,filename,token,object:observed,signal,evidence}){
+
+    const object = observed ?? await json(
       `${GOOGLE}files/${encodeURIComponent(receipt.id)}?fields=id,name,size,trashed,sha256Checksum`,
-      { headers: headers(token) },
+      { headers: headers(token), signal },
       true,
       true,
     );
     if (
       object.id !== receipt.id ||
       object.name !== filename ||
-      Number(object.size) !== bytes.length ||
+      Number(object.size) !== (bytes?.length??evidence.byteLength) ||
       object.trashed !== false
     )
       throw fail(
@@ -343,7 +353,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
     if (object.sha256Checksum) {
       if (
         typeof object.sha256Checksum !== "string" ||
-        object.sha256Checksum.toLowerCase() !== (await sha256(bytes))
+        object.sha256Checksum.toLowerCase() !== (evidence?.imageDigest??await sha256(bytes))
       )
         throw fail(
           "GOOGLE_BYTES_MISMATCH",
@@ -354,7 +364,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       await proveContent(
         `${GOOGLE}files/${encodeURIComponent(receipt.id)}?alt=media`,
         token,
-        bytes,
+        bytes,signal,evidence,
       );
     return {
       provider: "google",
@@ -366,8 +376,8 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       byteVerification: object.sha256Checksum ? "provider-checksum" : "content-readback",
     };
   }
-  async function dropbox({ bytes, filename, token, onConfirming, onCommitting, signal }) {
-    const call = (
+  function dropboxCall(token,signal){
+    return (
       path,
       body,
       binary = false,
@@ -400,6 +410,9 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
         uncertain,
         readOnly,
       );
+  }
+  async function dropbox({ bytes, filename, token, onConfirming, onCommitting, beforeCommit, onAcknowledged, signal, evidence }) {
+    const call = dropboxCall(token,signal);
     const start = await call(
       "files/upload_session/start",
       new Uint8Array(),
@@ -439,6 +452,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
         );
       offset += DROPBOX_CHUNK;
     }
+    if(beforeCommit)await beforeCommit();
     onCommitting?.();
     const receipt = await call(
       "files/upload_session/finish",
@@ -469,7 +483,12 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
         true,
       );
     await onConfirming?.();
-    const object = await call(
+    if(onAcknowledged)await onAcknowledged({id:receipt.id,name:receipt.name,rev:receipt.rev});
+    return proveDropbox({receipt,bytes,filename,token,signal,evidence,requireReceiptHash:true});
+  }
+  async function proveDropbox({receipt,bytes,filename,token,signal,object:observed,evidence,requireReceiptHash=false}){
+
+    const object = observed ?? await dropboxCall(token,signal)(
       "files/get_metadata",
       { path: receipt.id },
       false,
@@ -477,15 +496,16 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       true,
       true,
     );
-    const hash = await dropboxHash(bytes);
+    const hash = evidence?.dropboxContentHash??await dropboxHash(bytes);
     if (
       object[".tag"] !== "file" ||
       object.id !== receipt.id ||
       object.rev !== receipt.rev ||
       object.name !== receipt.name ||
-      object.size !== bytes.length ||
+      !renamed(object.name, filename) ||
+      object.size !== (bytes?.length??evidence.byteLength) ||
       object.content_hash !== hash ||
-      receipt.content_hash !== hash
+      (requireReceiptHash && receipt.content_hash !== hash)
     )
       throw fail(
         "DROPBOX_PROOF_UNCERTAIN",
@@ -504,7 +524,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
         object.path_display.length <= 4096 ? {path: object.path_display} : {}),
     };
   }
-  async function onedrive({ bytes, filename, token, expectedRoot, onConfirming, onCommitting, signal }) {
+  async function onedrive({ bytes, filename, token, expectedRoot, onConfirming, onCommitting, beforeCommit, onAcknowledged, signal }) {
     const root = await json(
       GRAPH + "me/drive/root?$select=id",
       { headers: headers(token), signal },
@@ -540,7 +560,10 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       while (offset < bytes.length) {
         const end = Math.min(offset + ONEDRIVE_CHUNK, bytes.length),
           last = end === bytes.length;
-        if(last)onCommitting?.();
+        if(last){
+          if(beforeCommit)await beforeCommit();
+          onCommitting?.();
+        }
         // Opaque session URL is already authorized: NEVER send the access token.
         const response = await request(
           endpoint,
@@ -551,7 +574,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
               "Content-Range": `bytes ${offset}-${end - 1}/${bytes.length}`,
             },
             body: bytes.subarray(offset, end),
-            ...(!last?{signal}:{}),
+            ...(!last||beforeCommit?{signal}:{}),
           },
           last,
         );
@@ -614,19 +637,24 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
         true,
       );
     await onConfirming?.();
-    const object = await json(
+    if(onAcknowledged)await onAcknowledged({id:receipt.id,name:receipt.name});
+    return proveOneDrive({receipt,bytes,filename,token,rootId:root.id,signal:beforeCommit?signal:undefined});
+  }
+  async function proveOneDrive({receipt,bytes,filename,token,rootId,signal,object:observed,evidence}){
+
+    const object = observed ?? await json(
       GRAPH +
         `me/drive/items/${encodeURIComponent(receipt.id)}?$select=id,name,size,parentReference,file`,
-      { headers: headers(token) },
+      { headers: headers(token), signal },
       true,
       true,
     );
     if (
       object.id !== receipt.id ||
       object.name !== receipt.name ||
-      object.size !== bytes.length ||
+      object.size !== (bytes?.length??evidence.byteLength) ||
       !onedriveName(object.name, filename) ||
-      object.parentReference?.id !== root.id ||
+      object.parentReference?.id !== rootId ||
       !object.file
     )
       throw fail(
@@ -637,7 +665,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
     if (object.file.hashes?.sha256Hash) {
       if (
         typeof object.file.hashes.sha256Hash !== "string" ||
-        object.file.hashes.sha256Hash.toLowerCase() !== (await sha256(bytes))
+        object.file.hashes.sha256Hash.toLowerCase() !== (evidence?.imageDigest??await sha256(bytes))
       )
         throw fail(
           "ONEDRIVE_BYTES_MISMATCH",
@@ -648,7 +676,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       await proveContent(
         GRAPH + `me/drive/items/${encodeURIComponent(receipt.id)}/content`,
         token,
-        bytes,
+        bytes,signal,evidence,
       );
     return {
       provider: "onedrive",
@@ -660,12 +688,43 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       byteVerification: object.file.hashes?.sha256Hash ? "provider-checksum" : "content-readback",
     };
   }
+  async function reconcileGoogle({bytes,filename,token,acknowledgement,signal,evidence}){
+    // Drive's unique capture name and root scope identify candidates even if
+    // the resumable final response was lost. Ambiguous matches stay uncertain.
+    const query = new URLSearchParams({
+      q: `'root' in parents and trashed = false and name = '${filename}'`,
+      fields:'nextPageToken,files(id,name,size,trashed,sha256Checksum)',pageSize:'2',
+    });
+    const result = await json(GOOGLE+'files?'+query,{headers:headers(token),signal},true,true);
+    const object = result.files?.[0];
+    if(result.nextPageToken||result.files?.length!==1||!object?.id||
+      acknowledgement&&object.id!==acknowledgement.id)throw fail("SCREENSHOT_EVIDENCE_UNAVAILABLE","No unique Drive object was proven.",true);
+    return proveGoogle({receipt:{id:object.id},bytes,filename,token,object,signal,evidence});
+  }
+  async function reconcileDropbox({bytes,filename,token,acknowledgement,signal,evidence}){
+    const object = await dropboxCall(token,signal)(
+      "files/get_metadata",{path:acknowledgement?.id??"/"+filename},false,null,true,true);
+    if(!object.id||!object.rev||!renamed(object.name,filename)||
+       !acknowledgement&&object.path_display&&object.path_display.toLowerCase()!==("/"+filename).toLowerCase())
+      throw fail("DROPBOX_PROOF_UNCERTAIN","Dropbox did not identify the original object.",true);
+    return proveDropbox({receipt:acknowledgement??object,bytes,filename,token,object,signal,evidence});
+  }
+  async function reconcileOneDrive({bytes,filename,token,expectedRoot,acknowledgement,signal,evidence}){
+    const item = acknowledgement?.id ? encodeURIComponent(acknowledgement.id)
+      : encodeURIComponent(expectedRoot)+":/"+encodeURIComponent(filename)+":";
+    const object = await json(GRAPH+"me/drive/items/"+item+"?$select=id,name,size,parentReference,file",
+      {headers:headers(token),signal},true,true);
+    if(!object.id)throw fail("ONEDRIVE_PROOF_UNCERTAIN","OneDrive did not identify the original object.",true);
+    return proveOneDrive({receipt:acknowledgement??object,bytes,filename,token,rootId:expectedRoot,object,signal,evidence});
+  }
+  const recovery = {google:reconcileGoogle,dropbox:reconcileDropbox,onedrive:reconcileOneDrive};
   const adapters = { google, dropbox, onedrive };
   return Object.fromEntries(
     Object.entries(adapters).map(([id, upload]) => [
       id,
       {
         readImage: input => readImage(id,input),
+        reconcileScreenshot: recovery[id],
         async upload(input) {
           if (
             !(input.bytes instanceof Uint8Array) ||

@@ -70,6 +70,19 @@ export function identityMatches(id, previous, actual) {
     (previous.length === actual.length || (id === "dropbox" && previous.length === 1));
 }
 
+export const basicAuthKey = id => `redownRemoteBasicV1:auth:${id}`;
+
+const screenshotUnavailable = new Set(["AUTH_REQUIRED", "AUTH_SCOPE_REQUIRED", "AUTH_REVOKED",
+  "AUTH_ACCOUNT_CHANGED", "AUTH_PROFILE_REQUIRED", "AUTH_BROWSER_UNSUPPORTED"]);
+
+export function basicScreenshotConnection(id, record, reason) {
+  if (!record?.connected || !granted(id, record.scopes) ||
+      (id !== "google" && !record.refreshToken) || !record.identity?.[0] ||
+      (id === "onedrive" && !record.identity[1])) return null;
+  return {identity:record.identity, connectedAt:record.screenshotConnectedAt,
+    connected:!screenshotUnavailable.has(reason)};
+}
+
 export function createAuth({
   chrome,
   fetch = globalThis.fetch,
@@ -89,7 +102,7 @@ export function createAuth({
     "Wait for Sign In to finish, then retry.");
   const connecting = () => fail("AUTH_CONNECTING", "Authorization is in progress.",
     "Finish or close the sign-in window before retrying.");
-  const key = (id) => `redownRemoteBasicV1:auth:${id}`;
+  const key = basicAuthKey;
   function valid(id) {
     if (!Object.hasOwn(AUTH_SCOPES, id))
       throw fail(
@@ -491,6 +504,7 @@ export function createAuth({
     if (slot.epoch !== ticket) return slot.checked?.result ?? unavailable(id, changed());
     if (!slot.login) {
       slot.checked = {result, at: now()};
+      if (result.ready || screenshotUnavailable.has(result.reason)) slot.screenshotReason=result.reason;
       if (broadcast) publish(result);
     }
     return result;
@@ -591,9 +605,12 @@ export function createAuth({
         const identity = await probe(id, candidate.accessToken, previewIdentity??expected, signal, true);
         record = {...candidate, identity, connected: true};
       }
+      record.screenshotConnectedAt = previous?.connected && identityMatches(id, expected, record.identity)
+        ? previous.screenshotConnectedAt ?? null : now();
       await save(id, record, ticket, signal, true);
       rememberRecord(id, record);
       const result = ready(id);
+      slot.screenshotReason=undefined;
       slot.checked = {result, at: now()};
       return publish(result);
     });
@@ -601,5 +618,16 @@ export function createAuth({
   return {status, snapshot, connect, reconnect: connect, authorization,
     token: async id => (await authorization(id)).accessToken,
     binding: id => slots[id]?.binding ?? null,
+    screenshotConnection: (id, record) => basicScreenshotConnection(id, record, slots[id]?.screenshotReason),
+    async screenshotAuthorization(id) {
+      try {
+        const grant=await authorization(id);
+        slots[id].screenshotReason=undefined;
+        return grant;
+      } catch (error) {
+        if(screenshotUnavailable.has(error.code))slots[id].screenshotReason=error.code;
+        throw error;
+      }
+    },
     refresh: id => status(id, true)};
 }

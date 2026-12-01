@@ -121,12 +121,14 @@ export function mountLiveJobs(parent,{service,openRemotes,inspectReceipt,screens
       b.disabled=true;
       try{
         const result=await screenshotRequest('reconcile',{operationId:job.sourceRecordId});
-        warning.textContent=result.state==='confirmed'?'Screenshot files verified.':'Some screenshot files remain unconfirmed.';
+        warning.textContent=result.state==='confirmed'?'Screenshot files verified.':
+         result.code==='SCREENSHOT_EVIDENCE_UNAVAILABLE'?'The original publication could not be proven.':'Some screenshot files remain unconfirmed.';
       }finally{b.disabled=false;}
     });
     if(['needs-login','waiting'].includes(job.status))button('Remotes',openRemotes);
-    if(job.terminal&&['cancelled','failed'].includes(job.status)&&job.retryExpiresAt>Date.now()&&
-        (job.retryable||job.kind==='screenshot'&&job.recoverable))
+    if(job.terminal&&job.retryExpiresAt>Date.now()&&(
+        ['cancelled','failed'].includes(job.status)&&job.retryable||
+        job.kind==='screenshot'&&job.recoverable&&['failed','blocked','uncertain'].includes(job.status)))
       button('Retry',b=>control(b,'retry',job));
     const close=button('×',b=>control(b,job.terminal?'dismiss':'cancel',job),heading);
     close.className='queue-dismiss';
