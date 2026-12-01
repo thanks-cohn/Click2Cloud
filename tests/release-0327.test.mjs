@@ -7,8 +7,9 @@ import {normalizeHistoryV2View,historyV2FieldVisible,hasHistoryV2Value,createHis
 import {authorizeDropboxHistoryPreview,loadBasicHistoryImage} from '../extension/basic-history-preview.mjs';
 import {createApi} from '../src/basic/lib/api.js';
 import {decodePreview,encodePreview,livePreviewLimit} from '../src/basic/lib/preview.mjs';
-import {createAdapters} from '../src/basic/providers/index.js';
-import {basicReceipt} from '../src/queue/receipts.mjs';
+import {createAdapters,sha256} from '../src/basic/providers/index.js';
+import {basicReceipt,currentReceipt} from '../src/queue/receipts.mjs';
+import {retainedScreenshotOutput} from '../src/history/screenshot-output.mjs';
 import {createVisualFeedbackPreference,normalizeVisualFeedback,feedbackAccentKey,visualFeedbackKey} from '../src/aesthetic/visual-feedback.mjs';
 import {createProjectileFeedback,projectileStyle} from '../src/aesthetic/projectile.mjs';
 import {createClosedShelfSaveNotice} from '../src/chrome/save-notice.mjs';
@@ -83,12 +84,12 @@ test('All three Basic providers resolve retained previews through history.get wi
   assert.throws(()=>decodePreview('data:image/png;base64,PHN2Zy8+', 'image/png', 1024),{code:'IMAGE_BYTES_INVALID'});
 });
 
-function previewApi(row, {scopes=[], identity = Object.values(row.destination), fetch, authorization, reconnect, afterAuth}={}) {
+function previewApi(row, {scopes=[], identity = Object.values(row.destination), fetch, authorization, reconnect, afterAuth,readScreenshotOutput}={}) {
   const calls = [];
   const runtime = {id:'fixture',getURL:path=>`chrome-extension://fixture/${path}`};
   const sender = {id:runtime.id,url:runtime.getURL('extension/app.html'),documentId:'shelf-one'};
   const api = createApi({chrome:{runtime},durable:async()=>({store:{getAttempt:async id=>id===row.id?row:null}}),
-    afterAuth,auth:{reconnect,authorization:authorization ?? (async()=>({identity,scopes,accessToken:'fixture-read',isCurrent:()=>true}))},
+    afterAuth,readScreenshotOutput,auth:{reconnect,authorization:authorization ?? (async()=>({identity,scopes,accessToken:'fixture-read',isCurrent:()=>true}))},
     previewAdapters:createAdapters({fetch:async (url,options)=>{
       calls.push({url,options});
       return fetch ? fetch(url,options) : new Response(image,{headers:row.provider==='dropbox'?
@@ -99,6 +100,47 @@ function previewApi(row, {scopes=[], identity = Object.values(row.destination), 
   return {calls,read:(changes,from)=>message('history.readImagePreview',{...input,...changes},from),
     cancel:from=>message('history.cancelImagePreview',{requestId:input.requestId},from),message,sender};
 }
+
+test('Basic screenshot preview validates the complete receipt binding and original digest before display',async()=>{
+  const operationId=crypto.randomUUID(),outputId=operationId+'-1';
+  const provider='onedrive',objectId='fixture-object',accountId='fixture-account',rootId='root';
+  const target={provider,accountId,rootId},filename='Screenshot-'+outputId+'.png';
+  const checksum=await sha256(image);
+  const row={kind:'screenshot-to-cloud',state:'confirmed',operationId,at:Date.now(),screenshot:{
+    state:'confirmed',attempts:[],captured:{bytes:image.length,sha256:checksum},finishedAt:new Date().toISOString(),
+    plan:{operationId,startedAt:new Date().toISOString(),outputs:[{outputId,target,key:filename,ruleIds:[]}]},
+    outputs:[{outputId,state:'confirmed',provider,method:'basic-provider-upload',comparison:'match',verification:'provider-checksum',
+      destination:target,objectId,filename,bytes:image.length,checksum}]
+  }};
+  const record=currentReceipt(row).find(item=>item.deliveryId===outputId);
+  assert.equal(record.status,'verified');
+  const readScreenshotOutput=(id,delivery)=>retainedScreenshotOutput(row,{operationId:id,outputId:delivery});
+  const load=(fixture,signal=new AbortController().signal)=>loadBasicHistoryImage(record,signal,{
+    sendMessage:({op,input})=>{
+      assert.notEqual(op,'history.get');
+      return fixture.message(op,input);
+    }
+  });
+  const original=attempt(provider);
+  const valid=previewApi(original,{readScreenshotOutput});
+  assert.deepEqual(Buffer.from(await (await load(valid)).blob.arrayBuffer()),image);
+  assert(valid.calls[0].url.includes(objectId));
+  const replacement=Buffer.from(image);replacement[replacement.length-1]^=1;
+  await assert.rejects(load(previewApi(original,{readScreenshotOutput,fetch:async()=>new Response(replacement)})),{code:'RESULT_CHANGED'});
+  const wrongRoot=previewApi(original,{readScreenshotOutput,identity:[accountId,'wrong-root']});
+  await assert.rejects(load(wrongRoot),{code:'AUTH_ACCOUNT_CHANGED'});
+  assert.equal(wrongRoot.calls.length,0);
+  const oversized=previewApi(original,{readScreenshotOutput:async(...args)=>({...readScreenshotOutput(...args),bytes:livePreviewLimit+1})});
+  await assert.rejects(load(oversized),{code:'PREVIEW_SIZE_LIMIT'});
+  assert.equal(oversized.calls.length,0);
+  const delayed=previewApi(original,{readScreenshotOutput,fetch:(_url,{signal})=>new Promise((_,reject)=>{
+    signal.addEventListener('abort',()=>reject(signal.reason),{once:true});
+  })});
+  const controller=new AbortController(),pending=load(delayed,controller.signal);
+  while(!delayed.calls.length)await tick();
+  controller.abort();
+  await assert.rejects(pending,{name:'AbortError'});
+});
 
 test('Live provider previews use exact saved IDs and bound grants with no source URL or provider writes',async()=>{
   for (const provider of ['google','dropbox','onedrive']) {

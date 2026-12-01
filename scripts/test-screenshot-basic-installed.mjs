@@ -18,6 +18,7 @@ const key=join(profile,'key.pem'),cert=join(profile,'cert.pem');
 execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-subj','/CN=screenshot-fixture.example',
  '-days','1','-keyout',key,'-out',cert],{stdio:'ignore'});
 const extension=resolve('dist/click2cloud'),site='screenshot-fixture.example',account='isolated-account',root='2345678';
+const upgradeBase=process.env.C2C_SCREENSHOT_UPGRADE_BASE&&resolve(process.env.C2C_SCREENSHOT_UPGRADE_BASE);
 const targets=['google','onedrive','dropbox'];
 const cloudAccount='a'.repeat(32), r2Base='/client/v4/accounts/'+cloudAccount+'/r2/buckets';
 const remotes={google:'Google Drive',onedrive:'OneDrive',dropbox:'Dropbox'};
@@ -25,6 +26,7 @@ const hosts=[site,'www.googleapis.com','api.dropboxapi.com','content.dropboxapi.
  'login.microsoftonline.com','fixture.sharepoint.com','api.cloudflare.com','dash.cloudflare.com'];
 const appUrl='chrome-extension://ajppphdiamdobknpamcheohmdbdbeoal/extension/app.html';
 const pngMime='image/png';
+const ordinaryImage=await readFile(new URL('../tests/fixtures/images/picture.png',import.meta.url));
 const fixtureRows=()=>Object.fromEntries(targets.map(provider=>[provider,{provider,writes:[],sessions:new Map()}]));
 const scope=(provider,read=false)=>(provider==='cloudflare'?CLOUDFLARE_SCOPES:
  [...AUTH_SCOPES[provider],...(read&&provider==='dropbox'?['files.content.read']:[])]).join(' ');
@@ -45,8 +47,12 @@ const server=createServer({key:await readFile(key),cert:await readFile(cert)},as
  const provider=host.includes('googleapis')?'google':host.includes('dropbox')?'dropbox':
   host.includes('cloudflare')?'cloudflare':'onedrive';
  try{
-  if(host===site)return res.writeHead(200,{'content-type':'text/html'})
-   .end('<title>Local PNG fixture</title><body style="background:#572987">Screenshot fixture '+path+'</body>');
+  if(host===site){
+   if(path.endsWith('.png'))return res.writeHead(200,{'content-type':pngMime}).end(ordinaryImage);
+   return res.writeHead(200,{'content-type':'text/html'})
+    .end('<title>Local PNG fixture</title><body style="background:#572987">Screenshot fixture '+path+
+     '<p style="margin:100px"><img src="'+path+'.png" alt="Original fixture image" width="120" height="100"></p></body>');
+  }
   const chunks=[];for await(const chunk of req)chunks.push(chunk);
   const body=Buffer.concat(chunks);
   if(path.endsWith('/oauth2/token')||path.endsWith('/oauth2/v2.0/token'))
@@ -120,7 +126,7 @@ const server=createServer({key:await readFile(key),cert:await readFile(cert)},as
   if(path.endsWith('/upload_session/start'))return json({session_id:'fixture-session'});
   if(path.endsWith('/upload_session/finish')){
    const path=JSON.parse(req.headers['dropbox-api-arg']).commit.path;
-   assert(/^\/Screenshot-[^/]+\.png$/.test(path));
+   assert(/^\/(?:Screenshot-|ordinary-)[^/]+\.png$/.test(path));
    const id='id:dropbox-'+row.writes.length;
    row.writes.push({id,name:path.slice(1),body});
    if(fixture.loseDropboxAck){
@@ -155,10 +161,10 @@ const wait=async(fn,label)=>{
  for(let i=0;i<100;i++){const result=await fn();if(result)return result;await delay(100);}
  throw Error('Timeout: '+label+' '+JSON.stringify({provider:fixture.provider,error:fixture.error,providerWrites:Object.values(fixture.providers).map(row=>row.writes.length)}));
 };
-const launch=name=>chromium.launchPersistentContext(join(profile,name),{headless:false,
+const launch=(name,packagePath=extension)=>chromium.launchPersistentContext(join(profile,name),{headless:false,
  executablePath:process.env.C2C_CHROME_EXECUTABLE,viewport:null,ignoreDefaultArgs:['--disable-extensions'],
  args:['--no-sandbox','--no-proxy-server','--ignore-certificate-errors','--window-size=1200,850',
-  '--disable-extensions-except='+extension,'--load-extension='+extension,
+  '--disable-extensions-except='+packagePath,'--load-extension='+packagePath,
   '--host-resolver-rules='+hosts.map(host=>'MAP '+host+' 127.0.0.1:'+port).join(', ')+', MAP * ~NOTFOUND']});
 const worker=async context=>{
  const sw=context.serviceWorkers()[0]??await context.waitForEvent('serviceworker',{timeout:12000});
@@ -175,6 +181,11 @@ const worker=async context=>{
  for(const [command,key] of shortcuts)assert.equal(bindings.find(entry=>entry.name===command)?.shortcut,key);
  return sw;
 };
+const installed=sw=>sw.evaluate(async()=>{
+ const {data}=await click2cloud.api.invoke({version:'3+1.1',method:'describeCapabilities',params:{}},'gui');
+ const {version,version_name}=chrome.runtime.getManifest();
+ return {id:chrome.runtime.id,version,version_name,build:data.build};
+});
 const open=async(app,name)=>{
  await app.locator('#header-more').click();
  await app.getByRole('menuitem',{name,exact:true}).click();
@@ -190,6 +201,45 @@ const press=async(page,keys)=>{
  execFileSync('python3',['tests/fixtures/screenshot-x11.py','focus']);
  execFileSync('python3',['tests/fixtures/screenshot-x11.py','key',...keys]);
 };
+async function nativeBasicSave(context,provider,suffix){
+ const page=await context.newPage(),filename='ordinary-'+provider+'-'+suffix+'.png';
+ await page.goto('https://'+site+'/'+filename.slice(0,-4));await page.bringToFront();
+ const input=(...args)=>execFileSync('python3',['tests/fixtures/screenshot-x11.py',...args]);
+ input('focus');
+ const {x,y,width,height}=await page.getByRole('img',{name:'Original fixture image'}).boundingBox();
+ const offset=await page.evaluate(()=>({top:screenY+outerHeight-innerHeight,left:screenX}));
+ input('click',String(Math.round(offset.left+x+width/2)),String(Math.round(offset.top+y+height/2)),'3');
+ const locate=async(label,rightOf=-1)=>wait(()=>{
+  const frame=join(profile,'native-basic.png');
+  execFileSync('import',['-window','root',frame]);
+  const analysis=execFileSync('tesseract',[frame,'stdout','--psm','11','tsv'],{encoding:'utf8',stdio:['ignore','pipe','ignore']});
+  const row=analysis.trim().split('\n').slice(1).map(line=>line.split('\t'))
+   .find(line=>line[11]?.replace(/[^a-z0-9]/gi,'').toLowerCase()===label&&Number(line[7])>=offset.top&&Number(line[6])>rightOf);
+  if(row){
+   const [left,top,w,h]=row.slice(6,10).map(Number);
+   return {left,center:[String(left+Math.floor(w/2)),String(top+Math.floor(h/2))]};
+  }
+ },'native Basic menu '+label);
+ try{
+  const redown=await locate('redown');
+  input('move',...redown.center);
+  const route=await locate(remotes[provider].split(' ')[0].toLowerCase(),redown.left+20);
+  input('click',...route.center);
+  const object=await wait(()=>fixture.providers[provider].writes.find(row=>row.name===filename),'native Basic publication');
+  assert.deepEqual(object.body,ordinaryImage);
+  const history=await context.newPage();
+  try{
+   await history.goto(appUrl);await open(history,'History');
+   const card=history.locator('[data-provider="'+provider+'"]').filter({hasText:filename});
+   await wait(async()=>await card.count()&&/verified/i.test(await card.innerText()),'native Basic verified History');
+   const thumbnail=card.getByRole('button',{name:'Preview '+filename,exact:true});
+   await card.scrollIntoViewIfNeeded();
+   await thumbnail.waitFor();
+   assert.equal(await digestImage(thumbnail.locator('img')),digest(ordinaryImage));
+  }finally{await history.close();}
+  (evidence.nativeBasic??=[]).push({provider,suffix,bytes:ordinaryImage.length,sha256:digest(ordinaryImage),verifiedHistory:true});
+ }finally{await page.close();}
+}
 function providerBytes(job,output){
  const index=job.plan.outputs.findIndex(item=>item.outputId===output.outputId);
  const intended=job.plan.outputs[index];
@@ -241,7 +291,7 @@ const rules=app=>app.evaluate(async()=>{
 try{
  for(const provider of (process.env.C2C_SCREENSHOT_SKIP_BASIC==='1'?[]:targets)){
   fixture={provider,cloudflare:0,providers:fixtureRows()};
-  let context=await launch(provider);
+  let context=await launch(provider,upgradeBase);
   try{
    const sw=await worker(context);
    const saved=[];
@@ -282,7 +332,7 @@ try{
    await history.locator('#header-more').click();
    await history.getByRole('menuitem',{name:'History',exact:true}).click();
    await history.locator(`[data-provider="${provider}"]`).filter({hasText:job.outputs[0].filename}).waitFor({timeout:10000});
-   const preview=await checkPreview(history,job,job.outputs[0],{consent:provider==='dropbox'&&operations.size===1});
+   const preview=upgradeBase?null:await checkPreview(history,job,job.outputs[0],{consent:provider==='dropbox'&&operations.size===1});
    saved.push(job);
    await shot(history,'history-'+provider+'-'+(shortcut==='Alt+Q'?'alt-q':'ctrl-shift-y'));
    const exported=await history.evaluate(async ({operationId,outputId})=>{
@@ -315,6 +365,10 @@ try{
    await history.close();
    }
    assert.equal((await reviews(sw)).length,2);
+   if(!upgradeBase){
+    await nativeBasicSave(context,provider,'no-cloudflare');
+    assert.equal(fixture.cloudflare,0);
+   }
    if(provider==='dropbox'){
     fixture.loseDropboxAck=true;
     const writes=fixture.providers.dropbox.writes;
@@ -339,9 +393,22 @@ try{
     await shot(history,'history-dropbox-reconciled');
     evidence.reconciliation={provider,verifiedBytes:true,lostAcknowledgement:true,duplicateWrites:0,cloudflareRequests:0};
    }
+   const from=await installed(sw);
    await context.close();context=await launch(provider);
-   await worker(context);
+   const coldWorker=await worker(context);
+   const to=evidence.installed=await installed(coldWorker);
+   assert.equal(to.version,to.version_name);assert.equal(to.version,to.build.extensionVersion);
+   assert.equal(to.id,from.id);
    const restarted=await context.newPage(),last=saved.at(-1),output=last.outputs[0];
+   if(upgradeBase){
+    assert.equal(from.version,'0.3.32.7');
+    assert.equal(to.version,'0.3.32.9');
+    const retained=(await reviews(coldWorker)).find(item=>item.plan.operationId===last.plan.operationId);
+    assert.deepEqual(retained,last);
+    await restarted.goto(appUrl);await open(restarted,'History');
+    assert(await checkPreview(restarted,retained,output,{consent:provider==='dropbox'}));
+    (evidence.upgrades??=[]).push({provider,from:from.version,to:to.version,sameId:true,unchangedReceipt:true,sha256:last.captured.sha256});
+   }
    assert(await openExpiredHistory(restarted,last,output));
    evidence.screenshots.findLast(item=>item.provider===provider).restartAfterCacheExpiry=true;
    if(provider==='google'){
@@ -576,6 +643,7 @@ try{
     return row.outputs.filter(out=>out.state==='confirmed').length===2&&!row.finishedAt?row:null;
    },'both Basic completions before R2 reply');
    assert.deepEqual(partial.outputs.map(out=>out.state),['pending','confirmed','confirmed']);
+   await nativeBasicSave(context,'google','r2-pending');
    await app.bringToFront();await open(app,'History');
    const histories=[];
    fixture.deniedPreview=partial.outputs[1].objectId;

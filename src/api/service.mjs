@@ -362,7 +362,10 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
           }
           if(method==='inspectCloudflare'){data=await cloudflare.inspect();data.status=nativeReadiness(data.status);}
           if(method==='checkCloudflareR2')data=nativeReadiness(await cloudflare.check(params.accountId,params.target));
-          if(method==='selectCloudflareAccount')data=await cloudflare.select(params.accountId);
+          if(method==='selectCloudflareAccount'){
+            data=await cloudflare.select(params.accountId);
+            if(data.state==='pending')startCloudflareInitialization?.();
+          }
           if(method==='openCloudflareActivation')data=await cloudflare.activation(params.accountId);
           if(method==='approveCloudflareSetup'||method==='repairCloudflareDestination'){data=await cloudflare.setup({...params,repair:method==='repairCloudflareDestination'});if(data.state==='completed')data=await finishInitialization(data);}
           // Existing approval can resume this exact configured bucket. New
@@ -456,8 +459,8 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
               const initialization=await cloudflare.admitInitialization();
               data={...data,initialization:{operationId,stage,...initialization}};
               if(initialization.state==='pending')startCloudflareInitialization?.();
-              if(initialization.code==='SAVED_DESTINATIONS_RETAINED'){
-                void Promise.resolve(cloudflare.primeConfigured?.((data.accounts??[]).map(a=>a.id))).catch(()=>{});
+              if(initialization.state==='pending'||initialization.state==='completed'){
+                void Promise.resolve(cloudflare.primeConfigured?.((data.accounts??[]).map(a=>a.id),{excludeRedown:true})).catch(()=>{});
               }
             }catch(error){
               const code=/^[A-Z][A-Z0-9_]{1,79}$/.test(error.code??'')?error.code:'INITIALIZATION_FAILED';
