@@ -21,6 +21,12 @@ Classify each occurrence or coherent group with file/line or symbol, ownership, 
 | Other provider | Own destination/authorization rules; no dependency on Cloudflare |
 | Ordinary defaults | Unrelated settings, parameters, language/library defaults; preserve |
 
+## Canonical Cloudflare default identifier: cf_default
+
+Use the exact internal identifier `cf_default` as the canonical provider-owned default concept and resolution boundary for Cloudflare. It means the selected authorized Cloudflare account's actual persistent default destination (automatically initialized to bucket `redown`, root prefix), not the product-wide routing default, not an onboarding flag, and not a screenshot rule. Keep the bucket name redown; cf_default is a code/configuration identifier, not a bucket rename or a customer-facing setup requirement. All Cloudflare default-directed native saves, screenshots (existing screenshot prefix), and existing upload entry points must resolve through this same authority. Explicit destinations retain exact targets. Shared engines dispatch provider intent; they do not interpret cf_default or require it for unrelated providers.
+
+Audit and consolidate old Cloudflare-specific default aliases and indirect conditions into this single concept. Reuse existing account-scoped storage where possible; if a persisted key must change, provide a deterministic, backward-compatible migration of existing defaultAccounts, legacy Cloudflare routing data, and eligible failed states without losing data or confusing deliberate menu removal with missing initialization. Legacy fields may be read by compatibility/migration code only as needed, never become a competing live authority. Do not rename unrelated product/screenshot defaults or introduce a second store, dual-write scheme, or blanket search-and-replace. Test cold/warm/upgrade behavior, provider order, absence/clearing of the ordinary default, native ACK recovery, and explicit targets. A naming change alone is not acceptance: verify actual saved bytes and independence.
+
 ## Verified source leads (runtime 94e2800; not exhaustive)
 
 - src/api/config.mjs:5–24: redownTarget/cloudflareDefault use defaultAccounts while product.defaultTarget remains. Distinct semantics. Reuse compatible existing storage, not new parallel stores.
