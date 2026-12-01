@@ -62,6 +62,23 @@ Add production-seam and installed headed Chrome cases for Google-only, Dropbox-o
 
 This is a second narrowly scoped P0 on the same branch, alongside the authorization retry repair. Reuse the existing production engines and preserve the Part A contracts. Document root cause, the default-selection contract and migration behavior, and the test evidence. Do not merge into Part B without separate instruction.
 
+## Additional P0 — Native right-click menu intermittently disappears during ordinary use
+
+Physical Windows owner report on the exact 0.3.32.8 A-functional runtime: the Chrome right-click menu keeps disappearing as the extension is used. This is a critical regression report, not yet a proven root cause. Clarify through observation whether the entire Chrome context menu fails to open or only ReDown's native menu entries disappear. The core acceptance principle is that once logged in, native Save remains available on eligible content throughout ordinary use, without reopening Shelf, refreshing, reconnecting or reinstalling.
+
+### Audit first; protect the existing native menu engine
+
+- Trace the actual native Chrome contextMenus registration, remove/update/rebuild paths, lifecycle listeners, provider/auth transitions, selected destinations, and service-worker initialization and eviction. Examine whether the new authorization recovery or screenshot changes interfere with menu ownership or readiness. Also distinguish tab renderer crashes, unsupported pages/content, Chrome context restrictions, and actual native registration loss. The previously reported Aw, Snap renderer failure is a separate symptom until evidence establishes a link.
+- Compare exact pinned 0.3.32.8 runtime against the qualified 0.3.32.7 checkpoint (b7d47657b22ce29fd0425d17ce403d9e69717903); establish whether the failure is inherited or newly introduced. Preserve the existing Simple/Narrow/Depth semantics, identifiers, explicit destinations, and native menu architecture.
+- Capture chronological redacted diagnostics around disappearance and reappearance: Worker lifecycle, registration generation, expected menu IDs and actual create/update/remove outcomes, runtime.lastError, mode, auth/readiness events and concurrent operations. Never report an inferred or internal desired menu tree as proof of visible native menu availability.
+- Start with a read-only audit and targeted reproduction. Do not redesign, transplant, or broadly alter the native right-click engine, add polling/keepalive workarounds, or repeatedly destroy and rebuild menus speculatively. Implement only a demonstrated, isolated correction if the cause and safety are established. If not reproducible or not isolated, leave runtime behavior unchanged, report the outstanding P0 and give the owner precise diagnostics/acceptance steps. Preserve a checkpoint before any repair.
+
+### Qualification
+
+Exercise native menus on eligible image/link/media content as supported, in Simple, Narrow and Depth; before/after login, initial save, repeated saves, idle/Worker suspension and wake, tab navigation, tab and window changes, Shelf open/closed, screenshot use, refresh/reconnect, provider add/remove, multiple providers, and browser restart. Include repeated sequences and fault injection around interrupted registration, racing refresh and auth transitions. Check actual visible native menu via supported headed browser interaction, not only registration mocks. If physical Windows is unavailable, explicitly leave the owner acceptance gate open. For every eligible connected scenario verify correct menu entries and actual save to the intended destination with verified receipt; no duplicate menu entries, saves, invented routes or customer recovery chores. Record exact failing scenario, root cause or remaining uncertainty, isolated diff if any, regression receipts, and comparison against 0.3.32.7. Do not declare this solved solely because tests pass or the menu eventually reappears.
+
+This is the third P0 on the same isolated branch. Keep the other two repairs and Part B boundary intact. No unrelated UI or engine changes.
+
 ## Deliverables
 
 Commit and push the isolated repair on `codex/2026-11-30-03328-login-retry`. Include a root-cause report with evidence and remaining uncertainties, changed-file inventory, before/after test receipts, explicit remaining acceptance gates, and exact runtime SHA. Produce a prebuilt unpacked extension ZIP with SHA-256, retain a known-good fallback, and supply a single Windows CMD chain using && for git clone, exact checkout, npm ci, build and opening dist\\click2cloud. Provide fresh-profile test instructions and expected behavior. Document integration guidance for Part B; do not merge into Part B or other branches without separate instruction.
