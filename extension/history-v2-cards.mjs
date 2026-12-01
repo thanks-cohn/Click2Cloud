@@ -1,6 +1,8 @@
 import {historyMediaObject,savedMediaType} from '../src/explorer/saved-media.mjs';
 import {hashBlob,incrementalSHA256} from '../src/recorder/archive-stream.mjs';
 import {createImageReader,isImage,readPreviewBytes} from '../src/explorer/image-preview.mjs';
+import {mountLoadingVisual} from '../src/explorer/loading-visual.mjs';
+import {unavailableImageArtwork} from './history-preview-unavailable.mjs';
 import {withHistoryDownload} from '../src/queue/zip.mjs';
 import {safeHistoryURL} from '../src/history/model.mjs';
 import {wireHistoryDestinationUrls} from './history-destination-urls.mjs';
@@ -49,7 +51,12 @@ const errorMessage = (error, fallback) => ({
   INSUFFICIENT_PERMISSION:'This account does not have permission to read the file.',
   HISTORY_DOWNLOAD_INTERRUPTED:'Chrome interrupted the file download.'
 })[error.code ?? error.message] ?? (error.name==='AbortError'?'Cancelled.':fallback);
+const previewAccessDenied=new Set(['AUTH_REQUIRED','AUTH_SIGNED_OUT','AUTH_ACCOUNT_CHANGED','AUTH_REVOKED',
+  'PROVIDER_AUTH_REVOKED','PROVIDER_PERMISSION','AUTH_SCOPE_REQUIRED','RECONNECT_REQUIRED','REAUTH_REQUIRED',
+  'SCOPE_UNAUTHORIZED','R2_BUCKET_ACCESS_DENIED','INSUFFICIENT_PERMISSION','WRONG_ACCOUNT']);
 const previewMessage = error => ({
+  AUTH_SIGNED_OUT:'Preview unavailable · Reconnect the saved account in Remotes.',
+  REAUTH_REQUIRED:'Preview unavailable · Reconnect the saved account in Remotes.',
   AUTH_REQUIRED:'Sign in to the saved provider account in Remotes to preview this file.',
   AUTH_ACCOUNT_CHANGED:'The saved file belongs to another account or drive.',
   AUTH_CHANGED:'The provider connection changed. Open the preview again.',
@@ -98,8 +105,9 @@ function paintCloudflareLocation(location,full,file){
   tail.append(node('span',end));location.replaceChildren(start,tail);
 }
 function previewRetry(record,error,feedback,retry,isCurrent){
-  const consent=record.provider==='dropbox'&&error.code==='PREVIEW_READ_SCOPE_MISSING';
-  if(!consent&&!['PREVIEW_BUSY','PREVIEW_TIMEOUT','AUTH_CHANGED'].includes(error.code))return null;
+  const code=error.code??error.message;
+  const consent=record.provider==='dropbox'&&code==='PREVIEW_READ_SCOPE_MISSING';
+  if(!consent&&!['PREVIEW_BUSY','PREVIEW_TIMEOUT','AUTH_CHANGED','ENGINE_READ_TIMEOUT','TRANSIENT_API_FAILURE','NETWORK_UNAVAILABLE'].includes(code))return null;
   const button=action(consent?'Allow Dropbox image previews':'Retry preview',async()=>{
     if(button.disabled||!isCurrent())return;
     button.disabled=true;
@@ -112,12 +120,14 @@ function previewRetry(record,error,feedback,retry,isCurrent){
   return button;
 }
 
-export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia,signal,preferences,isFirstPage,visibility,rename,renameError,selectFolderRepresentative,onGalleryClosed}) {
+export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia,signal,preferences,isFirstPage,visibility,rename,renameError,selectFolderRepresentative,onGalleryClosed,loadingVisual}) {
   const rows = [], names = new Map(), thumbnails = new WeakMap(), previews = new Map(), visible = new Set(), pending = new Map(), metadata = [];
   const reader = createImageReader(read,{maxBytes:12*1024*1024,maxEntries:2});
   const retryCache=createScreenshotRetryCache();
   const flags = historyPreset[preferences.preset] ?? historyPreset.full;
   let view = visibility ?? normalizeHistoryV2View();
+  const deniedProviders=new Set();
+  let visualSelection;
   let previewDialog, previewAbort, previewUrl, immersive, imageIndex, originalFocus;
   async function read(params,signal) {
     return api('readFileChunk',params,{quiet:true,reconnect:false,readTimeout:25000,signal});
@@ -365,6 +375,50 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       signal.removeEventListener('abort',cancel);
     }
   }
+  function paintUnavailable(slot,error){
+    const code=error.code??error.message;
+    const record=previews.get(slot);
+    const feedback=node('span',previewMessage(error));
+    const group=node('div',null,'history-preview-status');
+    group.setAttribute('role','status');
+    if(previewAccessDenied.has(code)){
+      group.classList.add('history-preview-unavailable');
+      group.append(unavailableImageArtwork());
+      slot.dataset.accessUnavailable='';
+    }
+    group.append(feedback);
+    const retry=previewRetry(record,error,feedback,()=>{
+      delete slot.dataset.failed;
+      delete slot.dataset.accessUnavailable;
+      slot.replaceChildren();
+      pump();
+    },()=>!signal.aborted&&slot.isConnected);
+    if(retry)group.append(retry);
+    slot.replaceChildren(group);
+    slot.dataset.failed='true';
+  }
+  function cloudflareAccessMissing(record){
+    return record.provider==='cloudflare'&&!retainedScreenshot(record)&&canRead(record)===false;
+  }
+  function invalidatePreviewAccess(provider,affected=()=>true,denied=false){
+    if(denied)deniedProviders.add(provider);
+    else deniedProviders.delete(provider);
+    for(const [slot,record] of previews){
+      if(record.provider!==provider||!affected(record)||retainedScreenshot(record)||thumbnails.get(record)?.retained)continue;
+      releasePreview(slot);
+      delete slot.dataset.failed;
+      delete slot.dataset.accessUnavailable;
+      slot.replaceChildren();
+      if(cloudflareAccessMissing(record)&&slot.parentElement?.open)
+        paintUnavailable(slot,Error('RECONNECT_REQUIRED'));
+    }
+    if(provider==='cloudflare')reader.clear();
+    const current=rows[imageIndex];
+    if(previewDialog&&current?.provider===provider&&affected(current)&&
+       !retainedScreenshot(current)&&!previewDialog.hasAttribute('data-retained-preview'))
+      void showImage(imageIndex);
+    pump();
+  }
   const observer = new IntersectionObserver(entries=>{
     for(const entry of entries){
       const slot=entry.target;
@@ -411,11 +465,26 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       if(pending.size>=2)break;
       if(slot.dataset.failed || slot.querySelector('[data-history-preview-image]') || pending.has(slot) || !slot.parentElement.open)continue;
       const record=previews.get(slot);
+      if(cloudflareAccessMissing(record)){
+        paintUnavailable(slot,Error('RECONNECT_REQUIRED'));
+        continue;
+      }
       const ctrl=new AbortController();
       pending.set(slot,ctrl);
       const loading=node('span','Loading image…','history-preview-status');
       loading.setAttribute('role','status');
+      loading.dataset.previewLoading='';
       slot.replaceChildren(loading);
+      let stopArtwork;
+      if(!deniedProviders.has(record.provider)){
+        visualSelection??=Promise.resolve().then(()=>loadingVisual?.()??{mode:'harmonic'});
+        void visualSelection.then(selection=>{
+          if(ctrl.signal.aborted||!loading.isConnected||!slot.parentElement?.open||!visible.has(slot))return;
+          stopArtwork=mountLoadingVisual(slot,selection,{fallbackMode:'harmonic'});
+        }).catch(()=>{});
+      }
+      const abortArtwork=()=>stopArtwork?.();
+      ctrl.signal.addEventListener('abort',abortArtwork,{once:true});
       void (async()=>{
         try{
           if(slot.dataset.folderRepresentative==='true'){
@@ -435,29 +504,21 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
           thumbnails.set(record,result);
         }catch(error){
           if(!ctrl.signal.aborted){
-            const message=previewMessage(error);
-            if(record.provider!=='cloudflare'||!record.destination?.key||error.message!=='PREVIEW_SIZE_LIMIT'){
-              const feedback=node('span',slot.dataset.folderRepresentative==='true'?'Folder':message);
-              const group=node('div',null,'history-preview-status');
-              group.setAttribute('role','status');
-              const retry=previewRetry(record,error,feedback,()=>{
-                delete slot.dataset.failed;
-                slot.replaceChildren();
-                pump();
-              },()=>!signal.aborted&&slot.isConnected);
-              group.append(feedback);
-              if(retry)group.append(retry);
-              slot.replaceChildren(group);
-            }
-            else{
-              const open=action(message,()=>gallery(record,open));
+            if(record.provider==='cloudflare'&&record.destination?.key&&error.message==='PREVIEW_SIZE_LIMIT'){
+              const open=action(previewMessage(error),()=>gallery(record,open));
               open.className='history-thumbnail';
               open.setAttribute('aria-label','Open image '+record.filename);
               slot.replaceChildren(open);
-            }
-            slot.dataset.failed='true';
+              slot.dataset.failed='true';
+            }else paintUnavailable(slot,error);
           }
-        }finally{loading.remove();pending.delete(slot);if(!signal.aborted)pump();}
+        }finally{
+          ctrl.signal.removeEventListener('abort',abortArtwork);
+          stopArtwork?.();
+          loading.remove();
+          pending.delete(slot);
+          if(!signal.aborted)pump();
+        }
       })();
     }
   }
@@ -502,7 +563,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       media.append(slot);
       observer.observe(slot);
       media.addEventListener('toggle',()=>{
-        if(media.open){delete slot.dataset.failed;pump();}
+        if(media.open){if(!slot.hasAttribute('data-access-unavailable'))delete slot.dataset.failed;pump();}
         else releasePreview(slot);
       });
     }else{
@@ -613,7 +674,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       previews.set(slot,record);
       container.append(slot);observer.observe(slot);
       container.addEventListener('toggle',()=>{
-        if(container.open){delete slot.dataset.failed;pump();}
+        if(container.open){if(!slot.hasAttribute('data-access-unavailable'))delete slot.dataset.failed;pump();}
         else releasePreview(slot);
       });
     }
@@ -730,5 +791,5 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     }
     return article;
   }
-  return {render,setVisibility,get previewOpen(){return !!previewDialog;}};
+  return {render,setVisibility,invalidatePreviewAccess,get previewOpen(){return !!previewDialog;}};
 }

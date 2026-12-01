@@ -117,6 +117,13 @@ dialog:has([data-gallery]) #download-stream{flex:none;align-self:flex-start}
 
 .loading-visual{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .loading-visual .loading-media,.loading-visual .loading-geometry{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.65}
+.loading-harmonic g{animation:loading-harmonic 3.8s ease-in-out infinite alternate}
+.loading-harmonic[data-paused] g{animation-play-state:paused}
+.loading-harmonic[data-reduced-motion] g{animation:none}
+@keyframes loading-harmonic{from{transform:translateY(-4px);opacity:.62}to{transform:translateY(4px);opacity:1}}
+.history-preview-frame:has(.loading-visual:not([data-kind="plain"])) .history-preview-status[data-preview-loading]{align-content:end}
+.history-preview-unavailable{display:grid;justify-items:center;gap:4px}
+.history-preview-unavailable svg{inline-size:min(68px,40vw);block-size:46px}
 .image-frame:has(.loading-visual) #preview-state{align-items:flex-end;font-size:12px}
 
 .gallery-controls .gallery-arrow{

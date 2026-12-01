@@ -308,8 +308,13 @@ async function connections() {
   try{next=await readWithRetry(()=>api('loginStatus',{}, {quiet:true,readTimeout:5000}));}
   catch(error){next={state:'UNAVAILABLE',accounts:[],diagnostic:{code:error.code??'AUTH_STATUS_UNAVAILABLE'}};}
   if(ticket!==connectionEpoch)return;
+  const priorAccounts = new Set(connection?.state==='CONNECTED'?connection.accounts.map(account=>account.id):[]);
+  const nextAccounts = new Set(next.state==='CONNECTED'?next.accounts.map(account=>account.id):[]);
   const before=JSON.stringify([connection?.state,connection?.accounts]);
   connection=next;
+  if(view==='history'&&next.state!=='UNAVAILABLE')
+   historyUI.invalidatePreviewAccess('cloudflare',record=>
+    priorAccounts.has(record.destination?.account)!==nextAccounts.has(record.destination?.account));
   const changed=before!==JSON.stringify([connection.state,connection.accounts]);
   if(connection.state==='CONNECTED'){reconnectNeeded=false;explorerReconnectNotified=false;}
   if(reconnectCodes.has(connection.diagnostic?.code)||connection.state==='DISCONNECTED'&&connection.identityVerified)reconnectNeeded=true;
@@ -583,7 +588,9 @@ const queuePage=createQueuePage({service:queueService,screenshotRequest,openRemo
  retryScreenshot:operationId=>screenshotRequest('retry',{operationId}),
  inspectReceipt:operationId=>api('inspectRemoteReceipt',{operationId},{quiet:true,reconnect:false,readTimeout:25000}),
 });
+const basicPreviewAccess=new Map();
 const historyUI=createHistoryArchive({service:queueService,metadataPreference:historyV2Preference,api,screenshotRequest,
+ loadingVisual:()=>getHistoryVisualSelection(),
  playMedia:savedMediaPlayer.open,
  rename:renameHistoryRecord, renameError:error=>fileError('Rename',error),
  canRead:record=>record.provider==='cloudflare'&&connection?.state==='CONNECTED'&&
@@ -1057,9 +1064,19 @@ function syncThumbnails(){
 }
 let stopLoadingVisual=null,cachedGalleryVisual=null,immersiveView=null;
 function stopGalleryVisual(){stopLoadingVisual?.();stopLoadingVisual=null;const frame=$('.image-frame');if(frame)delete frame.dataset.loading;}
-// Shared preference reader; History and gallery use the identical local choice.
+let cachedHistoryVisual;
+async function readVisualSelection(context,summary){
+ const value=summary.mode==='media'?await api('getGalleryLoadingVisual',{context,includeMedia:true},{quiet:true}):summary;
+ return {revision:value.revision,mode:value.mode,...(value.media?.base64?{blob:loadingMedia(value.media).blob}:{})};
+}
 async function getGalleryVisualSelection(){
- const summary=await api('getGalleryLoadingVisual',{}, {quiet:true});if(!cachedGalleryVisual||cachedGalleryVisual.revision!==summary.revision){const value=summary.mode==='media'?await api('getGalleryLoadingVisual',{includeMedia:true},{quiet:true}):summary;cachedGalleryVisual={revision:value.revision,mode:value.mode,...(value.media?.base64?{blob:loadingMedia(value.media).blob}:{})};}return cachedGalleryVisual;
+ const summary=await api('getGalleryLoadingVisual',{}, {quiet:true});
+ if(cachedGalleryVisual?.revision!==summary.revision)cachedGalleryVisual=await readVisualSelection('gallery',summary);
+ return cachedGalleryVisual;
+}
+function getHistoryVisualSelection(){
+ return cachedHistoryVisual??=api('getGalleryLoadingVisual',{context:'history'},{quiet:true})
+  .then(summary=>readVisualSelection('history',summary)).catch(()=>({mode:'harmonic'}));
 }
 async function startGalleryVisual(frame,ticket,signal){
  frame.dataset.loading='true';stopLoadingVisual=mountLoadingVisual(frame,cachedGalleryVisual??{mode:'math'});
@@ -1813,12 +1830,57 @@ async function organize(managerDraft,back=closeDialog){
   });
 }
 async function suggestion(){if(!$('#suggestion')||!suggestionDue)return;try{const s=await api('getOrganizationSuggestion');if(!s.eligible){$('#suggestion').replaceChildren();$('#suggestion').className='';return;}$('#suggestion').innerHTML='<span>Many direct entries. Organize your right-click menu?</span><button id="suggest-organize">Organize</button><button id="dismiss-suggestion" aria-label="Dismiss organization suggestion">×</button>';$('#suggestion').className='suggestion';listen('#suggest-organize','click',organize);listen('#dismiss-suggestion','click',async()=>{await change({type:'dismissOrganizationSuggestion',signature:s.signature});$('#suggestion').replaceChildren();$('#suggestion').className='';});}catch{}}
+function loadingVisualControls(label,prefix,visual){
+ return `<fieldset><legend>${label}</legend>
+  <label for="${prefix}-mode">Loading visual</label>
+  <select id="${prefix}-mode" aria-label="${label} loading visual">
+   <option value="math">Mathematical geometry</option><option value="harmonic">Harmonic signal</option>
+   <option value="media">My local media</option><option value="plain">Plain placeholder</option>
+  </select>
+  <label>Choose local loading media <input id="${prefix}-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4"></label>
+  <p class="muted">${esc(visual.warning?'Custom media is unavailable. Choose a replacement or remove it.':visual.media?.name??'No custom media selected')}</p>
+  <button id="${prefix}-remove" ${!visual.media&&!visual.warning?'disabled':''}>Remove local media</button>
+  <p id="${prefix}-result" role="status"></p>
+ </fieldset>`;
+}
+function bindLoadingVisualControls(context,prefix,visual){
+ const control=$('#'+prefix+'-mode');
+ control.value=visual.mode;
+ const report=text=>{const output=$('#'+prefix+'-result');if(output)output.textContent=text;};
+ const save=async params=>{
+  await api('setGalleryLoadingVisual',{context,expectedRevision:visual.revision,...params});
+  if(context==='gallery')cachedGalleryVisual=null;
+  else cachedHistoryVisual=null;
+  await renderSettings();
+  report('Loading visual saved locally.');
+ };
+ listen('#'+prefix+'-mode','change',async e=>{
+  try{await save({mode:e.target.value});}
+  catch(error){e.target.value=visual.mode;report(error.code??error.message);}
+ });
+ listen('#'+prefix+'-remove','click',()=>save({
+  mode:visual.mode==='media'?(context==='gallery'?'math':'harmonic'):visual.mode,removeMedia:true
+ }));
+ listen('#'+prefix+'-file','change',async e=>{
+  const file=e.target.files?.[0];
+  if(!file)return;
+  try{
+   if(file.size>LOADING_MEDIA_MAX_BYTES)throw Error('LOADING_MEDIA_TOO_LARGE');
+   const bytes=new Uint8Array(await file.arrayBuffer());
+   let binary='';
+   for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
+   const media={name:file.name,type:file.type,base64:btoa(binary)};
+   loadingMedia(media);
+   await save({mode:'media',media});
+  }catch(error){report(error.code??error.message);}
+ });
+}
 async function renderSettings(){
   await Promise.all([aestheticReady,dividerReady]);
-  const [recovery,visual]=await Promise.all([api('inspectBackupRoots'),api('getGalleryLoadingVisual')]);if(view!=='settings')return;const policy=state.product.recovery;
+  const [recovery,visual,historyVisual]=await Promise.all([api('inspectBackupRoots'),api('getGalleryLoadingVisual'),api('getGalleryLoadingVisual',{context:'history'})]);if(view!=='settings')return;const policy=state.product.recovery;
   const favoriteProviders=[['google-drive','Google Drive'],['onedrive','OneDrive'],['dropbox','Dropbox'],['cloudflare','Cloudflare R2']];
   const providerMenuOptions=[['google-drive','Google Drive'],['dropbox','Dropbox'],['onedrive','OneDrive'],['cloudflare','Cloudflare']];
-  $('#main').innerHTML=`<section class="page"><h1>Settings</h1><div class="card"><h2>Aesthetic</h2><div class="settings-row"><label for="appearance">Theme</label><select id="appearance">${aesthetic.list().map(theme=>'<option value="'+esc(theme.id)+'">'+esc(theme.name)+'</option>').join('')}</select></div><fieldset id="aesthetic-palette" class="palette-settings"><legend>Color and Typography</legend><div class="palette-options">${aesthetic.listPalettes().map(({id,name,preview})=>`<label class="palette-choice"><input type="radio" name="aesthetic-palette" value="${esc(id)}"><span class="palette-swatch" aria-hidden="true" style="--swatch-light:${preview.light};--swatch-dark:${preview.dark}"></span><span>${esc(name)}</span></label>`).join('')}</div><div data-palette-preview aria-label="Palette preview"><h3 id="palette-preview-name"></h3><p>Folder names and descriptions</p><button type="button" disabled>Example control</button></div></fieldset><div class="settings-row" id="nostalgia-style-row" hidden><label for="nostalgia-style">Nostalgia Style</label><select id="nostalgia-style">${aesthetic.listNostalgiaStyles().map(({id,name})=>'<option value="'+esc(id)+'">'+esc(name)+'</option>').join('')}</select></div><p id="aesthetic-status" role="status"></p><div class="settings-row"><label for="setting-theme">Color mode</label><select id="setting-theme"><option value="dark">Dark</option><option value="light">Light</option></select></div></div><div class="card"><h2>Gallery Loading Visual</h2><label for="loading-visual-mode">Loading visual</label><select id="loading-visual-mode"><option value="math">Mathematical geometry</option><option value="media">My local media</option><option value="plain">Plain placeholder</option></select><label>Choose local loading media <input id="loading-visual-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4"></label><p class="muted">${esc(visual.warning?'Custom media is unavailable; choose a replacement or remove it.':visual.media?.name??'No custom media selected')}. One local visual, up to 8 MiB; never uploaded. Reduced motion uses a still frame.</p><button id="loading-visual-remove" ${!visual.media&&!visual.warning?'disabled':''}>Remove local media</button><p id="loading-visual-result" role="status"></p></div><div class="card"><h2>Right-Click Menu</h2><p class="muted">Choose which cloud providers appear in Chrome's right-click menu. Turning one off keeps its account, files and saved destinations.</p>${providerMenuOptions.map(([provider,name])=>`<label class="settings-row"><span>${name}</span><input type="checkbox" data-provider-visible="${provider}" ${state.product.providerVisibility?.[provider]!==false?'checked':''} aria-label="Show ${name} in Chrome right-click menu"></label>`).join('')}</div>${manifestCard}<div class="card"><h2>Favorite Cloud</h2><p class="muted">A personal marker for future use. It does not change saves or menus.</p>${favoriteProviders.map(([provider,name])=>`<label><input type="checkbox" data-favorite="${provider}" ${state.product.favorites.some(id=>id==='provider:'+provider||provider==='cloudflare'&&id.startsWith('cloudflare:'))?'checked':''}> ${name}</label>`).join('')}</div><div id="settings-recovery" class="card"><h2>Recovery Mode</h2><p class="muted">External storage: ${esc(recovery.state)}. Automatic Windows known-folder storage requires a native companion.</p><label>Cadence <select id="cadence"><option value="weekly">Weekly · Monday</option><option value="daily">Daily</option></select></label><label><input type="checkbox" id="simple-recovery" ${policy.simple?'checked':''}> Simple Recovery</label><label><input type="checkbox" id="narrow-recovery" ${policy.nested?'checked':''}> Narrow Recovery</label><details><summary>Bucket Recovery Crawl</summary><p class="muted">Recovery depth is independent of Chrome display depth. Expand accounts in File Explorer to discover buckets.</p>${bucketTargets.map((b,i)=>{const policy=state.product.recovery.buckets.find(p=>p.target.accountId===b.accountId&&p.target.bucketName===b.bucketName);return `<label><input data-recovery="${i}" type="checkbox" ${policy?.enabled?'checked':''}> ${esc(b.bucketName)} <input type="number" min="1" data-crawl-depth="${i}" aria-label="Recovery depth for ${esc(b.bucketName)}" value="${policy?.depth??10}"></label>`;}).join('')}</details><label>Windows Backup Location <select id="backup-location"><option value="automatic">Automatic · Local AppData</option><option value="documents">Documents</option></select></label><p class="muted">Windows locations are unavailable without a native companion. A user-authorized external folder can be attached separately.</p><button id="choose-backup">Choose external backup folder</button><button id="backup-now">Back up now</button><button id="restore">Restore My Right-Click Menu</button></div><div id="settings-whole-cloud" class="card"><h2>Save Whole Cloud</h2><p class="muted">Read-only bucket/key outline. Starts only when explicitly enabled and external storage is authorized. Lost authorization quietly pauses the job.</p>${(connection?.accounts??[]).map((a,i)=>`<label><input type="checkbox" data-whole="${i}"> Cloudflare · ${esc(a.name)}</label>`).join('')||'<p class="muted">No connected supported accounts.</p>'}<button id="enable-whole">Enable selected accounts</button><button id="stop-whole">Stop selected accounts</button><button id="whole-status">Inspect jobs</button><pre id="jobs"></pre></div><div id="settings-connection" class="card" data-debug-only hidden><h2>Connection</h2><p id="oauth-redirect-uri" class="muted wrap-text">${esc(connection?.redirectUri??'')}</p><button id="disconnect" ${!connection?.authenticated&&connection?.state!=='CONNECTED'?'disabled':''}>Disconnect Cloudflare</button></div><div class="card" id="programmatic-access"><h2>Programmatic Access</h2><p class="muted">The V3+1 API powers these controls. Agent execution requires a separate local grant scoped to methods, accounts, and expiry. No public endpoint or active MCP connection.</p><button id="capabilities">Inspect API capabilities</button><pre id="api-info"></pre></div></section>`;
+  $('#main').innerHTML=`<section class="page"><h1>Settings</h1><div class="card"><h2>Aesthetic</h2><div class="settings-row"><label for="appearance">Theme</label><select id="appearance">${aesthetic.list().map(theme=>'<option value="'+esc(theme.id)+'">'+esc(theme.name)+'</option>').join('')}</select></div><fieldset id="aesthetic-palette" class="palette-settings"><legend>Color and Typography</legend><div class="palette-options">${aesthetic.listPalettes().map(({id,name,preview})=>`<label class="palette-choice"><input type="radio" name="aesthetic-palette" value="${esc(id)}"><span class="palette-swatch" aria-hidden="true" style="--swatch-light:${preview.light};--swatch-dark:${preview.dark}"></span><span>${esc(name)}</span></label>`).join('')}</div><div data-palette-preview aria-label="Palette preview"><h3 id="palette-preview-name"></h3><p>Folder names and descriptions</p><button type="button" disabled>Example control</button></div></fieldset><div class="settings-row" id="nostalgia-style-row" hidden><label for="nostalgia-style">Nostalgia Style</label><select id="nostalgia-style">${aesthetic.listNostalgiaStyles().map(({id,name})=>'<option value="'+esc(id)+'">'+esc(name)+'</option>').join('')}</select></div><p id="aesthetic-status" role="status"></p><div class="settings-row"><label for="setting-theme">Color mode</label><select id="setting-theme"><option value="dark">Dark</option><option value="light">Light</option></select></div></div><div class="card"><h2>Loading Visuals</h2><p class="muted">Up to 8 MiB per visual, stored locally. Reduced motion uses a still frame.</p>${loadingVisualControls('Gallery','loading-visual',visual)}${loadingVisualControls('History','history-loading-visual',historyVisual)}</div><div class="card"><h2>Right-Click Menu</h2><p class="muted">Choose which cloud providers appear in Chrome's right-click menu. Turning one off keeps its account, files and saved destinations.</p>${providerMenuOptions.map(([provider,name])=>`<label class="settings-row"><span>${name}</span><input type="checkbox" data-provider-visible="${provider}" ${state.product.providerVisibility?.[provider]!==false?'checked':''} aria-label="Show ${name} in Chrome right-click menu"></label>`).join('')}</div>${manifestCard}<div class="card"><h2>Favorite Cloud</h2><p class="muted">A personal marker for future use. It does not change saves or menus.</p>${favoriteProviders.map(([provider,name])=>`<label><input type="checkbox" data-favorite="${provider}" ${state.product.favorites.some(id=>id==='provider:'+provider||provider==='cloudflare'&&id.startsWith('cloudflare:'))?'checked':''}> ${name}</label>`).join('')}</div><div id="settings-recovery" class="card"><h2>Recovery Mode</h2><p class="muted">External storage: ${esc(recovery.state)}. Automatic Windows known-folder storage requires a native companion.</p><label>Cadence <select id="cadence"><option value="weekly">Weekly · Monday</option><option value="daily">Daily</option></select></label><label><input type="checkbox" id="simple-recovery" ${policy.simple?'checked':''}> Simple Recovery</label><label><input type="checkbox" id="narrow-recovery" ${policy.nested?'checked':''}> Narrow Recovery</label><details><summary>Bucket Recovery Crawl</summary><p class="muted">Recovery depth is independent of Chrome display depth. Expand accounts in File Explorer to discover buckets.</p>${bucketTargets.map((b,i)=>{const policy=state.product.recovery.buckets.find(p=>p.target.accountId===b.accountId&&p.target.bucketName===b.bucketName);return `<label><input data-recovery="${i}" type="checkbox" ${policy?.enabled?'checked':''}> ${esc(b.bucketName)} <input type="number" min="1" data-crawl-depth="${i}" aria-label="Recovery depth for ${esc(b.bucketName)}" value="${policy?.depth??10}"></label>`;}).join('')}</details><label>Windows Backup Location <select id="backup-location"><option value="automatic">Automatic · Local AppData</option><option value="documents">Documents</option></select></label><p class="muted">Windows locations are unavailable without a native companion. A user-authorized external folder can be attached separately.</p><button id="choose-backup">Choose external backup folder</button><button id="backup-now">Back up now</button><button id="restore">Restore My Right-Click Menu</button></div><div id="settings-whole-cloud" class="card"><h2>Save Whole Cloud</h2><p class="muted">Read-only bucket/key outline. Starts only when explicitly enabled and external storage is authorized. Lost authorization quietly pauses the job.</p>${(connection?.accounts??[]).map((a,i)=>`<label><input type="checkbox" data-whole="${i}"> Cloudflare · ${esc(a.name)}</label>`).join('')||'<p class="muted">No connected supported accounts.</p>'}<button id="enable-whole">Enable selected accounts</button><button id="stop-whole">Stop selected accounts</button><button id="whole-status">Inspect jobs</button><pre id="jobs"></pre></div><div id="settings-connection" class="card" data-debug-only hidden><h2>Connection</h2><p id="oauth-redirect-uri" class="muted wrap-text">${esc(connection?.redirectUri??'')}</p><button id="disconnect" ${!connection?.authenticated&&connection?.state!=='CONNECTED'?'disabled':''}>Disconnect Cloudflare</button></div><div class="card" id="programmatic-access"><h2>Programmatic Access</h2><p class="muted">The V3+1 API powers these controls. Agent execution requires a separate local grant scoped to methods, accounts, and expiry. No public endpoint or active MCP connection.</p><button id="capabilities">Inspect API capabilities</button><pre id="api-info"></pre></div></section>`;
   navigationPlacement.mount($('#main .page'));
   mountQueueSettings($('#main .page'),queueService);
   mountHistorySettings($('#main .page'),queueService,historyV2Preference);
@@ -1918,11 +1980,8 @@ async function renderSettings(){
     catch(error){input.checked=!favorite;status(error.message);}
     finally{input.disabled=false;}
   });
-  $('#loading-visual-mode').value=visual.mode;
-  const saveVisual=async params=>{const result=await api('setGalleryLoadingVisual',{expectedRevision:visual.revision,...params});cachedGalleryVisual=null;await renderSettings();$('#loading-visual-result').textContent='Loading visual saved locally.';return result;};
-  listen('#loading-visual-mode','change',async e=>{try{await saveVisual({mode:e.target.value});}catch(error){e.target.value=visual.mode;$('#loading-visual-result').textContent=error.code??error.message;}});
-  listen('#loading-visual-remove','click',()=>saveVisual({mode:visual.mode==='media'?'math':visual.mode,removeMedia:true}));
-  listen('#loading-visual-file','change',async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>LOADING_MEDIA_MAX_BYTES)throw Error('LOADING_MEDIA_TOO_LARGE');let binary='';const bytes=new Uint8Array(await file.arrayBuffer());for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));const media={name:file.name,type:file.type,base64:btoa(binary)};loadingMedia(media);await saveVisual({mode:'media',media});}catch(error){$('#loading-visual-result').textContent=error.code??error.message;}});
+  bindLoadingVisualControls('gallery','loading-visual',visual);
+  bindLoadingVisualControls('history','history-loading-visual',historyVisual);
   for(const id of ['cadence','simple-recovery','narrow-recovery','backup-location'])listen('#'+id,'change',()=>change({type:'updateRecoveryPolicy',policy:{...state.product.recovery,cadence:$('#cadence').value,simple:$('#simple-recovery').checked,nested:$('#narrow-recovery').checked,location:$('#backup-location').value}}));
   for(const input of $$('[data-recovery], [data-crawl-depth]'))input.onchange=()=>change({type:'updateRecoveryPolicy',policy:{...state.product.recovery,buckets:[...state.product.recovery.buckets.filter(s=>!bucketTargets.some(b=>b.accountId===s.target.accountId&&b.bucketName===s.target.bucketName)),...bucketTargets.map((b,i)=>({target:b,enabled:$(`[data-recovery="${i}"]`).checked,depth:Number($(`[data-crawl-depth="${i}"]`).value)}))]}}).catch(e=>status(e.message));
   listen('#choose-backup','click',async()=>{
@@ -2077,7 +2136,18 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
    noticeKey:saveNoticeKey(message.remoteOperationId??message.operationId,message.state)});
   return;
  }
- if(message?.channel==='redown-basic-status'){basicCards.onStatus(message.status);return;}
+ if(message?.channel==='redown-basic-status'){
+  basicCards.onStatus(message.status);
+  if(['READY','AUTH_REQUIRED','AUTH_SIGNED_OUT','AUTH_REVOKED','AUTH_SCOPE_REQUIRED','AUTH_ACCOUNT_CHANGED'].includes(message.status?.reason)){
+   const provider=message.status.provider;
+   const denied=message.status.ready!==true;
+   if(basicPreviewAccess.get(provider)!==denied){
+    basicPreviewAccess.set(provider,denied);
+    historyUI.invalidatePreviewAccess(provider,undefined,denied);
+   }
+  }
+  return;
+ }
  if(message?.channel==='redown-basic-attempt'){
   const attempt=message.attempt;
   basicCards.onAttempt(attempt);

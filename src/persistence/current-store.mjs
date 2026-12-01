@@ -551,8 +551,28 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
       s.state.put({id:'historyPreferences',value:validated});
       return validated;
     }),
-    readGalleryLoadingVisual:async(includeMedia=false)=>{const value=await transact('readonly',async s=>(await request(s.state.get('galleryLoadingVisual')))?.value??{revision:0,mode:'math'});return loadingVisualWire(value,includeMedia);},
-    setGalleryLoadingVisual:async input=>{const media=input.media?loadingMedia(input.media):null;return transact('readwrite',async s=>{const old=(await request(s.state.get('galleryLoadingVisual')))?.value??{revision:0,mode:'math'};const summary=loadingVisualSummary(old);if(input.expectedRevision!==summary.revision)throw error('REVISION_CONFLICT');const value={revision:summary.revision+1,mode:input.mode,...(!input.removeMedia&&old.media?{media:old.media}:{}),...(media?{media}:{})};if(value.mode==='media'&&!loadingVisualSummary(value).media)throw error('LOADING_MEDIA_REQUIRED');s.state.put({id:'galleryLoadingVisual',value});return loadingVisualSummary((await request(s.state.get('galleryLoadingVisual'))).value);});},
+    readGalleryLoadingVisual:async(includeMedia=false,context='gallery')=>{
+      const id=context==='history'?'historyLoadingVisual':'galleryLoadingVisual';
+      const mode=context==='history'?'harmonic':'math';
+      const value=await transact('readonly',async s=>(await request(s.state.get(id)))?.value??{revision:0,mode});
+      return loadingVisualWire(value,includeMedia,mode);
+    },
+    setGalleryLoadingVisual:async input=>{
+      const id=input.context==='history'?'historyLoadingVisual':'galleryLoadingVisual';
+      const mode=input.context==='history'?'harmonic':'math';
+      const media=input.media?loadingMedia(input.media):null;
+      return transact('readwrite',async s=>{
+        const old=(await request(s.state.get(id)))?.value??{revision:0,mode};
+        const summary=loadingVisualSummary(old,mode);
+        if(input.expectedRevision!==summary.revision)throw error('REVISION_CONFLICT');
+        const value={revision:summary.revision+1,mode:input.mode,
+          ...(!input.removeMedia&&old.media?{media:old.media}:{}),...(media?{media}:{})};
+        const updated=loadingVisualSummary(value,mode);
+        if(value.mode==='media'&&!updated.media)throw error('LOADING_MEDIA_REQUIRED');
+        s.state.put({id,value});
+        return updated;
+      });
+    },
     readExplorerLocation:()=>transact('readonly',async s=>(await request(s.state.get('explorerLocation')))?.value??null),
     writeExplorerLocation:target=>transact('readwrite',async s=>{const value=normalizeTarget(target);s.state.put({id:'explorerLocation',value});return value;}),
     admitCloudflareInitialization:input=>commitBoundary(async s=>{

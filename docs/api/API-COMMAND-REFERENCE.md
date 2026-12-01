@@ -1278,15 +1278,15 @@ await invoke('disableWholeCloudJob', {"identity":{"provider":"cloudflare","conne
 
 ### getGalleryLoadingVisual
 
-<!-- method-contract {"name":"getGalleryLoadingVisual","scope":"inspect","effectful":false,"status":"implemented","input":"a6bb6cae691dcceadb483ebc6eeb69b4dfe7a9933a5f41d6f167064892fa7b90","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+<!-- method-contract {"name":"getGalleryLoadingVisual","scope":"inspect","effectful":false,"status":"implemented","input":"4bc2e3818f1302f7ea8e1a43fb366968cda321ab9770aa706f719dc781657af9","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
 
-Reads the shared local loading visual choice and its revision. Request includeMedia only when decoding the authorized local media for display.
+Reads the local loading visual choice and revision for Gallery or History. Omit context for Gallery. Request includeMedia when decoding the local media for display.
 
 Returns mode, media summary and optional base64. Media content is local and size-limited.
 
 **Access and status** · `inspect` · registry effectful `false` · implemented.
 
-**Input** · `includeMedia?` (boolean). A trailing `?` marks an optional field.
+**Input** · `includeMedia?` (boolean), `context?` ("gallery" or "history"). A trailing `?` marks an optional field.
 
 ```js
 await invoke('getGalleryLoadingVisual', {"includeMedia":false});
@@ -1294,15 +1294,15 @@ await invoke('getGalleryLoadingVisual', {"includeMedia":false});
 
 ### setGalleryLoadingVisual
 
-<!-- method-contract {"name":"setGalleryLoadingVisual","scope":"configure","effectful":true,"status":"implemented","input":"087347abb86e72ea95a8b932f572193cea1d7c94a0c928813de006b7aa1da5c6","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+<!-- method-contract {"name":"setGalleryLoadingVisual","scope":"configure","effectful":true,"status":"implemented","input":"be0ff92844189a922847483818e69ee9b8f5169386a4c265097c3aa8285a7047","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
 
-Stores the gallery loading visual with revision protection. Choose plain, math or media, and provide or remove media through the corresponding fields.
+Stores a context’s loading visual with its own revision. Choose plain, mathematical geometry, harmonic signal or custom media. Omit context for the existing Gallery preference.
 
 Returns the new preference and revision. Supported media is validated and capped at 8 MiB.
 
 **Access and status** · `configure` · registry effectful `true` · implemented.
 
-**Input** · `expectedRevision` (integer), `mode` ("math" or "media" or "plain"), `removeMedia?` (boolean), `media?` (object). A trailing `?` marks an optional field.
+**Input** · `expectedRevision` (integer), `mode` ("math" or "harmonic" or "media" or "plain"), `context?` ("gallery" or "history"), `removeMedia?` (boolean), `media?` (object). A trailing `?` marks an optional field.
 
 ```js
 await invoke('setGalleryLoadingVisual', {"expectedRevision":4,"mode":"plain"});

@@ -149,7 +149,7 @@ export function mountLiveJobs(parent,{service,openRemotes,inspectReceipt,screens
   return {refresh};
 }
 
-export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRead,playMedia,signal,metadataPreference,rename,renameError,state={page:1}}) {
+export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRead,playMedia,loadingVisual,signal,metadataPreference,rename,renameError,state={page:1}}) {
   const root=element('section');
   root.className='card queue-archive';
   root.innerHTML='<label class="queue-search">Find saved files<input data-history-find type="search" placeholder="Filename, provider or a word"></label>'+
@@ -189,7 +189,7 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
     }
     cardScope?.abort();
     cardScope=new AbortController();
-    cards=createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia,signal:cardScope.signal,
+    cards=createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia,loadingVisual,signal:cardScope.signal,
       selectFolderRepresentative:(id,operation)=>service.store.selectFolderRepresentative(id,operation),
       preferences:prefs,isFirstPage:page===1,visibility:metadataPreference?.value,rename,renameError,onGalleryClosed:()=>void refresh({force:true})});
     const groups=new Map(), contents=document.createDocumentFragment();
@@ -275,7 +275,7 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
   };
   signal.addEventListener('abort',()=>{unsubscribe?.();reading?.abort();cardScope?.abort();clearTimeout(debounce);},{once:true});
   void refresh({force:true});
-  return {refresh};
+  return {refresh,invalidatePreviewAccess:(...args)=>cards?.invalidatePreviewAccess(...args)};
 }
 
 export function createQueuePage(options) {
@@ -311,9 +311,9 @@ export function createQueuePage(options) {
 }
 
 export function createHistoryArchive(options) {
-  let scope;
+  let scope,history;
   const state={page:1};
-  function stop(){scope?.abort();}
+  function stop(){scope?.abort();history=null;}
   function mount(main){
     stop();
     scope=new AbortController();
@@ -322,7 +322,7 @@ export function createHistoryArchive(options) {
     page.className='page queue-page';
     page.append(element('h1','History'));
     main.replaceChildren(page);
-    const history=mountHistoryV2(page,{...options,signal,state});
+    history=mountHistoryV2(page,{...options,signal,state});
     let pending;
     const schedule=()=>{
       clearTimeout(pending);
@@ -340,5 +340,5 @@ export function createHistoryArchive(options) {
     },{once:true});
     void options.service.refresh().then(schedule);
   }
-  return {mount,stop};
+  return {mount,stop,invalidatePreviewAccess:(...args)=>history?.invalidatePreviewAccess(...args)};
 }
