@@ -1,0 +1,61 @@
+{
+  "state": "PASS",
+  "browser": "158.0.8127.88",
+  "experimental": true,
+  "command": "screenshot.capture.custom-1",
+  "permissionChanges": false,
+  "installed": [
+    {
+      "description": "",
+      "name": "_execute_action",
+      "shortcut": ""
+    },
+    {
+      "description": "Capture a screenshot to cloud",
+      "name": "screenshot.capture.alt-q",
+      "shortcut": "Alt+Q"
+    },
+    {
+      "description": "Capture a screenshot to cloud (second shortcut)",
+      "name": "screenshot.capture.ctrl-shift-y",
+      "shortcut": "Ctrl+Shift+Y"
+    },
+    {
+      "description": "Capture a screenshot (custom shortcut slot)",
+      "name": "screenshot.capture.custom-1",
+      "shortcut": ""
+    },
+    {
+      "description": "Open File Explorer and focus filename search",
+      "name": "shelf.explorer.search",
+      "shortcut": "Alt+Shift+F"
+    },
+    {
+      "description": "Open or close Shelf History",
+      "name": "shelf.history.toggle",
+      "shortcut": "Alt+Shift+H"
+    }
+  ],
+  "customized": "Ctrl+Shift+K",
+  "shelfClosed": true,
+  "localSignedOut": {
+    "bytes": 8964,
+    "sha256": "a3abfc458c7583cd4f737f0674578daa264646e0f1c497ad2e418e1e96980bc3",
+    "completion": "Chrome download complete"
+  },
+  "crossOriginGrantInvalidated": true,
+  "newTabNeedsOwnGesture": true,
+  "restartPreservedBinding": true,
+  "conflict": [
+    {
+      "description": "Capture a screenshot to cloud (second shortcut)",
+      "name": "screenshot.capture.ctrl-shift-y",
+      "shortcut": ""
+    },
+    {
+      "description": "Capture a screenshot (custom shortcut slot)",
+      "name": "screenshot.capture.custom-1",
+      "shortcut": "Ctrl+Shift+Y"
+    }
+  ]
+}

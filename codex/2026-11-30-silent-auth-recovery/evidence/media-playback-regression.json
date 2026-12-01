@@ -1,0 +1,1323 @@
+{
+  "state": "PASS",
+  "causeOfInitialFailure": "Fixture selected the synchronous setup assertion for builds beyond 0.3.32.7.",
+  "fixtureCorrection": "Recognize the existing background admission contract from 0.3.32.7 onward.",
+  "baseline": {
+    "sourceRevision": "461ac83b8c01efc4dd0283269929c9fd30f03b61",
+    "runtimeSourceDirty": false,
+    "evidenceClass": "REAL_CHROMIUM_PRODUCTION_APP_AND_BACKGROUND_REAL_IDB_FIXTURE_CHROME_OAUTH_NETWORK_NOT_INSTALLED_MV3_OR_WINDOWS",
+    "packageBuild": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "0.3.32.7",
+      "revision": "461ac83b8c01efc4dd0283269929c9fd30f03b61",
+      "sourceDigest": "5c8c8ed1ce46d999f3619419939394e7a215869be67213835b4ac550e0a3229e",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "results": [
+      {
+        "gate": "saved-media-browser-playback",
+        "state": "PASS",
+        "operations": [
+          {
+            "scenario": "playback-simple",
+            "status": "PASS",
+            "generation": 3,
+            "publications": 11,
+            "rangedReads": 38,
+            "reported": [
+              {
+                "filename": "pattern.mp4",
+                "mode": "simple",
+                "codec": "H.264",
+                "operationId": "5c97f348-76e0-4f65-a793-e209065fcf8f",
+                "key": "pattern.mp4",
+                "bytes": 126901,
+                "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+                "history": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2687,
+                  "paused": true,
+                  "seekedTo": 1.2,
+                  "fullscreen": "verified"
+                },
+                "explorer": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2511,
+                  "paused": true,
+                  "seekedTo": 1.2,
+                  "fullscreen": "verified"
+                }
+              },
+              {
+                "filename": "pattern.webm",
+                "mode": "simple",
+                "codec": "VP9",
+                "operationId": "67947d8b-3ff9-4fe9-841e-1923604a4d30",
+                "key": "pattern.webm",
+                "bytes": 115837,
+                "sha256": "0603eceda42ebf01309bf92ecb8d665f14aaf9cb7a4b7f24ea9d2bbb820e6375",
+                "history": {
+                  "tag": "video",
+                  "duration": 2.417,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.251,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "video",
+                  "duration": 2.417,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2519,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              },
+              {
+                "filename": "tone.mp3",
+                "mode": "simple",
+                "codec": "MP3",
+                "operationId": "9b680c45-9855-46db-bfeb-cc1896793b46",
+                "key": "tone.mp3",
+                "bytes": 29510,
+                "sha256": "e89aaf5a67cc34f021a0dc342de2beaaf38617138cfe0ae391733c197e3c94fa",
+                "history": {
+                  "tag": "audio",
+                  "duration": 2.4,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "advancedTo": 0.258498,
+                  "audioRms": 0.08404020850988067,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "audio",
+                  "duration": 2.4,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "advancedTo": 0.258632,
+                  "audioRms": 0.08404020850988067,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              },
+              {
+                "filename": "pattern.m4v",
+                "mode": "simple",
+                "codec": "H.264",
+                "operationId": "91326f8f-9d47-4ca5-9b38-781e6edeaaa3",
+                "key": "pattern.m4v",
+                "bytes": 126901,
+                "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+                "history": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2607,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2523,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              },
+              {
+                "filename": "tone.wav",
+                "mode": "simple",
+                "codec": "PCM S16LE",
+                "operationId": "47861a01-7020-4027-8fc1-dcc221bd9145",
+                "key": "tone.wav",
+                "bytes": 153678,
+                "sha256": "b2549074e9d2026f53a1c2025a40c20ebb3040d81879f95ea56c1acceeaf931b",
+                "history": {
+                  "tag": "audio",
+                  "duration": 2.4,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "advancedTo": 0.256,
+                  "audioRms": 0.08847190543452776,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "audio",
+                  "duration": 2.4,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "advancedTo": 0.262652,
+                  "audioRms": 0.08846313472690413,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              },
+              {
+                "filename": "tone.m4a",
+                "mode": "simple",
+                "codec": "AAC LC",
+                "operationId": "44395313-3071-49cb-bbd4-7b7baa8d3123",
+                "key": "tone.m4a",
+                "bytes": 28655,
+                "sha256": "c1b753b1fa0e6f6cf8b9aa759de31adda3f2b8a9ade08a6f8f967c5a5c84d654",
+                "history": {
+                  "tag": "audio",
+                  "duration": 2.4,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "advancedTo": 0.264,
+                  "audioRms": 0.0881861482737939,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "audio",
+                  "duration": 2.4,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "advancedTo": 0.262214,
+                  "audioRms": 0.0881861482737939,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              }
+            ],
+            "negative": [
+              {
+                "fault": "partial",
+                "code": "RANGE_RESPONSE_INVALID"
+              },
+              {
+                "fault": "denied",
+                "code": "HTTP_403"
+              },
+              {
+                "fault": "offline",
+                "code": "HTTP_503"
+              },
+              {
+                "fault": "browser-offline",
+                "code": "RESULT_LOOKUP_FAILED"
+              },
+              {
+                "fault": "replaced-saved-object",
+                "code": "RESULT_CHANGED"
+              },
+              {
+                "fault": "expired",
+                "code": "REAUTH_REQUIRED"
+              }
+            ],
+            "damageRejected": true,
+            "repeatedOpenClose": true,
+            "staleReadCancelled": true,
+            "imagePreview": true,
+            "ordinaryPreview": true,
+            "downloadReopened": true,
+            "streamFallback200": true,
+            "explorerContextPreview": true,
+            "disconnectedPlayerReleased": true,
+            "unsupportedTypeRejected": true,
+            "parallelSave": {
+              "key": "parallel.txt",
+              "bytes": 45,
+              "sha256": "5227ff6fe08a21ae13bd1072cdb2f1e1f13226188e1a6ae034f0a336ffb27d98"
+            }
+          },
+          {
+            "scenario": "playback-nested",
+            "status": "PASS",
+            "generation": 4,
+            "publications": 4,
+            "rangedReads": 16,
+            "reported": [
+              {
+                "filename": "pattern.mp4",
+                "mode": "nested",
+                "codec": "H.264",
+                "operationId": "f9f91fc0-eaf7-4b16-aec1-10d42efbed7c",
+                "key": "qa/leaf/pattern.mp4",
+                "bytes": 126901,
+                "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+                "history": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2696,
+                  "paused": true,
+                  "seekedTo": 1.2,
+                  "fullscreen": "verified"
+                },
+                "explorer": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2681,
+                  "paused": true,
+                  "seekedTo": 1.2,
+                  "fullscreen": "verified"
+                }
+              },
+              {
+                "filename": "pattern.webm",
+                "mode": "nested",
+                "codec": "VP9",
+                "operationId": "d501bece-6ed4-4216-9468-c6e088d9928a",
+                "key": "qa/leaf/pattern.webm",
+                "bytes": 115837,
+                "sha256": "0603eceda42ebf01309bf92ecb8d665f14aaf9cb7a4b7f24ea9d2bbb820e6375",
+                "history": {
+                  "tag": "video",
+                  "duration": 2.417,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2618,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "video",
+                  "duration": 2.417,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2626,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              },
+              {
+                "filename": "tone.mp3",
+                "mode": "nested",
+                "codec": "MP3",
+                "operationId": "e98ea63d-cd70-4d6a-944d-e255c252ccbb",
+                "key": "qa/leaf/tone.mp3",
+                "bytes": 29510,
+                "sha256": "e89aaf5a67cc34f021a0dc342de2beaaf38617138cfe0ae391733c197e3c94fa",
+                "history": {
+                  "tag": "audio",
+                  "duration": 2.4,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "advancedTo": 0.261224,
+                  "audioRms": 0.08404020850988067,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "audio",
+                  "duration": 2.4,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "advancedTo": 0.258365,
+                  "audioRms": 0.08404020850988067,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              },
+              {
+                "filename": "pattern.m4v",
+                "mode": "nested",
+                "codec": "H.264",
+                "operationId": "c8558dc1-075a-4c63-94ed-e1ba5d53a487",
+                "key": "qa/leaf/pattern.m4v",
+                "bytes": 126901,
+                "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+                "history": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2517,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2596,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              }
+            ]
+          },
+          {
+            "scenario": "playback-depth",
+            "status": "PASS",
+            "generation": 4,
+            "publications": 4,
+            "rangedReads": 16,
+            "reported": [
+              {
+                "filename": "pattern.mp4",
+                "mode": "depth",
+                "codec": "H.264",
+                "operationId": "66942412-26f3-496f-b2be-905cd6a206c3",
+                "key": "qa/leaf/pattern.mp4",
+                "bytes": 126901,
+                "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+                "history": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2626,
+                  "paused": true,
+                  "seekedTo": 1.2,
+                  "fullscreen": "verified"
+                },
+                "explorer": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2617,
+                  "paused": true,
+                  "seekedTo": 1.2,
+                  "fullscreen": "verified"
+                }
+              },
+              {
+                "filename": "pattern.webm",
+                "mode": "depth",
+                "codec": "VP9",
+                "operationId": "4b49f510-ddb5-42fc-9b72-1254424d0862",
+                "key": "qa/leaf/pattern.webm",
+                "bytes": 115837,
+                "sha256": "0603eceda42ebf01309bf92ecb8d665f14aaf9cb7a4b7f24ea9d2bbb820e6375",
+                "history": {
+                  "tag": "video",
+                  "duration": 2.417,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2651,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "video",
+                  "duration": 2.417,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2698,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              },
+              {
+                "filename": "tone.mp3",
+                "mode": "depth",
+                "codec": "MP3",
+                "operationId": "5aba4a85-33bb-4d09-8c62-0b7ff830f59f",
+                "key": "qa/leaf/tone.mp3",
+                "bytes": 29510,
+                "sha256": "e89aaf5a67cc34f021a0dc342de2beaaf38617138cfe0ae391733c197e3c94fa",
+                "history": {
+                  "tag": "audio",
+                  "duration": 2.4,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "advancedTo": 0.260747,
+                  "audioRms": 0.08404020850988067,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "audio",
+                  "duration": 2.4,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "advancedTo": 0.259561,
+                  "audioRms": 0.08404020850988067,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              },
+              {
+                "filename": "pattern.m4v",
+                "mode": "depth",
+                "codec": "H.264",
+                "operationId": "553793b3-bb5b-4970-88f5-0c1eaa65cb29",
+                "key": "qa/leaf/pattern.m4v",
+                "bytes": 126901,
+                "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+                "history": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2685,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2691,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              }
+            ]
+          }
+        ],
+        "evidenceClass": "REAL_APP_BACKGROUND_IDB_WORKERD_R2_DO; FIXTURE_CHROME_OAUTH_MANAGEMENT_SOURCE; NOT_LIVE_OR_INSTALLED"
+      }
+    ],
+    "errors": []
+  },
+  "candidate": {
+    "sourceRevision": "26b2c22b54bbfe1acb73b5bbc05d6d3f7619c57e",
+    "runtimeSourceDirty": false,
+    "evidenceClass": "REAL_CHROMIUM_PRODUCTION_APP_AND_BACKGROUND_REAL_IDB_FIXTURE_CHROME_OAUTH_NETWORK_NOT_INSTALLED_MV3_OR_WINDOWS",
+    "packageBuild": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "0.3.32.8",
+      "revision": "48c90530f0429c90a121c8ead101bceed52aa860",
+      "sourceDigest": "7d0f1485192fe571f52d7425226c7d8331c4ae2a706b9e3835bf3f44f48b091c",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "results": [
+      {
+        "gate": "saved-media-browser-playback",
+        "state": "PASS",
+        "operations": [
+          {
+            "scenario": "playback-simple",
+            "status": "PASS",
+            "generation": 3,
+            "publications": 11,
+            "rangedReads": 38,
+            "reported": [
+              {
+                "filename": "pattern.mp4",
+                "mode": "simple",
+                "codec": "H.264",
+                "operationId": "1db3ad26-fb84-4c9c-8cb0-0f9f3dca998e",
+                "key": "pattern.mp4",
+                "bytes": 126901,
+                "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+                "history": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2596,
+                  "paused": true,
+                  "seekedTo": 1.2,
+                  "fullscreen": "verified"
+                },
+                "explorer": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2684,
+                  "paused": true,
+                  "seekedTo": 1.2,
+                  "fullscreen": "verified"
+                }
+              },
+              {
+                "filename": "pattern.webm",
+                "mode": "simple",
+                "codec": "VP9",
+                "operationId": "596aee5e-1882-48d1-8480-c5e7c27bc718",
+                "key": "pattern.webm",
+                "bytes": 115837,
+                "sha256": "0603eceda42ebf01309bf92ecb8d665f14aaf9cb7a4b7f24ea9d2bbb820e6375",
+                "history": {
+                  "tag": "video",
+                  "duration": 2.417,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2653,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "video",
+                  "duration": 2.417,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2619,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              },
+              {
+                "filename": "tone.mp3",
+                "mode": "simple",
+                "codec": "MP3",
+                "operationId": "66770b3b-eccb-4c32-974a-e102b3c9b001",
+                "key": "tone.mp3",
+                "bytes": 29510,
+                "sha256": "e89aaf5a67cc34f021a0dc342de2beaaf38617138cfe0ae391733c197e3c94fa",
+                "history": {
+                  "tag": "audio",
+                  "duration": 2.4,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "advancedTo": 0.260286,
+                  "audioRms": 0.08404020850988067,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "audio",
+                  "duration": 2.4,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "advancedTo": 0.260667,
+                  "audioRms": 0.08404020850988067,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              },
+              {
+                "filename": "pattern.m4v",
+                "mode": "simple",
+                "codec": "H.264",
+                "operationId": "8aa841a4-02a8-44a4-aba4-89b1b8b3c73e",
+                "key": "pattern.m4v",
+                "bytes": 126901,
+                "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+                "history": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2686,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2687,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              },
+              {
+                "filename": "tone.wav",
+                "mode": "simple",
+                "codec": "PCM S16LE",
+                "operationId": "8803291a-f524-4b29-830d-259017ac415e",
+                "key": "tone.wav",
+                "bytes": 153678,
+                "sha256": "b2549074e9d2026f53a1c2025a40c20ebb3040d81879f95ea56c1acceeaf931b",
+                "history": {
+                  "tag": "audio",
+                  "duration": 2.4,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "advancedTo": 0.262179,
+                  "audioRms": 0.08846313472690413,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "audio",
+                  "duration": 2.4,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "advancedTo": 0.262154,
+                  "audioRms": 0.08846313472690413,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              },
+              {
+                "filename": "tone.m4a",
+                "mode": "simple",
+                "codec": "AAC LC",
+                "operationId": "ea43a89c-4f8a-4b07-96c9-e7fccc69201a",
+                "key": "tone.m4a",
+                "bytes": 28655,
+                "sha256": "c1b753b1fa0e6f6cf8b9aa759de31adda3f2b8a9ade08a6f8f967c5a5c84d654",
+                "history": {
+                  "tag": "audio",
+                  "duration": 2.4,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "advancedTo": 0.263997,
+                  "audioRms": 0.0881861482737939,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "audio",
+                  "duration": 2.4,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "advancedTo": 0.261523,
+                  "audioRms": 0.0881861482737939,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              }
+            ],
+            "negative": [
+              {
+                "fault": "partial",
+                "code": "RANGE_RESPONSE_INVALID"
+              },
+              {
+                "fault": "denied",
+                "code": "HTTP_403"
+              },
+              {
+                "fault": "offline",
+                "code": "HTTP_503"
+              },
+              {
+                "fault": "browser-offline",
+                "code": "RESULT_LOOKUP_FAILED"
+              },
+              {
+                "fault": "replaced-saved-object",
+                "code": "RESULT_CHANGED"
+              },
+              {
+                "fault": "expired",
+                "code": "REAUTH_REQUIRED"
+              }
+            ],
+            "damageRejected": true,
+            "repeatedOpenClose": true,
+            "staleReadCancelled": true,
+            "imagePreview": true,
+            "ordinaryPreview": true,
+            "downloadReopened": true,
+            "streamFallback200": true,
+            "explorerContextPreview": true,
+            "disconnectedPlayerReleased": true,
+            "unsupportedTypeRejected": true,
+            "parallelSave": {
+              "key": "parallel.txt",
+              "bytes": 45,
+              "sha256": "5227ff6fe08a21ae13bd1072cdb2f1e1f13226188e1a6ae034f0a336ffb27d98"
+            }
+          },
+          {
+            "scenario": "playback-nested",
+            "status": "PASS",
+            "generation": 4,
+            "publications": 4,
+            "rangedReads": 16,
+            "reported": [
+              {
+                "filename": "pattern.mp4",
+                "mode": "nested",
+                "codec": "H.264",
+                "operationId": "98a5c21b-b554-493d-8176-0663cf07e904",
+                "key": "qa/leaf/pattern.mp4",
+                "bytes": 126901,
+                "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+                "history": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2549,
+                  "paused": true,
+                  "seekedTo": 1.2,
+                  "fullscreen": "verified"
+                },
+                "explorer": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2592,
+                  "paused": true,
+                  "seekedTo": 1.2,
+                  "fullscreen": "verified"
+                }
+              },
+              {
+                "filename": "pattern.webm",
+                "mode": "nested",
+                "codec": "VP9",
+                "operationId": "e54bf658-d6d5-4b55-b177-e43385fc0d58",
+                "key": "qa/leaf/pattern.webm",
+                "bytes": 115837,
+                "sha256": "0603eceda42ebf01309bf92ecb8d665f14aaf9cb7a4b7f24ea9d2bbb820e6375",
+                "history": {
+                  "tag": "video",
+                  "duration": 2.417,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2601,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "video",
+                  "duration": 2.417,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2634,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              },
+              {
+                "filename": "tone.mp3",
+                "mode": "nested",
+                "codec": "MP3",
+                "operationId": "10594eaf-83ac-443c-b148-c7921fb3ad6a",
+                "key": "qa/leaf/tone.mp3",
+                "bytes": 29510,
+                "sha256": "e89aaf5a67cc34f021a0dc342de2beaaf38617138cfe0ae391733c197e3c94fa",
+                "history": {
+                  "tag": "audio",
+                  "duration": 2.4,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "advancedTo": 0.259647,
+                  "audioRms": 0.08404020850988067,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "audio",
+                  "duration": 2.4,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "advancedTo": 0.252517,
+                  "audioRms": 0.08404802487810634,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              },
+              {
+                "filename": "pattern.m4v",
+                "mode": "nested",
+                "codec": "H.264",
+                "operationId": "ba792a14-3e67-4d18-9285-7ab17250e955",
+                "key": "qa/leaf/pattern.m4v",
+                "bytes": 126901,
+                "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+                "history": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2523,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2541,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              }
+            ]
+          },
+          {
+            "scenario": "playback-depth",
+            "status": "PASS",
+            "generation": 4,
+            "publications": 4,
+            "rangedReads": 16,
+            "reported": [
+              {
+                "filename": "pattern.mp4",
+                "mode": "depth",
+                "codec": "H.264",
+                "operationId": "6ebfcca2-798d-4d05-8393-0100b0a0d106",
+                "key": "qa/leaf/pattern.mp4",
+                "bytes": 126901,
+                "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+                "history": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2509,
+                  "paused": true,
+                  "seekedTo": 1.2,
+                  "fullscreen": "verified"
+                },
+                "explorer": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2503,
+                  "paused": true,
+                  "seekedTo": 1.2,
+                  "fullscreen": "verified"
+                }
+              },
+              {
+                "filename": "pattern.webm",
+                "mode": "depth",
+                "codec": "VP9",
+                "operationId": "627807f7-e585-473e-b42a-273cea6b3512",
+                "key": "qa/leaf/pattern.webm",
+                "bytes": 115837,
+                "sha256": "0603eceda42ebf01309bf92ecb8d665f14aaf9cb7a4b7f24ea9d2bbb820e6375",
+                "history": {
+                  "tag": "video",
+                  "duration": 2.417,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2525,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "video",
+                  "duration": 2.417,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2615,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              },
+              {
+                "filename": "tone.mp3",
+                "mode": "depth",
+                "codec": "MP3",
+                "operationId": "edf9e1cf-eb2e-4fb8-a03c-109ca10562d9",
+                "key": "qa/leaf/tone.mp3",
+                "bytes": 29510,
+                "sha256": "e89aaf5a67cc34f021a0dc342de2beaaf38617138cfe0ae391733c197e3c94fa",
+                "history": {
+                  "tag": "audio",
+                  "duration": 2.4,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "advancedTo": 0.252517,
+                  "audioRms": 0.08404802487810634,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "audio",
+                  "duration": 2.4,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "advancedTo": 0.259176,
+                  "audioRms": 0.08404020850988067,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              },
+              {
+                "filename": "pattern.m4v",
+                "mode": "depth",
+                "codec": "H.264",
+                "operationId": "59b0440f-6f63-4b69-ab5e-d102aeeb4636",
+                "key": "qa/leaf/pattern.m4v",
+                "bytes": 126901,
+                "sha256": "0805c082b9956a5efae3875dc4189686a1ac6c0d0039ae818936dc5a1e2aea0c",
+                "history": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2683,
+                  "paused": true,
+                  "seekedTo": 1.2
+                },
+                "explorer": {
+                  "tag": "video",
+                  "duration": 2.416667,
+                  "pausedBeforePlay": true,
+                  "initialTime": 0,
+                  "controls": true,
+                  "autoplay": false,
+                  "blobURL": true,
+                  "frame": {
+                    "frames": 2,
+                    "width": 320,
+                    "height": 240
+                  },
+                  "advancedTo": 0.2511,
+                  "paused": true,
+                  "seekedTo": 1.2
+                }
+              }
+            ]
+          }
+        ],
+        "evidenceClass": "REAL_APP_BACKGROUND_IDB_WORKERD_R2_DO; FIXTURE_CHROME_OAUTH_MANAGEMENT_SOURCE; NOT_LIVE_OR_INSTALLED"
+      }
+    ],
+    "errors": []
+  }
+}

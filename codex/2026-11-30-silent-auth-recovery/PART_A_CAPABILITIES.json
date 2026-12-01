@@ -271,14 +271,15 @@
       "owner": "src/queue/receipts.mjs:currentReceipt / extension/history-v2-cards.mjs:createHistoryCards",
       "status": {
         "fixture": "PASS",
-        "packaged": "FAIL",
+        "packaged": "PASS",
         "windows": "NOT_TESTED",
         "live": "NOT_TESTED"
       },
       "evidence": [
-        "evidence/a-core-media-transport.json"
+        "evidence/a-core-media-transport.json",
+        "evidence/media-playback-regression.json"
       ],
-      "remaining": "A-functional expanded browser playback runner stopped during initialization. See regression triage."
+      "remaining": "Fourteen packed playback examples passed after correcting the fixture version check. Windows/native playback is open."
     },
     {
       "id": "part-b-integration",
@@ -303,8 +304,23 @@
       },
       "evidence": [
         "CONTEXTUAL_CAPTURE.md",
-        "evidence/customized-chrome-command.json"
+        "evidence/customized-chrome-command.json",
+        "evidence/managed-command-lifecycle.json"
       ]
+    },
+    {
+      "id": "configurable-local-screenshot-with-redown-history",
+      "owner": "src/chrome/visible-tab-screenshot.mjs:openVisibleTabSource",
+      "status": {
+        "fixture": "NOT_TESTED",
+        "packaged": "NOT_TESTED",
+        "windows": "NOT_TESTED",
+        "live": "NOT_TESTED"
+      },
+      "evidence": [
+        "evidence/managed-command-lifecycle.json"
+      ],
+      "remaining": "A browser test verified signed-out local PNG download and Chrome completion. A user-configurable local action and ReDown History recording remain to be implemented."
     }
   ]
 }

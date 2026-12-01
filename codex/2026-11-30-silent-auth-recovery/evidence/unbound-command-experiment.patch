@@ -1,0 +1,17 @@
+diff --git a/extension/manifest.json b/extension/manifest.json
+index 1885e7c..4cdd838 100644
+--- a/extension/manifest.json
++++ b/extension/manifest.json
+@@ -54,0 +55 @@
++    "screenshot.capture.custom-1": { "description": "Capture a screenshot (custom shortcut slot)" },
+diff --git a/src/screenshot/rules.mjs b/src/screenshot/rules.mjs
+index 4f2bff9..044f04f 100644
+--- a/src/screenshot/rules.mjs
++++ b/src/screenshot/rules.mjs
+@@ -7 +7 @@ export const screenshotSignal='screenshot.capture';
+-export const screenshotCommands=Object.freeze(['screenshot.capture.alt-q','screenshot.capture.ctrl-shift-y']);
++export const screenshotCommands=Object.freeze(['screenshot.capture.alt-q','screenshot.capture.ctrl-shift-y','screenshot.capture.custom-1']);
+@@ -144 +144,2 @@ export function capturePlan({ids,config,context,oneOff,startedAt,resolveBasic}){
+-  if(!rule.active||rule.chord||rule.shortcut&&rule.shortcut!==ids.commandId||!matchesWebsite(rule.websites,url))continue;
++  if(!rule.active||rule.chord||rule.shortcut&&rule.shortcut!==ids.commandId||
++    !oneOff&&!rule.shortcut&&ids.commandId==='screenshot.capture.custom-1'||!matchesWebsite(rule.websites,url))continue;
