@@ -64,3 +64,42 @@ Run full applicable tests and matched installed-browser regression controls agai
 Push final implementation, test sources, evidence, and exact replay steps to alpha-base-.7+3-longshot. Provide exact final runtime SHA, version/build identity, buildable package and SHA-256, changed-file audit, actual GUI evidence for each milestone, supported LongShot limits and remaining owner gates, exact base-v2 fallback, one Windows CMD command chained with && and exact Load unpacked path. Keep version metadata unless separately authorized or required by existing build convention. Do not deliver a report-only tip or incomplete implementation as the final candidate.
 
 FUNCTIONALITY FIRST. All screenshot previews verified → real scroll-and-stitch verified → compact History thumbnail and scrollable expanded LongShot verified.
+
+
+## Final owner acceptance checklist
+
+**Permanent architectural goal:** LongShot is an isolated image-producing module, not an expansion of ReDown's core architecture. Its contract is to produce an original, validated PNG (or a truthful cancellation/error) for the existing save pipeline. Keep capture-specific page scripting, scrolling, pacing, stitching and cleanup behind that boundary. Integration should be thin and use existing routing, authorization, upload, verification, retries, History and previews. Do not introduce another core, global lifecycle, competing queue, History store, upload engine or permanent background activity. Historical LongShot PNGs must remain readable by the shared image viewer independently of the capture module. Prove removability using a test-only disabled/unavailable capture module or equivalent minimal exclusion build, not a new customer-facing feature flag or destructive deletion: normal startup, ordinary screenshot shortcuts, all-provider screenshot preview, right-click saving and existing History/Explorer continue functioning; no stale listeners or scroll state. Explain the minimal integration points and how capture could be replaced later. Prefer simple finite-page support with honest bounded failures over a generalized framework.
+
+Record every item below as PASS, FAIL, or NOT_TESTED with the exact runtime SHA and evidence; do not treat an unchecked item as a success. This checklist summarizes, not replaces, the detailed milestone gates above.
+
+### 1. Ordinary screenshots — complete before LongShot
+- [ ] Cloudflare screenshots retain their working History and Immersive View experience.
+- [ ] Google Drive, OneDrive and Dropbox ordinary screenshots show real, clickable image previews, matching Cloudflare's experience.
+- [ ] Existing and newly saved verified screenshot records work, including after restart and capture-cache expiry, through exact authorized saved-object retrieval.
+- [ ] Correct provider, account, destination, filename, classification, verification status and supported existing card actions remain intact.
+- [ ] Missing/replaced objects, read-scope rejection, disconnected/wrong account, cancel and decode/size failures are handled truthfully without damaging saves or History.
+- [ ] Actual packaged browser GUI evidence for all four providers; available mandatory gate passes; implementation and tests committed and pushed.
+
+### 2. LongShot capture — complete before preview expansion
+- [ ] One explicit LongShot action, with no change to existing ordinary screenshot shortcuts or right-click behavior.
+- [ ] Automatically measure, scroll, capture, repeat, stitch to one validated PNG, restore original scroll state, and hand the original bytes to the existing save engine.
+- [ ] Correct top/middle/bottom, partial final viewport, overlap, zoom/DPR, sticky/fixed elements and supported bounded dynamic pages, proven with actual decoded image evidence.
+- [ ] Bounded time/memory/size, safe cancellation and failure cleanup; no silent truncation or false successful publication.
+- [ ] Fresh narrow MV3 module independently qualified before integration; legacy GoFullPage reference study only, no wholesale transplant or legacy dependencies.
+- [ ] No debugger permission, broad unnecessary permissions, or competing architecture; authorized saves and receipts for all four providers through existing routes, including Basic-only and mixed-failure isolation.
+- [ ] Actual packaged browser evidence, exact original byte checks, available mandatory gate passes; implementation and tests committed and pushed.
+
+### 3. LongShot preview
+- [ ] Compact, recognizable, clickable History thumbnail with LongShot identity; no giant cards or squashed full-height images.
+- [ ] Existing expanded viewer opens original image, fits width, preserves aspect ratio, scrolls top to bottom and supports existing sensible zoom controls.
+- [ ] Original full-resolution PNG preserved; supported Download returns original, not thumbnail; closing preserves History feed position/focus.
+- [ ] Authorized retrieval and preview across all four providers after restart/cache expiry; bounded lazy thumbnail/read/decode resource use and truthful failure handling.
+- [ ] Actual GUI evidence showing compact card and expanded top/bottom markers; available mandatory gate passes; implementation and tests committed and pushed.
+
+### 4. Architecture, regression and handoff
+- [ ] Test-only capture-module exclusion/unavailability proves LongShot is not required for the rest of ReDown; saved LongShot images remain readable.
+- [ ] Changed-file and permission audit confirms minimal integration, no legacy dependency, no second upload/History/queue system and no unrelated redesign.
+- [ ] Base V2 regression controls pass: all ordinary screenshot routes/shortcuts, Simple/Narrow/Depth, provider/rule/card switching, cold/warm readiness, existing images/media, History/Queue and diagnostics independence.
+- [ ] No PDF work, chord+click or unrelated scope added; base-v2 tag unchanged.
+- [ ] Push meaningful recoverable checkpoints throughout unattended execution; if interrupted, push safe partial progress with last qualified SHA and continuation notes, not a false final success.
+- [ ] One consolidated final runtime SHA, package identity/hash, evidence, replay steps, exact one-line Windows CMD install and Load unpacked path; distinguish actual installed-browser results from unavailable physical Windows/live owner gates.
