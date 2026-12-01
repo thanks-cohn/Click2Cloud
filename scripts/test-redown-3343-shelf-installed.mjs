@@ -55,6 +55,15 @@ const resized=(shelf,width)=>shelf.evaluate(width=>{
 
 try{
  let shelf=await start(packaged,'fresh');
+ await wait(async()=> (await tabs(shelf)).main.length>0,'laid-out Shelf navigation').catch(async error=>{
+  const size=await shelf.evaluate(()=>{
+   const nav=document.querySelector('header nav');
+   return {innerWidth,outerWidth,hidden:document.hidden,nav:nav.getBoundingClientRect().toJSON(),
+    header:nav.parentElement.getBoundingClientRect().toJSON(),headerDisplay:getComputedStyle(nav.parentElement).display,
+    outer:document.body.getBoundingClientRect().toJSON()};
+  });
+  throw Error(error.message+' '+JSON.stringify(size));
+ });
  const fresh=await tabs(shelf);
  assert.deepEqual(fresh,{main:defaultTabs,more:['Settings'],unique:6,rows:true,fits:true});
  for(const view of ['explorer','remotes','queue','screenshot','history','settings']){
@@ -72,7 +81,11 @@ try{
  for(const [context,mode] of [['gallery','harmonic'],['history','math'],['history','plain']]){
   await setMode(context,mode);
   await wait(async()=> (await settings(context)).mode===mode,'persisted '+context+' '+mode);
-  await wait(()=>shelf.evaluate(()=>[...document.querySelectorAll('[id$="visual-result"]')].some(el=>el.textContent.includes('saved locally'))),'Settings redraw');
+  await wait(()=>shelf.evaluate(context=>{
+   const prefix=context==='gallery'?'#loading-visual':'#history-loading-visual';
+   return !document.querySelector(prefix+'-mode').disabled&&
+    document.querySelector(prefix+'-result').textContent.includes('saved locally');
+  },context),'Settings settled');
  }
  const png=await shelf.evaluate(async()=>{
   const canvas=document.createElement('canvas');canvas.width=7;canvas.height=3;

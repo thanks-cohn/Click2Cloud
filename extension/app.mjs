@@ -1831,6 +1831,8 @@ async function organize(managerDraft,back=closeDialog){
   });
 }
 async function suggestion(){if(!$('#suggestion')||!suggestionDue)return;try{const s=await api('getOrganizationSuggestion');if(!s.eligible){$('#suggestion').replaceChildren();$('#suggestion').className='';return;}$('#suggestion').innerHTML='<span>Many direct entries. Organize your right-click menu?</span><button id="suggest-organize">Organize</button><button id="dismiss-suggestion" aria-label="Dismiss organization suggestion">×</button>';$('#suggestion').className='suggestion';listen('#suggest-organize','click',organize);listen('#dismiss-suggestion','click',async()=>{await change({type:'dismissOrganizationSuggestion',signature:s.signature});$('#suggestion').replaceChildren();$('#suggestion').className='';});}catch{}}
+const localVisualDescription=visual=>visual.warning?'Custom media is unavailable. Choose a replacement or remove it.':
+ visual.media?.name??'No custom media selected';
 function loadingVisualControls(label,prefix,visual){
  return `<fieldset><legend>${label}</legend>
   <label for="${prefix}-mode">Loading visual</label>
@@ -1839,25 +1841,36 @@ function loadingVisualControls(label,prefix,visual){
    <option value="media">My local media</option><option value="plain">Plain placeholder</option>
   </select>
   <label>Choose local loading media <input id="${prefix}-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4"></label>
-  <p class="muted">${esc(visual.warning?'Custom media is unavailable. Choose a replacement or remove it.':visual.media?.name??'No custom media selected')}</p>
+  <p id="${prefix}-description" class="muted">${esc(localVisualDescription(visual))}</p>
   <button id="${prefix}-remove" ${!visual.media&&!visual.warning?'disabled':''}>Remove local media</button>
   <p id="${prefix}-result" role="status"></p>
  </fieldset>`;
 }
 function bindLoadingVisualControls(context,prefix,visual){
- const control=$('#'+prefix+'-mode');
- control.value=visual.mode;
- const report=text=>{const output=$('#'+prefix+'-result');if(output)output.textContent=text;};
- const save=async params=>{
-  await api('setGalleryLoadingVisual',{context,expectedRevision:visual.revision,...params});
-  if(context==='gallery')cachedGalleryVisual=null;
-  else cachedHistoryVisual=null;
-  await renderSettings();
-  report('Loading visual saved locally.');
+ const control=$('#'+prefix+'-mode'),fileControl=$('#'+prefix+'-file'),remove=$('#'+prefix+'-remove');
+ const description=$('#'+prefix+'-description'),output=$('#'+prefix+'-result');
+ const report=text=>{output.textContent=text;};
+ const paint=()=>{
+  control.value=visual.mode;
+  description.textContent=localVisualDescription(visual);
+  remove.disabled=!visual.media&&!visual.warning;
  };
+ const save=async params=>{
+  control.disabled=fileControl.disabled=remove.disabled=true;
+  try{
+   visual=await api('setGalleryLoadingVisual',{context,expectedRevision:visual.revision,...params});
+   if(context==='gallery')cachedGalleryVisual=null;
+   else cachedHistoryVisual=null;
+   report('Loading visual saved locally.');
+  }finally{
+   control.disabled=fileControl.disabled=false;
+   paint();
+  }
+ };
+ paint();
  listen('#'+prefix+'-mode','change',async e=>{
   try{await save({mode:e.target.value});}
-  catch(error){e.target.value=visual.mode;report(error.code??error.message);}
+  catch(error){report(error.code??error.message);}
  });
  listen('#'+prefix+'-remove','click',()=>save({
   mode:visual.mode==='media'?(context==='gallery'?'math':'harmonic'):visual.mode,removeMedia:true
@@ -1874,6 +1887,7 @@ function bindLoadingVisualControls(context,prefix,visual){
    loadingMedia(media);
    await save({mode:'media',media});
   }catch(error){report(error.code??error.message);}
+  finally{fileControl.value='';}
  });
 }
 async function renderSettings(){

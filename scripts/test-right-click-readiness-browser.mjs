@@ -23,6 +23,7 @@ const nativeInput=process.env.REDOWN_NATIVE_INPUT==='1';
 const checkSetupNotice=process.env.REDOWN_SETUP_NOTICE_CHECK==='1';
 const preparationTrigger=process.env.REDOWN_PREPARATION_TRIGGER;
 const preparationFault=process.env.REDOWN_PREPARATION_FAULT;
+const receiptObservation=process.env.REDOWN_RECEIPT_OBSERVATION;
 if(preparationTrigger)assert(['login','close','x','skip','start','restart'].includes(preparationTrigger));
 const repeatNative=nativeInput&&process.env.REDOWN_REPEAT_NATIVE==='1';
 const cancelNative=nativeInput&&process.env.REDOWN_CANCEL_NATIVE==='1';
@@ -99,6 +100,14 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
    if(repeatNative&&publication){
     const {state,code}=JSON.parse(body);
     Object.assign(publication,{state,code});
+   }
+   if(receiptObservation&&publication&&!run.saveReplyLost){
+    run.saveReplyLost=true;
+    return send('Fixture lost the original save response',503,'text/plain');
+   }
+   if(receiptObservation&&address.pathname==='/operation'&&run.saveReplyLost){
+    run.operationReads=(run.operationReads??0)+1;
+    if(!run.allowReceiptRead)return send('Fixture held remote receipt confirmation',503,'text/plain');
    }
    if(lostProbe&&address.pathname==='/probe'&&!run.probeReplyLost){
     run.probeReplyLost=true;
@@ -217,8 +226,11 @@ async function pressNative(page,labels,mode){
    execFileSync('import',['-window','root',path]);
    const tsv=execFileSync('tesseract',[path,'stdout','--psm','11','tsv'],{encoding:'utf8',stdio:['ignore','pipe','ignore']});
    words=tsv.trim().split('\n').slice(1).map(line=>line.split('\t')).filter(row=>row[11]?.trim());
-   return words.find(row=>Number(row[7])>offset.top&&Number(row[6])>priorLeft+20&&
-    row[11].replace(/[^a-z0-9]/gi,'').toLowerCase()===normalized);
+   return words.find(row=>{
+    const left=Number(row[6]);
+    const nearMenu=index===0?left>=x&&left<x+250:left>priorLeft+20&&left<priorLeft+430;
+    return nearMenu&&Number(row[7])>offset.top&&row[11].replace(/[^a-z0-9]/gi,'').toLowerCase()===normalized;
+   });
   },'native menu label '+label);
   labelsSeen.push(label);
   const [left,top,width,height]=item.slice(6,10).map(Number);
@@ -568,6 +580,32 @@ try{
     const committed=await registration;
     assert.equal(committed.data?.native?.state,'completed',JSON.stringify({code:committed.code,native:committed.data?.native}));
    }
+   let observedReceipt;
+   if(receiptObservation){
+    const [deployed]=await waitFor(()=>run.workers.size&&[...run.workers.values()],'fixture deployment');
+    const bucket=await deployed.mf.getR2Bucket('STORAGE');
+    const savedObject=await waitFor(()=>bucket.get(prefix+run.filename),'independent publication before receipt inspection');
+    assert.equal(sha(await savedObject.arrayBuffer()),sha(run.content));
+    const prior=await waitFor(()=>sw.evaluate(async id=>{
+     const row=await click2cloud.current.readRemoteResult(id);
+     return row?.state==='uncertain'?{state:row.state,code:row.code,remotePending:row.remotePending===true}:null;
+    },originalOperationId),'uncertain local receipt before inspection');
+    const priorOperationReads=run.operationReads??0;
+    let queue;
+    if(receiptObservation==='manual'){
+     queue=await context.newPage();
+     await queue.goto('chrome-extension://ajppphdiamdobknpamcheohmdbdbeoal/extension/app.html');
+     await queue.locator('header [data-view=queue]').click();
+     const check=queue.getByRole('button',{name:'Check receipt',exact:true});
+     await check.waitFor();
+     run.allowReceiptRead=true;
+     await check.click();
+     await queue.getByText('Saved file verified.',{exact:true}).waitFor();
+     await queue.close();
+    }else run.allowReceiptRead=true;
+    observedReceipt={mode:receiptObservation,originalReplyLost:run.saveReplyLost,
+     publicationBeforeInspection:true,prior,priorOperationReads};
+   }
    const observed=await waitFor(()=>sw.evaluate(async(id)=>{
     if(id){
      const result=await click2cloud.current.readRemoteResult(id);
@@ -575,7 +613,7 @@ try{
     }
     const result=(await chrome.storage.local.get('lastSave')).lastSave;
     return result?.completion==='verified'?result:null;
-   },originalOperationId),'verified menu outcome',restart?650:140);
+   },originalOperationId),'verified menu outcome',restart||receiptObservation?650:140);
    if(virgin){
     if(BUILD_INFO.extensionVersion==='3.34.1')assert.deepEqual(run.domainCalls,[]);
     assert.equal(run.oauthCallbacks,1);
@@ -761,6 +799,8 @@ try{
    receipt.scenarios.push({mode,status:'PASS',browser:context.browser().version(),visibleMenu,menuGeneration:route.generation,
     actualAppliedGeneration:configuration.generation.applied,...run.verifiedProof,
     verifiedObjects:1,deployments:1,publicationRequests:1,shelfOpened:!!preparationTrigger,
+    ...(observedReceipt?{receiptObservation:{...observedReceipt,afterState:observed.state,
+      finalOperationReads:run.operationReads??0}}:{}),
     ...(preparationTrigger?{preparationTrigger,preparationFault:preparationFault??null,
       preparationTimeline:run.preparationTimeline,welcomeOpenAtSave:!!run.welcomeOpenAtSave}:{} ),...(repeated?{repeated}:{}),...(cancelledLogin?{cancelledLogin}:{}),...(upgrade?{upgrade}:{}),...(recoveredPublic?{recoveredPublic}:{}),...(setupNotice?{setupNotice}:{}),
     ...(virgin?{shelfDestroyedWithWelcomeUntouched:!preparationTrigger||preparationTrigger==='close',backgroundRestarted:restart,oauthCallbacks:run.oauthCallbacks,
