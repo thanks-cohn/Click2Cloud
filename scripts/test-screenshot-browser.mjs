@@ -149,6 +149,12 @@ try{
  const grants=['workers-r2.read','workers-r2-bucket-item.read','workers-r2-bucket-item.write'];
  await service.evaluate(async ({target,grants,session})=>{
   await click2cloud.ready;
+  // This screenshot-only fixture provides R2 credentials and the established
+  // account default, but deliberately leaves Worker provisioning unavailable.
+  const state=await click2cloud.current.read();
+  state.product.cloudflare.defaultAccounts=[target.accountId];
+  await click2cloud.current.commitProduct({...state,expectedRevision:state.product.revision,
+   idempotencyKey:'isolated-screenshot-default',fingerprint:target.accountId});
   await chrome.storage.local.set({
    click2cloudOAuth:{sessionId:session,accessToken:'disposable-local-token',expiresAt:Date.now()+3600000,scopes:grants,
     scopeEvidence:'provider-returned',accounts:[{id:target.accountId,name:'Screenshot test account'}]}
@@ -259,8 +265,13 @@ try{
  }
  checks.push('Current History GO TO selected each verified R2 file in its exact destination.');
  const failed=app.locator('[data-record-id="screenshot:'+partial.plan.outputs[2].outputId+'"]');
+ const requestsBeforeCheck=requests.length;
  await failed.getByRole('button',{name:'Check receipt',exact:true}).click();
- await failed.getByRole('status').filter({hasText:'remain unconfirmed'}).waitFor();
+ await wait(()=>requests.slice(requestsBeforeCheck).some(request=>request.method==='GET'&&
+  request.path.endsWith('/objects/'+partial.plan.outputs[2].key)),'read-only lookup of the unconfirmed exact key');
+ const checked=await wait(async()=>(await receipts()).find(job=>job.plan.operationId===partial.plan.operationId&&
+  job.state==='partial'&&job.finishedAt),'durable partial receipt after check');
+ assert.deepEqual(checked.outputs.slice(0,2),partial.outputs.slice(0,2));
  assert.equal(uploads.length,4,'Receipt check is read-only');
  await app.getByRole('button',{name:'Queue',exact:true}).click();
  await app.getByRole('button',{name:'Retry',exact:true}).click();

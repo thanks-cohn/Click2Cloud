@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createCloudflareOnboarding} from '../src/cloudflare/onboarding.mjs';
 import {productState} from '../src/api/config.mjs';
-import {cf_default} from '../src/cloudflare/default.mjs';
+import {cf_default,redownRoot} from '../src/cloudflare/default.mjs';
 import {createEngineApi,toolRegistry} from '../src/api/service.mjs';
 import {createPermissions} from '../src/api/permissions.mjs';
 const t={provider:'cloudflare',connectionId:'cloudflare:a',accountId:'a',bucketName:'photos',prefix:'selected/'};
@@ -179,4 +179,27 @@ test('an approved provider-default recheck reproves recreated redown and preserv
  assert.equal(f.calls.filter(x=>x?.probe).length,2);
  assert.deepEqual(f.state.configs,prior);
  assert.equal(f.state.product.defaultTarget,null);
+});
+
+
+test('legacy removal recovery requires an intact routing-only journal transition',async()=>{
+ for(const caseName of ['routing-clear','delete-route','missing-history']){
+  const f=fixture({initialized:true});
+  const root=redownRoot('a'),before=productState({...f.state.product,revision:4,defaultTarget:t});
+  const after=productState({...before,revision:5,defaultTarget:null,
+   cloudflare:{...before.cloudflare,removed:['a']}});
+  f.state.product=after;
+  const initial={kind:'product',current:before};
+  const change={kind:'product',previous:before,current:after};
+  const deletion={kind:'config',previous:{destinations:[{target:root}]},current:{destinations:[]}};
+  f.current.journal=async()=>({rows:caseName==='missing-history'?[change]:
+   [initial,...(caseName==='delete-route'?[deletion]:[]),change],next:null});
+  await f.current.writeSetupOperation('approval:a',{accountId:'a',approved:true,privateRedown:true});
+  assert.equal((await f.c.initialize()).state,'completed');
+  assert.equal(f.state.product.defaultTarget,null);
+  assert.deepEqual(cf_default(f.state.product,'a'),root);
+  const recovers=caseName==='routing-clear';
+  assert.equal(f.state.product.cloudflare.removed.includes('a'),!recovers,caseName);
+  assert.equal(f.state.configs.simple.destinations.some(row=>row.target.bucketName==='redown'),recovers,caseName);
+ }
 });

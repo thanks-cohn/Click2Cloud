@@ -1,0 +1,667 @@
+{
+  "freshEmpty": {
+    "status": "PASS",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.1",
+      "revision": "f8e0e6cbdabd4962eaa53645662dd7844fe34df9",
+      "sourceDigest": "13204ecce7bac251dc665214e018174ee17b5dcc9ecda4e6abbd73cc19286c7c",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+    "remoteCloudflareWrites": 0,
+    "scenarios": [
+      {
+        "mode": "virgin",
+        "status": "PASS",
+        "browser": "143.0.7499.4",
+        "visibleMenu": [
+          "REDOWN",
+          "REDOWN"
+        ],
+        "menuGeneration": 2,
+        "actualAppliedGeneration": 3,
+        "operationId": "fe7e5b8e-c45b-4c13-83e5-bb3f93d171be",
+        "key": "first-virgin.png",
+        "bytes": 70,
+        "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+        "verifiedObjects": 1,
+        "deployments": 1,
+        "publicationRequests": 1,
+        "shelfOpened": false,
+        "shelfDestroyedWithWelcomeUntouched": true,
+        "backgroundRestarted": false,
+        "oauthCallbacks": 1,
+        "loginOrder": [
+          "cloudflare"
+        ],
+        "userScreenshotAssignmentRetained": false,
+        "bucketCreates": 1,
+        "domainCalls": [],
+        "inventoryCase": "empty",
+        "sourceKind": "image",
+        "loginToMenuMs": 76,
+        "gestureToAdmissionMs": 5277,
+        "admissionThroughVerificationMs": 4320,
+        "lostProbeReply": false,
+        "probeWrites": 1
+      }
+    ]
+  },
+  "googleFirstPrivate": {
+    "status": "PASS",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.1",
+      "revision": "f8e0e6cbdabd4962eaa53645662dd7844fe34df9",
+      "sourceDigest": "13204ecce7bac251dc665214e018174ee17b5dcc9ecda4e6abbd73cc19286c7c",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+    "remoteCloudflareWrites": 0,
+    "scenarios": [
+      {
+        "mode": "virgin",
+        "status": "PASS",
+        "browser": "143.0.7499.4",
+        "visibleMenu": [
+          "REDOWN",
+          "REDOWN"
+        ],
+        "menuGeneration": 2,
+        "actualAppliedGeneration": 3,
+        "operationId": "33f0c261-d0a4-482c-b707-a980ded87a4e",
+        "key": "first-virgin.png",
+        "bytes": 70,
+        "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+        "verifiedObjects": 1,
+        "deployments": 1,
+        "publicationRequests": 1,
+        "shelfOpened": false,
+        "shelfDestroyedWithWelcomeUntouched": true,
+        "backgroundRestarted": false,
+        "oauthCallbacks": 1,
+        "loginOrder": [
+          "google",
+          "cloudflare"
+        ],
+        "userScreenshotAssignmentRetained": true,
+        "bucketCreates": 0,
+        "domainCalls": [],
+        "inventoryCase": "private",
+        "sourceKind": "image",
+        "loginToMenuMs": 26,
+        "gestureToAdmissionMs": 4879,
+        "admissionThroughVerificationMs": 4213,
+        "lostProbeReply": false,
+        "probeWrites": 1
+      }
+    ]
+  },
+  "oneDriveFirstPopulated": {
+    "status": "PASS",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.1",
+      "revision": "f8e0e6cbdabd4962eaa53645662dd7844fe34df9",
+      "sourceDigest": "13204ecce7bac251dc665214e018174ee17b5dcc9ecda4e6abbd73cc19286c7c",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+    "remoteCloudflareWrites": 0,
+    "scenarios": [
+      {
+        "mode": "virgin",
+        "status": "PASS",
+        "browser": "143.0.7499.4",
+        "visibleMenu": [
+          "REDOWN",
+          "REDOWN"
+        ],
+        "menuGeneration": 2,
+        "actualAppliedGeneration": 3,
+        "operationId": "4c10856e-8ac9-4953-be10-55589287f9b0",
+        "key": "first-virgin.png",
+        "bytes": 70,
+        "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+        "verifiedObjects": 1,
+        "deployments": 1,
+        "publicationRequests": 1,
+        "shelfOpened": false,
+        "shelfDestroyedWithWelcomeUntouched": true,
+        "backgroundRestarted": false,
+        "oauthCallbacks": 1,
+        "loginOrder": [
+          "onedrive",
+          "cloudflare"
+        ],
+        "userScreenshotAssignmentRetained": true,
+        "bucketCreates": 1,
+        "domainCalls": [],
+        "inventoryCase": "populated",
+        "sourceKind": "image",
+        "loginToMenuMs": 38,
+        "gestureToAdmissionMs": 9321,
+        "admissionThroughVerificationMs": 1922,
+        "lostProbeReply": false,
+        "probeWrites": 1
+      }
+    ]
+  },
+  "dropboxFirstCustomDomain": {
+    "status": "PASS",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.1",
+      "revision": "f8e0e6cbdabd4962eaa53645662dd7844fe34df9",
+      "sourceDigest": "13204ecce7bac251dc665214e018174ee17b5dcc9ecda4e6abbd73cc19286c7c",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+    "remoteCloudflareWrites": 0,
+    "scenarios": [
+      {
+        "mode": "virgin",
+        "status": "PASS",
+        "browser": "143.0.7499.4",
+        "visibleMenu": [
+          "REDOWN",
+          "REDOWN"
+        ],
+        "menuGeneration": 2,
+        "actualAppliedGeneration": 3,
+        "operationId": "84976069-842e-4ab1-a9ee-fda376c3084c",
+        "key": "first-virgin.png",
+        "bytes": 70,
+        "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+        "verifiedObjects": 1,
+        "deployments": 1,
+        "publicationRequests": 1,
+        "shelfOpened": false,
+        "shelfDestroyedWithWelcomeUntouched": true,
+        "backgroundRestarted": false,
+        "oauthCallbacks": 1,
+        "loginOrder": [
+          "dropbox",
+          "cloudflare"
+        ],
+        "userScreenshotAssignmentRetained": true,
+        "bucketCreates": 0,
+        "domainCalls": [],
+        "inventoryCase": "public-custom",
+        "sourceKind": "image",
+        "loginToMenuMs": 98,
+        "gestureToAdmissionMs": 5727,
+        "admissionThroughVerificationMs": 5278,
+        "lostProbeReply": false,
+        "probeWrites": 1
+      }
+    ]
+  },
+  "allBasicFirstManagedDomain": {
+    "status": "PASS",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.1",
+      "revision": "f8e0e6cbdabd4962eaa53645662dd7844fe34df9",
+      "sourceDigest": "13204ecce7bac251dc665214e018174ee17b5dcc9ecda4e6abbd73cc19286c7c",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+    "remoteCloudflareWrites": 0,
+    "scenarios": [
+      {
+        "mode": "virgin",
+        "status": "PASS",
+        "browser": "143.0.7499.4",
+        "visibleMenu": [
+          "REDOWN",
+          "REDOWN"
+        ],
+        "menuGeneration": 2,
+        "actualAppliedGeneration": 3,
+        "operationId": "25869d64-f8b2-4f11-9723-03aa6150e3f1",
+        "key": "first-virgin.png",
+        "bytes": 70,
+        "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+        "verifiedObjects": 1,
+        "deployments": 1,
+        "publicationRequests": 1,
+        "shelfOpened": false,
+        "shelfDestroyedWithWelcomeUntouched": true,
+        "backgroundRestarted": false,
+        "oauthCallbacks": 1,
+        "loginOrder": [
+          "google",
+          "onedrive",
+          "dropbox",
+          "cloudflare"
+        ],
+        "userScreenshotAssignmentRetained": true,
+        "bucketCreates": 0,
+        "domainCalls": [],
+        "inventoryCase": "public",
+        "sourceKind": "image",
+        "loginToMenuMs": 49,
+        "gestureToAdmissionMs": 8067,
+        "admissionThroughVerificationMs": 5204,
+        "lostProbeReply": false,
+        "probeWrites": 1
+      }
+    ]
+  },
+  "unavailableDomainInspection": {
+    "status": "PASS",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.1",
+      "revision": "f8e0e6cbdabd4962eaa53645662dd7844fe34df9",
+      "sourceDigest": "13204ecce7bac251dc665214e018174ee17b5dcc9ecda4e6abbd73cc19286c7c",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+    "remoteCloudflareWrites": 0,
+    "scenarios": [
+      {
+        "mode": "virgin",
+        "status": "PASS",
+        "browser": "143.0.7499.4",
+        "visibleMenu": [
+          "REDOWN",
+          "REDOWN"
+        ],
+        "menuGeneration": 2,
+        "actualAppliedGeneration": 3,
+        "operationId": "e40939d8-2a95-47a1-b9b3-39d6511a4436",
+        "key": "first-virgin.png",
+        "bytes": 70,
+        "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+        "verifiedObjects": 1,
+        "deployments": 1,
+        "publicationRequests": 1,
+        "shelfOpened": false,
+        "shelfDestroyedWithWelcomeUntouched": true,
+        "backgroundRestarted": false,
+        "oauthCallbacks": 1,
+        "loginOrder": [
+          "cloudflare"
+        ],
+        "userScreenshotAssignmentRetained": false,
+        "bucketCreates": 0,
+        "domainCalls": [],
+        "inventoryCase": "domain-unavailable",
+        "sourceKind": "image",
+        "loginToMenuMs": 50,
+        "gestureToAdmissionMs": 6181,
+        "admissionThroughVerificationMs": 1305,
+        "lostProbeReply": false,
+        "probeWrites": 1
+      }
+    ]
+  },
+  "legacyPublicVetoUpgrade": {
+    "status": "PASS",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "0.3.32.9",
+      "revision": "94e2800965f204e01365e94b14155ddec4386a1d",
+      "sourceDigest": "b5685a79e558dc80aa47f359f4a2dbf4af1259536d667a811ce3f9890df18b7e",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+    "remoteCloudflareWrites": 0,
+    "scenarios": [
+      {
+        "mode": "virgin",
+        "status": "PASS",
+        "browser": "143.0.7499.4",
+        "visibleMenu": [
+          "REDOWN",
+          "REDOWN"
+        ],
+        "menuGeneration": 4,
+        "actualAppliedGeneration": 5,
+        "operationId": "3a9cb77f-4179-4970-b355-1bfca7920818",
+        "key": "first-virgin.png",
+        "bytes": 70,
+        "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+        "verifiedObjects": 1,
+        "deployments": 1,
+        "publicationRequests": 1,
+        "shelfOpened": false,
+        "recoveredPublic": {
+          "initialFailure": "INITIAL_BUCKET_PUBLIC",
+          "initialStopped": true,
+          "noManualLogin": true,
+          "noNewDomainReads": true,
+          "build": {
+            "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+            "extensionVersion": "3.34.1",
+            "revision": "f8e0e6cbdabd4962eaa53645662dd7844fe34df9",
+            "sourceDigest": "13204ecce7bac251dc665214e018174ee17b5dcc9ecda4e6abbd73cc19286c7c",
+            "apiVersion": "3+1.1",
+            "remoteProtocol": "click2cloud-remote-2"
+          }
+        },
+        "shelfDestroyedWithWelcomeUntouched": true,
+        "backgroundRestarted": false,
+        "oauthCallbacks": 1,
+        "loginOrder": [
+          "cloudflare"
+        ],
+        "userScreenshotAssignmentRetained": false,
+        "bucketCreates": 0,
+        "domainCalls": [
+          "GET",
+          "GET"
+        ],
+        "inventoryCase": "public",
+        "sourceKind": "image",
+        "loginToMenuMs": 2,
+        "gestureToAdmissionMs": 5055,
+        "admissionThroughVerificationMs": 6877,
+        "lostProbeReply": false,
+        "probeWrites": 1
+      }
+    ]
+  },
+  "legacyWorkerBaseV2": {
+    "status": "PASS",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "0.3.32.7",
+      "revision": "a6145ec11e232b1b3ba27b7f30bb9dd4b38bd116",
+      "sourceDigest": "7f488fa61b183f25e4faff634320021d2ba40732f0b5330a49c5f64b958bf3b1",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+    "remoteCloudflareWrites": 0,
+    "scenarios": [
+      {
+        "mode": "virgin",
+        "status": "PASS",
+        "browser": "143.0.7499.4",
+        "visibleMenu": [
+          "REDOWN",
+          "REDOWN"
+        ],
+        "menuGeneration": 2,
+        "actualAppliedGeneration": 3,
+        "operationId": "519b2924-890f-4c73-ba87-1de6dc9ed18b",
+        "key": "first-virgin.png",
+        "bytes": 70,
+        "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+        "verifiedObjects": 1,
+        "deployments": 1,
+        "publicationRequests": 1,
+        "shelfOpened": false,
+        "upgrade": {
+          "build": {
+            "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+            "extensionVersion": "3.34.1",
+            "revision": "f8e0e6cbdabd4962eaa53645662dd7844fe34df9",
+            "sourceDigest": "13204ecce7bac251dc665214e018174ee17b5dcc9ecda4e6abbd73cc19286c7c",
+            "apiVersion": "3+1.1",
+            "remoteProtocol": "click2cloud-remote-2"
+          },
+          "routePreserved": true,
+          "legacyRoutingDefaultPreserved": true,
+          "verifiedReceiptPreserved": true,
+          "legacyWorker": {
+            "name": "click2cloud-r2-5bbb2772473e433b82e1",
+            "digest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI"
+          },
+          "postUpgradeSave": {
+            "operationId": "eac86e03-6e06-41b7-b5c8-16bd24eeef2e",
+            "key": "upgrade-first-virgin.png",
+            "bytes": 70,
+            "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+            "visibleMenu": [
+              "REDOWN",
+              "REDOWN"
+            ],
+            "fileMetadata": true
+          },
+          "extraBucketCreates": 0,
+          "extraWorkerDeployments": 0,
+          "extraProbeWrites": 0
+        },
+        "shelfDestroyedWithWelcomeUntouched": true,
+        "backgroundRestarted": false,
+        "oauthCallbacks": 1,
+        "loginOrder": [
+          "cloudflare"
+        ],
+        "userScreenshotAssignmentRetained": false,
+        "bucketCreates": 1,
+        "domainCalls": [],
+        "inventoryCase": "empty",
+        "sourceKind": "image",
+        "loginToMenuMs": 41,
+        "gestureToAdmissionMs": 4694,
+        "admissionThroughVerificationMs": 16094,
+        "lostProbeReply": false,
+        "probeWrites": 1
+      }
+    ]
+  },
+  "legacyWorker0329": {
+    "status": "PASS",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "0.3.32.9",
+      "revision": "94e2800965f204e01365e94b14155ddec4386a1d",
+      "sourceDigest": "b5685a79e558dc80aa47f359f4a2dbf4af1259536d667a811ce3f9890df18b7e",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+    "remoteCloudflareWrites": 0,
+    "scenarios": [
+      {
+        "mode": "virgin",
+        "status": "PASS",
+        "browser": "143.0.7499.4",
+        "visibleMenu": [
+          "REDOWN",
+          "REDOWN"
+        ],
+        "menuGeneration": 2,
+        "actualAppliedGeneration": 3,
+        "operationId": "5d5ce64a-ecae-42c9-a8ef-d408e69bc647",
+        "key": "first-virgin.png",
+        "bytes": 70,
+        "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+        "verifiedObjects": 1,
+        "deployments": 1,
+        "publicationRequests": 1,
+        "shelfOpened": false,
+        "upgrade": {
+          "build": {
+            "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+            "extensionVersion": "3.34.1",
+            "revision": "f8e0e6cbdabd4962eaa53645662dd7844fe34df9",
+            "sourceDigest": "13204ecce7bac251dc665214e018174ee17b5dcc9ecda4e6abbd73cc19286c7c",
+            "apiVersion": "3+1.1",
+            "remoteProtocol": "click2cloud-remote-2"
+          },
+          "routePreserved": true,
+          "legacyRoutingDefaultPreserved": true,
+          "verifiedReceiptPreserved": true,
+          "legacyWorker": {
+            "name": "click2cloud-r2-e3dc808898e046ff9a48",
+            "digest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI"
+          },
+          "postUpgradeSave": {
+            "operationId": "7a408409-da66-43d5-849b-99b7e19fa8a4",
+            "key": "upgrade-first-virgin.png",
+            "bytes": 70,
+            "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+            "visibleMenu": [
+              "REDOWN",
+              "REDOWN"
+            ],
+            "fileMetadata": true
+          },
+          "extraBucketCreates": 0,
+          "extraWorkerDeployments": 0,
+          "extraProbeWrites": 0
+        },
+        "shelfDestroyedWithWelcomeUntouched": true,
+        "backgroundRestarted": false,
+        "oauthCallbacks": 1,
+        "loginOrder": [
+          "cloudflare"
+        ],
+        "userScreenshotAssignmentRetained": false,
+        "bucketCreates": 1,
+        "domainCalls": [
+          "GET",
+          "GET"
+        ],
+        "inventoryCase": "empty",
+        "sourceKind": "image",
+        "loginToMenuMs": 60,
+        "gestureToAdmissionMs": 7432,
+        "admissionThroughVerificationMs": 17914,
+        "lostProbeReply": false,
+        "probeWrites": 1
+      }
+    ]
+  },
+  "nativeModes": {
+    "status": "PASS",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.1",
+      "revision": "f8e0e6cbdabd4962eaa53645662dd7844fe34df9",
+      "sourceDigest": "13204ecce7bac251dc665214e018174ee17b5dcc9ecda4e6abbd73cc19286c7c",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+    "remoteCloudflareWrites": 0,
+    "scenarios": [
+      {
+        "mode": "simple",
+        "status": "PASS",
+        "browser": "143.0.7499.4",
+        "visibleMenu": [
+          "REDOWN",
+          "REDOWN"
+        ],
+        "menuGeneration": 2,
+        "actualAppliedGeneration": 2,
+        "operationId": "fbf89777-91ed-455f-9de8-114f56599df4",
+        "key": "qa/QAleaf/first-simple.txt",
+        "bytes": 41,
+        "sha256": "c87a50ae93618edf2147254dad6096e06c6cfa46606d6f698b0c77eb0aeba3c3",
+        "verifiedObjects": 1,
+        "deployments": 1,
+        "publicationRequests": 1,
+        "shelfOpened": false
+      },
+      {
+        "mode": "nested",
+        "status": "PASS",
+        "browser": "143.0.7499.4",
+        "visibleMenu": [
+          "REDOWN",
+          "Cloudflare",
+          "archive",
+          "qa",
+          "QANarrow"
+        ],
+        "menuGeneration": 2,
+        "actualAppliedGeneration": 2,
+        "operationId": "b248fd97-654c-4816-9e73-919b9e38c718",
+        "key": "qa/QAleaf/first-nested.txt",
+        "bytes": 41,
+        "sha256": "125bb1e2b5dea48198c0a6159777631b7971e648d368fd698bc286d0b583b242",
+        "verifiedObjects": 1,
+        "deployments": 1,
+        "publicationRequests": 1,
+        "shelfOpened": false
+      },
+      {
+        "mode": "depth",
+        "status": "PASS",
+        "browser": "143.0.7499.4",
+        "visibleMenu": [
+          "REDOWN",
+          "Cloudflare",
+          "qa",
+          "QAleaf"
+        ],
+        "menuGeneration": 2,
+        "actualAppliedGeneration": 2,
+        "operationId": "5fb78cbf-03b4-4a3d-8323-ff7d49d71e4a",
+        "key": "qa/QAleaf/first-depth.txt",
+        "bytes": 40,
+        "sha256": "79b500879f9bcd640e64e65533b0ef5a7d00ec241e2ed348085b6a033240f17a",
+        "verifiedObjects": 1,
+        "deployments": 1,
+        "publicationRequests": 1,
+        "shelfOpened": false
+      }
+    ]
+  },
+  "restartLostProbe": {
+    "status": "PASS",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.1",
+      "revision": "f8e0e6cbdabd4962eaa53645662dd7844fe34df9",
+      "sourceDigest": "13204ecce7bac251dc665214e018174ee17b5dcc9ecda4e6abbd73cc19286c7c",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+    "remoteCloudflareWrites": 0,
+    "scenarios": [
+      {
+        "mode": "virgin",
+        "status": "PASS",
+        "browser": "143.0.7499.4",
+        "visibleMenu": [
+          "REDOWN",
+          "REDOWN"
+        ],
+        "menuGeneration": 2,
+        "actualAppliedGeneration": 4,
+        "operationId": "51edf260-9a78-4c5b-8cfa-171bfed0ccf0",
+        "key": "first-virgin.png",
+        "bytes": 70,
+        "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+        "verifiedObjects": 1,
+        "deployments": 1,
+        "publicationRequests": 1,
+        "shelfOpened": false,
+        "shelfDestroyedWithWelcomeUntouched": true,
+        "backgroundRestarted": true,
+        "oauthCallbacks": 1,
+        "loginOrder": [
+          "cloudflare"
+        ],
+        "userScreenshotAssignmentRetained": false,
+        "bucketCreates": 1,
+        "domainCalls": [],
+        "inventoryCase": "empty",
+        "sourceKind": "image",
+        "loginToMenuMs": 58,
+        "gestureToAdmissionMs": 5853,
+        "admissionThroughVerificationMs": 31466,
+        "lostProbeReply": true,
+        "probeWrites": 1
+      }
+    ]
+  }
+}

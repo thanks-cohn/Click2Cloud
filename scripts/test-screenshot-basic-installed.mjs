@@ -19,6 +19,8 @@ execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-subj','/CN
  '-days','1','-keyout',key,'-out',cert],{stdio:'ignore'});
 const extension=resolve('dist/click2cloud'),site='screenshot-fixture.example',account='isolated-account',root='2345678';
 const upgradeBase=process.env.C2C_SCREENSHOT_UPGRADE_BASE&&resolve(process.env.C2C_SCREENSHOT_UPGRADE_BASE);
+const googleRegressionBase=process.env.C2C_GOOGLE_NATIVE_REGRESSION_BASE&&resolve(process.env.C2C_GOOGLE_NATIVE_REGRESSION_BASE);
+const candidateVersion=JSON.parse(await readFile(join(extension,'manifest.json'))).version;
 const targets=['google','onedrive','dropbox'];
 const cloudAccount='a'.repeat(32), r2Base='/client/v4/accounts/'+cloudAccount+'/r2/buckets';
 const remotes={google:'Google Drive',onedrive:'OneDrive',dropbox:'Dropbox'};
@@ -201,7 +203,7 @@ const press=async(page,keys)=>{
  execFileSync('python3',['tests/fixtures/screenshot-x11.py','focus']);
  execFileSync('python3',['tests/fixtures/screenshot-x11.py','key',...keys]);
 };
-async function nativeBasicSave(context,provider,suffix){
+async function nativeBasicSave(context,provider,suffix,{outcome,configuredCloudflare=false}={}){
  const page=await context.newPage(),filename='ordinary-'+provider+'-'+suffix+'.png';
  await page.goto('https://'+site+'/'+filename.slice(0,-4));await page.bringToFront();
  const input=(...args)=>execFileSync('python3',['tests/fixtures/screenshot-x11.py',...args]);
@@ -231,17 +233,24 @@ async function nativeBasicSave(context,provider,suffix){
   const redown=await locate('redown');
   input('click',...redown.center);
   const first=await locate('googledrive',redown.left+120);
-  const last=await locate('cloudflare',redown.left+120);
   const menu=await context.serviceWorkers().at(-1).evaluate(()=>{
    const {desired,acknowledgedGeneration}=click2cloud.registrar.inspect();
    if(desired?.generation!==acknowledgedGeneration)return null;
    const first=desired.rows.find(row=>row.providerAction==='google-drive');
    return desired.rows.filter(row=>row.parentId===first.parentId).map(row=>row.label);
   });
-  assert.deepEqual(menu,['Google Drive','Dropbox','OneDrive','Cloudflare']);
-  const index=menu.indexOf(remotes[provider]);
-  const y=Math.round(Number(first.center[1])+(Number(last.center[1])-Number(first.center[1]))*index/(menu.length-1));
-  input('click',first.center[0],String(y));
+  if(configuredCloudflare){
+   assert.deepEqual(menu.filter(label=>Object.values(remotes).includes(label)),['Google Drive','Dropbox','OneDrive']);
+   const selected=await locate(remotes[provider].replace(/ /g,'').toLowerCase(),redown.left+120);
+   input('click',...selected.center);
+  }else{
+   assert.deepEqual(menu,['Google Drive','Dropbox','OneDrive','Cloudflare']);
+   const last=await locate('cloudflare',redown.left+120);
+   const index=menu.indexOf(remotes[provider]);
+   const y=Math.round(Number(first.center[1])+(Number(last.center[1])-Number(first.center[1]))*index/(menu.length-1));
+   input('click',first.center[0],String(y));
+  }
+  if(outcome)return await outcome({filename,menu});
   let object;
   try{object=await wait(()=>fixture.providers[provider].writes.find(row=>row.name===filename),'native Basic publication');}
   catch(error){
@@ -317,8 +326,119 @@ const rules=app=>app.evaluate(async()=>{
  if(result.state!=='completed')throw Error(result.code);
  return result.data;
 });
+async function googleNativeRegression() {
+ evidence.googleNativeRegression=[];
+ for(const [version,packagePath] of [['0.3.32.9',googleRegressionBase],[candidateVersion,extension]]){
+  fixture={provider:'google',cloudflare:0,providers:fixtureRows()};
+  const context=await launch('google-native-'+version,packagePath);
+  try{
+   const sw=await worker(context);
+   assert.equal((await installed(sw)).version,version);
+   const app=await context.newPage();
+   await app.goto(appUrl);
+   await basicLogin(app,'google');
+   await app.close();
+   const browserAppTabs=new Set();
+   const observePage=page=>{
+    if(page.url()===appUrl)browserAppTabs.add(page);
+    page.on('framenavigated',frame=>{if(frame===page.mainFrame()&&frame.url()===appUrl)browserAppTabs.add(page);});
+   };
+   context.on('page',observePage);
+   await sw.evaluate(()=>{
+    const observed=globalThis.googleNativeRegression={sequence:[],attention:0,pageRequests:0,pages:new Set(),behavior:'recoverable'};
+    const createTab=chrome.tabs.create.bind(chrome.tabs),isApp=url=>url?.endsWith('/extension/app.html');
+    chrome.tabs.create=(options,...args)=>{
+     if(isApp(options.url))observed.pageRequests++;
+     return createTab(options,...args);
+    };
+    chrome.tabs.onCreated.addListener(tab=>{if(isApp(tab.pendingUrl??tab.url))observed.pages.add(tab.id);});
+    chrome.tabs.onUpdated.addListener((id,change)=>{if(isApp(change.url))observed.pages.add(id);});
+    chrome.sidePanel.open=async()=>{
+     observed.attention++;
+     throw Error('A user gesture is required to open the side panel.');
+    };
+    chrome.identity.getAuthToken=async({interactive,scopes})=>{
+     if(interactive){
+      observed.consentSeen=true;
+      const declined=observed.behavior==='declined';
+      observed.sequence.push(['interactive',declined?'user did not approve':'not granted or revoked']);
+      throw Error(declined?'The user did not approve access.':'OAuth2 access not granted or revoked.');
+     }
+     const allowed=observed.consentSeen&&observed.behavior==='recoverable';
+     observed.sequence.push(['passive',allowed?'token':'not granted or revoked']);
+     if(!allowed)throw Error('OAuth2 access not granted or revoked.');
+     return {token:'isolated-google-native-grant',grantedScopes:scopes};
+    };
+   });
+   let priorOperationId;
+   const click=async(suffix,expectedState)=>nativeBasicSave(context,'google',suffix,{async outcome({filename,menu}){
+    const save=await wait(async()=>{
+     const {lastSave}=await sw.evaluate(()=>chrome.storage.local.get('lastSave'));
+     return lastSave?.operationId&&lastSave.operationId!==priorOperationId&&lastSave;
+    },'original native Google operation');
+    assert.equal(save.state,expectedState,JSON.stringify(save));
+    priorOperationId=save.operationId;
+    const writes=fixture.providers.google.writes.filter(row=>row.name===filename);
+    assert.equal(writes.length,expectedState==='completed'?1:0);
+    if(writes.length)assert.deepEqual(writes[0].body,ordinaryImage);
+    return {operationId:save.operationId,state:save.state,code:save.code,menu,publicationCount:writes.length,
+     ...(writes.length?{bytes:writes[0].body.length,sha256:digest(writes[0].body)}:{})};
+   }});
+   const baseline=version==='0.3.32.9';
+   const original=await click('recoverable',baseline?'failed':'completed');
+   if(baseline)await wait(async()=>context.pages().find(page=>page.url()===appUrl),'baseline unwanted extension page creation')
+    .catch(async error=>{
+     const observation=await sw.evaluate(async()=>{
+      const {attention,pageRequests,pages,sequence}=globalThis.googleNativeRegression;
+      const {shelfAttention}=await chrome.storage.session.get('shelfAttention');
+      return {attention,pageRequests,openedAppTabs:pages.size,sequence,opening:shelfAttention?.opening?.code};
+     });
+     error.message+=' '+JSON.stringify({original,observation});
+     throw error;
+    });
+   const originalTrace=await sw.evaluate(()=>{
+    const {attention,pageRequests,pages,sequence}=globalThis.googleNativeRegression;
+    return {attention,pageRequests,openedAppTabs:pages.size,sequence};
+   });
+   originalTrace.openedAppTabs=Math.max(originalTrace.openedAppTabs,browserAppTabs.size);
+   assert.equal(originalTrace.openedAppTabs,baseline?1:0);
+   assert.equal(originalTrace.pageRequests,baseline?1:0);
+   if(baseline)assert.equal(originalTrace.attention,1);
+   else{
+    assert(originalTrace.sequence.some(([mode,outcome])=>mode==='passive'&&outcome==='token'));
+    const denied=[];
+    for(let i=0;i<2;i++){
+     await sw.evaluate(()=>Object.assign(globalThis.googleNativeRegression,{behavior:'declined',consentSeen:false}));
+     denied.push(await click('declined-'+i,'failed'));
+    }
+    const deniedTrace=await sw.evaluate(()=>{
+     const {attention,pageRequests,pages}=globalThis.googleNativeRegression;
+     return {attention,pageRequests,openedAppTabs:pages.size};
+    });
+    assert.equal(deniedTrace.attention,2);
+    assert.equal(deniedTrace.openedAppTabs,0);
+    assert.equal(browserAppTabs.size,0);
+    assert.equal(deniedTrace.pageRequests,0);
+    assert(denied.every(attempt=>attempt.code==='AUTH_CANCELLED'));
+    const history=await context.newPage();
+    await history.goto(appUrl);
+    await open(history,'History');
+    const row=history.locator('[data-provider="google"]').filter({hasText:'ordinary-google-recoverable.png'});
+    await wait(async()=>await row.count()===1&&/verified/i.test(await row.innerText()),'verified original Google History');
+    assert.equal(fixture.providers.google.writes.length,1);
+    original.verifiedHistory=true;
+    original.deniedAttempts=denied;
+    original.deniedAttention=deniedTrace;
+    original.explicitNavigation=history.url()===appUrl;
+    assert(original.explicitNavigation);
+   }
+   evidence.googleNativeRegression.push({version,...original,...originalTrace});
+  }finally{await context.close();}
+ }
+}
 try{
- for(const provider of (process.env.C2C_SCREENSHOT_SKIP_BASIC==='1'?[]:
+ if(googleRegressionBase)await googleNativeRegression();
+ for(const provider of (googleRegressionBase||process.env.C2C_SCREENSHOT_SKIP_BASIC==='1'?[]:
   targets.filter(provider=>!process.env.C2C_SCREENSHOT_PROVIDER||provider===process.env.C2C_SCREENSHOT_PROVIDER))){
   fixture={provider,cloudflare:0,providers:fixtureRows()};
   const installedPath=upgradeBase?join(profile,'installed-'+provider):extension;
@@ -441,8 +561,8 @@ try{
     if(await developerMode.getAttribute('aria-pressed')!=='true')await developerMode.click();
     const card=extensions.locator('extensions-item').filter({hasText:'REDOWN'});
     await card.locator('#dev-reload-button').click();
-    await card.getByText('0.3.32.9',{exact:true}).waitFor({timeout:10000});
-    evidence.displayedVersion='0.3.32.9';
+    await card.getByText(candidateVersion,{exact:true}).waitFor({timeout:10000});
+    evidence.displayedVersion=candidateVersion;
     await extensions.close();
    }
    const coldWorker=await wait(async()=>{
@@ -456,8 +576,8 @@ try{
    assert.equal(to.id,from.id);
    const restarted=await context.newPage(),last=saved.at(-1),output=last.outputs[0];
    if(upgradeBase){
-    assert.equal(from.version,'0.3.32.7');
-    assert.equal(to.version,'0.3.32.9');
+    assert.equal(from.version,JSON.parse(await readFile(join(upgradeBase,'manifest.json'))).version);
+    assert.equal(to.version,candidateVersion);
     const retained=(await reviews(coldWorker)).find(item=>item.plan.operationId===last.plan.operationId);
     assert.deepEqual(retained,last);
     await restarted.goto(appUrl);await open(restarted,'History');
@@ -482,7 +602,7 @@ try{
 
   }finally{await context.close();}
  }
- if(process.env.C2C_SCREENSHOT_BASIC_ONLY!=='1'){
+ if(!googleRegressionBase&&process.env.C2C_SCREENSHOT_BASIC_ONLY!=='1'){
   fixture={provider:'cloudflare',cloudflare:0,providers:fixtureRows(),r2:{objects:new Map(),writes:[]}};
   let cloud=await launch('cloudflare');
   try{
@@ -525,6 +645,49 @@ try{
    await worker(cloud);
    assert(await openExpiredHistory(await cloud.newPage(),latest,latest.outputs[0]));
    evidence.screenshots.findLast(item=>item.provider==='cloudflare').restartAfterCacheExpiry=true;
+   if(process.env.C2C_HELD_CLOUDFLARE_REFRESH==='1'){
+    const active=await worker(cloud);
+    app=await cloud.newPage();await app.goto(appUrl);
+    await basicLogin(app,'google');
+    await open(app,'Screenshots');
+    await app.locator('[data-default-target]').selectOption({label:'Google Drive · Connected'});
+    await wait(async()=>(await rules(app)).defaultTarget?.provider==='google','chosen Google screenshot target');
+    const savedState=await active.evaluate(async()=>{
+     const {product,configs}=await click2cloud.current.read();
+     return {providerDefault:product.cloudflare.defaultAccounts.length,
+      exactRoute:configs.simple.destinations.some(row=>row.target.bucketName==='redown')};
+    });
+    assert.deepEqual(savedState,{providerDefault:1,exactRoute:true});
+    await active.evaluate(()=>{
+     const observed=globalThis.heldInventory={started:0,settled:false};
+     const get=chrome.storage.session.get.bind(chrome.storage.session);
+     const hold=new Promise(resolve=>{observed.release=resolve;});
+     chrome.storage.session.get=async(key,...args)=>{
+      if(key==='click2cloudOAuthAttempt'){observed.started++;await hold;}
+      return get(key,...args);
+     };
+     observed.result=click2cloud.api.reconcile().then(result=>{observed.settled=true;return result.state;});
+    });
+    try{
+     await wait(()=>active.evaluate(()=>globalThis.heldInventory.started>0),'held live Cloudflare refresh');
+     await nativeBasicSave(cloud,'google','while-inventory-held',{configuredCloudflare:true});
+     const sitePage=cloud.pages()[0];await sitePage.goto('https://'+site+'/held-cloudflare-refresh');
+     const known=new Set((await reviews(active)).map(job=>job.plan.operationId));
+     for(const [command,shortcut,keys] of shortcuts){
+      await press(sitePage,keys);
+      const job=await wait(async()=>(await reviews(active)).find(job=>job.finishedAt&&job.plan.commandId===command&&
+       !known.has(job.plan.operationId)&&job.plan.outputs[0].target.provider==='google'),'Basic '+shortcut+' during held Cloudflare refresh');
+      assert.equal(job.state,'confirmed');
+      assert.equal(digest(providerBytes(job,job.outputs[0])),job.captured.sha256);
+      known.add(job.plan.operationId);
+      (evidence.heldCloudflareRefresh??={screenshots:[]}).screenshots.push({shortcut,bytes:job.captured.bytes,sha256:job.captured.sha256});
+     }
+     assert.equal(await active.evaluate(()=>globalThis.heldInventory.settled),false);
+    }finally{await active.evaluate(()=>globalThis.heldInventory.release());}
+    const recovery=await active.evaluate(()=>globalThis.heldInventory.result);
+    assert(['completed','partial'].includes(recovery),recovery);
+    Object.assign(evidence.heldCloudflareRefresh,{...savedState,nativeSave:true,healthyFinishedBeforeRelease:true,recovery});
+   }
   }finally{await cloud.close();}
 
   fixture={provider:'mixed',cloudflare:0,providers:fixtureRows(),r2:{objects:new Map(),writes:[]}};

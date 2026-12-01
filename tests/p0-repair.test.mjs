@@ -42,7 +42,7 @@ test('actual API create/delete, migrated revision and restart retain permanent f
  const make=()=>{const chrome={runtime:{},contextMenus:{create:(_p,cb)=>cb(),removeAll:cb=>cb(),onClicked:{addListener(){},removeListener(){}}}},registrar=createChromeRegistrar({chrome});const engine=createEngine({current,registrar,getAuthorization:async()=>null});const api=createEngineApi({engine,current,authorize:async()=>true,confirm:async()=>true,getInventory:async()=>({scopes:[{target,authorized:true,workerReady:false,folders:['chosen/']}] }),recovery:{writeVerified:async()=>({})}});return {api,engine};};
  const verify=async (api,labels=providers)=>{const r=await api.invoke({version:'3+1.1',method:'previewNativeMenu',params:{}},'gui');assert.deepEqual(r.data.rows.filter(r=>r.parentId===null).map(r=>r.label),labels);};let {api}=make();await verify(api);
  const change=changes=>api.invoke({version:'3+1.1',method:'commitConfigChange',params:{changes,expectedRevision:state.product.revision,idempotencyKey:crypto.randomUUID()}},'gui');
- assert.equal((await change([{type:'createDestination',mode:'simple',target}])).state,'completed');await verify(api,[...providers.slice(0,3),'REDOWN']);const id=state.configs.simple.destinations[0].id;await change([{type:'deleteDestinationConfig',mode:'simple',id}]);await verify(api);({api}=make());await api.reconcile();await verify(api);assert(state.product.cloudflare.removed.includes('a'));
+ assert.equal((await change([{type:'createDestination',mode:'simple',target}])).state,'completed');await verify(api,[...providers.slice(0,3),'REDOWN']);const id=state.configs.simple.destinations[0].id;await change([{type:'deleteDestinationConfig',mode:'simple',id}]);await verify(api);({api}=make());await api.reconcile();await verify(api);assert(!state.product.cloudflare.removed.includes('a'));
 });
 test('customized never-initialized menu offers initial setup; explicit removal and chosen account win',async()=>{
  const state={product:productState({menuCustomized:true}),configs:empty()};let opens=0,saves=0;
@@ -76,11 +76,11 @@ test('ranged download keeps canonical File API scope and exact authenticated ran
  const response=await api.invoke({version:'3+1.1',method:'readFileChunk',params:{source:target,key:'chosen/file',offset:10,length:3}},'gui');assert.equal(response.state,'completed');assert.equal(response.data.state,'completed');assert.deepEqual(response.data.data.bytes,[97,98,99]);assert.equal(response.data.data.done,true);assert.equal(requested,'bytes=10-12');
  const denied=await api.invoke({version:'3+1.1',method:'readFileChunk',params:{source:target,key:'other/file',offset:0}},'gui');assert.equal(denied.code,'SOURCE_SCOPE_MISMATCH');
 });
-test('clearing default preserves provider access and an explicit removal tombstone',async()=>{
+test('clearing routing default preserves provider access and existing removal choices',async()=>{
  let state={product:productState({defaultTarget:target}),configs:empty(),generation:{desired:0,applied:null}};
  const current={read:async()=>state,findRetry:async()=>null,commitProduct:async n=>{state={...state,product:{...n.product,revision:state.product.revision+1}};return {};}};
  const api=createEngineApi({current,engine:{compile:async()=>({}),apply:async()=>({state:'completed'})},getInventory:async()=>({scopes:[]}),authorize:async()=>true,recovery:{writeVerified:async()=>({})}});
- const result=await api.invoke({version:'3+1.1',method:'commitConfigChange',params:{changes:[{type:'clearDefault'}],expectedRevision:0,idempotencyKey:'clear'}},'gui');assert.equal(result.state,'completed');assert.equal(state.product.defaultTarget,null);assert(state.product.cloudflare.removed.includes('a'));
+ const result=await api.invoke({version:'3+1.1',method:'commitConfigChange',params:{changes:[{type:'clearDefault'}],expectedRevision:0,idempotencyKey:'clear'}},'gui');assert.equal(result.state,'completed');assert.equal(state.product.defaultTarget,null);assert(!state.product.cloudflare.removed.includes('a'));
  assert.deepEqual(compileMenuSpec({mode:'composite',product:state.product,configs:state.configs,inventory:{scopes:[]}}).rows.map(r=>r.label),providers);
 });
 test('source signature canonicalization permits API contentType without allowing changed source intent',async()=>{

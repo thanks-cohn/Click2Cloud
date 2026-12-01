@@ -189,3 +189,55 @@ test('Two clicks cannot replace another pending intent, and the API never prompt
     assert.deepEqual(f.counts(),{logins:0,reads:0,writes:0});
   } finally {f.store.close();}
 });
+
+
+test('held interactive authorization leaves both existing transfer slots available',async()=>{
+ const store=await openStore(new IDBFactory(),'interactive-flight-segmentation');
+ const session={};
+ const intents=createSaveIntents({storage:{session:{
+  get:async key=>({[key]:session[key]}),set:async values=>Object.assign(session,values),
+  remove:async key=>{delete session[key];}
+ }}},async()=>{});
+ const providers=['google','dropbox','onedrive'];
+ const identity=id=>id==='google'?['fixture-account']:['fixture-account','fixture-root'];
+ for(const waiting of providers){
+  const blocked=Promise.withResolvers(),started=Promise.withResolvers();
+  const healthy=providers.filter(id=>id!==waiting),transfers=Promise.withResolvers();
+  const matching=[];
+  let signedIn=false;
+  const coordinator=createCoordinator({store,intents,
+   auth:{
+    binding:identity,
+    async authorization(id){
+     if(id===waiting&&!signedIn)throw fail('AUTH_REQUIRED','Sign in.');
+     return {accessToken:'isolated-fixture-grant',identity:identity(id)};
+    },
+    async connect(id){
+     assert.equal(id,waiting);
+     started.resolve();
+     await blocked.promise;
+     signedIn=true;
+    }
+   },
+   acquire:async()=>({bytes:data,filename:'fixture.png',mime:'image/png'}),
+   adapters:Object.fromEntries(providers.map(id=>[id,{async upload(input){
+    assert.deepEqual(input.bytes,data);
+    matching.push(id);
+    if(matching.filter(provider=>provider!==waiting).length===healthy.length)transfers.resolve();
+    if(id!==waiting)await transfers.promise;
+    return {provider:id,id:'object-'+id,size:data.byteLength,name:input.filename,confirmed:true};
+   }}]))
+  });
+  const save=id=>coordinator.start({provider:id,sourceUrl,requestId:waiting+'-hold-'+id},{native:true});
+  const pending=save(waiting);
+  try{
+   await started.promise;
+   const results=await Promise.all(healthy.map(save));
+   assert.deepEqual(new Set(matching),new Set(healthy));
+   assert(results.every(result=>result.state==='SAVED'&&result.confirmed));
+  }finally{blocked.resolve();}
+  assert.equal((await pending).state,'SAVED');
+  assert.equal(matching.filter(id=>id===waiting).length,1);
+ }
+ store.close();
+});

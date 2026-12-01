@@ -17,6 +17,7 @@ import {CLOUDFLARE_SCOPES} from '../src/auth/cloudflare-oauth.mjs';
 const extension=resolve(process.env.C2C_RIGHT_CLICK_PACKAGE_ROOT??'dist/click2cloud');
 const upgradeRoot=process.env.C2C_RIGHT_CLICK_UPGRADE_ROOT&&resolve(process.env.C2C_RIGHT_CLICK_UPGRADE_ROOT);
 const {BUILD_INFO}=await import(pathToFileURL(join(extension,'src/build-info.mjs')));
+const upgradeBuild=upgradeRoot&&(await import(pathToFileURL(join(upgradeRoot,'src/build-info.mjs')))).BUILD_INFO;
 const nativeInput=process.env.REDOWN_NATIVE_INPUT==='1';
 const repeatNative=nativeInput&&process.env.REDOWN_REPEAT_NATIVE==='1';
 const cancelNative=nativeInput&&process.env.REDOWN_CANCEL_NATIVE==='1';
@@ -26,8 +27,10 @@ const basicFirst=(process.env.REDOWN_BASIC_FIRST??'').split(',').filter(Boolean)
 const basicNames={google:'Google Drive',onedrive:'OneDrive',dropbox:'Dropbox'};
 const otherBuckets=virgin&&process.env.REDOWN_R2_INVENTORY==='populated';
 const baselineBlock=otherBuckets&&process.env.REDOWN_EXPECT_BASELINE_BLOCK==='1';
-const existingRedown=virgin&&['private','public'].includes(process.env.REDOWN_R2_INVENTORY);
-const publicRedown=virgin&&process.env.REDOWN_R2_INVENTORY==='public';
+const inventoryCase=process.env.REDOWN_R2_INVENTORY;
+const existingRedown=virgin&&['private','public','public-custom','domain-unavailable'].includes(inventoryCase);
+const baselinePublicBlock=inventoryCase==='public'&&BUILD_INFO.extensionVersion==='0.3.32.9';
+const publicRedown=virgin&&['public','public-custom'].includes(inventoryCase);
 const imageFirst=virgin&&process.env.REDOWN_FIRST_IMAGE==='1';
 const image=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==','base64');
 const basicHosts=['www.googleapis.com','api.dropboxapi.com','graph.microsoft.com','login.microsoftonline.com'];
@@ -141,8 +144,13 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
   if(address.pathname===buckets)return json({buckets:[...(run.bucketExists?[{name:bucketName}]:[]),
    ...(otherBuckets?[{name:'existing-bucket'}]:[])]});
   if(address.pathname===buckets+'/'+bucketName)return run.bucketExists?json({name:bucketName}):json(null,404);
-  if(address.pathname===buckets+'/'+bucketName+'/domains/managed')return json({enabled:publicRedown});
-  if(address.pathname===buckets+'/'+bucketName+'/domains/custom')return json({domains:[]});
+  if(address.pathname.startsWith(buckets+'/'+bucketName+'/domains/')){
+   run.domainCalls.push(req.method);
+   if(inventoryCase==='domain-unavailable')return json(null,403);
+   if(address.pathname.endsWith('/managed'))return json({enabled:publicRedown&&inventoryCase!=='public-custom'});
+   if(address.pathname.endsWith('/custom'))return json({domains:inventoryCase==='public-custom'?
+    [{domain:'isolated-public.example',enabled:true}]:[]});
+  }
   if(address.pathname===buckets+'/'+bucketName+'/objects'){
    const selected=address.searchParams.get('prefix')??'',delimiter=address.searchParams.get('delimiter');
    const key=prefix+'existing.txt';
@@ -169,6 +177,8 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
     const mock=createFetchMock();mock.disableNetConnect();
     const sourceHeaders={headers:{'content-length':String(Buffer.byteLength(run.content)),'content-type':imageFirst?'image/png':'text/plain'}};
     mock.get(sourceOrigin).intercept({path:'/'+run.filename}).reply(200,run.content,sourceHeaders).persist();
+    if(upgradeRoot)mock.get(sourceOrigin).intercept({path:'/upgrade-'+run.filename})
+      .reply(200,run.content,{headers:{...sourceHeaders.headers,'content-disposition':'inline; filename="upgrade-'+run.filename+'"'}}).persist();
     if(repeatNative)mock.get(sourceOrigin).intercept({path:/^\/repeat-\d+\.txt$/})
       .reply(200,run.content,sourceHeaders).delay(2000).persist();
     run.deployStarted++;
@@ -219,7 +229,7 @@ try{
   const {port}=service.address();
   let release;
   run={filename:'first-'+mode+(imageFirst?'.png':'.txt'),content:imageFirst?image:'First '+mode+' file via packaged extension\n',
-   workers:new Map(),workerPaths:[],publications:[],nativeClicks:[],sidePanels:0,errors:[],deployStarted:0,oauthCallbacks:0,
+   workers:new Map(),workerPaths:[],domainCalls:[],publications:[],nativeClicks:[],sidePanels:0,errors:[],deployStarted:0,oauthCallbacks:0,
    bucketExists:!virgin||existingRedown,bucketCreates:0,held:true,hold:new Promise(resolve=>{release=resolve;})};
   let registration;
   try{
@@ -261,7 +271,29 @@ try{
    },{accountId,apiToken,scopes:CLOUDFLARE_SCOPES,virgin,repeatNative});
    let page=context.pages()[0]??await context.newPage();
    await page.goto(sourceOrigin+'/');await sourceShape(page).waitFor();
-   let loginAt,menuAt,acceptedAt,clickedAt;
+   let loginAt,menuAt,acceptedAt,clickedAt,recoveredPublic;
+   const reloadVersion=async()=>{
+    const extensions=await context.newPage();
+    await extensions.goto('chrome://extensions/');
+    const developerMode=extensions.locator('extensions-toolbar #devMode');
+    if(await developerMode.getAttribute('aria-pressed')!=='true')await developerMode.click();
+    const card=extensions.locator('extensions-item').filter({hasText:'REDOWN'});
+    const displayed=card.getByText(upgradeBuild.extensionVersion,{exact:true});
+    await card.locator('#dev-reload-button').click();
+    await displayed.waitFor();
+    await extensions.close();
+   };
+   const replaceInstalledPackage=async()=>{
+    await context.close();
+    await rm(installedPath,{recursive:true});
+    await cp(upgradeRoot,installedPath,{recursive:true});
+    context=await launch();
+    await reloadVersion();
+    sw=context.serviceWorkers().at(-1)??await context.waitForEvent('serviceworker',{timeout:12000});
+    sw.on('console',message=>{
+     if(message.text().startsWith('RightClickFixtureDelivery:'))run.nativeClicks.push(message.text().slice('RightClickFixtureDelivery:'.length));
+    });
+   };
    if(virgin){
     const shelf=await context.newPage();
     await shelf.goto('chrome-extension://ajppphdiamdobknpamcheohmdbdbeoal/extension/app.html');
@@ -315,15 +347,53 @@ try{
      receipt.scenarios.push({mode,status:'PASS',observedBaselineBlock:observed.code,oauthCallbacks:1,bucketCreates:0,deployments:0});
      continue;
     }
-    if(publicRedown){
+    if(baselinePublicBlock){
      await shelf.getByText(/bucket is public/i).first().waitFor({timeout:15000});
      assert.equal(run.deployStarted,0);assert.equal(run.bucketCreates,0);
      const blocked=await sw.evaluate(()=>click2cloud.current.read());
      assert(!blocked.product.cloudflare.defaultAccounts.includes(accountId));
      assert(!blocked.configs.simple.destinations.length);
-     receipt.scenarios.push({mode,status:'PASS',publicRedownBlocked:true,oauthCallbacks:run.oauthCallbacks,bucketCreates:0,deployments:0});
-     continue;
-    }
+     if(!upgradeRoot){
+      receipt.scenarios.push({mode,status:'PASS',publicRedownBlocked:true,oauthCallbacks:run.oauthCallbacks,bucketCreates:0,deployments:0});
+      continue;
+     }
+     const stopped=await waitFor(()=>sw.evaluate(async()=>{
+      const {cloudflareInitializationRetry}=await chrome.storage.local.get('cloudflareInitializationRetry');
+      return cloudflareInitializationRetry?.stopped===true;
+     }),'legacy public setup stopped');
+     assert(stopped);
+     const earlierDomainCalls=run.domainCalls.length;
+     await replaceInstalledPackage();
+     page=context.pages()[0]??await context.newPage();
+     await page.goto(sourceOrigin+'/');
+     await waitFor(async()=>{
+      if(run.deployStarted===1)return true;
+      run.upgradeBoot=await sw.evaluate(async accountId=>{
+       const {cloudflareInitializationRetry:wake}=await chrome.storage.local.get('cloudflareInitializationRetry');
+       const {data:status}=await click2cloud.api.invoke({version:'3+1.1',method:'loginStatus',params:{}},'gui');
+       const {data}=await click2cloud.api.invoke({version:'3+1.1',method:'describeCapabilities',params:{}},'gui');
+       const state=await click2cloud.current.read();
+       const pointer=await click2cloud.current.readSetupOperation('initialization:'+accountId);
+       const saved=pointer&&await click2cloud.current.readSetupOperation(accountId+':'+pointer.idempotencyKey);
+       return {version:chrome.runtime.getManifest().version,runtime:data?.build?.extensionVersion,auth:status?.state,
+        pending:state.product.cloudflare.pending.includes(accountId),remembered:state.product.cloudflare.defaultAccounts.includes(accountId),
+        wake:wake&&{stopped:wake.stopped??false,attempt:wake.attempt,stopCode:wake.stopCode??null},stage:saved?.stage??null};
+      },accountId).catch(()=>null);
+     },'automatic upgraded background preparation');
+     await sw.evaluate(()=>chrome.contextMenus.onClicked.addListener(info=>console.log('RightClickFixtureDelivery:'+info.menuItemId)));
+     assert.equal(run.oauthCallbacks,1);
+     assert.equal(run.domainCalls.length,earlierDomainCalls);
+     const installed=await sw.evaluate(async()=>{
+      const version=chrome.runtime.getManifest().version;
+      const {data}=await click2cloud.api.invoke({version:'3+1.1',method:'describeCapabilities',params:{}},'gui');
+      return {version,build:data.build};
+     });
+     assert.equal(installed.version,upgradeBuild.extensionVersion);
+     assert.deepEqual(installed.build,upgradeBuild);
+     recoveredPublic={initialFailure:'INITIAL_BUCKET_PUBLIC',initialStopped:true,noManualLogin:true,noNewDomainReads:true,build:upgradeBuild};
+     run.loginReturned=true;
+     loginAt=Date.now();
+    }else{
     const welcome=shelf.getByRole('dialog',{name:'Welcome to True Remote.'});
     await welcome.waitFor({timeout:15000});
     await waitFor(()=>run.deployStarted===1,'held provider deployment');
@@ -340,6 +410,7 @@ try{
     assert(shelf.isClosed());
     assert.equal(context.pages().filter(item=>item.url().endsWith('/extension/app.html')).length,0);
     assert.equal((await sw.evaluate(()=>chrome.runtime.getContexts({contextTypes:['SIDE_PANEL']}))).length,0);
+    }
    }else{
     registration=sw.evaluate(async({mode,target})=>{
      const {api,current}=click2cloud,{product}=await current.read();
@@ -407,6 +478,7 @@ try{
     return result?.completion==='verified'?result:null;
    },originalOperationId),'verified menu outcome',restart?650:140);
    if(virgin){
+    if(BUILD_INFO.extensionVersion==='3.34.1')assert.deepEqual(run.domainCalls,[]);
     assert.equal(run.oauthCallbacks,1);
     assert.equal(run.bucketCreates,existingRedown?0:1);
     assert.equal(observed.operationId,originalOperationId);
@@ -520,31 +592,23 @@ try{
    run.verifiedProof={operationId:observed.operationId,key,bytes,sha256:sha(run.content)};
    if(virgin)assert.equal(run.loginReturned,true,'Login response waited on held Worker provisioning');
    let upgrade;
-   if(upgradeRoot){
-    assert.equal(BUILD_INFO.extensionVersion,'0.3.32.7');
-    await context.close();
-    await rm(installedPath,{recursive:true});
-    await cp(upgradeRoot,installedPath,{recursive:true});
-    context=await launch();
-    const extensions=await context.newPage();
-    await extensions.goto('chrome://extensions/');
-    const developerMode=extensions.locator('extensions-toolbar #devMode');
-    if(await developerMode.getAttribute('aria-pressed')!=='true')await developerMode.click();
-    const card=extensions.locator('extensions-item').filter({hasText:'REDOWN'});
-    await card.locator('#dev-reload-button').click();
-    await card.getByText('0.3.32.9',{exact:true}).waitFor();
-    await extensions.close();
+   if(upgradeRoot&&!recoveredPublic){
+    await replaceInstalledPackage();
     const migrated=await waitFor(async()=>{
      const current=context.serviceWorkers().at(-1);
-     return current?.evaluate(async ({accountId,operationId})=>{
+     return current?.evaluate(async ({accountId,operationId,version})=>{
       const state=await click2cloud.current.read();
       const {data}=await click2cloud.api.invoke({version:'3+1.1',method:'describeCapabilities',params:{}},'gui');
-      if(data.build.extensionVersion!=='0.3.32.9'||!state.product.cloudflare.defaultAccounts?.includes(accountId)||
+      if(data.build.extensionVersion!==version||!state.product.cloudflare.defaultAccounts?.includes(accountId)||
          state.product.cloudflare.pending.includes(accountId))return null;
       const ready=click2cloud.registrar.inspect();
       if(ready.pending||ready.acknowledgedGeneration!==ready.desired?.generation)return null;
-      return {state,build:data.build,result:await click2cloud.current.readRemoteResult(operationId)};
-     },{accountId,operationId:observed.operationId}).catch(()=>null);
+      const route=ready.desired.rows.find(row=>row.role==='save'&&row.target?.bucketName==='redown'&&row.target.prefix==='');
+      if(!route)return null;
+      const labels=[route.label];let next=route;
+      while((next=ready.desired.rows.find(row=>row.id===next.parentId)))labels.unshift(next.label);
+      return {state,build:data.build,route:{id:route.id,labels,generation:ready.acknowledgedGeneration},result:await click2cloud.current.readRemoteResult(operationId)};
+     },{accountId,operationId:observed.operationId,version:upgradeBuild.extensionVersion}).catch(()=>null);
     },'in-place provider default migration');
     assert.deepEqual(migrated.state.configs,configuration.configs);
     assert.deepEqual(migrated.state.product.defaultTarget,configuration.product.defaultTarget);
@@ -552,20 +616,42 @@ try{
     assert.equal(run.deployStarted,1);assert.equal(run.bucketCreates,1);
     assert.equal(run.publications.length,1);
     assert.equal(run.workerPaths.filter(path=>path==='/probe').length,1);
+    const oldWorker=[...run.workers.keys()][0],previousFile=run.filename;
+    run.filename='upgrade-'+previousFile;
+    const upgradedPage=context.pages()[0]??await context.newPage();
+    await upgradedPage.goto(sourceOrigin+'/');
+    const upgradedMenu=nativeInput?await pressNative(upgradedPage,migrated.route.labels,mode):null;
+    if(!nativeInput)await sw.evaluate(({id,url})=>click2cloud.registrar.handleClick({menuItemId:id,linkUrl:url}),
+      {id:migrated.route.id,url:sourceOrigin+'/'+run.filename});
+    const saved=await waitFor(()=>sw.evaluate(async id=>(await click2cloud.current.readRemoteResults())
+     .find(row=>row.kind==='save'&&row.state==='verified'&&row.operationId!==id),observed.operationId),'verified post-upgrade save');
+    const upgradedKey=saved.receipt.key,upgradedObject=await r2.get(upgradedKey);
+    assert.equal(upgradedKey,run.filename);
+    assert.equal(sha(await upgradedObject.arrayBuffer()),sha(run.content));
+    const meta=await sw.evaluate(({target,key})=>click2cloud.api.invoke({version:'3+1.1',method:'fileMetadata',
+     params:{source:target,key}},'gui'),{target,key:upgradedKey});
+    assert.equal(meta.state,'completed',JSON.stringify({code:meta.code}));
+    assert.equal(run.publications.length,2);
+    assert.deepEqual([...run.workers.keys()],[oldWorker]);
+    assert.equal(run.deployStarted,1);
+    assert.equal(run.workerPaths.filter(path=>path==='/probe').length,1);
+    assert.equal(run.bucketCreates,1);
     upgrade={build:migrated.build,routePreserved:true,legacyRoutingDefaultPreserved:true,verifiedReceiptPreserved:true,
+     legacyWorker:{name:oldWorker,digest:BUILD_INFO.workerCodeDigest},postUpgradeSave:{operationId:saved.operationId,
+      key:upgradedKey,bytes:upgradedObject.size,sha256:sha(run.content),visibleMenu:upgradedMenu,fileMetadata:true},
      extraBucketCreates:0,extraWorkerDeployments:0,extraProbeWrites:0};
    }
    receipt.scenarios.push({mode,status:'PASS',browser:context.browser().version(),visibleMenu,menuGeneration:route.generation,
     actualAppliedGeneration:configuration.generation.applied,...run.verifiedProof,
-    verifiedObjects:1,deployments:1,publicationRequests:1,shelfOpened:false,...(repeated?{repeated}:{}),...(cancelledLogin?{cancelledLogin}:{}),...(upgrade?{upgrade}:{}),
+    verifiedObjects:1,deployments:1,publicationRequests:1,shelfOpened:false,...(repeated?{repeated}:{}),...(cancelledLogin?{cancelledLogin}:{}),...(upgrade?{upgrade}:{}),...(recoveredPublic?{recoveredPublic}:{}),
     ...(virgin?{shelfDestroyedWithWelcomeUntouched:true,backgroundRestarted:restart,oauthCallbacks:run.oauthCallbacks,
      loginOrder:[...basicFirst,'cloudflare'],userScreenshotAssignmentRetained:basicFirst.length>0,
-     bucketCreates:run.bucketCreates,sourceKind:imageFirst?'image':'link',
+     bucketCreates:run.bucketCreates,domainCalls:run.domainCalls,inventoryCase:inventoryCase??'empty',sourceKind:imageFirst?'image':'link',
      loginToMenuMs:menuAt-loginAt,gestureToAdmissionMs:acceptedAt-clickedAt,admissionThroughVerificationMs:Date.now()-acceptedAt,
      lostProbeReply:!!run.probeReplyLost,probeWrites:run.workerPaths.filter(path=>path==='/probe').length}:{})});
   }catch(error){
    receipt.scenarios.push({mode,status:'FAIL',code:error.code??error.name,message:error.message.slice(0,300),fixtureErrors:run.errors,
-    loginReturned:run.loginReturned,loginStatusWhileHeld:run.loginStatusWhileHeld,verifiedProof:run.verifiedProof,acceptedOperation:run.acceptedOperation,deployStarted:run.deployStarted,workerPaths:run.workerPaths,publications:run.publications,nativeClicks:run.nativeClicks});
+    loginReturned:run.loginReturned,loginStatusWhileHeld:run.loginStatusWhileHeld,verifiedProof:run.verifiedProof,acceptedOperation:run.acceptedOperation,deployStarted:run.deployStarted,workerPaths:run.workerPaths,publications:run.publications,nativeClicks:run.nativeClicks,upgradeBoot:run.upgradeBoot});
   }finally{
    release();
    await context?.close();
