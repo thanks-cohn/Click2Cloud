@@ -132,8 +132,19 @@ try{
   widths.push({width,...actual});
  }
  assert.deepEqual(await shelf.evaluate(async()=>(await chrome.storage.local.get('shelfNavigationPlacementV1')).shelfNavigationPlacementV1),beforeResize);
- await shelf.evaluate(()=>[...document.querySelectorAll('#main button')].find(button=>button.textContent==='Reset to Defaults').click());
- await wait(async()=> (await tabs(shelf)).more.join()==='Settings','reset Settings placement');
+ await shelf.evaluate(()=>{
+  const title=[...document.querySelectorAll('#main h2')].find(title=>title.textContent==='Customize Navigation');
+  const button=[...title.parentElement.querySelectorAll('button')].find(button=>button.textContent==='Reset to Defaults');
+  button.click();
+ });
+ await wait(async()=> (await tabs(shelf)).more.join()==='Settings','reset Settings placement').catch(async error=>{
+  const state=await shelf.evaluate(async()=>{
+   const card=[...document.querySelectorAll('#main h2')].find(title=>title.textContent==='Customize Navigation')?.parentElement;
+   return {saved:(await chrome.storage.local.get('shelfNavigationPlacementV1')).shelfNavigationPlacementV1,
+    status:card?.querySelector('[role=status]')?.textContent,width:document.querySelector('header nav').clientWidth};
+  });
+  throw Error(error.message+' '+JSON.stringify({state,tabs:await tabs(shelf)}));
+ });
  report.checks.push({status:'PASS',gate:'genuine Shelf navigation and independent local settings',widths,independentLocalMedia:true});
 
  for(const width of [300,560]){

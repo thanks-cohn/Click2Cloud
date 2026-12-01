@@ -9282,7 +9282,7 @@
       "extension/mirror.css": "b73a14eacd71cf4d690928aeae813f3d3ae27ff75aecf1aab6a061f61716e907",
       "extension/mirror.html": "6fcd9440e4b07060a03ffaf831adfebb21c264a81a5e94d4d205d6fa9f9db5ce",
       "extension/mirror.mjs": "009aa2782f3ecaa70face9575c45cbde3de98ee649ab8fed5e9ab99310ae75e9",
-      "extension/navigation.mjs": "00e8ad6cb7b8e2c57631834ddaa6af9bf9e5546e9a5fdbeb302e32f129cdb5dc",
+      "extension/navigation.mjs": "479747ada0c86cdd4b4284efb298d5ce9ba51cb09743a7043d738e85cbb23ef5",
       "extension/projectile.js": "0f45e6b34682c4b4dd316e3f62b7b613bb5609692e4bc81a0da495b05834dccd",
       "extension/python-lab-settings.mjs": "5442e1441e390bedd8a18c36f9536266bb3c085c0450ff0b81c3abb6ba964f14",
       "extension/queue-page.mjs": "49d51d31d393c567cbe3657baa12409e146cae5196a0b7ea6fc87d60d6245c2e",
@@ -10045,15 +10045,15 @@
         "preconditions": "Explicit Log in",
         "trigger": "auth",
         "guard": "Exact registered redirect/scopes, PKCE, persisted unexpired attempt and same-owner connecting guard; explicit user gesture",
-        "actual": "Normal explicit Login authenticates first independently of CURRENT, then validates durable state and existing provisioning/account authority, authorizes/reuses setup through canonical initialization, verifies readiness and native ACK. OAuth stays CONNECTED if setup is blocked; initialization has a separate operation ID/stage. verifyOnly/status/startup do not provision.",
+        "actual": "Explicit Login verifies OAuth independently of CURRENT. The verified session carries account-scoped setup consent. Login, Welcome dismissal, actual Shelf closure and startup recovery enter the same durable preparation path. Status and verifyOnly are read-only.",
         "apiMethods": [
           "loginBegin"
         ],
         "identity": "symbolic SELECTED_PROVIDER / AUTHORIZED_CONNECTION / SELECTED_ACCOUNT / CHOSEN_BUCKET / EXACT_PREFIX; never inferred from website context",
         "nextState": "CONNECTED plus separately completed/blocked/partial initialization; never claim READY without native ACK and verified R2 readiness.",
         "uiEffect": "Remotes Login disclosure includes optional billable setup; no second setup approval for normal Login. Direct Sign out remains usable without Settings.",
-        "externalResourceEffect": "After verified OAuth and authorization: create/reuse redown only for truly empty durable configuration; reuse/prepare Worker; retained readback probe. No provisioning from passive boot/status.",
-        "persistence": "Session PKCE attempt; tokens local trusted storage",
+        "externalResourceEffect": "Authorized preparation reuses compatible infrastructure and the recorded setup operation. Ready accounts require at most native acknowledgement reconciliation. Terminal or exhausted wakes keep their existing retry state.",
+        "persistence": "Trusted PKCE attempt and OAuth session retain the explicit consent boundary. CURRENT retains the account approval, exact operation and staged setup. The existing Chrome alarm owns bounded retries.",
         "errors": [
           "LOGIN_IN_PROGRESS",
           "OAUTH_CALLBACK_REJECTED",
@@ -10075,6 +10075,21 @@
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function initializeAccount",
             "line": 65
+          },
+          {
+            "path": "extension/background.mjs",
+            "symbol": "async function restoreInitializationAlarm",
+            "line": 186
+          },
+          {
+            "path": "src/chrome/provider-panel.mjs",
+            "symbol": "panel?.onClosed?.addListener",
+            "line": 136
+          },
+          {
+            "path": "src/cloudflare/onboarding.mjs",
+            "symbol": "function prepareInitialization",
+            "line": 215
           }
         ],
         "verification": {
@@ -10632,14 +10647,14 @@
         "preconditions": "Approved first setup; confirmed active and redown absent",
         "trigger": "setup",
         "guard": "Explicit provision approval and exact CURRENT/session/target guards",
-        "actual": "Only globally empty valid durable configuration with no Default, authorized account, active R2 and saved/new explicit account approval may initialize redown on next user login. Passive status/deletion/restart never creates resources. Recheck global saved state during setup; concurrent foreign-account assignments abort fallback.",
+        "actual": "An approved, authenticated account can enter the canonical preparation path after Login or recover its missed admission or wake. The existing CURRENT and provider guards preserve the selected destination, account binding, deliberate removal, and verified setup.",
         "apiMethods": [
           "approveCloudflareSetup",
           "repairCloudflareDestination",
           "inspectCloudflareSetup"
         ],
         "identity": "symbolic SELECTED_PROVIDER / AUTHORIZED_CONNECTION / SELECTED_ACCOUNT / CHOSEN_BUCKET / EXACT_PREFIX; never inferred from website context",
-        "nextState": "Only globally empty valid durable configuration with no Default, authorized account, active R2 and saved/new explicit account approval may initialize redown on next user login. Passive status/deletion/restart never creates resources. Recheck global saved state during setup; concurrent foreign-account assignments abort fallback.",
+        "nextState": "If preparation is eligible, recover the same operation or admit once. Existing ready state proceeds only to native acknowledgement reconciliation when needed. A stopped or exhausted wake remains stopped.",
         "uiEffect": "Only an approved demonstrably-active selected account with required grants and empty configuration creates redown once. Dispatch ledger + read-only rediscovery handles lost create responses.",
         "externalResourceEffect": "Bucket create plus necessary approved Worker/DO/probe",
         "persistence": "Staged setup operation and CURRENT revision",

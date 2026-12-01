@@ -113,7 +113,7 @@ export function installNavigation({header, menu, more, open, storage = chrome.st
     mount(parent) {
       const section = document.createElement('section');
       section.className = 'card';
-      section.innerHTML = '<h2>Customize Navigation</h2><div></div><button type="button">Reset to Defaults</button><p role="status"></p>';
+      section.innerHTML = '<h2>Customize Navigation</h2><div></div><button type="button" data-reset-navigation>Reset to Defaults</button><p role="status"></p>';
       const list = section.querySelector('div'), feedback = section.querySelector('[role=status]');
       const fields = new Map();
       const save = fn => void update(fn).then(()=>{ feedback.textContent = ''; },()=>{
@@ -168,7 +168,7 @@ export function installNavigation({header, menu, more, open, storage = chrome.st
           later.disabled = index === group.length-1;
         }
       };
-      section.querySelector('button').onclick = () => save(()=>navigationDefaults);
+      section.querySelector('[data-reset-navigation]').onclick = () => save(()=>navigationDefaults);
       parent.append(section);
       editor(placements);
     }

@@ -24,6 +24,7 @@ const checkSetupNotice=process.env.REDOWN_SETUP_NOTICE_CHECK==='1';
 const preparationTrigger=process.env.REDOWN_PREPARATION_TRIGGER;
 const preparationFault=process.env.REDOWN_PREPARATION_FAULT;
 const receiptObservation=process.env.REDOWN_RECEIPT_OBSERVATION;
+const closedShelfNegative=process.env.REDOWN_CLOSED_SHELF_NEGATIVE;
 if(preparationTrigger)assert(['login','close','x','skip','start','restart'].includes(preparationTrigger));
 const repeatNative=nativeInput&&process.env.REDOWN_REPEAT_NATIVE==='1';
 const cancelNative=nativeInput&&process.env.REDOWN_CANCEL_NATIVE==='1';
@@ -333,7 +334,7 @@ try{
       const session=(await chrome.storage.local.get('click2cloudOAuth')).click2cloudOAuth;
       const wake=(await chrome.storage.local.get('cloudflareInitializationRetry')).cloudflareInitializationRetry;
       return {authorization:data.state,consent:session?.setupConsent?.prepare===true,approval:approval?.approved===true,
-       setupId:pointer?.idempotencyKey??null,wakeAttempt:wake?.attempt??null,
+       setupId:pointer?.idempotencyKey??null,wakeAttempt:wake?.attempt??null,wakeStopped:wake?.stopped===true,
        nativeClosed:globalThis.fixtureShelfClosed??0};
      },accountId);
      run.preparationTimeline.push({event,elapsedMs:Date.now()-loginAt,...snapshot});
@@ -373,6 +374,37 @@ try{
      assert.equal(!!before.setupId,preparationFault==='wake');
      assert.equal(before.approval,preparationFault==='wake');
      await sw.evaluate(()=>{globalThis.fixturePreparationFault=null;});
+    }
+    if(closedShelfNegative==='unrelated-window'){
+     await sw.evaluate(async()=>{
+      const unrelated=await chrome.windows.create({url:'about:blank',focused:false});
+      await chrome.windows.remove(unrelated.id);
+     });
+     const unrelated=await observe('unrelated browser window closed');
+     assert.equal(unrelated.setupId,null);
+     assert.equal(unrelated.nativeClosed,0);
+     assert.equal(run.deployStarted,0);
+    }
+    if(closedShelfNegative==='exhausted'){
+     await sw.evaluate(async()=>{
+      const key='cloudflareInitializationRetry';
+      const wake=(await chrome.storage.local.get(key))[key];
+      await chrome.storage.local.set({[key]:{...wake,attempt:5,stopped:true,stopCode:'TRANSIENT_API_FAILURE'}});
+      await chrome.alarms.clear('cloudflare-initialization');
+     });
+     await shelf.close();
+     await waitFor(()=>sw.evaluate(()=>globalThis.fixtureShelfClosed===1),'first real close');
+     const reopened=await openInstalledShelf(context);
+     await reopened.close();
+     await waitFor(()=>sw.evaluate(()=>globalThis.fixtureShelfClosed===2),'second real close');
+     const stopped=await observe('two real Shelf closures with an exhausted wake');
+     assert.equal(stopped.setupId,before.setupId);
+     assert.equal(stopped.wakeAttempt,5);
+     assert.equal(stopped.wakeStopped,true);
+     assert.equal(run.deployStarted,0);
+     receipt.scenarios.push({mode,status:'PASS',closedShelfNegative,preparationTimeline:run.preparationTimeline,
+      deployments:0,publicationRequests:0});
+     continue;
     }
     if(preparationTrigger==='close'){
      await shelf.close();
