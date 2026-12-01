@@ -483,7 +483,11 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
               stage='initialization-admission';
               if(!cloudflare)fail('CLOUDFLARE_HOST_UNAVAILABLE');
               if(oauth.preparationContext&&!setupSession)fail('AUTHORIZATION_REVOKED');
-              const initialization=await cloudflare.prepareInitialization({expectedSession:setupSession,explicitLogin:true});
+              const context=await oauth.preparationContext?.();
+              const initialization=await cloudflare.prepareInitialization({
+                accountId:context?.sessionId===setupSession?context?.setupConsent?.accountId:undefined,
+                expectedSession:setupSession,explicitLogin:true
+              });
               data={...data,initialization:{operationId,stage,...initialization}};
               if(initialization.state==='pending'||initialization.state==='completed')startCloudflareInitialization?.(initialization);
               if(initialization.state==='pending'||initialization.state==='completed'){

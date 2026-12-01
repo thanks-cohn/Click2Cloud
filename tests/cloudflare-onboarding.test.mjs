@@ -208,7 +208,7 @@ test('the preparation relay recovers explicit session consent before admission a
  const f=fixture({buckets:[]}),authority=f.oauth.authority;
  assert.equal((await f.c.prepareInitialization()).code,'SETUP_APPROVAL_REQUIRED');
  assert.equal(await f.c.pendingInitialization('a'),null);
- f.oauth.authority=async()=>({...await authority(),setupConsent:{prepare:true,windowId:42}});
+ f.oauth.authority=async()=>({...await authority(),setupConsent:{prepare:true,accountId:'a',windowId:42}});
  assert.equal((await f.c.prepareInitialization({expectedSession:'old'})).code,'AUTHORIZATION_REVOKED');
  assert.equal((await f.c.prepareInitialization({accountId:'different'})).code,'WRONG_ACCOUNT');
  assert.equal(await f.current.readSetupOperation('approval:a'),undefined);

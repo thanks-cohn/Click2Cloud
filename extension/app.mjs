@@ -312,7 +312,8 @@ async function connections() {
   const nextAccounts = new Set(next.state==='CONNECTED'?next.accounts.map(account=>account.id):[]);
   const before=JSON.stringify([connection?.state,connection?.accounts]);
   connection=next;
-  if(view==='history'&&next.state!=='UNAVAILABLE')
+  if(view==='history'&&next.state!=='UNAVAILABLE'&&
+     (priorAccounts.size!==nextAccounts.size||[...priorAccounts].some(id=>!nextAccounts.has(id))))
    historyUI.invalidatePreviewAccess('cloudflare',record=>
     priorAccounts.has(record.destination?.account)!==nextAccounts.has(record.destination?.account));
   const changed=before!==JSON.stringify([connection.state,connection.accounts]);

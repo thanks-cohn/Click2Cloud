@@ -12,6 +12,7 @@ import {build} from 'esbuild';
 import {createFetchMock,Miniflare} from 'miniflare';
 import {chromium} from 'playwright-core';
 import {AUTH_SCOPES} from '../src/basic/lib/auth.js';
+import {openInstalledShelf} from './installed-shelf-fixture.mjs';
 import {CLOUDFLARE_SCOPES} from '../src/auth/cloudflare-oauth.mjs';
 
 const extension=resolve(process.env.C2C_RIGHT_CLICK_PACKAGE_ROOT??'dist/click2cloud');
@@ -20,6 +21,9 @@ const {BUILD_INFO}=await import(pathToFileURL(join(extension,'src/build-info.mjs
 const upgradeBuild=upgradeRoot&&(await import(pathToFileURL(join(upgradeRoot,'src/build-info.mjs')))).BUILD_INFO;
 const nativeInput=process.env.REDOWN_NATIVE_INPUT==='1';
 const checkSetupNotice=process.env.REDOWN_SETUP_NOTICE_CHECK==='1';
+const preparationTrigger=process.env.REDOWN_PREPARATION_TRIGGER;
+const preparationFault=process.env.REDOWN_PREPARATION_FAULT;
+if(preparationTrigger)assert(['login','close','x','skip','start','restart'].includes(preparationTrigger));
 const repeatNative=nativeInput&&process.env.REDOWN_REPEAT_NATIVE==='1';
 const cancelNative=nativeInput&&process.env.REDOWN_CANCEL_NATIVE==='1';
 const modes=process.env.REDOWN_RIGHT_CLICK_MODE?[process.env.REDOWN_RIGHT_CLICK_MODE]:['simple','nested','depth'];
@@ -306,7 +310,86 @@ try{
      if(message.text().startsWith('RightClickFixtureDelivery:'))run.nativeClicks.push(message.text().slice('RightClickFixtureDelivery:'.length));
     });
    };
-   if(virgin){
+   if(virgin&&preparationTrigger){
+    const shelf=await openInstalledShelf(context);
+    run.preparationTimeline=[];
+    const observe=async event=>{
+     const snapshot=await sw.evaluate(async accountId=>{
+      const {data}=await click2cloud.api.invoke({version:'3+1.1',method:'loginStatus',params:{}},'gui');
+      const pointer=await click2cloud.current.readSetupOperation('initialization:'+accountId);
+      const approval=await click2cloud.current.readSetupOperation('approval:'+accountId);
+      const session=(await chrome.storage.local.get('click2cloudOAuth')).click2cloudOAuth;
+      const wake=(await chrome.storage.local.get('cloudflareInitializationRetry')).cloudflareInitializationRetry;
+      return {authorization:data.state,consent:session?.setupConsent?.prepare===true,approval:approval?.approved===true,
+       setupId:pointer?.idempotencyKey??null,wakeAttempt:wake?.attempt??null,
+       nativeClosed:globalThis.fixtureShelfClosed??0};
+     },accountId);
+     run.preparationTimeline.push({event,elapsedMs:Date.now()-loginAt,...snapshot});
+     return snapshot;
+    };
+    await sw.evaluate(({accountId,preparationFault})=>{
+     globalThis.fixtureShelfClosed=0;
+     chrome.sidePanel.onClosed.addListener(info=>{
+      if(info.path.replace(/^\//,'')==='extension/app.html')globalThis.fixtureShelfClosed++;
+     });
+     globalThis.fixturePreparationFault=preparationFault;
+     const put=IDBObjectStore.prototype.put;
+     IDBObjectStore.prototype.put=function(row,...rest){
+      if(globalThis.fixturePreparationFault==='admission'&&row?.id==='setup:initialization:'+accountId)
+       throw Object.assign(Error('Fixture interrupted before admission commit'),{code:'FIXTURE_ADMISSION_INTERRUPTED'});
+      return put.call(this,row,...rest);
+     };
+     const create=chrome.alarms.create.bind(chrome.alarms);
+     chrome.alarms.create=(name,...rest)=>{
+      if(globalThis.fixturePreparationFault==='wake'&&name==='cloudflare-initialization')
+       return Promise.reject(Error('Fixture interrupted before alarm creation'));
+      return create(name,...rest);
+     };
+    },{accountId,preparationFault});
+    await waitFor(()=>shelf.evaluate(()=>!!document.querySelector('#login:not([disabled])')),'genuine Shelf login control');
+    loginAt=Date.now();
+    await shelf.evaluate(()=>document.querySelector('#login').click());
+    await waitFor(()=>shelf.evaluate(()=>document.querySelector('#true-remote-welcome')?.open),'unmodified Welcome presentation');
+    await waitFor(()=>shelf.evaluate(()=>document.querySelector('#status')?.textContent.includes('Cloudflare connected')),'login returned while Welcome is open');
+    run.loginReturned=true;
+    run.loginStatusWhileHeld='Cloudflare connected (genuine Shelf)';
+    const before=await observe('verified login with Welcome open');
+    assert.equal(before.authorization,'CONNECTED');
+    if(preparationFault){
+     assert.equal(before.consent,true);
+     assert.equal(run.deployStarted,0);
+     assert.equal(!!before.setupId,preparationFault==='wake');
+     assert.equal(before.approval,preparationFault==='wake');
+     await sw.evaluate(()=>{globalThis.fixturePreparationFault=null;});
+    }
+    if(preparationTrigger==='close'){
+     await shelf.close();
+     await waitFor(()=>sw.evaluate(()=>globalThis.fixtureShelfClosed===1),'real Chrome sidePanel.onClosed');
+    }else if(preparationTrigger==='restart'){
+     await context.close();context=await launch();
+     sw=context.serviceWorkers()[0]??await context.waitForEvent('serviceworker',{timeout:12000});
+     await sw.evaluate(()=>chrome.contextMenus.onClicked.addListener(info=>console.log('RightClickFixtureDelivery:'+info.menuItemId)));
+     sw.on('console',message=>{
+      if(message.text().startsWith('RightClickFixtureDelivery:'))run.nativeClicks.push(message.text().slice('RightClickFixtureDelivery:'.length));
+     });
+     page=context.pages()[0]??await context.newPage();
+     await page.goto(sourceOrigin+'/');
+    }else if(preparationTrigger!=='login'){
+     await shelf.evaluate(label=>{
+      const buttons=[...document.querySelectorAll('#true-remote-welcome button')];
+      buttons.find(button=>button.textContent.trim()===label||button.getAttribute('aria-label')===label).click();
+     },{x:'Close',skip:'Skip',start:'Start Saving'}[preparationTrigger]);
+     assert(!(await shelf.evaluate(()=>!!document.querySelector('#true-remote-welcome'))));
+    }
+    await waitFor(()=>run.deployStarted===1,'held provider deployment after the selected trigger');
+    const after=await observe(preparationTrigger);
+    assert(after.setupId&&after.approval&&after.wakeAttempt>0);
+    if(before.setupId)assert.equal(after.setupId,before.setupId);
+    if(preparationTrigger==='login'){
+     assert(await shelf.evaluate(()=>document.querySelector('#true-remote-welcome')?.open));
+     run.welcomeOpenAtSave=true;
+    }
+   }else if(virgin){
     const shelf=await context.newPage();
     await shelf.goto('chrome-extension://ajppphdiamdobknpamcheohmdbdbeoal/extension/app.html');
     if(baselineBlock)await shelf.evaluate(()=>chrome.runtime.onMessage.addListener(message=>{
@@ -337,8 +420,8 @@ try{
       await card.getByRole('button',{name:'Connect',exact:true}).click();
       await card.getByRole('button',{name:'Connected',exact:true}).waitFor();
      }
-     await shelf.locator('#header-more').click();
-     await shelf.getByRole('menuitem',{name:'Screenshots',exact:true}).click();
+     if(!await shelf.locator('header nav [data-view=screenshot]').count())await shelf.locator('#header-more').click();
+     await shelf.locator('header [data-view=screenshot]').click();
      await shelf.locator('[data-default-target]').selectOption({label:basicNames[basicFirst[0]]+' · Connected'});
      screenshotBefore=await waitFor(async()=>{
       const config=await screenshotState();
@@ -520,9 +603,16 @@ try{
      assert(configuration.product.cloudflare.defaultAccounts.includes(accountId));
     }
    }
-   assert.equal(context.pages().filter(page=>page.url().includes('/extension/app.html')).length,0);
-   assert.equal((await sw.evaluate(()=>chrome.runtime.getContexts({contextTypes:['SIDE_PANEL']}))).length,0);
-   assert.equal(run.sidePanels,0);
+   const expectedAppTabs=['login','x','skip','start'].includes(preparationTrigger)?1:0;
+   assert.equal(context.pages().filter(page=>page.url().includes('/extension/app.html')).length,expectedAppTabs);
+   if(!preparationTrigger){
+    assert.equal((await sw.evaluate(()=>chrome.runtime.getContexts({contextTypes:['SIDE_PANEL']}))).length,0);
+    assert.equal(run.sidePanels,0);
+   }else{
+    const expectedOpen=['login','x','skip','start'].includes(preparationTrigger)?1:0;
+    assert.equal((await sw.evaluate(()=>chrome.runtime.getContexts({contextTypes:['SIDE_PANEL']}))).length,expectedOpen);
+    if(expectedOpen)assert.equal(run.sidePanels,1);
+   }
    assert.deepEqual(run.errors,[]);
    const bytes=object.size;
    let cancelledLogin;
@@ -670,15 +760,17 @@ try{
    }
    receipt.scenarios.push({mode,status:'PASS',browser:context.browser().version(),visibleMenu,menuGeneration:route.generation,
     actualAppliedGeneration:configuration.generation.applied,...run.verifiedProof,
-    verifiedObjects:1,deployments:1,publicationRequests:1,shelfOpened:false,...(repeated?{repeated}:{}),...(cancelledLogin?{cancelledLogin}:{}),...(upgrade?{upgrade}:{}),...(recoveredPublic?{recoveredPublic}:{}),...(setupNotice?{setupNotice}:{}),
-    ...(virgin?{shelfDestroyedWithWelcomeUntouched:true,backgroundRestarted:restart,oauthCallbacks:run.oauthCallbacks,
+    verifiedObjects:1,deployments:1,publicationRequests:1,shelfOpened:!!preparationTrigger,
+    ...(preparationTrigger?{preparationTrigger,preparationFault:preparationFault??null,
+      preparationTimeline:run.preparationTimeline,welcomeOpenAtSave:!!run.welcomeOpenAtSave}:{} ),...(repeated?{repeated}:{}),...(cancelledLogin?{cancelledLogin}:{}),...(upgrade?{upgrade}:{}),...(recoveredPublic?{recoveredPublic}:{}),...(setupNotice?{setupNotice}:{}),
+    ...(virgin?{shelfDestroyedWithWelcomeUntouched:!preparationTrigger||preparationTrigger==='close',backgroundRestarted:restart,oauthCallbacks:run.oauthCallbacks,
      loginOrder:[...basicFirst,'cloudflare'],userScreenshotAssignmentRetained:basicFirst.length>0,
      bucketCreates:run.bucketCreates,domainCalls:run.domainCalls,inventoryCase:inventoryCase??'empty',sourceKind:imageFirst?'image':'link',
      loginToMenuMs:menuAt-loginAt,gestureToAdmissionMs:acceptedAt-clickedAt,admissionThroughVerificationMs:Date.now()-acceptedAt,
      lostProbeReply:!!run.probeReplyLost,probeWrites:run.workerPaths.filter(path=>path==='/probe').length}:{})});
   }catch(error){
    receipt.scenarios.push({mode,status:'FAIL',code:error.code??error.name,message:error.message.slice(0,300),fixtureErrors:run.errors,
-    loginReturned:run.loginReturned,loginStatusWhileHeld:run.loginStatusWhileHeld,verifiedProof:run.verifiedProof,acceptedOperation:run.acceptedOperation,deployStarted:run.deployStarted,workerPaths:run.workerPaths,publications:run.publications,nativeClicks:run.nativeClicks,upgradeBoot:run.upgradeBoot});
+    preparationTimeline:run.preparationTimeline,loginReturned:run.loginReturned,loginStatusWhileHeld:run.loginStatusWhileHeld,verifiedProof:run.verifiedProof,acceptedOperation:run.acceptedOperation,deployStarted:run.deployStarted,workerPaths:run.workerPaths,publications:run.publications,nativeClicks:run.nativeClicks,upgradeBoot:run.upgradeBoot});
   }finally{
    release();
    await context?.close();

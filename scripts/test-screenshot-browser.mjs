@@ -164,16 +164,12 @@ try{
  app.on('pageerror',error=>console.error('App error',error.message));
  app.setDefaultTimeout(8000);
  await app.getByRole('button',{name:'Sign out'}).waitFor();
- async function openScreenshot(){
-  await app.locator('#header-more').click();
-  const visible=await app.locator('#header-menu > button:visible:not([data-debug-only])').allTextContents();
-  assert.deepEqual(visible,['History','Screenshots','Settings']);
-  await app.getByRole('menuitem',{name:'Screenshots',exact:true}).click();
+ async function openShelfView(view){
+  if(!await app.locator('header nav [data-view="'+view+'"]').count())await app.locator('#header-more').click();
+  await app.locator('header [data-view="'+view+'"]').click();
  }
- async function openLegacyHistory(){
-  await app.locator('#header-more').click();
-  await app.getByRole('menuitem',{name:'History',exact:true}).click();
- }
+ const openScreenshot=()=>openShelfView('screenshot');
+ const openLegacyHistory=()=>openShelfView('history');
  await openScreenshot();
  await app.locator('[data-default-target]:enabled').waitFor();
  assert.equal(await app.locator('[data-default-target]').inputValue(),'');

@@ -189,8 +189,9 @@ const installed=sw=>sw.evaluate(async()=>{
  return {id:chrome.runtime.id,version,version_name,build:data.build};
 });
 const open=async(app,name)=>{
- await app.locator('#header-more').click();
- await app.getByRole('menuitem',{name,exact:true}).click();
+ const view={Screenshots:'screenshot',History:'history',Settings:'settings',Queue:'queue'}[name];
+ if(!await app.locator('header nav [data-view="'+view+'"]').count())await app.locator('#header-more').click();
+ await app.locator('header [data-view="'+view+'"]').click();
 };
 const basicLogin=async(app,provider)=>{
  const card=app.getByRole('region',{name:remotes[provider],exact:true});
@@ -453,8 +454,7 @@ try{
    const card=app.getByRole('region',{name:accountName,exact:true});
    await card.getByRole('button',{name:'Connect',exact:true}).click();
    await card.getByRole('button',{name:'Connected',exact:true}).waitFor({timeout:10000});
-   await app.locator('#header-more').click();
-   await app.getByRole('menuitem',{name:'Screenshots',exact:true}).click();
+   await open(app,'Screenshots');
    await app.locator('[data-default-target]:enabled').waitFor({timeout:8000});
    assert.equal(await app.locator('[data-default-target]').inputValue(),'');
    const choices=app.locator('[data-default-target] option');
@@ -481,8 +481,7 @@ try{
    assert.equal(digest(png),job.captured.sha256);
    const history=await context.newPage();
    await history.goto('chrome-extension://ajppphdiamdobknpamcheohmdbdbeoal/extension/app.html');
-   await history.locator('#header-more').click();
-   await history.getByRole('menuitem',{name:'History',exact:true}).click();
+   await open(history,'History');
    await history.locator(`[data-provider="${provider}"]`).filter({hasText:job.outputs[0].filename}).waitFor({timeout:10000});
    const preview=upgradeBase?null:await checkPreview(history,job,job.outputs[0],{consent:provider==='dropbox'&&operations.size===1});
    saved.push(job);
@@ -597,6 +596,31 @@ try{
      delete fixture[fault];
     }
     evidence.previewFailures=['missing object','same-size replaced content','provider read rejected'];
+   }
+   if(process.env.C2C_PROVIDER_LOGOUT==='1'){
+    const other=targets.find(id=>id!==provider);
+    const remotesPage=await context.newPage();await remotesPage.goto(appUrl);
+    await basicLogin(remotesPage,other);
+    const region=remotesPage.getByRole('region',{name:accountName,exact:true});
+    await region.getByRole('button',{name:'Log out',exact:true}).click();
+    await region.getByRole('button',{name:'Connect',exact:true}).waitFor();
+    assert.equal(await region.getByRole('button',{name:'Log out',exact:true}).count(),0);
+    await context.close();context=await launch(provider,installedPath);
+    const restartedWorker=await worker(context);
+    const stored=await restartedWorker.evaluate(async provider=>{
+     const key='redownRemoteBasicV1:auth:'+provider;
+     const record=(await chrome.storage.local.get(key))[key];
+     return {signedOut:record?.signedOut,connected:record?.connected,credentials:!!(record?.accessToken||record?.refreshToken)};
+    },provider);
+    assert.deepEqual(stored,{signedOut:true,connected:false,credentials:false});
+    const healthy=await nativeBasicSave(context,other,'healthy-during-'+provider+'-logout');
+    const again=await context.newPage();await again.goto(appUrl);
+    const offline=again.getByRole('region',{name:accountName,exact:true});
+    await offline.getByRole('button',{name:'Connect',exact:true}).waitFor();
+    await basicLogin(again,provider);
+    await again.close();
+    const recovered=await nativeBasicSave(context,provider,'reconnected-'+provider);
+    (evidence.logouts??=[]).push({provider,restarted:true,credentialsCleared:true,healthyProvider:other,healthy,recovered});
    }
    assert.equal(fixture.cloudflare,0);
 

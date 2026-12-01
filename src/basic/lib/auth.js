@@ -503,13 +503,17 @@ export function createAuth({
       slot.checked = {result, at:now()};
       return publish(result);
     });
-    slot.commit = pending;
+    slot.logout = slot.commit = pending;
     try { return await pending; }
-    finally { if (slot.commit === pending) slot.commit = undefined; }
+    finally {
+      if (slot.commit === pending) slot.commit = undefined;
+      if (slot.logout === pending) slot.logout = undefined;
+    }
   }
   function authorization(id) {
     valid(id);
     const slot = slots[id];
+    if (slot.logout) return slot.logout.then(()=>{throw signedOut();});
     if (slot.login && !slot.signedOut) return Promise.reject(connecting());
     if (slot.check && slot.check.ticket !== slot.epoch) return Promise.reject(changed());
     slot.checked = undefined;
@@ -620,6 +624,7 @@ export function createAuth({
   async function connect(id, previewIdentity) {
     valid(id);
     const slot = slots[id];
+    if(slot.logout)await slot.logout;
     if(previewIdentity&&slot.login)throw connecting();
     return flight(slot, "login", OAUTH_WINDOW_MS, () => fail(
       "AUTH_WINDOW_TIMEOUT", "The sign-in window could not complete in time.",

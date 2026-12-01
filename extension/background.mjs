@@ -110,14 +110,16 @@ const screenshotConnections=createScreenshotConnections({chrome,trustedStorage,b
  readCloudflareDefault:async accountId=>cf_default((await readCurrent()).product,accountId)});
 const attention=createShelfAttention({chrome,preference:()=>attentionPreference,
  onOpened:info=>{saveNotice.shelfOpened(info.windowId);return shelfHistory.opened(info);},notify:()=>{void dailyBadge.refresh();}});
-const oauth=createCloudflareOAuth({chrome,onStatus:s=>{connectionObservation=s;},onConnected:({sessionId,setupConsent})=>{
- snapshots.clear();
- if(setupConsent?.prepare)void cloudflare.defaultSelection().then(async selection=>{
-  if(selection&&(await oauth.preparationContext())?.sessionId===sessionId)
-   await chrome.runtime.sendMessage({channel:'cloudflare-welcome',accountId:selection.accountId,sessionId,
-    windowId:setupConsent.windowId}).catch(()=>{});
- }).catch(()=>{});
-}});
+const oauth=createCloudflareOAuth({chrome,onStatus:s=>{connectionObservation=s;},
+ resolveSetupAccount:accounts=>cloudflare.initializationAccount(accounts),
+ onConnected:({sessionId})=>{
+  snapshots.clear();
+  void oauth.preparationContext().then(context=>{
+   if(context?.sessionId===sessionId&&context.setupConsent?.accountId)
+    return chrome.runtime.sendMessage({channel:'cloudflare-welcome',accountId:context.setupConsent.accountId,
+     sessionId,windowId:context.setupConsent.windowId});
+  }).catch(()=>{});
+ }});
 let inventory={revision:0,scopes:[]},inventoryHydrated=false,engine,revoking=false;
 async function loadCloudInventory(signal){
  if(inventoryHydrated)return;
@@ -187,6 +189,10 @@ async function restoreInitializationAlarm({windowId,accountId,expectedSession}={
  // A close in another window cannot act on an explicit login made elsewhere.
  if(windowId!==undefined&&context.setupConsent?.windowId!==undefined&&
     windowId!==context.setupConsent.windowId)return;
+ if(windowId!==undefined&&context.setupConsent?.prepare){
+  if(!context.setupConsent.accountId)return;
+  accountId=context.setupConsent.accountId;
+ }
  const result=await cloudflare.prepareInitialization({accountId,expectedSession:context.sessionId});
  await startPreparedInitialization(result,{recover:true});
 }

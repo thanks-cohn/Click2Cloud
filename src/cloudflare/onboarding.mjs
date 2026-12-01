@@ -191,7 +191,8 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
    return {state:'completed',code:'CLOUDFLARE_READY',accountId,target};
   // Recovery can materialize the existing approval only from explicit login
   // intent carried by the verified OAuth session, for its selected account.
-  const consent=relay&&auth.setupConsent?.prepare===true&&accountId===selectedAccount(auth,state);
+  const consent=relay&&auth.setupConsent?.prepare===true&&auth.setupConsent.accountId===accountId&&
+   accountId===selectedAccount(auth,state);
   const approvalOnly=reuseApprovalOnly&&!consent;
   if(reuseApprovalOnly&&existing?.sessionId&&existing.sessionId!==auth.sessionId)
    return {state:'blocked',code:'AUTHORIZATION_REVOKED',accountId};
@@ -201,11 +202,12 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
    return {state:'completed',code:'SAVED_DESTINATIONS_RETAINED',accountId,target};
   if(typeof current.admitCloudflareInitialization!=='function')fail('SETUP_LEDGER_UNAVAILABLE');
   if((await account(accountId)).sessionId!==auth.sessionId)fail('AUTHORIZATION_REVOKED');
-  const idempotencyKey=existing?.idempotencyKey??'v1:'+crypto.randomUUID();
-  const committed=await current.admitCloudflareInitialization({
-   accountId,target,idempotencyKey,sessionId:auth.sessionId,expectedRevision:state.product.revision,
-   expectedSetupId:existing?.idempotencyKey,reuseApprovalOnly:approvalOnly
-  });
+  const committed=relay&&existing?.sessionId===auth.sessionId?existing:
+   await current.admitCloudflareInitialization({
+    accountId,target,idempotencyKey:existing?.idempotencyKey??'v1:'+crypto.randomUUID(),
+    sessionId:auth.sessionId,expectedRevision:state.product.revision,
+    expectedSetupId:existing?.idempotencyKey,reuseApprovalOnly:approvalOnly
+   });
   try{await onInitializationPending(accountId,committed.idempotencyKey,auth.sessionId);}
   catch{fail('INITIALIZATION_WAKE_UNAVAILABLE');}
   return {state:'pending',code:'CLOUDFLARE_PREPARING',accountId,target,operationId:committed.idempotencyKey};
@@ -731,7 +733,8 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
   const target=readiness.target,out=await transport.save({target,source,signal,...(onAccepted?{onAccepted}:{}),dispatchPreparationMs,readinessMs:readiness.statusCheckMs,authorize:async()=>await authorize()&&savedTargets(await current.read()).some(t=>targetKey(t)===targetKey(target))});
   try{await record(out);}catch{return {...out,state:out.state==='verified'?'partial':out.state,code:'COMPLETION_PENDING'};}return out.state==='verified'?{...out,state:'completed',completion:'verified'}:out;
  }
- return Object.freeze({check,setup,initialize,defaultSelection,recoverDestination,rememberDestinationApproval,admitInitialization,prepareInitialization,pendingInitialization,primeConfigured,ensureSaveReady,ensureFileWorker,invoke,history,async manage(){await openShelf('manage-destinations');return {state:'completed'};},cancel:({target,operationId})=>transport.cancel(target,operationId),setupStatus:({accountId,idempotencyKey})=>current.readSetupOperation?.(accountId+':'+idempotencyKey),
+ return Object.freeze({check,setup,initialize,defaultSelection,
+  async initializationAccount(accounts){return selectedAccount({accounts},await current.read());},recoverDestination,rememberDestinationApproval,admitInitialization,prepareInitialization,pendingInitialization,primeConfigured,ensureSaveReady,ensureFileWorker,invoke,history,async manage(){await openShelf('manage-destinations');return {state:'completed'};},cancel:({target,operationId})=>transport.cancel(target,operationId),setupStatus:({accountId,idempotencyKey})=>current.readSetupOperation?.(accountId+':'+idempotencyKey),
   async select(accountId){
    await account(accountId);
    if((await current.read()).product.cloudflare.selectedAccountId!==accountId)
