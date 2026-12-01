@@ -24,6 +24,7 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
  const uploader={
   connections:screenshotConnections.connected,
   bind:screenshotConnections.bind,
+  resolveDefault:screenshotConnections.resolveDefault,
   async deliver(input){
    const {output,binding,retry,trace,image}=input;
    const {target,outputId}=output;
@@ -119,7 +120,10 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
  async function request(method,params={}){
   if(method==='read')return rules.read();
   if(method==='destinations')return (await screenshotConnections.connected()).map(({target,label,connected})=>({target,label,connected}));
-  if(method==='suggest-default')return (await screenshotConnections.connected()).find(entry=>entry.connected!==false)?.target??null;
+  if(method==='suggest-default'){
+   const suggested=(await screenshotConnections.connected()).find(entry=>entry.connected!==false)?.target??null;
+   return screenshotConnections.resolveDefault(suggested);
+  }
   if(['save','toggle','delete','dedup','save-default','dismiss-default','select-default','diagnostics'].includes(method))return rules.change(method,params);
   if(['retry','reconcile'].includes(method)&&captureUuid(params.operationId))
    return runner.retry(params.operationId,{readOnly:method==='reconcile'});

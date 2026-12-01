@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createCloudflareOnboarding} from '../src/cloudflare/onboarding.mjs';
-import {cloudflareDefault,productState} from '../src/api/config.mjs';
+import {productState} from '../src/api/config.mjs';
+import {cf_default} from '../src/cloudflare/default.mjs';
 import {createEngineApi,toolRegistry} from '../src/api/service.mjs';
 import {createPermissions} from '../src/api/permissions.mjs';
 const t={provider:'cloudflare',connectionId:'cloudflare:a',accountId:'a',bucketName:'photos',prefix:'selected/'};
@@ -18,10 +19,10 @@ function fixture({chosen=null,initialized=false,buckets=['redown','photos'],conn
  };
  const oauth={status:async()=>({state:connected?'CONNECTED':'DISCONNECTED',accounts:connected?[{id:'a',name:'A'}]:[]}),authority:async()=>{if(!connected)throw Object.assign(Error(),{code:'AUTH_REQUIRED'});return {sessionId:'s',accounts:[{id:'a'}],scopes:['workers-scripts.admin','workers-r2.read','workers-r2.write','workers-scripts.content_read','workers-scripts.edit'],scopeEvidence:'provider-returned'};},connect:async()=>{connected=true;calls.push('login');},request:async(_path,o={})=>{calls.push(o.method??'GET');if(o.method==='POST'){buckets.push('redown');return Response.json({success:true});}return failure?Response.json({success:false,errors:[{message:failure}]},{status:failure==='permission'?403:400}):Response.json({success:true,result:{buckets:buckets.map(name=>({name}))}});}};
  const transport={probe:async i=>{calls.push({target:i.target,probe:true});assert(await i.authorize());return {state:'verified',operationId:i.operationId,receipt:{key:i.target.prefix+'.click2cloud-readiness/readiness.txt'}};},status:async()=>({state:ready?'READY':'PREPARED'}),save:async i=>{calls.push({target:i.target,source:i.source});assert(await i.authorize());return {state:'verified',operationId:'verified',receipt:{key:i.target.prefix+i.source.filename}};}};
- const provisioner={prepare:async target=>{calls.push({prepare:target});},markVerified:async()=>{ready=true;}};const c=createCloudflareOnboarding({current,oauth,transport,provisioner,inspectInitialBucketPrivacy:async()=>privateBucket,openShelf:async(provider)=>{calls.push(provider==='manage-destinations'?'manage':'shelf');},openActivation:async()=>{calls.push('activation');}});
+ const provisioner={prepare:async target=>{calls.push({prepare:target});},markVerified:async()=>{ready=true;}};const c=createCloudflareOnboarding({current,oauth,transport,provisioner,inspectInitialBucketPrivacy:async()=>{calls.push('privacy-inspection');return privateBucket;},openShelf:async(provider)=>{calls.push(provider==='manage-destinations'?'manage':'shelf');},openActivation:async()=>{calls.push('activation');}});
  return {c,current,oauth,transport,provisioner,calls,get state(){return s;}};
 }
-test('approved first setup establishes the provider default and verifies readiness without assigning the routing default',async()=>{const f=fixture({buckets:[]});const r=await f.c.setup({accountId:'a',expectedRevision:0,idempotencyKey:'once'});assert.equal(r.code,'CLOUDFLARE_READY');assert.equal(f.calls.filter(x=>x==='POST').length,1);assert.equal(f.state.product.defaultTarget,null);assert.equal(cloudflareDefault(f.state.product,'a').bucketName,'redown');assert.deepEqual(f.state.product.cloudflare.initialized,['a']);});
+test('approved first setup establishes the provider default and verifies readiness without assigning the routing default',async()=>{const f=fixture({buckets:[]});const r=await f.c.setup({accountId:'a',expectedRevision:0,idempotencyKey:'once'});assert.equal(r.code,'CLOUDFLARE_READY');assert.equal(f.calls.filter(x=>x==='POST').length,1);assert.equal(f.state.product.defaultTarget,null);assert.equal(cf_default(f.state.product,'a').bucketName,'redown');assert.deepEqual(f.state.product.cloudflare.initialized,['a']);});
 test('returning custom default always wins, and no missing selected bucket is recreated',async()=>{const f=fixture({chosen:t,initialized:true,buckets:['photos']});await f.current.writeSetupOperation('approval:a',{accountId:'a',approved:true});await f.c.setup({accountId:'a',expectedRevision:0,idempotencyKey:'custom',repair:true,target:t});assert.deepEqual(f.state.product.defaultTarget,t);assert(!f.calls.includes('POST'));const missing=fixture({chosen:t,initialized:true,buckets:['redown']});await missing.current.writeSetupOperation('approval:a',{accountId:'a',approved:true});assert.equal((await missing.c.setup({accountId:'a',expectedRevision:0,idempotencyKey:'missing',repair:true,target:t})).code,'DESTINATION_UNAVAILABLE');assert(!missing.calls.includes('POST'));});
 test('intentional removal, missing permission, outage and positive inactive status stay distinct',async()=>{const removed=fixture({initialized:true});assert.equal((await removed.c.check('a')).state,'SETUP_APPROVAL_RECORD_MISSING');assert.equal((await removed.c.admitInitialization({reuseApprovalOnly:true})).code,'SETUP_APPROVAL_RECORD_MISSING');await removed.current.writeSetupOperation('approval:a',{accountId:'a',approved:true});assert.equal((await removed.c.setup({accountId:'a',expectedRevision:0,idempotencyKey:'removed'})).code,'CLOUDFLARE_READY');const denied=fixture({failure:'permission'});assert.equal((await denied.c.check('a')).state,'UNKNOWN');assert.equal((await denied.c.activation('a')).code,'R2_MANUAL_ACTION_REQUIRED');assert(!denied.calls.includes('activation'));const inactive=fixture({failure:'R2 is not enabled'});assert.equal((await inactive.c.check('a')).state,'NOT_ACTIVATED');await inactive.c.activation('a');assert(!inactive.calls.includes('activation'));assert(!inactive.calls.includes('POST'));});
 test('passive click does not initialize an empty account outside the next explicit login',async()=>{
@@ -88,7 +89,7 @@ test('approved setup and Explorer Default reconcile one lost readiness reply bef
  }
 });
 
-test('zero active native assignments open manager even when a hidden default remains ready',async()=>{const f=fixture({chosen:t,initialized:true});const result=await f.c.invoke({provider:'cloudflare',emptyAssignment:true,source:{url:'https://public.org/file',filename:'file'}});assert.equal(result.code,'CHOOSE_DESTINATION');assert(!f.calls.some(x=>x?.source||x==='POST'));assert(f.calls.includes('manage'));});
+test('missing provider setup approval does not redirect to the routing default',async()=>{const f=fixture({chosen:t,initialized:true});const result=await f.c.invoke({provider:'cloudflare',source:{url:'https://public.org/file',filename:'file'}});assert.equal(result.code,'SETUP_APPROVAL_RECORD_MISSING');assert(!f.calls.some(x=>x?.source||x==='POST'));assert(f.calls.includes('shelf'));});
 
 export {fixture,t};
 
@@ -107,7 +108,7 @@ test('explicit Login admits approved redown before preparation and returning log
  assert.equal((await f.current.readSetupOperation('approval:a')).approved,true);
  const prepared=await api.resumeCloudflare('a',{expectedSetupId:r.data.initialization.operationId});
  assert.equal(prepared.code,'CLOUDFLARE_READY');
- assert.equal(f.state.product.defaultTarget,null);assert.equal(cloudflareDefault(f.state.product,'a').bucketName,'redown');
+ assert.equal(f.state.product.defaultTarget,null);assert.equal(cf_default(f.state.product,'a').bucketName,'redown');
  assert.equal(f.state.configs.simple.destinations.length,1);
  for(let i=0;i<2;i++){
   const login=await call();
@@ -120,7 +121,7 @@ test('Login cannot silently acquire an agent provisioning grant; authentication 
  const f=fixture({buckets:[]}),api=loginApi(f,{allowed:false}),r=await api.invoke({version:'3+1.1',method:'loginBegin',params:{}},'agent');assert.equal(r.state,'completed');assert.equal(r.data.state,'CONNECTED');assert.equal(r.data.initialization.code,'PERMISSION_DENIED');assert.equal(r.data.initialization.stage,'authorization');assert(!f.calls.includes('POST'));assert.equal(await f.current.readSetupOperation('approval:a'),undefined);
 });
 test('Login preserves a custom default; blocked native acknowledgement never claims saving ready',async()=>{
- const f=fixture({chosen:t,initialized:true}),api=loginApi(f,{nativeFailure:true}),r=await api.invoke({version:'3+1.1',method:'loginBegin',params:{}},'gui');assert.equal(r.state,'completed');assert.equal(r.data.state,'CONNECTED');assert.equal(r.data.initialization.code,'CLOUDFLARE_PREPARING');assert.equal((await api.resumeCloudflare('a')).state,'completed');assert.notEqual((await api.reconcile()).state,'completed');assert.deepEqual(f.state.product.defaultTarget,t);assert(!f.calls.includes('POST'));assert.deepEqual(f.state.configs.simple.destinations.map(row=>row.target),[t]);
+ const f=fixture({chosen:t,initialized:true}),api=loginApi(f,{nativeFailure:true}),r=await api.invoke({version:'3+1.1',method:'loginBegin',params:{}},'gui');assert.equal(r.state,'completed');assert.equal(r.data.state,'CONNECTED');assert.equal(r.data.initialization.code,'CLOUDFLARE_PREPARING');assert.equal((await api.resumeCloudflare('a')).state,'completed');assert.notEqual((await api.reconcile()).state,'completed');assert.deepEqual(f.state.product.defaultTarget,t);assert(!f.calls.includes('POST'));assert.deepEqual(f.state.configs.simple.destinations.map(row=>row.target),[t,cf_default(f.state.product,'a')]);
 });
 test('Login reports real R2 activation or permission failures while preserving auth and avoiding writes',async()=>{
  for(const failure of ['R2 is not enabled','permission']){const f=fixture({failure}),api=loginApi(f),r=await api.invoke({version:'3+1.1',method:'loginBegin',params:{}},'gui');assert.equal(r.state,'completed');assert.equal(r.data.state,'CONNECTED');assert.equal(r.data.initialization.state,'pending');const result=await api.resumeCloudflare('a');assert.equal(result.state,'blocked');assert.notEqual(result.code,'CLOUDFLARE_READY');assert(!f.calls.includes('POST'));assert(!f.calls.some(x=>x?.prepare));}
@@ -130,7 +131,7 @@ test('new Worker route propagation retries read-only capability before exactly o
  const f=fixture({buckets:[]}),status=f.transport.status;let attempts=0;f.transport.status=async()=>++attempts<4?{state:'blocked',code:'RESPONSE_INVALID'}:status();const api=loginApi(f),r=await api.invoke({version:'3+1.1',method:'loginBegin',params:{}},'gui');assert.equal(r.data.initialization.state,'pending');assert.equal((await api.resumeCloudflare('a')).state,'completed');assert(attempts>=4);assert.equal(f.calls.filter(x=>x?.probe).length,1);assert.equal(f.calls.filter(x=>x?.prepare).length,1);assert.equal(f.calls.filter(x=>x==='POST').length,1);
 });
 test('denied capability stops before readiness write rather than retrying or claiming a usable destination',async()=>{
- const f=fixture({buckets:[]});f.transport.status=async()=>({state:'blocked',code:'CAPABILITY_DENIED'});const api=loginApi(f),r=await api.invoke({version:'3+1.1',method:'loginBegin',params:{}},'gui');assert.equal(r.data.state,'CONNECTED');assert.equal(r.data.initialization.state,'pending');const result=await api.resumeCloudflare('a');assert.equal(result.state,'blocked');assert.equal(result.code,'CAPABILITY_DENIED');assert.equal(result.stage,'worker-capability');assert(!f.calls.some(x=>x?.probe));assert.equal(f.state.product.defaultTarget,null);assert.equal(cloudflareDefault(f.state.product,'a').bucketName,'redown');assert.deepEqual(f.state.product.cloudflare.initialized,[]);
+ const f=fixture({buckets:[]});f.transport.status=async()=>({state:'blocked',code:'CAPABILITY_DENIED'});const api=loginApi(f),r=await api.invoke({version:'3+1.1',method:'loginBegin',params:{}},'gui');assert.equal(r.data.state,'CONNECTED');assert.equal(r.data.initialization.state,'pending');const result=await api.resumeCloudflare('a');assert.equal(result.state,'blocked');assert.equal(result.code,'CAPABILITY_DENIED');assert.equal(result.stage,'worker-capability');assert(!f.calls.some(x=>x?.probe));assert.equal(f.state.product.defaultTarget,null);assert.equal(cf_default(f.state.product,'a').bucketName,'redown');assert.deepEqual(f.state.product.cloudflare.initialized,[]);
 });
 
 test('approved populated R2 setup creates redown and preserves the configured custom route',async()=>{
@@ -145,27 +146,30 @@ test('approved populated R2 setup creates redown and preserves the configured cu
  assert.equal(approved.operationId,legacy.operationId);
  assert.equal((await f.c.initialize({accountId:'a',expectedSetupId:approved.operationId,pendingOnly:true})).state,'completed');
  assert.equal(f.calls.filter(call=>call==='POST').length,1);
- assert.equal(cloudflareDefault(f.state.product,'a')?.bucketName,'redown');
+ assert.equal(cf_default(f.state.product,'a')?.bucketName,'redown');
  assert.deepEqual(f.state.product.defaultTarget,t);
- assert.deepEqual(f.state.configs,saved);
+ assert.deepEqual(f.state.configs.simple.destinations[0],saved.simple.destinations[0]);
+ assert.deepEqual(f.state.configs.simple.destinations[1].target,cf_default(f.state.product,'a'));
  assert.equal((await f.c.check('a')).target.bucketName,'redown');
  assert.equal((await f.c.check('a',t)).target.bucketName,'photos');
 });
 
-test('a public redown blocks initial setup before a route, Worker or probe is created',async()=>{
+test('authorized public redown is reused without checking or changing public access',async()=>{
  const f=fixture({privateBucket:false});
  const {operationId}=await f.c.admitInitialization();
- assert.equal((await f.c.initialize({accountId:'a',expectedSetupId:operationId,pendingOnly:true})).code,'INITIAL_BUCKET_PUBLIC');
- assert.equal(cloudflareDefault(f.state.product,'a'),null);
- assert.deepEqual(f.state.configs.simple.destinations,[]);
- assert(!f.calls.some(call=>call==='POST'||call.prepare||call.probe));
+ assert.equal((await f.c.initialize({accountId:'a',expectedSetupId:operationId,pendingOnly:true})).code,'CLOUDFLARE_READY');
+ assert.equal(cf_default(f.state.product,'a').bucketName,'redown');
+ assert.equal(f.state.configs.simple.destinations.length,1);
+ assert(!f.calls.includes('POST'));
+ assert(!f.calls.includes('privacy-inspection'));
+ assert.equal(f.calls.filter(call=>call?.probe).length,1);
 });
 
 test('an approved provider-default recheck reproves recreated redown and preserves exact save routing',async()=>{
  const buckets=['redown','photos'],f=fixture({buckets});
  const {operationId}=await f.c.admitInitialization();
  assert.equal((await f.c.initialize({accountId:'a',expectedSetupId:operationId,pendingOnly:true})).state,'completed');
- const prior=structuredClone(f.state.configs),target=cloudflareDefault(f.state.product,'a');
+ const prior=structuredClone(f.state.configs),target=cf_default(f.state.product,'a');
  buckets.shift();
  assert.equal((await f.c.check('a',target)).code,'SELECTED_BUCKET_MISSING');
  assert.equal((await f.c.check('a')).code,'SETUP_RESUME_REQUIRED');

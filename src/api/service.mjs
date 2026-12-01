@@ -122,7 +122,7 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
       ...(!domainCheckComplete?{domainCheckCode:reasons.find(Boolean)??'PUBLIC_DOMAIN_CHECK_INCOMPLETE'}:{})};
   }
   async function loadCurrent(context){try{return await readState(context);}catch(error){const candidate=error.code??error.message,code=typeof candidate==='string'&&/^[A-Z][A-Z0-9_]{1,79}$/.test(candidate)?candidate:'STORAGE_UNAVAILABLE';throw Object.assign(Error(code),{code,diagnostic:{stage:'current-read',...(['CURRENT_STORE','BACKGROUND_NATIVE_FENCE'].includes(error.origin)?{origin:error.origin}:{}),...(['ESTABLISHED_BOUNDARY_MISSING','HISTORICAL_EVIDENCE_WITHOUT_CONFIGURATION','REQUIRED_RECORD_MISSING','GENERATION_RECORD_MISSING','NATIVE_GENERATION_WITH_ZERO_CURRENT'].includes(error.subreason)?{subreason:error.subreason}:{}),...(['AbortError','InvalidStateError','QuotaExceededError','SecurityError','VersionError','UnknownError'].includes(error.name)?{causeName:error.name}:{})}});}}
-  const compile=async state=>engine.compile({mode:'composite',configs:state.configs,product:state.product,defaultTarget:state.product.defaultTarget,inventory:await getInventory()});
+  const compile=async state=>engine.compile({mode:'composite',configs:state.configs,product:state.product,defaultTarget:state.product.defaultTarget,inventory:await getInventory({localOnly:true,currentState:state})});
   // 3+1.1 reconcileNativeMenu / commitConfigChange. Boot and provider visibility
   // use local observations. Only explicit Cloudflare refreshes get a live budget.
   async function nativeInventory(options,timeoutMs){
@@ -144,7 +144,8 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
       const generation=state.generation?.desired;
       const selectedDepthKeys=saveSelection&&new Set(saveSelection.filter(s=>s.mode==='depth').map(s=>scopeKey(s.target)));
       const hasCloudflareRoutes=state.product.providerVisibility.cloudflare&&
-        (state.product.defaultTarget||Object.values(state.configs).some(config=>(config.destinations??config.scopes).length));
+        (state.product.defaultTarget?.provider==='cloudflare'||Object.values(state.configs).some(config=>
+          (config.destinations??config.scopes).some(row=>row.target.provider==='cloudflare')));
       const refreshDepthScopes=refreshDepth&&state.product.show.depth
         ?state.configs.depth.scopes.filter(s=>(!depthTarget||scopeKey(s.target)===scopeKey(depthTarget))&&(!selectedDepthKeys||selectedDepthKeys.has(scopeKey(s.target)))):[];
       const live=hasCloudflareRoutes&&!lifecycle&&(refreshTargets.length>0||refreshDepthReadiness||refreshDepthScopes.length>0);
@@ -154,7 +155,9 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
         evidence.acknowledgedGeneration===generation&&engine.matchesCurrent?.(evidence.desired,state)
         ?evidence.lastOutcome:null;
       const pending=error=>({state:'pending',code:/^[A-Z][A-Z0-9_]+$/.test(error?.code??'')?error.code:'CLOUDFLARE_INVENTORY_UNAVAILABLE'});
-      async function applyInventory(inventory,generation){
+      const applyInventory=(inventory,generation)=>serializeNative(async()=>{
+        const latest=await loadCurrent();
+        if(latest.product.revision!==state.product.revision)return {state:'blocked',code:'STALE_CONFIGURATION'};
         const options={mode:'composite',configs:state.configs,product:state.product,defaultTarget:state.product.defaultTarget,inventory};
         let spec;
         if(generation>0){
@@ -169,7 +172,7 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
           }
         }
         return engine.apply(spec??await engine.compile(options));
-      }
+      });
       let inventory,localNative,cloudflareInventory;
       if(!live||primeBasic&&!currentAck){
         if(hasCloudflareRoutes)try{inventory=await nativeInventory(local,1500);}catch(error){cloudflareInventory=pending(error);}
@@ -208,11 +211,14 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
       return {state:'blocked',code:/^[A-Z][A-Z0-9_]+$/.test(code??'')?code:'NATIVE_RECONCILE_UNAVAILABLE'};
     }
   }
-  function applyCurrent(options){
-    const task=nativeQueue.then(()=>buildAndApply(options));
+  // Only compile/apply owns the shared native queue. A live provider read
+  // may finish later and must revalidate the configuration before applying.
+  function serializeNative(apply){
+    const task=nativeQueue.then(apply);
     nativeQueue=task.catch(()=>{});
     return task;
   }
+  const applyCurrent=options=>buildAndApply(options);
   const reconcile=({refreshDepthReadiness=true,lifecycle=false}={})=>applyCurrent({refreshDepthReadiness,lifecycle,primeBasic:true});
   const manifests=createManifestService({current,readCurrent:loadCurrent,store:manifestStore,locations:manifestLocations,oauth,authorize,confirm,applyCurrent,version:BUILD_INFO.extensionVersion});
   // Save selects current visible routes. No cloud action is derived from rows
@@ -311,7 +317,9 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
     if(readiness?.state!=='READY'||!evidence)return readiness;
     if(evidence.pending||evidence.acknowledgedGeneration==null||evidence.acknowledgedGeneration!==evidence.desired?.generation)return {...readiness,state:'NATIVE_APPLY_INCOMPLETE',code:'NATIVE_APPLY_INCOMPLETE'};
     const row=evidence.desired?.rows?.find(r=>r.role==='save'&&readiness.target&&r.target&&targetKey(r.target)===targetKey(readiness.target));
-    return row&&!row.enabled?{...readiness,state:'REPAIR_REQUIRED',code:row.reason??'DESTINATION_NOT_READY'}:readiness;
+    if(!row||!row.enabled||row.visible===false||row.actionKind==='attention')
+      return {...readiness,state:'REPAIR_REQUIRED',code:row?.reason??'DESTINATION_NOT_REGISTERED'};
+    return readiness;
   }
   async function finishInitialization(data,{refreshDepthReadiness=true}={}){
     const native=await applyCurrent({refreshDepthReadiness});if(data.state!=='completed')return {...data,native};
@@ -339,9 +347,16 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
           ((await oauth.status()).accounts??[]).map(a=>({accountId:a.id}))));
         if(['inspectRemoteReceipt','openRemoteResult'].includes(method)&&!params.target){const saved=await current.readRemoteResult?.(params.operationId);if(saved?.destination)bindings.push(saved.destination);if(saved?.receipt?.destination)bindings.push(saved.receipt.destination);}
         for(const c of params.changes??[])if(c.id){const d=Object.values(state.configs).flatMap(c=>c.destinations??[]).find(d=>d.id===c.id);if(d)bindings.push(d.target);}
+        let providerActionRow;
         if(method==='invokeProviderAction'){
-          const spec=params.generation===undefined?null:engine.getMenu(params.generation),row=spec?.rows.find(r=>r.id===stableId('provider-entry',params.provider)&&r.role==='save');
-          const target=row?.target??(state.product.defaultTarget?.provider===params.provider?state.product.defaultTarget:null);if(target)bindings.push(target);
+          const spec=params.generation===undefined?null:engine.getMenu(params.generation);
+          const selection=params.provider==='cloudflare'?await cloudflare?.defaultSelection?.():null;
+          providerActionRow=spec?.rows.find(row=>row.providerAction===params.provider||
+            row.role==='save'&&row.id===stableId('provider-entry',params.provider))??
+            spec?.rows.find(row=>row.role==='save'&&selection?.target&&row.target&&targetKey(row.target)===targetKey(selection.target));
+          const target=providerActionRow?.target??selection?.target;
+          if(target)bindings.push(target);
+          else if(selection)bindings.push({accountId:selection.accountId});
         }
         if((params.changes??[]).some(c=>c.type==='clearDefault')&&state.product.defaultTarget)bindings.push(state.product.defaultTarget);
         if(params.itemId){const row=engine.getMenu(params.generation)?.rows.find(r=>r.id===params.itemId);if(row?.target)bindings.push(row.target);}
@@ -385,7 +400,15 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
               data={...data,native,readiness,...(native.state!=='completed'?{state:'partial',code:native.code??'NATIVE_APPLY_INCOMPLETE'}:readiness.state!=='READY'?{state:'blocked',code:readiness.code??readiness.worker?.code??readiness.state}:{})};
             }
           }
-          if(method==='invokeProviderAction'){if(!await current.reserveOperation(actor+':provider:'+params.idempotencyKey,Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(params)))),b=>b.toString(16).padStart(2,'0')).join('')))fail('SAVE_RETRY_REQUIRES_INSPECTION');if(params.source){if(!Number.isSafeInteger(params.generation))fail('GENERATION_REQUIRED');const spec=engine.getMenu(params.generation),row=spec?.rows.find(r=>r.providerAction===params.provider||r.role==='save'&&r.id===stableId('provider-entry',params.provider)||r.role==='save'&&r.target?.provider===params.provider&&state.product.defaultTarget&&targetKey(r.target)===targetKey(state.product.defaultTarget));if(!row)fail('CANONICAL_ACTION_UNAVAILABLE');data=await engine.save({itemId:row.id,generation:params.generation,context:'link',source:params.source});}else data=await cloudflare.invoke(params);}
+          if(method==='invokeProviderAction'){
+            if(!await current.reserveOperation(actor+':provider:'+params.idempotencyKey,Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(params)))),b=>b.toString(16).padStart(2,'0')).join('')))fail('SAVE_RETRY_REQUIRES_INSPECTION');
+            if(params.source){
+              if(!Number.isSafeInteger(params.generation))fail('GENERATION_REQUIRED');
+              if(!providerActionRow)fail('CANONICAL_ACTION_UNAVAILABLE');
+              data=await engine.save({itemId:providerActionRow.id,generation:params.generation,context:'link',source:params.source,
+                authorizeProviderTarget:target=>authorize({actor,scope,method,params,bindings:[target]})});
+            }else data=await cloudflare.invoke(params);
+          }
           if(method==='inspectRemoteHistory'){
             const ids=params.operationIds;
             if(ids&&(actor!=='gui'||!params.customer||params.cursor||params.limit))fail('INVALID_REQUEST');
@@ -630,7 +653,7 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
           if(method==='previewConfigChange')data={configuration:next,diff:diffMenuSpecs(await compile(state),await compile(next))};
           else {
             if((selected.length||params.changes.some(c=>c.type==='deleteDestinationConfig'||c.type==='setDepthDisplayBuckets'&&state.configs.depth.scopes.some(old=>!c.scopes.some(n=>targetKey(n.target)===targetKey(old.target)))))&&await confirm({actor,method,params})!==true)fail('CONFIRMATION_REQUIRED');
-            const newDefault=prepareFileWorker&&!replay&&params.changes.some(c=>c.type==='makeDefault')?next.product.defaultTarget:null;
+            const newDefault=prepareFileWorker&&!replay&&next.product.defaultTarget?.provider==='cloudflare'&&params.changes.some(c=>c.type==='makeDefault')?next.product.defaultTarget:null;
             if(newDefault){
               const allowSetup=readySave&&await authorize({actor,scope:'provision',method:'recoverCloudflareDestination',params:{},bindings:[newDefault]})===true;
               if(readySave&&!selected.length&&await confirm({actor,method,params})!==true)fail('CONFIRMATION_REQUIRED');

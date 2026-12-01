@@ -1,3 +1,4 @@
+import {wait} from '../../../right2cloud-module/src/common.mjs';
 import { CONFIG } from "../config.js";
 import { safeError } from "./common.js";
 
@@ -19,6 +20,10 @@ const ENDPOINTS = {
 };
 const OAUTH_WINDOW_MS = 10 * 60000;
 const STATUS_FRESH_MS = 30000;
+const googleTokenRetryDelays = [100,350,800];
+const googleTokenMaySettle = new Set([
+  'AUTH_REQUIRED','AUTH_NETWORK','AUTH_GESTURE_REQUIRED','AUTH_CONNECTING',
+]);
 const fail = (
   code,
   message,
@@ -371,7 +376,25 @@ export function createAuth({
         throw fail("AUTH_SCOPE_REQUIRED", "Google Drive upload permission was not granted.");
       return {accessToken, scopes};
     }
-    let token = await read(prompt), identity;
+    let token, identity;
+    try {
+      token = await read(prompt);
+    } catch (error) {
+      if (!prompt || !googleTokenMaySettle.has(error.code)) throw error;
+      // Chrome can finish consent before the extension token is available.
+      // Only passive requests follow the original interactive attempt.
+      for (const delay of googleTokenRetryDelays) {
+        await wait(new Promise(resolve => setTimeout(resolve, delay)), signal);
+        if (slots.google.epoch !== ticket) throw changed();
+        try {
+          token = await read(false);
+          break;
+        } catch (retryError) {
+          if (!googleTokenMaySettle.has(retryError.code)) throw retryError;
+        }
+      }
+      if (!token) throw error;
+    }
     try {
       identity = await probe("google", token.accessToken, expected, signal);
     } catch (error) {
@@ -588,11 +611,12 @@ export function createAuth({
       const expected = previous?.identity;
       if(previewIdentity&&(id!=='dropbox'||!identityMatches(id,expected,previewIdentity)))
         throw fail('AUTH_ACCOUNT_CHANGED','This image belongs to a different Dropbox account or root.');
-      let record;
+      let record, googleGrant;
       if (id === "google") {
         // Chrome owns Google's token cache. Keep existing consent intact and
         // evict only a token Drive actually rejects with 401.
-        const {scopes, identity} = await googleToken(true, expected, ticket, signal);
+        googleGrant = await googleToken(true, expected, ticket, signal);
+        const {scopes, identity} = googleGrant;
         record = {connected: true, scopes, identity};
       } else {
         const previewScope=id==='dropbox'&&(previewIdentity||previous?.scopes?.includes(DROPBOX_PREVIEW_SCOPE));
@@ -609,13 +633,22 @@ export function createAuth({
         ? previous.screenshotConnectedAt ?? null : now();
       await save(id, record, ticket, signal, true);
       rememberRecord(id, record);
+      if (googleGrant) slot.recentLoginGrant = {grant:googleGrant,ticket:slot.epoch,expires:now()+5000};
       const result = ready(id);
       slot.screenshotReason=undefined;
       slot.checked = {result, at: now()};
       return publish(result);
     });
   }
-  return {status, snapshot, connect, reconnect: connect, authorization,
+  function authorizationAfterConnect(id) {
+    if (id !== 'google') return authorization(id);
+    const slot = slots.google, recent = slot.recentLoginGrant;
+    slot.recentLoginGrant = undefined;
+    if (!recent || recent.expires <= now() || recent.ticket !== slot.epoch || slot.login)
+      return authorization(id);
+    return {...recent.grant,isCurrent:()=>slot.epoch===recent.ticket&&!slot.login};
+  }
+  return {status, snapshot, connect, reconnect: connect, authorization, authorizationAfterConnect,
     token: async id => (await authorization(id)).accessToken,
     binding: id => slots[id]?.binding ?? null,
     screenshotConnection: (id, record) => basicScreenshotConnection(id, record, slots[id]?.screenshotReason),

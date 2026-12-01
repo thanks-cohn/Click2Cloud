@@ -1,6 +1,7 @@
 import {PROVIDERS} from '../basic/lib/common.js';
 import {basicAuthKey,basicScreenshotConnection} from '../basic/lib/auth.js';
 import {cloudflareOAuthKey,cloudflareScreenshotConnections} from '../auth/cloudflare-oauth.mjs';
+import {redownRoot} from '../cloudflare/default.mjs';
 import {compare} from '../core/menu-identity.mjs';
 import {screenshotTarget,screenshotTargetKey} from './rules.mjs';
 
@@ -10,7 +11,7 @@ export const screenshotProviders=Object.freeze([
 export const screenshotProviderLabel=id=>screenshotProviders.find(provider=>provider.id===id)?.label;
 export const screenshotConnectionKeys=[...PROVIDERS.map(({id})=>basicAuthKey(id)),cloudflareOAuthKey];
 
-export function createScreenshotConnections({chrome,trustedStorage,basicConnection=basicScreenshotConnection}){
+export function createScreenshotConnections({chrome,trustedStorage,basicConnection=basicScreenshotConnection,readCloudflareDefault}){
  async function connected(){
   await trustedStorage();
   // Read persisted connection metadata only. Live authorization and all R2
@@ -22,7 +23,7 @@ export function createScreenshotConnections({chrome,trustedStorage,basicConnecti
     label,connected:connection.connected,connectedAt:connection.connectedAt}]:[];
   });
   const cloudflare=cloudflareScreenshotConnections(saved[cloudflareOAuthKey]).map(({id,name,connectedAt})=>({
-   target:screenshotTarget({provider:'cloudflare',accountId:id,connectionId:'cloudflare:'+id,bucketName:'redown',prefix:'screenshots/'}),
+   target:screenshotTarget({...redownRoot(id),prefix:'screenshots/'}),
    label:name||id,sessionId:saved[cloudflareOAuthKey].sessionId,connected:true,connectedAt
   }));
   // Legacy accounts have unknown chronology. They precede new accounts, in
@@ -37,5 +38,10 @@ export function createScreenshotConnections({chrome,trustedStorage,basicConnecti
    entry.target.provider===target.provider&&entry.target.accountId===target.accountId:
    screenshotTargetKey(entry.target)===screenshotTargetKey(target))));
  }
- return {connected,bind};
+ async function resolveDefault(target){
+  if(target?.provider!=='cloudflare'||!readCloudflareDefault)return target;
+  const destination=await readCloudflareDefault(target.accountId);
+  return destination?screenshotTarget({...destination,prefix:target.prefix}):null;
+ }
+ return {connected,bind,resolveDefault};
 }

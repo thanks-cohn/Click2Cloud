@@ -147,6 +147,7 @@ test('configured Cloudflare cannot gate independent native leaves on startup, li
   if(phase==='reject')throw Error('offline cache');
   if(phase==='hang-local'&&localOnly){localSignal=signal;readLocal();return new Promise(()=>{});}
   if(phase==='hang-live'&&!localOnly){liveSignal=signal;readLive();return new Promise(()=>{});}
+  if(phase==='hang-live')return {scopes:[]};
   return {scopes:[{target,authorized:phase==='connected',workerReady:phase==='connected',folders:['chosen/']}]};
  }});
  const basic=['google-drive','onedrive','dropbox'];
@@ -175,6 +176,9 @@ test('configured Cloudflare cannot gate independent native leaves on startup, li
  const refreshing=api.reconcile();
  await readingLive;
  await assertBasic(basic);
+ const localWhileHeld=await api.reconcile({lifecycle:true});
+ assert.equal(localWhileHeld.state,'completed');
+ assert(!liveSignal.aborted);
  t.mock.timers.tick(25000);
  assert.equal((await refreshing).code,'CLOUDFLARE_INVENTORY_TIMEOUT');
  assert(liveSignal.aborted);

@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {fixture,t} from './cloudflare-onboarding.test.mjs';
-import {applyConfigChanges,cloudflareDefault,productState} from '../src/api/config.mjs';
+import {applyConfigChanges,productState} from '../src/api/config.mjs';
+import {cf_default} from '../src/cloudflare/default.mjs';
 import {createCloudflareOnboarding} from '../src/cloudflare/onboarding.mjs';
 import {createEngineApi} from '../src/api/service.mjs';
 const approve=f=>f.current.writeSetupOperation('approval:a',{accountId:'a',approved:true});
@@ -8,13 +9,13 @@ const rows=f=>f.state.configs.simple.destinations;
 const configure=async(f,changes)=>{const s=await f.current.read(),n=applyConfigChanges(s,changes);await f.current.commitProduct({...n,expectedRevision:s.product.revision});};
 for(const exists of [true,false])test('V1 authorized login '+(exists?'reuses':'creates')+' redown, ordinary entry/default and verified next save',async()=>{
  const f=fixture({buckets:exists?['redown']:[]});await approve(f);const results=await Promise.all([f.c.initialize(),f.c.initialize()]);for(const r of results)assert.equal(r.code,'CLOUDFLARE_READY');
- assert.equal(f.calls.filter(x=>x==='POST').length,exists?0:1);assert.equal(rows(f).length,1);assert.equal(rows(f)[0].label,'redown');assert.deepEqual(rows(f)[0].target,cloudflareDefault(f.state.product,'a'));assert.equal(f.state.product.defaultTarget,null);assert.equal(rows(f)[0].target.prefix,'');
+ assert.equal(f.calls.filter(x=>x==='POST').length,exists?0:1);assert.equal(rows(f).length,1);assert.equal(rows(f)[0].label,'redown');assert.deepEqual(rows(f)[0].target,cf_default(f.state.product,'a'));assert.equal(f.state.product.defaultTarget,null);assert.equal(rows(f)[0].target.prefix,'');
  await f.c.initialize();assert.equal(rows(f).length,1);assert.equal(f.calls.filter(x=>x?.probe).length,1);
  const save=await f.c.invoke({provider:'cloudflare',source:{url:'https://public.example/file',filename:'file'}});assert.equal(save.completion,'verified');assert(!f.calls.includes('shelf'));
 });
 test('saved assignments preserve labels, visibility, order and mode when eligible redown is reused',async()=>{
  const f=fixture();await f.current.writeSetupOperation('approval:a',{accountId:'a',approved:true,privateRedown:true});await configure(f,[{type:'createDestination',mode:'nested',target:t,label:'My Photos'},{type:'updateDestination',mode:'nested',id:applyConfigChanges(await f.current.read(),[{type:'createDestination',mode:'nested',target:t}]).configs.nested.destinations[0].id,hidden:true}]);
- const before=structuredClone(f.state.configs);assert.equal((await f.c.initialize()).code,'CLOUDFLARE_READY');assert.deepEqual(f.state.configs,before);assert.equal(f.state.product.defaultTarget,null);assert(!f.calls.includes('POST'));assert.equal(rows(f).length,0);
+ const before=structuredClone(f.state.configs);assert.equal((await f.c.initialize()).code,'CLOUDFLARE_READY');assert.deepEqual(f.state.configs.nested,before.nested);assert.equal(f.state.product.defaultTarget,null);assert(!f.calls.includes('POST'));assert.equal(rows(f).length,1);assert.deepEqual(rows(f)[0].target,cf_default(f.state.product,'a'));
 });
 test('default-only migration links exact custom target to an editable canonical row without implicit remote approval',async()=>{
  const f=fixture({chosen:t,buckets:['photos']});const r=await f.c.initialize();assert.equal(r.code,'SETUP_APPROVAL_REQUIRED');assert.deepEqual(f.state.product.defaultTarget,t);assert.deepEqual(rows(f)[0].target,t);assert.equal(rows(f).length,1);assert(!f.calls.some(x=>x==='POST'||x?.prepare||x?.probe));

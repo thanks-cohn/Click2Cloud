@@ -1,14 +1,18 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {fixture,t} from './cloudflare-onboarding.test.mjs';
-import {cloudflareDefault,redownTarget} from '../src/api/config.mjs';
+import {cf_default,redownRoot} from '../src/cloudflare/default.mjs';
 for(const mode of ['simple','nested','depth'])test('provider setup retains a hidden or inactive route in another account '+mode,async()=>{
  const f=fixture(),other={...t,connectionId:'cloudflare:b',accountId:'b'};
  const config=mode==='depth'?{scopes:[{target:other,maxDepth:10}]}:{destinations:[{id:'saved-other',target:other,label:'Never replace',hidden:true,quick:true}]};f.state.configs[mode]=config;
  await f.current.writeSetupOperation('approval:a',{accountId:'a',approved:true,privateRedown:true});
  assert.equal((await f.c.initialize()).code,'CLOUDFLARE_READY');
- assert.deepEqual(f.state.configs[mode],config);
- assert.deepEqual(cloudflareDefault(f.state.product,'a'),redownTarget('a'));
- assert.equal(cloudflareDefault(f.state.product,'b'),null);
+ const original=validateModeConfig(mode,config);
+ const retained=f.state.configs[mode];
+ if(mode==='simple')assert.deepEqual(retained.destinations.slice(0,1),original.destinations);
+ else assert.deepEqual(retained,original);
+ assert(f.state.configs.simple.destinations.some(row=>row.target.accountId==='a'));
+ assert.deepEqual(cf_default(f.state.product,'a'),redownRoot('a'));
+ assert.equal(cf_default(f.state.product,'b'),null);
  assert.equal(f.state.product.defaultTarget,null);
  assert(!f.calls.includes('POST'));
 });
@@ -18,8 +22,8 @@ test('provider-default Worker upgrade requires approval and preserves exact rout
  f.state.configs.simple.destinations=[{id:'custom',target:t,label:'Mine',quick:true}];
  f.transport.status=async()=>({state:'REPAIR_REQUIRED',code:'WORKER_UPGRADE_APPROVAL_REQUIRED'});
  const routes=structuredClone(f.state.configs),r=await f.c.initialize();
- assert.equal(r.code,'WORKER_UPGRADE_APPROVAL_REQUIRED');assert.deepEqual(r.target,redownTarget('a'));
- assert.deepEqual(f.state.configs,routes);assert.deepEqual(f.state.product.defaultTarget,t);
+ assert.equal(r.code,'WORKER_UPGRADE_APPROVAL_REQUIRED');assert.deepEqual(r.target,redownRoot('a'));
+ assert.deepEqual(f.state.configs.simple.destinations.slice(0,1),validateModeConfig('simple',{destinations:routes.simple.destinations.map(row=>({...row,quick:false}))}).destinations);assert.deepEqual(f.state.product.defaultTarget,t);
  assert(!f.calls.some(c=>c?.prepare||c?.probe||c==='POST'));
 });
 test('a new other-account route written during setup survives without redirecting preparation',async()=>{
@@ -28,11 +32,11 @@ test('a new other-account route written during setup survives without redirectin
   const r=await request(...args);f.state.configs.depth.scopes=[{target:{...t,connectionId:'cloudflare:b',accountId:'b'},maxDepth:10}];return r;
  };
  assert.equal((await f.c.initialize()).code,'CLOUDFLARE_READY');
- assert.deepEqual(f.calls.filter(x=>x?.prepare).map(x=>x.prepare),[redownTarget('a')]);
+ assert.deepEqual(f.calls.filter(x=>x?.prepare).map(x=>x.prepare),[redownRoot('a')]);
  assert.equal(f.state.configs.depth.scopes.length,1);
 });
 
-import {createEngineApi} from '../src/api/service.mjs';import {productState} from '../src/api/config.mjs';
+import {createEngineApi} from '../src/api/service.mjs';import {productState} from '../src/api/config.mjs';import {validateModeConfig} from '../src/persistence/schema.mjs';
 test('canonical Explorer entry restores durable preference, then Default, actual redown; ambiguous accounts never guessed',async()=>{
  const preferred={...t,prefix:'last/'},defaultTarget={...t,bucketName:'archive',prefix:'chosen/'};let auth={state:'CONNECTED',accounts:[{id:'a'},{id:'b'}]},last=preferred,s={product:productState({defaultTarget}),configs:{}};const navigated=[],remembered=[],calls=[];let buckets=['photos','archive','redown'];
  const api=createEngineApi({engine:{},current:{read:async()=>s,readExplorerLocation:async()=>last,writeExplorerLocation:async t=>remembered.push(t)},oauth:{status:async()=>auth},authorize:async()=>true,navigate:async t=>navigated.push(t),fileApi:{run:async(op,input)=>{calls.push(op);return {state:'completed',data:op==='accounts'?{accounts:auth.accounts}:{buckets:buckets.map(name=>({name}))}};}}});const call=method=>api.invoke({version:'3+1.1',method,params:method==='navigateExplorer'?{target:preferred}:{}},'gui');

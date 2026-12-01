@@ -159,7 +159,8 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
     const params={ids,config,context:source.context,oneOff:oneOff?screenshotTarget(oneOff):null,startedAt};
     let plan=capturePlan(params);
     if(!plan){
-     const target=config.defaultTarget??(permitsAutomaticDefault(config,ids,source.context)?destinations.find(entry=>entry.connected!==false)?.target:null);
+     const suggested=permitsAutomaticDefault(config,ids,source.context)?destinations.find(entry=>entry.connected!==false)?.target:null;
+     const target=config.defaultTarget??(suggested&&uploader.resolveDefault?await uploader.resolveDefault(suggested):suggested);
      if(target)plan=capturePlan({...params,defaultTarget:target});
     }
     observe('RULES_MATCHED',plan?'ok':'no-match',{count:plan?.matchedRuleIds.length??0});

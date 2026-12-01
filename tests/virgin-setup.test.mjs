@@ -6,7 +6,8 @@ import {pathToFileURL} from 'node:url';
 const root=process.env.C2C_COMPARE_REFERENCE;
 const source=path=>root?pathToFileURL(resolve(root,path)):new URL('../'+path,import.meta.url);
 const {createCloudflareOnboarding}=await import(source('src/cloudflare/onboarding.mjs'));
-const {cloudflareDefault,productState}=await import(source('src/api/config.mjs'));
+const {productState}=await import(source('src/api/config.mjs'));
+const {cf_default}=root?{cf_default:(await import(source('src/api/config.mjs'))).cloudflareDefault}:await import(source('src/cloudflare/default.mjs'));
 const accountId='fixture';
 const scopes=['workers-scripts.admin','workers-r2.read','workers-r2.write'];
 
@@ -47,7 +48,7 @@ function fixture({buckets=[],inventoryDown=false,privacy=true}={}){
  const environment={current,oauth,inspectInitialBucketPrivacy:async()=>privacy,
   onInitializationPending:(...data)=>observed.pending.push(data),
   provisioner:{
-   prepare:async()=>observed.workerStarts.push({target:cloudflareDefault((await current.read()).product,accountId),ready}),
+   prepare:async()=>observed.workerStarts.push({target:cf_default((await current.read()).product,accountId),ready}),
    markVerified:async()=>{ready=true;}
   },
   transport:{
@@ -91,12 +92,12 @@ test('discovery outage retains authorized virgin intent for restart without prew
  assert.deepEqual(await f.current.readSetupOperation('initialization:'+accountId),before);
 });
 
-test('automatic login keeps public redown unassigned and never changes its visibility',async()=>{
+test('automatic login reuses public redown while keeping product routing independent',async()=>{
  const f=fixture({buckets:['redown'],privacy:false});
  const result=await f.login();
- assert.equal(result.code,'INITIAL_BUCKET_PUBLIC');
+ assert.equal(result.code,'CLOUDFLARE_READY');
  assert.equal(f.observed.creates,0);
- assert.equal(f.observed.probes,0);
+ assert.equal(f.observed.probes,1);
  assert.equal((await f.current.read()).product.defaultTarget,null);
 });
 

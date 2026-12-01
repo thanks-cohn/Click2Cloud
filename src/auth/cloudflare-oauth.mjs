@@ -35,8 +35,10 @@ export const cloudflareOAuthKey='click2cloudOAuth';
 export function cloudflareScreenshotConnections(session,at=Date.now()){
  if(!session?.accessToken||session.identityPending||session.reconnectRequired||
     !(session.expiresAt>at||session.refreshToken))return [];
- return (session.accounts??[]).map(({id,name})=>({id,name,
-  connectedAt:session.screenshotConnections?.find(item=>item.id===id)?.at}));
+ if(!Array.isArray(session.accounts))return [];
+ const chronology=Array.isArray(session.screenshotConnections)?session.screenshotConnections:[];
+ return session.accounts.filter(account=>typeof account?.id==='string'&&account.id).map(({id,name})=>({id,name,
+  connectedAt:chronology.find(item=>item?.id===id)?.at}));
 }
 /** Sole OAuth owner. Tokens/PKCE stay in trusted Chrome storage, never API results. */
 export function createCloudflareOAuth({chrome,fetch=globalThis.fetch,clock=Date.now,onConnected=async()=>{},onStatus=()=>{}}={}){

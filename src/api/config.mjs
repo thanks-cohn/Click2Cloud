@@ -1,13 +1,8 @@
+import {redownRoot} from '../cloudflare/default.mjs';
 import {validateModeConfig} from '../persistence/schema.mjs';
 import {normalizeTarget,targetKey,scopeKey,stableId} from '../core/menu-identity.mjs';
 export const fail=code=>{throw Object.assign(Error(code),{code});};
 export const DEFAULT_PROVIDER_VISIBILITY=Object.freeze({'google-drive':true,dropbox:true,onedrive:true,cloudflare:true});
-export function redownTarget(accountId) {
-  return {provider:'cloudflare',connectionId:'cloudflare:'+accountId,accountId,bucketName:'redown',prefix:''};
-}
-export function cloudflareDefault(product,accountId) {
-  return accountId&&product.cloudflare.defaultAccounts?.includes(accountId)?redownTarget(accountId):null;
-}
 export function productState(raw={}) {
   if(raw?.configs)return migrateLegacyProduct(raw).product;
   const defaults={schemaVersion:1,revision:0,theme:'dark',show:{simple:true,nested:true,depth:false,flat:false},defaultTarget:null,
@@ -81,13 +76,16 @@ export function applyConfigChanges(state,changes) {
         all.push({id,target:t,order:all.length,...(c.hidden!==undefined?{hidden:c.hidden}:{}),...(c.quick!==undefined?{quick:c.quick}:{}),...(c.label?{label:c.label}:{}),...(c.levels?{levels:c.levels}:{}),...(c.visibilityMode?{visibilityMode:c.visibilityMode}:{})});
       } else {
         const i=all.findIndex(d=>d.id===c.id);if(i<0)fail('DESTINATION_NOT_FOUND');
-        if(c.type==='deleteDestinationConfig'){const removed=all.splice(i,1)[0];
-          if(p.defaultTarget&&targetKey(p.defaultTarget)===targetKey(removed.target)&&!Object.values(next.configs).some(cfg=>(cfg.destinations??cfg.scopes??[]).some(d=>targetKey(d.target)===targetKey(removed.target)))){
+        if(c.type==='deleteDestinationConfig'){
+          const [removed]=all.splice(i,1),removedKey=targetKey(removed.target);
+          const hasExactTarget=Object.values(next.configs).some(cfg=>(cfg.destinations??cfg.scopes??[]).some(d=>targetKey(d.target)===removedKey));
+          if(p.defaultTarget&&targetKey(p.defaultTarget)===removedKey&&!hasExactTarget){
             const survivors=[...new Map(Object.entries(next.configs).filter(([mode])=>p.show[mode]).flatMap(([,cfg])=>(cfg.destinations??cfg.scopes??[]).filter(d=>!d.hidden&&d.target.provider==='cloudflare').map(d=>[targetKey(d.target),d.target]))).values()];
             p.defaultTarget=survivors.length===1?survivors[0]:null;
-            p.cloudflare.removed=[...new Set([...p.cloudflare.removed,removed.target.accountId])];
           }
-if(removed.target.provider==='cloudflare'&&!next.product.defaultTarget&&!Object.values(next.configs).some(c=>(c.destinations??c.scopes??[]).some(d=>d.target.provider==='cloudflare'&&d.target.accountId===removed.target.accountId)))p.cloudflare.removed=[...new Set([...p.cloudflare.removed,removed.target.accountId])];}
+          if(removed.target.provider==='cloudflare'&&removedKey===targetKey(redownRoot(removed.target.accountId))&&!hasExactTarget)
+            p.cloudflare.removed=[...new Set([...p.cloudflare.removed,removed.target.accountId])];
+        }
         else {for(const k of ['label','levels','hidden','quick','order','visibilityMode'])if(Object.hasOwn(c,k)){if(k==='label'&&!c[k])delete all[i].label;else all[i][k]=c[k];}if(c.quick===true&&p.defaultTarget&&targetKey(p.defaultTarget)===targetKey(all[i].target))p.defaultTarget=null;}
       }
     } else if(c.type==='setShowInChrome')p.show=c.show;
@@ -97,14 +95,9 @@ if(removed.target.provider==='cloudflare'&&!next.product.defaultTarget&&!Object.
       if(c.ensureSimple&&!rows.some(row=>targetKey(row.target)===targetKey(target))){
         rows.push({id:stableId('destination','simple'+targetKey(target)),target,order:rows.length});
       }
-      p.defaultTarget=target;p.cloudflare.removed=p.cloudflare.removed.filter(a=>a!==target.accountId);
+      p.defaultTarget=target;
     }
-    else if(c.type==='clearDefault'){
-      if(p.defaultTarget?.provider==='cloudflare'){
-        p.cloudflare.removed=[...new Set([...p.cloudflare.removed,p.defaultTarget.accountId])];
-      }
-      p.defaultTarget=null;
-    }
+    else if(c.type==='clearDefault')p.defaultTarget=null;
     else if(c.type==='setAutoOpenAttention')p.autoOpenAttention=c.visible;
     else if(c.type==='setTheme')p.theme=c.theme;
     else if(c.type==='setView')p.view=c.view;

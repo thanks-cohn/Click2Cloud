@@ -59,7 +59,7 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
     }
     return result;
   }
-  async function save({itemId,generation,context='image',source,signal,attentionContext,depthAuthorization,observation,onAccepted}={}) {
+  async function save({itemId,generation,context='image',source,signal,attentionContext,depthAuthorization,observation,onAccepted,authorizeProviderTarget}={}) {
     passiveObservation(observation,{stage:'dispatch.enter'});
     const dispatchStarted=performance.now(),operationId=operationIdentity(),scope={operationId,generation};
     let priorBoundary=0;
@@ -93,7 +93,7 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
         const native=registrar.inspect(),resolved=resolveMenuAction(spec,{itemId,generation,context,acknowledgedGeneration:!native.pending&&native.desired?.generation===generation?native.acknowledgedGeneration:null,authorizedTargets:[]});
         if(resolved.state!=='completed')return finish(resolved);
         if(!onProviderAction)return finish({state:'blocked',code:'PROVIDER_SETUP_UNAVAILABLE'});
-        return finish(await onProviderAction({provider:resolved.action.providerAction,attentionContext,emptyAssignment:resolved.action.providerAction==='cloudflare',source,signal,generation,...(onAccepted?{onAccepted}:{}),dispatchPreparationMs:Math.round(performance.now()-dispatchStarted),authorize:async()=>{const n=registrar.inspect();return !n.pending&&n.desired?.generation===generation&&n.acknowledgedGeneration===generation;}}));
+        return finish(await onProviderAction({provider:resolved.action.providerAction,attentionContext,source,signal,generation,authorizeProviderTarget,...(onAccepted?{onAccepted}:{}),dispatchPreparationMs:Math.round(performance.now()-dispatchStarted),authorize:async()=>{const n=registrar.inspect();return !n.pending&&n.desired?.generation===generation&&n.acknowledgedGeneration===generation;}}));
       }
       let auth;
       try{auth=await authorizeTarget(spec?.rows.find(r=>r.id===itemId)?.target);}
