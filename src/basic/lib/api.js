@@ -12,6 +12,7 @@ export const CONTRACTS = Object.freeze({
   "auth.connect": { provider: "provider" },
   "auth.reconnect": { provider: "provider", previewId: "string?", outputId: "string?" },
   "auth.refresh": { provider: "provider" },
+  "auth.logout": { provider: "provider" },
   "saves.start": {
     provider: "provider",
     sourceUrl: "string",
@@ -133,6 +134,8 @@ export function createApi({auth, chrome, durable, afterAuth, previewAdapters, re
         if (result.ready&&!previewIdentity) afterAuth?.(input.provider);
         return describe(result);
       }
+      case "auth.logout":
+        return describe(await auth.logout(input.provider));
       case "auth.refresh":
         return describe(await auth.refresh(input.provider));
       case "history.readImagePreview":

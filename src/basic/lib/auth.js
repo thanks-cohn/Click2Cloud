@@ -458,6 +458,7 @@ export function createAuth({
 
   function rememberRecord(id, record) {
     slots[id].connected = Boolean(record?.connected);
+    slots[id].signedOut = record?.signedOut === true;
     slots[id].binding = Array.isArray(record?.identity) ? record.identity : null;
   }
   function ready(id) {
@@ -473,6 +474,7 @@ export function createAuth({
       AUTH_BROWSER_UNSUPPORTED: "browser-api-unsupported",
       AUTH_NETWORK: "network-temporary", AUTH_CHECK_TIMEOUT: "network-temporary",
       AUTH_REQUIRED: connected ? "reconnect-needed" : "disconnected",
+      AUTH_SIGNED_OUT: "disconnected",
       AUTH_SCOPE_REQUIRED: "reconnect-needed", AUTH_REVOKED: "reconnect-needed",
       AUTH_ACCOUNT_CHANGED: "reconnect-needed",
     }[reason] ?? "auth-failed";
@@ -482,10 +484,33 @@ export function createAuth({
     try { onStatus(status); } catch {}
     return status;
   }
+  const signedOut = () => fail("AUTH_SIGNED_OUT", "This provider is logged out of ReDown.",
+    "Connect the saved account in Remotes.");
+  async function logout(id) {
+    valid(id);
+    await secure();
+    const slot = slots[id];
+    const ticket = ++slot.epoch;
+    slot.recentLoginGrant = slot.checked = undefined;
+    const pending = (slot.commit ?? Promise.resolve()).catch(() => {}).then(async () => {
+      const old = await load(id);
+      const record = {connected:false,signedOut:true,identity:old?.identity,scopes:old?.scopes};
+      await storage(() => chrome.storage.local.set({[key(id)]:record}));
+      if (slot.epoch !== ticket) throw changed();
+      rememberRecord(id, record);
+      slot.screenshotReason = undefined;
+      const result = unavailable(id, signedOut());
+      slot.checked = {result, at:now()};
+      return publish(result);
+    });
+    slot.commit = pending;
+    try { return await pending; }
+    finally { if (slot.commit === pending) slot.commit = undefined; }
+  }
   function authorization(id) {
     valid(id);
     const slot = slots[id];
-    if (slot.login) return Promise.reject(connecting());
+    if (slot.login && !slot.signedOut) return Promise.reject(connecting());
     if (slot.check && slot.check.ticket !== slot.epoch) return Promise.reject(changed());
     slot.checked = undefined;
     return flight(slot, "check", checkTimeoutMs, () => fail(
@@ -498,6 +523,7 @@ export function createAuth({
       const record = await load(id);
       if (slot.epoch !== ticket) throw changed();
       rememberRecord(id, record);
+      if (record?.signedOut) throw signedOut();
       if (id === "google" && typeof chrome.identity?.getAuthToken !== "function")
         throw fail("AUTH_BROWSER_UNSUPPORTED", "Google Drive needs the browser's extension token API.");
       if (!record?.connected || (id !== "google" && !record.refreshToken))
@@ -535,7 +561,7 @@ export function createAuth({
   function snapshot(id) {
     valid(id);
     const slot = slots[id];
-    if (slot.login) return unavailable(id, connecting());
+    if (slot.login && !slot.signedOut) return unavailable(id, connecting());
     const age = now() - slot.checked?.at;
     const maxAge = slot.checked?.result.ready ? STATUS_FRESH_MS : 3000;
     if (!slot.check && age >= 0 && age < maxAge) return slot.checked.result;
@@ -632,6 +658,7 @@ export function createAuth({
       record.screenshotConnectedAt = previous?.connected && identityMatches(id, expected, record.identity)
         ? previous.screenshotConnectedAt ?? null : now();
       await save(id, record, ticket, signal, true);
+      if (slot.epoch !== ticket + 1) throw changed();
       rememberRecord(id, record);
       if (googleGrant) slot.recentLoginGrant = {grant:googleGrant,ticket:slot.epoch,expires:now()+5000};
       const result = ready(id);
@@ -648,7 +675,7 @@ export function createAuth({
       return authorization(id);
     return {...recent.grant,isCurrent:()=>slot.epoch===recent.ticket&&!slot.login};
   }
-  return {status, snapshot, connect, reconnect: connect, authorization, authorizationAfterConnect,
+  return {status, snapshot, connect, reconnect: connect, logout, authorization, authorizationAfterConnect,
     token: async id => (await authorization(id)).accessToken,
     binding: id => slots[id]?.binding ?? null,
     screenshotConnection: (id, record) => basicScreenshotConnection(id, record, slots[id]?.screenshotReason),

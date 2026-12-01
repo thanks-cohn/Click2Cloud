@@ -82,12 +82,13 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     const disconnected = !status.connected && [undefined,'disconnected'].includes(status.phase);
     card.connect.textContent = authenticated ? 'Connected' : reconnect ? 'Reconnect' :
       disconnected ? 'Connect' : status.phase === 'connecting' ? 'Connecting…' : 'Check connection';
+    card.logout.hidden = !status.connected;
     card.connect.toggleAttribute('data-authenticated',authenticated);
     card.connect.title = authenticated ? 'Reconnect ' + card.label : '';
     if(authenticated)card.connect.setAttribute('aria-description',card.connect.title);
     else card.connect.removeAttribute('aria-description');
     card.operation = authenticated || reconnect ? 'auth.reconnect' : disconnected ? 'auth.connect' : 'auth.refresh';
-    card.availability.textContent = status.ready || !status.connected && ['AUTH_REQUIRED','DISCONNECTED',undefined].includes(status.reason)
+    card.availability.textContent = status.ready || !status.connected && ['AUTH_REQUIRED','AUTH_SIGNED_OUT','DISCONNECTED',undefined].includes(status.reason)
       ? '' : [status.message, status.nextAction].filter(Boolean).join(' ');
     paintActivity(card);
   }
@@ -108,12 +109,13 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       <div class="remote-provider-actions">
         <button type="button" class="primary" data-connect>Connect</button>
         <button type="button" data-refresh aria-label="Refresh ${label}" title="Refresh ${label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 8a7.5 7.5 0 0 1 12.4-2L20 9M4 15l2.1 3a7.5 7.5 0 0 0 12.4-2"/></svg></button>
+        <button type="button" data-logout hidden>Log out</button>
         <button type="button" data-go aria-label="GO TO ${label}">GO TO</button>
       </div>
       <button type="button" data-continue hidden>Continue save</button>`;
     const get = key => section.querySelector('[data-' + key + ']');
     const card = {
-      label, connect: get('connect'), refresh: get('refresh'), feedback: get('feedback'),
+      label, connect: get('connect'), refresh: get('refresh'), logout: get('logout'), feedback: get('feedback'),
       availability: get('availability'), continueSave: get('continue'), activity: get('activity'),
       operation: 'auth.connect', revision: 0, attemptRevision: 0, active: 0,
     };
@@ -122,7 +124,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       if (button.getAttribute('aria-disabled') === 'true') return;
       if (changesStatus) card.revision++;
       const revision = card.revision;
-      const buttons = changesStatus ? [card.connect, card.refresh] : [button];
+      const buttons = changesStatus ? [card.connect, card.refresh, card.logout] : [button];
       for (const control of buttons) control.setAttribute('aria-disabled', 'true');
       if(changesStatus)card.refresh.setAttribute('aria-busy','true');
       const feedback = get(changesStatus ? 'feedback' : 'navigation');
@@ -147,9 +149,11 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
         paintActivity(card);
       }
       if (completed) success(card);
+      if (op === 'auth.logout' && card.logout.hidden && document.activeElement === button) card.connect.focus();
     }
     card.connect.onclick = () => action(card.connect, card.operation);
     card.refresh.onclick = () => action(card.refresh, 'auth.refresh');
+    card.logout.onclick = () => action(card.logout, 'auth.logout');
     const go = get('go');
     go.onclick = () => action(go, 'providers.goTo', false);
     card.continueSave.onclick = async () => {

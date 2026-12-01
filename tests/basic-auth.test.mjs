@@ -480,3 +480,22 @@ for (const id of ["dropbox", "onedrive"])
     assert.equal((await current).ready, true);
     assert.equal(f.store["redownRemoteBasicV1:auth:" + id].refreshToken, "rotation-2");
   });
+
+test("provider logout fences the old grant, removes credentials and survives restart", async () => {
+  for (const id of ["google", "onedrive", "dropbox"]) {
+    const f = setup({id});
+    assert.equal((await f.auth.connect(id)).ready, true);
+    const grant = await f.auth.authorization(id);
+    await f.auth.logout(id);
+    assert.equal(grant.isCurrent(), false);
+    const record = f.store["redownRemoteBasicV1:auth:" + id];
+    assert.equal(record.signedOut, true);
+    assert.equal(record.connected, false);
+    assert.equal(record.accessToken, undefined);
+    assert.equal(record.refreshToken, undefined);
+    const restarted = f.restart();
+    assert.equal((await restarted.snapshot(id)).phase, "disconnected");
+    await assert.rejects(restarted.authorization(id), {code:"AUTH_SIGNED_OUT"});
+    assert.equal((await restarted.connect(id)).ready, true);
+  }
+});
