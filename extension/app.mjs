@@ -193,7 +193,7 @@ async function api(method,params={}, {quiet=false,readTimeout=0,signal,reconnect
   let result,timer,abort;
   const readId=signal&&method==='readFile'&&params.textPreview?crypto.randomUUID():undefined;
   try{
-   const sent=chrome.runtime.sendMessage({channel:'engine',version:'3+1.1',method,params,...(readId?{readId}:{})});
+   const sent=chrome.runtime.sendMessage({channel:'engine',version:'3+1.1',method,params,...(method==='loginBegin'&&!params.verifyOnly?{windowId:await shelfWindow}:{}),...(readId?{readId}:{})});
    const pending=[sent];
    if(readTimeout)pending.push(new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error(),{code:'ENGINE_READ_TIMEOUT'})),readTimeout);}));
    if(signal)pending.push(new Promise((_,reject)=>{abort=()=>{
@@ -362,7 +362,7 @@ function renderConnection(){
   listen('#check-connection','click',connections);
 }
 // Dismissal can resume the same durable setup. Closing the Shelf leaves it to the background.
-function showTrueRemoteWelcome(accountId){
+function showTrueRemoteWelcome(accountId,sessionId){
  const key='trueRemoteWelcome:'+accountId;
  if($('#true-remote-welcome'))return;
  try{if(localStorage.getItem(key))return;}catch{/* The popup is optional. */}
@@ -376,9 +376,7 @@ function showTrueRemoteWelcome(accountId){
  const dismiss=()=>{
   if(dismissed)return;
   dismissed=true;
-  void api('initializeCloudflare',{accountId,resume:true},{quiet:true}).catch(error=>{
-   if(error.code!=='NO_PENDING_SETUP')status(error.message);
-  });
+  void chrome.runtime.sendMessage({channel:'shelf-preparation',accountId,sessionId}).catch(()=>{});
   try{localStorage.setItem(key,'seen');}catch{/* Only the presentation preference is affected. */}
   welcome.close();
   welcome.remove();
@@ -2096,7 +2094,14 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
   }
   return;
  }
- if(message?.channel==='cloudflare-initial-destination'&&typeof message.accountId==='string'){if(view==='remotes')showTrueRemoteWelcome(message.accountId);return;}
+ if(['cloudflare-initial-destination','cloudflare-welcome'].includes(message?.channel)&&
+    typeof message.accountId==='string'&&typeof message.sessionId==='string'){
+  void shelfWindow.then(windowId=>{
+   if(view==='remotes'&&(message.windowId===undefined||message.windowId===windowId))
+    showTrueRemoteWelcome(message.accountId,message.sessionId);
+  });
+  return;
+ }
  if(message?.channel==='shelf-opened'){const intent=viewEpoch;void shelfWindow.then(id=>{if(id!==null&&id===message.windowId&&intent===viewEpoch){closeDialog();return show('remotes');}}).catch(e=>status(e.message));return;}
  if(message?.channel==='shelf-attention'){void focusShelf({live:true}).catch(e=>status(e.message));return;}
  if(message?.channel==='connection-changed'){savedMediaPlayer.close();explorerUpload?.invalidate();void (async()=>{const before=JSON.stringify([connection?.state,connection?.accounts]);listingReader.invalidate();await connections();if(view==='explorer'&&connection.state==='CONNECTED'&&before===JSON.stringify([connection.state,connection.accounts])&&source)await reloadCurrentDirectory();if(view==='remotes'&&$('#remotes-connection'))renderRemotes();})().catch(e=>status(e.message));return;}

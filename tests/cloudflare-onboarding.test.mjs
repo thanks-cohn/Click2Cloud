@@ -112,8 +112,8 @@ test('explicit Login admits approved redown before preparation and returning log
  assert.equal(f.state.configs.simple.destinations.length,1);
  for(let i=0;i<2;i++){
   const login=await call();
-  assert.equal(login.data.initialization.code,'CLOUDFLARE_PREPARING');
-  assert.equal((await api.resumeCloudflare('a',{expectedSetupId:login.data.initialization.operationId})).state,'completed');
+  assert.equal(login.data.initialization.code,'CLOUDFLARE_READY');
+  assert.deepEqual(login.data.initialization.target,redownRoot('a'));
  }
  for(const predicate of [x=>x==='POST',x=>x?.prepare,x=>x?.probe])assert.equal(f.calls.filter(predicate).length,1);
 });
@@ -202,4 +202,25 @@ test('legacy removal recovery requires an intact routing-only journal transition
   assert.equal(f.state.product.cloudflare.removed.includes('a'),!recovers,caseName);
   assert.equal(f.state.configs.simple.destinations.some(row=>row.target.bucketName==='redown'),recovers,caseName);
  }
+});
+
+test('the preparation relay recovers explicit session consent before admission and coalesces repeated signals',async()=>{
+ const f=fixture({buckets:[]}),authority=f.oauth.authority;
+ assert.equal((await f.c.prepareInitialization()).code,'SETUP_APPROVAL_REQUIRED');
+ assert.equal(await f.c.pendingInitialization('a'),null);
+ f.oauth.authority=async()=>({...await authority(),setupConsent:{prepare:true,windowId:42}});
+ assert.equal((await f.c.prepareInitialization({expectedSession:'old'})).code,'AUTHORIZATION_REVOKED');
+ assert.equal((await f.c.prepareInitialization({accountId:'different'})).code,'WRONG_ACCOUNT');
+ assert.equal(await f.current.readSetupOperation('approval:a'),undefined);
+ const admitted=await Promise.all(Array.from({length:4},()=>f.c.prepareInitialization({accountId:'a',expectedSession:'s'})));
+ assert.equal(new Set(admitted.map(result=>result.operationId)).size,1);
+ assert.equal((await f.c.pendingInitialization('a')).idempotencyKey,admitted[0].operationId);
+ const result=await f.c.initialize({accountId:'a',resume:true,expectedSession:'s',expectedSetupId:admitted[0].operationId});
+ assert.equal(result.code,'CLOUDFLARE_READY');
+ const callCount=f.calls.length;
+ assert.equal((await f.c.prepareInitialization()).code,'CLOUDFLARE_READY');
+ assert.equal(f.calls.length,callCount);
+ f.state.product.cloudflare.removed=['a'];
+ assert.equal((await f.c.prepareInitialization()).code,'CHOOSE_DESTINATION');
+ assert.equal(f.calls.length,callCount);
 });

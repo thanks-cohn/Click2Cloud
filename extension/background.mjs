@@ -92,7 +92,9 @@ async function accountQueueReceipt(project,row){
   void chrome.runtime.sendMessage({channel:'queue-history-accounting-pending'}).catch(()=>{});
  }
 }
-const shelfHistory=createShelfHistoryToggle({chrome,feedback:(windowId,code)=>{
+const shelfHistory=createShelfHistoryToggle({chrome,
+ onClosed:windowId=>void restoreInitializationAlarm({windowId}).catch(()=>{}),
+ feedback:(windowId,code)=>{
  void chrome.runtime.sendMessage({channel:'shelf-history-feedback',windowId,code}).catch(()=>{});
 }});
 const saveNotice=createClosedShelfSaveNotice({chrome,preferences:visualFeedback,isClosed:shelfHistory.isClosed,
@@ -108,7 +110,14 @@ const screenshotConnections=createScreenshotConnections({chrome,trustedStorage,b
  readCloudflareDefault:async accountId=>cf_default((await readCurrent()).product,accountId)});
 const attention=createShelfAttention({chrome,preference:()=>attentionPreference,
  onOpened:info=>{saveNotice.shelfOpened(info.windowId);return shelfHistory.opened(info);},notify:()=>{void dailyBadge.refresh();}});
-const oauth=createCloudflareOAuth({chrome,onStatus:s=>{connectionObservation=s;},onConnected:()=>snapshots.clear()});
+const oauth=createCloudflareOAuth({chrome,onStatus:s=>{connectionObservation=s;},onConnected:({sessionId,setupConsent})=>{
+ snapshots.clear();
+ if(setupConsent?.prepare)void cloudflare.defaultSelection().then(async selection=>{
+  if(selection&&(await oauth.preparationContext())?.sessionId===sessionId)
+   await chrome.runtime.sendMessage({channel:'cloudflare-welcome',accountId:selection.accountId,sessionId,
+    windowId:setupConsent.windowId}).catch(()=>{});
+ }).catch(()=>{});
+}});
 let inventory={revision:0,scopes:[]},inventoryHydrated=false,engine,revoking=false;
 async function loadCloudInventory(signal){
  if(inventoryHydrated)return;
@@ -161,39 +170,56 @@ async function ensureInitializationAlarm(){
  if(saved&&!saved.stopped&&saved.attempt<initializationDelays.length&&!await chrome.alarms.get(cloudflareInitializationAlarm))
   await chrome.alarms.create(cloudflareInitializationAlarm,{delayInMinutes:initializationDelays[saved.attempt]});
 }
-function armInitialization(accountId,idempotencyKey,sessionId){
+function armInitialization(accountId,idempotencyKey,sessionId,{legacyStop=false}={}){
  return withCloudflareSetupLock(current,'initialization-wake',async()=>{
   if(!chrome.alarms?.get)throw Object.assign(Error(),{code:'INITIALIZATION_WAKE_UNAVAILABLE'});
   const saved=(await chrome.storage.local.get(cloudflareInitializationRetry))[cloudflareInitializationRetry];
-  if(saved?.idempotencyKey!==idempotencyKey||saved.sessionId!==sessionId||saved.stopped){
+  if(saved?.idempotencyKey!==idempotencyKey||saved.sessionId!==sessionId||legacyStop&&saved.stopped&&!saved.stopCode){
    await chrome.storage.local.set({[cloudflareInitializationRetry]:{accountId,idempotencyKey,sessionId,attempt:0}});
    showCloudflareInitialization('Getting ready…','Preparing Cloudflare for your first save.');
   }
   await ensureInitializationAlarm();
  });
 }
-async function restoreInitializationAlarm(){
- const saved=(await chrome.storage.local.get(cloudflareInitializationRetry))[cloudflareInitializationRetry];
- const status=await oauth.status();
- if(status.state!=='CONNECTED')return;
- const auth=await setupOauth.authority();
- for(const account of status.accounts){
-  const pending=await cloudflare.pendingInitialization(account.id);
-  if(pending?.sessionId!==auth.sessionId)continue;
-  const matchingWake=saved?.idempotencyKey===pending.idempotencyKey&&saved.sessionId===auth.sessionId;
-  // 0.3.32.9 did not store a stop reason. Its privacy veto left these
-  // pre-Worker phases intact; replay only setup verification under the same grant.
-  const legacyStop=matchingWake&&saved.stopped&&!saved.stopCode&&
-   ['approved','bucket-create-dispatched'].includes(pending.stage);
-  if(!matchingWake||legacyStop)await armInitialization(account.id,pending.idempotencyKey,auth.sessionId);
-  else await ensureInitializationAlarm();
-  if(!matchingWake||legacyStop||!saved.stopped)void wakeInitialization().catch(()=>{});
+async function restoreInitializationAlarm({windowId,accountId,expectedSession}={}){
+ const context=await oauth.preparationContext();
+ if(!context||expectedSession&&context.sessionId!==expectedSession)return;
+ // A close in another window cannot act on an explicit login made elsewhere.
+ if(windowId!==undefined&&context.setupConsent?.windowId!==undefined&&
+    windowId!==context.setupConsent.windowId)return;
+ const result=await cloudflare.prepareInitialization({accountId,expectedSession:context.sessionId});
+ await startPreparedInitialization(result,{recover:true});
+}
+async function nativeInitializationState(target){
+ const state=await readCurrent(),evidence=registrar.inspect();
+ return {
+  ready:!evidence.pending&&evidence.acknowledgedGeneration===state.generation.desired&&
+   engine.matchesCurrent(evidence.desired,state)&&evidence.desired?.rows.some(row=>
+    row.role==='save'&&row.actionKind==='save'&&row.enabled&&row.visible!==false&&
+    row.target&&targetKey(row.target)===targetKey(target)),
+  permitted:state.product.providerVisibility.cloudflare&&Object.entries(state.configs).some(([mode,config])=>
+   state.product.show[mode]&&(config.destinations??config.scopes).some(row=>!row.hidden&&targetKey(row.target)===targetKey(target)))
+ };
+}
+async function startPreparedInitialization(result,{recover=false}={}){
+ if(result.state==='completed'){
+  if(result.target){
+   const native=await nativeInitializationState(result.target);
+   if(native.permitted&&!native.ready)await reconcileCloudflareMenu();
+  }
   return;
  }
- // In-place recovery may find a candidate-era approved intent without a
- // session binding or wake. Existing approval and CURRENT remain mandatory.
- const result=await cloudflare.admitInitialization({reuseApprovalOnly:true});
- if(result.state==='pending')void wakeInitialization().catch(()=>{});
+ if(result.state!=='pending')return;
+ const saved=(await chrome.storage.local.get(cloudflareInitializationRetry))[cloudflareInitializationRetry];
+ if(saved?.idempotencyKey!==result.operationId)return;
+ // Preserve the one compatibility recovery for an old, unclassified stop.
+ if(recover&&saved.stopped&&!saved.stopCode){
+  const pending=await cloudflare.pendingInitialization(result.accountId);
+  if(pending?.idempotencyKey===saved.idempotencyKey&&['approved','bucket-create-dispatched'].includes(pending.stage)){
+   await armInitialization(saved.accountId,saved.idempotencyKey,saved.sessionId,{legacyStop:true});
+   void wakeInitialization().catch(()=>{});
+  }
+ }else if(!saved.stopped&&saved.attempt===0)void wakeInitialization().catch(()=>{});
 }
 let initializationWake;
 function wakeInitialization(){
@@ -214,17 +240,16 @@ async function resumeInitialization(){
  try{
   result=await api.resumeCloudflare(attempt.accountId,{expectedSetupId:attempt.idempotencyKey,expectedSession:attempt.sessionId});
  }catch(error){result={code:error.code??'TRANSIENT_API_FAILURE'};}
- let nativeSaveReady=false;
- if(result.state==='completed'||result.code==='NO_PENDING_SETUP'){
-  await reconcileCloudflareMenu().catch(()=>{});
-  const evidence=registrar.inspect(),state=await readCurrent().catch(()=>null);
-  nativeSaveReady=!!state&&!!result.target&&!evidence.pending&&evidence.acknowledgedGeneration===state.generation.desired&&
-   engine.matchesCurrent(evidence.desired,state)&&evidence.desired?.rows.some(row=>row.role==='save'&&row.actionKind==='save'&&
-    row.enabled&&row.visible!==false&&row.target&&targetKey(row.target)===targetKey(result.target));
+ let nativeSaveReady=false,needsAck=false;
+ if(result.state==='completed'&&result.target){
+  let native=await nativeInitializationState(result.target).catch(()=>({}));
+  if(native.permitted&&!native.ready){
+   await reconcileCloudflareMenu().catch(()=>{});
+   native=await nativeInitializationState(result.target).catch(()=>native);
+  }
+  nativeSaveReady=!!native.ready;
+  needsAck=!!native.permitted&&!nativeSaveReady;
  }
- const needsAck=result.state==='completed'&&!nativeSaveReady&&!!result.target&&
-  await readCurrent().then(state=>state.product.providerVisibility.cloudflare&&Object.entries(state.configs).some(([mode,config])=>
-   state.product.show[mode]&&(config.destinations??config.scopes).some(row=>!row.hidden&&targetKey(row.target)===targetKey(result.target))),()=>false);
  const stopCode=needsAck?'NATIVE_APPLY_INCOMPLETE':result.code??'INITIALIZATION_FAILED';
  const retrying=(needsAck||initializationRetryable.has(result.code))&&attempt.attempt<initializationDelays.length;
  await withCloudflareSetupLock(current,'initialization-wake',async()=>{
@@ -244,9 +269,9 @@ async function resumeInitialization(){
  });
 }
 const cloudflare=createCloudflareOnboarding({current,oauth:setupOauth,inspectBucket:checkSelectedBucket,
- onDefaultSave:saveCloudflareDefault,onInitializationPending:armInitialization,onInitialDestination:target=>{
+ onDefaultSave:saveCloudflareDefault,onInitializationPending:armInitialization,onInitialDestination:(target,sessionId)=>{
   scheduleNative('NATIVE_LOGIN');
-  void chrome.runtime.sendMessage({channel:'cloudflare-initial-destination',accountId:target.accountId}).catch(()=>{});
+  void chrome.runtime.sendMessage({channel:'cloudflare-initial-destination',accountId:target.accountId,sessionId}).catch(()=>{});
  },provisioner:{...provisioner,markVerified:async(t,sessionId)=>{await provisioner.markVerified(t,sessionId);snapshots.clear();}},transport:remote,readRequestedTarget:async()=>(await attention.read())?.target,openShelf:(provider,target,details)=>attention.attend(provider??'cloudflare',target,details),record:recordRemote,history:options=>current.readRemoteResults(options)});
 
 function onVerifiedCurrent(row){
@@ -600,7 +625,7 @@ const recovery={verifyProfileCopy:async()=>{const h=await current.readBackupRoot
 },status:async()=>{try{await external();return {state:'AVAILABLE',evidence:'user-authorized-directory',windowsKnownFolder:'BLOCKED_NATIVE_COMPANION_REQUIRED'};}catch{return {state:'BLOCKED',code:'EXTERNAL_RECOVERY_UNAVAILABLE',windowsKnownFolder:'BLOCKED_NATIVE_COMPANION_REQUIRED'};}},...Object.fromEntries(['readNamespace','writeNamespace','readVerified','writeVerified','exportVerified','preserveEvidence'].map(m=>[m,async(...args)=>(await external())[m](...args)]))};
 const cloudJobs=createWholeCloudJobs({recovery,fileApi,isAuthorized:async i=>{const stopped=(await chrome.storage.local.get('outlineStoppedAccounts')).outlineStoppedAccounts??[];if(stopped.includes(i.accountId))return false;const s=await oauth.status();return i.provider==='cloudflare'&&i.connectionId==='cloudflare:'+i.accountId&&s.state==='CONNECTED'&&s.accounts.some(a=>a.id===i.accountId);}});
 const wholeCloud={...cloudJobs,enable:async(i,options)=>{const result=await cloudJobs.enable(i,options);const stopped=(await chrome.storage.local.get('outlineStoppedAccounts')).outlineStoppedAccounts??[];await chrome.storage.local.set({outlineStoppedAccounts:stopped.filter(a=>a!==i.accountId)});return result;}};
-const oauthForApi={...oauth,connect:()=>oauth.connect(),disconnect:async()=>{
+const oauthForApi={...oauth,connect:setupConsent=>oauth.connect(undefined,{setupConsent}),disconnect:async()=>{
   const status=await oauth.status();revoking=true;snapshots.clear();
   pythonLab.revoke('AUTHORIZATION_REVOKED');
   await localDownloads.revoke().catch(()=>{});
@@ -633,7 +658,7 @@ const manifestLocations=createManifestLocations({oauth,current,provisioner,trans
 const readExportOptions=async()=>exportOptions((await chrome.storage.local.get(exportPreferenceKey).catch(()=>({})))[exportPreferenceKey]);
 const publicDomains=createR2PublicDomains({oauth,assertConnected});
 const shortcutStore=createShortcutStore(chrome.storage.local,listCommands(toolRegistry));
-const api=createEngineApi({engine,current,shortcutStore,onHistoryPreferenceChange:dailyBadge.refresh,readExportOptions,...publicDomains,manifestLocations,diagnostics,breadcrumbs,readStorageHealth:async()=>{const storage=globalThis.navigator?.storage;if(!storage?.estimate||!storage?.persisted)return {state:'UNOBSERVED'};const [persistent,usage]=await Promise.all([storage.persisted(),storage.estimate()]);return {state:'OBSERVED_READ_ONLY',persistent,usageBytes:Number.isFinite(usage.usage)?usage.usage:null,quotaBytes:Number.isFinite(usage.quota)?usage.quota:null,pastDeletionCause:'UNKNOWN'};},readNative:readNativeRegistration,scheduleNative,startCloudflareInitialization:({restoreWake}={})=>void (restoreWake?restoreInitializationAlarm().then(wakeInitialization):wakeInitialization()).catch(()=>{}),onCloudflareLoginCommitted:()=>void chrome.runtime.sendMessage({channel:'connection-changed'}).catch(()=>{}),cancelCloudflareSave:cloudflareSaves.cancel,readState:readCurrent,fileApi,cloudflare,prepareFileWorker:cloudflare.ensureFileWorker,oauth:oauthForApi,recovery,wholeCloud,recoveryCrawl,getInventory,attention,navigate:async(target,actor)=>{await chrome.storage.session.set({explorerLocation:target});if(actor!=='gui')try{await chrome.runtime.sendMessage({channel:'engine-navigation',target});}catch{}},
+const api=createEngineApi({engine,current,shortcutStore,onHistoryPreferenceChange:dailyBadge.refresh,readExportOptions,...publicDomains,manifestLocations,diagnostics,breadcrumbs,readStorageHealth:async()=>{const storage=globalThis.navigator?.storage;if(!storage?.estimate||!storage?.persisted)return {state:'UNOBSERVED'};const [persistent,usage]=await Promise.all([storage.persisted(),storage.estimate()]);return {state:'OBSERVED_READ_ONLY',persistent,usageBytes:Number.isFinite(usage.usage)?usage.usage:null,quotaBytes:Number.isFinite(usage.quota)?usage.quota:null,pastDeletionCause:'UNKNOWN'};},readNative:readNativeRegistration,scheduleNative,startCloudflareInitialization:result=>void (result.restoreWake?restoreInitializationAlarm():startPreparedInitialization(result)).catch(()=>{}),onCloudflareLoginCommitted:()=>void chrome.runtime.sendMessage({channel:'connection-changed'}).catch(()=>{}),cancelCloudflareSave:cloudflareSaves.cancel,readState:readCurrent,fileApi,cloudflare,prepareFileWorker:cloudflare.ensureFileWorker,oauth:oauthForApi,recovery,wholeCloud,recoveryCrawl,getInventory,attention,navigate:async(target,actor)=>{await chrome.storage.session.set({explorerLocation:target});if(actor!=='gui')try{await chrome.runtime.sendMessage({channel:'engine-navigation',target});}catch{}},
   authorize:r=>r.actor==='gui'||permissions.authorize(r),confirm:r=>r.actor==='gui'||permissions.confirm(r)});
 const gateway=createAgentGateway({api});
 const debugApi=createAgentDebugApi({diagnostics,getMenu:g=>engine.getMenu(g??registrar.inspect().desired?.generation),getEvidence:engine.getEvidence,authorize:(_r,c)=>c?.grant??false});
@@ -992,6 +1017,13 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
     },()=>respond({ok:false}));
     return true;
   }
+  if(message?.channel==='shelf-preparation'){
+    if(!appSenderDecision(chrome.runtime,sender).accepted||typeof message.accountId!=='string'||
+       typeof message.sessionId!=='string')return false;
+    void restoreInitializationAlarm({accountId:message.accountId,expectedSession:message.sessionId})
+     .then(()=>respond(null),()=>respond(null));
+    return true;
+  }
   if(message?.channel==='shelf-history'){
     if(!appSenderDecision(chrome.runtime,sender).accepted){respond(null);return false;}
     shelfHistory.request(message.method,message.windowId,message.view,sender,message.sequence).then(respond,()=>respond(null));
@@ -1034,7 +1066,7 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
   // The API owns each operation's dependencies. Auth needs only trusted Chrome
   // credential storage; data operations still validate CURRENT through readCurrent.
   trustedStorage().then(async()=>{
-    try{const result=await api.invoke({version:message.version,method:message.method,params:message.params},'gui',{signal:readController?.signal});return result&&typeof result==='object'&&typeof result.state==='string'?result:failed('ENGINE_RESPONSE_INVALID','invoke');}
+    try{const result=await api.invoke({version:message.version,method:message.method,params:message.params},'gui',{signal:readController?.signal,windowId:sender.tab?.windowId??(Number.isInteger(message.windowId)?message.windowId:undefined)});return result&&typeof result==='object'&&typeof result.state==='string'?result:failed('ENGINE_RESPONSE_INVALID','invoke');}
     catch(error){return failed('ENGINE_INVOCATION_FAILED','invoke',error);}
   },error=>failed('STORAGE_ACCESS_UNAVAILABLE','credential-storage',error)).then(respond).finally(()=>{if(readKey)activeTextReads.delete(readKey);});return true;
 });

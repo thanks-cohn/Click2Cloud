@@ -331,7 +331,7 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
     await loadCurrent();
     return cloudflare.initialize({accountId,target,expectedSetupId,expectedSession,resume:true,pendingOnly:true});
   }
-  async function invoke(request,actor,{screenshotHistory=false,signal}={}) {
+  async function invoke(request,actor,{screenshotHistory=false,signal,windowId}={}) {
     const operationId=crypto.randomUUID(),traceId=operationIdentity(),requestStarted=performance.now(),inspectOnly=['getEngineHealth','describeCapabilities','requestRestorePreview'].includes(request?.method);const traceMethodIndex=toolRegistry.findIndex(t=>t.name===request?.method)+1;const startSignal=inspectOnly?0:observe(diagnostics?.emit,'api.invoke','started','API_INVOKE_STARTED',{operationId:traceId},[],traceMethodIndex);
     try {
       if(request?.version!=='3+1.1'||Object.keys(request).some(k=>!['version','method','params'].includes(k))||!Object.hasOwn(definitions,request.method))fail('VERSION_OR_METHOD_UNSUPPORTED');
@@ -470,8 +470,11 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
         else if(method==='getProviderConnections'||method==='loginStatus')data=await oauth.status();
         else if(['loginBegin','loginCancel','disconnect'].includes(method)) {
           if(await confirm({actor,method,params})!==true)fail('HUMAN_INTERACTION_REQUIRED');
-          if(method==='loginBegin'&&params.verifyOnly){await oauth.authority();data=await oauth.status();}else data=await oauth[{loginBegin:'connect',loginCancel:'cancel',disconnect:'disconnect'}[method]]();
+          if(method==='loginBegin'&&params.verifyOnly){await oauth.authority();data=await oauth.status();}else if(method==='loginBegin')data=await oauth.connect(actor==='gui'?{prepare:true,windowId}:undefined);
+          else data=await oauth[method==='loginCancel'?'cancel':'disconnect']();
           if(method==='loginBegin'&&!params.verifyOnly&&data?.state==='CONNECTED'){
+            const {setupSession,...connection}=data;
+            data=connection;
             let stage='configuration';const operationId=crypto.randomUUID();
             try{
               await loadCurrent({operationId:traceId});
@@ -479,9 +482,10 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
               if(await authorize({actor,scope:'provision',method:'initializeCloudflare',params:{},bindings:(data.accounts??[]).map(a=>({accountId:a.id}))})!==true)fail('PERMISSION_DENIED');
               stage='initialization-admission';
               if(!cloudflare)fail('CLOUDFLARE_HOST_UNAVAILABLE');
-              const initialization=await cloudflare.admitInitialization();
+              if(oauth.preparationContext&&!setupSession)fail('AUTHORIZATION_REVOKED');
+              const initialization=await cloudflare.prepareInitialization({expectedSession:setupSession,explicitLogin:true});
               data={...data,initialization:{operationId,stage,...initialization}};
-              if(initialization.state==='pending')startCloudflareInitialization?.();
+              if(initialization.state==='pending'||initialization.state==='completed')startCloudflareInitialization?.(initialization);
               if(initialization.state==='pending'||initialization.state==='completed'){
                 void Promise.resolve(cloudflare.primeConfigured?.((data.accounts??[]).map(a=>a.id),{resumeOnly:true,excludeRedown:true})).catch(()=>{});
               }

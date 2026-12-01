@@ -113,7 +113,7 @@ test('P0 first login and reconnect schedule the canonical menu even when setup f
  const api=createEngineApi({engine,current,getInventory:async()=>assert.fail('Empty local bootstrap must not load cloud inventory'),authorize:async()=>true,confirm:async()=>true,
   oauth:{connect:async()=>({state:'CONNECTED',accounts:[{id:'test'}]})},
   scheduleNative(reason){assert.equal(reason,'NATIVE_LOGIN');scheduled++;menuAttempt=api.reconcile({lifecycle:true,refreshDepthReadiness:false});},
-  cloudflare:{async admitInitialization(){return {state:'blocked',code:'INITIALIZATION_WAKE_UNAVAILABLE'};}}
+  cloudflare:{async prepareInitialization(){return {state:'blocked',code:'INITIALIZATION_WAKE_UNAVAILABLE'};}}
  });
  assert.equal((await api.reconcile({lifecycle:true,refreshDepthReadiness:false})).state,'completed');
  const before=[...f.rows.keys()];assert.equal(before.length,4);

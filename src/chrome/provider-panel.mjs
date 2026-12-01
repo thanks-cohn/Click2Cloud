@@ -32,7 +32,7 @@ export const shelfExplorerSearchCommand='shelf.explorer.search';
 const shelfStateKey=windowId=>'shelf-view:'+windowId;
 const views=new Set(['remotes','explorer','history','queue','settings','screenshot','downloads']);
 
-export function createShelfHistoryToggle({chrome,feedback=()=>{}}){
+export function createShelfHistoryToggle({chrome,feedback=()=>{},onClosed=()=>{}}){
  const windows=new Map(),early=new Map(),panel=chrome.sidePanel,session=chrome.storage.session;
  let restored=false;
  const windowState=id=>{
@@ -136,6 +136,7 @@ export function createShelfHistoryToggle({chrome,feedback=()=>{}}){
  panel?.onClosed?.addListener(info=>{
   if(!isShelfPath(info.path)||!Number.isInteger(info.windowId))return;
   const id=info.windowId,state=windowState(id);
+  onClosed(id);
   // A newer open can already be in progress while Chrome delivers the close.
   if(['history','search'].includes(state.intent)&&state.opening)return;
   state.open=false;state.view='remotes';state.intent=null;
