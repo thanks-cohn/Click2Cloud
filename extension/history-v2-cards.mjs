@@ -574,7 +574,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       play.disabled=canRead(record)===false;
       actions.append(play);
     }
-    const previewable=basic ? record.status==='verified'&&!!basicImageMime(record) :
+    const previewable=basic ? record.kind!=='screenshot'&&record.status==='verified'&&!!basicImageMime(record) :
       retainedScreenshot(record)||record.status==='verified'&&isImage({key:record.destination?.key ?? record.filename ?? ''});
     if(previewable)rows.push(record);
     const details=node('details');

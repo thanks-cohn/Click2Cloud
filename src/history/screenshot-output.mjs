@@ -9,6 +9,12 @@ export function retainedScreenshotOutput(record,{operationId,outputId}){
   throw screenshotError('RESULT_NOT_FOUND');
  const saved=job.plan.outputs[index],observed=job.outputs?.[index];
  const scope=screenshotTarget(saved.target),key=saved.key;
+ if(scope.provider!=='cloudflare'){
+  const confirmed=independentlyConfirmedScreenshot(observed,outputId)&&
+   observed.destination?.provider===scope.provider&&observed.destination?.accountId===scope.accountId;
+  return {target:scope,key:confirmed?observed.filename:key,confirmed,bytes:observed?.bytes??job.captured?.bytes,
+   objectId:confirmed?observed.objectId:null,checksum:observed?.checksum??job.captured?.sha256};
+ }
  if(typeof key!=='string'||!key.startsWith(scope.prefix)||key.length<=scope.prefix.length||key.endsWith('/')||
   new TextEncoder().encode(key).length>1024||/[\x00-\x1f]/.test(key))throw screenshotError('SOURCE_SCOPE_MISMATCH');
  const target=screenshotTarget({...scope,prefix:key.slice(0,key.lastIndexOf('/')+1)});

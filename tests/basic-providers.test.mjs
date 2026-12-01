@@ -19,6 +19,7 @@ function fixture(
   provider,
   {
     bytes = value.bytes,
+    filename = value.filename,
     mutate = (x) => x,
     interrupt = "",
     checksum = true,
@@ -42,7 +43,7 @@ function fixture(
       return json(
         mutate({
           id: "google-id",
-          name: value.filename,
+          name: filename,
           size: String(bytes.length),
           trashed: false,
           ...(checksum ? { sha256Checksum: await sha256(bytes) } : {}),
@@ -56,7 +57,7 @@ function fixture(
         ".tag": "file",
         id: "id:dropbox-id",
         rev: "revision",
-        name: value.filename,
+        name: filename,
         size: bytes.length,
         content_hash: await dropboxHash(bytes),
       };
@@ -71,14 +72,14 @@ function fixture(
       const range = options.headers["Content-Range"];
       const end = Number(range.split("-")[1].split("/")[0]);
       return end + 1 === bytes.length
-        ? json({ id: "onedrive-id", name: value.filename }, 201)
+        ? json({ id: "onedrive-id", name: filename }, 201)
         : json({ nextExpectedRanges: [`${end + 1}-`] }, 202);
     }
     if (url.endsWith("/content")) return new Response(readback);
     return json(
       mutate({
         id: "onedrive-id",
-        name: value.filename,
+        name: filename,
         size: bytes.length,
         parentReference: { id: "root" },
         file: { hashes: checksum ? { sha256Hash: await sha256(bytes) } : {} },
@@ -299,6 +300,7 @@ import { openStore } from "../src/basic/lib/store.js";
 import { acquireSource } from "../src/basic/lib/source.js";
 import { createCoordinator } from "../src/basic/lib/coordinator.js";
 import { basicSourceFromClick } from "../src/basic/host.mjs";
+import { createBasicScreenshotTransport } from "../src/basic/lib/screenshot.js";
 for (const provider of ["google", "dropbox", "onedrive"]) {
   test(`${provider}: native-click source bytes traverse real adapter proof, History and exactly-once ledger`, async () => {
     const f = fixture(provider),
@@ -472,6 +474,33 @@ for (const provider of ["google", "dropbox", "onedrive"]) {
     } finally {
       store.close();
     }
+  });
+}
+
+for (const provider of ["google", "dropbox", "onedrive"]) {
+  test(`${provider}: trusted screenshot bytes use the ordinary upload and exact account authorization`, async () => {
+    const f = fixture(provider, {filename:"Screenshot-fixture.png"});
+    let accountId = "fixture-account";
+    const transport = createBasicScreenshotTransport({
+      authorization: async () => ({identity:[accountId, "root"], accessToken:value.token, isCurrent:()=>true}),
+    },f.adapters);
+    const events = [];
+    const input = {output:{target:{provider,accountId,rootId:"root"},outputId:"capture-1",key:"Screenshot-fixture.png"},
+      bytes:value.bytes,trace:(...event)=>events.push(event)};
+    const result = await transport.deliver(input);
+    assert.equal(result.state,"confirmed");
+    assert.equal(result.bytes,value.bytes.byteLength);
+    assert.equal(result.verification,"provider-checksum");
+    assert.equal(result.destination.accountId,accountId);
+    assert.deepEqual(events.map(event=>event[0]),["AUTHORIZATION","PROVIDER_ACKNOWLEDGED","BYTE_VERIFICATION"]);
+    assert.deepEqual(f.calls.flatMap(call=>call.body instanceof Uint8Array?[...call.body]:[]),[...value.bytes]);
+    const calls = f.calls.length;
+    const unrelated = await transport.deliver({...input,retry:true,prior:{state:"unknown"}});
+    assert.equal(unrelated.code,"SCREENSHOT_PUBLICATION_UNCERTAIN");
+    accountId="other-account";
+    const changed = await transport.deliver({...input,retry:true,prior:{safeRetry:true}});
+    assert.equal(changed.code,"AUTH_ACCOUNT_CHANGED");
+    assert.equal(f.calls.length,calls);
   });
 }
 

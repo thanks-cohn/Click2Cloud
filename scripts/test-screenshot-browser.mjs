@@ -169,9 +169,8 @@ try{
   await app.getByRole('menuitem',{name:'History',exact:true}).click();
  }
  await openScreenshot();
- const defaultCard=app.locator('.screenshot-card').filter({hasText:'Default Screenshots'});
- await defaultCard.getByText('All websites',{exact:true}).waitFor();
- assert.match(await defaultCard.innerText(),/redown\/screenshots\//);
+ await app.locator('[data-default-target]:enabled').waitFor();
+ assert.equal(await app.locator('[data-default-target]').inputValue(),'');
  assert.equal(uploads.length,0);
  const page=browser.pages()[0]??await browser.newPage();
  await page.goto('https://'+siteHost+'/');
@@ -192,15 +191,13 @@ try{
  assert.deepEqual([uploads[0].png.readUInt32BE(16),uploads[0].png.readUInt32BE(20)],size);
  assert.equal(createHash('sha256').update(objects.get('redown/'+uploads[0].key)).digest('hex'),single.captured.sha256);
  await assertQuiet();
- checks.push('Alt+Q with Shelf closed captured the HTTPS viewport and saved the exact PNG to the fresh redown/screenshots/ card');
+ checks.push('Alt+Q with Shelf closed captured the HTTPS viewport and saved the exact PNG to the Automatic redown/screenshots/ destination');
  const staleKey='remoteTransport:'+await digest([fixtureTarget.accountId,'qa-screenshots']);
  await service.evaluate(async ({key,accountId})=>chrome.storage.local.set({[key]:{
   state:'ready',accountId,bucketName:'qa-screenshots',codeDigest:'superseded-fixture-digest',
   url:'https://stale-screenshot-fixture.invalid/',protocol:'click2cloud-remote-1'
  }}),{key:staleKey,accountId:fixtureTarget.accountId});
  await app.bringToFront();
- await defaultCard.getByRole('button',{name:'Delete Default Screenshots'}).click();
- await defaultCard.waitFor({state:'detached'});
  await app.reload();await openScreenshot();
  await app.locator('#screenshot-form').getByRole('button',{name:'Choose folders'}).click();
  const form=app.locator('#screenshot-form');
@@ -220,7 +217,7 @@ try{
  assert.equal(await newShortcut.inputValue(),'screenshot.capture.alt-q');
  await newShortcut.selectOption('');
  await form.getByRole('button',{name:'Save',exact:true}).click();
- const card=app.locator('.screenshot-card');
+ const card=app.locator('.screenshot-card').filter({has:app.locator('[data-rule-edit]')});
  await card.waitFor();
  assert.equal(await card.count(),1);
  assert.match(await card.innerText(),/redown\/One\/.*other-screenshots\/Two\/.*qa-screenshots\/Three\//s);
@@ -251,6 +248,18 @@ try{
  denied=false;
  await app.bringToFront();
  await openLegacyHistory();
+ if(process.env.C2C_SCREENSHOT_CURRENT_HISTORY_ONLY==='1'){
+  for(const output of partial.plan.outputs.slice(0,2)){
+   const currentCard=app.locator('[data-record-id="screenshot:'+output.outputId+'"]');
+   await currentCard.getByRole('button',{name:'GO TO',exact:true}).click();
+   const leaf=output.key.split('/').at(-1);
+   await app.locator('#files [aria-selected=true]').filter({hasText:leaf}).waitFor();
+   await openLegacyHistory();
+  }
+  checks.push('Current History GO TO selected each verified R2 file in its exact destination.');
+  await writeFile(join(out,'results.json'),JSON.stringify({checks,browser:browser.browser().version()},null,2)+'\n');
+  break journey;
+ }
  const partialRow=app.locator('[data-operation="'+partial.plan.operationId+'"]');
  const cards=partialRow.locator('.history-destination-card');
  async function goToFile(row,output,{stay=false}={}){

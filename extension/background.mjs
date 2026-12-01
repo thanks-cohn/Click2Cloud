@@ -1,6 +1,7 @@
 import {createHistoryStore,HISTORY_CLEANUP_ALARM,QUEUE_CLEANUP_ALARM} from '../src/queue/store.mjs';
 import {basicReceipt,currentReceipt,folderUploadReceipts,localDownloadReceipt} from '../src/queue/receipts.mjs';
 import {BASIC_CHANNEL, basicMenuProvider, createBasicHost} from '../src/basic/host.mjs';
+import {createScreenshotConnections} from '../src/screenshot/connections.mjs';
 import {createScreenshotBackground} from './screenshot-background.mjs';
 import {exportOptions,exportPreferenceKey} from '../src/explorer/export-preferences.mjs';
 import {showUploadsInHistoryKey} from '../src/history/upload-preference.mjs';
@@ -94,6 +95,7 @@ const shelfHistory=createShelfHistoryToggle({chrome,feedback:(windowId,code)=>{
 }});
 const saveNotice=createClosedShelfSaveNotice({chrome,preferences:visualFeedback,isClosed:shelfHistory.isClosed,
  observe:code=>diagnostics.emit({stage:'chrome.save-notice',outcome:code==='CUSTOM_NOTICE_RENDERED'?'ok':'failed',code,operationId:operationIdentity()})});
+const screenshotConnections=createScreenshotConnections({chrome,trustedStorage});
 const basic=createBasicHost({chrome,trustedStorage,onVerified:receipt=>{
  saveNotice.saved(receipt.provider,'basic:'+receipt.id);
  return dailyBadge.recordBasicVerified(receipt.badgeVerifiedAt);
@@ -415,7 +417,7 @@ function observeDeliveredClick(delivery){
  };
 }
 let screenshots;
-const screenshotHost=()=>screenshots??=createScreenshotBackground({chrome,oauth:setupOauth,current,fileApi,onVerified:onVerifiedCurrent,
+const screenshotHost=()=>screenshots??=createScreenshotBackground({chrome,oauth:setupOauth,current,fileApi,screenshotConnections,basic:basic.screenshot,onVerified:onVerifiedCurrent,
  onConfirmed:id=>saveNotice.saved('cloudflare','cloudflare:'+id),
  observeResult:row=>accountQueueReceipt(currentReceipt,row),historyUrls:async(method,output,params)=>{
  if(method==='history-connect-domain'){

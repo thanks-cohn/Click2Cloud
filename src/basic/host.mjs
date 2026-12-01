@@ -5,6 +5,7 @@ import {openStore} from './lib/store.js';
 import {acquireSource, browserSourceAccess} from './lib/source.js';
 import {createSaveIntents} from './lib/intent.js';
 import {fail, projectOutcome, safeError} from './lib/common.js';
+import {createBasicScreenshotTransport} from './lib/screenshot.js';
 import {createAdapters} from './providers/index.js';
 
 export const BASIC_CHANNEL = 'redown-basic-v1';
@@ -97,7 +98,7 @@ export function createBasicHost({chrome, trustedStorage, indexedDB = globalThis.
       return {count:0, complete:true};
     return (await durable()).store.verifiedCount(range);
   }
-  return {request:api.message,click,verifiedCount,
+  return {request:api.message,click,verifiedCount,screenshot:createBasicScreenshotTransport(auth,adapters),
     cancel:async (provider,id)=>(await durable()).coordinator.cancel(provider,id),
     cancelAll:async ()=>(await durable()).coordinator.cancelAll(),
     expirePending:()=>ready?.coordinator.expirePending(),

@@ -2,7 +2,9 @@ import {exportHistory,validateHistoryPreferences} from '../src/history/model.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {capturePlan,createScreenshotRules,screenshotCommands,screenshotIds,websiteCondition} from '../src/screenshot/rules.mjs';
+import {capturePlan,createScreenshotRules,screenshotCommands,screenshotIds,screenshotTarget,websiteCondition} from '../src/screenshot/rules.mjs';
+import {createBasicScreenshotTransport} from '../src/basic/lib/screenshot.js';
+import {createScreenshotConnections} from '../src/screenshot/connections.mjs';
 import {createScreenshotCapture} from '../src/screenshot/capture.mjs';
 import {createChromeRegistrar} from '../src/chrome/registrar.mjs';
 import {compileMenuSpec} from '../src/core/menu-spec.mjs';
@@ -41,6 +43,20 @@ function browserFixture(hook=()=>{}){
   webNavigation:{getFrame:async()=>({documentId:context.documentId,url:tab.url,documentLifecycle:'active'}),onCommitted:event(),onHistoryStateUpdated:event()}};
  return {chrome,tab,captures:()=>captures};
 }
+const fixtureConnections={
+ connected:async()=>[fixtureTarget,{...fixtureTarget,accountId:'other',connectionId:'cloudflare:other'}]
+  .map(target=>({target,sessionId:fixtureSession})),
+ bind:(plan,available)=>plan.outputs.map(output=>available.find(entry=>entry.target.accountId===output.target.accountId)),
+};
+const fixtureUploader=uploader=>({
+ connections:fixtureConnections.connected,bind:fixtureConnections.bind,
+ async deliver(input){
+  const {sessionId}=await uploader.authority();
+  if(input.binding&&input.binding.sessionId!==sessionId)
+   return {outputId:input.output.outputId,state:'blocked',code:'AUTH_SESSION_CHANGED',recoverable:!!input.image};
+  return uploader.deliver({...input,sessionId});
+ },
+});
 function cacheFixture(){
  const files=new Map();
  return {store:async(id,image)=>files.set(id,image),read:async id=>files.get(id),remove:async id=>files.delete(id),files};
@@ -116,13 +132,13 @@ test('Screenshot S02–S09/C08–C10 dispatch preserves independent IDs, frozen 
   config={...config,revision:config.revision+1,rules:[rule([folder('B/')])]};
   return {outputId:input.output.outputId,state:'confirmed',bytes:png.length};
  }};
- const runner=createScreenshotCapture({chrome:browser.chrome,rules:{change:async()=>config},uploader,retryCache:cacheFixture(),...receipts});
+ const runner=createScreenshotCapture({chrome:browser.chrome,rules:{read:async()=>config},uploader:fixtureUploader(uploader),retryCache:cacheFixture(),...receipts});
  const a=await runner.start(screenshotCommands[0],browser.tab);
  const b=await runner.start(screenshotCommands[1],browser.tab);
  assert.equal(browser.captures(),2);assert.equal(uploads.length,2);
  assert.equal(a.plan.outputs[0].target.prefix,'A/');assert.equal(b.plan.outputs[0].target.prefix,'B/');
  for(const id of ['signalId','captureId','operationId'])assert.notEqual(a.plan[id],b.plan[id]);
- config={...config,rules:[]};
+ config={...config,rules:[],defaultHandled:true};
  assert.equal((await runner.start(screenshotCommands[0],browser.tab)).code,'SCREENSHOT_NO_MATCHING_RULES');
  assert.equal(browser.captures(),2);
  await runner.start('screenshot.one-off',browser.tab,{oneOff:folder('only/')});
@@ -131,15 +147,15 @@ test('Screenshot S02–S09/C08–C10 dispatch preserves independent IDs, frozen 
  assert.equal((await runner.start(screenshotCommands[0],browser.tab)).code,'SCREENSHOT_PAGE_UNSUPPORTED');
  const race=browserFixture(chrome=>{chrome.tabs.onActivated.emit({windowId:context.windowId,tabId:85});});
  config={...config,rules:[rule([folder('A/')])]};
- const raced=createScreenshotCapture({chrome:race.chrome,rules:{change:async()=>config},uploader,retryCache:cacheFixture(),...receipts});
+ const raced=createScreenshotCapture({chrome:race.chrome,rules:{read:async()=>config},uploader:fixtureUploader(uploader),retryCache:cacheFixture(),...receipts});
  assert.equal((await raced.start(screenshotCommands[1],race.tab)).code,'SCREENSHOT_PAGE_CHANGED');
  assert.equal(race.captures(),1);assert.equal(uploads.length,3);assert.equal(race.chrome.tabs.onActivated.size(),0);
 });
 
 test('B03 logged-out screenshot shortcuts leave no durable history, retry bytes or upload work',async()=>{
  const browser=browserFixture(),receipts=store(),cache=cacheFixture(),feedback=[];
- const runner=createScreenshotCapture({chrome:browser.chrome,rules:{change:async()=>assert.fail('No screenshot rules for denied admission')},
-  uploader:{authority:async()=>{throw Object.assign(Error(),{code:'AUTH_REQUIRED'});},deliver:async()=>assert.fail('No upload')},
+ const runner=createScreenshotCapture({chrome:browser.chrome,rules:{read:async()=>assert.fail('No screenshot rules for denied admission')},
+  uploader:{connections:async()=>[],deliver:async()=>assert.fail('No upload')},
   retryCache:cache,...receipts,transient:outcome=>feedback.push(outcome)});
  for(const count of [1,10,50,100]){
   const results=await Promise.all(Array.from({length:count},(_,i)=>runner.start(screenshotCommands[i%2],browser.tab)));
@@ -157,8 +173,8 @@ test('B02 10, 50 and 100 screenshot bursts bound capture, fan-out, feedback and 
   const browser=browserFixture(),receipts=store(),cache=cacheFixture(),feedback=[];
   let release,entered,uploads=0,inFlight=0,peak=0;
   const holding=new Promise(resolve=>release=resolve),admitted=new Promise(resolve=>entered=resolve);
-  const capture=createScreenshotCapture({chrome:browser.chrome,rules:{change:async()=>({revision:1,dedup:true,rules:[rule([folder('a/'),folder('b/'),folder('c/'),folder('d/')]) ]})},
-   uploader:{authority:async()=>({sessionId:fixtureSession}),async deliver({output}){
+  const capture=createScreenshotCapture({chrome:browser.chrome,rules:{read:async()=>({revision:1,dedup:true,rules:[rule([folder('a/'),folder('b/'),folder('c/'),folder('d/')]) ]})},
+   uploader:{connections:fixtureConnections.connected,bind:fixtureConnections.bind,async deliver({output}){
     uploads++;inFlight++;peak=Math.max(peak,inFlight);if(inFlight===6)entered();
     await holding;inFlight--;return {outputId:output.outputId,state:'confirmed',bytes:png.length};
    }},retryCache:cache,...receipts,transient:value=>feedback.push(value)});
@@ -179,9 +195,8 @@ test('B02 10, 50 and 100 screenshot bursts bound capture, fan-out, feedback and 
 
 test('B04 screenshot admitted before an OAuth change remains one truthful blocked History operation',async()=>{
  const browser=browserFixture(),receipts=store(),cache=cacheFixture(),states=[];
- let reads=0;
- const runner=createScreenshotCapture({chrome:browser.chrome,rules:{change:async()=>({revision:1,dedup:true,rules:[rule([folder('a/')])]})},
-  uploader:{authority:async()=>({sessionId:reads++? 'other-session':fixtureSession}),deliver:async()=>assert.fail('Changed session cannot write')},
+ const runner=createScreenshotCapture({chrome:browser.chrome,rules:{read:async()=>({revision:1,dedup:true,rules:[rule([folder('a/')])]})},
+  uploader:fixtureUploader({authority:async()=>({sessionId:'other-session'}),deliver:async()=>assert.fail('Changed session cannot write')}),
   retryCache:cache,...receipts,record:async job=>{states.push([job.plan.operationId,job.state]);await receipts.record(job);}});
  const job=await runner.start(screenshotCommands[0],browser.tab);
  assert.equal(job.state,'blocked');assert.equal(job.outputs[0].code,'AUTH_SESSION_CHANGED');
@@ -200,8 +215,8 @@ test('B08 pending screenshot uploads do not prevent cold native registration or 
  const route=spec.rows.find(row=>row.providerAction==='cloudflare');
  let nativeReceipt,release,started;
  const upload=new Promise(resolve=>release=resolve),active=new Promise(resolve=>started=resolve);
- const capture=createScreenshotCapture({chrome:browser.chrome,rules:{change:async()=>({revision:1,dedup:true,rules:[rule([folder('mix/')])]})},
-  uploader:{authority:async()=>({sessionId:fixtureSession}),async deliver({output}){started();await upload;return {outputId:output.outputId,state:'confirmed'};}},
+ const capture=createScreenshotCapture({chrome:browser.chrome,rules:{read:async()=>({revision:1,dedup:true,rules:[rule([folder('mix/')])]})},
+  uploader:{connections:fixtureConnections.connected,bind:fixtureConnections.bind,async deliver({output}){started();await upload;return {outputId:output.outputId,state:'confirmed'};}},
   retryCache:cache,...receipts});
  const owner=()=>createChromeRegistrar({chrome,readRegistration:async()=>nativeReceipt,persist:async value=>{nativeReceipt=value;},
   dispatch:async action=>({state:'blocked',code:action.providerAction==='cloudflare'?'LOGIN_REQUIRED':'UNEXPECTED_PROVIDER'})});
@@ -301,7 +316,7 @@ test('Screenshot completion and retry send Shelf and History results without des
   getURL:path=>'chrome-extension://fixture/'+path,
   async sendMessage(message){if(message.channel==='screenshot-result'&&message.state!=='uploading')setImmediate(()=>terminal?.(message));}
  },notifications:{async create(...args){notices.push(args);}}});
- const background=createScreenshotBackground({chrome:browser.chrome,oauth:provider.oauth,retryCache:cacheFixture(),
+ const background=createScreenshotBackground({chrome:browser.chrome,oauth:provider.oauth,screenshotConnections:fixtureConnections,retryCache:cacheFixture(),
   current:{read:async()=>({product:{cloudflare:{}}}),recordRemoteResult:async job=>saved.set(job.operationId,structuredClone(job)),readRemoteResult:async id=>saved.get(id)},
   fileApi:{noteRemoteWrite(){}}});
  await background.request('save',{name:'Quiet test',websites:[],destinations:[folder('quiet/')]});
@@ -326,8 +341,8 @@ test('Screenshot completion and retry send Shelf and History results without des
 });
 function directRunner(fixture,targetRules,options={}){
  const {browser=browserFixture(),receipts=store(),cache=cacheFixture(),dedup=true,record}=options;
- const runner=createScreenshotCapture({chrome:browser.chrome,rules:{change:async()=>({revision:1,dedup,rules:targetRules})},
-  uploader:fixture.uploader,retryCache:cache,...receipts,...(record?{record}:{})});
+ const runner=createScreenshotCapture({chrome:browser.chrome,rules:{read:async()=>({revision:1,dedup,rules:targetRules})},
+  uploader:fixtureUploader(fixture.uploader),retryCache:cache,...receipts,...(record?{record}:{})});
  return {runner,browser,receipts,cache};
 }
 test('Direct R2 makes exact encoded PUT and GET for PNG, with item grants and without any Worker record',async()=>{
@@ -597,7 +612,7 @@ test('Both browser commands dispatch one capture to their matching saved rule',a
    if(message.channel==='screenshot-result'&&message.state!=='uploading')setImmediate(()=>notify(message));
   }},
  });
- const background=createScreenshotBackground({chrome:browser.chrome,oauth:provider.oauth,retryCache:cacheFixture(),
+ const background=createScreenshotBackground({chrome:browser.chrome,oauth:provider.oauth,screenshotConnections:fixtureConnections,retryCache:cacheFixture(),
   current:{read:async()=>({product:{cloudflare:{}}}),recordRemoteResult:async row=>saved.set(row.operationId,structuredClone(row)),
    readRemoteResult:async id=>saved.get(id)},fileApi:{noteRemoteWrite(){}}});
  for(const [index,command] of screenshotCommands.entries())
@@ -657,3 +672,128 @@ test('Screenshot Host URL defaults to collapsed and validates only booleans',()=
  assert.deepEqual(validateHistoryPreferences({...old,expandScreenshotHostURL:true}),{...old,expandScreenshotHostURL:true});
  assert.throws(()=>validateHistoryPreferences({...old,expandScreenshotHostURL:'true'}),/HISTORY_PREFERENCE_INVALID/);
 });
+
+
+test('Basic screenshot routing and History do not wait for a failing Cloudflare account',async()=>{
+ const browser=browserFixture(),cached=cacheFixture(),rows=new Map(),messages=[];
+ const key=id=>'redownRemoteBasicV1:auth:'+id;
+ const change=event(),data={};
+ let cloudCalls=0,providerCalls=0,waitForCapture;
+ const local={get:async keys=>Object.fromEntries([keys].flat().map(key=>[key,structuredClone(data[key])])),
+  set:async patch=>{
+   const changes=Object.fromEntries(Object.entries(patch).map(([key,newValue])=>[key,{oldValue:data[key],newValue}]));
+   Object.assign(data,structuredClone(patch));change.emit(changes,'local');
+  }};
+ Object.assign(browser.chrome,{storage:{local,onChanged:change},runtime:{async sendMessage(message){
+  messages.push(message);
+  if(message.channel==='screenshot-result'&&message.state!=='uploading')waitForCapture(message);
+ }}});
+ const connection=()=>createScreenshotConnections({chrome:browser.chrome,trustedStorage:async()=>{}});
+ const connections=connection();
+ const google={connected:true,identity:['drive-account']};
+ const dropbox={connected:true,refreshToken:'fixture-only',identity:['dropbox-account','namespace']};
+ await local.set({[key('dropbox')]:dropbox});
+ await local.set({[key('google')]:google});
+ await local.set({click2cloudOAuth:{accessToken:'no-live-access',expiresAt:Date.now()+3600000,
+  sessionId:fixtureSession,accounts:[{id:fixtureTarget.accountId}]}});
+ const basic=createBasicScreenshotTransport({
+  authorization:async provider=>({identity:data[key(provider)].identity,accessToken:'local',isCurrent:()=>true})
+ },Object.fromEntries(['google','dropbox'].map(provider=>[provider,{async upload(input){
+  providerCalls++;
+  assert.deepEqual(Buffer.from(input.bytes),png);
+  input.onCommitting();input.onConfirming();
+  return {confirmed:true,provider,id:'object-'+provider,name:input.filename,requestedName:input.filename,
+   size:input.bytes.length,byteVerification:'provider-checksum'};
+ }}])));
+ let failCloud=false;
+ const screenshot=createScreenshotBackground({chrome:browser.chrome,screenshotConnections:connections,basic,
+  oauth:{async authority(){
+   cloudCalls++;
+   if(failCloud)throw Object.assign(Error(),{code:'REAUTH_REQUIRED'});
+   return {sessionId:fixtureSession,accounts:[{id:fixtureTarget.accountId}]};
+  },async request(){cloudCalls++;return Response.json({success:true,result:{name:fixtureTarget.bucketName}});}},
+  current:{recordRemoteResult:async row=>{rows.set(row.operationId,structuredClone(row));return row;},
+   readRemoteResult:async id=>rows.get(id)},fileApi:{noteRemoteWrite:()=>assert.fail('Basic did not write R2')},retryCache:cached});
+ const capture=()=>{
+  const terminal=new Promise(resolve=>{waitForCapture=resolve;});
+  screenshot.onCommand(screenshotCommands[0],browser.tab);
+  return terminal;
+ };
+ const first=await capture();
+ assert.equal(first.state,'confirmed');
+ const row=rows.get(first.operationId);
+ const [dropboxOutput]=row.screenshot.plan.outputs;
+ assert.equal(dropboxOutput.target.provider,'dropbox');
+ assert.equal((await screenshot.request('history-output',{operationId:first.operationId,outputId:dropboxOutput.outputId})).object.id,'object-dropbox');
+ assert.equal(cloudCalls,0);
+ assert.equal(screenshotReceipt(row.screenshot).outputs[0].verification,'provider-checksum');
+ assert.deepEqual(screenshotReceipt(row.screenshot).traceGaps,[]);
+ const explicit=screenshotTarget({provider:'google',accountId:'drive-account'});
+ await screenshot.request('select-default',{target:explicit});
+ const configured=await capture();
+ assert.equal(rows.get(configured.operationId).screenshot.plan.outputs[0].target.provider,'google');
+ await screenshot.request('select-default',{target:null});
+ assert.equal((await connection().connected())[0].target.provider,'dropbox');
+ await screenshot.request('diagnostics',{enabled:false});
+ const off=rows.get((await capture()).operationId).screenshot;
+ assert.equal(off.state,'confirmed');assert.deepEqual(off.trace,[]);
+ assert.equal(cloudCalls,0);
+ await screenshot.request('save',{name:'Mixed',websites:[],destinations:[fixtureTarget,explicit]});
+ failCloud=true;
+ const mixed=rows.get((await capture()).operationId).screenshot;
+ assert.equal(mixed.state,'partial');
+ assert.deepEqual(mixed.outputs.map(output=>output.state),['blocked','confirmed']);
+ assert.equal(providerCalls,4);
+});
+
+test('screenshot recorder faults preserve publication, operational History and evidence of missing traces',async()=>{
+ const browser=browserFixture(),target=screenshotTarget({provider:'google',accountId:'fixture-account'});
+ const kept=store();
+ let failedWrites=0,uploads=0;
+ const runner=createScreenshotCapture({chrome:browser.chrome,retryCache:cacheFixture(),read:kept.read,
+  record:async job=>{
+   if(job.trace.length){failedWrites++;throw Error('synthetic trace quota failure');}
+   return kept.record(job);
+  },rules:{read:async()=>({dedup:true,rules:[]})},uploader:{
+   connections:async()=>[{target}],bind:()=>[{target}],
+   async deliver({output,bytes}){
+    uploads++;
+    assert.deepEqual(Buffer.from(bytes),png);
+    return {outputId:output.outputId,state:'confirmed',bytes:png.length,method:'basic-provider-upload',
+     providerAcknowledged:true,verification:'provider-checksum',objectId:'fixture',destination:target};
+   }
+  }});
+ const job=await runner.start(screenshotCommands[0],browser.tab);
+ assert.equal(job.state,'confirmed');assert.equal(uploads,1);assert(failedWrites>0);
+ const retained=await kept.read(job.plan.operationId);
+ assert.equal(retained.state,'confirmed');assert.deepEqual(retained.trace,[]);
+ assert.equal(screenshotReceipt(retained).traceTruncated,true);
+});
+
+if(process.env.C2C_SCREENSHOT_DIAGNOSTICS_BENCHMARK==='1')
+ test('measure screenshot observation overhead while retaining operational receipts',async t=>{
+  const batches=[];
+  const target=screenshotTarget({provider:'google',accountId:'fixture-account'});
+  for(const enabled of [false,true,true,false]){
+   const browser=browserFixture(),kept=store();
+   let writes=0,storageBytes=0,traceBytes=0;
+   const runner=createScreenshotCapture({chrome:browser.chrome,retryCache:cacheFixture(),read:kept.read,
+    record:async job=>{
+     writes++;storageBytes+=Buffer.byteLength(JSON.stringify(job));
+     if(job.trace.length)traceBytes+=Buffer.byteLength(JSON.stringify(job.trace));
+     await kept.record(job);
+    },rules:{read:async()=>({rules:[],dedup:true,diagnosticsEnabled:enabled})},uploader:{
+     connections:async()=>[{target}],bind:()=>[{target}],
+     async deliver({output,bytes,trace}){
+      trace('AUTHORIZATION','ok');trace('PROVIDER_ACKNOWLEDGED','ok',{bytes:bytes.length});
+      trace('BYTE_VERIFICATION','ok',{bytes:bytes.length});
+      return {outputId:output.outputId,state:'confirmed',bytes:bytes.length,method:'basic-provider-upload',
+       providerAcknowledged:true,verification:'provider-checksum',objectId:'fixture',destination:target};
+     }
+    }});
+   const start=performance.now();
+   for(let i=0;i<30;i++)assert.equal((await runner.start(screenshotCommands[0],browser.tab)).state,'confirmed');
+   batches.push({enabled,elapsedMs:performance.now()-start,writes,storageBytes,traceBytes,verified:kept.kept.size});
+  }
+  t.diagnostic(JSON.stringify(batches));
+ });
