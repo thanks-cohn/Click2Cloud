@@ -164,7 +164,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
     return data;
   }
   const headers = (token) => ({ Authorization: `Bearer ${token}` });
-  async function readImage(provider, {id, size, mime, token, signal}) {
+  async function readImage(provider, {id, size, mime, token, signal, checksum}) {
     if (!Number.isSafeInteger(size) || size < 1) throw previewError('PREVIEW_SIZE_UNKNOWN');
     if (size > livePreviewLimit) throw previewError('PREVIEW_SIZE_LIMIT');
     const item = encodeURIComponent(id);
@@ -202,7 +202,8 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
         bytes.set(value,offset);
         offset += value.length;
       }
-      if (offset !== size) throw previewError('RESULT_CHANGED');
+      if (offset !== size || checksum && await sha256(bytes) !== checksum) throw previewError('RESULT_CHANGED');
+      signal.throwIfAborted();
       validatePreviewImage(bytes,mime);
       return encodePreview(bytes,mime);
     } finally {

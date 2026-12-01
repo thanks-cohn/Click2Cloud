@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url';
 const root=process.env.C2C_COMPARE_REFERENCE;
 const source=path=>root?pathToFileURL(resolve(root,path)):new URL('../'+path,import.meta.url);
 const {createCloudflareOnboarding}=await import(source('src/cloudflare/onboarding.mjs'));
-const {productState}=await import(source('src/api/config.mjs'));
+const {cloudflareDefault,productState}=await import(source('src/api/config.mjs'));
 const accountId='fixture';
 const scopes=['workers-scripts.admin','workers-r2.read','workers-r2.write'];
 
@@ -16,6 +16,12 @@ function fixture({buckets=[],inventoryDown=false,privacy=true}={}){
  const records=new Map(),observed={creates:0,probes:0,workerStarts:[],pending:[]};
  const current={
   read:async()=>structuredClone(state),
+  admitCloudflareInitialization:async({accountId,target,idempotencyKey,sessionId})=>{
+   records.set('approval:'+accountId,{accountId,approved:true,privateRedown:true});
+   records.set('initialization:'+accountId,{idempotencyKey});
+   records.set(accountId+':'+idempotencyKey,{accountId,target,sessionId,stage:'approved',initialDefault:true});
+   return {idempotencyKey};
+  },
   readSetupOperation:async key=>structuredClone(records.get(key)),
   writeSetupOperation:async (key,value)=>records.set(key,structuredClone(value)),
   commitProduct:async next=>{
@@ -41,7 +47,7 @@ function fixture({buckets=[],inventoryDown=false,privacy=true}={}){
  const environment={current,oauth,inspectInitialBucketPrivacy:async()=>privacy,
   onInitializationPending:(...data)=>observed.pending.push(data),
   provisioner:{
-   prepare:async()=>observed.workerStarts.push({target:(await current.read()).product.defaultTarget,ready}),
+   prepare:async()=>observed.workerStarts.push({target:cloudflareDefault((await current.read()).product,accountId),ready}),
    markVerified:async()=>{ready=true;}
   },
   transport:{
@@ -53,12 +59,16 @@ function fixture({buckets=[],inventoryDown=false,privacy=true}={}){
    }
   }
  };
- return {current,observed,restoreInventory:()=>{inventoryDown=false;},
-  create:()=>createCloudflareOnboarding(environment)};
+ const create=()=>createCloudflareOnboarding(environment);
+ return {current,observed,restoreInventory:()=>{inventoryDown=false;},create,
+  async login(){
+   const client=create(),{operationId}=await client.admitInitialization();
+   return client.initialize({accountId,pendingOnly:true,expectedSetupId:operationId,resume:true});
+  }};
 }
 
 test('virgin login commits the independently confirmed root before preparation starts',async()=>{
- const f=fixture(),result=await f.create().initialize({authorizeSetup:true,resume:true});
+ const f=fixture(),result=await f.login();
  assert.equal(result.code,'CLOUDFLARE_READY');
  assert.equal(f.observed.creates,1);
  assert.equal(f.observed.probes,1);
@@ -69,7 +79,7 @@ test('virgin login commits the independently confirmed root before preparation s
 
 test('discovery outage retains authorized virgin intent for restart without prewarming',async()=>{
  const f=fixture({inventoryDown:true});
- assert.equal((await f.create().initialize({authorizeSetup:true,resume:true})).code,'TRANSIENT_API_FAILURE');
+ assert.equal((await f.login()).code,'TRANSIENT_API_FAILURE');
  assert.equal(f.observed.creates,0);
  const before=await f.current.readSetupOperation('initialization:'+accountId);
  assert(before?.idempotencyKey);
@@ -83,18 +93,18 @@ test('discovery outage retains authorized virgin intent for restart without prew
 
 test('automatic login keeps public redown unassigned and never changes its visibility',async()=>{
  const f=fixture({buckets:['redown'],privacy:false});
- const result=await f.create().initialize({authorizeSetup:true,resume:true});
+ const result=await f.login();
  assert.equal(result.code,'INITIAL_BUCKET_PUBLIC');
  assert.equal(f.observed.creates,0);
  assert.equal(f.observed.probes,0);
  assert.equal((await f.current.read()).product.defaultTarget,null);
 });
 
-test('an established inventory without a recorded default retains the choice',async()=>{
+test('authorized setup creates redown in populated R2 without assigning an overall default',async()=>{
  const f=fixture({buckets:['archive','photos']});
- const result=await f.create().initialize({authorizeSetup:true,resume:true});
- assert.equal(result.code,'CHOOSE_DESTINATION');
- assert.equal(f.observed.creates,0);
- assert.equal(f.observed.probes,0);
+ const result=await f.login();
+ assert.equal(result.code,'CLOUDFLARE_READY');
+ assert.equal(f.observed.creates,1);
+ assert.equal(f.observed.probes,1);
  assert.equal((await f.current.read()).product.defaultTarget,null);
 });

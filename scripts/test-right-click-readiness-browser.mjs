@@ -11,6 +11,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {build} from 'esbuild';
 import {createFetchMock,Miniflare} from 'miniflare';
 import {chromium} from 'playwright-core';
+import {AUTH_SCOPES} from '../src/basic/lib/auth.js';
 import {CLOUDFLARE_SCOPES} from '../src/auth/cloudflare-oauth.mjs';
 
 const extension=resolve(process.env.C2C_RIGHT_CLICK_PACKAGE_ROOT??'dist/click2cloud');
@@ -20,6 +21,15 @@ const repeatNative=nativeInput&&process.env.REDOWN_REPEAT_NATIVE==='1';
 const cancelNative=nativeInput&&process.env.REDOWN_CANCEL_NATIVE==='1';
 const modes=process.env.REDOWN_RIGHT_CLICK_MODE?[process.env.REDOWN_RIGHT_CLICK_MODE]:['simple','nested','depth'];
 const virgin=modes[0]==='virgin';
+const basicFirst=(process.env.REDOWN_BASIC_FIRST??'').split(',').filter(Boolean);
+const basicNames={google:'Google Drive',onedrive:'OneDrive',dropbox:'Dropbox'};
+const otherBuckets=virgin&&process.env.REDOWN_R2_INVENTORY==='populated';
+const existingRedown=virgin&&['private','public'].includes(process.env.REDOWN_R2_INVENTORY);
+const publicRedown=virgin&&process.env.REDOWN_R2_INVENTORY==='public';
+const imageFirst=virgin&&process.env.REDOWN_FIRST_IMAGE==='1';
+const image=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==','base64');
+const basicHosts=['www.googleapis.com','api.dropboxapi.com','graph.microsoft.com','login.microsoftonline.com'];
+const sourceShape=page=>imageFirst?page.getByRole('img',{name:'Fixture source'}):page.getByRole('link',{name:'Fixture source'});
 const restart=virgin&&process.env.REDOWN_VIRGIN_RESTART==='1';
 const lostProbe=virgin&&process.env.REDOWN_VIRGIN_LOST_PROBE==='1';
 const output=resolve(process.env.C2C_RIGHT_CLICK_EVIDENCE??'lab-local/verification');
@@ -54,9 +64,11 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
  const json=(result,status=200)=>send(JSON.stringify({success:status===200,result}),status);
  try{
   if(address.hostname===sourceHost){
-   if(address.pathname==='/')return send('<title>ReDown isolated source</title><p style="margin:100px"><a href="/'+run.filename+'">Fixture source</a></p>',200,'text/html');
+   if(address.pathname==='/')return send('<title>ReDown isolated source</title><p style="margin:100px">'+
+    (imageFirst?'<img src="/'+run.filename+'" width="180" height="180" alt="Fixture source">':
+     '<a href="/'+run.filename+'">Fixture source</a>')+'</p>',200,'text/html');
    if(address.pathname==='/'+run.filename||repeatNative&&/^\/repeat-\d+\.txt$/.test(address.pathname))
-    return send(run.content,200,'text/plain');
+    return send(run.content,200,imageFirst?'image/png':'text/plain');
    return send('',404);
   }
   const deployed=run?.workers.get(address.hostname.split('.')[0]);
@@ -102,6 +114,20 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
     return send(JSON.stringify({access_token:apiToken,expires_in:3600,scope:CLOUDFLARE_SCOPES.join(' ')}));
    }
   }
+  if(basicHosts.includes(address.hostname)){
+   const path=address.pathname;
+   if(path.endsWith('/about'))return send(JSON.stringify({user:{permissionId:'basic-fixture'}}));
+   if(path.endsWith('/list_folder'))return send(JSON.stringify({entries:[],has_more:false}));
+   if(path.endsWith('/get_current_account'))return send(JSON.stringify({account_id:'basic-fixture',root_info:{home_namespace_id:'2345678'}}));
+   if(path==='/v1.0/me')return send(JSON.stringify({id:'basic-fixture'}));
+   if(path.endsWith('/drive/root'))return send(JSON.stringify({id:'2345678'}));
+   if(path.endsWith('/oauth2/token')||path.endsWith('/oauth2/v2.0/token')){
+    const provider=address.hostname.includes('dropbox')?'dropbox':'onedrive';
+    return send(JSON.stringify({access_token:'disposable-basic-token',refresh_token:'disposable-refresh-token',
+     expires_in:3600,scope:AUTH_SCOPES[provider].join(' ')}));
+   }
+   return send('',404);
+  }
   if(address.hostname!=='api.cloudflare.com'||req.headers.authorization!=='Bearer '+apiToken)return send('',403);
   const account='/client/v4/accounts/'+accountId,buckets=account+'/r2/buckets';
   if(address.pathname==='/client/v4/accounts')return json([{id:accountId,name:'Isolated fixture'}]);
@@ -110,9 +136,10 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
    run.bucketExists=true;run.bucketCreates++;
    return json({name:bucketName});
   }
-  if(address.pathname===buckets)return json({buckets:run.bucketExists?[{name:bucketName}]:[]});
+  if(address.pathname===buckets)return json({buckets:[...(run.bucketExists?[{name:bucketName}]:[]),
+   ...(otherBuckets?[{name:'existing-bucket'}]:[])]});
   if(address.pathname===buckets+'/'+bucketName)return run.bucketExists?json({name:bucketName}):json(null,404);
-  if(address.pathname===buckets+'/'+bucketName+'/domains/managed')return json({enabled:false});
+  if(address.pathname===buckets+'/'+bucketName+'/domains/managed')return json({enabled:publicRedown});
   if(address.pathname===buckets+'/'+bucketName+'/domains/custom')return json({domains:[]});
   if(address.pathname===buckets+'/'+bucketName+'/objects'){
    const selected=address.searchParams.get('prefix')??'',delimiter=address.searchParams.get('delimiter');
@@ -138,7 +165,7 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
     assert.equal(bindings.ACCOUNT_ID,accountId);assert.equal(bindings.BUCKET_NAME,bucketName);
     assert.equal(bindings.CODE_DIGEST,BUILD_INFO.workerCodeDigest);
     const mock=createFetchMock();mock.disableNetConnect();
-    const sourceHeaders={headers:{'content-length':String(Buffer.byteLength(run.content)),'content-type':'text/plain'}};
+    const sourceHeaders={headers:{'content-length':String(Buffer.byteLength(run.content)),'content-type':imageFirst?'image/png':'text/plain'}};
     mock.get(sourceOrigin).intercept({path:'/'+run.filename}).reply(200,run.content,sourceHeaders).persist();
     if(repeatNative)mock.get(sourceOrigin).intercept({path:/^\/repeat-\d+\.txt$/})
       .reply(200,run.content,sourceHeaders).delay(2000).persist();
@@ -160,7 +187,7 @@ const input=(...args)=>execFileSync(process.env.REDOWN_LAB_PYTHON??'python3',['t
 async function pressNative(page,labels,mode){
  await page.bringToFront();
  input('focus');
- const box=await page.getByRole('link',{name:'Fixture source'}).boundingBox();
+ const box=await sourceShape(page).boundingBox();
  const offset=await page.evaluate(()=>({top:screenY+outerHeight-innerHeight,left:screenX}));
  const x=Math.round(offset.left+box.x+box.width/2),y=Math.round(offset.top+box.y+box.height/2);
  input('click',String(x),String(y),'3');
@@ -189,8 +216,9 @@ try{
  for(const mode of modes){
   const {port}=service.address();
   let release;
-  run={filename:'first-'+mode+'.txt',content:'First '+mode+' file via packaged extension\n',
-   workers:new Map(),workerPaths:[],publications:[],nativeClicks:[],sidePanels:0,errors:[],deployStarted:0,oauthCallbacks:0,bucketExists:!virgin,bucketCreates:0,held:true,hold:new Promise(resolve=>{release=resolve;})};
+  run={filename:'first-'+mode+(imageFirst?'.png':'.txt'),content:imageFirst?image:'First '+mode+' file via packaged extension\n',
+   workers:new Map(),workerPaths:[],publications:[],nativeClicks:[],sidePanels:0,errors:[],deployStarted:0,oauthCallbacks:0,
+   bucketExists:!virgin||existingRedown,bucketCreates:0,held:true,hold:new Promise(resolve=>{release=resolve;})};
   let registration;
   try{
    const executablePath=process.env.C2C_CHROME_EXECUTABLE??(process.env.REDOWN_PLAYWRIGHT_CHROMIUM==='1'?chromium.executablePath():process.platform==='win32'?
@@ -200,7 +228,8 @@ try{
     viewport:nativeInput?null:{width:900,height:650},args:['--no-sandbox','--no-proxy-server','--ignore-certificate-errors',
      '--enable-unsafe-extension-debugging','--window-size=1220,900','--window-position=0,0',
      '--disable-extensions-except='+extension,'--load-extension='+extension,
-     `--host-resolver-rules=MAP api.cloudflare.com 127.0.0.1:${port}, MAP dash.cloudflare.com 127.0.0.1:${port}, MAP *.${'right-click-fixture.workers.dev'} 127.0.0.1:${port}, MAP ${sourceHost} 127.0.0.1:${port}, MAP * ~NOTFOUND`]
+     '--host-resolver-rules='+['api.cloudflare.com','dash.cloudflare.com','*.right-click-fixture.workers.dev',sourceHost,...basicHosts]
+      .map(host=>'MAP '+host+' 127.0.0.1:'+port).join(', ')+', MAP * ~NOTFOUND']
    });
    context=await launch();
    // The launch flags already load this unpacked extension. Issuing a
@@ -227,12 +256,56 @@ try{
      expiresAt:Date.now()+3600000,scopes,scopeEvidence:'provider-returned',accounts:[{id:accountId,name:'Isolated fixture'}]}});
    },{accountId,apiToken,scopes:CLOUDFLARE_SCOPES,virgin,repeatNative});
    let page=context.pages()[0]??await context.newPage();
-   await page.goto(sourceOrigin+'/');await page.getByRole('link',{name:'Fixture source'}).waitFor();
+   await page.goto(sourceOrigin+'/');await sourceShape(page).waitFor();
    let loginAt,menuAt,acceptedAt,clickedAt;
    if(virgin){
     const shelf=await context.newPage();
     await shelf.goto('chrome-extension://ajppphdiamdobknpamcheohmdbdbeoal/extension/app.html');
+    const screenshotState=()=>shelf.evaluate(async()=>(await chrome.runtime.sendMessage({channel:'screenshot',method:'read'})).data);
+    const basicSessions=()=>shelf.evaluate(async()=>{
+     const values=await chrome.storage.local.get(null);
+     return Object.fromEntries(Object.entries(values).filter(([key])=>key.startsWith('redownRemoteBasicV1:auth:'))
+      .map(([key,value])=>[key,value.identity]));
+    });
+    let screenshotBefore,basicBefore;
+    if(basicFirst.length){
+     await sw.evaluate(()=>{
+      const original=chrome.identity.launchWebAuthFlow.bind(chrome.identity);
+      chrome.identity.getAuthToken=async({scopes})=>({token:'disposable-basic-token',grantedScopes:scopes});
+      chrome.identity.launchWebAuthFlow=async options=>{
+       const url=new URL(options.url);
+       if(url.hostname==='dash.cloudflare.com')return original(options);
+       const callback=new URL(url.searchParams.get('redirect_uri'));
+       callback.searchParams.set('code','basic-fixture-code');
+       callback.searchParams.set('state',url.searchParams.get('state'));
+       return callback.href;
+      };
+     });
+     for(const provider of basicFirst){
+      const card=shelf.getByRole('region',{name:basicNames[provider],exact:true});
+      await card.getByRole('button',{name:'Connect',exact:true}).click();
+      await card.getByRole('button',{name:'Connected',exact:true}).waitFor();
+     }
+     await shelf.locator('#header-more').click();
+     await shelf.getByRole('menuitem',{name:'Screenshots',exact:true}).click();
+     await shelf.locator('[data-default-target]').selectOption({label:basicNames[basicFirst[0]]+' · Connected'});
+     screenshotBefore=await waitFor(async()=>{
+      const config=await screenshotState();
+      return config.defaultTarget?.provider===basicFirst[0]?config:null;
+     },'pre-existing screenshot assignment');
+     await shelf.locator('header [data-view="remotes"]').click();
+     basicBefore=await basicSessions();
+    }
     await shelf.locator('#login').click();
+    if(publicRedown){
+     await shelf.getByText(/bucket is public/i).first().waitFor({timeout:15000});
+     assert.equal(run.deployStarted,0);assert.equal(run.bucketCreates,0);
+     const blocked=await sw.evaluate(()=>click2cloud.current.read());
+     assert(!blocked.product.cloudflare.defaultAccounts.includes(accountId));
+     assert(!blocked.configs.simple.destinations.length);
+     receipt.scenarios.push({mode,status:'PASS',publicRedownBlocked:true,oauthCallbacks:run.oauthCallbacks,bucketCreates:0,deployments:0});
+     continue;
+    }
     const welcome=shelf.getByRole('dialog',{name:'Welcome to True Remote.'});
     await welcome.waitFor({timeout:15000});
     await waitFor(()=>run.deployStarted===1,'held provider deployment');
@@ -241,6 +314,10 @@ try{
     run.loginReturned=/Cloudflare connected/i.test(run.loginStatusWhileHeld);
     loginAt=Date.now();
     assert(await welcome.isVisible());
+    if(basicFirst.length){
+     assert.deepEqual(await basicSessions(),basicBefore);
+     assert.deepEqual(await screenshotState(),screenshotBefore);
+    }
     await shelf.close();
     assert(shelf.isClosed());
     assert.equal(context.pages().filter(item=>item.url().endsWith('/extension/app.html')).length,0);
@@ -313,7 +390,7 @@ try{
    },originalOperationId),'verified menu outcome',restart?650:140);
    if(virgin){
     assert.equal(run.oauthCallbacks,1);
-    assert.equal(run.bucketCreates,1);
+    assert.equal(run.bucketCreates,existingRedown?0:1);
     assert.equal(observed.operationId,originalOperationId);
    }
    if(lostProbe){
@@ -330,7 +407,13 @@ try{
    assert.deepEqual(published.map(item=>item.key),[key]);
    const configuration=await sw.evaluate(()=>click2cloud.current.read());
    assert.deepEqual(Object.keys(configuration.configs).filter(key=>(configuration.configs[key].destinations??configuration.configs[key].scopes).length),[virgin?'simple':mode]);
-   if(virgin)assert.deepEqual(configuration.product.defaultTarget,target);
+   if(virgin){
+    if(BUILD_INFO.extensionVersion==='0.3.32.7')assert.deepEqual(configuration.product.defaultTarget,target);
+    else{
+     assert.equal(configuration.product.defaultTarget,null);
+     assert(configuration.product.cloudflare.defaultAccounts.includes(accountId));
+    }
+   }
    assert.equal(context.pages().filter(page=>page.url().includes('/extension/app.html')).length,0);
    assert.equal((await sw.evaluate(()=>chrome.runtime.getContexts({contextTypes:['SIDE_PANEL']}))).length,0);
    assert.equal(run.sidePanels,0);
@@ -422,6 +505,8 @@ try{
     actualAppliedGeneration:configuration.generation.applied,...run.verifiedProof,
     verifiedObjects:1,deployments:1,publicationRequests:1,shelfOpened:false,...(repeated?{repeated}:{}),...(cancelledLogin?{cancelledLogin}:{}),
     ...(virgin?{shelfDestroyedWithWelcomeUntouched:true,backgroundRestarted:restart,oauthCallbacks:run.oauthCallbacks,
+     loginOrder:[...basicFirst,'cloudflare'],userScreenshotAssignmentRetained:basicFirst.length>0,
+     bucketCreates:run.bucketCreates,sourceKind:imageFirst?'image':'link',
      loginToMenuMs:menuAt-loginAt,gestureToAdmissionMs:acceptedAt-clickedAt,admissionThroughVerificationMs:Date.now()-acceptedAt,
      lostProbeReply:!!run.probeReplyLost,probeWrites:run.workerPaths.filter(path=>path==='/probe').length}:{})});
   }catch(error){

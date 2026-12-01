@@ -10,7 +10,7 @@ export const CONTRACTS = Object.freeze({
   "providers.checkSaveReadiness": { provider: "provider" },
   "providers.goTo": { provider: "provider" },
   "auth.connect": { provider: "provider" },
-  "auth.reconnect": { provider: "provider", previewId: "string?" },
+  "auth.reconnect": { provider: "provider", previewId: "string?", outputId: "string?" },
   "auth.refresh": { provider: "provider" },
   "saves.start": {
     provider: "provider",
@@ -25,7 +25,7 @@ export const CONTRACTS = Object.freeze({
   "history.list": { page: "integer?", pageSize: "integer?" },
   "history.latestOutcome": { provider: "provider" },
   "history.get": { id: "string" },
-  "history.readImagePreview": {id:"string",provider:"provider",accountId:"string",objectId:"string",requestId:"string"},
+  "history.readImagePreview": {id:"string",provider:"provider",accountId:"string",objectId:"string",requestId:"string",outputId:"string?"},
   "history.cancelImagePreview": {requestId:"string"},
   "history.delete": { id: "string" },
   "history.clear": {},
@@ -84,8 +84,8 @@ export function validateBasicRequest(message) {
   validate(message.op, input);
   return input;
 }
-export function createApi({auth, chrome, durable, afterAuth, previewAdapters}) {
-  const previews = createHistoryPreviewReader({auth,adapters:previewAdapters,
+export function createApi({auth, chrome, durable, afterAuth, previewAdapters, readScreenshotOutput}) {
+  const previews = createHistoryPreviewReader({auth,adapters:previewAdapters,readScreenshotOutput,
     readAttempt:async id => (await durable()).store.getAttempt(id)});
   const describe = status => ({
     ...PROVIDERS.find(p => p.id === providerId(status.provider)),
@@ -116,7 +116,11 @@ export function createApi({auth, chrome, durable, afterAuth, previewAdapters}) {
       case "auth.connect":
       case "auth.reconnect": {
         let previewIdentity;
-        if(input.previewId!==undefined){
+        if(input.outputId!==undefined){
+          if(op!=='auth.reconnect'||input.provider!=='dropbox'||!input.previewId)
+            throw fail('INVALID_INPUT','Dropbox image consent requires a saved screenshot.');
+          previewIdentity=await previews.dropboxScreenshotIdentity(input.previewId,input.outputId);
+        }else if(input.previewId!==undefined){
           if(input.provider!=='dropbox')throw fail('INVALID_INPUT','Image read consent applies to Dropbox.');
           const row=await (await durable()).store.getAttempt(input.previewId);
           if(row?.id!==input.previewId||row.provider!=='dropbox'||row.state!=='SAVED'||row.confirmed!==true||

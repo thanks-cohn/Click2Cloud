@@ -1,15 +1,36 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {fixture,t} from './cloudflare-onboarding.test.mjs';
-import {applyConfigChanges} from '../src/api/config.mjs';
-for(const mode of ['simple','nested','depth'])test('global saved precedence includes hidden/inactive/other-account '+mode,async()=>{
+import {cloudflareDefault,redownTarget} from '../src/api/config.mjs';
+for(const mode of ['simple','nested','depth'])test('provider setup retains a hidden or inactive route in another account '+mode,async()=>{
  const f=fixture(),other={...t,connectionId:'cloudflare:b',accountId:'b'};
  const config=mode==='depth'?{scopes:[{target:other,maxDepth:10}]}:{destinations:[{id:'saved-other',target:other,label:'Never replace',hidden:true,quick:true}]};f.state.configs[mode]=config;
- await f.current.writeSetupOperation('approval:a',{accountId:'a',approved:true});const before=structuredClone(f.state);const r=await f.c.initialize();assert.equal(r.code,'CHOOSE_DESTINATION');assert.deepEqual(f.state,before);assert(!f.calls.some(c=>c==='POST'||c?.prepare||c?.probe));
- const explicit=await f.c.setup({accountId:'a',expectedRevision:0,idempotencyKey:'not-empty'});assert.equal(explicit.code,'CHOOSE_DESTINATION');assert.deepEqual(f.state,before);
+ await f.current.writeSetupOperation('approval:a',{accountId:'a',approved:true,privateRedown:true});
+ assert.equal((await f.c.initialize()).code,'CLOUDFLARE_READY');
+ assert.deepEqual(f.state.configs[mode],config);
+ assert.deepEqual(cloudflareDefault(f.state.product,'a'),redownTarget('a'));
+ assert.equal(cloudflareDefault(f.state.product,'b'),null);
+ assert.equal(f.state.product.defaultTarget,null);
+ assert(!f.calls.includes('POST'));
 });
 test('retained approval is visible in empty-state read-only status and next login reuses it',async()=>{const f=fixture();await f.current.writeSetupOperation('approval:a',{accountId:'a',approved:true});assert.equal((await f.c.check('a')).state,'SETUP_RESUME_REQUIRED');assert.equal(f.calls.filter(x=>x?.prepare).length,0);assert.equal((await f.c.initialize()).code,'CLOUDFLARE_READY');assert.equal((await f.current.readSetupOperation('approval:a')).approved,true);const before=structuredClone(f.state),writes=f.calls.filter(x=>x==='POST'||x?.prepare||x?.probe).length;for(let n=0;n<3;n++)assert.equal((await f.c.initialize()).code,'CLOUDFLARE_READY');assert.deepEqual(f.state,before);assert.equal(f.calls.filter(x=>x==='POST'||x?.prepare||x?.probe).length,writes);});
-test('existing Worker upgrade preserves setup approval and exact saved config without provisioning',async()=>{const f=fixture({chosen:t});await f.current.writeSetupOperation('approval:a',{accountId:'a',approved:true});f.state.configs.simple.destinations=[{id:'custom',target:t,label:'Mine',quick:true}];f.transport.status=async()=>({state:'REPAIR_REQUIRED',code:'WORKER_UPGRADE_APPROVAL_REQUIRED'});const before=structuredClone(f.state),r=await f.c.initialize();assert.equal(r.code,'WORKER_UPGRADE_APPROVAL_REQUIRED');assert.deepEqual(r.target,t);assert.deepEqual(f.state,before);assert(!f.calls.some(c=>c?.prepare||c?.probe||c==='POST'));});
-test('newly saved other-account target during empty initialization aborts before provider preparation',async()=>{const f=fixture();await f.current.writeSetupOperation('approval:a',{accountId:'a',approved:true});const request=f.oauth.request;f.oauth.request=async(...args)=>{const r=await request(...args);f.state.configs.depth.scopes=[{target:{...t,connectionId:'cloudflare:b',accountId:'b'},maxDepth:10}];return r;};assert.equal((await f.c.initialize()).code,'CHOOSE_DESTINATION');assert(!f.calls.some(c=>c?.prepare||c?.probe));assert.equal(f.state.configs.depth.scopes.length,1);});
+test('provider-default Worker upgrade requires approval and preserves exact routing configuration',async()=>{
+ const f=fixture({chosen:t});await f.current.writeSetupOperation('approval:a',{accountId:'a',approved:true,privateRedown:true});
+ f.state.configs.simple.destinations=[{id:'custom',target:t,label:'Mine',quick:true}];
+ f.transport.status=async()=>({state:'REPAIR_REQUIRED',code:'WORKER_UPGRADE_APPROVAL_REQUIRED'});
+ const routes=structuredClone(f.state.configs),r=await f.c.initialize();
+ assert.equal(r.code,'WORKER_UPGRADE_APPROVAL_REQUIRED');assert.deepEqual(r.target,redownTarget('a'));
+ assert.deepEqual(f.state.configs,routes);assert.deepEqual(f.state.product.defaultTarget,t);
+ assert(!f.calls.some(c=>c?.prepare||c?.probe||c==='POST'));
+});
+test('a new other-account route written during setup survives without redirecting preparation',async()=>{
+ const f=fixture();await f.current.writeSetupOperation('approval:a',{accountId:'a',approved:true,privateRedown:true});
+ const request=f.oauth.request;f.oauth.request=async(...args)=>{
+  const r=await request(...args);f.state.configs.depth.scopes=[{target:{...t,connectionId:'cloudflare:b',accountId:'b'},maxDepth:10}];return r;
+ };
+ assert.equal((await f.c.initialize()).code,'CLOUDFLARE_READY');
+ assert.deepEqual(f.calls.filter(x=>x?.prepare).map(x=>x.prepare),[redownTarget('a')]);
+ assert.equal(f.state.configs.depth.scopes.length,1);
+});
 
 import {createEngineApi} from '../src/api/service.mjs';import {productState} from '../src/api/config.mjs';
 test('canonical Explorer entry restores durable preference, then Default, actual redown; ambiguous accounts never guessed',async()=>{
@@ -20,8 +41,8 @@ test('canonical Explorer entry restores durable preference, then Default, actual
 });
 test('storage read failure blocks state-dependent initialization and writes; auth-only login remains independent',async()=>{let connected=false,writes=0;const api=createEngineApi({engine:{},current:{read:async()=>{throw Object.assign(Error(),{code:'CONFIGURATION_RECORD_MISSING'});},commitProduct:async()=>writes++},oauth:{connect:async()=>{connected=true;return {state:'CONNECTED'};}},authorize:async()=>true,confirm:async()=>true});for(const method of ['getConfiguration','initializeCloudflare']){const r=await api.invoke({version:'3+1.1',method,params:{}},'gui');assert.equal(r.code,'CONFIGURATION_RECORD_MISSING');assert.equal(r.state,'failed');}assert.equal(writes,0);const login=await api.invoke({version:'3+1.1',method:'loginBegin',params:{}},'gui');assert.equal(login.data.state,'CONNECTED');assert.equal(connected,true);assert.equal(writes,0);});
 
-test('missing retained approval is recovery, never a new consent prompt or fabricated approval',async()=>{for(const chosen of [null,t]){const f=fixture({chosen,initialized:true});const before=structuredClone(f.state);assert.equal((await f.c.check('a')).state,'SETUP_APPROVAL_RECORD_MISSING');assert.equal((await f.c.initialize()).code,'SETUP_APPROVAL_RECORD_MISSING');assert.equal((await f.c.setup({accountId:'a',expectedRevision:f.state.product.revision,idempotencyKey:'lost-approval'})).code,'SETUP_APPROVAL_RECORD_MISSING');assert.equal(await f.current.readSetupOperation('approval:a'),undefined);assert(!f.calls.some(c=>c==='POST'||c?.prepare||c?.probe));if(!chosen)assert.deepEqual(f.state,before);}});
+test('missing retained approval is recovery, never a new consent prompt or fabricated approval',async()=>{for(const chosen of [null,t]){const f=fixture({chosen,initialized:true});const before=structuredClone(f.state);assert.equal((await f.c.check('a')).state,'SETUP_APPROVAL_RECORD_MISSING');assert.equal((await f.c.initialize()).code,'SETUP_APPROVAL_RECORD_MISSING');assert.equal(await f.current.readSetupOperation('approval:a'),undefined);assert(!f.calls.some(c=>c==='POST'||c?.prepare||c?.probe));if(!chosen)assert.deepEqual(f.state,before);}});
 
-test('non-Cloudflare saved assignments and explicit Default in another account block fallback',async()=>{const f=fixture();f.state.configs.simple.destinations=[{id:'foreign-provider',target:{...t,provider:'dropbox',connectionId:'dropbox:b',accountId:'b'},hidden:true,quick:true}];const before=structuredClone(f.state);assert.equal((await f.c.initialize()).code,'CHOOSE_DESTINATION');assert.deepEqual(f.state,before);assert(!f.calls.some(c=>c==='POST'||c?.prepare||c?.probe));});
+test('unrelated saved assignments grant no implicit Cloudflare consent',async()=>{const f=fixture();f.state.configs.simple.destinations=[{id:'foreign-provider',target:{...t,provider:'dropbox',connectionId:'dropbox:b',accountId:'b'},hidden:true,quick:true}];const before=structuredClone(f.state);assert.equal((await f.c.initialize()).code,'SETUP_APPROVAL_REQUIRED');assert.deepEqual(f.state,before);assert(!f.calls.some(c=>c==='POST'||c?.prepare||c?.probe));});
 
 test('missing last bucket in account A falls through to verified saved Default in account B',async()=>{const preferred={...t,bucketName:'removed'},chosen={...t,connectionId:'cloudflare:b',accountId:'b',bucketName:'chosen',prefix:'exact/'};let s={product:productState({defaultTarget:chosen}),configs:{}},writes=0;const calls=[];const api=createEngineApi({current:{read:async()=>s,readExplorerLocation:async()=>preferred,writeExplorerLocation:async()=>writes++},engine:{},oauth:{status:async()=>({state:'CONNECTED',accounts:[{id:'a'},{id:'b'}]})},authorize:async()=>true,navigate:async x=>calls.push(x),fileApi:{run:async(op,p)=>({state:'completed',data:op==='accounts'?{accounts:[{id:'a'},{id:'b'}]}:{buckets:[{name:p.accountId==='a'?'redown':'chosen'}]}})}});const r=await api.invoke({version:'3+1.1',method:'enterExplorer',params:{}},'gui');assert.equal(r.state,'completed');assert.deepEqual(r.data.target,chosen);assert.deepEqual(calls,[chosen]);assert.equal(writes,0);});

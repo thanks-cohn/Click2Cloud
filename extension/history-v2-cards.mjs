@@ -414,7 +414,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
         }catch(error){
           if(!ctrl.signal.aborted){
             const message=previewMessage(error);
-            if(!record.destination?.key||error.message!=='PREVIEW_SIZE_LIMIT'){
+            if(record.provider!=='cloudflare'||!record.destination?.key||error.message!=='PREVIEW_SIZE_LIMIT'){
               const feedback=node('span',slot.dataset.folderRepresentative==='true'?'Folder':message);
               const retry=previewRetry(record,error,feedback,()=>{
                 delete slot.dataset.failed;
@@ -575,7 +575,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       play.disabled=canRead(record)===false;
       actions.append(play);
     }
-    const previewable=basic ? record.kind!=='screenshot'&&record.status==='verified'&&!!basicImageMime(record) :
+    const previewable=basic ? !!basicImageMime(record) :
       retainedScreenshot(record)||record.status==='verified'&&isImage({key:record.destination?.key ?? record.filename ?? ''});
     if(previewable)rows.push(record);
     const details=node('details');

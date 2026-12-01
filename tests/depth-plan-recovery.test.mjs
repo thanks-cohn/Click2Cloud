@@ -111,6 +111,12 @@ test('absent Depth B plan is created for B, verified, persisted and reused; Narr
   await t.test('Destinations Save prepares and acknowledges Simple, Narrow and nested Depth before the first click',async()=>{
    const retries=new Map(),folders=['Parent/','Parent/Leaf/'],directReads=[];
    current.findRetry=async key=>retries.get(key);
+   current.admitCloudflareInitialization=async({accountId,target,idempotencyKey,sessionId})=>{
+    ledger.set('approval:'+accountId,{accountId,approved:true,privateRedown:true});
+    ledger.set('initialization:'+accountId,{idempotencyKey});
+    ledger.set(accountId+':'+idempotencyKey,{accountId,target,stage:'approved',sessionId,initialDefault:true});
+    return {idempotencyKey};
+   };
    current.commitProduct=async ({product,configs,expectedRevision,idempotencyKey,fingerprint,destinationSelection})=>{
     if(retries.has(idempotencyKey))return {...retries.get(idempotencyKey),replayed:true};
     assert.equal(expectedRevision,state.product.revision);

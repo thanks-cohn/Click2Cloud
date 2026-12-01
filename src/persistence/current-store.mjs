@@ -575,7 +575,7 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
         s.state.put({id:oldId,value:{...prior,sessionId}});
         return pointer;
       }
-      if(prior&&!prior.result)fail('SETUP_IN_PROGRESS');
+      if(prior&&!prior.result)fail('DESTINATIONS_CHANGED_DURING_SETUP');
       s.state.put({id:'setup:'+accountId+':'+idempotencyKey,value:{accountId,target,sessionId,stage:'approved',initialDefault:true}});
       s.state.put({id:pointerId,value:{idempotencyKey}});
       return {idempotencyKey};

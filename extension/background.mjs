@@ -7,6 +7,7 @@ import {createScreenshotBackground} from './screenshot-background.mjs';
 import {exportOptions,exportPreferenceKey} from '../src/explorer/export-preferences.mjs';
 import {showUploadsInHistoryKey} from '../src/history/upload-preference.mjs';
 import {captureHistoryContext} from '../src/history/model.mjs';
+import {retainedScreenshotOutput} from '../src/history/screenshot-output.mjs';
 import {createManifestLocations} from '../src/cloudflare/manifest-locations.mjs';
 import {createRecorderHost} from '../src/recorder/host.mjs';
 import {createDepthNativeClick,createDepthFeedback} from '../src/modes/depth/native-click.mjs';
@@ -96,7 +97,10 @@ const shelfHistory=createShelfHistoryToggle({chrome,feedback:(windowId,code)=>{
 }});
 const saveNotice=createClosedShelfSaveNotice({chrome,preferences:visualFeedback,isClosed:shelfHistory.isClosed,
  observe:code=>diagnostics.emit({stage:'chrome.save-notice',outcome:code==='CUSTOM_NOTICE_RENDERED'?'ok':'failed',code,operationId:operationIdentity()})});
-const basic=createBasicHost({chrome,trustedStorage,onVerified:receipt=>{
+const basic=createBasicHost({chrome,trustedStorage,
+ async readScreenshotOutput(operationId,outputId){
+  return retainedScreenshotOutput(await current.readRemoteResult(operationId),{operationId,outputId});
+ },onVerified:receipt=>{
  saveNotice.saved(receipt.provider,'basic:'+receipt.id);
  return dailyBadge.recordBasicVerified(receipt.badgeVerifiedAt);
 },observeAttempt:row=>accountQueueReceipt(basicReceipt,row)});
@@ -169,6 +173,7 @@ async function restoreInitializationAlarm(){
   await ensureInitializationAlarm();
   if(saved?.idempotencyKey!==pending.idempotencyKey||saved.sessionId!==auth.sessionId)
    await armInitialization(account.id,pending.idempotencyKey,auth.sessionId);
+  if(!saved?.stopped)void wakeInitialization().catch(()=>{});
   return;
  }
  // In-place recovery may find a candidate-era approved intent without a
@@ -200,8 +205,8 @@ async function resumeInitialization(){
   const scheduled=scheduleNative('NATIVE_LOGIN');
   await scheduled.catch(()=>{});
   if(nativeAttempt&&nativeAttempt!==scheduled)await nativeAttempt.catch(()=>{});
-  const evidence=registrar.inspect(),state=await readCurrent();
-  nativeSaveReady=!!result.target&&!evidence.pending&&evidence.acknowledgedGeneration===state.generation.desired&&
+  const evidence=registrar.inspect(),state=await readCurrent().catch(()=>null);
+  nativeSaveReady=!!state&&!!result.target&&!evidence.pending&&evidence.acknowledgedGeneration===state.generation.desired&&
    engine.matchesCurrent(evidence.desired,state)&&evidence.desired?.rows.some(row=>row.role==='save'&&row.actionKind==='save'&&
     row.enabled&&row.visible!==false&&row.target&&targetKey(row.target)===targetKey(result.target));
  }

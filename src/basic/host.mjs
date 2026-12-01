@@ -21,7 +21,7 @@ export function basicSourceFromClick(provider, {srcUrl, linkUrl, pageUrl}, tab) 
 const storageFailure = detail => fail('STORAGE_UNAVAILABLE', detail,
   'Retry when Basic storage is available. Check the provider before retrying any interrupted save.');
 
-export function createBasicHost({chrome, trustedStorage, indexedDB = globalThis.indexedDB, storageTimeoutMs = 8000, onVerified, observeAttempt}) {
+export function createBasicHost({chrome, trustedStorage, indexedDB = globalThis.indexedDB, storageTimeoutMs = 8000, onVerified, observeAttempt, readScreenshotOutput}) {
   const intents = createSaveIntents(chrome, trustedStorage);
   const adapters = createAdapters({});
   const auth = createAuth({chrome, trustedStorage, onStatus: status => {
@@ -72,7 +72,7 @@ export function createBasicHost({chrome, trustedStorage, indexedDB = globalThis.
     opening = Promise.race([work, aborted]).finally(() => clearTimeout(timeout));
     return opening;
   }
-  const api = createApi({auth, chrome, durable, previewAdapters:adapters, afterAuth(provider) {
+  const api = createApi({auth, chrome, durable, previewAdapters:adapters, readScreenshotOutput, afterAuth(provider) {
     void (async () => {
       if (!await intents.get(provider)) return;
       const {coordinator} = await durable();

@@ -1,14 +1,17 @@
 import {decodePreview, livePreviewLimit, previewError, previewMime, retainedPreviewLimit} from '../src/basic/lib/preview.mjs';
 
 export function basicImageMime(record) {
-  if (!['google','onedrive','dropbox'].includes(record.provider) || record.sourceApi !== `basic:${record.provider}` ||
+  if (!['google','onedrive','dropbox'].includes(record.provider) ||
       record.status !== 'verified' || !record.sourceRecordId || !record.providerObjectId) return null;
-  return previewMime(record.mime,record.filename);
+  if(record.kind==='screenshot')
+    return record.sourceApi==='screenshot'&&record.deliveryId?'image/png':null;
+  return record.sourceApi===`basic:${record.provider}`?previewMime(record.mime,record.filename):null;
 }
 
 export async function authorizeDropboxHistoryPreview(record,runtime=chrome.runtime){
   const out=await runtime.sendMessage({channel:'redown-basic-v1',api:1,op:'auth.reconnect',
-    input:{provider:'dropbox',previewId:record.sourceRecordId}});
+    input:{provider:'dropbox',previewId:record.sourceRecordId,
+      ...(record.kind==='screenshot'?{outputId:record.deliveryId}:{})}});
   if(out?.ok!==true)throw previewError(out?.error?.code??'PREVIEW_PROVIDER_UNAVAILABLE');
 }
 
@@ -42,25 +45,30 @@ export async function loadBasicHistoryImage(record, signal, runtime = chrome.run
     return response.value;
   }
   try {
-    const attempt = await read('history.get',{id});
-    if (attempt?.id !== id || attempt.provider !== provider || attempt.objectId !== objectId ||
-        attempt.state !== 'SAVED' || attempt.confirmed !== true ||
-        (attempt.destination?.accountId ?? null) !== accountId ||
-        (attempt.destination?.namespace ?? null) !== (record.destination?.namespace ?? null) ||
-        (attempt.destination?.rootId ?? null) !== (record.destination?.drive ?? null) ||
-        previewMime(attempt.mime,attempt.filename) !== mime) throw previewError('PREVIEW_RECORD_UNAVAILABLE');
-    if (attempt.preview) {
-      try {
-        const bytes = decodePreview(attempt.preview,mime,retainedPreviewLimit);
-        if (Number.isSafeInteger(attempt.bytes) && bytes.length !== attempt.bytes) throw previewError('IMAGE_BYTES_INVALID');
-        return {blob:new Blob([bytes],{type:mime}),label:'Retained preview from the save',retained:true};
-      } catch (error) {
-        if (!accountId) throw error;
+    const screenshot=record.kind==='screenshot';
+    if (!screenshot) {
+      const attempt = await read('history.get',{id});
+      if (attempt?.id !== id || attempt.provider !== provider || attempt.objectId !== objectId ||
+          attempt.state !== 'SAVED' || attempt.confirmed !== true ||
+          (attempt.destination?.accountId ?? null) !== accountId ||
+          (attempt.destination?.namespace ?? null) !== (record.destination?.namespace ?? null) ||
+          (attempt.destination?.rootId ?? null) !== (record.destination?.drive ?? null) ||
+          previewMime(attempt.mime,attempt.filename) !== mime) throw previewError('PREVIEW_RECORD_UNAVAILABLE');
+      if (attempt.preview) {
+        try {
+          const bytes = decodePreview(attempt.preview,mime,retainedPreviewLimit);
+          if (Number.isSafeInteger(attempt.bytes) && bytes.length !== attempt.bytes) throw previewError('IMAGE_BYTES_INVALID');
+          return {blob:new Blob([bytes],{type:mime}),label:'Retained preview from the save',retained:true};
+        } catch (error) {
+
+    }
+    if (!accountId) throw error;
       }
     }
     if (!accountId) throw previewError('PREVIEW_ACCOUNT_UNAVAILABLE');
     live = true;
-    const result = await read('history.readImagePreview',{id,provider,accountId,objectId,requestId});
+    const result = await read('history.readImagePreview',{id,provider,accountId,objectId,requestId,
+      ...(screenshot?{outputId:record.deliveryId}:{})});
     if (result?.mime !== mime) throw previewError('IMAGE_BYTES_INVALID');
     const bytes = decodePreview(result.preview,mime,livePreviewLimit);
     return {blob:new Blob([bytes],{type:mime}),label:'Live image from the provider'};
