@@ -1,12 +1,12 @@
-# Part 1 — persistent handoff
+# 3.34.7 production — Part 1 persistent handoff
 
-Read [CODEX_REQUEST.md](CODEX_REQUEST.md) first. Branch: `codex/redown-3.34.7-part-1-cloud-destinations`. Original combined specification is preserved at `a2a35db36408e83aa6578c061b6a4b817fd2fc96`; this branch-specific scope controls.
+Read [CODEX_REQUEST.md](CODEX_REQUEST.md) first. Branch: `codex/redown-3.34.7-part-1-cloud-destinations`. Original combined specification is preserved at `a2a35db36408e83aa6578c061b6a4b817fd2fc96`; this branch-specific scope controls. Owner decision: Part 1 is the official .7 production target; Local is .8. Accepted production and external publication are not claimed.
 
-- Assignment commit: ca58ea27c374b40a3c71cbd0330b0e812ae847ed.
+- Assignment commit: 7af6540ff5dbca5ddabbf965aae04318a1a83a2a.
 - Inherited evidence tip: 26ea2daa3124e3097b038f7b8ec090f1c806f261. Inherited runtime: 9a7755305fe7b718d89eff92732512ad0d200a61.
 - P1-A baseline, P1-B delivery/contracts, P1-C native/GUI integration, P1-D integrated qualification and package: all NOT RUN. Owner Windows/live acceptance NOT RUN. No accepted Part 1 runtime yet.
 - Next: P1-A. Verify baseline and inspect Basic folder/account resolver, existing right-click/screenshot target identity, provider delivery/receipts/accounting. Preserve current default activation/matching, explicit choices, account order and existing R2. Owner-approved exception: Basic Automatic prefers verified ReDown Folder, otherwise immediately resolves to same-account General Cloud; future Automatic saves use ready redown without permanent downgrade. Distinct requested destination identities must survive full editor/API/config/native/dispatch/receipt round trips. Inspect uncertain folder creation and publication with lost acknowledgments/restart; no duplicate folders/files or extra debit. Verify same-account ordinary saves and independent providers complete before held folder work releases; only two simple destination choices in existing GUI. Qualify provider-specific identity/authorization and legacy routing before/after. No Local feature changes. Part 2 must inherit the accepted Part 1 contracts and evidence including this intentional Automatic location preference, not revert it by using the older combined document.
-- Each session records exact implementation/evidence commit, last safe buildable checkpoint, affected files/dependencies, actual commands/tests and PASS/FAIL/BLOCKED/NOT RUN, invalidated evidence, failed experiments, outstanding work and next concrete action. Link ledger/audit/artifacts; sanitize evidence. Begin handoff by minute 35 and commit/push by minute 45 or earlier. Stop at Part 1 acceptance, not Part 2.
-- Owner-accepted Part 1 runtime/evidence tip/package SHA256: PENDING. Record only after actual qualification and explicit acceptance, for Part 2 inheritance.
+- Each session records exact implementation/evidence commit, last safe buildable checkpoint, affected files/dependencies, actual commands/tests and PASS/FAIL/BLOCKED/NOT RUN, invalidated evidence, failed experiments, outstanding work and next concrete action. Link ledger/audit/artifacts; sanitize evidence. Begin handoff by minute 35 and commit/push by minute 45 or earlier. Stop at .7 production candidate/owner acceptance, not .8.
+- Owner-accepted 3.34.7 production runtime/evidence tip/package SHA256: PENDING. Record only after actual qualification and explicit acceptance, for Part 2 inheritance.
 
 No production files changed, tests run or package produced in this specification-only preparation.
