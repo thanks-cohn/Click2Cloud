@@ -2,6 +2,8 @@
 
 Read [READ_FIRST_FAILURE_ANALYSIS.md](READ_FIRST_FAILURE_ANALYSIS.md) before implementation. Owner direction, December 2, 2026.
 
+Read [CUSTOMER_EXPERIENCE_VISION.md](CUSTOMER_EXPERIENCE_VISION.md) as the owner-approved day-in-the-life reference for the intended customer experience. Use its illustrative journeys to understand the product and map relevant actions into the existing customer-journey qualification inventory. This assignment remains the binding implementation and acceptance contract; the reference neither expands scope nor changes the .4-only foundation, existing allowances, authorization or checkpoint gates. Preserve the reference unchanged.
+
 ## 1. Binding end goal
 
 **Chord + Click. Done.**
