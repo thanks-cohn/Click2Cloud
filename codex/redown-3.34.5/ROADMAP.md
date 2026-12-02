@@ -1,0 +1,7 @@
+# ReDown roadmap — 3.34.5
+December 1, 2026. Read alongside [CODEX_REQUEST.md](CODEX_REQUEST.md) and the [3.34.4 roadmap](../redown-3.34.4/ROADMAP.md). Retain standing agent-native/API-centric, reliability, privacy and qualification principles.
+1. **3.34.4 foundation:** inherited exact runtime 9a7755305fe7b718d89eff92732512ad0d200a61 and evidence tip 26ea2daa3124e3097b038f7b8ec090f1c806f261. Owner observed virgin-profile recovery; remaining physical/live acceptance and root-cause limits remain.
+2. **3.34.5 — Key + Click:** implement a new input and dedicated sibling tab to Screenshots, default Alt + Click, qualify Ctrl + Shift + Click, reuse current production APIs and save machinery. Actual General cloud and ReDown folder choices for Basic cloud providers, preserving legacy preferences and ordinary right-click/screenshot behavior. Small appearance-only smooth image reveal in History and Image Gallery. No broader redesign. Engineering, installed browser and owner live gates as assignment.
+3. **Local — Downloads** and **Downloads tab:** later separate approval; all three inputs support no-account free local saving, and all actual ReDown-initiated computer downloads receive truthful native-evidence records, 40 records per page. Retain detailed prior roadmap contracts; not implemented here.
+4. **Onyx:** later aesthetic CSS/API integration only, after functionality.
+5. **Private Alpha:** voluntary controlled use only after required qualification, privacy and owner acceptance.
