@@ -1,0 +1,70 @@
+{
+  "baseline": {
+    "evidenceCommit": "b51ba6f7db78c10e8be6dea4d15297c719ee8a6c",
+    "runtime": "f8e0e6cbdabd4962eaa53645662dd7844fe34df9",
+    "assignment": "30c0e0d0ee9ce4423427888f3eff243eefecbb7f",
+    "baselineZipSHA256Verified": true,
+    "engineering": {
+      "tests": 927,
+      "pass": 927,
+      "fail": 0
+    }
+  },
+  "candidate": {
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.3",
+      "revision": "d4924354c4d49e549f404cb55d055e5e884bac39",
+      "sourceDigest": "ebc6d2be1c6d0e9c846124a237b71c7540b0b53ee9368810eb781bde27e87783",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "npmTest": {
+      "tests": 929,
+      "pass": 929,
+      "fail": 0
+    },
+    "apiReference": "PASS (78 methods and 3 shortcut commands)",
+    "manifestKeyAndPermissionsMatch": true,
+    "workerDigestMatches": true,
+    "unchangedProtectedSource": [
+      "src/screenshot",
+      "extension/screenshot-page.mjs",
+      "src/chrome/cloudflare-save-continuity.mjs",
+      "src/cloudflare/transport.mjs",
+      "src/chrome/registrar.mjs",
+      "right2cloud-module/src",
+      "scripts/build-extension.mjs"
+    ],
+    "package": {
+      "filename": "redown-3.34.3-d492435.zip",
+      "bytes": 816619,
+      "files": 246,
+      "sha256": "881dd28f7643bdabc8ac29c562097cba55b183c847839b43b7af54e59f9e2304",
+      "entryByEntryCleanBuildComparison": "PASS"
+    }
+  },
+  "checkpointNotes": [
+    {
+      "revision": "3b0a5c5",
+      "result": "FAIL",
+      "detail": "Two expected-drift failures in source inventory and generated reliability map. Both artifacts were refreshed and the final engineering suite passed."
+    },
+    {
+      "revision": "c2de9e0",
+      "result": "FIXTURE_FAIL",
+      "detail": "Open-Shelf native OCR matched the Shelf branding. The wrong click reached no native handler. Scoped OCR to the pointer-relative context menu and reran."
+    },
+    {
+      "revision": "1cf5d67",
+      "result": "FIXTURE_FAIL",
+      "detail": "The tests needed to wait for Shelf bootstrap after reopening and return the actual nested file-chunk wire result."
+    },
+    {
+      "revision": "241360b",
+      "result": "FAIL",
+      "detail": "The genuine Shelf test exposed a reset button binding to the first reorder control. Fixed the binding and rebuilt at the final runtime."
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "matched32FileUpload": {
+    "state": "PASS",
+    "evidenceClass": "chromium-indexeddb-worker-local-provider-fixture",
+    "chromium": "143.0.7499.4",
+    "files": 32,
+    "verified": 32,
+    "receiptRows": 32,
+    "shelfClosedBeforeDispatch": true,
+    "history": [
+      {
+        "name": "Chosen",
+        "total": 32,
+        "status": "verified"
+      }
+    ],
+    "elapsedAfterCloseMs": 798
+  },
+  "download": {
+    "state": "PASS",
+    "evidenceClass": "chromium-worker-opfs-local-provider-fixture",
+    "chromium": "143.0.7499.4",
+    "shelfClosedBeforeDispatch": true,
+    "results": [
+      {
+        "name": "empty.txt",
+        "files": 1,
+        "attempts": 1,
+        "bytes": 0
+      },
+      {
+        "name": "a.txt",
+        "files": 1,
+        "attempts": 2,
+        "bytes": 1
+      },
+      {
+        "name": "files.zip",
+        "files": 2,
+        "attempts": 1,
+        "bytes": 280
+      },
+      {
+        "name": "root.zip",
+        "files": 3,
+        "attempts": 1,
+        "bytes": 2287
+      }
+    ]
+  },
+  "separate4000FileStressCheckpoint": {
+    "runtimeCheckpoint": "1cf5d67",
+    "status": "FAIL",
+    "details": "The default browser fixture reached its polling deadline with 2008 verified files and phase ready. No failure was attributed to the candidate without a matched stress control."
+  }
+}

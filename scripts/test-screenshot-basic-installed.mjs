@@ -18,6 +18,7 @@ const key=join(profile,'key.pem'),cert=join(profile,'cert.pem');
 execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-subj','/CN=screenshot-fixture.example',
  '-days','1','-keyout',key,'-out',cert],{stdio:'ignore'});
 const extension=resolve('dist/click2cloud'),site='screenshot-fixture.example',account='isolated-account',root='2345678';
+const heldSetupOnly=process.env.C2C_HELD_CLOUDFLARE_SETUP_ONLY==='1';
 const upgradeBase=process.env.C2C_SCREENSHOT_UPGRADE_BASE&&resolve(process.env.C2C_SCREENSHOT_UPGRADE_BASE);
 const googleRegressionBase=process.env.C2C_GOOGLE_NATIVE_REGRESSION_BASE&&resolve(process.env.C2C_GOOGLE_NATIVE_REGRESSION_BASE);
 const candidateVersion=JSON.parse(await readFile(join(extension,'manifest.json'))).version;
@@ -65,6 +66,10 @@ const server=createServer({key:await readFile(key),cert:await readFile(cert)},as
    const r2=(result,status=200)=>json({success:status===200,result},status);
    if(path==='/client/v4/accounts')return r2([{id:cloudAccount,name:'Isolated R2 account'}]);
    if(path===r2Base)return r2({buckets:[{name:'redown'},{name:'archive'}]});
+   if(fixture.holdSetup&&path.startsWith('/client/v4/accounts/'+cloudAccount+'/workers/')){
+    fixture.setupEntered=true;
+    await fixture.holdSetup;
+   }
    if(!path.startsWith(r2Base+'/'))return r2(null,404);
    const [bucket,resource,...parts]=path.slice(r2Base.length+1).split('/');
    if(!resource)return r2({name:bucket});
@@ -438,8 +443,45 @@ async function googleNativeRegression() {
  }
 }
 try{
+ if(heldSetupOnly){
+  let releaseSetup;
+  fixture={provider:'cloudflare',cloudflare:0,providers:fixtureRows(),r2:{objects:new Map(),writes:[]},
+   holdSetup:new Promise(resolve=>{releaseSetup=resolve;})};
+  const context=await launch('held-cloudflare-setup');
+  try{
+   const sw=await worker(context);
+   const app=await context.newPage();await app.goto(appUrl);await basicLogin(app,'google');
+   await open(app,'Screenshots');
+   await app.locator('[data-default-target]').selectOption({label:'Google Drive · Connected'});
+   await wait(async()=>(await rules(app)).defaultTarget?.provider==='google','saved Google screenshot target');
+   await app.locator('header [data-view=remotes]').click();
+   await app.locator('#login').click();
+   await app.locator('#true-remote-welcome').waitFor();
+   await wait(()=>fixture.setupEntered===true,'held fresh Cloudflare Workers preparation');
+   await wait(()=>sw.evaluate(()=>{
+    const {desired,acknowledgedGeneration}=click2cloud.registrar.inspect();
+    return desired?.generation===acknowledgedGeneration&&desired?.rows.some(row=>row.role==='save'&&row.target?.provider==='cloudflare');
+   }),'acknowledged Cloudflare route during hold');
+   await nativeBasicSave(context,'google','workers-setup-held',{configuredCloudflare:true});
+   const sitePage=context.pages()[0];await sitePage.goto('https://'+site+'/held-cloudflare-setup');
+   const screenshots=[];
+   for(const [command,shortcut,keys] of shortcuts){
+    await press(sitePage,keys);
+    const job=await wait(async()=>(await reviews(sw)).find(row=>row.finishedAt&&row.plan.commandId===command),shortcut+' during Workers setup hold');
+    assert.equal(job.state,'confirmed');
+    assert.equal(job.plan.outputs[0].target.provider,'google');
+    assert.equal(digest(providerBytes(job,job.outputs[0])),job.captured.sha256);
+    screenshots.push({shortcut,bytes:job.captured.bytes,sha256:job.captured.sha256});
+   }
+   assert.equal(fixture.r2.writes.length,0);
+   assert(await app.locator('#true-remote-welcome').isVisible());
+   evidence.installed=await installed(sw);
+   evidence.heldCloudflareSetup={provider:'google',welcomeUntouched:true,healthyFinishedBeforeRelease:true,
+    boundary:'Cloudflare Workers HTTP request',verifiedNativeHistory:true,screenshots};
+  }finally{releaseSetup();await context.close();}
+ }
  if(googleRegressionBase)await googleNativeRegression();
- for(const provider of (googleRegressionBase||process.env.C2C_SCREENSHOT_SKIP_BASIC==='1'?[]:
+ for(const provider of (heldSetupOnly||googleRegressionBase||process.env.C2C_SCREENSHOT_SKIP_BASIC==='1'?[]:
   targets.filter(provider=>!process.env.C2C_SCREENSHOT_PROVIDER||provider===process.env.C2C_SCREENSHOT_PROVIDER))){
   fixture={provider,cloudflare:0,providers:fixtureRows()};
   const installedPath=upgradeBase?join(profile,'installed-'+provider):extension;
@@ -626,7 +668,7 @@ try{
 
   }finally{await context.close();}
  }
- if(!googleRegressionBase&&process.env.C2C_SCREENSHOT_BASIC_ONLY!=='1'){
+ if(!heldSetupOnly&&!googleRegressionBase&&process.env.C2C_SCREENSHOT_BASIC_ONLY!=='1'){
   fixture={provider:'cloudflare',cloudflare:0,providers:fixtureRows(),r2:{objects:new Map(),writes:[]}};
   let cloud=await launch('cloudflare');
   try{

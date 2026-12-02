@@ -145,16 +145,29 @@ try{
   });
   throw Error(error.message+' '+JSON.stringify({state,tabs:await tabs(shelf)}));
  });
- report.checks.push({status:'PASS',gate:'genuine Shelf navigation and independent local settings',widths,independentLocalMedia:true});
+ await shelf.evaluate(()=>document.querySelector('header nav [data-view=history]').focus());
+ await resized(shelf,155);
+ await wait(()=>shelf.evaluate(()=>document.activeElement.id==='header-more'),'focus follows a tab moving into More');
+ await shelf.evaluate(()=>{
+  document.querySelector('#header-more').click();
+  document.querySelector('#header-menu [data-view=history]').focus();
+ });
+ await resized(shelf,480);
+ await wait(()=>shelf.evaluate(()=>document.activeElement.matches('header nav [data-view=history]')),'same focused control moves back to Main');
+ const themeBefore=await shelf.evaluate(()=>document.documentElement.dataset.theme);
+ await shelf.evaluate(()=>document.querySelector('#theme').click());
+ await wait(()=>shelf.evaluate(before=>document.documentElement.dataset.theme!==before,themeBefore),'existing appearance button');
+ assert((await tabs(shelf)).fits);
+ report.checks.push({status:'PASS',gate:'genuine Shelf navigation and independent local settings',widths,independentLocalMedia:true,focusRestored:true,themeSwitch:true});
 
- for(const width of [300,560]){
-  const geometry=await shelf.evaluate(async ({width,png})=>{
+ for(const [width,mode] of [[300,'harmonic'],[560,'media'],[280,'plain']]){
+  const geometry=await shelf.evaluate(async ({width,png,mode})=>{
    const {createHistoryCards}=await import('/extension/history-v2-cards.mjs');
    const panel=document.createElement('div');
    panel.style.cssText='position:fixed;z-index:999;inset:0 auto auto 0;overflow:auto;height:530px;background:var(--panel);width:'+width+'px';
    document.body.append(panel);
    const controller=new AbortController(),decode=HTMLImageElement.prototype.decode;
-   let releaseDecode,releaseRead,deny=false,mode='harmonic',preferenceReads=0,decoded=0,peak=0,active=0,blockDecode=true;
+   let releaseDecode,releaseRead,deny=false,readError,preferenceReads=0,decoded=0,peak=0,active=0,blockDecode=true;
    const waitDecode=new Promise(resolve=>{releaseDecode=resolve;});
    const waitRead=new Promise(resolve=>{releaseRead=resolve;});
    HTMLImageElement.prototype.decode=async function(){
@@ -171,11 +184,15 @@ try{
     active++;peak=Math.max(peak,active);
     try{
      await waitRead;signal?.throwIfAborted();
-     return {bytes,offset:0,total:bytes.length,etag:'fixture',done:true};
+     if(readError)return {state:'failed',code:readError};
+     return {state:'completed',data:{bytes,offset:0,total:bytes.length,etag:'fixture',done:true}};
     }finally{active--;}
    };
    const cards=createHistoryCards({api,canRead:()=>!deny,signal:controller.signal,
-    loadingVisual:async()=>{preferenceReads++;return {mode};},
+    loadingVisual:async()=>{
+     preferenceReads++;
+     return {mode,...(mode==='media'?{blob:new Blob([Uint8Array.from(bytes)],{type:'image/png'})}:{})};
+    },
     preferences:{previews:'all',timezone:'UTC'},isFirstPage:true});
    const renderStarted=performance.now();
    for(let index=0;index<10;index++){
@@ -189,29 +206,57 @@ try{
    const next=read('[data-record-id=image-1]');
    const rect=element=>{const b=element.getBoundingClientRect();return [b.x,b.y,b.width,b.height];};
    const bounds=()=>[...rect(first),...rect(slot),...rect(next),panel.scrollTop];
-   const until=async test=>{for(let i=0;i<100&&!test();i++)await new Promise(resolve=>setTimeout(resolve,30));if(!test())throw Error('Preview state timeout');};
+   const until=async (test,label)=>{
+    for(let i=0;i<100&&!test();i++)await new Promise(resolve=>setTimeout(resolve,30));
+    if(!test())throw Error('Preview state timeout: '+label+' '+slot.textContent);
+   };
+   const artworkSelector='[data-kind="'+mode+'"]';
    const initial=bounds();
    try{
-    await until(()=>!!slot.querySelector('[data-kind=harmonic]'));
-    releaseRead();await until(()=>decoded>0);
+    await until(()=>!!slot.querySelector(artworkSelector),'artwork attached');
+    releaseRead();await until(()=>decoded>0,'decode started');
     const decoding=bounds();
-    const artworkDuringDecode=!!slot.querySelector('[data-kind=harmonic]')&&!slot.querySelector('[data-history-preview-image]');
-    blockDecode=false;releaseDecode();await until(()=>!!slot.querySelector('[data-history-preview-image]'));
+    const artworkDuringDecode=!!slot.querySelector(artworkSelector)&&!slot.querySelector('[data-history-preview-image]');
+    blockDecode=false;releaseDecode();await until(()=>!!slot.querySelector('[data-history-preview-image]'),'decoded result displayed');
     const loaded=bounds();
     const displayed=slot.querySelector('[data-history-preview-image]');
     const exactBytes=Array.from(new Uint8Array(await (await fetch(displayed.src)).arrayBuffer())).every((byte,index)=>byte===bytes[index]);
     deny=true;cards.invalidatePreviewAccess('cloudflare');
-    await until(()=>!!slot.querySelector('.history-preview-unavailable svg'));
+    await until(()=>!!slot.querySelector('.history-preview-unavailable svg'),'access unavailable');
     const unavailable=bounds(),noRealImage=!slot.querySelector('[data-history-preview-image]');
     deny=false;cards.invalidatePreviewAccess('cloudflare');
-    await until(()=>!!slot.querySelector('[data-history-preview-image]'));
-    return {width,initial,decoding,loaded,unavailable,reconnected:bounds(),renderMs,peak,preferenceReads,artworkDuringDecode,
+    await until(()=>!!slot.querySelector('[data-history-preview-image]'),'decoded result displayed');
+    const reconnected=bounds();
+    let retried;
+    if(mode==='harmonic'){
+     readError='ENGINE_READ_TIMEOUT';cards.invalidatePreviewAccess('cloudflare');
+     await until(()=>!!slot.querySelector('button:not(.history-thumbnail)'),'retry available');
+     const transient=bounds();
+     readError=undefined;
+     slot.querySelector('button:not(.history-thumbnail)').click();
+     await until(()=>!!slot.querySelector('[data-history-preview-image]'),'retry displayed image');
+     retried={transient,recovered:bounds()};
+     const url=slot.querySelector('[data-history-preview-image]').src;
+     panel.scrollTop=panel.scrollHeight;
+     await until(()=>!slot.querySelector('[data-history-preview-image]'),'offscreen image released');
+     let released=false;
+     try{await fetch(url);}catch{released=true;}
+     retried.offscreenURLReleased=released;
+     panel.scrollTop=0;
+     await until(()=>!!slot.querySelector('[data-history-preview-image]'),'re-entry displayed image');
+    }
+    return {width,mode,initial,decoding,loaded,unavailable,reconnected,retried,renderMs,peak,preferenceReads,artworkDuringDecode,
      exactBytes,noRealImage,cleanedOnSuccess:!slot.querySelector('.loading-visual')};
    }finally{controller.abort();HTMLImageElement.prototype.decode=decode;panel.remove();}
-  },{width,png});
+  },{width,png,mode});
   for(const bound of ['decoding','loaded','unavailable','reconnected'])
    assert(geometry[bound].every((number,index)=>Math.abs(number-geometry.initial[index])<=.5),JSON.stringify(geometry));
   assert(geometry.artworkDuringDecode&&geometry.exactBytes&&geometry.noRealImage&&geometry.cleanedOnSuccess);
+  if(geometry.retried){
+   for(const rect of [geometry.retried.transient,geometry.retried.recovered])
+    assert(rect.every((number,index)=>Math.abs(number-geometry.initial[index])<=.5));
+   assert(geometry.retried.offscreenURLReleased);
+  }
   assert(geometry.peak<=2);
   assert.equal(geometry.preferenceReads,1);
   report.checks.push({status:'PASS',gate:'installed History geometry, decode and access lifecycle',...geometry});

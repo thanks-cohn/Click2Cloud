@@ -1,0 +1,466 @@
+{
+  "status": "PASS",
+  "build": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "3.34.3",
+    "revision": "d4924354c4d49e549f404cb55d055e5e884bac39",
+    "sourceDigest": "ebc6d2be1c6d0e9c846124a237b71c7540b0b53ee9368810eb781bde27e87783",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "checks": [
+    {
+      "status": "PASS",
+      "gate": "genuine Shelf navigation and independent local settings",
+      "widths": [
+        {
+          "width": 380,
+          "main": [
+            "Files",
+            "Remotes",
+            "Queue",
+            "Screenshots",
+            "History",
+            "Settings"
+          ],
+          "more": [],
+          "unique": 6,
+          "rows": true,
+          "fits": true
+        },
+        {
+          "width": 320,
+          "main": [
+            "Files",
+            "Remotes",
+            "Queue",
+            "Screenshots",
+            "History"
+          ],
+          "more": [
+            "Settings"
+          ],
+          "unique": 6,
+          "rows": true,
+          "fits": true
+        },
+        {
+          "width": 205,
+          "main": [
+            "Files",
+            "Remotes",
+            "Queue"
+          ],
+          "more": [
+            "Screenshots",
+            "History",
+            "Settings"
+          ],
+          "unique": 6,
+          "rows": true,
+          "fits": true
+        },
+        {
+          "width": 155,
+          "main": [
+            "Files",
+            "Remotes",
+            "Queue"
+          ],
+          "more": [
+            "Screenshots",
+            "History",
+            "Settings"
+          ],
+          "unique": 6,
+          "rows": true,
+          "fits": true
+        },
+        {
+          "width": 320,
+          "main": [
+            "Files",
+            "Remotes",
+            "Queue",
+            "Screenshots",
+            "History"
+          ],
+          "more": [
+            "Settings"
+          ],
+          "unique": 6,
+          "rows": true,
+          "fits": true
+        },
+        {
+          "width": 480,
+          "main": [
+            "Files",
+            "Remotes",
+            "Queue",
+            "Screenshots",
+            "History",
+            "Settings"
+          ],
+          "more": [],
+          "unique": 6,
+          "rows": true,
+          "fits": true
+        }
+      ],
+      "independentLocalMedia": true,
+      "focusRestored": true,
+      "themeSwitch": true
+    },
+    {
+      "status": "PASS",
+      "gate": "installed History geometry, decode and access lifecycle",
+      "width": 300,
+      "mode": "harmonic",
+      "initial": [
+        0,
+        8,
+        285,
+        359,
+        13,
+        92,
+        240,
+        180,
+        0,
+        375,
+        285,
+        359,
+        0
+      ],
+      "decoding": [
+        0,
+        8,
+        285,
+        359,
+        13,
+        92,
+        240,
+        180,
+        0,
+        375,
+        285,
+        359,
+        0
+      ],
+      "loaded": [
+        0,
+        8,
+        285,
+        359,
+        13,
+        92,
+        240,
+        180,
+        0,
+        375,
+        285,
+        359,
+        0
+      ],
+      "unavailable": [
+        0,
+        8,
+        285,
+        359,
+        13,
+        92,
+        240,
+        180,
+        0,
+        375,
+        285,
+        359,
+        0
+      ],
+      "reconnected": [
+        0,
+        8,
+        285,
+        359,
+        13,
+        92,
+        240,
+        180,
+        0,
+        375,
+        285,
+        359,
+        0
+      ],
+      "retried": {
+        "transient": [
+          0,
+          8,
+          285,
+          359,
+          13,
+          92,
+          240,
+          180,
+          0,
+          375,
+          285,
+          359,
+          0
+        ],
+        "recovered": [
+          0,
+          8,
+          285,
+          359,
+          13,
+          92,
+          240,
+          180,
+          0,
+          375,
+          285,
+          359,
+          0
+        ],
+        "offscreenURLReleased": true
+      },
+      "renderMs": 12.399999999906868,
+      "peak": 2,
+      "preferenceReads": 1,
+      "artworkDuringDecode": true,
+      "exactBytes": true,
+      "noRealImage": true,
+      "cleanedOnSuccess": true
+    },
+    {
+      "status": "PASS",
+      "gate": "installed History geometry, decode and access lifecycle",
+      "width": 560,
+      "mode": "media",
+      "initial": [
+        0,
+        8,
+        545,
+        343,
+        13,
+        76,
+        240,
+        180,
+        0,
+        359,
+        545,
+        343,
+        0
+      ],
+      "decoding": [
+        0,
+        8,
+        545,
+        343,
+        13,
+        76,
+        240,
+        180,
+        0,
+        359,
+        545,
+        343,
+        0
+      ],
+      "loaded": [
+        0,
+        8,
+        545,
+        343,
+        13,
+        76,
+        240,
+        180,
+        0,
+        359,
+        545,
+        343,
+        0
+      ],
+      "unavailable": [
+        0,
+        8,
+        545,
+        343,
+        13,
+        76,
+        240,
+        180,
+        0,
+        359,
+        545,
+        343,
+        0
+      ],
+      "reconnected": [
+        0,
+        8,
+        545,
+        343,
+        13,
+        76,
+        240,
+        180,
+        0,
+        359,
+        545,
+        343,
+        0
+      ],
+      "renderMs": 9.100000000093132,
+      "peak": 2,
+      "preferenceReads": 1,
+      "artworkDuringDecode": true,
+      "exactBytes": true,
+      "noRealImage": true,
+      "cleanedOnSuccess": true
+    },
+    {
+      "status": "PASS",
+      "gate": "installed History geometry, decode and access lifecycle",
+      "width": 280,
+      "mode": "plain",
+      "initial": [
+        0,
+        8,
+        265,
+        358.25,
+        13,
+        92,
+        239,
+        179.25,
+        0,
+        374.25,
+        265,
+        358.25,
+        0
+      ],
+      "decoding": [
+        0,
+        8,
+        265,
+        358.25,
+        13,
+        92,
+        239,
+        179.25,
+        0,
+        374.25,
+        265,
+        358.25,
+        0
+      ],
+      "loaded": [
+        0,
+        8,
+        265,
+        358.25,
+        13,
+        92,
+        239,
+        179.25,
+        0,
+        374.25,
+        265,
+        358.25,
+        0
+      ],
+      "unavailable": [
+        0,
+        8,
+        265,
+        358.25,
+        13,
+        92,
+        239,
+        179.25,
+        0,
+        374.25,
+        265,
+        358.25,
+        0
+      ],
+      "reconnected": [
+        0,
+        8,
+        265,
+        358.25,
+        13,
+        92,
+        239,
+        179.25,
+        0,
+        374.25,
+        265,
+        358.25,
+        0
+      ],
+      "renderMs": 7.5,
+      "peak": 2,
+      "preferenceReads": 1,
+      "artworkDuringDecode": true,
+      "exactBytes": true,
+      "noRealImage": true,
+      "cleanedOnSuccess": true
+    },
+    {
+      "status": "PASS",
+      "gate": "same-profile upgrade preserves Gallery bytes, revision and new navigation default"
+    }
+  ],
+  "browser": "143.0.7499.4",
+  "installedIdentity": {
+    "sourceRevision": "d4924354c4d49e549f404cb55d055e5e884bac39",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.3",
+      "revision": "d4924354c4d49e549f404cb55d055e5e884bac39",
+      "sourceDigest": "ebc6d2be1c6d0e9c846124a237b71c7540b0b53ee9368810eb781bde27e87783",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "evidenceClass": "REAL_UNPACKED_EXTENSION_GENUINE_SIDE_PANEL_REQUIRED",
+    "browser": "143.0.7499.4",
+    "platform": "linux",
+    "shelf": {
+      "contextType": "SIDE_PANEL",
+      "url": "chrome-extension://ajppphdiamdobknpamcheohmdbdbeoal/extension/app.html",
+      "documentIdPresentInRuntimeContext": true
+    },
+    "result": "PASS",
+    "checks": [
+      {
+        "name": "chrome-extensions-version-and-id",
+        "state": "PASS",
+        "version": "3.34.3"
+      },
+      {
+        "name": "actual-service-worker-ready",
+        "state": "PASS"
+      },
+      {
+        "name": "genuine-Shelf-describeCapabilities",
+        "state": "PASS"
+      },
+      {
+        "name": "accepted-invalid-request-structured-failure",
+        "state": "PASS"
+      },
+      {
+        "name": "genuine-Shelf-startup-and-reload",
+        "state": "PASS"
+      },
+      {
+        "name": "query-changed-app-denied",
+        "state": "PASS"
+      }
+    ],
+    "unpackedBuildResponseMatched": true
+  }
+}
