@@ -12,6 +12,7 @@ import {chromium} from 'playwright-core';
 import {AUTH_SCOPES} from '../src/basic/lib/auth.js';
 import {CLOUDFLARE_SCOPES} from '../src/auth/cloudflare-oauth.mjs';
 import {dropboxHash} from '../src/basic/providers/index.js';
+import {openInstalledShelf} from './installed-shelf-fixture.mjs';
 
 const profile=await mkdtemp(join(tmpdir(),'redown-basic-screenshot-'));
 const key=join(profile,'key.pem'),cert=join(profile,'cert.pem');
@@ -442,7 +443,76 @@ async function googleNativeRegression() {
   }finally{await context.close();}
  }
 }
+async function installedConnectRetries(){
+ evidence.authRetries=[];
+ for(const provider of [...targets,'cloudflare']){
+  fixture={provider,cloudflare:0,providers:fixtureRows(),r2:{objects:new Map(),writes:[]}};
+  const context=await launch('connect-retry-'+provider);
+  try{
+   const sw=await worker(context);
+   evidence.installed=await installed(sw);
+   await sw.evaluate(provider=>{
+    const google=chrome.identity.getAuthToken.bind(chrome.identity);
+    const popup=chrome.identity.launchWebAuthFlow.bind(chrome.identity);
+    const windows=chrome.windows.getAll.bind(chrome.windows),remove=chrome.windows.remove.bind(chrome.windows);
+    const model={opens:0,closed:0};
+    const pending=Promise.withResolvers();
+    self.retiredFixtureBrowser=model;
+    self.settleFixtureBrowser=()=>pending.resolve();
+    chrome.identity.getAuthToken=async options=>{
+     if(provider==='google'&&options.interactive&&++model.opens===1)await pending.promise;
+     return google(options);
+    };
+    chrome.identity.launchWebAuthFlow=async options=>{
+     if(provider!=='google'&&++model.opens===1){model.url=options.url;await pending.promise;}
+     return popup(options);
+    };
+    chrome.windows.getAll=options=>options.windowTypes?.includes('popup')&&model.url?
+     Promise.resolve([{id:98765,type:'popup',tabs:[{url:model.url}]}]):windows(options);
+    chrome.windows.remove=id=>{
+     if(id!==98765)return remove(id);
+     model.closed++;delete model.url;pending.resolve();return Promise.resolve();
+    };
+   },provider);
+   const shelf=await openInstalledShelf(context);
+   const selector=provider==='cloudflare'?'#login':'section[aria-labelledby="remote-provider-'+provider+'"] [data-connect]';
+   const control=()=>shelf.evaluate(selector=>{
+    const button=document.querySelector(selector);
+    return button?{text:button.textContent.trim(),disabled:button.disabled||button.getAttribute('aria-disabled')==='true'}:null;
+   },selector);
+   const press=count=>shelf.evaluate(({selector,count})=>{
+    for(let i=0;i<count;i++)document.querySelector(selector).click();
+   },{selector,count});
+   await wait(async()=> (await control())?.text.startsWith('Connect'),'regular Connect appears');
+   await press(1);
+   await wait(()=>sw.evaluate(()=>retiredFixtureBrowser.opens===1),'first browser authorization handed off');
+   await wait(async()=> (await control())?.text==='Connecting…','actionable Connecting UI');
+   assert.equal((await control()).disabled,false);
+   await press(4);
+   if(provider==='google'){
+    await wait(()=>shelf.evaluate(()=>document.querySelector('[aria-labelledby="remote-provider-google"] [data-feedback]')?.textContent.includes('previous sign-in window')),
+     'Google-owned dialog instructions');
+    assert.equal((await control()).disabled,false);
+    assert.equal(await sw.evaluate(()=>retiredFixtureBrowser.opens),1);
+    await sw.evaluate(()=>settleFixtureBrowser());
+    await wait(()=>sw.evaluate(async()=>!(await chrome.storage.session.get('redownRemoteBasicV1:pendingOAuth:google'))['redownRemoteBasicV1:pendingOAuth:google']),
+     'old Google browser lease settled without committing');
+    assert.equal(await sw.evaluate(async()=>Boolean((await chrome.storage.local.get('redownRemoteBasicV1:auth:google'))['redownRemoteBasicV1:auth:google'])),false);
+    await press(1);
+   }
+   if(provider==='cloudflare')await wait(()=>shelf.evaluate(()=>!!document.querySelector('#browse')),'successful Cloudflare connection');
+   else await wait(async()=> (await control())?.text==='Connected','successful Basic connection');
+   const result=await sw.evaluate(()=>({opens:retiredFixtureBrowser.opens,closed:retiredFixtureBrowser.closed}));
+   assert.deepEqual(result,{opens:2,closed:provider==='google'?0:1});
+   evidence.authRetries.push({provider,status:'PASS',burstClicks:4,opens:result.opens,ownedPopupClosed:result.closed,
+    requirement:provider==='google'?'explicit click after simulated browser settlement':'single logical replacement',
+    evidenceClass:'installed Chrome Shelf; identity and popup lookup at controlled fixture boundary'});
+  }finally{await context.close();}
+ }
+}
 try{
+ if(process.env.C2C_AUTH_RETRY_ONLY==='1')await installedConnectRetries();
+ else {
  if(heldSetupOnly){
   let releaseSetup;
   fixture={provider:'cloudflare',cloudflare:0,providers:fixtureRows(),r2:{objects:new Map(),writes:[]},
@@ -1007,6 +1077,7 @@ try{
    await verify(['onedrive']);
    evidence.configuration.push('Restart, unavailable explicit selection, disabled disconnected card choice, Automatic restoration and promotion after removal');
   }finally{releaseR2?.();await context?.close();}
+ }
  }
 }finally{
  await new Promise(resolve=>server.close(resolve));

@@ -1,0 +1,55 @@
+{
+  "screenshots": [],
+  "configuration": [],
+  "authRetries": [
+    {
+      "provider": "google",
+      "status": "PASS",
+      "burstClicks": 4,
+      "opens": 2,
+      "ownedPopupClosed": 0,
+      "requirement": "explicit click after simulated browser settlement",
+      "evidenceClass": "installed Chrome Shelf; identity and popup lookup at controlled fixture boundary"
+    },
+    {
+      "provider": "onedrive",
+      "status": "PASS",
+      "burstClicks": 4,
+      "opens": 2,
+      "ownedPopupClosed": 1,
+      "requirement": "single logical replacement",
+      "evidenceClass": "installed Chrome Shelf; identity and popup lookup at controlled fixture boundary"
+    },
+    {
+      "provider": "dropbox",
+      "status": "PASS",
+      "burstClicks": 4,
+      "opens": 2,
+      "ownedPopupClosed": 1,
+      "requirement": "single logical replacement",
+      "evidenceClass": "installed Chrome Shelf; identity and popup lookup at controlled fixture boundary"
+    },
+    {
+      "provider": "cloudflare",
+      "status": "PASS",
+      "burstClicks": 4,
+      "opens": 2,
+      "ownedPopupClosed": 1,
+      "requirement": "single logical replacement",
+      "evidenceClass": "installed Chrome Shelf; identity and popup lookup at controlled fixture boundary"
+    }
+  ],
+  "installed": {
+    "id": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "version": "3.34.4",
+    "version_name": "3.34.4",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.4",
+      "revision": "9a7755305fe7b718d89eff92732512ad0d200a61",
+      "sourceDigest": "918503562379300d13ce118bedafdf063c17eadf6e8d67bffd503d3ffeded735",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    }
+  }
+}

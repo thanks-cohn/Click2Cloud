@@ -110,7 +110,11 @@
       ],
       "independentLocalMedia": true,
       "focusRestored": true,
-      "themeSwitch": true
+      "themeSwitch": true,
+      "fontChange": {
+        "standard": 5,
+        "larger": 3
+      }
     },
     {
       "status": "PASS",
@@ -225,7 +229,7 @@
         ],
         "offscreenURLReleased": true
       },
-      "renderMs": 13.5,
+      "renderMs": 9.199999999953434,
       "peak": 2,
       "preferenceReads": 1,
       "artworkDuringDecode": true,
@@ -313,7 +317,7 @@
         343,
         0
       ],
-      "renderMs": 8,
+      "renderMs": 5.199999999953434,
       "peak": 2,
       "preferenceReads": 1,
       "artworkDuringDecode": true,
@@ -401,7 +405,7 @@
         358.25,
         0
       ],
-      "renderMs": 8.79999999993015,
+      "renderMs": 4.5,
       "peak": 2,
       "preferenceReads": 1,
       "artworkDuringDecode": true,

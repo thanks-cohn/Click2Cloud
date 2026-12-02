@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {cp,mkdir,mkdtemp,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
@@ -10,6 +11,7 @@ import {BUILD_INFO} from '../dist/click2cloud/src/build-info.mjs';
 const packaged=resolve(process.env.REDOWN_SHELF_PACKAGE??'dist/click2cloud');
 const base=process.env.REDOWN_SHELF_BASELINE&&resolve(process.env.REDOWN_SHELF_BASELINE);
 const output=resolve(process.env.REDOWN_SHELF_EVIDENCE??'work/redown-3343-shelf.json');
+const visuals=process.env.REDOWN_SHELF_VISUALS;
 const scratch=await mkdtemp(join(tmpdir(),'redown-3343-shelf-'));
 const unpacked=join(scratch,'unpacked');
 let context;
@@ -63,6 +65,7 @@ const resized=(shelf,width)=>shelf.evaluate(width=>{
 },width);
 
 try{
+ if(visuals)await mkdir(visuals,{recursive:true});
  let shelf=await start(packaged,'fresh');
  await wait(async()=> (await tabs(shelf)).main.length>0,'laid-out Shelf navigation').catch(async error=>{
   const size=await shelf.evaluate(()=>{
@@ -130,8 +133,26 @@ try{
   if(width===320)assert(actual.main.length>=5);
   if(width===155)assert(actual.more.length>=2);
   widths.push({width,...actual});
+  if(visuals&&[205,320].includes(width))execFileSync('import',['-window','root',join(visuals,'shelf-'+width+'.png')]);
  }
  assert.deepEqual(await shelf.evaluate(async()=>(await chrome.storage.local.get('shelfNavigationPlacementV1')).shelfNavigationPlacementV1),beforeResize);
+ await resized(shelf,320);
+ await delay(100);
+ const standardType=await tabs(shelf);
+ await shelf.evaluate(()=>{
+  document.querySelector('header nav').style.fontSize='25px';
+  document.documentElement.style.setProperty('--fixture-font-test','1');
+ });
+ await delay(100);
+ const largerType=await tabs(shelf);
+ assert(largerType.fits&&largerType.main.length<standardType.main.length);
+ await shelf.evaluate(()=>{
+  document.querySelector('header nav').style.removeProperty('font-size');
+  document.documentElement.style.removeProperty('--fixture-font-test');
+ });
+ await wait(async()=> (await tabs(shelf)).main.length===standardType.main.length,'original font restores fit');
+ await resized(shelf,480);
+ await delay(100);
  await shelf.evaluate(()=>{
   const title=[...document.querySelectorAll('#main h2')].find(title=>title.textContent==='Customize Navigation');
   const button=[...title.parentElement.querySelectorAll('button')].find(button=>button.textContent==='Reset to Defaults');
@@ -158,7 +179,8 @@ try{
  await shelf.evaluate(()=>document.querySelector('#theme').click());
  await wait(()=>shelf.evaluate(before=>document.documentElement.dataset.theme!==before,themeBefore),'existing appearance button');
  assert((await tabs(shelf)).fits);
- report.checks.push({status:'PASS',gate:'genuine Shelf navigation and independent local settings',widths,independentLocalMedia:true,focusRestored:true,themeSwitch:true});
+ report.checks.push({status:'PASS',gate:'genuine Shelf navigation and independent local settings',widths,independentLocalMedia:true,focusRestored:true,themeSwitch:true,
+  fontChange:{standard:standardType.main.length,larger:largerType.main.length}});
 
  for(const [width,mode] of [[300,'harmonic'],[560,'media'],[280,'plain']]){
   const geometry=await shelf.evaluate(async ({width,png,mode})=>{
