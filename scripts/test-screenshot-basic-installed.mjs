@@ -109,7 +109,7 @@ const server=createServer({key:await readFile(key),cert:await readFile(cert)},as
     const response=await fixture.destinations.fetch(url,options);
     res.writeHead(response.status,Object.fromEntries(response.headers)).end(Buffer.from(await response.arrayBuffer()));
    }catch(error){
-    if(error.message.startsWith('fixture lost '))res.destroy();
+    if(error.message.startsWith('fixture lost '))json({error:'fixture acknowledgement unavailable'},503);
     else throw error;
    }
    return;
@@ -131,9 +131,13 @@ const server=createServer({key:await readFile(key),cert:await readFile(cert)},as
   if(path.endsWith('/drive/root'))return json({id:root});
   if(path.endsWith('/get_current_account'))return json({account_id:account,root_info:{home_namespace_id:root}});
   if(path.endsWith('/list_folder'))return json({entries:[],has_more:false});
+  if(path.endsWith('/files/generateIds')){
+   row.reserved=(row.reserved??0)+1;
+   return json({ids:['google-reserved-'+row.reserved]});
+  }
   if(path==='/upload/drive/v3/files'&&method==='POST'){
    const data=JSON.parse(body);assert.deepEqual(data.parents,['root']);
-   const id='google-'+row.sessions.size;
+   const id=data.id??'google-'+row.sessions.size;
    row.sessions.set(id,data.name);
    return json({},200,{location:'https://www.googleapis.com/upload/drive/'+id});
   }
@@ -230,10 +234,15 @@ async function nativeBasicSave(context,provider,suffix,{outcome,configuredCloudf
  const {x,y,width,height}=await page.getByRole('img',{name:'Original fixture image'}).boundingBox();
  const offset=await page.evaluate(()=>({top:screenY+outerHeight-innerHeight,left:screenX}));
  input('click',String(Math.round(offset.left+x+width/2)),String(Math.round(offset.top+y+height/2)),'3');
- const locate=async(label,rightOf=-1)=>wait(()=>{
+ const locate=async(label,rightOf=-1,crop)=>wait(()=>{
   const frame=join(visual??profile,'native-basic-'+provider+'-'+suffix+'.png');
   execFileSync('import',['-window','root',frame]);
-  const analysis=execFileSync('tesseract',[frame,'stdout','--psm','11','tsv'],{encoding:'utf8',stdio:['ignore','pipe','ignore']});
+  let input=frame;
+  if(crop){
+   input=frame.replace('.png','-crop.png');
+   execFileSync('convert',[frame,'-crop',`300x250+${crop.x}+${crop.y}`,'+repage','-resize','250%',input]);
+  }
+  const analysis=execFileSync('tesseract',[input,'stdout','--psm','11','tsv'],{encoding:'utf8',stdio:['ignore','pipe','ignore']});
   const lines=new Map();
   for(const row of analysis.trim().split('\n').slice(1).map(line=>line.split('\t'))){
    if(!row[11]?.trim())continue;
@@ -242,33 +251,38 @@ async function nativeBasicSave(context,provider,suffix,{outcome,configuredCloudf
    lines.get(id).push(row);
   }
   for(const words of lines.values()){
-   const [left,top,w,h]=words[0].slice(6,10).map(Number);
+   const [x,y,w,h]=words[0].slice(6,10).map(Number);
+   const scale=crop?2.5:1,left=(crop?.x??0)+x/scale,top=(crop?.y??0)+y/scale;
    const text=words.map(row=>row[11]).join(' ').replace(/[^a-z0-9]/gi,'').toLowerCase();
    if(text===label&&top>=offset.top&&left>rightOf)
-    return {left,center:[String(left+Math.floor(w/2)),String(top+Math.floor(h/2))]};
+    return {left,center:[String(Math.round(left+w/scale/2)),String(Math.round(top+h/scale/2))]};
   }
  },'native Basic menu '+label);
  try{
   const redown=await locate('redown');
   input('click',...redown.center);
-  const first=await locate('googledrive',redown.left+120);
-  const menu=await context.serviceWorkers().at(-1).evaluate(()=>{
+  const providerCrop={x:Math.round(redown.left+220),y:Math.max(0,Number(redown.center[1])-35)};
+  const {menu,bound}=await context.serviceWorkers().at(-1).evaluate(provider=>{
    const {desired,acknowledgedGeneration}=click2cloud.registrar.inspect();
-   if(desired?.generation!==acknowledgedGeneration)return null;
-   return desired.rows.filter(row=>row.parentId===null).map(row=>row.label);
-  });
+   if(desired?.generation!==acknowledgedGeneration)return {};
+   return {menu:desired.rows.filter(row=>row.parentId===null).map(row=>row.label),
+    bound:desired.rows.some(row=>row.basicTarget?.provider===provider)};
+  },provider);
+  location??=bound?'General Cloud':undefined;
   if(location){
-   const selected=await locate(remotes[provider].replace(/ /g,'').toLowerCase(),redown.left+120);
+   const selected=await locate(remotes[provider].replace(/ /g,'').toLowerCase(),redown.left+120,providerCrop);
    input('move',...selected.center);
-   const option=await locate(location.replace(/ /g,'').toLowerCase(),selected.left);
+   const option=await locate(location.replace(/ /g,'').toLowerCase(),selected.left,
+    {x:Math.round(selected.left+115),y:Math.max(0,Number(selected.center[1])-40)});
    input('click',...option.center);
   }else if(configuredCloudflare){
    assert.deepEqual(menu.filter(label=>Object.values(remotes).includes(label)),['Google Drive','Dropbox','OneDrive']);
-   const selected=await locate(remotes[provider].replace(/ /g,'').toLowerCase(),redown.left+120);
+   const selected=await locate(remotes[provider].replace(/ /g,'').toLowerCase(),redown.left+120,providerCrop);
    input('click',...selected.center);
   }else{
    assert.deepEqual(menu,['Google Drive','Dropbox','OneDrive','Cloudflare']);
-   const last=await locate('cloudflare',redown.left+120);
+   const first=await locate('googledrive',redown.left+120,providerCrop);
+   const last=await locate('cloudflare',redown.left+120,providerCrop);
    const index=menu.indexOf(remotes[provider]);
    const y=Math.round(Number(first.center[1])+(Number(last.center[1])-Number(first.center[1]))*index/(menu.length-1));
    input('click',first.center[0],String(y));
@@ -665,7 +679,7 @@ try{
    const sw=await worker(context);
    const app=await context.newPage();await app.goto(appUrl);await basicLogin(app,'google');
    await open(app,'Screenshots');
-   await app.locator('[data-default-target]').selectOption({label:'Google Drive · Connected'});
+   await app.locator('[data-default-target]').selectOption({label:'Google Drive · General Cloud'});
    await wait(async()=>(await rules(app)).defaultTarget?.provider==='google','saved Google screenshot target');
    await app.locator('header [data-view=remotes]').click();
    await app.locator('#login').click();
@@ -719,9 +733,11 @@ try{
    await app.locator('[data-default-target]:enabled').waitFor({timeout:8000});
    assert.equal(await app.locator('[data-default-target]').inputValue(),'');
    const choices=app.locator('[data-default-target] option');
-   await choices.filter({hasText:accountName+' · Connected'}).waitFor({state:'attached'});
+   const current=candidateVersion==='3.34.7'&&!upgradeBase;
+   await choices.filter({hasText:accountName+(current?' · General Cloud':' · Connected')}).waitFor({state:'attached'});
    assert.deepEqual(await choices.allTextContents(),['Automatic',...['Google Drive','Dropbox','OneDrive','Cloudflare R2']
-    .map(name=>name+' · '+(name===accountName?'Connected':'Unavailable'))]);
+    .flatMap(name=>name!==accountName?[name+' · Unavailable']:current?
+     [name+' · General Cloud',name+' · ReDown Folder']:[name+' · Connected'])]);
    assert.equal(await choices.filter({hasText:'Unavailable'}).count(),3);
    assert.equal(await app.getByText('Cloudflare Directories',{exact:true}).filter({visible:true}).count(),0);
    await shot(app,'screenshots-'+provider+'-only');
@@ -935,7 +951,7 @@ try{
     app=await cloud.newPage();await app.goto(appUrl);
     await basicLogin(app,'google');
     await open(app,'Screenshots');
-    await app.locator('[data-default-target]').selectOption({label:'Google Drive · Connected'});
+    await app.locator('[data-default-target]').selectOption({label:'Google Drive · General Cloud'});
     await wait(async()=>(await rules(app)).defaultTarget?.provider==='google','chosen Google screenshot target');
     const savedState=await active.evaluate(async()=>{
      const {product,configs}=await click2cloud.current.read();

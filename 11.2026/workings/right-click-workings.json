@@ -9472,7 +9472,7 @@
       "src/recorder/schema.mjs": "f67993bf3c4776db4fcdbd35aa9145ccf120faf4c98fef9876e0870463933e06",
       "src/recorder/storage.mjs": "a61d9e6217cafcffa85727918dc6f921ac1fa1125b06b1e60cd9413727598a31",
       "src/recorder/writer.mjs": "d5c2783cb953a6be4b9f032121fa0e042356d1cef8d7150bf478030bcef37303",
-      "src/screenshot/capture.mjs": "9709e0133c0052d202d01d7fb3096b8999a45b83a1b6703ca94401bb517ff407",
+      "src/screenshot/capture.mjs": "0055fdb1cb744232cb37e3e2f5d719cb1676c8267e8c5f0c1692f4cba2adf90c",
       "src/screenshot/connections.mjs": "1d3185f807bd51cd7897e991019c9e826d73a76829bdb144f301b044ca5ceadc",
       "src/screenshot/retry-cache.mjs": "8e0d83dd44edf73621d75f2ccb332939ed86386099452debfcd91571451b27e0",
       "src/screenshot/rules.mjs": "4357d56e7e09a7858a408159225e087006550896da0889c2c1d3827c91e52bee"

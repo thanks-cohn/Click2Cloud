@@ -134,6 +134,7 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
      other.effectiveDestination.rootId===actual.rootId);
     if(rootSibling){
      job.outputs[index]={outputId:output.outputId,state:'coalesced',coalescedInto:rootSibling.outputId,at:now()};
+     job.state=screenshotAggregate(job.outputs);
      trace(job,'PENDING','coalesced',{outputId:output.outputId,attempt:attemptNumber});
      await checkpoint(job);
     }else await upload(index);

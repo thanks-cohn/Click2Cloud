@@ -234,3 +234,52 @@ test('native Basic Google original ID readback restores one verified count after
   assert.equal((await store.counter()).count,1);
  }finally{store.close();}
 });
+
+test('late folder rejection coalesces root writes and leaves an independent capture output free to finish',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const {createScreenshotCapture}=await import('../src/screenshot/capture.mjs');
+ const {currentReceipt}=await import('../src/queue/receipts.mjs');
+ const png=await readFile(new URL('./fixtures/images/picture.png',import.meta.url));
+ const fixture=setup(),service=fixture.destinations();
+ const readiness=await service.prepare('google',fixture.grant('google'));
+ fixture.rows.google.folders.length=0;
+ const google=makeTarget(fixture,'google',generalCloud),folder=makeTarget(fixture,'google',redownFolder);
+ const dropbox=makeTarget(fixture,'dropbox',generalCloud);
+ const connections=[{target:google,readiness},{target:dropbox}];
+ const tab={id:1,windowId:2,url:context.url};
+ const event=()=>({addListener(){},removeListener(){}});
+ const chrome={
+  windows:{getLastFocused:async()=>({id:tab.windowId,type:'normal',focused:true}),onFocusChanged:event()},
+  tabs:{query:async()=>[tab],onActivated:event(),onUpdated:event(),onRemoved:event(),onReplaced:event(),
+   captureVisibleTab:async()=> 'data:image/png;base64,'+png.toString('base64')},
+  webNavigation:{getFrame:async()=>({documentId:'fixture-doc',url:tab.url,documentLifecycle:'active'}),
+   onCommitted:event(),onHistoryStateUpdated:event()}
+ };
+ const rule=destinations=>({ruleId:crypto.randomUUID(),name:'Fixture',active:true,websites:[],destinations});
+ const config={revision:1,dedup:false,rules:[rule([google,folder,dropbox]),rule([google])]};
+ const googleGate=deferred(),independent=deferred();
+ fixture.controls.holdWrite='google';
+ fixture.controls.writeGate=googleGate.promise;
+ const runner=createScreenshotCapture({chrome,rules:{read:async()=>config},uploader:{
+  connections:async()=>connections,
+  bind:plan=>plan.outputs.map(({target})=>connections.find(entry=>entry.target.provider===target.provider)),
+  deliver:fixture.transport().deliver
+ },retryCache:{store:async()=>{},remove:async()=>{}},record:async()=>{},read:async()=>null,
+ outputSettled(output,result){if(output.target.provider==='dropbox')independent.resolve(result);}});
+ const pending=runner.start(command,tab);
+ try{
+  const healthy=await rejectAfter(independent.promise);
+  assert.equal(healthy.state,'confirmed');
+  assert.equal(fixture.rows.google.files.length,0);
+ }finally{googleGate.resolve();}
+ const result=await pending;
+ assert.equal(result.state,'confirmed',JSON.stringify({outputs:result.outputs,plan:result.plan.outputs}));
+ assert.equal(fixture.rows.google.files.length,1);
+ assert.equal(fixture.rows.dropbox.files.length,1);
+ assert.equal(result.outputs.filter(output=>output.state==='coalesced').length,2);
+ const receipts=currentReceipt({kind:'screenshot-to-cloud',operationId:result.plan.operationId,screenshot:result,state:result.state});
+ const verified=receipts.filter(record=>record.status==='verified');
+ assert.equal(verified.length,2);
+ assert.equal(verified.find(record=>record.provider==='google').requestedTargets.length,3);
+ assert.equal(await sha256(fixture.rows.google.files[0].body),result.captured.sha256);
+});
