@@ -1,0 +1,139 @@
+{
+  "screenshots": [
+    {
+      "provider": "google",
+      "bytes": 6745,
+      "sha256": "caa69f21f64d360a3d3ebf722e3c4d8280e8e946057f56bd5cdab8d9f80894a4",
+      "cloudflareRequests": 0,
+      "proof": "provider-checksum",
+      "visibleDefault": true,
+      "shortcut": "Alt+Q",
+      "guiFixtureLogin": true,
+      "history": true,
+      "rawExport": true,
+      "preview": null
+    },
+    {
+      "provider": "google",
+      "bytes": 21506,
+      "sha256": "b24ccf154c635cb71b615a8d0b6439875d516a6b08bf9c67add168289d7ed446",
+      "cloudflareRequests": 0,
+      "proof": "provider-checksum",
+      "visibleDefault": true,
+      "shortcut": "Ctrl+Shift+Y",
+      "guiFixtureLogin": true,
+      "history": true,
+      "rawExport": true,
+      "preview": null,
+      "restartAfterCacheExpiry": true
+    },
+    {
+      "provider": "onedrive",
+      "bytes": 6745,
+      "sha256": "caa69f21f64d360a3d3ebf722e3c4d8280e8e946057f56bd5cdab8d9f80894a4",
+      "cloudflareRequests": 0,
+      "proof": "provider-checksum",
+      "visibleDefault": true,
+      "shortcut": "Alt+Q",
+      "guiFixtureLogin": true,
+      "history": true,
+      "rawExport": true,
+      "preview": null
+    },
+    {
+      "provider": "onedrive",
+      "bytes": 20311,
+      "sha256": "2d7fccd3dae9045281cd7bf721dd2346748c88124bcd18862f3f29c4b42e5665",
+      "cloudflareRequests": 0,
+      "proof": "provider-checksum",
+      "visibleDefault": true,
+      "shortcut": "Ctrl+Shift+Y",
+      "guiFixtureLogin": true,
+      "history": true,
+      "rawExport": true,
+      "preview": null,
+      "restartAfterCacheExpiry": true
+    },
+    {
+      "provider": "dropbox",
+      "bytes": 6745,
+      "sha256": "caa69f21f64d360a3d3ebf722e3c4d8280e8e946057f56bd5cdab8d9f80894a4",
+      "cloudflareRequests": 0,
+      "proof": "provider-checksum",
+      "visibleDefault": true,
+      "shortcut": "Alt+Q",
+      "guiFixtureLogin": true,
+      "history": true,
+      "rawExport": true,
+      "preview": null
+    },
+    {
+      "provider": "dropbox",
+      "bytes": 20478,
+      "sha256": "f5f1407260cb61fec318f0d801f8785234d15f393079271465d7980ed56538c8",
+      "cloudflareRequests": 0,
+      "proof": "provider-checksum",
+      "visibleDefault": true,
+      "shortcut": "Ctrl+Shift+Y",
+      "guiFixtureLogin": true,
+      "history": true,
+      "rawExport": true,
+      "preview": null,
+      "restartAfterCacheExpiry": true
+    }
+  ],
+  "configuration": [],
+  "displayedVersion": "3.34.7",
+  "installed": {
+    "id": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "version": "3.34.7",
+    "version_name": "3.34.7",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.7",
+      "revision": "0a494b7dbbe7d83e0ebe7e4829c9867d40009ada",
+      "sourceDigest": "e3b2d3a39f8e809b1179604b18d4e64f43a331b14321bb14b0045f5419570ec4",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    }
+  },
+  "upgrades": [
+    {
+      "provider": "google",
+      "from": "3.34.4",
+      "to": "3.34.7",
+      "sameId": true,
+      "unchangedReceipt": true,
+      "sha256": "b24ccf154c635cb71b615a8d0b6439875d516a6b08bf9c67add168289d7ed446"
+    },
+    {
+      "provider": "onedrive",
+      "from": "3.34.4",
+      "to": "3.34.7",
+      "sameId": true,
+      "unchangedReceipt": true,
+      "sha256": "2d7fccd3dae9045281cd7bf721dd2346748c88124bcd18862f3f29c4b42e5665"
+    },
+    {
+      "provider": "dropbox",
+      "from": "3.34.4",
+      "to": "3.34.7",
+      "sameId": true,
+      "unchangedReceipt": true,
+      "sha256": "f5f1407260cb61fec318f0d801f8785234d15f393079271465d7980ed56538c8"
+    }
+  ],
+  "previewFailures": [
+    "missing object",
+    "same-size replaced content",
+    "provider read rejected"
+  ],
+  "reconciliation": {
+    "provider": "dropbox",
+    "verifiedBytes": true,
+    "lostAcknowledgement": true,
+    "duplicateWrites": 0,
+    "cloudflareRequests": 0
+  },
+  "runtime": "0a494b7dbbe7d83e0ebe7e4829c9867d40009ada"
+}

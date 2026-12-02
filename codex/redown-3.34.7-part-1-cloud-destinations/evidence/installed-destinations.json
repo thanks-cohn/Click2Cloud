@@ -34,6 +34,26 @@
         "bytes": 290,
         "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
       },
+      "nativeModes": [
+        {
+          "mode": "simple",
+          "stableLeaves": true,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+        },
+        {
+          "mode": "nested",
+          "stableLeaves": true,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+        },
+        {
+          "mode": "depth",
+          "stableLeaves": true,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+        }
+      ],
+      "deliberateRepeat": {
+        "files": 2
+      },
       "foldersAfterLostCreation": 1,
       "folderCreatesAfterRestart": 1,
       "deleted": {
@@ -47,7 +67,7 @@
       },
       "explicitDefault": {
         "location": "general-cloud",
-        "sha256": "ff91393729d3bbd5d73040c37fcef28c36ef4d417eedeb3d3c7e5daa01545080"
+        "sha256": "725a4eb0900ac61682db0718f0a6e6767b838abce099c5104b921aec0ee2a18b"
       },
       "automaticPending": {
         "location": "general-cloud",
@@ -61,11 +81,11 @@
         "files": 1,
         "verifiedOperationCount": 1,
         "requested": 2,
-        "sha256": "89fd0bd8d8d422c3d74295595d3bbcef4a4d134ba311cd195531715320126bd1"
+        "sha256": "9476dddea1b2118af3811bca193d75a8a9d7dac2733901b44daedc0c7ca0670e"
       },
       "separate": {
         "files": 2,
-        "sha256": "bceb36f148e8dcf85137dd320ed00ddd8e37d9849d23082f2c84baf098f9b3ef"
+        "sha256": "94ecf3cc4182bb48fabba429de7fcffe5030f85665abfc6cef5d6a84e2101b87"
       },
       "cloudflareRequests": 0
     },
@@ -95,6 +115,10 @@
         "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
         "fallbackReason": null
       },
+      "nativeModes": [],
+      "deliberateRepeat": {
+        "files": 2
+      },
       "foldersAfterLostCreation": 1,
       "folderCreatesAfterRestart": 1,
       "deleted": {
@@ -108,7 +132,7 @@
       },
       "explicitDefault": {
         "location": "general-cloud",
-        "sha256": "ed4474068f068a1e5ce92e1f1688946ece95aaa7e70f2d13f4636fba59608368"
+        "sha256": "301f58c0f17fb305f0d80182c512b9b972d7e81534b8f96dd26aefdc7e2a03c8"
       },
       "automaticPending": {
         "location": "general-cloud",
@@ -122,11 +146,11 @@
         "files": 1,
         "verifiedOperationCount": 1,
         "requested": 2,
-        "sha256": "994156a4815ecf43e4a87ee29350e2abc1044afa94778358f59b88c3b3b2977b"
+        "sha256": "edf6768cca57fe1ba4a2b9117381b170fe31ab66a9a3d3867a4a35e5f259f604"
       },
       "separate": {
         "files": 2,
-        "sha256": "17f9e3780a4ee598f08a476f5c8448015aed5026abc520cb338b0cfbdc0d9859"
+        "sha256": "94ecf3cc4182bb48fabba429de7fcffe5030f85665abfc6cef5d6a84e2101b87"
       },
       "cloudflareRequests": 0
     },
@@ -156,6 +180,10 @@
         "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
         "fallbackReason": null
       },
+      "nativeModes": [],
+      "deliberateRepeat": {
+        "files": 2
+      },
       "foldersAfterLostCreation": 1,
       "folderCreatesAfterRestart": 1,
       "deleted": {
@@ -169,7 +197,7 @@
       },
       "explicitDefault": {
         "location": "general-cloud",
-        "sha256": "6672f9b38d9440c1912e12565466e7f24f76c969b85725a0fec7025e7145d2de"
+        "sha256": "1bde741620afa7fe95eb9a4b4445ee3557d4340f54e6afbca992861ec61d83af"
       },
       "automaticPending": {
         "location": "general-cloud",
@@ -183,11 +211,11 @@
         "files": 1,
         "verifiedOperationCount": 1,
         "requested": 2,
-        "sha256": "63edd8b915143ffa7d2268e9c8183fde7af29d0300713e270765e689edd3c2f1"
+        "sha256": "994156a4815ecf43e4a87ee29350e2abc1044afa94778358f59b88c3b3b2977b"
       },
       "separate": {
         "files": 2,
-        "sha256": "17f9e3780a4ee598f08a476f5c8448015aed5026abc520cb338b0cfbdc0d9859"
+        "sha256": "94ecf3cc4182bb48fabba429de7fcffe5030f85665abfc6cef5d6a84e2101b87"
       },
       "cloudflareRequests": 0
     }

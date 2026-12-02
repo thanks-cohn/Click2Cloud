@@ -46,7 +46,14 @@ export function basicDestinationFixture() {
   assert(session);
   const row=rows[provider];
   if(controls.holdWrite===provider)await controls.writeGate;
-  const saved={...session,body:new Uint8Array(bytes),id:session.id??'fixture-file-'+row.files.length};
+  let name=session.name;
+  if(provider!=='google'&&row.files.some(file=>file.parent===session.parent&&file.name===name)){
+   const extension=name.lastIndexOf('.'),base=extension<0?name:name.slice(0,extension),suffix=extension<0?'':name.slice(extension);
+   let copy=1;
+   do{name=base+' ('+copy+')'+suffix;copy++;}
+   while(row.files.some(file=>file.parent===session.parent&&file.name===name));
+  }
+  const saved={...session,name,body:new Uint8Array(bytes),id:session.id??'fixture-file-'+row.files.length};
   row.files.push(saved);
   if(controls.loseWriteAck===provider){
    delete controls.loseWriteAck;

@@ -23,8 +23,8 @@
     "build": {
       "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
       "extensionVersion": "3.34.7",
-      "revision": "d7f54a5e02323ceaf81f70c352494d838f7f642d",
-      "sourceDigest": "a1fe7a68371768cca5936b2bbcf9e5e0b041dd415724056187ccf343ae8584e0",
+      "revision": "0a494b7dbbe7d83e0ebe7e4829c9867d40009ada",
+      "sourceDigest": "e3b2d3a39f8e809b1179604b18d4e64f43a331b14321bb14b0045f5419570ec4",
       "apiVersion": "3+1.1",
       "remoteProtocol": "click2cloud-remote-2"
     }
@@ -43,9 +43,10 @@
       },
       {
         "shortcut": "Ctrl+Shift+Y",
-        "bytes": 11495,
-        "sha256": "a6e5622ad8b0b2d628f61897489dd7b4e3e7d124b696fb8e0eaf4e1ae16fcd3d"
+        "bytes": 13772,
+        "sha256": "179433c4d487a9e03bbb4e345445d206cf7813abf59a9fc39a63782d9417335c"
       }
     ]
-  }
+  },
+  "runtime": "0a494b7dbbe7d83e0ebe7e4829c9867d40009ada"
 }

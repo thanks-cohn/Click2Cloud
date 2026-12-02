@@ -530,8 +530,51 @@ async function installedDestinations(){
    assert.equal(explicit.state,'confirmed');
    assert.equal(explicit.outputs[0].destination.location,'general-cloud');
    assert.equal(digest(row.files.find(file=>file.id===explicit.outputs[0].objectId).body),explicit.captured.sha256);
+
+   const nativeModes=[];
+   if(provider==='google'){
+    let originalLeaves;
+    for(const mode of ['simple','nested','depth']){
+     const native=await sw.evaluate(async mode=>{
+      const state=await click2cloud.current.read();
+      const show={simple:mode==='simple',nested:mode==='nested',depth:mode==='depth',flat:false};
+      const commit=await click2cloud.api.invoke({version:'3+1.1',method:'commitConfigChange',
+       params:{changes:[{type:'setShowInChrome',show}],expectedRevision:state.product.revision,idempotencyKey:'fixture-basic-'+mode}},'gui');
+      const inspection=click2cloud.registrar.inspect();
+      return {state:commit.state,leaves:inspection.desired.rows.filter(row=>row.basicTarget?.provider==='google').map(row=>row.id),
+       acknowledged:inspection.acknowledgedGeneration===inspection.desired.generation};
+     },mode);
+     assert.equal(native.state,'completed');
+     assert.equal(native.acknowledged,true);
+     assert.equal(native.leaves.length,2);
+     originalLeaves??=native.leaves;
+     assert.deepEqual(native.leaves,originalLeaves);
+     const saved=await outputFor('General Cloud','mode-'+mode,'general-cloud');
+     nativeModes.push({mode,stableLeaves:true,sha256:saved.sha256});
+    }
+   }
+
+   const deliberateRepeat=[];
+   for(let count=0;count<2;count++){
+    const expected=row.files.length+1;
+    const lastId=await sw.evaluate(async()=> (await chrome.storage.local.get('lastSave')).lastSave?.operationId);
+    await nativeBasicSave(context,provider,'deliberate-repeat',{location:'General Cloud',async outcome(){
+     await wait(()=>row.files.length===expected,'publication from deliberate gesture');
+     const id=await wait(async()=>{
+      const last=await sw.evaluate(async()=> (await chrome.storage.local.get('lastSave')).lastSave);
+      return last?.operationId&&last.operationId!==lastId?last.operationId:null;
+     },'distinct native save outcome');
+     const saved=await basicCall(app,'saves.getAttempt',{id});
+     assert.equal(saved.state,'SAVED');
+     assert.equal(saved.destination.location,'general-cloud');
+     assert.equal(digest(row.files.at(-1).body),digest(ordinaryImage));
+     deliberateRepeat.push(saved.objectId);
+    }});
+   }
+   assert.equal(new Set(deliberateRepeat).size,2);
    assert.equal(fixture.cloudflare,0);
-   evidence.destinations.push({provider,generalNative,fallbackNative,readyNative,independentNative,foldersAfterLostCreation:1,folderCreatesAfterRestart:1,
+   evidence.destinations.push({provider,generalNative,fallbackNative,readyNative,independentNative,nativeModes,
+    deliberateRepeat:{files:deliberateRepeat.length},foldersAfterLostCreation:1,folderCreatesAfterRestart:1,
     deleted:{fallbackLocation:deletedFolder.outputs[0].destination.location,reason:deletedFolder.outputs[0].destination.fallbackReason,
      resumedFolder:newFolder.folderId},
     automaticPaused:{code:paused.code,writes:0},explicitDefault:{location:explicit.outputs[0].destination.location,sha256:explicit.captured.sha256},

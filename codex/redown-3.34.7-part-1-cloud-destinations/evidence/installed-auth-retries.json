@@ -46,10 +46,11 @@
     "build": {
       "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
       "extensionVersion": "3.34.7",
-      "revision": "d7f54a5e02323ceaf81f70c352494d838f7f642d",
-      "sourceDigest": "a1fe7a68371768cca5936b2bbcf9e5e0b041dd415724056187ccf343ae8584e0",
+      "revision": "0a494b7dbbe7d83e0ebe7e4829c9867d40009ada",
+      "sourceDigest": "e3b2d3a39f8e809b1179604b18d4e64f43a331b14321bb14b0045f5419570ec4",
       "apiVersion": "3+1.1",
       "remoteProtocol": "click2cloud-remote-2"
     }
-  }
+  },
+  "runtime": "0a494b7dbbe7d83e0ebe7e4829c9867d40009ada"
 }
