@@ -43,7 +43,16 @@ npm ci
 npm run build:extension
 ```
 
-To reproduce the ZIP on Linux, run `python codex/redown-3.34.4/package/build-zip.py dist/click2cloud work/redown-3.34.4-9a77553.zip` from a checkout with the packaged build metadata. The archive was reproduced byte-for-byte. Use the included ZIP or point Chrome’s **Load unpacked** at the folder containing `manifest.json`. For upgrade or rollback, close Chrome, keep the same profile and unpacked path, and retain the old files in a separate folder. Replace the package contents, reopen Chrome, and use **Reload** on the existing extension card. Compare ID and version before saving. Validate the SHA-256 before install, for example with `certutil -hashfile redown-3.34.4-9a77553.zip SHA256`. Rollback affects the local app version. Verified writes remain at the providers.
+To reproduce the ZIP, keep the documentation checkout and build the exact runtime in a separate worktree. The archive was reproduced byte-for-byte.
+
+```sh
+mkdir -p work
+git worktree add --detach work/redown-3344-exact 9a7755305fe7b718d89eff92732512ad0d200a61
+(cd work/redown-3344-exact && npm ci && npm run build:extension)
+python codex/redown-3.34.4/package/build-zip.py work/redown-3344-exact/dist/click2cloud work/redown-3.34.4-9a77553.zip
+```
+
+Use the included ZIP or point Chrome’s **Load unpacked** at the folder containing `manifest.json`. For upgrade or rollback, close Chrome, keep the same profile and unpacked path, and retain the old files in a separate folder. Replace the package contents, reopen Chrome, and use **Reload** on the existing extension card. Compare ID and version before saving. Validate the SHA-256 before install, for example with `certutil -hashfile redown-3.34.4-9a77553.zip SHA256`. Rollback affects the local app version. Verified writes remain at the providers.
 
 On Linux, use disposable profiles created by the harness, Chrome for Testing 143.0.7499.4, and a separate X11 display per native fixture. The Chrome closing probe uses no third-party credentials. The observed workspace had approximately 63 GB available at package creation. Browser quota estimates are distinct from disk capacity.
 
