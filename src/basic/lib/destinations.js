@@ -2,6 +2,8 @@ import {fail, providerId} from './common.js';
 
 export const generalCloud = 'general-cloud';
 export const redownFolder = 'redown-folder';
+export const basicDestinationKey = ({provider,accountId,rootId,location}) =>
+  JSON.stringify([provider,accountId,rootId??null,...(location?[location]:[])]);
 export const basicLocations = Object.freeze([generalCloud, redownFolder]);
 export const basicLocationLabel = location => location === redownFolder ? 'ReDown Folder' : 'General Cloud';
 const storageKey = provider => 'redownRemoteBasicV1:destination:' + provider;

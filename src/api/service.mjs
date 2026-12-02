@@ -101,7 +101,7 @@ export function organizationSuggestion(spec,product) {
   return {count,eligible:count>=7&&product.suggestionDismissed!==signature,signature};
 }
 /** Same source-owned API for GUI and separately granted local agents. No network listener. */
-export function createEngineApi({engine,current,fileApi,oauth,getInventory,authorize,confirm=async()=>false,navigate=async()=>{},recovery,wholeCloud,recoveryCrawl,cloudflare,attention,diagnostics,breadcrumbs,readNative=async()=>null,scheduleNative,startCloudflareInitialization,onCloudflareLoginCommitted,cancelCloudflareSave,readStorageHealth=async()=>({state:'UNOBSERVED'}),readState=context=>current.read(context),prepareFileWorker,manifestStore=createManifestStore(),manifestLocations,shortcutStore,onHistoryPreferenceChange,readCustomDomains,readManagedDomain,enableManagedDomain,readExportOptions}={}) {
+export function createEngineApi({engine,current,fileApi,oauth,getInventory,readBasicDestinations=async()=>[],authorize,confirm=async()=>false,navigate=async()=>{},recovery,wholeCloud,recoveryCrawl,cloudflare,attention,diagnostics,breadcrumbs,readNative=async()=>null,scheduleNative,startCloudflareInitialization,onCloudflareLoginCommitted,cancelCloudflareSave,readStorageHealth=async()=>({state:'UNOBSERVED'}),readState=context=>current.read(context),prepareFileWorker,manifestStore=createManifestStore(),manifestLocations,shortcutStore,onHistoryPreferenceChange,readCustomDomains,readManagedDomain,enableManagedDomain,readExportOptions}={}) {
   if(!engine||!current||typeof authorize!=='function')throw TypeError('Trusted owners required');
   let queue=Promise.resolve(),nativeQueue=Promise.resolve(),traceInspector;
   async function bucketPublicDomains(source, confirmed) {
@@ -122,7 +122,7 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
       ...(!domainCheckComplete?{domainCheckCode:reasons.find(Boolean)??'PUBLIC_DOMAIN_CHECK_INCOMPLETE'}:{})};
   }
   async function loadCurrent(context){try{return await readState(context);}catch(error){const candidate=error.code??error.message,code=typeof candidate==='string'&&/^[A-Z][A-Z0-9_]{1,79}$/.test(candidate)?candidate:'STORAGE_UNAVAILABLE';throw Object.assign(Error(code),{code,diagnostic:{stage:'current-read',...(['CURRENT_STORE','BACKGROUND_NATIVE_FENCE'].includes(error.origin)?{origin:error.origin}:{}),...(['ESTABLISHED_BOUNDARY_MISSING','HISTORICAL_EVIDENCE_WITHOUT_CONFIGURATION','REQUIRED_RECORD_MISSING','GENERATION_RECORD_MISSING','NATIVE_GENERATION_WITH_ZERO_CURRENT'].includes(error.subreason)?{subreason:error.subreason}:{}),...(['AbortError','InvalidStateError','QuotaExceededError','SecurityError','VersionError','UnknownError'].includes(error.name)?{causeName:error.name}:{})}});}}
-  const compile=async state=>engine.compile({mode:'composite',configs:state.configs,product:state.product,defaultTarget:state.product.defaultTarget,inventory:await getInventory({localOnly:true,currentState:state})});
+  const compile=async state=>engine.compile({mode:'composite',configs:state.configs,product:state.product,defaultTarget:state.product.defaultTarget,basicDestinations:await readBasicDestinations(),inventory:await getInventory({localOnly:true,currentState:state})});
   // 3+1.1 reconcileNativeMenu / commitConfigChange. Boot and provider visibility
   // use local observations. Only explicit Cloudflare refreshes get a live budget.
   async function nativeInventory(options,timeoutMs){
@@ -158,7 +158,7 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
       const applyInventory=(inventory,generation)=>serializeNative(async()=>{
         const latest=await loadCurrent();
         if(latest.product.revision!==state.product.revision)return {state:'blocked',code:'STALE_CONFIGURATION'};
-        const options={mode:'composite',configs:state.configs,product:state.product,defaultTarget:state.product.defaultTarget,inventory};
+        const options={mode:'composite',configs:state.configs,product:state.product,defaultTarget:state.product.defaultTarget,inventory,basicDestinations:await readBasicDestinations()};
         let spec;
         if(generation>0){
           const retained=engine.getMenu?.(generation);

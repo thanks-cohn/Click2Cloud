@@ -45,6 +45,9 @@ export function createBasicScreenshotTransport(auth,adapters,destinations){
     recoverable:!reconcile,safeRetry:!reconcile});
   }
   let effectiveDestination=prior?.effectiveDestination??output.effectiveDestination;
+  if(effectiveDestination&&!identityMatches(target.provider,
+     [effectiveDestination.accountId,...(effectiveDestination.rootId?[effectiveDestination.rootId]:[])],grant.identity))
+   return result(reconcile?'unknown':'blocked','AUTH_ACCOUNT_CHANGED',{failureStage:'authorization'});
   if(target.location&&!effectiveDestination)
    effectiveDestination=resolveBasicDestination(target.provider,grant.identity,target.location);
   if(!reconcile&&target.location===redownFolder)

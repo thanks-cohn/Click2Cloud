@@ -1,3 +1,4 @@
+import {basicLocationLabel} from '../src/basic/lib/destinations.js';
 import {historyMediaObject,savedMediaType} from '../src/explorer/saved-media.mjs';
 import {hashBlob,incrementalSHA256} from '../src/recorder/archive-stream.mjs';
 import {createImageReader,isImage,readPreviewBytes} from '../src/explorer/image-preview.mjs';
@@ -22,7 +23,8 @@ export const queueStatus = value => ({
   'needs-login':'Needs login',cancelled:'Cancelled',partial:'Partial'
 })[value] ?? 'N/A';
 const savedLocation = destination => [
-  destination?.bucket, destination?.key ?? destination?.path ?? destination?.folder
+  destination?.location ? basicLocationLabel(destination.location) : destination?.bucket,
+  destination?.key ?? destination?.path ?? destination?.folder
 ].filter(Boolean).join(' / ');
 export const historyLocation = destination => savedLocation(destination) || 'N/A';
 
@@ -601,7 +603,8 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     const updateSummary=()=>{
       when.hidden=compact||view.hideNA&&!timestamp;
       const path=savedLocation(record.destination);
-      const full=!compact&&(path||!view.hideNA) ? `${provider} · ${path||'N/A'}` : provider;
+      const full=!compact&&(path||!view.hideNA) ? `${provider} · ${path||'N/A'}` :
+       record.destination?.location ? provider+' · '+basicLocationLabel(record.destination.location) : provider;
       if(basic)location.textContent=full;
       else paintCloudflareLocation(location,full,(record.destination?.key??record.destination?.folder)?.split('/').filter(Boolean).at(-1));
     };

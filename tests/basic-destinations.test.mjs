@@ -165,3 +165,72 @@ test('canonical rule and explicit default preserve both location intents on stor
  assert.equal(edited.automaticRuleId,undefined);
  assert.equal(capturePlan({ids:screenshotIds(command),config:edited,context,startedAt}).outputs[0].target.location,undefined);
 });
+
+test('definitive stale folder rejection falls back once while an uncertain original never does',async()=>{
+ for(const provider of ['google','dropbox','onedrive']){
+  const fixture=setup(),service=fixture.destinations();
+  const readiness=await service.prepare(provider,fixture.grant(provider));
+  const folder=makeTarget(fixture,provider,redownFolder);
+  const original=planFor([folder]);
+  const {plan}=bindBasicScreenshotPlan(original,[{target:folder,readiness}]);
+  const [output]=plan.outputs,durable={};
+  fixture.rows[provider].folders.length=0;
+  const fallback=await transfer(fixture.transport(),plan,output,durable);
+  assert.equal(fallback.state,'confirmed');
+  assert.equal(fallback.destination.location,generalCloud);
+  assert(fallback.destination.fallbackReason);
+  assert.equal(fixture.rows[provider].files.length,1);
+  assert.deepEqual(fixture.rows[provider].files[0].body,bytes);
+ }
+});
+
+test('two held saves on one Basic provider leave a healthy provider slot available',async()=>{
+ const {openStore}=await import('../src/basic/lib/store.js');
+ const {createCoordinator}=await import('../src/basic/lib/coordinator.js');
+ const {IDBFactory}=await import('fake-indexeddb');
+ const fixture=setup(),service=fixture.destinations(),store=await openStore(new IDBFactory());
+ const gate=deferred();
+ fixture.controls.holdWrite='google';
+ fixture.controls.writeGate=gate.promise;
+ const coordinator=createCoordinator({store,adapters:fixture.adapters,destinations:service,
+  auth:{authorization:async provider=>fixture.grant(provider)},
+  acquire:async input=>({bytes,filename:input.filename,mime:'image/png'})});
+ const save=(provider,filename)=>coordinator.start({provider,location:generalCloud,
+  filename,sourceUrl:'https://fixture.example/'+filename});
+ const held=[save('google','a.png'),save('google','b.png')];
+ try{
+  const [ordinary]=await rejectAfter(Promise.all([save('dropbox','independent.png')]));
+  assert.equal(ordinary.state,'SAVED');
+  assert.equal(ordinary.destination.location,generalCloud);
+  assert.equal(fixture.rows.google.files.length,0);
+  assert.equal(fixture.rows.dropbox.files.length,1);
+ }finally{gate.resolve();await Promise.all(held);store.close();}
+});
+
+test('native Basic Google original ID readback restores one verified count after worker recovery',async()=>{
+ const {openStore}=await import('../src/basic/lib/store.js');
+ const {createCoordinator}=await import('../src/basic/lib/coordinator.js');
+ const {IDBFactory}=await import('fake-indexeddb');
+ const fixture=setup(),service=fixture.destinations(),indexedDB=new IDBFactory();
+ let store=await openStore(indexedDB);
+ const coordinator=()=>createCoordinator({store,adapters:fixture.adapters,destinations:service,
+  auth:{authorization:async provider=>fixture.grant(provider)},
+  acquire:async input=>({bytes,filename:input.filename,mime:'image/png'})});
+ fixture.controls.loseWriteAck='google';
+ const original=await coordinator().start({provider:'google',location:generalCloud,
+  filename:'native.png',sourceUrl:'https://fixture.example/native.png'});
+ assert.equal(original.state,'UNCERTAIN');
+ assert.equal(fixture.rows.google.files.length,1);
+ assert.equal((await store.counter()).count,0);
+ store.close();
+ store=await openStore(indexedDB);
+ try{
+  const restarted=coordinator();
+  const read=await restarted.reconcile('google',original.id);
+  assert.equal(read.state,'SAVED');
+  assert.equal(await sha256(fixture.rows.google.files[0].body),imageDigest);
+  assert.equal((await restarted.reconcile('google',original.id)).objectId,read.objectId);
+  assert.equal(fixture.rows.google.files.length,1);
+  assert.equal((await store.counter()).count,1);
+ }finally{store.close();}
+});

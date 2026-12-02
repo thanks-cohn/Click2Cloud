@@ -1,3 +1,4 @@
+import {basicDestinationKey,basicLocationLabel,basicLocations} from '../basic/lib/destinations.js';
 import {menuProvenance} from './menu-provenance.mjs';
 import * as simple from '../modes/simple/index.mjs';
 import * as nested from '../modes/nested/index.mjs';
@@ -81,18 +82,18 @@ export function compileMenuSpec(options={}) {
     if(!Number.isSafeInteger(maxRows)||maxRows<1||!Number.isSafeInteger(maxOmissions)||maxOmissions<1)
       throw new MenuSpecError('INVALID_CONFIG','Logical inspection budgets must be positive safe integers.');
     let droppedRows=0;
-    function add({id,parentId=null,label='',role='branch',target=null,enabled=true,reason='STRUCTURE',origin={mode,provider:'cloudflare'},placement='',contexts=['image','link','video','audio','page'],visible=true,providerAction=null,presentationId=null,destinationConfig=null}) {
+    function add({id,parentId=null,label='',role='branch',target=null,enabled=true,reason='STRUCTURE',origin={mode,provider:'cloudflare'},placement='',contexts=['image','link','video','audio','page'],visible=true,providerAction=null,basicTarget=null,presentationId=null,destinationConfig=null}) {
       if(composite&&role!=='separator') {
         const peers=siblings.get(parentId)??[];
         const base=label;let count=2;while(peers.some(p=>p.label===label))label=base+' ('+(count++)+')';
       }
-      const actionId=role==='provider-action'?stableId('provider-action',providerAction):target&&role==='save'?stableId('action',targetKey(target)):null;
+      const actionId=role==='provider-action'?stableId('provider-action',basicTarget?basicDestinationKey(basicTarget):providerAction):target&&role==='save'?stableId('action',targetKey(target)):null;
       const identity=JSON.stringify([origin.mode,origin.provider,placement,parentId,role,actionId]);
       id??=stableId('item',identity);
       if(byId.has(id))throw new MenuSpecError('DUPLICATE_ITEM','Duplicate native item identity.');
       if(identities.has(id)&&identities.get(id)!==identity)throw new MenuSpecError('ID_COLLISION','Stable item identity collision.');
       if(actionId&&role==='save'&&identities.has(actionId)&&identities.get(actionId)!==targetKey(target))throw new MenuSpecError('ID_COLLISION','Stable action identity collision.');
-      identities.set(id,identity);if(actionId)identities.set(actionId,role==='provider-action'?providerAction:targetKey(target));
+      identities.set(id,identity);if(actionId)identities.set(actionId,role==='provider-action'?(basicTarget?basicDestinationKey(basicTarget):providerAction):targetKey(target));
       if(rows.length>=maxRows||parentId&&!byId.has(parentId)) {
         droppedRows++;omissions.push({target,itemId:id,parentId,reason:'ROW_LIMIT',kind:'budget'});return null;
       }
@@ -103,7 +104,7 @@ export function compileMenuSpec(options={}) {
       // Readiness belongs to dispatch. Keep the exact route actionable while
       // preparation is pending; retain the reason for inspection.
       if(setupProvider||cloudflareSave&&reason==='WORKER_UNVERIFIED')enabled=true;
-      const row={...(presentationId?{presentationId}:{}),actionKind:setupProvider?'attention':role==='provider-action'?'provider':role==='save'?'save':role,...(setupProvider?{setupProvider}:{}),...(providerAction?{providerAction}:{}),id,itemId:id,parentId,siblingIndex:peers.length,index:peers.length,type:role==='separator'?'separator':'normal',label,contexts:[...contexts],enabled,visible,role,kind:['save','provider-action'].includes(role)?'action':role==='separator'?'separator':'menu',origin:{...origin},reason,actionId,target,intent:target&&role==='save'?intentFor(target):null};
+      const row={...(presentationId?{presentationId}:{}),actionKind:setupProvider?'attention':role==='provider-action'?'provider':role==='save'?'save':role,...(setupProvider?{setupProvider}:{}),...(providerAction?{providerAction}:{}),...(basicTarget?{basicTarget}:{}),id,itemId:id,parentId,siblingIndex:peers.length,index:peers.length,type:role==='separator'?'separator':'normal',label,contexts:[...contexts],enabled,visible,role,kind:['save','provider-action'].includes(role)?'action':role==='separator'?'separator':'menu',origin:{...origin},reason,actionId,target,intent:target&&role==='save'?intentFor(target):null};
       if(composite&&role==='save'&&target?.provider==='cloudflare'&&['simple','nested','depth'].includes(origin.mode)){const menuPath=[label];let ancestor=byId.get(parentId);while(ancestor){menuPath.unshift(ancestor.label);ancestor=byId.get(ancestor.parentId);}row.provenance=menuProvenance({mode:origin.mode,entryId:id,target,title:label,presentationId,destinationConfig,menuPath,quickPlacement:placement.startsWith('quick:')});}
       peers.push(row);siblings.set(parentId,peers);rows.push(row);byId.set(id,row);return id;
     }
@@ -139,6 +140,17 @@ export function compileMenuSpec(options={}) {
         if(provider!=='cloudflare'){
           const peers=(options.flatProviders??[]).filter(p=>p.target?.provider===provider),peer=peers.length===1?peers[0]:peers.find(p=>defaultTarget&&targetKey(p.target)===targetKey(defaultTarget));
           if(peer){add({id,label,role:'save',target:normalizeTarget(peer.target),enabled:peer.enabled===true,origin,placement:'provider:'+provider});continue;}
+          const account=(options.basicDestinations??[]).find(target=>target.provider===(provider==='google-drive'?'google':provider));
+          if(account){
+            const contexts=['image','link','video','audio'];
+            const parent=add({id,label,origin,contexts,placement:'provider:'+provider});
+            if(parent)for(const location of basicLocations){
+              const basicTarget={...account,location};
+              add({id:stableId('basic-destination',basicDestinationKey(basicTarget)),parentId:parent,label:basicLocationLabel(location),
+                role:'provider-action',providerAction:provider,basicTarget,origin,reason:'PROVIDER_ACTION',contexts});
+            }
+            continue;
+          }
         }
         if(provider!=='cloudflare'||!active.length){add({id,label,role:'provider-action',providerAction:provider,origin,reason:'PROVIDER_ACTION',...(provider==='cloudflare'?{}:{contexts:['image','link','video','audio']})});continue;}
         const save=(row,parentId=null,leafId)=>add({...row,...(leafId?{id:leafId}:{}),label:parentId?row.label:'REDOWN',parentId,role:'save',placement:'assigned:'+routeKey(row),origin:{...origin,mode:row.sourceMode??null},contexts:['image','link','video','audio','page']});

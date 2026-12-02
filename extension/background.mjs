@@ -1,3 +1,4 @@
+import {basicAuthKey,basicScreenshotConnection} from '../src/basic/lib/auth.js';
 import {cf_default,redownRoot} from '../src/cloudflare/default.mjs';
 import {createHistoryStore,HISTORY_CLEANUP_ALARM,QUEUE_CLEANUP_ALARM} from '../src/queue/store.mjs';
 import {basicReceipt,currentReceipt,folderUploadReceipts,localDownloadReceipt} from '../src/queue/receipts.mjs';
@@ -106,6 +107,18 @@ const basic=createBasicHost({chrome,trustedStorage,
  saveNotice.saved(receipt.provider,'basic:'+receipt.id);
  return dailyBadge.recordBasicVerified(receipt.badgeVerifiedAt);
 },observeAttempt:row=>accountQueueReceipt(basicReceipt,row)});
+const basicProviders=['google','dropbox','onedrive'];
+const basicAuthKeys=basicProviders.map(basicAuthKey);
+async function readBasicDestinations(){
+ await trustedStorage();
+ const saved=await chrome.storage.local.get(basicAuthKeys);
+ return basicProviders.flatMap(provider=>{
+  const connection=basicScreenshotConnection(provider,saved[basicAuthKey(provider)]);
+  if(!connection)return [];
+  const [accountId,rootId]=connection.identity;
+  return [{provider,accountId,...(rootId?{rootId}:{})}];
+ });
+}
 const screenshotConnections=createScreenshotConnections({chrome,trustedStorage,basicConnection:basic.screenshotConnection,
  readCloudflareDefault:async accountId=>cf_default((await readCurrent()).product,accountId)});
 const attention=createShelfAttention({chrome,preference:()=>attentionPreference,
@@ -532,7 +545,7 @@ const registrar=createChromeRegistrar({chrome,epoch:workerEpoch,readRegistration
     const onAccepted=projectile.forClick(info);
     const provider=basicMenuProvider(action.providerAction);
     if(provider){
-      const result=await basic.click(provider,info,tab,onAccepted);
+      const result=await basic.click(provider,info,tab,onAccepted,action.basicTarget);
       if(result.state==='pending'||result.state==='failed'&&/^(?:AUTH_|OAUTH_CONFIG_REQUIRED$)/.test(result.code)){
         // Basic owns the click-time authorization and the failed save outcome.
         // Some Chrome versions reject sidePanel.open after the async check.
@@ -669,7 +682,7 @@ const manifestLocations=createManifestLocations({oauth,current,provisioner,trans
 const readExportOptions=async()=>exportOptions((await chrome.storage.local.get(exportPreferenceKey).catch(()=>({})))[exportPreferenceKey]);
 const publicDomains=createR2PublicDomains({oauth,assertConnected});
 const shortcutStore=createShortcutStore(chrome.storage.local,listCommands(toolRegistry));
-const api=createEngineApi({engine,current,shortcutStore,onHistoryPreferenceChange:dailyBadge.refresh,readExportOptions,...publicDomains,manifestLocations,diagnostics,breadcrumbs,readStorageHealth:async()=>{const storage=globalThis.navigator?.storage;if(!storage?.estimate||!storage?.persisted)return {state:'UNOBSERVED'};const [persistent,usage]=await Promise.all([storage.persisted(),storage.estimate()]);return {state:'OBSERVED_READ_ONLY',persistent,usageBytes:Number.isFinite(usage.usage)?usage.usage:null,quotaBytes:Number.isFinite(usage.quota)?usage.quota:null,pastDeletionCause:'UNKNOWN'};},readNative:readNativeRegistration,scheduleNative,startCloudflareInitialization:result=>void (result.restoreWake?restoreInitializationAlarm():startPreparedInitialization(result)).catch(()=>{}),onCloudflareLoginCommitted:()=>void chrome.runtime.sendMessage({channel:'connection-changed'}).catch(()=>{}),cancelCloudflareSave:cloudflareSaves.cancel,readState:readCurrent,fileApi,cloudflare,prepareFileWorker:cloudflare.ensureFileWorker,oauth:oauthForApi,recovery,wholeCloud,recoveryCrawl,getInventory,attention,navigate:async(target,actor)=>{await chrome.storage.session.set({explorerLocation:target});if(actor!=='gui')try{await chrome.runtime.sendMessage({channel:'engine-navigation',target});}catch{}},
+const api=createEngineApi({engine,current,shortcutStore,onHistoryPreferenceChange:dailyBadge.refresh,readExportOptions,...publicDomains,manifestLocations,diagnostics,breadcrumbs,readStorageHealth:async()=>{const storage=globalThis.navigator?.storage;if(!storage?.estimate||!storage?.persisted)return {state:'UNOBSERVED'};const [persistent,usage]=await Promise.all([storage.persisted(),storage.estimate()]);return {state:'OBSERVED_READ_ONLY',persistent,usageBytes:Number.isFinite(usage.usage)?usage.usage:null,quotaBytes:Number.isFinite(usage.quota)?usage.quota:null,pastDeletionCause:'UNKNOWN'};},readNative:readNativeRegistration,scheduleNative,startCloudflareInitialization:result=>void (result.restoreWake?restoreInitializationAlarm():startPreparedInitialization(result)).catch(()=>{}),onCloudflareLoginCommitted:()=>void chrome.runtime.sendMessage({channel:'connection-changed'}).catch(()=>{}),cancelCloudflareSave:cloudflareSaves.cancel,readState:readCurrent,fileApi,cloudflare,prepareFileWorker:cloudflare.ensureFileWorker,oauth:oauthForApi,recovery,wholeCloud,recoveryCrawl,getInventory,readBasicDestinations,attention,navigate:async(target,actor)=>{await chrome.storage.session.set({explorerLocation:target});if(actor!=='gui')try{await chrome.runtime.sendMessage({channel:'engine-navigation',target});}catch{}},
   authorize:r=>r.actor==='gui'||permissions.authorize(r),confirm:r=>r.actor==='gui'||permissions.confirm(r)});
 const gateway=createAgentGateway({api});
 const debugApi=createAgentDebugApi({diagnostics,getMenu:g=>engine.getMenu(g??registrar.inspect().desired?.generation),getEvidence:engine.getEvidence,authorize:(_r,c)=>c?.grant??false});
@@ -1123,7 +1136,7 @@ function startNative(reason){
 }
 function scheduleNative(reason){
  if(!nativeAttempt)return startNative(reason);
- if(reason==='NATIVE_LOGIN'||reason==='NATIVE_DISCONNECT')nextNativeReason=reason;
+ if(['NATIVE_LOGIN','NATIVE_DISCONNECT','NATIVE_BASIC_BINDING'].includes(reason))nextNativeReason=reason;
  return nativeAttempt;
 }
 async function nativeReady(){
@@ -1134,6 +1147,16 @@ async function nativeReady(){
 for(const event of [chrome.runtime.onInstalled,chrome.runtime.onStartup])event?.addListener(details=>{
  scheduleNative('NATIVE_STARTUP');void dailyBadge.refresh();
  if(details?.reason==='install')void chrome.storage.local.set({[screenshotShortcutSetupKey]:true}).catch(()=>{});
+});
+chrome.storage.onChanged?.addListener((changes,area)=>{
+ if(area!=='local')return;
+ const bindingChanged=basicProviders.some(provider=>{
+  const change=changes[basicAuthKey(provider)];
+  if(!change)return false;
+  const identity=value=>basicScreenshotConnection(provider,value)?.identity;
+  return JSON.stringify(identity(change.oldValue))!==JSON.stringify(identity(change.newValue));
+ });
+ if(bindingChanged)void scheduleNative('NATIVE_BASIC_BINDING');
 });
 scheduleNative('NATIVE_ACTIVATION');
 void readCurrent().then(restoreInitializationAlarm).catch(()=>{});

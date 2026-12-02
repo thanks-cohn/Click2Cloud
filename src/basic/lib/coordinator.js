@@ -29,7 +29,7 @@ export function createCoordinator({
   const running = new Map(),
     cancelling = new Set(), retrying = new Set();
   let stopping=false;
-  const activeSaves=()=>[...running.values()].filter(job=>!job.awaitingAuthorization);
+  const activeSaves=provider=>[...running.values()].filter(job=>job.provider===provider&&!job.awaitingAuthorization);
   function event(a, stage, outcome = "Pending", extra = {}, onFailure = () => true) {
     try { void Promise.resolve(observe(a)).catch(() => {}); } catch { /* Queue observation is independent. */ }
     void Promise.resolve().then(() => store.event({
@@ -161,7 +161,7 @@ export function createCoordinator({
         grant = await waitFor(auth.authorizationAfterConnect?.(provider) ?? verify());
         // Interactive sign-in is provider-local. Rejoin the existing transfer
         // budget only when another transfer has made room.
-        for (let active = activeSaves(); active.length >= MAX_ACTIVE_SAVES; active = activeSaves())
+        for (let active = activeSaves(provider); active.length >= MAX_ACTIVE_SAVES; active = activeSaves(provider))
           await waitFor(Promise.race(active.map(save => save.promise.catch(() => {}))));
         signal.throwIfAborted();
         job.awaitingAuthorization = false;
@@ -392,8 +392,8 @@ export function createCoordinator({
           );
         return existing.promise;
       }
-      if (activeSaves().length >= MAX_ACTIVE_SAVES)
-        throw fail("RESOURCE_BUSY", "Two provider saves are already running.", "Wait for a save to finish, then try again.");
+      if (activeSaves(input.provider).length >= MAX_ACTIVE_SAVES)
+        throw fail("RESOURCE_BUSY", "Two saves for this provider are already running.", "Wait for a save to finish, then try again.");
       const job={identity,provider:input.provider,controller:new AbortController(),committing:false};
       const promise = execute(input, id, options,job).finally(() => {
         running.delete(id);
@@ -488,7 +488,7 @@ export function createCoordinator({
       const grant=await auth.authorization(provider);
       if(!identityMatches(provider,intent.identity,grant.identity))
         throw fail('AUTH_ACCOUNT_CHANGED','Reconnect the original account to retry this save.');
-      if(stopping||activeSaves().length>=MAX_ACTIVE_SAVES)throw fail('RESOURCE_BUSY','Wait for an active save to finish.');
+      if(stopping||activeSaves(provider).length>=MAX_ACTIVE_SAVES)throw fail('RESOURCE_BUSY','Wait for an active save to finish.');
       if(!await intents.takeRetry(provider,id))throw expired();
       const result=await start({...intent.input,requestId:crypto.randomUUID()},{retry:intent});
       if(store.disableRetry){

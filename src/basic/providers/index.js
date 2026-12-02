@@ -271,7 +271,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
   const dropboxHome = {'Dropbox-API-Path-Root':'{".tag":"home"}'};
   const dropboxApi = 'https://api.dropboxapi.com/2/files/';
   function dropboxFolder(object) {
-    if (object?.['.tag'] !== 'folder' || object.path_lower !== folderPath ||
+    if (object?.['.tag'] !== 'folder' || object.path_lower !== folderPath || object.sharing_info?.read_only === true ||
         !/^id:[A-Za-z0-9_-]+$/.test(object.id ?? '')) throw folderUnverified();
     return {id:object.id,path:folderPath};
   }

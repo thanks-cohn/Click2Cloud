@@ -36,7 +36,7 @@ export function generateChromePlan(spec) {
     const properties = { id: row.id, type: row.type, contexts: freeze([...row.contexts]), enabled: row.enabled !== false, visible: row.visible !== false };
     if (row.parentId != null) properties.parentId = row.parentId;
     if (row.type !== 'separator') properties.title = row.label;
-    plan.push(freeze({ itemId: row.id, actionId: row.actionId ?? null, target: row.target ?? null, parentId: row.parentId ?? null, properties: freeze(properties) }));
+    plan.push(freeze({ itemId: row.id, actionId: row.actionId ?? null, target: row.target ?? null, ...(row.basicTarget?{basicTarget:row.basicTarget}:{}), parentId: row.parentId ?? null, properties: freeze(properties) }));
     seen.add(row.id); parents.set(row.id, row.role);
   }
   return freeze({ schemaVersion: 1, generation: spec.generation, rows: freeze(plan), evidenceClass: 'generated' });
@@ -257,11 +257,14 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,
     const failed=acknowledgements.filter(ack=>ack.state!=='acknowledged');
     if(!failed.length||failed.some(ack=>{
       const row=rows.get(ack.itemId);
-      return row?.role!=='provider-action'||row.parentId||!isIndependentProvider(row.providerAction);
+      return !row||!isIndependentProvider(row.providerAction??row.origin?.provider);
     }))return false;
+    const row=rows.get(itemId);
+    return row?.role==='save'&&row.target?.provider==='cloudflare'&&row.actionKind!=='attention'&&
+      row.enabled&&row.visible&&exactAncestorsAcknowledged(row,rows);
+  }
+  function exactAncestorsAcknowledged(row,rows=new Map(desired.rows.map(row=>[row.id,row]))){
     const currentAcks=new Set(acknowledgements.filter(ack=>ack.state==='acknowledged').map(ack=>ack.itemId));
-    let row=rows.get(itemId);
-    if(row?.role!=='save'||row.target?.provider!=='cloudflare'||row.actionKind==='attention'||!row.enabled||!row.visible)return false;
     while(row){
       if(!installed.has(row.id)||!currentAcks.has(row.id))return false;
       if(row.parentId===null)return true;
@@ -277,7 +280,8 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,
     // The owner's beforeClick validates CURRENT; the Basic API checks its own OAuth.
     const independent=!pending&&lastOutcome?.generation===desired?.generation&&
       lastOutcome?.code==='NATIVE_APPLY_INCOMPLETE'&&lastOutcome.persistence==='saved'&&
-      row?.role==='provider-action'&&!row.target&&isIndependentProvider(row.providerAction)&&installed.has(row.id);
+      row?.role==='provider-action'&&!row.target&&isIndependentProvider(row.providerAction)&&
+      (row.basicTarget?exactAncestorsAcknowledged(row):installed.has(row.id));
     const scopedCloudflare=dispatchOwnsAuthorization&&cloudflareRouteAcknowledged(itemId,desired?.generation);
     const providerPlan=independent||scopedCloudflare?desired:acknowledged;
     // Passive identity join after cold-start hydration; never authorizes a route.

@@ -1,3 +1,4 @@
+import {basicDestinationKeys,basicLocationLabel,redownFolder} from '../src/basic/lib/destinations.js';
 import {screenshotConnectionKeys,screenshotProviderLabel,screenshotProviders} from '../src/screenshot/connections.mjs';
 import {screenshotCommands,screenshotDefaultName,screenshotPreference,screenshotRulePageSize,screenshotTargetKey,websiteCondition} from '../src/screenshot/rules.mjs';
 import {chromeCommandBindings,openChromeShortcuts,screenshotShortcutSetupKey} from '../src/chrome/command-bindings.mjs';
@@ -67,7 +68,7 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
  function stop(){mounted?.stop();mounted=undefined;}
  const describeTarget=target=>{
   if(target?.provider&&target.provider!=='cloudflare')
-   return screenshotProviderLabel(target.provider)+' · '+target.accountId;
+   return screenshotProviderLabel(target.provider)+' · '+(target.location?basicLocationLabel(target.location):'Account default');
   const accounts=connectedAccounts(),account=accounts.find(item=>item.id===target?.accountId);
   return 'Cloudflare R2 · '+destinationPath(target)+(account&&accounts.length>1?' · '+accountLabel(account,accounts):'');
  };
@@ -164,10 +165,14 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
    for(const {target} of entries){
     const key=screenshotTargetKey(target);
     choices.set(key,target);
-    options.push(new Option(label+' · Connected',key));
+    options.push(new Option(target.location?label+' · '+basicLocationLabel(target.location):label+' · Connected',key));
    }
    if(retained?.provider===id&&!choices.has(screenshotTargetKey(retained))){
-    options.push(Object.assign(new Option(describeTarget(retained)+' · Unavailable',screenshotTargetKey(retained)),{disabled:true}));
+    const key=screenshotTargetKey(retained);
+    const available=!retained.location&&entries.some(({target})=>target.accountId===retained.accountId&&
+     (!retained.rootId||target.rootId===retained.rootId));
+    if(available)choices.set(key,retained);
+    options.push(Object.assign(new Option(describeTarget(retained)+(available?'':' · Unavailable'),key),{disabled:!available}));
    }
   }
   select.replaceChildren(...options);
@@ -409,10 +414,14 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
    selection.disabled=!config||savingDefault;
    const paused=config?.defaultHandled&&!Object.hasOwn(config,'defaultTarget');
    const first=connected.find(entry=>entry.connected!==false);
+   const automatic=first?.target.location?connected.find(entry=>entry.target.provider===first.target.provider&&
+    entry.target.accountId===first.target.accountId&&entry.target.location===redownFolder):first;
+   const automaticName=automatic&&screenshotProviderLabel(automatic.target.provider)+
+    (automatic.effectiveDestination?' · '+basicLocationLabel(automatic.effectiveDestination.location):'');
    automaticStatus.hidden=Boolean(chosen)||editingCloudflare;
    restoreAutomatic.hidden=!paused||editingCloudflare;
    automaticStatus.textContent=paused?'Automatic is paused by your previous default configuration.':
-    first?'Automatic uses '+screenshotProviderLabel(first.target.provider)+'.':'Connect a provider in Remotes to capture screenshots.';
+    automaticName?'Automatic uses '+automaticName+'.':'Connect a provider in Remotes to capture screenshots.';
    folders.field.hidden=selection.value!=='cloudflare';
    selection.onchange=()=>{
     editingCloudflare=selection.value==='cloudflare';
@@ -520,7 +529,7 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
   const updated=(changes,area)=>{
    if(!page.isConnected||area!=='local')return;
    if(changes[screenshotShortcutSetupKey])shortcuts.setOffer(changes[screenshotShortcutSetupKey].newValue);
-   if(screenshotConnectionKeys.some(key=>changes[key]))void refreshConnections();
+   if([...screenshotConnectionKeys,...basicDestinationKeys].some(key=>changes[key]))void refreshConnections();
    if(changes[screenshotPreference])void screenshotRequest('read').then(next=>{if(!config||next.revision>config.revision)render(next);}).catch(()=>{});
   };
   chrome.storage?.onChanged?.addListener(updated);

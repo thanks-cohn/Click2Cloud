@@ -22,9 +22,9 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
     menus.set(spec.generation,spec);
     while(menus.size>maxSnapshots){menus.delete(menus.keys().next().value);evictedGenerations++;}
   }
-  async function compile({mode,inventory,defaultTarget,flatProviders=[],generation,product,configs}={}) {
+  async function compile({mode,inventory,defaultTarget,flatProviders=[],basicDestinations,generation,product,configs}={}) {
     const state=await current.read();
-    const spec=compileMenuSpec({mode,inventory,defaultTarget,flatProviders,providerSetupActions,product:product??state.product,configs:configs??state.configs,
+    const spec=compileMenuSpec({mode,inventory,defaultTarget,flatProviders,basicDestinations,providerSetupActions,product:product??state.product,configs:configs??state.configs,
       generation:generation??state.generation.desired+1,sink,operationId:operationIdentity()});
     compiledIntent.set(spec,menuIntent({configs:configs??state.configs,product:product??state.product}));return spec;
   }

@@ -1,6 +1,6 @@
 import {freeze,normalizeTarget,targetKey} from '../core/menu-identity.mjs';
 import {PROVIDERS} from '../basic/lib/common.js';
-import {basicLocations,redownFolder} from '../basic/lib/destinations.js';
+import {basicDestinationKey,basicLocations,redownFolder} from '../basic/lib/destinations.js';
 import {captureUuid,screenshotFilename} from '../cloudflare/screenshot-wire.mjs';
 export {captureUuid};
 
@@ -52,7 +52,7 @@ export function screenshotTarget(target){
  return normalized;
 }
 export const screenshotTargetKey=target=>target.provider==='cloudflare'?targetKey(target):
- JSON.stringify([target.provider,target.accountId,target.rootId??null,...(target.location?[target.location]:[])]);
+ basicDestinationKey(target);
 
 function validatedRule(value){
  if(!value||!Array.isArray(value.websites)||!Array.isArray(value.destinations)||!value.destinations.length||

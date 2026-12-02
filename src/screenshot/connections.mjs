@@ -4,7 +4,7 @@ import {cloudflareOAuthKey,cloudflareScreenshotConnections} from '../auth/cloudf
 import {redownRoot} from '../cloudflare/default.mjs';
 import {compare} from '../core/menu-identity.mjs';
 import {screenshotTarget,screenshotTargetKey} from './rules.mjs';
-import {basicDestinationKeys,basicDestinationRecord,generalCloud,redownFolder,resolveBasicDestination}
+import {basicDestinationKeys,basicDestinationRecord,basicLocations,generalCloud,redownFolder,resolveBasicDestination}
  from '../basic/lib/destinations.js';
 
 export const screenshotProviders=Object.freeze([
@@ -49,7 +49,17 @@ export function createScreenshotConnections({chrome,trustedStorage,basicConnecti
   const destination=await readCloudflareDefault(target.accountId);
   return destination?screenshotTarget({...destination,prefix:target.prefix}):null;
  }
- return {connected,bind,resolveDefault};
+ async function choices(){
+  return (await connected()).flatMap(({target,label,connected,readiness})=>{
+   if(target.provider==='cloudflare')return [{target,label,connected}];
+   const {provider,accountId,rootId}=target;
+   const identity=[accountId,...(rootId?[rootId]:[])];
+   return basicLocations.map(location=>({target:screenshotTarget({...target,location}),label,connected,
+    readiness:location===redownFolder?readiness?.state??'pending':'authorized-location',
+    effectiveDestination:connected?resolveBasicDestination(provider,identity,location,readiness):null}));
+  });
+ }
+ return {connected,bind,resolveDefault,choices};
 }
 
 // Both selectors survive configuration. Only an actual same-account root

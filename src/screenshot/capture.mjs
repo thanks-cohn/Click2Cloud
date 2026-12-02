@@ -10,7 +10,7 @@ const now=()=>new Date().toISOString();
 const maxActiveScreenshots=2;
 const maxTraceEvents=256;
 export function screenshotAggregate(outputs){
- outputs=outputs.filter(item=>item.state!=='coalesced');
+ outputs=outputs.filter(item=>!item.coalescedInto);
  if(!outputs.length)return 'failed';
  const confirmed=outputs.filter(item=>item.state==='confirmed').length;
  if(confirmed)return confirmed===outputs.length?'confirmed':'partial';
@@ -195,7 +195,8 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
     const bindings=uploader.bind(plan,destinations);
     const bound=bindBasicScreenshotPlan(plan,bindings);
     job.plan=bound.plan;
-    job.outputs=job.plan.outputs.map(({outputId})=>({outputId,state:'pending',comparison:'not_checked'}));
+    job.outputs=job.plan.outputs.map(({outputId,effectiveDestination})=>({outputId,state:'pending',comparison:'not_checked',
+     ...(effectiveDestination?{effectiveDestination,safeRetry:true}:{})}));
     if(bindings.every(binding=>!binding))throw Object.assign(screenshotError('SCREENSHOT_DESTINATION_UNAVAILABLE'),{stage:'authorization'});
     const captureStarted=performance.now();
     const image=await source.capture();

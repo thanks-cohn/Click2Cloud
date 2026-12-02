@@ -59,6 +59,10 @@ export function basicDestinationFixture() {
   const provider=host.includes('dropbox')?'dropbox':host.includes('googleapis')?'google':'onedrive';
   const row=rows[provider];
   const data=typeof options.body==='string'?JSON.parse(options.body):{};
+  if(path.endsWith('/about'))return json({user:{permissionId:identities.google[0]}});
+  if(path==='/v1.0/me')return json({id:identities.onedrive[0]});
+  if(path.endsWith('/get_current_account'))return json({account_id:identities.dropbox[0],root_info:{home_namespace_id:root}});
+  if(path.endsWith('/list_folder'))return json({entries:[],has_more:false});
   if(path.endsWith('/files/generateIds'))return json({ids:['google-reserved-'+(++row.idCount)]});
   if(path==='/drive/v3/files'&&method==='POST'){
    assert.deepEqual(data.parents,['root']);

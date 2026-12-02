@@ -13,6 +13,7 @@ import {AUTH_SCOPES} from '../src/basic/lib/auth.js';
 import {CLOUDFLARE_SCOPES} from '../src/auth/cloudflare-oauth.mjs';
 import {dropboxHash} from '../src/basic/providers/index.js';
 import {openInstalledShelf} from './installed-shelf-fixture.mjs';
+import {basicDestinationFixture} from '../tests/fixtures/basic-destinations.mjs';
 
 const profile=await mkdtemp(join(tmpdir(),'redown-basic-screenshot-'));
 const key=join(profile,'key.pem'),cert=join(profile,'cert.pem');
@@ -101,6 +102,17 @@ const server=createServer({key:await readFile(key),cert:await readFile(cert)},as
    const bytes=fixture.r2.objects.get(id);
    if(!bytes)return r2(null,404);
    return res.writeHead(200,{'content-type':pngMime,'content-length':bytes.length,etag:'"'+digest(bytes)+'"'}).end(bytes);
+  }
+  if(fixture.destinations){
+   const options={method,headers:req.headers,body:req.headers['content-type']?.startsWith('application/json')?body.toString():body};
+   try{
+    const response=await fixture.destinations.fetch(url,options);
+    res.writeHead(response.status,Object.fromEntries(response.headers)).end(Buffer.from(await response.arrayBuffer()));
+   }catch(error){
+    if(error.message.startsWith('fixture lost '))res.destroy();
+    else throw error;
+   }
+   return;
   }
   const row=fixture.providers[provider];
   if(url.searchParams.get('alt')==='media'||path.endsWith('/content')||path.endsWith('/files/download')){
@@ -210,7 +222,7 @@ const press=async(page,keys)=>{
  execFileSync('python3',['tests/fixtures/screenshot-x11.py','focus']);
  execFileSync('python3',['tests/fixtures/screenshot-x11.py','key',...keys]);
 };
-async function nativeBasicSave(context,provider,suffix,{outcome,configuredCloudflare=false}={}){
+async function nativeBasicSave(context,provider,suffix,{outcome,configuredCloudflare=false,location}={}){
  const page=await context.newPage(),filename='ordinary-'+provider+'-'+suffix+'.png';
  await page.goto('https://'+site+'/'+filename.slice(0,-4));await page.bringToFront();
  const input=(...args)=>execFileSync('python3',['tests/fixtures/screenshot-x11.py',...args]);
@@ -243,10 +255,14 @@ async function nativeBasicSave(context,provider,suffix,{outcome,configuredCloudf
   const menu=await context.serviceWorkers().at(-1).evaluate(()=>{
    const {desired,acknowledgedGeneration}=click2cloud.registrar.inspect();
    if(desired?.generation!==acknowledgedGeneration)return null;
-   const first=desired.rows.find(row=>row.providerAction==='google-drive');
-   return desired.rows.filter(row=>row.parentId===first.parentId).map(row=>row.label);
+   return desired.rows.filter(row=>row.parentId===null).map(row=>row.label);
   });
-  if(configuredCloudflare){
+  if(location){
+   const selected=await locate(remotes[provider].replace(/ /g,'').toLowerCase(),redown.left+120);
+   input('move',...selected.center);
+   const option=await locate(location.replace(/ /g,'').toLowerCase(),selected.left);
+   input('click',...option.center);
+  }else if(configuredCloudflare){
    assert.deepEqual(menu.filter(label=>Object.values(remotes).includes(label)),['Google Drive','Dropbox','OneDrive']);
    const selected=await locate(remotes[provider].replace(/ /g,'').toLowerCase(),redown.left+120);
    input('click',...selected.center);
@@ -333,6 +349,133 @@ const rules=app=>app.evaluate(async()=>{
  if(result.state!=='completed')throw Error(result.code);
  return result.data;
 });
+const basicCall=(app,op,input)=>app.evaluate(async({op,input})=>{
+ const result=await chrome.runtime.sendMessage({channel:'redown-basic-v1',api:1,op,input});
+ if(!result.ok)throw Error(result.error.code);
+ return result.value;
+},{op,input});
+const screenshotCall=(app,method,params)=>app.evaluate(async({method,params})=>{
+ const result=await chrome.runtime.sendMessage({channel:'screenshot',method,params});
+ if(result.state!=='completed')throw Error(result.code);
+ return result.data;
+},{method,params});
+async function installedDestinations(){
+ evidence.destinations=[];
+ for(const provider of targets.filter(id=>!process.env.C2C_SCREENSHOT_PROVIDER||id===process.env.C2C_SCREENSHOT_PROVIDER)){
+  const destinations=basicDestinationFixture(),row=destinations.rows[provider];
+  const gate=Promise.withResolvers();
+  Object.assign(destinations.controls,{holdFolder:provider,folderGate:gate.promise,loseFolderAck:provider});
+  fixture={provider,cloudflare:0,providers:fixtureRows(),destinations};
+  let context=await launch('destinations-'+provider);
+  try{
+   let sw=await worker(context),app=await context.newPage();
+   evidence.installed=await installed(sw);
+   await app.goto(appUrl);
+   await basicLogin(app,provider);
+   await wait(()=>row.createCount===1,'held folder create');
+   await open(app,'Screenshots');
+   const choice=app.locator('[data-default-target]');
+   await choice.locator('option').filter({hasText:remotes[provider]+' · General Cloud'}).waitFor({state:'attached'});
+   const observed=await basicCall(app,'providers.getDestinations',{provider});
+   assert.equal(observed.find(item=>item.location==='redown-folder').effectiveDestination.location,'general-cloud');
+   assert.equal(row.folders.length,0);
+   const outputFor=(location,suffix,expected)=>nativeBasicSave(context,provider,suffix,{location,async outcome({filename}){
+    const file=await wait(()=>row.files.find(item=>item.name===filename),'native destination '+location);
+    assert.equal(digest(file.body),digest(ordinaryImage));
+    const record=await wait(async()=>{
+     const last=await sw.evaluate(async()=> (await chrome.storage.local.get('lastSave')).lastSave);
+     if(!last?.operationId)return null;
+     const attempt=await basicCall(app,'saves.getAttempt',{id:last.operationId});
+     return attempt?.filename===filename&&attempt.state==='SAVED'?attempt:null;
+    },'native verified attempt');
+    assert.equal(record.destination.location,expected);
+    assert.equal(record.requestedDestination.location,location==='General Cloud'?'general-cloud':'redown-folder');
+    return {location:record.destination.location,folderId:record.destination.folderId??null,request:record.requestedDestination.location,
+     bytes:file.body.length,sha256:digest(file.body),fallbackReason:record.destination.fallbackReason??null};
+   }});
+   await wait(()=>sw.evaluate(provider=>{const {desired,acknowledgedGeneration}=click2cloud.registrar.inspect();
+    return desired?.generation===acknowledgedGeneration&&desired.rows.filter(row=>row.basicTarget?.provider===provider).length===2;
+   },provider),'Basic account-bound native menu ACK');
+   const generalNative=await outputFor('General Cloud','general-held','general-cloud');
+   const fallbackNative=await outputFor('ReDown Folder','folder-held','general-cloud');
+   assert.equal(row.folders.length,0);
+
+   let page=await context.newPage();
+   await page.goto('https://'+site+'/destinations');
+   let recent=new Set();
+   const capture=async([command,,keys])=>{
+    await press(page,keys);
+    const seen=await wait(async()=> (await reviews(sw)).find(job=>job.finishedAt&&job.plan.commandId===command&&
+     !recent.has(job.plan.operationId)),'destination screenshot '+command);
+    recent.add(seen.plan.operationId);
+    return seen;
+   };
+   const automatic=await capture(shortcuts[0]);
+   assert.equal(automatic.state,'confirmed');
+   assert.equal(automatic.plan.outputs[0].target.location,'redown-folder');
+   assert.equal(automatic.outputs[0].destination.location,'general-cloud');
+   assert.equal(digest(row.files.find(file=>file.id===automatic.outputs[0].objectId).body),automatic.captured.sha256);
+
+   const choices=await screenshotCall(app,'destinations');
+   const pair=choices.filter(entry=>entry.target.provider===provider).map(entry=>entry.target);
+   assert.equal(pair.length,2);
+   const editor=app.locator('form').filter({has:app.locator('[data-rule-provider]')}).first();
+   const picker=editor.locator('[data-rule-provider]');
+   await picker.selectOption({label:remotes[provider]+' · General Cloud'});
+   await editor.locator('[data-destination-to-edit]').selectOption('-1');
+   await picker.selectOption({label:remotes[provider]+' · ReDown Folder'});
+   await editor.getByRole('button',{name:'Save',exact:true}).click();
+   const configured=await wait(async()=>{const config=await rules(app);return config.rules.find(rule=>rule.destinations.length===2);},'GUI dual selector readback');
+   assert.deepEqual(configured.destinations,pair);
+   // Let this rule match the second command and retain explicit Automatic on the first.
+   await screenshotCall(app,'save',{...configured,expectedRevision:configured.revision,shortcut:shortcuts[1][0]});
+   await screenshotCall(app,'dedup',{enabled:false});
+   destinations.controls.loseWriteAck=provider;
+   const expectedCount=row.files.length+1;
+   const uncertain=await capture(shortcuts[1]);
+   assert.equal(uncertain.state,'unknown');
+   assert.equal(uncertain.plan.outputs.length,1);
+   assert.equal(row.files.length,expectedCount);
+   gate.resolve();
+   await wait(()=>row.folders.length===1,'provider created one folder with lost response');
+   await context.close();
+   context=await launch('destinations-'+provider);
+   sw=await worker(context);
+   app=await context.newPage();
+   await app.goto(appUrl);
+   page=context.pages()[0];
+   await page.goto('https://'+site+'/destinations');
+   const reconciled=await screenshotCall(app,'reconcile',{operationId:uncertain.plan.operationId});
+   assert.equal(reconciled.state,'confirmed');
+   assert.equal(reconciled.outputs[0].destination.location,'general-cloud');
+   assert.equal(reconciled.plan.outputs[0].requestedTargets.length,2);
+   assert.equal(row.files.length,expectedCount);
+   assert.equal(digest(row.files.find(file=>file.id===reconciled.outputs[0].objectId).body),reconciled.captured.sha256);
+   const prepared=await basicCall(app,'providers.prepareDestination',{provider});
+   assert.equal(prepared.find(entry=>entry.location==='redown-folder').readiness,'ready');
+   assert.equal(row.createCount,1);
+   assert.deepEqual((await rules(app)).rules.find(rule=>rule.ruleId===configured.ruleId).destinations,pair);
+   const readyNative=await outputFor('ReDown Folder','verified-folder','redown-folder');
+   const readyAutomatic=await capture(shortcuts[0]);
+   const both=await capture(shortcuts[1]);
+   assert.equal(both.state,'confirmed');
+   assert.equal(both.plan.outputs.length,2);
+   assert.deepEqual(both.outputs.map(output=>output.destination.location),['general-cloud','redown-folder']);
+   for(const output of both.outputs){
+    const file=row.files.find(item=>item.id===output.objectId);
+    assert.equal(digest(file.body),both.captured.sha256);
+    if(output.destination.location==='redown-folder')assert.equal(file.parent,row.folders[0].id);
+   }
+   assert.equal(readyAutomatic.outputs[0].destination.folderId,row.folders[0].id);
+   assert.equal(fixture.cloudflare,0);
+   evidence.destinations.push({provider,generalNative,fallbackNative,readyNative,folders:row.folders.length,folderCreates:row.createCount,
+    automaticPending:{location:automatic.outputs[0].destination.location,sha256:automatic.captured.sha256},
+    automaticReady:{location:readyAutomatic.outputs[0].destination.location,sha256:readyAutomatic.captured.sha256},
+    converged:{files:1,requested:reconciled.plan.outputs[0].requestedTargets.length,sha256:reconciled.captured.sha256},
+    separate:{files:both.outputs.length,sha256:both.captured.sha256},cloudflareRequests:fixture.cloudflare});
+  }finally{gate.resolve();await context.close();}
+ }
+}
 async function googleNativeRegression() {
  evidence.googleNativeRegression=[];
  for(const [version,packagePath] of [['0.3.32.9',googleRegressionBase],[candidateVersion,extension]]){
@@ -550,8 +693,14 @@ try{
     boundary:'Cloudflare Workers HTTP request',verifiedNativeHistory:true,screenshots};
   }finally{releaseSetup();await context.close();}
  }
+ if(process.env.C2C_BASIC_DESTINATIONS==='1'){
+  await installedDestinations();
+  const output=process.env.C2C_SCREENSHOT_EVIDENCE;
+  if(output)await writeFile(output,JSON.stringify(evidence,null,2)+'\n');
+  console.log(JSON.stringify(evidence));
+ }
  if(googleRegressionBase)await googleNativeRegression();
- for(const provider of (heldSetupOnly||googleRegressionBase||process.env.C2C_SCREENSHOT_SKIP_BASIC==='1'?[]:
+ for(const provider of (heldSetupOnly||googleRegressionBase||process.env.C2C_BASIC_DESTINATIONS==='1'||process.env.C2C_SCREENSHOT_SKIP_BASIC==='1'?[]:
   targets.filter(provider=>!process.env.C2C_SCREENSHOT_PROVIDER||provider===process.env.C2C_SCREENSHOT_PROVIDER))){
   fixture={provider,cloudflare:0,providers:fixtureRows()};
   const installedPath=upgradeBase?join(profile,'installed-'+provider):extension;
@@ -738,7 +887,7 @@ try{
 
   }finally{await context.close();}
  }
- if(!heldSetupOnly&&!googleRegressionBase&&process.env.C2C_SCREENSHOT_BASIC_ONLY!=='1'){
+ if(!heldSetupOnly&&!googleRegressionBase&&process.env.C2C_BASIC_DESTINATIONS!=='1'&&process.env.C2C_SCREENSHOT_BASIC_ONLY!=='1'){
   fixture={provider:'cloudflare',cloudflare:0,providers:fixtureRows(),r2:{objects:new Map(),writes:[]}};
   let cloud=await launch('cloudflare');
   try{

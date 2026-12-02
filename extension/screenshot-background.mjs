@@ -13,6 +13,11 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
  async function authorizeTarget(input){
   const target=screenshotTarget(input);
   if(target.provider!=='cloudflare'){
+   if(target.location){
+    const [binding]=screenshotConnections.bind({outputs:[{target}]},await screenshotConnections.connected());
+    if(!binding)throw screenshotError('SCREENSHOT_DESTINATION_UNAVAILABLE');
+    return screenshotTarget({...target,rootId:binding.target.rootId});
+   }
    const grant=await basic.authorize(target);
    return target.provider==='dropbox'&&!target.rootId?screenshotTarget({...target,rootId:grant.identity[1]}):target;
   }
@@ -120,7 +125,8 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
  }
  async function request(method,params={}){
   if(method==='read')return rules.read();
-  if(method==='destinations')return (await screenshotConnections.connected()).map(({target,label,connected})=>({target,label,connected}));
+  if(method==='destinations')return screenshotConnections.choices?await screenshotConnections.choices():
+   (await screenshotConnections.connected()).map(({target,label,connected})=>({target,label,connected}));
   if(method==='suggest-default'){
    const suggested=(await screenshotConnections.connected()).find(entry=>entry.connected!==false)?.target??null;
    return screenshotConnections.resolveDefault(suggested);
