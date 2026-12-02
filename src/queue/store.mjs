@@ -68,12 +68,15 @@ export function createHistoryStore({indexedDB = globalThis.indexedDB, locks = gl
   let opening;
   const lock = work => locks ? locks.request(database + ':archive', work) : work();
   function open() {
-    return opening ??= new Promise((resolve, reject) => {
+    if (opening) return opening;
+    let blocked = false;
+    const forget = () => { if (opening === pending) opening = undefined; };
+    const pending = new Promise((resolve, reject) => {
       const r = indexedDB.open(database, 2);
-      let blocked = false;
       r.onblocked = () => { blocked = true; reject(Error('HISTORY_STORAGE_BLOCKED')); };
-      r.onerror = () => reject(r.error);
+      r.onerror = () => { forget(); reject(r.error); };
       r.onupgradeneeded = event => {
+        if (blocked) { r.transaction.abort(); return; }
         const db = r.result;
         if(event.oldVersion===0){
           const records=db.createObjectStore('records',{keyPath:'recordId'});
@@ -98,17 +101,28 @@ export function createHistoryStore({indexedDB = globalThis.indexedDB, locks = gl
         }
       };
       r.onsuccess = () => {
-        if (blocked) r.result.close();
-        else {
-          r.result.onversionchange = () => { r.result.close(); opening = undefined; };
-          resolve(r.result);
-        }
+        const db = r.result;
+        if (blocked) { db.close(); forget(); return; }
+        db.onclose = forget;
+        db.onversionchange = () => { db.close(); forget(); };
+        resolve(db);
       };
-    }).catch(error => { opening = undefined; throw error; });
+    });
+    opening = pending;
+    void pending.catch(() => { if (!blocked) forget(); });
+    return pending;
   }
   async function run(names, mode, work) {
-    const db = await open();
-    const tx = db.transaction(names, mode);
+    const pending = open();
+    const db = await pending;
+    let tx;
+    try { tx = db.transaction(names, mode); }
+    catch (error) {
+      if (error.name !== "InvalidStateError") throw error;
+      db.close();
+      if (opening === pending) opening = undefined;
+      tx = (await open()).transaction(names, mode);
+    }
     const done = new Promise((resolve, reject) => {
       tx.oncomplete = resolve;
       tx.onabort = () => reject(tx.error ?? Error('HISTORY_TRANSACTION_ABORTED'));
@@ -169,7 +183,12 @@ export function createHistoryStore({indexedDB = globalThis.indexedDB, locks = gl
   }
   return {
     snapshot: lock,
-    async close() { if (opening) (await opening).close(); opening = undefined; },
+    async close() {
+      const pending = opening;
+      if (!pending) return;
+      (await pending).close();
+      if (opening === pending) opening = undefined;
+    },
     sourceCheckpoint: (source,cursor) => cursor===undefined?
       run(['state'],'readonly',s=>request(s.state.get('source:'+source))):
       run(['state'],'readwrite',s=>request(s.state.put(cursor,'source:'+source))),

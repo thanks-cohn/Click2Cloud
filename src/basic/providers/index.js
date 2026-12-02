@@ -94,6 +94,44 @@ function onedriveName(name, requested) {
     (!ext || name.endsWith(ext))
   );
 }
+const dropboxUploadStages = new Set([
+  "files/upload_session/start", "files/upload_session/append_v2", "files/upload_session/finish",
+]);
+const dropboxConflictTags = new Set([
+  "lookup_failed", "path", "not_found", "incorrect_offset", "closed", "not_closed",
+  "too_large", "concurrent_session_invalid_offset", "concurrent_session_invalid_data_size",
+  "disallowed_name", "insufficient_space", "no_write_permission", "malformed_path",
+  "conflict", "file", "folder", "file_ancestor", "too_many_write_operations",
+  "operation_suppressed", "restricted_content", "other",
+]);
+async function dropboxConflict(response, stage, uncertain) {
+  const reader = response.body?.getReader();
+  const decoder = new TextDecoder();
+  let bytes = 0, raw = "", tags = [];
+  try {
+    while (reader) {
+      const {value, done} = await reader.read();
+      if (done) {
+        let node = JSON.parse(raw + decoder.decode())?.error;
+        while (tags.length < 4 && dropboxConflictTags.has(node?.[".tag"])) {
+          const tag = node[".tag"];
+          tags.push(tag);
+          node = node[tag];
+        }
+        break;
+      }
+      bytes += value.byteLength;
+      if (bytes > 8192) break;
+      raw += decoder.decode(value, {stream:true});
+    }
+  } catch { /* Only the status and allowlisted details are evidence. */ }
+  finally { void reader?.cancel().catch(() => {}); }
+  const requestId = response.headers.get("x-dropbox-request-id");
+  const category = tags.length ? tags.join("/") : "unclassified";
+  const reference = /^[a-f0-9]{32}$/i.test(requestId ?? "") ? " · request " + requestId : "";
+  return fail("DROPBOX_UPLOAD_CONFLICT", `Dropbox ${stage} returned HTTP 409 · ${category}${reference}.`, uncertain, 409);
+}
+
 export function createAdapters({ fetch = globalThis.fetch } = {}) {
   async function request(
     url,
@@ -136,8 +174,10 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       return r;
     }
   }
-  async function json(url, options = {}, uncertain = false, readOnly = false) {
+  async function json(url, options = {}, uncertain = false, readOnly = false, dropboxStage) {
     const r = await request(url, options, uncertain, readOnly);
+    if (r.status === 409 && dropboxUploadStages.has(dropboxStage))
+      throw await dropboxConflict(r, dropboxStage, uncertain);
     if (!r.ok)
       throw fail(
         r.status === 401
@@ -410,6 +450,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
         },
         uncertain,
         readOnly,
+        path,
       );
   }
   async function dropbox({ bytes, filename, token, onConfirming, onCommitting, beforeCommit, onAcknowledged, signal, evidence }) {
@@ -444,6 +485,8 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
           signal,
         },
       );
+      if (append.status === 409)
+        throw await dropboxConflict(append, "files/upload_session/append_v2", false);
       if (!append.ok)
         throw fail(
           "DROPBOX_APPEND_FAILED",

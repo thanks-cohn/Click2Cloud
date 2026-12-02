@@ -18,21 +18,21 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
   const signal=(stage,outcome,code,operationId,revision=0,context={})=>{
     try {const event={stage,outcome,code,operationId,revision,parentOperation:context.parentOperation??0,requires:context.requires??[]};if(typeof sink==='function')return sink(event);else return sink?.emit?.(event);}catch{/* Observations never participate in a state transaction. */}
   };
-  const open=()=>{if(opening)return opening;const pending=new Promise((resolve,reject)=>{
+  const open=()=>{if(opening)return opening;let abandoned=false;const forget=()=>{if(opening===pending)opening=null;};const pending=new Promise((resolve,reject)=>{
     if(!indexedDB){reject(error('STORAGE_UNAVAILABLE'));return;}
-    let abandoned=false,r;try{r=indexedDB.open(dbName,1);}catch{reject(error('STORAGE_UNAVAILABLE'));return;}
+    let r;try{r=indexedDB.open(dbName,1);}catch{reject(error('STORAGE_UNAVAILABLE'));return;}
     r.onupgradeneeded=()=>{
       if(abandoned){r.transaction.abort();return;}
       for(const name of ['state','journal','checkpoints'])r.result.createObjectStore(name,{keyPath:name==='journal'?'sequence':'id'});
     };
-    r.onsuccess=()=>{if(abandoned){r.result.close();return;}r.result.onversionchange=()=>{r.result.close();opening=null;};resolve(r.result);};
-    r.onerror=()=>{opening=null;reject(error('STORAGE_UNAVAILABLE'));};
-    r.onblocked=()=>{abandoned=true;opening=null;reject(error('STORAGE_UNAVAILABLE'));};
-  });opening=pending;pending.catch(()=>{if(opening===pending)opening=null;});return pending;};
+    r.onsuccess=()=>{const db=r.result;if(abandoned){db.close();forget();return;}db.onclose=forget;db.onversionchange=()=>{db.close();forget();};resolve(db);};
+    r.onerror=()=>{forget();reject(error('STORAGE_UNAVAILABLE'));};
+    r.onblocked=()=>{abandoned=true;reject(error('STORAGE_UNAVAILABLE'));};
+  });opening=pending;pending.catch(()=>{if(!abandoned)forget();});return pending;};
   async function transact(mode,fn,{recoverMissing=false}={}) {
     const establishment=await readEstablishment();
     if(!opening&&!recoverMissing&&(establishment.established||establishment.nativeGeneration>0)&&typeof indexedDB?.databases==='function'&&!(await indexedDB.databases()).some(d=>d.name===dbName))throw Object.assign(error('CONFIGURATION_RECORD_MISSING'),{origin:'CURRENT_STORE',subreason:'ESTABLISHED_BOUNDARY_MISSING'});
-    const db=await open();let tx;try{tx=db.transaction(['state','journal','checkpoints'],mode,mode==='readwrite'?{durability:'strict'}:undefined);}catch(e){if(e.name==='InvalidStateError')opening=null;throw e;}const finished=done(tx);
+    const pending=open(),db=await pending;let tx;try{tx=db.transaction(['state','journal','checkpoints'],mode,mode==='readwrite'?{durability:'strict'}:undefined);}catch(e){if(e.name==='InvalidStateError'){db.close();if(opening===pending)opening=null;}throw e;}const finished=done(tx);
     // Mark rejected completion handled immediately; the originating request still propagates.
     finished.catch(()=>{});
     try {
@@ -611,6 +611,6 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
     attachRecoveryRoot:handle=>transact('readwrite',async s=>{const old=(await request(s.state.get('backupRoot')))?.value;if(old)throw error('PREVIOUS_BACKUP_REQUIRES_REVIEW');s.state.put({id:'backupRoot',value:handle});return true;}),
     setBackupRoot:handle=>commitBoundary(async s=>{const saved=await loadState(s);boundary(s,saved);s.state.put({id:'backupRoot',value:handle});return true;}),
     setDesiredGeneration:(g,o)=>generationChange(g,o),acknowledgeGeneration:g=>generationChange(g,{acknowledge:true}),journal,exportEncrypted,restoreEncrypted,
-    async close(){if(opening){const db=await opening;db.close();opening=null;}}
+    async close(){const pending=opening;if(pending){(await pending).close();if(opening===pending)opening=null;}}
   });
 }

@@ -501,3 +501,45 @@ test("provider logout fences the old grant, removes credentials and survives res
     assert.equal(f.store["redownRemoteBasicV1:auth:" + id].screenshotConnectedAt,record.screenshotConnectedAt);
   }
 });
+
+test('explicit Basic retry closes only the exact PKCE popup and a burst opens one replacement', async () => {
+  const f = setup({holdPopup: true});
+  const first = f.auth.connect('dropbox');
+  const retired = assert.rejects(first, {code:'AUTH_CONNECTING'});
+  await f.waitForPopup;
+  const closed = [];
+  f.chrome.windows = {
+    getAll: async () => [
+      {id:1,type:'normal',tabs:[{url:f.popups[0].url}]},
+      {id:2,type:'popup',tabs:[{url:f.popups[0].url+'#unrelated'}]},
+      {id:3,type:'popup',tabs:[{url:f.popups[0].url}]},
+    ],
+    remove: async id => { closed.push(id); f.releasePopup(); },
+  };
+  const results = await Promise.all(Array.from({length:4},()=>f.auth.reconnect('dropbox',undefined,{restart:true})));
+  await retired;
+  assert(results.every(result=>result.ready));
+  assert.deepEqual(closed,[3]);
+  assert.equal(f.popups.length,2);
+  assert.equal(f.calls.filter(call=>call.url?.includes('/oauth2/token')).length,1);
+  assert.deepEqual(f.session,{});
+});
+
+for(const id of ['dropbox','onedrive','google']){
+  test(id+' logout retires pending authorization and prevents callback resurrection', async () => {
+    const f=setup({id,initial:true,holdPopup:id!=='google',hangGoogle:id==='google'});
+    const login=f.auth.reconnect(id,undefined,{restart:true});
+    const rejected=assert.rejects(login,{code:'AUTH_SIGNED_OUT'});
+    if(id==='google')while(!f.native.length)await new Promise(resolve=>setImmediate(resolve));
+    else await f.waitForPopup;
+    const result=await f.auth.logout(id);
+    assert.equal(result.ready,false);
+    await rejected;
+    f.releasePopup();f.releaseToken();
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal((await f.restart().refresh(id)).reason,'AUTH_SIGNED_OUT');
+    assert.equal(f.store['redownRemoteBasicV1:auth:'+id].refreshToken,undefined);
+    assert.equal(f.statusEvents.some(event=>event.ready),false);
+    assert.equal((await f.auth.connect(id,undefined,{restart:true})).ready,true);
+  });
+}

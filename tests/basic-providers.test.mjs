@@ -632,3 +632,30 @@ if (process.env.C2C_BASIC_DIAGNOSTICS_BENCHMARK === "1") {
     t.diagnostic(JSON.stringify(records));
   });
 }
+
+test('Dropbox HTTP 409 keeps exact upload stage and allowlisted tags, with no blind replay or private response text', async () => {
+  const requestId='0123456789abcdef0123456789abcdef';
+  for (const stage of ['start','append_v2','finish']) {
+    const bytes = stage==='append_v2'?new Uint8Array(4*1024*1024+1):value.bytes;
+    const f=fixture('dropbox',{bytes,afterSend:url=>url.endsWith('/'+stage)?
+      json({error_summary:'private-filename.png',
+        error:{'.tag':'lookup_failed',lookup_failed:{'.tag':'incorrect_offset',incorrect_offset:{correct_offset:713,secret:'private-token'}}}},
+        409,{'x-dropbox-request-id':requestId}):null});
+    await assert.rejects(f.adapters.dropbox.upload({...value,bytes}),error=>{
+      assert.equal(error.code,'DROPBOX_UPLOAD_CONFLICT');
+      assert.equal(error.httpStatus,409);
+      assert.equal(error.uncertain,stage==='finish');
+      assert.match(error.message,new RegExp('files/upload_session/'+stage));
+      assert.match(error.message,/lookup_failed\/incorrect_offset/);
+      assert.match(error.message,new RegExp(requestId));
+      assert.doesNotMatch(error.message,/private|713/);
+      return true;
+    });
+    assert.equal(f.calls.filter(call=>call.url.endsWith('/'+stage)).length,1);
+    assert(f.calls.every(call=>call.referrerPolicy==='no-referrer'));
+  }
+  const opaque=fixture('dropbox',{afterSend:()=>json({error:{'.tag':'sentinel-secret'},summary:'x'.repeat(10000)},
+    409,{'x-dropbox-request-id':'private-path'})});
+  await assert.rejects(opaque.adapters.dropbox.upload(value),error=>error.message.includes('unclassified')&&
+    !error.message.includes('private')&&!error.message.includes('sentinel'));
+});

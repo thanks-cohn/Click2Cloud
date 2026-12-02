@@ -631,8 +631,13 @@ const recovery={verifyProfileCopy:async()=>{const h=await current.readBackupRoot
 },status:async()=>{try{await external();return {state:'AVAILABLE',evidence:'user-authorized-directory',windowsKnownFolder:'BLOCKED_NATIVE_COMPANION_REQUIRED'};}catch{return {state:'BLOCKED',code:'EXTERNAL_RECOVERY_UNAVAILABLE',windowsKnownFolder:'BLOCKED_NATIVE_COMPANION_REQUIRED'};}},...Object.fromEntries(['readNamespace','writeNamespace','readVerified','writeVerified','exportVerified','preserveEvidence'].map(m=>[m,async(...args)=>(await external())[m](...args)]))};
 const cloudJobs=createWholeCloudJobs({recovery,fileApi,isAuthorized:async i=>{const stopped=(await chrome.storage.local.get('outlineStoppedAccounts')).outlineStoppedAccounts??[];if(stopped.includes(i.accountId))return false;const s=await oauth.status();return i.provider==='cloudflare'&&i.connectionId==='cloudflare:'+i.accountId&&s.state==='CONNECTED'&&s.accounts.some(a=>a.id===i.accountId);}});
 const wholeCloud={...cloudJobs,enable:async(i,options)=>{const result=await cloudJobs.enable(i,options);const stopped=(await chrome.storage.local.get('outlineStoppedAccounts')).outlineStoppedAccounts??[];await chrome.storage.local.set({outlineStoppedAccounts:stopped.filter(a=>a!==i.accountId)});return result;}};
-const oauthForApi={...oauth,connect:setupConsent=>oauth.connect(undefined,{setupConsent}),disconnect:async()=>{
-  const status=await oauth.status();revoking=true;snapshots.clear();
+const oauthForApi={...oauth,connect:setupConsent=>{
+  if(revoking)throw Object.assign(Error('SIGN_OUT_IN_PROGRESS'),{code:'SIGN_OUT_IN_PROGRESS'});
+  return oauth.connect(undefined,{setupConsent});
+},disconnect:async()=>{
+  if(revoking)throw Object.assign(Error('SIGN_OUT_IN_PROGRESS'),{code:'SIGN_OUT_IN_PROGRESS'});
+  revoking=true;snapshots.clear();
+  const status=await oauth.cancel().catch(()=>({accounts:[]}));
   pythonLab.revoke('AUTHORIZATION_REVOKED');
   await localDownloads.revoke().catch(()=>{});
   try{

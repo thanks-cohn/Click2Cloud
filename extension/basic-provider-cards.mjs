@@ -79,15 +79,14 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     card.isReady = status.ready === true && status.connected === true;
     const authenticated = card.isReady && status.authorized !== false;
     const reconnect = status.phase === 'reconnect-needed';
-    const disconnected = !status.connected && [undefined,'disconnected'].includes(status.phase);
     card.connect.textContent = authenticated ? 'Connected' : reconnect ? 'Reconnect' :
-      disconnected ? 'Connect' : status.phase === 'connecting' ? 'Connecting…' : 'Check connection';
+      status.phase === 'connecting' ? 'Connecting…' : status.connected ? 'Reconnect' : 'Connect';
     card.logout.hidden = !status.connected;
     card.connect.toggleAttribute('data-authenticated',authenticated);
     card.connect.title = authenticated ? 'Reconnect ' + card.label : '';
     if(authenticated)card.connect.setAttribute('aria-description',card.connect.title);
     else card.connect.removeAttribute('aria-description');
-    card.operation = authenticated || reconnect ? 'auth.reconnect' : disconnected ? 'auth.connect' : 'auth.refresh';
+    card.operation = status.connected ? 'auth.reconnect' : 'auth.connect';
     card.availability.textContent = status.ready || !status.connected && ['AUTH_REQUIRED','AUTH_SIGNED_OUT','DISCONNECTED',undefined].includes(status.reason)
       ? '' : [status.message, status.nextAction].filter(Boolean).join(' ');
     paintActivity(card);
@@ -117,16 +116,20 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     const card = {
       label, connect: get('connect'), refresh: get('refresh'), logout: get('logout'), feedback: get('feedback'),
       availability: get('availability'), continueSave: get('continue'), activity: get('activity'),
-      operation: 'auth.connect', revision: 0, attemptRevision: 0, active: 0,
+      operation: 'auth.connect', revision: 0, request: 0, attemptRevision: 0, active: 0,
     };
     cards.set(id, card);
     async function action(button, op, changesStatus = true) {
       if (button.getAttribute('aria-disabled') === 'true') return;
       if (changesStatus) card.revision++;
       const revision = card.revision;
-      const buttons = changesStatus ? [card.connect, card.refresh, card.logout] : [button];
+      const request = changesStatus ? ++card.request : 0;
+      const current = () => !changesStatus || card.request === request;
+      const buttons = button === card.connect ? [] : [button];
+      const signingIn = op === 'auth.connect' || op === 'auth.reconnect';
+      if (signingIn) card.connect.textContent = 'Connecting…';
       for (const control of buttons) control.setAttribute('aria-disabled', 'true');
-      if(changesStatus)card.refresh.setAttribute('aria-busy','true');
+      if(button === card.refresh)card.refresh.setAttribute('aria-busy','true');
       const feedback = get(changesStatus ? 'feedback' : 'navigation');
       delete feedback.dataset.code;
       card.problem=false;
@@ -137,19 +140,22 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       try {
         const result = await call(op, id);
         if (changesStatus && revision === card.revision) paint(card, result);
-        completed = changesStatus ? result.ready === true && result.connected === true && card.isReady : result.opened === true;
+        completed = current() && (changesStatus ? result.ready === true && result.connected === true && card.isReady : result.opened === true);
       } catch (error) {
-        card.problem=true;
-        feedback.textContent = error.message;
-        feedback.dataset.code = error.code;
+        if (current()) {
+          card.problem=true;
+          feedback.textContent = error.message;
+          feedback.dataset.code = error.code;
+          if (signingIn) card.connect.textContent = card.isReady ? 'Reconnect' : 'Connect';
+        }
       } finally {
         for (const control of buttons) control.removeAttribute('aria-disabled');
-        if(changesStatus)card.refresh.removeAttribute('aria-busy');
+        if(button === card.refresh)card.refresh.removeAttribute('aria-busy');
         card.active--;
         paintActivity(card);
       }
       if (completed) success(card);
-      if (op === 'auth.logout' && card.logout.hidden && document.activeElement === button) card.connect.focus();
+      if (current() && op === 'auth.logout' && card.logout.hidden && document.activeElement === button) card.connect.focus();
     }
     card.connect.onclick = () => action(card.connect, card.operation);
     card.refresh.onclick = () => action(card.refresh, 'auth.refresh');

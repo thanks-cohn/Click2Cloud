@@ -82,3 +82,45 @@ test('the browser navigation callback and launch result share the verified OAuth
  assert.equal((await login).state,'CONNECTED');
  assert.equal(tokenCount,1);
 });
+
+test('Cloudflare closes a proven popup, coalesces four Connect clicks, and ignores the retired callback', async () => {
+ const f=fixture(async url=>url.endsWith('/oauth2/token')?token():Response.json({success:true,result:[{id:'a'}]}));
+ const opening=Promise.withResolvers(),firstResponse=Promise.withResolvers();
+ let count=0,oldURL;
+ const redirect=url=>f.chrome.identity.getRedirectURL()+'?code=once&state='+new URL(url).searchParams.get('state');
+ f.chrome.identity.launchWebAuthFlow=({url})=>{
+  if(++count===1){oldURL=url;opening.resolve();return firstResponse.promise;}
+  return Promise.resolve(redirect(url));
+ };
+ f.chrome.windows={getAll:async()=>[{id:5,type:'popup',tabs:[{url:oldURL}]}],
+  remove:async id=>{assert.equal(id,5);firstResponse.resolve(redirect(oldURL));}};
+ const first=f.auth.connect(),retired=assert.rejects(first,{code:'OAUTH_CANCELLED'});
+ await opening.promise;
+ const results=await Promise.all(Array.from({length:4},()=>f.auth.connect()));
+ await retired;
+ assert(results.every(result=>result.state==='CONNECTED'));
+ assert.equal(count,2);
+ assert.equal(f.calls.filter(call=>call.u.endsWith('/oauth2/token')).length,1);
+});
+
+test('Cloudflare failed replacement keeps verified credentials and logout fences a held exchange',async()=>{
+ const started=Promise.withResolvers(),release=Promise.withResolvers();
+ let hold=false;
+ const f=fixture(async url=>{
+  if(url.endsWith('/oauth2/token')){if(hold){started.resolve();await release.promise;}return token();}
+  return Response.json({success:false,errors:[]},{status:503});
+ });
+ f.seed();
+ const prior=structuredClone(f.local.click2cloudOAuth);
+ await assert.rejects(f.auth.connect(),{code:'TRANSIENT_API_FAILURE'});
+ assert.deepEqual(f.local.click2cloudOAuth,prior);
+ hold=true;
+ const login=f.auth.connect(),rejected=assert.rejects(login,{code:'OAUTH_CANCELLED'});
+ await started.promise;
+ assert.equal((await f.auth.disconnect()).state,'DISCONNECTED');
+ release.resolve();
+ await rejected;
+ const restarted=createCloudflareOAuth({chrome:f.chrome,fetch:f.fetch});
+ assert.equal((await restarted.status()).state,'DISCONNECTED');
+ assert.equal(f.local.click2cloudOAuth,undefined);
+});

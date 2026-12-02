@@ -1,3 +1,4 @@
+import {closeOwnedAuthPopup} from '../../auth/chrome-auth-popup.mjs';
 import {wait} from '../../../right2cloud-module/src/common.mjs';
 import { CONFIG } from "../config.js";
 import { safeError } from "./common.js";
@@ -107,6 +108,10 @@ export function createAuth({
     "Wait for Sign In to finish, then retry.");
   const connecting = () => fail("AUTH_CONNECTING", "Authorization is in progress.",
     "Finish or close the sign-in window before retrying.");
+  const restartBlocked = () => fail("AUTH_CONNECTING", "Chrome still owns the previous sign-in window.",
+    "Close the previous sign-in window, then press Connect again.");
+  const superseded = () => fail("AUTH_CONNECTING", "This sign-in attempt was retired.",
+    "Use Connect to start or finish the new attempt.");
   const key = basicAuthKey;
   function valid(id) {
     if (!Object.hasOwn(AUTH_SCOPES, id))
@@ -145,7 +150,7 @@ export function createAuth({
       signal.throwIfAborted();
       if (slot.epoch !== ticket) throw changed();
       await storage(() => chrome.storage.local.set({ [key(id)]: record }));
-      if (replace) slot.epoch++;
+      if (replace && slot.epoch === ticket) slot.epoch++;
     });
     slot.commit = pending;
     const clear = () => { if (slot.commit === pending) slot.commit = undefined; };
@@ -331,19 +336,23 @@ export function createAuth({
     }
   }
 
-  async function interactive(id, signal, open) {
+  async function interactive(id, signal, open, url) {
     const session = chrome.storage?.session;
     if (!session?.get || !session.set || !session.remove)
       throw fail("AUTH_BROWSER_UNSUPPORTED", "This browser cannot safely track a sign-in across worker restarts.");
     const pendingKey = `redownRemoteBasicV1:pendingOAuth:${id}`;
+    const slot = slots[id];
     const current = await storage(async () => (await session.get(pendingKey))[pendingKey]);
     const started = now();
     const age = started - current?.started;
-    if (age >= 0 && age < OAUTH_WINDOW_MS) throw connecting();
+    if (slot.browser || age >= 0 && age < OAUTH_WINDOW_MS) throw restartBlocked();
     const marker = {id: crypto.randomUUID(), started};
     signal.throwIfAborted();
-    await storage(() => session.set({[pendingKey]: marker}));
+    const settled = Promise.withResolvers();
+    const browser = {url, settled: settled.promise};
+    slot.browser = browser;
     try {
+      await storage(() => session.set({[pendingKey]: marker}));
       signal.throwIfAborted();
       const response = await open();
       signal.throwIfAborted();
@@ -357,6 +366,8 @@ export function createAuth({
         if ((await session.get(pendingKey))[pendingKey]?.id === marker.id)
           await session.remove(pendingKey);
       }).catch(() => {});
+      if (slot.browser === browser) slot.browser = undefined;
+      settled.resolve();
     }
   }
 
@@ -380,7 +391,8 @@ export function createAuth({
     try {
       token = await read(prompt);
     } catch (error) {
-      if (!prompt || !googleTokenMaySettle.has(error.code)) throw error;
+      signal.throwIfAborted();
+      if (!prompt || error.code === "AUTH_CONNECTING" || !googleTokenMaySettle.has(error.code)) throw error;
       // Chrome can finish consent before the extension token is available.
       // Only passive requests follow the original interactive attempt.
       for (const delay of googleTokenRetryDelays) {
@@ -448,12 +460,20 @@ export function createAuth({
     });
     const running = Promise.resolve().then(() => work(ticket, signal));
     const result = Promise.race([running, aborted]).finally(() => clearTimeout(timeout));
-    slot[name] = {result, ticket};
+    const active = {result, ticket, controller};
+    slot[name] = active;
     // Keep the slot until an uncancellable browser request actually settles.
     // Deadlines release callers. They cannot authorize another popup or write.
-    const clear = () => { slot[name] = undefined; };
+    const clear = () => { if (slot[name] === active) slot[name] = undefined; };
     void running.then(clear, clear);
     return result;
+  }
+
+  function retireLogin(slot, reason) {
+    const active = slot.login;
+    if (!active) return;
+    slot.login = undefined;
+    active.controller.abort(reason);
   }
 
   function rememberRecord(id, record) {
@@ -488,11 +508,14 @@ export function createAuth({
     "Connect the saved account in Remotes.");
   async function logout(id) {
     valid(id);
-    await secure();
     const slot = slots[id];
     const ticket = ++slot.epoch;
+    retireLogin(slot, signedOut());
+    const browser = slot.browser;
+    if (browser) void closeOwnedAuthPopup(chrome, browser.url, browser.settled);
     slot.recentLoginGrant = slot.checked = undefined;
     const pending = (slot.commit ?? Promise.resolve()).catch(() => {}).then(async () => {
+      await secure();
       const old = await load(id);
       const record = {connected:false,signedOut:true,identity:old?.identity,scopes:old?.scopes,
         screenshotConnectedAt:old?.screenshotConnectedAt};
@@ -594,7 +617,7 @@ export function createAuth({
       ...(id === "dropbox" ? {token_access_type: "offline"} : {response_mode: "query"}),
     });
     const request = () => browserCall("launchWebAuthFlow", {url: authorize.href, interactive: true});
-    const response = await interactive(id, signal, request);
+    const response = await interactive(id, signal, request, authorize.href);
     const callback = URL.parse(response);
     if (!callback)
       throw fail("AUTH_CALLBACK_MISSING", "The browser closed sign-in without returning an authorization callback.",
@@ -622,15 +645,30 @@ export function createAuth({
       ...(id === "onedrive" ? {scope: AUTH_SCOPES[id].join(" ")} : {}),
     }, undefined, signal);
   }
-  async function connect(id, previewIdentity) {
+  async function connect(id, previewIdentity, {restart = false} = {}) {
     valid(id);
     const slot = slots[id];
-    if(slot.logout)await slot.logout;
-    if(previewIdentity&&slot.login)throw connecting();
-    return flight(slot, "login", OAUTH_WINDOW_MS, () => fail(
+    if (slot.logout) {
+      const ticket = slot.epoch;
+      await slot.logout;
+      if (slot.epoch !== ticket) throw signedOut();
+    }
+    if (previewIdentity && slot.login) throw connecting();
+    let replacement = restart && !!slot.browser;
+    if (restart && slot.login) {
+      if (now() < slot.login.coalesceUntil) return slot.login.result;
+      retireLogin(slot, superseded());
+      replacement = true;
+    }
+    const browser = slot.browser;
+    if (browser && !replacement && !slot.login) throw restartBlocked();
+    const login = flight(slot, "login", OAUTH_WINDOW_MS, () => fail(
       "AUTH_WINDOW_TIMEOUT", "The sign-in window could not complete in time.",
       "Close the authorization window and try again.",
     ), async (ticket, signal) => {
+      if (replacement && browser && !await closeOwnedAuthPopup(chrome, browser.url, browser.settled))
+        throw restartBlocked();
+      signal.throwIfAborted();
       slot.checked = undefined;
       const clientId = client(id);
       const method = id === "google" ? "getAuthToken" : "launchWebAuthFlow";
@@ -639,6 +677,8 @@ export function createAuth({
       await secure();
       signal.throwIfAborted();
       const previous = await load(id);
+      signal.throwIfAborted();
+      if (slot.epoch !== ticket) throw changed();
       rememberRecord(id, previous);
       const expected = previous?.identity;
       if(previewIdentity&&(id!=='dropbox'||!identityMatches(id,expected,previewIdentity)))
@@ -664,6 +704,7 @@ export function createAuth({
       record.screenshotConnectedAt = (previous?.connected || previous?.signedOut) && identityMatches(id, expected, record.identity)
         ? previous.screenshotConnectedAt ?? null : now();
       await save(id, record, ticket, signal, true);
+      signal.throwIfAborted();
       if (slot.epoch !== ticket + 1) throw changed();
       rememberRecord(id, record);
       if (googleGrant) slot.recentLoginGrant = {grant:googleGrant,ticket:slot.epoch,expires:now()+5000};
@@ -672,6 +713,8 @@ export function createAuth({
       slot.checked = {result, at: now()};
       return publish(result);
     });
+    if (replacement) slot.login.coalesceUntil = now() + 400;
+    return login;
   }
   function authorizationAfterConnect(id) {
     if (id !== 'google') return authorization(id);
