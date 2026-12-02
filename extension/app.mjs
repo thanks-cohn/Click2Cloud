@@ -607,7 +607,7 @@ const queuePage=createQueuePage({service:queueService,screenshotRequest,openRemo
  inspectReceipt:operationId=>api('inspectRemoteReceipt',{operationId},{quiet:true,reconnect:false,readTimeout:25000}),
 });
 const basicPreviewAccess=new Map();
-const historyUI=createHistoryArchive({service:queueService,metadataPreference:historyV2Preference,api,screenshotRequest,
+const historyUI=createHistoryArchive({service:queueService,metadataPreference:historyV2Preference,api,screenshotRequest,revealImage:aesthetic.revealImage,
  loadingVisual:()=>getHistoryVisualSelection(),
  playMedia:savedMediaPlayer.open,
  rename:renameHistoryRecord, renameError:error=>fileError('Rename',error),
@@ -1147,7 +1147,7 @@ async function openEntry(e){
    ...(e.etag?{etag:e.etag}:{}),...(Number.isSafeInteger(e.size)?{size:e.size}:{})
   }},{quiet:true,signal:controller.signal});
   if(ticket!==previewEpoch||targetKey(captured)!==targetKey(source)||controller.signal.aborted)return;
-  if(image){const url=URL.createObjectURL(result.blob);previewUrl=url;const img=$('img.preview');img.src=url;try{await img.decode();if(!img.naturalWidth||!img.naturalHeight)throw Error();}catch{throw Object.assign(Error(),{code:'IMAGE_DECODE_FAILED'});}if(ticket!==previewEpoch||controller.signal.aborted)return;stopGalleryVisual();img.hidden=false;$('#preview-state').hidden=true;immersiveView?.ready();}
+  if(image){const url=URL.createObjectURL(result.blob);previewUrl=url;const img=$('img.preview');img.src=url;try{await img.decode();if(!img.naturalWidth||!img.naturalHeight)throw Error();}catch{throw Object.assign(Error(),{code:'IMAGE_DECODE_FAILED'});}if(ticket!==previewEpoch||controller.signal.aborted)return;stopGalleryVisual();img.hidden=false;$('#preview-state').hidden=true;immersiveView?.ready();aesthetic.revealImage(img);}
   else{
    if(result.state!=='completed'||!Array.isArray(result.data?.bytes))throw Object.assign(Error(),{code:result.code});
    const preview=document.createElement('pre');
@@ -1977,6 +1977,21 @@ async function renderSettings(){
    const result=await aesthetic.applyBusyCursor(busyCursor.value);
    busyCursor.value=result.id;
    appearanceStatus.textContent=result.error?'Busy cursor changed for this session. The preference could not be saved.':'';
+  };
+  const imageSetting=document.createElement('div');
+  imageSetting.className='settings-row';
+  imageSetting.innerHTML='<label for="image-appearance">Image Appearance</label><select id="image-appearance">'+
+   aesthetic.listImageAppearances().map(({id,name})=>'<option value="'+esc(id)+'">'+esc(name)+'</option>').join('')+'</select>';
+  cursorSetting.after(imageSetting);
+  const images=imageSetting.querySelector('select');
+  images.value=aesthetic.getImageAppearance();
+  let imageChoice=0;
+  images.onchange=async()=>{
+   const ticket=++imageChoice;
+   const result=await aesthetic.applyImageAppearance(images.value);
+   if(ticket!==imageChoice)return;
+   images.value=result.id;
+   appearanceStatus.textContent=result.error?'Could not save Image Appearance. Ready images are shown normally.':'';
   };
   mountVisualFeedbackSettings(appearance.closest('.card'),visualFeedback);
   const nostalgiaStyle=$('#nostalgia-style');

@@ -120,7 +120,7 @@ function previewRetry(record,error,feedback,retry,isCurrent){
   return button;
 }
 
-export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia,signal,preferences,isFirstPage,visibility,rename,renameError,selectFolderRepresentative,onGalleryClosed,loadingVisual}) {
+export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia,signal,preferences,isFirstPage,visibility,rename,renameError,selectFolderRepresentative,onGalleryClosed,loadingVisual,revealImage}) {
   const rows = [], names = new Map(), thumbnails = new WeakMap(), previews = new Map(), visible = new Set(), pending = new Map(), metadata = [];
   const reader = createImageReader(read,{maxBytes:12*1024*1024,maxEntries:2});
   const retryCache=createScreenshotRetryCache();
@@ -291,13 +291,16 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       previewUrl=url;
       dialog.toggleAttribute('data-retained-preview',loaded.retained===true);
       image.alt=record.filename;
-      image.onload=()=>{
-        if(local.aborted)return;
+      const ready=()=>{
+        if(local.aborted||!image.hidden||!image.naturalWidth)return;
         image.hidden=false;immersive.ready();
         feedback.textContent=loaded.retained ? '' : loaded.label ?? '';
+        revealImage?.(image);
       };
+      image.onload=ready;
       image.onerror=()=>{if(!local.aborted){URL.revokeObjectURL(url);previewUrl=undefined;immersive.unavailable();feedback.textContent='Image decode failed.';}};
       image.src=url;
+      if(image.complete)ready();
     } catch(error) {
       if(!local.aborted){
         immersive.unavailable();feedback.textContent=previewMessage(error);
@@ -490,7 +493,10 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
           if(slot.dataset.folderRepresentative==='true'){
             const image=await folderPreview(record,ctrl.signal);
             if(ctrl.signal.aborted){if(image)URL.revokeObjectURL(image.src);return;}
-            if(image)slot.replaceChildren(image);
+            if(image){
+              slot.replaceChildren(image);
+              revealImage?.(image,record.recordId);
+            }
             else{slot.textContent='Folder';slot.dataset.failed='true';}
             return;
           }
@@ -502,6 +508,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
           open.className='history-thumbnail';open.setAttribute('aria-label','Preview '+record.filename);
           open.append(image);slot.replaceChildren(open);
           thumbnails.set(record,result);
+          revealImage?.(image,JSON.stringify([record.recordId,record.etag??record.checksum??record.providerObjectId]));
         }catch(error){
           if(!ctrl.signal.aborted){
             if(record.provider==='cloudflare'&&record.destination?.key&&error.message==='PREVIEW_SIZE_LIMIT'){

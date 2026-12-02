@@ -1,4 +1,5 @@
 import {standard,minimal,palettes,themePackages,busyCursorPackages} from './packages.mjs';
+import {createImageReveal,defaultImageAppearance,hasImageAppearance,IMAGE_APPEARANCE_PREFERENCE_KEY,listImageAppearances} from './image-appearance.mjs';
 
 export const AESTHETIC_API_VERSION='1.1';
 export const AESTHETIC_PREFERENCE_KEY='aestheticPreferenceV1';
@@ -41,6 +42,21 @@ export function createAestheticHost({root,storage,packages=themePackages,busyPac
  const systemCursor=busyCursorPackages[0];
  const cursors=new Map([systemCursor,...busyPackages.filter(item=>item?.id&&item.name&&item.enabled!==false&&item.id!==systemCursor.id)].map(item=>[item.id,item]));
  let busyCursor=systemCursor.id,cursorRevision=0;
+ const reveal=createImageReveal(root);
+ let imageAppearance=defaultImageAppearance,imageRevision=0,imageEffects=false;
+ async function applyImageAppearance(id){
+  if(!hasImageAppearance(id))return {id:imageAppearance,error:'IMAGE_APPEARANCE_UNAVAILABLE'};
+  imageRevision++;
+  try{
+   await persistPreference(IMAGE_APPEARANCE_PREFERENCE_KEY,{schemaVersion:1,id});
+   imageAppearance=id;
+   imageEffects=true;
+   return {id,error:null};
+  }catch{
+   imageEffects=false;
+   return {id:imageAppearance,error:'PREFERENCE_WRITE_FAILED'};
+  }
+ }
  function setCursor(id){
   busyCursor=cursors.has(id)?id:systemCursor.id;
   if(root)root.dataset.busyCursor=busyCursor;
@@ -109,10 +125,15 @@ export function createAestheticHost({root,storage,packages=themePackages,busyPac
  }
  const isPreference=value=>plain(value)&&value.schemaVersion===1&&typeof value.id==='string';
  async function restore(){
-  const ticket=sequence,cursorTicket=cursorRevision;
+  const ticket=sequence,cursorTicket=cursorRevision,imageTicket=imageRevision;
   try{
-   const values=await storage?.get([AESTHETIC_PREFERENCE_KEY,PALETTE_PREFERENCE_KEY,BUSY_CURSOR_PREFERENCE_KEY]);
+   const values=await storage?.get([AESTHETIC_PREFERENCE_KEY,PALETTE_PREFERENCE_KEY,BUSY_CURSOR_PREFERENCE_KEY,IMAGE_APPEARANCE_PREFERENCE_KEY]);
    const cursor=values?.[BUSY_CURSOR_PREFERENCE_KEY];
+   if(imageTicket===imageRevision&&values){
+    const choice=values[IMAGE_APPEARANCE_PREFERENCE_KEY];
+    imageAppearance=isPreference(choice)&&hasImageAppearance(choice.id)?choice.id:defaultImageAppearance;
+    imageEffects=true;
+   }
    if(cursorTicket===cursorRevision&&isPreference(cursor))setCursor(cursor.id);
    if(ticket!==sequence)return getActive();
    const saved=values?.[AESTHETIC_PREFERENCE_KEY],scheme=values?.[PALETTE_PREFERENCE_KEY];
@@ -127,7 +148,10 @@ export function createAestheticHost({root,storage,packages=themePackages,busyPac
    }
    active=minimal.id;
    lastError='PREFERENCE_INVALID';
-  }catch{if(ticket===sequence)lastError='PREFERENCE_READ_FAILED';}
+  }catch{
+   if(ticket===sequence)lastError='PREFERENCE_READ_FAILED';
+   if(imageTicket===imageRevision)imageEffects=false;
+  }
   if(ticket===sequence)paint();
   return getActive();
  }
@@ -140,5 +164,7 @@ export function createAestheticHost({root,storage,packages=themePackages,busyPac
   getNostalgiaStyle:()=>nostalgiaStyle,
   applyNostalgiaStyle:style=>apply({id:'nostalgia',style}),
   listBusyCursors:()=>[...cursors.values()].map(({id,name})=>({id,name})),
-  getBusyCursor:()=>busyCursor,applyBusyCursor});
+  getBusyCursor:()=>busyCursor,applyBusyCursor,
+  listImageAppearances,getImageAppearance:()=>imageAppearance,applyImageAppearance,
+  revealImage:(image,recordKey)=>reveal(image,imageEffects?imageAppearance:'instant',recordKey)});
 }

@@ -14,6 +14,7 @@ import {chromium} from 'playwright-core';
 import {AUTH_SCOPES} from '../src/basic/lib/auth.js';
 import {openInstalledShelf} from './installed-shelf-fixture.mjs';
 import {keyClick} from './test-key-click-journey.mjs';
+import {testInstalledImageAppearance} from './test-image-appearance-installed.mjs';
 import {CLOUDFLARE_SCOPES} from '../src/auth/cloudflare-oauth.mjs';
 
 const extension=resolve(process.env.C2C_RIGHT_CLICK_PACKAGE_ROOT??'dist/click2cloud');
@@ -21,6 +22,7 @@ const upgradeRoot=process.env.C2C_RIGHT_CLICK_UPGRADE_ROOT&&resolve(process.env.
 const {BUILD_INFO}=await import(pathToFileURL(join(extension,'src/build-info.mjs')));
 const upgradeBuild=upgradeRoot&&(await import(pathToFileURL(join(upgradeRoot,'src/build-info.mjs')))).BUILD_INFO;
 const keyClickR2=process.env.REDOWN_KEY_CLICK_R2==='1';
+const imageAppearance=keyClickR2&&process.env.REDOWN_IMAGE_APPEARANCE==='1';
 const nativeInput=process.env.REDOWN_NATIVE_INPUT==='1';
 const checkSetupNotice=process.env.REDOWN_SETUP_NOTICE_CHECK==='1';
 const preparationTrigger=process.env.REDOWN_PREPARATION_TRIGGER;
@@ -167,6 +169,28 @@ const service=createServer({key:await readFile(certKey),cert:await readFile(cert
    if(address.pathname.endsWith('/managed'))return json({enabled:publicRedown&&inventoryCase!=='public-custom'});
    if(address.pathname.endsWith('/custom'))return json({domains:inventoryCase==='public-custom'?
     [{domain:'isolated-public.example',enabled:true}]:[]});
+  }
+  const objectPath=buckets+'/'+bucketName+'/objects';
+  if(imageAppearance&&run.workers.size&&req.method==='GET'&&
+     (address.pathname===objectPath||address.pathname.startsWith(objectPath+'/'))){
+   const [worker]=run.workers.values(),storage=await worker.mf.getR2Bucket('STORAGE');
+   if(address.pathname===objectPath){
+    const selected=address.searchParams.get('prefix')??'',delimiter=address.searchParams.get('delimiter')??undefined;
+    const result=await storage.list({prefix:selected,delimiter});
+    return json({objects:result.objects.map(object=>({key:object.key,size:object.size,etag:object.etag,
+      version:object.version,uploaded:object.uploaded})),delimited:result.delimitedPrefixes});
+   }
+   const key=address.pathname.slice(objectPath.length+1).split('/').map(decodeURIComponent).join('/');
+   const object=await storage.get(key);
+   if(!object)return json(null,404);
+   if(req.headers['if-match']&&req.headers['if-match']!==object.httpEtag)return json(null,412);
+   const bytes=Buffer.from(await object.arrayBuffer()),range=/^bytes=(\d+)-(\d+)$/.exec(req.headers.range??'');
+   const headers={'content-type':object.httpMetadata?.contentType??'application/octet-stream',etag:object.httpEtag};
+   if(!range)return res.writeHead(200,{...headers,'content-length':bytes.length}).end(bytes);
+   const start=Number(range[1]),end=Math.min(Number(range[2]),bytes.length-1);
+   if(start>end)return json(null,416);
+   return res.writeHead(206,{...headers,'content-length':end-start+1,
+    'content-range':'bytes '+start+'-'+end+'/'+bytes.length}).end(bytes.subarray(start,end+1));
   }
   if(address.pathname===buckets+'/'+bucketName+'/objects'){
    const selected=address.searchParams.get('prefix')??'',delimiter=address.searchParams.get('delimiter');
@@ -623,6 +647,8 @@ try{
     receipt.scenarios.push({mode,status:'PASS',gesture,publicationRequests:1,operationId:id,
      target:{accountId,bucketName,prefix},key,bytes:object.size,sha256:sha(run.content),
      workerDeployments:run.deployStarted,receiptState:verified.state,proof:verified.proofKind,shelfClosed:true});
+    if(imageAppearance)
+     receipt.imageAppearance=await testInstalledImageAppearance({context,sw,key,bytes:run.content,r2,target,directory});
     continue;
    }
    let visibleMenu=null,submission;

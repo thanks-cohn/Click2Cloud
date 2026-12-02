@@ -149,7 +149,7 @@ export function mountLiveJobs(parent,{service,openRemotes,inspectReceipt,screens
   return {refresh};
 }
 
-export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRead,playMedia,loadingVisual,signal,metadataPreference,rename,renameError,state={page:1}}) {
+export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRead,playMedia,loadingVisual,revealImage,signal,metadataPreference,rename,renameError,state={page:1}}) {
   const root=element('section');
   root.className='card queue-archive';
   root.innerHTML='<label class="queue-search">Find saved files<input data-history-find type="search" placeholder="Filename, provider or a word"></label>'+
@@ -189,7 +189,7 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
     }
     cardScope?.abort();
     cardScope=new AbortController();
-    cards=createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia,loadingVisual,signal:cardScope.signal,
+    cards=createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia,loadingVisual,revealImage,signal:cardScope.signal,
       selectFolderRepresentative:(id,operation)=>service.store.selectFolderRepresentative(id,operation),
       preferences:prefs,isFirstPage:page===1,visibility:metadataPreference?.value,rename,renameError,onGalleryClosed:()=>void refresh({force:true})});
     const groups=new Map(), contents=document.createDocumentFragment();
