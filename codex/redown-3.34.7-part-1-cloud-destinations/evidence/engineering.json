@@ -1,0 +1,29 @@
+{
+  "runtime": "0a494b7dbbe7d83e0ebe7e4829c9867d40009ada",
+  "environment": {
+    "platform": "Linux",
+    "node": "24.22.1",
+    "npm": "11.9.0",
+    "chromeForTesting": "143.0.7499.4"
+  },
+  "suite": {
+    "command": "npm test",
+    "passed": 958,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "elapsedMs": 104298
+  },
+  "focused": {
+    "command": "node --test tests/basic-destinations.test.mjs",
+    "passed": 19,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "api": {
+    "command": "npm run check:api-docs",
+    "methods": 78,
+    "commands": 3
+  }
+}

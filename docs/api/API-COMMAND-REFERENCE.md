@@ -1429,3 +1429,20 @@ downloads remain available for identifiable files beyond the 64 MiB inline
 limit. Player cleanup follows Shelf dialog replacement, navigation and
 connection changes. Existing image, text and Basic provider preview interfaces
 keep their scope and permissions.
+
+## Basic cloud destination controls
+
+The trusted same-extension Shelf message channel `redown-basic-v1` (API version 1) exposes its contract through `api.describe`. Its `providers.getDestinations({provider})` operation returns local connection and destination evidence without starting authorization, checking network readiness or creating a folder. Each connected Basic account can return `general-cloud` and `redown-folder`, with account/root identity, readiness and the currently effective destination. `providers.prepareDestination({provider})` is an explicit authorized readiness operation and may create the standard folder. It does not publish a customer file or charge a save.
+
+`saves.start` accepts optional `location`, `accountId` and `rootId` along with its existing source parameters. A specified account/root is verified against the live grant. Missing `location` retains earlier Basic routing. An example trusted request:
+
+```js
+await chrome.runtime.sendMessage({
+  channel: 'redown-basic-v1', api: 1, op: 'saves.start',
+  input: {provider: 'google', sourceUrl: 'https://example.com/image.png', location: 'general-cloud'}
+})
+```
+
+`saves.getAttempt` and `history.get` expose original and effective destination evidence for new Basic saves. `saves.reconcile({provider,id})` only reads the original authorized location with retained operation proof. It can complete the existing receipt and count once, and never resubmits its bytes.
+
+The trusted `screenshot` message channel uses `destinations` for both choices and their locally known effective location. The existing `save`, `select-default` and `read` operations accept and round-trip Basic targets with optional `location`. Supply an actual provider/account/root from discovery. An omitted location retains Account default. R2 uses its established target. The existing `history-output` and receipt projection expose the requested selectors, frozen effective destination, verified actual destination and convergence, with original-target-only `reconcile` for uncertain publication. Native menu views report account-bound provider leaves as `basicTarget`.

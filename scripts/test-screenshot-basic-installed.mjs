@@ -433,6 +433,7 @@ async function installedDestinations(){
    await page.goto('https://'+site+'/destinations');
    let recent=new Set();
    const capture=async([command,,keys])=>{
+    await delay(550);
     await press(page,keys);
     const seen=await wait(async()=> (await reviews(sw)).find(job=>job.finishedAt&&job.plan.commandId===command&&
      !recent.has(job.plan.operationId)),'destination screenshot '+command);
@@ -505,7 +506,7 @@ async function installedDestinations(){
    else row.folders.length=0;
    destinations.controls.denyFolder=provider;
    const deletedFolder=await capture(shortcuts[0]);
-   assert.equal(deletedFolder.state,'confirmed');
+   assert.equal(deletedFolder.state,'confirmed',JSON.stringify({provider,code:deletedFolder.code,outputs:deletedFolder.outputs}));
    assert.equal(deletedFolder.outputs[0].destination.location,'general-cloud');
    assert(deletedFolder.outputs[0].destination.fallbackReason);
    assert.equal(digest(row.files.find(file=>file.id===deletedFolder.outputs[0].objectId).body),deletedFolder.captured.sha256);

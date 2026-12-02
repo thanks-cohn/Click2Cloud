@@ -1,0 +1,208 @@
+{
+  "screenshots": [],
+  "configuration": [],
+  "destinations": [
+    {
+      "provider": "google",
+      "generalNative": {
+        "location": "general-cloud",
+        "folderId": null,
+        "request": "general-cloud",
+        "bytes": 290,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "fallbackReason": null
+      },
+      "fallbackNative": {
+        "location": "general-cloud",
+        "folderId": null,
+        "request": "redown-folder",
+        "bytes": 290,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "fallbackReason": "REDOWN_FOLDER_CREATION_UNCERTAIN"
+      },
+      "readyNative": {
+        "location": "redown-folder",
+        "folderId": "google-reserved-1",
+        "request": "redown-folder",
+        "bytes": 290,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "fallbackReason": null
+      },
+      "independentNative": {
+        "provider": "dropbox",
+        "location": "general-cloud",
+        "bytes": 290,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+      },
+      "foldersAfterLostCreation": 1,
+      "folderCreatesAfterRestart": 1,
+      "deleted": {
+        "fallbackLocation": "general-cloud",
+        "reason": "GOOGLE_SESSION_REJECTED",
+        "resumedFolder": "google-reserved-6"
+      },
+      "automaticPaused": {
+        "code": "SCREENSHOT_NO_MATCHING_RULES",
+        "writes": 0
+      },
+      "explicitDefault": {
+        "location": "general-cloud",
+        "sha256": "ff91393729d3bbd5d73040c37fcef28c36ef4d417eedeb3d3c7e5daa01545080"
+      },
+      "automaticPending": {
+        "location": "general-cloud",
+        "sha256": "e11679fbfff3e3920f8659949d0ac9c7f7efc69707d26ef1df9ae57dda325ba8"
+      },
+      "automaticReady": {
+        "location": "redown-folder",
+        "sha256": "e11679fbfff3e3920f8659949d0ac9c7f7efc69707d26ef1df9ae57dda325ba8"
+      },
+      "converged": {
+        "files": 1,
+        "verifiedOperationCount": 1,
+        "requested": 2,
+        "sha256": "89fd0bd8d8d422c3d74295595d3bbcef4a4d134ba311cd195531715320126bd1"
+      },
+      "separate": {
+        "files": 2,
+        "sha256": "bceb36f148e8dcf85137dd320ed00ddd8e37d9849d23082f2c84baf098f9b3ef"
+      },
+      "cloudflareRequests": 0
+    },
+    {
+      "provider": "onedrive",
+      "generalNative": {
+        "location": "general-cloud",
+        "folderId": null,
+        "request": "general-cloud",
+        "bytes": 290,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "fallbackReason": null
+      },
+      "fallbackNative": {
+        "location": "general-cloud",
+        "folderId": null,
+        "request": "redown-folder",
+        "bytes": 290,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "fallbackReason": "REDOWN_FOLDER_CREATION_UNCERTAIN"
+      },
+      "readyNative": {
+        "location": "redown-folder",
+        "folderId": "onedrive-redown-1",
+        "request": "redown-folder",
+        "bytes": 290,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "fallbackReason": null
+      },
+      "foldersAfterLostCreation": 1,
+      "folderCreatesAfterRestart": 1,
+      "deleted": {
+        "fallbackLocation": "general-cloud",
+        "reason": "PROVIDER_HTTP",
+        "resumedFolder": "onedrive-redown-3"
+      },
+      "automaticPaused": {
+        "code": "SCREENSHOT_NO_MATCHING_RULES",
+        "writes": 0
+      },
+      "explicitDefault": {
+        "location": "general-cloud",
+        "sha256": "ed4474068f068a1e5ce92e1f1688946ece95aaa7e70f2d13f4636fba59608368"
+      },
+      "automaticPending": {
+        "location": "general-cloud",
+        "sha256": "e11679fbfff3e3920f8659949d0ac9c7f7efc69707d26ef1df9ae57dda325ba8"
+      },
+      "automaticReady": {
+        "location": "redown-folder",
+        "sha256": "e11679fbfff3e3920f8659949d0ac9c7f7efc69707d26ef1df9ae57dda325ba8"
+      },
+      "converged": {
+        "files": 1,
+        "verifiedOperationCount": 1,
+        "requested": 2,
+        "sha256": "994156a4815ecf43e4a87ee29350e2abc1044afa94778358f59b88c3b3b2977b"
+      },
+      "separate": {
+        "files": 2,
+        "sha256": "17f9e3780a4ee598f08a476f5c8448015aed5026abc520cb338b0cfbdc0d9859"
+      },
+      "cloudflareRequests": 0
+    },
+    {
+      "provider": "dropbox",
+      "generalNative": {
+        "location": "general-cloud",
+        "folderId": null,
+        "request": "general-cloud",
+        "bytes": 290,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "fallbackReason": null
+      },
+      "fallbackNative": {
+        "location": "general-cloud",
+        "folderId": null,
+        "request": "redown-folder",
+        "bytes": 290,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "fallbackReason": "REDOWN_FOLDER_CREATION_UNCERTAIN"
+      },
+      "readyNative": {
+        "location": "redown-folder",
+        "folderId": "id:dropbox-redown-1",
+        "request": "redown-folder",
+        "bytes": 290,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "fallbackReason": null
+      },
+      "foldersAfterLostCreation": 1,
+      "folderCreatesAfterRestart": 1,
+      "deleted": {
+        "fallbackLocation": "general-cloud",
+        "reason": "REDOWN_FOLDER_UNVERIFIED",
+        "resumedFolder": "id:dropbox-redown-3"
+      },
+      "automaticPaused": {
+        "code": "SCREENSHOT_NO_MATCHING_RULES",
+        "writes": 0
+      },
+      "explicitDefault": {
+        "location": "general-cloud",
+        "sha256": "6672f9b38d9440c1912e12565466e7f24f76c969b85725a0fec7025e7145d2de"
+      },
+      "automaticPending": {
+        "location": "general-cloud",
+        "sha256": "e11679fbfff3e3920f8659949d0ac9c7f7efc69707d26ef1df9ae57dda325ba8"
+      },
+      "automaticReady": {
+        "location": "redown-folder",
+        "sha256": "e11679fbfff3e3920f8659949d0ac9c7f7efc69707d26ef1df9ae57dda325ba8"
+      },
+      "converged": {
+        "files": 1,
+        "verifiedOperationCount": 1,
+        "requested": 2,
+        "sha256": "63edd8b915143ffa7d2268e9c8183fde7af29d0300713e270765e689edd3c2f1"
+      },
+      "separate": {
+        "files": 2,
+        "sha256": "17f9e3780a4ee598f08a476f5c8448015aed5026abc520cb338b0cfbdc0d9859"
+      },
+      "cloudflareRequests": 0
+    }
+  ],
+  "installed": {
+    "id": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "version": "3.34.7",
+    "version_name": "3.34.7",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.7",
+      "revision": "0a494b7dbbe7d83e0ebe7e4829c9867d40009ada",
+      "sourceDigest": "e3b2d3a39f8e809b1179604b18d4e64f43a331b14321bb14b0045f5419570ec4",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    }
+  }
+}
