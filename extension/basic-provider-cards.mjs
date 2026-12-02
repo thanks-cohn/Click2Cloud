@@ -1,4 +1,5 @@
 import {WAITING, WEB_SOURCE_PERMISSIONS} from '../src/basic/save-protocol.mjs';
+import {basicLocations,basicLocationLabel} from '../src/basic/lib/destinations.js';
 
 const providers = [
   ['google', 'Google Drive', 'google-drive.png'],
@@ -53,15 +54,18 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     });
     let timer;
     const timeout = new Promise((_, reject) => {
-      timer = setTimeout(() => reject(failure('BASIC_MESSAGE_TIMEOUT',
-        'The provider service took too long to respond. Check for an open sign-in window, or reopen the Shelf.')),
-      actionTimeout[op] ?? 12000);
+      const googleConnect = provider === 'google' && ['auth.connect','auth.reconnect'].includes(op);
+      timer = setTimeout(() => reject(failure('BASIC_MESSAGE_TIMEOUT', googleConnect
+        ? 'Google Drive took too long to respond. Finish or dismiss any Chrome sign-in prompt and press Connect again.'
+        : 'The provider service took too long to respond. Check for an open sign-in window, or reopen the Shelf.')),
+      googleConnect ? 120000 : actionTimeout[op] ?? 12000);
     });
     const reply = await Promise.race([response, timeout]).finally(() => clearTimeout(timer));
     if (reply?.ok === false && typeof reply.error?.code === 'string' && typeof reply.error.message === 'string') {
       throw failure(reply.error.code, [reply.error.message, reply.error.nextAction].filter(Boolean).join(' '));
     }
-    if (reply?.ok !== true || (op !== 'saves.pending' && (!reply.value || typeof reply.value !== 'object'))) {
+    if (reply?.ok !== true || (!['saves.pending','settings.getMenuDestination'].includes(op) &&
+        (!reply.value || typeof reply.value !== 'object'))) {
       throw failure('BASIC_MESSAGE_INVALID', 'The provider service returned no usable response. Reopen the Shelf and try again.');
     }
     return reply.value;
@@ -245,5 +249,39 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     if (!card) return;
     card.connect.closest('.remote-provider').scrollIntoView({block: 'nearest'});
   }
-  return {mount, onStatus, onAttempt, showRecovery, clearSuccesses(){for (const card of cards.values()) clearSuccess(card);}};
+  function mountMenuSettings(container) {
+    for (const [provider,name] of providers) {
+      void call('settings.getMenuDestination',provider).then(preference => {
+        if (!preference || !container.isConnected) return;
+        const row = document.createElement('label'), select = document.createElement('select');
+        const feedback = document.createElement('p');
+        feedback.setAttribute('role','status');
+        row.className = 'settings-row';
+        row.append(name + ' save destination',select);
+        select.dataset.basicSaveDestination = provider;
+        for (const location of basicLocations)
+          select.add(new Option(basicLocationLabel(location),location));
+        select.value = preference.location;
+        let saved = preference.location;
+        const {accountId,rootId} = preference;
+        select.onchange = async () => {
+          select.disabled = true;
+          feedback.textContent = '';
+          try {
+            const next = await call('settings.setMenuDestination',provider,{accountId,rootId,location:select.value});
+            saved = next.location;
+          } catch (error) { feedback.textContent = error.message; }
+          finally { select.value = saved; select.disabled = false; }
+        };
+        container.append(row,feedback);
+      }).catch(error => {
+        if (!container.isConnected) return;
+        const feedback = document.createElement('p');
+        feedback.setAttribute('role','status');
+        feedback.textContent = name + ' save destination unavailable. ' + error.message;
+        container.append(feedback);
+      });
+    }
+  }
+  return {mount, mountMenuSettings, onStatus, onAttempt, showRecovery, clearSuccesses(){for (const card of cards.values()) clearSuccess(card);}};
 }

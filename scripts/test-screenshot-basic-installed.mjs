@@ -262,20 +262,20 @@ async function nativeBasicSave(context,provider,suffix,{outcome,configuredCloudf
   const redown=await locate('redown');
   input('click',...redown.center);
   const providerCrop={x:Math.round(redown.left+220),y:Math.max(0,Number(redown.center[1])-35)};
-  const {menu,bound}=await context.serviceWorkers().at(-1).evaluate(provider=>{
+  const {menu,legacy}=await context.serviceWorkers().at(-1).evaluate(provider=>{
    const {desired,acknowledgedGeneration}=click2cloud.registrar.inspect();
    if(desired?.generation!==acknowledgedGeneration)return {};
    return {menu:desired.rows.filter(row=>row.parentId===null).map(row=>row.label),
-    bound:desired.rows.some(row=>row.basicTarget?.provider===provider)};
+    legacy:desired.rows.some(row=>row.basicTarget?.provider===provider&&row.basicTarget?.location)};
   },provider);
-  location??=bound?'General Cloud':undefined;
-  if(location){
+  if(legacy){
+   location??='General Cloud';
    const selected=await locate(remotes[provider].replace(/ /g,'').toLowerCase(),redown.left+120,providerCrop);
    input('move',...selected.center);
    const option=await locate(location.replace(/ /g,'').toLowerCase(),selected.left,
     {x:Math.round(selected.left+115),y:Math.max(0,Number(selected.center[1])-40)});
    input('click',...option.center);
-  }else if(configuredCloudflare){
+  }else if(configuredCloudflare||location){
    assert.deepEqual(menu.filter(label=>Object.values(remotes).includes(label)),['Google Drive','Dropbox','OneDrive']);
    const selected=await locate(remotes[provider].replace(/ /g,'').toLowerCase(),redown.left+120,providerCrop);
    input('click',...selected.center);
@@ -393,7 +393,16 @@ async function installedDestinations(){
    const observed=await basicCall(app,'providers.getDestinations',{provider});
    assert.equal(observed.find(item=>item.location==='redown-folder').effectiveDestination.location,'general-cloud');
    assert.equal(row.folders.length,0);
-   const outputFor=(location,suffix,expected)=>nativeBasicSave(context,provider,suffix,{location,async outcome({filename}){
+   const chooseMenuLocation=async (provider,location)=>{
+    await open(app,'Settings');
+    const select=app.locator('[data-basic-save-destination="'+provider+'"]');
+    await select.selectOption({label:location});
+    const value=location==='General Cloud'?'general-cloud':'redown-folder';
+    await wait(async()=> (await basicCall(app,'settings.getMenuDestination',{provider})).location===value,'saved native preference');
+   };
+   const outputFor=async (location,suffix,expected)=>{
+    await chooseMenuLocation(provider,location);
+    return nativeBasicSave(context,provider,suffix,{location,async outcome({filename}){
     const file=await wait(()=>row.files.find(item=>item.name===filename),'native destination '+location);
     assert.equal(digest(file.body),digest(ordinaryImage));
     const record=await wait(async()=>{
@@ -407,8 +416,9 @@ async function installedDestinations(){
     return {location:record.destination.location,folderId:record.destination.folderId??null,request:record.requestedDestination.location,
      bytes:file.body.length,sha256:digest(file.body),fallbackReason:record.destination.fallbackReason??null};
    }});
+   };
    await wait(()=>sw.evaluate(provider=>{const {desired,acknowledgedGeneration}=click2cloud.registrar.inspect();
-    return desired?.generation===acknowledgedGeneration&&desired.rows.filter(row=>row.basicTarget?.provider===provider).length===2;
+    return desired?.generation===acknowledgedGeneration&&desired.rows.filter(row=>row.basicTarget?.provider===provider&&row.parentId===null&&!row.basicTarget.location).length===1;
    },provider),'Basic account-bound native menu ACK');
    const generalNative=await outputFor('General Cloud','general-held','general-cloud');
    const fallbackNative=await outputFor('ReDown Folder','folder-held','general-cloud');
@@ -418,8 +428,9 @@ async function installedDestinations(){
     await app.locator('header [data-view=remotes]').click();
     await basicLogin(app,'dropbox');
     await wait(()=>sw.evaluate(()=>{const {desired,acknowledgedGeneration}=click2cloud.registrar.inspect();
-     return desired?.generation===acknowledgedGeneration&&desired.rows.filter(row=>row.basicTarget?.provider==='dropbox').length===2;
+     return desired?.generation===acknowledgedGeneration&&desired.rows.filter(row=>row.basicTarget?.provider==='dropbox'&&row.parentId===null).length===1;
     }),'independent Dropbox menu ACK');
+    await chooseMenuLocation('dropbox','General Cloud');
     independentNative=await nativeBasicSave(context,'dropbox','while-google-folder-held',{location:'General Cloud',async outcome({filename}){
      const file=await wait(()=>destinations.rows.dropbox.files.find(item=>item.name===filename),'independent Dropbox publication');
      assert.equal(digest(file.body),digest(ordinaryImage));

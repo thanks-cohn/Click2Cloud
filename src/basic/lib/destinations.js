@@ -6,6 +6,18 @@ export const basicDestinationKey = ({provider,accountId,rootId,location}) =>
   JSON.stringify([provider,accountId,rootId??null,...(location?[location]:[])]);
 export const basicLocations = Object.freeze([generalCloud, redownFolder]);
 export const basicLocationLabel = location => location === redownFolder ? 'ReDown Folder' : 'General Cloud';
+const menuPreferenceKey = target => 'redownRemoteBasicV1:menuDestination:' + basicDestinationKey(target);
+
+export async function readBasicMenuLocation(storage, target) {
+  if (!target) return redownFolder;
+  const key = menuPreferenceKey(target);
+  const location = (await storage.get(key))[key];
+  return basicLocations.includes(location) ? location : redownFolder;
+}
+
+export async function writeBasicMenuLocation(storage, target, location) {
+  await storage.set({[menuPreferenceKey(target)]: location});
+}
 const storageKey = provider => 'redownRemoteBasicV1:destination:' + provider;
 export const basicDestinationKeys = ['google', 'dropbox', 'onedrive'].map(storageKey);
 const readyForMs = 5 * 60_000;

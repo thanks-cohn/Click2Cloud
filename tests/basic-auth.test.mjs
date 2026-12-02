@@ -28,6 +28,8 @@ function setup({
   failProbeAfterExchange = false,
   hangGoogle = false,
   checkTimeoutMs,
+  googleLoginTimeoutMs,
+  googleRetryWaitMs,
 } = {}) {
   let releaseToken, firstTokenStarted, secondTokenStarted;
   const gate = new Promise((resolve) => {
@@ -162,6 +164,8 @@ function setup({
       now: () => time,
       onStatus: result => statusEvents.push(result),
       checkTimeoutMs,
+      googleLoginTimeoutMs,
+      googleRetryWaitMs,
   });
   return {
     auth: restart(),
@@ -543,3 +547,58 @@ for(const id of ['dropbox','onedrive','google']){
     assert.equal((await f.auth.connect(id,undefined,{restart:true})).ready,true);
   });
 }
+
+test('Google Drive cancels and reconnects five times without a persistent or cross-provider lock', async () => {
+  const f = setup({id:'google',googleRetryWaitMs:5});
+  let calls = 0;
+  f.chrome.identity.getAuthToken = async ({interactive,scopes}) => {
+    if (interactive && ++calls % 2) throw Error('The user did not approve access.');
+    return {token:'fixture-drive-token',grantedScopes:scopes};
+  };
+  f.session['redownRemoteBasicV1:pendingOAuth:google'] = {id:'orphaned',started:NOW};
+  for (let cycle = 0; cycle < 5; cycle++) {
+    const auth = cycle === 2 ? f.restart() : f.auth;
+    await assert.rejects(auth.connect('google',undefined,{restart:true}), {code:'AUTH_CANCELLED'});
+    assert.notEqual((await auth.refresh('google')).phase,'connecting');
+    assert.equal((await auth.connect('google',undefined,{restart:true})).ready,true);
+    assert.equal(await auth.token('google'),'fixture-drive-token');
+  }
+  assert.equal(calls,10);
+  assert.equal((await f.auth.connect('onedrive')).ready,true);
+});
+
+test('Google Drive retires repeat-click waiters, releases timeout and fences late native replies', async () => {
+  const f = setup({id:'google',googleLoginTimeoutMs:55,googleRetryWaitMs:4});
+  const callbacks = [];
+  f.chrome.identity.getAuthToken = ({interactive}) => {
+    if (!interactive) throw Error('OAuth2 request failed: Consent interaction is already running.');
+    const call = Promise.withResolvers();
+    callbacks.push(call);
+    return call.promise;
+  };
+  const waitCalls = async count => {
+    while (callbacks.length < count) await new Promise(resolve => setImmediate(resolve));
+  };
+  const click = () => f.auth.connect('google',undefined,{restart:true});
+  const retired = assert.rejects(click(), {code:'AUTH_CONNECTING'});
+  await waitCalls(1);
+  assert.equal((await f.auth.refresh('google')).phase,'connecting');
+  await assert.rejects(click(), {code:'AUTH_GOOGLE_BROWSER_PENDING'});
+  await retired;
+  assert.equal(callbacks.length,1);
+  assert.equal((await f.auth.refresh('google')).reason,'AUTH_GOOGLE_BROWSER_PENDING');
+  callbacks[0].reject(Error('The user did not approve access.'));
+  await new Promise(resolve => setImmediate(resolve));
+  const timeout = assert.rejects(click(), {code:'AUTH_WINDOW_TIMEOUT'});
+  await waitCalls(2);
+  await timeout;
+  assert.equal(f.store['redownRemoteBasicV1:auth:google'],undefined);
+  f.advance(100);
+  assert.notEqual((await f.auth.refresh('google')).phase,'connecting');
+  const reconnected = click();
+  await waitCalls(3);
+  callbacks[1].resolve({token:'retired',grantedScopes:AUTH_SCOPES.google});
+  callbacks[2].resolve({token:'current',grantedScopes:AUTH_SCOPES.google});
+  assert.equal((await reconnected).ready,true);
+  assert.deepEqual(f.calls.filter(call=>call.options?.headers?.Authorization).map(call=>call.options.headers.Authorization),['Bearer current']);
+});

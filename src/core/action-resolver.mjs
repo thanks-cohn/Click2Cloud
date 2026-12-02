@@ -26,7 +26,8 @@ export function resolveMenuAction(spec,selection={}) {
     const bound=basicTarget?basicDestinationKey(basicTarget):providerAction;
     if(!['google-drive','dropbox','onedrive','cloudflare'].includes(providerAction)||
        basicTarget&&(providerAction==='cloudflare'||basicTarget.provider!==(providerAction==='google-drive'?'google':providerAction)||
-        typeof basicTarget.accountId!=='string'||!basicTarget.accountId||!basicLocations.includes(basicTarget.location))||
+        typeof basicTarget.accountId!=='string'||!basicTarget.accountId||
+        basicTarget.location!==undefined&&!basicLocations.includes(basicTarget.location))||
        row.actionId!==stableId('provider-action',bound)||!row.visible||!row.enabled||!row.contexts.includes(context))
       return blocked('PROVIDER_ACTION_INVALID');
     return freeze({state:'completed',code:'PROVIDER_ACTION',generation:spec.generation,action:{

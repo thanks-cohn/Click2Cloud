@@ -7,7 +7,7 @@ import {createSaveIntents} from './lib/intent.js';
 import {fail, projectOutcome, safeError} from './lib/common.js';
 import {createBasicScreenshotTransport} from './lib/screenshot.js';
 import {createAdapters} from './providers/index.js';
-import {createBasicDestinations} from './lib/destinations.js';
+import {createBasicDestinations,readBasicMenuLocation} from './lib/destinations.js';
 
 export const BASIC_CHANNEL = 'redown-basic-v1';
 const menuProviders = new Map([
@@ -84,7 +84,9 @@ export function createBasicHost({chrome, trustedStorage, indexedDB = globalThis.
   }});
   async function click(provider, info, tab, onAccepted, target) {
     try {
-      const attempt = await api.invoke('saves.start', {...basicSourceFromClick(provider, info, tab),...target}, {native:true,onAccepted});
+      await trustedStorage?.();
+      const location = target?.location ?? await readBasicMenuLocation(chrome.storage.local,target);
+      const attempt = await api.invoke('saves.start', {...basicSourceFromClick(provider, info, tab),...target,location}, {native:true,onAccepted});
       return {state: {SAVED: 'completed', FAILED: 'failed', UNCERTAIN: 'uncertain',
         AWAITING_AUTH: 'pending', AWAITING_SOURCE: 'pending', CANCELLED:'cancelled'}[attempt.state] ?? 'uncertain',
         code: attempt.code ?? attempt.state, attemptId: attempt.id};

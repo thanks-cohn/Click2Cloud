@@ -1,4 +1,4 @@
-import {basicDestinationKey,basicLocationLabel,basicLocations} from '../basic/lib/destinations.js';
+import {basicDestinationKey} from '../basic/lib/destinations.js';
 import {menuProvenance} from './menu-provenance.mjs';
 import * as simple from '../modes/simple/index.mjs';
 import * as nested from '../modes/nested/index.mjs';
@@ -140,15 +140,14 @@ export function compileMenuSpec(options={}) {
         if(provider!=='cloudflare'){
           const peers=(options.flatProviders??[]).filter(p=>p.target?.provider===provider),peer=peers.length===1?peers[0]:peers.find(p=>defaultTarget&&targetKey(p.target)===targetKey(defaultTarget));
           if(peer){add({id,label,role:'save',target:normalizeTarget(peer.target),enabled:peer.enabled===true,origin,placement:'provider:'+provider});continue;}
-          const account=(options.basicDestinations??[]).find(target=>target.provider===(provider==='google-drive'?'google':provider));
-          if(account){
+          const accounts=(options.basicDestinations??[]).filter(target=>target.provider===(provider==='google-drive'?'google':provider));
+          if(accounts.length){
             const contexts=['image','link','video','audio'];
-            const parent=add({id,label,origin,contexts,placement:'provider:'+provider});
-            if(parent)for(const location of basicLocations){
-              const basicTarget={...account,location};
-              add({id:stableId('basic-destination',basicDestinationKey(basicTarget)),parentId:parent,label:basicLocationLabel(location),
+            // Account identity is native authority. The ordinary save preference
+            // is resolved only at click admission, so Settings never rebuilds rows.
+            for(const basicTarget of accounts)
+              add({id:stableId('basic-destination',basicDestinationKey(basicTarget)),label,
                 role:'provider-action',providerAction:provider,basicTarget,origin,reason:'PROVIDER_ACTION',contexts});
-            }
             continue;
           }
         }

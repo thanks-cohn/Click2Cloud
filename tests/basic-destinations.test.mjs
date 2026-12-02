@@ -6,6 +6,9 @@ import {createBasicScreenshotTransport} from '../src/basic/lib/screenshot.js';
 import {capturePlan,createScreenshotRules,screenshotIds,screenshotTarget,screenshotTargetKey} from '../src/screenshot/rules.mjs';
 import {bindBasicScreenshotPlan} from '../src/screenshot/connections.mjs';
 import {basicDestinationFixture} from './fixtures/basic-destinations.mjs';
+import {createApi} from '../src/basic/lib/api.js';
+import {compileMenuSpec} from '../src/core/menu-spec.mjs';
+import {resolveMenuAction} from '../src/core/action-resolver.mjs';
 
 const bytes=new Uint8Array([137,80,78,71,13,10,26,10,42]);
 const imageDigest=await sha256(bytes);
@@ -297,4 +300,41 @@ test('a grant retired after recording a fresh create fence does not strand an un
   assert.equal(resumed.state,'ready');
   assert.equal(fixture.rows[provider].createCount,1);
  }
+});
+
+test('ordinary Basic preference is identity-scoped and separate from explicit and Automatic screenshot intent', async () => {
+ const f=setup(), provider='dropbox';
+ const grant=f.grant(provider), [accountId,rootId]=grant.identity;
+ const explicit=makeTarget(f,provider,redownFolder);
+ const rules=createScreenshotRules({storage:f.storage,authorizeTarget:async target=>target});
+ await rules.change('select-default',{target:explicit});
+ const config=await rules.read();
+ let identity=grant.identity;
+ const api=createApi({chrome:{storage:{local:f.storage}},destinations:f.destinations(),
+  auth:{storedConnection:async()=>identity?{identity,connected:true}:null}});
+ const read=()=>api.invoke('settings.getMenuDestination',{provider});
+ const input={provider,accountId,rootId,location:generalCloud};
+ assert.equal((await read()).location,redownFolder);
+ assert.equal((await api.invoke('settings.setMenuDestination',input)).location,generalCloud);
+ assert.deepEqual(await rules.read(),config);
+ assert.equal((await api.invoke('providers.getDestinations',{provider})).length,2);
+ const compile=()=>compileMenuSpec({mode:'composite',basicDestinations:[{provider,accountId,rootId}]});
+ const row=compile().rows.find(item=>item.basicTarget);
+ assert.equal(row.role,'provider-action');
+ assert.equal(row.parentId,null);
+ assert.equal(row.label,'Dropbox');
+ assert.equal(row.basicTarget.location,undefined);
+ assert.deepEqual(resolveMenuAction(compile(),{itemId:row.id,context:'link',generation:1,acknowledgedGeneration:1}).action.basicTarget,
+  {provider,accountId,rootId});
+ identity=null;
+ assert.equal(await read(),null);
+ identity=[accountId,'other-root'];
+ assert.equal((await read()).location,redownFolder);
+ await assert.rejects(api.invoke('settings.setMenuDestination',input),{code:'AUTH_ACCOUNT_CHANGED'});
+ identity=grant.identity;
+ assert.equal((await read()).location,generalCloud);
+ const isolatedAutomatic=await createScreenshotRules({storage:{get:async()=>({}),set:async()=>{}},
+  discoverDefault:async()=>makeTarget(f,provider,undefined)}).change('initialize-default');
+ assert.equal(capturePlan({ids:screenshotIds(command),config:isolatedAutomatic,context,startedAt}).outputs[0].target.location,redownFolder);
+ assert.equal(compile().rows.find(item=>item.basicTarget).actionId,row.actionId);
 });

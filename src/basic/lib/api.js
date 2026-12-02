@@ -2,7 +2,7 @@ import {trustedAppSender} from '../../chrome/trusted-sender.mjs';
 import { PROVIDERS, providerId, fail, safeError } from "./common.js";
 import { exportDiagnostics, zipDataUrl } from "./zip.js";
 import {createHistoryPreviewReader} from './history-preview.js';
-import {basicLocations,basicLocationLabel,redownFolder,resolveBasicDestination} from './destinations.js';
+import {basicLocations,basicLocationLabel,readBasicMenuLocation,redownFolder,resolveBasicDestination,writeBasicMenuLocation} from './destinations.js';
 import {livePreviewLimit,previewMime} from './preview.mjs';
 export const CONTRACTS = Object.freeze({
   "api.describe": {},
@@ -39,6 +39,8 @@ export const CONTRACTS = Object.freeze({
   "history.clear": {},
   "counter.get": {},
   "settings.get": {},
+  "settings.getMenuDestination": {provider:"provider"},
+  "settings.setMenuDestination": {provider:"provider",accountId:"string",rootId:"string?",location:"basicLocation"},
   "settings.update": {
     pageSize: "integer?",
     diagnosticsEnabled: "boolean?",
@@ -117,6 +119,12 @@ export function createApi({auth, chrome, durable, destinations, afterAuth, previ
       effectiveDestination:connected?resolveBasicDestination(provider,identity,location,readiness):null
     }));
   }
+  async function menuDestination(provider) {
+    const connection = await auth.storedConnection(provider);
+    if (!connection) return null;
+    const [accountId,rootId] = connection.identity;
+    return {provider,accountId,...(rootId?{rootId}:{})};
+  }
   async function invoke(op, input = {}, saveOptions, owner) {
     validate(op, input);
     switch (op) {
@@ -133,6 +141,17 @@ export function createApi({auth, chrome, durable, destinations, afterAuth, previ
         return status(input.provider);
       case "providers.getDestinations":
         return destinationChoices(input.provider);
+      case "settings.getMenuDestination": {
+        const target = await menuDestination(input.provider);
+        return target ? {...target,location:await readBasicMenuLocation(chrome.storage.local,target)} : null;
+      }
+      case "settings.setMenuDestination": {
+        const target = await menuDestination(input.provider);
+        if (!target || target.accountId !== input.accountId || target.rootId !== input.rootId)
+          throw fail('AUTH_ACCOUNT_CHANGED','The connected account changed. Reopen Settings and try again.');
+        await writeBasicMenuLocation(chrome.storage.local,target,input.location);
+        return {...target,location:await readBasicMenuLocation(chrome.storage.local,target)};
+      }
       case "providers.prepareDestination":
         await destinations.prepare(input.provider,await auth.authorization(input.provider),{force:true});
         return destinationChoices(input.provider);

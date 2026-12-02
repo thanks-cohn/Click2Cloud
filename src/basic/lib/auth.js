@@ -20,6 +20,7 @@ const ENDPOINTS = {
   },
 };
 const OAUTH_WINDOW_MS = 10 * 60000;
+const GOOGLE_WINDOW_MS = 115000;
 const STATUS_FRESH_MS = 30000;
 const googleTokenRetryDelays = [100,350,800];
 const googleTokenMaySettle = new Set([
@@ -56,6 +57,7 @@ function browserAuthFailure(error) {
   if (/user gesture|user activation/i.test(detail))
     return fail("AUTH_GESTURE_REQUIRED", "Chrome requires a direct action to open sign-in.",
       "Continue the pending save from the Shelf.");
+  if (/consent interaction is already running/i.test(detail)) return googleBrowserPending();
   if (/user did not approve|user rejected|closed by (?:the )?user|user (?:closed|denied|cancel[le]+d)|access_denied|\bcancell?ed\b/i.test(detail))
     return fail("AUTH_CANCELLED", "Authorization was cancelled or declined.");
   if (/not signed in|no (?:chrome )?account|browser sign.in.*disabled/i.test(detail))
@@ -67,6 +69,11 @@ function browserAuthFailure(error) {
     return fail("AUTH_NETWORK", "The browser could not reach the authorization provider.", "Check connectivity and try again.");
   return fail("AUTH_BROWSER_FAILED", "The browser could not complete authorization.",
     "Check browser sign-in and the extension's OAuth registration, then try again.");
+}
+
+function googleBrowserPending() {
+  return fail('AUTH_GOOGLE_BROWSER_PENDING', 'Chrome is still processing Google Drive sign-in.',
+    'Finish or dismiss the Google sign-in prompt, then press Connect again. If Chrome needs profile sign-in, use the Chrome profile menu.');
 }
 
 export function identityMatches(id, previous, actual) {
@@ -102,6 +109,8 @@ export function createAuth({
   },
   onStatus = () => {},
   checkTimeoutMs = 38000,
+  googleLoginTimeoutMs = GOOGLE_WINDOW_MS,
+  googleRetryWaitMs = 1500,
 }) {
   const slots = Object.fromEntries(Object.keys(AUTH_SCOPES).map(id => [id, {epoch: 0}]));
   const changed = () => fail("AUTH_CHANGED", "Authorization changed while checking access.",
@@ -371,6 +380,31 @@ export function createAuth({
     }
   }
 
+  async function googleInteractive(signal, open) {
+    const slot = slots.google;
+    const previous = slot.googleBrowser;
+    if (previous && now() - previous.started < googleLoginTimeoutMs) {
+      let timer;
+      try {
+        await wait(Promise.race([previous.settled,
+          new Promise(resolve => { timer = setTimeout(resolve,googleRetryWaitMs); })]),signal);
+      } finally { clearTimeout(timer); }
+      if (slot.googleBrowser === previous) throw googleBrowserPending();
+    }
+    signal.throwIfAborted();
+    // getAuthToken is browser-owned and has no cancellation handle or verifiable
+    // tabs/windows ID. Chrome serializes mint/consent. No durable app lock is
+    // restored across a worker restart, and an overdue native request cannot
+    // permanently veto a fresh explicit Connect.
+    const started = now();
+    const native = open();
+    const browser = {started};
+    const clear = () => { if (slot.googleBrowser === browser) slot.googleBrowser = undefined; };
+    browser.settled = native.then(clear,clear);
+    slot.googleBrowser = browser;
+    return wait(native,signal);
+  }
+
   async function googleToken(prompt, expected, ticket, signal) {
     async function read(allowPrompt) {
       signal.throwIfAborted();
@@ -379,7 +413,7 @@ export function createAuth({
         scopes: AUTH_SCOPES.google,
         enableGranularPermissions: true,
       });
-      const result = allowPrompt ? await interactive("google", signal, request) : await request();
+      const result = allowPrompt ? await googleInteractive(signal,request) : await request();
       const accessToken = typeof result === "string" ? result : result?.token;
       const scopes = typeof result === "string" ? AUTH_SCOPES.google : result?.grantedScopes;
       if (!accessToken) throw fail("AUTH_REQUIRED", "Google did not supply an extension access token.");
@@ -576,6 +610,9 @@ export function createAuth({
       await authorization(id);
       result = ready(id);
     } catch (error) {
+      const browser = slot.googleBrowser;
+      if (id === 'google' && browser && now() - browser.started < googleLoginTimeoutMs && error.code === 'AUTH_REQUIRED')
+        error = googleBrowserPending();
       result = unavailable(id, error);
     }
     if (slot.epoch !== ticket) return slot.checked?.result ?? unavailable(id, changed());
@@ -662,10 +699,11 @@ export function createAuth({
     }
     const browser = slot.browser;
     if (browser && !replacement && !slot.login) throw restartBlocked();
-    const login = flight(slot, "login", OAUTH_WINDOW_MS, () => fail(
-      "AUTH_WINDOW_TIMEOUT", "The sign-in window could not complete in time.",
-      "Close the authorization window and try again.",
-    ), async (ticket, signal) => {
+    const login = flight(slot, "login", id === 'google' ? googleLoginTimeoutMs : OAUTH_WINDOW_MS, () => id === 'google'
+      ? fail('AUTH_WINDOW_TIMEOUT','Google Drive sign-in timed out in ReDown.',
+        'Finish or dismiss any Chrome sign-in prompt and press Connect again.')
+      : fail('AUTH_WINDOW_TIMEOUT','The sign-in window could not complete in time.','Close the authorization window and try again.'),
+    async (ticket, signal) => {
       if (replacement && browser && !await closeOwnedAuthPopup(chrome, browser.url, browser.settled))
         throw restartBlocked();
       signal.throwIfAborted();
@@ -714,6 +752,16 @@ export function createAuth({
       return publish(result);
     });
     if (replacement) slot.login.coalesceUntil = now() + 400;
+    if (id === 'google') {
+      const attempt = slot.login;
+      void login.catch(error => {
+        if (slot.login && slot.login !== attempt || slot.epoch !== attempt.ticket ||
+            error.code === 'AUTH_CONNECTING') return;
+        const result = unavailable(id,error);
+        slot.checked = {result,at:now()};
+        publish(result);
+      });
+    }
     return login;
   }
   function authorizationAfterConnect(id) {
