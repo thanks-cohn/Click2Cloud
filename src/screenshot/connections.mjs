@@ -12,7 +12,7 @@ export const screenshotProviderLabel=id=>screenshotProviders.find(provider=>prov
 export const screenshotConnectionKeys=[...PROVIDERS.map(({id})=>basicAuthKey(id)),cloudflareOAuthKey];
 
 export function createScreenshotConnections({chrome,trustedStorage,basicConnection=basicScreenshotConnection,readCloudflareDefault}){
- async function connected(){
+ async function connected({pointer=false}={}){
   await trustedStorage();
   // Read persisted connection metadata only. Live authorization and all R2
   // API calls belong to the assigned output, never to selection.
@@ -20,7 +20,8 @@ export function createScreenshotConnections({chrome,trustedStorage,basicConnecti
   const basic=PROVIDERS.flatMap(({id,label})=>{
    const connection=basicConnection(id,saved[basicAuthKey(id)]);
    return connection?[{target:screenshotTarget({provider:id,accountId:connection.identity[0],rootId:connection.identity[1]}),
-    label,connected:connection.connected,connectedAt:connection.connectedAt}]:[];
+    label,connected:connection.connected,connectedAt:connection.connectedAt,
+    ...(pointer?{pointerLoginId:saved[basicAuthKey(id)]?.pointerLoginId}: {})}]:[];
   });
   const cloudflare=cloudflareScreenshotConnections(saved[cloudflareOAuthKey]).map(({id,name,connectedAt})=>({
    target:screenshotTarget({...redownRoot(id),prefix:'screenshots/'}),

@@ -22,6 +22,9 @@ import {diffMenuSpecs,inspectMenuTree} from '../core/menu-spec.mjs';
 const str={type:'string',minLength:1,maxLength:8192},num={type:'integer',minimum:0},bool={type:'boolean'};
 const obj=(properties={},required=[])=>({type:'object',properties,required,additionalProperties:false});
 const target=obj({provider:str,connectionId:str,accountId:str,bucketName:str,prefix:{type:'string',maxLength:2048}},['provider','connectionId','accountId','bucketName','prefix']);
+const basicPointerTarget=obj({provider:{enum:['google','onedrive','dropbox']},accountId:str,rootId:str,connectionId:str},['provider','accountId']);
+const pointerBinding=obj({trigger:{enum:['Alt+Click','Ctrl+Shift+Click']},host:str,subdomains:bool,enabled:bool,
+  target:{oneOf:[basicPointerTarget,target]}},['trigger','host','subdomains','enabled','target']);
 const arr=items=>({type:'array',items,maxItems:Number.MAX_SAFE_INTEGER});
 const show=obj({simple:bool,nested:bool,depth:bool,flat:bool},['simple','nested','depth','flat']);
 const level=obj({hidden:bool,label:str});
@@ -76,7 +79,9 @@ const definitions={
   listDirectoryObjects:['inspect',obj({source:target,cursor:str,immediate:bool},['source'])],
   getPublicUrls:['inspect',obj({source:target,key:str,domains:{type:'array',items:str,maxItems:100}},['source'])],
   enableBucketPublicAccess:['provision',obj({source:target,key:str,confirmed:{enum:[true]}},['source','confirmed'])],
-  getExportObjectMetadata:['inspect',obj({source:target,key:str},['source','key'])]
+  getExportObjectMetadata:['inspect',obj({source:target,key:str},['source','key'])],
+  getPointerBindings:['inspect',obj()],
+  setPointerBinding:['configure',obj({expectedRevision:num,id:str,remove:{enum:[true]},binding:pointerBinding},['expectedRevision'])],
 };
 export const toolRegistry=Object.freeze(Object.entries(definitions).map(([name,[scope,inputSchema]])=>Object.freeze({name,scope,version:'3+1.1',inputSchema,...(apiShortcutMetadata[name]?{command:apiShortcutMetadata[name]}:{}),effectful:!['inspect'].includes(scope)&&name!=='requestRestorePreview',transport:'trusted-local',outputSchema:obj({version:{enum:['3+1.1']},state:{enum:['completed','partial','blocked','failed','uncertain','cancelled']},code:str,data:{},diagnostic:{},receipt:{}},['version','state','code'])})));
 export function validate(schema,value) {
@@ -101,7 +106,7 @@ export function organizationSuggestion(spec,product) {
   return {count,eligible:count>=7&&product.suggestionDismissed!==signature,signature};
 }
 /** Same source-owned API for GUI and separately granted local agents. No network listener. */
-export function createEngineApi({engine,current,fileApi,oauth,getInventory,authorize,confirm=async()=>false,navigate=async()=>{},recovery,wholeCloud,recoveryCrawl,cloudflare,attention,diagnostics,breadcrumbs,readNative=async()=>null,scheduleNative,startCloudflareInitialization,onCloudflareLoginCommitted,cancelCloudflareSave,readStorageHealth=async()=>({state:'UNOBSERVED'}),readState=context=>current.read(context),prepareFileWorker,manifestStore=createManifestStore(),manifestLocations,shortcutStore,onHistoryPreferenceChange,readCustomDomains,readManagedDomain,enableManagedDomain,readExportOptions}={}) {
+export function createEngineApi({engine,current,fileApi,oauth,getInventory,authorize,confirm=async()=>false,navigate=async()=>{},recovery,wholeCloud,recoveryCrawl,cloudflare,attention,diagnostics,breadcrumbs,readNative=async()=>null,scheduleNative,startCloudflareInitialization,onCloudflareLoginCommitted,cancelCloudflareSave,readStorageHealth=async()=>({state:'UNOBSERVED'}),readState=context=>current.read(context),prepareFileWorker,manifestStore=createManifestStore(),manifestLocations,shortcutStore,authorizePointerTarget,onHistoryPreferenceChange,readCustomDomains,readManagedDomain,enableManagedDomain,readExportOptions}={}) {
   if(!engine||!current||typeof authorize!=='function')throw TypeError('Trusted owners required');
   let queue=Promise.resolve(),nativeQueue=Promise.resolve(),traceInspector;
   async function bucketPublicDomains(source, confirmed) {
@@ -339,7 +344,7 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
       if(await authorize({actor,scope,method,params})!==true)fail('PERMISSION_DENIED');
       const work=async()=>{
         // Authentication and introspection do not depend on menu/configuration storage.
-        const independent=['readFile','listDirectoryObjects','getPublicUrls','enableBucketPublicAccess','getExportObjectMetadata','listCommands','getShortcutBindings','setShortcutBinding','resetShortcutBindings','fileAction','getHistoryPreferences','setHistoryPreferences','inspectRemoteHistory','getGalleryLoadingVisual','setGalleryLoadingVisual','loginBegin','loginStatus','loginCancel','disconnect','getProviderConnections','describeCapabilities','inspectShelfAttention','getEngineHealth','requestRestorePreview','restoreRightClickMenu','inspectBackupRoots','chooseBackupLocation',...Object.keys(manifestDefinitions).filter(m=>m!=='exportMenuManifest')].includes(method);
+        const independent=['readFile','listDirectoryObjects','getPublicUrls','enableBucketPublicAccess','getExportObjectMetadata','listCommands','getShortcutBindings','setShortcutBinding','resetShortcutBindings','getPointerBindings','setPointerBinding','fileAction','getHistoryPreferences','setHistoryPreferences','inspectRemoteHistory','getGalleryLoadingVisual','setGalleryLoadingVisual','loginBegin','loginStatus','loginCancel','disconnect','getProviderConnections','describeCapabilities','inspectShelfAttention','getEngineHealth','requestRestorePreview','restoreRightClickMenu','inspectBackupRoots','chooseBackupLocation',...Object.keys(manifestDefinitions).filter(m=>m!=='exportMenuManifest')].includes(method);
         let state=independent?null:await loadCurrent({operationId:traceId,requires:startSignal?[startSignal]:[]}),data,receipt;
         // Resolve IDs against the current authoritative state before account scoping.
         const bindings=[];
@@ -366,6 +371,18 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
         else if(['getShortcutBindings','setShortcutBinding','resetShortcutBindings'].includes(method)){
           if(!shortcutStore)fail('SHORTCUT_STORAGE_UNAVAILABLE');
           data={bindings:await (method==='getShortcutBindings'?shortcutStore.read():method==='setShortcutBinding'?shortcutStore.set(params.commandId,params.chord):shortcutStore.reset())};
+        }
+        else if(method==='getPointerBindings'||method==='setPointerBinding'){
+          if(!shortcutStore||!authorizePointerTarget)fail('POINTER_STORAGE_UNAVAILABLE');
+          // Account-scoped agents only see their authorized rows. Validate prior
+          // and replacement targets inside the authoritative write transaction.
+          const record=method==='getPointerBindings'?await shortcutStore.readPointer():
+            await shortcutStore.setPointer(params,async(row,old)=>{
+              if(await authorize({actor,scope,method,params,bindings:[row,old]})!==true)fail('PERMISSION_DENIED');
+              await authorizePointerTarget(row,old);
+            });
+          const visible=await Promise.all(record.bindings.map(row=>authorize({actor,scope,method,params,bindings:[row]})));
+          data={revision:record.revision,bindings:record.bindings.filter((_,index)=>visible[index]===true)};
         }
         else if(method==='getGalleryLoadingVisual')data=await current.readGalleryLoadingVisual(params.includeMedia,params.context);
         else if(method==='setGalleryLoadingVisual')data=await current.setGalleryLoadingVisual(params);
@@ -799,7 +816,7 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
         return {version:'3+1.1',state:['failed','blocked','partial','uncertain','cancelled'].includes(status)?status:'completed',code:inspection?'OK':status==='partial'&&data?.native?data.native.code??'NATIVE_APPLY_INCOMPLETE':data?.code??'OK',data,...(safeWorkerDiagnostic(data?.diagnostic)?{diagnostic:safeWorkerDiagnostic(data.diagnostic)}:{}),receipt:{operationId,traceId,durationMs:Math.round(performance.now()-requestStarted),method,before:receipt?.before??state?.product.revision??null,after:receipt?.after??state?.product.revision??null,replayed:receipt?.replayed??false}};
       };
       // Auth must remain cancellable while a provider sign-in window is pending.
-      if(scope==='inspect'||['enableBucketPublicAccess','initializeCloudflare','loginBegin','loginCancel','disconnect','loginStatus','inspectCloudflare','checkCloudflareR2','inspectRemoteHistory','inspectRemoteReceipt','inspectCloudflareSetup','openRemoteResult','readFile','readFileChunk','refreshExplorer','navigateExplorer','fileAction','dispatchSave','dispatchExplorerSave','invokeProviderAction','cancelRemoteOperation'].includes(request.method))return await work();
+      if(scope==='inspect'||['setPointerBinding','enableBucketPublicAccess','initializeCloudflare','loginBegin','loginCancel','disconnect','loginStatus','inspectCloudflare','checkCloudflareR2','inspectRemoteHistory','inspectRemoteReceipt','inspectCloudflareSetup','openRemoteResult','readFile','readFileChunk','refreshExplorer','navigateExplorer','fileAction','dispatchSave','dispatchExplorerSave','invokeProviderAction','cancelRemoteOperation'].includes(request.method))return await work();
       const task=queue.then(work,work);queue=task.catch(()=>{});return await task;
     } catch(error){if(!inspectOnly)observe(diagnostics?.emit,'api.invoke','failed',REASON_CODES.includes(error?.code)?error.code:'API_INVOKE_FAILED',{operationId:traceId},startSignal?[startSignal]:[],traceMethodIndex);const code=/^[A-Z][A-Z0-9_]+$/.test(error?.code??error?.message)?error.code??error.message:'OPERATION_FAILED';return {version:'3+1.1',state:['PERMISSION_DENIED','AUTH_REQUIRED','HUMAN_INTERACTION_REQUIRED','EXTERNAL_RECOVERY_UNAVAILABLE'].includes(code)?'blocked':'failed',code,...(safeWorkerDiagnostic(error?.diagnostic)?{diagnostic:safeWorkerDiagnostic(error.diagnostic)}:error?.diagnostic?.stage==='current-read'?{diagnostic:error.diagnostic}:{}),receipt:{operationId,traceId,method:request?.method??null}};}
   }

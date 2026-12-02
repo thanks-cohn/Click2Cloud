@@ -78,12 +78,12 @@ export function createCloudflareSaveContinuity({current,oauth,transport,prepare,
   if(!active)return outcome('cancelled','SAVE_CANCELLED');
   let transientCode,submissionMarked=false;
   const result=await transport.save({
-   ...input,operationId,target,source:{...job.source,historyContext:job.historyContext},provenance:job.provenance,signal,authorize,
+   ...input,operationId,target,saveMode:job.saveMode,source:{...job.source,historyContext:job.historyContext},provenance:job.provenance,signal,authorize,
    prepare:async(exact,options)=>{
     for(let count=0;;count++){
      if(signal.aborted||!await authorize())return {state:'blocked',code:'AUTHORIZATION_REVOKED'};
      let readiness;
-     try{readiness=await prepare(exact,{...options,expectedSession:job.sessionId});}
+     try{readiness=await prepare(exact,{...options,expectedSession:job.sessionId},job);}
      catch(error){readiness={state:'blocked',code:typedCode(error,'WORKER_RECOVERY_FAILED')};}
      if(readiness.state==='completed'||!temporary.has(readiness.code))return readiness;
      transientCode=readiness.code;
@@ -127,19 +127,20 @@ export function createCloudflareSaveContinuity({current,oauth,transport,prepare,
  }
  return Object.freeze({
   async save(input){
-   const {target,operationId,provenance,source:original}=input;
+   const {target,operationId,provenance,source:original,keyClick}=input;
    const fail=code=>({state:'blocked',code,operationId,destination:remoteDestination(target)});
    try{
     const source=canonicalSource({...original,url:sourceURL(original?.url).href});
     validateIntent({source,destination:remoteDestination(target),operationId,provenance});
-    if(!provenance?.entryId||new TextEncoder().encode(JSON.stringify({operationId,source,destination:remoteDestination(target),provenance})).length>16_384)
+    if(!(provenance?.entryId||keyClick?.bindingId&&keyClick?.sessionId)||new TextEncoder().encode(JSON.stringify({operationId,source,destination:remoteDestination(target),provenance})).length>16_384)
      return fail('SOURCE_INVALID');
     const auth=await oauth.authority();
-    if(!auth.sessionId||!await input.authorize())return fail('AUTHORIZATION_REVOKED');
+    if(!auth.sessionId||keyClick&&auth.sessionId!==keyClick.sessionId||!await input.authorize())return fail('AUTHORIZATION_REVOKED');
     await armWake();
     const job={operationId,target,source,provenance,sessionId:auth.sessionId,
      ...(original.historyContext?{historyContext:original.historyContext}:{}),
-     filename:source.filename,saveMode:provenance.presentation?.placement==='quick'?'quick':provenance.mode};
+     filename:source.filename,...(keyClick?{keyClick,saveMode:'key-click'}:{
+      saveMode:provenance.presentation?.placement==='quick'?'quick':provenance.mode})};
     await current.admitCloudflareSave(job);
     return await run({...job,stage:'preparing',attempt:0,at:clock()},input);
    }catch(error){return fail(typedCode(error,'CLOUDFLARE_SAVE_ADMISSION_FAILED'));}

@@ -3,8 +3,8 @@
   "icons": {"16": "extension/icons/redown-16.png", "32": "extension/icons/redown-32.png", "48": "extension/icons/redown-48.png", "128": "extension/icons/redown-128.png"},
   "name": "REDOWN",
   "short_name": "REDOWN",
-  "version": "3.34.4",
-  "version_name": "3.34.4",
+  "version": "3.34.5",
+  "version_name": "3.34.5",
   "description": "REDOWN \u2014 cloud Explorer and secure V3+1 native save destinations.",
   "permissions": [
     "contextMenus",
@@ -82,5 +82,10 @@
     "js": ["extension/projectile.js", "extension/console-save-notice.js"],
     "run_at": "document_start",
     "all_frames": true
+  }, {
+    "matches": ["https://*/*", "http://*/*"],
+    "js": ["extension/key-click-content.js"],
+    "run_at": "document_start",
+    "all_frames": false
   }]
 }

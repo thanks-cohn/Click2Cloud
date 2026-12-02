@@ -13,12 +13,14 @@ import {AUTH_SCOPES} from '../src/basic/lib/auth.js';
 import {CLOUDFLARE_SCOPES} from '../src/auth/cloudflare-oauth.mjs';
 import {dropboxHash} from '../src/basic/providers/index.js';
 import {openInstalledShelf} from './installed-shelf-fixture.mjs';
+import {runKeyClickJourney} from './test-key-click-journey.mjs';
 
 const profile=await mkdtemp(join(tmpdir(),'redown-basic-screenshot-'));
 const key=join(profile,'key.pem'),cert=join(profile,'cert.pem');
 execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-subj','/CN=screenshot-fixture.example',
  '-days','1','-keyout',key,'-out',cert],{stdio:'ignore'});
 const extension=resolve('dist/click2cloud'),site='screenshot-fixture.example',account='isolated-account',root='2345678';
+const keyClickOnly=process.env.REDOWN_KEY_CLICK_ONLY==='1';
 const heldSetupOnly=process.env.C2C_HELD_CLOUDFLARE_SETUP_ONLY==='1';
 const upgradeBase=process.env.C2C_SCREENSHOT_UPGRADE_BASE&&resolve(process.env.C2C_SCREENSHOT_UPGRADE_BASE);
 const googleRegressionBase=process.env.C2C_GOOGLE_NATIVE_REGRESSION_BASE&&resolve(process.env.C2C_GOOGLE_NATIVE_REGRESSION_BASE);
@@ -53,6 +55,28 @@ const server=createServer({key:await readFile(key),cert:await readFile(cert)},as
  try{
   if(host===site){
    if(path.endsWith('.png'))return res.writeHead(200,{'content-type':pngMime,'content-length':ordinaryImage.length}).end(ordinaryImage);
+   if(keyClickOnly)return res.writeHead(200,{'content-type':'text/html'}).end(`<!doctype html>
+    <meta charset="utf-8"><title>Key + Click fixture</title>
+    <img id="source" src="${path}.png" width="80" height="60">
+    <img id="second" src="/ordinary-second.png" width="80" height="60">
+    <a href="/ordinary-linked-destination"><img id="linked" src="/ordinary-linked.png" width="80" height="60"></a>
+    <div contenteditable="true"><img id="editable" src="/ordinary-editable.png" width="80" height="60"></div>
+    <img id="captured" src="/ordinary-captured.png" width="80" height="60">
+    <img id="cancelled" src="/ordinary-cancelled.png" width="80" height="60">
+    <div id="open"></div><div id="closed"></div>
+    <iframe srcdoc='<img id="framed" src="/ordinary-framed.png" width="80" height="60">'></iframe>
+    <a id="ordinary-link" href="/ordinary-destination">Ordinary navigation</a>
+    <script>window.observed=[];
+     addEventListener('click',event=>{
+      const id=event.composedPath()[0].id;
+      if(event.target.id==='cancelled')event.preventDefault();
+      observed.push({id,trusted:event.isTrusted,alt:event.altKey,ctrl:event.ctrlKey,shift:event.shiftKey,
+       defaultPrevented:event.defaultPrevented});
+     });
+     document.addEventListener('click',event=>{if(event.target.id==='captured')event.preventDefault();},true);
+     for(const mode of ['open','closed'])document.getElementById(mode).attachShadow({mode}).innerHTML=
+      '<img id="shadow-image" src="/ordinary-'+mode+'.png" width="80" height="60">';
+    </script>`);
    return res.writeHead(200,{'content-type':'text/html'})
     .end('<title>Local PNG fixture</title><body style="background:#572987">Screenshot fixture '+path+
      '<p style="margin:100px"><img src="'+path+'.png" alt="Original fixture image" width="120" height="100"></p></body>');
@@ -169,7 +193,7 @@ const wait=async(fn,label)=>{
  for(let i=0;i<100;i++){const result=await fn();if(result)return result;await delay(100);}
  throw Error('Timeout: '+label+' '+JSON.stringify({provider:fixture.provider,error:fixture.error,providerWrites:Object.values(fixture.providers).map(row=>row.writes.length)}));
 };
-const launch=(name,packagePath=extension)=>chromium.launchPersistentContext(join(profile,name),{headless:false,
+const launch=(name,packagePath=extension)=>chromium.launchPersistentContext(join(profile,name),{headless:keyClickOnly&&!process.env.DISPLAY,
  executablePath:process.env.C2C_CHROME_EXECUTABLE,viewport:null,ignoreDefaultArgs:['--disable-extensions'],
  args:['--no-sandbox','--no-proxy-server','--ignore-certificate-errors','--window-size=1200,850',
   '--disable-extensions-except='+packagePath,'--load-extension='+packagePath,
@@ -195,7 +219,7 @@ const installed=sw=>sw.evaluate(async()=>{
  return {id:chrome.runtime.id,version,version_name,build:data.build};
 });
 const open=async(app,name)=>{
- const view={Screenshots:'screenshot',History:'history',Settings:'settings',Queue:'queue'}[name];
+ const view={'Key + Click':'key-click',Screenshots:'screenshot',History:'history',Settings:'settings',Queue:'queue'}[name];
  if(!await app.locator('header nav [data-view="'+view+'"]').count())await app.locator('#header-more').click();
  await app.locator('header [data-view="'+view+'"]').click();
 };
@@ -511,7 +535,15 @@ async function installedConnectRetries(){
  }
 }
 try{
- if(process.env.C2C_AUTH_RETRY_ONLY==='1')await installedConnectRetries();
+ if(keyClickOnly){
+  fixture={provider:'key-click',cloudflare:0,providers:fixtureRows()};
+  const context=await launch('key-click');
+  try {
+   const sw=await worker(context);
+   evidence.installed=await installed(sw);
+   await runKeyClickJourney({context,sw,site,appUrl,open,basicLogin,fixture,ordinaryImage,wait,evidence});
+  }finally{await context.close();}
+ }else if(process.env.C2C_AUTH_RETRY_ONLY==='1')await installedConnectRetries();
  else {
  if(heldSetupOnly){
   let releaseSetup;

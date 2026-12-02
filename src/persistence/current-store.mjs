@@ -403,7 +403,8 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
       const key='cloudflare-save:'+job.operationId;
       const active=(await request(s.state.get('cloudflare-save-active')))?.value??[];
       if(active.length>=32)fail('RESOURCE_BUSY');
-      if(await request(s.state.get(key)))fail('OPERATION_ID_REUSED');
+      if(await request(s.state.get(key))||job.keyClick&&await request(s.state.get('remote-result:'+job.operationId)))
+        fail('OPERATION_ID_REUSED');
       s.state.add({id:key,value:{...job,stage:'preparing',attempt:0,at:clock()}});
       s.state.put({id:'cloudflare-save-active',value:[...active,job.operationId]});
     }),

@@ -1,5 +1,5 @@
 export const navigationDefaults = Object.freeze({
-  explorer:'main', remotes:'main', queue:'main', screenshot:'main', history:'main', settings:'more'
+  explorer:'main', remotes:'main', queue:'main', screenshot:'main', 'key-click':'main', history:'main', settings:'more'
 });
 const legacyDefaults={explorer:'main',remotes:'main',queue:'main',history:'more',screenshot:'more',settings:'more'};
 const legacyOrder=Object.keys(legacyDefaults);
@@ -7,12 +7,16 @@ const preference = 'shelfNavigationPlacementV1';
 const knownTabs = Object.keys(navigationDefaults);
 const mainTabs = value => value.order.filter(id => value[id] === 'main');
 export function normalizeNavigation(value) {
-  if(!value || legacyOrder.every(id=>value[id]===legacyDefaults[id])&&
+  if(!value || !Object.hasOwn(value,'key-click')&&legacyOrder.every(id=>value[id]===legacyDefaults[id])&&
      (!Array.isArray(value.order)||value.order.length===legacyOrder.length&&value.order.every((id,index)=>id===legacyOrder[index])))
     return {...navigationDefaults};
   const previous = Object.keys(value).filter(id => Object.hasOwn(navigationDefaults,id));
   const savedOrder = Array.isArray(value.order) ? value.order.filter(id => knownTabs.includes(id)) : previous;
   const order = [...new Set([...savedOrder,...knownTabs])];
+  if (!Object.hasOwn(value,'key-click') && !savedOrder.includes('key-click')) {
+    order.splice(order.indexOf('key-click'),1);
+    order.splice(order.indexOf('screenshot')+1,0,'key-click');
+  }
   return Object.fromEntries(order.map(id => {
     const placement = value[id];
     return [id,['main','more'].includes(placement) || placement==='gone'&&id!=='settings'

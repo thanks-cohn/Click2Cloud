@@ -33,7 +33,7 @@ export function basicReceipt(row) {
     provider:row.provider,status,terminal,updatedAt,requestedAt,terminalAt:terminal ? updatedAt : null,
     verifiedAt:verified ? time(row.badgeVerifiedAt) ?? updatedAt : null,
     proofLevel:verified?'provider-confirmed-object':null, providerObjectId:text(row.objectId),
-    filename:text(row.filename),sourceUrl:safeHistoryURL(row.sourceUrl),hostUrl:safeHistoryURL(row.hostUrl),
+    filename:text(row.filename),saveMode:text(row.saveMode),sourceUrl:safeHistoryURL(row.sourceUrl),hostUrl:safeHistoryURL(row.hostUrl),
     bytes:number(row.bytes),mime:text(row.mime),destination:location(row.destination),code:code(row.code),
     durationMs:number(row.durationMs),parentAttemptId:text(row.parentAttemptId),
     cancellable:!terminal&&!row.cancelRequested&&!['CONFIRMING','CANCELLING'].includes(row.state)&&(row.state!=='UPLOADING'||row.cancellable===true),

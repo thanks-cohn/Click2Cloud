@@ -1,3 +1,5 @@
+import {changePointerRecord,pointerError,pointerStorageKey,readPointerRecord} from '../key-click/bindings.mjs';
+
 export const shortcutStorageKey = 'commandShortcutBindings';
 const command = (commandId, label, defaultChord, extra = {}) => Object.freeze({
   commandId, label, defaultChord, category: 'File Explorer', context: 'explorer',
@@ -68,19 +70,36 @@ export function createShortcutStore(storage, commands) {
   let tail = Promise.resolve();
   const defaults = defaultBindings(commands);
   const read = async () => resolveBindings(commands, (await storage.get(shortcutStorageKey))[shortcutStorageKey]);
+  const readPointer = async () => readPointerRecord((await storage.get(pointerStorageKey))[pointerStorageKey]);
+  function enqueue(write) {
+    const next = tail.then(write);
+    tail = next.catch(() => {});
+    return next;
+  }
   function update(transform) {
-    const next = tail.then(async () => {
+    return enqueue(async () => {
       const bindings = transform(await read());
       const overrides = Object.fromEntries(Object.entries(bindings).filter(([id, chord]) => defaults[id] !== chord));
       await storage.set({[shortcutStorageKey]: {version: 1, overrides}});
       return bindings;
     });
-    tail = next.catch(() => {});
-    return next;
   }
   function reject(code) { throw Object.assign(Error(code), {code}); }
   return Object.freeze({
-    read,
+    read, readPointer,
+    admitPointer(expectedRevision, accept) {
+      return enqueue(async () => {
+        if ((await readPointer()).revision !== expectedRevision) pointerError('POINTER_BINDINGS_CHANGED');
+        return accept();
+      });
+    },
+    setPointer(change, authorize) {
+      return enqueue(async () => {
+        const record = await changePointerRecord(await readPointer(),change,authorize);
+        await storage.set({[pointerStorageKey]:record});
+        return record;
+      });
+    },
     set(commandId, value) {
       return update(bindings => {
         if (!Object.hasOwn(defaults, commandId)) reject('SHORTCUT_COMMAND_UNKNOWN');

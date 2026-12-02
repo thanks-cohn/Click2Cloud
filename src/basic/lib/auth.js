@@ -565,7 +565,7 @@ export function createAuth({
         : await oauthToken(id, record, ticket, signal);
       signal.throwIfAborted();
       if (slot.epoch !== ticket || slot.login) throw changed();
-      return {accessToken, identity, scopes, isCurrent:()=>slot.epoch===ticket&&!slot.login};
+      return {accessToken, identity, scopes, pointerLoginId:record.pointerLoginId, isCurrent:()=>slot.epoch===ticket&&!slot.login};
     });
   }
   async function status(id, broadcast = false) {
@@ -703,6 +703,7 @@ export function createAuth({
       }
       record.screenshotConnectedAt = (previous?.connected || previous?.signedOut) && identityMatches(id, expected, record.identity)
         ? previous.screenshotConnectedAt ?? null : now();
+      record.pointerLoginId = crypto.randomUUID();
       await save(id, record, ticket, signal, true);
       signal.throwIfAborted();
       if (slot.epoch !== ticket + 1) throw changed();

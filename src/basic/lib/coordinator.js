@@ -51,7 +51,7 @@ export function createCoordinator({
     try { await notify(attempt); } catch {}
     return attempt;
   }
-  async function execute(input, id, {native = false, resume, interactive = native, onAccepted, retry}, job) {
+  async function execute(input, id, {native = false, resume, interactive = native, onAccepted, retry, pointerGrant, pointerBinding}, job) {
     const {provider} = input;
     const {signal}=job.controller;
     const waitFor=promise=>wait(promise,signal);
@@ -69,6 +69,10 @@ export function createCoordinator({
     const requestHash = Array.from(new Uint8Array(digest), (b) =>
       b.toString(16).padStart(2, "0"),
     ).join("");
+    const pointer = pointerBinding ?? retry?.pointerBinding;
+    const ensurePointerGrant = grant => {
+      if (pointer && !grant.isCurrent?.()) throw fail("AUTH_ACCOUNT_CHANGED", "The original sign-in changed before publication.");
+    };
     let a = {
       id,
       requestHash,
@@ -79,7 +83,8 @@ export function createCoordinator({
       createdAt,
       updatedAt: createdAt,
       state: "RECEIVED",
-      ...(retry?{parentAttemptId:retry.id}:{})
+      ...(retry?{parentAttemptId:retry.id}:{}),
+      ...(pointer?{saveMode:"key-click",pointerBinding:pointer}:{})
     };
     let diagnosticsFailed = false;
     const record = (stage, outcome, extra) => event(a, stage, outcome, extra, () => {
@@ -139,7 +144,7 @@ export function createCoordinator({
       let grant;
       authorizationStarted = performance.now();
       try {
-        grant = await waitFor(verify());
+        grant = pointerGrant ?? await waitFor(verify());
       } catch (error) {
         signal.throwIfAborted();
         if (!canWait || !interactive || !(authorizeOnClick.has(error.code) || awaitGesture.has(error.code))) throw error;
@@ -169,6 +174,7 @@ export function createCoordinator({
       if (binding && !identityMatches(provider, binding, grant.identity))
         throw fail("AUTH_ACCOUNT_CHANGED", "This pending save belongs to the original account or root.");
       if (retained && pendingExpired(retained, now())) throw expired();
+      ensurePointerGrant(grant);
       binding=grant.identity;
       requestedDestination = {
         provider, accountId: grant.identity?.[0],
@@ -205,12 +211,15 @@ export function createCoordinator({
       record(phase, undefined, {bytes: a.bytes, requestedDestination, authorizationMs});
       const began = now();
       signal.throwIfAborted();
+      ensurePointerGrant(grant);
       uploadStarted = true;
       uploadStartedAt = performance.now();
       const receipt = await adapters[provider].upload({
         bytes: source.bytes,
         signal,
+        ...(pointer?{beforeCommit:async()=>ensurePointerGrant(grant)}:{}),
         onCommitting:()=>{
+          ensurePointerGrant(grant);
           signal.throwIfAborted();
           job.committing=true;
           void store.patch(id,{cancellable:false}).then(row=>{
@@ -229,6 +238,8 @@ export function createCoordinator({
           record(phase, undefined, transferEvidence());
         },
       });
+      if (pointer && !grant.isCurrent?.())
+        throw Object.assign(fail("AUTH_ACCOUNT_CHANGED", "Sign-in changed during publication. Inspect the provider before retrying."),{uncertain:true});
       if (a.state !== "CONFIRMING") {
         a = await store.patch(id, { state: "CONFIRMING" });
         phase = "CONFIRMING";
@@ -297,7 +308,7 @@ export function createCoordinator({
       if(state!=='UNCERTAIN'&&!job.committing&&binding?.[0]&&intents?.keepRetry&&
           !pendingExpired({expiresAt:until},now())&&!['AUTH_ACCOUNT_CHANGED','PENDING_SAVE_EXISTS'].includes(error.code)){
         try{
-          await keepRetry(provider,{id,input,identity:binding,
+          await keepRetry(provider,{id,input,identity:binding,...(pointer?{pointerBinding:pointer}:{}),
             ...(uploadStarted?{filename:a.filename}:{}),expiresAt:until});
           expiresAt=until;
         }catch{/* Retry is optional. */}

@@ -111,14 +111,14 @@ Run the fixture harness repeatedly without production credentials using `npm run
 
 ## Method index
 
-The source snapshot contains **78 callable methods** under API version **3+1.1**. The schema fingerprints below come from the canonical registry. The exact registry and examples are checked by `npm run check:api-docs`.
+The source snapshot contains **80 callable methods** under API version **3+1.1**. The schema fingerprints below come from the canonical registry. The exact registry and examples are checked by `npm run check:api-docs`.
 
 | Scope | Methods |
 | --- | --- |
 | auth | 3 |
-| configure | 17 |
+| configure | 18 |
 | execute | 5 |
-| inspect | 42 |
+| inspect | 43 |
 | provision | 6 |
 | restore | 5 |
 
@@ -1402,6 +1402,34 @@ Returns health, paginated traces or a support report. Its evidence is bounded an
 
 ```js
 await invoke('getEngineHealth', {"view":"health"});
+```
+
+### getPointerBindings
+
+<!-- method-contract {"name":"getPointerBindings","scope":"inspect","effectful":false,"status":"implemented","input":"ff1b2d8857c8e4a2cd87b566a798c5d1cd937fe8a13363e59a51231b4b328939","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+
+Returns the committed pointer configuration revision and the bindings visible under the caller’s account grants. Bindings describe the configured state, which can remain enabled while an account or website is unavailable. A missing pointer record returns revision zero and an empty list. This method does not admit a save.
+
+**Access and status** · `inspect` · registry effectful `false` · implemented.
+
+**Input** · Empty object.
+
+```js
+await invoke('getPointerBindings', {});
+```
+
+### setPointerBinding
+
+<!-- method-contract {"name":"setPointerBinding","scope":"configure","effectful":true,"status":"implemented","input":"903ded967f4fe0853aa3d328162c815092001139d715537ff6812e5d1b4a2a6c","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+
+Adds, replaces or removes a single binding in the same shortcut store used by the Key + Click tab. The caller must supply the latest committed revision and explicit target when saving. The host checks access to the prior and proposed accounts, validates enabled website scope and verifies live target authorization. The response contains the new revision and account-scoped bindings. Configuration never creates a publication.
+
+**Access and status** · `configure` · registry effectful `true` · implemented.
+
+**Input** · `expectedRevision` from `getPointerBindings`, optional `id?` for an existing binding, and exactly one of `binding?` or `remove?`. A binding has `trigger` (`Alt+Click` or `Ctrl+Shift+Click`), `host` (host or HTTP(S) URL), `subdomains`, `enabled` and `target`. Basic targets use provider/account and applicable upload root. Cloudflare requires the exact connection, bucket and prefix. Disabling saves the same binding with `enabled:false`. To remove it, use its `id` and `remove:true`.
+
+```js
+await invoke('setPointerBinding', {"expectedRevision":0,"binding":{"trigger":"Alt+Click","host":"example.com","subdomains":false,"enabled":true,"target":{"provider":"google","accountId":"example-verified-account"}}});
 ```
 
 ## Shortcut and UI commands

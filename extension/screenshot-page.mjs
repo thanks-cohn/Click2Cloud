@@ -191,6 +191,31 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
    for(const check of browser.querySelectorAll('[data-directory-key]'))check.checked=isSelected(JSON.parse(check.dataset.directory));
   }};
  }
+ function singleDestination(holder,initial,connections){
+  let selected=initial;
+  const label=element('label','Destination provider ');
+  const select=element('select');
+  label.append(select);
+  holder.append(label);
+  const status=element('p');
+  status.setAttribute('role','status');
+  holder.append(status);
+  const folders=cloudflareDirectories(holder,target=>{
+   selected=target;
+   sync();
+  },target=>selected&&screenshotTargetKey(target)===screenshotTargetKey(selected));
+  const choices=providerChoices(select,connections,{retained:initial});
+  select.value=initial?.provider==='cloudflare'?'cloudflare':initial?screenshotTargetKey(initial):'';
+  // Show the stored account and path even if the connection is currently unavailable.
+  function sync(){
+   folders.field.hidden=select.value!=='cloudflare';
+   status.textContent=selected?describeTarget(selected):folders.field.hidden?'':'Choose a Cloudflare directory.';
+   folders.sync();
+  }
+  select.onchange=()=>{selected=choices.get(select.value);sync();};
+  sync();
+  return ()=>selected;
+ }
  function destinations(holder,initial,connectionSnapshot){
   let targets=[...initial],connections=connectionSnapshot,active=targets.length?0:-1,pendingFolder=false;
   let choices;
@@ -593,5 +618,5 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
    finally{input.disabled=false;}
   };
  }
- return {mount,stop,refreshShortcuts:()=>mounted?.refresh(),settings,configureHere};
+ return {mount,stop,refreshShortcuts:()=>mounted?.refresh(),settings,configureHere,singleDestination,describeTarget};
 }

@@ -26,6 +26,7 @@ const families=[
  ['file-exports','src/explorer/object-exports.mjs','tests/release-0320.test.mjs',['C2C-AGENT-1'],['listDirectoryObjects','getExportObjectMetadata']],
  ['public-domains','src/cloudflare/r2-public-domains.mjs','tests/get-url.test.mjs',['C2C-AGENT-1','C2C-PROOF-1'],['getPublicUrls','enableBucketPublicAccess']],
  ['shortcuts','src/api/shortcuts.mjs','tests/release-0320.test.mjs',['C2C-AGENT-1'],['listCommands','getShortcutBindings','setShortcutBinding','resetShortcutBindings']],
+ ['pointer-bindings','src/api/shortcuts.mjs','tests/key-click.test.mjs',['C2C-AGENT-1'],['getPointerBindings','setPointerBinding']],
  ['history-preferences','src/persistence/current-store.mjs','tests/history.test.mjs',['C2C-AGENT-1','C2C-PERSIST-2'],['getHistoryPreferences','setHistoryPreferences']],
  ['manifest','src/manifest/service.mjs','tests/portable-menu-manifest.test.mjs',['C2C-PERSIST-1','C2C-PERSIST-2','C2C-AGENT-1','C2C-PROOF-1'],['exportMenuManifest','getMenuManifestDraft','previewMenuManifest','inspectManifestBindings','discardMenuManifest','commitMenuManifest','provisionMenuManifest','undoMenuManifest']],
  ['authentication','src/auth/cloudflare-oauth.mjs','tests/boot-login.test.mjs',['C2C-PERSIST-5'],['loginBegin','loginStatus','loginCancel','disconnect','getProviderConnections']],
@@ -48,6 +49,12 @@ export function describeReliability(tools,boundaries,build){
    precondition:tool.effectful?'HOST_PROVISION_GRANT_AND_BUCKET_WIDE_CONSENT':'HOST_INSPECT_GRANT_AND_AUTHORIZED_BUCKET',
    postcondition:tool.effectful?'PROVIDER_CONFIRMED_CONFIGURATION_OR_EXPLICIT_FAILURE':'READ_ONLY_OBSERVATION',
    retry:'READ_CURRENT_BUCKET_DOMAINS_BEFORE_RETRY',tests:[test,'scripts/test-get-url-browser.mjs']
+ }: family==='pointer-bindings'?{
+   authority:'TRUSTED_SHORTCUT_STORE',storageOwner:'Chrome-local commandPointerBindingsV1',
+   dependencies:['trusted-local-storage',...(tool.effectful?['expected-pointer-revision','authorized-prior-and-new-account','currently-granted-site-access']:[])],
+   completionEvidence:tool.effectful?'COMMITTED_POINTER_REVISION':'READ_ONLY_ACCOUNT_SCOPED_BINDINGS',
+   postcondition:tool.effectful?'ONE_POINTER_RECORD_REVISION_COMMITTED_OR_EXPLICIT_FAILURE':'READ_ONLY_OBSERVATION',
+   retry:'READ_CURRENT_POINTER_BINDINGS_BEFORE_RETRY'
  }: {})};});
  return {version:1,build,permissionPolicy,operations,invariants,failures,boundaries,coverage:'PARTIAL',gaps:['ORIGINAL_PHYSICAL_DELETION_UNKNOWN','OWNER_PROFILE_UNAVAILABLE','INSTALLED_WINDOWS_NOT_VERIFIED','NOT_ALL_BOUNDARIES_HAVE_EXPLICIT_CAUSAL_EDGES','FAMILY_DEPENDENCIES_ARE_NOT_A_COMPLETE_DYNAMIC_CALL_GRAPH','STATIC_GUI_ANALYSIS_DOES_NOT_PROVE_DYNAMIC_CALL_COVERAGE'],executionAuthority:'CANONICAL_API_WITH_HOST_GRANTS_ONLY'};
 }

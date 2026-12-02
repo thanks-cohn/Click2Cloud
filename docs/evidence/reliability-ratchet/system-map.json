@@ -8,7 +8,7 @@
   "description": {
     "version": 1,
     "build": {
-      "extensionVersion": "3.34.4",
+      "extensionVersion": "3.34.5",
       "apiVersion": "3+1.1"
     },
     "permissionPolicy": {
@@ -9838,6 +9838,223 @@
         "precondition": "HOST_GRANT_AND_DOMAIN_VALIDATION",
         "postcondition": "READ_ONLY_OBSERVATION",
         "retry": "EXPECTED_REVISION_GENERATION_AND_IDEMPOTENCY_WHERE_APPLICABLE",
+        "evidenceClass": "PARTIAL",
+        "gaps": [
+          "METHOD_LEVEL_LIVE_ACCEPTANCE_NOT_PROVEN"
+        ]
+      },
+      {
+        "method": "getPointerBindings",
+        "traceMethodIndex": 79,
+        "version": "3+1.1",
+        "schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "permission": "inspect",
+        "effectful": false,
+        "domainOwner": "src/api/service.mjs",
+        "mechanismOwner": "src/api/shortcuts.mjs",
+        "entryOwner": "src/api/service.mjs",
+        "adapters": [
+          "trusted-agent",
+          "Shelf"
+        ],
+        "storageOwner": "Chrome-local commandPointerBindingsV1",
+        "errorTaxonomy": [
+          "AUTHORIZATION",
+          "SCHEMA",
+          "STATE_INTEGRITY",
+          "REVISION_OR_GENERATION_CONFLICT",
+          "UNCONFIRMED_EXTERNAL_EFFECT",
+          "UNKNOWN_OR_UNOBSERVED"
+        ],
+        "completionEvidence": "READ_ONLY_ACCOUNT_SCOPED_BINDINGS",
+        "authority": "TRUSTED_SHORTCUT_STORE",
+        "dependencies": [
+          "trusted-local-storage"
+        ],
+        "invariants": [
+          "C2C-AGENT-1"
+        ],
+        "tests": [
+          "tests/key-click.test.mjs"
+        ],
+        "precondition": "HOST_GRANT_AND_DOMAIN_VALIDATION",
+        "postcondition": "READ_ONLY_OBSERVATION",
+        "retry": "READ_CURRENT_POINTER_BINDINGS_BEFORE_RETRY",
+        "evidenceClass": "PARTIAL",
+        "gaps": [
+          "METHOD_LEVEL_LIVE_ACCEPTANCE_NOT_PROVEN"
+        ]
+      },
+      {
+        "method": "setPointerBinding",
+        "traceMethodIndex": 80,
+        "version": "3+1.1",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "expectedRevision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8192
+            },
+            "remove": {
+              "enum": [
+                true
+              ]
+            },
+            "binding": {
+              "type": "object",
+              "properties": {
+                "trigger": {
+                  "enum": [
+                    "Alt+Click",
+                    "Ctrl+Shift+Click"
+                  ]
+                },
+                "host": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 8192
+                },
+                "subdomains": {
+                  "type": "boolean"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "target": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "provider": {
+                          "enum": [
+                            "google",
+                            "onedrive",
+                            "dropbox"
+                          ]
+                        },
+                        "accountId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 8192
+                        },
+                        "rootId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 8192
+                        },
+                        "connectionId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 8192
+                        }
+                      },
+                      "required": [
+                        "provider",
+                        "accountId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "provider": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 8192
+                        },
+                        "connectionId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 8192
+                        },
+                        "accountId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 8192
+                        },
+                        "bucketName": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 8192
+                        },
+                        "prefix": {
+                          "type": "string",
+                          "maxLength": 2048
+                        }
+                      },
+                      "required": [
+                        "provider",
+                        "connectionId",
+                        "accountId",
+                        "bucketName",
+                        "prefix"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "trigger",
+                "host",
+                "subdomains",
+                "enabled",
+                "target"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "expectedRevision"
+          ],
+          "additionalProperties": false
+        },
+        "permission": "configure",
+        "effectful": true,
+        "domainOwner": "src/api/service.mjs",
+        "mechanismOwner": "src/api/shortcuts.mjs",
+        "entryOwner": "src/api/service.mjs",
+        "adapters": [
+          "trusted-agent",
+          "Shelf"
+        ],
+        "storageOwner": "Chrome-local commandPointerBindingsV1",
+        "errorTaxonomy": [
+          "AUTHORIZATION",
+          "SCHEMA",
+          "STATE_INTEGRITY",
+          "REVISION_OR_GENERATION_CONFLICT",
+          "UNCONFIRMED_EXTERNAL_EFFECT",
+          "UNKNOWN_OR_UNOBSERVED"
+        ],
+        "completionEvidence": "COMMITTED_POINTER_REVISION",
+        "authority": "TRUSTED_SHORTCUT_STORE",
+        "dependencies": [
+          "trusted-local-storage",
+          "expected-pointer-revision",
+          "authorized-prior-and-new-account",
+          "currently-granted-site-access"
+        ],
+        "invariants": [
+          "C2C-AGENT-1"
+        ],
+        "tests": [
+          "tests/key-click.test.mjs"
+        ],
+        "precondition": "HOST_GRANT_AND_DOMAIN_VALIDATION",
+        "postcondition": "ONE_POINTER_RECORD_REVISION_COMMITTED_OR_EXPLICIT_FAILURE",
+        "retry": "READ_CURRENT_POINTER_BINDINGS_BEFORE_RETRY",
         "evidenceClass": "PARTIAL",
         "gaps": [
           "METHOD_LEVEL_LIVE_ACCEPTANCE_NOT_PROVEN"

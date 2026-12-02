@@ -1,5 +1,5 @@
 import {createApi} from './lib/api.js';
-import {createAuth} from './lib/auth.js';
+import {createAuth,identityMatches} from './lib/auth.js';
 import {createCoordinator} from './lib/coordinator.js';
 import {openStore} from './lib/store.js';
 import {acquireSource, browserSourceAccess} from './lib/source.js';
@@ -79,9 +79,9 @@ export function createBasicHost({chrome, trustedStorage, indexedDB = globalThis.
       await coordinator.afterLogin(provider);
     })().catch(() => {});
   }});
-  async function click(provider, info, tab, onAccepted) {
+  async function startSave(input,options) {
     try {
-      const attempt = await api.invoke('saves.start', basicSourceFromClick(provider, info, tab), {native:true,onAccepted});
+      const attempt = await api.invoke('saves.start', input, options);
       return {state: {SAVED: 'completed', FAILED: 'failed', UNCERTAIN: 'uncertain',
         AWAITING_AUTH: 'pending', AWAITING_SOURCE: 'pending', CANCELLED:'cancelled'}[attempt.state] ?? 'uncertain',
         code: attempt.code ?? attempt.state, attemptId: attempt.id};
@@ -92,13 +92,29 @@ export function createBasicHost({chrome, trustedStorage, indexedDB = globalThis.
       return {state: 'failed', code};
     }
   }
+  function click(provider,info,tab,onAccepted) {
+    return startSave(basicSourceFromClick(provider,info,tab),{native:true,onAccepted});
+  }
+  async function pointerAuthorization(target,connection) {
+    const {provider,accountId,rootId}=target;
+    const grant=await auth.authorization(provider);
+    if (!identityMatches(provider,[accountId,rootId].filter(Boolean),grant.identity) ||
+        grant.pointerLoginId!==connection.pointerLoginId || !grant.isCurrent())
+      throw fail('AUTH_ACCOUNT_CHANGED','The original provider account or sign-in changed.');
+    return grant;
+  }
+  async function pointerSave({row,revision,connection,operationId,source,page}) {
+    const grant=await pointerAuthorization(row.target,connection);
+    return startSave({provider:row.target.provider,sourceUrl:source.url,hostUrl:page,requestId:operationId},
+      {pointerGrant:grant,pointerBinding:{id:row.id,revision}});
+  }
   async function verifiedCount(range) {
     if (!ready && !opening && typeof indexedDB.databases === 'function' &&
         !(await indexedDB.databases()).some(db => db.name === 'redown-remote-basic-v1'))
       return {count:0, complete:true};
     return (await durable()).store.verifiedCount(range);
   }
-  return {request:api.message,click,verifiedCount,screenshot:createBasicScreenshotTransport(auth,adapters),screenshotConnection:auth.screenshotConnection,
+  return {request:api.message,click,pointerAuthorization,pointerSave,verifiedCount,screenshot:createBasicScreenshotTransport(auth,adapters),screenshotConnection:auth.screenshotConnection,
     cancel:async (provider,id)=>(await durable()).coordinator.cancel(provider,id),
     cancelAll:async ()=>(await durable()).coordinator.cancelAll(),
     expirePending:()=>ready?.coordinator.expirePending(),

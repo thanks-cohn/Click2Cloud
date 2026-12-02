@@ -1,3 +1,5 @@
+import {createKeyClickHost} from '../src/key-click/host.mjs';
+import {pointerChannel,pointerError} from '../src/key-click/bindings.mjs';
 import {cf_default,redownRoot} from '../src/cloudflare/default.mjs';
 import {createHistoryStore,HISTORY_CLEANUP_ALARM,QUEUE_CLEANUP_ALARM} from '../src/queue/store.mjs';
 import {basicReceipt,currentReceipt,folderUploadReceipts,localDownloadReceipt} from '../src/queue/receipts.mjs';
@@ -609,12 +611,20 @@ async function isCurrentCloudflareRoute(target,entryId){
     (native.acknowledgedGeneration===spec.generation||registrar.cloudflareRouteAcknowledged(row.id,spec.generation));
 }
 const cloudflareSaves=createCloudflareSaveContinuity({
- current,oauth:setupOauth,transport:remote,prepare:prepareCloudflareSave,record:recordRemote,readPlan:provisioner.lookup,
+ current,oauth:setupOauth,transport:remote,record:recordRemote,readPlan:provisioner.lookup,
+ async prepare(target,options,job){
+  if(job.keyClick){
+   const status=await remote.status(target,{remoteSave:true});
+   if(status.state==='READY')return {state:'completed',code:'WORKER_READY_REUSED'};
+  }
+  return prepareCloudflareSave(target,options);
+ },
  async armWake(){
   if(!await chrome.alarms.get(cloudflareSaveAlarm))
    await chrome.alarms.create(cloudflareSaveAlarm,{delayInMinutes:0.5});
  },
- authorizeRoute:job=>isCurrentCloudflareRoute(job.target,job.provenance.entryId)
+ authorizeRoute:job=>job.keyClick ? authorizeKeyClickCloudflare(job.target,job.sessionId) :
+  isCurrentCloudflareRoute(job.target,job.provenance.entryId)
 });
 engine=createEngine({current,registrar,fileApi,providerSetupActions:true,providers:{},getAuthorization,diagnostics,
   remoteSave:async input=>{if(revoking)return {state:'blocked',code:'DISCONNECTING'};return cloudflareSaves.save(input);},onProviderAction:invokeProviderAction,
@@ -669,7 +679,28 @@ const manifestLocations=createManifestLocations({oauth,current,provisioner,trans
 const readExportOptions=async()=>exportOptions((await chrome.storage.local.get(exportPreferenceKey).catch(()=>({})))[exportPreferenceKey]);
 const publicDomains=createR2PublicDomains({oauth,assertConnected});
 const shortcutStore=createShortcutStore(chrome.storage.local,listCommands(toolRegistry));
-const api=createEngineApi({engine,current,shortcutStore,onHistoryPreferenceChange:dailyBadge.refresh,readExportOptions,...publicDomains,manifestLocations,diagnostics,breadcrumbs,readStorageHealth:async()=>{const storage=globalThis.navigator?.storage;if(!storage?.estimate||!storage?.persisted)return {state:'UNOBSERVED'};const [persistent,usage]=await Promise.all([storage.persisted(),storage.estimate()]);return {state:'OBSERVED_READ_ONLY',persistent,usageBytes:Number.isFinite(usage.usage)?usage.usage:null,quotaBytes:Number.isFinite(usage.quota)?usage.quota:null,pastDeletionCause:'UNKNOWN'};},readNative:readNativeRegistration,scheduleNative,startCloudflareInitialization:result=>void (result.restoreWake?restoreInitializationAlarm():startPreparedInitialization(result)).catch(()=>{}),onCloudflareLoginCommitted:()=>void chrome.runtime.sendMessage({channel:'connection-changed'}).catch(()=>{}),cancelCloudflareSave:cloudflareSaves.cancel,readState:readCurrent,fileApi,cloudflare,prepareFileWorker:cloudflare.ensureFileWorker,oauth:oauthForApi,recovery,wholeCloud,recoveryCrawl,getInventory,attention,navigate:async(target,actor)=>{await chrome.storage.session.set({explorerLocation:target});if(actor!=='gui')try{await chrome.runtime.sendMessage({channel:'engine-navigation',target});}catch{}},
+async function authorizeKeyClickCloudflare(target,sessionId){
+ const auth=await setupOauth.authority();
+ return auth.sessionId===sessionId&&auth.accounts.some(account=>account.id===target.accountId);
+}
+const keyClick=createKeyClickHost({chrome,store:shortcutStore,trustedStorage,
+ connections:()=>screenshotConnections.connected({pointer:true}),
+ async authorizeTarget(target,connection){
+  if(target.provider!=='cloudflare'){await basic.pointerAuthorization(target,connection);return;}
+  const auth=await setupOauth.authority();
+  if(auth.sessionId!==connection.sessionId||!auth.accounts.some(account=>account.id===target.accountId))
+   pointerError('AUTHORIZATION_REVOKED');
+  await checkSelectedBucket(target,auth);
+ },
+ dispatch({row,revision,connection,operationId,source,page,tab}){
+  if(row.target.provider!=='cloudflare')return basic.pointerSave({row,revision,connection,operationId,source,page});
+  const target=row.target, sessionId=connection.sessionId;
+  return cloudflareSaves.save({target,operationId,
+   keyClick:{bindingId:row.id,revision,sessionId},authorize:()=>authorizeKeyClickCloudflare(target,sessionId),
+   source:{...source,historyContext:captureHistoryContext({srcUrl:source.url,pageUrl:page},tab)}});
+ }
+});
+const api=createEngineApi({engine,current,shortcutStore,authorizePointerTarget:keyClick.configure,onHistoryPreferenceChange:dailyBadge.refresh,readExportOptions,...publicDomains,manifestLocations,diagnostics,breadcrumbs,readStorageHealth:async()=>{const storage=globalThis.navigator?.storage;if(!storage?.estimate||!storage?.persisted)return {state:'UNOBSERVED'};const [persistent,usage]=await Promise.all([storage.persisted(),storage.estimate()]);return {state:'OBSERVED_READ_ONLY',persistent,usageBytes:Number.isFinite(usage.usage)?usage.usage:null,quotaBytes:Number.isFinite(usage.quota)?usage.quota:null,pastDeletionCause:'UNKNOWN'};},readNative:readNativeRegistration,scheduleNative,startCloudflareInitialization:result=>void (result.restoreWake?restoreInitializationAlarm():startPreparedInitialization(result)).catch(()=>{}),onCloudflareLoginCommitted:()=>void chrome.runtime.sendMessage({channel:'connection-changed'}).catch(()=>{}),cancelCloudflareSave:cloudflareSaves.cancel,readState:readCurrent,fileApi,cloudflare,prepareFileWorker:cloudflare.ensureFileWorker,oauth:oauthForApi,recovery,wholeCloud,recoveryCrawl,getInventory,attention,navigate:async(target,actor)=>{await chrome.storage.session.set({explorerLocation:target});if(actor!=='gui')try{await chrome.runtime.sendMessage({channel:'engine-navigation',target});}catch{}},
   authorize:r=>r.actor==='gui'||permissions.authorize(r),confirm:r=>r.actor==='gui'||permissions.confirm(r)});
 const gateway=createAgentGateway({api});
 const debugApi=createAgentDebugApi({diagnostics,getMenu:g=>engine.getMenu(g??registrar.inspect().desired?.generation),getEvidence:engine.getEvidence,authorize:(_r,c)=>c?.grant??false});
@@ -893,6 +924,10 @@ chrome.runtime.onConnect?.addListener(port=>{
 });
 const activeTextReads=new Map();
 chrome.runtime.onMessage.addListener((message,sender,respond)=>{
+  if(message?.channel===pointerChannel){
+    void keyClick.request(message,sender).then(respond);
+    return true;
+  }
   if(message?.channel===labChannel){
     if(!appSenderDecision(chrome.runtime,sender).accepted){respond({ok:false,code:'LAB_SENDER_DENIED'});return false;}
     void pythonLab.request(message.action,message.input).then(respond);

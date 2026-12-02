@@ -210,7 +210,7 @@ export function createRemoteTransport({oauth,lookup,fetch:fetcher=globalThis.fet
     return result;
    }catch(error){return {state:'blocked',code:/^[A-Z][A-Z0-9_]+$/.test(error.code??'')?error.code:'WORKER_UNAVAILABLE'};}
   },
-  async save({target,source,provenance,operationId=crypto.randomUUID(),signal,authorize=async()=>true,prepare,beforeDispatch,onBoundary,onObservation,onAccepted,dispatchPreparationMs,readinessMs}){
+  async save({target,source,provenance,saveMode:explicitSaveMode,operationId=crypto.randomUUID(),signal,authorize=async()=>true,prepare,beforeDispatch,onBoundary,onObservation,onAccepted,dispatchPreparationMs,readinessMs}){
    // A transfer can retain polling and network state while the remote Worker
    // runs. Reject excess concurrent execution immediately.
    if(activeSaves.has(operationId)||activeSaves.size>=maxActiveSaves)return {state:'blocked',code:'RESOURCE_BUSY',operationId};
@@ -220,7 +220,7 @@ export function createRemoteTransport({oauth,lookup,fetch:fetcher=globalThis.fet
    activeSaves.set(operationId,job);
    try{
     const timings={pollCount:0,...(Number.isFinite(dispatchPreparationMs)?{dispatchPreparationMs}:{}),...(Number.isFinite(readinessMs)?{readinessMs}:{})};const timed=async(name,stage,fn)=>{const started=performance.now();try{try{onBoundary?.(stage,'started','REMOTE_STAGE_STARTED');}catch{}const result=await fn();try{onBoundary?.(stage,result===false?'blocked':result==null?'uncertain':['blocked','failed','uncertain'].includes(result?.state)?result.state:'ok',result===false?'REMOTE_STAGE_DENIED':result==null?'REMOTE_STAGE_UNVERIFIED':'REMOTE_STAGE_COMPLETE');}catch{}return result;}catch(e){try{onBoundary?.(stage,'failed','REMOTE_STAGE_FAILED');}catch{}throw e;}finally{timings[name]=(timings[name]??0)+Math.round(performance.now()-started);}};
-    const historyContext=source?.historyContext,attemptedFilename=source?.filename,saveMode=provenance?.presentation?.placement==='quick'?'quick':provenance?.mode;
+    const historyContext=source?.historyContext,attemptedFilename=source?.filename,saveMode=explicitSaveMode??(provenance?.presentation?.placement==='quick'?'quick':provenance?.mode);
     const recordOperation=value=>record({...value,historyContext,attemptedFilename,saveMode});
     try{source=canonicalSource({...source,url:sourceURL(source?.url).href});}catch(e){return {state:'blocked',code:e.code??'SOURCE_INVALID',operationId,destination:remoteDestination(target)};}
     const start=performance.now(),destination=remoteDestination(target);

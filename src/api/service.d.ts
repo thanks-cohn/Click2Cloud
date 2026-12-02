@@ -1,3 +1,7 @@
+export interface PointerBinding {
+ id:string;trigger:'Alt+Click'|'Ctrl+Shift+Click';host:string;subdomains:boolean;enabled:boolean;
+ target:Target|{provider:'google'|'onedrive'|'dropbox';accountId:string;connectionId?:string;rootId?:string};
+}
 /** V3+1.1 trusted in-process contract. Runtime JSON Schemas are toolRegistry in service.mjs. */
 export type Version = '3+1.1';
 export interface GalleryLoadingVisual {warning?:'LOADING_MEDIA_INVALID';revision:number;mode:'math'|'harmonic'|'media'|'plain';media:{name:string;type:string;size:number;base64?:string}|null}
@@ -43,6 +47,7 @@ export interface Methods {
  recoverCloudflareDestination:{target:Target;expectedRevision?:number;idempotencyKey?:string;authorizeSetup?:boolean;screenshotUpgrade?:boolean};
  listDirectoryObjects:{source:Target;cursor?:string;immediate?:boolean};getPublicUrls:{source:Target;key?:string;domains?:string[]};enableBucketPublicAccess:{source:Target;key?:string;confirmed:true};getExportObjectMetadata:{source:Target;key:string};
  listCommands:{};getShortcutBindings:{};setShortcutBinding:{commandId:string;chord:string|null};resetShortcutBindings:{};
+ getPointerBindings:{};setPointerBinding:{expectedRevision:number;id?:string;binding?:Omit<PointerBinding,'id'>;remove?:true};
  fileAction:{action:'mkdir'|'copy'|'move'|'rename'|'delete'|'createBucket';authorizeSetup?:boolean;source:Target;destination?:Target;entry?:{key:string;folder:boolean;displayName?:string};name?:string;conflict?:'keep'|'skip'|'replace';idempotencyKey:string};
  initializeCloudflare:{resume?:boolean;accountId?:string};inspectShelfAttention:{};openCloudflareDestinations:{};inspectCloudflare:{};checkCloudflareR2:{accountId?:string;target?:Target};selectCloudflareAccount:{accountId:string};openCloudflareActivation:{accountId:string};
  approveCloudflareSetup:{accountId:string;expectedRevision:number;idempotencyKey:string};repairCloudflareDestination:{accountId:string;target?:Target;expectedRevision:number;idempotencyKey:string};
@@ -86,6 +91,7 @@ export interface Results {
  enableBucketPublicAccess:Results['getPublicUrls'];
  getExportObjectMetadata:ExportObject&{customMetadata:Record<string,string>|null;httpMetadata:Record<string,string>|null;tags:string[];availability:'observed'|'unobserved';tagBudget?:{used:number;limit:number;remaining:number;reserved:number;fits:boolean}};
  listCommands:{commands:ShortcutCommand[]};getShortcutBindings:{bindings:Record<string,string|null>};setShortcutBinding:Results['getShortcutBindings'];resetShortcutBindings:Results['getShortcutBindings'];
+ getPointerBindings:{revision:number;bindings:PointerBinding[]};setPointerBinding:Results['getPointerBindings'];
  getGalleryLoadingVisual:GalleryLoadingVisual;setGalleryLoadingVisual:GalleryLoadingVisual;
  requestRestorePreview:RestorePreview;restoreRightClickMenu:{configuration:unknown;native:{state:string;code?:string};preservation?:{state:'VERIFIED';checksum:string;filename:string;evidenceClass:'external-filesystem-readback'};requiresReconnect:true;outcome?:'REBUILT_WITH_OWNER_CONFIRMATION';originalStateRestored?:false;remoteSave?:'NOT_VERIFIED'};
  describeCapabilities:ReliabilityDescription|{version:Version;build:unknown;tools:Tool[];publicEndpoint:false};

@@ -13,12 +13,14 @@ import {createFetchMock,Miniflare} from 'miniflare';
 import {chromium} from 'playwright-core';
 import {AUTH_SCOPES} from '../src/basic/lib/auth.js';
 import {openInstalledShelf} from './installed-shelf-fixture.mjs';
+import {keyClick} from './test-key-click-journey.mjs';
 import {CLOUDFLARE_SCOPES} from '../src/auth/cloudflare-oauth.mjs';
 
 const extension=resolve(process.env.C2C_RIGHT_CLICK_PACKAGE_ROOT??'dist/click2cloud');
 const upgradeRoot=process.env.C2C_RIGHT_CLICK_UPGRADE_ROOT&&resolve(process.env.C2C_RIGHT_CLICK_UPGRADE_ROOT);
 const {BUILD_INFO}=await import(pathToFileURL(join(extension,'src/build-info.mjs')));
 const upgradeBuild=upgradeRoot&&(await import(pathToFileURL(join(upgradeRoot,'src/build-info.mjs')))).BUILD_INFO;
+const keyClickR2=process.env.REDOWN_KEY_CLICK_R2==='1';
 const nativeInput=process.env.REDOWN_NATIVE_INPUT==='1';
 const checkSetupNotice=process.env.REDOWN_SETUP_NOTICE_CHECK==='1';
 const preparationTrigger=process.env.REDOWN_PREPARATION_TRIGGER;
@@ -38,7 +40,7 @@ const inventoryCase=process.env.REDOWN_R2_INVENTORY;
 const existingRedown=virgin&&['private','public','public-custom','domain-unavailable'].includes(inventoryCase);
 const baselinePublicBlock=inventoryCase==='public'&&BUILD_INFO.extensionVersion==='0.3.32.9';
 const publicRedown=virgin&&['public','public-custom'].includes(inventoryCase);
-const imageFirst=virgin&&process.env.REDOWN_FIRST_IMAGE==='1';
+const imageFirst=keyClickR2||virgin&&process.env.REDOWN_FIRST_IMAGE==='1';
 const image=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==','base64');
 const basicHosts=['www.googleapis.com','api.dropboxapi.com','graph.microsoft.com','login.microsoftonline.com'];
 const sourceShape=page=>imageFirst?page.getByRole('img',{name:'Fixture source'}):page.getByRole('link',{name:'Fixture source'});
@@ -54,7 +56,7 @@ const sourceHost='right-click-fixture.example.com',sourceOrigin='https://'+sourc
 const accountId='0'.repeat(32),bucketName=virgin?'redown':'archive',prefix=virgin?'':'qa/QAleaf/';
 const target={provider:'cloudflare',connectionId:'cloudflare:'+accountId,accountId,bucketName,prefix};
 const apiToken='isolated-browser-fixture-token';
-const receipt={status:'RUNNING',build:BUILD_INFO,evidenceLayer:nativeInput?'native-Chromium-X11-local-Workerd-R2':'packaged-Chromium-registrar-dispatch-local-Workerd-R2',
+const receipt={status:'RUNNING',build:BUILD_INFO,evidenceLayer:keyClickR2?'packaged-Chrome-CDP-pointer-local-Workerd-R2':nativeInput?'native-Chromium-X11-local-Workerd-R2':'packaged-Chromium-registrar-dispatch-local-Workerd-R2',
  remoteCloudflareWrites:0,scenarios:[]};
 const {outputFiles}=await build({entryPoints:[join(extension,'src/cloudflare/worker.mjs')],bundle:true,write:false,format:'esm',platform:'browser',
  plugins:[{name:'local-public-source-fixture',setup(builder){
@@ -575,6 +577,54 @@ try{
    },{mode:virgin?'simple':mode,target}),'exact acknowledged native route');
    menuAt=Date.now();
    assert(route?.enabled,'Exact authorized native route must be actionable during preparation');
+   if(keyClickR2){
+    release();
+    if(registration)assert.equal((await registration).data?.native?.state,'completed');
+    await waitFor(()=>sw.evaluate(async target=>{
+     const response=await click2cloud.api.invoke({version:'3+1.1',method:'checkCloudflareR2',params:{target}},'gui');
+     return response.data?.worker?.state==='READY';
+    },target).catch(()=>false),'ready exact fixture Worker',125);
+    const app=await context.newPage();
+    await app.goto('chrome-extension://ajppphdiamdobknpamcheohmdbdbeoal/extension/app.html');
+    if(!await app.locator('header nav [data-view="key-click"]').count())await app.locator('#header-more').click();
+    await app.locator('header [data-view="key-click"]').click();
+    await app.getByRole('button',{name:'Add binding'}).click();
+    const form=app.locator('.screenshot-page form');
+    const gesture=virgin?'Alt+Click':'Ctrl+Shift+Click';
+    await form.getByLabel('Gesture').selectOption(gesture);
+    await form.getByLabel('Website',{exact:true}).fill(sourceHost);
+    await form.getByLabel('Destination provider').selectOption('cloudflare');
+    await form.getByRole('button',{name:'Choose folders'}).click();
+    await form.getByRole('button',{name:'Isolated fixture',exact:true}).click();
+    if(prefix){
+     await form.getByRole('button',{name:'Browse '+bucketName,exact:true}).click();
+     await form.getByRole('button',{name:'Browse qa',exact:true}).click();
+     await form.getByRole('checkbox',{name:'QAleaf',exact:true}).check();
+    }else await form.getByRole('checkbox',{name:bucketName,exact:true}).check();
+    await form.getByRole('button',{name:'Save',exact:true}).click();
+    await form.waitFor({state:'detached',timeout:10000});
+    await app.close();
+    await keyClick(page,sourceShape(page),gesture);
+    const id=await waitFor(()=>run.publications.find(item=>item.operationId.startsWith('kc_'))?.operationId,
+     'actual Key + Click publication');
+    const verified=await waitFor(()=>sw.evaluate(async id=>{
+     const row=await click2cloud.current.readRemoteResult(id);
+     return row?.state==='verified'?row:null;
+    },id),'independently verified Key + Click receipt');
+    const [worker]=run.workers.values(),r2=await worker.mf.getR2Bucket('STORAGE');
+    const key=prefix+run.filename,object=await r2.get(key);
+    assert(object);assert.equal(sha(await object.arrayBuffer()),sha(run.content));
+    assert.equal(verified.receipt.key,key);
+    assert.equal(verified.receipt.destination.accountId,accountId);
+    assert.equal(verified.saveMode,'key-click');
+    assert.equal(run.publications.length,1);
+    assert.deepEqual(run.nativeClicks,[]);
+    assert.deepEqual(run.errors,[]);
+    receipt.scenarios.push({mode,status:'PASS',gesture,publicationRequests:1,operationId:id,
+     target:{accountId,bucketName,prefix},key,bytes:object.size,sha256:sha(run.content),
+     workerDeployments:run.deployStarted,receiptState:verified.state,proof:verified.proofKind,shelfClosed:true});
+    continue;
+   }
    let visibleMenu=null,submission;
    clickedAt=Date.now();
    if(nativeInput)visibleMenu=await pressNative(page,route.labels,mode);
