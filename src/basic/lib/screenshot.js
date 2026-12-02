@@ -1,12 +1,13 @@
 import {identityMatches} from './auth.js';
 import {dropboxHash} from '../providers/index.js';
 import {fail,safeError} from './common.js';
+import {generalCloud,redownFolder,resolveBasicDestination} from './destinations.js';
 import {captureUuid,screenshotFilename} from '../../cloudflare/screenshot-wire.mjs';
 
 export const basicScreenshotMethod='basic-provider-upload';
 const uncertain=()=>fail('SCREENSHOT_PUBLICATION_UNCERTAIN','The original provider publication is unconfirmed.');
 
-export function createBasicScreenshotTransport(auth,adapters){
+export function createBasicScreenshotTransport(auth,adapters,destinations){
  async function authorize({provider,accountId,rootId}){
   const grant=await (auth.screenshotAuthorization??auth.authorization)(provider);
   if(!identityMatches(provider,[accountId,...(rootId?[rootId]:[])],grant.identity))
@@ -43,6 +44,12 @@ export function createBasicScreenshotTransport(auth,adapters){
    return result(reconcile?'unknown':'blocked',code,{failureStage:'authorization',
     recoverable:!reconcile,safeRetry:!reconcile});
   }
+  let effectiveDestination=prior?.effectiveDestination??output.effectiveDestination;
+  if(target.location&&!effectiveDestination)
+   effectiveDestination=resolveBasicDestination(target.provider,grant.identity,target.location);
+  if(!reconcile&&target.location===redownFolder)
+   void destinations?.prepare(target.provider,grant).catch(()=>{});
+
   const started=performance.now();
   let commitStarted=reconcile&&prior?.commitStarted===true;
   let acknowledgement=prior?.acknowledgement, verificationStarted;
@@ -53,14 +60,13 @@ export function createBasicScreenshotTransport(auth,adapters){
    const evidence={byteLength:size,imageDigest,dropboxContentHash};
    const input={bytes,evidence,filename:key,mime:'image/png',token:grant.accessToken,signal,
     expectedRoot:target.provider==='onedrive'?grant.identity[1]:undefined};
-   const receipt=reconcile?
-    await adapter.reconcileScreenshot({...input,acknowledgement}):
-    await adapter.upload({...input,
+   const upload=()=>adapter.upload({...input,destination:effectiveDestination,
      beforeCommit:async()=>{
       if(!grant.isCurrent())throw fail('AUTH_ACCOUNT_CHANGED','The screenshot authorization changed before upload.');
       // Persist both the exact root for a legacy Dropbox binding and the
       // commit fence before the provider receives a potentially final write.
-      await persist({commitStarted:true,safeRetry:false,verifiedIdentity:grant.identity,dropboxContentHash});
+      await persist({commitStarted:true,safeRetry:false,verifiedIdentity:grant.identity,dropboxContentHash,
+       ...(effectiveDestination?{effectiveDestination}:{})});
       signal.throwIfAborted();
      },
      onCommitting(){
@@ -76,6 +82,23 @@ export function createBasicScreenshotTransport(auth,adapters){
       await persist({acknowledgement,providerAcknowledged:true});
      }
     });
+   let receipt;
+   if(reconcile)receipt=await adapter.reconcileScreenshot({...input,destination:effectiveDestination,acknowledgement});
+   else {
+    try{receipt=await upload();}
+    catch(error){
+     if(!effectiveDestination?.folderId||!error.folderRejected||!grant.isCurrent())throw error;
+     const rejected=effectiveDestination;
+     const fallbackReason=safeError(error).code;
+     effectiveDestination={...resolveBasicDestination(target.provider,grant.identity,generalCloud),fallbackReason};
+     commitStarted=false;
+     await persist({commitStarted:false,safeRetry:true,effectiveDestination,
+      ...(output.fallbackOutputId?{coalescedInto:output.fallbackOutputId}:{})});
+     void destinations?.invalidate(target.provider,grant,rejected.folderId,fallbackReason).catch(()=>{});
+     if(output.fallbackOutputId)return result('coalesced',null,{effectiveDestination,coalescedInto:output.fallbackOutputId});
+     receipt=await upload();
+    }
+   }
    if(!grant.isCurrent())throw uncertain();
    if(receipt.confirmed!==true||receipt.provider!==target.provider||!receipt.id||receipt.requestedName!==key||
       receipt.size!==size||!['provider-checksum','content-readback'].includes(receipt.byteVerification))
@@ -86,7 +109,8 @@ export function createBasicScreenshotTransport(auth,adapters){
     bytes:receipt.size,comparison:'match',checksum:imageDigest,objectId:receipt.id,filename:receipt.name,
     providerAcknowledged:verificationStarted!==undefined||!!acknowledgement||prior?.providerAcknowledged===true?true:null,
     verification:receipt.byteVerification,
-    destination:{...target,accountId,...(target.provider==='dropbox'?{rootId:root,namespace:root,path:receipt.path??null}:
+    ...(effectiveDestination?{effectiveDestination}:{}),
+    destination:{...target,...effectiveDestination,accountId,...(target.provider==='dropbox'?{rootId:root,namespace:root,path:receipt.path??null}:
      target.provider==='onedrive'?{rootId:root}:{})},
    });
   }catch(error){
@@ -96,6 +120,7 @@ export function createBasicScreenshotTransport(auth,adapters){
    trace('BASIC_UPLOAD_RESULT',unknown?'unknown':'failed',{code,elapsedMs:performance.now()-started});
    return result(unknown?'unknown':'failed',code,{failureStage,commitStarted,
     verifiedIdentity:prior?.verifiedIdentity??grant.identity,dropboxContentHash,
+    ...(effectiveDestination?{effectiveDestination}:{}),
     ...(acknowledgement?{acknowledgement,providerAcknowledged:true}:{}),
     recoverable:!unknown,safeRetry:!unknown});
   }

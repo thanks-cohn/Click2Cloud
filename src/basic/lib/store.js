@@ -323,12 +323,13 @@ export async function openStore(
       await req(store.put(next));
       return next;
     }),
-    finish: async (id, patch, onVerified) => {
+    finish: async (id, patch, onVerified, {reconciled=false}={}) => {
       const {attempt, firstVerified} = await run(["attempts", "ledger", "meta"], "readwrite", async (tx) => {
         const s = tx.objectStore("attempts"),
           a = await req(s.get(id));
         if (!a) throw fail("ATTEMPT_NOT_FOUND", "Save attempt not found.");
-        if (TERMINAL.has(a.state)) return {attempt:a};
+        if (TERMINAL.has(a.state) && !(reconciled && a.state==='UNCERTAIN' && a.publication && patch.state==='SAVED'))
+          return {attempt:a};
         if (!TERMINAL.has(patch.state))
           throw fail("INVALID_TRANSITION", "A terminal outcome is required.");
         if (

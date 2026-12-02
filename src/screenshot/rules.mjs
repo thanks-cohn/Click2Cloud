@@ -1,5 +1,6 @@
 import {freeze,normalizeTarget,targetKey} from '../core/menu-identity.mjs';
 import {PROVIDERS} from '../basic/lib/common.js';
+import {basicLocations,redownFolder} from '../basic/lib/destinations.js';
 import {captureUuid,screenshotFilename} from '../cloudflare/screenshot-wire.mjs';
 export {captureUuid};
 
@@ -37,20 +38,21 @@ export function matchesWebsite(websites,url){
 }
 export function screenshotTarget(target){
  if(PROVIDERS.some(provider=>provider.id===target?.provider)){
-  const {provider,accountId,rootId}=target;
+  const {provider,accountId,rootId,location}=target;
   const valid=value=>typeof value==='string'&&value.length>0&&value.length<=1024&&!/[\x00-\x1f]/.test(value);
   if(!valid(accountId)||rootId!==undefined&&(!valid(rootId)||provider==='google')||provider==='onedrive'&&!valid(rootId)||
-     target.bucketName!==undefined||target.prefix!==undefined)
+     target.bucketName!==undefined||target.prefix!==undefined||location!==undefined&&!basicLocations.includes(location))
    throw screenshotError('SCREENSHOT_TARGET_INVALID');
-  return freeze({provider,accountId,connectionId:provider+':'+accountId,...(rootId?{rootId}:{})});
+  return freeze({provider,accountId,connectionId:provider+':'+accountId,...(rootId?{rootId}:{}),...(location?{location}:{})});
  }
+ if(target?.location!==undefined)throw screenshotError('SCREENSHOT_TARGET_INVALID');
  const normalized=normalizeTarget(target);
  if(normalized.provider!=='cloudflare'||normalized.connectionId!=='cloudflare:'+normalized.accountId)
   throw screenshotError('SCREENSHOT_TARGET_INVALID');
  return normalized;
 }
 export const screenshotTargetKey=target=>target.provider==='cloudflare'?targetKey(target):
- JSON.stringify([target.provider,target.accountId,target.rootId??null]);
+ JSON.stringify([target.provider,target.accountId,target.rootId??null,...(target.location?[target.location]:[])]);
 
 function validatedRule(value){
  if(!value||!Array.isArray(value.websites)||!Array.isArray(value.destinations)||!value.destinations.length||
@@ -112,6 +114,7 @@ export function createScreenshotRules({storage,authorizeTarget,discoverDefault=a
      const rule=validatedRule({ruleId:crypto.randomUUID(),revision:1,name:screenshotDefaultName,
       websites:[{kind:'all'}],destinations:inputs,shortcut:params.shortcut,active:true});
      if(method==='save-default')rule.destinations=await authorizedDestinations(rule.destinations);
+     else config.automaticRuleId=rule.ruleId;
      config.rules.unshift(rule);
     }
     config.defaultHandled=true;
@@ -127,11 +130,17 @@ export function createScreenshotRules({storage,authorizeTarget,discoverDefault=a
       name:params.name,websites:params.websites,destinations:params.destinations,shortcut:Object.hasOwn(params,'shortcut')?params.shortcut:prior?.shortcut,active:prior?.active??true});
      const previous=new Set(prior?.destinations.map(screenshotTargetKey));
      rule.destinations=await authorizedDestinations(rule.destinations,previous);
-     if(prior)config.rules[index]=rule;
+     if(prior){
+      config.rules[index]=rule;
+      if(config.automaticRuleId===prior.ruleId)delete config.automaticRuleId;
+     }
      else config.rules.unshift(rule);
     }else if(method==='toggle'&&prior&&typeof params.active==='boolean'){
      config.rules[index]={...prior,revision:prior.revision+1,active:params.active};
-    }else if(method==='delete'&&prior)config.rules.splice(index,1);
+    }else if(method==='delete'&&prior){
+     config.rules.splice(index,1);
+     if(config.automaticRuleId===prior.ruleId)delete config.automaticRuleId;
+    }
     else throw screenshotError('SCREENSHOT_RULE_INVALID');
    }
    config.revision++;
@@ -148,7 +157,7 @@ export function screenshotIds(commandId){
  const operationId=crypto.randomUUID();
  return {commandId,signal:screenshotSignal,signalId:crypto.randomUUID(),captureId:crypto.randomUUID(),operationId,jobId:operationId};
 }
-export function capturePlan({ids,config,context,oneOff,defaultTarget,startedAt}){
+export function capturePlan({ids,config,context,oneOff,defaultTarget,automaticDefault=false,startedAt}){
  const claims=new Map(),matchedRules=[];
  const rules=oneOff?[{active:true,ruleId:null,websites:[],destinations:[oneOff]}]:config.rules;
  const url=ordinaryPage(context.url);
@@ -156,14 +165,17 @@ export function capturePlan({ids,config,context,oneOff,defaultTarget,startedAt})
  for(const rule of rules){
   if(!rule.active||rule.shortcut&&rule.shortcut!==ids.commandId||!matchesWebsite(rule.websites,url))continue;
   if(rule.ruleId)matchedRules.push({ruleId:rule.ruleId,name:rule.name});
-  for(const target of rule.destinations){
+  for(const requested of rule.destinations){
+   const automatic=rule.ruleId&&rule.ruleId===config.automaticRuleId&&requested.provider!=='cloudflare'&&!requested.location;
+   const target=automatic?screenshotTarget({...requested,location:redownFolder}):requested;
    const identity=JSON.stringify([screenshotTargetKey(target),config.dedup?null:rule.ruleId]);
-   if(!claims.has(identity))claims.set(identity,{target,ruleIds:new Set()});
+   if(!claims.has(identity))claims.set(identity,{target,ruleIds:new Set(),...(automatic?{automatic:true}:{})});
    const contributors=claims.get(identity).ruleIds;
    if(rule.ruleId)contributors.add(rule.ruleId);
   }
  }
- if(!claims.size&&defaultTarget)claims.set(screenshotTargetKey(defaultTarget),{target:defaultTarget,ruleIds:new Set()});
+ if(!claims.size&&defaultTarget)claims.set(screenshotTargetKey(defaultTarget),{
+  target:defaultTarget,ruleIds:new Set(),...(automaticDefault&&defaultTarget.provider!=='cloudflare'?{automatic:true}:{})});
  if(!claims.size)return null;
  const outputs=[...claims.values()].map((intent,index)=>{
   const outputId=ids.captureId+'-'+(index+1);

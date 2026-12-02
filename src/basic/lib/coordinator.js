@@ -4,16 +4,21 @@ import { acquireSource, publicSource } from "./source.js";
 import { identityMatches } from "./auth.js";
 import { CONTINUE_WINDOW_MS, pendingExpired } from "./intent.js";
 import {passiveObservation} from '../../core/boundary-observation.mjs';
+import {dropboxHash,sha256} from '../providers/index.js';
+import {generalCloud,redownFolder,resolveBasicDestination} from './destinations.js';
 const stopped=()=>fail('SAVE_CANCELLED','Save cancelled before the provider committed the file.');
 const MAX_ACTIVE_SAVES = 2;
 const authorizeOnClick = new Set(["AUTH_REQUIRED", "AUTH_REVOKED", "AUTH_SCOPE_REQUIRED"]);
 const awaitGesture = new Set(["AUTH_CONNECTING", "AUTH_GESTURE_REQUIRED"]);
+const inputIdentity = ({provider,sourceUrl,hostUrl,filename,location,accountId,rootId}) =>
+  JSON.stringify([provider,sourceUrl,hostUrl||'',filename||'',...(location||accountId?[location??null,accountId??null,rootId??null]:[])]);
 const expired = () => fail("PENDING_SAVE_EXPIRED", "This pending save expired or its browser session ended.",
   "Start a fresh save from the original item.");
 export function createCoordinator({
   store,
   auth,
   adapters,
+  destinations,
   acquire = acquireSource,
   notify = () => {},
   observe = () => {},
@@ -56,12 +61,7 @@ export function createCoordinator({
     const {signal}=job.controller;
     const waitFor=promise=>wait(promise,signal);
     const createdAt = new Date().toISOString();
-    const identity = JSON.stringify([
-      provider,
-      input.sourceUrl,
-      input.hostUrl || "",
-      input.filename || "",
-    ]);
+    const identity = inputIdentity(input);
     const digest = await crypto.subtle.digest(
       "SHA-256",
       new TextEncoder().encode(identity),
@@ -97,9 +97,10 @@ export function createCoordinator({
       record("RECEIVED");
     }
     const canWait = native && !!intents;
-    let retained = resume, keepWaiting = false, binding=resume?.identity??retry?.identity;
+    const selectedIdentity=input.accountId?[input.accountId,...(input.rootId?[input.rootId]:[])]:null;
+    let retained = resume, keepWaiting = false, binding=resume?.identity??retry?.identity??selectedIdentity;
     let phase = "SOURCE_VALIDATION", authorizationStarted, authorizationMs, uploadStartedAt, acknowledgedAt;
-    let requestedDestination;
+    let requestedDestination, effectiveDestination=retry?.effectiveDestination, evidence;
     const elapsed = (start, end = performance.now()) =>
       start === undefined ? undefined : Math.max(0, end - start);
     const transferEvidence = () => ({
@@ -142,7 +143,7 @@ export function createCoordinator({
         grant = await waitFor(verify());
       } catch (error) {
         signal.throwIfAborted();
-        if (!canWait || !interactive || !(authorizeOnClick.has(error.code) || awaitGesture.has(error.code))) throw error;
+        if (selectedIdentity || !canWait || !interactive || !(authorizeOnClick.has(error.code) || awaitGesture.has(error.code))) throw error;
         authorizationMs = elapsed(authorizationStarted);
         await park("AWAITING_AUTH", error, retained?.identity ?? auth.binding?.(provider));
         job.awaitingAuthorization = true;
@@ -170,8 +171,15 @@ export function createCoordinator({
         throw fail("AUTH_ACCOUNT_CHANGED", "This pending save belongs to the original account or root.");
       if (retained && pendingExpired(retained, now())) throw expired();
       binding=grant.identity;
+      if(input.location&&!effectiveDestination){
+        const readiness=input.location===redownFolder?
+          await destinations?.read(provider,binding).catch(()=>undefined):undefined;
+        effectiveDestination=resolveBasicDestination(provider,binding,input.location,readiness);
+      }
+      if(input.location===redownFolder)void destinations?.prepare(provider,grant).catch(()=>{});
       requestedDestination = {
         provider, accountId: grant.identity?.[0],
+        ...(input.location?{location:input.location}:{}),
         ...(provider === "dropbox" ? {namespace: grant.identity?.[1]}
           : {rootId: provider === "onedrive" ? grant.identity?.[1] : "root"}),
       };
@@ -190,8 +198,15 @@ export function createCoordinator({
       }
       signal.throwIfAborted();
       if (retained && pendingExpired(retained, now())) throw expired();
+      if(input.location){
+        evidence={byteLength:source.bytes.length,imageDigest:await sha256(source.bytes),
+          ...(provider==='dropbox'?{dropboxContentHash:await dropboxHash(source.bytes)}:{})};
+        if(retry?.imageDigest&&retry.imageDigest!==evidence.imageDigest)
+          throw fail('BASIC_ORIGINAL_BYTES_CHANGED','The original source bytes are no longer available.');
+      }
       a = await store.patch(id, {
         filename: source.filename,
+        ...(input.location?{requestedDestination,effectiveDestination}:{}),
         mime: source.mime,
         bytes: source.bytes.byteLength,
         preview: source.preview,
@@ -207,11 +222,24 @@ export function createCoordinator({
       signal.throwIfAborted();
       uploadStarted = true;
       uploadStartedAt = performance.now();
-      const receipt = await adapters[provider].upload({
+      const upload = () => adapters[provider].upload({
         bytes: source.bytes,
         signal,
+        ...(input.location?{
+          destination:effectiveDestination,evidence,reservePublicationId:provider==='google',
+          async beforeCommit(publicationId){
+            if(!grant.isCurrent())throw fail('AUTH_ACCOUNT_CHANGED','The verified account changed before publication.');
+            a=await store.patch(id,{publication:{destination:effectiveDestination,identity:binding,evidence,
+              filename:source.filename,publicationId},cancellable:false});
+            signal.throwIfAborted();
+          },
+          async onAcknowledged(acknowledgement){
+            a=await store.patch(id,{publication:{...a.publication,acknowledgement}});
+          }
+        }:{}),
         onCommitting:()=>{
           signal.throwIfAborted();
+          if(input.location&&!grant.isCurrent())throw fail('AUTH_ACCOUNT_CHANGED','The verified account changed before publication.');
           job.committing=true;
           void store.patch(id,{cancellable:false}).then(row=>{
             try{void Promise.resolve(observe(row)).catch(()=>{});}catch{}
@@ -229,6 +257,18 @@ export function createCoordinator({
           record(phase, undefined, transferEvidence());
         },
       });
+      let receipt;
+      try{receipt=await upload();}
+      catch(error){
+        if(!effectiveDestination?.folderId||!error.folderRejected||!grant.isCurrent())throw error;
+        const rejected=effectiveDestination, fallbackReason=safeError(error).code;
+        effectiveDestination={...resolveBasicDestination(provider,binding,generalCloud),fallbackReason};
+        a=await store.patch(id,{effectiveDestination,publication:undefined,cancellable:true});
+        job.committing=false;
+        void destinations?.invalidate(provider,grant,rejected.folderId,fallbackReason).catch(()=>{});
+        signal.throwIfAborted();
+        receipt=await upload();
+      }
       if (a.state !== "CONFIRMING") {
         a = await store.patch(id, { state: "CONFIRMING" });
         phase = "CONFIRMING";
@@ -253,9 +293,9 @@ export function createCoordinator({
           { uncertain: true },
         );
       const durationMs = Math.max(0, now() - began);
-      const evidence = {...transferEvidence(), verificationMs: elapsed(acknowledgedAt)};
+      const transfer = {...transferEvidence(), verificationMs: elapsed(acknowledgedAt)};
       const savedTo = {
-        provider, accountId: grant.identity?.[0],
+        ...effectiveDestination,provider, accountId: grant.identity?.[0],
         ...(provider === "dropbox" ? {namespace: grant.identity?.[1], path: receipt.path ?? null} : {}),
         ...(provider === "onedrive" ? {rootId: grant.identity?.[1]} : {}),
       };
@@ -275,7 +315,7 @@ export function createCoordinator({
         nextAction: "View the file on the provider website.",
       }, onVerified);
       record("SAVED", "Success", {
-        ...evidence,
+        ...transfer,
         providerAcknowledged: true,
         providerConfirmed: true,
         byteVerification: receipt.byteVerification ?? "unavailable",
@@ -290,15 +330,17 @@ export function createCoordinator({
       const cancelled=signal.aborted&&!job.committing;
       const error=safeError(cancelled?stopped():e);
       if (phase === "AUTH_CHECK") authorizationMs = elapsed(authorizationStarted);
-      const evidence = {...transferEvidence(), verificationMs: elapsed(acknowledgedAt)};
-      const state=cancelled?'CANCELLED':e.uncertain||(uploadStarted&&!e.definitive)?'UNCERTAIN':'FAILED';
+      const transfer = {...transferEvidence(), verificationMs: elapsed(acknowledgedAt)};
+      const uncertain=e.uncertain||(input.location?job.committing:uploadStarted&&!e.definitive);
+      const state=cancelled?'CANCELLED':uncertain?'UNCERTAIN':'FAILED';
       let expiresAt;
       const until=retained?.expiresAt??retry?.expiresAt??now()+CONTINUE_WINDOW_MS;
       if(state!=='UNCERTAIN'&&!job.committing&&binding?.[0]&&intents?.keepRetry&&
           !pendingExpired({expiresAt:until},now())&&!['AUTH_ACCOUNT_CHANGED','PENDING_SAVE_EXISTS'].includes(error.code)){
         try{
           await keepRetry(provider,{id,input,identity:binding,
-            ...(uploadStarted?{filename:a.filename}:{}),expiresAt:until});
+            ...(uploadStarted?{filename:a.filename}:{}),...(effectiveDestination?{effectiveDestination}:{}),
+            ...(evidence?{imageDigest:evidence.imageDigest}:{}),expiresAt:until});
           expiresAt=until;
         }catch{/* Retry is optional. */}
       }
@@ -317,7 +359,7 @@ export function createCoordinator({
       const outcome = cancelled || error.code === "AUTH_CANCELLED" ? "Cancelled" :
         state === "FAILED" ? "Failure" : "Uncertain";
       record(state, outcome, {
-        ...evidence,
+        ...transfer,
         failedStage: phase,
         code: error.code,
         cause: error.message,
@@ -338,12 +380,7 @@ export function createCoordinator({
           "INVALID_REQUEST_ID",
           "Use an 8–100 character request ID containing letters, numbers, underscores or hyphens.",
         );
-      const identity = JSON.stringify([
-        input.provider,
-        input.sourceUrl,
-        input.hostUrl || "",
-        input.filename || "",
-      ]);
+      const identity = inputIdentity(input);
       if(cancelling.has(id)||stopping&&(options.resume||options.retry))throw stopped();
       if (running.has(id)) {
         const existing = running.get(id);
@@ -461,8 +498,30 @@ export function createCoordinator({
       return result;
     }finally{retrying.delete(id);}
   }
+  async function reconcile(provider,id){
+    providerId(provider);
+    const row=await store.getAttempt(id);
+    if(row?.provider!==provider||!['SAVED','UNCERTAIN'].includes(row.state))
+      throw fail('SAVE_RECONCILIATION_UNAVAILABLE','The original publication cannot be reconciled.');
+    if(row.state==='SAVED')return row;
+    const original=row.publication;
+    if(!original?.acknowledgement&&!original?.publicationId)return row;
+    const grant=await auth.authorization(provider);
+    if(!identityMatches(provider,original.identity,grant.identity))
+      throw fail('AUTH_ACCOUNT_CHANGED','Reconnect the original account to inspect this save.');
+    const receipt=await adapters[provider].reconcileScreenshot({...original,token:grant.accessToken,
+      expectedRoot:grant.identity[1],signal:AbortSignal.timeout(25_000)}).catch(()=>null);
+    if(!receipt?.confirmed||!receipt.id||!grant.isCurrent())return row;
+    const destination={...original.destination,
+      ...(provider==='dropbox'?{namespace:grant.identity[1],path:receipt.path??null}:{})};
+    const saved=await store.finish(id,{state:'SAVED',confirmed:true,objectId:receipt.id,filename:receipt.name,destination,
+      code:undefined,message:'Provider confirmed the saved file.',nextAction:'View the file on the provider website.'},
+      onVerified,{reconciled:true});
+    event(saved,saved.state,saved.state==='SAVED'?'Success':'Uncertain');
+    return publish(saved);
+  }
   return {
-    start, pending, resume, cancel, cancelAll, expirePending, retry,
+    start, pending, resume, cancel, cancelAll, expirePending, retry, reconcile,
     async afterLogin(provider) {
       const waiting = await pending(provider);
       if (waiting?.state === "AWAITING_AUTH") return resume(provider, waiting.id, false);

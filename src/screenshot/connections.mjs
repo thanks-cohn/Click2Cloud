@@ -1,9 +1,11 @@
 import {PROVIDERS} from '../basic/lib/common.js';
-import {basicAuthKey,basicScreenshotConnection} from '../basic/lib/auth.js';
+import {basicAuthKey,basicScreenshotConnection,identityMatches} from '../basic/lib/auth.js';
 import {cloudflareOAuthKey,cloudflareScreenshotConnections} from '../auth/cloudflare-oauth.mjs';
 import {redownRoot} from '../cloudflare/default.mjs';
 import {compare} from '../core/menu-identity.mjs';
 import {screenshotTarget,screenshotTargetKey} from './rules.mjs';
+import {basicDestinationKeys,basicDestinationRecord,generalCloud,redownFolder,resolveBasicDestination}
+ from '../basic/lib/destinations.js';
 
 export const screenshotProviders=Object.freeze([
  ...PROVIDERS,{id:'cloudflare',label:'Cloudflare R2'}
@@ -16,11 +18,12 @@ export function createScreenshotConnections({chrome,trustedStorage,basicConnecti
   await trustedStorage();
   // Read persisted connection metadata only. Live authorization and all R2
   // API calls belong to the assigned output, never to selection.
-  const saved=await chrome.storage.local.get(screenshotConnectionKeys);
+  const saved=await chrome.storage.local.get([...screenshotConnectionKeys,...basicDestinationKeys]);
   const basic=PROVIDERS.flatMap(({id,label})=>{
    const connection=basicConnection(id,saved[basicAuthKey(id)]);
    return connection?[{target:screenshotTarget({provider:id,accountId:connection.identity[0],rootId:connection.identity[1]}),
-    label,connected:connection.connected,connectedAt:connection.connectedAt}]:[];
+    label,connected:connection.connected,connectedAt:connection.connectedAt,
+    readiness:basicDestinationRecord(id,connection.identity,saved)}]:[];
   });
   const cloudflare=cloudflareScreenshotConnections(saved[cloudflareOAuthKey]).map(({id,name,connectedAt})=>({
    target:screenshotTarget({...redownRoot(id),prefix:'screenshots/'}),
@@ -36,12 +39,58 @@ export function createScreenshotConnections({chrome,trustedStorage,basicConnecti
  function bind(plan,connections){
   return plan.outputs.map(({target})=>connections.find(entry=>entry.connected!==false&&(target.provider==='cloudflare'?
    entry.target.provider===target.provider&&entry.target.accountId===target.accountId:
-   screenshotTargetKey(entry.target)===screenshotTargetKey(target))));
+   entry.target.provider===target.provider&&identityMatches(target.provider,
+    [target.accountId,...(target.rootId?[target.rootId]:[])],
+    [entry.target.accountId,...(entry.target.rootId?[entry.target.rootId]:[])]))));
  }
  async function resolveDefault(target){
-  if(target?.provider!=='cloudflare'||!readCloudflareDefault)return target;
+  if(target&&target.provider!=='cloudflare')return screenshotTarget({...target,location:redownFolder});
+  if(!target||!readCloudflareDefault)return target;
   const destination=await readCloudflareDefault(target.accountId);
   return destination?screenshotTarget({...destination,prefix:target.prefix}):null;
  }
  return {connected,bind,resolveDefault};
+}
+
+// Both selectors survive configuration. Only an actual same-account root
+// binding can merge their physical outputs within one capture.
+export function bindBasicScreenshotPlan(plan, bindings) {
+ const roots=new Map();
+ const accountKey=(provider,accountId,rootId)=>JSON.stringify([provider,accountId,rootId??null]);
+ const outputs=plan.outputs.map((output,index)=>{
+  const bound=bindings[index];
+  const {target}=output;
+  if(!bound||!target.location)return output;
+  const {accountId,rootId}=bound.target;
+  const effectiveDestination=resolveBasicDestination(target.provider,
+   [accountId,...(rootId?[rootId]:[])],target.location,bound.readiness);
+  if(effectiveDestination.location===generalCloud){
+   const key=accountKey(target.provider,accountId,rootId);
+   const root=roots.get(key)??{first:index,indexes:[],locations:new Set()};
+   root.indexes.push(index);
+   root.locations.add(target.location);
+   roots.set(key,root);
+  }
+  return {...output,effectiveDestination};
+ });
+ const removed=new Set();
+ for(const {first,indexes,locations} of roots.values()){
+  if(locations.size<2)continue;
+  const requestedTargets=indexes.map(index=>{
+   const {target,ruleIds,automatic,effectiveDestination}=outputs[index];
+   return {target,ruleIds,...(automatic?{automatic}:{}),
+    ...(effectiveDestination.fallbackReason?{fallbackReason:effectiveDestination.fallbackReason}:{})};
+  });
+  const ruleIds=[...new Set(requestedTargets.flatMap(item=>item.ruleIds))];
+  outputs[first]={...outputs[first],ruleIds,requestedTargets};
+  for(const index of indexes.slice(1))removed.add(index);
+ }
+ for(const output of outputs){
+  const {effectiveDestination:actual}=output;
+  if(!actual?.folderId)continue;
+  const general=roots.get(accountKey(actual.provider,actual.accountId,actual.rootId));
+  if(general?.locations.has(generalCloud))output.fallbackOutputId=outputs[general.first].outputId;
+ }
+ return {plan:{...plan,outputs:outputs.filter((_,index)=>!removed.has(index))},
+  bindings:bindings.filter((_,index)=>!removed.has(index))};
 }

@@ -91,11 +91,12 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
   },
   async notify(job,{recorded}){
    const confirmed=job.outputs.filter(output=>output.state==='confirmed').length;
+   const total=job.outputs.filter(output=>output.state!=='coalesced').length;
    const retryable=job.outputs.filter(output=>job.cachedAt&&!job.originalUnavailable&&output.state!=='confirmed'&&output.recoverable).length;
    const code=job.code??(confirmed?undefined:job.outputs.find(output=>output.code)?.code);
    const destinations=job.plan.outputs.map(({target})=>screenshotProviderLabel(target.provider));
    await send({channel:'screenshot-result',operationId:job.plan.operationId,windowId:job.plan.context?.windowId,
-    confirmed,total:job.outputs.length,state:job.state,code,recorded,retryable,destinations});
+    confirmed,total,state:job.state,code,recorded,retryable,destinations});
   }
  });
  async function historyOutput(params){

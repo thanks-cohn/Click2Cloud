@@ -2,11 +2,14 @@ import {trustedAppSender} from '../../chrome/trusted-sender.mjs';
 import { PROVIDERS, providerId, fail, safeError } from "./common.js";
 import { exportDiagnostics, zipDataUrl } from "./zip.js";
 import {createHistoryPreviewReader} from './history-preview.js';
+import {basicLocations,basicLocationLabel,redownFolder,resolveBasicDestination} from './destinations.js';
 import {livePreviewLimit,previewMime} from './preview.mjs';
 export const CONTRACTS = Object.freeze({
   "api.describe": {},
   "providers.list": {},
   "providers.getStatus": { provider: "provider" },
+  "providers.getDestinations": {provider:"provider"},
+  "providers.prepareDestination": {provider:"provider"},
   "providers.checkSaveReadiness": { provider: "provider" },
   "providers.goTo": { provider: "provider" },
   "auth.connect": { provider: "provider" },
@@ -19,7 +22,11 @@ export const CONTRACTS = Object.freeze({
     hostUrl: "string?",
     filename: "string?",
     requestId: "string?",
+    location: "basicLocation?",
+    accountId: "string?",
+    rootId: "string?",
   },
+  "saves.reconcile": {provider:"provider",id:"string"},
   "saves.getAttempt": { id: "string" },
   "saves.pending": { provider: "provider" },
   "saves.resume": { provider: "provider", id: "string" },
@@ -63,6 +70,7 @@ function validate(op, input) {
       base = type.replace("?", "");
     if (value === undefined && optional) continue;
     const valid =
+      base === "basicLocation" ? basicLocations.includes(value) :
       base === "provider"
         ? PROVIDERS.some((p) => p.id === value)
         : base === "integer"
@@ -77,6 +85,10 @@ function validate(op, input) {
     )
       throw fail("INVALID_INPUT", `Invalid input: ${key}.`);
   }
+  if(op==='saves.start'&&(input.rootId!==undefined&&(!input.accountId||input.provider==='google')||
+     input.accountId!==undefined&&(!input.accountId||input.accountId.length>1024)||
+     input.rootId!==undefined&&(!input.rootId||input.rootId.length>1024)))
+    throw fail('INVALID_INPUT','Invalid provider account binding.');
 }
 export function validateBasicRequest(message) {
   if (message?.api !== 1)
@@ -85,7 +97,7 @@ export function validateBasicRequest(message) {
   validate(message.op, input);
   return input;
 }
-export function createApi({auth, chrome, durable, afterAuth, previewAdapters, readScreenshotOutput}) {
+export function createApi({auth, chrome, durable, destinations, afterAuth, previewAdapters, readScreenshotOutput}) {
   const previews = createHistoryPreviewReader({auth,adapters:previewAdapters,readScreenshotOutput,
     readAttempt:async id => (await durable()).store.getAttempt(id)});
   const describe = status => ({
@@ -93,6 +105,18 @@ export function createApi({auth, chrome, durable, afterAuth, previewAdapters, re
     ...status,
   });
   const status = async provider => describe(await auth.snapshot(provider));
+  async function destinationChoices(provider) {
+    const connection=await auth.storedConnection(provider);
+    if(!connection)return [];
+    const {identity,connected}=connection;
+    const readiness=await destinations.read(provider,identity);
+    const [accountId,rootId]=identity;
+    return basicLocations.map(location=>({
+      provider,accountId,...(rootId?{rootId}:{}),location,label:basicLocationLabel(location),connected,
+      readiness:location===redownFolder?readiness?.state??'pending':'authorized-location',
+      effectiveDestination:connected?resolveBasicDestination(provider,identity,location,readiness):null
+    }));
+  }
   async function invoke(op, input = {}, saveOptions, owner) {
     validate(op, input);
     switch (op) {
@@ -107,6 +131,11 @@ export function createApi({auth, chrome, durable, afterAuth, previewAdapters, re
         return Promise.all(PROVIDERS.map((p) => status(p.id)));
       case "providers.getStatus":
         return status(input.provider);
+      case "providers.getDestinations":
+        return destinationChoices(input.provider);
+      case "providers.prepareDestination":
+        await destinations.prepare(input.provider,await auth.authorization(input.provider),{force:true});
+        return destinationChoices(input.provider);
       case "providers.checkSaveReadiness":
         return describe(await auth.status(input.provider));
       case "providers.goTo":
@@ -147,6 +176,8 @@ export function createApi({auth, chrome, durable, afterAuth, previewAdapters, re
     switch (op) {
       case "saves.start":
         return saves.start(input, saveOptions);
+      case "saves.reconcile":
+        return saves.reconcile(input.provider,input.id);
       case "saves.pending":
         return saves.pending(input.provider);
       case "saves.resume":

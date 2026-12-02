@@ -1,6 +1,7 @@
 import {encodePreview, livePreviewLimit, previewError, validatePreviewImage} from '../lib/preview.mjs';
 
 // Byte-only provider adapters. URLs of the source/page never enter this layer.
+const folderRejected = error => Object.assign(error,{folderRejected:true,definitive:true,uncertain:false});
 const GOOGLE = "https://www.googleapis.com/drive/v3/";
 const GRAPH = "https://graph.microsoft.com/v1.0/";
 const DROPBOX_CHUNK = 4 * 1024 * 1024;
@@ -129,7 +130,9 @@ async function dropboxConflict(response, stage, uncertain) {
   const requestId = response.headers.get("x-dropbox-request-id");
   const category = tags.length ? tags.join("/") : "unclassified";
   const reference = /^[a-f0-9]{32}$/i.test(requestId ?? "") ? " · request " + requestId : "";
-  return fail("DROPBOX_UPLOAD_CONFLICT", `Dropbox ${stage} returned HTTP 409 · ${category}${reference}.`, uncertain, 409);
+  const error = fail("DROPBOX_UPLOAD_CONFLICT", `Dropbox ${stage} returned HTTP 409 · ${category}${reference}.`, uncertain, 409);
+  return stage === 'files/upload_session/finish' && ['path/no_write_permission','path/not_found'].includes(category)
+    ? Object.assign(error,{folderRejectionEvidence:true}) : error;
 }
 
 export function createAdapters({ fetch = globalThis.fetch } = {}) {
@@ -204,6 +207,124 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
     return data;
   }
   const headers = (token) => ({ Authorization: `Bearer ${token}` });
+  const folderName = 'redown';
+  const folderPath = '/redown';
+  const googleFolderType = 'application/vnd.google-apps.folder';
+  const googleFolderFields = 'id,name,mimeType,trashed,appProperties,capabilities(canAddChildren)';
+  const graphFolderFields = 'id,name,folder,parentReference,deleted';
+  const folderUnverified = () => fail('REDOWN_FOLDER_UNVERIFIED','The standard folder could not be verified.');
+  const folderAmbiguous = () => fail('REDOWN_FOLDER_AMBIGUOUS','More than one possible folder or an unowned folder was found.');
+  const postJson = (token, signal, body, extra) => ({
+    method:'POST', signal, headers:{...headers(token),'Content-Type':'application/json',...extra},
+    body:JSON.stringify(body)
+  });
+  async function createFolder(url, options) {
+    const response = await request(url, options, true);
+    if (!response.ok) {
+      const rejected = [400,401,403].includes(response.status);
+      throw Object.assign(fail(rejected?'REDOWN_FOLDER_CREATION_REJECTED':'REDOWN_FOLDER_CREATION_UNCERTAIN',
+        'The provider did not confirm folder creation.',!rejected,response.status),{folderCreateRejected:rejected});
+    }
+    return response.json();
+  }
+  function driveFolder(object) {
+    return typeof object?.id === 'string' && !!object.id && object.name === folderName &&
+      object.mimeType === googleFolderType && object.trashed === false &&
+      object.appProperties?.redownDestination === 'v1' && object.capabilities?.canAddChildren === true;
+  }
+  async function findDriveFolder({token,signal,known,attempt}) {
+    const query = new URLSearchParams({
+      q: "'root' in parents and trashed = false and name = 'redown'",
+      fields: 'nextPageToken,incompleteSearch,files('+googleFolderFields+')', pageSize:'10', corpora:'user'
+    });
+    const result = await json(GOOGLE+'files?'+query,{headers:headers(token),signal},false,true);
+    if (!Array.isArray(result.files) || result.nextPageToken || result.incompleteSearch) throw folderAmbiguous();
+    const expected = attempt?.id ?? known?.id;
+    const candidates = expected ? result.files.filter(item => item.id === expected) : result.files;
+    if (!candidates.length && !result.files.length) {
+      if (!known || attempt) return null;
+      // A listing can lose an app-readable folder after access changes. Use
+      // the old ID to distinguish confirmed trash from incomplete evidence.
+      const original = await json(GOOGLE+'files/'+encodeURIComponent(known.id)+'?fields=id,trashed',
+        {headers:headers(token),signal},false,true);
+      if (original.id === known.id && original.trashed === true) return null;
+      throw folderUnverified();
+    }
+    if (candidates.length !== 1 || !driveFolder(candidates[0])) throw folderAmbiguous();
+    return {id:candidates[0].id};
+  }
+  async function reserveDriveId({token,signal}) {
+    const {ids} = await json(GOOGLE+'files/generateIds?count=1&space=drive&type=files',
+      {headers:headers(token),signal},false,true);
+    if (!Array.isArray(ids) || ids.length !== 1 || !/^[A-Za-z0-9_-]+$/.test(ids[0]))
+      throw folderUnverified();
+    return {id:ids[0]};
+  }
+  async function createDriveFolder({token,signal,attempt}) {
+    const object = await createFolder(GOOGLE+'files?fields='+googleFolderFields,postJson(token,signal,{
+      id:attempt.id,name:folderName,mimeType:googleFolderType,parents:['root'],
+      appProperties:{redownDestination:'v1'}
+    }));
+    if (object.id !== attempt.id || !driveFolder(object)) throw folderUnverified();
+    return {id:object.id};
+  }
+  const dropboxHome = {'Dropbox-API-Path-Root':'{".tag":"home"}'};
+  const dropboxApi = 'https://api.dropboxapi.com/2/files/';
+  function dropboxFolder(object) {
+    if (object?.['.tag'] !== 'folder' || object.path_lower !== folderPath ||
+        !/^id:[A-Za-z0-9_-]+$/.test(object.id ?? '')) throw folderUnverified();
+    return {id:object.id,path:folderPath};
+  }
+  async function findDropboxFolder({token,signal}) {
+    const response = await request(dropboxApi+'get_metadata',
+      postJson(token,signal,{path:folderPath},dropboxHome),false,true);
+    if (response.ok) return dropboxFolder(await response.json());
+    if (response.status === 409) {
+      const {error} = await response.json();
+      if (error?.['.tag'] === 'path' && error.path?.['.tag'] === 'not_found') return null;
+    }
+    throw folderUnverified();
+  }
+  async function createDropboxFolder({token,signal}) {
+    const {metadata} = await createFolder(dropboxApi+'create_folder_v2',
+      postJson(token,signal,{path:folderPath,autorename:false},dropboxHome));
+    return dropboxFolder({'.tag':'folder',...metadata});
+  }
+  function graphFolder(object, rootId, driveId) {
+    if (!object?.id || !object.folder || object.deleted || object.name?.toLowerCase() !== folderName ||
+        object.parentReference?.id !== rootId || object.parentReference?.driveId !== driveId || object.id === rootId)
+      throw folderUnverified();
+    return {id:object.id,driveId};
+  }
+  async function graphDrive(token, signal) {
+    const drive = await json(GRAPH+'me/drive?$select=id',{headers:headers(token),signal},false,true);
+    if (typeof drive.id !== 'string' || !drive.id) throw folderUnverified();
+    return drive.id;
+  }
+  async function findGraphFolder({token,signal,identity}) {
+    const driveId = await graphDrive(token,signal);
+    const response = await request(GRAPH+'me/drive/root:/redown?$select='+graphFolderFields,
+      {headers:headers(token),signal},false,true);
+    if (response.status === 404) {
+      const {error} = await response.json();
+      if (error?.code === 'itemNotFound') return null;
+    }
+    if (!response.ok) throw folderUnverified();
+    return graphFolder(await response.json(),identity[1],driveId);
+  }
+  async function createGraphFolder({token,signal,identity}) {
+    const driveId = await graphDrive(token,signal);
+    const object = await createFolder(GRAPH+'me/drive/items/'+encodeURIComponent(identity[1])+
+      '/children?$select='+graphFolderFields,postJson(token,signal,{
+      name:folderName,folder:{},'@microsoft.graph.conflictBehavior':'fail'
+    }));
+    return graphFolder(object,identity[1],driveId);
+  }
+  const folders = {
+    google:{find:findDriveFolder,reserve:reserveDriveId,create:createDriveFolder,resumeCreate:true},
+    dropbox:{find:findDropboxFolder,create:createDropboxFolder},
+    onedrive:{find:findGraphFolder,create:createGraphFolder}
+  };
   async function readImage(provider, {id, size, mime, token, signal, checksum}) {
     if (!Number.isSafeInteger(size) || size < 1) throw previewError('PREVIEW_SIZE_UNKNOWN');
     if (size > livePreviewLimit) throw previewError('PREVIEW_SIZE_LIMIT');
@@ -302,7 +423,9 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       reader.releaseLock();
     }
   }
-  async function google({ bytes, filename, mime, token, onConfirming, onCommitting, beforeCommit, onAcknowledged, signal }) {
+  async function google({ bytes, filename, mime, token, onConfirming, onCommitting, beforeCommit, onAcknowledged, signal, destination, reservePublicationId }) {
+    const parentId = destination?.folderId ?? "root";
+    const publicationId = reservePublicationId ? (await reserveDriveId({token,signal})).id : undefined;
     const begin = await request(
       "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id",
       {
@@ -317,18 +440,17 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
         body: JSON.stringify({
           name: filename,
           mimeType: mime,
-          parents: ["root"],
+          parents: [parentId],
+          ...(publicationId?{id:publicationId}:{}),
         }),
       },
       true,
     );
-    if (!begin.ok)
-      throw fail(
-        "GOOGLE_SESSION_REJECTED",
-        `Google could not start the upload (HTTP ${begin.status}).`,
-        begin.status >= 500,
-        begin.status,
-      );
+    if (!begin.ok) {
+      const error = fail("GOOGLE_SESSION_REJECTED",
+        `Google could not start the upload (HTTP ${begin.status}).`,begin.status >= 500,begin.status);
+      throw destination?.folderId && [403,404].includes(begin.status) ? folderRejected(error) : error;
+    }
     let endpoint;
     try {
       endpoint = new URL(begin.headers.get("location"));
@@ -346,7 +468,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
         "UPLOAD_ENDPOINT_INVALID",
         "Google returned an untrusted upload session.",
       );
-    if(beforeCommit)await beforeCommit();
+    if(beforeCommit)await beforeCommit(publicationId?{id:publicationId}:undefined);
     onCommitting?.();
     const receipt = await json(
       endpoint.href,
@@ -362,7 +484,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       },
       true,
     );
-    if (typeof receipt.id !== "string" || !receipt.id)
+    if (typeof receipt.id !== "string" || !receipt.id || publicationId && receipt.id !== publicationId)
       throw fail(
         "GOOGLE_RECEIPT_UNCERTAIN",
         "Google did not confirm a file ID.",
@@ -370,12 +492,12 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       );
     await onConfirming?.();
     if(onAcknowledged)await onAcknowledged({id:receipt.id});
-    return proveGoogle({receipt,bytes,filename,token,signal:beforeCommit?signal:undefined});
+    return proveGoogle({receipt,bytes,filename,token,signal:beforeCommit?signal:undefined,parentId:destination?.folderId});
   }
-  async function proveGoogle({receipt,bytes,filename,token,object:observed,signal,evidence}){
+  async function proveGoogle({receipt,bytes,filename,token,object:observed,signal,evidence,parentId}){
 
     const object = observed ?? await json(
-      `${GOOGLE}files/${encodeURIComponent(receipt.id)}?fields=id,name,size,trashed,sha256Checksum`,
+      `${GOOGLE}files/${encodeURIComponent(receipt.id)}?fields=id,name,size,trashed,sha256Checksum${parentId?",parents":""}`,
       { headers: headers(token), signal },
       true,
       true,
@@ -384,7 +506,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       object.id !== receipt.id ||
       object.name !== filename ||
       Number(object.size) !== (bytes?.length??evidence.byteLength) ||
-      object.trashed !== false
+      object.trashed !== false || parentId && !object.parents?.includes(parentId)
     )
       throw fail(
         "GOOGLE_PROOF_UNCERTAIN",
@@ -417,7 +539,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       byteVerification: object.sha256Checksum ? "provider-checksum" : "content-readback",
     };
   }
-  function dropboxCall(token,signal){
+  function dropboxCall(token,signal,home){
     return (
       path,
       body,
@@ -430,9 +552,10 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
         `https://${binary ? "content" : "api"}.dropboxapi.com/2/${path}`,
         {
           method: "POST",
-          ...(path==='files/upload_session/start'?{signal}:{}),
+          ...(home||path==='files/upload_session/start'?{signal}:{}),
           headers: {
             ...headers(token),
+            ...(home ? dropboxHome : {}),
             "Content-Type": binary
               ? "application/octet-stream"
               : "application/json",
@@ -453,8 +576,15 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
         path,
       );
   }
-  async function dropbox({ bytes, filename, token, onConfirming, onCommitting, beforeCommit, onAcknowledged, signal, evidence }) {
-    const call = dropboxCall(token,signal);
+  async function dropbox({ bytes, filename, token, onConfirming, onCommitting, beforeCommit, onAcknowledged, signal, evidence, destination }) {
+    const call = dropboxCall(token,signal,!!destination?.location);
+    const parentId = destination?.folderId;
+    if (parentId) {
+      // Recheck the canonical path before dispatch, then write relative to the
+      // verified ID so a replacement at /redown cannot receive these bytes.
+      const folder = await findDropboxFolder({token,signal}).catch(error => {throw folderRejected(error);});
+      if (folder?.id !== parentId) throw folderRejected(folderUnverified());
+    }
     const start = await call(
       "files/upload_session/start",
       new Uint8Array(),
@@ -505,7 +635,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       {
         cursor: { session_id: start.session_id, offset },
         commit: {
-          path: "/" + filename,
+          path: (parentId ?? "") + "/" + filename,
           mode: "add",
           autorename: true,
           mute: true,
@@ -513,7 +643,9 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
         },
       },
       true,
-    );
+    ).catch(error => {
+      throw parentId && error.folderRejectionEvidence ? folderRejected(error) : error;
+    });
     if (
       typeof receipt.id !== "string" ||
       !receipt.id ||
@@ -528,13 +660,13 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       );
     await onConfirming?.();
     if(onAcknowledged)await onAcknowledged({id:receipt.id,name:receipt.name,rev:receipt.rev});
-    return proveDropbox({receipt,bytes,filename,token,signal,evidence,requireReceiptHash:true});
+    return proveDropbox({receipt,bytes,filename,token,signal,evidence,requireReceiptHash:true,destination});
   }
-  async function proveDropbox({receipt,bytes,filename,token,signal,object:observed,evidence,requireReceiptHash=false}){
+  async function proveDropbox({receipt,bytes,filename,token,signal,object:observed,evidence,requireReceiptHash=false,destination}){
 
-    const object = observed ?? await dropboxCall(token,signal)(
+    const object = observed ?? await dropboxCall(token,signal,!!destination?.location)(
       "files/get_metadata",
-      { path: receipt.id },
+      { path: destination?.folderId ? destination.folderId+'/'+receipt.name : receipt.id },
       false,
       null,
       true,
@@ -568,7 +700,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
         object.path_display.length <= 4096 ? {path: object.path_display} : {}),
     };
   }
-  async function onedrive({ bytes, filename, token, expectedRoot, onConfirming, onCommitting, beforeCommit, onAcknowledged, signal }) {
+  async function onedrive({ bytes, filename, token, expectedRoot, onConfirming, onCommitting, beforeCommit, onAcknowledged, signal, destination }) {
     const root = await json(
       GRAPH + "me/drive/root?$select=id",
       { headers: headers(token), signal },
@@ -582,9 +714,11 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       );
     if (expectedRoot && root.id !== expectedRoot)
       throw fail("AUTH_ACCOUNT_CHANGED", "The verified OneDrive upload root changed.");
+    const parentId = destination?.folderId ?? root.id;
+    const items = destination?.driveId ? 'drives/'+encodeURIComponent(destination.driveId)+'/items/' : 'me/drive/items/';
     const session = await json(
-      GRAPH +
-        `me/drive/items/${encodeURIComponent(root.id)}:/${encodeURIComponent(filename)}:/createUploadSession`,
+      GRAPH + items +
+        `${encodeURIComponent(parentId)}:/${encodeURIComponent(filename)}:/createUploadSession`,
       {
         method: "POST",
         signal,
@@ -596,7 +730,9 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
           },
         }),
       },
-    );
+    ).catch(error => {
+      throw destination?.folderId && [403,404].includes(error.httpStatus) ? folderRejected(error) : error;
+    });
     const endpoint = microsoftUploadURL(session.uploadUrl);
     let offset = 0,
       receipt;
@@ -682,13 +818,14 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       );
     await onConfirming?.();
     if(onAcknowledged)await onAcknowledged({id:receipt.id,name:receipt.name});
-    return proveOneDrive({receipt,bytes,filename,token,rootId:root.id,signal:beforeCommit?signal:undefined});
+    return proveOneDrive({receipt,bytes,filename,token,rootId:parentId,signal:beforeCommit?signal:undefined,driveId:destination?.driveId});
   }
-  async function proveOneDrive({receipt,bytes,filename,token,rootId,signal,object:observed,evidence}){
+  async function proveOneDrive({receipt,bytes,filename,token,rootId,signal,object:observed,evidence,driveId}){
 
+    const items = driveId ? 'drives/'+encodeURIComponent(driveId)+'/items/' : 'me/drive/items/';
     const object = observed ?? await json(
-      GRAPH +
-        `me/drive/items/${encodeURIComponent(receipt.id)}?$select=id,name,size,parentReference,file`,
+      GRAPH + items +
+        `${encodeURIComponent(receipt.id)}?$select=id,name,size,parentReference,file`,
       { headers: headers(token), signal },
       true,
       true,
@@ -698,7 +835,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       object.name !== receipt.name ||
       object.size !== (bytes?.length??evidence.byteLength) ||
       !onedriveName(object.name, filename) ||
-      object.parentReference?.id !== rootId ||
+      object.parentReference?.id !== rootId || driveId && object.parentReference.driveId !== driveId ||
       !object.file
     )
       throw fail(
@@ -718,7 +855,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
         );
     } else
       await proveContent(
-        GRAPH + `me/drive/items/${encodeURIComponent(receipt.id)}/content`,
+        GRAPH + items + `${encodeURIComponent(receipt.id)}/content`,
         token,
         bytes,signal,evidence,
       );
@@ -732,34 +869,42 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       byteVerification: object.file.hashes?.sha256Hash ? "provider-checksum" : "content-readback",
     };
   }
-  async function reconcileGoogle({bytes,filename,token,acknowledgement,signal,evidence}){
+  async function reconcileGoogle({bytes,filename,token,acknowledgement,signal,evidence,destination,publicationId}){
+    const parentId = destination?.folderId;
+    if(publicationId)return proveGoogle({receipt:publicationId,bytes,filename,token,signal,evidence,parentId});
+    const queryParent = (parentId ?? 'root').replace(/[\\']/g,'\\$&');
     // Drive's unique capture name and root scope identify candidates even if
     // the resumable final response was lost. Ambiguous matches stay uncertain.
     const query = new URLSearchParams({
-      q: `'root' in parents and trashed = false and name = '${filename}'`,
-      fields:'nextPageToken,files(id,name,size,trashed,sha256Checksum)',pageSize:'2',
+      q: `'${queryParent}' in parents and trashed = false and name = '${filename}'`,
+      fields:'nextPageToken,incompleteSearch,files(id,name,size,trashed,sha256Checksum'+(parentId?',parents':'')+')',pageSize:'2',
     });
     const result = await json(GOOGLE+'files?'+query,{headers:headers(token),signal},true,true);
     const object = result.files?.[0];
-    if(result.nextPageToken||result.files?.length!==1||!object?.id||
+    if(result.incompleteSearch||result.nextPageToken||result.files?.length!==1||!object?.id||
       acknowledgement&&object.id!==acknowledgement.id)throw fail("SCREENSHOT_EVIDENCE_UNAVAILABLE","No unique Drive object was proven.",true);
-    return proveGoogle({receipt:{id:object.id},bytes,filename,token,object,signal,evidence});
+    return proveGoogle({receipt:{id:object.id},bytes,filename,token,object,signal,evidence,parentId});
   }
-  async function reconcileDropbox({bytes,filename,token,acknowledgement,signal,evidence}){
-    const object = await dropboxCall(token,signal)(
-      "files/get_metadata",{path:acknowledgement?.id??"/"+filename},false,null,true,true);
+  async function reconcileDropbox({bytes,filename,token,acknowledgement,signal,evidence,destination}){
+    const parentId = destination?.folderId;
+    const path = parentId ? parentId+'/'+(acknowledgement?.name??filename) : acknowledgement?.id??'/'+filename;
+    const object = await dropboxCall(token,signal,!!destination?.location)(
+      "files/get_metadata",{path},false,null,true,true);
     if(!object.id||!object.rev||!renamed(object.name,filename)||
-       !acknowledgement&&object.path_display&&object.path_display.toLowerCase()!==("/"+filename).toLowerCase())
+       !parentId&&!acknowledgement&&object.path_display&&object.path_display.toLowerCase()!==('/'+filename).toLowerCase())
       throw fail("DROPBOX_PROOF_UNCERTAIN","Dropbox did not identify the original object.",true);
-    return proveDropbox({receipt:acknowledgement??object,bytes,filename,token,object,signal,evidence});
+    return proveDropbox({receipt:acknowledgement??object,bytes,filename,token,object,signal,evidence,destination});
   }
-  async function reconcileOneDrive({bytes,filename,token,expectedRoot,acknowledgement,signal,evidence}){
+  async function reconcileOneDrive({bytes,filename,token,expectedRoot,acknowledgement,signal,evidence,destination}){
+    const rootId = destination?.folderId ?? expectedRoot;
+    const driveId = destination?.driveId;
     const item = acknowledgement?.id ? encodeURIComponent(acknowledgement.id)
-      : encodeURIComponent(expectedRoot)+":/"+encodeURIComponent(filename)+":";
-    const object = await json(GRAPH+"me/drive/items/"+item+"?$select=id,name,size,parentReference,file",
+      : encodeURIComponent(rootId)+":/"+encodeURIComponent(filename)+":";
+    const items = driveId ? 'drives/'+encodeURIComponent(driveId)+'/items/' : 'me/drive/items/';
+    const object = await json(GRAPH+items+item+"?$select=id,name,size,parentReference,file",
       {headers:headers(token),signal},true,true);
     if(!object.id)throw fail("ONEDRIVE_PROOF_UNCERTAIN","OneDrive did not identify the original object.",true);
-    return proveOneDrive({receipt:acknowledgement??object,bytes,filename,token,rootId:expectedRoot,object,signal,evidence});
+    return proveOneDrive({receipt:acknowledgement??object,bytes,filename,token,rootId,object,signal,evidence,driveId});
   }
   const recovery = {google:reconcileGoogle,dropbox:reconcileDropbox,onedrive:reconcileOneDrive};
   const adapters = { google, dropbox, onedrive };
@@ -769,6 +914,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       {
         readImage: input => readImage(id,input),
         reconcileScreenshot: recovery[id],
+        folder:folders[id],
         async upload(input) {
           if (
             !(input.bytes instanceof Uint8Array) ||

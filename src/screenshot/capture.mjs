@@ -3,12 +3,14 @@ import {directScreenshotMethod} from '../cloudflare/screenshot-direct-upload.mjs
 import {SCREENSHOT_BYTES,screenshotDigest} from '../cloudflare/screenshot-wire.mjs';
 import {capturePlan,permitsAutomaticDefault,screenshotError,screenshotIds,screenshotTarget} from './rules.mjs';
 import {screenshotRetryLifetime} from './retry-cache.mjs';
+import {bindBasicScreenshotPlan} from './connections.mjs';
 
 const observedCode=(error,fallback)=>/^[A-Z][A-Z0-9_]{1,79}$/.test(error?.code??'')?error.code:fallback;
 const now=()=>new Date().toISOString();
 const maxActiveScreenshots=2;
 const maxTraceEvents=256;
 export function screenshotAggregate(outputs){
+ outputs=outputs.filter(item=>item.state!=='coalesced');
  if(!outputs.length)return 'failed';
  const confirmed=outputs.filter(item=>item.state==='confirmed').length;
  if(confirmed)return confirmed===outputs.length?'confirmed':'partial';
@@ -50,7 +52,7 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
   job.method=plan.outputs.every(output=>output.target.provider==='cloudflare')?directScreenshotMethod:'provider-screenshot';
   const indexes=plan.outputs.flatMap((_,index)=>{
    const output=job.outputs[index];
-   return output.state==='confirmed'||!readOnly&&output.recoverable===false?[]:[index];
+   return ['confirmed','coalesced'].includes(output.state)||!readOnly&&output.recoverable===false?[]:[index];
   });
   if(!indexes.length)return;
   const basic=indexes.filter(index=>plan.outputs[index].target.provider!=='cloudflare');
@@ -74,7 +76,7 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
     };
     let result;
     try{
-     result=await uploader.deliver({output:destination,captureId:plan.captureId,image:readOnly?undefined:image,bytes,byteLength:captured.bytes,
+     result=prior.coalescedInto?{...prior,state:'coalesced'}:await uploader.deliver({output:destination,captureId:plan.captureId,image:readOnly?undefined:image,bytes,byteLength:captured.bytes,
        imageDigest:captured.sha256,retry,readOnly,binding:bindings?.[index],prior,trace:observe,
        async persist(fields){
         job.outputs[index]={...job.outputs[index],...fields};
@@ -93,11 +95,11 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
      }:{};
      job.outputs[index]={comparison:'not_checked',...recovery,...result,at:now()};
     }else job.code??=result.code;
-    const stage=result.state==='confirmed'?'VERIFIED':(['pending','unknown'].includes(result.state)?'PENDING':'FAILED');
+    const stage=result.state==='confirmed'?'VERIFIED':(['pending','unknown','coalesced'].includes(result.state)?'PENDING':'FAILED');
     observe(stage,result.state,{code:result.code,httpStatus:result.httpStatus,recoverable:result.recoverable});
     const previous=job.state;
     job.state=screenshotAggregate(job.outputs);
-    if(result.state==='confirmed'||previous!==job.state){
+    if(['confirmed','coalesced'].includes(result.state)||previous!==job.state){
      const recorded=await checkpoint(job);
      if(recorded&&result.state==='confirmed'){
       try{void Promise.resolve(outputSettled(output,result,job)).catch(()=>{});}catch{}
@@ -110,10 +112,35 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
     while(next<queue.length)await upload(queue[next++]);
    });
   }
-  // Mixed routes reserve a lane for R2 and keep the remaining lanes available
-  // to Basic outputs, even when multiple R2 destinations are stalled.
-  await Promise.all(basic.length&&cloudflare.length?
-   [...workers(basic,2),...workers(cloudflare,1)]:workers(indexes,3));
+  // Resolve siblings that can converge before sending their root write.
+  // Other providers have their own lanes and never wait for this decision.
+  const lanes=new Map();
+  for(const index of basic){
+   const provider=plan.outputs[index].target.provider;
+   if(!lanes.has(provider))lanes.set(provider,[]);
+   lanes.get(provider).push(index);
+  }
+  async function basicLane(queue){
+   const folderFirst=queue.filter(index=>plan.outputs[index].fallbackOutputId);
+   for(const index of folderFirst)await upload(index);
+   const coalesced=new Set(job.outputs.map(output=>output.coalescedInto).filter(Boolean));
+   for(const index of queue){
+    if(folderFirst.includes(index))continue;
+    const output=plan.outputs[index];
+    const actual=output.effectiveDestination;
+    const rootSibling=actual?.location==='general-cloud'&&plan.outputs.find(other=>
+     coalesced.has(other.outputId)&&other.outputId!==output.outputId&&other.effectiveDestination?.location==='general-cloud'&&
+     other.effectiveDestination.provider===actual.provider&&other.effectiveDestination.accountId===actual.accountId&&
+     other.effectiveDestination.rootId===actual.rootId);
+    if(rootSibling){
+     job.outputs[index]={outputId:output.outputId,state:'coalesced',coalescedInto:rootSibling.outputId,at:now()};
+     trace(job,'PENDING','coalesced',{outputId:output.outputId,attempt:attemptNumber});
+     await checkpoint(job);
+    }else await upload(index);
+   }
+  }
+  await Promise.all(lanes.size?
+   [...Array.from(lanes.values(),basicLane),...workers(cloudflare,1)]:workers(indexes,3));
   attempt.state=image?(job.method===directScreenshotMethod?'direct-r2-completed':'provider-deliveries-completed'):'readback-only';
   attempt.finishedAt=now();
   if(job.state==='confirmed')await retryCache.remove(plan.operationId).catch(()=>{});
@@ -161,13 +188,14 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
     if(!plan){
      const suggested=permitsAutomaticDefault(config,ids,source.context)?destinations.find(entry=>entry.connected!==false)?.target:null;
      const target=config.defaultTarget??(suggested&&uploader.resolveDefault?await uploader.resolveDefault(suggested):suggested);
-     if(target)plan=capturePlan({...params,defaultTarget:target});
+     if(target)plan=capturePlan({...params,defaultTarget:target,automaticDefault:!config.defaultTarget});
     }
     observe('RULES_MATCHED',plan?'ok':'no-match',{count:plan?.matchedRuleIds.length??0});
     if(!plan)throw Object.assign(screenshotError('SCREENSHOT_NO_MATCHING_RULES'),{stage:'rule-matching'});
-    job.plan=plan;
     const bindings=uploader.bind(plan,destinations);
-    job.outputs=plan.outputs.map(({outputId})=>({outputId,state:'pending',comparison:'not_checked'}));
+    const bound=bindBasicScreenshotPlan(plan,bindings);
+    job.plan=bound.plan;
+    job.outputs=job.plan.outputs.map(({outputId})=>({outputId,state:'pending',comparison:'not_checked'}));
     if(bindings.every(binding=>!binding))throw Object.assign(screenshotError('SCREENSHOT_DESTINATION_UNAVAILABLE'),{stage:'authorization'});
     const captureStarted=performance.now();
     const image=await source.capture();
@@ -176,12 +204,12 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
      throw Object.assign(screenshotError('SCREENSHOT_IMAGE_SIZE_UNSUPPORTED'),{stage:'png-validation'});
     job.captured={at:now(),bytes:image.size,mime:'image/png',sha256:await screenshotDigest(await image.arrayBuffer())};
     observe('PNG_CAPTURED','ok',{bytes:image.size,elapsedMs:performance.now()-captureStarted});
-    try{await progress(job);}catch{}
+    try{void Promise.resolve(progress(job)).catch(()=>{});}catch{}
     try{
      await retryCache.store(ids.operationId,image);
      job.cachedAt=now();job.retryExpiresAt=new Date(Date.now()+screenshotRetryLifetime).toISOString();
     }catch{job.originalUnavailable=true;}
-    await deliver(job,image,{bindings});
+    await deliver(job,image,{bindings:bound.bindings});
     }catch(error){
     job.code=observedCode(error,'SCREENSHOT_CAPTURE_FAILED');
     job.state=job.captured?'unknown':'failed';
@@ -198,7 +226,7 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
   active.add(operationId);
   try{
    const job=await read(operationId);
-   if(!job?.captured||job.state==='confirmed'||job.outputs.every(output=>output.state==='confirmed'||!readOnly&&output.recoverable===false))
+   if(!job?.captured||job.state==='confirmed'||job.outputs.every(output=>['confirmed','coalesced'].includes(output.state)||!readOnly&&output.recoverable===false))
     throw screenshotError('SCREENSHOT_RETRY_UNAVAILABLE');
    job.trace??=[];
    job.schemaVersion=2;

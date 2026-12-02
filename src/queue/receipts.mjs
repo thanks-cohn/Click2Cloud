@@ -7,7 +7,9 @@ const time = value => number(typeof value === 'string' ? Date.parse(value) : val
 const code = value => /^[A-Z][A-Z0-9_]{1,79}$/.test(value ?? '') ? value : null;
 const location = (value = {}, key) => ({
   account: text(value.accountId), connection: text(value.connectionId), bucket:text(value.bucketName),
-  folder:text(value.prefix), key:text(key), drive:text(value.rootId), namespace:text(value.namespace), path:text(value.path)
+  folder:text(value.prefix), key:text(key), drive:text(value.rootId), namespace:text(value.namespace), path:text(value.path),
+  ...(value.location?{location:text(value.location),folderId:text(value.folderId),folderPath:text(value.folderPath),
+    driveId:text(value.driveId),fallbackReason:code(value.fallbackReason)}:{})
 });
 function base(source, id, fields) {
   const {terminalAt, requestedAt, updatedAt, ...rest} = fields;
@@ -120,6 +122,7 @@ function screenshotReceipts(row, interrupted) {
       sortAt:time(record.finishedAt)??updatedAt??0,rank:1,code:interrupted?'SAVE_OUTCOME_UNCERTAIN':record.code}];
   }
   return [parent,...outputs.map(output=>{
+    if(output.coalescedInto)return base('screenshot',output.outputId,{requestedAt,updatedAt,removeJob:true});
     const verified=independentlyConfirmedScreenshot(observed.get(output.outputId),output.outputId);
     const terminal = verified || !!record.finishedAt;
     const terminalAt = terminal ? time(output.at) ?? time(record.finishedAt) ?? updatedAt : null;
@@ -129,7 +132,9 @@ function screenshotReceipts(row, interrupted) {
       ...fields,sourceRecordId:row.operationId,deliveryId:output.outputId,status,terminal,terminalAt,
       provider:output.provider??fields.provider,
       filename:output.filename??output.key?.split('/').at(-1)??fields.filename,bytes:number(output.bytes)??fields.bytes,
-      destination:location(output.actualDestination??output.destination,output.provider==='cloudflare'?output.key:output.filename??output.key),
+      destination:location(output.actualDestination??output.effectiveDestination??output.destination,output.provider==='cloudflare'?output.key:output.filename??output.key),
+      ...(output.destination?.location?{requestedDestination:output.destination}:{}),
+      ...(output.requestedTargets?{requestedTargets:output.requestedTargets}:{}),
       providerObjectId:text(output.objectId??output.key),
       proofLevel:verified?output.verification:null,verifiedAt:verified?terminalAt:null,
       etag:text(output.etag),version:text(output.version),code:code(output.code),

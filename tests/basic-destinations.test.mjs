@@ -1,0 +1,167 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {createAdapters,sha256} from '../src/basic/providers/index.js';
+import {createBasicDestinations,generalCloud,redownFolder,resolveBasicDestination} from '../src/basic/lib/destinations.js';
+import {createBasicScreenshotTransport} from '../src/basic/lib/screenshot.js';
+import {capturePlan,createScreenshotRules,screenshotIds,screenshotTarget,screenshotTargetKey} from '../src/screenshot/rules.mjs';
+import {bindBasicScreenshotPlan} from '../src/screenshot/connections.mjs';
+import {basicDestinationFixture} from './fixtures/basic-destinations.mjs';
+
+const bytes=new Uint8Array([137,80,78,71,13,10,26,10,42]);
+const imageDigest=await sha256(bytes);
+const context={url:'https://fixture.example/path'};
+const startedAt='2026-12-02T00:00:00.000Z';
+const command='screenshot.capture.alt-q';
+const deferred=()=>Promise.withResolvers();
+const rejectAfter=(work)=>Promise.race([work,new Promise((_,reject)=>{
+ const timeout=setTimeout(()=>reject(Error('Independent operation did not finish')),1000);
+ timeout.unref();
+})]);
+function setup(){
+ const fixture=basicDestinationFixture();
+ const adapters=createAdapters({fetch:fixture.fetch});
+ const destinations=()=>createBasicDestinations({storage:fixture.storage,adapters});
+ const auth={authorization:async provider=>fixture.grant(provider)};
+ return {...fixture,adapters,destinations,transport:()=>createBasicScreenshotTransport(auth,adapters)};
+}
+function makeTarget(fixture,provider,location){
+ const [accountId,rootId]=fixture.identities[provider];
+ return screenshotTarget({provider,accountId,rootId,location});
+}
+function planFor(targets,dedup=true){
+ const ids=screenshotIds(command);
+ const config={revision:1,dedup,rules:[{active:true,ruleId:crypto.randomUUID(),name:'Fixture',websites:[],destinations:targets}]};
+ return capturePlan({ids,config,context,startedAt});
+}
+async function transfer(transport,plan,output,prior,options={}){
+ const result=await transport.deliver({output,captureId:plan.captureId,bytes,byteLength:bytes.length,imageDigest,prior,
+  trace(){},async persist(fields){Object.assign(prior,structuredClone(fields));},...options});
+ return result;
+}
+
+for(const provider of ['google','dropbox','onedrive']){
+ test(provider+' creates or reuses one verified folder through simultaneous preparation and a lost creation response',async()=>{
+  const fixture=setup(),service=fixture.destinations(),grant=fixture.grant(provider);
+  fixture.controls.loseFolderAck=provider;
+  const one=service.prepare(provider,grant),two=service.prepare(provider,grant);
+  assert.equal(one,two);
+  assert.equal((await one).state,'pending');
+  assert.equal(fixture.rows[provider].folders.length,1);
+  const restarted=fixture.destinations();
+  const found=await restarted.prepare(provider,grant,{force:true});
+  assert.equal(found.state,'ready');
+  assert.equal(found.folder.id,fixture.rows[provider].folders[0].id);
+  assert.equal(fixture.rows[provider].createCount,1);
+  assert.deepEqual((await restarted.read(provider,grant.identity)).folder,found.folder);
+ });
+ test(provider+' holds a folder write independently of ordinary bytes and freezes a same-root convergence on restart',async()=>{
+  const fixture=setup(),destinations=fixture.destinations(),grant=fixture.grant(provider);
+  const gate=deferred();
+  fixture.controls.holdFolder=provider;
+  fixture.controls.folderGate=gate.promise;
+  const held=destinations.prepare(provider,grant);
+  try{
+   for(let count=0;count<20&&!fixture.rows[provider].createCount;count++)await new Promise(setImmediate);
+   assert.equal(fixture.rows[provider].createCount,1);
+   const general=makeTarget(fixture,provider,generalCloud),folder=makeTarget(fixture,provider,redownFolder);
+   for(const dedup of [true,false]){
+    const original=planFor([general,folder],dedup);
+    const binding={target:general,readiness:await destinations.read(provider,grant.identity)};
+    const {plan}=bindBasicScreenshotPlan(original,[binding,binding]);
+    assert.equal(plan.outputs.length,1);
+    const [output]=plan.outputs;
+    assert.deepEqual(output.requestedTargets.map(item=>item.target.location),[generalCloud,redownFolder]);
+    assert.equal(output.effectiveDestination.location,generalCloud);
+    fixture.controls.loseWriteAck=provider;
+    const durable={};
+    const first=await rejectAfter(transfer(fixture.transport(),plan,output,durable));
+    assert.equal(first.state,'unknown');
+    assert.equal(durable.commitStarted,true);
+    const resumed=await transfer(fixture.transport(),plan,output,structuredClone(durable),{retry:true,readOnly:true,bytes:undefined});
+    assert.equal(resumed.state,'confirmed');
+    assert.equal(resumed.destination.location,generalCloud);
+    assert.deepEqual(fixture.rows[provider].files.at(-1).body,bytes);
+   }
+   assert.equal(fixture.rows[provider].files.length,2);
+  }finally{gate.resolve();await held;}
+  const readiness=await destinations.read(provider,grant.identity);
+  const general=makeTarget(fixture,provider,generalCloud),folder=makeTarget(fixture,provider,redownFolder);
+  const original=planFor([general,folder],false);
+  const binding={target:general,readiness};
+  const {plan}=bindBasicScreenshotPlan(original,[binding,binding]);
+  assert.equal(plan.outputs.length,2);
+  const [rootOutput,folderOutput]=plan.outputs;
+  for(const output of [rootOutput,folderOutput]){
+   const saved=await transfer(fixture.transport(),plan,output,{});
+   assert.equal(saved.state,'confirmed');
+   assert.equal(saved.destination.location,output.target.location);
+  }
+  const saved=fixture.rows[provider].files;
+  assert.equal(saved.length,4);
+  assert.equal(saved.at(-1).parent,readiness.folder.id);
+  assert.deepEqual(saved.at(-1).body,bytes);
+ });
+ test(provider+' confirms distinct rooted ReDown bytes after a lost file response with no fallback or repeat',async()=>{
+  const fixture=setup(),service=fixture.destinations(),grant=fixture.grant(provider);
+  const readiness=await service.prepare(provider,grant);
+  const folder=makeTarget(fixture,provider,redownFolder),original=planFor([folder]);
+  const {plan}=bindBasicScreenshotPlan(original,[{target:folder,readiness}]);
+  const [output]=plan.outputs,durable={};
+  fixture.controls.loseWriteAck=provider;
+  const first=await transfer(fixture.transport(),plan,output,durable);
+  assert.equal(first.state,'unknown');
+  assert.equal(fixture.rows[provider].files.length,1);
+  assert.equal(durable.effectiveDestination.folderId,readiness.folder.id);
+  const resumed=await transfer(fixture.transport(),plan,output,structuredClone(durable),
+   {retry:true,readOnly:true,bytes:undefined});
+  assert.equal(resumed.state,'confirmed');
+  assert.equal(resumed.destination.folderId,readiness.folder.id);
+  assert.equal(fixture.rows[provider].files.length,1);
+  assert.deepEqual(fixture.rows[provider].files[0].body,bytes);
+ });
+ test(provider+' rejects folder creation without holding or replacing the authorized root',async()=>{
+  const fixture=setup(),service=fixture.destinations(),grant=fixture.grant(provider);
+  fixture.controls.denyFolder=provider;
+  const denied=await service.prepare(provider,grant);
+  assert.equal(denied.state,'unavailable');
+  assert.equal(resolveBasicDestination(provider,grant.identity,redownFolder,denied).location,generalCloud);
+  delete fixture.controls.denyFolder;
+  assert.equal((await service.prepare(provider,grant,{force:true})).state,'ready');
+  assert.equal(fixture.rows[provider].folders.length,1);
+ });
+}
+
+test('Google ambiguous names produce no app-created folder and keep General Cloud eligible',async()=>{
+ const fixture=setup(),rows=fixture.rows.google;
+ rows.folders.push(...['first','second'].map(id=>({...fixture.makeFolder('google',id),appProperties:{}})));
+ const result=await fixture.destinations().prepare('google',fixture.grant('google'));
+ assert.equal(result.reason,'REDOWN_FOLDER_AMBIGUOUS');
+ assert.equal(rows.createCount,0);
+ assert.equal(resolveBasicDestination('google',fixture.identities.google,redownFolder,result).location,generalCloud);
+});
+
+test('canonical rule and explicit default preserve both location intents on storage and never infer Automatic by name',async()=>{
+ const fixture=setup();
+ const general=makeTarget(fixture,'google',generalCloud),folder=makeTarget(fixture,'google',redownFolder);
+ assert.notEqual(screenshotTargetKey(general),screenshotTargetKey(folder));
+ const options={storage:fixture.storage,authorizeTarget:async target=>target};
+ const rules=createScreenshotRules(options);
+ await rules.change('save',{name:'Default Screenshots',websites:[],destinations:[general,folder,general]});
+ await rules.change('select-default',{target:general});
+ const config=await createScreenshotRules(options).read();
+ assert.deepEqual(config.rules[0].destinations,[general,folder]);
+ assert.equal(config.automaticRuleId,undefined);
+ assert.deepEqual(config.defaultTarget,general);
+ const legacy=makeTarget(fixture,'google');
+ assert.equal(legacy.location,undefined);
+ assert.notEqual(screenshotTargetKey(legacy),screenshotTargetKey(general));
+ const automatic=createScreenshotRules({...options,storage:setup().storage,discoverDefault:async()=>legacy});
+ const initialized=await automatic.change('initialize-default');
+ const plan=capturePlan({ids:screenshotIds(command),config:initialized,context,startedAt});
+ assert.equal(plan.outputs[0].target.location,redownFolder);
+ assert.equal(plan.outputs[0].automatic,true);
+ const edited=await automatic.change('save',{ruleId:initialized.automaticRuleId,expectedRevision:1,
+  name:'Default Screenshots',websites:[{kind:'all'}],destinations:[legacy]});
+ assert.equal(edited.automaticRuleId,undefined);
+ assert.equal(capturePlan({ids:screenshotIds(command),config:edited,context,startedAt}).outputs[0].target.location,undefined);
+});

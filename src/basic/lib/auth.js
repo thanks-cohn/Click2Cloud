@@ -727,6 +727,11 @@ export function createAuth({
   return {status, snapshot, connect, reconnect: connect, logout, authorization, authorizationAfterConnect,
     token: async id => (await authorization(id)).accessToken,
     binding: id => slots[id]?.binding ?? null,
+    async storedConnection(id) {
+      valid(id);
+      await secure();
+      return basicScreenshotConnection(id,await load(id),slots[id]?.screenshotReason);
+    },
     screenshotConnection: (id, record) => basicScreenshotConnection(id, record, slots[id]?.screenshotReason),
     async screenshotAuthorization(id) {
       try {

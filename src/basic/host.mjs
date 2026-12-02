@@ -7,6 +7,7 @@ import {createSaveIntents} from './lib/intent.js';
 import {fail, projectOutcome, safeError} from './lib/common.js';
 import {createBasicScreenshotTransport} from './lib/screenshot.js';
 import {createAdapters} from './providers/index.js';
+import {createBasicDestinations} from './lib/destinations.js';
 
 export const BASIC_CHANNEL = 'redown-basic-v1';
 const menuProviders = new Map([
@@ -24,6 +25,7 @@ const storageFailure = detail => fail('STORAGE_UNAVAILABLE', detail,
 export function createBasicHost({chrome, trustedStorage, indexedDB = globalThis.indexedDB, storageTimeoutMs = 8000, onVerified, observeAttempt, readScreenshotOutput}) {
   const intents = createSaveIntents(chrome, trustedStorage);
   const adapters = createAdapters({});
+  const destinations = createBasicDestinations({storage:chrome.storage?.local,adapters,trustedStorage});
   const auth = createAuth({chrome, trustedStorage, onStatus: status => {
     void chrome.runtime.sendMessage?.({channel: 'redown-basic-status', status}).catch(() => {});
   }});
@@ -52,7 +54,7 @@ export function createBasicHost({chrome, trustedStorage, indexedDB = globalThis.
         await store.recover(signal);
         signal.throwIfAborted();
         const coordinator = createCoordinator({
-          store, auth, intents, onVerified, observe:observeAttempt, adapters,
+          store, auth, intents, onVerified, observe:observeAttempt, adapters, destinations,
           acquire: (input,signal) => acquireSource(input, {signal,hasAccess: browserSourceAccess(chrome.permissions)}),
           notify: attempt => chrome.runtime.sendMessage({
             channel: 'redown-basic-attempt',
@@ -72,16 +74,17 @@ export function createBasicHost({chrome, trustedStorage, indexedDB = globalThis.
     opening = Promise.race([work, aborted]).finally(() => clearTimeout(timeout));
     return opening;
   }
-  const api = createApi({auth, chrome, durable, previewAdapters:adapters, readScreenshotOutput, afterAuth(provider) {
+  const api = createApi({auth, chrome, durable, destinations, previewAdapters:adapters, readScreenshotOutput, afterAuth(provider) {
+    void auth.authorization(provider).then(grant => destinations.prepare(provider,grant)).catch(() => {});
     void (async () => {
       if (!await intents.get(provider)) return;
       const {coordinator} = await durable();
       await coordinator.afterLogin(provider);
     })().catch(() => {});
   }});
-  async function click(provider, info, tab, onAccepted) {
+  async function click(provider, info, tab, onAccepted, target) {
     try {
-      const attempt = await api.invoke('saves.start', basicSourceFromClick(provider, info, tab), {native:true,onAccepted});
+      const attempt = await api.invoke('saves.start', {...basicSourceFromClick(provider, info, tab),...target}, {native:true,onAccepted});
       return {state: {SAVED: 'completed', FAILED: 'failed', UNCERTAIN: 'uncertain',
         AWAITING_AUTH: 'pending', AWAITING_SOURCE: 'pending', CANCELLED:'cancelled'}[attempt.state] ?? 'uncertain',
         code: attempt.code ?? attempt.state, attemptId: attempt.id};
@@ -98,7 +101,7 @@ export function createBasicHost({chrome, trustedStorage, indexedDB = globalThis.
       return {count:0, complete:true};
     return (await durable()).store.verifiedCount(range);
   }
-  return {request:api.message,click,verifiedCount,screenshot:createBasicScreenshotTransport(auth,adapters),screenshotConnection:auth.screenshotConnection,
+  return {request:api.message,click,verifiedCount,screenshot:createBasicScreenshotTransport(auth,adapters,destinations),screenshotConnection:auth.screenshotConnection,
     cancel:async (provider,id)=>(await durable()).coordinator.cancel(provider,id),
     cancelAll:async ()=>(await durable()).coordinator.cancelAll(),
     expirePending:()=>ready?.coordinator.expirePending(),

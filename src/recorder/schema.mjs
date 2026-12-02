@@ -54,7 +54,7 @@ export function screenshotReceipt(job,{secure=false}={}){
  const {plan}=job;
  const ids={captureId:uuid(plan.captureId),signalId:uuid(plan.signalId),operationId:uuid(plan.operationId),jobId:uuid(plan.jobId)};
  const contributors=(plan.matchedRuleIds??[]).map(uuid).filter(Boolean);
- const states=['confirmed','partial','pending','unknown','failed','blocked'];
+ const states=['confirmed','partial','pending','unknown','failed','blocked','coalesced'];
  const state=value=>states.includes(value)?value:'unknown';
  const code=value=>/^[A-Z][A-Z0-9_]{1,79}$/.test(value??'')?value:null;
  const outputId=value=>typeof value==='string'&&/^[a-f0-9-]{36}-[1-9][0-9]*$/.test(value)?value:null;
@@ -106,6 +106,9 @@ export function screenshotReceipt(job,{secure=false}={}){
    state:['started','worker-responded','direct-r2-completed','provider-deliveries-completed','readback-only','unconfirmed'].includes(attempt.state)?attempt.state:'unconfirmed',
    outputIds:attempt.outputIds.map(outputId).filter(Boolean)})),
   outputs:plan.outputs.map((target,index)=>{
+   const associated=plan.outputs.flatMap((other,position)=>job.outputs[position]?.coalescedInto===target.outputId
+    ? [{target:other.target,ruleIds:other.ruleIds,fallbackReason:job.outputs[position].effectiveDestination?.fallbackReason}] : []);
+   const requestedTargets=[...(target.requestedTargets??(associated.length?[{target:target.target,ruleIds:target.ruleIds}]:[])),...associated];
    const observation=job.outputs[index]??{};
    const provider=['cloudflare','google','onedrive','dropbox'].includes(target.target?.provider)?target.target.provider:null;
    return {outputId:outputId(target.outputId),provider,ruleIds:target.ruleIds.map(uuid).filter(Boolean),state:state(observation.state),
@@ -116,7 +119,10 @@ export function screenshotReceipt(job,{secure=false}={}){
     failureStage:failureStage(observation.failureStage),
     ...(observation.method?{method:screenshotMethod(observation.method),httpStatus:screenshotHttpStatus(observation.httpStatus),
      providerCodes:screenshotProviderCodes(observation.providerCodes),recoverable:observation.recoverable===true}:{}),
+    ...(observation.coalescedInto?{coalescedInto:outputId(observation.coalescedInto)}:{}),
     ...(secure?{}:{destination:target.target,key:target.key,actualDestination:observation.destination,
+     ...(target.effectiveDestination?{effectiveDestination:observation.effectiveDestination??target.effectiveDestination}:{}),
+     ...(target.automatic?{automatic:true}:{}),...(requestedTargets.length?{requestedTargets}:{}),
      objectId:observation.objectId,filename:observation.filename,checksum:observation.checksum,
      etag:observation.etag,version:observation.version})};
   })};
