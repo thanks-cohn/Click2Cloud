@@ -1,0 +1,211 @@
+{
+  "screenshots": [],
+  "configuration": [],
+  "installed": {
+    "id": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "version": "3.34.5",
+    "version_name": "3.34.5",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.5",
+      "revision": "09e6dcda1c2da660d3600f2e78fd7dd9c012fa40",
+      "sourceDigest": "c3b35435a1b9504056e35dd4a1d9f3c519c7719866495253ef6279f979cefcc3",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    }
+  },
+  "keyClick": {
+    "input": "Chromium CDP keyboard/pointer",
+    "authorization": "isolated fixture",
+    "cases": [
+      {
+        "id": "chrome-ui-custom-and-cleared-assignments",
+        "status": "PASS",
+        "history": "Alt+Shift+J",
+        "explorerSearch": ""
+      },
+      {
+        "id": "unset-and-ordinary-browsing",
+        "status": "PASS"
+      },
+      {
+        "id": "cancel-without-mutation",
+        "status": "PASS"
+      },
+      {
+        "id": "alt-google",
+        "status": "PASS",
+        "provider": "google",
+        "filename": "ordinary-one.png",
+        "bytes": 290,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "operationId": "kc_68a0672a8d7f166069f098f24da8b2f6022116fe3f7e8156495232c44b464d18"
+      },
+      {
+        "id": "delayed-binding-revision-rejects-original-click",
+        "status": "PASS",
+        "oldRevision": 1,
+        "newRevision": 2,
+        "writeCount": 1
+      },
+      {
+        "id": "two-existing-tabs-route-after-edit",
+        "status": "PASS",
+        "receipts": [
+          {
+            "provider": "onedrive",
+            "filename": "ordinary-one.png",
+            "bytes": 290,
+            "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+            "operationId": "kc_3091e635ab843eb48683044834a3ef2cdcd3e97da143add3e0d8ce85ba865608",
+            "rootId": "2345678"
+          },
+          {
+            "provider": "onedrive",
+            "filename": "ordinary-two.png",
+            "bytes": 290,
+            "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+            "operationId": "kc_6fb4f5b4742d715ae72bf9b9358d7488010ccce10138f82331bb86a3b5fe7ffb",
+            "rootId": "2345678"
+          }
+        ]
+      },
+      {
+        "id": "two-existing-tabs-disable",
+        "status": "PASS",
+        "revision": 3
+      },
+      {
+        "id": "ctrl-shift-dropbox-new-tab",
+        "status": "PASS",
+        "provider": "dropbox",
+        "filename": "ordinary-new-tab.png",
+        "bytes": 290,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "operationId": "kc_88f7e34080358928d9f755313c61b2867d92f18d67c773c8559d02558ca1f653",
+        "namespace": "2345678",
+        "path": "/ordinary-new-tab.png"
+      },
+      {
+        "id": "no-accidental-writes-and-site-behavior",
+        "status": "PASS",
+        "ordinaryNavigation": true,
+        "linkedNewTab": true,
+        "browserActions": [
+          {
+            "id": "source",
+            "trusted": true,
+            "alt": false,
+            "ctrl": true,
+            "shift": true,
+            "defaultPrevented": false
+          },
+          {
+            "id": "source",
+            "trusted": true,
+            "alt": false,
+            "ctrl": false,
+            "shift": false,
+            "defaultPrevented": false
+          },
+          {
+            "id": "source",
+            "trusted": false,
+            "alt": true,
+            "ctrl": false,
+            "shift": false,
+            "defaultPrevented": false
+          },
+          {
+            "id": "editable",
+            "trusted": true,
+            "alt": true,
+            "ctrl": false,
+            "shift": false,
+            "defaultPrevented": false
+          },
+          {
+            "id": "captured",
+            "trusted": true,
+            "alt": true,
+            "ctrl": false,
+            "shift": false,
+            "defaultPrevented": true
+          },
+          {
+            "id": "cancelled",
+            "trusted": true,
+            "alt": true,
+            "ctrl": false,
+            "shift": false,
+            "defaultPrevented": true
+          },
+          {
+            "id": "closed",
+            "trusted": true,
+            "alt": true,
+            "ctrl": false,
+            "shift": false,
+            "defaultPrevented": false
+          },
+          {
+            "id": "linked",
+            "trusted": true,
+            "alt": false,
+            "ctrl": true,
+            "shift": true,
+            "defaultPrevented": false
+          }
+        ]
+      },
+      {
+        "id": "open-shadow",
+        "status": "PASS",
+        "provider": "onedrive",
+        "filename": "ordinary-open.png",
+        "bytes": 290,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "operationId": "kc_4316973385bc12dfa524e9ac7841ee5d9ae055fab349ea1045d54c196745eebe",
+        "rootId": "2345678"
+      },
+      {
+        "id": "history-and-accounting-independent-of-gesture",
+        "status": "PASS",
+        "verifiedRows": 3,
+        "settledWrites": 5
+      },
+      {
+        "id": "logout-with-held-refresh",
+        "status": "PASS",
+        "provider": "dropbox",
+        "furtherWrites": 0
+      },
+      {
+        "id": "remove-and-chrome-commands",
+        "status": "PASS",
+        "commands": [
+          {
+            "name": "_execute_action",
+            "shortcut": ""
+          },
+          {
+            "name": "screenshot.capture.alt-q",
+            "shortcut": "Alt+Q"
+          },
+          {
+            "name": "screenshot.capture.ctrl-shift-y",
+            "shortcut": "Ctrl+Shift+Y"
+          },
+          {
+            "name": "shelf.explorer.search",
+            "shortcut": ""
+          },
+          {
+            "name": "shelf.history.toggle",
+            "shortcut": "Alt+Shift+J"
+          }
+        ]
+      }
+    ]
+  }
+}

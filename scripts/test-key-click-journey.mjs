@@ -27,6 +27,21 @@ export async function runKeyClickJourney({context,sw,site,appUrl,open,basicLogin
   const app=await context.newPage();
   await app.goto(appUrl);
   const assignment=()=>sw.evaluate(()=>chrome.commands.getAll());
+  if(process.env.REDOWN_KEY_CLICK_CHROME_COMMANDS==='1'){
+    const shortcuts=await context.newPage();
+    await shortcuts.goto('chrome://extensions/shortcuts');
+    await shortcuts.getByRole('button',{name:'Edit shortcut Open or close Shelf History for REDOWN',exact:true}).click();
+    await shortcuts.keyboard.press('Alt+Shift+J');
+    await shortcuts.getByRole('button',{name:'Edit shortcut Open File Explorer and focus filename search for REDOWN',exact:true}).click();
+    await shortcuts.keyboard.press('Backspace');
+    await wait(async()=>{
+      const commands=await assignment();
+      return commands.find(row=>row.name==='shelf.history.toggle')?.shortcut==='Alt+Shift+J'&&
+        commands.find(row=>row.name==='shelf.explorer.search')?.shortcut==='';
+    },'Chrome committed a custom and a cleared assignment');
+    await shortcuts.close();
+    check('chrome-ui-custom-and-cleared-assignments',{history:'Alt+Shift+J',explorerSearch:''});
+  }
   const before=await assignment();
   assert.equal(before.filter(({name})=>name!=='_execute_action').length,4);
   const call=(method,params={})=>app.evaluate(({method,params})=>
