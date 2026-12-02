@@ -9238,13 +9238,13 @@
     "sourceCommit": "Tracked hashes for ReDown 3.34.1 functional repair from 94e2800965f204e01365e94b14155ddec4386a1d",
     "sourceFiles": {
       "extension/aesthetic.css": "0bf0e8e1e0c74c66c4c5a7d9e43d60185d9100e28692f2ff3af0e73b3ed74cbd",
-      "extension/app.css": "0d5b43010ac8aa05fa66c11da91edcc158c944eed74fe18436bdb50c2014b747",
+      "extension/app.css": "b0fdd7cc69f69547e64411eb7c5b86c7e645adb27d3f3f4e1ec4bcaada7af46c",
       "extension/app.html": "ad2a5a48ea950b3077a965c5c4d038e8348c180e751ca4098d884edccdb652ba",
-      "extension/app.mjs": "c8a41b19e447d820944099f9c49d7a9bfa7f21b6ed09ad3144f315f27aa23c40",
-      "extension/background.mjs": "3acadae51ed2ebbaf76c3d217b00a7dccedb1aae39577d1b2191a2ea71b821ee",
+      "extension/app.mjs": "7abfb7887f94699b39c8f2af9f8a59daba5ac3a8a57aa02d09a61a142fc8a7fd",
+      "extension/background.mjs": "5ca5b200dab7fe729b69478151e20f318478baf75a21ddfa4e56b310c5956c5d",
       "extension/basic-diagnostics-export.mjs": "6fed1977d469fac859d47b8437015d9c54da3be473f089ad363b18ba63f6e2fe",
       "extension/basic-history-preview.mjs": "acb127c153deee95c2fd2c7099c58b249e6c47cb6bf11a2dc9164745a0f84555",
-      "extension/basic-provider-cards.mjs": "49038f06163edb19c305da1f32b19580a6f03fd9d0b61e0ba76e07135a1a7954",
+      "extension/basic-provider-cards.mjs": "08110cd68cff01c60c011c8c19049922aaee07092fc75c647f415204934eb2cb",
       "extension/cloudflare-labels.mjs": "d8150c3c6da73c9c74acf993c9980795a0d0243039c442377aa5100c47f7f257",
       "extension/cloudflare-setup-view.mjs": "aa8386ccc6c8cb4e13d34b3598c0d7c301dfaa2f16eb2f83e2c469ee7a8bae71",
       "extension/console-save-notice.js": "5658cad25a7af2acfbdf707d23b3910981f0d4993eb3783b6de18d5256b46304",
@@ -9278,7 +9278,7 @@
       "extension/icons/redown-success-48.png": "c4f2c6aeae721a6b3323d428d07e6dd91f1d72f22b2810a9772f45fc34ce7f28",
       "extension/immersive-view.mjs": "761fec575f44bd244605a31cb96e70102dad2032820e8383c29c9abf4fbd98f6",
       "extension/manifest-panel.mjs": "f07e728e4a26e8945b914bf56f1c26ef8897d59a11e303614eb9c1699c107adf",
-      "extension/manifest.json": "9ab2e9fb617bbae33839dcbe383021bc5235372bc44e6e9cccced50db62d3931",
+      "extension/manifest.json": "604cf9a0563bd806fdf074f31553e25d27603871c7fcb3a0bf3579ad5c7ac694",
       "extension/mirror.css": "b73a14eacd71cf4d690928aeae813f3d3ae27ff75aecf1aab6a061f61716e907",
       "extension/mirror.html": "6fcd9440e4b07060a03ffaf831adfebb21c264a81a5e94d4d205d6fa9f9db5ce",
       "extension/mirror.mjs": "009aa2782f3ecaa70face9575c45cbde3de98ee649ab8fed5e9ab99310ae75e9",
@@ -9326,11 +9326,12 @@
       "src/api/service.mjs": "5a10acfeb76110a01a41397638787290c201de2a8bc2e1860e1bd495957f5a64",
       "src/api/shortcuts.mjs": "e294d5fabcd88fbd8090506cf5617de0d9bd6685d4566619feb1c54ef34f7db7",
       "src/api/whole-cloud.mjs": "9e74238b00704b2e7978c3af7786752ce29729015d706230e930701ab472c5d7",
-      "src/auth/cloudflare-oauth.mjs": "d202e34ec531e3fbbce28b60fd0e906b1599873aa4b4a3b39b5880c0c3cc48fa",
+      "src/auth/chrome-auth-popup.mjs": "05d81526e78ae84700a7d98bf0e0861ddb4e0898544d576670811793646af3ef",
+      "src/auth/cloudflare-oauth.mjs": "a9d9f37c8c7330ce2ff3eac3b928114b6a112e2195e1f640623cea54eabd873a",
       "src/basic/config.js": "11e72ea53d8f266ad7450eb299aec69e14d32366545dad5a050c0c8fab251640",
       "src/basic/host.mjs": "1ea80cebfdeaa534e0eae27d047ce34068601da11c853face6ce44b2134de3d2",
-      "src/basic/lib/api.js": "0ff69a1e18b34239d1c99e9d7a889df880f8e959a682e72c608ccb105ac47a11",
-      "src/basic/lib/auth.js": "5cedd4508b5596343b7b71f79023a4b1bf29c92bd2e245e47b34c40f68d40540",
+      "src/basic/lib/api.js": "01602f5508ec090c6a6bcca54bfbc73d3674a1ba38b8ba8d083bb91ce8be2e58",
+      "src/basic/lib/auth.js": "c8dace713439efe7d1f61838961581b4780f459634d1af7b7c1116c89e76ef00",
       "src/basic/lib/common.js": "cbfed2ae7229e65a2445c429057e90da2f698d3c137a22972d1988d94ea56b3c",
       "src/basic/lib/coordinator.js": "e21bcb87cc7f2c811e8d2e227ef5bc66b255e0ab794d78641d201a10823c722d",
       "src/basic/lib/history-preview.js": "f410406937a3a4ef4475ca93285c3dc9460e97ce003d23de1c799868fd4168c8",
@@ -9340,10 +9341,10 @@
       "src/basic/lib/source.js": "7fb38b9220951843f2e89d9166141d5cb446d147a1841a37b085c0207f1b35fa",
       "src/basic/lib/store.js": "3a82d841592a7553be422d401cee807dd75bf435cc7446e024954139c1a18e3c",
       "src/basic/lib/zip.js": "28a7f7dbbbaec51a56e372a67b4b9d743db91d8817f9957fddbfbf8b31de8e5b",
-      "src/basic/providers/index.js": "79b516fbcb23855b36eb2a19ad1adc96db2eac1f471b3d7552ed2d7fc4ad1214",
+      "src/basic/providers/index.js": "62ad080bec839416347cd39170feeae3054f101f3dc88a94bf025b532cad99fa",
       "src/basic/save-protocol.mjs": "c8e606dbcbef5462a786b4dbedd5d9d8d69674cda8083ab9f6face5862e5587a",
       "src/basic/vendor/fflate.js": "8cc1f687e0159e977addb6b85e274dbd11e622cf151f4fcb7b85d49622ea43e7",
-      "src/build-info.mjs": "fa7106e4a4936f35c68b62104b78381e1d0ce99f6fc73b5f87893c7171f03f3b",
+      "src/build-info.mjs": "38f6f507b67ea49c7e07e1d046a04010149e19033d151aef78f3695603c2420e",
       "src/chrome/cloudflare-save-continuity.mjs": "0a2ca33d5aa2dd877b3869cb6e1197b5ba2f23ce4d20b4f09d7201d2e865b69b",
       "src/chrome/command-bindings.mjs": "aa19442d7508b30e27c3363ca0affaefbf6890e99192fcdcc114736d87f7dfa5",
       "src/chrome/daily-badge.mjs": "936580d6b71a714c20f7517fc80bee12d3c29ed459774a8908ca984577895b36",
@@ -9451,7 +9452,7 @@
       "src/modes/nested/index.mjs": "3cdda1eccd6fccc15d971b2a25ab44534ddc34687111723345878648f2dbd77b",
       "src/modes/simple/index.mjs": "bb545006f78605134494fe9914d3e4da71c0e0e81658503217fe98f0b7a611e5",
       "src/persistence/backup.mjs": "4859e595415478098fd097bd22a7622e80ec4715926ddd528cc829f6aaf9bbcf",
-      "src/persistence/current-store.mjs": "6c0ba1a2425652936a32c6906a68c2e6148bc09cc5258cb7b26525a6e2d33bb5",
+      "src/persistence/current-store.mjs": "79792607cd076c61fbf8c019a4e58cc480fcf069551c4e8ad4cc1bf7184f5345",
       "src/persistence/external-recovery.mjs": "b504a73b76dc53864de870056b7636a74b11259f58db1e10a5be73a4eb8cd336",
       "src/persistence/node-files.mjs": "81f8b801bbb75769e16afd7608cb54e01538f7c43bc241af376cb1c30071249e",
       "src/persistence/profile-preservation.mjs": "38482da515ec9214119dccdc186f9ac21bb0fc9139db88b23b44fefb2a345f32",
@@ -9460,7 +9461,7 @@
       "src/queue/calendar.mjs": "cf3180e9fecc654094098d4a207bc2d6dfc5fa22432b3ba25eb6dcdd968c054c",
       "src/queue/export.mjs": "c53e3995e29e5f02ab1f34d194d5f084514504dd06316a287570dbe109ebf4bd",
       "src/queue/receipts.mjs": "9400de86026429c390ffa063eff12d7f9d63da8c658f8f7b9ddbf586e702abce",
-      "src/queue/store.mjs": "6efc0df6a41b191de94a890863575b5906cf41c245b01a85878730063e0e65c8",
+      "src/queue/store.mjs": "f89d5eb9ca0ffb26d553c907be11ee233d6bb1bb04429d904282e3395f63e8cd",
       "src/queue/zip.mjs": "7196989fd505dfc4e342654c54d5fab572e373919fb8eddcd225d8adf469b615",
       "src/recorder/archive-stream.mjs": "4dd534f0563cfb5b6f6e06713ae723fe1b493ba8d1e87a276dc4315797d7f739",
       "src/recorder/export.mjs": "3f4d178e7476294674e3f3b97734494c2b09f67df46c98486ef30a82f652f327",
@@ -10064,7 +10065,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function connect",
-            "line": 70
+            "line": 166
           },
           {
             "path": "src/api/service.mjs",
@@ -10124,7 +10125,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function completeCallback",
-            "line": 56
+            "line": 108
           }
         ],
         "verification": {
@@ -10158,7 +10159,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "chrome.webNavigation",
-            "line": 119
+            "line": 293
           }
         ],
         "verification": {
@@ -10193,7 +10194,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function verifyIdentity",
-            "line": 47
+            "line": 78
           }
         ],
         "verification": {
@@ -10228,7 +10229,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function status",
-            "line": 115
+            "line": 282
           }
         ],
         "verification": {
@@ -10262,7 +10263,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function access",
-            "line": 80
+            "line": 233
           }
         ],
         "verification": {
@@ -10294,7 +10295,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function token",
-            "line": 41
+            "line": 55
           }
         ],
         "verification": {
@@ -10326,7 +10327,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function request",
-            "line": 90
+            "line": 243
           }
         ],
         "verification": {
@@ -10358,7 +10359,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "diagnoseCloudflare",
-            "line": 11
+            "line": 14
           }
         ],
         "verification": {
@@ -10388,8 +10389,8 @@
         "sourceRefs": [
           {
             "path": "src/auth/cloudflare-oauth.mjs",
-            "symbol": "async function cancel",
-            "line": 114
+            "symbol": "async function retire",
+            "line": 267
           }
         ],
         "verification": {
@@ -11936,7 +11937,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "export const CLOUDFLARE_SCOPES",
-            "line": 3
+            "line": 4
           },
           {
             "path": "src/cloudflare/onboarding.mjs",

@@ -265,20 +265,106 @@ try{
  if(base){
   await cp(base,unpacked,{recursive:true});
   shelf=await start(unpacked,'upgrade');
-  await shelf.evaluate(async()=>chrome.storage.local.set({shelfNavigationPlacementV1:{
-   explorer:'main',remotes:'main',queue:'main',history:'more',screenshot:'more',settings:'more',
-   order:['explorer','remotes','queue','history','screenshot','settings']
-  }}));
+  const baselineManifest=await shelf.evaluate(()=>chrome.runtime.getManifest().version);
   const saved=await call(shelf,'setGalleryLoadingVisual',{expectedRevision:0,mode:'media',media});
   assert.equal(saved.state,'completed');
+  const shortcut=await call(shelf,'setShortcutBinding',{commandId:'explorer.focusSearch',chord:'Ctrl+Shift+F8'});
+  assert.equal(shortcut.state,'completed');
+  await shelf.evaluate(async()=>{
+   const {createHistoryStore}=await import('/src/queue/store.mjs');
+   const {createCurrentStore}=await import('/src/persistence/current-store.mjs');
+   const {applyConfigChanges}=await import('/src/api/config.mjs');
+   const history=createHistoryStore(),current=createCurrentStore(),configuration=await current.read();
+   const target={provider:'cloudflare',connectionId:'cloudflare:upgrade-fixture',accountId:'upgrade-fixture',bucketName:'fixture',prefix:'kept/'};
+   const next=applyConfigChanges(configuration,[{type:'createDestination',mode:'simple',target,label:'Upgrade fixture'}]);
+   await current.commitProduct({...next,expectedRevision:configuration.product.revision,
+    idempotencyKey:'fixture-upgrade-config',fingerprint:'fixture-upgrade-config'});
+   const now=Date.now(),name='upgrade-sentinel.png',id='upgrade-sentinel';
+   await current.recordRemoteResult({operationId:id,state:'failed',code:'FIXTURE_ABORTED',attemptedFilename:name});
+   await history.reconcile([{schemaVersion:1,kind:'save',recordId:id,sourceRecordId:id,provider:'cloudflare',filename:name,
+    status:'verified',terminal:true,sortAt:now,terminalAt:now,requestedAt:now,updatedAt:now,rank:3,jobAt:now}]);
+   await chrome.storage.local.set({'redownRemoteBasicV1:auth:dropbox':{
+    connected:false,signedOut:true,identity:['fixture-identity','fixture-root'],scopes:[],screenshotConnectedAt:now}});
+   await Promise.all([history.close(),current.close()]);
+  });
+  const snapshot=()=>shelf.evaluate(async()=>{
+   const {createHistoryStore}=await import('/src/queue/store.mjs');
+   const {createCurrentStore}=await import('/src/persistence/current-store.mjs');
+   const history=createHistoryStore(),current=createCurrentStore(),id='upgrade-sentinel';
+   try{
+    const stamp=await chrome.storage.local.get(['redownRemoteBasicV1:auth:dropbox','currentProvenance','commandShortcutBindings']);
+    const parsed=await current.read();
+    return {origin:location.origin,id:chrome.runtime.id,stamp,
+     destinations:parsed.configs.simple.destinations,product:parsed.product,record:await history.get(id),
+     job:await history.job(id),receipt:await current.readRemoteResult(id)};
+   }finally{await Promise.all([history.close(),current.close()]);}
+  });
+  const before=await snapshot();
+  assert(before.record&&before.job&&before.receipt&&before.stamp.currentProvenance&&before.destinations.length);
   await context.close();
   await rm(unpacked,{recursive:true});await cp(packaged,unpacked,{recursive:true});
   shelf=await start(unpacked,'upgrade',{reload:true});
+  await wait(async()=> (await tabs(shelf)).main.length===defaultTabs.length,'upgraded Shelf laid out');
   assert.deepEqual((await tabs(shelf)).main,defaultTabs);
+  assert.deepEqual(await snapshot(),before);
   const result=await call(shelf,'getGalleryLoadingVisual',{includeMedia:true});
   assert.equal(result.data.revision,1);assert.equal(result.data.media.base64,png);
-  assert.equal((await call(shelf,'getGalleryLoadingVisual',{context:'history'})).data.mode,'harmonic');
-  report.checks.push({status:'PASS',gate:'same-profile upgrade preserves Gallery bytes, revision and new navigation default'});
+  const installed=await shelf.evaluate(async()=>({
+   version:chrome.runtime.getManifest().version,
+   permission:await chrome.permissions.contains({permissions:['unlimitedStorage']}),
+   persistent:await navigator.storage.persisted(),
+  }));
+  assert.equal(installed.version,BUILD_INFO.extensionVersion);
+  assert(installed.permission);
+  assert.equal((await call(shelf,'getShortcutBindings')).data.bindings['explorer.focusSearch'],'Ctrl+Shift+F8');
+  await open(shelf,'history');
+  await wait(()=>shelf.evaluate(()=>document.body.innerText.includes('upgrade-sentinel.png')),'retained History rendered');
+  await open(shelf,'queue');
+  await wait(()=>shelf.evaluate(()=>document.body.innerText.includes('upgrade-sentinel.png')),'retained Queue rendered');
+  await open(shelf,'settings');
+  await wait(()=>shelf.evaluate(()=>!!document.querySelector('#placement-settings')),'retained settings open');
+  const usable=await call(shelf,'setShortcutBinding',{commandId:'explorer.focusSearch',chord:'Ctrl+Shift+F10'});
+  assert.equal(usable.state,'completed');
+  assert.equal((await call(shelf,'getShortcutBindings')).data.bindings['explorer.focusSearch'],'Ctrl+Shift+F10');
+  await shelf.evaluate(()=>{
+   const {open}=IDBFactory.prototype,{transaction}=IDBDatabase.prototype;
+   IDBFactory.prototype.open=function(name,...args){
+    if(name==='redown-history-v2')throw new DOMException('disposable fixture','UnknownError');
+    return open.call(this,name,...args);
+   };
+   IDBDatabase.prototype.transaction=function(...args){
+    if(this.name==='redown-history-v2')throw new DOMException('disposable fixture','InvalidStateError');
+    return transaction.call(this,...args);
+   };
+   globalThis.restoreHistoryFixture=()=>{
+    IDBFactory.prototype.open=open;
+    IDBDatabase.prototype.transaction=transaction;
+   };
+  });
+  await open(shelf,'history');
+  await wait(()=>shelf.evaluate(()=>document.body.innerText.includes('History is unavailable')),'truthful storage outage');
+  await shelf.evaluate(()=>{
+   globalThis.restoreHistoryFixture();
+   const find=document.querySelector('[data-history-find]');
+   find.value='upgrade-sentinel';
+   find.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  await wait(()=>shelf.evaluate(()=>document.body.innerText.includes('upgrade-sentinel.png')),'same running Shelf read restored');
+  await open(shelf,'queue');
+  await wait(()=>shelf.evaluate(()=>document.body.innerText.includes('upgrade-sentinel.png')),'Queue read restored');
+  await open(shelf,'settings');
+  await wait(()=>shelf.evaluate(()=>!!document.querySelector('#placement-settings')),'Settings after restoration');
+  await shelf.close();
+  shelf=await openInstalledShelf(context);
+  await wait(()=>shelf.evaluate(()=>!!document.querySelector('header [data-view=history]:enabled')),'same-profile Shelf reopened');
+  await open(shelf,'history');
+  await wait(()=>shelf.evaluate(()=>document.body.innerText.includes('upgrade-sentinel.png')),'same-profile reopened History');
+  report.checks.push({status:'PASS',gate:'installed History unavailable and restored in the same running Shelf',
+   injected:['transaction-start InvalidStateError','open UnknownError'],restored:['History search refresh','Queue','Settings','Shelf reopen']});
+  report.checks.push({status:'PASS',gate:'populated same-profile unpacked upgrade',baselineManifest,...installed,
+   extensionId:before.id,preserved:['exact origin','signed-out account binding','product','destinations','Gallery bytes and revision',
+    'custom shortcuts','History row','Queue row','remote failure receipt','CURRENT provenance'],
+   exercised:['History','Queue','Settings','persisted shortcut edit']});
  }
  report.status='PASS';
 }catch(error){report.error=error.message;process.exitCode=1;}

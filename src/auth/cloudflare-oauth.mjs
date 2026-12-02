@@ -149,7 +149,7 @@ export function createCloudflareOAuth({chrome,fetch=globalThis.fetch,clock=Date.
     await assertAttempt();
     // Initial authorization can still recover read-only after an identity outage.
     // A replacement never displaces an already verified grant until it verifies.
-    if(candidate&&code==='TRANSIENT_API_FAILURE'&&!previous?.accounts?.length)
+    if(candidate&&!previous?.accounts?.length)
      await store({...candidate,identityPending:true,pendingAttempt:claimed.state,diagnostic:{code}},epoch);
     await chrome.storage.session.set({[attemptKey]:{state:claimed.state,phase:'failed',code}});
    });
