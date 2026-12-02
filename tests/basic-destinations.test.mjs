@@ -283,3 +283,18 @@ test('late folder rejection coalesces root writes and leaves an independent capt
  assert.equal(verified.find(record=>record.provider==='google').requestedTargets.length,3);
  assert.equal(await sha256(fixture.rows.google.files[0].body),result.captured.sha256);
 });
+
+test('a grant retired after recording a fresh create fence does not strand an unsent attempt',async()=>{
+ for(const provider of ['google','dropbox','onedrive']){
+  const fixture=setup(),service=fixture.destinations();
+  const grant=fixture.grant(provider);
+  let checks=0;
+  const blocked=await service.prepare(provider,{...grant,isCurrent:()=>++checks<3});
+  assert.equal(blocked.reason,'AUTH_ACCOUNT_CHANGED');
+  assert.equal(fixture.rows[provider].createCount,0);
+  assert.equal((await service.read(provider,grant.identity)).attempt,undefined);
+  const resumed=await fixture.destinations().prepare(provider,grant,{force:true});
+  assert.equal(resumed.state,'ready');
+  assert.equal(fixture.rows[provider].createCount,1);
+ }
+});

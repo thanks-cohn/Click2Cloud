@@ -413,6 +413,21 @@ async function installedDestinations(){
    const generalNative=await outputFor('General Cloud','general-held','general-cloud');
    const fallbackNative=await outputFor('ReDown Folder','folder-held','general-cloud');
    assert.equal(row.folders.length,0);
+   let independentNative;
+   if(provider==='google'){
+    await app.locator('header [data-view=remotes]').click();
+    await basicLogin(app,'dropbox');
+    await wait(()=>sw.evaluate(()=>{const {desired,acknowledgedGeneration}=click2cloud.registrar.inspect();
+     return desired?.generation===acknowledgedGeneration&&desired.rows.filter(row=>row.basicTarget?.provider==='dropbox').length===2;
+    }),'independent Dropbox menu ACK');
+    independentNative=await nativeBasicSave(context,'dropbox','while-google-folder-held',{location:'General Cloud',async outcome({filename}){
+     const file=await wait(()=>destinations.rows.dropbox.files.find(item=>item.name===filename),'independent Dropbox publication');
+     assert.equal(digest(file.body),digest(ordinaryImage));
+     assert.equal(row.folders.length,0);
+     return {provider:'dropbox',location:'general-cloud',bytes:file.body.length,sha256:digest(file.body)};
+    }});
+    await open(app,'Screenshots');
+   }
 
    let page=await context.newPage();
    await page.goto('https://'+site+'/destinations');
@@ -450,6 +465,9 @@ async function installedDestinations(){
    assert.equal(uncertain.state,'unknown');
    assert.equal(uncertain.plan.outputs.length,1);
    assert.equal(row.files.length,expectedCount);
+   const verifiedCount=(sw,operationId)=>sw.evaluate(id=>click2cloud.current.countRemoteResults(
+    row=>row.operationId===id&&Number.isFinite(row.badgeVerifiedAt)),operationId);
+   assert.equal(await verifiedCount(sw,uncertain.plan.operationId),0);
    gate.resolve();
    await wait(()=>row.folders.length===1,'provider created one folder with lost response');
    await context.close();
@@ -464,6 +482,7 @@ async function installedDestinations(){
    assert.equal(reconciled.outputs[0].destination.location,'general-cloud');
    assert.equal(reconciled.plan.outputs[0].requestedTargets.length,2);
    assert.equal(row.files.length,expectedCount);
+   assert.equal(await verifiedCount(sw,uncertain.plan.operationId),1);
    assert.equal(digest(row.files.find(file=>file.id===reconciled.outputs[0].objectId).body),reconciled.captured.sha256);
    const prepared=await basicCall(app,'providers.prepareDestination',{provider});
    assert.equal(prepared.find(entry=>entry.location==='redown-folder').readiness,'ready');
@@ -480,12 +499,44 @@ async function installedDestinations(){
     assert.equal(digest(file.body),both.captured.sha256);
     if(output.destination.location==='redown-folder')assert.equal(file.parent,row.folders[0].id);
    }
-   assert.equal(readyAutomatic.outputs[0].destination.folderId,row.folders[0].id);
+   const originalFolder=row.folders[0].id;
+   assert.equal(readyAutomatic.outputs[0].destination.folderId,originalFolder);
+   if(provider==='google')row.folders[0].trashed=true;
+   else row.folders.length=0;
+   destinations.controls.denyFolder=provider;
+   const deletedFolder=await capture(shortcuts[0]);
+   assert.equal(deletedFolder.state,'confirmed');
+   assert.equal(deletedFolder.outputs[0].destination.location,'general-cloud');
+   assert(deletedFolder.outputs[0].destination.fallbackReason);
+   assert.equal(digest(row.files.find(file=>file.id===deletedFolder.outputs[0].objectId).body),deletedFolder.captured.sha256);
+   await wait(async()=> (await basicCall(app,'providers.getDestinations',{provider}))
+    .some(entry=>entry.location==='redown-folder'&&entry.readiness==='unavailable'),'unavailable deleted folder');
+   delete destinations.controls.denyFolder;
+   const recovered=await basicCall(app,'providers.prepareDestination',{provider});
+   const newFolder=recovered.find(entry=>entry.location==='redown-folder').effectiveDestination;
+   assert.equal(newFolder.location,'redown-folder');
+   assert.notEqual(newFolder.folderId,originalFolder);
+
+   await screenshotCall(app,'dismiss-default');
+   const beforePause=row.files.length;
+   const paused=await capture(shortcuts[0]);
+   assert.equal(paused.code,'SCREENSHOT_NO_MATCHING_RULES');
+   assert.equal(row.files.length,beforePause);
+   await open(app,'Screenshots');
+   await app.locator('[data-default-target]').selectOption({label:remotes[provider]+' · General Cloud'});
+   await wait(async()=> (await rules(app)).defaultTarget?.location==='general-cloud','explicit default readback');
+   const explicit=await capture(shortcuts[0]);
+   assert.equal(explicit.state,'confirmed');
+   assert.equal(explicit.outputs[0].destination.location,'general-cloud');
+   assert.equal(digest(row.files.find(file=>file.id===explicit.outputs[0].objectId).body),explicit.captured.sha256);
    assert.equal(fixture.cloudflare,0);
-   evidence.destinations.push({provider,generalNative,fallbackNative,readyNative,folders:row.folders.length,folderCreates:row.createCount,
+   evidence.destinations.push({provider,generalNative,fallbackNative,readyNative,independentNative,foldersAfterLostCreation:1,folderCreatesAfterRestart:1,
+    deleted:{fallbackLocation:deletedFolder.outputs[0].destination.location,reason:deletedFolder.outputs[0].destination.fallbackReason,
+     resumedFolder:newFolder.folderId},
+    automaticPaused:{code:paused.code,writes:0},explicitDefault:{location:explicit.outputs[0].destination.location,sha256:explicit.captured.sha256},
     automaticPending:{location:automatic.outputs[0].destination.location,sha256:automatic.captured.sha256},
     automaticReady:{location:readyAutomatic.outputs[0].destination.location,sha256:readyAutomatic.captured.sha256},
-    converged:{files:1,requested:reconciled.plan.outputs[0].requestedTargets.length,sha256:reconciled.captured.sha256},
+    converged:{files:1,verifiedOperationCount:1,requested:reconciled.plan.outputs[0].requestedTargets.length,sha256:reconciled.captured.sha256},
     separate:{files:both.outputs.length,sha256:both.captured.sha256},cloudflareRequests:fixture.cloudflare});
   }finally{gate.resolve();await context.close();}
  }
@@ -1010,7 +1061,9 @@ try{
    await open(app,'Screenshots');
    let selection=app.locator('[data-default-target]');
    await selection.locator('option').filter({hasText:'Cloudflare R2 · Connected'}).waitFor({state:'attached'});
-   const choose=async(name,control=selection)=>{await control.selectOption({label:name+' · Connected'});};
+   const choose=async(name,control=selection)=>{
+    await control.selectOption({label:name+(name==='Cloudflare R2'?' · Connected':' · General Cloud')});
+   };
    const native=async()=>sw.evaluate(async()=>{
     await click2cloud.ready;
     const registration=await chrome.storage.local.get('nativeRegistration');
@@ -1214,7 +1267,7 @@ try{
    await context.close();context=await launch('mixed');sw=await worker(context);
    app=await context.newPage();await app.goto(appUrl);await open(app,'Screenshots');
    selection=app.locator('[data-default-target]');
-   await selection.locator('option').filter({hasText:'Dropbox · Connected'}).waitFor({state:'attached'});
+   await selection.locator('option').filter({hasText:'Dropbox · General Cloud'}).waitFor({state:'attached'});
    assert.match(await selection.inputValue(),/dropbox/);
    assert.deepEqual((await rules(app)).rules.find(item=>item.ruleId===ruleId).destinations.map(x=>x.provider),['google','dropbox']);
    page=context.pages()[0];await page.goto('https://'+site+'/unruled');

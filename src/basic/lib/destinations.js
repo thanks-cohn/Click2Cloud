@@ -93,7 +93,7 @@ export function createBasicDestinations({storage, adapters, trustedStorage, now 
     } catch (error) {
       // Writes after dispatch can have succeeded even when their reply or
       // subsequent metadata read was lost. Keep the original creation fence.
-      const retain = attempt && (prior?.attempt || !dispatched || !error.folderCreateRejected);
+      const retain = attempt && (prior?.attempt || dispatched && !error.folderCreateRejected);
       const value = {state:retain ? 'pending' : 'unavailable',
         reason:retain ? 'REDOWN_FOLDER_CREATION_UNCERTAIN' : error.code ?? 'REDOWN_FOLDER_UNAVAILABLE',
         ...(retain ? {attempt} : {}), ...(prior?.folder ? {folder:prior.folder} : {})};

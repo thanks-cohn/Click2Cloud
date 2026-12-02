@@ -9334,7 +9334,7 @@
       "src/basic/lib/auth.js": "2ac7eedd97a66023f7512dade0cbee5b9c89cf02fd7a14e6d63b6b2064f6150b",
       "src/basic/lib/common.js": "cbfed2ae7229e65a2445c429057e90da2f698d3c137a22972d1988d94ea56b3c",
       "src/basic/lib/coordinator.js": "7f427bd30da40d1f056227c19b92a5f6cdfd8bd842fe429abe2a43a3ccfacb2d",
-      "src/basic/lib/destinations.js": "4d788a3d426367a22528143a2557e69041cf9fc6508f37441a1ba41836cd5662",
+      "src/basic/lib/destinations.js": "f7371660101ee332ccdc1d66ee75d279bedbaa4eb6ff6f81a5dbd42516450a2c",
       "src/basic/lib/history-preview.js": "f410406937a3a4ef4475ca93285c3dc9460e97ce003d23de1c799868fd4168c8",
       "src/basic/lib/intent.js": "b68bbaad6f1e9fdf9e3c4b0e1f2eede50777bc0fe9d508f734646186ccb2ad5a",
       "src/basic/lib/preview.mjs": "e9b0c10f7e6319c947ebf2c2a74166471a49227e544bf9f141ea3369ddc54873",

@@ -87,7 +87,7 @@ export function basicDestinationFixture() {
   if(path.startsWith('/upload/drive/v3/session/'))return commit(provider,row.sessions.get(leaf(path)),options.body);
   if(path.endsWith('/create_folder_v2')){
    assert.deepEqual(data,{path:'/redown',autorename:false});
-   return writeFolder(provider,'id:dropbox-redown');
+   return writeFolder(provider,'id:dropbox-redown-'+(row.createCount+1));
   }
   if(path.endsWith('/get_metadata')){
    const {path:requested}=data;
@@ -112,7 +112,7 @@ export function basicDestinationFixture() {
   if(path.endsWith('/children')){
    assert.equal(data['@microsoft.graph.conflictBehavior'],'fail');
    assert(path.includes('/items/'+root+'/'));
-   return writeFolder(provider,'onedrive-redown');
+   return writeFolder(provider,'onedrive-redown-'+(row.createCount+1));
   }
   if(path.endsWith('/createUploadSession')){
    const [,parent,name]=/\/items\/([^/]+):\/([^/]+):\/createUploadSession$/.exec(path);
