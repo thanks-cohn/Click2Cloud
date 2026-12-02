@@ -11,7 +11,7 @@ const styles=[
 ];
 const digest=value=>createHash('sha256').update(value).digest('hex');
 
-export async function testInstalledImageAppearance({context,sw,key,bytes,r2,target,directory}){
+export async function testInstalledImageAppearance({context,sw,key,bytes,r2,target,directory,baseline=false}){
   const app=await context.newPage();
   app.setDefaultTimeout(12000);
   await app.addInitScript(()=>{
@@ -101,6 +101,13 @@ export async function testInstalledImageAppearance({context,sw,key,bytes,r2,targ
   }
 
   await open('settings');
+  if(baseline){
+    assert.equal(await select.count(),0);
+    const expectation={id:'baseline-no-reveal',duration:0};
+    await observe(openHistoryImage,expectation,'history-viewer',{capture:true});
+    await observe(openGallery,expectation,'image-gallery',{capture:true});
+    return {names:[],observations};
+  }
   await select.waitFor();
   const names=await select.locator('option').allTextContents();
   assert.deepEqual(names,styles.map(style=>style.name));
@@ -136,16 +143,21 @@ export async function testInstalledImageAppearance({context,sw,key,bytes,r2,targ
   const objects=await Promise.all(Array.from({length:25},(_,index)=>{
     const name=target.prefix+'appearance-'+String(index).padStart(2,'0')+'.png';
     return r2.put(name,bytes,{httpMetadata:{contentType:'image/png'}}).then(object=>({key:object.key,
-      size:object.size,etag:object.httpEtag,version:object.version}));
+      size:object.size,etag:object.etag,version:object.version}));
   }));
   await r2.put(target.prefix+'000-appearance-broken.png',new Uint8Array([1,2,3]),{httpMetadata:{contentType:'image/png'}});
-  await sw.evaluate(async({target,objects})=>{
+  const retained=await sw.evaluate(async({target,objects})=>{
     const destination={...target,provider:'cloudflare-r2'};
-    await Promise.all(objects.map((object,index)=>click2cloud.current.recordRemoteResult({
+    return Promise.all(objects.map((object,index)=>click2cloud.current.recordRemoteResult({
       operationId:'appearance-fixture-'+index,kind:'save',state:'verified',proofKind:'independent-head-version-size',
       destination,receipt:{...object,destination,savedFileMetadata:{httpMetadata:{contentType:'image/png'}}}
     })));
   },{objects,target});
+  await app.evaluate(async rows=>{
+    const {createHistoryStore}=await import('/src/queue/store.mjs');
+    const {currentReceipt}=await import('/src/queue/receipts.mjs');
+    await createHistoryStore().reconcile(rows.flatMap(row=>currentReceipt(row)));
+  },retained);
   await open('explorer');
   await app.getByRole('button',{name:'Refresh',exact:true}).click();
   const broken=app.locator('#files [data-index]').filter({hasText:'000-appearance-broken.png'});
@@ -169,7 +181,7 @@ export async function testInstalledImageAppearance({context,sw,key,bytes,r2,targ
     return {peak,cardReveals:fixtureReveals.filter(row=>row.view==='history-card').length,
       sampleCount:gaps.length,maxFrameGapMs:Math.round(Math.max(...gaps))};
   });
-  assert(measurement.peak<=6);
+  assert(measurement.peak<=6&&measurement.cardReveals>0,JSON.stringify(measurement));
   return {names,observations,persistedAfterShelfReload:true,themeChanged:'Remote V1',
     brokenImageReported:true,syntheticReadOnlyRows:25,measurement};
 }

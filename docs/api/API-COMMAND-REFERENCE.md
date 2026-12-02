@@ -1457,3 +1457,11 @@ downloads remain available for identifiable files beyond the 64 MiB inline
 limit. Player cleanup follows Shelf dialog replacement, navigation and
 connection changes. Existing image, text and Basic provider preview interfaces
 keep their scope and permissions.
+
+### Pointer and keyboard configuration
+
+The Shelf and scoped local clients use `getPointerBindings` to read a revision and `setPointerBinding` to add, replace, enable, disable or remove one row. The host returns `POINTER_BINDINGS_CHANGED` for a stale revision, `POINTER_BINDING_CONFLICT` for a competing enabled trigger and scope, `POINTER_BINDING_NOT_FOUND` for a removed ID, and explicit site, authorization or storage errors when the requested action cannot proceed. Refetch the revision and resolve conflicting changes before retrying configuration. Cancel is local to the form. The keyboard reset still applies to focused keyboard commands.
+
+Discover Basic account choices through the existing provider service. The trusted Shelf reuses `screenshot` → `destinations` for the selector. Discover Cloudflare accounts, buckets and folders with `listAccounts`, `listAuthorizedBuckets` and `listFolders`. These reads do not create an account, set a default, grant website access or prepare a new cloud resource. An approved Cloudflare save uses the existing exact-destination readiness and permission checks.
+
+A configured row can be enabled while the site or account is unavailable. The worker computes each running top-frame document's effective bindings using current Chrome site grants, the configured host and current connection metadata. The isolated script receives only gesture IDs, the committed revision and opaque admission stamps. Document eligibility, trusted primary input and the browser's actual shortcut assignments are Chrome-owned boundaries. An agent can exercise legitimate existing save APIs or replay the installed-browser journey. Pointer configuration calls cannot attest to a physical click or publish an image. [Customer journeys and outcomes](../../codex/redown-3.34.5/CUSTOMER_JOURNEY_TESTS.md)

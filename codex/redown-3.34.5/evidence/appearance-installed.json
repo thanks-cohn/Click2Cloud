@@ -1,0 +1,171 @@
+{
+  "status": "PASS",
+  "build": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "3.34.5",
+    "revision": "09e6dcda1c2da660d3600f2e78fd7dd9c012fa40",
+    "sourceDigest": "c3b35435a1b9504056e35dd4a1d9f3c519c7719866495253ef6279f979cefcc3",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "evidenceLayer": "packaged-Chrome-CDP-pointer-local-Workerd-R2",
+  "remoteCloudflareWrites": 0,
+  "scenarios": [
+    {
+      "mode": "virgin",
+      "status": "PASS",
+      "gesture": "Alt+Click",
+      "publicationRequests": 1,
+      "operationId": "kc_27c9b760bc959e1ecd4b44d481c4e2137a1576b9fbe2b2537c0fd25f6c818d4e",
+      "target": {
+        "accountId": "00000000000000000000000000000000",
+        "bucketName": "redown",
+        "prefix": ""
+      },
+      "key": "first-virgin.png",
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "workerDeployments": 1,
+      "receiptState": "verified",
+      "proof": "independent-head-version-size",
+      "shelfClosed": true
+    }
+  ],
+  "imageAppearance": {
+    "names": [
+      "PS2 Era",
+      "Soft Fade",
+      "Gentle Rise",
+      "Soft Zoom",
+      "Instant"
+    ],
+    "observations": [
+      {
+        "view": "history-viewer",
+        "id": "ps2-era",
+        "reducedMotion": false,
+        "duration": 400,
+        "firstPaint": 0,
+        "width": 120,
+        "height": 80,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+      },
+      {
+        "view": "image-gallery",
+        "id": "ps2-era",
+        "reducedMotion": false,
+        "duration": 400,
+        "firstPaint": 0,
+        "width": 120,
+        "height": 80,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+      },
+      {
+        "view": "history-viewer",
+        "id": "soft-fade",
+        "reducedMotion": false,
+        "duration": 200,
+        "firstPaint": 0,
+        "width": 120,
+        "height": 80,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+      },
+      {
+        "view": "image-gallery",
+        "id": "soft-fade",
+        "reducedMotion": false,
+        "duration": 200,
+        "firstPaint": 0,
+        "width": 120,
+        "height": 80,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+      },
+      {
+        "view": "history-viewer",
+        "id": "gentle-rise",
+        "reducedMotion": false,
+        "duration": 250,
+        "firstPaint": 0,
+        "width": 120,
+        "height": 80,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+      },
+      {
+        "view": "image-gallery",
+        "id": "gentle-rise",
+        "reducedMotion": false,
+        "duration": 250,
+        "firstPaint": 0,
+        "width": 120,
+        "height": 80,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+      },
+      {
+        "view": "history-viewer",
+        "id": "soft-zoom",
+        "reducedMotion": false,
+        "duration": 250,
+        "firstPaint": 0,
+        "width": 120,
+        "height": 80,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+      },
+      {
+        "view": "image-gallery",
+        "id": "soft-zoom",
+        "reducedMotion": false,
+        "duration": 250,
+        "firstPaint": 0,
+        "width": 120,
+        "height": 80,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+      },
+      {
+        "view": "history-viewer",
+        "id": "instant",
+        "reducedMotion": false,
+        "duration": 0,
+        "width": 120,
+        "height": 80,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+      },
+      {
+        "view": "image-gallery",
+        "id": "instant",
+        "reducedMotion": false,
+        "duration": 0,
+        "width": 120,
+        "height": 80,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+      },
+      {
+        "view": "history-viewer",
+        "id": "soft-zoom",
+        "reducedMotion": true,
+        "duration": 0,
+        "width": 120,
+        "height": 80,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+      },
+      {
+        "view": "image-gallery",
+        "id": "soft-zoom",
+        "reducedMotion": true,
+        "duration": 0,
+        "width": 120,
+        "height": 80,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+      }
+    ],
+    "persistedAfterShelfReload": true,
+    "themeChanged": "Remote V1",
+    "brokenImageReported": true,
+    "syntheticReadOnlyRows": 25,
+    "measurement": {
+      "peak": 1,
+      "cardReveals": 2,
+      "sampleCount": 40,
+      "maxFrameGapMs": 33
+    }
+  }
+}

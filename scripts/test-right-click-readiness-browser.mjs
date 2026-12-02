@@ -43,7 +43,7 @@ const existingRedown=virgin&&['private','public','public-custom','domain-unavail
 const baselinePublicBlock=inventoryCase==='public'&&BUILD_INFO.extensionVersion==='0.3.32.9';
 const publicRedown=virgin&&['public','public-custom'].includes(inventoryCase);
 const imageFirst=keyClickR2||virgin&&process.env.REDOWN_FIRST_IMAGE==='1';
-const image=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==','base64');
+const image=imageAppearance?await readFile(new URL('../tests/fixtures/images/picture.png',import.meta.url)):Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==','base64');
 const basicHosts=['www.googleapis.com','api.dropboxapi.com','graph.microsoft.com','login.microsoftonline.com'];
 const sourceShape=page=>imageFirst?page.getByRole('img',{name:'Fixture source'}):page.getByRole('link',{name:'Fixture source'});
 const restart=virgin&&process.env.REDOWN_VIRGIN_RESTART==='1';
@@ -58,7 +58,8 @@ const sourceHost='right-click-fixture.example.com',sourceOrigin='https://'+sourc
 const accountId='0'.repeat(32),bucketName=virgin?'redown':'archive',prefix=virgin?'':'qa/QAleaf/';
 const target={provider:'cloudflare',connectionId:'cloudflare:'+accountId,accountId,bucketName,prefix};
 const apiToken='isolated-browser-fixture-token';
-const receipt={status:'RUNNING',build:BUILD_INFO,evidenceLayer:keyClickR2?'packaged-Chrome-CDP-pointer-local-Workerd-R2':nativeInput?'native-Chromium-X11-local-Workerd-R2':'packaged-Chromium-registrar-dispatch-local-Workerd-R2',
+const receipt={status:'RUNNING',build:BUILD_INFO,evidenceLayer:keyClickR2?
+ (process.env.REDOWN_KEY_CLICK_XTEST==='1'?'packaged-Chrome-XTest-pointer-local-Workerd-R2':'packaged-Chrome-CDP-pointer-local-Workerd-R2'):nativeInput?'native-Chromium-X11-local-Workerd-R2':'packaged-Chromium-registrar-dispatch-local-Workerd-R2',
  remoteCloudflareWrites:0,scenarios:[]};
 const {outputFiles}=await build({entryPoints:[join(extension,'src/cloudflare/worker.mjs')],bundle:true,write:false,format:'esm',platform:'browser',
  plugins:[{name:'local-public-source-fixture',setup(builder){
@@ -648,7 +649,8 @@ try{
      target:{accountId,bucketName,prefix},key,bytes:object.size,sha256:sha(run.content),
      workerDeployments:run.deployStarted,receiptState:verified.state,proof:verified.proofKind,shelfClosed:true});
     if(imageAppearance)
-     receipt.imageAppearance=await testInstalledImageAppearance({context,sw,key,bytes:run.content,r2,target,directory});
+     receipt.imageAppearance=await testInstalledImageAppearance({context,sw,key,bytes:run.content,r2,target,directory,
+      baseline:process.env.REDOWN_IMAGE_APPEARANCE_BASELINE==='1'});
     continue;
    }
    let visibleMenu=null,submission;

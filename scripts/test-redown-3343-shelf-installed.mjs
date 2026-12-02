@@ -16,7 +16,9 @@ const scratch=await mkdtemp(join(tmpdir(),'redown-3343-shelf-'));
 const unpacked=join(scratch,'unpacked');
 let context;
 const report={status:'FAIL',build:BUILD_INFO,checks:[]};
-const defaultTabs=['Files','Remotes','Queue','Screenshots','History'];
+const pointerTab=BUILD_INFO.extensionVersion==='3.34.5';
+const defaultTabs=['Files','Remotes','Queue','Screenshots',...(pointerTab?['Key + Click']:[]),'History'];
+const totalTabs=defaultTabs.length+1;
 const call=(shelf,method,params={})=>shelf.evaluate(request=>chrome.runtime.sendMessage(request),
  {channel:'engine',version:'3+1.1',method,params});
 const open=(shelf,view)=>shelf.evaluate(id=>{
@@ -76,9 +78,13 @@ try{
   });
   throw Error(error.message+' '+JSON.stringify(size));
  });
+ if(pointerTab){
+  await resized(shelf,560);
+  await wait(async()=> (await tabs(shelf)).main.length===defaultTabs.length,'all default views at expanded width');
+ }
  const fresh=await tabs(shelf);
- assert.deepEqual(fresh,{main:defaultTabs,more:['Settings'],unique:6,rows:true,fits:true});
- for(const view of ['explorer','remotes','queue','screenshot','history','settings']){
+ assert.deepEqual(fresh,{main:defaultTabs,more:['Settings'],unique:totalTabs,rows:true,fits:true});
+ for(const view of ['explorer','remotes','queue','screenshot',...(pointerTab?['key-click']:[]),'history','settings']){
   await open(shelf,view);
   await wait(()=>shelf.evaluate(id=>document.querySelector('header [data-view="'+id+'"]').getAttribute('aria-current')==='page',view),'active '+view);
  }
@@ -120,17 +126,18 @@ try{
   const select=document.querySelector('#placement-settings');select.value='main';
   select.dispatchEvent(new Event('change',{bubbles:true}));
  });
- await wait(async()=> (await tabs(shelf)).main.length===6,'all six registered views in Main');
+ await wait(()=>shelf.evaluate(async()=>(await chrome.storage.local.get('shelfNavigationPlacementV1'))
+  .shelfNavigationPlacementV1?.settings==='main'),'Settings Main placement committed');
  const beforeResize=await shelf.evaluate(async()=>(await chrome.storage.local.get('shelfNavigationPlacementV1')).shelfNavigationPlacementV1);
  const widths=[];
  for(const width of [380,320,205,155,320,480]){
   await resized(shelf,width);
   await delay(100);
   const actual=await tabs(shelf);
-  assert(actual.fits&&actual.rows&&actual.unique===6);
+  assert(actual.fits&&actual.rows&&actual.unique===totalTabs);
   assert.deepEqual(actual.main, [...defaultTabs,'Settings'].slice(0,actual.main.length));
   assert.deepEqual(actual.more,[...defaultTabs,'Settings'].slice(actual.main.length));
-  if(width===320)assert(actual.main.length>=5);
+  if(width===320)assert(actual.main.length>=(pointerTab?4:5));
   if(width===155)assert(actual.more.length>=2);
   widths.push({width,...actual});
   if(visuals&&[205,320].includes(width))execFileSync('import',['-window','root',join(visuals,'shelf-'+width+'.png')]);
@@ -326,6 +333,7 @@ try{
   await context.close();
   await rm(unpacked,{recursive:true});await cp(packaged,unpacked,{recursive:true});
   shelf=await start(unpacked,'upgrade',{reload:true});
+  if(pointerTab)await resized(shelf,560);
   await wait(async()=> (await tabs(shelf)).main.length===defaultTabs.length,'upgraded Shelf laid out');
   assert.deepEqual((await tabs(shelf)).main,defaultTabs);
   assert.deepEqual(await snapshot(),before);

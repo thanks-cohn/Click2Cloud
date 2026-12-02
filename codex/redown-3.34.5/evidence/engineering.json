@@ -1,0 +1,47 @@
+{
+  "baseline": {
+    "revision": "9a7755305fe7b718d89eff92732512ad0d200a61",
+    "command": "npm test",
+    "counts": {
+      "tests": 939,
+      "pass": 939,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "checkpointB": {
+    "revision": "ded89926cb1a1f8f53792da83479a44fa565b163",
+    "command": "npm test",
+    "counts": {
+      "tests": 944,
+      "pass": 944,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "candidate": {
+    "revision": "09e6dcda1c2da660d3600f2e78fd7dd9c012fa40",
+    "command": "npm test",
+    "counts": {
+      "tests": 946,
+      "pass": 946,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "api": {
+    "command": "npm run check:api-docs",
+    "methods": 80,
+    "focusedKeyboardCommands": 3
+  },
+  "baselineZip": {
+    "result": "byte-identical rebuild",
+    "sha256": "d0ceb6685d8bf12e35e1d7e44b7a3e619d5008453b02af3b2d8db86f53d499e1"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "status": "PASS",
+  "build": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "3.34.5",
+    "revision": "09e6dcda1c2da660d3600f2e78fd7dd9c012fa40",
+    "sourceDigest": "c3b35435a1b9504056e35dd4a1d9f3c519c7719866495253ef6279f979cefcc3",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+  "remoteCloudflareWrites": 0,
+  "scenarios": [
+    {
+      "mode": "virgin",
+      "status": "PASS",
+      "browser": "143.0.7499.4",
+      "visibleMenu": [
+        "REDOWN",
+        "REDOWN"
+      ],
+      "menuGeneration": 2,
+      "actualAppliedGeneration": 2,
+      "operationId": "89e844b6-a5cf-4b46-9638-bc73e1efddac",
+      "key": "first-virgin.png",
+      "bytes": 70,
+      "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+      "verifiedObjects": 1,
+      "deployments": 1,
+      "publicationRequests": 1,
+      "shelfOpened": true,
+      "preparationTrigger": "close",
+      "preparationFault": null,
+      "preparationTimeline": [
+        {
+          "event": "verified login with Welcome open",
+          "elapsedMs": 293,
+          "authorization": "CONNECTED",
+          "consent": true,
+          "approval": true,
+          "setupId": "v1:bc921445-aea7-4fdc-9439-d5894d057b0b",
+          "wakeAttempt": 1,
+          "wakeStopped": false,
+          "nativeClosed": 0
+        },
+        {
+          "event": "close",
+          "elapsedMs": 896,
+          "authorization": "CONNECTED",
+          "consent": true,
+          "approval": true,
+          "setupId": "v1:bc921445-aea7-4fdc-9439-d5894d057b0b",
+          "wakeAttempt": 1,
+          "wakeStopped": false,
+          "nativeClosed": 1
+        }
+      ],
+      "welcomeOpenAtSave": false,
+      "shelfDestroyedWithWelcomeUntouched": true,
+      "backgroundRestarted": false,
+      "oauthCallbacks": 1,
+      "loginOrder": [
+        "cloudflare"
+      ],
+      "userScreenshotAssignmentRetained": false,
+      "bucketCreates": 1,
+      "domainCalls": [],
+      "inventoryCase": "empty",
+      "sourceKind": "image",
+      "loginToMenuMs": 899,
+      "gestureToAdmissionMs": 5159,
+      "admissionThroughVerificationMs": 1333,
+      "lostProbeReply": false,
+      "probeWrites": 1
+    }
+  ]
+}

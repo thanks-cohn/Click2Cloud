@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "build": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "3.34.5",
+    "revision": "ded89926cb1a1f8f53792da83479a44fa565b163",
+    "sourceDigest": "306f3eef7f1e37f21796df8c38411ab32ddcd0899143f5cfdaa089081db80b40",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "evidenceLayer": "packaged-Chrome-CDP-pointer-local-Workerd-R2",
+  "remoteCloudflareWrites": 0,
+  "scenarios": [
+    {
+      "mode": "virgin",
+      "status": "PASS",
+      "gesture": "Alt+Click",
+      "publicationRequests": 1,
+      "operationId": "kc_7c8ee22d4f5afdcde9d56dab384f68e877e58be6d8bd11af5ea198f45f7abc51",
+      "target": {
+        "accountId": "00000000000000000000000000000000",
+        "bucketName": "redown",
+        "prefix": ""
+      },
+      "key": "first-virgin.png",
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "workerDeployments": 1,
+      "receiptState": "verified",
+      "proof": "independent-head-version-size",
+      "shelfClosed": true
+    }
+  ],
+  "imageAppearance": {
+    "names": [],
+    "observations": [
+      {
+        "view": "history-viewer",
+        "id": "baseline-no-reveal",
+        "reducedMotion": false,
+        "duration": 0,
+        "width": 120,
+        "height": 80,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+      },
+      {
+        "view": "image-gallery",
+        "id": "baseline-no-reveal",
+        "reducedMotion": false,
+        "duration": 0,
+        "width": 120,
+        "height": 80,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+      }
+    ]
+  }
+}

@@ -13,13 +13,13 @@ import {AUTH_SCOPES} from '../src/basic/lib/auth.js';
 import {CLOUDFLARE_SCOPES} from '../src/auth/cloudflare-oauth.mjs';
 import {dropboxHash} from '../src/basic/providers/index.js';
 import {openInstalledShelf} from './installed-shelf-fixture.mjs';
-import {runKeyClickJourney} from './test-key-click-journey.mjs';
+import {keyClick,runKeyClickJourney} from './test-key-click-journey.mjs';
 
 const profile=await mkdtemp(join(tmpdir(),'redown-basic-screenshot-'));
 const key=join(profile,'key.pem'),cert=join(profile,'cert.pem');
 execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-subj','/CN=screenshot-fixture.example',
  '-days','1','-keyout',key,'-out',cert],{stdio:'ignore'});
-const extension=resolve('dist/click2cloud'),site='screenshot-fixture.example',account='isolated-account',root='2345678';
+const extension=resolve(process.env.C2C_BASIC_SCREENSHOT_PACKAGE??'dist/click2cloud'),site='screenshot-fixture.example',account='isolated-account',root='2345678';
 const keyClickOnly=process.env.REDOWN_KEY_CLICK_ONLY==='1';
 const heldSetupOnly=process.env.C2C_HELD_CLOUDFLARE_SETUP_ONLY==='1';
 const upgradeBase=process.env.C2C_SCREENSHOT_UPGRADE_BASE&&resolve(process.env.C2C_SCREENSHOT_UPGRADE_BASE);
@@ -537,11 +537,60 @@ async function installedConnectRetries(){
 try{
  if(keyClickOnly){
   fixture={provider:'key-click',cloudflare:0,providers:fixtureRows()};
-  const context=await launch('key-click');
+  const rollbackBase=process.env.REDOWN_KEY_CLICK_ROLLBACK&&resolve(process.env.REDOWN_KEY_CLICK_ROLLBACK);
+  const installedPath=rollbackBase?join(profile,'same-unpacked-path'):extension;
+  if(rollbackBase)await cp(extension,installedPath,{recursive:true});
+  let context=await launch('key-click',installedPath);
   try {
-   const sw=await worker(context);
+   let sw=await worker(context);
    evidence.installed=await installed(sw);
    await runKeyClickJourney({context,sw,site,appUrl,open,basicLogin,fixture,ordinaryImage,wait,evidence});
+   if(rollbackBase){
+    const app=async()=>{const page=await context.newPage();await page.goto(appUrl);return page;};
+    const invoke=(page,method,params={})=>page.evaluate(({method,params})=>chrome.runtime.sendMessage({
+     channel:'engine',version:'3+1.1',method,params
+    }),{method,params});
+    const configuration=async page=>(await invoke(page,'getPointerBindings')).data;
+    const shelf=await app(),saved=await configuration(shelf);
+    const binding={trigger:'Alt+Click',host:site,subdomains:false,enabled:true,target:{provider:'google',accountId:account}};
+    const next=await invoke(shelf,'setPointerBinding',{expectedRevision:saved.revision,binding});
+    assert.equal(next.state,'completed');
+    assert.equal((await invoke(shelf,'setShortcutBinding',{commandId:'explorer.focusSearch',chord:'Ctrl+Shift+F8'})).state,'completed');
+    const readPointer=page=>page.evaluate(async()=>(await chrome.storage.local.get('commandPointerBindingsV1')).commandPointerBindingsV1);
+    const before=await readPointer(shelf);
+    const replace=async path=>{
+     await context.close();
+     await rm(installedPath,{recursive:true});
+     await cp(path,installedPath,{recursive:true});
+     context=await launch('key-click',installedPath);
+     sw=await worker(context);
+     return app();
+    };
+    const old=await replace(rollbackBase);
+    assert.equal((await installed(sw)).version,'3.34.4');
+    assert.deepEqual(await readPointer(old),before);
+    assert.equal(await old.locator('[data-view="key-click"]').count(),0);
+    assert.equal((await invoke(old,'getShortcutBindings')).data.bindings['explorer.focusSearch'],'Ctrl+Shift+F8');
+    assert.equal((await invoke(old,'setShortcutBinding',{commandId:'explorer.focusSearch',chord:'Ctrl+Shift+F10'})).state,'completed');
+    assert.deepEqual(await readPointer(old),before);
+    const restored=await replace(extension);
+    assert.equal((await installed(sw)).build.revision,evidence.installed.build.revision);
+    assert.deepEqual(await configuration(restored),next.data);
+    assert.deepEqual(await readPointer(restored),before);
+    assert.equal((await invoke(restored,'getShortcutBindings')).data.bindings['explorer.focusSearch'],'Ctrl+Shift+F10');
+    const sitePage=await context.newPage();
+    await sitePage.goto('https://'+site+'/ordinary-reupgraded');
+    await keyClick(sitePage,sitePage.locator('#source'));
+    const published=await wait(()=>fixture.providers.google.writes.find(file=>file.name==='ordinary-reupgraded.png'),'re-upgraded publication');
+    assert.deepEqual(published.body,ordinaryImage);
+    const proof=await wait(async()=>{
+     const reply=await restored.evaluate(()=>chrome.runtime.sendMessage({channel:'redown-basic-v1',api:1,op:'history.list',input:{}}));
+     return reply.value?.items.find(row=>row.objectId===published.id&&row.confirmed)?.id;
+    },'re-upgraded verified receipt');
+    evidence.rollback={versions:[candidateVersion,'3.34.4',candidateVersion],sameExtensionId:true,
+     retainedRevision:before.revision,keyboardEdit:'Ctrl+Shift+F10',bytes:published.body.length,
+     sha256:digest(published.body),operationId:proof};
+   }
   }finally{await context.close();}
  }else if(process.env.C2C_AUTH_RETRY_ONLY==='1')await installedConnectRetries();
  else {

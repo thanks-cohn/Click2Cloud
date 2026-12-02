@@ -1,0 +1,218 @@
+{
+  "screenshots": [],
+  "configuration": [],
+  "installed": {
+    "id": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "version": "3.34.5",
+    "version_name": "3.34.5",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.5",
+      "revision": "09e6dcda1c2da660d3600f2e78fd7dd9c012fa40",
+      "sourceDigest": "c3b35435a1b9504056e35dd4a1d9f3c519c7719866495253ef6279f979cefcc3",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    }
+  },
+  "keyClick": {
+    "input": "Chromium CDP keyboard/pointer",
+    "authorization": "isolated fixture",
+    "cases": [
+      {
+        "id": "unset-and-ordinary-browsing",
+        "status": "PASS"
+      },
+      {
+        "id": "cancel-without-mutation",
+        "status": "PASS"
+      },
+      {
+        "id": "alt-google",
+        "status": "PASS",
+        "provider": "google",
+        "filename": "ordinary-one.png",
+        "bytes": 290,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "operationId": "kc_731a256b0782adf8b647630febeb286072acd6a20184abdd41c904fc06486601"
+      },
+      {
+        "id": "delayed-binding-revision-rejects-original-click",
+        "status": "PASS",
+        "oldRevision": 1,
+        "newRevision": 2,
+        "writeCount": 1
+      },
+      {
+        "id": "two-existing-tabs-route-after-edit",
+        "status": "PASS",
+        "receipts": [
+          {
+            "provider": "onedrive",
+            "filename": "ordinary-one.png",
+            "bytes": 290,
+            "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+            "operationId": "kc_7ec424d3ad8a750ef9a7de77c78506354f8ce5f7a509eb465466c75dc92c06d8",
+            "rootId": "2345678"
+          },
+          {
+            "provider": "onedrive",
+            "filename": "ordinary-two.png",
+            "bytes": 290,
+            "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+            "operationId": "kc_59a8b84608e81ed6d523b70aa55e247a7c3c7e22eba07a99cef28897adcc7f4a",
+            "rootId": "2345678"
+          }
+        ]
+      },
+      {
+        "id": "two-existing-tabs-disable",
+        "status": "PASS",
+        "revision": 3
+      },
+      {
+        "id": "ctrl-shift-dropbox-new-tab",
+        "status": "PASS",
+        "provider": "dropbox",
+        "filename": "ordinary-new-tab.png",
+        "bytes": 290,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "operationId": "kc_1bdb511d435015554e95178d3b81ac77607470caeb459f3eb9f89a283e84fbf9",
+        "namespace": "2345678",
+        "path": "/ordinary-new-tab.png"
+      },
+      {
+        "id": "no-accidental-writes-and-site-behavior",
+        "status": "PASS",
+        "ordinaryNavigation": true,
+        "linkedNewTab": true,
+        "browserActions": [
+          {
+            "id": "source",
+            "trusted": true,
+            "alt": false,
+            "ctrl": true,
+            "shift": true,
+            "defaultPrevented": false
+          },
+          {
+            "id": "source",
+            "trusted": true,
+            "alt": false,
+            "ctrl": false,
+            "shift": false,
+            "defaultPrevented": false
+          },
+          {
+            "id": "source",
+            "trusted": false,
+            "alt": true,
+            "ctrl": false,
+            "shift": false,
+            "defaultPrevented": false
+          },
+          {
+            "id": "editable",
+            "trusted": true,
+            "alt": true,
+            "ctrl": false,
+            "shift": false,
+            "defaultPrevented": false
+          },
+          {
+            "id": "captured",
+            "trusted": true,
+            "alt": true,
+            "ctrl": false,
+            "shift": false,
+            "defaultPrevented": true
+          },
+          {
+            "id": "cancelled",
+            "trusted": true,
+            "alt": true,
+            "ctrl": false,
+            "shift": false,
+            "defaultPrevented": true
+          },
+          {
+            "id": "closed",
+            "trusted": true,
+            "alt": true,
+            "ctrl": false,
+            "shift": false,
+            "defaultPrevented": false
+          },
+          {
+            "id": "linked",
+            "trusted": true,
+            "alt": false,
+            "ctrl": true,
+            "shift": true,
+            "defaultPrevented": false
+          }
+        ]
+      },
+      {
+        "id": "open-shadow",
+        "status": "PASS",
+        "provider": "onedrive",
+        "filename": "ordinary-open.png",
+        "bytes": 290,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+        "operationId": "kc_775266a3d188519f726f932984c1357b5455091ea5e4d61aa37e8dc4aba8f435",
+        "rootId": "2345678"
+      },
+      {
+        "id": "history-and-accounting-independent-of-gesture",
+        "status": "PASS",
+        "verifiedRows": 3,
+        "settledWrites": 5
+      },
+      {
+        "id": "logout-with-held-refresh",
+        "status": "PASS",
+        "provider": "dropbox",
+        "furtherWrites": 0
+      },
+      {
+        "id": "remove-and-chrome-commands",
+        "status": "PASS",
+        "commands": [
+          {
+            "name": "_execute_action",
+            "shortcut": ""
+          },
+          {
+            "name": "screenshot.capture.alt-q",
+            "shortcut": "Alt+Q"
+          },
+          {
+            "name": "screenshot.capture.ctrl-shift-y",
+            "shortcut": "Ctrl+Shift+Y"
+          },
+          {
+            "name": "shelf.explorer.search",
+            "shortcut": "Alt+Shift+F"
+          },
+          {
+            "name": "shelf.history.toggle",
+            "shortcut": "Alt+Shift+H"
+          }
+        ]
+      }
+    ]
+  },
+  "rollback": {
+    "versions": [
+      "3.34.5",
+      "3.34.4",
+      "3.34.5"
+    ],
+    "sameExtensionId": true,
+    "retainedRevision": 7,
+    "keyboardEdit": "Ctrl+Shift+F10",
+    "bytes": 290,
+    "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+    "operationId": "kc_4b4aa579dc7e08b7582551d5337a5265404d064c810ed1f5a9c0ba557302d1e9"
+  }
+}

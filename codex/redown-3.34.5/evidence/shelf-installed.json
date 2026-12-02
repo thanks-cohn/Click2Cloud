@@ -1,0 +1,466 @@
+{
+  "status": "PASS",
+  "build": {
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionVersion": "3.34.5",
+    "revision": "09e6dcda1c2da660d3600f2e78fd7dd9c012fa40",
+    "sourceDigest": "c3b35435a1b9504056e35dd4a1d9f3c519c7719866495253ef6279f979cefcc3",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "checks": [
+    {
+      "status": "PASS",
+      "gate": "genuine Shelf navigation and independent local settings",
+      "widths": [
+        {
+          "width": 380,
+          "main": [
+            "Files",
+            "Remotes",
+            "Queue",
+            "Screenshots",
+            "Key + Click",
+            "History"
+          ],
+          "more": [
+            "Settings"
+          ],
+          "unique": 7,
+          "rows": true,
+          "fits": true
+        },
+        {
+          "width": 320,
+          "main": [
+            "Files",
+            "Remotes",
+            "Queue",
+            "Screenshots",
+            "Key + Click"
+          ],
+          "more": [
+            "History",
+            "Settings"
+          ],
+          "unique": 7,
+          "rows": true,
+          "fits": true
+        },
+        {
+          "width": 205,
+          "main": [
+            "Files",
+            "Remotes",
+            "Queue"
+          ],
+          "more": [
+            "Screenshots",
+            "Key + Click",
+            "History",
+            "Settings"
+          ],
+          "unique": 7,
+          "rows": true,
+          "fits": true
+        },
+        {
+          "width": 155,
+          "main": [
+            "Files",
+            "Remotes",
+            "Queue"
+          ],
+          "more": [
+            "Screenshots",
+            "Key + Click",
+            "History",
+            "Settings"
+          ],
+          "unique": 7,
+          "rows": true,
+          "fits": true
+        },
+        {
+          "width": 320,
+          "main": [
+            "Files",
+            "Remotes",
+            "Queue",
+            "Screenshots",
+            "Key + Click"
+          ],
+          "more": [
+            "History",
+            "Settings"
+          ],
+          "unique": 7,
+          "rows": true,
+          "fits": true
+        },
+        {
+          "width": 480,
+          "main": [
+            "Files",
+            "Remotes",
+            "Queue",
+            "Screenshots",
+            "Key + Click",
+            "History",
+            "Settings"
+          ],
+          "more": [],
+          "unique": 7,
+          "rows": true,
+          "fits": true
+        }
+      ],
+      "independentLocalMedia": true,
+      "focusRestored": true,
+      "themeSwitch": true,
+      "fontChange": {
+        "standard": 5,
+        "larger": 3
+      }
+    },
+    {
+      "status": "PASS",
+      "gate": "installed History geometry, decode and access lifecycle",
+      "width": 300,
+      "mode": "harmonic",
+      "initial": [
+        0,
+        8,
+        285,
+        359,
+        13,
+        92,
+        240,
+        180,
+        0,
+        375,
+        285,
+        359,
+        0
+      ],
+      "decoding": [
+        0,
+        8,
+        285,
+        359,
+        13,
+        92,
+        240,
+        180,
+        0,
+        375,
+        285,
+        359,
+        0
+      ],
+      "loaded": [
+        0,
+        8,
+        285,
+        359,
+        13,
+        92,
+        240,
+        180,
+        0,
+        375,
+        285,
+        359,
+        0
+      ],
+      "unavailable": [
+        0,
+        8,
+        285,
+        359,
+        13,
+        92,
+        240,
+        180,
+        0,
+        375,
+        285,
+        359,
+        0
+      ],
+      "reconnected": [
+        0,
+        8,
+        285,
+        359,
+        13,
+        92,
+        240,
+        180,
+        0,
+        375,
+        285,
+        359,
+        0
+      ],
+      "retried": {
+        "transient": [
+          0,
+          8,
+          285,
+          359,
+          13,
+          92,
+          240,
+          180,
+          0,
+          375,
+          285,
+          359,
+          0
+        ],
+        "recovered": [
+          0,
+          8,
+          285,
+          359,
+          13,
+          92,
+          240,
+          180,
+          0,
+          375,
+          285,
+          359,
+          0
+        ],
+        "offscreenURLReleased": true
+      },
+      "renderMs": 7.100000000093132,
+      "peak": 2,
+      "preferenceReads": 1,
+      "artworkDuringDecode": true,
+      "exactBytes": true,
+      "noRealImage": true,
+      "cleanedOnSuccess": true
+    },
+    {
+      "status": "PASS",
+      "gate": "installed History geometry, decode and access lifecycle",
+      "width": 560,
+      "mode": "media",
+      "initial": [
+        0,
+        8,
+        545,
+        343,
+        13,
+        76,
+        240,
+        180,
+        0,
+        359,
+        545,
+        343,
+        0
+      ],
+      "decoding": [
+        0,
+        8,
+        545,
+        343,
+        13,
+        76,
+        240,
+        180,
+        0,
+        359,
+        545,
+        343,
+        0
+      ],
+      "loaded": [
+        0,
+        8,
+        545,
+        343,
+        13,
+        76,
+        240,
+        180,
+        0,
+        359,
+        545,
+        343,
+        0
+      ],
+      "unavailable": [
+        0,
+        8,
+        545,
+        343,
+        13,
+        76,
+        240,
+        180,
+        0,
+        359,
+        545,
+        343,
+        0
+      ],
+      "reconnected": [
+        0,
+        8,
+        545,
+        343,
+        13,
+        76,
+        240,
+        180,
+        0,
+        359,
+        545,
+        343,
+        0
+      ],
+      "renderMs": 4,
+      "peak": 2,
+      "preferenceReads": 1,
+      "artworkDuringDecode": true,
+      "exactBytes": true,
+      "noRealImage": true,
+      "cleanedOnSuccess": true
+    },
+    {
+      "status": "PASS",
+      "gate": "installed History geometry, decode and access lifecycle",
+      "width": 280,
+      "mode": "plain",
+      "initial": [
+        0,
+        8,
+        265,
+        358.25,
+        13,
+        92,
+        239,
+        179.25,
+        0,
+        374.25,
+        265,
+        358.25,
+        0
+      ],
+      "decoding": [
+        0,
+        8,
+        265,
+        358.25,
+        13,
+        92,
+        239,
+        179.25,
+        0,
+        374.25,
+        265,
+        358.25,
+        0
+      ],
+      "loaded": [
+        0,
+        8,
+        265,
+        358.25,
+        13,
+        92,
+        239,
+        179.25,
+        0,
+        374.25,
+        265,
+        358.25,
+        0
+      ],
+      "unavailable": [
+        0,
+        8,
+        265,
+        358.25,
+        13,
+        92,
+        239,
+        179.25,
+        0,
+        374.25,
+        265,
+        358.25,
+        0
+      ],
+      "reconnected": [
+        0,
+        8,
+        265,
+        358.25,
+        13,
+        92,
+        239,
+        179.25,
+        0,
+        374.25,
+        265,
+        358.25,
+        0
+      ],
+      "renderMs": 4.699999999953434,
+      "peak": 2,
+      "preferenceReads": 1,
+      "artworkDuringDecode": true,
+      "exactBytes": true,
+      "noRealImage": true,
+      "cleanedOnSuccess": true
+    },
+    {
+      "status": "PASS",
+      "gate": "installed History unavailable and restored in the same running Shelf",
+      "injected": [
+        "transaction-start InvalidStateError",
+        "open UnknownError"
+      ],
+      "restored": [
+        "History search refresh",
+        "Queue",
+        "Settings",
+        "Shelf reopen"
+      ]
+    },
+    {
+      "status": "PASS",
+      "gate": "populated same-profile unpacked upgrade",
+      "baselineManifest": "3.34.4",
+      "version": "3.34.5",
+      "permission": true,
+      "persistent": false,
+      "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+      "preserved": [
+        "exact origin",
+        "signed-out account binding",
+        "product",
+        "destinations",
+        "Gallery bytes and revision",
+        "custom shortcuts",
+        "History row",
+        "Queue row",
+        "remote failure receipt",
+        "CURRENT provenance"
+      ],
+      "exercised": [
+        "History",
+        "Queue",
+        "Settings",
+        "persisted shortcut edit"
+      ]
+    }
+  ],
+  "browser": "143.0.7499.4"
+}

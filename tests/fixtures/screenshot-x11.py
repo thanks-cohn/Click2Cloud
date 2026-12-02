@@ -17,6 +17,16 @@ elif action=='click':
     xtest.fake_input(client,X.MotionNotify,x=x,y=y)
     xtest.fake_input(client,X.ButtonPress,button)
     xtest.fake_input(client,X.ButtonRelease,button)
+elif action=='gesture':
+    focus_window()
+    x,y=map(int,sys.argv[2:4])
+    button=int(sys.argv[4])
+    keys=[client.keysym_to_keycode(XK.string_to_keysym(name)) for name in sys.argv[5:]]
+    xtest.fake_input(client,X.MotionNotify,x=x,y=y)
+    for key in keys:xtest.fake_input(client,X.KeyPress,key)
+    xtest.fake_input(client,X.ButtonPress,button)
+    xtest.fake_input(client,X.ButtonRelease,button)
+    for key in reversed(keys):xtest.fake_input(client,X.KeyRelease,key)
 elif action=='move':
     x,y=map(int,sys.argv[2:4])
     xtest.fake_input(client,X.MotionNotify,x=x,y=y)

@@ -8,3 +8,10 @@ December 1, 2026. Read alongside [CODEX_REQUEST.md](CODEX_REQUEST.md) and the [3
 5. **Private Alpha:** voluntary controlled use only after required qualification, privacy and owner acceptance.
 
 **Permanent engineering obligations for every Codex run:** Maximize practical authorized API/agent accessibility, reuse production services, and provide reproducible scripted customer journeys through actual production UI/API boundaries with independently asserted results. Distinguish deterministic tests, installed browser automation and physical/live qualification. Maintain a detailed change ledger reconciled to the actual diff and package manifest: every changed file, function/module/API, schema/settings, UI, process and dependent caller; previous/new behavior, rationale, effects, risks, test/evidence, preservation, migration/rollback and known gaps. Include rejected/reverted experiments, generated-file manifest and clear owner summary. Do not let documentation mandate broaden implementation scope.
+
+## Checkpoints on the 3.34.5 development branch
+
+- A reproduced the archived 3.34.4 package byte-for-byte and all 939 engineering checks.
+- B is the independently buildable Key + Click runtime at `ded89926cb1a1f8f53792da83479a44fa565b163`. Installed fixture results precede the Image Appearance work. [Functional checkpoint](KEY_CLICK_IMPLEMENTATION.md)
+- C adds the shared Image Appearance preference and renderer hook. The exact combined runtime is `09e6dcda1c2da660d3600f2e78fd7dd9c012fa40`. The B checkpoint can be built separately to omit C. [Image Appearance and package](DELIVERABLES.md)
+- D covers integrated automated evidence and the owner handoff. Physical Windows, representative live websites and authorized live-provider acceptance remain separate owner gates. [Qualification audit](AUDIT.md)

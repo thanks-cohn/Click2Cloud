@@ -1,17 +1,28 @@
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {setTimeout as delay} from 'node:timers/promises';
 
 const keys={'Alt+Click':['Alt'],'Ctrl+Shift+Click':['Control','Shift']};
 export async function keyClick(page,locator,gesture='Alt+Click',options={}) {
   await page.bringToFront();
+  if(process.env.REDOWN_KEY_CLICK_XTEST==='1'){
+    const box=await locator.boundingBox();
+    assert(box);
+    const offset=await page.evaluate(()=>({top:screenY+outerHeight-innerHeight,left:screenX}));
+    const chord=gesture==='Alt+Click'?['Alt_L']:['Control_L','Shift_L'];
+    execFileSync(process.env.REDOWN_LAB_PYTHON??'python3',['tests/fixtures/screenshot-x11.py','gesture',
+      String(Math.round(offset.left+box.x+box.width/2)),String(Math.round(offset.top+box.y+box.height/2)),
+      options.button==='middle'?'2':options.button==='right'?'3':'1',...chord]);
+    return;
+  }
   for(const key of keys[gesture])await page.keyboard.down(key);
   try{await locator.click(options);}
   finally{for(const key of [...keys[gesture]].reverse())await page.keyboard.up(key);}
 }
 
 export async function runKeyClickJourney({context,sw,site,appUrl,open,basicLogin,fixture,ordinaryImage,wait,evidence}){
-  const log=evidence.keyClick={input:'Chromium CDP keyboard/pointer',authorization:'isolated fixture',cases:[]};
+  const log=evidence.keyClick={input:process.env.REDOWN_KEY_CLICK_XTEST==='1'?'Chrome X11 XTest':'Chromium CDP keyboard/pointer',authorization:'isolated fixture',cases:[]};
   const check=(id,details={})=>log.cases.push({id,status:'PASS',...details});
   const app=await context.newPage();
   await app.goto(appUrl);
@@ -179,6 +190,39 @@ export async function runKeyClickJourney({context,sw,site,appUrl,open,basicLogin
   const counter=await app.evaluate(()=>chrome.runtime.sendMessage({channel:'redown-basic-v1',api:1,op:'counter.get',input:{}}));
   assert.equal(counter.value.count,writes());
   check('history-and-accounting-independent-of-gesture',{verifiedRows:3,settledWrites:counter.value.count});
+  if(process.env.REDOWN_KEY_CLICK_EXTENDED==='1'){
+    const held=await source('held');
+    await held.bringToFront();
+    await held.keyboard.down('Alt');
+    try{
+      await held.locator('#source').click();
+      await held.locator('#second').click();
+    }finally{await held.keyboard.up('Alt');}
+    const repeated=await Promise.all([receive('onedrive','ordinary-held'),receive('onedrive','ordinary-second')]);
+    assert.notEqual(repeated[0].operationId,repeated[1].operationId);
+    check('two-primary-clicks-with-alt-held',{receipts:repeated});
+    const [otherWindow]=await Promise.all([
+      context.waitForEvent('page'),
+      app.evaluate(url=>chrome.windows.create({url,focused:true}), 'https://'+site+'/ordinary-window')
+    ]);
+    await otherWindow.waitForLoadState();
+    await keyClick(otherWindow,otherWindow.locator('#source'));
+    check('second-chrome-window',await receive('onedrive','ordinary-window'));
+    await otherWindow.close();
+    const lost=await source('lost-ack');
+    fixture.loseDropboxAck=true;
+    const beforeLost=fixture.providers.dropbox.writes.length;
+    await keyClick(lost,lost.locator('#source'),'Ctrl+Shift+Click');
+    const outcome=await wait(async()=>{
+      const reply=await app.evaluate(()=>chrome.runtime.sendMessage({channel:'redown-basic-v1',api:1,op:'history.list',input:{}}));
+      return reply.value?.items.find(row=>row.filename==='ordinary-lost-ack.png'&&row.provider==='dropbox'&&row.state==='UNCERTAIN');
+    },'uncertain Dropbox terminal result after a real gesture');
+    assert(!outcome.confirmed&&!outcome.retryable);
+    await delay(350);
+    assert.equal(fixture.providers.dropbox.writes.length,beforeLost+1);
+    assert.deepEqual(fixture.providers.dropbox.writes.at(-1).body,ordinaryImage);
+    check('lost-acknowledgement-no-publication-replay',{state:outcome.state,providerWrites:1,retryable:false});
+  }
   await sw.evaluate(()=>{pointerFixture.hold=true;});
   const logout=await app.evaluate(()=>chrome.runtime.sendMessage({
     channel:'redown-basic-v1',api:1,op:'auth.logout',input:{provider:'dropbox'}
