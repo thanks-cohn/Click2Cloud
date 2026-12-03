@@ -6,7 +6,7 @@ import {revealDuration} from '../src/explorer/image-reveal.mjs';
 
 test('Cloudy defaults, explicit legacy modes and reveal speeds are independent',()=>{
  const fresh=normalizeLoadingPreferences();
- assert.deepEqual(fresh,{appearance:'mono',full:false,style:'retro',speeds:{retro:1,fade:1}});
+ assert.deepEqual(fresh,{appearance:'mono',full:false,style:'retro',speeds:{retro:.25,fade:1}});
  for(const legacy of ['math','harmonic','plain','media','cloudy']){
   assert.equal(visualSelection({revision:1,mode:legacy},'onyx','math',fresh).mode,legacy);
  }
@@ -14,6 +14,12 @@ test('Cloudy defaults, explicit legacy modes and reveal speeds are independent',
  assert.equal(visualSelection({revision:0,mode:'harmonic'},'minimal','harmonic',fresh).mode,'harmonic');
  const saved=normalizeLoadingPreferences({appearance:'green',full:true,style:'instant',speeds:{retro:.25,fade:1.95}});
  assert.deepEqual(saved,{appearance:'green',full:true,style:'instant',speeds:{retro:.25,fade:1.95}});
+ for(const multiplier of [.25,1,2]){
+  assert.equal(normalizeLoadingPreferences({speeds:{retro:multiplier}}).speeds.retro,multiplier);
+  assert.equal(revealDuration('retro',multiplier),400/multiplier);
+  assert.equal(revealDuration('fade',multiplier),320/multiplier);
+ }
+ assert.equal(normalizeLoadingPreferences({speeds:{retro:0,fade:1}}).speeds.retro,.25);
  assert.equal(revealDuration('retro',saved.speeds.retro),1600);
  assert.equal(revealDuration('fade',2),160);
  assert.equal(revealDuration('instant',2),0);

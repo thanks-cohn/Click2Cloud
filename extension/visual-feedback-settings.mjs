@@ -1,5 +1,5 @@
 import {mountNotificationPreviews} from './notification-previews.mjs';
-import {feedbackSwitches} from '../src/aesthetic/visual-feedback.mjs';
+import {feedbackSwitches,normalizeVisualFeedback,visualFeedbackKey} from '../src/aesthetic/visual-feedback.mjs';
 
 export function mountVisualFeedbackSettings(parent, preference) {
   const section = document.createElement('section');
@@ -17,32 +17,47 @@ export function mountVisualFeedbackSettings(parent, preference) {
     <fieldset><legend>Energy Projectile</legend>
       <label class="settings-row">Average speed <select name="speed"><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>
       <label class="settings-row">Colors <select name="colors"><option value="random">Randomized colors</option><option value="theme">Match active theme</option></select></label>
-    </fieldset><p role="status"></p>`;
+    </fieldset><button type="button" data-save-feedback>Save visual feedback</button> <p role="status"></p>`;
   const controls = [...section.querySelectorAll('input,select')];
-  const feedback = section.querySelector('[role=status]');
+  const feedback = section.querySelector('[role=status]'),save=section.querySelector('[data-save-feedback]');
+  const draft=new Map();
+  let saving=false;
+  const preview=()=>({...preference.value,...Object.fromEntries(draft)});
   function paint() {
+    const value=preview();
+    save.disabled=saving||!draft.size;
     for (const control of controls) {
-      const setting = preference.value[control.name];
+      const setting = value[control.name];
       if (control.type === 'radio') control.checked = control.value === setting;
       else if (control.type === 'checkbox') control.checked = setting;
       else control.value = setting;
-      if(control.hasAttribute('data-notification-option'))control.disabled=!preference.value.notifications;
+      if(control.hasAttribute('data-notification-option'))control.disabled=!value.notifications;
     }
   }
-  for (const control of controls) control.onchange = async () => {
+  for (const control of controls) control.onchange = () => {
     if(control.type==='radio'&&!control.checked)return;
     const value = control.type === 'checkbox' ? control.checked :
       typeof preference.value[control.name]==='boolean' ? control.value==='true' : control.value;
-    try {
-      await preference.update(current => ({...current,[control.name]:value}));
-      feedback.textContent = '';
-    } catch {
-      feedback.textContent = 'Visual feedback preference could not be saved.';
-    }
+    if(!saving&&value===preference.value[control.name])draft.delete(control.name);
+    else draft.set(control.name,value);
+    feedback.textContent='';
     paint();
   };
+  save.onclick=async()=>{
+    const changes=Object.fromEntries(draft);
+    saving=true;paint();
+    try{
+      await preference.update(current=>({...current,...changes}));
+      const { [visualFeedbackKey]:stored }=await chrome.storage.local.get(visualFeedbackKey);
+      const saved=normalizeVisualFeedback(stored);
+      if(!stored||Object.entries(changes).some(([key,value])=>saved[key]!==value))throw Error('VISUAL_FEEDBACK_UNCONFIRMED');
+      for(const [key,value] of Object.entries(changes))if(draft.get(key)===value)draft.delete(key);
+      feedback.textContent=draft.size?'Saved. New edits are pending.':'Saved.';
+    }catch{feedback.textContent='Save could not be confirmed. Your edits are available to retry.';}
+    finally{saving=false;paint();}
+  };
   parent.append(section);
-  const stopPreviews=mountNotificationPreviews(parent,preference,section.querySelector('[data-success-settings]'),feedback);
+  const stopPreviews=mountNotificationPreviews(parent,{get value(){return preview();}},section.querySelector('[data-success-settings]'),feedback);
   const unsubscribe=preference.subscribe(paint);
   paint();
   return ()=>{unsubscribe();stopPreviews();};

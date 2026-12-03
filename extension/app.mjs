@@ -1934,43 +1934,58 @@ function loadingVisualControls(label,prefix,visual){
   <label>Choose local loading media <input id="${prefix}-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4"></label>
   <p id="${prefix}-description" class="muted">${esc(localVisualDescription(visual))}</p>
   <button id="${prefix}-remove" ${!visual.media&&!visual.warning?'disabled':''}>Remove local media</button>
+  <button id="${prefix}-save" type="button">Save ${label} loading visual</button>
   <p id="${prefix}-result" role="status"></p>
  </fieldset>`;
 }
 function bindLoadingVisualControls(context,prefix,visual){
- if(!visual)return;
+ const committed=()=>context==='gallery'?getGalleryVisualSelection():getHistoryVisualSelection();
+ if(!visual)return committed;
  const control=$('#'+prefix+'-mode'),fileControl=$('#'+prefix+'-file'),remove=$('#'+prefix+'-remove');
- const description=$('#'+prefix+'-description'),output=$('#'+prefix+'-result');
+ const save=$('#'+prefix+'-save'),description=$('#'+prefix+'-description'),output=$('#'+prefix+'-result');
+ let draftMode,mediaEdit,reading=false,saving=false;
  const report=text=>{output.textContent=text;};
+ const repaintPreview=()=>control.closest('[data-loading-settings]')?.dispatchEvent(new Event('redown-loader-selection'));
  const paint=()=>{
-  control.value=effectiveVisual(context,visual).mode;
-  description.textContent=localVisualDescription(visual);
-  remove.disabled=!visual.media&&!visual.warning;
+  control.value=draftMode??effectiveVisual(context,visual).mode;
+  description.textContent=mediaEdit===null?'Local media will be removed on Save.':
+   mediaEdit?.name??localVisualDescription(visual);
+  save.disabled=reading||saving||draftMode===undefined&&mediaEdit===undefined;
+  remove.disabled=reading||saving||mediaEdit===null||!mediaEdit&&!visual.media&&!visual.warning;
+  control.disabled=fileControl.disabled=reading||saving;
  };
- const save=async params=>{
-  control.disabled=fileControl.disabled=remove.disabled=true;
+ save.onclick=async()=>{
+  saving=true;paint();
+  const params={context,expectedRevision:visual.revision,mode:control.value,
+   ...(mediaEdit===null?{removeMedia:true}:mediaEdit?{media:mediaEdit}:{})};
   try{
-   visual=await api('setGalleryLoadingVisual',{context,expectedRevision:visual.revision,...params});
+   const result=await api('setGalleryLoadingVisual',params);
    if(context==='gallery')cachedGalleryVisual=null;
    else cachedHistoryVisual=null;
-   control.closest('[data-loading-settings]').dispatchEvent(new Event('redown-loader-selection'));
+   visual=result;
+   const readback=await api('getGalleryLoadingVisual',{context},{quiet:true});
+   if(readback.revision!==result.revision||readback.mode!==params.mode||
+    mediaEdit===null&&readback.media||mediaEdit&&readback.media?.name!==mediaEdit.name)
+    throw Error('LOADING_VISUAL_UNCONFIRMED');
+   visual=readback;draftMode=mediaEdit=undefined;
    report('Loading visual saved locally.');
-  }finally{
-   control.disabled=fileControl.disabled=false;
-   paint();
-  }
+  }catch(error){
+   visual=await api('getGalleryLoadingVisual',{context},{quiet:true}).catch(()=>visual);
+   report('Save could not be confirmed. Review your edits and retry. '+(error.code??error.message));
+  }finally{saving=false;paint();repaintPreview();}
  };
- paint();
- listen('#'+prefix+'-mode','change',async e=>{
-  try{await save({mode:e.target.value});}
-  catch(error){report(error.code??error.message);}
- });
- listen('#'+prefix+'-remove','click',()=>save({
-  mode:visual.mode==='media'?(context==='gallery'?'math':'harmonic'):visual.mode,removeMedia:true
- }));
- listen('#'+prefix+'-file','change',async e=>{
-  const file=e.target.files?.[0];
+ control.onchange=()=>{
+  draftMode=control.value===effectiveVisual(context,visual).mode?undefined:control.value;
+  report('');paint();repaintPreview();
+ };
+ remove.onclick=()=>{
+  if(control.value==='media')draftMode=context==='gallery'?'math':'harmonic';
+  mediaEdit=null;report('');paint();repaintPreview();
+ };
+ fileControl.onchange=async()=>{
+  const file=fileControl.files?.[0];
   if(!file)return;
+  reading=true;paint();
   try{
    if(file.size>LOADING_MEDIA_MAX_BYTES)throw Error('LOADING_MEDIA_TOO_LARGE');
    const bytes=new Uint8Array(await file.arrayBuffer());
@@ -1978,10 +1993,17 @@ function bindLoadingVisualControls(context,prefix,visual){
    for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
    const media={name:file.name,type:file.type,base64:btoa(binary)};
    loadingMedia(media);
-   await save({mode:'media',media});
+   mediaEdit=media;draftMode='media';report('');repaintPreview();
   }catch(error){report(error.code??error.message);}
-  finally{fileControl.value='';}
- });
+  finally{reading=false;fileControl.value='';paint();}
+ };
+ paint();
+ return async()=>{
+  if(draftMode===undefined&&mediaEdit===undefined)return committed();
+  const mode=draftMode??effectiveVisual(context,visual).mode;
+  if(mode!=='media')return {mode};
+  return mediaEdit?{mode,blob:loadingMedia(mediaEdit).blob}:committed();
+ };
 }
 async function renderSettings(){
   await Promise.all([aestheticReady,dividerReady,visualFeedback.ready,loadingPreferences.ready]);
@@ -2099,10 +2121,10 @@ async function renderSettings(){
     catch(error){input.checked=!favorite;status(error.message);}
     finally{input.disabled=false;}
   });
-  bindLoadingVisualControls('gallery','loading-visual',visual);
-  bindLoadingVisualControls('history','history-loading-visual',historyVisual);
+  const galleryDraft=bindLoadingVisualControls('gallery','loading-visual',visual);
+  const historyDraft=bindLoadingVisualControls('history','history-loading-visual',historyVisual);
   stopLoadingPreviewSettings=mountLoadingPreviewSettings($('[data-loading-settings]'),{
-   preferences:loadingPreferences,selection:context=>context==='gallery'?getGalleryVisualSelection():getHistoryVisualSelection()
+   preferences:loadingPreferences,selection:context=>context==='gallery'?galleryDraft():historyDraft()
   });
   for(const id of ['cadence','simple-recovery','narrow-recovery','backup-location'])listen('#'+id,'change',()=>change({type:'updateRecoveryPolicy',policy:{...state.product.recovery,cadence:$('#cadence').value,simple:$('#simple-recovery').checked,nested:$('#narrow-recovery').checked,location:$('#backup-location').value}}));
   for(const input of $$('[data-recovery], [data-crawl-depth]'))input.onchange=()=>change({type:'updateRecoveryPolicy',policy:{...state.product.recovery,buckets:[...state.product.recovery.buckets.filter(s=>!bucketTargets.some(b=>b.accountId===s.target.accountId&&b.bucketName===s.target.bucketName)),...bucketTargets.map((b,i)=>({target:b,enabled:$(`[data-recovery="${i}"]`).checked,depth:Number($(`[data-crawl-depth="${i}"]`).value)}))]}}).catch(e=>status(e.message));
