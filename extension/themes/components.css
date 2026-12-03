@@ -1,5 +1,5 @@
 /* Full-theme surfaces reuse the Shelf's existing layout and virtual row sizes. */
-:root:is([data-aesthetic=golden-age],[data-aesthetic=oceania],[data-aesthetic=nostalgia],[data-aesthetic=frames]){
+:root:is([data-aesthetic=golden-age],[data-aesthetic=oceania],[data-aesthetic=nostalgia]){
  --primary-text:var(--button-ink);
  --page-padding:clamp(14px,4vw,30px);
  --frame:var(--panel);
@@ -7,11 +7,11 @@
  --heading-tracking:normal;
  --heading-slant:normal;
  --control-border:1px solid var(--line);
- --control-weight:var(--a-weight-control,600);
- --body-font:var(--a-font-body,"Segoe UI",system-ui,sans-serif);
- --control-font:var(--a-font-control,var(--body-font));
+ --control-weight:600;
+ --body-font:"Segoe UI",system-ui,sans-serif;
+ --control-font:var(--body-font);
 }
-:root:is([data-aesthetic=golden-age],[data-aesthetic=oceania],[data-aesthetic=nostalgia],[data-aesthetic=frames]) {
+:root:is([data-aesthetic=golden-age],[data-aesthetic=oceania],[data-aesthetic=nostalgia]) {
  & :is(h1,h2,h3,.remotes-headline){
   letter-spacing:var(--heading-tracking);
   font-style:var(--heading-slant);
@@ -28,7 +28,7 @@
   box-shadow:inset 0 -2px var(--frame-accent,var(--accent));
  }
  & .app-header :focus-visible{outline-color:var(--frame-focus,var(--focus))}
- & :is(button,input,select,textarea):not(.gallery-arrow){
+ & :is(button,input,select,textarea):not(.gallery-arrow,.brand-tile){
   border-radius:var(--control-radius);
  }
  & :is(input:not([type=range],[type=checkbox],[type=radio]),select,textarea){
@@ -93,20 +93,4 @@
   border-radius:var(--thumb-radius);
   box-shadow:inset 0 0 0 1px var(--line);
  }
-}
-
-
-/* Menu options share the active palette. The dropdown keeps its own frame. */
-.app-header #header-menu button[role=menuitem] {
-  background:none;
-  border:0;
-  box-shadow:none;
-  outline:none;
-}
-.app-header #header-menu button[role=menuitem]:hover:not(:disabled) {
-  background:var(--frame-hover,var(--selected));
-}
-.app-header #header-menu button[role=menuitem]:focus-visible {
-  outline:2px solid var(--focus);
-  outline-offset:-2px;
 }

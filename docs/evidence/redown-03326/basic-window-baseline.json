@@ -1,8 +1,0 @@
-{
-  "scope": "Packaged modules and real Chromium IndexedDB with mocked Chrome APIs and provider HTTP",
-  "chromium": "156.0.8078.79",
-  "measurements": {},
-  "checks": [],
-  "revision": "f276e1996c3c66a13d9b89fd1543e7381289131e",
-  "failure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'BASIC_MESSAGE_TIMEOUT'\n- null\n\n    at verifyInteractive (file:///workspace/Click2Cloud/scripts/test-basic-reliability-browser.mjs:134:10)\n    at async file:///workspace/Click2Cloud/scripts/test-basic-reliability-browser.mjs:157:7"
-}

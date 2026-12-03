@@ -45,30 +45,16 @@ test('hiding Cloudflare removes all of its menu entries without mutating saved t
   const hidden={...input,product:productState({...input.product,providerVisibility:{...input.product.providerVisibility,cloudflare:false}})};
   const spec=compileMenuSpec(hidden);
   assert.ok(spec.rows.every(r=>r.origin?.provider!=='cloudflare'));
-  assert.equal(spec.rows.filter(r=>r.role==='provider-action').length,4);
+  assert.equal(spec.rows.filter(r=>r.role==='provider-action').length,3);
   assert.equal(hidden.product.defaultTarget.bucketName,'redown');
   assert.equal(JSON.stringify(input),before);
   assert.deepEqual(compileMenuSpec(input).rows,shown.rows);
 });
 
-test('hiding all cloud providers keeps only Local; preferences can be restored',()=>{
+test('hiding all providers yields no native provider or descendant rows; preferences can be restored',()=>{
   const input=initial();
   const hidden=compileMenuSpec({...input,product:productState({...input.product,providerVisibility:{'google-drive':false,dropbox:false,onedrive:false,cloudflare:false}})});
-  assert.deepEqual(hidden.rows.map(row=>row.providerAction),['local']);
+  assert.equal(hidden.rows.length,0);
   const restored=compileMenuSpec(input);
-  assert.deepEqual(restored.rows.filter(r=>r.parentId===null).map(r=>r.origin.provider),['google-drive','dropbox','onedrive','cloudflare','local']);
-});
-
-test('Basic native actions use resource contexts, while the R2 route retains its page and resource contexts', () => {
-  const spec=compileMenuSpec(initial());
-  for(const provider of ['google-drive','onedrive','dropbox']){
-    const action=spec.rows.find(row=>row.providerAction===provider);
-    assert.equal(action.role,'provider-action');
-    assert.equal(action.parentId,null);
-    assert.equal(action.enabled,true);
-    assert.deepEqual(action.contexts,['image','link','video','audio']);
-  }
-  const r2=spec.rows.find(row=>row.origin?.provider==='cloudflare');
-  assert.ok(r2.contexts.includes('page'));
-  assert.ok(r2.contexts.includes('image'));
+  assert.deepEqual(restored.rows.filter(r=>r.parentId===null).map(r=>r.origin.provider),['google-drive','dropbox','onedrive','cloudflare']);
 });

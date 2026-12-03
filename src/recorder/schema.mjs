@@ -6,7 +6,7 @@ export const FIELDS=Object.freeze(['attemptId','schemaVersion','clickTimestampUt
 export const METRICS=Object.freeze([...FIELDS.slice(19,30),...DETAIL_METRICS]);
 export const STATES=['pending','verified','failed','blocked','cancelled','uncertain','interrupted'];
 export const PROVIDERS=['cloudflare','google-drive','onedrive','dropbox','other'];
-export const STAGES=['CLICK_RECEIVED','dispatch.enter','auth.check','resolver','capture.acquire','intent','worker.health','worker.readiness','worker.capability','transfer.upload','transfer.submitted','transfer.verify','completion.history','native.terminal','provider.request','native.identity','provider.verification'];
+export const STAGES=['CLICK_RECEIVED','dispatch.enter','auth.check','resolver','capture.acquire','intent','worker.capability','transfer.upload','transfer.verify','completion.history','native.terminal','provider.request','native.identity','provider.verification'];
 export const safeId=v=>typeof v==='string'&&/^[a-z0-9-]{1,64}$/i.test(v)?v:null;
 export const number=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0?v:null;
 export function capacity(value){if(!Number.isSafeInteger(value)||value<1)throw Error('POSITIVE_SAFE_INTEGER_REQUIRED');return value;}
@@ -37,13 +37,12 @@ export function rawFields(input){const out=Object.fromEntries(RAW_FIELDS.map(k=>
 const uuid=v=>/^[a-f0-9-]{36}$/i.test(v??'')?v:null;
 const instant=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(v)?v:null;
 const screenshotStages=['COMMAND_RECEIVED','TAB_RESOLVED','PAGE_ELIGIBLE','RULES_MATCHED','CAPTURE_REQUESTED',
- 'PNG_CAPTURED','R2_PUT_SENT','R2_RESPONSE','R2_READBACK','AUTHORIZATION',
- 'PROVIDER_ACKNOWLEDGED','BYTE_VERIFICATION','BASIC_UPLOAD_RESULT','VERIFIED','PENDING','FAILED'];
+ 'PNG_CAPTURED','R2_PUT_SENT','R2_RESPONSE','R2_READBACK','VERIFIED','PENDING','FAILED'];
 const captureStages=['window-observation','tab-observation','page-eligibility','rule-matching','capture-preparation',
- 'capture-api','png-validation','r2-upload','authorization','upload','verification'];
+ 'capture-api','png-validation','r2-upload'];
 const browserErrors=['chrome-window-error','chrome-tabs-query-error','chrome-frame-error','chrome-rate-limit',
  'chrome-permission-denied','chrome-capture-error'];
-const screenshotMethod=value=>['direct-r2-object-api','provider-screenshot','basic-provider-upload'].includes(value)?value:null;
+const screenshotMethod=value=>value==='direct-r2-object-api'?value:null;
 const screenshotHttpStatus=value=>Number.isInteger(value)&&value>=100&&value<=599?value:null;
 const screenshotProviderCodes=value=>(Array.isArray(value)?value:[]).filter(item=>Number.isSafeInteger(item)||typeof item==='string'&&/^\d{1,16}$/.test(item)).slice(0,16);
 export function secureEvent(e){return {schemaVersion:2,runId:uuid(e.runId),sequence:Number.isSafeInteger(e.sequence)?e.sequence:null,attemptId:/^[a-f0-9-]{36}$/i.test(e.attemptId??'')?e.attemptId:null,workerEpoch:uuid(e.workerEpoch),menuGeneration:number(e.menuGeneration),engineOperationId:number(e.engineOperationId),remoteOperationId:uuid(e.remoteOperationId),reasonCode:null,stage:STAGES.includes(e.stage)?e.stage:'N/A',outcome:[...STATES,'started','ok','skipped','observed'].includes(e.outcome)?e.outcome:'N/A',monotonicMs:number(e.monotonicMs),timestampUtc:instant(e.timestampUtc),providerId:PROVIDERS.includes(e.providerId)?e.providerId:'other',mode:['simple','narrow','depth','other'].includes(e.mode)?e.mode:'other',context:['image','link','page','video','audio','other'].includes(e.context)?e.context:'other',metrics:Object.fromEntries(METRICS.map(k=>[k,number(e.metrics?.[k])])),availability:Object.fromEntries([...METRICS.filter(k=>number(e.metrics?.[k])===null),...['providerId','mode','context'].filter(k=>!e[k]||e[k]==='other')].map(k=>[k,{value:'N/A',reason:availabilityReason(e.availability?.[k]?.reason)}])),proofLevel:['independently_verified','provider_accepted','unknown'].includes(e.proofLevel)?e.proofLevel:'unknown',privacy:'SECURE',raw:Object.fromEntries(RAW_FIELDS.map(k=>[k,null])),rawAvailability:Object.fromEntries(RAW_FIELDS.map(k=>[k,{value:'N/A',reason:'redacted'}]))};}
@@ -54,7 +53,7 @@ export function screenshotReceipt(job,{secure=false}={}){
  const {plan}=job;
  const ids={captureId:uuid(plan.captureId),signalId:uuid(plan.signalId),operationId:uuid(plan.operationId),jobId:uuid(plan.jobId)};
  const contributors=(plan.matchedRuleIds??[]).map(uuid).filter(Boolean);
- const states=['confirmed','partial','pending','unknown','failed','blocked','coalesced'];
+ const states=['confirmed','partial','pending','unknown','failed','blocked'];
  const state=value=>states.includes(value)?value:'unknown';
  const code=value=>/^[A-Z][A-Z0-9_]{1,79}$/.test(value??'')?value:null;
  const outputId=value=>typeof value==='string'&&/^[a-f0-9-]{36}-[1-9][0-9]*$/.test(value)?value:null;
@@ -62,8 +61,6 @@ export function screenshotReceipt(job,{secure=false}={}){
  const trace=(job.trace??[]).filter(event=>screenshotStages.includes(event.stage)).map(event=>({
   captureId:ids.captureId,outputId:outputId(event.outputId),stage:event.stage,at:instant(event.at),code:code(event.code),
   outcome:[...states,'ok','started','no-match','unconfirmed'].includes(event.outcome)?event.outcome:null,
-  ...(Number.isFinite(event.elapsedMs)?{elapsedMs:number(event.elapsedMs)}:{}),
-  ...(Number.isSafeInteger(event.bytes)?{bytes:number(event.bytes)}:{}),
   failureStage:failureStage(event.failureStage),browserError:browserErrors.includes(event.browserError)?event.browserError:null,
   ...(typeof event.commandTab==='boolean'?{commandTab:event.commandTab}:{}),
   ...(Number.isSafeInteger(event.attempt)?{attempt:event.attempt}:{}),
@@ -86,16 +83,13 @@ export function screenshotReceipt(job,{secure=false}={}){
    if(!events.some(event=>['VERIFIED','PENDING','FAILED'].includes(event.stage)))traceGaps.push({stage:'OUTPUT_RESULT',outputId:outputId(id)});
    if(events.filter(event=>event.stage==='R2_PUT_SENT').length>events.filter(event=>event.stage==='R2_RESPONSE').length)
     traceGaps.push({stage:'R2_RESPONSE',outputId:outputId(id)});
-   const intended=plan.outputs.find(output=>output.outputId===id);
-   const proofStage=intended?.target.provider==='cloudflare'?'R2_READBACK':'BYTE_VERIFICATION';
-   if(events.some(event=>event.stage==='VERIFIED')&&!events.some(event=>event.stage===proofStage&&event.outcome==='ok'))
-    traceGaps.push({stage:proofStage,outputId:outputId(id)});
+   if(events.some(event=>event.stage==='VERIFIED')&&!events.some(event=>event.stage==='R2_READBACK'&&event.outcome==='ok'))
+    traceGaps.push({stage:'R2_READBACK',outputId:outputId(id)});
   }
  }
  return {schemaVersion:job.schemaVersion===2?2:1,kind:'screenshot-to-cloud',...ids,commandId:plan.commandId,configurationVersion:number(plan.configurationVersion),
   ...(job.schemaVersion===2?{method:screenshotMethod(job.method),failureStage:failureStage(job.failureStage),trace,traceGaps,
-   retryExpiresAt:instant(job.retryExpiresAt),originalUnavailable:job.originalUnavailable===true,
-   collectionEnabled:job.diagnosticsEnabled!==false,traceTruncated:job.traceTruncated===true}:{}),
+   retryExpiresAt:instant(job.retryExpiresAt),originalUnavailable:job.originalUnavailable===true}:{}),
   dedup:typeof plan.dedup==='boolean'?plan.dedup:null,state:state(job.state),code:code(job.code),
   startedAt:instant(plan.startedAt),finishedAt:instant(job.finishedAt),matchedRuleIds:contributors,
   ...(secure?{}:{source:plan.context,matchedRules:plan.matchedRules??[]}),
@@ -103,27 +97,16 @@ export function screenshotReceipt(job,{secure=false}={}){
   attempts:job.attempts.map(attempt=>({startedAt:instant(attempt.startedAt),finishedAt:instant(attempt.finishedAt),
    requestedBytes:number(attempt.requestedBytes),receivedBytes:number(attempt.receivedBytes),code:code(attempt.code),
    ...(attempt.method?{method:screenshotMethod(attempt.method)}:{}),
-   state:['started','worker-responded','direct-r2-completed','provider-deliveries-completed','readback-only','unconfirmed'].includes(attempt.state)?attempt.state:'unconfirmed',
+   state:['started','worker-responded','direct-r2-completed','readback-only','unconfirmed'].includes(attempt.state)?attempt.state:'unconfirmed',
    outputIds:attempt.outputIds.map(outputId).filter(Boolean)})),
   outputs:plan.outputs.map((target,index)=>{
-   const associated=plan.outputs.flatMap((other,position)=>job.outputs[position]?.coalescedInto===target.outputId
-    ? [{target:other.target,ruleIds:other.ruleIds,fallbackReason:job.outputs[position].effectiveDestination?.fallbackReason}] : []);
-   const requestedTargets=[...(target.requestedTargets??(associated.length?[{target:target.target,ruleIds:target.ruleIds}]:[])),...associated];
    const observation=job.outputs[index]??{};
-   const provider=['cloudflare','google','onedrive','dropbox'].includes(target.target?.provider)?target.target.provider:null;
-   return {outputId:outputId(target.outputId),provider,ruleIds:target.ruleIds.map(uuid).filter(Boolean),state:state(observation.state),
+   return {outputId:outputId(target.outputId),ruleIds:target.ruleIds.map(uuid).filter(Boolean),state:state(observation.state),
     at:instant(observation.at),code:code(observation.code),bytes:number(observation.bytes),
     comparison:['match','mismatch','unknown','not_checked'].includes(observation.comparison)?observation.comparison:'not_checked',
-    verification:['independent-r2-head-sha256','direct-r2-get-sha256','provider-checksum','content-readback'].includes(observation.verification)?observation.verification:null,
-    providerAcknowledged:typeof observation.providerAcknowledged==='boolean'?observation.providerAcknowledged:null,
-    failureStage:failureStage(observation.failureStage),
+    verification:['independent-r2-head-sha256','direct-r2-get-sha256'].includes(observation.verification)?observation.verification:null,
     ...(observation.method?{method:screenshotMethod(observation.method),httpStatus:screenshotHttpStatus(observation.httpStatus),
      providerCodes:screenshotProviderCodes(observation.providerCodes),recoverable:observation.recoverable===true}:{}),
-    ...(observation.coalescedInto?{coalescedInto:outputId(observation.coalescedInto)}:{}),
-    ...(secure?{}:{destination:target.target,key:target.key,actualDestination:observation.destination,
-     ...(target.effectiveDestination?{effectiveDestination:observation.effectiveDestination??target.effectiveDestination}:{}),
-     ...(target.automatic?{automatic:true}:{}),...(requestedTargets.length?{requestedTargets}:{}),
-     objectId:observation.objectId,filename:observation.filename,checksum:observation.checksum,
-     etag:observation.etag,version:observation.version})};
+    ...(secure?{}:{destination:target.target,key:target.key,checksum:observation.checksum,etag:observation.etag,version:observation.version})};
   })};
 }

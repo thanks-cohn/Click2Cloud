@@ -4,7 +4,6 @@ export const WORKER_MODULES=['src/cloudflare/worker.mjs','src/cloudflare/files.m
 // Official endpoint permission alternatives are recorded in the accompanying
 // Cloudflare OpenAPI evidence. OAuth scope names are not account-role grants.
 const WORKER_OPERATIONS={
- 'account-subdomain-create':{method:'PUT',endpoint:'/accounts/{account_id}/workers/subdomain',permissions:['Workers Scripts Write','Workers Admin']},
  'account-subdomain-read':{method:'GET',endpoint:'/accounts/{account_id}/workers/subdomain',permissions:['Workers Scripts Write','Workers Scripts Read']},
  'script-settings-read':{method:'GET',endpoint:'/accounts/{account_id}/workers/scripts/{script_name}/settings',permissions:['Workers Scripts Write','Workers Scripts Read','Workers Admin','Workers Editor','Workers Content Read-Only','Workers Metadata Read-Only','Individual Workers Admin','Individual Workers Editor','Individual Workers Content Read-Only','Individual Workers Metadata Read-Only','Workers Tail Read']},
  'script-upload':{method:'PUT',endpoint:'/accounts/{account_id}/workers/scripts/{script_name}',permissions:['Workers Scripts Write','Workers Admin','Workers Editor','Individual Workers Admin','Individual Workers Editor']},
@@ -23,80 +22,20 @@ const workerError=diagnostic=>Object.assign(Error(diagnostic.code),{code:diagnos
 const planKey=(target,sourceBucket)=>digest(sourceBucket&&sourceBucket!==target.bucketName
  ?[target.accountId,target.bucketName,sourceBucket]:[target.accountId,target.bucketName]);
 export function createProvisioner({request,readModule,load,store,authority=async()=>null}){
- const locks=new Map();
- function withPlanLock(key,run){
-  if(globalThis.navigator?.locks?.request)return navigator.locks.request('click2cloud-worker-plan:'+key,run);
-  const task=(locks.get(key)??Promise.resolve()).catch(()=>{}).then(run);
-  locks.set(key,task);
-  return task.finally(()=>{if(locks.get(key)===task)locks.delete(key);});
- }
  async function json(path,options={},operation,auth,allowMissing=false){
-  let r,body;
-  try{r=await request(path,{...options,...(auth?.sessionId?{expectedSession:auth.sessionId}:{})});body=await r.json();}catch(error){
-   if(['AUTH_REQUIRED','AUTH_SESSION_CHANGED','AUTHORIZATION_REVOKED','WRONG_ACCOUNT'].includes(error.code))throw error;
+  let r,body;try{r=await request(path,options);body=await r.json();}catch(error){
    const diagnostic=safeWorkerDiagnostic({operation,code:error.code??(r?'CLOUDFLARE_RESPONSE_INVALID':'TRANSIENT_API_FAILURE'),classification:r?'RESPONSE_INVALID':error.code==='REAUTH_REQUIRED'||error.code==='TOKEN_EXPIRED'?'AUTHENTICATION_REJECTED':'TRANSIENT_API_FAILURE',httpStatus:r?.status??error.diagnostic?.httpStatus,providerCodes:error.diagnostic?.providerCodes,challenge:error.diagnostic?.challenge,observedAt:new Date().toISOString(),requestId:r?.headers?.get('cf-ray'),grantedScopes:auth?.scopes,scopeEvidence:auth?.scopeEvidence,selectedAccountVerified:auth?.selectedAccountVerified,workerIntent:auth?.workerIntent});throw workerError(diagnostic);
   }
   if(allowMissing&&r.status===404)return null;
-  if(!r.ok||body?.success!==true){const d=diagnoseCloudflare(r,body,{context:'worker',scopes:auth?.scopes,requiredScopes:['script-upload','script-subdomain-enable'].includes(operation)&&!hasWorkerWriteScope(auth?.scopes)?['workers-scripts.write']:[]});const noSubdomain=operation==='account-subdomain-read'&&r.status===404&&!['INSUFFICIENT_SCOPE','REAUTH_REQUIRED','TOKEN_EXPIRED','WRONG_ACCOUNT'].includes(d.code),code=noSubdomain?'WORKERS_SUBDOMAIN_UNAVAILABLE':r.status===400||r.status===422?'WORKER_REQUEST_REJECTED':d.code;
+  if(!r.ok||body?.success!==true){const d=diagnoseCloudflare(r,body,{context:'worker',scopes:auth?.scopes,requiredScopes:['script-upload','script-subdomain-enable'].includes(operation)&&!hasWorkerWriteScope(auth?.scopes)?['workers-scripts.write']:[]});const noSubdomain=operation==='account-subdomain-read'&&r.status===404,code=noSubdomain?'WORKERS_SUBDOMAIN_UNAVAILABLE':r.status===400||r.status===422?'WORKER_REQUEST_REJECTED':d.code;
    throw workerError(safeWorkerDiagnostic({...d,operation,code,observedAt:new Date().toISOString(),requestId:r.headers?.get('cf-ray'),classification:noSubdomain?'ACCOUNT_CONFIGURATION_REQUIRED':d.code==='INSUFFICIENT_SCOPE'?'OAUTH_SCOPE_MISSING':['REAUTH_REQUIRED','TOKEN_EXPIRED'].includes(d.code)?'AUTHENTICATION_REJECTED':r.status===400||r.status===422?'REQUEST_REJECTED':d.code==='TRANSIENT_API_FAILURE'?'TRANSIENT_API_FAILURE':'AUTHORIZATION_UNRESOLVED',grantedScopes:auth?.scopes,scopeEvidence:auth?.scopeEvidence,selectedAccountVerified:auth?.selectedAccountVerified,workerIntent:auth?.workerIntent}));
   }return body.result;
  }
 
- const validSubdomain=result=>typeof result?.subdomain==='string'&&/^[a-z0-9][a-z0-9-]*[a-z0-9]$/.test(result.subdomain);
- async function accountSubdomain(base,accountId,auth,bootstrap){
-  const settings={...auth,workerIntent:'account-settings'};
-  const read=()=>json(base+'/subdomain',{},'account-subdomain-read',settings);
-  try{
-   const existing=await read();
-   if(validSubdomain(existing))return existing;
-   // A malformed successful response is insufficient evidence of absence.
-   fail('WORKER_ADDRESS_UNAVAILABLE');
-  }catch(error){
-   if(error.code!=='WORKERS_SUBDOMAIN_UNAVAILABLE'||!bootstrap||!hasWorkerCreateScope(auth?.scopes))
-    throw error;
-  }
-  const accountHash=await digest(['redown-workers-subdomain',accountId]);
-  const name='redown-'+accountHash.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,22);
-  const key='account-subdomain:'+accountHash;
-  // Once sent, reconcile a lost acknowledgement by reading the account.
-  // Never update a subdomain that is already configured.
-  if(!await load(key)){
-   await store(key,{dispatched:true});
-   try{
-    const result=await json(base+'/subdomain',{method:'PUT',headers:{'content-type':'application/json'},
-     body:JSON.stringify({subdomain:name})},'account-subdomain-create',settings);
-    if(validSubdomain(result))return result;
-   }catch(error){
-    if(!['TRANSIENT_API_FAILURE','CLOUDFLARE_RESPONSE_INVALID','WORKER_REQUEST_REJECTED'].includes(error.code)){
-     // A denied request can be attempted after the account's authority changes.
-     if(['REAUTH_REQUIRED','TOKEN_EXPIRED','INSUFFICIENT_SCOPE','WORKER_PERMISSION_DENIED'].includes(error.code))await store(key,null);
-     throw error;
-    }
-   }
-  }
-  for(let attempt=0;;attempt++){
-   try{
-    const existing=await read();
-    if(validSubdomain(existing))return existing;
-    fail('WORKER_ADDRESS_UNAVAILABLE');
-   }catch(error){
-    if(attempt===2||!['WORKERS_SUBDOMAIN_UNAVAILABLE','TRANSIENT_API_FAILURE'].includes(error.code))throw error;
-    await new Promise(resolve=>setTimeout(resolve,150*2**attempt));
-   }
-  }
- }
-
- return Object.freeze({async prepare(target,{prefixScope,approved=false,rebuild=false,retryDenied=false,inspect=false,renewSigning=false,workerName,expandScope=false,sourceBucket,updateOnly=false,recoverMissing=false,expectedSession,bootstrapSubdomain=false}={}){
+ return Object.freeze({async prepare(target,{prefixScope,approved=false,rebuild=false,retryDenied=false,inspect=false,renewSigning=false,workerName,expandScope=false,sourceBucket,updateOnly=false}={}){
   if(!approved)fail('SETUP_APPROVAL_REQUIRED');const d=remoteDestination(target),key=await planKey(d,sourceBucket);
-  return withPlanLock(key,async()=>{
   if(sourceBucket===d.bucketName)sourceBucket=undefined;
-  const identity=await authority();
-  if(expectedSession&&identity?.sessionId!==expectedSession)fail('AUTHORIZATION_REVOKED');
-  const savePlan=async plan=>{
-   if(identity?.sessionId&&(await authority())?.sessionId!==identity.sessionId)fail('AUTHORIZATION_REVOKED');
-   await store(key,plan);
-  };
-  let auth=identity?{...identity,selectedAccountVerified:identity.accounts?.some(a=>a.id===d.accountId)}:null;
+  const identity=await authority();let auth=identity?{...identity,selectedAccountVerified:identity.accounts?.some(a=>a.id===d.accountId)}:null;
   let plan=await load(key);
   if(updateOnly&&!plan)fail('WORKER_SETUP_REQUIRED');
   try{if(plan&&(plan.accountId!==d.accountId||plan.bucketName!==d.bucketName||plan.sourceBucket!==sourceBucket||(plan.protocol!==PROTOCOL&&!(rebuild&&plan.protocol==='click2cloud-remote-1'))||!/^click2cloud-r2-[a-f0-9]{20}$/.test(plan.name??'')))fail('TRANSPORT_PLAN_INVALID');if(plan&&!/^[a-f0-9]{64}$/.test(plan.secret??'')&&!renewSigning)fail('WORKER_SIGNING_RENEWAL_APPROVAL_REQUIRED');const renewing=!!plan&&(renewSigning||plan.signingRenewalPending===true);if(renewing)rebuild=true;if(plan?.failure&&!retryDenied)throw workerError(safeWorkerDiagnostic(plan.failure));
@@ -104,22 +43,12 @@ export function createProvisioner({request,readModule,load,store,authority=async
   const expanding=expandScope&&!!plan?.prefixScope;
   if(expanding){prefixScope='';rebuild=true;}
   prefixScope??=plan?.prefixScope??'';
-  if(plan&&prefixScope!==(plan.prefixScope??'')&&!expanding)fail('WORKER_DESTINATION_SCOPE_REQUIRED');
-  if(plan?.state==='ready'&&!rebuild&&!inspect&&!recoverMissing)return plan;
+  if(plan&&prefixScope!==(plan.prefixScope??'')&&!expanding)fail('WORKER_DESTINATION_SCOPE_REQUIRED');const sources=await Promise.all(WORKER_MODULES.map(async path=>[path,await readModule(path)])),codeDigest=await digest(sources);if(plan?.state==='ready'&&!rebuild){if(plan.codeDigest!==codeDigest)fail('WORKER_UPGRADE_APPROVAL_REQUIRED');if(!inspect)return plan;}
   const base='/accounts/'+encodeURIComponent(d.accountId)+'/workers';
-  const sub=bootstrapSubdomain?await withPlanLock('subdomain:'+d.accountId,()=>accountSubdomain(base,d.accountId,auth,true)):
-   await accountSubdomain(base,d.accountId,auth,false);
+  const sub=await json(base+'/subdomain',{},'account-subdomain-read',{...auth,workerIntent:'account-settings'});if(!/^[a-z0-9-]+$/.test(sub?.subdomain??''))fail('WORKER_ADDRESS_UNAVAILABLE');
   let recoveredMissing=false,workerIntent=plan?'update':'create';
-  if(plan?.state==='pending'||plan&&(rebuild||inspect||recoverMissing)){
-   const readSettings=()=>json(base+'/scripts/'+plan.name+'/settings',{},'script-settings-read',{...auth,workerIntent:'inspect'},true);
-   let settings=await readSettings();
-   const unconfirmed=plan.state==='pending'&&plan.failure?.operation==='script-upload'&&
-    ['TRANSIENT_API_FAILURE','CLOUDFLARE_RESPONSE_INVALID'].includes(plan.failure.code);
-   for(let attempt=0;!settings&&unconfirmed&&attempt<2;attempt++){
-    await new Promise(resolve=>setTimeout(resolve,150*2**attempt));
-    settings=await readSettings();
-   }
-   if(!settings&&unconfirmed)throw workerError(safeWorkerDiagnostic(plan.failure));
+  if(plan?.state==='pending'||plan&&(rebuild||inspect)){
+   const settings=await json(base+'/scripts/'+plan.name+'/settings',{},'script-settings-read',{...auth,workerIntent:'inspect'},true);
    if(settings){const bindings=settings.bindings??[];
     if(!bindings.some(x=>x.name==='STORAGE'&&x.type==='r2_bucket'&&x.bucket_name===d.bucketName)||!bindings.some(x=>x.name==='ACCOUNT_ID'&&x.text===d.accountId)||!bindings.some(x=>x.name==='BUCKET_NAME'&&x.text===d.bucketName)||!bindings.some(x=>x.name==='CLAIMS'&&x.type==='durable_object_namespace'&&x.class_name==='RemoteClaims'&&!x.script_name)||!bindings.some(x=>x.name==='SIGNING_KEY'&&x.type==='secret_text'))fail('PROVISION_RECONCILE_REQUIRED');
     const sourceBinding=bindings.find(x=>x.name==='SOURCE_STORAGE'),sourceName=bindings.find(x=>x.name==='SOURCE_BUCKET_NAME');
@@ -131,17 +60,9 @@ export function createProvisioner({request,readModule,load,store,authority=async
     const desiredBinding=deployedScope===(plan.prefixScope??'');
     const previousBinding=plan.previousBinding&&deployedScope===plan.previousBinding.prefixScope&&deployedDigest===plan.previousBinding.codeDigest;
     if(!desiredBinding&&!previousBinding)fail('PROVISION_RECONCILE_REQUIRED');
-    if(!plan.codeDigest||deployedDigest!==plan.codeDigest&&!previousBinding)fail('WORKER_BUILD_MISMATCH');
-    if(plan.state==='ready'&&!rebuild){
-     if(recoverMissing)fail('WORKER_ENDPOINT_MISSING');
-     return plan;
-    }
-    if(plan.state==='pending'&&!renewing&&!expanding&&desiredBinding&&deployedDigest===plan.codeDigest){
-     await json(base+'/scripts/'+plan.name+'/subdomain',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({enabled:true})},'script-subdomain-enable',{...auth,workerIntent:'update'});
-     const {failure,previousBinding,signingRenewalPending,...resumed}=plan;
-     plan={...resumed,state:'ready',url:'https://'+plan.name+'.'+sub.subdomain+'.workers.dev'};
-     await savePlan(plan);return plan;
-    }
+    if(plan.state==='ready'&&!rebuild){if(!bindings.some(x=>x.name==='CODE_DIGEST'&&x.text===codeDigest))fail('WORKER_BUILD_MISMATCH');return plan;}
+    if(plan.state==='pending'&&!renewing&&!expanding&&desiredBinding&&plan.codeDigest===codeDigest&&deployedDigest===codeDigest){await json(base+'/scripts/'+plan.name+'/subdomain',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({enabled:true})},'script-subdomain-enable',{...auth,workerIntent:'update'});if(!/^[a-z0-9-]+$/.test(sub?.subdomain??''))fail('WORKER_ADDRESS_UNAVAILABLE');delete plan.failure;delete plan.previousBinding;plan={...plan,state:'ready',url:'https://'+plan.name+'.'+sub.subdomain+'.workers.dev'};await store(key,plan);return plan;}
+    if(plan.state==='pending'&&!rebuild&&!previousBinding)fail('WORKER_UPGRADE_APPROVAL_REQUIRED');
    }else{if(updateOnly)fail('WORKER_SETUP_REQUIRED');recoveredMissing=true;workerIntent='create';}
   }
   if(plan&&!['ready','pending'].includes(plan.state))fail('PROVISION_RECONCILE_REQUIRED');
@@ -151,10 +72,9 @@ export function createProvisioner({request,readModule,load,store,authority=async
   if(workerName!==undefined&&!/^click2cloud-r2-[a-f0-9]{20}$/.test(workerName))fail('WORKER_ADDRESS_INVALID');
   if(!plan&&workerName&&await json(base+'/scripts/'+workerName+'/settings',{},'script-settings-read',{...auth,workerIntent:'inspect'},true))fail('PROVISION_RECONCILE_REQUIRED');
   const name=plan?.name??workerName??'click2cloud-r2-'+crypto.randomUUID().replace(/-/g,'').slice(0,20),secret=renewing&&!plan.signingRenewalPending||!plan?.secret?Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join(''):plan.secret;
-  const previousBinding=plan?.previousBinding??(updating&&plan.state==='ready'?{prefixScope:plan.prefixScope??'',codeDigest:plan.codeDigest}:null);
-  const sources=await Promise.all(WORKER_MODULES.map(async path=>[path,await readModule(path)])),codeDigest=await digest(sources);
+  const previousBinding=plan?.previousBinding??(expanding?{prefixScope:plan.prefixScope,codeDigest:plan.codeDigest}:null);
   plan={name,secret,codeDigest,state:'pending',accountId:d.accountId,bucketName:d.bucketName,prefixScope,protocol:PROTOCOL,
-   ...(sourceBucket?{sourceBucket}:{}),...(previousBinding?{previousBinding}:{}),...(renewing?{signingRenewalPending:true}:{})};await savePlan(plan);
+   ...(sourceBucket?{sourceBucket}:{}),...(previousBinding?{previousBinding}:{}),...(renewing?{signingRenewalPending:true}:{})};await store(key,plan);
   const form=new FormData();
   form.append('metadata',new Blob([JSON.stringify({main_module:'src/cloudflare/worker.mjs',compatibility_date:'2026-01-01',compatibility_flags:['nodejs_compat'],observability:{enabled:false},
    bindings:[{name:'STORAGE',type:'r2_bucket',bucket_name:d.bucketName},
@@ -165,19 +85,7 @@ export function createProvisioner({request,readModule,load,store,authority=async
   await json(base+'/scripts/'+name,{method:'PUT',body:form},'script-upload',auth);
   await json(base+'/scripts/'+name+'/subdomain',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({enabled:true})},'script-subdomain-enable',{...auth,workerIntent:'update'});
  if(!/^[a-z0-9-]+$/.test(sub?.subdomain??''))fail('WORKER_ADDRESS_UNAVAILABLE');
-  delete plan.failure;delete plan.signingRenewalPending;delete plan.previousBinding;plan={...plan,state:'ready',url:'https://'+name+'.'+sub.subdomain+'.workers.dev'};await savePlan(plan);return plan;
-  }catch(error){const diagnostic=safeWorkerDiagnostic(error.diagnostic);if(diagnostic){if(plan)await savePlan({...plan,failure:diagnostic});throw workerError(diagnostic);}throw error;}
-  });
- },async markVerified(target,sessionId){
-  const d=remoteDestination(target),key=await planKey(d);
-  return withPlanLock(key,async()=>{
-   const plan=await load(key);
-   if(plan?.state!=='ready')fail('WORKER_SETUP_REQUIRED');
-   if(plan.accountId!==d.accountId||plan.bucketName!==d.bucketName||plan.protocol!==PROTOCOL)fail('TRANSPORT_PLAN_INVALID');
-   if(plan.prefixScope&&d.prefix!==plan.prefixScope&&!d.prefix.startsWith(plan.prefixScope+'/'))fail('WORKER_DESTINATION_SCOPE_REQUIRED');
-   const auth=await authority();
-   if(auth?.sessionId&&auth.sessionId!==sessionId)fail('AUTHORIZATION_REVOKED');
-   await store(key,{...plan,verifiedAt:Date.now(),verifiedTargets:{...plan.verifiedTargets,[d.prefix]:{at:Date.now(),sessionId,codeDigest:plan.codeDigest}}});
-  });
- },async lookup(target,sourceBucket){return load(await planKey(remoteDestination(target),sourceBucket));}});
+  delete plan.failure;delete plan.signingRenewalPending;delete plan.previousBinding;plan={...plan,state:'ready',url:'https://'+name+'.'+sub.subdomain+'.workers.dev'};await store(key,plan);return plan;
+  }catch(error){const diagnostic=safeWorkerDiagnostic(error.diagnostic);if(diagnostic){if(plan)await store(key,{...plan,failure:diagnostic});throw workerError(diagnostic);}throw error;}
+ },async markVerified(target,sessionId){const d=remoteDestination(target),key=await digest([d.accountId,d.bucketName]),plan=await load(key);if(plan?.state!=='ready')fail('WORKER_SETUP_REQUIRED');if(plan.accountId!==d.accountId||plan.bucketName!==d.bucketName||plan.protocol!==PROTOCOL)fail('TRANSPORT_PLAN_INVALID');if(plan.prefixScope&&d.prefix!==plan.prefixScope&&!d.prefix.startsWith(plan.prefixScope+'/'))fail('WORKER_DESTINATION_SCOPE_REQUIRED');await store(key,{...plan,verifiedAt:Date.now(),verifiedTargets:{...plan.verifiedTargets,[d.prefix]:{at:Date.now(),sessionId,codeDigest:plan.codeDigest}}});},async lookup(target,sourceBucket){return load(await planKey(remoteDestination(target),sourceBucket));}});
 }

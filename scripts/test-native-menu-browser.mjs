@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createServer} from 'node:http';
-import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {setTimeout as sleep} from 'node:timers/promises';
@@ -29,9 +29,7 @@ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 const pageUrl=`http://127.0.0.1:${server.address().port}/`;
 await mkdir(out,{recursive:true});
 await mkdir(join(profile,'Default'),{recursive:true});
-await writeFile(join(profile,'Default','Preferences'),JSON.stringify({
- extensions:{pinned_extensions:[id],ui:{developer_mode:true}}
-}));
+await writeFile(join(profile,'Default','Preferences'),JSON.stringify({extensions:{pinned_extensions:[id]}}));
 let context;
 const input=(...args)=>execFileSync(process.env.C2C_SCREENSHOT_PYTHON??'python3',['tests/fixtures/screenshot-x11.py',...args]);
 async function waitFor(predicate,label){
@@ -67,36 +65,25 @@ async function nativeMenu(page, scenario, contextName, {click=false}={}){
  const offset=await page.evaluate(()=>({top:screenY+outerHeight-innerHeight,left:screenX}));
  const x=Math.round(offset.left+box.x+box.width/2),y=Math.round(offset.top+box.y+box.height/2);
  input('click',String(x),String(y),'3');
+ await sleep(220);
  const base=join(out,`${scenario}-${contextName}`);
+ const top=readScreen(base+'.png');
  // The extension tab and the side-panel title can both read REDOWN.
  // Find the label next to the context gesture, below Chrome's tab strip.
- const nearby=row=>Number(row[7])>=offset.top&&Math.abs(Number(row[6])-x)<280;
- const {group,flat}=await waitFor(()=>{
-  const top=readScreen(base+'.png').filter(nearby);
-  const group=top.find(row=>/^REDOWN$/i.test(row[11]));
-  const flat=contextName==='page'?top.filter(row=>/^Cloudflare$/i.test(row[11])):[];
-  if(group||flat.length)return {group,flat};
- },'Chrome to paint the '+contextName+' native menu');
+ const group=top.find(row=>/^REDOWN$/i.test(row[11])&&Number(row[7])>=offset.top&&Math.abs(Number(row[6])-x)<280);
+ assert(group,'Chrome native REDOWN group missing: '+top.map(row=>row[11]).join(' '));
  const point=row=>[String(Number(row[6])+Math.floor(Number(row[8])/2)),String(Number(row[7])+Math.floor(Number(row[9])/2))];
- if(!group){
-  // Chromium can render a single eligible extension action directly.
-  assert.equal(flat.length,1,'Chrome native page menu must have one Cloudflare action');
-  if(click)input('click',...point(flat[0]));else input('key','Escape');
-  report.scenarios.push({scenario,context:contextName,status:'PASS',proof:'OS-rendered flat native action',selected:click?'Cloudflare':null});
-  return;
- }
  // Select the actual parent row. Hover alone can leave a Chrome Views
  // submenu shut when the context menu opens under a stationary pointer.
  input('click',...point(group));
- const menuCloudflare=row=>/^Cloudflare$/i.test(row[11])&&Math.abs(Number(row[6])-Number(group[6]))<600;
  let children,cloud;
  for(let attempt=0;attempt<8&&!cloud;attempt++){
   await sleep(175);
   children=readScreen(base+'-providers.png');
-  cloud=children.find(menuCloudflare);
+  cloud=children.find(row=>/^Cloudflare$/i.test(row[11]));
  }
  assert(cloud,'Chrome native Cloudflare action missing: '+children.map(row=>row[11]).join(' '));
- assert.equal(children.filter(menuCloudflare).length,1);
+ assert.equal(children.filter(row=>/^Cloudflare$/i.test(row[11])).length,1);
  if(click)input('click',...point(cloud));else{input('key','Escape');input('key','Escape');}
  report.scenarios.push({scenario,context:contextName,status:'PASS',proof:'OS-rendered native menu',selected:click?'Cloudflare':null});
 }
@@ -106,10 +93,9 @@ try{
  context=await openChrome();
  let worker=await readyWorker(),page=await normalPage();
  report.version=await worker.evaluate(()=>chrome.runtime.getManifest().version);
- assert.equal(report.version,JSON.parse(await readFile('extension/manifest.json','utf8')).version);
+ assert.equal(report.version,'0.3.23');
  report.rows=await worker.evaluate(()=>click2cloud.registrar.inspect().desired.rows.map(({id,label,role,actionId})=>({id,label,role,actionId})));
- // Verify the page contexts before the native click opens the sign-in panel.
- for(const name of ['image','link','page'])await nativeMenu(page,'first-install',name,{click:name==='page'});
+ for(const name of ['page','image','link'])await nativeMenu(page,'first-install',name,{click:name==='page'});
  const outcome=await waitFor(()=>worker.evaluate(async()=>(await chrome.storage.local.get('lastSave')).lastSave),'actual native click outcome');
  assert.equal(outcome.state,'blocked');
  await sleep(350);
@@ -119,7 +105,7 @@ try{
  // Lose one actual Chrome row and stop the real service worker. A trusted
  // query wakes it without touching any native command. Warm clicks cannot
  // hide a bootstrap failure by doing the work themselves.
- let app=await context.newPage();await app.goto(appUrl);
+ const app=await context.newPage();await app.goto(appUrl);
  const cdp=await context.newCDPSession(app);
  const lifecycle=[];
  cdp.on('ServiceWorker.workerVersionUpdated',({versions})=>{
@@ -154,24 +140,18 @@ try{
  const ack=await readyFromShelf('worker wake');
  report.scenarios.push({scenario:'worker wake ACK',status:'PASS',proof:'Chrome service-worker stop and current registrar ACK',generation:ack.acknowledgedGeneration});
  await nativeMenu(page,'worker-wake-after-lost-row','page');
- try{
-  await app.evaluate(()=>chrome.runtime.reload()).catch(error=>{
-   if(!/closed|destroyed/i.test(error.message))throw error;
-  });
-  app=await context.newPage();
-  await waitFor(()=>app.goto(appUrl).catch(()=>null),'unpacked extension reload');
-  await readyFromShelf('extension reload');
-  await nativeMenu(page,'extension-reload','page');
+ await app.evaluate(()=>chrome.runtime.reload()).catch(error=>{
+  if(!/closed|destroyed/i.test(error.message))throw error;
+ });
+ await waitFor(()=>app.goto(appUrl).catch(()=>null),'unpacked extension reload');
+ await readyFromShelf('extension reload');
+ await nativeMenu(page,'extension-reload','page');
 
- }catch(error){
-  report.scenarios.push({scenario:'extension reload',status:'FAIL',error:error.message});
- }
  await context.close();
  context=await openChrome();page=await normalPage();
  await readyWorker();
  await nativeMenu(page,'browser-restart','page');
- report.result=report.scenarios.some(item=>item.status==='FAIL')?'FAIL':'PASS';
- if(report.result==='FAIL')process.exitCode=1;
+ report.result='PASS';
 }catch(error){
  report.result='FAIL';report.error=error.message;process.exitCode=1;
 }finally{

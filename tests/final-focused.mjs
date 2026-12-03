@@ -1,8 +1,6 @@
 // Explicit allowlist: never imports the retired scenario atlas.
 for(const p of ['menu-compiler','canonical-menu','engine','chrome-registrar','persistence','universal-file-api','glaciaring','boundary-instrumentation','final-v3p1','oauth-v3p1','external-recovery-v3p1','main-merge-compatibility','cloudflare-integration','cloudflare-onboarding','cloudflare-deployment'])await import('./'+p+'.test.mjs');
 await import('./native-menu-lifecycle.test.mjs');
-await import('./virgin-setup.test.mjs');
-await import('./saved-media.test.mjs');
 
 await import('./p0-repair.test.mjs');
 
@@ -27,9 +25,6 @@ await import('./save-receipt-repair.test.mjs');
 
 await import('./redown-restoration.test.mjs');
 await import('./restoration-files.test.mjs');
-await import('./explorer-upload.test.mjs');
-await import('./python-lab-startup.test.mjs');
-await import('./rename-regression.test.mjs');
 
 await import('./latest-quick-rules.test.mjs');
 
@@ -88,12 +83,3 @@ import './get-url.test.mjs';
 import './shelf-history-toggle.test.mjs';
 import './daily-badge.test.mjs';
 import './aesthetic.test.mjs';
-import './shelf-notifications.test.mjs';
-
-import './basic-auth.test.mjs';
-import './basic-providers.test.mjs';
-import './basic-host.test.mjs';
-import './basic-core.test.mjs';
-import './basic-diagnostics-export.test.mjs';
-
-import './basic-intent.test.mjs';

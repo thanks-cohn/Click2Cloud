@@ -9,21 +9,6 @@ export function retainedScreenshotOutput(record,{operationId,outputId}){
   throw screenshotError('RESULT_NOT_FOUND');
  const saved=job.plan.outputs[index],observed=job.outputs?.[index];
  const scope=screenshotTarget(saved.target),key=saved.key;
- if(scope.provider!=='cloudflare'){
-  const confirmed=independentlyConfirmedScreenshot(observed,outputId)&&
-   observed.destination?.provider===scope.provider&&observed.destination?.accountId===scope.accountId&&
-   (!scope.rootId||observed.destination.rootId===scope.rootId)&&
-   typeof observed.objectId==='string'&&!!observed.objectId;
-  const target=confirmed?screenshotTarget({...scope,rootId:observed.destination.rootId}):scope;
-  const associated=job.plan.outputs.flatMap((other,position)=>job.outputs?.[position]?.coalescedInto===outputId
-   ? [{target:other.target,ruleIds:other.ruleIds,fallbackReason:job.outputs[position].effectiveDestination?.fallbackReason}]:[]);
-  const requestedTargets=[...(saved.requestedTargets??[{target:scope,ruleIds:saved.ruleIds}]),...associated];
-  return {target,key:confirmed?observed.filename:key,confirmed,bytes:observed?.bytes??job.captured?.bytes,
-   objectId:confirmed?observed.objectId:null,checksum:observed?.checksum??job.captured?.sha256,
-   ...(scope.location?{requestedTargets,actualDestination:confirmed?observed.destination:null,
-    effectiveDestination:observed?.effectiveDestination??saved.effectiveDestination,
-    ...(observed?.coalescedInto?{coalescedInto:observed.coalescedInto}:{})}:{})};
- }
  if(typeof key!=='string'||!key.startsWith(scope.prefix)||key.length<=scope.prefix.length||key.endsWith('/')||
   new TextEncoder().encode(key).length>1024||/[\x00-\x1f]/.test(key))throw screenshotError('SOURCE_SCOPE_MISMATCH');
  const target=screenshotTarget({...scope,prefix:key.slice(0,key.lastIndexOf('/')+1)});

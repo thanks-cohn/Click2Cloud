@@ -304,7 +304,7 @@ await invoke('loginStatus', {});
 
 Starts the existing interactive Cloudflare OAuth flow. Pass verifyOnly to verify existing authority without the explicit login initialization path.
 
-Returns the authorized connection and any durable setup admission, separately from verified readiness. Background execution prepares authorized Cloudflare resources. Inspect the returned setup operation or the destination readiness through the existing inspection methods. The action requires host interaction.
+Returns connection status and, after a normal connected login, a separate initialization outcome when attempted. The action requires host interaction and may prepare authorized Cloudflare resources.
 
 **Access and status** · `auth` · registry effectful `true` · implemented.
 
@@ -348,15 +348,15 @@ await invoke('disconnect', {});
 
 ### initializeCloudflare
 
-<!-- method-contract {"name":"initializeCloudflare","scope":"provision","effectful":true,"status":"implemented","input":"b7d813389576da98b4cc77b2bfd83219f61ed78196159ddacf79710eea2b9a13","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+<!-- method-contract {"name":"initializeCloudflare","scope":"provision","effectful":true,"status":"implemented","input":"b24aa9121c26fb408de859ebf78a8b012ff8a699fe16fe032c33c69c6ee42f01","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
 
-Attempts authorized Cloudflare save initialization. With an account ID, it resumes only that account’s retained pending default and joins the existing background preparation. The setup owner validates saved configuration, approval and the current session before preparing a default.
+Attempts authorized Cloudflare save initialization, optionally resuming the existing attempt. The setup owner reads saved configuration and retained approval before preparing any default.
 
-Returns the setup outcome and stage. The explicit preparation path also reports native application evidence. Provisioning or a verification write can incur provider usage.
+Returns readiness, setup stage and native application evidence. Provisioning or a verification write can incur provider usage.
 
 **Access and status** · `provision` · registry effectful `true` · implemented.
 
-**Input** · `resume?` (boolean), `accountId?` (string). A trailing `?` marks an optional field.
+**Input** · `resume?` (boolean). A trailing `?` marks an optional field.
 
 ```js
 await invoke('initializeCloudflare', {"resume":true});
@@ -654,15 +654,15 @@ await invoke('readFileChunk', {"source":{"provider":"cloudflare","connectionId":
 
 ### readFile
 
-<!-- method-contract {"name":"readFile","scope":"inspect","effectful":false,"status":"implemented","input":"260f6397858a6a00bd91c1ee8b03110996465198a5becd1120216e17c18fd95a","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+<!-- method-contract {"name":"readFile","scope":"inspect","effectful":false,"status":"implemented","input":"27b19a859caea4ff7ffdc320e4b0b39bb73e58fcdfd58e17beeae1840ce78376","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
 
 Reads a small file into a byte array for in-process consumers. Large or streaming callers should use readFileChunk instead.
 
-Returns exact-key bytes in the file result. Ordinary reads are limited to 8 MiB. With `textPreview`, the stream stops at 512 KiB and the result includes `truncated`. Optional `etag` and `size` bind the read to the listed object. The Shelf displays the result as inert text.
+Returns exact-key bytes in the file result. The resident payload is limited to 8 MiB.
 
 **Access and status** · `inspect` · registry effectful `false` · implemented.
 
-**Input** · `source` (object), `entry` (object), `textPreview?` (object). A trailing `?` marks an optional field.
+**Input** · `source` (object), `entry` (object). A trailing `?` marks an optional field.
 
 ```js
 await invoke('readFile', {"source":{"provider":"cloudflare","connectionId":"cloudflare:fixture","accountId":"fixture","bucketName":"test-bucket","prefix":"images/"},"entry":{"key":"images/example.png","folder":false}});
@@ -673,8 +673,6 @@ await invoke('readFile', {"source":{"provider":"cloudflare","connectionId":"clou
 <!-- method-contract {"name":"fileAction","scope":"execute","effectful":true,"status":"implemented","input":"2d78e6ef5aa44871e21d0b8e74215377eeb9825d8fde1829e4ac679581960276","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
 
 Executes the selected mkdir, copy, move, rename, delete or createBucket action against exact authorized locations. Provide the action-specific entry, name or destination and choose a conflict policy where applicable.
-
-Single-file Rename stays in the selected object's parent folder. The existing signed Worker capability must match that folder and support Rename. An occupied name leaves both objects intact. Successful completion includes a receipt for the exact new key after the Worker verifies the copy and source removal.
 
 Returns the File API outcome and an available provider receipt. Host confirmation, authorized preparation and verified source/destination matter because writes can change or remove objects. Inspect uncertain results before retrying.
 
@@ -1068,9 +1066,9 @@ await invoke('openRemoteResult', {"operationId":"fixture-operation"});
 
 <!-- method-contract {"name":"getHistoryPreferences","scope":"inspect","effectful":false,"status":"implemented","input":"ff1b2d8857c8e4a2cd87b566a798c5d1cd937fe8a13363e59a51231b4b328939","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
 
-Reads the existing History range, image preview option, timezone and screenshot Host URL expansion preference. Use it before painting History settings or resolving a day boundary.
+Reads the existing History range, preview option and timezone. Use it before painting History settings or resolving a day boundary.
 
-Returns the persisted options with `expandScreenshotHostURL` defaulting to `false` for fresh and older profiles.
+Returns the persisted validated options or the existing defaults. No History entry is created.
 
 **Access and status** · `inspect` · registry effectful `false` · implemented.
 
@@ -1082,18 +1080,18 @@ await invoke('getHistoryPreferences', {});
 
 ### setHistoryPreferences
 
-<!-- method-contract {"name":"setHistoryPreferences","scope":"configure","effectful":true,"status":"implemented","input":"94e56a2e3426dca734c9bc938565684389ebf2baa38a7bea2233c4f1d15d9457","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+<!-- method-contract {"name":"setHistoryPreferences","scope":"configure","effectful":true,"status":"implemented","input":"67b01247a2fa4e50d8d8b66732a8e274787dd9fbfbd627ca6849b6b5e777663c","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
 
-Persists the History display options and IANA timezone as one validated update. An omitted screenshot Host URL preference retains the stored value. The daily toolbar badge recomputes after a successful change.
+Persists the History range, preview behavior and IANA timezone as one validated update. The daily toolbar badge recomputes after a successful change.
 
-Returns the saved options. Prior operation records and export options retain their existing values.
+Returns the saved options. This changes preferences without rewriting prior operation records.
 
 **Access and status** · `configure` · registry effectful `true` · implemented.
 
-**Input** · `range` ("all" or "daily" or "weekly"), `previews` ("all" or "first" or "closed"), `timezone` (string), `expandScreenshotHostURL?` (boolean). A trailing `?` marks an optional field.
+**Input** · `range` ("all" or "daily" or "weekly"), `previews` ("all" or "first" or "closed"), `timezone` (string). A trailing `?` marks an optional field.
 
 ```js
-await invoke('setHistoryPreferences', {"range":"daily","previews":"first","timezone":"America/Chicago","expandScreenshotHostURL":false});
+await invoke('setHistoryPreferences', {"range":"daily","previews":"first","timezone":"America/Chicago"});
 ```
 
 ## Backup, recovery and outlines
@@ -1278,15 +1276,15 @@ await invoke('disableWholeCloudJob', {"identity":{"provider":"cloudflare","conne
 
 ### getGalleryLoadingVisual
 
-<!-- method-contract {"name":"getGalleryLoadingVisual","scope":"inspect","effectful":false,"status":"implemented","input":"4bc2e3818f1302f7ea8e1a43fb366968cda321ab9770aa706f719dc781657af9","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+<!-- method-contract {"name":"getGalleryLoadingVisual","scope":"inspect","effectful":false,"status":"implemented","input":"a6bb6cae691dcceadb483ebc6eeb69b4dfe7a9933a5f41d6f167064892fa7b90","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
 
-Reads the local loading visual choice and revision for Gallery or History. Omit context for Gallery. Request includeMedia when decoding the local media for display.
+Reads the shared local loading visual choice and its revision. Request includeMedia only when decoding the authorized local media for display.
 
 Returns mode, media summary and optional base64. Media content is local and size-limited.
 
 **Access and status** · `inspect` · registry effectful `false` · implemented.
 
-**Input** · `includeMedia?` (boolean), `context?` ("gallery" or "history"). A trailing `?` marks an optional field.
+**Input** · `includeMedia?` (boolean). A trailing `?` marks an optional field.
 
 ```js
 await invoke('getGalleryLoadingVisual', {"includeMedia":false});
@@ -1294,15 +1292,15 @@ await invoke('getGalleryLoadingVisual', {"includeMedia":false});
 
 ### setGalleryLoadingVisual
 
-<!-- method-contract {"name":"setGalleryLoadingVisual","scope":"configure","effectful":true,"status":"implemented","input":"be0ff92844189a922847483818e69ee9b8f5169386a4c265097c3aa8285a7047","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+<!-- method-contract {"name":"setGalleryLoadingVisual","scope":"configure","effectful":true,"status":"implemented","input":"087347abb86e72ea95a8b932f572193cea1d7c94a0c928813de006b7aa1da5c6","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
 
-Stores a context’s loading visual with its own revision. Choose plain, mathematical geometry, harmonic signal or custom media. Omit context for the existing Gallery preference.
+Stores the gallery loading visual with revision protection. Choose plain, math or media, and provide or remove media through the corresponding fields.
 
 Returns the new preference and revision. Supported media is validated and capped at 8 MiB.
 
 **Access and status** · `configure` · registry effectful `true` · implemented.
 
-**Input** · `expectedRevision` (integer), `mode` ("math" or "harmonic" or "media" or "plain"), `context?` ("gallery" or "history"), `removeMedia?` (boolean), `media?` (object). A trailing `?` marks an optional field.
+**Input** · `expectedRevision` (integer), `mode` ("math" or "media" or "plain"), `removeMedia?` (boolean), `media?` (object). A trailing `?` marks an optional field.
 
 ```js
 await invoke('setGalleryLoadingVisual', {"expectedRevision":4,"mode":"plain"});
@@ -1415,17 +1413,3 @@ The Keyboard Shortcuts card is last in ordinary Settings. The resolver ignores t
 | `file.refreshExplorer` | api | Unassigned | Read the current folder from the provider |
 
 The three UI commands use Shelf presentation state. The refresh command uses the active authorized directory and the existing File API method. There is no downloadable receipt API for bulk archives and no terminal result is stored in History as a bulk-download record.
-
-### Saved private R2 media in the 0.3.32.6 Shelf
-
-History playback compares the unified verified card with the durable
-`inspectRemoteHistory` receipt and resolves the exact location through
-`openRemoteResult`. Explorer uses `fileMetadata` to compare the selected
-listing identity with the exact provider object. A renamed History record uses
-its updated exact key and version metadata. MP4, WebM, MP3, compatible M4V, PCM WAV and AAC M4A use the same path.
-Both views use `readFileChunk`
-with its existing strong ETag and bounded range checks. The existing streaming
-downloads remain available for identifiable files beyond the 64 MiB inline
-limit. Player cleanup follows Shelf dialog replacement, navigation and
-connection changes. Existing image, text and Basic provider preview interfaces
-keep their scope and permissions.

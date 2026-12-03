@@ -1,9 +1,8 @@
-import {standard,minimal,palettes,themePackages,busyCursorPackages} from './packages.mjs';
+import {standard,minimal,palettes,themePackages} from './packages.mjs';
 
 export const AESTHETIC_API_VERSION='1.1';
 export const AESTHETIC_PREFERENCE_KEY='aestheticPreferenceV1';
 export const PALETTE_PREFERENCE_KEY='aestheticPalettePreferenceV1';
-export const BUSY_CURSOR_PREFERENCE_KEY='aestheticBusyCursorV1';
 const colorNames=['background','surface','raised','text','muted','border','accent','selection','focus'];
 const fontRoles=['heading','body','control'];
 const plain=value=>!!value&&Object.getPrototypeOf(value)===Object.prototype;
@@ -31,25 +30,13 @@ function hasStylesheet(root,id){
  return !view||view.getComputedStyle(root).getPropertyValue('--a-package').trim()===id;
 }
 
-export function createAestheticHost({root,storage,packages=themePackages,busyPackages=busyCursorPackages}={}){
+export function createAestheticHost({root,storage,packages=themePackages}={}){
  const themes=new Map([minimal,standard,...packages].map(theme=>[theme.id,theme]));
  const styles=themes.get('nostalgia')?.styles??[];
  const defaultStyle=styles[0]?.id;
  let nostalgiaStyle=defaultStyle;
  const applied=new Set();
  let active=minimal.id,palette=palettes[0].id,lastError=null,sequence=0,writes=Promise.resolve();
- const systemCursor=busyCursorPackages[0];
- const cursors=new Map([systemCursor,...busyPackages.filter(item=>item?.id&&item.name&&item.enabled!==false&&item.id!==systemCursor.id)].map(item=>[item.id,item]));
- let busyCursor=systemCursor.id,cursorRevision=0;
- function setCursor(id){
-  busyCursor=cursors.has(id)?id:systemCursor.id;
-  if(root)root.dataset.busyCursor=busyCursor;
- }
- async function applyBusyCursor(id){
-  cursorRevision++;setCursor(id);
-  try{await persistPreference(BUSY_CURSOR_PREFERENCE_KEY,{schemaVersion:1,id:busyCursor});return {id:busyCursor,error:null};}
-  catch{return {id:busyCursor,error:'PREFERENCE_WRITE_FAILED'};}
- }
  function paint(){
   if(!root)return;
   for(const name of applied)root.style.removeProperty(name);
@@ -57,7 +44,7 @@ export function createAestheticHost({root,storage,packages=themePackages,busyPac
   root.dataset.aesthetic=active;
   if(active==='nostalgia')root.dataset.nostalgiaStyle=nostalgiaStyle;
   else delete root.dataset.nostalgiaStyle;
-  if(active!==minimal.id&&active!=='frames')return;
+  if(active!==minimal.id)return;
   const {colors,fonts}=schemes.get(palette);
   const set=(key,value)=>{root.style.setProperty(key,String(value));applied.add(key);};
   for(const [name,[light,dark]] of Object.entries(colors)){
@@ -109,18 +96,15 @@ export function createAestheticHost({root,storage,packages=themePackages,busyPac
  }
  const isPreference=value=>plain(value)&&value.schemaVersion===1&&typeof value.id==='string';
  async function restore(){
-  const ticket=sequence,cursorTicket=cursorRevision;
+  const ticket=sequence;
   try{
-   const values=await storage?.get([AESTHETIC_PREFERENCE_KEY,PALETTE_PREFERENCE_KEY,BUSY_CURSOR_PREFERENCE_KEY]);
-   const cursor=values?.[BUSY_CURSOR_PREFERENCE_KEY];
-   if(cursorTicket===cursorRevision&&isPreference(cursor))setCursor(cursor.id);
+   const values=await storage?.get([AESTHETIC_PREFERENCE_KEY,PALETTE_PREFERENCE_KEY]);
    if(ticket!==sequence)return getActive();
    const saved=values?.[AESTHETIC_PREFERENCE_KEY],scheme=values?.[PALETTE_PREFERENCE_KEY];
    if(isPreference(scheme)&&schemes.has(scheme.id))palette=scheme.id;
    // Keep the durable IDs for Minimal and Remote V1 and read old Bit o' Polish
    // preferences as Minimal. The independently saved palette stays intact.
-   if(saved===undefined)return apply({id:themes.has('onyx')?'onyx':minimal.id,persist:false});
-   if(isPreference(saved)&&saved.id==='high-polish')return apply({persist:false});
+   if(saved===undefined||isPreference(saved)&&saved.id==='high-polish')return apply({persist:false});
    if(isPreference(saved)){
     const style=saved.nostalgiaStyle===undefined?defaultStyle:saved.nostalgiaStyle;
     if(styles.some(item=>item.id===style))nostalgiaStyle=style;
@@ -132,14 +116,11 @@ export function createAestheticHost({root,storage,packages=themePackages,busyPac
   if(ticket===sequence)paint();
   return getActive();
  }
- paint();setCursor(systemCursor.id);
+ paint();
  return Object.freeze({apply,getActive,list:()=>[...themes.values()].map(({id,name})=>({id,name})),
-  feedbackAccent:()=>root?.ownerDocument?.defaultView?.getComputedStyle(root).getPropertyValue('--accent').trim(),
   listPalettes:()=>palettes.map(({id,name,colors})=>({id,name,preview:{light:colors.accent[0],dark:colors.accent[1]}})),
   getPalette:()=>palette,applyPalette,restore,
   listNostalgiaStyles:()=>styles.map(({id,name})=>({id,name})),
   getNostalgiaStyle:()=>nostalgiaStyle,
-  applyNostalgiaStyle:style=>apply({id:'nostalgia',style}),
-  listBusyCursors:()=>[...cursors.values()].map(({id,name})=>({id,name})),
-  getBusyCursor:()=>busyCursor,applyBusyCursor});
+  applyNostalgiaStyle:style=>apply({id:'nostalgia',style})});
 }

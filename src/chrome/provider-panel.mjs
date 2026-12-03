@@ -30,9 +30,9 @@ export function createShelfAttention({chrome,preference=()=>true,notify=async()=
 export const shelfHistoryCommand='shelf.history.toggle';
 export const shelfExplorerSearchCommand='shelf.explorer.search';
 const shelfStateKey=windowId=>'shelf-view:'+windowId;
-const views=new Set(['remotes','explorer','history','queue','settings','screenshot','downloads','download-jobs']);
+const views=new Set(['remotes','explorer','history','settings','screenshot','downloads']);
 
-export function createShelfHistoryToggle({chrome,feedback=()=>{},onClosed=()=>{}}){
+export function createShelfHistoryToggle({chrome,feedback=()=>{}}){
  const windows=new Map(),early=new Map(),panel=chrome.sidePanel,session=chrome.storage.session;
  let restored=false;
  const windowState=id=>{
@@ -136,7 +136,6 @@ export function createShelfHistoryToggle({chrome,feedback=()=>{},onClosed=()=>{}
  panel?.onClosed?.addListener(info=>{
   if(!isShelfPath(info.path)||!Number.isInteger(info.windowId))return;
   const id=info.windowId,state=windowState(id);
-  onClosed(id);
   // A newer open can already be in progress while Chrome delivers the close.
   if(['history','search'].includes(state.intent)&&state.opening)return;
   state.open=false;state.view='remotes';state.intent=null;
@@ -165,15 +164,5 @@ export function createShelfHistoryToggle({chrome,feedback=()=>{},onClosed=()=>{}
   }
   return null;
  }
- async function isClosed(windowId){
-  // A normal app tab is not a Shelf. Ask Chrome for live side-panel contexts
-  // instead of treating restored shortcut intent as a visibility observation.
-  if(typeof chrome.runtime.getContexts!=='function')return false;
-  try{
-   const contexts=await chrome.runtime.getContexts({contextTypes:['SIDE_PANEL']});
-   return !contexts.some(context=>windowId===undefined||context.windowId===-1||context.windowId===windowId);
-  }
-  catch{return false;}
- }
- return {command,search:tab=>command(tab,'search'),opened,request,isClosed};
+ return {command,search:tab=>command(tab,'search'),opened,request};
 }

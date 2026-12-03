@@ -5,26 +5,12 @@ export function previewType(objectKey){
   const types={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',avif:'image/avif',mp4:'video/mp4',webm:'video/webm',mp3:'audio/mpeg',ogg:'audio/ogg',wav:'audio/wav',pdf:'application/pdf',txt:'text/plain',json:'text/plain',md:'text/plain',csv:'text/plain'};
   return types[ext]||(['markdown','xml','html','htm','js','mjs','ts','tsx','jsx','css','yaml','yml','py','rs','go','java','c','cpp','h','sh','bat','ps1','log'].includes(ext)?'text/plain':ext==='svg'?'image/svg+xml':null);
 }
-const textNames=new Set(['.env','.gitignore','.gitattributes','.editorconfig','.npmrc','dockerfile','makefile','readme','license']);
-export function isTextPreview(objectKey){
-  const leaf=objectKey.split('/').at(-1).toLowerCase();
-  return textNames.has(leaf)||previewType(leaf)==='text/plain'||
-    /\.(svg|jsonl|ndjson|toml|ini|cfg|conf|properties|sql|tsv|rst|rb|php|cs|kt|lua|fish|zsh|bash|diff|patch|cmd|env)$/.test(leaf);
-}
-// Preserve a bounded provider backoff hint without forwarding response headers.
-function retryHint(response){
-  const value=response.headers.get('retry-after');
-  if(!value)return {};
-  const ms=/^\d+$/.test(value)?Number(value)*1000:Date.parse(value)-Date.now();
-  return Number.isSafeInteger(ms)?{retryAfterMs:Math.max(0,ms)}:{};
-}
-
 export function createR2Adapter({send=message=>chrome.runtime.sendMessage(message),http=globalThis.RedownCloudflareApi}={}) {
   async function message(type,input={},options={}) {
     options.signal?.throwIfAborted();
     let timer,abort,dispatched=false;const writes=['cfTransferObjects','cfRenameEntry','cfDeleteObjects','cfCreateFolder','ingest','cfCreateBucket','cfProvision','cfExtractArchive'].includes(type);
     try {
-      const transport=Promise.resolve().then(()=>{options.signal?.throwIfAborted();dispatched=true;return send({type,...input,...(options.operationId?{operationId:options.operationId}:{}),...(['cfTransferObjects','cfRenameEntry','cfDeleteObjects','cfCreateFolder','ingest','cfArchiveEntries','cfArchiveEntryUrl','cfExtractArchive'].includes(type)?{betaNoProvision:true}:{})},options);}).catch(error=>{if(writes&&dispatched)throw Object.assign(new Error('Connection lost before a final result. Refresh both locations before retrying.'),{uncertain:true,cause:error});throw error;});
+      const transport=Promise.resolve().then(()=>{options.signal?.throwIfAborted();dispatched=true;return send({type,...input,...(options.operationId?{operationId:options.operationId}:{}),...(['cfTransferObjects','cfRenameEntry','cfDeleteObjects','cfCreateFolder','ingest','cfArchiveEntries','cfArchiveEntryUrl','cfExtractArchive'].includes(type)?{betaNoProvision:true}:{})});}).catch(error=>{if(writes&&dispatched)throw Object.assign(new Error('Connection lost before a final result. Refresh both locations before retrying.'),{uncertain:true,cause:error});throw error;});
       const result=await Promise.race([transport,new Promise((_,reject)=>{
         if(!(writes&&options.operationId))timer=setTimeout(()=>reject(Object.assign(Error(writes?'No final response. Refresh both locations before retrying; the operation may have changed files.':'No final response. Refresh and try the read again.'),{uncertain:writes&&dispatched})),options.messageTimeoutMs??providerDefaults.messageTimeoutMs);
         abort=()=>reject(Object.assign(new Error(writes&&dispatched?'Cancellation requested after dispatch. The cloud operation may still complete; inspect before retrying.':'Operation cancelled.'),{name:'AbortError',uncertain:writes&&dispatched}));
@@ -37,9 +23,8 @@ export function createR2Adapter({send=message=>chrome.runtime.sendMessage(messag
   }
 
   const base=l=>`/accounts/${encodeURIComponent(l.accountId)}/r2/buckets/${encodeURIComponent(l.bucketName)}/objects`;
-  async function page(target,p='',cursor='',delimiter='/',options={},perPage=1000) {
-    if(!Number.isSafeInteger(perPage)||perPage<1||perPage>1000)throw Error('Invalid listing page size.');
-    const l=location(target),query=new URLSearchParams({per_page:String(perPage)});
+  async function page(target,p='',cursor='',delimiter='/',options={}) {
+    const l=location(target),query=new URLSearchParams({per_page:'1000'});
     if(p)query.set('prefix',p);
     if(cursor)query.set('cursor',cursor);
     if(delimiter)query.set('delimiter',delimiter);
@@ -54,7 +39,7 @@ export function createR2Adapter({send=message=>chrome.runtime.sendMessage(messag
         return [code,message].filter(Boolean).join(': ');
       }).join('; ');
       const guidance=response.status===401?'Cloudflare session expired. Reconnect Cloudflare.':response.status===403?'Cloudflare denied access. Check account authorization.':response.status===404?'This bucket may no longer exist. Refresh connection discovery.':'Retry Refresh; no files were changed.';
-      throw Object.assign(Error(`Cloudflare could not list this folder (HTTP ${response.status}). ${details} ${guidance}`),{code:'HTTP_'+response.status,...retryHint(response)});
+      throw Object.assign(Error(`Cloudflare could not list this folder (HTTP ${response.status}). ${details} ${guidance}`),{code:'HTTP_'+response.status});
     }
     // Legacy accepts both REST envelopes and the top-level objects shape.
     const result=body?.result ?? body,info=body?.result_info || {};
@@ -71,7 +56,7 @@ export function createR2Adapter({send=message=>chrome.runtime.sendMessage(messag
     do {const p=await page(source,exact,cursor,'',options);const object=p.objects.find(o=>(o.key||o.name)===exact);if(object)return {object:{...object,key:exact}};cursor=p.cursor;if(seen.has(cursor)&&cursor)throw Error('Repeated metadata page.');seen.add(cursor);}while(cursor);
     return {object:null};
   }
-  async function verifyUpload(l,staging,file,options,expectedETag) {
+  async function verifyUpload(l,staging,file,options) {
     const {onProgress}=options;
     const deadline=AbortSignal.timeout(options.verificationTimeoutMs);
     const signal=AbortSignal.any([deadline,...(options.signal?[options.signal]:[])]);
@@ -84,8 +69,7 @@ export function createR2Adapter({send=message=>chrome.runtime.sendMessage(messag
         if(signal.aborted)abort();
       })]);}finally{clearTimeout(timer);signal.removeEventListener('abort',abort);}
     }
-    const response=await http.request(base(l)+'/'+staging.split('/').map(encodeURIComponent).join('/'),{
-      signal,timeoutMs:options.requestTimeoutMs,...(expectedETag?{headers:{'If-Match':'"'+expectedETag+'"'}}:{})});
+    const response=await http.request(base(l)+'/'+staging.split('/').map(encodeURIComponent).join('/'),{signal,timeoutMs:options.requestTimeoutMs});
     if(!response.ok || !response.body){await response.body?.cancel();throw Error('Uploaded bytes could not be read back.');}
     const remote=response.body.getReader(),local=file.stream().getReader();
     let expected=new Uint8Array(),offset=0,verified=0;
@@ -182,8 +166,8 @@ export function createR2Adapter({send=message=>chrome.runtime.sendMessage(messag
     prepareBucket:({source},o)=>{const l=location(source);return message('cfProvision',{...l,profileName:l.bucketName,folders:{}},o).then(result=>({verification:result.verification,menuUpdated:result.menuUpdated,menuError:result.menuError}));},
     createBucket:({accountId,name:n},o)=>message('cfCreateBucket',{accountId,name:n},o),
     publicUrls:({source},o)=>message('cfPublicAddresses',location(source),o),
-    async listRaw({source,cursor='',immediate=false,perPage=1000},options={}) {
-      const l=location(source),p=await page(l,l.prefix,cursor,immediate?'/':'',options,perPage);
+    async listRaw({source,cursor='',immediate=false},options={}) {
+      const l=location(source),p=await page(l,l.prefix,cursor,immediate?'/':'',options);
       return {entries:p.objects.map(object=>({...object,key:String(object.key||object.name||''),folder:false})),cursor:p.cursor};
     },
     async list({source,cursor=''},options) {
@@ -214,64 +198,34 @@ export function createR2Adapter({send=message=>chrome.runtime.sendMessage(messag
     },
     async mkdir({source,name:n},o){const l=location(source);return message('cfCreateFolder',{...l,name:name(n)},o);},
     copy:(input,o)=>transfer('copy',input,o),move:(input,o)=>transfer('move',input,o),
-    rename:({source,entry:e,newName,conflict='keep'},o)=>message('cfRenameEntry',{source:location(source),entry:entry(e),newName:name(newName),conflict},o),
+    rename:({source,entry:e,newName},o)=>message('cfRenameEntry',{source:location(source),entry:entry(e),newName:name(newName)},o),
     delete:({source,entries},o)=>message('cfDeleteObjects',{source:location(source),entries:entries.map(entry)},o),
-    async upload({source,file,key:k,conflict='keep',stagingPrefix='.redown-beta-uploads/',retryStage,recordStage},options={}) {
+    async upload({source,file,key:k,conflict='keep',stagingPrefix='.redown-beta-uploads/'},options={}) {
       options=resolveOptions('upload',{},options);const {signal,onProgress}=options;
       const l=location(source);key(k);
       if(!file || !Number.isSafeInteger(file.size)||file.size<0)throw Error('Choose a local file.');
       if(!['skip','keep','replace'].includes(conflict))throw Error('Choose a conflict policy.');
       // A unique temporary key keeps the original untouched until the proven
       // Worker conditionally commits the final destination. Never replay PUT.
-      if(conflict==='skip' && (await stat({source:l,key:k},options)).object)return {state:'partial',code:'FILE_CONFLICT',conflicts:[{destinationKey:k,status:'conflict'}]};
-      const parent=k.slice(0,k.lastIndexOf('/')+1),leaf=name(k.slice(parent.length));
-      const stagingDirectory=prefix(stagingPrefix)+(options.operationId??crypto.randomUUID())+'/';
-      const staging=key(stagingDirectory+leaf);
-      let attempted=false,errorPhase='staging';
+      if(conflict==='skip' && (await stat({source:l,key:k},options)).object)return {state:'partial',conflicts:[{destinationKey:k,status:'conflict'}]};
+      const staging=prefix(stagingPrefix)+crypto.randomUUID()+'/payload';
+      let attempted=false;
       try {
         signal?.throwIfAborted();onProgress?.({phase:'uploading',bytes:0,totalBytes:file.size});attempted=true;
-        let staged=retryStage?(await stat({source:l,key:staging},options)).object:null;
-        const stageIdentity=object=>{
-          try{return {key:staging,etag:objectETag(object.etag),version:object.version??null};}
-          catch{return {key:staging,etag:null,version:null};}
-        };
-        const matchesStage=(object,proof)=>object&&proof?.key===staging&&proof.etag&&proof.version&&
-          stageIdentity(object).etag===proof.etag&&object.version===proof.version;
-        const reused=!!staged;
-        if(reused&&!matchesStage(staged,retryStage.proof))
-          throw Object.assign(Error('The existing temporary object does not match the upload checkpoint.'),{code:'R2_STAGING_OWNERSHIP_UNCONFIRMED'});
-        if(!staged){
-          const response=await http.request(base(l)+'/'+staging.split('/').map(encodeURIComponent).join('/'),{method:'PUT',headers:{'content-type':file.type||'application/octet-stream'},body:file,timeoutMs:options.uploadTimeoutMs,signal});
-          const body=await response.json().catch(()=>null);
-          if(!response.ok || body?.success!==true)throw Object.assign(Error('Upload was not confirmed.'),
-            {code:response.ok?'R2_STAGE_UNCONFIRMED':'HTTP_'+response.status,...retryHint(response)});
-          staged=(await stat({source:l,key:staging},options)).object;
-        }
-        if(Number(staged?.size)!==file.size)throw Error('Uploaded file size could not be verified.');
-        errorPhase='staging-verification';
-        await verifyUpload(l,staging,file,options,reused?retryStage.proof.etag:undefined);
-        if(recordStage){
-          const proof=stageIdentity(staged);
-          if(reused&&!matchesStage((await stat({source:l,key:staging},options)).object,proof))
-            throw Object.assign(Error('The temporary object changed during verification.'),{code:'R2_STAGING_IDENTITY_CHANGED'});
-          if(proof.etag&&proof.version)await recordStage(proof);
-        }
-        errorPhase='commit-admission';
+        const response=await http.request(base(l)+'/'+staging.split('/').map(encodeURIComponent).join('/'),{method:'PUT',headers:{'content-type':file.type||'application/octet-stream'},body:file,timeoutMs:options.uploadTimeoutMs,signal});
+        const body=await response.json().catch(()=>null);
+        if(!response.ok || body?.success!==true)throw Error('Upload was not confirmed.');
+        const uploaded=await stat({source:l,key:staging},options);
+        if(Number(uploaded.object?.size)!==file.size)throw Error('Uploaded file size could not be verified.');
+        await verifyUpload(l,staging,file,options);
         signal?.throwIfAborted();onProgress?.({phase:'committing',bytes:file.size,totalBytes:file.size});
         // destinationKey is exact, so a folder upload retains every component.
-        const result=await message('cfTransferObjects',{operation:'move',source:{...l,prefix:stagingDirectory},destination:{...l,prefix:parent},entries:[{key:staging,folder:false,destinationKey:k}],conflict},options);
+        const result=await message('cfTransferObjects',{operation:'move',source:l,destination:l,entries:[{key:staging,folder:false,destinationKey:k}],conflict},options);
         if(result.errors?.length || result.conflicts?.length || result.partialMove)return {...result,recoveryKey:staging};
-        const committed=result.receipt ?? result.results?.[0], finalKey=committed?.key??committed?.destinationKey;
-        const dot=leaf.lastIndexOf('.'),stem=dot>0?leaf.slice(0,dot):leaf,extension=dot>0?leaf.slice(dot):'';
-        const alternate=parent+stem+'-'+result.operationId+extension;
-        if(result.completed!==1||committed?.size!==file.size||typeof finalKey!=='string'||
-          finalKey.slice(0,finalKey.lastIndexOf('/')+1)!==parent||conflict!=='keep'&&finalKey!==k||
-          result.receipt&&(!committed.etag||!committed.version||!result.operationId||
-            committed.operationId!==result.operationId||finalKey!==k&&finalKey!==alternate))
-          throw Error('Final upload destination was not confirmed.');
-        return {...result,key:finalKey,verification:'byte-for-byte staging read-back and provider final copy receipt; not independent final SHA-256'};
+        if(result.completed!==1 || result.results?.[0]?.size!==file.size)throw Error('Final upload destination was not confirmed.');
+        return {...result,key:result.results[0].destinationKey,verification:'byte-for-byte staging read-back and provider final copy receipt; not independent final SHA-256'};
       }catch(error){
-        if(attempted)throw Object.assign(new Error((error.message||'Upload interrupted.')+' Temporary upload may remain at '+staging+'. Inspect it before retrying.'),{name:error.name,uncertain:true,recoveryKey:staging,code:error.code,errorPhase,retryAfterMs:error.retryAfterMs,cause:error});
+        if(attempted)throw Object.assign(new Error((error.message||'Upload interrupted.')+' Temporary upload may remain at '+staging+'. Inspect it before retrying.'),{name:error.name,uncertain:true,recoveryKey:staging,code:error.code,cause:error});
         throw error;
       }
     },
@@ -282,7 +236,7 @@ export function createR2Adapter({send=message=>chrome.runtime.sendMessage(messag
       const response=await http.request(path,{signal,timeoutMs:requestTimeoutMs??providerDefaults.requestTimeoutMs,headers:{Range:'bytes='+offset+'-'+(offset+length-1),...(wanted?{'If-Match':'"'+wanted+'"'}:{})}});
       try{
         if(response.status===412)throw readError('OBJECT_CHANGED');
-        if(!response.ok&&response.status!==416)throw Object.assign(Error('OBJECT_READ_FAILED'),{code:'HTTP_'+response.status,...retryHint(response)});
+        if(!response.ok&&response.status!==416)throw Object.assign(Error('OBJECT_READ_FAILED'),{code:'HTTP_'+response.status});
         const currentEtag=objectETag(response.headers.get('etag'));if(wanted&&currentEtag!==wanted)throw readError('OBJECT_CHANGED');
         if(response.status===416){const m=/^bytes \*\/(\d+)$/.exec(response.headers.get('content-range')??'');if(m&&Number(m[1])===offset)return {bytes:[],offset,total:offset,etag:currentEtag,done:true};throw readError('RANGE_RESPONSE_INVALID');}
         if(response.status===200){
@@ -306,51 +260,15 @@ export function createR2Adapter({send=message=>chrome.runtime.sendMessage(messag
         return {bytes:Array.from(bytes),offset,etag:currentEtag,total:Number(range[3]),done:offset+count===Number(range[3])};
       }finally{if(!response.body?.locked)await response.body?.cancel();}
     },
-    async readStream({source,key:k,maxBytes,etag,expectedSize,representationMetadata=false},{signal,onChunk,requestTimeoutMs}={}) {
+    async readStream({source,key:k},{signal,onChunk,requestTimeoutMs}={}) {
       if(typeof onChunk!=='function')throw Error('A streaming sink is required.');
-      const capped=maxBytes!==undefined;
-      if(capped&&(!Number.isSafeInteger(maxBytes)||maxBytes<1))throw readError('INVALID_RANGE');
-      const wanted=etag===undefined?null:objectETag(etag);
-      const response=await http.request(base(location(source))+'/'+key(k).split('/').map(encodeURIComponent).join('/'),{
-        signal,timeoutMs:requestTimeoutMs??providerDefaults.requestTimeoutMs,
-        ...(wanted?{headers:{'If-Match':'"'+wanted+'"'}}:{})
-      });
-      if(!response.ok||!response.body){
-        await response.body?.cancel();
-        throw Object.assign(readError(response.status===412?'OBJECT_CHANGED':'HTTP_'+response.status),retryHint(response));
-      }
-      const reader=response.body.getReader();
-      let size=0, ended=false, extra=false;
-      try{
-        const encoding=response.headers.get('content-encoding');
-        const encoded=Boolean(encoding&&encoding.toLowerCase()!=='identity');
-        let tag;
-        try{tag=objectETag(response.headers.get('etag'));}
-        catch(error){if(wanted&&!representationMetadata)throw error;}
-        // A caller with pre/post object metadata can verify decoded bytes when
-        // the Object API supplies a weak or representation-specific wire tag.
-        if(wanted&&tag!==wanted&&(!representationMetadata||tag&&!encoded))throw readError('OBJECT_CHANGED');
-        const contentLength=response.headers.get('content-length');
-        const declared=(!representationMetadata||!encoded)&&contentLength!==null&&/^\d+$/.test(contentLength)?Number(contentLength):null;
-        if(expectedSize!==undefined&&declared!==null&&declared!==expectedSize)throw readError('OBJECT_CHANGED');
-        while(!capped||size<maxBytes){
-          signal?.throwIfAborted();
-          const part=await reader.read();
-          signal?.throwIfAborted();
-          if(part.done){ended=true;break;}
-          const value=capped?part.value.subarray(0,maxBytes-size):part.value;
-          extra=part.value.length>value.length;
-          await onChunk(value);
-          size+=value.length;
-        }
-        if(ended&&expectedSize!==undefined&&size!==expectedSize)throw readError('OBJECT_CHANGED');
-        if(size===0)await onChunk(new Uint8Array());
-        if(!capped)return {size,status:response.status};
-        const total=expectedSize??declared;
-        if(total!==null&&(size>total||extra&&size>=total))throw readError('OBJECT_CHANGED');
-        const truncated=extra||(total===null?!ended:total>size);
-        return {size,status:response.status,truncated};
-      }finally{await reader.cancel().catch(()=>{});}
+      const response=await http.request(base(location(source))+'/'+key(k).split('/').map(encodeURIComponent).join('/'),{signal,timeoutMs:requestTimeoutMs??providerDefaults.requestTimeoutMs});
+      if(!response.ok||!response.body){await response.body?.cancel();throw Object.assign(Error('Object read failed (HTTP '+response.status+').'),{code:'HTTP_'+response.status});}
+      const reader=response.body.getReader();let size=0;
+      try{while(true){signal?.throwIfAborted();const part=await reader.read();if(part.done)break;await onChunk(part.value);size+=part.value.length;}}finally{await reader.cancel();}
+      // Initialize the sink for empty objects too.
+      if(size===0)await onChunk(new Uint8Array());
+      return {size,status:response.status};
     },
     async preview({source,entry:e},options={}) {
       if(e.folder)throw Error('Choose a file to preview.');

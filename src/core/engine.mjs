@@ -12,8 +12,8 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
   if(typeof current?.read!=='function'||typeof registrar?.apply!=='function'||typeof getAuthorization!=='function') throw TypeError('Trusted current state, native registrar and authorization owner required');
   if(!Number.isSafeInteger(maxSnapshots)||maxSnapshots<1||maxSnapshots>256)throw TypeError('Invalid menu retention budget');
   const sink=typeof diagnostics==='function'?diagnostics:diagnostics?.emit;
-  const menus=new Map(),compiledIntent=new WeakMap(),applying=new Map();
-  const menuIntent=state=>JSON.stringify({configs:state.configs,...Object.fromEntries(['show','defaultTarget','providerVisibility','placement','menuCustomized'].map(k=>[k,state.product?.[k]]))});
+  const menus=new Map(),compiledIntent=new WeakMap();
+  const menuIntent=state=>JSON.stringify({configs:state.configs,...Object.fromEntries(['show','defaultTarget','providerVisibility','placement','favorites','menuCustomized'].map(k=>[k,state.product?.[k]]))});
   let evictedGenerations=0;
   const trustedExplorerSources=new WeakSet();
   const expectedSave=['auth.check','resolver','capture.acquire','intent','worker.capability','transfer.upload','transfer.verify','completion.history'];
@@ -22,18 +22,13 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
     menus.set(spec.generation,spec);
     while(menus.size>maxSnapshots){menus.delete(menus.keys().next().value);evictedGenerations++;}
   }
-  async function compile({mode,inventory,defaultTarget,flatProviders=[],basicDestinations,generation,product,configs}={}) {
+  async function compile({mode,inventory,defaultTarget,flatProviders=[],generation,product,configs}={}) {
     const state=await current.read();
-    const spec=compileMenuSpec({mode,inventory,defaultTarget,flatProviders,basicDestinations,providerSetupActions,product:product??state.product,configs:configs??state.configs,
+    const spec=compileMenuSpec({mode,inventory,defaultTarget,flatProviders,providerSetupActions,product:product??state.product,configs:configs??state.configs,
       generation:generation??state.generation.desired+1,sink,operationId:operationIdentity()});
     compiledIntent.set(spec,menuIntent({configs:configs??state.configs,product:product??state.product}));return spec;
   }
-  function apply(spec) {
-    const task=applyNative(spec).finally(()=>{if(applying.get(spec)===task)applying.delete(spec);});
-    applying.set(spec,task);
-    return task;
-  }
-  async function applyNative(spec) {
+  async function apply(spec) {
     if(spec.coverage?.rowsComplete===false)return {state:'blocked',code:'MENU_BUDGET_EXCEEDED'};
     const state=await current.read();
     if(compiledIntent.has(spec)&&compiledIntent.get(spec)!==menuIntent(state))return {state:'blocked',code:'STALE_CONFIGURATION'};
@@ -42,24 +37,11 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
     retain(spec);
     const result=await registrar.apply(spec);
     if(result.state==='completed'&&result.appliedGeneration===spec.generation&&state.generation.applied!==spec.generation) {
-      try{await current.acknowledgeGeneration(spec.generation);}
-      catch(error){
-        // A late acknowledgement races the authoritative generation. Verify
-        // the durable record and retry only if this exact generation still owns it.
-        try{
-          const latest=await current.read();
-          if(latest.generation.desired!==spec.generation)return {...result,state:'blocked',code:'STALE_GENERATION'};
-          if(latest.generation.applied!==spec.generation)await current.acknowledgeGeneration(spec.generation);
-        }catch(retryError){
-          const cause=retryError?.code??error?.code;
-          return {...result,state:'partial',code:'PERSISTENCE_FAILED',persistenceBoundary:'current-generation',
-           ...(/^[A-Z][A-Z0-9_]+$/.test(cause??'')?{persistenceCode:cause}:{})};
-        }
-      }
+      try{await current.acknowledgeGeneration(spec.generation);}catch{return {...result,state:'partial',code:'PERSISTENCE_FAILED'};}
     }
     return result;
   }
-  async function save({itemId,generation,context='image',source,signal,attentionContext,depthAuthorization,observation,onAccepted,authorizeProviderTarget}={}) {
+  async function save({itemId,generation,context='image',source,signal,attentionContext,depthAuthorization,observation}={}) {
     passiveObservation(observation,{stage:'dispatch.enter'});
     const dispatchStarted=performance.now(),operationId=operationIdentity(),scope={operationId,generation};
     let priorBoundary=0;
@@ -80,11 +62,8 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
     try{diagnostics?.declareOperation?.(operationId,expectedSave);}catch{}
     const finish=outcome=>{try{onSaveOutcome(outcome);}catch{}return outcome;};
     try {
-      const scopedAck=(spec,state)=>!!spec&&compiledIntent.get(spec)===menuIntent(state)&&
-        registrar.cloudflareRouteAcknowledged?.(itemId,spec.generation)===true;
-      const durable=await current.read(),spec=menus.get(generation);
-      if(durable.generation.desired!==generation||durable.generation.applied!==generation&&!scopedAck(spec,durable))
-        return finish({state:'blocked',code:'STALE_GENERATION',operationId});
+      const durable=await current.read();if(durable.generation.desired!==generation||durable.generation.applied!==generation)return finish({state:'blocked',code:'STALE_GENERATION',operationId});
+      const spec=menus.get(generation);
       const authorizeTarget=spec?.rows.find(r=>r.id===itemId)?.origin?.mode==='depth'&&typeof depthAuthorization==='function'?depthAuthorization:getAuthorization;
       if(spec&&compiledIntent.has(spec)&&compiledIntent.get(spec)!==menuIntent(durable))return finish({state:'blocked',code:'STALE_CONFIGURATION',operationId});
       if(!spec)return finish({state:'blocked',code:'STALE_GENERATION',operationId});
@@ -93,7 +72,7 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
         const native=registrar.inspect(),resolved=resolveMenuAction(spec,{itemId,generation,context,acknowledgedGeneration:!native.pending&&native.desired?.generation===generation?native.acknowledgedGeneration:null,authorizedTargets:[]});
         if(resolved.state!=='completed')return finish(resolved);
         if(!onProviderAction)return finish({state:'blocked',code:'PROVIDER_SETUP_UNAVAILABLE'});
-        return finish(await onProviderAction({provider:resolved.action.providerAction,attentionContext,source,signal,generation,context,authorizeProviderTarget,...(onAccepted?{onAccepted}:{}),dispatchPreparationMs:Math.round(performance.now()-dispatchStarted),authorize:async()=>{const n=registrar.inspect();return !n.pending&&n.desired?.generation===generation&&n.acknowledgedGeneration===generation;}}));
+        return finish(await onProviderAction({provider:resolved.action.providerAction,attentionContext,emptyAssignment:resolved.action.providerAction==='cloudflare',source,signal,generation,dispatchPreparationMs:Math.round(performance.now()-dispatchStarted),authorize:async()=>{const n=registrar.inspect();return !n.pending&&n.desired?.generation===generation&&n.acknowledgedGeneration===generation;}}));
       }
       let auth;
       try{auth=await authorizeTarget(spec?.rows.find(r=>r.id===itemId)?.target);}
@@ -111,46 +90,15 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
       // after that await, never reuse an observation from before it.
       const native=registrar.inspect();
       const resolved=resolveMenuAction(spec,{itemId,generation,context,acknowledgedGeneration:
-        native.pending||native.desired?.generation!==generation?null:scopedAck(spec,durable)?generation:native.acknowledgedGeneration,
+        native.pending||native.desired?.generation!==generation?null:native.acknowledgedGeneration,
         authorizedTargets:auth.authorizedTargets,sink:saveSink,operationId});
       if(resolved.state!=='completed'){blockRemaining('resolver');const row=spec?.rows.find(r=>r.id===itemId);if(row?.target?.provider==='cloudflare'&&['SCOPE_UNAUTHORIZED','ITEM_DISABLED'].includes(resolved.code)&&onProviderAction)return finish(await onProviderAction({provider:'cloudflare',requestedTarget:row.target,setupOnly:true,attentionContext,generation}));return finish({...resolved,operationId});}
       const selectedRemote=resolved.action.target.provider==='cloudflare'?remoteSave:remoteSavers[resolved.action.target.provider];
       if(resolved.action.target.provider==='cloudflare'||typeof selectedRemote==='function'){
         observe(saveSink,'capture.acquire','skipped','TRUE_REMOTE_ONLY',scope);
         if(typeof selectedRemote!=='function')return finish({state:'blocked',code:'REMOTE_TRANSPORT_REQUIRED',operationId});
-        const authorize=async()=>{
-          let latest=await authorizeTarget(resolved.action.target);
-          let saved=await current.read(),native=registrar.inspect();
-          if(latest?.sessionId!==auth.sessionId)return false;
-          // Preparation can finish while the initialization reconcile is
-          // applying the identical route. Wait once for its durable ACK.
-          if(native.pending||saved.generation.applied!==saved.generation.desired){
-            const intent=menuIntent(saved);
-            const replacement=[...applying].find(([pending])=>pending.generation>=saved.generation.desired&&
-              compiledIntent.get(pending)===intent&&pending.rows.some(row=>row.id===itemId&&row.actionId===resolved.action.actionId));
-            if(replacement){
-              let timer;
-              try{await Promise.race([replacement[1],new Promise(resolve=>{timer=setTimeout(resolve,5000);})]);}
-              catch{return false;}
-              finally{clearTimeout(timer);}
-              latest=await authorizeTarget(resolved.action.target);
-              saved=await current.read();native=registrar.inspect();
-            }
-          }
-          const active=native.desired,activeGeneration=active?.generation;
-          const ack=scopedAck(active,saved)||
-            activeGeneration===native.acknowledgedGeneration&&saved.generation.applied===activeGeneration;
-          if(latest?.sessionId!==auth.sessionId||native.pending||!ack||saved.generation.desired!==activeGeneration||
-             !active||active!==spec&&!compiledIntent.has(active)||
-             compiledIntent.has(active)&&compiledIntent.get(active)!==menuIntent(saved))return false;
-          // A reconciliation that retains the identical route may finish
-          // while preparation is in flight. Revalidate the frozen identity
-          // against the current ACK and decline any changed or removed route.
-          const currentRoute=resolveMenuAction(active,{itemId,generation:activeGeneration,context,
-            acknowledgedGeneration:activeGeneration,authorizedTargets:latest.authorizedTargets});
-          return currentRoute.state==='completed'&&currentRoute.action.actionId===resolved.action.actionId;
-        };
-        const out=await selectedRemote({target:resolved.action.target,source,...(resolved.action.provenance?{provenance:resolved.action.provenance}:{}),operationId:crypto.randomUUID(),signal,authorize,...(onAccepted?{onAccepted}:{}),dispatchPreparationMs:Math.round(performance.now()-dispatchStarted),onObservation:observation,onBoundary:(stage,outcome,code)=>observe(saveSink,stage,outcome,code,scope)});
+        const authorize=async()=>{const saved=await current.read();if(saved.generation.desired!==generation||saved.generation.applied!==generation||compiledIntent.has(spec)&&compiledIntent.get(spec)!==menuIntent(saved))return false;const latest=await authorizeTarget(resolved.action.target),n=registrar.inspect();return latest?.sessionId===auth.sessionId&&!n.pending&&n.desired?.generation===generation&&resolveMenuAction(spec,{itemId,generation,context,acknowledgedGeneration:n.acknowledgedGeneration,authorizedTargets:latest.authorizedTargets}).state==='completed';};
+        const out=await selectedRemote({target:resolved.action.target,source,...(resolved.action.provenance?{provenance:resolved.action.provenance}:{}),operationId:crypto.randomUUID(),signal,authorize,dispatchPreparationMs:Math.round(performance.now()-dispatchStarted),onObservation:observation,onBoundary:(stage,outcome,code)=>observe(saveSink,stage,outcome,code,scope)});
         if(out.state==='verified'){if(out.completionPending)return finish({...out,state:'partial',code:'COMPLETION_PENDING',remoteOperationId:out.operationId,operationId});observe(saveSink,'completion.history','started','REMOTE_COMPLETION_STARTED',scope);try{await onVerifiedCompletion?.(out);}catch{observe(saveSink,'completion.history','failed','REMOTE_COMPLETION_PENDING',scope);return finish({...out,state:'partial',code:'COMPLETION_PENDING',remoteOperationId:out.operationId,operationId});}observe(saveSink,'completion.history','ok','REMOTE_COMPLETION_RECORDED',scope);return finish({...out,state:'completed',completion:'verified',remoteOperationId:out.operationId,operationId});}
         return finish(out);
       }

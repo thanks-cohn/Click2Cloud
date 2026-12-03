@@ -1,6 +1,6 @@
 /** V3+1.1 trusted in-process contract. Runtime JSON Schemas are toolRegistry in service.mjs. */
 export type Version = '3+1.1';
-export interface GalleryLoadingVisual {warning?:'LOADING_MEDIA_INVALID';revision:number;mode:'math'|'harmonic'|'media'|'plain';media:{name:string;type:string;size:number;base64?:string}|null}
+export interface GalleryLoadingVisual {warning?:'LOADING_MEDIA_INVALID';revision:number;mode:'math'|'media'|'plain';media:{name:string;type:string;size:number;base64?:string}|null}
 export interface Target {provider:string;connectionId:string;accountId:string;bucketName:string;prefix:string}
 export interface DirectoryNameEntry {key:string;parentPrefix:string;displayName:string;folder:boolean;size?:number;etag?:string;uploaded?:string;last_modified?:string;contentType?:string}
 export interface DirectoryNameResult {
@@ -32,27 +32,27 @@ export type Change =
 export interface Identity {provider:string;connectionId:string;accountId:string}
 export interface ShortcutCommand {commandId:string;label:string;category:string;context:string;defaultChord:string|null;shortcutEligible:boolean;requires?:string;effects:string;parameterBindings?:Record<string,string>;kind?:'api'|'ui';method?:keyof Methods;permission?:Tool['scope']}
 export interface ManifestDraftAction {draftId:string;previewToken:string;expectedRevision:number;idempotencyKey:string}
-export interface HistoryPreferences {range:'all'|'daily'|'weekly';previews:'all'|'first'|'closed';timezone:string;expandScreenshotHostURL:boolean}
+export interface HistoryPreferences {range:'all'|'daily'|'weekly';previews:'all'|'first'|'closed';timezone:string}
 export interface ExportObject {key:string;bucket:string;provider:string;size:number|null;contentType:string|null;etag:string|null;version:string|null;lastModified:string|null;missing:string[];redacted:string[]}
 export interface ExportUrl {url:string;domain:string;status:'verified-domain';provenance:'cloudflare-r2-active-custom-domain'|'cloudflare-r2-enabled-managed-domain'}
 export interface Methods {
  exportMenuManifest:{};getMenuManifestDraft:{};previewMenuManifest:{json:string};discardMenuManifest:{draftId:string};
  inspectManifestBindings:{draftId:string;mapping?:Record<string,{accountId:string;connectionId:string}>;options?:{policy:'skip-identical'|'add-alongside'|'replace-selected';replaceIds?:string[];applyPreferences?:boolean}};
  commitMenuManifest:ManifestDraftAction&{partial:boolean};provisionMenuManifest:ManifestDraftAction;undoMenuManifest:{expectedRevision:number;idempotencyKey:string};
- getHistoryPreferences:{};setHistoryPreferences:Omit<HistoryPreferences,'expandScreenshotHostURL'>&{expandScreenshotHostURL?:boolean};
+ getHistoryPreferences:{};setHistoryPreferences:HistoryPreferences;
  recoverCloudflareDestination:{target:Target;expectedRevision?:number;idempotencyKey?:string;authorizeSetup?:boolean;screenshotUpgrade?:boolean};
  listDirectoryObjects:{source:Target;cursor?:string;immediate?:boolean};getPublicUrls:{source:Target;key?:string;domains?:string[]};enableBucketPublicAccess:{source:Target;key?:string;confirmed:true};getExportObjectMetadata:{source:Target;key:string};
  listCommands:{};getShortcutBindings:{};setShortcutBinding:{commandId:string;chord:string|null};resetShortcutBindings:{};
  fileAction:{action:'mkdir'|'copy'|'move'|'rename'|'delete'|'createBucket';authorizeSetup?:boolean;source:Target;destination?:Target;entry?:{key:string;folder:boolean;displayName?:string};name?:string;conflict?:'keep'|'skip'|'replace';idempotencyKey:string};
- initializeCloudflare:{resume?:boolean;accountId?:string};inspectShelfAttention:{};openCloudflareDestinations:{};inspectCloudflare:{};checkCloudflareR2:{accountId?:string;target?:Target};selectCloudflareAccount:{accountId:string};openCloudflareActivation:{accountId:string};
+ initializeCloudflare:{resume?:boolean};inspectShelfAttention:{};openCloudflareDestinations:{};inspectCloudflare:{};checkCloudflareR2:{accountId?:string;target?:Target};selectCloudflareAccount:{accountId:string};openCloudflareActivation:{accountId:string};
  approveCloudflareSetup:{accountId:string;expectedRevision:number;idempotencyKey:string};repairCloudflareDestination:{accountId:string;target?:Target;expectedRevision:number;idempotencyKey:string};
  invokeProviderAction:{provider:'cloudflare'|'google-drive'|'dropbox'|'onedrive';generation?:number;source?:{url:string;filename:string;responseFilename?:boolean};idempotencyKey:string};inspectRemoteHistory:{operationIds?:string[];customer?:boolean;cursor?:string;limit?:number};inspectRemoteReceipt:{operationId:string;target?:Target};inspectCloudflareSetup:{accountId:string;idempotencyKey:string};cancelRemoteOperation:{target:Target;operationId:string};openRemoteResult:{operationId:string};refreshExplorer:{source:Target;cursor?:string};enterExplorer:{};navigateExplorer:{target:Target};readFileChunk:{source:Target;key:string;offset:number;etag?:string;length?:number};
  inspectExplorerContextMenu:{target:Target;entry?:{key:string;folder:boolean;displayName?:string};hasClipboard?:boolean};previewContextMenu:{context?:'image'|'link'|'video'|'audio'|'page'|'selection'};describeCapabilities:{section?:'reliability'};getConfiguration:{};getEngineHealth:{view?:'health'|'trace'|'support';operationId?:number;cursor?:string;limit?:number};getProviderConnections:{};
- getGalleryLoadingVisual:{includeMedia?:boolean;context?:'gallery'|'history'};setGalleryLoadingVisual:{context?:'gallery'|'history';expectedRevision:number;mode:'math'|'harmonic'|'media'|'plain';removeMedia?:boolean;media?:{name:string;type:'image/png'|'image/jpeg'|'image/webp'|'image/gif'|'video/mp4';base64:string}};
+ getGalleryLoadingVisual:{includeMedia?:boolean};setGalleryLoadingVisual:{expectedRevision:number;mode:'math'|'media'|'plain';removeMedia?:boolean;media?:{name:string;type:'image/png'|'image/jpeg'|'image/webp'|'image/gif'|'video/mp4';base64:string}};
  loginBegin:{verifyOnly?:boolean};loginStatus:{};loginCancel:{};disconnect:{};
  listAccounts:{};listAuthorizedBuckets:{accountId:string;cursor?:string};listFolders:{source:Target;cursor?:string};
  searchDirectoryNames:{source:Target;query:string;pageToken?:string;pageSize?:number;refresh?:boolean};
- fileMetadata:{source:Target;key:string};readFile:{source:Target;entry:{key:string;folder:false};textPreview?:{etag?:string;size?:number}};
+ fileMetadata:{source:Target;key:string};readFile:{source:Target;entry:{key:string;folder:false}};
  listDestinations:{mode?:Mode|'depth';cursor?:string;limit?:number};inspectMenuTree:{generation:number;cursor?:string;limit?:number;parentId?:string;recursive?:boolean;includeOmissions?:boolean};previewNativeMenu:{};inspectNativeACK:{};getOrganizationSuggestion:{};
  previewConfigChange:{changes:Change[];expectedRevision:number};
  commitConfigChange:{changes:Change[];expectedRevision:number;idempotencyKey:string;prepareModes?:('simple'|'nested'|'depth')[]};
@@ -73,7 +73,7 @@ export interface RemoteStageDiagnostic {kind:'remote-save-stage';stage:'request'
 export interface RemoteOperation {diagnostic?:RemoteStageDiagnostic;cause?:string;state:'pending'|'verified'|'completed'|'partial'|'blocked'|'failed'|'uncertain'|'cancelled';code:string;operationId?:string|number;remoteOperationId?:string;kind?:'save'|'readiness'|'file-action';destination?:RemoteDestination;receipt?:RemoteReceipt;stage?:string;bytes?:number;proofKind?:'independent-head-version-size'|'independent-get-byte-comparison';durationMs?:number;timings?:Record<string,number>;reconciliation?:RemoteOperation}
 export interface CloudflareGrantStatus {requestedScopes:string[];issuedScopes:string[]|null;scopeEvidence:string;missingScopes:string[];needsReconsent:boolean;createGrant:boolean|null}
 export interface WorkerAccessDiagnostic {code:string;kind:'cloudflare-worker-access';operation:string;workerIntent:string;requiredCreationRole:string|null;creationPermissionEvidence:string|null;method:string;endpoint:string;httpStatus:number|null;providerCodes:(string|number)[];omittedScopeCount:number;scopeListComplete:boolean;missingScopes:string[];requestedWorkerScopes:string[];referenceWorkerScopes:string[];grantedScopes:string[]|null;sessionScopes:string[];scopeEvidence:string;selectedAccountVerified:boolean;requiredPermissionAnyOf:string[];classification:string;correctiveAction:string;observedAt:string|null;requestId:string|null;challenge:string|null}
-export interface CloudflareSetupResult {state:'pending'|'completed'|'partial'|'blocked'|'uncertain';code:string;accountId?:string;native?:{state:string;code?:string};diagnostic?:WorkerAccessDiagnostic|{context:'r2';code:string;httpStatus:number|null;providerCodes:(number|string)[]};target?:Target;probe?:RemoteReceipt;provisionMs?:number;durationMs?:number;probeRetention?:string}
+export interface CloudflareSetupResult {state:'completed'|'partial'|'blocked'|'uncertain';code:string;accountId?:string;native?:{state:string;code?:string};diagnostic?:WorkerAccessDiagnostic|{context:'r2';code:string;httpStatus:number|null;providerCodes:(number|string)[]};target?:Target;probe?:RemoteReceipt;provisionMs?:number;durationMs?:number;probeRetention?:string}
 /** Canonical compiler output; composition explains Quick promotion without mutating configuration. */
 export interface MenuComposition {policy:'independent-additive';flatPolicy:string;defaultKey:string|null;providerVisible:boolean;cloudflareChoiceCount:number;quickTargets:Target[];defaultQuickSuppressed:boolean;cloudflareShape:'hidden'|'flat-save'|'submenu'|'attention'}
 export interface MenuRow {presentationId?:string;provenance?:SelectionProvenance;actionKind?:'save'|'attention'|'provider'|'branch'|'separator'|'navigation';setupProvider?:string;id:string;itemId:string;parentId:string|null;label:string;role:string;actionId:string|null;target:Target|null;enabled:boolean;visible:boolean;contexts:string[];reason:string;siblingIndex:number}
@@ -101,7 +101,7 @@ export interface Results {
  loginBegin:Results['loginStatus']&{initialization?:CloudflareSetupResult&{stage?:string;operationId?:string}};
  loginStatus:{state:'CONNECTED'|'CONNECTING'|'VERIFYING'|'DISCONNECTED';authenticated:boolean;refreshSupported?:boolean;identityVerified:boolean;permissions?:CloudflareGrantStatus;diagnostic?:{code:string}|null};
  inspectShelfAttention:{provider:string;view:'provider'|'manage-destinations';code:string;opening:{state:string;code?:string};target?:Target}|null;openCloudflareDestinations:{state:'completed'};
- inspectCloudflare:{onboarding:{defaultAccounts:string[];initialized:string[];pending:string[];selectedAccountId:string|null;removed:string[];setupAuthorized?:boolean};status:CloudflareReadiness;limits:{totalFilePolicy:null;buffering:string};sourcePolicy:{kind:string;privateNetworks:boolean;browserCredentials:boolean;networkGuarantee:string}};
+ inspectCloudflare:{onboarding:{initialized:string[];pending:string[];selectedAccountId:string|null;removed:string[];setupAuthorized?:boolean};status:CloudflareReadiness;limits:{totalFilePolicy:null;buffering:string};sourcePolicy:{kind:string;privateNetworks:boolean;browserCredentials:boolean;networkGuarantee:string}};
  checkCloudflareR2:CloudflareReadiness;selectCloudflareAccount:CloudflareReadiness;
  openCloudflareActivation:{state:'completed'|'blocked';code?:string;url?:string;setupPending?:boolean;accountId?:string};
  approveCloudflareSetup:CloudflareSetupResult;repairCloudflareDestination:CloudflareSetupResult;invokeProviderAction:RemoteOperation;dispatchSave:RemoteOperation;

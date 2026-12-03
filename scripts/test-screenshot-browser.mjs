@@ -14,13 +14,6 @@ import {cloudPath} from '../src/explorer/location-view.mjs';
 // isolated HTTPS fixture. No credentials or live buckets are used.
 const out=resolve(process.env.C2C_SCREENSHOT_EVIDENCE??'work/screenshot-browser'),profile=await mkdtemp(join(tmpdir(),'c2c-screenshot-chrome-'));
 await mkdir(out,{recursive:true});
-const queueOnly=process.env.C2C_SCREENSHOT_QUEUE_ONLY==='1';
-const downloadDirectory=join(out,'named-download');
-await mkdir(downloadDirectory,{recursive:true});
-await mkdir(join(profile,'Default'));
-await writeFile(join(profile,'Default','Preferences'),JSON.stringify({
- download:{default_directory:downloadDirectory,prompt_for_download:false,directory_upgrade:true}
-}));
 const executablePath=process.env.C2C_CHROME_EXECUTABLE;
 const siteHost='screenshot.example.test',extension=resolve('dist/click2cloud');
 const searchHosts=['search-one.example','search-two.test','search-three.invalid'];
@@ -130,7 +123,6 @@ const resource=https({key:await readFile(keys),cert:await readFile(cert)},async 
 await new Promise((ok,no)=>{resource.once('error',no);resource.listen(0,'127.0.0.1',ok);});
 let browser;
 try{
- journey: {
  browser=await chromium.launchPersistentContext(profile,{headless:false,executablePath,timeout:25000,viewport:null,
   args:['--no-sandbox','--disable-gpu','--no-proxy-server','--ignore-certificate-errors','--enable-unsafe-extension-debugging','--window-position=0,0','--window-size=1280,900',
    '--lang=en-US',`--host-resolver-rules=${[siteHost,...searchHosts,'api.cloudflare.com'].map(host=>`MAP ${host} 127.0.0.1:${resource.address().port}`).join(', ')}`],ignoreDefaultArgs:['--disable-extensions']});
@@ -149,12 +141,6 @@ try{
  const grants=['workers-r2.read','workers-r2-bucket-item.read','workers-r2-bucket-item.write'];
  await service.evaluate(async ({target,grants,session})=>{
   await click2cloud.ready;
-  // This screenshot-only fixture provides R2 credentials and the established
-  // account default, but deliberately leaves Worker provisioning unavailable.
-  const state=await click2cloud.current.read();
-  state.product.cloudflare.defaultAccounts=[target.accountId];
-  await click2cloud.current.commitProduct({...state,expectedRevision:state.product.revision,
-   idempotencyKey:'isolated-screenshot-default',fingerprint:target.accountId});
   await chrome.storage.local.set({
    click2cloudOAuth:{sessionId:session,accessToken:'disposable-local-token',expiresAt:Date.now()+3600000,scopes:grants,
     scopeEvidence:'provider-returned',accounts:[{id:target.accountId,name:'Screenshot test account'}]}
@@ -164,15 +150,17 @@ try{
  app.on('pageerror',error=>console.error('App error',error.message));
  app.setDefaultTimeout(8000);
  await app.getByRole('button',{name:'Sign out'}).waitFor();
- async function openShelfView(view){
-  if(!await app.locator('header nav [data-view="'+view+'"]').count())await app.locator('#header-more').click();
-  await app.locator('header [data-view="'+view+'"]').click();
+ async function openScreenshot(){
+  await app.locator('#header-more').click();
+  const visible=await app.locator('#header-menu > button:visible:not([data-debug-only])').allTextContents();
+  const compact=await app.locator('header nav > [data-view=history]').isHidden();
+  assert.deepEqual(visible,compact?['Screenshots','Settings','History']:['Screenshots','Settings']);
+  await app.getByRole('menuitem',{name:'Screenshots',exact:true}).click();
  }
- const openScreenshot=()=>openShelfView('screenshot');
- const openLegacyHistory=()=>openShelfView('history');
  await openScreenshot();
- await app.locator('[data-default-target]:enabled').waitFor();
- assert.equal(await app.locator('[data-default-target]').inputValue(),'');
+ const defaultCard=app.locator('.screenshot-card').filter({hasText:'Default Screenshots'});
+ await defaultCard.getByText('All websites',{exact:true}).waitFor();
+ assert.match(await defaultCard.innerText(),/redown\/screenshots\//);
  assert.equal(uploads.length,0);
  const page=browser.pages()[0]??await browser.newPage();
  await page.goto('https://'+siteHost+'/');
@@ -193,18 +181,18 @@ try{
  assert.deepEqual([uploads[0].png.readUInt32BE(16),uploads[0].png.readUInt32BE(20)],size);
  assert.equal(createHash('sha256').update(objects.get('redown/'+uploads[0].key)).digest('hex'),single.captured.sha256);
  await assertQuiet();
- checks.push('Alt+Q with Shelf closed captured the HTTPS viewport and saved the exact PNG to the Automatic redown/screenshots/ destination');
+ checks.push('Alt+Q with Shelf closed captured the HTTPS viewport and saved the exact PNG to the fresh redown/screenshots/ card');
  const staleKey='remoteTransport:'+await digest([fixtureTarget.accountId,'qa-screenshots']);
  await service.evaluate(async ({key,accountId})=>chrome.storage.local.set({[key]:{
   state:'ready',accountId,bucketName:'qa-screenshots',codeDigest:'superseded-fixture-digest',
   url:'https://stale-screenshot-fixture.invalid/',protocol:'click2cloud-remote-1'
  }}),{key:staleKey,accountId:fixtureTarget.accountId});
  await app.bringToFront();
+ await defaultCard.getByRole('button',{name:'Delete Default Screenshots'}).click();
+ await defaultCard.waitFor({state:'detached'});
  await app.reload();await openScreenshot();
+ await app.locator('#screenshot-form').getByRole('button',{name:'Choose folders'}).click();
  const form=app.locator('#screenshot-form');
- await form.locator('[data-rule-provider] option[value=cloudflare]:not([disabled])').waitFor({state:'attached'});
- await form.locator('[data-rule-provider]').selectOption('cloudflare');
- await form.getByRole('button',{name:'Choose folders'}).click();
  await form.getByRole('button',{name:'Screenshot test account'}).click();
  await form.getByRole('button',{name:'Browse redown'}).click();
  const firstFolder=form.getByRole('checkbox',{name:'One',exact:true});
@@ -215,20 +203,16 @@ try{
  await form.getByRole('button',{name:'Back'}).click();
  await form.getByRole('button',{name:'Browse qa-screenshots'}).click();
  await form.getByRole('checkbox',{name:'Three',exact:true}).check();
- await form.getByText('3 assigned',{exact:true}).waitFor();
+ await form.getByText('3 selected',{exact:true}).waitFor();
  assert.equal(await form.getByText('Use this directory',{exact:true}).count(),0);
- const newShortcut=form.getByLabel('Screenshot Shortcut');
- assert.equal(await newShortcut.inputValue(),'screenshot.capture.alt-q');
- await newShortcut.selectOption('');
  await form.getByRole('button',{name:'Save',exact:true}).click();
- const card=app.locator('.screenshot-card').filter({has:app.locator('[data-rule-edit]')});
+ const card=app.locator('.screenshot-card');
  await card.waitFor();
  assert.equal(await card.count(),1);
  assert.match(await card.innerText(),/redown\/One\/.*other-screenshots\/Two\/.*qa-screenshots\/Three\//s);
  assert.equal(uploads.length,1);
  await card.locator('[data-rule-edit]').click();
- assert.equal(await app.locator('#screenshot-editor').getByLabel('Screenshot Shortcut').inputValue(),'');
- await app.locator('#screenshot-editor').getByRole('button',{name:/Remove Cloudflare R2 · redown\/One/}).click();
+ await app.locator('#screenshot-editor').getByRole('button',{name:/Remove redown\/One/}).click();
  await app.keyboard.press('Escape');
  await app.locator('#dialog').waitFor({state:'hidden'});
  assert.match(await card.innerText(),/redown\/One\//);
@@ -251,26 +235,27 @@ try{
  checks.push('Ctrl+Shift+Y with Shelf closed sent the same PNG to all three exact keys, including a bucket with a stale Worker record. Fixture HTTP 403 left two verified and one retryable');
  denied=false;
  await app.bringToFront();
- await openLegacyHistory();
- for(const output of partial.plan.outputs.slice(0,2)){
-  const currentCard=app.locator('[data-record-id="screenshot:'+output.outputId+'"]');
-  await currentCard.getByRole('button',{name:'GO TO',exact:true}).click();
+ await app.locator('button[data-view="history"]:visible').click();
+ const partialRow=app.locator('[data-operation="'+partial.plan.operationId+'"]');
+ const cards=partialRow.locator('.history-destination-card');
+ async function goToFile(row,output,{stay=false}={}){
+  await row.locator('[data-screenshot-goto]').click();
   const leaf=output.key.split('/').at(-1);
-  await app.locator('#files [aria-selected=true]').filter({hasText:leaf}).waitFor();
-  await openLegacyHistory();
+  const file=app.locator('#files [aria-selected=true]').filter({hasText:leaf});
+  await file.waitFor();
+  assert.equal(await file.count(),1);
+  assert.equal(await app.locator('#location').inputValue(),cloudPath(output.target,output.key).replace(fixtureTarget.accountId,'account-1'));
+  if(!stay)await app.getByRole('button',{name:'History',exact:true}).click();
  }
- checks.push('Current History GO TO selected each verified R2 file in its exact destination.');
- const failed=app.locator('[data-record-id="screenshot:'+partial.plan.outputs[2].outputId+'"]');
- const requestsBeforeCheck=requests.length;
- await failed.getByRole('button',{name:'Check receipt',exact:true}).click();
- await wait(()=>requests.slice(requestsBeforeCheck).some(request=>request.method==='GET'&&
-  request.path.endsWith('/objects/'+partial.plan.outputs[2].key)),'read-only lookup of the unconfirmed exact key');
- const checked=await wait(async()=>(await receipts()).find(job=>job.plan.operationId===partial.plan.operationId&&
-  job.state==='partial'&&job.finishedAt),'durable partial receipt after check');
- assert.deepEqual(checked.outputs.slice(0,2),partial.outputs.slice(0,2));
- assert.equal(uploads.length,4,'Receipt check is read-only');
- await app.getByRole('button',{name:'Queue',exact:true}).click();
- await app.getByRole('button',{name:'Retry',exact:true}).click();
+ for(let index=0;index<2;index++)await goToFile(cards.nth(index),partial.plan.outputs[index]);
+ await cards.nth(2).locator('[data-screenshot-goto]').click();
+ await app.getByText('Opened the destination folder. The screenshot file is unverified.',{exact:true}).waitFor();
+ assert.equal(await app.locator('#location').inputValue(),cloudPath(partial.plan.outputs[2].target).replace(fixtureTarget.accountId,'account-1'));
+ assert.equal(await app.locator('#files [aria-selected=true]').count(),0);
+ await app.getByRole('button',{name:'History',exact:true}).click();
+ checks.push('The partial receipt navigates to two exact verified files and opens the unconfirmed destination folder without selecting a file');
+ await partialRow.getByText('2 of 3 files verified',{exact:true}).click();
+ await partialRow.getByRole('button',{name:'Retry unconfirmed files'}).click();
  const retried=await wait(async()=>(await receipts()).find(job=>job.plan.operationId===partial.plan.operationId&&job.state==='confirmed'),'History direct retry');
  assert.deepEqual(retried.plan.outputs,partial.plan.outputs);
  assert.deepEqual(retried.outputs.slice(0,2),partial.outputs.slice(0,2));
@@ -283,81 +268,6 @@ try{
  }
  await assertQuiet();
  checks.push('Screenshot success, partial result and retry leave no screenshot desktop notifications');
- await openLegacyHistory();
- const selectedOutput=retried.plan.outputs[1];
- const resultCard=app.locator('[data-record-id="screenshot:'+selectedOutput.outputId+'"]');
- const downloadFile=resultCard.getByRole('button',{name:'Download '+selectedOutput.key.split('/').at(-1)});
- const requestedFilename=selectedOutput.key.split('/').at(-1);
- let pendingDownload;
- if(queueOnly){
-  const downloadSession=await browser.browser().newBrowserCDPSession();
-  await downloadSession.send('Browser.setDownloadBehavior',{behavior:'default'});
- }else{
-  pendingDownload=app.waitForEvent('download',{timeout:12000});
-  void pendingDownload.catch(()=>{});
- }
- await downloadFile.click();
- await resultCard.getByRole('status').filter({hasText:'Download complete.'}).waitFor();
- const downloaded=await readFile(queueOnly?join(downloadDirectory,requestedFilename):await (await pendingDownload).path());
- assert.equal(createHash('sha256').update(downloaded).digest('hex'),retried.captured.sha256);
- assert.equal(uploads.length,5);
- checks.push('History V2 downloaded the selected screenshot output from the local R2 fixture and matched the captured PNG SHA-256');
- const fixtureKey=selectedOutput.target.bucketName+'/'+selectedOutput.key;
- const original=objects.get(fixtureKey),changed=Buffer.from(original);
- changed[changed.length-1]^=1;
- objects.set(fixtureKey,changed);
- await downloadFile.click();
- await resultCard.getByRole('status').filter({hasText:'file at this location has changed'}).waitFor();
- objects.set(fixtureKey,original);
- assert.equal(uploads.length,5);
- checks.push('History V2 rejected changed screenshot bytes without starting a save or reporting a completed download');
- const media=resultCard.getByText('Media',{exact:true});
- if(!await media.evaluate(node=>node.parentElement.open))await media.click();
- await resultCard.locator('.history-preview img').click();
- const viewer=app.getByRole('dialog',{name:'History image preview'});
- await viewer.locator('img').waitFor({state:'visible'});
- await viewer.getByRole('button',{name:'Immersive View',exact:true}).click();
- await viewer.getByRole('slider',{name:'Zoom',exact:true}).press('ArrowRight');
- assert(await viewer.getByRole('button',{name:'Exit Immersive View',exact:true}).isVisible());
- await viewer.getByRole('button',{name:'Exit Immersive View',exact:true}).click();
- await viewer.getByRole('button',{name:'Close',exact:true}).click();
- checks.push('History V2 preview and keyboard zoom used the existing R2 file access and immersive controller');
-
- if(queueOnly){
-  await app.locator('#header-more').click();
-  await app.getByRole('menuitem',{name:'Settings',exact:true}).click();
-  const settings=app.locator('.queue-settings');
-  await settings.getByRole('button',{name:'Export Complete History ZIP',exact:true}).click();
-  await settings.getByRole('status').filter({hasText:'Export complete'}).waitFor();
-  const archivePath=join(downloadDirectory,'redown-history.zip');
-  const count=Number(execFileSync('python3',['-c',
-   'import json,sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; print(json.loads(z.read("manifest.json"))["writtenRecords"])',
-   archivePath],{encoding:'utf8'}));
-  assert.equal(count,4);
-  checks.push('Chrome kept the .zip filename and an independent ZIP parser verified all four screenshot output records');
-  const proof={result:'PASS',proof:'HEADED_CHROMIUM_NATIVE_CAPTURE_WITH_LOCAL_R2_FIXTURE',
-   browser:browser.browser().version(),manifestVersion:manifest.version,checks,
-   download:{filename:requestedFilename,bytes:downloaded.length,sha256:retried.captured.sha256},
-   providerWrites:uploads.length};
-  await writeFile(join(out,'results.json'),JSON.stringify(proof,null,2)+'\n');
-  console.log(JSON.stringify(proof,null,2));
-  break journey;
- }
- await openLegacyHistory();
-
- // The extended compatibility replay below retains the older grouped receipt
- // selectors. The current History and Queue exercise above uses output cards.
- const partialRow=app.locator('[data-operation="'+partial.plan.operationId+'"]');
- const cards=partialRow.locator('.history-destination-card');
- async function goToFile(row,output,{stay=false}={}){
-  await row.locator('[data-screenshot-goto]').click();
-  const leaf=output.key.split('/').at(-1);
-  const file=app.locator('#files [aria-selected=true]').filter({hasText:leaf});
-  await file.waitFor();
-  assert.equal(await file.count(),1);
-  assert.equal(await app.locator('#location').inputValue(),cloudPath(output.target,output.key).replace(fixtureTarget.accountId,'account-1'));
-  if(!stay)await openLegacyHistory();
- }
  const diagnostics=await app.evaluate(async operationId=>{
   const call=async(method,params)=>{
    const response=await chrome.runtime.sendMessage({channel:'recorder',version:2,method,params});
@@ -430,7 +340,7 @@ try{
  await app.evaluate(()=>caches.delete('click2cloud-screenshot-retry-v1'));
  await app.reload();
  const previewReads=requests.length;
- await openLegacyHistory();
+ await app.getByRole('button',{name:'History',exact:true}).click();
  const thumbnail=partialRow.locator('[data-preview] img');
  await thumbnail.waitFor();
  assert(await thumbnail.evaluate(image=>image.naturalWidth>0&&image.naturalHeight>0));
@@ -453,7 +363,7 @@ try{
  }
  await service.evaluate(screenshot=>click2cloud.current.recordRemoteResult({kind:'screenshot-to-cloud',operationId:screenshot.plan.operationId,
   state:'confirmed',code:'SCREENSHOT_SAVED',screenshot}),populated);
- await openLegacyHistory();
+ await app.getByRole('button',{name:'History',exact:true}).click();
  const long=app.locator(`[data-operation="${historicalId}"]`),longCards=long.locator('.history-destination-card');
  await long.locator('.history-preview img').waitFor();
  assert.equal(await long.locator('img').count(),1);
@@ -675,7 +585,7 @@ try{
    assert.doesNotMatch(text,/screenshot|choose folder/i);
   }
   checks.push('Chrome Reload removed the native Screenshot submenu from webpage, link and image menus and retained ordinary Cloudflare Save, screenshot rules, Cloudflare connection and shortcut settings');
-  await openLegacyHistory();
+  await app.getByRole('button',{name:'History',exact:true}).click();
   const singleRow=app.locator(`[data-operation="${single.plan.operationId}"]`);
   await singleRow.locator('[data-preview]').scrollIntoViewIfNeeded();
   await singleRow.locator('[data-preview] img').waitFor();
@@ -735,7 +645,7 @@ try{
  checks.push('Chrome internal page produced a capture failure with zero uploads');
 
  await app.bringToFront();
- await openLegacyHistory();
+ await app.getByRole('button',{name:'History',exact:true}).click();
  await app.locator('.history-page').waitFor();
  await page.goto('https://'+siteHost+'/');await page.bringToFront();input('focus');input('click','420','400');
  const known=new Set((await receipts()).map(job=>job.plan.operationId));
@@ -750,7 +660,7 @@ try{
   const {createAestheticHost}=await import(chrome.runtime.getURL('src/aesthetic/host.mjs'));
   const root=document.documentElement,theme=root.dataset.theme;
   const aesthetics=createAestheticHost({root,storage:{set:async()=>{}}});
-  const lockup=document.querySelector('.brand-lockup'),icon=lockup.querySelector('img'),canvas=document.createElement('canvas');
+  const tile=document.querySelector('.brand-tile'),canvas=document.createElement('canvas');
   canvas.width=canvas.height=1;
   const pixel=canvas.getContext('2d');
   const luminance=color=>{
@@ -765,8 +675,8 @@ try{
     if(id==='minimal')await aesthetics.applyPalette(palette);
     for(const mode of ['light','dark']){
      root.dataset.theme=mode;
-     const a=luminance(getComputedStyle(lockup).color),b=luminance(getComputedStyle(lockup.closest('header')).backgroundColor);
-     measurements.push({palette,mode,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),width:icon.offsetWidth,height:icon.offsetHeight});
+     const style=getComputedStyle(tile),a=luminance(style.color),b=luminance(style.backgroundColor);
+     measurements.push({palette,mode,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),width:tile.offsetWidth,height:tile.offsetHeight});
     }
    }
   }
@@ -774,7 +684,7 @@ try{
   return measurements;
  });
  assert(contrast.every(result=>result.ratio>=4.5&&result.width===result.height));
- checks.push('REDOWN wordmark met 4.5:1 in all 12 palette and color-mode combinations, minimum '+Math.min(...contrast.map(result=>result.ratio)).toFixed(2)+':1');
+ checks.push('R tile met 4.5:1 in all 12 palette and color-mode combinations, minimum '+Math.min(...contrast.map(result=>result.ratio)).toFixed(2)+':1');
 
  await service.evaluate(()=>chrome.storage.local.remove('click2cloudOAuth'));
  await browser.setOffline(true);
@@ -787,7 +697,7 @@ try{
  await app.getByRole('heading',{name:'Divider Cycle',exact:true}).waitFor();
  await app.getByRole('heading',{name:'Gallery Loading Visual',exact:true}).waitFor();
  await app.locator('#aesthetic-palette input[value=amethyst]').check();
- assert(await app.locator('.brand-lockup img').isVisible());
+ assert(await app.locator('.brand-tile').isVisible());
  await app.getByRole('button',{name:'File Explorer',exact:true}).click();
  await app.locator('#login').waitFor();
  assert(!await app.locator('#files').isVisible());
@@ -800,7 +710,6 @@ try{
   checks,contrast,uploads:uploads.map(({bucket,key,png})=>({bucket,key,bytes:png.length})),requests};
  console.log(JSON.stringify(evidence,null,2));
  await writeFile(join(out,'results.json'),JSON.stringify(evidence,null,2));
- }
 }catch(error){
  console.error(error,JSON.stringify({checks,requests,uploads:uploads.length}));
  try{const visible=browser?.pages().find(page=>page.url().endsWith('/extension/app.html'));

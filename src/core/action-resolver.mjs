@@ -1,4 +1,3 @@
-import {basicDestinationKey,basicLocations} from '../basic/lib/destinations.js';
 import {freeze,targetKey,stableId,intentFor} from './menu-identity.mjs';
 import {operationIdentity} from './boundary-observation.mjs';
 const signal=(sink,event)=>{try{if(typeof sink==='function')sink(event);else sink?.emit?.(event);}catch{/* Observation must not change resolution. */}};
@@ -22,17 +21,8 @@ export function resolveMenuAction(spec,selection={}) {
   const row=spec.rows.find(item=>item?.id===(selection.itemId??selection.id));
   if(!row)return blocked('ITEM_UNKNOWN');
   if(row.role==='provider-action'){
-    const {basicTarget,providerAction}=row;
-    const bound=basicTarget?basicDestinationKey(basicTarget):providerAction;
-    if(!['google-drive','dropbox','onedrive','cloudflare','local'].includes(providerAction)||
-       basicTarget&&(['cloudflare','local'].includes(providerAction)||basicTarget.provider!==(providerAction==='google-drive'?'google':providerAction)||
-        typeof basicTarget.accountId!=='string'||!basicTarget.accountId||
-        basicTarget.location!==undefined&&!basicLocations.includes(basicTarget.location))||
-       row.actionId!==stableId('provider-action',bound)||!row.visible||!row.enabled||!row.contexts.includes(context))
-      return blocked('PROVIDER_ACTION_INVALID');
-    return freeze({state:'completed',code:'PROVIDER_ACTION',generation:spec.generation,action:{
-      actionId:row.actionId,itemId:row.id,providerAction,...(basicTarget?{basicTarget}:{})}});
-
+    if(!['google-drive','dropbox','onedrive','cloudflare'].includes(row.providerAction)||row.actionId!==stableId('provider-action',row.providerAction)||!row.visible||!row.enabled||!row.contexts.includes(context))return blocked('PROVIDER_ACTION_INVALID');
+    return freeze({state:'completed',code:'PROVIDER_ACTION',generation:spec.generation,action:{actionId:row.actionId,itemId:row.id,providerAction:row.providerAction}});
   }
   if(row.role!=='save'||!row.actionId||!row.target)return blocked('NOT_ACTIONABLE');
   if(!row.enabled||!row.visible)return blocked('ITEM_DISABLED');

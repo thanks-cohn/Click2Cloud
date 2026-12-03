@@ -3,53 +3,6 @@ on:
   push:
   pull_request:
 jobs:
-  windows-right-click-case-83:
-    runs-on: windows-latest
-    timeout-minutes: 18
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.14'
-          architecture: x64
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm run build:extension
-      - name: Verify warm probe failures stay visible
-        run: node --test tests/right-click-lab-initialization.test.mjs
-      - name: Replay interrupted probe during evicted setup
-        shell: cmd
-        run: |
-          python -m venv lab-local\.venv
-          if errorlevel 1 exit /b %ERRORLEVEL%
-          set "PYTHONPATH=%CD%\11.25.2026\live-python-lab\python"
-          lab-local\.venv\Scripts\python.exe -m unittest discover -s 11.25.2026\live-python-lab\python\tests -p test_right_click_progress.py
-          if errorlevel 1 exit /b %ERRORLEVEL%
-          call 11.25.2026\alpha-three-runs\02-universal-cloud-compatibility\part2-lab.cmd right-click --seed 271127 --case 65 --timeout-seconds 90
-      - name: Replay the permanent Case 83 regression
-        if: ${{ !cancelled() }}
-        shell: cmd
-        run: |
-          call 11.25.2026\alpha-three-runs\02-universal-cloud-compatibility\part2-lab.cmd right-click --seed 271127 --case 83 --timeout-seconds 90
-      - name: Replay the permanent Case 52 regression
-        if: ${{ !cancelled() }}
-        shell: cmd
-        run: |
-          call 11.25.2026\alpha-three-runs\02-universal-cloud-compatibility\part2-lab.cmd right-click --seed 271127 --case 52 --timeout-seconds 90
-      - name: Qualify the readiness class across all menu modes
-        if: ${{ !cancelled() }}
-        shell: cmd
-        run: |
-          call 11.25.2026\alpha-three-runs\02-universal-cloud-compatibility\part2-lab.cmd right-click --seed 271127 --cases 44 --timeout-seconds 540
-      - name: Retain the scenario and all observations
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-right-click-case-83
-          path: lab-local/verification/right-click-*
-          if-no-files-found: warn
   unit:
     runs-on: ubuntu-latest
     steps:
@@ -74,13 +27,10 @@ jobs:
         env:
           C2C_CHROME_EXECUTABLE: /usr/bin/google-chrome
           C2C_P1_EVIDENCE: ${{ runner.temp }}/redown-p1-shelf
-        run: node scripts/test-redown-p1-browser.mjs
-      - name: REDOWN filename search in the Shelf
-        if: ${{ !cancelled() }}
-        env:
-          C2C_CHROME_EXECUTABLE: /usr/bin/google-chrome
           C2C_FILENAME_BROWSER_EVIDENCE: ${{ runner.temp }}/redown-p1-search
-        run: node scripts/test-filename-search-browser.mjs
+        run: |
+          node scripts/test-redown-p1-browser.mjs
+          node scripts/test-filename-search-browser.mjs
       - name: Upload REDOWN P1 Shelf evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -118,20 +68,6 @@ jobs:
           git archive 3b24320138ff0ebbf50a0e6a912a5d2800038676 | tar -x -C /tmp/c2c-working-checkpoint
           C2C_NARROW_PHASE=3 C2C_COMPOSITION_GATE=1 C2C_NARROW_EVIDENCE="${{ runner.temp }}/click2cloud-composition" node scripts/test-phased-narrow-browser.mjs
           node scripts/assert-reliability-receipts.mjs "${{ runner.temp }}/click2cloud-current-recovery/browser.json" "${{ runner.temp }}/click2cloud-boot/results.json" "${{ runner.temp }}/click2cloud-original-shelf/results.json"
-      - name: Upload History and persistence evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: click2cloud-history-and-persistence
-          path: |
-            ${{ runner.temp }}/click2cloud-history
-            ${{ runner.temp }}/click2cloud-current-recovery
-            ${{ runner.temp }}/click2cloud-boot
-            ${{ runner.temp }}/click2cloud-original-shelf
-            ${{ runner.temp }}/click2cloud-login-workflow
-            ${{ runner.temp }}/click2cloud-image-read
-            ${{ runner.temp }}/click2cloud-composition
-          if-no-files-found: ignore
   screenshot-browser:
     runs-on: ubuntu-latest
     steps:
@@ -165,22 +101,6 @@ jobs:
           name: click2cloud-native-menu
           path: ${{ runner.temp }}/click2cloud-native-menu
           if-no-files-found: ignore
-      - name: Installed Chrome first native save in Simple, Narrow and Depth
-        if: ${{ !cancelled() }}
-        env:
-          C2C_CHROME_EXECUTABLE: ${{ runner.temp }}/chrome-linux64/chrome
-          C2C_SCREENSHOT_PYTHON: /usr/bin/python3
-          REDOWN_NATIVE_INPUT: '1'
-        run: xvfb-run -a -s "-screen 0 1400x1000x24" node scripts/test-right-click-readiness-browser.mjs
-      - name: Upload first native save evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: click2cloud-native-first-save
-          path: |
-            lab-local/verification/right-click-browser-*/summary.json
-            lab-local/verification/right-click-browser-*/*.png
-          if-no-files-found: error
       - name: Installed Chrome P1 appearance
         if: ${{ !cancelled() }}
         env:
@@ -194,26 +114,6 @@ jobs:
           name: redown-p1-installed-browser
           path: ${{ runner.temp }}/redown-p1-installed
           if-no-files-found: error
-      - name: Installed Chrome Rename against local Worker and R2 emulator
-        if: ${{ !cancelled() }}
-        env:
-          C2C_CHROME_EXECUTABLE: ${{ runner.temp }}/chrome-linux64/chrome
-          C2C_RENAME_EVIDENCE: ${{ runner.temp }}/click2cloud-rename
-        run: node scripts/test-rename-browser.mjs
-      - name: Installed Chrome File Explorer against local Worker and R2 emulator
-        if: ${{ !cancelled() }}
-        env:
-          C2C_CHROME_EXECUTABLE: ${{ runner.temp }}/chrome-linux64/chrome
-          C2C_RENAME_EVIDENCE: ${{ runner.temp }}/click2cloud-rename/essentials
-          C2C_EXPLORER_ESSENTIALS: '1'
-        run: node scripts/test-rename-browser.mjs
-      - name: Upload Rename browser evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: click2cloud-rename-browser
-          path: ${{ runner.temp }}/click2cloud-rename
-          if-no-files-found: ignore
       - name: Installed Chrome Get URL against the HTTPS fixture
         if: ${{ !cancelled() }}
         env:
