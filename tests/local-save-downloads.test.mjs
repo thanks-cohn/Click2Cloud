@@ -170,3 +170,16 @@ test('A delayed Local completion recovered after worker restart emits one Succes
  assert.equal(f.verified.length,1);
  assert.equal(f.verified[0].id,row.id);
 });
+
+test('A reused Chrome download ID cannot confirm a Local save without its ownership marker',async()=>{
+ const f=fixture(), {service}=f.create();
+ const row=await service.click({srcUrl:'https://fixture.example/image.png'},{windowId:2,id:3});
+ assert.equal(row.originTabId,3);
+ assert.equal(row.originWindowId,2);
+ Object.assign(f.items.get(row.downloadId),{url:'https://fixture.example/other.png',state:'complete'});
+ const restarted=f.create().service;
+ await restarted.reconcilePending();
+ assert.equal((await restarted.read(row.id)).state,'unconfirmed');
+ assert.deepEqual(f.verified,[]);
+ assert.equal(f.requests.length,1);
+});

@@ -107,8 +107,22 @@ const shelfHistory=createShelfHistoryToggle({chrome,
 }});
 const saveNotice=createClosedShelfSaveNotice({chrome,preferences:visualFeedback,isClosed:shelfHistory.isClosed,
  observe:code=>diagnostics.emit({stage:'chrome.save-notice',outcome:code==='CUSTOM_NOTICE_RENDERED'?'ok':'failed',code,operationId:operationIdentity()})});
+// Window and tab IDs are scoped to one browser session, including worker restarts.
+const localNoticeSessionKey='redownLocalNoticeSessionV1';
+let localNoticeSession;
+const localNoticeReady=(async()=>{
+ const saved=await chrome.storage.session.get(localNoticeSessionKey);
+ const id=saved[localNoticeSessionKey]??crypto.randomUUID();
+ if(!saved[localNoticeSessionKey])await chrome.storage.session.set({[localNoticeSessionKey]:id});
+ localNoticeSession=id;
+})().catch(()=>{});
 const localSaves=createLocalSaveDownloads({chrome,observe:row=>accountQueueReceipt(localSaveReceipt,row),
- onVerified:row=>saveNotice.saved('local','local:'+row.id,{windowId:row.originWindowId})});
+ noticeSession:()=>localNoticeSession,
+ onVerified:async row=>{
+  await localNoticeReady;
+  if(localNoticeSession&&row.originSession===localNoticeSession&&Number.isInteger(row.originWindowId)&&Number.isInteger(row.originTabId))
+   saveNotice.saved('local','local:'+row.id,{windowId:row.originWindowId,tabId:row.originTabId});
+ }});
 void localSaves.reconcilePending().catch(()=>lifecycle('LOCAL_SAVE_DOWNLOADS_UNAVAILABLE'));
 const basic=createBasicHost({chrome,trustedStorage,
  async readScreenshotOutput(operationId,outputId){

@@ -41,7 +41,10 @@
   }
 
   function reveal({id,provider,token,position,size,hover,windowId,preview=false,style='classic'}) {
-    if(!preview)current?.();
+    if(!preview){
+      current?.();
+      if(isApp)document.dispatchEvent(new Event('redown-live-success'));
+    }else if(current)return false;
     let previewCurrent=true;
     const cloud=style==='cloud';
     const asset=assets[cloud?'cloud':'classic'];
@@ -255,6 +258,7 @@
     })().then(result=>{if(result!==undefined)respond(result);},()=>respond(false));
     return true;
   });
+  if(isApp)document.addEventListener('redown-check-notification-preview',event=>{if(current)event.preventDefault();});
   if(isApp)document.addEventListener('redown-preview-success',event=>{
     const detail=event.detail;
     if(!detail||typeof detail!=='object'||!Object.hasOwn(providers,detail.provider))return;

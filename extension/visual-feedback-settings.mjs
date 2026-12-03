@@ -42,7 +42,8 @@ export function mountVisualFeedbackSettings(parent, preference) {
     paint();
   };
   parent.append(section);
-  mountNotificationPreviews(parent,preference,section.querySelector('[data-success-settings]'),feedback);
+  const stopPreviews=mountNotificationPreviews(parent,preference,section.querySelector('[data-success-settings]'),feedback);
+  const unsubscribe=preference.subscribe(paint);
   paint();
-  void preference.ready.then(paint);
+  return ()=>{unsubscribe();stopPreviews();};
 }

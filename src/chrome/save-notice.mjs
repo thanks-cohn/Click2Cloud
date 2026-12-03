@@ -175,14 +175,18 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
     if (seen.size>128) seen.delete(seen.values().next().value);
     const event = {provider,id,version,openAllowed:openAllowed(),sequence:++sequence,distinct};
     return (async()=>{
-      if(distinct)await preferences.ready;
-      if (!master()||event.version!==version) return {state:'suppressed'};
+      if(Number.isInteger(origin?.tabId)&&Number.isInteger(origin?.windowId)){
+        const source=await chrome.tabs.get(origin.tabId).catch(()=>null);
+        if(source?.windowId!==origin.windowId)return {state:'surface-unavailable'};
+      }
       const query=Number.isInteger(origin?.windowId)?{active:true,windowId:origin.windowId}:{active:true,lastFocusedWindow:true};
       const tab=(await chrome.tabs?.query?.(query))?.[0];
-      if (!Number.isInteger(tab?.windowId)) {
+      if (!Number.isInteger(tab?.windowId)||Number.isInteger(origin?.windowId)&&tab.windowId!==origin.windowId) {
         observe('CUSTOM_NOTICE_SURFACE_UNAVAILABLE');
         return {state:'surface-unavailable'};
       }
+      await preferences.ready;
+      if (!master()||event.version!==version) return {state:'suppressed'};
       event.tabId=tab.id;
       event.windowId=tab.windowId;
       const slot=windows.get(tab.windowId)??{updates:Promise.resolve()};

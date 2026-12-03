@@ -103,7 +103,7 @@ function dataURL(id,bytes,mime) {
  return `data:${type};${markerFor(id)};base64,${base64}`;
 }
 
-export function createLocalSaveDownloads({chrome,indexedDB=globalThis.indexedDB,clock=Date.now,observe=()=>{},onVerified=()=>{},
+export function createLocalSaveDownloads({chrome,indexedDB=globalThis.indexedDB,clock=Date.now,observe=()=>{},onVerified=()=>{},noticeSession=()=>undefined,
  acquire=(input,signal)=>acquireSource(input,{signal,includePreview:false,hasAccess:browserSourceAccess(chrome.permissions)})}) {
  const store=createStore(indexedDB), active=new Set(), downloads=chrome.downloads;
  function changed(row) {
@@ -144,7 +144,7 @@ export function createLocalSaveDownloads({chrome,indexedDB=globalThis.indexedDB,
  }
  async function inspect(id,downloadId) {
   const [item]=await downloads.search({id:downloadId});
-  if (!item) return patch(id,prior=>prior.state==='complete'||prior.state==='interrupted'||prior.state==='canceled'?undefined:
+  if (!ownership(item,id)) return patch(id,prior=>prior.state==='complete'||prior.state==='interrupted'||prior.state==='canceled'?undefined:
    {state:'unconfirmed',error:'CHROME_DOWNLOAD_ITEM_UNAVAILABLE'});
   return nativeResult(id,item);
  }
@@ -169,6 +169,7 @@ export function createLocalSaveDownloads({chrome,indexedDB=globalThis.indexedDB,
    const at=clock();
    const {row,created}=await store.begin({id,operationId,sourceType,filename:requestedFilename??'download',
     ...(Number.isInteger(origin?.windowId)?{originWindowId:origin.windowId}:{}),
+    ...(Number.isInteger(origin?.tabId??origin?.id)?{originTabId:origin.tabId??origin.id}:{}),
     createdAt:at,updatedAt:at,state:'preparing'});
    if (!created) return row;
    changed(row);
@@ -179,7 +180,9 @@ export function createLocalSaveDownloads({chrome,indexedDB=globalThis.indexedDB,
     return patch(id,{state:'failed',error:browserError(error.code)??'LOCAL_SOURCE_FAILED'});
    }
    const filename=sanitizeFilename(asset.filename??requestedFilename,asset.mime);
-   await patch(id,{state:'dispatching',filename,bytes:asset.bytes.byteLength});
+   let originSession;
+   try { originSession=noticeSession(); } catch {}
+   await patch(id,{state:'dispatching',filename,bytes:asset.bytes.byteLength,...(originSession?{originSession}:{})});
    passiveObservation(onAccepted);
    let downloadId;
    try {
