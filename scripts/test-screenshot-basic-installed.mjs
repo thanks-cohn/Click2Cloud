@@ -256,7 +256,8 @@ async function nativeBasicSave(context,provider,suffix,{outcome,configuredCloudf
  input('focus');
  const {x,y,width,height}=await page.getByRole('img',{name:'Original fixture image'}).boundingBox();
  const offset=await page.evaluate(()=>({top:screenY+outerHeight-innerHeight,left:screenX}));
- input('click',String(Math.round(offset.left+x+width/2)),String(Math.round(offset.top+y+height/2)),'3');
+ const clickX=Math.round(offset.left+x+width/2),clickY=Math.round(offset.top+y+height/2);
+ input('click',String(clickX),String(clickY),'3');
  const frame=join(visual??profile,'native-basic-'+provider+'-'+suffix+'.png');
  const textKey=label=>label.replace(/[^a-z0-9]/gi,'').toLowerCase();
  const locate=async(label,rightOf=-1,crop)=>wait(()=>{
@@ -296,7 +297,8 @@ async function nativeBasicSave(context,provider,suffix,{outcome,configuredCloudf
   },provider);
   if(provider==='local'){
    assert.equal(menu.filter(label=>label==='Local').length,1);
-   const selected=await locate('local',redown?redown.left+120:-1,providerCrop);
+   const selected=await locate('local',redown?redown.left+120:-1,
+    providerCrop??{x:clickX+45,y:clickY});
    if(expectedMenu){
     assert.deepEqual(new Set(menu),new Set(expectedMenu));
     const positions=[];
@@ -1329,7 +1331,9 @@ try{
   }finally{await cloud.close();}
 
   fixture={provider:'mixed',cloudflare:0,providers:fixtureRows(),r2:{objects:new Map(),writes:[]}};
-  let context=await launch('mixed'),releaseR2;
+  const mixedDownloads=join(profile,'mixed-downloads');
+  await mkdir(mixedDownloads);
+  let context=await launch('mixed',extension,mixedDownloads),releaseR2;
   try{
    let sw=await worker(context);
    let app=await context.newPage();await app.goto(appUrl);
@@ -1550,7 +1554,7 @@ try{
 
    await choose('Dropbox');await wait(async()=>(await rules(app)).defaultTarget?.provider==='dropbox','explicit default before restart');
    fixture.failCloud=true;
-   await context.close();context=await launch('mixed');sw=await worker(context);
+   await context.close();context=await launch('mixed',extension,mixedDownloads);sw=await worker(context);
    app=await context.newPage();await app.goto(appUrl);await open(app,'Screenshots');
    selection=app.locator('[data-default-target]');
    await selection.locator('option').filter({hasText:'Dropbox · General Cloud'}).waitFor({state:'attached'});
@@ -1560,14 +1564,39 @@ try{
    await verify(['dropbox']);
    await nativeBasicSave(context,'dropbox','r2-unavailable-after-restart');
    fixture.failCloud=false;
-   await sw.evaluate(()=>chrome.storage.local.remove('redownRemoteBasicV1:auth:dropbox'));
+   await basicCall(app,'auth.logout',{provider:'dropbox'});
    await selection.locator('option:disabled').filter({hasText:/Dropbox.*Unavailable/}).first().waitFor({state:'attached'});
+   const downloadSession=await context.browser().newBrowserCDPSession();
+   await downloadSession.send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:mixedDownloads});
+   await downloadSession.detach();
+   await sw.evaluate(()=>{
+    const capture=chrome.tabs.captureVisibleTab.bind(chrome.tabs);
+    chrome.tabs.captureVisibleTab=async(...args)=>{
+     const result=await capture(...args);
+     const bytes=await (await fetch(result)).arrayBuffer();
+     globalThis.disconnectedCapture=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))]
+      .map(byte=>byte.toString(16).padStart(2,'0')).join('');
+     return result;
+    };
+   });
+   const list=()=>app.evaluate(async()=>(await chrome.runtime.sendMessage({
+    channel:'redown-local-downloads',method:'list',page:1
+   })).data);
    const writesBefore=Object.values(fixture.providers).reduce((sum,row)=>sum+row.writes.length,0)+fixture.r2.writes.length;
+   const retainedConfig=await rules(app);
+   const downloadsBefore=(await list()).total;
    await known();await press(page,shortcuts[0][2]);
-   const disconnected=await next();
-   assert.equal(disconnected.code,'SCREENSHOT_DESTINATION_UNAVAILABLE');
-   assert.equal(disconnected.plan.outputs[0].target.provider,'dropbox');
+   const disconnected=await wait(async()=>{
+    const downloads=await list();
+    return downloads.total===downloadsBefore+1&&downloads.rows.find(row=>row.state==='complete');
+   },'explicit disconnected Dropbox defaults to one Local download');
+   const localHash=digest(await readFile(disconnected.lastLocation));
+   assert.equal(localHash,await sw.evaluate(()=>globalThis.disconnectedCapture));
+   assert.equal((await reviews(sw)).every(row=>seen.has(row.plan.operationId)),true);
    assert.equal(Object.values(fixture.providers).reduce((sum,row)=>sum+row.writes.length,0)+fixture.r2.writes.length,writesBefore);
+   assert.deepEqual(await rules(app),retainedConfig);
+   evidence.disconnectedFallback={provider:'local',state:disconnected.state,sha256:localHash,
+    bytes:disconnected.bytes,remoteWrites:0,remoteReceipts:0,configurationRetained:true};
    await app.bringToFront();
    await edit().click();
    const unavailable=app.locator('#screenshot-editor [data-rule-provider] option').filter({hasText:'Dropbox · Unavailable'});
@@ -1577,9 +1606,9 @@ try{
    await selection.selectOption('');
    await wait(async()=>(await rules(app)).defaultTarget===null,'Automatic restoration');
    await verify(['google']);
-   await sw.evaluate(()=>chrome.storage.local.remove('redownRemoteBasicV1:auth:google'));
+   await basicCall(app,'auth.logout',{provider:'google'});
    await verify(['onedrive']);
-   evidence.configuration.push('Restart, unavailable explicit selection, disabled disconnected card choice, Automatic restoration and promotion after removal');
+   evidence.configuration.push('Restart, Local fallback for unavailable explicit selection, disabled disconnected card choice, Automatic restoration and promotion after logout');
   }finally{releaseR2?.();await context?.close();}
  }
  }
