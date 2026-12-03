@@ -1,0 +1,6 @@
+
+> click2cloud@1.0.4 test:journeys:1.0.4
+> node scripts/qualify-1.0.4.mjs --case=screenshot --repeat=2
+
+screenshot-1 PASS
+screenshot-2 PASS

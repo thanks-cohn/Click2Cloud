@@ -1,0 +1,29 @@
+Generated default fixture {"requested":{"provider":"local"},"effective":"cloudflare","state":"confirmed","operationId":"047e8ae7-8a52-43c9-90b0-30473ee1d422","outputId":"233f2923-6f1e-4bf5-bf24-05eea3bffb1a-1","sha256":"603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44","discovery":1,"automatic":1,"r2Writes":1}
+✖ committed Local beats generated R2 through the existing command, writer and receipt boundaries (45.510625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 466.583338
+
+✖ failing tests:
+
+test at tests/screenshot.test.mjs:967:1
+✖ committed Local beats generated R2 through the existing command, writer and receipt boundaries (45.510625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file://[workspace]/repo/tests/screenshot.test.mjs:1008:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

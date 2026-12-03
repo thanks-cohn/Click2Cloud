@@ -1,0 +1,5 @@
+
+> click2cloud@1.0.4 test:shelf:extension
+> node scripts/test-shelf-extension.mjs
+
+{"result":"BLOCKED","blocker":"UNPACKED_EXTENSION_DISABLED_BY_ADMINISTRATOR","receipt":"[workspace]/final/journeys/installed-shelf/real-shelf-receipt.json"}

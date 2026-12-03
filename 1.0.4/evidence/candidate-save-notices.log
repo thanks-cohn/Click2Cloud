@@ -1,0 +1,2 @@
+PASS: the Local screenshot and right-click producers render their chosen Success style exactly once after a simulated Chrome completion.
+PASS: palettes, approved timings, narrow viewport, both positions, three sizes, baseline Large geometry, hover, keyboard dismissal, reduced motion, deduplication and expiry in Chromium.

@@ -1,0 +1,5 @@
+
+> click2cloud@1.0.4 test:journeys:1.0.4
+> node scripts/qualify-1.0.4.mjs --case=shelf-workflows
+
+shelf-workflows PASS

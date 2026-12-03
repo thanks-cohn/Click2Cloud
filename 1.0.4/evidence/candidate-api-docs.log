@@ -1,0 +1,5 @@
+
+> click2cloud@1.0.4 check:api-docs
+> node scripts/check-api-command-docs.mjs
+
+Verified 81 API methods and 3 shortcut commands.

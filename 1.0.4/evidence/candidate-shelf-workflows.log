@@ -1,0 +1,13 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 9000ms exceeded.
+Call log:
+  - waiting for locator('[data-record-id=alpha-0]').getByRole('button', { name: 'Preview fixture-image.png' })
+
+    at [workspace]/repo/scripts/test-alpha1-onyx-browser.mjs:673:16 {
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.1

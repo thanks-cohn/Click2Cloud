@@ -1,0 +1,1 @@
+PASS: packaged Screenshot Manifest component with production API and isolated storage. Validation, cancel, invalid/oversized input, stale revision, replacement, reload and exported bytes.

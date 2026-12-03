@@ -1,0 +1,55 @@
+✖ PKCE rejects mismatched callback and never persists an access token (42.907158ms)
+✖ public-client login and coordinated rotated refresh keep credentials behind host boundary (4.807223ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 379.170637
+
+✖ failing tests:
+
+test at tests/oauth-focused.test.mjs:5:1
+✖ PKCE rejects mismatched callback and never persists an access token (42.907158ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    Comparison {
+  +   code: 'OAUTH_REDIRECT_SETUP_REQUIRED'
+  -   code: 'OAUTH_CALLBACK_REJECTED'
+    }
+
+      at async TestContext.<anonymous> (file://[workspace]/baseline/checkout/tests/oauth-focused.test.mjs:5:465)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: OAUTH_REDIRECT_SETUP_REQUIRED
+        at failure (file://[workspace]/baseline/checkout/src/auth/cloudflare-oauth.mjs:13:48)
+        at Object.connect (file://[workspace]/baseline/checkout/src/auth/cloudflare-oauth.mjs:167:78)
+        at TestContext.<anonymous> (file://[workspace]/baseline/checkout/tests/oauth-focused.test.mjs:5:492)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1402:25)
+        at Test.start (node:internal/test_runner/test:1262:17)
+        at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17),
+    expected: { code: 'OAUTH_CALLBACK_REJECTED' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/oauth-focused.test.mjs:6:1
+✖ public-client login and coordinated rotated refresh keep credentials behind host boundary (4.807223ms)
+  Error: OAUTH_REDIRECT_SETUP_REQUIRED
+      at failure (file://[workspace]/baseline/checkout/src/auth/cloudflare-oauth.mjs:13:48)
+      at Object.connect (file://[workspace]/baseline/checkout/src/auth/cloudflare-oauth.mjs:167:78)
+      at TestContext.<anonymous> (file://[workspace]/baseline/checkout/tests/oauth-focused.test.mjs:9:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    code: 'OAUTH_REDIRECT_SETUP_REQUIRED'
+  }

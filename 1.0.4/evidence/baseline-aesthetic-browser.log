@@ -1,0 +1,8 @@
+[
+  {
+    "gate": "browser-acceptance",
+    "state": "FAIL",
+    "message": "page.waitForFunction: Timeout 30000ms exceeded.",
+    "stack": "page.waitForFunction: Timeout 30000ms exceeded.\n    at [workspace]/baseline/checkout/scripts/test-aesthetic-browser.mjs:17:114"
+  }
+]

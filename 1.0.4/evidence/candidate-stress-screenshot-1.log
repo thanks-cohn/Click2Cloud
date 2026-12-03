@@ -1,0 +1,51 @@
+✔ all delivered fixture files replace a populated profile through the production engine and roundtrip across restart (85.175438ms)
+✔ invalid, canceled or stale requests leave every screenshot field intact (78.063203ms)
+✔ the existing gateway enforces full configuration, prior and incoming account scope, and exact one-operation confirmation (4.263849ms)
+✔ the same serialized owner protects against simultaneous apply and normal edits (0.918261ms)
+✔ distributed manifest hashes match the actual API fixture bytes (22.398611ms)
+✔ History resolves only the selected retained screenshot output and recognizes changed objects (9.768305ms)
+✔ Screenshot R04–R08 and C01–C07 additivity, URL boundaries, OR, cardinality, and exact R2 identities (3.24587ms)
+✔ Screenshot R09–R13 config preserves 26+ rules, immutable IDs, explicit deletion and dedup preference (51.0841ms)
+✔ Screenshot S02–S09/C08–C10 dispatch preserves independent IDs, frozen plans, zero match, and tab-race protection (91.615742ms)
+✔ B03 virgin native commands use Local without remote history, retry bytes or upload work (20.173204ms)
+✔ ordinary admission checks all applicable bindings before Local fallback (18.788181ms)
+✔ Automatic provenance follows current accounts while matching, dismissal and explicit intent stay authoritative (57.238838ms)
+✔ B02 10, 50 and 100 screenshot bursts bound capture, fan-out, feedback and listeners (17.276392ms)
+ℹ {"commands":10,"accepted":2,"busy":8,"peakUploadTasks":6,"blobBytes":580,"busyAdmissionMs":0.49}
+ℹ {"commands":50,"accepted":2,"busy":48,"peakUploadTasks":6,"blobBytes":580,"busyAdmissionMs":0.35}
+ℹ {"commands":100,"accepted":2,"busy":98,"peakUploadTasks":6,"blobBytes":580,"busyAdmissionMs":0.56}
+✔ B04 screenshot admitted before an OAuth change remains one truthful blocked History operation (4.026767ms)
+✔ B08 pending screenshot uploads do not prevent cold native registration or independent gesture dispatch (14.949333ms)
+Screenshot workerd receipt {"captureId":"5506f22f-67ed-43cb-94fb-0a8a0421188c","ruleIds":["801ea5a8-5161-4abd-8e1f-4b301079b35d","f18b5c2f-e823-4c36-8a7d-38ec543c76f7","7745cb79-3cb2-4fef-9e4b-594ffa3b171c","0822300b-c8d4-4b23-9bb3-5942fa22c529"],"physicalFiles":3,"outputs":[{"outputId":"5506f22f-67ed-43cb-94fb-0a8a0421188c-1","state":"confirmed","verification":"independent-r2-head-sha256"},{"outputId":"5506f22f-67ed-43cb-94fb-0a8a0421188c-2","state":"confirmed","verification":"independent-r2-head-sha256"},{"outputId":"5506f22f-67ed-43cb-94fb-0a8a0421188c-3","state":"confirmed","verification":"independent-r2-head-sha256"},{"outputId":"5506f22f-67ed-43cb-94fb-0a8a0421188c-4","state":"blocked"}]}
+✔ Screenshot W01/W02/W05/W07 actual local workerd one image, distinct R2 objects, lost HTTP ACK and unsupported bucket (4580.081614ms)
+✔ Screenshot completion and retry send Shelf and History results without desktop notifications (24.111669ms)
+✔ Direct R2 makes exact encoded PUT and GET for PNG, with item grants and without any Worker record (11.595873ms)
+✔ Direct R2 updates expired OAuth using the existing wrapper and GET after a rejected PUT (43.812173ms)
+✔ Direct R2 multi-target across accounts and buckets keeps confirmed results untouched on partial retry (8.17261ms)
+✔ Direct R2 dedup is per capture and off produces a unique PNG for each matching rule (12.131177ms)
+✔ Direct R2 lost PUT response reconciles equal bytes, retries absence once and never overwrites a conflict (8.441008ms)
+✔ Direct R2 rejects accepted PUT with absent bytes, wrong key, wrong size, wrong digest or a false success envelope (9.243928ms)
+✔ Direct R2 retries frozen bytes only, expires the real cache policy and tolerates recording failure (6.207339ms)
+✔ Direct R2 does not silently follow a changed Cloudflare session during readback or retry (3.140624ms)
+✔ Chrome capture failures have distinct stage/code classifications and no R2 requests (2.647783ms)
+✔ Default screenshot card initializes once, preserves legacy rules, and respects disable, deletion and dismissal (0.785584ms)
+✔ Screenshot W08 scoped RAW and SECURE ZIP receipts preserve IDs and redact sensitive URLs and targets (23.38371ms)
+✔ an optional screenshot command assignment separates overlapping rules, and clearing restores both (1.408577ms)
+✔ Both browser commands dispatch one capture to their matching saved rule (27.011797ms)
+✔ History exports one multi-destination screenshot receipt in all formats and can omit it entirely (18.108003ms)
+✔ Screenshot Host URL defaults to collapsed and validates only booleans (1.363611ms)
+✔ Basic screenshot routing and History do not wait for a failing Cloudflare account (12.338203ms)
+✔ screenshot recorder faults preserve publication, operational History and evidence of missing traces (1.951331ms)
+✔ Local screenshot capture skips remote resolution and mixed capture retains only independently proven cloud output (15.026677ms)
+Generated default fixture {"requested":{"provider":"local"},"effective":"local","state":"confirmed","operationId":"29ed8ca1-7be3-4321-b88d-938d6c3b42c8","outputId":"c2162346-2e6e-4dfc-bf56-f9190eb366fb-1","sha256":"603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44","discovery":0,"automatic":0,"r2Writes":0}
+✔ committed Local beats generated R2 through the existing command, writer and receipt boundaries (12.68032ms)
+Generated default matrix [{"provider":"cloudflare","requestedLocation":"Chosen/Nested/","admitted":"cloudflare","effective":"Chosen/Nested/","automatic":0,"operationId":"0c022d10-014d-4554-ba24-87c997f397e9","outputId":"92617555-530a-4952-b707-4ca5ce81043c-1","sha256":"603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44","state":"confirmed"},{"provider":"google","requestedLocation":"general-cloud","admitted":"google","effective":"general-cloud","automatic":0,"operationId":"462ba49d-ec91-419b-b37c-816dd96b4df2","outputId":"53d0bbdf-5770-4c1a-a22c-f541fb89671f-1","sha256":"603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44","state":"confirmed"},{"provider":"google","requestedLocation":"redown-folder","admitted":"google","effective":"redown-folder","automatic":0,"operationId":"d9ddafbc-d170-4080-bee9-128463dc530f","outputId":"b5ee6d16-c75e-4d14-916d-5014d5827439-1","sha256":"603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44","state":"confirmed"},{"provider":"dropbox","requestedLocation":"general-cloud","admitted":"dropbox","effective":"general-cloud","automatic":0,"operationId":"42a0478e-2d91-4c65-8ddf-efbbcf04cd6c","outputId":"571e61ad-54e4-4fbe-a65a-7a038d440f05-1","sha256":"603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44","state":"confirmed"},{"provider":"dropbox","requestedLocation":"redown-folder","admitted":"dropbox","effective":"redown-folder","automatic":0,"operationId":"b6f28b1f-8c4b-433c-b639-1fcf040f2bf6","outputId":"0777179a-0cd2-48df-95cb-fa517fad09c1-1","sha256":"603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44","state":"confirmed"},{"provider":"onedrive","requestedLocation":"general-cloud","admitted":"onedrive","effective":"general-cloud","automatic":0,"operationId":"1864b8f3-2c5b-4de6-a810-b79f8171be44","outputId":"9630672d-1cc7-4dc9-a607-d551437b636a-1","sha256":"603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44","state":"confirmed"},{"provider":"onedrive","requestedLocation":"redown-folder","admitted":"onedrive","effective":"redown-folder","automatic":0,"operationId":"9340ab7e-09d6-473d-9544-292b353e3461","outputId":"9a9efcbf-0a73-4567-b839-04a0730a5c2f-1","sha256":"603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44","state":"confirmed"}]
+✔ generated defaults preserve selected providers, exact binding, fallback and admitted captures (39.149658ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7860.243281

@@ -735,18 +735,18 @@
     },
     {
       "path": "evidence/baseline-focused.log",
-      "bytes": 94586,
-      "sha256": "f047ed7eb7a416cd7a739fe454843fbff1529f2d7629529c11f5b96c83dafef7"
+      "bytes": 94582,
+      "sha256": "75069582dc6f8741a1645deeb4e032499dbc1eaa83491d47c7c749a7dcc6dea7"
     },
     {
       "path": "evidence/baseline-full.log",
-      "bytes": 114560,
-      "sha256": "c22db330d583b077f1d1aef461bf2c27e8b61204a11fe179533dca5c9228a5bf"
+      "bytes": 114556,
+      "sha256": "bbca57548bdeb60974c1f65f2484f9434a52ce0594618771cf0a0819f50f4467"
     },
     {
       "path": "evidence/baseline-generated-route.log",
-      "bytes": 1213,
-      "sha256": "f152026435db735adf0c0868ade55244868a7d309daed01cfa09738cedc7dc52"
+      "bytes": 1209,
+      "sha256": "5e1d0bdace493aad042a499bd67e6611fcc300f32f518a9165c5bea16c210b92"
     },
     {
       "path": "evidence/baseline-history-url.log",
@@ -765,8 +765,8 @@
     },
     {
       "path": "evidence/baseline-legacy-oauth-focused.log",
-      "bytes": 2633,
-      "sha256": "bcc51b872960bffe821c1bf7e5ed441a224997d82036c9bf412472676d75d138"
+      "bytes": 2629,
+      "sha256": "45060f2da7735c12f016827b052d2202c29743a3c39380715f13d0c6b2158570"
     },
     {
       "path": "evidence/baseline-loading.json",
@@ -850,13 +850,13 @@
     },
     {
       "path": "evidence/candidate-focused.log",
-      "bytes": 98338,
-      "sha256": "682d4358e23dd604803c2b44f06ab59ed361d0f323d8a5140d3f9f999ca1927e"
+      "bytes": 98334,
+      "sha256": "40c0b69ae28a85c7adffbace3e6c198be9722bb92be1c6b7276ff98fa843382b"
     },
     {
       "path": "evidence/candidate-full.log",
-      "bytes": 116498,
-      "sha256": "e45e80cf5f9097f90ea43297ba576347b3b1114e1d8ed27b3f34adc12fc8a9c2"
+      "bytes": 116494,
+      "sha256": "27d84242b65413f2836cabae97669cf7c15f87fee96f19ee9cacd9775d71778b"
     },
     {
       "path": "evidence/candidate-history-settings.log",
@@ -1025,8 +1025,8 @@
     },
     {
       "path": "evidence/interim-legacy-oauth-focused.log",
-      "bytes": 23497,
-      "sha256": "6fa98ce5b7350adb01bd9a711dced389c349b67e70cb176b3a319f9a8c878074"
+      "bytes": 23493,
+      "sha256": "8aedc1f3364c40d30e1723517772d3e61a688118e46239d7d28f7c898d8f44f2"
     },
     {
       "path": "evidence/interim-shelf-workflows.log",
@@ -1045,5 +1045,6 @@
     "scripts/test-redown-loading-browser.mjs": "4c21a5d5376b38fb1a29bc1d9cbc2da83b42fa56cb74fd0a009ef2aa28ae9532",
     "tests/fixtures/screenshot-ui-journey.mjs": "0f54d7fa946b687cd89b213e9eb6540142de9610754326f3368ff355d8df1093"
   },
-  "verificationHarnessNote": "The post-build browser-only fixture retest uses the same runtime ZIP and rebuilds its isolated provider object after reload. It samples the inline image decode and preserves cached-thumbnail behavior."
+  "verificationHarnessNote": "The post-build browser-only fixture retest uses the same runtime ZIP and rebuilds its isolated provider object after reload. It samples the inline image decode and preserves cached-thumbnail behavior.",
+  "evidenceLogFormatting": "Text logs omit ANSI color, machine workspace prefixes and trailing whitespace."
 }

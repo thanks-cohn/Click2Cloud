@@ -1,0 +1,22 @@
+✔ ReDown packaging enforces product and Chrome versions independently (1401.102537ms)
+✔ navigation repairs Settings and recognizes Downloads (2.550851ms)
+✔ canonical receipts distinguish attempts, provider proof, pending, and routine file operations (2.07187ms)
+✔ verified screenshot outputs preserve distinct destination IDs and stop the placeholder job (30.628858ms)
+✔ chronology tie order, first/last/direct jumps, search and Hide are independent (69.461985ms)
+✔ History search finds old and reconciled records, by partial filename and displayed website only (122.871602ms)
+✔ late and replayed receipts cannot regress authoritative evidence or reorder renamed records (2.728454ms)
+✔ cap, Delete and Clear require consent; exact tombstones survive replay and admit newly observed older IDs (6.427104ms)
+✔ project 10,000 jobs, bounded pages, no dependence on elapsed History visibility (3094.631707ms)
+✔ calendar uses owner timezone, ISO weeks, months and 23-hour DST boundaries (2.625811ms)
+✔ ZIP rejects a failed or cancelled sink and range export uses independent expected count (6.446041ms)
+✔ Cloudy defaults, explicit legacy modes and reveal speeds are independent (6.69481ms)
+✔ Preparation projects only live work to one eligible visible surface (32.356654ms)
+✔ storage exhaustion requires a provider-specific reason and preserves uncertainty (31.057019ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5251.233508

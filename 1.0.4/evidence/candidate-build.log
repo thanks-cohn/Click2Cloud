@@ -1,0 +1,5 @@
+
+> click2cloud@1.0.4 build:extension
+> node scripts/build-extension.mjs
+
+{"extension":"[workspace]/repo/dist/click2cloud/","extensionId":"ajppphdiamdobknpamcheohmdbdbeoal","oauthRedirect":"https://ajppphdiamdobknpamcheohmdbdbeoal.chromiumapp.org/cloudflare"}
