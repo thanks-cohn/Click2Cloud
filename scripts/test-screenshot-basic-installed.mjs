@@ -1277,7 +1277,7 @@ try{
    },'current installed package');
    await worker(context,coldWorker);
    const to=evidence.installed=await installed(coldWorker);
-   assert.equal(to.version,to.version_name);assert.equal(to.version,to.build.extensionVersion);
+   assert.equal(to.version_name,to.build.productVersion??to.build.extensionVersion);assert.equal(to.version,to.build.extensionVersion);
    assert.equal(to.id,from.id);
    const restarted=await context.newPage(),last=saved.at(-1),output=last.outputs[0];
    if(upgradeBase){

@@ -243,7 +243,7 @@ function installFixture(manifest) {
 
 try {
   const manifest = JSON.parse(await readFile(join(root,'manifest.json'),'utf8'));
-  assert.equal(manifest.version,JSON.parse(await readFile('package.json','utf8')).version);
+  assert.equal(manifest.version_name,JSON.parse(await readFile('package.json','utf8')).version);
   browser = await chromium.launch({executablePath:process.env.C2C_CHROME_EXECUTABLE??'/usr/bin/chromium',headless:true});
   report.chromium = browser.version();
   const context = await browser.newContext({viewport:{width:920,height:850},acceptDownloads:true});
