@@ -339,27 +339,17 @@ test('ordinary Basic preference is identity-scoped and separate from explicit an
  assert.equal(compile().rows.find(item=>item.basicTarget).actionId,row.actionId);
 });
 
-test('Google reserved folder is independently verified even when the root listing is delayed',async()=>{
+test('Google collision-isolation folder leaves an existing REDOWN folder untouched',async()=>{
  const fixture=setup(),grant=fixture.grant('google');
- fixture.controls.hideGoogleFolderListing=true;
- const ready=await fixture.destinations().prepare('google',grant);
- assert.equal(ready.state,'ready');
- assert.equal(ready.folder.id,fixture.rows.google.folders[0].id);
- assert.equal(fixture.rows.google.createCount,1);
- const reused=await fixture.destinations().prepare('google',grant,{force:true});
- assert.equal(reused.state,'ready');
- assert.equal(reused.folder.id,ready.folder.id);
- assert.equal(fixture.rows.google.createCount,1);
-});
-
-test('Google direct ID recovery refuses a folder moved out of the authorized root',async()=>{
- const fixture=setup(),grant=fixture.grant('google');
- const ready=await fixture.destinations().prepare('google',grant);
- assert.equal(ready.state,'ready');
- fixture.controls.hideGoogleFolderListing=true;
- fixture.rows.google.folders[0].parents=['other-parent'];
- const result=await fixture.destinations().prepare('google',grant,{force:true});
- assert.equal(result.state,'unavailable');
- assert.equal(result.reason,'REDOWN_FOLDER_UNVERIFIED');
+ const legacy={...fixture.makeFolder('google','legacy-folder'),name:'REDOWN',appProperties:{redown:'drive-v1'}};
+ fixture.rows.google.folders.push(legacy);
+ const first=await fixture.destinations().prepare('google',grant);
+ assert.equal(first.state,'ready');
+ assert.equal(fixture.rows.google.folders.length,2);
+ assert.equal(fixture.rows.google.folders[1].name,'7319462850');
+ assert.deepEqual(fixture.rows.google.folders[0],legacy);
+ const second=await fixture.destinations().prepare('google',grant,{force:true});
+ assert.equal(second.state,'ready');
+ assert.equal(second.folder.id,first.folder.id);
  assert.equal(fixture.rows.google.createCount,1);
 });

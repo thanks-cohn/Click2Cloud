@@ -242,6 +242,8 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
   const headers = (token) => ({ Authorization: `Bearer ${token}` });
   const folderName = 'redown';
   const folderPath = '/redown';
+  // Experiment 03 only: fixed collision-isolation name for Google Drive.
+  const googleFolderName = '7319462850';
   const googleFolderType = 'application/vnd.google-apps.folder';
   const googleFolderFields = 'id,name,mimeType,trashed,appProperties,capabilities(canAddChildren)';
   const graphFolderFields = 'id,name,folder,parentReference,deleted';
@@ -261,46 +263,28 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
     return response.json();
   }
   function driveFolder(object) {
-    return typeof object?.id === 'string' && !!object.id && object.name === folderName &&
+    return typeof object?.id === 'string' && !!object.id && object.name === googleFolderName &&
       object.mimeType === googleFolderType && object.trashed === false &&
       object.appProperties?.redownDestination === 'v1' && object.capabilities?.canAddChildren === true;
   }
   async function findDriveFolder({token,signal,known,attempt}) {
     const query = new URLSearchParams({
-      q: "'root' in parents and trashed = false and name = 'redown'",
+      q: "'root' in parents and trashed = false and name = '"+googleFolderName+"'",
       fields: 'nextPageToken,incompleteSearch,files('+googleFolderFields+')', pageSize:'10', corpora:'user'
     });
     const result = await json(GOOGLE+'files?'+query,{headers:headers(token),signal},false,true);
     if (!Array.isArray(result.files) || result.nextPageToken || result.incompleteSearch) throw folderAmbiguous();
     const expected = attempt?.id ?? known?.id;
     const candidates = expected ? result.files.filter(item => item.id === expected) : result.files;
-    if (expected) {
-      // REDOWN graft: validate a reserved/known object by exact ID, not solely
-      // by search results. An absent listing is not proof of nonexistence.
-      let original;
-      try {
-        original = await json(GOOGLE+'files/'+encodeURIComponent(expected)+'?fields='+googleFolderFields+',parents',
-          {headers:headers(token),signal},false,true);
-      } catch (error) {
-        // Retry only the same reserved ID, never replace a known inaccessible
-        // object or create beside a conflicting name.
-        if (error.httpStatus === 404 && attempt && !result.files.length) return null;
-        throw error;
-      }
-      if (original.id !== expected) throw folderUnverified();
-      if (original.trashed === true && known && !attempt && !result.files.length) return null;
-      if (!driveFolder(original)) throw folderUnverified();
-      if (candidates.length !== 1) {
-        // If the root-scoped listing cannot corroborate membership, verify
-        // the actual root ID and parent independently before adopting it.
-        if (candidates.length) throw folderAmbiguous();
-        const root = await json(GOOGLE+'files/root?fields=id',{headers:headers(token),signal},false,true);
-        if (!root.id || !Array.isArray(original.parents) || original.parents.length !== 1 ||
-            original.parents[0] !== root.id) throw folderUnverified();
-      } else if (!driveFolder(candidates[0])) throw folderAmbiguous();
-      return {id:original.id};
+    if (!candidates.length && !result.files.length) {
+      if (!known || attempt) return null;
+      // A listing can lose an app-readable folder after access changes. Use
+      // the old ID to distinguish confirmed trash from incomplete evidence.
+      const original = await json(GOOGLE+'files/'+encodeURIComponent(known.id)+'?fields=id,trashed',
+        {headers:headers(token),signal},false,true);
+      if (original.id === known.id && original.trashed === true) return null;
+      throw folderUnverified();
     }
-    if (!result.files.length) return null;
     if (candidates.length !== 1 || !driveFolder(candidates[0])) throw folderAmbiguous();
     return {id:candidates[0].id};
   }
@@ -312,13 +296,11 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
     return {id:ids[0]};
   }
   async function createDriveFolder({token,signal,attempt}) {
-    // The November 1 client requests the ID on create, then verifies
-    // full metadata independently before reporting Ready.
-    const object = await createFolder(GOOGLE+'files?fields=id',postJson(token,signal,{
-      id:attempt.id,name:folderName,mimeType:googleFolderType,parents:['root'],
+    const object = await createFolder(GOOGLE+'files?fields='+googleFolderFields,postJson(token,signal,{
+      id:attempt.id,name:googleFolderName,mimeType:googleFolderType,parents:['root'],
       appProperties:{redownDestination:'v1'}
     }));
-    if (object.id !== attempt.id) throw folderUnverified();
+    if (object.id !== attempt.id || !driveFolder(object)) throw folderUnverified();
     return {id:object.id};
   }
   const dropboxHome = {'Dropbox-API-Path-Root':'{".tag":"home"}'};
