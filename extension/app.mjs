@@ -14,13 +14,31 @@ import {mountPythonLabSettings} from './python-lab-settings.mjs';
 import {createHistoryV2Preference} from './history-v2-preferences.mjs';
 import {createVisualFeedbackPreference,feedbackAccentKey} from '../src/aesthetic/visual-feedback.mjs';
 import {paintProviderUploadProgress} from './onyx-provider-progress.mjs';
-import {createBasicProviderCards,providerLogoutLabel} from './basic-provider-cards.mjs';
+import {createBasicProviderCards} from './basic-provider-cards.mjs';
 import {createBasicDiagnosticsExport} from './basic-diagnostics-export.mjs';
 import {wireImmersiveView} from './immersive-view.mjs';
 import {createScreenshotPage,screenshotFeedback,screenshotRequest} from './screenshot-page.mjs';
-import {createAestheticHost} from '../src/aesthetic/host.mjs';
-const aesthetic=createAestheticHost({root:document.documentElement,storage:chrome.storage?.local});
+import {AESTHETIC_PREFERENCE_KEY,PALETTE_PREFERENCE_KEY,createAestheticHost} from '../src/aesthetic/host.mjs';
+const shelfRoot=document.documentElement;
+const {aesthetic:initialAppearance='onyx',onyxFinish:initialFinish,nostalgiaStyle:initialStyle}=shelfRoot.dataset;
+const aesthetic=createAestheticHost({root:shelfRoot,storage:chrome.storage?.local});
+void aesthetic.apply({id:initialAppearance,finish:initialFinish,style:initialStyle,persist:false});
 const aestheticReady=aesthetic.restore().finally(()=>document.dispatchEvent(new Event('redown-aesthetic-ready')));
+// Keep a paint hint only when the current presentation agrees with durable preferences.
+async function rememberShelfPaint(){
+ try{
+  const saved=await chrome.storage.local.get([AESTHETIC_PREFERENCE_KEY,PALETTE_PREFERENCE_KEY]);
+  const appearance=saved[AESTHETIC_PREFERENCE_KEY],palette=saved[PALETTE_PREFERENCE_KEY];
+  const {aesthetic:id,onyxFinish:finish,nostalgiaStyle:style,theme}=shelfRoot.dataset;
+  const savedId=appearance?.id==='high-polish'?'minimal':appearance?.id??'onyx';
+  if(!state||aesthetic.getActive().error||state.product.theme!==theme||savedId!==id||
+   id==='onyx'&&finish!==(appearance?.onyxFinish??'onyx')||
+   id==='nostalgia'&&appearance?.nostalgiaStyle&&style!==appearance.nostalgiaStyle||
+   ['minimal','frames'].includes(id)&&palette&&palette.id!==aesthetic.getPalette())return;
+  const background=getComputedStyle(id==='onyx'?document.querySelector('.app-header'):shelfRoot).getPropertyValue('--bg').trim();
+  if(/^#[\da-f]{6}$/i.test(background))localStorage.setItem('redownShelfPaintV1',JSON.stringify({id,finish,style,theme,background}));
+ }catch{}
+}
 const visualFeedback=createVisualFeedbackPreference(chrome.storage);
 let feedbackAccent;
 function rememberFeedbackAccent(){
@@ -283,7 +301,7 @@ listen('#help-diagnose','click',async()=>{
 function applyColorMode(theme){
  document.documentElement.dataset.theme=theme;
  try{localStorage.setItem('redownShelfColorModeV1',theme);}catch{}
- void aestheticReady.then(rememberFeedbackAccent);
+ void aestheticReady.then(()=>{rememberFeedbackAccent();void rememberShelfPaint();});
 }
 async function refreshState(options){const next=await api('getConfiguration',{},options);if(!state||next.product.revision>=state.product.revision)state=next;configurationIssue=null;applyColorMode(state.product.theme);$('#theme').disabled=false;return state;}
 const transientBootCodes=new Set(['STORAGE_UNAVAILABLE','CURRENT_READ_UNAVAILABLE','STORAGE_ACCESS_UNAVAILABLE','ENGINE_RECEIVER_MISSING','ENGINE_RESPONSE_CHANNEL_CLOSED','ENGINE_MESSAGE_SEND_FAILED','ENGINE_READ_TIMEOUT']);
@@ -369,7 +387,7 @@ function renderConnection(){
   const caption={CONNECTED:'Connected',CONNECTING:'Signing in…',VERIFYING:'Authorization received. Checking account access…',
     DISCONNECTED:'Not connected',UNKNOWN:'Checking connection…'}[connection.state]??'Connection status unavailable';
   const updatePermissions=connection.permissions?.needsReconsent?'<button id="reauthorize">Update Cloudflare permissions</button>':'';
-  const controls=connected?(inExplorer?'':`<button id="browse" class="cf-connection-primary" data-authenticated title="Open File Explorer" aria-label="Connected · Open File Explorer">Connected</button><button id="sign-out" class="provider-logout" aria-label="Log out of Cloudflare" title="Log out of Cloudflare">${providerLogoutLabel}</button>`)+updatePermissions:
+  const controls=connected?(inExplorer?'':`<button id="browse" class="cf-connection-primary" data-authenticated title="Open File Explorer" aria-label="Connected · Open File Explorer">Connected</button><button id="sign-out" aria-label="Log out of Cloudflare">Log out</button>`)+updatePermissions:
     connection.state==='CONNECTING'?'<button id="login" class="cf-connection-primary">Connecting…</button><button id="cancel-login">Cancel sign-in</button><button id="check-connection">Refresh</button>'+(connection.authenticated?'<button id="sign-out">Sign out</button>':''):
     connection.state==='VERIFYING'?'<button id="verify-login">Check account authorization</button><button id="login">Connect again</button><button id="sign-out">Sign out</button>':
     connection.state==='DISCONNECTED'? `<button id="login" class="${inExplorer?'':'cf-connection-primary'} ${reconnectNeeded?'reconnect-needed':''}">${reconnectNeeded?'Reconnect':inExplorer?'Log In':'Connect to Cloudflare'}</button>`:
@@ -2058,6 +2076,7 @@ async function renderSettings(){
    if(styleHadFocus&&$('#nostalgia-style-row').hidden)appearance.focus();
    const {error}=await pending;
    if(ticket!==appearanceChange)return;
+   if(!error)void rememberShelfPaint();
    appearanceStatus.textContent=error==='PREFERENCE_WRITE_FAILED'?'Appearance changed for this session. The preference could not be saved.':
     error?'Appearance unavailable. Showing Minimal.':'';
   }

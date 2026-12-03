@@ -103,6 +103,6 @@
 .chrome-appearance-icon,.cf-chrome-mark{display:none}
 
 /* Wait for local aesthetic and color-mode restoration before revealing the Shelf. */
-:root[data-aesthetic-pending]{background:#13171e;color-scheme:dark}
-:root[data-aesthetic-pending][data-theme=light]{background:#e8edf3;color-scheme:light}
+:root[data-aesthetic-pending]{background:var(--shelf-first-paint,#13171e);color-scheme:dark}
+:root[data-aesthetic-pending][data-theme=light]{background:var(--shelf-first-paint,#e8edf3);color-scheme:light}
 :root[data-aesthetic-pending] body{visibility:hidden}

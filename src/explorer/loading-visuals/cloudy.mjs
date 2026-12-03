@@ -38,7 +38,7 @@ function sheetFor(win){
 export function mountCloudy(parent,{appearance='mono',full=false,floating=false,immediate=false,label='Loading',progress=null,announce=false}={}){
  const doc=parent.ownerDocument,win=doc.defaultView;
  const selected=Object.hasOwn(appearances,appearance)?appearances[appearance]:appearances.mono;
- const usingConsole=selected.mount===consoleScene;
+ const usingConsole=selected.mount===consoleScene,usingMonochrome=selected.mount===monochrome;
  const host=doc.createElement('div'),screen=doc.createElement('div'),caption=doc.createElement('div');
  host.className='cloudy-loader';host.dataset.appearance=appearance;
  host.toggleAttribute('data-floating',floating);
@@ -80,17 +80,18 @@ export function mountCloudy(parent,{appearance='mono',full=false,floating=false,
   bar.hidden=fraction===null||!usingConsole;
   bar.style.transform=`scaleX(${fraction??0})`;
   if(!paused)paint();
+  else if(usingMonochrome&&!scene)paint(true);
  }
- function paint(){
+ function paint(initial=false){
   stop();
-  if(disposed||failed||paused)return;
+  if(disposed||failed||paused&&!initial)return;
   try{
    const elapsed=offset+win.performance.now()-started;
-   const stage=reduced?0:immediate||full&&elapsed>=600?3:full&&elapsed>=350?2:elapsed>=150?1:0;
+   const stage=initial||reduced?0:immediate||full&&elapsed>=600?3:full&&elapsed>=350?2:elapsed>=150?1:0;
    const moving=stage===3||stage===1&&!full;
    host.dataset.stage=String(stage);
    host.dataset.detail=full||immediate?'full':'simple';
-   if(!stage){discardScene();plain();}
+   if(!stage&&!usingMonochrome){discardScene();plain();}
    else{
     scene??=selected.mount(screen,{palette:appearance});
     screen.toggleAttribute('data-moving',moving);
@@ -104,12 +105,12 @@ export function mountCloudy(parent,{appearance='mono',full=false,floating=false,
     const animationStart=immediate?0:full?600:150;
     scene.update({stage,f:moving?Math.floor(Math.max(0,elapsed-animationStart)/125)%115200:0,animating:moving,label:labelText,fraction});
    }
-   const delay=reduced?null:stage===0?150-elapsed:!moving?((stage===1?350:600)-elapsed):usingConsole?null:125;
+   const delay=initial||reduced?null:stage===0?150-elapsed:!moving?((stage===1?350:600)-elapsed):usingConsole?null:125;
    if(delay!==null)timer=win.setTimeout(paint,Math.max(1,delay));
   }catch{fail();}
  }
  update();
- plain();
+ if(!usingMonochrome)plain();
  return {
   element:host,
   update(values){try{if(!disposed&&!failed)update(values);}catch{fail();}},
