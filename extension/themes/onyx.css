@@ -1,4 +1,4 @@
-/* Onyx visual tokens from the prototype, applied to the current Shelf without prototype-specific DOM or control visibility rules. */
+/* Onyx preview: the Providers header is shared by every view. Page bodies remain limited to approved surfaces. */
 :root[data-aesthetic=onyx]{--a-package:onyx}
 :root[data-aesthetic=onyx]{
  --bg:#13171e;--panel:#1e252f;--raised:#2b3441;--text:#f3f5f8;--muted:#a2afc0;--line:#ffffff25;--accent:#e63357;--selected:#2b3441;--focus:#72aef3;--primary-text:#fff;
@@ -12,10 +12,242 @@
 }
 :root[data-aesthetic=onyx] .app-header{background:var(--onyx-nav);border-block-end:1px solid var(--line)}
 :root[data-aesthetic=onyx] #shell:is([data-view=remotes],[data-view=queue])>main{background:var(--bg)}
+:root[data-aesthetic=onyx]{
+ --onyx-highlight:#ffffff08;--onyx-icon:#344354;--onyx-subtitle:#b4c5dc;
+ --frame-focus:var(--focus);--control-weight:600;
+}
+:root[data-aesthetic=onyx]:is([data-onyx-finish=platinum],[data-theme=light]){
+ --bg:#e8edf3;--panel:#f8fafc;--raised:#e0e7ef;--text:#1c2531;--muted:#617186;--line:#344e6830;--accent:#bd1439;--selected:#e0e7ef;--focus:#1677ec;--primary-text:#fff;--onyx-heading:#191970;--onyx-green:#21805b;--onyx-blue:#1677ec;--onyx-amber:#a56425;--onyx-nav:#f3f6f9;--onyx-highlight:#ffffffa0;--onyx-icon:#e3ebf6;--onyx-subtitle:#465c77; color-scheme:light;
+}
+:root[data-aesthetic=onyx][data-theme=dark][data-onyx-finish=gunmetal]{
+ --bg:#30363e;--panel:#3b444f;--raised:#495565;--text:#f2f5f9;--muted:#b4c0cf;--line:#ffffff29;--onyx-nav:#343d47;--onyx-highlight:#ffffff0c;--onyx-icon:#4c5b6d;--onyx-subtitle:#d0def0;
+}
+:root[data-aesthetic=onyx][data-theme=dark][data-onyx-finish=obsidian]{
+ --bg:#101113;--panel:#1b1e23;--raised:#292e36;--text:#f5f5f7;--muted:#a5acb8;--line:#ffffff22;--onyx-nav:#17191e;--onyx-icon:#303741;
+}
+:root[data-aesthetic=onyx][data-theme=dark][data-onyx-finish=azure]{
+ --bg:#101d2d;--panel:#1d3046;--raised:#29435e;--text:#f0f6ff;--muted:#a5bad1;--line:#bddaff35;--onyx-nav:#162538;--onyx-icon:#29435e;--onyx-subtitle:#b6d7fc;--accent:#72aef3;
+}
+:root[data-aesthetic=onyx] .app-header{
+ --header-gap:6px;--header-padding:11px;--header-height:66px;--theme-size:32px;
+ background:linear-gradient(180deg,var(--onyx-highlight),transparent),var(--onyx-nav);
+ color:var(--text);border-block-end:1px solid var(--line);
+}
+:root[data-aesthetic=onyx] .app-header nav{gap:3px}
+:root[data-aesthetic=onyx] .app-header nav>button{
+ font:600 13px/1.2 "Segoe UI",sans-serif;min-block-size:40px;padding:8px 9px;border:1px solid transparent;border-radius:0;position:relative;box-shadow:none;
+}
+ /* Flat selection zone, not an outlined or raised button. Geometry stays fixed. */
+:root[data-aesthetic=onyx] .app-header nav>button:hover:not(:disabled){
+ background:color-mix(in srgb,var(--onyx-blue) 6%,transparent);box-shadow:none;
+}
+:root[data-aesthetic=onyx] .app-header nav>button.active,
+:root[data-aesthetic=onyx] .app-header nav>button.active:hover:not(:disabled){
+ border-color:transparent;border-radius:0;background:color-mix(in srgb,var(--onyx-blue) 12%,var(--onyx-nav));box-shadow:none;
+}
+:root[data-aesthetic=onyx] .app-header nav>button.active::after{content:none}
+:root[data-aesthetic=onyx] .app-header nav>button:focus-visible{outline-color:var(--focus)}
+:root[data-aesthetic=onyx] .app-header .header-controls{gap:0}
+:root[data-aesthetic=onyx] .app-header #header-more{min-inline-size:30px;padding-inline:4px}
+/* Shared Onyx appearance control: identical SVGs on every Shelf view. */
+:root[data-aesthetic=onyx] .app-header #theme{color:#b4c5dc}
+:root[data-aesthetic=onyx]:is([data-theme=light],[data-onyx-finish=platinum]) .app-header #theme{color:#465c77}
+:root[data-aesthetic=onyx] .app-header #theme :is(.theme-sun,.theme-moon,.chrome-appearance-icon){display:none!important}
+:root[data-aesthetic=onyx] .app-header #theme .onyx-mode-icon{width:19px;height:19px;color:inherit}
+:root[data-aesthetic=onyx]:not([data-theme=light]) .app-header #theme .onyx-moon,
+:root[data-aesthetic=onyx][data-theme=light] .app-header #theme .onyx-sun{display:block!important}
+@media(max-width:345px){
+ :root[data-aesthetic=onyx] .app-header{--header-padding:6px;--header-gap:3px;--theme-size:28px}
+ :root[data-aesthetic=onyx] .app-header nav>button{font-size:12px;padding-inline:4px}
+}
+:root[data-aesthetic=onyx] #shell[data-view=remotes]{
+ & > main{background:var(--bg)}
+ & .remotes-page{padding:26px 14px 16px;max-inline-size:740px}
+ & .remotes-intro{border:0;padding:0;margin:0 0 31px}
+ & .remotes-intro .remotes-headline{max-inline-size:none;font:700 clamp(21px,7.9cqi,28px)/1.2 "Segoe UI Variable","Segoe UI",Arial,sans-serif;letter-spacing:-.7px;color:var(--text);margin:0}
+ & .remotes-headline>span{white-space:normal}
+ & .remotes-headline>span+span{font:400 18px/1.35 "Segoe UI",sans-serif;color:var(--onyx-subtitle);letter-spacing:0;margin-block-start:8px}
+ & .remote-providers{gap:10px}
+ & :is(.remote-provider,.remote-cloudflare){position:relative;background:linear-gradient(145deg,var(--onyx-highlight),transparent 75%),var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;margin:0;box-shadow:0 3px 8px #0002;transform:none}
+ & :is(.remote-provider,.remote-cloudflare):focus-within{border-color:var(--focus)}
+ & .remote-provider{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(44px,auto);gap:8px 0;min-block-size:76px;align-items:center;container-type:inline-size}
+ & .remote-provider-heading{grid-column:1;grid-row:1;gap:11px;min-width:0}
+ & .remote-provider-heading img{width:44px;height:44px;object-fit:contain;padding:7px;border-radius:11px;background:var(--onyx-icon)}
+ & [data-provider=google] .remote-provider-heading img{background:#23774945}
+ & [data-provider=onedrive] .remote-provider-heading img{background:#2367a34d}
+ & [data-provider=dropbox] .remote-provider-heading img{background:#2862a853}
+ & .remote-provider-title{min-width:0}
+ & .remote-provider-heading h2{font:700 15px/1.2 "Segoe UI",sans-serif;letter-spacing:-.15px;color:var(--text);margin:0;overflow-wrap:anywhere}
+ & .remote-provider-actions :is([data-connect],[data-go],[data-refresh]){font:600 12px/1.2 "Segoe UI",sans-serif;background:linear-gradient(145deg,var(--onyx-highlight),transparent 75%),var(--raised);color:var(--text);border:0;border-radius:8px;min-block-size:44px;padding:8px 10px;margin:0;white-space:normal;overflow-wrap:anywhere}
+ & .remote-provider-actions [data-refresh]{inline-size:32px;min-block-size:32px;padding:0;opacity:1;pointer-events:auto}
+ & .remote-provider-actions [data-connect][aria-disabled=true]{opacity:.58}
+ & .remote-provider-activity{grid-column:1/-1;grid-row:auto;text-align:start;font-size:11px}
+ & .remote-provider-info{grid-column:1/-1;grid-row:auto;text-align:start}
+ & .remote-provider>[data-continue]{grid-column:1/-1;grid-row:auto}
+ & .remote-interlude{margin:34px 0 25px;padding:0;gap:8px;font-style:normal;letter-spacing:normal;color:var(--text)}
+ & .remote-interlude::after{display:none}
+ & .remote-interlude>span:first-child{font:400 14px/1.3 "Segoe UI",sans-serif;color:var(--onyx-subtitle)}
+ & .remote-interlude>span:last-child{font:700 clamp(20px,7cqi,24px)/1.2 "Segoe UI",sans-serif;letter-spacing:-.5px;white-space:normal}
+ & .remote-cloudflare>h2{display:flex;align-items:flex-start;gap:11px;font:700 15px/1.2 "Segoe UI",sans-serif;color:var(--text);border:0;padding:0;margin:0}
+ & .remote-cloudflare #connection button{font:600 13px/1.3 "Segoe UI",sans-serif;border-radius:8px;min-height:43px;margin:3px 0}
+ & .remote-cloudflare #login{background:linear-gradient(135deg,#ffc28e,#f0a56d);color:#20170f;border:1px solid #f6ad77;width:100%}
+}
+:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-page>h1{font-size:28px;color:var(--onyx-heading);margin-block:10px 24px;letter-spacing:-.8px;position:relative;inset-block-start:-8px}
+:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-jobs{background:transparent;border:0;padding:0;box-shadow:none;display:flex;flex-direction:column}
+:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-jobs>.queue-actions{justify-content:space-between;margin-block-end:9px}
+:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-jobs>.queue-actions>button:is([data-cancel-all],[data-clear-all]){
+ border:0;background:transparent;box-shadow:none;min-block-size:36px;padding:6px 8px;
+}
+:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-jobs>.queue-actions>[data-cancel-all]{color:var(--onyx-amber);margin-inline-start:auto}
+:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-jobs>.queue-actions>[data-clear-all]{color:var(--onyx-blue)}
+:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-jobs>.queue-actions>button:is([data-cancel-all],[data-clear-all]):hover:not(:disabled){background:color-mix(in srgb,currentColor 9%,transparent)}
+:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-jobs>.queue-actions>button:is([data-cancel-all],[data-clear-all]):active:not(:disabled){box-shadow:none}
+:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-jobs>.queue-actions>button:is([data-cancel-all],[data-clear-all]):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* Queue cards: open sides, a state-colored top rule and quiet bottom rule. */
+:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-job{background:var(--panel);border:0;border-block:1px solid var(--line);border-radius:0;padding-inline:7px}
+:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-job:is([data-queue-state=failed],[data-queue-state=uncertain],[data-queue-state=blocked]){border-block-start-color:var(--onyx-amber)}
+:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-job:is([data-queue-state=working],[data-queue-state=uploading],[data-queue-state=verifying]){border-block-start-color:var(--onyx-blue)}
+:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-job[data-queue-state=verified]{border-block-start-color:var(--onyx-green)}
+:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-badge[data-outcome=verified]{color:var(--onyx-green)}
+:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-badge[data-outcome=failed]{color:var(--onyx-amber)}
+/* Bare Queue dismiss/cancel glyph: retain the native button and its hit area. */
+:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-job .queue-dismiss{
+ background:transparent;border-color:transparent;box-shadow:none;
+ color:var(--muted);font-size:18px;line-height:1;
+}
+:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-job .queue-dismiss:hover:not(:disabled){background:transparent;color:var(--text);box-shadow:none}
+:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-job .queue-dismiss:active:not(:disabled){background:transparent;box-shadow:none}
+:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-job .queue-dismiss:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+/* Balance the OUTER Shelf page margins, not provider-card internals.
+   Classic scrollbars consume inline space on one side; reserve matching
+   gutters so scrollable pages stay centered even when content height changes. */
+:root[data-aesthetic=onyx] #shell:not([data-view=explorer])>main{
+ scrollbar-gutter:stable both-edges;
+}
+:root[data-aesthetic=onyx] #shell:not([data-view=explorer])>main>.page{
+ margin-inline:auto;
+ padding-inline:clamp(5px,calc(4vw - 9px),21px);
+}
 
-:root[data-aesthetic=onyx] .app-header{background:linear-gradient(180deg,#ffffff08,transparent),var(--onyx-nav)}
-:root[data-aesthetic=onyx] :is(.remote-provider,.remote-cloudflare,.card){background:linear-gradient(145deg,#ffffff08,transparent 75%),var(--panel);border-color:var(--line);box-shadow:var(--surface-shadow)}
-:root[data-aesthetic=onyx] .app-header nav>button.active{background:color-mix(in srgb,var(--onyx-blue) 12%,var(--onyx-nav));border-color:transparent;box-shadow:none}
-:root[data-aesthetic=onyx] .remote-provider-heading img{border-radius:10px}
-:root[data-aesthetic=onyx] :is(main,aside,.file-scroll){scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-:root[data-aesthetic=onyx] :is(button,input,select,textarea){border-radius:var(--control-radius)}
+/* Owner-approved History outline treatment. Retain the existing card border
+   widths, margins, padding, radius, content, and native actions. Each calendar
+   group is a separate run of cards; its heading already separates the group. */
+:root[data-aesthetic=onyx] #shell[data-view=history] [data-history-records] .queue-history-card{
+ position:relative;
+ --history-provider-rule:var(--line);
+ border-block-start-color:transparent;
+ border-inline-end-color:transparent;
+}
+:root[data-aesthetic=onyx] #shell[data-view=history] [data-history-records] .queue-history-card[data-provider=google]{--history-provider-rule:#34a853}
+:root[data-aesthetic=onyx] #shell[data-view=history] [data-history-records] .queue-history-card[data-provider=onedrive]{--history-provider-rule:#0078d4}
+:root[data-aesthetic=onyx] #shell[data-view=history] [data-history-records] .queue-history-card[data-provider=dropbox]{--history-provider-rule:#4798ff}
+:root[data-aesthetic=onyx] #shell[data-view=history] [data-history-records] .queue-history-card[data-provider=cloudflare]{--history-provider-rule:#f48120}
+/* The lower card owns the separator; do not paint a second line above it. */
+:root[data-aesthetic=onyx] #shell[data-view=history] [data-history-records] .queue-history-card + .queue-history-card{
+ border-block-start-color:var(--history-provider-rule);
+}
+:root[data-aesthetic=onyx] #shell[data-view=history] [data-history-records] .queue-history-card:has(+ .queue-history-card){
+ border-block-end-color:transparent;
+}
+/* Replace only the missing right border's lower half; never intercept a click. */
+:root[data-aesthetic=onyx] #shell[data-view=history] [data-history-records] .queue-history-card::after{
+ content:"";position:absolute;pointer-events:none;
+ inset-block-start:50%;inset-block-end:-1px;inset-inline-end:-1px;
+ inline-size:calc(var(--card-radius,5px) + 1px);
+ border-inline-end:1px solid var(--line);
+ border-end-end-radius:var(--card-radius,5px);
+}
+@media(forced-colors:active){
+ :root[data-aesthetic=onyx] #shell[data-view=history] [data-history-records] .queue-history-card::after{display:none}
+}
+
+/* History search, calendar and pagination sit directly on the normal page.
+   Keep the wrapper's geometry, but remove its nested-card appearance. */
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-archive{
+ background:transparent;
+ border-color:transparent;
+ box-shadow:none;
+}
+
+/* History card metadata: status above timestamp, destination in italics. */
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-history-card .queue-card-status > .history-card-timestamp{order:1}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-history-card .queue-card-summary > .queue-location,
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-history-card:not([data-provider=cloudflare]) > .queue-card-header + .queue-location{font-style:italic}
+/* Architectural History: keep the sparse archive hierarchy and the original
+   Onyx card colors; the stationary counter is styled below. */
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-archive{padding-block-start:8px}
+/* Onyx History pagination: paired open rails and editable digital counter. */
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager:not([hidden]){
+ --pager-ink:var(--onyx-subtitle,#a8bbd8);
+ --pager-number:var(--onyx-heading,#c7d9f4);
+ --pager-rule:color-mix(in srgb,var(--pager-ink) 44%,transparent);
+ display:grid;grid-template-columns:repeat(2,minmax(0,40px)) minmax(48px,88px) repeat(2,minmax(0,40px));
+ grid-template-rows:auto auto;column-gap:0;row-gap:0;justify-content:center;align-items:center;
+}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager>button:not(.sr-only){
+ grid-row:1 / 3;inline-size:100%;min-inline-size:0;block-size:36px;
+ position:relative;border:0;border-block:1px solid var(--pager-rule);
+ border-radius:0;box-shadow:none;background:transparent;color:var(--pager-ink);font-size:0;
+}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager>[data-first]{grid-column:1}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager>[data-prev]{grid-column:2}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager>[data-next]{grid-column:4}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager>[data-last]{grid-column:5}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager>button:not(.sr-only)::before,
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager>button:is([data-first],[data-last])::after{
+ content:"";position:absolute;inset-block-start:50%;inset-inline-start:50%;inline-size:8px;block-size:8px;
+ border-block-start:1.5px solid currentColor;border-inline-end:1.5px solid currentColor;
+ transform:translate(-65%,-50%) rotate(45deg);pointer-events:none;
+}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager>button:is([data-first],[data-prev])::before,
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager>button[data-first]::after{
+ transform:translate(-35%,-50%) rotate(-135deg);
+}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager>button:is([data-first],[data-last])::before{inset-inline-start:calc(50% - 4px)}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager>button:is([data-first],[data-last])::after{inset-inline-start:calc(50% + 4px)}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager>button:not(.sr-only):hover:not(:disabled){
+ color:var(--text);background:color-mix(in srgb,var(--pager-ink) 13%,transparent);box-shadow:none;
+}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager>button:disabled:not(.sr-only){
+ opacity:1;color:color-mix(in srgb,var(--pager-ink) 35%,transparent);cursor:default;
+}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager>label{
+ grid-column:3;grid-row:1;display:block;margin-inline:6px;position:relative;
+}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager>label>span{
+ position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager input{
+ inline-size:100%;padding:0;border:0;border-block-end:1px solid transparent;border-radius:0;
+ background:transparent;box-shadow:none;color:var(--pager-number);
+ font:300 clamp(22px,7vw,28px)/1.15 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;
+}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager input:is(:hover,:focus){
+ border-block-end-color:var(--focus,var(--pager-ink));
+}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager>[data-pages]{
+ grid-column:3;grid-row:2;text-align:center;font-size:0;color:var(--muted);margin-inline:2px;
+}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager>[data-pages]::after{
+ content:"OF " attr(data-total);font:400 9px/1.3 "Segoe UI",system-ui,sans-serif;letter-spacing:.1em;
+}
+
+
+/* Adapt the original appearance to current production markup. */
+:root:not([data-aesthetic=onyx]) .onyx-mode-icon{display:none}
+:root[data-aesthetic=onyx] #theme .onyx-mode-icon{display:none}
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider{grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 14px}
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider:has([data-connect][data-authenticated]){border-inline-start:3px solid #2389ff}
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider:has([data-connect][data-authenticated]) h2::after{content:" ✓";color:var(--onyx-green)}
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider-heading{grid-column:1;grid-row:auto}
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider-actions{grid-column:1/-1;grid-row:auto;display:flex;flex-wrap:wrap;align-items:center;gap:5px;border-block-start:1px solid var(--line);padding-block-start:8px}
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider-actions button:not([hidden]){min-block-size:36px}
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider-actions [data-connect]{margin-inline-end:auto;border:1px solid var(--line);border-radius:0 8px 8px 0;background:linear-gradient(90deg,transparent,var(--raised))}
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider-actions [data-refresh]{opacity:1;pointer-events:auto;background:transparent}
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider-actions [data-go]:not([hidden]){border:1px solid var(--line);border-radius:0 8px 8px 0}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager>[data-pages]{font-size:11px}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-pager>[data-pages]::after{content:none}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-card-header time:not([hidden]){font-variant-numeric:tabular-nums;color:var(--muted);font-size:11px}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-card-status{display:flex;flex-direction:column;align-items:flex-end}
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-card-status>time{order:1}
+@media(prefers-reduced-motion:reduce){:root[data-aesthetic=onyx] .remote-provider{transition:none!important;transform:none!important}}
