@@ -2,7 +2,7 @@ export const revealDurations=Object.freeze({fade:320,retro:400});
 export const revealDuration=(style,speed=1)=>(revealDurations[style]??0)/speed;
 
 // Starts after decoding, and never owns the image, read or interactive viewer.
-export function revealImage(frame,image,{style='retro',speed=1,signal,disposeLoading}={}){
+export function revealImage(frame,image,{style='retro',speed=style==='retro'?.25:1,signal,disposeLoading}={}){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const duration=revealDuration(style,speed);
  const animations=[];

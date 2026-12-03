@@ -638,7 +638,7 @@ test('Default screenshot card initializes once, preserves legacy rules, and resp
  const [fresh,parallel]=await Promise.all([rules.change('initialize-default'),rules.change('initialize-default')]);
  assert.deepEqual(fresh,parallel);
  assert.equal(fresh.rules[0].name,'Default Screenshots');
- assert.deepEqual(fresh.rules[0].destinations,[target]);
+ assert.deepEqual(fresh.rules[0].destinations,[{provider:'local'}]);
  assert.equal(discoveries,1);
  const ruleId=fresh.rules[0].ruleId;
  await rules.change('toggle',{ruleId,active:false});
@@ -801,6 +801,7 @@ test('Basic screenshot routing and History do not wait for a failing Cloudflare 
   scopes:['https://www.googleapis.com/auth/drive.file']};
  const dropbox={connected:true,refreshToken:'fixture-only',identity:['dropbox-account','namespace'],screenshotConnectedAt:1,
   scopes:['account_info.read','files.metadata.read','files.content.write']};
+ await local.set({screenshotRulesV1:{schemaVersion:1,revision:1,rules:[],dedup:true,defaultTarget:null}});
  await local.set({[key('dropbox')]:dropbox});
  await local.set({[key('google')]:google});
  await local.set({click2cloudOAuth:{accessToken:'no-live-access',expiresAt:Date.now()+3600000,

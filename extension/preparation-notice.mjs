@@ -10,6 +10,7 @@ export function mountPreparationReceiver({runtime=chrome.runtime,windowId=Promis
   job=undefined;
   if(!old)return;
   old.visual.destroy();
+  doc.dispatchEvent(new CustomEvent('redown-priority-notice',{detail:{source:'worker-preparation',active:false}}));
   old.reduced.removeEventListener('change',old.motion);
   try{old.port?.disconnect();}catch{}
  }
@@ -40,6 +41,7 @@ export function mountPreparationReceiver({runtime=chrome.runtime,windowId=Promis
   const motion=()=>visual.setReducedMotion(reduced.matches);
   const candidate={token,visual,reduced,motion};
   job=candidate;
+  doc.dispatchEvent(new CustomEvent('redown-priority-notice',{detail:{source:'worker-preparation',active:true}}));
   reduced.addEventListener('change',motion);motion();visual.setPaused(false);
   try{
    const port=candidate.port=runtime.connect({name:channel+':'+token});
@@ -51,6 +53,7 @@ export function mountPreparationReceiver({runtime=chrome.runtime,windowId=Promis
  }
  function onPriority(event){
   const source=event.detail?.source??'custom-notice';
+  if(source==='worker-preparation')return;
   const active=event.detail===true||event.detail?.active===true;
   if(active)priority.add(source);
   else priority.delete(source);

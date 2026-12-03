@@ -451,7 +451,7 @@ try{
   await navigate('settings');
   await page.locator('#screenshot-manifest').waitFor();
   assert(await page.locator('#portable-menu-manifests').isVisible());
-  assert.equal(await page.locator('.product-version').innerText(),'ReDown 1.0.1 · Alpha 1');
+  assert.equal(await page.locator('.product-version').innerText(),'ReDown 1.0.2 · Alpha 1');
   assert.equal(await page.locator('[data-preview]').count(),4);
   assert.equal(await page.locator('#debug-mode').isChecked(),false);
   assert.equal(await page.locator('#loading-visual-mode').inputValue(),'cloudy');
@@ -469,6 +469,8 @@ try{
   await page.keyboard.press('Home');
   await page.waitForFunction(()=>document.querySelector('#image-reveal-duration').textContent.includes('1280 ms'));
   await page.locator('[data-stop-loading]').click();
+  await page.locator('[data-loading-settings] [data-settings-save][data-unsaved]').click();
+  await page.locator('[data-reveal-save-status]').getByText('Saved.',{exact:true}).waitFor();
   const other=await page.context().newPage();
   await other.goto(origin+'/extension/app.html?fixturePerformance=1');
   await other.locator('#theme:enabled').waitFor();
@@ -478,6 +480,8 @@ try{
    page.locator('input[name=notificationStyle][value=classic]').check(),
    other.locator('select[name=notificationHover]').selectOption('false'),
   ]);
+  await page.locator('.visual-feedback-settings [data-settings-save]').click();
+  await other.locator('.visual-feedback-settings [data-settings-save]').click();
   for(const surface of [page,other]){
    await surface.waitForFunction(()=>document.querySelector('input[name=notificationStyle][value=classic]').checked&&
     document.querySelector('select[name=notificationHover]').value==='false');
@@ -485,6 +489,7 @@ try{
   await other.close();
   await page.bringToFront();
   await page.locator('#onyx-finish').selectOption('azure');
+  await page.getByRole('button',{name:'Save appearance',exact:true}).click();
   await page.waitForFunction(async()=>((await chrome.storage.local.get('aestheticPreferenceV1')).aestheticPreferenceV1?.onyxFinish)==='azure');
   await load();
   await page.locator('#theme:enabled').waitFor();
@@ -496,6 +501,7 @@ try{
   assert(await page.locator('#full-cloudy-animation').isChecked());
   assert(await page.locator('input[name=notificationStyle][value=classic]').isChecked());
   await page.locator('#appearance').selectOption('minimal');
+  await page.getByRole('button',{name:'Save appearance',exact:true}).click();
   await page.waitForFunction(async()=>((await chrome.storage.local.get('aestheticPreferenceV1')).aestheticPreferenceV1?.id)==='minimal');
   await load();
   await page.locator('#theme:enabled').waitFor();

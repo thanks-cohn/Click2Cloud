@@ -1,3 +1,4 @@
+import {registerScreenshotIntroduction} from './screenshot-intro-background.mjs';
 import {basicAuthKey,basicScreenshotConnection} from '../src/basic/lib/auth.js';
 import {cf_default,redownRoot} from '../src/cloudflare/default.mjs';
 import {createHistoryStore,HISTORY_CLEANUP_ALARM,QUEUE_CLEANUP_ALARM} from '../src/queue/store.mjs';
@@ -108,6 +109,20 @@ const shelfHistory=createShelfHistoryToggle({chrome,
  void chrome.runtime.sendMessage({channel:'shelf-history-feedback',windowId,code}).catch(()=>{});
 }});
 const preparationNotice=createPreparationNotice({chrome,isClosed:shelfHistory.isClosed});
+const workerIntroductionKey='redownWorkerIntroductionV1';
+let workerIntroductionStarted=false;
+function beginInitialWorkerNotice(scope){
+ if(workerIntroductionStarted)return;
+ workerIntroductionStarted=true;
+ let finished=false,dispose;
+ void (async()=>{
+  if((await chrome.storage.local.get(workerIntroductionKey))[workerIntroductionKey]!=='eligible')return;
+  await chrome.storage.local.set({[workerIntroductionKey]:'started'});
+  if(!finished)dispose=preparationNotice.begin(scope);
+ })().catch(()=>{});
+ return ()=>{finished=true;dispose?.();};
+}
+
 const saveNotice=createClosedShelfSaveNotice({chrome,preferences:visualFeedback,isClosed:shelfHistory.isClosed,
  observe:code=>diagnostics.emit({stage:'chrome.save-notice',outcome:code==='CUSTOM_NOTICE_RENDERED'?'ok':'failed',code,operationId:operationIdentity()})});
 // Window and tab IDs are scoped to one browser session, including worker restarts.
@@ -323,7 +338,7 @@ async function resumeInitialization(){
  });
 }
 const cloudflare=createCloudflareOnboarding({current,oauth:setupOauth,inspectBucket:checkSelectedBucket,
- onDefaultSave:saveCloudflareDefault,onInitializationPending:armInitialization,onPreparingWorker:preparationNotice.begin,onInitialDestination:(target,sessionId)=>{
+ onDefaultSave:saveCloudflareDefault,onInitializationPending:armInitialization,onPreparingWorker:beginInitialWorkerNotice,onInitialDestination:(target,sessionId)=>{
   scheduleNative('NATIVE_LOGIN');
   void chrome.runtime.sendMessage({channel:'cloudflare-initial-destination',accountId:target.accountId,sessionId}).catch(()=>{});
  },provisioner:{...provisioner,markVerified:async(t,sessionId)=>{await provisioner.markVerified(t,sessionId);snapshots.clear();}},transport:remote,readRequestedTarget:async()=>(await attention.read())?.target,openShelf:(provider,target,details)=>attention.attend(provider??'cloudflare',target,details),record:recordRemote,history:options=>current.readRemoteResults(options)});
@@ -529,6 +544,16 @@ function observeDeliveredClick(delivery){
  };
 }
 let screenshots;
+let screenshotIntroduction;
+try{screenshotIntroduction=registerScreenshotIntroduction({
+ chrome,settings:()=>screenshotHost().settings,connections:screenshotConnections,appSenderDecision,
+ verifyBasic:target=>basic.screenshot.authorize(target),
+ async cloudflareReady(accountId){
+  const product=(await readCurrent()).product;
+  return product.cloudflare.initialized.includes(accountId)&&!product.cloudflare.pending.includes(accountId)
+   ?cf_default(product,accountId):null;
+ }
+});}catch{/* Screenshot capture and configuration do not depend on this visual. */}
 const screenshotHost=()=>screenshots??=createScreenshotBackground({chrome,oauth:setupOauth,current,fileApi,screenshotConnections,basic:basic.screenshot,localSaves,onVerified:onVerifiedCurrent,
  onConfirmed:(provider,id,origin)=>saveNotice.saved(provider,'screenshot:'+id,origin),
  observeResult:row=>{
@@ -730,6 +755,7 @@ const publicDomains=createR2PublicDomains({oauth,assertConnected});
 const shortcutStore=createShortcutStore(chrome.storage.local,listCommands(toolRegistry));
 const api=createEngineApi({engine,current,shortcutStore,onHistoryPreferenceChange:dailyBadge.refresh,readExportOptions,...publicDomains,manifestLocations,diagnostics,breadcrumbs,readStorageHealth:async()=>{const storage=globalThis.navigator?.storage;if(!storage?.estimate||!storage?.persisted)return {state:'UNOBSERVED'};const [persistent,usage]=await Promise.all([storage.persisted(),storage.estimate()]);return {state:'OBSERVED_READ_ONLY',persistent,usageBytes:Number.isFinite(usage.usage)?usage.usage:null,quotaBytes:Number.isFinite(usage.quota)?usage.quota:null,pastDeletionCause:'UNKNOWN'};},readNative:readNativeRegistration,scheduleNative,startCloudflareInitialization:result=>void (result.restoreWake?restoreInitializationAlarm():startPreparedInitialization(result)).catch(()=>{}),onCloudflareLoginCommitted:()=>void chrome.runtime.sendMessage({channel:'connection-changed'}).catch(()=>{}),cancelCloudflareSave:cloudflareSaves.cancel,readState:readCurrent,fileApi,cloudflare,prepareFileWorker:cloudflare.ensureFileWorker,oauth:oauthForApi,recovery,wholeCloud,recoveryCrawl,getInventory,readBasicDestinations,attention,navigate:async(target,actor)=>{await chrome.storage.session.set({explorerLocation:target});if(actor!=='gui')try{await chrome.runtime.sendMessage({channel:'engine-navigation',target});}catch{}},
   screenshotSettings:()=>screenshotHost().settings,
+  screenshotIntroduction:()=>screenshotIntroduction?.inspect(),
   authorize:r=>r.actor==='gui'||permissions.authorize(r),confirm:r=>r.actor==='gui'||permissions.confirm(r)});
 const gateway=createAgentGateway({api});
 const debugApi=createAgentDebugApi({diagnostics,getMenu:g=>engine.getMenu(g??registrar.inspect().desired?.generation),getEvidence:engine.getEvidence,authorize:(_r,c)=>c?.grant??false});
@@ -1203,7 +1229,7 @@ async function nativeReady(){
 }
 for(const event of [chrome.runtime.onInstalled,chrome.runtime.onStartup])event?.addListener(details=>{
  scheduleNative('NATIVE_STARTUP');void dailyBadge.refresh();
- if(details?.reason==='install'){void chrome.storage.local.set({[screenshotShortcutSetupKey]:true}).catch(()=>{});void chrome.storage.local.set({redownWelcomePendingV1:true}).catch(()=>{});}
+ if(details?.reason==='install'){void chrome.storage.local.set({[workerIntroductionKey]:'eligible'}).catch(()=>{});void chrome.storage.local.set({[screenshotShortcutSetupKey]:true}).catch(()=>{});void chrome.storage.local.set({redownWelcomePendingV1:true}).catch(()=>{});}
 });
 chrome.storage.onChanged?.addListener((changes,area)=>{
  if(area!=='local')return;

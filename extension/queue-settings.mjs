@@ -1,3 +1,4 @@
+import {settingsSave,stageSettingsFields} from './settings-save.mjs';
 import {mountHistoryV2Settings} from './history-v2-preferences.mjs';
 import {HISTORY_CLEANUP_ALARM,QUEUE_CLEANUP_ALARM,queueRetentionDefaults} from '../src/queue/store.mjs';
 import {historyInterval} from '../src/queue/calendar.mjs';
@@ -46,7 +47,7 @@ export function mountHistorySettings(parent,service,metadataPreference){
   const $=selector=>section.querySelector(selector),feedback=$('[data-queue-settings-status]');
   const timer=$('[data-timer]'),limit=$('[data-limit]'),cap=$('[data-cap]'),dialog=$('[data-confirm]');
   const complete=$('[data-complete-export]'),rangeButton=$('[data-range-export]'),cancel=$('[data-cancel-export]');
-  let policy={}, activeExport, writing=false, displayRevision=0;
+  let policy={}, activeExport, writing=false;
   function paint(){
     const p=service.preferences;
     timer.value=policy.deleteSince?'delete':p.timer;
@@ -64,7 +65,7 @@ export function mountHistorySettings(parent,service,metadataPreference){
     try{await work();}
     catch(error){feedback.textContent=error.message==='HISTORY_DATE_RANGE_INVALID'?'Choose a valid inclusive date range.':
       'History setting or operation could not be completed. Review the archive and try again.';}
-    finally{writing=false;paint();}
+    finally{writing=false;}
   }
   async function exportArchive(options={}){
     if(activeExport)return;
@@ -99,22 +100,43 @@ export function mountHistorySettings(parent,service,metadataPreference){
         includeScreenshots:$('[data-screenshots]').checked});
     }catch{feedback.textContent='Choose a valid inclusive date range.';}
   };
-  timer.onchange=()=>void busy(async()=>{
+  const retentionStatus=document.createElement('p');retentionStatus.setAttribute('role','status');timer.closest('label').after(retentionStatus);
+  let timerSaved;
+  const retention=settingsSave(section,{status:retentionStatus,label:'Save History cleanup',async write(){
     const value=timer.value;
-    if(value==='delete'&&!confirm('Permanently delete future History records 15 minutes after completion? Existing records, cloud files, original receipts and Live Jobs are kept.'))return;
+    if(value==='delete'&&!confirm('Permanently delete future History records 15 minutes after completion? Existing records, cloud files, original receipts and Live Jobs are kept.'))return false;
+    const current=await service.store.policy();
+    if(current.deleteSince!==policy.deleteSince){
+      policy=current;throw Error('History cleanup changed elsewhere. Review the selection and press Save again.');
+    }
     policy=await service.store.setPolicy({deleteSince:value==='delete'?Date.now():null},{confirmed:value==='delete'});
-    await service.update({timer:value,timerExplicit:true});
-    if(value==='delete')await chrome.alarms.create(HISTORY_CLEANUP_ALARM,{periodInMinutes:1});
-    else await chrome.alarms.clear(HISTORY_CLEANUP_ALARM);
-    feedback.textContent='History cleanup saved.';
-  });
-  limit.onchange=()=>{
+    try{
+      await service.update({timer:value,timerExplicit:true});
+      if(value==='delete')await chrome.alarms.create(HISTORY_CLEANUP_ALARM,{periodInMinutes:1});
+      else await chrome.alarms.clear(HISTORY_CLEANUP_ALARM);
+    }catch{throw Error('Retention policy updated. The display setting or cleanup schedule could not be verified. Press Save to retry.');}
+    timerSaved=value;$('[data-detailed]').hidden=value!=='off';
+  }});
+  timer.onchange=()=>retention.mark(timer.value!==timerSaved);
+  const capAction=settingsSave(section,{status:feedback,label:'Save History storage limit',valid:()=>limit.value==='unlimited'||cap.checkValidity(),async write(){
+    const latest=await service.store.policy();
+    if(latest.cap!==policy.cap){policy=latest;throw Error('The storage cap changed elsewhere. Review the selection and press Save again.');}
+    const value=limit.value==='unlimited'?null:cap.valueAsNumber;
+    if(value!==null){
+      if(!Number.isSafeInteger(value))throw Error('Choose a positive whole-number storage limit.');
+      const count=await service.store.count();
+      if((!policy.cap||value<policy.cap)&&!await review('Apply capped storage?',
+        `${count.toLocaleString()} records are retained. The new cap is ${value.toLocaleString()} and would remove up to ${Math.max(0,count-value).toLocaleString()} oldest records now. Cloud files, Live Jobs and original receipts are kept.`,
+        'Export All History First'))return false;
+    }
+    policy=await service.store.setPolicy({cap:value},{confirmed:value!==null});
+  }});
+  $('[data-apply-cap]').remove();
+  const stageLimit=()=>{
     $('[data-cap-row]').hidden=limit.value!=='capped';
-    if(limit.value==='unlimited')void busy(async()=>{
-      policy=await service.store.setPolicy({cap:null});
-      feedback.textContent='Unlimited archive retention saved.';
-    });
+    capAction.mark((limit.value==='capped'?cap.valueAsNumber:null)!==policy.cap);
   };
+  limit.onchange=stageLimit;cap.oninput=stageLimit;
   function review(title,message,exportLabel){
     dialog.querySelector('h3').textContent=title;
     $('[data-scope]').textContent=message;
@@ -123,16 +145,6 @@ export function mountHistorySettings(parent,service,metadataPreference){
     dialog.showModal();
     return new Promise(resolve=>{dialog.onclose=()=>resolve(dialog.returnValue==='confirm');});
   }
-  $('[data-apply-cap]').onclick=()=>void busy(async()=>{
-    const value=cap.valueAsNumber;
-    if(!cap.reportValidity()||!Number.isSafeInteger(value))throw Error('HISTORY_INVALID_POLICY');
-    const count=await service.store.count();
-    if((!policy.cap||value<policy.cap)&&!await review('Apply capped storage?',
-      `${count.toLocaleString()} records are retained. The new cap is ${value.toLocaleString()} and would remove up to ${Math.max(0,count-value).toLocaleString()} oldest records now. Future saves roll over the oldest records. Cloud files, Live Jobs and original receipts are kept.`,
-      'Export All History First'))return;
-    policy=await service.store.setPolicy({cap:value},{confirmed:true});
-    feedback.textContent='History archive limit saved.';
-  });
   $('[data-clear]').onclick=()=>void busy(async()=>{
     const coverage=await service.refresh({force:true});
     if(coverage.some(source=>source.state!=='retained-source-scanned')){
@@ -152,26 +164,27 @@ export function mountHistorySettings(parent,service,metadataPreference){
     await exportArchive();
     $('[data-scope]').textContent=feedback.textContent+' '+previous;
   };
-  async function saveDisplay(patch,confirmation='History display preferences saved.'){
-    const revision=++displayRevision;
-    try{
-      if(Object.hasOwn(patch,'timezone'))new Intl.DateTimeFormat('en',{timeZone:patch.timezone});
-      await service.update(patch);
-      if(revision===displayRevision)feedback.textContent=confirmation;
-    }catch{
-      if(revision===displayRevision)feedback.textContent='History display preferences could not be saved.';
-    }finally{
-      if(revision===displayRevision)paint();
-    }
-  }
-  $('[data-host-url-default]').onchange=event=>void saveDisplay({hostUrlDefault:event.target.value});
-  $('[data-source-url-default]').onchange=event=>void saveDisplay({sourceUrlDefault:event.target.value});
-  $('[data-restore-previews]').onclick=()=>void saveDisplay({previews:queueDefaults.previews},'Cloudflare image preview default restored.');
-  for(const id of ['preset','range','previews','basicPreviews','timezone'])$('[data-'+id+']').onchange=event=>{
-    void saveDisplay({[id]:event.target.value});
-  };
-  void Promise.all([service.ready,service.store.policy()]).then(([,value])=>{policy=value;paint();})
-    .catch(()=>{feedback.textContent='History storage is unavailable.';});
+  for(const control of [timer,limit,cap])control.disabled=true;
+  void Promise.all([service.ready,service.store.policy()]).then(([,value])=>{
+    if(!section.isConnected)return;
+    policy=value;paint();timerSaved=timer.value;
+    for(const control of [timer,limit,cap])control.disabled=false;
+    const options={preset:'preset',range:'range',previews:'previews',basicPreviews:'basicPreviews',timezone:'timezone',
+      'host-url-default':'hostUrlDefault','source-url-default':'sourceUrlDefault'};
+    const names=Object.keys(options),fields=names.map(id=>$('[data-'+id+']'));
+    stageSettingsFields(section,fields,{label:'Save History display',read:async()=>names.map(id=>String(service.preferences[options[id]]??'collapsed')),
+      async write(changes){
+        const patch=Object.fromEntries(changes.map(({index,value})=>[options[names[index]],value]));
+        if(Object.hasOwn(patch,'timezone'))try{new Intl.DateTimeFormat('en',{timeZone:patch.timezone});}
+        catch{throw Error('Enter a valid IANA timezone.');}
+        await service.update(patch);
+      }
+    });
+    $('[data-restore-previews]').onclick=()=>{
+      const field=$('[data-previews]');field.value=queueDefaults.previews;field.dispatchEvent(new Event('change'));
+    };
+  }).catch(()=>{feedback.textContent='History storage is unavailable.';});
+
 }
 
 
@@ -202,31 +215,34 @@ export function mountQueueSettings(parent,service){
     normalMinutes.value=policy.normalMinutes??queueRetentionDefaults.normalMinutes;
     errorMinutes.value=policy.errorMinutes;
   }
-  async function save(){
-    const custom=normal.value==='custom',keepErrors=errors.value==='yes';
-    if(custom&&!normalMinutes.reportValidity()||!keepErrors&&!errorMinutes.reportValidity())return;
-    for(const field of [normal,errors,normalMinutes,errorMinutes])field.disabled=true;
-    try{
-      policy=await service.store.setQueuePolicy({normalMinutes:normal.value==='never'?null:custom?normalMinutes.valueAsNumber:queueRetentionDefaults.normalMinutes,
-        keepErrors,errorMinutes:errorMinutes.valueAsNumber});
-      if(policy.normalMinutes===null&&policy.keepErrors)await chrome.alarms.clear(QUEUE_CLEANUP_ALARM);
-      else await chrome.alarms.create(QUEUE_CLEANUP_ALARM,{periodInMinutes:1});
-      feedback.textContent='Queue retention saved.';
-    }catch{feedback.textContent='Could not save Queue retention.';}
-    finally{
-      paint();
-      for(const field of [normal,errors,normalMinutes,errorMinutes])field.disabled=false;
-    }
-  }
-  normal.onchange=()=>{
-    normalField.hidden=normal.value!=='custom';
-    if(normal.value==='custom')normalMinutes.focus();
-    else void save();
-  };
-  for(const field of [errors,normalMinutes,errorMinutes])field.onchange=save;
-  for(const field of [normal,errors,normalMinutes,errorMinutes])field.disabled=true;
+  const fields=[normal,errors,normalMinutes,errorMinutes];
+  for(const field of fields)field.disabled=true;
   void service.store.queuePolicy().then(value=>{
     policy=value;paint();
-    for(const field of [normal,errors,normalMinutes,errorMinutes])field.disabled=false;
+    for(const field of fields)field.disabled=false;
+    stageSettingsFields(section,fields,{status:feedback,label:'Save Queue retention',
+      valid:()=> (normal.value!=='custom'||normalMinutes.checkValidity())&&(errors.value==='yes'||errorMinutes.checkValidity()),
+      preview(){
+        normalField.hidden=normal.value!=='custom';errorField.hidden=errors.value==='yes';
+      },
+      async read(){
+        const latest=await service.store.queuePolicy();
+        return [latest.normalMinutes===null?'never':latest.normalMinutes===queueRetentionDefaults.normalMinutes?'default':'custom',
+          latest.keepErrors?'yes':'no',String(latest.normalMinutes??queueRetentionDefaults.normalMinutes),String(latest.errorMinutes)];
+      },
+      async write(changes){
+        const next=await service.store.queuePolicy();
+        if(changes.some(({index})=>index===0||index===2))next.normalMinutes=normal.value==='never'?null:
+          normal.value==='custom'?normalMinutes.valueAsNumber:queueRetentionDefaults.normalMinutes;
+        if(changes.some(({index})=>index===1))next.keepErrors=errors.value==='yes';
+        if(changes.some(({index})=>index===3))next.errorMinutes=errorMinutes.valueAsNumber;
+        policy=await service.store.setQueuePolicy(next);
+        try{
+          if(policy.normalMinutes===null&&policy.keepErrors)await chrome.alarms.clear(QUEUE_CLEANUP_ALARM);
+          else await chrome.alarms.create(QUEUE_CLEANUP_ALARM,{periodInMinutes:1});
+        }catch{throw Error('Queue policy saved. Chrome did not verify the cleanup schedule. Press Save to retry.');}
+        paint();
+      }
+    });
   }).catch(()=>{feedback.textContent='Queue settings are unavailable.';});
 }

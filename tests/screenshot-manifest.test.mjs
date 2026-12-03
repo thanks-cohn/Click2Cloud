@@ -65,7 +65,11 @@ test('all delivered fixture files replace a populated profile through the produc
   const fresh=profile();
   const restored=completed(await fresh.call(applyMethod,{json:next.json,expectedRevision:0,confirmed:true}));
   assert.equal(restored.ruleCount,ruleCount);
-  assert.equal(completed(await fresh.call(exportMethod)).json,next.json);
+  const imported=JSON.parse(completed(await fresh.call(exportMethod)).json);
+  assert.deepEqual(imported,{...portable,
+   ...(!Object.hasOwn(portable,'defaultTarget')&&!portable.defaultHandled?{defaultTarget:{provider:'local'}}:{})
+  });
+
   assert.equal(fresh.assignments(),0);
   if(name==='generated-automatic.json'){
    const read=await p.rules.read();

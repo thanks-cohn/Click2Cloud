@@ -35,7 +35,11 @@ export interface ManifestDraftAction {draftId:string;previewToken:string;expecte
 export interface HistoryPreferences {range:'all'|'daily'|'weekly';previews:'all'|'first'|'closed';timezone:string;expandScreenshotHostURL:boolean}
 export interface ExportObject {key:string;bucket:string;provider:string;size:number|null;contentType:string|null;etag:string|null;version:string|null;lastModified:string|null;missing:string[];redacted:string[]}
 export interface ExportUrl {url:string;domain:string;status:'verified-domain';provenance:'cloudflare-r2-active-custom-domain'|'cloudflare-r2-enabled-managed-domain'}
+export type ScreenshotTarget = {provider:'local'} | {provider:'cloudflare';accountId:string;connectionId:string;bucketName:string;prefix:string} | {provider:'google'|'onedrive'|'dropbox';accountId:string;rootId?:string;location?:'redown-folder'|'general-cloud'};
+export interface ScreenshotDefault {revision:number;target:ScreenshotTarget|null;mode:'initial-local'|'explicit'|'paused'|'automatic'}
+export interface ScreenshotIntroduction {state:'eligible'|'unavailable'|'retired';revision?:number;completed?:string[];offer?:{id:string;revision:number;provider:string;target:ScreenshotTarget;label:string;from:string;accountLabel?:string}}
 export interface Methods {
+ getScreenshotDefault:{};setScreenshotDefault:{target:ScreenshotTarget|null;expectedRevision:number;confirmed:true};inspectScreenshotIntroduction:{};
  exportScreenshotManifest:{};validateScreenshotManifest:{json:string};
  applyScreenshotManifest:{json:string;expectedRevision:number;confirmed:true};
  exportMenuManifest:{};getMenuManifestDraft:{};previewMenuManifest:{json:string};discardMenuManifest:{draftId:string};
@@ -82,6 +86,7 @@ export interface MenuRow {presentationId?:string;provenance?:SelectionProvenance
 export interface MenuSpec {schemaVersion:1;generation:number;revision:number;rows:MenuRow[];omissions:unknown[];composition?:MenuComposition}
 export interface RestorePreview {available:boolean;reason?:string;current:ConfigurationHealth;previewToken?:string;product?:unknown;configs?:unknown;provenance?:'VALIDATED_COMPLETE_LOCAL_JOURNAL'|'USER_AUTHORIZED_EXTERNAL_CHECKSUM_VERIFIED'|'NEW_OWNER_CONFIRMED_CONFIGURATION';nativePartial?:{target:Target;label:string}[];outcome?:'REBUILT_WITH_OWNER_CONFIRMATION';unknown?:string[];requiresPreservation?:boolean;nativeSalvage?:'PARTIAL_PROJECTION_ONLY_NOT_RESTORABLE'}
 export interface Results {
+ getScreenshotDefault:ScreenshotDefault;setScreenshotDefault:ScreenshotDefault;inspectScreenshotIntroduction:ScreenshotIntroduction;
  getHistoryPreferences:HistoryPreferences;setHistoryPreferences:HistoryPreferences;recoverCloudflareDestination:CloudflareSetupResult;
  listDirectoryObjects:{entries:ExportObject[];nextCursor:string|null};
  getPublicUrls:{domains:string[];managedDomain:string|null;managedPublicAccess:'enabled'|'disabled'|'unknown';domainCheckComplete:boolean;domainCheckCode?:string;checkedAt:string;file?:{objectId:string;bucket:string;key:string;relativePath:string;urlCount:number;urls:ExportUrl[]}};

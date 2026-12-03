@@ -165,6 +165,8 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
   const observe=(stage,outcome,details)=>trace(job,stage,outcome,details);
   observe('COMMAND_RECEIVED','ok',{commandId});
   active.add(ids.operationId);
+  const configRead=Promise.resolve().then(()=>oneOff?{dedup:true,rules:[]}:rules.read());
+  void configRead.catch(()=>{});
   let source;
   try{
    // Observe the gesture's tab before reading preferences or connection metadata.
@@ -173,7 +175,7 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
    catch(error){tabError=error;}
    let config;
    try{
-    config=oneOff?{dedup:true,rules:[]}:await rules.read();
+    config=await configRead;
    }catch(error){return admissionFailure(observedCode(error,'SCREENSHOT_RULES_UNAVAILABLE'),source?.context.windowId??tab?.windowId);}
    job.diagnosticsEnabled=config.diagnosticsEnabled!==false;
    job.localOnly=oneOff?.provider==='local'||config.defaultTarget?.provider==='local'&&
@@ -186,8 +188,8 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
      throw Object.assign(screenshotError('SCREENSHOT_PAGE_CHANGED'),{stage:'tab-observation'});
     const params={ids,config,context:source.context,oneOff:oneOff?screenshotTarget(oneOff):null,
      defaultTarget:config.defaultTarget,startedAt};
-    let plan=capturePlan(params),destinations=[],discoveryError;
-    const generated=!!config.automaticRuleId&&plan?.matchedRuleIds.includes(config.automaticRuleId);
+    let plan=capturePlan(config.defaultTarget?{...params,automaticRuleTarget:config.defaultTarget}:params),destinations=[],discoveryError;
+    const generated=!config.defaultTarget&&!!config.automaticRuleId&&plan?.matchedRuleIds.includes(config.automaticRuleId);
     const automatic=!plan&&!oneOff&&permitsAutomaticDefault(config,ids,source.context);
     if(automatic||generated||plan?.outputs.some(output=>output.target.provider!=='local')){
      try{destinations=await uploader.connections();}
@@ -213,7 +215,12 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
     if(!plan)throw Object.assign(screenshotError('SCREENSHOT_NO_MATCHING_RULES'),{stage:'rule-matching'});
     let bindings=plan.outputs.every(output=>output.target.provider==='local')?
      plan.outputs.map(({target})=>({target})):uploader.bind(plan,destinations);
-    if(!oneOff&&!discoveryError&&bindings.every(binding=>!binding)){
+    const adopted=['accepted','accepted-retired'].includes(config.defaultOrigin)&&plan.outputs.length===1&&
+     config.defaultTarget&&plan.outputs[0].target.provider===config.defaultTarget.provider&&
+     plan.outputs[0].target.accountId===config.defaultTarget.accountId&&
+     (plan.matchedRuleIds.length===0||plan.matchedRuleIds.every(id=>id===config.automaticRuleId));
+    if(!oneOff&&!discoveryError&&bindings.every(binding=>!binding)&&
+       (!adopted||await uploader.deliberatelyDisconnected?.(config.defaultTarget))){
      plan=fallbackLocalScreenshotPlan(plan);
      bindings=[{target:plan.outputs[0].target}];
     }

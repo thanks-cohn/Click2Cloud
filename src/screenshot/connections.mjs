@@ -70,7 +70,14 @@ export function createScreenshotConnections({chrome,trustedStorage,basicConnecti
   });
   return [...remote,{target:localScreenshotTarget,label:'Local',connected:true}];
  }
- return {connected,bind,choices,resolveAutomaticDefault:entries=>resolveAutomaticScreenshotDefault(entries,readCloudflareDefault)};
+ async function deliberatelyDisconnected(target){
+  const storage=chrome.storage.local;
+  if(target.provider==='cloudflare')return (await storage.get(cloudflareOAuthKey))[cloudflareOAuthKey]===undefined;
+  const key=basicAuthKey(target.provider),record=(await storage.get(key))[key];
+  return record?.signedOut===true&&identityMatches(target.provider,
+   [target.accountId,...(target.rootId?[target.rootId]:[])],record.identity);
+ }
+ return {connected,bind,choices,deliberatelyDisconnected,resolveAutomaticDefault:entries=>resolveAutomaticScreenshotDefault(entries,readCloudflareDefault)};
 }
 
 // Both selectors survive configuration. Only an actual same-account root

@@ -187,7 +187,7 @@ export function createApi({auth, chrome, durable, destinations, afterAuth, previ
             throw fail('PREVIEW_RECORD_UNAVAILABLE','The confirmed Dropbox image record is unavailable.');
           previewIdentity=[row.destination.accountId,row.destination.namespace];
         }
-        const result = await auth[op === "auth.connect" ? "connect" : "reconnect"](input.provider,previewIdentity,{restart:!previewIdentity});
+        const result = await auth[op === "auth.connect" ? "connect" : "reconnect"](input.provider,previewIdentity,{restart:!previewIdentity,coalesceHealthy:true});
         if (result.ready&&!previewIdentity) afterAuth?.(input.provider);
         return describe(result);
       }

@@ -1,3 +1,4 @@
+import {stageSettingsFields} from './settings-save.mjs';
 import {readUploadReceiptSettings,uploadReceiptSettings,uploadReceiptSettingsKey} from '../src/chrome/upload-receipt-policy.mjs';
 
 export async function mountUploadReceiptSettings(page,storage){
@@ -29,17 +30,22 @@ export async function mountUploadReceiptSettings(page,storage){
   }
   toggle();
  }catch{status.textContent='Upload receipt preferences could not be loaded.';return;}
- let saving=Promise.resolve();
- section.onchange=()=>{
-  toggle();
-  if(fields.some(input=>!input.checkValidity())){status.textContent='Enter positive whole-number thresholds.';return;}
-  const value=Object.fromEntries(fields.map(input=>[input.dataset.policy,
-   input.type==='checkbox'?input.checked:input.type==='number'?input.valueAsNumber:input.value]));
-  let policy;
-  try{policy=uploadReceiptSettings(value);}
-  catch{status.textContent='Enable at least one threshold for large uploads.';return;}
-  saving=saving.catch(()=>{}).then(()=>storage.set({[uploadReceiptSettingsKey]:policy})).then(()=>{
-   status.textContent='Saved for future upload selections.';
-  },()=>{status.textContent='Upload receipt preferences could not be saved.';});
- };
+ stageSettingsFields(section,fields,{
+  status,preview:toggle,valid:()=>fields.every(input=>input.checkValidity()),
+  read:async()=>{
+   const saved=await readUploadReceiptSettings(storage);
+   return fields.map(input=>input.type==='checkbox'?saved[input.dataset.policy]:String(saved[input.dataset.policy]));
+  },
+  async write(changes){
+   const saved=await readUploadReceiptSettings(storage);
+   for(const {field,value} of changes)saved[field.dataset.policy]=field.type==='number'?Number(value):value;
+   let policy;
+   try{policy=uploadReceiptSettings(saved);}
+   catch{throw Error('Enable at least one threshold for large uploads.');}
+   await storage.set({[uploadReceiptSettingsKey]:policy});
+   const readback=await readUploadReceiptSettings(storage);
+   if(JSON.stringify(readback)!==JSON.stringify(policy))throw Error('Could not verify the saved upload receipt preferences.');
+   return 'Saved for future upload selections.';
+  }
+ });
 }

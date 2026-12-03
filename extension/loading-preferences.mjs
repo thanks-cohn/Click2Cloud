@@ -4,13 +4,13 @@ export const cloudyAppearances=Object.freeze({
  mono:'Borderless Monochrome',gray:'LCD Gray',green:'LCD Green',console:'Black Console'
 });
 const key='redownLoadingPresentationV1';
-const speed=value=>Number.isFinite(value)?Math.round(Math.max(.25,Math.min(2,value))*20)/20:1;
+const speed=(value,fallback=1)=>Number.isFinite(value)?Math.round(Math.max(.25,Math.min(2,value))*20)/20:fallback;
 export function normalizeLoadingPreferences(value){
  return {
   appearance:Object.hasOwn(cloudyAppearances,value?.appearance)?value.appearance:'mono',
   full:value?.full===true,
   style:['retro','fade','instant'].includes(value?.style)?value.style:'retro',
-  speeds:{retro:speed(value?.speeds?.retro),fade:speed(value?.speeds?.fade)}
+  speeds:{retro:speed(value?.speeds?.retro,.25),fade:speed(value?.speeds?.fade)}
  };
 }
 export function createLoadingPreferences(storage){
@@ -26,7 +26,9 @@ export function createLoadingPreferences(storage){
     const previous=normalizeLoadingPreferences((await storage.local.get(key))[key]);
     const next=normalizeLoadingPreferences(change(previous));
     await storage.local.set({[key]:next});
-    accept(next);
+    const saved=normalizeLoadingPreferences((await storage.local.get(key))[key]);
+    if(JSON.stringify(saved)!==JSON.stringify(next))throw Error('LOADING_PREFERENCES_CHANGED');
+    accept(saved);
    };
    writes=writes.catch(()=>{}).then(()=>navigator.locks?navigator.locks.request(key,save):save());
    return writes;

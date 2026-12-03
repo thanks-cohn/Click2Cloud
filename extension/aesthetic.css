@@ -104,5 +104,8 @@
 
 /* Wait for local aesthetic and color-mode restoration before revealing the Shelf. */
 :root[data-aesthetic-pending]{background:#13171e;color-scheme:dark}
-:root[data-aesthetic-pending][data-theme=light]{background:#e8edf3;color-scheme:light}
+:root[data-aesthetic-pending][data-onyx-finish=gunmetal]{background:#30363e}
+:root[data-aesthetic-pending][data-onyx-finish=obsidian]{background:#101113}
+:root[data-aesthetic-pending][data-onyx-finish=azure]{background:#101d2d}
+:root[data-aesthetic-pending]:is([data-theme=light],[data-onyx-finish=platinum]){background:#e8edf3;color-scheme:light}
 :root[data-aesthetic-pending] body{visibility:hidden}

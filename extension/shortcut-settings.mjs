@@ -1,3 +1,4 @@
+import {stageSettingsFields} from './settings-save.mjs';
 import {dividerModes} from '../src/explorer/layout.mjs';
 import {shelfHistoryCommand,shelfExplorerSearchCommand} from '../src/chrome/provider-panel.mjs';
 import {chromeCommandBindings,openChromeShortcuts} from '../src/chrome/command-bindings.mjs';
@@ -75,10 +76,7 @@ export function installShortcuts({invoke, context, runUI, runAPI, updateReferenc
       const divider=card.querySelector('#divider-cycle');
       for(const [value,label] of Object.entries(dividerModes))divider.add(new Option(label,value));
       divider.value=dividerMode;
-      divider.onchange=async()=>{
-        try{await setDividerMode(divider.value);dividerMode=divider.value;}
-        catch{divider.value=dividerMode;feedback.textContent='Could not save Divider Cycle.';}
-      };
+      stageSettingsFields(card,[divider],{label:'Save Divider Cycle',async write(){await setDividerMode(divider.value);}});
       async function readChromeKeys(){
         let bindings;
         try{bindings=await chromeCommandBindings(chrome);}catch{/* Chrome did not provide bindings. */}

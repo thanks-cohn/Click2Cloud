@@ -1,3 +1,4 @@
+import {stageSettingsFields} from './settings-save.mjs';
 import {showUploadsInHistoryKey} from '../src/history/upload-preference.mjs';
 import {createLocalPreference} from '../src/chrome/local-preference.mjs';
 
@@ -44,40 +45,38 @@ export function mountHistoryV2Settings(parent, preference) {
       </details>`).join('')}</details><p role="status"></p>`;
   const uploadPreference=createLocalPreference(chrome.storage,showUploadsInHistoryKey,value=>value!==false);
   const uploads=section.querySelector('[data-show-uploads]');
-  const paintUploads=()=>{uploads.checked=uploadPreference.value;};
-  uploads.onchange=async()=>{
-    try{await uploadPreference.update(()=>uploads.checked);}
-    catch{section.querySelector('[role=status]').textContent='Upload History preference could not be saved.';}
-    paintUploads();
-  };
-  void uploadPreference.ready.then(paintUploads);
-  const hideNA = section.querySelector('[data-hide-na]'), feedback = section.querySelector('[role=status]');
-  const groups = [...section.querySelectorAll('[data-history-provider]')];
-  function paint() {
-    const {hideNA:hide,providers} = preference.value;
-    hideNA.checked = hide;
-    for (const group of groups) {
-      const fields = providers[group.dataset.historyProvider];
-      for (const control of group.querySelectorAll('[data-field]')) control.checked = fields?.[control.dataset.field] !== false;
-    }
-  }
-  async function save(change) {
-    try {
-      await preference.update(change);
-      feedback.textContent = '';
-    } catch { feedback.textContent = 'History preference could not be saved.'; }
-    paint();
-  }
-  hideNA.onchange = () => { const checked = hideNA.checked; void save(value => ({...value,hideNA:checked})); };
-  for (const group of groups) {
-    const provider = group.dataset.historyProvider;
-    group.onchange = event => {
-      const {checked,dataset:{field}} = event.target;
-      void save(value => ({...value,providers:{...value.providers,[provider]:{...value.providers[provider],[field]:checked}}}));
-    };
-    group.querySelector('button').onclick = () => void save(value => ({...value,providers:{...value.providers,[provider]:{}}}));
-  }
   parent.append(section);
-  paint();
-  void preference.ready.then(paint);
+  uploads.disabled=true;
+  void uploadPreference.ready.then(()=>{
+    uploads.checked=uploadPreference.value;uploads.disabled=false;
+    stageSettingsFields(section,[uploads],{label:'Save upload visibility',read:async()=>[uploadPreference.value],
+      async write(){await uploadPreference.update(()=>uploads.checked);}
+    });
+  });
+  const hideNA=section.querySelector('[data-hide-na]');
+  const fields=[hideNA,...section.querySelectorAll('[data-field]')];
+  const owner=field=>field.closest('[data-history-provider]')?.dataset.historyProvider;
+  const val=(field,settings)=>field===hideNA?settings.hideNA:settings.providers[owner(field)]?.[field.dataset.field]!==false;
+  for(const field of fields)field.disabled=true;
+  void preference.ready.then(()=>{
+    for(const field of fields){field.checked=val(field,preference.value);field.disabled=false;}
+    stageSettingsFields(section,fields,{status:section.querySelector('[role=status]'),label:'Save History fields',
+      read:async()=>fields.map(field=>val(field,preference.value)),
+      async write(changes){
+        await preference.update(value=>{
+          const next=structuredClone(value);
+          for(const {field,value} of changes){
+            if(field===hideNA)next.hideNA=value;
+            else (next.providers[owner(field)]??={})[field.dataset.field]=value;
+          }
+          return next;
+        });
+      }
+    });
+    for(const group of section.querySelectorAll('[data-history-provider]'))group.querySelector('button').onclick=()=>{
+      for(const field of group.querySelectorAll('[data-field]')){
+        field.checked=true;field.dispatchEvent(new Event('change'));
+      }
+    };
+  });
 }

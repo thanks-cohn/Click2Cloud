@@ -1,3 +1,4 @@
+import {settingsSave} from './settings-save.mjs';
 import {mountNotificationPreviews} from './notification-previews.mjs';
 import {feedbackSwitches} from '../src/aesthetic/visual-feedback.mjs';
 
@@ -20,25 +21,33 @@ export function mountVisualFeedbackSettings(parent, preference) {
     </fieldset><p role="status"></p>`;
   const controls = [...section.querySelectorAll('input,select')];
   const feedback = section.querySelector('[role=status]');
+  let draft={},base=preference.value;
+  const action=settingsSave(section,{status:feedback,async write(){
+   await preference.update(current=>{
+    if(Object.keys(draft).some(key=>current[key]!==base[key]&&current[key]!==draft[key])){
+     base=current;throw Error('Visual feedback changed elsewhere. Review your edits and press Save again.');
+    }
+    return {...current,...draft};
+   });
+   draft={};base=preference.value;paint();
+  }});
   function paint() {
     for (const control of controls) {
-      const setting = preference.value[control.name];
+      const setting = draft[control.name]??preference.value[control.name];
       if (control.type === 'radio') control.checked = control.value === setting;
       else if (control.type === 'checkbox') control.checked = setting;
       else control.value = setting;
-      if(control.hasAttribute('data-notification-option'))control.disabled=!preference.value.notifications;
+      if(control.hasAttribute('data-notification-option'))control.disabled=!(draft.notifications??preference.value.notifications);
     }
   }
   for (const control of controls) control.onchange = async () => {
     if(control.type==='radio'&&!control.checked)return;
     const value = control.type === 'checkbox' ? control.checked :
       typeof preference.value[control.name]==='boolean' ? control.value==='true' : control.value;
-    try {
-      await preference.update(current => ({...current,[control.name]:value}));
-      feedback.textContent = '';
-    } catch {
-      feedback.textContent = 'Visual feedback preference could not be saved.';
-    }
+    if(!Object.keys(draft).length)base=preference.value;
+    if(value===base[control.name])delete draft[control.name];
+    else draft[control.name]=value;
+    action.mark(Object.keys(draft).length>0);
     paint();
   };
   parent.append(section);

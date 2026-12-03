@@ -1,25 +1,21 @@
-// Parser-blocking script in the Shelf head, before the body is painted.
+// Parser-blocking local visual hints. Chrome storage remains authoritative.
 (() => {
- const root=document.documentElement,cacheKey='redownShelfColorModeV1';
- let aestheticReady=false,colorReady=false,released=false,timer;
- // This is only a last-known visual preference; configuration remains authoritative.
- try{
-  const cached=localStorage.getItem(cacheKey);
-  if(cached==='light'||cached==='dark')root.dataset.theme=cached;
- }catch{}
+ const root=document.documentElement;
  root.dataset.aestheticPending='';
+ root.dataset.aesthetic='onyx';root.dataset.onyxFinish='onyx';
+ try{
+  const color=localStorage.getItem('redownShelfColorModeV1');
+  if(color==='light'||color==='dark')root.dataset.theme=color;
+  const cached=JSON.parse(localStorage.getItem('redownShelfAppearanceV1'));
+  if(['onyx','minimal','standard','nostalgia','frames','chrome'].includes(cached?.id)){
+   root.dataset.aesthetic=cached.id;
+   if(['onyx','platinum','gunmetal','obsidian','azure'].includes(cached.finish))root.dataset.onyxFinish=cached.finish;
+  }
+ }catch{}
  function release(){
-  if(released)return;
-  released=true;clearTimeout(timer);delete root.dataset.aestheticPending;
-  document.removeEventListener('redown-aesthetic-ready',aesthetic);
-  document.removeEventListener('redown-color-mode-ready',color);
+  clearTimeout(timer);delete root.dataset.aestheticPending;
+  document.removeEventListener('redown-aesthetic-ready',release);
  }
- function check(){if(aestheticReady&&colorReady)release();}
- function aesthetic(){aestheticReady=true;check();}
- function color(){colorReady=true;check();}
- document.addEventListener('redown-aesthetic-ready',aesthetic);
- document.addEventListener('redown-color-mode-ready',color);
- // The guard never depends on provider authentication, network, or engine readiness.
- // Fail open on unavailable local preferences/configuration, using the cached mode.
- timer=setTimeout(release,1200);
+ document.addEventListener('redown-aesthetic-ready',release);
+ const timer=setTimeout(release,1200);
 })();

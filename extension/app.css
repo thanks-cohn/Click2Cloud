@@ -552,4 +552,4 @@ dialog[data-file-preview]:not([data-immersive]) .dialog-head button {flex:none;m
 .loading-sample{position:relative;isolation:isolate;overflow:hidden;inline-size:min(100%,344px);aspect-ratio:2/1;background:var(--bg)}
 .loading-sample img{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:contain}
 .loading-preview-controls{display:flex;flex-wrap:wrap;gap:6px}
-body>.loading-visual:has(.cloudy-loader[data-floating]){position:fixed;inset:auto;overflow:visible}
+body>.loading-visual:has(.cloudy-loader[data-floating]){position:fixed;inset:auto 18px 18px auto;overflow:visible;background:transparent;inline-size:0;block-size:0;z-index:20;pointer-events:none}

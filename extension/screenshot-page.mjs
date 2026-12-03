@@ -1,3 +1,4 @@
+import {stageSettingsFields} from './settings-save.mjs';
 import {basicDestinationKeys,basicLocationLabel,redownFolder} from '../src/basic/lib/destinations.js';
 import {screenshotConnectionKeys,screenshotProviderLabel,screenshotProviders} from '../src/screenshot/connections.mjs';
 import {localScreenshotTarget,screenshotCommands,screenshotDefaultName,screenshotPreference,screenshotRulePageSize,screenshotTargetKey,websiteCondition} from '../src/screenshot/rules.mjs';
@@ -43,6 +44,7 @@ const screenshotMessages={
  WORKER_DESTINATION_SCOPE_REQUIRED:'The existing Worker does not authorize this directory.',
  AUTH_REQUIRED:'Connect the selected provider in Remotes.',
  SCREENSHOT_DESTINATION_UNAVAILABLE:'The selected screenshot destination is unavailable. Check Remotes.',
+ SCREENSHOT_COMMIT_UNCONFIRMED:'Could not verify that Save completed. Reopen Screenshots to check the saved destination.',
  SCREENSHOT_EVIDENCE_UNAVAILABLE:'The provider could not prove the original publication.',
  SCREENSHOT_PUBLICATION_UNCERTAIN:'The provider publication is unconfirmed. Check the receipt in History.',
  SCREENSHOT_RECEIPT_STORAGE_UNAVAILABLE:'Screenshot recovery storage is unavailable.',
@@ -398,66 +400,76 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
  async function mount(parent){
   stop();
   const page=element('section');page.className='page screenshot-page';
-  page.innerHTML='<h1>Screenshots</h1><div class="muted" data-keys></div><label>Default screenshot destination <select data-default-target size="6" disabled><option value="">Automatic</option><option value="local">Local</option></select></label><div data-default-folder></div><p data-default-status role="status"></p><h2>Add Screenshot Rule</h2><form id="screenshot-form"><fieldset><legend>Website</legend><div data-websites></div></fieldset><fieldset><legend>Destinations</legend><div data-directories></div></fieldset><button class="primary">Save</button><p role="status"></p></form><section><h2>Saved Screenshot Rules</h2><p class="muted">Matching active rules use their assigned destinations. The default applies when no active rule matches.</p><div data-cards></div><div class="screenshot-pagination" data-pages></div><p data-rule-status role="status"></p></section>';
+  page.innerHTML='<h1>Screenshots</h1><div class="muted" data-keys></div><label>Default screenshot destination <select data-default-target size="6" disabled><option value="">Automatic</option><option value="local">Local</option></select></label><div data-default-folder></div><button type="button" class="primary" data-save-default disabled>Save</button><p data-default-status role="status"></p><h2>Add Screenshot Rule</h2><form id="screenshot-form"><fieldset><legend>Website</legend><div data-websites></div></fieldset><fieldset><legend>Destinations</legend><div data-directories></div></fieldset><button class="primary">Save</button><p role="status"></p></form><section><h2>Saved Screenshot Rules</h2><p class="muted">Matching active rules use their assigned destinations. The default applies when no active rule matches.</p><article class="screenshot-card" data-default-card><div class="screenshot-card-body"><strong>Default Screenshots</strong><span data-default-summary></span></div><div data-generated-actions></div></article><div data-cards></div><div class="screenshot-pagination" data-pages></div><p data-rule-status role="status"></p></section>';
   parent.replaceChildren(page);
   const form=page.querySelector('form'),cards=page.querySelector('[data-cards]'),pager=page.querySelector('[data-pages]'),feedback=page.querySelector('[data-rule-status]');
   const readSites=sites(form.querySelector('[data-websites]'),[{kind:'all'}]);
   const draft=destinations(form.querySelector('[data-directories]'),[],[]);
-  let config,pageIndex=0,bindings=null,connected=[],automatic,editingCloudflare=false,savingDefault=false;
+  let config,pageIndex=0,bindings=null,connected=[],automatic,savingDefault=false,defaultDraft;
   const selection=page.querySelector('[data-default-target]');
   const defaultStatus=page.querySelector('[data-default-status]');
   const defaultFolder=page.querySelector('[data-default-folder]');
-  const automaticStatus=element('p'),restoreAutomatic=button('Use Automatic',()=>void saveDefault(null));
-  automaticStatus.className='muted';
-  defaultFolder.before(automaticStatus,restoreAutomatic);
-  let selectedFolder;
+  const defaultSummary=page.querySelector('[data-default-summary]');
+  const generatedActions=page.querySelector('[data-generated-actions]');
+  const apply=page.querySelector('[data-save-default]');
+  const key=target=>target?screenshotTargetKey(target):'';
+  const committedKey=()=>config?.defaultOrigin==='initial'?'initial-local':key(config?.defaultTarget);
+  const committedLabel=()=>{
+   if(!config)return 'Reading your default…';
+   if(config.defaultOrigin==='initial')return 'Local · Initial default';
+   if(config.defaultTarget)return describeTarget(config.defaultTarget);
+   if(config.defaultHandled&&!Object.hasOwn(config,'defaultTarget'))return 'Automatic paused';
+   return automatic?.target?'Automatic · '+describeTarget(automatic.target):'Automatic';
+  };
   const folders=cloudflareDirectories(defaultFolder,folder=>{
-   selectedFolder=folder;
-   folderStatus.textContent=describeTarget(folder);
-   applyFolder.disabled=false;
-   folders.sync();
-  },folder=>selectedFolder&&screenshotTargetKey(folder)===screenshotTargetKey(selectedFolder));
-  const folderStatus=element('p'),applyFolder=button('Save default folder',()=>void saveDefault(selectedFolder));
-  folders.field.append(folderStatus,applyFolder);
+   defaultDraft={...defaultDraft,value:'cloudflare',target:folder,revision:defaultDraft?.revision??config.revision};
+   defaultStatus.textContent='Unsaved changes.';
+   paintSelection();
+  },folder=>key(folder)===key(defaultDraft?.target??config?.defaultTarget));
+  const folderStatus=element('p');
+  folders.field.append(folderStatus);
   function paintSelection(){
    const chosen=config?.defaultTarget;
-   const choices=providerChoices(selection,connected,{automatic:true,retained:chosen});
-   selection.value=editingCloudflare||chosen?.provider==='cloudflare'?'cloudflare':chosen?screenshotTargetKey(chosen):'';
+   const target=defaultDraft?defaultDraft.target:chosen;
+   const choices=providerChoices(selection,connected,{automatic:true,retained:target});
+   if(config?.defaultOrigin==='initial')selection.prepend(new Option('Local · Initial default','initial-local'));
+   selection.value=defaultDraft?.value??(chosen?.provider==='cloudflare'?'cloudflare':committedKey());
    selection.disabled=!config||savingDefault;
-   const paused=config?.defaultHandled&&!Object.hasOwn(config,'defaultTarget');
-   const automaticName=automatic?.target&&screenshotProviderLabel(automatic.target.provider)+
-    (automatic.effectiveDestination?' · '+basicLocationLabel(automatic.effectiveDestination.location):'');
-   automaticStatus.hidden=Boolean(chosen)||editingCloudflare;
-   restoreAutomatic.hidden=!paused||editingCloudflare;
-   automaticStatus.textContent=paused?'Automatic is paused by your previous default configuration.':
-    automaticName?'Automatic uses '+automaticName+'.':automatic?'Automatic has no available default destination.':
-     automatic===null?'Automatic destination is unavailable.':'Checking Automatic destination…';
-   folders.field.hidden=selection.value!=='cloudflare';
+   const cloudflare=selection.value==='cloudflare';
+   defaultSummary.textContent=committedLabel();
+   folders.field.hidden=!cloudflare;
+   folderStatus.textContent=target?.provider==='cloudflare'?describeTarget(target):'No directory selected';
+   const changed=defaultDraft&&(key(target)!==committedKey()||
+    config?.defaultHandled&&!Object.hasOwn(config,'defaultTarget'));
+   apply.disabled=!changed||savingDefault||(cloudflare&&!target);
    selection.onchange=()=>{
-    editingCloudflare=selection.value==='cloudflare';
-    if(editingCloudflare){
-     selectedFolder=chosen?.provider==='cloudflare'?chosen:undefined;
-     paintSelection();
-     defaultStatus.textContent='Choose a directory and save to set it as the default.';
-    }else void saveDefault(choices.get(selection.value)??null);
+    const value=selection.value;
+    if(value==='initial-local')defaultDraft=undefined;
+    else defaultDraft={value,revision:config.revision,target:value==='cloudflare'?
+     (target?.provider==='cloudflare'?target:undefined):choices.get(value)??null};
+    defaultStatus.textContent=defaultDraft?'Unsaved changes.':'';
+    paintSelection();
    };
-   if(!editingCloudflare)selectedFolder=chosen?.provider==='cloudflare'?chosen:undefined;
-   applyFolder.disabled=!selectedFolder||savingDefault;
-   folderStatus.textContent=selectedFolder?describeTarget(selectedFolder):'No directory selected';
    folders.sync();
   }
-  async function saveDefault(target){
-   savingDefault=true;selection.disabled=true;applyFolder.disabled=true;
+  apply.onclick=async()=>{
+   if(!defaultDraft||apply.disabled)return;
+   savingDefault=true;paintSelection();defaultStatus.textContent='Saving…';
    try{
-    const saved=await screenshotRequest('select-default',{target});
-    editingCloudflare=false;
+    const saved=await screenshotRequest('select-default',{target:defaultDraft.target,expectedRevision:defaultDraft.revision});
+    defaultDraft=undefined;
     render(saved);
     defaultStatus.textContent='Default destination saved.';
    }catch(error){
-    editingCloudflare=false;
-    defaultStatus.textContent=screenshotMessage(error.code,'Could not save this destination.');
+    if(error.code==='SCREENSHOT_CONFIGURATION_CHANGED'){
+     try{
+      render(await screenshotRequest('read'));
+      defaultDraft.revision=config.revision;
+      defaultStatus.textContent='The saved configuration changed. Review your selection and press Save again to apply it.';
+     }catch{defaultStatus.textContent='Could not read the current screenshot configuration. Try again.';}
+    }else defaultStatus.textContent=screenshotMessage(error.code,'Could not save this destination.');
    }finally{savingDefault=false;paintSelection();}
-  }
+  };
   let refreshTicket=0;
   async function refreshConnections(){
    const ticket=++refreshTicket;
@@ -474,13 +486,27 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
   }
   void refreshConnections();
   const shortcut=shortcutField(form,screenshotCommands[0],bindings);
+  let lastRulePage,lastCards;
   function render(next,focusId){
    if(!page.isConnected)return;
    config=next;
    paintSelection();
-   const all=next.rules,last=Math.max(0,Math.ceil(all.length/screenshotRulePageSize)-1);
+   const generated=next.rules.find(rule=>rule.ruleId===next.automaticRuleId);
+   generatedActions.replaceChildren();
+   if(generated){
+    const edit=button('Edit',()=>void editor(generated,render));edit.setAttribute('aria-label','Edit Default Screenshots rule');
+    const active=button(generated.active?'Active':'Inactive',()=>void mutate('toggle',{ruleId:generated.ruleId,active:!generated.active}));
+    active.setAttribute('aria-pressed',String(generated.active));
+    const remove=button('×',()=>void mutate('delete',{ruleId:generated.ruleId}));
+    remove.setAttribute('aria-label','Delete Default Screenshots rule');
+    generatedActions.append(edit,active,remove);
+   }
+   const all=next.rules.filter(rule=>rule.ruleId!==next.automaticRuleId),last=Math.max(0,Math.ceil(all.length/screenshotRulePageSize)-1);
    pageIndex=Math.min(pageIndex,last);
    const start=pageIndex*screenshotRulePageSize;
+   const list=JSON.stringify(all);
+   if(!focusId&&list===lastCards&&pageIndex===lastRulePage)return;
+   lastCards=list;lastRulePage=pageIndex;
    cards.replaceChildren(...all.slice(start,start+screenshotRulePageSize).map(rule=>{
     const card=element('article');card.className='screenshot-card';
     const edit=button('',()=>void editor(rule,render));
@@ -500,22 +526,6 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
     card.append(edit,active,remove);
     return card;
    }));
-   if(!next.defaultHandled){
-    const card=element('article');card.className='screenshot-card';card.dataset.defaultOffer='';
-    const text=element('div');text.className='screenshot-card-body';
-    text.append(element('strong',screenshotDefaultName),element('span','Set up an optional rule for all websites.'));
-    const choose=button('Set up',async()=>{
-     choose.disabled=true;
-     try{
-      const target=await screenshotRequest('suggest-default');
-      if(page.isConnected)await editor({name:screenshotDefaultName,websites:[{kind:'all'}],destinations:target?[target]:[]},render);
-     }catch{feedback.textContent='Could not open the default screenshot setup.';}
-     finally{choose.disabled=false;}
-    });
-    const dismiss=button('×',()=>void mutate('dismiss-default',{}));
-    dismiss.setAttribute('aria-label','Dismiss Default Screenshots');
-    card.append(text,choose,dismiss);cards.prepend(card);
-   }
    const prev=button('Previous',()=>{pageIndex--;render(config);pager.querySelector('button:not([disabled])')?.focus();});
    const nextPage=button('Next',()=>{pageIndex++;render(config);pager.querySelector('button:not([disabled])')?.focus();});
    prev.disabled=!pageIndex;nextPage.disabled=pageIndex>=last;
@@ -600,18 +610,13 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
    diagnostics.checked=config.diagnosticsEnabled!==false;diagnostics.disabled=false;
   }
   catch{feedback.textContent='Screenshot settings are unavailable.';return;}
-  diagnostics.onchange=async()=>{
-   const enabled=diagnostics.checked;diagnostics.disabled=true;
-   try{await screenshotRequest('diagnostics',{enabled});feedback.textContent='';}
-   catch{diagnostics.checked=!enabled;feedback.textContent='Could not save the screenshot diagnostic setting.';}
-   finally{diagnostics.disabled=false;}
-  };
-  input.onchange=async()=>{
-   const enabled=input.checked;input.disabled=true;
-   try{await screenshotRequest('dedup',{enabled});feedback.textContent='';}
-   catch{input.checked=!enabled;feedback.textContent='Could not save the screenshot setting.';}
-   finally{input.disabled=false;}
-  };
+  stageSettingsFields(control,[input,diagnostics],{
+   status:feedback,read:async()=>{const saved=await screenshotRequest('read');return [saved.dedup,saved.diagnosticsEnabled!==false];},
+   async write(changes){
+    await screenshotRequest('settings-options',{options:Object.fromEntries(changes.map(({index,value})=>[index===0?'dedup':'diagnosticsEnabled',value]))});
+   }
+  });
+
  }
  return {mount,stop,refreshShortcuts:()=>mounted?.refresh(),settings,configureHere};
 }

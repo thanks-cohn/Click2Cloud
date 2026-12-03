@@ -1,3 +1,5 @@
+import {settingsSave,stageSettingsFields} from './settings-save.mjs';
+import {mountScreenshotIntroduction} from './screenshot-intro-shelf.mjs';
 import {storageFull} from '../src/chrome/storage-full.mjs';
 import {BUILD_INFO} from '../src/build-info.mjs';
 import {createDownloadsPage} from './downloads-page.mjs';
@@ -14,13 +16,21 @@ import {mountPythonLabSettings} from './python-lab-settings.mjs';
 import {createHistoryV2Preference} from './history-v2-preferences.mjs';
 import {createVisualFeedbackPreference,feedbackAccentKey} from '../src/aesthetic/visual-feedback.mjs';
 import {paintProviderUploadProgress} from './onyx-provider-progress.mjs';
-import {createBasicProviderCards,providerLogoutLabel} from './basic-provider-cards.mjs';
+import {createBasicProviderCards} from './basic-provider-cards.mjs';
 import {createBasicDiagnosticsExport} from './basic-diagnostics-export.mjs';
 import {wireImmersiveView} from './immersive-view.mjs';
 import {createScreenshotPage,screenshotFeedback,screenshotRequest} from './screenshot-page.mjs';
-import {createAestheticHost} from '../src/aesthetic/host.mjs';
-const aesthetic=createAestheticHost({root:document.documentElement,storage:chrome.storage?.local});
-const aestheticReady=aesthetic.restore().finally(()=>document.dispatchEvent(new Event('redown-aesthetic-ready')));
+import {createAestheticHost,AESTHETIC_PREFERENCE_KEY,PALETTE_PREFERENCE_KEY,BUSY_CURSOR_PREFERENCE_KEY} from '../src/aesthetic/host.mjs';
+const appearanceCacheKey='redownShelfAppearanceV1';
+const aesthetic=createAestheticHost({root:document.documentElement,storage:chrome.storage?.local,initial:{
+ id:document.documentElement.dataset.aesthetic,finish:document.documentElement.dataset.onyxFinish
+}});
+function rememberAppearance(){
+ if(aesthetic.getActive().error)return;
+ try{localStorage.setItem(appearanceCacheKey,JSON.stringify({id:aesthetic.getActive().id,finish:aesthetic.getOnyxFinish()}));}catch{}
+}
+const aestheticReady=aesthetic.restore({timeoutMs:850}).then(rememberAppearance)
+ .finally(()=>document.dispatchEvent(new Event('redown-aesthetic-ready')));
 const visualFeedback=createVisualFeedbackPreference(chrome.storage);
 let feedbackAccent;
 function rememberFeedbackAccent(){
@@ -92,6 +102,7 @@ shelfBreadcrumb('started');
 const connectionElement=$('#connection');
 const shelfWindow=chrome.windows?.getCurrent?Promise.resolve().then(()=>chrome.windows.getCurrent()).then(w=>w.id).catch(()=>null):Promise.resolve(null);
 mountPreparationReceiver({windowId:shelfWindow});
+mountScreenshotIntroduction({chrome,feedback:(...args)=>status(...args)});
 const shelfView=async(method,next,sequence)=>{
  const windowId=await shelfWindow;
  if(!Number.isInteger(windowId))return null;
@@ -369,7 +380,7 @@ function renderConnection(){
   const caption={CONNECTED:'Connected',CONNECTING:'Signing in…',VERIFYING:'Authorization received. Checking account access…',
     DISCONNECTED:'Not connected',UNKNOWN:'Checking connection…'}[connection.state]??'Connection status unavailable';
   const updatePermissions=connection.permissions?.needsReconsent?'<button id="reauthorize">Update Cloudflare permissions</button>':'';
-  const controls=connected?(inExplorer?'':`<button id="browse" class="cf-connection-primary" data-authenticated title="Open File Explorer" aria-label="Connected · Open File Explorer">Connected</button><button id="sign-out" class="provider-logout" aria-label="Log out of Cloudflare" title="Log out of Cloudflare">${providerLogoutLabel}</button>`)+updatePermissions:
+  const controls=connected?(inExplorer?'':`<button id="browse" class="cf-connection-primary" data-authenticated title="Open File Explorer" aria-label="Connected · Open File Explorer">Connected</button><button id="sign-out" type="button" aria-label="Log out of Cloudflare">Log out</button>`)+updatePermissions:
     connection.state==='CONNECTING'?'<button id="login" class="cf-connection-primary">Connecting…</button><button id="cancel-login">Cancel sign-in</button><button id="check-connection">Refresh</button>'+(connection.authenticated?'<button id="sign-out">Sign out</button>':''):
     connection.state==='VERIFYING'?'<button id="verify-login">Check account authorization</button><button id="login">Connect again</button><button id="sign-out">Sign out</button>':
     connection.state==='DISCONNECTED'? `<button id="login" class="${inExplorer?'':'cf-connection-primary'} ${reconnectNeeded?'reconnect-needed':''}">${reconnectNeeded?'Reconnect':inExplorer?'Log In':'Connect to Cloudflare'}</button>`:
@@ -546,16 +557,21 @@ function refreshProviderUploadProgress(){
 }
 function renderRemotes(){
   if(view!=='remotes')return;
-  connectionElement.remove();
-  const focusedProvider=document.activeElement?.closest('.remote-provider')?document.activeElement:null;
-  $('#main').innerHTML=`<section class="page remotes-page">
+  const slot=$('#main > .remotes-page > .remote-providers');
+  const template=document.createElement('template');
+  template.innerHTML=`<section class="page remotes-page">
     <div class="remotes-intro"><h1 class="remotes-headline"><span>All Your Clouds</span> <span>One Place</span></h1></div>
     <div id="basic-provider-slot"></div>
     <h2 class="remote-interlude"><span><span class="legacy-slogan">The Future Is NOW</span><span class="onyx-slogan">The Future Is Now</span></span><span>True Remote Is Here</span></h2>
     <div class="card remote-cloudflare"><h2><span class="cf-legacy-mark">☁</span><svg class="cf-chrome-mark" viewBox="0 0 48 32" aria-hidden="true"><path fill="#f48120" d="M4 25a8 8 0 0 1 9-9 13 13 0 0 1 25 2l-3 7Z"/><path fill="#faae40" d="M37 17a7 7 0 1 1 3 12H34Z"/><path fill="#f48120" d="M3 27h30v3H3Z"/></svg> Cloudflare R2</h2><p class="onyx-provider-meta onyx-cloudflare-meta"><span class="onyx-free-caption"></span><span class="onyx-provider-transfer" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><span class="onyx-transfer-fill"></span></span></p><div id="remotes-connection"></div></div>${setupStatusMarkup()}${connection?.state==='CONNECTED'&&cloudflareState?.code==='SETUP_APPROVAL_REQUIRED'?'<p>Automatic setup needs your approval: create a private redown bucket or reuse the selected account’s existing redown bucket, which may be publicly readable, prepare its save Worker, and retain a small verification file. Cloudflare may charge for usage.</p><button id="authorize-setup">Authorize automatic setup</button>':''}${workerUpdateMarkup(cloudflareState)}${workerFailureMarkup(cloudflareState?.diagnostic)}${ordinarySetupReview()}<button id="cloudflare-setup" class="remote-v1-copy">Review Cloudflare setup</button>${configurationIssue?recoveryCard():''}</section>`;
+  const next=template.content.firstElementChild;
+  if(slot){
+    // A status refresh must not disconnect the buttons under a pointer gesture.
+    for(const node of [...slot.parentElement.children].slice(2))node.remove();
+    slot.after(...[...next.children].slice(2));
+  }else $('#main').replaceChildren(next);
   if(aesthetic.getActive().id!=='standard')$('#cloudflare-setup')?.remove();
-  basicCards.mount($('#basic-provider-slot'));
-  focusedProvider?.focus({preventScroll:true});
+  if(!slot)basicCards.mount($('#basic-provider-slot'));
   $('#remotes-connection').append(connectionElement);connectionElement.hidden=false;renderConnection();
   refreshProviderUploadProgress();
   listen('#update-worker','click',()=>authorizeCloudflare(cloudflareState.accountId,cloudflareState.target));listen('#reauthorize-worker','click',()=>login('#reauthorize-worker'));listen('#resume-worker','click',resumeWorkerSetup);listen('#authorize-setup','click',()=>authorizeCloudflare(cloudflareState.accountId,selectedCloudflareTarget()));listen('#review-selected','click',cloudflarePanel);listen('#cloudflare-setup','click',cloudflarePanel);applyDebugMode(debugMode);
@@ -736,7 +752,25 @@ function markCurrentSearchStale(){
  renderFiles();
 }
 let stopVisualFeedbackSettings,stopLoadingPreviewSettings;
-async function show(next){if(next==='download-jobs'&&!debugMode)return;if(view==='settings'&&next!=='settings'){stopVisualFeedbackSettings?.();stopVisualFeedbackSettings=undefined;stopLoadingPreviewSettings?.();stopLoadingPreviewSettings=undefined;}if(next!==view){savedMediaPlayer.close();notifications.clear();basicCards.clearSuccesses();}if(next!=='history')historyUI.stop();if(next!=='queue')queuePage.stop();if(next!=='screenshot')screenshotUI.stop();const ticket=++viewEpoch;if(view==='explorer'&&next!=='explorer'){
+async function leaveSettings(){
+ const drafts=[...document.querySelectorAll('#main [data-settings-save][data-unsaved]')];
+ if(!drafts.length)return true;
+ if(document.querySelector('[data-settings-navigation]'))return false;
+ const prompt=document.createElement('dialog');prompt.dataset.settingsNavigation='';
+ prompt.innerHTML='<form method="dialog" class="card"><h2>Unsaved Settings changes</h2><p>Save these changes before leaving Settings?</p><button value="save">Save</button> <button value="discard">Discard</button> <button value="cancel" autofocus>Cancel</button></form>';
+ document.body.append(prompt);prompt.showModal();
+ const decision=await new Promise(resolve=>{prompt.onclose=()=>resolve(prompt.returnValue);});
+ prompt.remove();
+ if(decision==='discard')return true;
+ if(decision!=='save')return false;
+ const writes=[];
+ for(const button of drafts){
+  button.dispatchEvent(new CustomEvent('redown-save-settings',{detail:writes}));
+  if(!await writes.at(-1))return false;
+ }
+ return true;
+}
+async function show(next){if(next==='download-jobs'&&!debugMode)return;if(view==='settings'&&next!=='settings'){if(!await leaveSettings())return;stopVisualFeedbackSettings?.();stopVisualFeedbackSettings=undefined;stopLoadingPreviewSettings?.();stopLoadingPreviewSettings=undefined;}if(next!==view){savedMediaPlayer.close();notifications.clear();basicCards.clearSuccesses();}if(next!=='history')historyUI.stop();if(next!=='queue')queuePage.stop();if(next!=='screenshot')screenshotUI.stop();const ticket=++viewEpoch;if(view==='explorer'&&next!=='explorer'){
  explorerScroll=$('#files')?.scrollTop??0;
 }if(next!=='remotes')restoreConnection();if(next!=='explorer'){marquee?.cancel();clearDropFolder();finishSearchIntent();explorerUpload?.invalidate();explorerLayoutUI?.hide();stopThumbnailJobs();if(gallery)closeDialog();}view=next;void shelfView('view',next).catch(()=>{});$('#shell').dataset.view=next;$('#main').inert=false;hideContext();$$('header [data-view]').forEach(button=>{
  const active=button.dataset.view===next;
@@ -1929,41 +1963,52 @@ function bindLoadingVisualControls(context,prefix,visual){
   description.textContent=localVisualDescription(visual);
   remove.disabled=!visual.media&&!visual.warning;
  };
- const save=async params=>{
-  control.disabled=fileControl.disabled=remove.disabled=true;
-  try{
-   visual=await api('setGalleryLoadingVisual',{context,expectedRevision:visual.revision,...params});
-   if(context==='gallery')cachedGalleryVisual=null;
-   else cachedHistoryVisual=null;
-   control.closest('[data-loading-settings]').dispatchEvent(new Event('redown-loader-selection'));
-   report('Loading visual saved locally.');
-  }finally{
-   control.disabled=fileControl.disabled=false;
-   paint();
-  }
- };
+ let pending,readTicket=0;
  paint();
- listen('#'+prefix+'-mode','change',async e=>{
-  try{await save({mode:e.target.value});}
-  catch(error){report(error.code??error.message);}
- });
- listen('#'+prefix+'-remove','click',()=>save({
-  mode:visual.mode==='media'?(context==='gallery'?'math':'harmonic'):visual.mode,removeMedia:true
- }));
- listen('#'+prefix+'-file','change',async e=>{
-  const file=e.target.files?.[0];
+ const action=settingsSave(control.closest('fieldset'),{status:output,label:context==='gallery'?'Save Gallery loader':'Save History loader',
+  async write(){
+   const request=pending;
+   try{visual=await api('setGalleryLoadingVisual',{context,expectedRevision:visual.revision,...request});}
+   catch(error){
+    if(error.code==='REVISION_CONFLICT'||error.code==='LOADING_PREFERENCE_CHANGED'){
+     visual=await api('getGalleryLoadingVisual',{context},{quiet:true});
+     throw Error('The saved loader changed elsewhere. Review your edit and press Save again.');
+    }
+    throw error;
+   }
+   pending=undefined;
+   if(context==='gallery')cachedGalleryVisual=null;else cachedHistoryVisual=null;
+   control.closest('[data-loading-settings]').dispatchEvent(new Event('redown-loader-selection'));
+   paint();
+ }});
+ const stage=params=>{pending=params;action.mark(true);};
+ control.onchange=()=>{
+  readTicket++;
+  const mode=control.value;
+  if(mode===effectiveVisual(context,visual).mode&&!pending?.media&&!pending?.removeMedia){pending=undefined;action.mark(false);}
+  else stage({mode,...(mode==='media'&&pending?.media?{media:pending.media}:{})});
+ };
+ remove.onclick=()=>{
+  readTicket++;fileControl.value='';
+  control.value=visual.mode==='media'?(context==='gallery'?'math':'harmonic'):visual.mode;
+  stage({mode:control.value,removeMedia:true});
+  description.textContent='Local media removal staged.';
+ };
+ fileControl.onchange=async()=>{
+  const file=fileControl.files?.[0],ticket=++readTicket;
   if(!file)return;
   try{
    if(file.size>LOADING_MEDIA_MAX_BYTES)throw Error('LOADING_MEDIA_TOO_LARGE');
    const bytes=new Uint8Array(await file.arrayBuffer());
+   if(ticket!==readTicket||!control.isConnected)return;
    let binary='';
    for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
    const media={name:file.name,type:file.type,base64:btoa(binary)};
-   loadingMedia(media);
-   await save({mode:'media',media});
+   loadingMedia(media);control.value='media';description.textContent=file.name;
+   stage({mode:'media',media});
   }catch(error){report(error.code??error.message);}
-  finally{fileControl.value='';}
- });
+ };
+
 }
 async function renderSettings(){
   await Promise.all([aestheticReady,dividerReady,visualFeedback.ready,loadingPreferences.ready]);
@@ -1971,7 +2016,7 @@ async function renderSettings(){
     api('inspectBackupRoots',{}, {quiet:true,readTimeout:5000}).catch(()=>({state:'Unavailable · reopen Settings to retry'})),
     api('getGalleryLoadingVisual',{}, {quiet:true,readTimeout:5000}).catch(()=>null),
     api('getGalleryLoadingVisual',{context:'history'}, {quiet:true,readTimeout:5000}).catch(()=>null)
-  ]);if(view!=='settings')return;stopVisualFeedbackSettings?.();stopLoadingPreviewSettings?.();const policy=state.product.recovery;
+  ]);if(view!=='settings'||$('#main [data-settings-save][data-unsaved]'))return;stopVisualFeedbackSettings?.();stopLoadingPreviewSettings?.();const policy=state.product.recovery;
   const favoriteProviders=[['google-drive','Google Drive'],['onedrive','OneDrive'],['dropbox','Dropbox'],['cloudflare','Cloudflare R2']];
   const providerMenuOptions=[['google-drive','Google Drive'],['dropbox','Dropbox'],['onedrive','OneDrive'],['cloudflare','Cloudflare']];
   $('#main').innerHTML=`<section class="page"><h1>Settings</h1><div class="card"><h2>Aesthetic</h2><div class="settings-row"><label for="appearance">Theme</label><select id="appearance">${aesthetic.list().map(theme=>'<option value="'+esc(theme.id)+'">'+esc(theme.name)+'</option>').join('')}</select></div><fieldset id="aesthetic-palette" class="palette-settings"><legend>Color and Typography</legend><div class="palette-options">${aesthetic.listPalettes().map(({id,name,preview})=>`<label class="palette-choice"><input type="radio" name="aesthetic-palette" value="${esc(id)}"><span class="palette-swatch" aria-hidden="true" style="--swatch-light:${preview.light};--swatch-dark:${preview.dark}"></span><span>${esc(name)}</span></label>`).join('')}</div><div data-palette-preview aria-label="Palette preview"><h3 id="palette-preview-name"></h3><p>Folder names and descriptions</p><button type="button" disabled>Example control</button></div></fieldset><div class="settings-row" id="nostalgia-style-row" hidden><label for="nostalgia-style">Nostalgia Style</label><select id="nostalgia-style">${aesthetic.listNostalgiaStyles().map(({id,name})=>'<option value="'+esc(id)+'">'+esc(name)+'</option>').join('')}</select></div><div class="settings-row" id="onyx-finish-row" hidden><label for="onyx-finish">Onyx Finish</label><select id="onyx-finish">${aesthetic.listOnyxFinishes().map(({id,name})=>'<option value="'+esc(id)+'">'+esc(name)+'</option>').join('')}</select></div><p id="aesthetic-status" role="status"></p><div class="settings-row"><label for="setting-theme">Color mode</label><select id="setting-theme"><option value="dark">Dark</option><option value="light">Light</option></select></div></div><div class="card" data-loading-settings><h2>Loading Visuals</h2><p class="muted">Up to 8 MiB per visual, stored locally. Reduced motion uses a still frame.</p>${loadingVisualControls('Gallery','loading-visual',visual)}${loadingVisualControls('History','history-loading-visual',historyVisual)}</div><div class="card" id="right-click-settings"><h2>Right-Click Menu</h2><p class="muted">Choose which cloud providers appear in Chrome's right-click menu. Turning one off keeps its account, files and saved destinations.</p>${providerMenuOptions.map(([provider,name])=>`<label class="settings-row"><span>${name}</span><input type="checkbox" data-provider-visible="${provider}" ${state.product.providerVisibility?.[provider]!==false?'checked':''} aria-label="Show ${name} in Chrome right-click menu"></label>`).join('')}</div>${manifestCard}${screenshotManifestCard}<div class="card"><h2>Favorite Cloud</h2><p class="muted">A personal marker for future use. It does not change saves or menus.</p>${favoriteProviders.map(([provider,name])=>`<label><input type="checkbox" data-favorite="${provider}" ${state.product.favorites.some(id=>id==='provider:'+provider||provider==='cloudflare'&&id.startsWith('cloudflare:'))?'checked':''}> ${name}</label>`).join('')}</div><div id="settings-recovery" class="card"><h2>Recovery Mode</h2><p class="muted">External storage: ${esc(recovery.state)}. Automatic Windows known-folder storage requires a native companion.</p><label>Cadence <select id="cadence"><option value="weekly">Weekly · Monday</option><option value="daily">Daily</option></select></label><label><input type="checkbox" id="simple-recovery" ${policy.simple?'checked':''}> Simple Recovery</label><label><input type="checkbox" id="narrow-recovery" ${policy.nested?'checked':''}> Narrow Recovery</label><details><summary>Bucket Recovery Crawl</summary><p class="muted">Recovery depth is independent of Chrome display depth. Expand accounts in File Explorer to discover buckets.</p>${bucketTargets.map((b,i)=>{const policy=state.product.recovery.buckets.find(p=>p.target.accountId===b.accountId&&p.target.bucketName===b.bucketName);return `<label><input data-recovery="${i}" type="checkbox" ${policy?.enabled?'checked':''}> ${esc(b.bucketName)} <input type="number" min="1" data-crawl-depth="${i}" aria-label="Recovery depth for ${esc(b.bucketName)}" value="${policy?.depth??10}"></label>`;}).join('')}</details><label>Windows Backup Location <select id="backup-location"><option value="automatic">Automatic · Local AppData</option><option value="documents">Documents</option></select></label><p class="muted">Windows locations are unavailable without a native companion. A user-authorized external folder can be attached separately.</p><button id="choose-backup">Choose external backup folder</button><button id="backup-now">Back up now</button><button id="restore">Restore My Right-Click Menu</button></div><div id="settings-whole-cloud" class="card"><h2>Save Whole Cloud</h2><p class="muted">Read-only bucket/key outline. Starts only when explicitly enabled and external storage is authorized. Lost authorization quietly pauses the job.</p>${(connection?.accounts??[]).map((a,i)=>`<label><input type="checkbox" data-whole="${i}"> Cloudflare · ${esc(a.name)}</label>`).join('')||'<p class="muted">No connected supported accounts.</p>'}<button id="enable-whole">Enable selected accounts</button><button id="stop-whole">Stop selected accounts</button><button id="whole-status">Inspect jobs</button><pre id="jobs"></pre></div><div id="settings-connection" class="card" data-debug-only hidden><h2>Connection</h2><p id="oauth-redirect-uri" class="muted wrap-text">${esc(connection?.redirectUri??'')}</p><button id="disconnect" ${!connection?.authenticated&&connection?.state!=='CONNECTED'?'disabled':''}>Disconnect Cloudflare</button></div><div class="card" id="programmatic-access"><h2>Programmatic Access</h2><p class="muted">The V3+1 API powers these controls. Agent execution requires a separate local grant scoped to methods, accounts, and expiry. No public endpoint or active MCP connection.</p><button id="capabilities">Inspect API capabilities</button><pre id="api-info"></pre></div><p class="muted product-version">ReDown ${esc(BUILD_INFO.productVersion)} · ${esc(BUILD_INFO.releaseStage)}</p></section>`;
@@ -2019,10 +2064,16 @@ async function renderSettings(){
    button.onclick=async()=>{try{await navigator.clipboard.writeText(id);status('Account ID copied.');}catch{status('Clipboard unavailable.');}};
   }
  $('#confirm-explorer-delete').checked=confirmExplorerDelete;
-  listen('#confirm-explorer-delete','change',async e=>{
-   try{await chrome.storage.local.set({[deletePreference]:e.target.checked});confirmExplorerDelete=e.target.checked;}
-   catch(error){e.target.checked=confirmExplorerDelete;throw error;}
+  const deleteConfirm=$('#confirm-explorer-delete');
+  stageSettingsFields(deleteSetting,[deleteConfirm],{read:async()=>[(await chrome.storage.local.get(deletePreference))[deletePreference]!==false],
+   async write(){
+    await chrome.storage.local.set({[deletePreference]:deleteConfirm.checked});
+    const saved=(await chrome.storage.local.get(deletePreference))[deletePreference];
+    if(saved!==deleteConfirm.checked)throw Error('Could not verify delete confirmation preference.');
+    confirmExplorerDelete=saved;
+   }
   });
+
 
   const appearance=$('#appearance'),palettes=$('#aesthetic-palette'),appearanceStatus=$('#aesthetic-status');
   const cursorSetting=document.createElement('div');
@@ -2032,11 +2083,10 @@ async function renderSettings(){
   appearance.closest('.settings-row').after(cursorSetting);
   const busyCursor=cursorSetting.querySelector('select');
   busyCursor.value=aesthetic.getBusyCursor();
-  busyCursor.onchange=async()=>{
+  stageSettingsFields(cursorSetting,[busyCursor],{label:'Save cursor',read:async()=>[(await chrome.storage.local.get(BUSY_CURSOR_PREFERENCE_KEY))[BUSY_CURSOR_PREFERENCE_KEY]?.id??'system'],async write(){
    const result=await aesthetic.applyBusyCursor(busyCursor.value);
-   busyCursor.value=result.id;
-   appearanceStatus.textContent=result.error?'Busy cursor changed for this session. The preference could not be saved.':'';
-  };
+   if(result.error)throw Error('Could not save the busy cursor. Try again.');
+  }});
   stopVisualFeedbackSettings=mountVisualFeedbackSettings(appearance.closest('.card'),visualFeedback);
   const nostalgiaStyle=$('#nostalgia-style'),onyxFinish=$('#onyx-finish');
   function syncAppearance(){
@@ -2049,44 +2099,97 @@ async function renderSettings(){
    $('#palette-preview-name').textContent=aesthetic.listPalettes().find(palette=>palette.id===aesthetic.getPalette())?.name??'';
    for(const option of palettes.querySelectorAll('input'))option.checked=option.value===aesthetic.getPalette();
   }
-  let appearanceChange=0;
-  async function showAppearanceResult(pending){
-   const ticket=++appearanceChange,styleHadFocus=document.activeElement===nostalgiaStyle;
-   syncAppearance();
-   navigationPlacement.fit();
-   rememberFeedbackAccent();
-   if(styleHadFocus&&$('#nostalgia-style-row').hidden)appearance.focus();
-   const {error}=await pending;
-   if(ticket!==appearanceChange)return;
-   appearanceStatus.textContent=error==='PREFERENCE_WRITE_FAILED'?'Appearance changed for this session. The preference could not be saved.':
-    error?'Appearance unavailable. Showing Minimal.':'';
-  }
-  appearance.onchange=event=>showAppearanceResult(aesthetic.apply({id:event.target.value}));
-  nostalgiaStyle.onchange=event=>showAppearanceResult(aesthetic.applyNostalgiaStyle(event.target.value));
-  onyxFinish.onchange=event=>showAppearanceResult(aesthetic.applyOnyxFinish(event.target.value));
-  palettes.onchange=event=>showAppearanceResult(aesthetic.applyPalette(event.target.value));
   syncAppearance();
-  if(aesthetic.getActive().error)appearanceStatus.textContent='Saved appearance unavailable. Showing Minimal.';
-  $('#setting-theme').value=state.product.theme;$('#cadence').value=policy.cadence;$('#backup-location').value=policy.location;
-  listen('#setting-theme','change',e=>change({type:'setTheme',theme:e.target.value}));
-  $$('[data-provider-visible]').forEach(input=>input.onchange=async()=>{try{await change({type:'setProviderMenuVisibility',provider:input.dataset.providerVisible,visible:input.checked});}catch(e){input.checked=!input.checked;status(e.message);}});
-  $$('[data-favorite]').forEach(input=>input.onchange=async()=>{
-    const favorite=input.checked, provider=input.dataset.favorite;
-    const changes=[{type:'setFavorite',connectionId:'provider:'+provider,favorite}];
-    if(!favorite&&provider==='cloudflare')for(const id of state.product.favorites)
-      if(id.startsWith('cloudflare:'))changes.push({type:'setFavorite',connectionId:id,favorite:false});
-    input.disabled=true;
-    try{await change(changes);}
-    catch(error){input.checked=!favorite;status(error.message);}
-    finally{input.disabled=false;}
+  const appearanceFields=[appearance,nostalgiaStyle,onyxFinish];
+  stageSettingsFields(appearance.closest('.card'),appearanceFields,{
+   status:appearanceStatus,label:'Save appearance',
+   async read(){
+    const stored=(await chrome.storage.local.get(AESTHETIC_PREFERENCE_KEY))[AESTHETIC_PREFERENCE_KEY];
+    return [stored?.id??aesthetic.getActive().id,stored?.nostalgiaStyle??aesthetic.getNostalgiaStyle()??'',stored?.onyxFinish??aesthetic.getOnyxFinish()];
+   },preview(){
+    palettes.hidden=!['minimal','frames'].includes(appearance.value);
+    $('#nostalgia-style-row').hidden=appearance.value!=='nostalgia';
+    $('#onyx-finish-row').hidden=appearance.value!=='onyx';
+   },async write(){
+    const result=await aesthetic.apply({id:appearance.value,style:nostalgiaStyle.value,finish:onyxFinish.value});
+    if(result.error){
+     await aesthetic.restore({timeoutMs:850});
+     throw Error('The appearance could not be saved. Review your selection and try again.');
+    }
+    rememberAppearance();rememberFeedbackAccent();navigationPlacement.fit();
+   }
+  });
+  let originalPalette=aesthetic.getPalette();
+  const savePalette=settingsSave(palettes,{label:'Save palette',async write(){
+   const id=palettes.querySelector('input:checked').value;
+   const saved=(await chrome.storage.local.get(PALETTE_PREFERENCE_KEY))[PALETTE_PREFERENCE_KEY]?.id??originalPalette;
+   if(saved!==originalPalette&&saved!==id){originalPalette=saved;throw Error('The saved palette changed elsewhere. Review and press Save again.');}
+   const result=await aesthetic.applyPalette(id);
+   if(result.error){await aesthetic.restore({timeoutMs:850});throw Error('Could not save the palette. Try again.');}
+   originalPalette=id;rememberFeedbackAccent();
+  }});
+  palettes.onchange=event=>{
+   $('#palette-preview-name').textContent=aesthetic.listPalettes().find(item=>item.id===event.target.value)?.name??'';
+   savePalette.mark(event.target.value!==originalPalette);
+  };
+  if(aesthetic.getActive().error)appearanceStatus.textContent='Saved appearance unavailable. Showing the local fallback.';
+  const color=$('#setting-theme');
+  color.value=state.product.theme;$('#cadence').value=policy.cadence;$('#backup-location').value=policy.location;
+  stageSettingsFields(color.closest('.card'),[color],{
+   label:'Save color mode',read:async()=>[(await refreshState({quiet:true})).product.theme],
+   write:(changes)=>change({type:'setTheme',theme:changes[0].value}).then(()=>undefined)
+  });
+  const visibility=$$('[data-provider-visible]');
+  stageSettingsFields($('#right-click-settings'),visibility,{
+   label:'Save menu visibility',read:async()=>{const saved=await refreshState({quiet:true});return visibility.map(field=>saved.product.providerVisibility?.[field.dataset.providerVisible]!==false);},
+   async write(changes){
+    const result=await change(changes.map(({field,value})=>({type:'setProviderMenuVisibility',provider:field.dataset.providerVisible,visible:value})));
+    return result.native?.state==='completed'?'Saved. Chrome acknowledged the menu.':'Saved. Chrome menu update is pending or incomplete.';
+   }
+  });
+  const favorites=$$('[data-favorite]');
+  const isFavorite=field=>state.product.favorites.some(id=>id==='provider:'+field.dataset.favorite||field.dataset.favorite==='cloudflare'&&id.startsWith('cloudflare:'));
+  stageSettingsFields(favorites[0].closest('.card'),favorites,{
+   label:'Save favorites',read:async()=>{await refreshState({quiet:true});return favorites.map(isFavorite);},
+   async write(changes){
+    const patch=changes.flatMap(({field,value})=>{
+     const provider=field.dataset.favorite;
+     const ids=['provider:'+provider,...(!value&&provider==='cloudflare'?state.product.favorites.filter(id=>id.startsWith('cloudflare:')):[])];
+     return ids.map(connectionId=>({type:'setFavorite',connectionId,favorite:value}));
+    });
+    await change(patch);
+   }
   });
   bindLoadingVisualControls('gallery','loading-visual',visual);
   bindLoadingVisualControls('history','history-loading-visual',historyVisual);
   stopLoadingPreviewSettings=mountLoadingPreviewSettings($('[data-loading-settings]'),{
    preferences:loadingPreferences,selection:context=>context==='gallery'?getGalleryVisualSelection():getHistoryVisualSelection()
   });
-  for(const id of ['cadence','simple-recovery','narrow-recovery','backup-location'])listen('#'+id,'change',()=>change({type:'updateRecoveryPolicy',policy:{...state.product.recovery,cadence:$('#cadence').value,simple:$('#simple-recovery').checked,nested:$('#narrow-recovery').checked,location:$('#backup-location').value}}));
-  for(const input of $$('[data-recovery], [data-crawl-depth]'))input.onchange=()=>change({type:'updateRecoveryPolicy',policy:{...state.product.recovery,buckets:[...state.product.recovery.buckets.filter(s=>!bucketTargets.some(b=>b.accountId===s.target.accountId&&b.bucketName===s.target.bucketName)),...bucketTargets.map((b,i)=>({target:b,enabled:$(`[data-recovery="${i}"]`).checked,depth:Number($(`[data-crawl-depth="${i}"]`).value)}))]}}).catch(e=>status(e.message));
+  const recoveryFields=[$('#cadence'),$('#simple-recovery'),$('#narrow-recovery'),$('#backup-location'),...$$('[data-recovery], [data-crawl-depth]')];
+  const recoveryFieldValue=(field,saved)=>{
+   if(field.id)return saved[{cadence:'cadence','simple-recovery':'simple','narrow-recovery':'nested','backup-location':'location'}[field.id]];
+   const index=Number(field.dataset.recovery??field.dataset.crawlDepth),target=bucketTargets[index];
+   const bucket=saved.buckets.find(item=>targetKey(item.target)===targetKey(target));
+   return field.type==='checkbox'?bucket?.enabled===true:String(bucket?.depth??10);
+  };
+  stageSettingsFields($('#settings-recovery'),recoveryFields,{
+   label:'Save recovery settings',valid:()=>recoveryFields.every(field=>field.checkValidity()),
+   read:async()=>{const saved=(await refreshState({quiet:true})).product.recovery;return recoveryFields.map(field=>recoveryFieldValue(field,saved));},
+   async write(changes){
+    const next=structuredClone(state.product.recovery);
+    for(const {field,value} of changes){
+     if(field.id){
+      next[{cadence:'cadence','simple-recovery':'simple','narrow-recovery':'nested','backup-location':'location'}[field.id]]=value;
+     }else{
+      const target=bucketTargets[Number(field.dataset.recovery??field.dataset.crawlDepth)];
+      let row=next.buckets.find(item=>targetKey(item.target)===targetKey(target));
+      if(!row){row={target,enabled:false,depth:10};next.buckets.push(row);}
+      if(field.type==='checkbox')row.enabled=value;else row.depth=Number(value);
+     }
+    }
+    await change({type:'updateRecoveryPolicy',policy:next});
+   }
+  });
   listen('#choose-backup','click',async()=>{
     if(!window.showDirectoryPicker)throw Error('External folder selection is unavailable in this browser.');
     const h=await window.showDirectoryPicker({mode:'readwrite',id:'click2cloud-recovery'});
@@ -2116,7 +2219,7 @@ async function renderSettings(){
     }
   }
   if(settingsPage.isConnected){
-  const preference=document.createElement('label');preference.innerHTML='<input id="auto-attention" type="checkbox"> Automatically open login/attention';settingsPage.append(preference);$('#auto-attention').checked=state.product.autoOpenAttention;listen('#auto-attention','change',e=>change({type:'setAutoOpenAttention',visible:e.target.checked}));
+  const preference=document.createElement('label');preference.innerHTML='<input id="auto-attention" type="checkbox"> Automatically open login/attention';settingsPage.append(preference);$('#auto-attention').checked=state.product.autoOpenAttention;stageSettingsFields(preference,[preference.querySelector('input')],{label:'Save attention setting',read:async()=>[(await refreshState({quiet:true})).product.autoOpenAttention],write:async changes=>{await change({type:'setAutoOpenAttention',visible:changes[0].value});}});
   }
 }
 const headerMore=$('#header-more'),headerMenu=$('#header-menu');
@@ -2130,7 +2233,7 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.header-more')
 document.addEventListener('focusin',e=>{if(!e.target.closest('.header-more'))closeHeaderMore();});
 const navigationPlacement=installNavigation({header:document.querySelector('header nav'),menu:headerMenu,more:headerMore,open:next=>show(next).catch(e=>status(e.message))});
 void aestheticReady.then(()=>{navigationPlacement.fit();if(view==='remotes')renderRemotes();});
-listen('#manage','click',()=>manager());listen('#theme','click',async()=>{await change({type:'setTheme',theme:state.product.theme==='dark'?'light':'dark'});if(view==='settings')await renderSettings();});
+listen('#manage','click',()=>manager());listen('#theme','click',async()=>{await change({type:'setTheme',theme:state.product.theme==='dark'?'light':'dark'});if(view==='settings'&&!$('#main [data-settings-save][data-unsaved]'))await renderSettings();});
 document.addEventListener('pointerdown',e=>{if(!$('#context').contains(e.target))hideContext();});document.addEventListener('keydown',e=>{if(e.key==='Escape'){const open=!$('#context').hidden;hideContext();if(open)e.preventDefault();if(open&&contextReturnElement?.isConnected)contextReturnElement.focus({preventScroll:true});}if(!$('#context').hidden&&['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();const items=[...$('#context').querySelectorAll('button:not(:disabled),summary')].filter(item=>item.getClientRects().length),i=items.indexOf(document.activeElement);items[(i+(e.key==='ArrowDown'?1:items.length-1))%items.length]?.focus();}});
 $('#dialog').addEventListener('cancel',event=>{
  event.preventDefault();

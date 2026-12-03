@@ -161,8 +161,8 @@ test('canonical rule and explicit default preserve both location intents on stor
  const automatic=createScreenshotRules({...options,storage:setup().storage,discoverDefault:async()=>legacy});
  const initialized=await automatic.change('initialize-default');
  const plan=capturePlan({ids:screenshotIds(command),config:initialized,context,startedAt});
- assert.equal(plan.outputs[0].target.location,redownFolder);
- assert.equal(plan.outputs[0].automatic,true);
+ assert.equal(plan.outputs[0].target.provider,'local');
+ assert.equal(plan.outputs[0].automatic,undefined);
  const edited=await automatic.change('save',{ruleId:initialized.automaticRuleId,expectedRevision:1,
   name:'Default Screenshots',websites:[{kind:'all'}],destinations:[legacy]});
  assert.equal(edited.automaticRuleId,undefined);
@@ -335,6 +335,6 @@ test('ordinary Basic preference is identity-scoped and separate from explicit an
  assert.equal((await read()).location,generalCloud);
  const isolatedAutomatic=await createScreenshotRules({storage:{get:async()=>({}),set:async()=>{}},
   discoverDefault:async()=>makeTarget(f,provider,undefined)}).change('initialize-default');
- assert.equal(capturePlan({ids:screenshotIds(command),config:isolatedAutomatic,context,startedAt}).outputs[0].target.location,redownFolder);
+ assert.equal(capturePlan({ids:screenshotIds(command),config:isolatedAutomatic,context,startedAt}).outputs[0].target.provider,'local');
  assert.equal(compile().rows.find(item=>item.basicTarget).actionId,row.actionId);
 });

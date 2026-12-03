@@ -51,9 +51,21 @@ const screenshotManifestDefinitions={
  applyScreenshotManifest:['configure',obj({json:screenshotJson,expectedRevision:num,confirmed:{enum:[true]}},
   ['json','expectedRevision','confirmed'])]
 };
+const screenshotTargetInput={oneOf:[
+ {enum:[null]},
+ obj({provider:{enum:['local']}},['provider']),
+ obj({provider:{enum:['google','onedrive','dropbox']},accountId:str,rootId:str,location:{enum:['redown-folder','general-cloud']}},['provider','accountId']),
+ obj({...target.properties,provider:{enum:['cloudflare']}},target.required)
+]};
+const screenshotDefaultDefinitions={
+ getScreenshotDefault:['inspect',obj()],
+ setScreenshotDefault:['configure',obj({target:screenshotTargetInput,expectedRevision:num,confirmed:{enum:[true]}},['target','expectedRevision','confirmed'])],
+ inspectScreenshotIntroduction:['inspect',obj()]
+};
 const definitions={
  ...manifestDefinitions,
  ...screenshotManifestDefinitions,
+ ...screenshotDefaultDefinitions,
   getGalleryLoadingVisual:['inspect',obj({includeMedia:bool,context:{enum:['gallery','history']}})],setGalleryLoadingVisual:['configure',obj({expectedRevision:num,mode:{enum:['math','harmonic','media','plain','cloudy']},context:{enum:['gallery','history']},removeMedia:bool,media:obj({name:{type:'string',minLength:1,maxLength:256},type:{enum:['image/png','image/jpeg','image/webp','image/gif','video/mp4']},base64:{type:'string',minLength:1,maxLength:11184812}},['name','type','base64'])},['expectedRevision','mode'])],
   initializeCloudflare:['provision',obj({resume:bool,accountId:str})],inspectShelfAttention:['inspect',obj()],openCloudflareDestinations:['configure',obj()],inspectCloudflare:['inspect',obj()],checkCloudflareR2:['inspect',obj({accountId:str,target})],selectCloudflareAccount:['configure',obj({accountId:str},['accountId'])],openCloudflareActivation:['configure',obj({accountId:str},['accountId'])],
   approveCloudflareSetup:['provision',obj({accountId:str,expectedRevision:num,idempotencyKey:str},['accountId','expectedRevision','idempotencyKey'])],repairCloudflareDestination:['provision',obj({accountId:str,target,expectedRevision:num,idempotencyKey:str},['accountId','expectedRevision','idempotencyKey'])],
@@ -110,7 +122,7 @@ export function organizationSuggestion(spec,product) {
   return {count,eligible:count>=7&&product.suggestionDismissed!==signature,signature};
 }
 /** Same source-owned API for GUI and separately granted local agents. No network listener. */
-export function createEngineApi({engine,current,fileApi,oauth,getInventory,readBasicDestinations=async()=>[],authorize,confirm=async()=>false,navigate=async()=>{},recovery,wholeCloud,recoveryCrawl,cloudflare,attention,diagnostics,breadcrumbs,readNative=async()=>null,scheduleNative,startCloudflareInitialization,onCloudflareLoginCommitted,cancelCloudflareSave,readStorageHealth=async()=>({state:'UNOBSERVED'}),readState=context=>current.read(context),prepareFileWorker,manifestStore=createManifestStore(),manifestLocations,screenshotSettings,shortcutStore,onHistoryPreferenceChange,readCustomDomains,readManagedDomain,enableManagedDomain,readExportOptions}={}) {
+export function createEngineApi({engine,current,fileApi,oauth,getInventory,readBasicDestinations=async()=>[],authorize,confirm=async()=>false,navigate=async()=>{},recovery,wholeCloud,recoveryCrawl,cloudflare,attention,diagnostics,breadcrumbs,readNative=async()=>null,scheduleNative,startCloudflareInitialization,onCloudflareLoginCommitted,cancelCloudflareSave,readStorageHealth=async()=>({state:'UNOBSERVED'}),readState=context=>current.read(context),prepareFileWorker,manifestStore=createManifestStore(),manifestLocations,screenshotSettings,screenshotIntroduction,shortcutStore,onHistoryPreferenceChange,readCustomDomains,readManagedDomain,enableManagedDomain,readExportOptions}={}) {
   if(!engine||!current||typeof authorize!=='function')throw TypeError('Trusted owners required');
   let queue=Promise.resolve(),nativeQueue=Promise.resolve(),traceInspector;
   async function bucketPublicDomains(source, confirmed) {
@@ -349,7 +361,7 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,readB
       const work=async()=>{
         // Authentication and introspection do not depend on menu/configuration storage.
         const screenshotManifestMethod=Object.hasOwn(screenshotManifestDefinitions,method);
-        const independent=screenshotManifestMethod||['readFile','listDirectoryObjects','getPublicUrls','enableBucketPublicAccess','getExportObjectMetadata','listCommands','getShortcutBindings','setShortcutBinding','resetShortcutBindings','fileAction','getHistoryPreferences','setHistoryPreferences','inspectRemoteHistory','getGalleryLoadingVisual','setGalleryLoadingVisual','loginBegin','loginStatus','loginCancel','disconnect','getProviderConnections','describeCapabilities','inspectShelfAttention','getEngineHealth','requestRestorePreview','restoreRightClickMenu','inspectBackupRoots','chooseBackupLocation',...Object.keys(manifestDefinitions).filter(m=>m!=='exportMenuManifest')].includes(method);
+        const independent=screenshotManifestMethod||Object.hasOwn(screenshotDefaultDefinitions,method)||['readFile','listDirectoryObjects','getPublicUrls','enableBucketPublicAccess','getExportObjectMetadata','listCommands','getShortcutBindings','setShortcutBinding','resetShortcutBindings','fileAction','getHistoryPreferences','setHistoryPreferences','inspectRemoteHistory','getGalleryLoadingVisual','setGalleryLoadingVisual','loginBegin','loginStatus','loginCancel','disconnect','getProviderConnections','describeCapabilities','inspectShelfAttention','getEngineHealth','requestRestorePreview','restoreRightClickMenu','inspectBackupRoots','chooseBackupLocation',...Object.keys(manifestDefinitions).filter(m=>m!=='exportMenuManifest')].includes(method);
         let state=independent?null:await loadCurrent({operationId:traceId,requires:startSignal?[startSignal]:[]}),data,receipt;
         // Resolve IDs against the current authoritative state before account scoping.
         const bindings=[];
@@ -372,6 +384,27 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,readB
         if(params.itemId){const row=engine.getMenu(params.generation)?.rows.find(r=>r.id===params.itemId);if(row?.target)bindings.push(row.target);}
         if(await authorize({actor,scope,method,params,bindings})!==true)fail('PERMISSION_DENIED');
         if(Object.hasOwn(manifestDefinitions,method))data=await manifests.invoke(method,params,actor);
+        else if(Object.hasOwn(screenshotDefaultDefinitions,method)){
+          const check=async bindings=>{if(await authorize({actor,scope,method,params,bindings})!==true)fail('PERMISSION_DENIED');};
+          if(method==='inspectScreenshotIntroduction'){
+            data=await screenshotIntroduction?.()??{state:'unavailable'};
+            await check(data);
+          }else{
+            const settings=screenshotSettings?.();
+            if(!settings)fail('SCREENSHOT_RULES_UNAVAILABLE');
+            const config=method==='getScreenshotDefault'?await settings.read():await settings.change('select-default',{
+              ...params,async approve(prior,next){
+                const bindings=[prior,next];
+                await check(bindings);
+                if(await confirm({actor,scope,method,params,bindings})!==true)fail('CONFIRMATION_REQUIRED');
+              }
+            });
+            await check(config.defaultTarget);
+            data={revision:config.revision,target:config.defaultTarget??null,
+              mode:config.defaultOrigin==='initial'?'initial-local':config.defaultTarget?'explicit':
+                config.defaultHandled&&!Object.hasOwn(config,'defaultTarget')?'paused':'automatic'};
+          }
+        }
         else if(screenshotManifestMethod){
           const settings=screenshotSettings?.();
           if(!settings)fail('SCREENSHOT_RULES_UNAVAILABLE');

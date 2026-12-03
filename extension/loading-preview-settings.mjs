@@ -1,3 +1,4 @@
+import {settingsSave} from './settings-save.mjs';
 import {mountLoadingVisual} from '../src/explorer/loading-visual.mjs';
 import {revealImage} from '../src/explorer/image-reveal.mjs';
 import {cloudyAppearances,speedReadout} from './loading-preferences.mjs';
@@ -12,6 +13,7 @@ export function mountLoadingPreviewSettings(section,{preferences,selection}){
   <label for="image-reveal-speed">Reveal speed</label>
   <div class="settings-row"><span>Slow</span><input id="image-reveal-speed" type="range" min="0.25" max="2" step="0.05" aria-describedby="image-reveal-duration"><span>Fast</span></div>
   <p id="image-reveal-duration" role="status"></p>
+  <p data-reveal-save-status role="status"></p>
   <div class="settings-row"><label for="loading-demo-context">Preview loader</label><select id="loading-demo-context"><option value="gallery">Gallery</option><option value="history">History</option></select></div>
   <div class="settings-row"><label for="loading-demo-surface">Cloudy preview surface</label><select id="loading-demo-surface"><option value="embedded">Embedded</option><option value="floating">Floating notification</option></select></div>
   <div class="loading-preview-controls"><button type="button" data-preview-loading>Preview loading</button><button type="button" data-preview-transition>Preview transition / Replay</button><button type="button" data-stop-loading>Stop preview</button></div>
@@ -22,7 +24,8 @@ export function mountLoadingPreviewSettings(section,{preferences,selection}){
  const speed=find('#image-reveal-speed'),duration=find('#image-reveal-duration'),context=find('#loading-demo-context');
  const surface=find('#loading-demo-surface'),sample=find('.loading-sample'),status=find('[data-loading-demo-status]');
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- let active,kind,closed=false;
+ let active,kind,closed=false,visible=false;
+ let baseline=preferences.value,draft=structuredClone(baseline);
  const later=(signal,callback,ms)=>{
   const timer=setTimeout(()=>{if(!signal.aborted)callback();},ms);
   signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
@@ -38,9 +41,10 @@ export function mountLoadingPreviewSettings(section,{preferences,selection}){
   const {signal}=job;
   status.textContent='Local preview';
   try{
-   const visual=await selection(context.value);
+   const visual={...await selection(context.value),appearance:draft.appearance,full:draft.full};
    if(signal.aborted)return;
    const floating=visual.mode==='cloudy'&&surface.value==='floating';
+   if(!floating&&surface.value==='floating')status.textContent='This loader uses the embedded preview.';
    const dispose=mountLoadingVisual(floating?document.body:sample,{...visual,floating,label:floating?'Preview loading':'Loading'},{observe:sample});
    signal.addEventListener('abort',dispose,{once:true});
    if(next==='transition'){
@@ -50,7 +54,7 @@ export function mountLoadingPreviewSettings(section,{preferences,selection}){
     later(signal,()=>void image.decode().then(()=>{
      if(signal.aborted)return;
      sample.append(image);
-     revealImage(sample,image,{...preferences.reveal(),signal,disposeLoading:dispose});
+     revealImage(sample,image,{style:draft.style,speed:draft.speeds[draft.style]??1,signal,disposeLoading:dispose});
     }).catch(()=>{if(!signal.aborted)stop();}),delay);
    }
    later(signal,stop,12000);
@@ -62,37 +66,52 @@ export function mountLoadingPreviewSettings(section,{preferences,selection}){
   duration.textContent=noMotion?reduce.matches?'Reduced motion uses an immediate reveal.':'Instant reveal has no duration.':speedReadout(style.value,Number(speed.value));
  }
  function paint(){
-  const value=preferences.value;
-  palette.value=value.appearance;full.checked=value.full;style.value=value.style;
-  speed.value=value.speeds[style.value]??1;
+  palette.value=draft.appearance;full.checked=draft.full;style.value=draft.style;
+  speed.value=draft.speeds[draft.style]??1;
   paintSpeed();
  }
- async function save(change,replay){
+ const values=value=>({...value,...value.speeds,speeds:undefined});
+ const action=settingsSave(settings,{status:find('[data-reveal-save-status]'),async write(){
+  const prior=values(baseline),next=values(draft);
+  const touched=Object.keys(next).filter(key=>prior[key]!==next[key]);
   try{
-   await preferences.update(change);paint();
-   if(replay&&!closed&&(kind||replay==='transition'))void play(kind??'transition');
-  }catch{status.textContent='Could not save this preference.';paint();}
- }
- palette.onchange=()=>void save(value=>({...value,appearance:palette.value}),true);
- full.onchange=()=>void save(value=>({...value,full:full.checked}),true);
- style.onchange=()=>void save(value=>({...value,style:style.value}),true);
- speed.oninput=paintSpeed;
- speed.onchange=()=>{
-  const selected=style.value,multiplier=Number(speed.value);
-  void save(value=>({...value,speeds:{...value.speeds,[selected]:multiplier}}),'transition');
+   await preferences.update(current=>{
+    const actual=values(current);
+    if(touched.some(key=>actual[key]!==prior[key]&&actual[key]!==next[key])){
+     baseline=current;
+     throw Error('Reveal preferences changed elsewhere. Review your edits and press Save again.');
+    }
+    for(const key of touched)actual[key]=next[key];
+    const {retro,fade,speeds,...rest}=actual;
+    return {...rest,speeds:{retro,fade}};
+   });
+  }catch(error){throw Error(error.message==='LOADING_PREFERENCES_CHANGED'?'Could not verify the saved reveal preferences.':error.message);}
+  baseline=preferences.value;draft=structuredClone(baseline);paint();
+ }});
+ const changed=()=>action.mark(JSON.stringify(draft)!==JSON.stringify(baseline));
+ const reveal=()=>{changed();if(visible)void play('transition');};
+ palette.onchange=()=>{draft.appearance=palette.value;changed();if(kind&&visible)void play(kind);};
+ full.onchange=()=>{draft.full=full.checked;changed();if(kind&&visible)void play(kind);};
+ style.onchange=()=>{draft.style=style.value;paint();reveal();};
+ speed.oninput=()=>{
+  if(draft.style==='instant')return;
+  draft.speeds[draft.style]=Number(speed.value);paintSpeed();reveal();
  };
+ speed.onchange=speed.oninput;
  const replay=()=>{if(kind)void play(kind);};
  context.onchange=surface.onchange=replay;
  section.addEventListener('redown-loader-selection',replay);
  find('[data-preview-loading]').onclick=()=>void play('loading');
  find('[data-preview-transition]').onclick=()=>void play('transition');
  find('[data-stop-loading]').onclick=stop;
- const observer=new IntersectionObserver(entries=>{if(!entries.at(-1)?.isIntersecting)stop();});
+ const observer=new IntersectionObserver(entries=>{visible=!!entries.at(-1)?.isIntersecting;if(!visible)stop();});
  observer.observe(sample);
  const onVisibility=()=>{if(document.hidden)stop();};
  document.addEventListener('visibilitychange',onVisibility);
  document.addEventListener('redown-live-success',stop);
  document.addEventListener('redown-live-operation-notice',stop);
+ const onPriority=event=>{if(event.detail?.active)stop();};
+ document.addEventListener('redown-priority-notice',onPriority);
  window.addEventListener('pagehide',stop);
  reduce.addEventListener('change',paintSpeed);
  paint();
@@ -102,6 +121,7 @@ export function mountLoadingPreviewSettings(section,{preferences,selection}){
   document.removeEventListener('visibilitychange',onVisibility);
   document.removeEventListener('redown-live-success',stop);
   document.removeEventListener('redown-live-operation-notice',stop);
+  document.removeEventListener('redown-priority-notice',onPriority);
   window.removeEventListener('pagehide',stop);
   reduce.removeEventListener('change',paintSpeed);
  };

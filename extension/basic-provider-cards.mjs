@@ -1,3 +1,4 @@
+import {stageSettingsFields} from './settings-save.mjs';
 import {WAITING, WEB_SOURCE_PERMISSIONS} from '../src/basic/save-protocol.mjs';
 import {basicLocations,basicLocationLabel} from '../src/basic/lib/destinations.js';
 
@@ -85,10 +86,10 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     card.isReady = status.ready === true && status.connected === true;
     const authenticated = card.isReady && status.authorized !== false;
     const reconnect = status.phase === 'reconnect-needed';
-    card.connect.textContent = authenticated ? 'Connected' : reconnect ? 'Reconnect' :
+    card.connect.textContent = card.signingIn ? 'Connecting…' : authenticated ? 'Connected' : reconnect ? 'Reconnect' :
       status.phase === 'connecting' ? 'Connecting…' : status.connected ? 'Reconnect' : 'Connect';
     card.logout.hidden = !status.connected;
-    card.caption.textContent=authenticated?'Connected':status.phase==='connecting'?'Connecting…':'Not connected';
+    card.caption.textContent=card.signingIn?'Connecting…':authenticated?'Connected':status.phase==='connecting'?'Connecting…':'Not connected';
     card.connect.closest('.remote-provider').toggleAttribute('data-onyx-connected',authenticated);
     card.connect.toggleAttribute('data-authenticated',authenticated);
     card.connect.title = authenticated ? 'Reconnect ' + card.label : '';
@@ -106,7 +107,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     section.setAttribute('aria-labelledby', 'remote-provider-' + id);
     section.innerHTML = `<div class="remote-provider-heading">
         <img src="icons/${icon}" width="24" height="24" alt="">
-        <div class="remote-provider-title"><h2 id="remote-provider-${id}">${label}</h2><span class="onyx-provider-meta"><span class="onyx-free-caption">Checking connection…</span><span class="onyx-provider-transfer" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><span class="onyx-transfer-fill"></span></span></span></div>
+        <div class="remote-provider-title"><h2 id="remote-provider-${id}" title="${label}">${label}</h2><span class="onyx-provider-meta"><span class="onyx-free-caption">Checking connection…</span><span class="onyx-provider-transfer" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><span class="onyx-transfer-fill"></span></span></span></div>
       </div>
       <p role="status" class="remote-provider-activity" data-activity hidden></p>
       <div class="remote-provider-info" id="remote-provider-info-${id}">
@@ -129,14 +130,14 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     };
     cards.set(id, card);
     async function action(button, op, changesStatus = true) {
-      if (button.getAttribute('aria-disabled') === 'true') return;
+      if (button.getAttribute('aria-disabled') === 'true'||button===card.connect&&card.signingIn) return;
       if (changesStatus) card.revision++;
       const revision = card.revision;
       const request = changesStatus ? ++card.request : 0;
       const current = () => !changesStatus || card.request === request;
       const buttons = button === card.connect ? [] : [button];
       const signingIn = op === 'auth.connect' || op === 'auth.reconnect';
-      if (signingIn) card.connect.textContent = 'Connecting…';
+      if (signingIn) {card.signingIn=true;card.connect.textContent='Connecting…';card.connect.setAttribute('aria-busy','true');}
       for (const control of buttons) control.setAttribute('aria-disabled', 'true');
       if(button === card.refresh)card.refresh.setAttribute('aria-busy','true');
       const feedback = get(changesStatus ? 'feedback' : 'navigation');
@@ -148,6 +149,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       let completed = false;
       try {
         const result = await call(op, id);
+        if(signingIn)card.signingIn=false;
         if (changesStatus && revision === card.revision) paint(card, result);
         completed = current() && (changesStatus ? result.ready === true && result.connected === true && card.isReady : result.opened === true);
       } catch (error) {
@@ -158,6 +160,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
           if (signingIn) card.connect.textContent = card.isReady ? 'Reconnect' : 'Connect';
         }
       } finally {
+        if(signingIn){card.signingIn=false;card.connect.removeAttribute('aria-busy');}
         for (const control of buttons) control.removeAttribute('aria-disabled');
         if(button === card.refresh)card.refresh.removeAttribute('aria-busy');
         card.active--;
@@ -267,18 +270,19 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
         for (const location of basicLocations)
           select.add(new Option(basicLocationLabel(location),location));
         select.value = preference.location;
-        let saved = preference.location;
         const {accountId,rootId} = preference;
-        select.onchange = async () => {
-          select.disabled = true;
-          feedback.textContent = '';
-          try {
-            const next = await call('settings.setMenuDestination',provider,{accountId,rootId,location:select.value});
-            saved = next.location;
-          } catch (error) { feedback.textContent = error.message; }
-          finally { select.value = saved; select.disabled = false; }
-        };
         container.append(row,feedback);
+        stageSettingsFields(container,[select],{status:feedback,label:'Save '+name+' destination',
+          read:async()=>{
+            const actual=await call('settings.getMenuDestination',provider);
+            if(actual?.accountId!==accountId||actual?.rootId!==rootId)throw Error('The connected account changed. Reopen Settings.');
+            return [actual.location];
+          },
+          async write(){
+            const next=await call('settings.setMenuDestination',provider,{accountId,rootId,location:select.value});
+            if(next.location!==select.value)throw Error('Could not verify the saved destination.');
+          }
+        });
       }).catch(error => {
         if (!container.isConnected) return;
         const feedback = document.createElement('p');

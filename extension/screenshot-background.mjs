@@ -31,6 +31,7 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
  const uploader={
   connections:screenshotConnections.connected,
   bind:screenshotConnections.bind,
+  deliberatelyDisconnected:screenshotConnections.deliberatelyDisconnected,
   resolveAutomaticDefault,
   async deliver(input){
    const {output,binding,retry,trace,image,bytes}=input;
@@ -152,7 +153,7 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
    const suggestion=await resolveAutomaticDefault(await screenshotConnections.connected());
    return params.details===true?suggestion:suggestion.target;
   }
-  if(['save','toggle','delete','dedup','save-default','dismiss-default','select-default','diagnostics'].includes(method))return rules.change(method,params);
+  if(['save','toggle','delete','dedup','save-default','dismiss-default','select-default','diagnostics','settings-options'].includes(method))return rules.change(method,params);
   if(['retry','reconcile'].includes(method)&&captureUuid(params.operationId))
    return runner.retry(params.operationId,{readOnly:method==='reconcile'});
   if(method==='history-output')return historyOutput(params);

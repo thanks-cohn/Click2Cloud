@@ -38,6 +38,7 @@ function sheetFor(win){
 export function mountCloudy(parent,{appearance='mono',full=false,floating=false,immediate=false,label='Loading',progress=null,announce=false}={}){
  const doc=parent.ownerDocument,win=doc.defaultView;
  const selected=Object.hasOwn(appearances,appearance)?appearances[appearance]:appearances.mono;
+ const pixelCaption=selected.mount===monochrome;
  const usingConsole=selected.mount===consoleScene;
  const host=doc.createElement('div'),screen=doc.createElement('div'),caption=doc.createElement('div');
  host.className='cloudy-loader';host.dataset.appearance=appearance;
@@ -90,7 +91,7 @@ export function mountCloudy(parent,{appearance='mono',full=false,floating=false,
    const moving=stage===3||stage===1&&!full;
    host.dataset.stage=String(stage);
    host.dataset.detail=full||immediate?'full':'simple';
-   if(!stage){discardScene();plain();}
+   if(!stage&&!pixelCaption){discardScene();plain();}
    else{
     scene??=selected.mount(screen,{palette:appearance});
     screen.toggleAttribute('data-moving',moving);
@@ -109,7 +110,13 @@ export function mountCloudy(parent,{appearance='mono',full=false,floating=false,
   }catch{fail();}
  }
  update();
- plain();
+ if(pixelCaption){
+  try{
+   scene=selected.mount(screen,{palette:appearance});
+   caption.hidden=true;host.dataset.stage='0';
+   scene.update({stage:0,f:0,animating:false,label:labelText,fraction});
+  }catch{fail();}
+ }else plain();
  return {
   element:host,
   update(values){try{if(!disposed&&!failed)update(values);}catch{fail();}},

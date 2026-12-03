@@ -6,7 +6,7 @@ import {revealDuration} from '../src/explorer/image-reveal.mjs';
 
 test('Cloudy defaults, explicit legacy modes and reveal speeds are independent',()=>{
  const fresh=normalizeLoadingPreferences();
- assert.deepEqual(fresh,{appearance:'mono',full:false,style:'retro',speeds:{retro:1,fade:1}});
+ assert.deepEqual(fresh,{appearance:'mono',full:false,style:'retro',speeds:{retro:.25,fade:1}});
  for(const legacy of ['math','harmonic','plain','media','cloudy']){
   assert.equal(visualSelection({revision:1,mode:legacy},'onyx','math',fresh).mode,legacy);
  }

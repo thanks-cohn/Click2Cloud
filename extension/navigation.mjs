@@ -1,3 +1,4 @@
+import {settingsSave} from './settings-save.mjs';
 export const navigationDefaults = Object.freeze({
   explorer:'main', remotes:'main', queue:'main', history:'main', screenshot:'more', downloads:'more', settings:'more'
 });
@@ -127,9 +128,22 @@ export function installNavigation({header, menu, more, open, storage = chrome.st
       section.innerHTML = '<h2>Customize Navigation</h2><div></div><button type="button" data-reset-navigation>Reset to Defaults</button><p role="status"></p>';
       const list = section.querySelector('div'), feedback = section.querySelector('[role=status]');
       const fields = new Map();
-      const save = fn => void update(fn).then(()=>{ feedback.textContent = ''; },()=>{
-        editor?.(placements);feedback.textContent = 'Navigation preference could not be saved.';
-      });
+      let draft,base;
+      const action=settingsSave(section,{status:feedback,label:'Save navigation',async write(){
+        await update(current=>{
+          if(JSON.stringify(current)!==JSON.stringify(base)){
+            base=current;throw Error('Navigation changed elsewhere. Review your edits and press Save again.');
+          }
+          return draft;
+        });
+        draft=undefined;base=undefined;editor?.(placements);
+      }});
+      const save=change=>{
+        base??=placements;
+        draft=normalizePreference(change(draft??placements));
+        action.mark(JSON.stringify(draft)!==JSON.stringify(base));
+        editor?.(draft);
+      };
       for (const [id,button] of buttons) {
         const row = document.createElement('div'), select = document.createElement('select');
         const label = document.createElement('label'), controls = document.createElement('div');
@@ -170,6 +184,7 @@ export function installNavigation({header, menu, more, open, storage = chrome.st
       }
       editor = value => {
         if (!section.isConnected) return;
+        value=draft??value;
         const group = mainTabs(value);
         for (const [id,{select,earlier,later}] of fields) {
           const index = group.indexOf(id);

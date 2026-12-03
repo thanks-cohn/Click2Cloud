@@ -682,7 +682,7 @@ export function createAuth({
       ...(id === "onedrive" ? {scope: AUTH_SCOPES[id].join(" ")} : {}),
     }, undefined, signal);
   }
-  async function connect(id, previewIdentity, {restart = false} = {}) {
+  async function connect(id, previewIdentity, {restart = false, coalesceHealthy = false} = {}) {
     valid(id);
     const slot = slots[id];
     if (slot.logout) {
@@ -693,7 +693,7 @@ export function createAuth({
     if (previewIdentity && slot.login) throw connecting();
     let replacement = restart && !!slot.browser;
     if (restart && slot.login) {
-      if (now() < slot.login.coalesceUntil) return slot.login.result;
+      if ((coalesceHealthy && !slot.login.controller.signal.aborted) || now() < slot.login.coalesceUntil) return slot.login.result;
       retireLogin(slot, superseded());
       replacement = true;
     }

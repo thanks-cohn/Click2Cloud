@@ -1,6 +1,6 @@
 {
   "name": "click2cloud",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "description": "One deterministic Click2Cloud menu specification for a real REDOWN Portal and Chrome",
@@ -14,7 +14,8 @@
     "test:shelf:extension": "node scripts/test-shelf-extension.mjs",
     "test:api": "node --test tests/release-0320.test.mjs",
     "check:api-docs": "node scripts/check-api-command-docs.mjs",
-    "test:release-browser": "node scripts/test-release-0320-browser.mjs"
+    "test:release-browser": "node scripts/test-release-0320-browser.mjs",
+    "test:journeys:102": "node scripts/test-redown-102.mjs"
   },
   "engines": {
     "node": ">=22"

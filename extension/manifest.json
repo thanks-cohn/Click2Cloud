@@ -3,8 +3,8 @@
   "icons": {"16": "extension/icons/redown-16.png", "32": "extension/icons/redown-32.png", "48": "extension/icons/redown-48.png", "128": "extension/icons/redown-128.png"},
   "name": "REDOWN",
   "short_name": "REDOWN",
-  "version": "3.35.2",
-  "version_name": "1.0.1",
+  "version": "3.35.3",
+  "version_name": "1.0.2",
   "description": "REDOWN \u2014 cloud Explorer and secure V3+1 native save destinations.",
   "permissions": [
     "contextMenus",
@@ -55,11 +55,11 @@
   "commands": {
     "screenshot.capture.alt-q": {
       "suggested_key": { "default": "Alt+Q" },
-      "description": "Capture a screenshot to cloud"
+      "description": "Capture a screenshot to the configured destination"
     },
     "screenshot.capture.ctrl-shift-y": {
       "suggested_key": { "default": "Ctrl+Shift+Y", "mac": "MacCtrl+Shift+Y" },
-      "description": "Capture a screenshot to cloud (second shortcut)"
+      "description": "Capture a screenshot to the configured destination (second shortcut)"
     },
     "shelf.history.toggle": {
       "suggested_key": { "default": "Alt+Shift+H" },

@@ -1,3 +1,4 @@
+import {stageSettingsFields} from './settings-save.mjs';
 import {exportDefaults, exportOptions, exportPreferenceKey} from '../src/explorer/export-preferences.mjs';
 import {createCurrentStore} from '../src/persistence/current-store.mjs';
 import {createLocalPreference} from '../src/chrome/local-preference.mjs';
@@ -56,7 +57,7 @@ export function renderPublicUrlCards(container,links,onCopy){
 }
 
 export function createExplorerExports({api,esc,dialog,closeDialog,onPreferencesChange}) {
-  let options=exportDefaults, update=Promise.resolve();
+  let options=exportDefaults;
   const jobs=new Map(), subscribers=new Set(), current=createCurrentStore();
   let settingsCard;
   async function background(action, fields={}){
@@ -82,7 +83,8 @@ export function createExplorerExports({api,esc,dialog,closeDialog,onPreferencesC
   function refreshOptions(value){
     options=exportOptions(value);
     onPreferencesChange();
-    for(const input of settingsCard?.querySelectorAll('input[data-export-option]')??[])input.checked=options[input.dataset.exportOption];
+    if(!settingsCard?.querySelector('[data-settings-save][data-unsaved]'))
+      for(const input of settingsCard?.querySelectorAll('input[data-export-option]')??[])input.checked=options[input.dataset.exportOption];
   }
   void chrome.storage?.local?.get(exportPreferenceKey).then(values=>refreshOptions(values[exportPreferenceKey])).catch(()=>{});
   chrome.storage?.onChanged?.addListener((changes,area)=>{
@@ -100,30 +102,34 @@ export function createExplorerExports({api,esc,dialog,closeDialog,onPreferencesC
     receiptLabel.append(receiptInput,' Automatically save download receipts');
     card.insertBefore(receiptLabel,card.querySelector('[role=status]'));
     const preference=createLocalPreference(chrome.storage,downloadReceiptPreferenceKey,value=>value===true);
-    const paintReceipt=()=>{receiptInput.checked=preference.value;};
-    receiptInput.onchange=async()=>{
-      try{await preference.update(()=>receiptInput.checked);}
-      catch{card.querySelector('[role=status]').textContent='Could not save this setting.';}
-      paintReceipt();
-    };
-    void preference.ready.then(paintReceipt);
-    parent.append(card);
-    function write(patch){
-      const save=async()=>{
-        const stored=exportOptions((await chrome.storage.local.get(exportPreferenceKey))[exportPreferenceKey]);
-        const next={...stored,...patch};
-        await chrome.storage.local.set({[exportPreferenceKey]:next});
-        refreshOptions(next);card.querySelector('[role=status]').textContent='';
-      };
-      update=update.catch(()=>{}).then(()=>navigator.locks?navigator.locks.request(exportPreferenceKey,save):save()).catch(()=>{
-        refreshOptions(options);card.querySelector('[role=status]').textContent='Could not save this setting.';
+    receiptInput.disabled=true;
+    void preference.ready.then(()=>{
+      receiptInput.checked=preference.value;receiptInput.disabled=false;
+      stageSettingsFields(card,[receiptInput],{label:'Save download receipts',read:async()=>[preference.value],
+        async write(){await preference.update(()=>receiptInput.checked);}
       });
-    }
-    card.onchange=event=>{
-      const input=event.target, flag=input.dataset.exportOption;
-      if(Object.hasOwn(exportDefaults,flag))write({[flag]:input.checked});
+    });
+    parent.append(card);
+    const fields=[...card.querySelectorAll('[data-export-option]')];
+    const read=async()=>exportOptions((await chrome.storage.local.get(exportPreferenceKey))[exportPreferenceKey]);
+    stageSettingsFields(card,fields,{status:card.querySelector('[role=status]'),label:'Save Explorer exports',
+      read:async()=>{const current=await read();return fields.map(field=>current[field.dataset.exportOption]);},
+      async write(changes){
+        const save=async()=>{
+          const next=await read();
+          for(const {field,value} of changes)next[field.dataset.exportOption]=value;
+          await chrome.storage.local.set({[exportPreferenceKey]:next});
+          const verified=await read();
+          if(JSON.stringify(next)!==JSON.stringify(verified))throw Error('Could not verify the export settings.');
+          refreshOptions(verified);
+        };
+        await (navigator.locks?navigator.locks.request(exportPreferenceKey,save):save());
+      }
+    });
+    card.querySelector('[data-reset-exports]').onclick=()=>{
+      for(const field of fields){field.checked=exportDefaults[field.dataset.exportOption];field.dispatchEvent(new Event('change'));}
     };
-    card.querySelector('[data-reset-exports]').onclick=()=>write(exportDefaults);
+
   }
   function metadata(source,key,signal){return api('getExportObjectMetadata',{source,key},{quiet:true,signal});}
   function collect(source,signal,onProgress,immediate=false){return listExportInventory((source,cursor)=>

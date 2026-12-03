@@ -31,7 +31,7 @@ function hasStylesheet(root,id){
  return !view||view.getComputedStyle(root).getPropertyValue('--a-package').trim()===id;
 }
 
-export function createAestheticHost({root,storage,packages=themePackages,busyPackages=busyCursorPackages}={}){
+export function createAestheticHost({root,storage,packages=themePackages,busyPackages=busyCursorPackages,initial}={}){
  const themes=new Map([minimal,standard,...packages].map(theme=>[theme.id,theme]));
  const styles=themes.get('nostalgia')?.styles??[];
  const defaultStyle=styles[0]?.id;
@@ -39,7 +39,9 @@ export function createAestheticHost({root,storage,packages=themePackages,busyPac
  const onyxFinishes=['onyx','platinum','gunmetal','obsidian','azure'];
  let onyxFinish='onyx';
  const applied=new Set();
- let active=minimal.id,palette=palettes[0].id,lastError=null,sequence=0,writes=Promise.resolve();
+ if(onyxFinishes.includes(initial?.finish))onyxFinish=initial.finish;
+ if(styles.some(item=>item.id===initial?.style))nostalgiaStyle=initial.style;
+ let active=themes.has(initial?.id)?initial.id:minimal.id,palette=palettes[0].id,lastError=null,sequence=0,writes=Promise.resolve();
  const systemCursor=busyCursorPackages[0];
  const cursors=new Map([systemCursor,...busyPackages.filter(item=>item?.id&&item.name&&item.enabled!==false&&item.id!==systemCursor.id)].map(item=>[item.id,item]));
  let busyCursor=systemCursor.id,cursorRevision=0;
@@ -114,10 +116,14 @@ export function createAestheticHost({root,storage,packages=themePackages,busyPac
   catch{return {id,error:'PREFERENCE_WRITE_FAILED'};}
  }
  const isPreference=value=>plain(value)&&value.schemaVersion===1&&typeof value.id==='string';
- async function restore(){
+ async function restore({timeoutMs}={}){
   const ticket=sequence,cursorTicket=cursorRevision;
   try{
-   const values=await storage?.get([AESTHETIC_PREFERENCE_KEY,PALETTE_PREFERENCE_KEY,BUSY_CURSOR_PREFERENCE_KEY]);
+   const reading=storage?.get([AESTHETIC_PREFERENCE_KEY,PALETTE_PREFERENCE_KEY,BUSY_CURSOR_PREFERENCE_KEY]);
+   let timer;
+   const values=timeoutMs?await Promise.race([reading,new Promise((_,reject)=>{
+    timer=setTimeout(()=>reject(Error('PREFERENCE_READ_FAILED')),timeoutMs);
+   })]).finally(()=>clearTimeout(timer)):await reading;
    const cursor=values?.[BUSY_CURSOR_PREFERENCE_KEY];
    if(cursorTicket===cursorRevision&&isPreference(cursor))setCursor(cursor.id);
    if(ticket!==sequence)return getActive();

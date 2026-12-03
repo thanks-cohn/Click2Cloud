@@ -101,7 +101,10 @@
  & .remote-cloudflare>h2{display:flex;align-items:flex-start;gap:11px;font:700 15px/1.2 "Segoe UI",sans-serif;color:var(--text);border:0;padding:0;margin:0}
  & .remote-cloudflare .cf-legacy-mark{display:none}
  & .remote-cloudflare .cf-chrome-mark{display:block;flex:none;width:44px;height:44px;padding:7px;background:#a65b2455;border-radius:11px}
- & .onyx-cloudflare-meta{margin:-24px 0 14px 55px;position:relative}
+ & .onyx-cloudflare-meta{margin:4px 0 0 55px;position:relative}
+ & .onyx-cloudflare-meta:not([data-onyx-transfer]){display:none!important}
+ & .remote-cloudflare #connection{display:grid;gap:8px;margin-top:12px}
+ & .remote-cloudflare #connection>button{margin:0;width:100%}
  /* Sign-in progress lives in the free header space, outside normal flow.
     The connection controls keep their original row and geometry. */
  & .remote-cloudflare #connection>.cf-connection-caption:is([data-connection-state=CONNECTING],[data-connection-state=VERIFYING]){
@@ -123,7 +126,7 @@
  transition:grid-template-columns .62s var(--onyx-motion-ease),border-color .4s ease,box-shadow .4s ease;
  & .remote-provider-heading{padding:12px 2px 12px 14px;min-height:74px}
  & .remote-provider-title{min-width:0}
- & .remote-provider-heading h2{overflow-wrap:normal}
+ & .remote-provider-heading h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  & .remote-provider-title .onyx-provider-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  & .remote-provider-actions{display:contents}
  &:has([data-logout]:not([hidden])){--onyx-logout-width:40px}
@@ -524,26 +527,26 @@
 :root[data-aesthetic=onyx] .onyx-navigation-label{display:inline}
 :root[data-aesthetic=onyx] .remotes-navigation-label{display:none}
 .provider-logout svg{display:none}
-:root[data-aesthetic=onyx] #shell[data-view=remotes] .provider-logout:not([hidden]){
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider .provider-logout:not([hidden]){
  position:relative;display:inline-grid;place-items:center;vertical-align:middle;
  inline-size:40px;min-inline-size:40px;block-size:44px;min-block-size:44px;
  padding:0;border:0;background:transparent;box-shadow:none;color:var(--onyx-subtitle);
 }
-:root[data-aesthetic=onyx] #shell[data-view=remotes] .provider-logout svg{display:block;inline-size:17px;block-size:17px}
-:root[data-aesthetic=onyx] #shell[data-view=remotes] .provider-logout span{
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider .provider-logout svg{display:block;inline-size:17px;block-size:17px}
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider .provider-logout span{
  position:absolute;inset-inline:0;inset-block-start:33px;text-align:center;pointer-events:none;
  font:400 9px/10px "Segoe UI",sans-serif;letter-spacing:.35px;text-transform:uppercase;white-space:nowrap;
  opacity:0;transition:opacity .18s ease;
 }
-:root[data-aesthetic=onyx] #shell[data-view=remotes] .provider-logout:is(:hover,:focus-visible){color:var(--text)}
-:root[data-aesthetic=onyx] #shell[data-view=remotes] .provider-logout:is(:hover,:focus-visible) span{opacity:1}
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider .provider-logout:is(:hover,:focus-visible){color:var(--text)}
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider .provider-logout:is(:hover,:focus-visible) span{opacity:1}
 @media(max-width:345px){
- :root[data-aesthetic=onyx] #shell[data-view=remotes] .provider-logout span{visibility:hidden}
+ :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider .provider-logout span{visibility:hidden}
  :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider-heading{gap:7px;padding-inline-start:9px}
  :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider-heading img{width:34px;height:34px}
 }
 @media(prefers-reduced-motion:reduce){
- :root[data-aesthetic=onyx] #shell[data-view=remotes] .provider-logout span{transition:none}
+ :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider .provider-logout span{transition:none}
 }
 :root[data-aesthetic=onyx] .remote-provider [data-go]:focus-visible{opacity:1}
 @media(hover:none),(pointer:coarse){

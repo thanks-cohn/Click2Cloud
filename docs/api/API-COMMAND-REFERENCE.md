@@ -111,14 +111,14 @@ Run the fixture harness repeatedly without production credentials using `npm run
 
 ## Method index
 
-The source snapshot contains **81 callable methods** under API version **3+1.1**. The schema fingerprints below come from the canonical registry. The exact registry and examples are checked by `npm run check:api-docs`.
+The source snapshot contains **84 callable methods** under API version **3+1.1**. The schema fingerprints below come from the canonical registry. The exact registry and examples are checked by `npm run check:api-docs`.
 
 | Scope | Methods |
 | --- | --- |
 | auth | 3 |
-| configure | 18 |
+| configure | 19 |
 | execute | 5 |
-| inspect | 44 |
+| inspect | 46 |
 | provision | 6 |
 | restore | 5 |
 
@@ -1456,6 +1456,48 @@ Replaces the screenshot settings and all saved rules in one serialized write. Th
 
 ```js
 await invoke('applyScreenshotManifest', {"json":"{\"schemaVersion\":1,\"rules\":[]}","expectedRevision":0,"confirmed":true});
+```
+
+### getScreenshotDefault
+
+<!-- method-contract {"name":"getScreenshotDefault","scope":"inspect","effectful":false,"status":"implemented","input":"ff1b2d8857c8e4a2cd87b566a798c5d1cd937fe8a13363e59a51231b4b328939","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+
+Reads the persisted Screenshots default and its revision for the dedicated card or a subsequent Save. An initial Local profile returns the Local target and mode `initial-local`. An Automatic or previously paused configuration returns a null target and its corresponding mode. Individual matching rules can still determine where a particular capture goes.
+
+**Access and status** · `inspect` · registry effectful `false` · implemented.
+
+**Input** · No parameters.
+
+```js
+await invoke('getScreenshotDefault', {});
+```
+
+### setScreenshotDefault
+
+<!-- method-contract {"name":"setScreenshotDefault","scope":"configure","effectful":true,"status":"implemented","input":"1aa91c8153c3b148f8c3ab9736a8a40064d1e72c66b69a1d00fd01008618d9de","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+
+Commits the exact default through the same serialized writer as the Screenshots Save button. Pass null for Automatic or pass an exact Local or validated cloud target. The trusted host approves the request and authorizes both the previous and the new account scope. A changed revision returns `SCREENSHOT_CONFIGURATION_CHANGED`. A successful deliberate change retires the remaining invitations and affects future captures.
+
+**Access and status** · `configure` · registry effectful `true` · implemented.
+
+**Input** · `target`, `expectedRevision`, `confirmed`.
+
+```js
+await invoke('setScreenshotDefault', {"target":{"provider":"local"},"expectedRevision":0,"confirmed":true});
+```
+
+### inspectScreenshotIntroduction
+
+<!-- method-contract {"name":"inspectScreenshotIntroduction","scope":"inspect","effectful":false,"status":"implemented","input":"ff1b2d8857c8e4a2cd87b566a798c5d1cd937fe8a13363e59a51231b4b328939","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+
+Reports current beginner eligibility, consumed providers and any still-current offer. Inspection neither displays an invitation nor records a decision. The browser-owned Shelf modal requires a customer gesture and validates the pending offer’s identity and revision. A composition with the module removed returns `unavailable`.
+
+**Access and status** · `inspect` · registry effectful `false` · implemented.
+
+**Input** · No parameters.
+
+```js
+await invoke('inspectScreenshotIntroduction', {});
 ```
 
 ## Shortcut and UI commands

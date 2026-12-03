@@ -28,8 +28,8 @@ test('ReDown packaging enforces product and Chrome versions independently',async
   assert.equal(BUILD_INFO.revision,revision);
   assert.equal(BUILD_INFO.productVersion,manifest.version_name);
   assert.equal(BUILD_INFO.extensionVersion,manifest.version);
-  assert.equal(BUILD_INFO.productVersion,'1.0.1');
-  assert.equal(BUILD_INFO.extensionVersion,'3.35.2');
+  assert.equal(BUILD_INFO.productVersion,'1.0.2');
+  assert.equal(BUILD_INFO.extensionVersion,'3.35.3');
   assert.equal(BUILD_INFO.releaseStage,'Alpha 1');
   assert.match(BUILD_INFO.sourceDigest,/^[a-f0-9]{64}$/);
   assert.match(BUILD_INFO.workerCodeDigest,/^[A-Za-z0-9_-]{43}$/);
