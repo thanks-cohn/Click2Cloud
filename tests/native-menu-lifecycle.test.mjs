@@ -8,6 +8,7 @@ import {createRemoteTransport} from '../src/cloudflare/transport.mjs';
 import {createEngine} from '../src/core/engine.mjs';
 import {stableId} from '../src/core/menu-identity.mjs';
 import {basicMenuProvider} from '../src/basic/host.mjs';
+import {compileMenuSpec} from '../src/core/menu-spec.mjs';
 
 const request = {version:'3+1.1', method:'loginBegin', params:{}};
 const target = {provider:'cloudflare', connectionId:'cloudflare:test', accountId:'test', bucketName:'saved', prefix:'chosen/'};
@@ -116,7 +117,7 @@ test('P0 first login and reconnect schedule the canonical menu even when setup f
   cloudflare:{async prepareInitialization(){return {state:'blocked',code:'INITIALIZATION_WAKE_UNAVAILABLE'};}}
  });
  assert.equal((await api.reconcile({lifecycle:true,refreshDepthReadiness:false})).state,'completed');
- const before=[...f.rows.keys()];assert.equal(before.length,5);
+ const before=[...f.rows.keys()];assert.equal(before.length,6);
  for(let i=0;i<2;i++){
   const login=await api.invoke(request,'gui');
   assert.equal(login.data.state,'CONNECTED');assert.equal(login.data.initialization.code,'INITIALIZATION_WAKE_UNAVAILABLE');
@@ -126,6 +127,41 @@ test('P0 first login and reconnect schedule the canonical menu even when setup f
  assert.equal(scheduled,2);
  assert.deepEqual(state.generation,{desired:1,applied:1});
  assert.deepEqual(state.configs,{simple:{destinations:[]},nested:{destinations:[]},depth:{scopes:[]}});
+});
+
+test('native Local tail reorders only its own rows when providers append and survives a lost remove ACK',async()=>{
+ const f=chromeFixture(),local=stableId('provider-entry','local'),divider=stableId('provider-entry','local-divider');
+ const first=compileMenuSpec({mode:'composite',generation:1});
+ const next=compileMenuSpec({mode:'composite',generation:2,basicDestinations:[{provider:'google',accountId:'drive-fixture'}]});
+ const drive=next.rows.find(row=>row.basicTarget).id;
+ const order=()=>[...f.rows.keys()];
+ let receipt;
+ const owner=()=>createChromeRegistrar({chrome:f.chrome,timeoutMs:15,readRegistration:async()=>receipt,
+  persist:async value=>{receipt=structuredClone(value);}});
+ let registrar=owner();
+ await registrar.apply(first);
+ assert.deepEqual(order().slice(-2),[divider,local]);
+ const firstRemotes=first.rows.filter(row=>row.origin.provider!=='local').map(row=>row.id);
+ const fresh=f.calls.length;
+ f.controls.fault=(method,id)=>method==='remove'&&id===local?'lose-callback':null;
+ assert.equal((await registrar.apply(next)).state,'partial');
+ assert.equal(receipt.state,'partial');
+ assert(f.rows.has(drive));
+ f.controls.fault=()=>null;
+ registrar.close();registrar=owner();
+ assert.equal((await registrar.apply(next)).state,'completed');
+ assert.deepEqual(order(),[...firstRemotes.slice(1),drive,divider,local]);
+ assert(f.calls.slice(fresh).filter(([method])=>method==='remove')
+  .every(([,id])=>[local,divider,firstRemotes[0]].includes(id)));
+ assert.equal(f.calls.filter(([method,id])=>method==='create'&&id===drive).length,1);
+ const changed=f.calls.length;
+ await registrar.apply(next);
+ assert.equal(f.calls.length,changed);
+ registrar.close();registrar=owner();
+ assert.equal((await registrar.apply(next)).state,'completed');
+ assert(f.calls.slice(changed).every(([method])=>method==='update'));
+ assert.deepEqual(order().slice(-3),[drive,divider,local]);
+ registrar.close();
 });
 
 test('configured Cloudflare cannot gate independent native leaves on startup, live refresh, or Chrome row failure',async t=>{

@@ -153,20 +153,126 @@ test('Screenshot S02–S09/C08–C10 dispatch preserves independent IDs, frozen 
  assert.equal(race.captures(),1);assert.equal(uploads.length,3);assert.equal(race.chrome.tabs.onActivated.size(),0);
 });
 
-test('B03 logged-out screenshot shortcuts leave no durable history, retry bytes or upload work',async()=>{
+test('B03 virgin native commands use Local without remote history, retry bytes or upload work',async()=>{
  const browser=browserFixture(),receipts=store(),cache=cacheFixture(),feedback=[];
+ const local=[];
  const runner=createScreenshotCapture({chrome:browser.chrome,rules:{read:async()=>({dedup:true,rules:[]})},
-  uploader:{connections:async()=>[],deliver:async()=>assert.fail('No upload')},
-  retryCache:cache,...receipts,transient:outcome=>feedback.push(outcome)});
+  uploader:{connections:async()=>[],async deliver({output,bytes}){
+   assert.deepEqual(output.target,{provider:'local'});
+   assert.deepEqual(Buffer.from(bytes),png);
+   local.push(output.outputId);
+   return {state:'confirmed',outputId:output.outputId};
+  }},
+  retryCache:cache,record:job=>job.localOnly?undefined:receipts.record(job),
+  transient:outcome=>feedback.push(outcome)});
+ let completed=0;
  for(const count of [1,10,50,100]){
   const results=await Promise.all(Array.from({length:count},(_,i)=>runner.start(screenshotCommands[i%2],browser.tab)));
-  assert(results.every(item=>item.state==='blocked'&&['AUTH_REQUIRED','SCREENSHOT_BUSY'].includes(item.code)));
+  assert.equal(results.filter(item=>item.state==='confirmed').length,Math.min(count,2));
+  assert(results.every(item=>item.state==='confirmed'||item.code==='SCREENSHOT_BUSY'));
+  completed+=Math.min(count,2);
   assert.equal(receipts.kept.size,0);
   assert.equal(cache.files.size,0);
-  assert.equal(browser.captures(),0);
+  assert.equal(browser.captures(),completed);
+  assert.equal(new Set(local).size,completed);
   assert.equal(browser.chrome.tabs.onActivated.size(),0);
  }
- assert(feedback.some(item=>item.code==='AUTH_REQUIRED'));
+ assert(feedback.some(item=>item.code==='SCREENSHOT_BUSY'));
+});
+
+test('ordinary admission checks all applicable bindings before Local fallback',async()=>{
+ const browser=browserFixture(),cache=cacheFixture(),receipts=store();
+ const drive=screenshotTarget({provider:'google',accountId:'fixture-drive',location:'general-cloud'});
+ const unrelated=screenshotTarget({provider:'dropbox',accountId:'fixture-dropbox',rootId:'fixture-root'});
+ const local={provider:'local'};
+ const primary=rule([drive]);
+ let config={revision:1,dedup:false,rules:[primary,{...primary,ruleId:crypto.randomUUID()}]};
+ let connections=[{target:unrelated}],discoveryFailure,deliveryFailure,reads=0;
+ const {bind}=createScreenshotConnections({});
+ const runner=createScreenshotCapture({chrome:browser.chrome,rules:{read:async()=>config},
+  uploader:{connections:async()=>{reads++;if(discoveryFailure)throw discoveryFailure;return connections;},bind,
+   async deliver({output,bytes,binding}){
+    assert.deepEqual(Buffer.from(bytes),png);
+    return {outputId:output.outputId,state:deliveryFailure??(binding?'confirmed':'blocked')};
+   }},
+  retryCache:cache,...receipts});
+ const start=(command=screenshotCommands[0],options)=>runner.start(command,browser.tab,options);
+ const targets=result=>result.plan.outputs.map(output=>output.target.provider);
+ const fallback=await start();
+ assert.deepEqual(targets(fallback),['local']);
+ assert.equal(fallback.state,'confirmed');
+ assert.deepEqual(fallback.plan.matchedRuleIds,config.rules.map(item=>item.ruleId));
+ assert.equal(fallback.plan.configurationVersion,1);
+ assert.equal(cache.files.size,0);
+ connections.push({target:drive});
+ assert.deepEqual(targets(await start()),['google','google']);
+ config={...config,rules:[rule([drive,unrelated])]};
+ connections=[{target:drive}];
+ assert.deepEqual(targets(await start()),['google','dropbox']);
+ config={...config,defaultTarget:unrelated,rules:[]};
+ assert.deepEqual(targets(await start()),['local']);
+ discoveryFailure=Object.assign(Error(),{code:'TEST_DISCOVERY_FAILED'});
+ assert.equal((await start()).code,'TEST_DISCOVERY_FAILED');
+ config={...config,defaultTarget:local};
+ const prior=reads;
+ assert.deepEqual(targets(await start()),['local']);
+ assert.equal(reads,prior);
+ config={...config,rules:[rule([local,drive])]};
+ assert.deepEqual(targets(await start()),['local','google']);
+ discoveryFailure=null;
+ assert.equal((await start(screenshotCommands[0],{oneOff:unrelated})).code,'SCREENSHOT_DESTINATION_UNAVAILABLE');
+ config={...config,defaultTarget:drive,rules:[]};
+ deliveryFailure='unknown';
+ const uncertain=await start();
+ assert.deepEqual(targets(uncertain),['google']);
+ assert.equal(uncertain.state,'unknown');
+});
+
+test('Automatic provenance follows current accounts while matching, dismissal and explicit intent stay authoritative',async()=>{
+ const browser=browserFixture(),receipts=store(),local={provider:'local'};
+ const dropbox=screenshotTarget({provider:'dropbox',accountId:'fixture-dropbox'});
+ const drive=screenshotTarget({provider:'google',accountId:'fixture-drive'});
+ const r2=folder('screenshots/');
+ const initialized=rule([drive]);
+ let config={revision:1,dedup:true,defaultHandled:true,automaticRuleId:initialized.ruleId,rules:[initialized]};
+ let connected=[],cloudflareError,reads=0;
+ const authority=createScreenshotConnections({readCloudflareDefault:async()=>{
+  if(cloudflareError)throw cloudflareError;
+  return null;
+ }});
+ const runner=createScreenshotCapture({chrome:browser.chrome,rules:{read:async()=>config},retryCache:cacheFixture(),
+  uploader:{...authority,connections:async()=>{reads++;return connected;},async deliver({output}){
+   return {outputId:output.outputId,state:'confirmed'};
+  }},...receipts});
+ const start=(command=screenshotCommands[0])=>runner.start(command,browser.tab);
+ async function expectTarget(target,command){
+  const result=await start(command);
+  assert.deepEqual(result.plan.outputs.map(output=>output.target),[target]);
+ }
+ await expectTarget(local);
+ connected=[{target:dropbox},{target:drive}];
+ await expectTarget(screenshotTarget({...dropbox,location:'redown-folder'}));
+ connected=[{target:dropbox,connected:false},{target:drive}];
+ await expectTarget(screenshotTarget({...drive,location:'redown-folder'}),screenshotCommands[1]);
+ assert.deepEqual(config.rules,[initialized]);
+ config={...config,automaticRuleId:undefined,defaultHandled:false,rules:[
+  {...initialized,shortcut:screenshotCommands[1],active:false,websites:[{kind:'host',value:'mail.google.com'}]}
+ ]};
+ const prior=reads;
+ assert.equal((await start(screenshotCommands[1])).code,'SCREENSHOT_NO_MATCHING_RULES');
+ assert.equal(reads,prior);
+ await expectTarget(screenshotTarget({...drive,location:'redown-folder'}));
+ config={...config,rules:[rule([dropbox],[{kind:'host',value:'other.example'}],false)]};
+ await expectTarget(screenshotTarget({...drive,location:'redown-folder'}));
+ config={...config,rules:[],defaultHandled:true};
+ assert.equal((await start()).code,'SCREENSHOT_NO_MATCHING_RULES');
+ config={...config,defaultTarget:null};
+ connected=[];
+ await expectTarget(local);
+ connected=[{target:r2}];
+ assert.equal((await start()).code,'SCREENSHOT_NO_MATCHING_RULES');
+ cloudflareError=Object.assign(Error(),{code:'TEST_DEFAULT_LOOKUP_FAILED'});
+ assert.equal((await start()).code,'TEST_DEFAULT_LOOKUP_FAILED');
 });
 
 test('B02 10, 50 and 100 screenshot bursts bound capture, fan-out, feedback and listeners',async(t)=>{

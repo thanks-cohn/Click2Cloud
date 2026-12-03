@@ -13,6 +13,22 @@ export const screenshotProviders=Object.freeze([
 export const screenshotProviderLabel=id=>screenshotProviders.find(provider=>provider.id===id)?.label;
 export const screenshotConnectionKeys=[...PROVIDERS.map(({id})=>basicAuthKey(id)),cloudflareOAuthKey];
 
+export async function resolveAutomaticScreenshotDefault(connections,readCloudflareDefault){
+ const first=connections.find(entry=>entry.connected!==false);
+ if(!first)return {target:localScreenshotTarget};
+ const {target,readiness}=first;
+ if(target.provider==='local')return {target:localScreenshotTarget};
+ if(target.provider==='cloudflare'){
+  if(!readCloudflareDefault)return {target};
+  const destination=await readCloudflareDefault(target.accountId);
+  return {target:destination?screenshotTarget({...destination,prefix:target.prefix}):null};
+ }
+ const {provider,accountId,rootId}=target;
+ const identity=[accountId,...(rootId?[rootId]:[])];
+ return {target:screenshotTarget({...target,location:redownFolder}),
+  effectiveDestination:resolveBasicDestination(provider,identity,redownFolder,readiness)};
+}
+
 export function createScreenshotConnections({chrome,trustedStorage,basicConnection=basicScreenshotConnection,readCloudflareDefault}){
  async function connected(){
   await trustedStorage();
@@ -43,13 +59,6 @@ export function createScreenshotConnections({chrome,trustedStorage,basicConnecti
     [target.accountId,...(target.rootId?[target.rootId]:[])],
     [entry.target.accountId,...(entry.target.rootId?[entry.target.rootId]:[])]))));
  }
- async function resolveDefault(target){
-  if(target?.provider==='local')return localScreenshotTarget;
-  if(target&&target.provider!=='cloudflare')return screenshotTarget({...target,location:redownFolder});
-  if(!target||!readCloudflareDefault)return target;
-  const destination=await readCloudflareDefault(target.accountId);
-  return destination?screenshotTarget({...destination,prefix:target.prefix}):null;
- }
  async function choices(){
   const remote=(await connected()).flatMap(({target,label,connected,readiness})=>{
    if(target.provider==='cloudflare')return [{target,label,connected}];
@@ -61,7 +70,7 @@ export function createScreenshotConnections({chrome,trustedStorage,basicConnecti
   });
   return [...remote,{target:localScreenshotTarget,label:'Local',connected:true}];
  }
- return {connected,bind,resolveDefault,choices};
+ return {connected,bind,choices,resolveAutomaticDefault:entries=>resolveAutomaticScreenshotDefault(entries,readCloudflareDefault)};
 }
 
 // Both selectors survive configuration. Only an actual same-account root

@@ -162,7 +162,7 @@ export function screenshotIds(commandId){
  const operationId=crypto.randomUUID();
  return {commandId,signal:screenshotSignal,signalId:crypto.randomUUID(),captureId:crypto.randomUUID(),operationId,jobId:operationId};
 }
-export function capturePlan({ids,config,context,oneOff,defaultTarget,automaticDefault=false,startedAt}){
+export function capturePlan({ids,config,context,oneOff,defaultTarget,automaticDefault=false,automaticRuleTarget,startedAt}){
  const claims=new Map(),matchedRules=[];
  const rules=oneOff?[{active:true,ruleId:null,websites:[],destinations:[oneOff]}]:config.rules;
  const url=ordinaryPage(context.url);
@@ -170,9 +170,11 @@ export function capturePlan({ids,config,context,oneOff,defaultTarget,automaticDe
  for(const rule of rules){
   if(!rule.active||rule.shortcut&&rule.shortcut!==ids.commandId||!matchesWebsite(rule.websites,url))continue;
   if(rule.ruleId)matchedRules.push({ruleId:rule.ruleId,name:rule.name});
-  for(const requested of rule.destinations){
-   const automatic=rule.ruleId&&rule.ruleId===config.automaticRuleId&&PROVIDERS.some(item=>item.id===requested.provider)&&!requested.location;
-   const target=automatic?screenshotTarget({...requested,location:redownFolder}):requested;
+  const generated=rule.ruleId&&rule.ruleId===config.automaticRuleId;
+  const destinations=generated&&automaticRuleTarget!==undefined?(automaticRuleTarget?[automaticRuleTarget]:[]):rule.destinations;
+  for(const requested of destinations){
+   const automatic=generated&&PROVIDERS.some(item=>item.id===requested.provider);
+   const target=automatic&&!requested.location?screenshotTarget({...requested,location:redownFolder}):requested;
    const identity=JSON.stringify([screenshotTargetKey(target),config.dedup?null:rule.ruleId]);
    if(!claims.has(identity))claims.set(identity,{target,ruleIds:new Set(),...(automatic?{automatic:true}:{})});
    const contributors=claims.get(identity).ruleIds;
@@ -180,7 +182,7 @@ export function capturePlan({ids,config,context,oneOff,defaultTarget,automaticDe
   }
  }
  if(!claims.size&&defaultTarget)claims.set(screenshotTargetKey(defaultTarget),{
-  target:defaultTarget,ruleIds:new Set(),...(automaticDefault&&defaultTarget.provider!=='cloudflare'?{automatic:true}:{})});
+  target:defaultTarget,ruleIds:new Set(),...(automaticDefault&&PROVIDERS.some(item=>item.id===defaultTarget.provider)?{automatic:true}:{})});
  if(!claims.size)return null;
  const outputs=[...claims.values()].map((intent,index)=>{
   const outputId=ids.captureId+'-'+(index+1);
@@ -190,6 +192,11 @@ export function capturePlan({ids,config,context,oneOff,defaultTarget,automaticDe
   dedup:config.dedup,matchedRuleIds:matchedRules.map(rule=>rule.ruleId),matchedRules,outputs});
 }
 
+export function fallbackLocalScreenshotPlan(plan){
+ const {outputId}=plan.outputs[0];
+ return freeze({...plan,outputs:[{target:localScreenshotTarget,ruleIds:plan.matchedRuleIds,
+  outputId,key:screenshotFilename(plan.captureId,outputId)}]});
+}
 
 export function permitsAutomaticDefault(config,ids,context){
  if(config.defaultHandled&&!Object.hasOwn(config,'defaultTarget'))return false;

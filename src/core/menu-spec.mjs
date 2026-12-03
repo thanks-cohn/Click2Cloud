@@ -81,7 +81,9 @@ export function compileMenuSpec(options={}) {
     const maxRows=options.maxRows??Number.MAX_SAFE_INTEGER,maxOmissions=options.maxOmissions??Number.MAX_SAFE_INTEGER;
     if(!Number.isSafeInteger(maxRows)||maxRows<1||!Number.isSafeInteger(maxOmissions)||maxOmissions<1)
       throw new MenuSpecError('INVALID_CONFIG','Logical inspection budgets must be positive safe integers.');
-    let droppedRows=0;
+    // A bounded composite projection reserves room for the Local action and
+    // its divider before admitting remote rows.
+    let droppedRows=0,rowLimit=composite?Math.max(0,maxRows-2):maxRows;
     function add({id,parentId=null,label='',role='branch',target=null,enabled=true,reason='STRUCTURE',origin={mode,provider:'cloudflare'},placement='',contexts=['image','link','video','audio','page'],visible=true,providerAction=null,basicTarget=null,presentationId=null,destinationConfig=null}) {
       if(composite&&role!=='separator') {
         const peers=siblings.get(parentId)??[];
@@ -94,7 +96,7 @@ export function compileMenuSpec(options={}) {
       if(identities.has(id)&&identities.get(id)!==identity)throw new MenuSpecError('ID_COLLISION','Stable item identity collision.');
       if(actionId&&role==='save'&&identities.has(actionId)&&identities.get(actionId)!==targetKey(target))throw new MenuSpecError('ID_COLLISION','Stable action identity collision.');
       identities.set(id,identity);if(actionId)identities.set(actionId,role==='provider-action'?(basicTarget?basicDestinationKey(basicTarget):providerAction):targetKey(target));
-      if(rows.length>=maxRows||parentId&&!byId.has(parentId)) {
+      if(rows.length>=rowLimit||parentId&&!byId.has(parentId)) {
         droppedRows++;omissions.push({target,itemId:id,parentId,reason:'ROW_LIMIT',kind:'budget'});return null;
       }
       const peers=siblings.get(parentId)??[];
@@ -182,8 +184,6 @@ export function compileMenuSpec(options={}) {
           }
         }
       }
-      add({id:stableId('provider-entry','local'),label:'Local',role:'provider-action',providerAction:'local',
-        origin:{mode:null,provider:'local'},reason:'PROVIDER_ACTION',contexts:['image','link','video','audio']});
       // Providers lead; independent Quick leaves follow in user-configured order.
       // Availability stays truthful (including setup actions), independently of placement.
       for(const row of quickRows)add({...row,label:['Cloudflare','Google Drive','Dropbox','OneDrive','Local',...(composition.cloudflareShape==='flat-save'?['REDOWN']:[])].includes(row.label)?'Quick: '+row.label:row.label,placement:'quick:'+row.placement,origin:{mode:row.sourceMode,provider:row.target.provider}});
@@ -234,6 +234,14 @@ export function compileMenuSpec(options={}) {
       const needed=new Set(rows.filter(r=>['save','provider-action'].includes(r.role)).map(r=>r.id));
       for(let i=rows.length-1;i>=0;i--)if(needed.has(rows[i].id)&&rows[i].parentId)needed.add(rows[i].parentId);
       for(let i=rows.length-1;i>=0;i--)if(rows[i].role==='branch'&&!needed.has(rows[i].id))rows.splice(i,1);
+      rowLimit=maxRows;
+      const contexts=['image','link','video','audio'],origin={mode:null,provider:'local'};
+      const dividerContexts=contexts.filter(context=>rows.some(row=>row.parentId===null&&row.visible&&
+        row.role!=='separator'&&(row.contexts.includes(context)||row.contexts.includes('all'))));
+      if(dividerContexts.length)add({id:stableId('provider-entry','local-divider'),role:'separator',
+        origin,reason:'LOCAL_DIVIDER',contexts:dividerContexts});
+      add({id:stableId('provider-entry','local'),label:'Local',role:'provider-action',providerAction:'local',
+        origin,reason:'PROVIDER_ACTION',contexts});
       const indices=new Map();for(const r of rows){const n=indices.get(r.parentId)??0;r.siblingIndex=r.index=n;indices.set(r.parentId,n+1);}
     }
     const observedScopes=mode==='depth'?depthInventory.scopes:composite&&show.depth&&depthInventory!==inventory

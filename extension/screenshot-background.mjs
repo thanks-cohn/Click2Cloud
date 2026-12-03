@@ -3,12 +3,13 @@ import {createScreenshotCapture,screenshotAggregate} from '../src/screenshot/cap
 import {createScreenshotRetryCache} from '../src/screenshot/retry-cache.mjs';
 import {captureHistoryContext,safeHistoryURL} from '../src/history/model.mjs';
 import {createDirectScreenshotUpload} from '../src/cloudflare/screenshot-direct-upload.mjs';
-import {screenshotProviderLabel} from '../src/screenshot/connections.mjs';
+import {resolveAutomaticScreenshotDefault,screenshotProviderLabel} from '../src/screenshot/connections.mjs';
 import {retainedScreenshotOutput,matchScreenshotObject} from '../src/history/screenshot-output.mjs';
 
 export function createScreenshotBackground({chrome,oauth,current,fileApi,screenshotConnections,basic,localSaves,historyUrls,onVerified,onConfirmed,observeResult,retryCache=createScreenshotRetryCache()}){
  const storage=chrome.storage.local;
  const r2=createDirectScreenshotUpload(oauth);
+ const resolveAutomaticDefault=screenshotConnections.resolveAutomaticDefault??resolveAutomaticScreenshotDefault;
  const send=message=>chrome.runtime.sendMessage(message).catch(()=>{});
  async function authorizeTarget(input){
   const target=screenshotTarget(input);
@@ -30,7 +31,7 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
  const uploader={
   connections:screenshotConnections.connected,
   bind:screenshotConnections.bind,
-  resolveDefault:screenshotConnections.resolveDefault,
+  resolveAutomaticDefault,
   async deliver(input){
    const {output,binding,retry,trace,image,bytes}=input;
    const {target,outputId}=output;
@@ -146,8 +147,8 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
   if(method==='destinations')return screenshotConnections.choices?await screenshotConnections.choices():
    (await screenshotConnections.connected()).map(({target,label,connected})=>({target,label,connected}));
   if(method==='suggest-default'){
-   const suggested=(await screenshotConnections.connected()).find(entry=>entry.connected!==false)?.target??null;
-   return screenshotConnections.resolveDefault(suggested);
+   const suggestion=await resolveAutomaticDefault(await screenshotConnections.connected());
+   return params.details===true?suggestion:suggestion.target;
   }
   if(['save','toggle','delete','dedup','save-default','dismiss-default','select-default','diagnostics'].includes(method))return rules.change(method,params);
   if(['retry','reconcile'].includes(method)&&captureUuid(params.operationId))

@@ -56,7 +56,27 @@ test('hiding all cloud providers keeps only Local; preferences can be restored',
   const hidden=compileMenuSpec({...input,product:productState({...input.product,providerVisibility:{'google-drive':false,dropbox:false,onedrive:false,cloudflare:false}})});
   assert.deepEqual(hidden.rows.map(row=>row.providerAction),['local']);
   const restored=compileMenuSpec(input);
-  assert.deepEqual(restored.rows.filter(r=>r.parentId===null).map(r=>r.origin.provider),['google-drive','dropbox','onedrive','cloudflare','local']);
+  assert.deepEqual(restored.rows.filter(r=>r.parentId===null&&r.role!=='separator').map(r=>r.origin.provider),['google-drive','dropbox','onedrive','cloudflare','local']);
+});
+
+test('Local divider is a resource-context root sibling and fits the logical row budget',()=>{
+  const layout=compileMenuSpec(initial());
+  const roots=layout.rows.filter(row=>row.parentId===null);
+  const [divider,local]=roots.slice(-2);
+  assert.equal(divider.role,'separator');
+  assert.equal(local.providerAction,'local');
+  assert.deepEqual(divider.contexts,['image','link','video','audio']);
+  for(const context of ['image','link','video','audio']){
+    assert.deepEqual(roots.filter(row=>row.contexts.includes(context)).slice(-2),[divider,local]);
+  }
+  assert(!roots.filter(row=>row.contexts.includes('page')).some(row=>row.origin.provider==='local'));
+  assert.equal(layout.rows.filter(row=>row.reason==='LOCAL_DIVIDER').length,1);
+  const tiny=compileMenuSpec({...initial(),maxRows:1});
+  assert.deepEqual(tiny.rows.map(row=>row.providerAction),['local']);
+  assert(tiny.coverage.rowsDropped>0);
+  const bounded=compileMenuSpec({...initial(),maxRows:3});
+  assert.deepEqual(bounded.rows.map(row=>row.role),['provider-action','separator','provider-action']);
+  assert.equal(bounded.rows.at(-1).providerAction,'local');
 });
 
 test('Basic native actions use resource contexts, while the R2 route retains its page and resource contexts', () => {

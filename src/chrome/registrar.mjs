@@ -1,5 +1,6 @@
 import { resolveMenuAction } from '../core/action-resolver.mjs';
 import { operationIdentity, passiveObservation } from '../core/boundary-observation.mjs';
+import { stableId } from '../core/menu-identity.mjs';
 
 // Chrome's callback is the only registration acknowledgement. A returned ID or
 // a saved generation is never proof that Chrome installed a menu.
@@ -15,6 +16,8 @@ function signal(sink, event) { try { return (typeof sink === 'function' ? sink(e
 function issue(code) { return Object.assign(new Error(code), { code }); }
 const owners = new WeakMap();
 const contextNames = new Set(['all', 'page', 'frame', 'selection', 'link', 'editable', 'image', 'video', 'audio', 'launcher', 'browser_action', 'page_action', 'action']);
+const localItemId=stableId('provider-entry','local');
+const localDividerId=stableId('provider-entry','local-divider');
 
 export function generateChromePlan(spec) {
   if (!spec || spec.schemaVersion !== 1 || !Number.isSafeInteger(spec.generation) || spec.generation < 1 || !Array.isArray(spec.rows)) throw issue('INVALID_MENU_SPEC');
@@ -84,10 +87,13 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,
       catch { if (!settled) { settled = true; clearTimeout(timer); reject(issue('CHROME_API_THROW')); } }
     });
   }
-  async function upsert(properties) {
+  async function upsert(properties, beforeCreate) {
     const { id, ...changes } = properties;
     const update = async () => { await native('update', [id, changes]); return 'update'; };
-    const create = async () => { await native('create', [properties]); return 'create'; };
+    const create = async () => {
+      if(beforeCreate)await beforeCreate();
+      await native('create', [properties]);return 'create';
+    };
     if (!chrome.contextMenus.update) return create();
     try { return await update(); }
     catch (error) { if (error.code !== 'CHROME_ITEM_MISSING') throw error; }
@@ -163,13 +169,28 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,
       const priorParents = new Map(known);
       const possible = new Map([...known, ...wanted]);
       const obsolete = [...known].filter(([itemId]) => !wanted.has(itemId));
+      const hasLocal=wanted.has(localItemId),hadLocal=priorParents.has(localItemId);
+      const hasDivider=wanted.has(localDividerId);
+      const tailAcknowledged=registration?.state==='acknowledged'&&registration.localTailVersion===1;
+      let moveLocalTail=hasLocal&&hadLocal&&(!tailAcknowledged||hasDivider&&!priorParents.has(localDividerId));
       // Existing builds without the journal are upgraded once. For an equal
       // acknowledged plan a cold worker only probes Chrome, with no disk writes.
       const stableRegistration = registration?.state === 'acknowledged' && registration.appliedGeneration === spec.generation &&
         Array.isArray(registration.nativeRows) && !obsolete.length && registration.nativeRows.length === wanted.size &&
-        registration.nativeRows.every(row => wanted.has(row.id) && wanted.get(row.id) === row.parentId);
-      const record = (state, rows, appliedGeneration) => ({ desired: spec, appliedGeneration, epoch, state, nativeRows: [...rows].map(([id, parentId]) => ({ id, parentId })) });
-      if (!stableRegistration && !await save(record('applying', possible, null), id, spec.generation)) return blocked('REGISTRAR_STATE_WRITE_FAILED');
+        (!hasLocal||tailAcknowledged)&&registration.nativeRows.every(row => wanted.has(row.id) && wanted.get(row.id) === row.parentId);
+      const record = (state, rows, appliedGeneration) => ({ desired: spec, appliedGeneration, epoch, state,
+        nativeRows: [...rows].map(([id, parentId]) => ({ id, parentId })),
+        ...(hasLocal&&state==='acknowledged'?{localTailVersion:1}:{}) });
+      let journalStarted=false;
+      async function startJournal(){
+        if(journalStarted)return;
+        const receipt=record('applying',possible,null);
+        if(!await save(receipt,id,spec.generation))throw issue('REGISTRAR_STATE_WRITE_FAILED');
+        registration=receipt;
+        journalStarted=true;
+      }
+      if(!stableRegistration)try{await startJournal();}
+      catch(error){return blocked(error.code);}
       try { await beforeApply(spec); }
       catch (error) { return blocked(currentFailure(error)); }
       for (const [itemId, parent] of possible) known.set(itemId, parent);
@@ -190,10 +211,26 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,
         }
         try {
           const priorParent = priorParents.get(row.itemId);
+          const precedingSibling=hasLocal&&hadLocal&&row.parentId===wanted.get(localItemId)&&
+            row.itemId!==localItemId&&row.itemId!==localDividerId;
+          const siblingAppended=precedingSibling?async()=>{
+            moveLocalTail=true;
+            if(!journalStarted){await startJournal();await beforeApply(spec);}
+          }:undefined;
+          if(siblingAppended&&priorParents.has(row.itemId)&&priorParent!==row.parentId)await siblingAppended();
+          // Updating an existing Chrome row retains its creation position.
+          // Repair only this tail after a preceding sibling was appended, or
+          // when an older/partial journal has no proof of the tail order.
+          if(moveLocalTail&&row.itemId===(hasDivider?localDividerId:localItemId)&&!failed.size){
+            await startJournal();
+            await beforeApply(spec);
+            if(hasDivider)await remove(localDividerId);
+            await remove(localItemId);
+          }
           // Chrome update cannot detach a child to the top level. Canonical
           // generated IDs bind their parent, so this only affects supplied IDs.
           if (!row.parentId && (installed.get(row.itemId)?.parentId ?? priorParent)) await remove(row.itemId);
-          const method = nativePropertiesEqual(installed.get(row.itemId), row.properties) ? 'retain' : await upsert(row.properties);
+          const method = nativePropertiesEqual(installed.get(row.itemId), row.properties) ? 'retain' : await upsert(row.properties,siblingAppended);
           installed.set(row.itemId, row.properties);
           acks.push(freeze({ method, itemId: row.itemId, state: 'acknowledged', code: 'CHROME_ACK' }));
           acknowledgedCount++;
@@ -223,7 +260,7 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,
       acknowledgements = freeze(acks);
       if (!failed.size) acknowledged = lastAcknowledged = spec;
       const receipt = record(failed.size ? 'partial' : 'acknowledged', known, acknowledged?.generation ?? null);
-      const durable = stableRegistration && !failed.size || await save(receipt, id, spec.generation);
+      const durable = stableRegistration && !journalStarted && !failed.size || await save(receipt, id, spec.generation);
       if (durable) registration = receipt;
       lastOutcome = freeze({ state: failed.size ? 'partial' : durable ? 'completed' : 'partial', code: failed.size ? 'NATIVE_APPLY_INCOMPLETE' : durable ? 'NATIVE_ACKNOWLEDGED' : 'PERSISTENCE_FAILED', generation: spec.generation, appliedGeneration: acknowledged?.generation ?? null, failedItems: failed.size, persistence: durable ? 'saved' : 'failed' });
       emit('chrome.apply', failed.size ? 'partial' : 'ok', lastOutcome.code, id, spec.generation, failureSignals.length ? failureSignals : applySignal ? [applySignal] : [], acknowledgedCount);

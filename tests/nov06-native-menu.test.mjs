@@ -7,7 +7,7 @@ function compile(targets=[],options={}){const product=productState({defaultTarge
 const root=spec=>spec.rows.filter(r=>r.parentId===null),cloud=spec=>root(spec).filter(r=>r.origin.provider==='cloudflare');
 test('Nov6 exact zero/one/two/one/zero native shapes preserve stable provider identity',()=>{
  const specs=[compile(),compile([],{defaultTarget:redown}),compile([photos],{defaultTarget:redown}),compile([photos]),compile()];
- for(const [index,spec] of specs.entries()){assert.deepEqual(root(spec).map(r=>r.label),['Google Drive','Dropbox','OneDrive',[1,3].includes(index)?'REDOWN':'Cloudflare','Local']);assert.equal(cloud(spec).length,1);generateChromePlan(spec);assert(!spec.rows.some(r=>/Cloudflare R2|Other Clouds/.test(r.label)));}
+ for(const [index,spec] of specs.entries()){assert.deepEqual(root(spec).map(r=>r.label),['Google Drive','Dropbox','OneDrive',[1,3].includes(index)?'REDOWN':'Cloudflare','','Local']);assert.equal(cloud(spec).length,1);generateChromePlan(spec);assert(!spec.rows.some(r=>/Cloudflare R2|Other Clouds/.test(r.label)));}
  assert.equal(new Set(specs.map(s=>cloud(s)[0].id)).size,1);assert.equal(cloud(specs[0])[0].role,'provider-action');assert.equal(cloud(specs[1])[0].role,'save');assert.equal(cloud(specs[1])[0].target.prefix,'');assert.equal(cloud(specs[2])[0].role,'branch');assert.deepEqual(specs[2].rows.filter(r=>r.parentId===cloud(specs[2])[0].id).map(r=>targetKey(r.target)),[redown,photos].map(targetKey));assert.equal(targetKey(cloud(specs[3])[0].target),targetKey(photos));
 });
 test('gateA discovered buckets do not inflate count; checked overlapping mode routes remain independent',()=>{
@@ -15,7 +15,7 @@ test('gateA discovered buckets do not inflate count; checked overlapping mode ro
  const flat=compile([photos],{defaultTarget:redown,product:{show:{simple:true,nested:true,depth:true,flat:true}}});assert.equal(cloud(flat)[0].role,'branch');assert(flat.rows.some(r=>r.role==='save'&&targetKey(r.target)===targetKey(redown)));assert(flat.rows.some(r=>r.role==='save'&&targetKey(r.target)===targetKey(photos)));
 });
 test('Nov6 each Settings toggle removes whole native branch and restores exact target without mutation',()=>{
- const shown=compile([photos],{defaultTarget:redown});for(const provider of ['google-drive','dropbox','onedrive','cloudflare']){const p=productState({defaultTarget:redown,providerVisibility:{[provider]:false}}),before=JSON.stringify(p),hidden=compile([photos],{defaultTarget:redown,product:p});assert(!hidden.rows.some(r=>r.origin.provider===provider));assert.equal(root(hidden).length,4);assert.equal(JSON.stringify(p),before);assert.deepEqual(compile([photos],{defaultTarget:redown}).rows,shown.rows);}
+ const shown=compile([photos],{defaultTarget:redown});for(const provider of ['google-drive','dropbox','onedrive','cloudflare']){const p=productState({defaultTarget:redown,providerVisibility:{[provider]:false}}),before=JSON.stringify(p),hidden=compile([photos],{defaultTarget:redown,product:p});assert(!hidden.rows.some(r=>r.origin.provider===provider));assert.equal(root(hidden).length,5);assert.equal(JSON.stringify(p),before);assert.deepEqual(compile([photos],{defaultTarget:redown}).rows,shown.rows);}
 });
 test('Nov6 two accounts with identical display names keep distinct exact targets and disambiguated labels',()=>{
  const second={...redown,accountId:'b',connectionId:'cloudflare:b'};const spec=compile([redown,second]);const leaves=spec.rows.filter(r=>r.role==='save');assert.equal(leaves.length,2);assert.notEqual(leaves[0].label,leaves[1].label);assert.equal(new Set(leaves.map(r=>targetKey(r.target))).size,2);
@@ -41,7 +41,7 @@ test('Shelf attention replaces legacy popup and retains the exact trusted app bo
 });
 
 test('future trusted flat provider ports replace their one canonical entry, never add a second provider row',()=>{
- const target={provider:'dropbox',connectionId:'dropbox:a',accountId:'a',bucketName:'root',prefix:''};const spec=compileMenuSpec({mode:'composite',product:productState(),configs:configs(),inventory:{scopes:[]},flatProviders:[{id:'trusted-dropbox-port',label:'Dropbox',target,enabled:true}]});assert.deepEqual(root(spec).map(r=>r.label),['Google Drive','Dropbox','OneDrive','Cloudflare','Local']);assert.equal(root(spec)[1].role,'save');assert.equal(root(spec)[1].target.provider,'dropbox');
+ const target={provider:'dropbox',connectionId:'dropbox:a',accountId:'a',bucketName:'root',prefix:''};const spec=compileMenuSpec({mode:'composite',product:productState(),configs:configs(),inventory:{scopes:[]},flatProviders:[{id:'trusted-dropbox-port',label:'Dropbox',target,enabled:true}]});assert.deepEqual(root(spec).map(r=>r.label),['Google Drive','Dropbox','OneDrive','Cloudflare','','Local']);assert.equal(root(spec)[1].role,'save');assert.equal(root(spec)[1].target.provider,'dropbox');
 });
 test('explicit Quick labels cannot rename or duplicate a canonical provider heading',()=>{
  const c=configs();c.simple.destinations=[{target:redown,label:'Cloudflare',quick:true},{target:photos}];const spec=compile([],{configs:c});assert.equal(root(spec).filter(r=>r.label==='REDOWN').length,1);assert(root(spec).some(r=>r.label==='Quick: Cloudflare'));assert.equal(spec.rows.filter(r=>r.role==='save'&&r.parentId!==null).length,0);assert.equal(targetKey(cloud(spec)[0].target),targetKey(photos));

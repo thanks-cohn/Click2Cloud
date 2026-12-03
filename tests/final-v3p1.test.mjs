@@ -28,7 +28,7 @@ test('hidden Quick persists but is omitted; shown Quick wins over duplicate exac
  assert.equal(compile(configs).rows.filter(r=>r.role==='save').length,0);assert.equal(compile(configs).rows.filter(r=>r.role==='provider-action').length,5);configs.simple.destinations[0].hidden=false;
  const product=productState({defaultTarget:t});const spec=compile(configs,product);
  assert.equal(spec.rows.filter(r=>r.role==='save').length,1);assert.equal(spec.rows[0].parentId,null);
- assert.equal(spec.rows.find(r=>r.role==='save').target.prefix,t.prefix);assert.equal(spec.rows.filter(r=>r.role!=='provider-action').length,1);
+ assert.equal(spec.rows.find(r=>r.role==='save').target.prefix,t.prefix);assert.equal(spec.rows.filter(r=>!['provider-action','separator'].includes(r.role)).length,1);
 });
 test('composite modes preserve configs and checked trees even with Flat or missing default',()=>{
  const configs={simple:{destinations:[{target:{...base,prefix:'one/'}}]},nested:{destinations:[{target:{...base,prefix:'two/three/'}}]},depth:{scopes:[{target:base,maxDepth:50}]}};
@@ -39,7 +39,7 @@ test('composite modes preserve configs and checked trees even with Flat or missi
 test('Quick order is stable, promoted actions follow the provider actions without duplicated children',()=>{
  const configs={simple:{destinations:[0,1,2,3].map(i=>({target:{...base,prefix:'p'+i+'/'},quick:i<3,order:i}))}};
  const direct=compile(configs),nested=compile(configs,productState({placement:{cloudflare:'other'}}));
- assert.deepEqual(direct.rows.filter(r=>r.parentId===null).slice(5).map(r=>r.target.prefix),['p0/','p1/','p2/']);
+ assert.deepEqual(direct.rows.filter(r=>r.parentId===null).slice(4,-2).map(r=>r.target.prefix),['p0/','p1/','p2/']);
  assert.deepEqual(nested.rows.filter(r=>r.role==='save').map(r=>r.actionId).sort(),direct.rows.filter(r=>r.role==='save').map(r=>r.actionId).sort());
  assert(nested.rows.slice(0,3).every(r=>r.parentId===null));generateChromePlan(nested);
 });

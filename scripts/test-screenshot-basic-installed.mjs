@@ -249,7 +249,7 @@ const press=async(page,keys)=>{
  execFileSync('python3',['tests/fixtures/screenshot-x11.py','focus']);
  execFileSync('python3',['tests/fixtures/screenshot-x11.py','key',...keys]);
 };
-async function nativeBasicSave(context,provider,suffix,{outcome,configuredCloudflare=false,location}={}){
+async function nativeBasicSave(context,provider,suffix,{outcome,configuredCloudflare=false,location,expectedMenu}={}){
  const page=await context.newPage(),filename='ordinary-'+provider+'-'+suffix+'.png';
  await page.goto('https://'+site+'/'+filename.slice(0,-4));await page.bringToFront();
  const input=(...args)=>execFileSync('python3',['tests/fixtures/screenshot-x11.py',...args]);
@@ -257,8 +257,9 @@ async function nativeBasicSave(context,provider,suffix,{outcome,configuredCloudf
  const {x,y,width,height}=await page.getByRole('img',{name:'Original fixture image'}).boundingBox();
  const offset=await page.evaluate(()=>({top:screenY+outerHeight-innerHeight,left:screenX}));
  input('click',String(Math.round(offset.left+x+width/2)),String(Math.round(offset.top+y+height/2)),'3');
+ const frame=join(visual??profile,'native-basic-'+provider+'-'+suffix+'.png');
+ const textKey=label=>label.replace(/[^a-z0-9]/gi,'').toLowerCase();
  const locate=async(label,rightOf=-1,crop)=>wait(()=>{
-  const frame=join(visual??profile,'native-basic-'+provider+'-'+suffix+'.png');
   execFileSync('import',['-window','root',frame]);
   let input=frame;
   if(crop){
@@ -276,24 +277,55 @@ async function nativeBasicSave(context,provider,suffix,{outcome,configuredCloudf
   for(const words of lines.values()){
    const [x,y,w,h]=words[0].slice(6,10).map(Number);
    const scale=crop?2.5:1,left=(crop?.x??0)+x/scale,top=(crop?.y??0)+y/scale;
-   const text=words.map(row=>row[11]).join(' ').replace(/[^a-z0-9]/gi,'').toLowerCase();
+   const text=textKey(words.map(row=>row[11]).join(' '));
    if(text===label&&top>=offset.top&&left>rightOf)
     return {left,center:[String(Math.round(left+w/scale/2)),String(Math.round(top+h/scale/2))]};
   }
  },'native Basic menu '+label);
  try{
-  const redown=await locate('redown');
-  input('click',...redown.center);
-  const providerCrop={x:Math.round(redown.left+220),y:Math.max(0,Number(redown.center[1])-35)};
-  const {menu,legacy}=await context.serviceWorkers().at(-1).evaluate(provider=>{
+  const directLocal=expectedMenu?.length===1;
+  const redown=directLocal?null:await locate('redown');
+  if(redown)input('click',...redown.center);
+  const providerCrop=redown&&{x:Math.round(redown.left+220),y:Math.max(0,Number(redown.center[1])-35)};
+  const {menu,legacy,dividerCount}=await context.serviceWorkers().at(-1).evaluate(provider=>{
    const {desired,acknowledgedGeneration}=click2cloud.registrar.inspect();
    if(desired?.generation!==acknowledgedGeneration)return {};
-   return {menu:desired.rows.filter(row=>row.parentId===null).map(row=>row.label),
+   return {menu:desired.rows.filter(row=>row.parentId===null&&row.role!=='separator').map(row=>row.label),
+    dividerCount:desired.rows.filter(row=>row.parentId===null&&row.reason==='LOCAL_DIVIDER').length,
     legacy:desired.rows.some(row=>row.basicTarget?.provider===provider&&row.basicTarget?.location)};
   },provider);
   if(provider==='local'){
    assert.equal(menu.filter(label=>label==='Local').length,1);
-   const selected=await locate('local',redown.left+120,providerCrop);
+   const selected=await locate('local',redown?redown.left+120:-1,providerCrop);
+   if(expectedMenu){
+    assert.deepEqual(new Set(menu),new Set(expectedMenu));
+    const positions=[];
+    for(const label of expectedMenu)positions.push({label,...(label==='Local'?selected:
+     await locate(textKey(label),redown.left+120,providerCrop))});
+    const rendered=positions.sort((a,b)=>Number(a.center[1])-Number(b.center[1]));
+    assert.deepEqual(rendered.map(row=>row.label),expectedMenu);
+    assert.equal(dividerCount,directLocal?0:1);
+    let renderedDividers=0;
+    if(!directLocal){
+     const lastRemote=rendered.at(-2);
+     const top=Number(lastRemote.center[1])+10,height=Number(selected.center[1])-10-top;
+     assert(height>0);
+     const width=50,left=Math.round(Math.min(selected.left,lastRemote.left)+3);
+     const pixels=execFileSync('convert',[frame,'-crop',width+'x'+height+'+'+left+'+'+top,'+repage','-depth','8','rgb:-']);
+     let previous=false;
+     for(let row=0;row<height;row++){
+      let gray=0;
+      for(let i=row*width*3;i<(row+1)*width*3;i+=3){
+       if(pixels[i]>150&&pixels[i]<245&&pixels[i+1]>170&&pixels[i+2]>190)gray++;
+      }
+      const line=gray>=width*0.9;
+      if(line&&!previous)renderedDividers++;
+      previous=line;
+     }
+     assert.equal(renderedDividers,1,'native divider directly above Local');
+    }
+    (evidence.nativeLocalOrder??=[]).push({scenario:suffix,actions:rendered.map(row=>row.label),renderedDividers});
+   }
    input('click',...selected.center);
   }else if(legacy){
    location??='General Cloud';
@@ -307,7 +339,7 @@ async function nativeBasicSave(context,provider,suffix,{outcome,configuredCloudf
    const selected=await locate(remotes[provider].replace(/ /g,'').toLowerCase(),redown.left+120,providerCrop);
    input('click',...selected.center);
   }else{
-   assert.deepEqual(menu,['Google Drive','Dropbox','OneDrive','Cloudflare',...(candidateVersion==='3.34.9'?['Local']:[])]);
+   assert.deepEqual(menu,['Google Drive','Dropbox','OneDrive','Cloudflare',...(['3.34.9','3.35.0'].includes(candidateVersion)?['Local']:[])]);
    const first=await locate('googledrive',redown.left+120,providerCrop);
    const last=await locate('cloudflare',redown.left+120,providerCrop);
    const index=menu.indexOf(remotes[provider]);
@@ -812,7 +844,7 @@ async function installedLocalDownloads(){
   assert.equal((await readFile(row.lastLocation)).length,expected.bytes);
   return {filename:row.filename,source:row.sourceType,sha256:expected.sha256,bytes:expected.bytes};
  };
- const native=async suffix=>nativeBasicSave(context,'local',suffix,{outcome:async({filename})=>{
+ const native=async (suffix,expectedMenu)=>nativeBasicSave(context,'local',suffix,{expectedMenu,outcome:async({filename})=>{
   let row;
   try{row=await wait(async()=> (await list()).rows.find(item=>item.filename===filename&&item.state==='complete'),'native Local complete');}
   catch(error){error.message+=' '+JSON.stringify((await list()).rows.map(({filename,state,error,bytes,downloadId})=>({filename,state,error,bytes,downloadId})));throw error;}
@@ -831,6 +863,32 @@ async function installedLocalDownloads(){
   return outputs;
  };
  const verified=()=>sw.evaluate(()=>click2cloud.current.countRemoteResults(row=>Number.isFinite(row.badgeVerifiedAt)));
+ const automaticStatus=text=>app.getByText(text,{exact:typeof text==='string'}).waitFor();
+ async function remoteScreenshot(provider){
+  const before=new Set((await reviews(sw)).map(row=>row.plan.operationId)),localBefore=(await list()).total;
+  const writes=fixture.providers[provider].writes.length;
+  await press(sitePage,shortcuts[0][2]);
+  const job=await wait(async()=> (await reviews(sw)).find(row=>row.finishedAt&&!before.has(row.plan.operationId)),
+   provider+' native screenshot');
+  assert.equal(job.state,'confirmed');
+  assert.deepEqual(job.plan.outputs.map(({target})=>target.provider),[provider]);
+  assert.equal(digest(providerBytes(job,job.outputs[0])),job.captured.sha256);
+  assert.equal(fixture.providers[provider].writes.length,writes+1);
+  assert.equal((await list()).total,localBefore);
+  await delay(600);
+  return {provider,sha256:job.captured.sha256,bytes:job.captured.bytes,outputs:1,state:job.state};
+ }
+ async function openRemotes(){
+  const shelf=await context.newPage();
+  await shelf.goto(appUrl);
+  await shelf.locator('header [data-view=remotes]').click();
+  return shelf;
+ }
+ const menu=(...labels)=>[...labels,'Local'];
+ const initial=menu('Google Drive','Dropbox','OneDrive','Cloudflare');
+ const afterGoogle=menu('Dropbox','OneDrive','Cloudflare','Google Drive');
+ const afterDropbox=menu('OneDrive','Cloudflare','Google Drive','Dropbox');
+
  try{
   await mount();evidence.installed=await installed(sw);
   await wait(()=>sw.evaluate(()=>{const {desired,acknowledgedGeneration}=click2cloud.registrar.inspect();
@@ -838,34 +896,61 @@ async function installedLocalDownloads(){
   }),'virgin Local native ACK');
   await open(app,'Downloads');
   await app.getByText('No ReDown downloads yet.',{exact:true}).waitFor();
-  const virginNative=await native('virgin');
+  const virginNative=await native('virgin',initial);
   await open(app,'Screenshots');
   const selection=app.locator('[data-default-target]');
   await selection.locator('option[value=local]').waitFor({state:'attached'});
   await app.locator('[data-rule-provider] option[value=local]').waitFor({state:'attached'});
   assert.equal(await selection.inputValue(),'');
-  await selection.selectOption('local');
-  await wait(async()=> (await rules(app)).defaultTarget?.provider==='local','virgin Local default selection');
+  await automaticStatus('Automatic uses Local.');
+  assert.deepEqual(await screenshotCall(app,'suggest-default'),{provider:'local'});
+  assert.equal((await rules(app)).revision,0);
   const virginScreens=await screens(shortcuts);
+  assert.equal((await rules(app)).revision,0);
   await open(app,'Downloads');
   await wait(()=>app.locator('[data-local-download]').count().then(count=>count===3),'Downloads card projection');
   assert.equal(fixture.remoteRequests,0);assert.equal(await verified(),0);assert.deepEqual(await reviews(sw),[]);
 
-  await app.locator('header [data-view=remotes]').click();await basicLogin(app,'dropbox');
-  const connectedNative=await native('connected');
   await open(app,'Screenshots');
+  const remoteShelf=await openRemotes();
+  await basicLogin(remoteShelf,'google');
+  await automaticStatus(/^Automatic uses Google Drive/);
+  const lateGoogleNative=await native('late-google',afterGoogle);
+  const googleAutomatic=await remoteScreenshot('google');
+  await basicLogin(remoteShelf,'dropbox');
   await selection.locator('option').filter({hasText:'Dropbox · General Cloud'}).waitFor({state:'attached'});
+  await automaticStatus(/^Automatic uses Google Drive/);
+  const connectedNative=await native('connected',afterDropbox);
+  await selection.selectOption('local');
+  await wait(async()=> (await rules(app)).defaultTarget?.provider==='local','deliberate Local selection');
+  const [explicitLocal]=await screens(shortcuts.slice(0,1));
   const dropbox=(await screenshotCall(app,'destinations')).find(entry=>entry.target.provider==='dropbox'&&entry.target.location==='general-cloud').target;
+  const siteRule=await screenshotCall(app,'save',{name:'Exact site fixture',websites:[{kind:'host',value:site}],destinations:[dropbox]});
+  const siteRuleId=siteRule.rules.find(rule=>rule.name==='Exact site fixture').ruleId;
+  await basicCall(remoteShelf,'auth.logout',{provider:'dropbox'});
+  await wait(async()=>!(await screenshotCall(app,'destinations')).some(entry=>entry.target.provider==='dropbox'&&entry.connected),'Dropbox disconnected');
+  const [unboundLocal]=await screens(shortcuts.slice(0,1));
+  assert.deepEqual(await rules(app),siteRule);
+  assert.equal(await verified(),1);
+  assert.equal(fixture.providers.dropbox.writes.length,0);
+  await basicLogin(remoteShelf,'dropbox');
+  const reconnectedNative=await native('reconnected',afterDropbox);
+  const siteRemote=await remoteScreenshot('dropbox');
+  await screenshotCall(app,'delete',{ruleId:siteRuleId});
   const ruleConfig=await screenshotCall(app,'save',{name:'Mixed fixture',websites:[{kind:'all'}],destinations:[{provider:'local'},dropbox]});
   const [mixed]=await screens(shortcuts.slice(0,1));
   const remote=await wait(async()=> (await reviews(sw)).find(job=>job.finishedAt&&job.plan.operationId===mixed.operationId),'mixed remote receipt');
   assert.equal(remote.state,'confirmed');assert.deepEqual(remote.plan.outputs.map(output=>output.target.provider),['dropbox']);
-  assert.equal(remote.captured.sha256,mixed.sha256);assert.equal(fixture.providers.dropbox.writes.length,1);
-  assert.equal(digest(fixture.providers.dropbox.writes[0].body),mixed.sha256);
-  assert.equal(await verified(),1);
+  assert.equal(remote.captured.sha256,mixed.sha256);assert.equal(fixture.providers.dropbox.writes.length,2);
+  assert.equal(digest(fixture.providers.dropbox.writes.at(-1).body),mixed.sha256);
+  assert.equal(await verified(),3);
   await screenshotCall(app,'delete',{ruleId:ruleConfig.rules.find(rule=>rule.name==='Mixed fixture').ruleId});
-  await basicCall(app,'auth.logout',{provider:'dropbox'});
-  const signedOutNative=await native('signed-out');
+  await basicCall(remoteShelf,'auth.logout',{provider:'google'});
+  await selection.selectOption('');
+  await automaticStatus(/^Automatic uses Dropbox/);
+  await basicCall(remoteShelf,'auth.logout',{provider:'dropbox'});
+  await automaticStatus('Automatic uses Local.');
+  const signedOutNative=await native('signed-out',afterDropbox);
   const beforeFailure=(await list()).total;
   await nativeBasicSave(context,'local','source-failure',{outcome:async()=>{
    const failed=await wait(async()=>{const data=await list(),row=data.rows[0];return data.total===beforeFailure+1&&row.state==='failed'&&row;},'source download did not complete');
@@ -875,8 +960,25 @@ async function installedLocalDownloads(){
   const beforeRestart=await list();
   await context.close();context=await launch('local-downloads',extension,directory);await mount();
   assert.equal((await list()).total,beforeRestart.total);
-  assert.equal((await rules(app)).defaultTarget.provider,'local');
+  assert.equal((await rules(app)).defaultTarget,null);
+  const restartNative=await native('restart',initial);
   const afterRestart=await screens(shortcuts.slice(1));
+  await open(app,'Screenshots');await automaticStatus('Automatic uses Local.');
+  const restartedRemotes=await openRemotes();
+  await basicLogin(restartedRemotes,'dropbox');
+  await automaticStatus(/^Automatic uses Dropbox/);
+  await basicLogin(restartedRemotes,'google');
+  await automaticStatus(/^Automatic uses Google Drive/);
+  const reversedNative=await native('reverse-connection-order',menu('OneDrive','Cloudflare','Dropbox','Google Drive'));
+  await open(restartedRemotes,'Settings');
+  for(const provider of ['google-drive','dropbox','onedrive','cloudflare']){
+   await restartedRemotes.locator('[data-provider-visible="'+provider+'"]').uncheck();
+   await wait(()=>sw.evaluate(provider=>{
+    const {desired,acknowledgedGeneration}=click2cloud.registrar.inspect();
+    return desired?.generation===acknowledgedGeneration&&!desired.rows.some(row=>row.origin.provider===provider);
+   },provider),provider+' hidden from native menu');
+  }
+  const hiddenNative=await native('local-only',['Local']);
   const recordsAfterBrowserRestart=(await list()).total;
   const repeated=61-recordsAfterBrowserRestart;
   await sw.evaluate(async ({site,repeated})=>{
@@ -893,9 +995,10 @@ async function installedLocalDownloads(){
   await wait(async()=>await cards.count()===1&&await page.innerText()==='Page 3 of 3','last Downloads page');
   await app.getByRole('button',{name:'Previous',exact:true}).click();
   await wait(async()=>await cards.count()===30&&await page.innerText()==='Page 2 of 3','previous Downloads page');
-  assert.equal(await verified(),1);assert.equal(fixture.providers.dropbox.writes.length,1);
-  evidence.local={virginNative,virginScreens,virginRemoteRequests:0,connectedNative,mixed,remoteWrites:1,
-   remoteVerifiedOperations:1,signedOutNative,recordsBeforeBrowserRestart:beforeRestart.total,
+  assert.equal(await verified(),3);assert.equal(fixture.providers.dropbox.writes.length,2);
+  evidence.local={virginNative,virginScreens,virginRemoteRequests:0,lateGoogleNative,googleAutomatic,connectedNative,
+   explicitLocal,unboundLocal,reconnectedNative,siteRemote,mixed,remoteWrites:3,remoteVerifiedOperations:3,
+   signedOutNative,recordsBeforeBrowserRestart:beforeRestart.total,restartNative,reversedNative,hiddenNative,
    recordsAfterBrowserRestart,afterRestart,pagesAt61:[30,30,1],evidenceClass:'installed Chrome with disposable HTTPS providers and actual disk bytes'};
  }finally{await context.close();}
 }

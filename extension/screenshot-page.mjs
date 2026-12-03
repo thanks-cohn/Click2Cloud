@@ -403,7 +403,7 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
   const form=page.querySelector('form'),cards=page.querySelector('[data-cards]'),pager=page.querySelector('[data-pages]'),feedback=page.querySelector('[data-rule-status]');
   const readSites=sites(form.querySelector('[data-websites]'),[{kind:'all'}]);
   const draft=destinations(form.querySelector('[data-directories]'),[],[]);
-  let config,pageIndex=0,bindings=null,connected=[],editingCloudflare=false,savingDefault=false;
+  let config,pageIndex=0,bindings=null,connected=[],automatic,editingCloudflare=false,savingDefault=false;
   const selection=page.querySelector('[data-default-target]');
   const defaultStatus=page.querySelector('[data-default-status]');
   const defaultFolder=page.querySelector('[data-default-folder]');
@@ -425,15 +425,13 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
    selection.value=editingCloudflare||chosen?.provider==='cloudflare'?'cloudflare':chosen?screenshotTargetKey(chosen):'';
    selection.disabled=!config||savingDefault;
    const paused=config?.defaultHandled&&!Object.hasOwn(config,'defaultTarget');
-   const first=connected.find(entry=>entry.connected!==false&&entry.target.provider!=='local');
-   const automatic=first?.target.location?connected.find(entry=>entry.target.provider===first.target.provider&&
-    entry.target.accountId===first.target.accountId&&entry.target.location===redownFolder):first;
-   const automaticName=automatic&&screenshotProviderLabel(automatic.target.provider)+
+   const automaticName=automatic?.target&&screenshotProviderLabel(automatic.target.provider)+
     (automatic.effectiveDestination?' · '+basicLocationLabel(automatic.effectiveDestination.location):'');
    automaticStatus.hidden=Boolean(chosen)||editingCloudflare;
    restoreAutomatic.hidden=!paused||editingCloudflare;
    automaticStatus.textContent=paused?'Automatic is paused by your previous default configuration.':
-    automaticName?'Automatic uses '+automaticName+'.':'Connect a provider in Remotes to capture screenshots.';
+    automaticName?'Automatic uses '+automaticName+'.':automatic?'Automatic has no available default destination.':
+     automatic===null?'Automatic destination is unavailable.':'Checking Automatic destination…';
    folders.field.hidden=selection.value!=='cloudflare';
    selection.onchange=()=>{
     editingCloudflare=selection.value==='cloudflare';
@@ -463,15 +461,16 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
   let refreshTicket=0;
   async function refreshConnections(){
    const ticket=++refreshTicket;
-   try{
-    const items=await screenshotRequest('destinations');
-    if(!page.isConnected||ticket!==refreshTicket)return;
-    connected=items;
-    draft.refresh(items);
-    paintSelection();
-   }catch{
-    if(ticket===refreshTicket)defaultStatus.textContent='Provider connection status is unavailable. Check Remotes.';
-   }
+   const [choices,suggestion]=await Promise.allSettled([
+    screenshotRequest('destinations'),screenshotRequest('suggest-default',{details:true})
+   ]);
+   if(!page.isConnected||ticket!==refreshTicket)return;
+   if(choices.status==='fulfilled'){
+    connected=choices.value;
+    draft.refresh(connected);
+   }else defaultStatus.textContent='Provider connection status is unavailable. Check Remotes.';
+   automatic=suggestion.status==='fulfilled'?suggestion.value:null;
+   paintSelection();
   }
   void refreshConnections();
   const shortcut=shortcutField(form,screenshotCommands[0],bindings);

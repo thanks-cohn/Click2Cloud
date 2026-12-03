@@ -1,9 +1,9 @@
 import {openVisibleTabSource} from '../chrome/visible-tab-screenshot.mjs';
 import {directScreenshotMethod} from '../cloudflare/screenshot-direct-upload.mjs';
 import {SCREENSHOT_BYTES,screenshotDigest} from '../cloudflare/screenshot-wire.mjs';
-import {capturePlan,permitsAutomaticDefault,screenshotError,screenshotIds,screenshotTarget} from './rules.mjs';
+import {capturePlan,fallbackLocalScreenshotPlan,permitsAutomaticDefault,screenshotError,screenshotIds,screenshotTarget} from './rules.mjs';
 import {screenshotRetryLifetime} from './retry-cache.mjs';
-import {bindBasicScreenshotPlan} from './connections.mjs';
+import {bindBasicScreenshotPlan,resolveAutomaticScreenshotDefault} from './connections.mjs';
 
 const observedCode=(error,fallback)=>/^[A-Z][A-Z0-9_]{1,79}$/.test(error?.code??'')?error.code:fallback;
 const now=()=>new Date().toISOString();
@@ -146,7 +146,7 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
    [...Array.from(lanes.values(),basicLane),...workers(cloudflare,1)]:workers(cloudflare,3))]);
   attempt.state=image?(job.localOnly?'local-download-requested':job.method===directScreenshotMethod?'direct-r2-completed':'provider-deliveries-completed'):'readback-only';
   attempt.finishedAt=now();
-  if(job.state==='confirmed')await retryCache.remove(plan.operationId).catch(()=>{});
+  if(job.state==='confirmed'&&!job.localOnly)await retryCache.remove(plan.operationId).catch(()=>{});
  }
  function admissionFailure(code,windowId){
   const outcome={state:'blocked',code};
@@ -184,31 +184,47 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
     job.plan.context=source.context;
     if(expectedContext&&['tabId','windowId','url','documentId'].some(key=>source.context[key]!==expectedContext[key]))
      throw Object.assign(screenshotError('SCREENSHOT_PAGE_CHANGED'),{stage:'tab-observation'});
-    const params={ids,config,context:source.context,oneOff:oneOff?screenshotTarget(oneOff):null,startedAt};
-    let plan=capturePlan(params);
-    if(!plan&&config.defaultTarget?.provider==='local')plan=capturePlan({...params,defaultTarget:config.defaultTarget});
-    let destinations=[];
-    if(!plan||plan.outputs.some(output=>output.target.provider!=='local')){
+    const params={ids,config,context:source.context,oneOff:oneOff?screenshotTarget(oneOff):null,
+     defaultTarget:config.defaultTarget,startedAt};
+    let plan=capturePlan(params),destinations=[],discoveryError;
+    const generated=!!config.automaticRuleId&&plan?.matchedRuleIds.includes(config.automaticRuleId);
+    const automatic=!plan&&!oneOff&&permitsAutomaticDefault(config,ids,source.context);
+    if(automatic||generated||plan?.outputs.some(output=>output.target.provider!=='local')){
      try{destinations=await uploader.connections();}
-     catch(error){if(!plan?.outputs.some(output=>output.target.provider==='local'))throw error;}
+     catch(error){
+      if(!plan?.outputs.some(output=>output.target.provider==='local'))throw error;
+      discoveryError=error;
+     }
     }
-    if(!destinations.some(entry=>entry.connected!==false)&&!config.defaultTarget&&!config.rules.length&&!oneOff)
-     return admissionFailure('AUTH_REQUIRED',source.context.windowId??tab?.windowId);
-    if(!plan){
-     const suggested=permitsAutomaticDefault(config,ids,source.context)?destinations.find(entry=>entry.connected!==false)?.target:null;
-     const target=config.defaultTarget??(suggested&&uploader.resolveDefault?await uploader.resolveDefault(suggested):suggested);
-     if(target)plan=capturePlan({...params,defaultTarget:target,automaticDefault:!config.defaultTarget});
+    if(!discoveryError&&(automatic||generated)){
+     const resolve=uploader.resolveAutomaticDefault??resolveAutomaticScreenshotDefault;
+     try{
+      const {target}=await resolve(destinations);
+      plan=capturePlan(generated?{...params,defaultTarget:null,automaticRuleTarget:target}:
+       {...params,defaultTarget:target,automaticDefault:true});
+     }catch(error){
+      if(!generated)throw error;
+      discoveryError=error;
+      plan=capturePlan({...params,defaultTarget:null,automaticRuleTarget:null});
+      if(!plan)throw error;
+     }
     }
     observe('RULES_MATCHED',plan?'ok':'no-match',{count:plan?.matchedRuleIds.length??0});
     if(!plan)throw Object.assign(screenshotError('SCREENSHOT_NO_MATCHING_RULES'),{stage:'rule-matching'});
-    const bindings=uploader.bind(plan,destinations);
+    let bindings=plan.outputs.every(output=>output.target.provider==='local')?
+     plan.outputs.map(({target})=>({target})):uploader.bind(plan,destinations);
+    if(!oneOff&&!discoveryError&&bindings.every(binding=>!binding)){
+     plan=fallbackLocalScreenshotPlan(plan);
+     bindings=[{target:plan.outputs[0].target}];
+    }
     const bound=bindBasicScreenshotPlan(plan,bindings);
     job.plan=bound.plan;
     job.localOnly=job.plan.outputs.every(output=>output.target.provider==='local');
     job.outputs=job.plan.outputs.map(({outputId,effectiveDestination})=>({outputId,state:'pending',comparison:'not_checked',
      ...(effectiveDestination?{effectiveDestination,safeRetry:true}:{})}));
     await checkpoint(job);
-    if(bindings.every(binding=>!binding))throw Object.assign(screenshotError('SCREENSHOT_DESTINATION_UNAVAILABLE'),{stage:'authorization'});
+    if(bindings.every(binding=>!binding))throw discoveryError??
+     Object.assign(screenshotError('SCREENSHOT_DESTINATION_UNAVAILABLE'),{stage:'authorization'});
     const captureStarted=performance.now();
     const image=await source.capture();
     source.close();
