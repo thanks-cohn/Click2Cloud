@@ -1013,6 +1013,11 @@ test('committed Local beats generated R2 through the existing command, writer an
  assert.equal((await run(screenshotCommands[0])).state,'confirmed');
  assert.deepEqual([discovery,automatic,provider.objects.size],counts);
  assert.deepEqual(await background.request('read'),selected);
+ offline=false;
+ // Old or damaged falsy values cannot become admitted destinations.
+ settings.screenshotRulesV1={...fresh,defaultTarget:false};
+ assert.equal((await run(screenshotCommands[0])).local,false);
+ assert.equal(automatic,counts[1]+1);
 });
 
 test('generated defaults preserve selected providers, exact binding, fallback and admitted captures', {timeout:15000}, async()=>{

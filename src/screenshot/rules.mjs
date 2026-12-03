@@ -235,7 +235,7 @@ export function capturePlan({ids,config,context,oneOff,defaultTarget,automaticDe
   if(!rule.active||rule.shortcut&&rule.shortcut!==ids.commandId||!matchesWebsite(rule.websites,url))continue;
   if(rule.ruleId)matchedRules.push({ruleId:rule.ruleId,name:rule.name});
   const generated=rule.ruleId&&rule.ruleId===config.automaticRuleId;
-  const explicit=generated&&defaultTarget!=null;
+  const explicit=generated&&Boolean(defaultTarget);
   const destinations=explicit?[defaultTarget]:
    generated&&automaticRuleTarget!==undefined?(automaticRuleTarget?[automaticRuleTarget]:[]):rule.destinations;
   for(const requested of destinations){
