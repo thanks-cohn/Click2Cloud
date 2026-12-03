@@ -14,10 +14,9 @@ export const screenshotProviderLabel=id=>screenshotProviders.find(provider=>prov
 export const screenshotConnectionKeys=[...PROVIDERS.map(({id})=>basicAuthKey(id)),cloudflareOAuthKey];
 
 export async function resolveAutomaticScreenshotDefault(connections,readCloudflareDefault){
- const first=connections.find(entry=>entry.connected!==false);
- if(!first)return {target:localScreenshotTarget};
+ const first=connections.find(entry=>entry.connected!==false&&entry.target.provider!=='local');
+ if(!first)return {target:null,code:'SCREENSHOT_AUTOMATIC_DESTINATION_UNAVAILABLE'};
  const {target,readiness}=first;
- if(target.provider==='local')return {target:localScreenshotTarget};
  if(target.provider==='cloudflare'){
   if(!readCloudflareDefault)return {target};
   const destination=await readCloudflareDefault(target.accountId);

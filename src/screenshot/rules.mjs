@@ -258,12 +258,6 @@ export function capturePlan({ids,config,context,oneOff,defaultTarget,automaticDe
   dedup:config.dedup,matchedRuleIds:matchedRules.map(rule=>rule.ruleId),matchedRules,outputs});
 }
 
-export function fallbackLocalScreenshotPlan(plan){
- const {outputId}=plan.outputs[0];
- return freeze({...plan,outputs:[{target:localScreenshotTarget,ruleIds:plan.matchedRuleIds,
-  outputId,key:screenshotFilename(plan.captureId,outputId)}]});
-}
-
 export function permitsAutomaticDefault(config,ids,context){
  if(config.defaultHandled&&!Object.hasOwn(config,'defaultTarget'))return false;
  const url=ordinaryPage(context.url);

@@ -153,10 +153,10 @@ test('Screenshot S02–S09/C08–C10 dispatch preserves independent IDs, frozen 
  assert.equal(race.captures(),1);assert.equal(uploads.length,3);assert.equal(race.chrome.tabs.onActivated.size(),0);
 });
 
-test('B03 virgin native commands use Local without remote history, retry bytes or upload work',async()=>{
+test('B03 explicitly selected Local native commands use Local without remote history, retry bytes or upload work',async()=>{
  const browser=browserFixture(),receipts=store(),cache=cacheFixture(),feedback=[];
  const local=[];
- const runner=createScreenshotCapture({chrome:browser.chrome,rules:{read:async()=>({dedup:true,rules:[]})},
+ const runner=createScreenshotCapture({chrome:browser.chrome,rules:{read:async()=>({dedup:true,rules:[],defaultTarget:{provider:'local'}})},
   uploader:{connections:async()=>[],async deliver({output,bytes}){
    assert.deepEqual(output.target,{provider:'local'});
    assert.deepEqual(Buffer.from(bytes),png);
@@ -180,7 +180,7 @@ test('B03 virgin native commands use Local without remote history, retry bytes o
  assert(feedback.some(item=>item.code==='SCREENSHOT_BUSY'));
 });
 
-test('ordinary admission checks all applicable bindings before Local fallback',async()=>{
+test('ordinary admission retains remote intent and never invents Local fallback',async()=>{
  const browser=browserFixture(),cache=cacheFixture(),receipts=store();
  const drive=screenshotTarget({provider:'google',accountId:'fixture-drive',location:'general-cloud'});
  const unrelated=screenshotTarget({provider:'dropbox',accountId:'fixture-dropbox',rootId:'fixture-root'});
@@ -199,8 +199,10 @@ test('ordinary admission checks all applicable bindings before Local fallback',a
  const start=(command=screenshotCommands[0],options)=>runner.start(command,browser.tab,options);
  const targets=result=>result.plan.outputs.map(output=>output.target.provider);
  const fallback=await start();
- assert.deepEqual(targets(fallback),['local']);
- assert.equal(fallback.state,'confirmed');
+ assert.deepEqual(targets(fallback),['google','google']);
+ assert.equal(fallback.state,'failed');
+ assert.equal(fallback.code,'SCREENSHOT_DESTINATION_UNAVAILABLE');
+ assert.equal(browser.captures(),0);
  assert.deepEqual(fallback.plan.matchedRuleIds,config.rules.map(item=>item.ruleId));
  assert.equal(fallback.plan.configurationVersion,1);
  assert.equal(cache.files.size,0);
@@ -210,7 +212,9 @@ test('ordinary admission checks all applicable bindings before Local fallback',a
  connections=[{target:drive}];
  assert.deepEqual(targets(await start()),['google','dropbox']);
  config={...config,defaultTarget:unrelated,rules:[]};
- assert.deepEqual(targets(await start()),['local']);
+ const unavailable=await start();
+ assert.deepEqual(targets(unavailable),['dropbox']);
+ assert.equal(unavailable.code,'SCREENSHOT_DESTINATION_UNAVAILABLE');
  discoveryFailure=Object.assign(Error(),{code:'TEST_DISCOVERY_FAILED'});
  assert.equal((await start()).code,'TEST_DISCOVERY_FAILED');
  config={...config,defaultTarget:local};
@@ -249,7 +253,8 @@ test('Automatic provenance follows current accounts while matching, dismissal an
   const result=await start(command);
   assert.deepEqual(result.plan.outputs.map(output=>output.target),[target]);
  }
- await expectTarget(local);
+ assert.equal((await start()).code,'SCREENSHOT_AUTOMATIC_DESTINATION_UNAVAILABLE');
+ assert.equal(browser.captures(),0);
  connected=[{target:dropbox},{target:drive}];
  await expectTarget(screenshotTarget({...dropbox,location:'redown-folder'}));
  connected=[{target:dropbox,connected:false},{target:drive}];
@@ -268,7 +273,12 @@ test('Automatic provenance follows current accounts while matching, dismissal an
  assert.equal((await start()).code,'SCREENSHOT_NO_MATCHING_RULES');
  config={...config,defaultTarget:null};
  connected=[];
+ assert.equal((await start()).code,'SCREENSHOT_AUTOMATIC_DESTINATION_UNAVAILABLE');
+ connected=[{target:local}];
+ assert.equal((await start()).code,'SCREENSHOT_AUTOMATIC_DESTINATION_UNAVAILABLE');
+ config={...config,defaultTarget:local};
  await expectTarget(local);
+ config={...config,defaultTarget:null};
  connected=[{target:r2}];
  assert.equal((await start()).code,'SCREENSHOT_NO_MATCHING_RULES');
  cloudflareError=Object.assign(Error(),{code:'TEST_DEFAULT_LOOKUP_FAILED'});
@@ -1095,9 +1105,12 @@ test('generated defaults preserve selected providers, exact binding, fallback an
  assert.equal(fallback.outputs[0].effectiveDestination.fallbackReason,'REDOWN_FOLDER_PENDING');
  assert.deepEqual(await background.request('read'),committed);
  connected=false;
- const local=await run();
- assert.equal(local.local,true);
- assert.deepEqual(Buffer.from([...downloads.values()].at(-1).bytes),png);
+ const downloadsBefore=downloads.size;
+ const unavailable=await run();
+ assert.equal(unavailable.local,false);
+ assert.equal(unavailable.code,'SCREENSHOT_DESTINATION_UNAVAILABLE');
+ assert.equal(downloads.size,downloadsBefore);
+ assert.deepEqual(history.get(unavailable.operationId).screenshot.plan.outputs[0].target,committed.defaultTarget);
  assert.deepEqual(await background.request('read'),committed);
  connected=ready=true;
  onCapture=async()=>{onCapture=null;await background.request('select-default',{target:{provider:'local'}});};
@@ -1106,4 +1119,24 @@ test('generated defaults preserve selected providers, exact binding, fallback an
  assert.equal((await run()).local,true);
  assert.equal(calls,0);
  console.log('Generated default matrix '+JSON.stringify(cases));
+});
+
+test('Automatic after remote authorization loss never invokes Local delivery',async()=>{
+ const browser=browserFixture(),receipts=store(),drive=screenshotTarget({provider:'google',accountId:'fixture-drive'});
+ let connections=[{target:drive}],localWrites=0,remoteWrites=0;
+ const authority=createScreenshotConnections({});
+ const runner=createScreenshotCapture({chrome:browser.chrome,rules:{read:async()=>({revision:0,dedup:true,rules:[]})},
+  uploader:{...authority,connections:async()=>connections,async deliver({output}){
+   if(output.target.provider==='local'){localWrites++;return {outputId:output.outputId,state:'confirmed'};}
+   remoteWrites++;
+   connections=[{target:drive,connected:false}];
+   return {outputId:output.outputId,state:'blocked',code:'AUTH_REQUIRED',failureStage:'authorization'};
+  }},retryCache:cacheFixture(),...receipts});
+ const first=await runner.start(screenshotCommands[0],browser.tab);
+ assert.equal(first.outputs[0].code,'AUTH_REQUIRED');
+ const next=await runner.start(screenshotCommands[0],browser.tab);
+ assert.equal(next.code,'SCREENSHOT_AUTOMATIC_DESTINATION_UNAVAILABLE');
+ assert.equal(remoteWrites,1);
+ assert.equal(localWrites,0);
+ assert.equal(browser.captures(),1);
 });

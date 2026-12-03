@@ -43,6 +43,7 @@ const screenshotMessages={
  WORKER_DESTINATION_SCOPE_REQUIRED:'The existing Worker does not authorize this directory.',
  AUTH_REQUIRED:'Connect the selected provider in Remotes.',
  SCREENSHOT_DESTINATION_UNAVAILABLE:'The selected screenshot destination is unavailable. Check Remotes.',
+ SCREENSHOT_AUTOMATIC_DESTINATION_UNAVAILABLE:'No connected remote screenshot destination. Connect a provider in Remotes or explicitly select Local in Screenshots.',
  SCREENSHOT_EVIDENCE_UNAVAILABLE:'The provider could not prove the original publication.',
  SCREENSHOT_PUBLICATION_UNCERTAIN:'The provider publication is unconfirmed. Check the receipt in History.',
  SCREENSHOT_RECEIPT_STORAGE_UNAVAILABLE:'Screenshot recovery storage is unavailable.',

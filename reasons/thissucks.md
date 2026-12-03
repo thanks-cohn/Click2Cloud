@@ -57,3 +57,13 @@ Engineering interpretation: investigate whether existing production API entry po
 ## Binding routing decision for the later routing experiment
 
 The owner rejects automatic Remote-to-Local rerouting. Local is a deliberate destination, never a silent failure escape route. The only allowed automatic destination fallback is ReDown Folder to General Cloud within the same authorized provider/account, and only when the failure is specific to folder readiness or access and delivery is safe. An ambiguous upload must not be replayed. A provider-wide failure must be reported truthfully. Inventory all routing paths before implementing this policy; Experiment 02 below does not modify routing. The field report indicates unexpected Local rerouting was not observed in the latest successful test, not that the existing reroute code was removed.
+
+## Every commit is a knowledge trail
+
+Owner statement (December 3, 2026; spelling corrected):
+
+> Every commit we make is a knowledge trail.
+
+Record each experiment's baseline, intention, exact changes, evidence, results, progress, regressions, drawbacks, shortcomings and conclusion. Preserve unsuccessful experiments and their context in history. Distinguish owner observations, automated fixture results and independently verified production behavior. A successful commit is a reproducible engineering result, not just a new version.
+
+Historical clarification: Click2Cloud's GitHub repository was created November 3, 2026 (12:16:56 UTC). No November 1 commits were returned on its default branch. Original REDOWN has the November 1 folder implementation. The owner clarifies that 3.34.9 and other later builds did not create the Google Drive folder in their experience; use those builds as authorization/rule references, not proven folder-creation baselines.

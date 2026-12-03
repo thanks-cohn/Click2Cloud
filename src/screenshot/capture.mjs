@@ -1,7 +1,7 @@
 import {openVisibleTabSource} from '../chrome/visible-tab-screenshot.mjs';
 import {directScreenshotMethod} from '../cloudflare/screenshot-direct-upload.mjs';
 import {SCREENSHOT_BYTES,screenshotDigest} from '../cloudflare/screenshot-wire.mjs';
-import {capturePlan,fallbackLocalScreenshotPlan,permitsAutomaticDefault,screenshotError,screenshotIds,screenshotTarget} from './rules.mjs';
+import {capturePlan,permitsAutomaticDefault,screenshotError,screenshotIds,screenshotTarget} from './rules.mjs';
 import {screenshotRetryLifetime} from './retry-cache.mjs';
 import {bindBasicScreenshotPlan,resolveAutomaticScreenshotDefault} from './connections.mjs';
 
@@ -186,7 +186,7 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
      throw Object.assign(screenshotError('SCREENSHOT_PAGE_CHANGED'),{stage:'tab-observation'});
     const params={ids,config,context:source.context,oneOff:oneOff?screenshotTarget(oneOff):null,
      defaultTarget:config.defaultTarget,startedAt};
-    let plan=capturePlan(params),destinations=[],discoveryError;
+    let plan=capturePlan(params),destinations=[],discoveryError,automaticUnavailable;
     const generated=!config.defaultTarget&&!!config.automaticRuleId&&plan?.matchedRuleIds.includes(config.automaticRuleId);
     const automatic=!plan&&!oneOff&&permitsAutomaticDefault(config,ids,source.context);
     if(automatic||generated||plan?.outputs.some(output=>output.target.provider!=='local')){
@@ -199,7 +199,8 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
     if(!discoveryError&&(automatic||generated)){
      const resolve=uploader.resolveAutomaticDefault??resolveAutomaticScreenshotDefault;
      try{
-      const {target}=await resolve(destinations);
+      const {target,code}=await resolve(destinations);
+       if(!target)automaticUnavailable=code;
       plan=capturePlan(generated?{...params,defaultTarget:null,automaticRuleTarget:target}:
        {...params,defaultTarget:target,automaticDefault:true});
      }catch(error){
@@ -210,13 +211,10 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
      }
     }
     observe('RULES_MATCHED',plan?'ok':'no-match',{count:plan?.matchedRuleIds.length??0});
-    if(!plan)throw Object.assign(screenshotError('SCREENSHOT_NO_MATCHING_RULES'),{stage:'rule-matching'});
-    let bindings=plan.outputs.every(output=>output.target.provider==='local')?
+    if(!plan)throw Object.assign(screenshotError(automaticUnavailable??'SCREENSHOT_NO_MATCHING_RULES'),{stage:automaticUnavailable?'authorization':'rule-matching'});
+    const bindings=plan.outputs.every(output=>output.target.provider==='local')?
      plan.outputs.map(({target})=>({target})):uploader.bind(plan,destinations);
-    if(!oneOff&&!discoveryError&&bindings.every(binding=>!binding)){
-     plan=fallbackLocalScreenshotPlan(plan);
-     bindings=[{target:plan.outputs[0].target}];
-    }
+    // Preserve admitted destination intent. No remote failure may invent a Local output.
     const bound=bindBasicScreenshotPlan(plan,bindings);
     job.plan=bound.plan;
     job.localOnly=job.plan.outputs.every(output=>output.target.provider==='local');
