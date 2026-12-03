@@ -1,3 +1,4 @@
+import {revealImage} from '../src/explorer/image-reveal.mjs';
 import {basicLocationLabel} from '../src/basic/lib/destinations.js';
 import {historyMediaObject,savedMediaType} from '../src/explorer/saved-media.mjs';
 import {hashBlob,incrementalSHA256} from '../src/recorder/archive-stream.mjs';
@@ -123,14 +124,14 @@ function previewRetry(record,error,feedback,retry,isCurrent){
   return button;
 }
 
-export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia,signal,preferences,isFirstPage,visibility,rename,renameError,selectFolderRepresentative,onGalleryClosed,loadingVisual}) {
+export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia,signal,preferences,isFirstPage,visibility,rename,renameError,selectFolderRepresentative,onGalleryClosed,loadingVisual,revealPreference}) {
   const rows = [], names = new Map(), thumbnails = new WeakMap(), previews = new Map(), visible = new Set(), pending = new Map(), metadata = [];
   const reader = createImageReader(read,{maxBytes:12*1024*1024,maxEntries:2});
   const retryCache=createScreenshotRetryCache();
   const flags = historyPreset[preferences.preset] ?? historyPreset.full;
   let view = visibility ?? normalizeHistoryV2View();
   const deniedProviders=new Set();
-  let visualSelection;
+  const reveals=new WeakMap();
   let previewDialog, previewAbort, previewUrl, immersive, imageIndex, originalFocus;
   async function read(params,signal) {
     return api('readFileChunk',params,{quiet:true,reconnect:false,readTimeout:25000,signal});
@@ -287,6 +288,14 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     dialog.querySelector('[data-prev]').disabled=index===0;
     dialog.querySelector('[data-next]').disabled=index===rows.length-1;
     feedback.textContent='Loading image…';
+    const frame=image.parentElement;
+    let stopArtwork,loading=true;
+    function cancelArtwork(){stopArtwork?.();stopArtwork=undefined;}
+    local.addEventListener('abort',cancelArtwork,{once:true});
+    if(!thumbnail)void Promise.resolve().then(()=>loadingVisual?.()).then(selection=>{
+      if(!loading||local.aborted)return;
+      stopArtwork=mountLoadingVisual(frame,selection??{mode:'harmonic'});
+    }).catch(()=>{});
     try {
       const loaded=thumbnail??await loadPreview(record,12*1024*1024,local,2);
       local.throwIfAborted();
@@ -294,15 +303,19 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       previewUrl=url;
       dialog.toggleAttribute('data-retained-preview',loaded.retained===true);
       image.alt=record.filename;
-      image.onload=()=>{
-        if(local.aborted)return;
-        image.hidden=false;immersive.ready();
-        feedback.textContent=loaded.retained ? '' : loaded.label ?? '';
-      };
-      image.onerror=()=>{if(!local.aborted){URL.revokeObjectURL(url);previewUrl=undefined;immersive.unavailable();feedback.textContent='Image decode failed.';}};
       image.src=url;
+      try{await image.decode();}catch{throw Error('IMAGE_DECODE_FAILED');}
+      local.throwIfAborted();
+      loading=false;
+      image.hidden=false;immersive.ready();
+      feedback.textContent=loaded.retained?'':loaded.label??'';
+      if(!thumbnail)revealImage(frame,image,{...revealPreference?.(),signal:local,disposeLoading:stopArtwork});
+      else cancelArtwork();
     } catch(error) {
+      loading=false;cancelArtwork();
       if(!local.aborted){
+        if(previewUrl)URL.revokeObjectURL(previewUrl);
+        previewUrl=undefined;image.removeAttribute('src');
         immersive.unavailable();feedback.textContent=previewMessage(error);
         const retry=previewRetry(record,error,feedback,()=>void showImage(index),()=>!local.aborted);
         if(retry){retry.dataset.galleryPreviewRetry='';dialog.querySelector('.gallery-actions').prepend(retry);}
@@ -343,6 +356,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
   }
   function releasePreview(slot) {
     pending.get(slot)?.abort();
+    reveals.get(slot)?.();reveals.delete(slot);
     const image = slot.querySelector('[data-history-preview-image]');
     if (image) {
       URL.revokeObjectURL(image.src);
@@ -480,8 +494,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       slot.replaceChildren(loading);
       let stopArtwork;
       if(!deniedProviders.has(record.provider)){
-        visualSelection??=Promise.resolve().then(()=>loadingVisual?.()??{mode:'harmonic'});
-        void visualSelection.then(selection=>{
+        void Promise.resolve().then(()=>loadingVisual?.()??{mode:'harmonic'}).then(selection=>{
           if(ctrl.signal.aborted||!loading.isConnected||!slot.parentElement?.open||!visible.has(slot))return;
           stopArtwork=mountLoadingVisual(slot,selection,{fallbackMode:'harmonic'});
         }).catch(()=>{});
@@ -503,7 +516,10 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
           if(ctrl.signal.aborted){URL.revokeObjectURL(image.src);return;}
           const open=action('',()=>gallery(record,open));
           open.className='history-thumbnail';open.setAttribute('aria-label','Preview '+record.filename);
-          open.append(image);slot.replaceChildren(open);
+          open.append(image);
+          loading.remove();slot.append(open);
+          reveals.set(slot,revealImage(slot,image,{...revealPreference?.(),disposeLoading:stopArtwork}));
+          stopArtwork=undefined;
           thumbnails.set(record,result);
         }catch(error){
           if(!ctrl.signal.aborted){

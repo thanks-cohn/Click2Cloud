@@ -21,6 +21,7 @@ import {attachFilenameSearch} from '../src/explorer/search-file-api.mjs';
 import {createShelfAttention,createShelfHistoryToggle,shelfHistoryCommand,shelfExplorerSearchCommand} from '../src/chrome/provider-panel.mjs';
 import {createDailyBadge} from '../src/chrome/daily-badge.mjs';
 import {createClosedShelfSaveNotice} from '../src/chrome/save-notice.mjs';
+import {createPreparationNotice,preparationNoticeChannel} from '../src/chrome/preparation-notice.mjs';
 import {createVisualFeedbackPreference} from '../src/aesthetic/visual-feedback.mjs';
 import {createProjectileFeedback} from '../src/aesthetic/projectile.mjs';
 import {screenshotShortcutSetupKey} from '../src/chrome/command-bindings.mjs';
@@ -101,10 +102,11 @@ function localSaveOutcome(row){
   operationId:row.operationId};
 }
 const shelfHistory=createShelfHistoryToggle({chrome,
- onClosed:windowId=>void restoreInitializationAlarm({windowId}).catch(()=>{}),
+ onClosed:windowId=>{preparationNotice.repaint();void restoreInitializationAlarm({windowId}).catch(()=>{});},
  feedback:(windowId,code)=>{
  void chrome.runtime.sendMessage({channel:'shelf-history-feedback',windowId,code}).catch(()=>{});
 }});
+const preparationNotice=createPreparationNotice({chrome,isClosed:shelfHistory.isClosed});
 const saveNotice=createClosedShelfSaveNotice({chrome,preferences:visualFeedback,isClosed:shelfHistory.isClosed,
  observe:code=>diagnostics.emit({stage:'chrome.save-notice',outcome:code==='CUSTOM_NOTICE_RENDERED'?'ok':'failed',code,operationId:operationIdentity()})});
 // Window and tab IDs are scoped to one browser session, including worker restarts.
@@ -146,8 +148,8 @@ async function readBasicDestinations(){
 const screenshotConnections=createScreenshotConnections({chrome,trustedStorage,basicConnection:basic.screenshotConnection,
  readCloudflareDefault:async accountId=>cf_default((await readCurrent()).product,accountId)});
 const attention=createShelfAttention({chrome,preference:()=>attentionPreference,
- onOpened:info=>{saveNotice.shelfOpened(info.windowId);return shelfHistory.opened(info);},notify:()=>{void dailyBadge.refresh();}});
-const oauth=createCloudflareOAuth({chrome,onStatus:s=>{connectionObservation=s;},
+ onOpened:info=>{saveNotice.shelfOpened(info.windowId);const result=shelfHistory.opened(info);preparationNotice.repaint();return result;},notify:()=>{void dailyBadge.refresh();}});
+const oauth=createCloudflareOAuth({chrome,onStatus:s=>{connectionObservation=s;if(s.state==='DISCONNECTED')preparationNotice.clear();},
  resolveSetupAccount:accounts=>cloudflare.initializationAccount(accounts),
  onConnected:({sessionId})=>{
   snapshots.clear();
@@ -215,7 +217,6 @@ function armInitialization(accountId,idempotencyKey,sessionId,{legacyStop=false}
   const saved=(await chrome.storage.local.get(cloudflareInitializationRetry))[cloudflareInitializationRetry];
   if(saved?.idempotencyKey!==idempotencyKey||saved.sessionId!==sessionId||legacyStop&&saved.stopped&&!saved.stopCode){
    await chrome.storage.local.set({[cloudflareInitializationRetry]:{accountId,idempotencyKey,sessionId,attempt:0}});
-   showCloudflareInitialization('Getting ready…','Preparing Cloudflare for your first save.');
   }
   await ensureInitializationAlarm();
  });
@@ -312,7 +313,7 @@ async function resumeInitialization(){
  });
 }
 const cloudflare=createCloudflareOnboarding({current,oauth:setupOauth,inspectBucket:checkSelectedBucket,
- onDefaultSave:saveCloudflareDefault,onInitializationPending:armInitialization,onInitialDestination:(target,sessionId)=>{
+ onDefaultSave:saveCloudflareDefault,onInitializationPending:armInitialization,onPreparingWorker:preparationNotice.begin,onInitialDestination:(target,sessionId)=>{
   scheduleNative('NATIVE_LOGIN');
   void chrome.runtime.sendMessage({channel:'cloudflare-initial-destination',accountId:target.accountId,sessionId}).catch(()=>{});
  },provisioner:{...provisioner,markVerified:async(t,sessionId)=>{await provisioner.markVerified(t,sessionId);snapshots.clear();}},transport:remote,readRequestedTarget:async()=>(await attention.read())?.target,openShelf:(provider,target,details)=>attention.attend(provider??'cloudflare',target,details),record:recordRemote,history:options=>current.readRemoteResults(options)});
@@ -1067,6 +1068,10 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
       });
       respond({ok:true,records,next,malformed});
     },()=>respond({ok:false}));
+    return true;
+  }
+  if(message?.channel===preparationNoticeChannel&&message.read===true){
+    preparationNotice.snapshot(sender,message.windowId).then(respond,()=>respond(null));
     return true;
   }
   if(message?.channel==='shelf-preparation'){

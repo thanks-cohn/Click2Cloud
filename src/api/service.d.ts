@@ -1,6 +1,6 @@
 /** V3+1.1 trusted in-process contract. Runtime JSON Schemas are toolRegistry in service.mjs. */
 export type Version = '3+1.1';
-export interface GalleryLoadingVisual {warning?:'LOADING_MEDIA_INVALID';revision:number;mode:'math'|'harmonic'|'media'|'plain';media:{name:string;type:string;size:number;base64?:string}|null}
+export interface GalleryLoadingVisual {warning?:'LOADING_MEDIA_INVALID';revision:number;mode:'math'|'harmonic'|'media'|'plain'|'cloudy';media:{name:string;type:string;size:number;base64?:string}|null}
 export interface Target {provider:string;connectionId:string;accountId:string;bucketName:string;prefix:string}
 export interface DirectoryNameEntry {key:string;parentPrefix:string;displayName:string;folder:boolean;size?:number;etag?:string;uploaded?:string;last_modified?:string;contentType?:string}
 export interface DirectoryNameResult {
@@ -50,7 +50,7 @@ export interface Methods {
  approveCloudflareSetup:{accountId:string;expectedRevision:number;idempotencyKey:string};repairCloudflareDestination:{accountId:string;target?:Target;expectedRevision:number;idempotencyKey:string};
  invokeProviderAction:{provider:'cloudflare'|'google-drive'|'dropbox'|'onedrive';generation?:number;source?:{url:string;filename:string;responseFilename?:boolean};idempotencyKey:string};inspectRemoteHistory:{operationIds?:string[];customer?:boolean;cursor?:string;limit?:number};inspectRemoteReceipt:{operationId:string;target?:Target};inspectCloudflareSetup:{accountId:string;idempotencyKey:string};cancelRemoteOperation:{target:Target;operationId:string};openRemoteResult:{operationId:string};refreshExplorer:{source:Target;cursor?:string};enterExplorer:{};navigateExplorer:{target:Target};readFileChunk:{source:Target;key:string;offset:number;etag?:string;length?:number};
  inspectExplorerContextMenu:{target:Target;entry?:{key:string;folder:boolean;displayName?:string};hasClipboard?:boolean};previewContextMenu:{context?:'image'|'link'|'video'|'audio'|'page'|'selection'};describeCapabilities:{section?:'reliability'};getConfiguration:{};getEngineHealth:{view?:'health'|'trace'|'support';operationId?:number;cursor?:string;limit?:number};getProviderConnections:{};
- getGalleryLoadingVisual:{includeMedia?:boolean;context?:'gallery'|'history'};setGalleryLoadingVisual:{context?:'gallery'|'history';expectedRevision:number;mode:'math'|'harmonic'|'media'|'plain';removeMedia?:boolean;media?:{name:string;type:'image/png'|'image/jpeg'|'image/webp'|'image/gif'|'video/mp4';base64:string}};
+ getGalleryLoadingVisual:{includeMedia?:boolean;context?:'gallery'|'history'};setGalleryLoadingVisual:{context?:'gallery'|'history';expectedRevision:number;mode:'math'|'harmonic'|'media'|'plain'|'cloudy';removeMedia?:boolean;media?:{name:string;type:'image/png'|'image/jpeg'|'image/webp'|'image/gif'|'video/mp4';base64:string}};
  loginBegin:{verifyOnly?:boolean};loginStatus:{};loginCancel:{};disconnect:{};
  listAccounts:{};listAuthorizedBuckets:{accountId:string;cursor?:string};listFolders:{source:Target;cursor?:string};
  searchDirectoryNames:{source:Target;query:string;pageToken?:string;pageSize?:number;refresh?:boolean};

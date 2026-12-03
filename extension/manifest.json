@@ -74,7 +74,10 @@
     "default_path": "extension/app.html"
   },
   "web_accessible_resources": [{
-    "resources": ["extension/icons/redown-console-r.png", "extension/icons/success-cloud-mascot.png"],
+    "resources": ["extension/icons/redown-console-r.png", "extension/icons/success-cloud-mascot.png",
+      "extension/preparation-notice.mjs", "src/chrome/preparation-notice.mjs",
+      "src/explorer/loading-visuals/cloudy.mjs", "src/explorer/loading-visuals/cloudy-monochrome.mjs",
+      "src/explorer/loading-visuals/cloudy-lcd.mjs", "src/explorer/loading-visuals/cloudy-console.mjs"],
     "matches": ["https://*/*", "http://*/*"]
   }],
   "content_scripts": [{

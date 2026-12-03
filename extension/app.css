@@ -531,3 +531,16 @@ dialog[data-file-preview]:not([data-immersive]) .dialog-head button {flex:none;m
   object-fit: contain;
 }
 #true-remote-welcome { width: min(450px, calc(100vw - 24px)); }
+
+.loading-visual[data-kind=cloudy]{display:grid;place-items:center}
+.loading-visual:is([data-kind=plain],[data-kind=static-fallback]){display:grid;place-items:center;font-size:12px}
+.image-frame:has(.loading-visual:is([data-kind=cloudy],[data-kind=plain],[data-kind=static-fallback])) #preview-state,
+.history-preview-frame:has(.loading-visual:is([data-kind=cloudy],[data-kind=plain],[data-kind=static-fallback])) [data-preview-loading]{
+ clip-path:inset(50%);
+}
+.image-reveal{position:absolute;inset:0;z-index:1;display:grid;grid-template-rows:repeat(10,1fr);overflow:hidden;pointer-events:none}
+.image-reveal>span{background:var(--bg)}
+.loading-sample{position:relative;isolation:isolate;overflow:hidden;inline-size:min(100%,344px);aspect-ratio:2/1;background:var(--bg)}
+.loading-sample img{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:contain}
+.loading-preview-controls{display:flex;flex-wrap:wrap;gap:6px}
+body>.loading-visual:has(.cloudy-loader[data-floating]){position:fixed;inset:auto;overflow:visible}

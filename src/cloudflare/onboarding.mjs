@@ -59,7 +59,12 @@ export async function readWorkerStatus(transport,target,revalidate,{afterDeploy=
   await revalidate();
  }
 }
-export function createCloudflareOnboarding({current,oauth,provisioner,transport,inspectBucket,onDefaultSave,onInitializationPending=()=>{},onInitialDestination=()=>{},openShelf=async()=>{},readRequestedTarget=async()=>null,record=async()=>{},history=async()=>[]}){
+export function createCloudflareOnboarding({current,oauth,provisioner,transport,inspectBucket,onDefaultSave,onInitializationPending=()=>{},onInitialDestination=()=>{},onPreparingWorker=()=>{},openShelf=async()=>{},readRequestedTarget=async()=>null,record=async()=>{},history=async()=>[]}){
+ const showPreparation=scope=>{
+  let close;
+  try{close=onPreparingWorker(scope);}catch{}
+  return ()=>{try{close?.();}catch{}};
+ };
  const withSetupLock=(scope,run)=>withCloudflareSetupLock(current,scope,run);
  const setupApproval=async accountId=>{
   const record=await current.readSetupOperation?.('approval:'+accountId);
@@ -329,12 +334,17 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
   if(provisioner.lookup&&['worker-prepared','probe-dispatched'].includes(prior?.stage)&&!await provisioner.lookup(target))
    return {state:'blocked',code:'WORKER_PLAN_RECORD_MISSING',accountId,target,requiredAction:'RESTORE_OWNED_WORKER_RECORD'};
   const resumingProbe=prior?.stage==='probe-dispatched';
+  let endPreparation;
+  const show=()=>{endPreparation??=showPreparation({accountId,sessionId:auth.sessionId,setupId,target});};
+  try{
+  if(resumingProbe)show();
   const recovered=resumingProbe?await reconcileReadinessProbe(transport,target,prior.operationId,stillSelected):null;
   if(resumingProbe&&!recovered)return {state:'uncertain',code:'SETUP_PROBE_REQUIRES_INSPECTION',operationId:prior.operationId};
   if(!prior)await progress('approved');
   if(initialDefault&&!prior)try{await onInitializationPending(accountId,idempotencyKey,auth.sessionId);}catch{/* Durable intent survives an alarm failure. */}
   await stillSelected();
   if(!exists){
+   show();
    await progress('bucket-create-dispatched',{bucketCreationDispatched:true});
    try{
     await oauth.request('/accounts/'+encodeURIComponent(accountId)+'/r2/buckets',{
@@ -365,6 +375,7 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
   upgrade=upgrade||observed?.code==='WORKER_SOURCE_INTEGRITY_UPGRADE_REQUIRED'||observed?.code==='WORKER_UPGRADE_APPROVAL_REQUIRED';
   const verifiedBeforeSetup=observed?.state==='READY'&&!progressRecord.bucketCreationDispatched&&prior?.stage!=='bucket-create-dispatched';
   await stillSelected();
+  if(!recovered&&!verifiedBeforeSetup)show();
   if(!recovered&&!verifiedBeforeSetup)try{await provisioner.prepare(target,{approved:true,rebuild:upgrade||repair&&!automatic&&!initialDefault,
    retryDenied:resume||repair&&!automatic,expectedSession:auth.sessionId,bootstrapSubdomain:initialDefault,...(upgrade?{updateOnly:true}:{})});}catch(error){const diagnostic=safeWorkerDiagnostic(error.diagnostic);if(!diagnostic)throw error;await progress('worker-preparation-blocked',{failure:diagnostic});return {state:'blocked',code:diagnostic.code,accountId,target,diagnostic};}const provisionMs=Math.round(performance.now()-provisioningStarted);
   if(!recovered&&!verifiedBeforeSetup){
@@ -405,6 +416,7 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
      record:{...progressRecord,accountId,target,stage:'complete',operationId,probeOutcome:'verified',result}}});
    readyCache.clear();return result;
   }catch(e){return {state:'uncertain',code:'SETUP_COMPLETION_PENDING',cause:/^[A-Z_]+$/.test(e.code??'')?e.code:'LOCAL_COMPLETION_UNCONFIRMED',operationId};}
+  }finally{endPreparation?.();}
   });
  }
  async function rememberDestinationApproval(target){
@@ -606,8 +618,10 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
    if((await oauth.authority()).sessionId!==auth.sessionId)fail('AUTHORIZATION_REVOKED');
    const now=await current.read(),currentScope=selectedScope(now);if(!currentScope||targetKey(currentScope)!==targetKey(scope)||!await destinationApproved(target))fail('DESTINATIONS_CHANGED_DURING_SETUP');return true;
   };
+  let endPreparation;
   try{
    await stillSelected();
+   endPreparation=showPreparation({accountId,sessionId:auth.sessionId,setupId,target});
    let probe;
    if(prior?.stage==='probe-dispatched'){
     probe=await reconcileReadinessProbe(transport,target,prior.operationId,stillSelected);
@@ -656,7 +670,7 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
    if(progressRecord.stage==='probe-dispatched')return {state:'uncertain',code:'SETUP_COMPLETION_PENDING',cause:code,accountId,target,operationId:progressRecord.operationId};
    await progress('worker-preparation-blocked',{...(diagnostic?{failure:diagnostic}:{failureCode:code})});
    return blocked(code,{...(diagnostic?{diagnostic}:{}),...(code==='WORKER_DESTINATION_SCOPE_REQUIRED'?{requiredAction:'CONFIRM_SCOPE_CHANGE'}:['CAPABILITY_DENIED','WORKER_SIGNING_RENEWAL_APPROVAL_REQUIRED'].includes(code)?{requiredAction:'AUTHORIZE_WORKER_REPAIR'}:['WORKER_UPGRADE_APPROVAL_REQUIRED','WORKER_BUILD_MISMATCH'].includes(code)?{requiredAction:'AUTHORIZE_WORKER_UPGRADE'}:{})});
-  }
+  }finally{endPreparation?.();}
  }
  // Explorer owns explicit file gestures. It neither reads the configured
  // Default nor needs a native menu. The source bucket is an additional binding

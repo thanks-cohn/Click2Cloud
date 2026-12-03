@@ -15,6 +15,14 @@
   const isApp = location.protocol === 'chrome-extension:' && location.pathname === '/extension/app.html';
   const imageReady = new Map();
   let current;
+  let preparationModule;
+  if(!isApp)chrome.runtime.onMessage.addListener((message,sender)=>{
+    if(sender.id!==chrome.runtime.id||message?.channel!=='redown-preparation-notice'||!message.refresh)return;
+    preparationModule??=import(chrome.runtime.getURL('extension/preparation-notice.mjs')).then(module=>{
+      module.mountPreparationReceiver();
+      if(current)document.dispatchEvent(new CustomEvent('redown-priority-notice',{detail:true}));
+    }).catch(()=>{preparationModule=undefined;});
+  });
   let appTarget;
   const target = isApp ? Promise.all([chrome.windows.getCurrent(),chrome.tabs.getCurrent()])
     .then(([window,tab])=>appTarget={windowId:tab?.windowId??window.id,tabId:tab?.id,surface:tab?'app':'shelf'})
@@ -163,11 +171,11 @@
       clearTimeout(expiry);
       for (const animation of animations) animation.cancel();
       host.remove();
-      if(!preview)current = undefined;
+      if(!preview){current=undefined;document.dispatchEvent(new CustomEvent('redown-priority-notice',{detail:false}));}
       document.removeEventListener('visibilitychange',checkExpiry);
     }
     function checkExpiry(){if(Date.now()>=expiresAt)dispose();}
-    if(!preview)current = dispose;
+    if(!preview){current=dispose;document.dispatchEvent(new CustomEvent('redown-priority-notice',{detail:true}));}
     dispose.id = id;
     dispose.token = token;
     const expiry = setTimeout(dispose,duration);
