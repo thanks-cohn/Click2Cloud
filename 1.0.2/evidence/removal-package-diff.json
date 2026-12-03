@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "no-confirmation": {
+    "baselineFiles": 289,
+    "compositionFiles": 288,
+    "changes": [
+      {
+        "path": "extension/cluddy/cloudy-really.png",
+        "change": "removed",
+        "normalSHA256": "3f13fef97e165c6069255b575147e64c44c6f1e21baf938717aaa248bafeeb9e",
+        "candidateSHA256": null
+      },
+      {
+        "path": "extension/cluddy/confirmation.mjs",
+        "change": "modified",
+        "normalSHA256": "100b575a0cd40af582b9352058207476fc99469d8ff24134270bd2cc1a445d13",
+        "candidateSHA256": "e3c2b5167fbf1b9230a70c2e7df005b74e86c38bcb01a62ce43e949249ea8bc8"
+      },
+      {
+        "path": "src/build-info.mjs",
+        "change": "modified",
+        "normalSHA256": "06eba3cd8c9e603c338d1de232b0ed7438638a730e545405893cc02d0013d9de",
+        "candidateSHA256": "934e4edea9d664eba0ee54ef953296a15b73ed041c45f4bded03c726380eb9a0"
+      }
+    ]
+  },
+  "none": {
+    "baselineFiles": 289,
+    "compositionFiles": 282,
+    "changes": [
+      {
+        "path": "extension/cluddy/background.mjs",
+        "change": "removed",
+        "normalSHA256": "8e1ce0ac3a289d53e6c4451379de2acce065bead5adc0de58af625ff1f7cbc6c",
+        "candidateSHA256": null
+      },
+      {
+        "path": "extension/cluddy/cloudy-chibi.png",
+        "change": "removed",
+        "normalSHA256": "8d4ee2d8a0bee29f09a105309c29bf8ecf18fc2eceedf06b23c0a2eb63186384",
+        "candidateSHA256": null
+      },
+      {
+        "path": "extension/cluddy/cloudy-really.png",
+        "change": "removed",
+        "normalSHA256": "3f13fef97e165c6069255b575147e64c44c6f1e21baf938717aaa248bafeeb9e",
+        "candidateSHA256": null
+      },
+      {
+        "path": "extension/cluddy/confirmation.mjs",
+        "change": "removed",
+        "normalSHA256": "100b575a0cd40af582b9352058207476fc99469d8ff24134270bd2cc1a445d13",
+        "candidateSHA256": null
+      },
+      {
+        "path": "extension/cluddy/notice.css",
+        "change": "removed",
+        "normalSHA256": "da984ace1a274142b2a681ba4f1020dab821d5f4976531609ca968f220d10eda",
+        "candidateSHA256": null
+      },
+      {
+        "path": "extension/cluddy/session.mjs",
+        "change": "removed",
+        "normalSHA256": "b30f103fbf7778993fc81867e389064d316742eec12679710a0de6c1c1264c2e",
+        "candidateSHA256": null
+      },
+      {
+        "path": "extension/cluddy/shelf.mjs",
+        "change": "removed",
+        "normalSHA256": "7b48adf72f8c34445d53bb9dae2eef2495e36595bf2cc86b036d63e49da5eaa8",
+        "candidateSHA256": null
+      },
+      {
+        "path": "extension/screenshot-intro-background.mjs",
+        "change": "modified",
+        "normalSHA256": "42e1e52a53cab8760807b0b2d3a549e61561f75984ef756b9dfd22bb8798b894",
+        "candidateSHA256": "589150441288ed526083e97966f5647b30b82d2445c310f8aa38f713984927e1"
+      },
+      {
+        "path": "extension/screenshot-intro-shelf.mjs",
+        "change": "modified",
+        "normalSHA256": "741001112fbe9202f6c095ebb32ca75b934a60fcb0016e953b4c8c359d7b73f0",
+        "candidateSHA256": "94a7fa902f28ce6ea6323c92fdfa0abcdf30c7b9b35434e7e489c42fe4852b1f"
+      },
+      {
+        "path": "src/build-info.mjs",
+        "change": "modified",
+        "normalSHA256": "06eba3cd8c9e603c338d1de232b0ed7438638a730e545405893cc02d0013d9de",
+        "candidateSHA256": "898d0713c561b34eac007aca78abb390e9e41a81499112a0742d2b77dbcc47b9"
+      }
+    ]
+  }
+}

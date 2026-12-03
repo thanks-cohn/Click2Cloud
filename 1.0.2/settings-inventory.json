@@ -1,0 +1,1258 @@
+{
+  "schemaVersion": 1,
+  "rowCount": 118,
+  "counts": {
+    "before": {
+      "PASS": 0,
+      "FAIL": 2,
+      "PARTIAL": 43,
+      "BLOCKED": 0,
+      "NOT TESTED": 73
+    },
+    "after": {
+      "PASS": 4,
+      "FAIL": 0,
+      "PARTIAL": 42,
+      "BLOCKED": 8,
+      "NOT TESTED": 64
+    }
+  },
+  "rows": [
+    {
+      "section": "Aesthetic",
+      "control": "Theme",
+      "owner": "aestheticPreferenceV1 via aesthetic host",
+      "consumer": "Shelf stylesheet and first-paint cache",
+      "save": "Save appearance",
+      "before": "PARTIAL",
+      "after": "PASS",
+      "evidence": "Packaged Onyx Settings theme/finish reopening"
+    },
+    {
+      "section": "Aesthetic",
+      "control": "Onyx Finish",
+      "owner": "aestheticPreferenceV1 via aesthetic host",
+      "consumer": "Shelf stylesheet and first-paint cache",
+      "save": "Save appearance",
+      "before": "PARTIAL",
+      "after": "PASS",
+      "evidence": "Packaged Onyx Settings theme/finish reopening"
+    },
+    {
+      "section": "Aesthetic",
+      "control": "Nostalgia Style",
+      "owner": "aestheticPreferenceV1 via aesthetic host",
+      "consumer": "Variant CSS",
+      "save": "Save appearance",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Aesthetic",
+      "control": "Color and Typography palette",
+      "owner": "aestheticPalettePreferenceV1",
+      "consumer": "Minimal/Frames color and typography tokens",
+      "save": "Save palette",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Aesthetic",
+      "control": "Color mode",
+      "owner": "commitConfigChange(setTheme)",
+      "consumer": "Shelf dark/light styling and startup hint",
+      "save": "Save color mode",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged light/dark layouts and startup; dedicated conflict matrix pending"
+    },
+    {
+      "section": "Aesthetic",
+      "control": "Busy Cursor Style",
+      "owner": "aestheticBusyCursorV1",
+      "consumer": "Shelf cursor theme",
+      "save": "Save cursor",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Visual Feedback",
+      "control": "Provider card success pulse",
+      "owner": "aestheticVisualFeedbackV1",
+      "consumer": "Remotes pulse and transfer visuals",
+      "save": "Visual Feedback Save",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Visual Feedback",
+      "control": "Energy projectile",
+      "owner": "aestheticVisualFeedbackV1",
+      "consumer": "Remotes pulse and transfer visuals",
+      "save": "Visual Feedback Save",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Visual Feedback",
+      "control": "Rapid-click escalation",
+      "owner": "aestheticVisualFeedbackV1",
+      "consumer": "Remotes pulse and transfer visuals",
+      "save": "Visual Feedback Save",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Visual Feedback",
+      "control": "Toolbar transmission",
+      "owner": "aestheticVisualFeedbackV1",
+      "consumer": "Remotes pulse and transfer visuals",
+      "save": "Visual Feedback Save",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Visual Feedback",
+      "control": "Show success notifications",
+      "owner": "aestheticVisualFeedbackV1",
+      "consumer": "Success notice host",
+      "save": "Visual Feedback Save",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged concurrent style/hover preferences and separate preview controls"
+    },
+    {
+      "section": "Visual Feedback",
+      "control": "Show while Shelf is open",
+      "owner": "aestheticVisualFeedbackV1",
+      "consumer": "Success notice host",
+      "save": "Visual Feedback Save",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged concurrent style/hover preferences and separate preview controls"
+    },
+    {
+      "section": "Visual Feedback",
+      "control": "Dismiss on hover",
+      "owner": "aestheticVisualFeedbackV1",
+      "consumer": "Success notice host",
+      "save": "Visual Feedback Save",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged concurrent style/hover preferences and separate preview controls"
+    },
+    {
+      "section": "Visual Feedback",
+      "control": "Position",
+      "owner": "aestheticVisualFeedbackV1",
+      "consumer": "Success notice host",
+      "save": "Visual Feedback Save",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged concurrent style/hover preferences and separate preview controls"
+    },
+    {
+      "section": "Visual Feedback",
+      "control": "Size",
+      "owner": "aestheticVisualFeedbackV1",
+      "consumer": "Success notice host",
+      "save": "Visual Feedback Save",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged concurrent style/hover preferences and separate preview controls"
+    },
+    {
+      "section": "Visual Feedback",
+      "control": "Success animation style",
+      "owner": "aestheticVisualFeedbackV1",
+      "consumer": "Success notice host",
+      "save": "Visual Feedback Save",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged concurrent style/hover preferences and separate preview controls"
+    },
+    {
+      "section": "Visual Feedback",
+      "control": "Average speed",
+      "owner": "aestheticVisualFeedbackV1",
+      "consumer": "Energy projectile duration and accent",
+      "save": "Visual Feedback Save",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Visual Feedback",
+      "control": "Colors",
+      "owner": "aestheticVisualFeedbackV1",
+      "consumer": "Energy projectile duration and accent",
+      "save": "Visual Feedback Save",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Loading Visuals",
+      "control": "Gallery loader",
+      "owner": "get/setGalleryLoadingVisual",
+      "consumer": "Gallery/History loader mount",
+      "save": "Individual Gallery or History Save",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged loaders; full custom-media persistence matrix pending"
+    },
+    {
+      "section": "Loading Visuals",
+      "control": "Gallery loading media",
+      "owner": "get/setGalleryLoadingVisual",
+      "consumer": "Gallery/History loader mount",
+      "save": "Individual Gallery or History Save",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged loaders; full custom-media persistence matrix pending"
+    },
+    {
+      "section": "Loading Visuals",
+      "control": "History loader",
+      "owner": "get/setGalleryLoadingVisual",
+      "consumer": "Gallery/History loader mount",
+      "save": "Individual Gallery or History Save",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged loaders; full custom-media persistence matrix pending"
+    },
+    {
+      "section": "Loading Visuals",
+      "control": "History loading media",
+      "owner": "get/setGalleryLoadingVisual",
+      "consumer": "Gallery/History loader mount",
+      "save": "Individual Gallery or History Save",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged loaders; full custom-media persistence matrix pending"
+    },
+    {
+      "section": "Loading Visuals",
+      "control": "Cloudy appearance",
+      "owner": "redownLoadingPresentationV1",
+      "consumer": "Loading scene and Settings preview",
+      "save": "Loading Visuals Save",
+      "before": "PARTIAL",
+      "after": "PASS",
+      "evidence": "Packaged Gray/full preview and reopen"
+    },
+    {
+      "section": "Loading Visuals",
+      "control": "Full Cloudy animation",
+      "owner": "redownLoadingPresentationV1",
+      "consumer": "Loading scene and Settings preview",
+      "save": "Loading Visuals Save",
+      "before": "PARTIAL",
+      "after": "PASS",
+      "evidence": "Packaged Gray/full preview and reopen"
+    },
+    {
+      "section": "Loading Visuals",
+      "control": "Image reveal / transition",
+      "owner": "redownLoadingPresentationV1",
+      "consumer": "Decoded Gallery/History reveal and Settings sample",
+      "save": "Loading Visuals Save",
+      "before": "FAIL",
+      "after": "PARTIAL",
+      "evidence": "Packaged draft from loader-only, saved readback, decoded Fade at 320ms, initial Retro 1600ms; broader production values not fully verified"
+    },
+    {
+      "section": "Loading Visuals",
+      "control": "Reveal speed (Retro and Fade per-style)",
+      "owner": "redownLoadingPresentationV1",
+      "consumer": "Decoded Gallery/History reveal and Settings sample",
+      "save": "Loading Visuals Save",
+      "before": "FAIL",
+      "after": "PARTIAL",
+      "evidence": "Packaged draft from loader-only, saved readback, decoded Fade at 320ms, initial Retro 1600ms; broader production values not fully verified"
+    },
+    {
+      "section": "Right-Click Menu",
+      "control": "Show Google Drive",
+      "owner": "commitConfigChange(setProviderMenuVisibility)",
+      "consumer": "Native menu compiler and registrar",
+      "save": "Save menu visibility",
+      "before": "NOT TESTED",
+      "after": "BLOCKED",
+      "evidence": "Managed Chromium blocks the installed test"
+    },
+    {
+      "section": "Right-Click Menu",
+      "control": "Show Dropbox",
+      "owner": "commitConfigChange(setProviderMenuVisibility)",
+      "consumer": "Native menu compiler and registrar",
+      "save": "Save menu visibility",
+      "before": "NOT TESTED",
+      "after": "BLOCKED",
+      "evidence": "Managed Chromium blocks the installed test"
+    },
+    {
+      "section": "Right-Click Menu",
+      "control": "Show OneDrive",
+      "owner": "commitConfigChange(setProviderMenuVisibility)",
+      "consumer": "Native menu compiler and registrar",
+      "save": "Save menu visibility",
+      "before": "NOT TESTED",
+      "after": "BLOCKED",
+      "evidence": "Managed Chromium blocks the installed test"
+    },
+    {
+      "section": "Right-Click Menu",
+      "control": "Show Cloudflare",
+      "owner": "commitConfigChange(setProviderMenuVisibility)",
+      "consumer": "Native menu compiler and registrar",
+      "save": "Save menu visibility",
+      "before": "NOT TESTED",
+      "after": "BLOCKED",
+      "evidence": "Managed Chromium blocks the installed test"
+    },
+    {
+      "section": "Right-Click Menu",
+      "control": "Google Drive save destination",
+      "owner": "Basic settings.get/setMenuDestination",
+      "consumer": "Same-account Basic native save route",
+      "save": "Save per provider",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Existing Node identity, destination and upload tests; installed native action blocked"
+    },
+    {
+      "section": "Right-Click Menu",
+      "control": "Dropbox save destination",
+      "owner": "Basic settings.get/setMenuDestination",
+      "consumer": "Same-account Basic native save route",
+      "save": "Save per provider",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Existing Node identity, destination and upload tests; installed native action blocked"
+    },
+    {
+      "section": "Right-Click Menu",
+      "control": "OneDrive save destination",
+      "owner": "Basic settings.get/setMenuDestination",
+      "consumer": "Same-account Basic native save route",
+      "save": "Save per provider",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Existing Node identity, destination and upload tests; installed native action blocked"
+    },
+    {
+      "section": "Favorite Cloud",
+      "control": "Google Drive",
+      "owner": "commitConfigChange(setFavorite)",
+      "consumer": "Product favorite markers",
+      "save": "Save favorites",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Favorite Cloud",
+      "control": "OneDrive",
+      "owner": "commitConfigChange(setFavorite)",
+      "consumer": "Product favorite markers",
+      "save": "Save favorites",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Favorite Cloud",
+      "control": "Dropbox",
+      "owner": "commitConfigChange(setFavorite)",
+      "consumer": "Product favorite markers",
+      "save": "Save favorites",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Favorite Cloud",
+      "control": "Cloudflare R2",
+      "owner": "commitConfigChange(setFavorite)",
+      "consumer": "Product favorite markers",
+      "save": "Save favorites",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Recovery Mode",
+      "control": "Cadence",
+      "owner": "commitConfigChange(updateRecoveryPolicy)",
+      "consumer": "Recovery scheduler and filesystem placement",
+      "save": "Save recovery settings",
+      "before": "NOT TESTED",
+      "after": "BLOCKED",
+      "evidence": "Physical Windows native companion unavailable"
+    },
+    {
+      "section": "Recovery Mode",
+      "control": "Simple Recovery",
+      "owner": "commitConfigChange(updateRecoveryPolicy)",
+      "consumer": "Recovery scheduler and filesystem placement",
+      "save": "Save recovery settings",
+      "before": "NOT TESTED",
+      "after": "BLOCKED",
+      "evidence": "Physical Windows native companion unavailable"
+    },
+    {
+      "section": "Recovery Mode",
+      "control": "Narrow Recovery",
+      "owner": "commitConfigChange(updateRecoveryPolicy)",
+      "consumer": "Recovery scheduler and filesystem placement",
+      "save": "Save recovery settings",
+      "before": "NOT TESTED",
+      "after": "BLOCKED",
+      "evidence": "Physical Windows native companion unavailable"
+    },
+    {
+      "section": "Recovery Mode",
+      "control": "Windows Backup Location",
+      "owner": "commitConfigChange(updateRecoveryPolicy)",
+      "consumer": "Recovery scheduler and filesystem placement",
+      "save": "Save recovery settings",
+      "before": "NOT TESTED",
+      "after": "BLOCKED",
+      "evidence": "Physical Windows native companion unavailable"
+    },
+    {
+      "section": "Recovery Mode",
+      "control": "Bucket Recovery Crawl enabled (per discovered bucket)",
+      "owner": "commitConfigChange(updateRecoveryPolicy)",
+      "consumer": "Bucket recovery crawler",
+      "save": "Save recovery settings",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Recovery Mode",
+      "control": "Recovery depth (per discovered bucket)",
+      "owner": "commitConfigChange(updateRecoveryPolicy)",
+      "consumer": "Bucket recovery crawler",
+      "save": "Save recovery settings",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Queue",
+      "control": "Automatic job cleanup",
+      "owner": "Queue Store queue policy",
+      "consumer": "Queue cleaner and Chrome alarm",
+      "save": "Save Queue retention",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Existing store/queue regression; exhaustive Settings scheduling matrix pending"
+    },
+    {
+      "section": "Queue",
+      "control": "Normal retention minutes",
+      "owner": "Queue Store queue policy",
+      "consumer": "Queue cleaner and Chrome alarm",
+      "save": "Save Queue retention",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Existing store/queue regression; exhaustive Settings scheduling matrix pending"
+    },
+    {
+      "section": "Queue",
+      "control": "Never automatically remove errors",
+      "owner": "Queue Store queue policy",
+      "consumer": "Queue cleaner and Chrome alarm",
+      "save": "Save Queue retention",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Existing store/queue regression; exhaustive Settings scheduling matrix pending"
+    },
+    {
+      "section": "Queue",
+      "control": "Error retention minutes",
+      "owner": "Queue Store queue policy",
+      "consumer": "Queue cleaner and Chrome alarm",
+      "save": "Save Queue retention",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Existing store/queue regression; exhaustive Settings scheduling matrix pending"
+    },
+    {
+      "section": "History",
+      "control": "Automatic History Cleanup",
+      "owner": "Queue Store History policy and queue preferences",
+      "consumer": "Archive retention, cap and cleanup alarm",
+      "save": "Save History cleanup / Save History storage limit",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Archive store regressions; explicit destructive confirmation retained"
+    },
+    {
+      "section": "History",
+      "control": "History storage limit mode",
+      "owner": "Queue Store History policy and queue preferences",
+      "consumer": "Archive retention, cap and cleanup alarm",
+      "save": "Save History cleanup / Save History storage limit",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Archive store regressions; explicit destructive confirmation retained"
+    },
+    {
+      "section": "History",
+      "control": "Maximum History records",
+      "owner": "Queue Store History policy and queue preferences",
+      "consumer": "Archive retention, cap and cleanup alarm",
+      "save": "Save History cleanup / Save History storage limit",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Archive store regressions; explicit destructive confirmation retained"
+    },
+    {
+      "section": "History",
+      "control": "History card layout",
+      "owner": "Queue service preferences and existing legacy API synchronization",
+      "consumer": "History card rendering, preview, date/export filters",
+      "save": "Save History display",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged History images, media, ordering and pagination; per-value Settings sweep pending"
+    },
+    {
+      "section": "History",
+      "control": "History display range",
+      "owner": "Queue service preferences and existing legacy API synchronization",
+      "consumer": "History card rendering, preview, date/export filters",
+      "save": "Save History display",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged History images, media, ordering and pagination; per-value Settings sweep pending"
+    },
+    {
+      "section": "History",
+      "control": "Cloudflare image preview auto-expansion",
+      "owner": "Queue service preferences and existing legacy API synchronization",
+      "consumer": "History card rendering, preview, date/export filters",
+      "save": "Save History display",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged History images, media, ordering and pagination; per-value Settings sweep pending"
+    },
+    {
+      "section": "History",
+      "control": "Basic image auto-expansion",
+      "owner": "Queue service preferences and existing legacy API synchronization",
+      "consumer": "History card rendering, preview, date/export filters",
+      "save": "Save History display",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged History images, media, ordering and pagination; per-value Settings sweep pending"
+    },
+    {
+      "section": "History",
+      "control": "Default Host URL",
+      "owner": "Queue service preferences and existing legacy API synchronization",
+      "consumer": "History card rendering, preview, date/export filters",
+      "save": "Save History display",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged History images, media, ordering and pagination; per-value Settings sweep pending"
+    },
+    {
+      "section": "History",
+      "control": "Default Source URL",
+      "owner": "Queue service preferences and existing legacy API synchronization",
+      "consumer": "History card rendering, preview, date/export filters",
+      "save": "Save History display",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged History images, media, ordering and pagination; per-value Settings sweep pending"
+    },
+    {
+      "section": "History",
+      "control": "Display / export timezone",
+      "owner": "Queue service preferences and existing legacy API synchronization",
+      "consumer": "History card rendering, preview, date/export filters",
+      "save": "Save History display",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged History images, media, ordering and pagination; per-value Settings sweep pending"
+    },
+    {
+      "section": "History",
+      "control": "Show uploads in History",
+      "owner": "showUploadsInHistory preference",
+      "consumer": "History upload filters",
+      "save": "Save upload visibility",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History",
+      "control": "Hide N/A fields",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "History card field display",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / cloudflare",
+      "control": "Original filename",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / cloudflare",
+      "control": "Requested",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / cloudflare",
+      "control": "Completed",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / cloudflare",
+      "control": "File type",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / cloudflare",
+      "control": "Bytes",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / cloudflare",
+      "control": "Proof",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / cloudflare",
+      "control": "Provider object",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / cloudflare",
+      "control": "Save method",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / cloudflare",
+      "control": "Host page",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / cloudflare",
+      "control": "Original URL",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / cloudflare",
+      "control": "Public URLs",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / cloudflare",
+      "control": "File metadata",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / google",
+      "control": "Requested",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / google",
+      "control": "Completed",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / google",
+      "control": "File type",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / google",
+      "control": "Bytes",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / google",
+      "control": "Proof",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / google",
+      "control": "Provider object",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / dropbox",
+      "control": "Requested",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / dropbox",
+      "control": "Completed",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / dropbox",
+      "control": "File type",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / dropbox",
+      "control": "Bytes",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / dropbox",
+      "control": "Proof",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / dropbox",
+      "control": "Provider object",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / onedrive",
+      "control": "Requested",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / onedrive",
+      "control": "Completed",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / onedrive",
+      "control": "File type",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / onedrive",
+      "control": "Bytes",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / onedrive",
+      "control": "Proof",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "History fields / onedrive",
+      "control": "Provider object",
+      "owner": "historyV2MetadataVisibilityV1",
+      "consumer": "Provider-specific History card rows",
+      "save": "Save History fields",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Customize Navigation",
+      "control": "Files placement",
+      "owner": "shelfNavigationPlacementV1",
+      "consumer": "Shelf header and overflow",
+      "save": "Save navigation",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged width and overflow regressions; per-choice Save matrix pending"
+    },
+    {
+      "section": "Customize Navigation",
+      "control": "Providers placement",
+      "owner": "shelfNavigationPlacementV1",
+      "consumer": "Shelf header and overflow",
+      "save": "Save navigation",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged width and overflow regressions; per-choice Save matrix pending"
+    },
+    {
+      "section": "Customize Navigation",
+      "control": "Queue placement",
+      "owner": "shelfNavigationPlacementV1",
+      "consumer": "Shelf header and overflow",
+      "save": "Save navigation",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged width and overflow regressions; per-choice Save matrix pending"
+    },
+    {
+      "section": "Customize Navigation",
+      "control": "History placement",
+      "owner": "shelfNavigationPlacementV1",
+      "consumer": "Shelf header and overflow",
+      "save": "Save navigation",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged width and overflow regressions; per-choice Save matrix pending"
+    },
+    {
+      "section": "Customize Navigation",
+      "control": "Screenshots placement",
+      "owner": "shelfNavigationPlacementV1",
+      "consumer": "Shelf header and overflow",
+      "save": "Save navigation",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged width and overflow regressions; per-choice Save matrix pending"
+    },
+    {
+      "section": "Customize Navigation",
+      "control": "Downloads placement",
+      "owner": "shelfNavigationPlacementV1",
+      "consumer": "Shelf header and overflow",
+      "save": "Save navigation",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged width and overflow regressions; per-choice Save matrix pending"
+    },
+    {
+      "section": "Customize Navigation",
+      "control": "Settings placement",
+      "owner": "shelfNavigationPlacementV1",
+      "consumer": "Shelf header and overflow",
+      "save": "Save navigation",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged width and overflow regressions; per-choice Save matrix pending"
+    },
+    {
+      "section": "Customize Navigation",
+      "control": "Main tab order",
+      "owner": "shelfNavigationPlacementV1",
+      "consumer": "Shelf header and overflow",
+      "save": "Save navigation",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Packaged width and overflow regressions; per-choice Save matrix pending"
+    },
+    {
+      "section": "Debug",
+      "control": "Debug Mode",
+      "owner": "uiDebugMode",
+      "consumer": "Visibility and forensic recorder controls",
+      "save": "Immediate security/diagnostic action",
+      "before": "NOT TESTED",
+      "after": "PARTIAL",
+      "evidence": "Initial packaged visibility checked"
+    },
+    {
+      "section": "Debug",
+      "control": "Produce and download receipts after uploads automatically",
+      "owner": "debug upload receipt preference",
+      "consumer": "Conditional debug upload receipt handling",
+      "save": "Existing debug toggle",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Conditional control retained"
+    },
+    {
+      "section": "Automatic upload receipts",
+      "control": "Individual or selected-file uploads",
+      "owner": "Upload receipt policy",
+      "consumer": "Future uploads and receipt generation",
+      "save": "Section Save",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Automatic upload receipts",
+      "control": "Folder uploads",
+      "owner": "Upload receipt policy",
+      "consumer": "Future uploads and receipt generation",
+      "save": "Section Save",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Automatic upload receipts",
+      "control": "Large uploads only",
+      "owner": "Upload receipt policy",
+      "consumer": "Future uploads and receipt generation",
+      "save": "Section Save",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Automatic upload receipts",
+      "control": "Use size threshold",
+      "owner": "Upload receipt policy",
+      "consumer": "Future uploads and receipt generation",
+      "save": "Section Save",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Automatic upload receipts",
+      "control": "Size threshold",
+      "owner": "Upload receipt policy",
+      "consumer": "Future uploads and receipt generation",
+      "save": "Section Save",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Automatic upload receipts",
+      "control": "Use file-count threshold",
+      "owner": "Upload receipt policy",
+      "consumer": "Future uploads and receipt generation",
+      "save": "Section Save",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Automatic upload receipts",
+      "control": "File-count threshold",
+      "owner": "Upload receipt policy",
+      "consumer": "Future uploads and receipt generation",
+      "save": "Section Save",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Automatic upload receipts",
+      "control": "Match",
+      "owner": "Upload receipt policy",
+      "consumer": "Future uploads and receipt generation",
+      "save": "Section Save",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "File Explorer Settings",
+      "control": "Confirm before deleting cloud files",
+      "owner": "Explorer delete-confirmation preference",
+      "consumer": "Delete confirmation before file action",
+      "save": "Section Save",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Explorer Downloads and Links",
+      "control": "Show Get URL",
+      "owner": "explorerExportOptions",
+      "consumer": "Explorer menu projection",
+      "save": "Save Explorer exports",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Explorer Downloads and Links",
+      "control": "Show Download with Tags",
+      "owner": "explorerExportOptions",
+      "consumer": "Explorer menu projection",
+      "save": "Save Explorer exports",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Explorer Downloads and Links",
+      "control": "Show Download with Metadata",
+      "owner": "explorerExportOptions",
+      "consumer": "Explorer menu projection",
+      "save": "Save Explorer exports",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Explorer Downloads and Links",
+      "control": "Nest under Download",
+      "owner": "explorerExportOptions",
+      "consumer": "Explorer menu projection",
+      "save": "Save Explorer exports",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Explorer Downloads and Links",
+      "control": "Automatically save download receipts",
+      "owner": "Download receipt preference",
+      "consumer": "Completed Explorer download receipt writer",
+      "save": "Save download receipts",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Settings / Screenshots",
+      "control": "Single file per screenshot per destination",
+      "owner": "screenshotRulesV1 via settings-options",
+      "consumer": "Capture deduplication and diagnostic events",
+      "save": "Section Save",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Existing routing and receipt regressions; full per-setting browser Save pending"
+    },
+    {
+      "section": "Settings / Screenshots",
+      "control": "Record screenshot diagnostics",
+      "owner": "screenshotRulesV1 via settings-options",
+      "consumer": "Capture deduplication and diagnostic events",
+      "save": "Section Save",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Existing routing and receipt regressions; full per-setting browser Save pending"
+    },
+    {
+      "section": "Keyboard Shortcuts",
+      "control": "Divider Cycle",
+      "owner": "Divider preference",
+      "consumer": "Shelf Explorer splitter shortcut",
+      "save": "Save Divider Cycle",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    },
+    {
+      "section": "Keyboard Shortcuts",
+      "control": "Editable Explorer shortcut bindings (one per eligible API command)",
+      "owner": "setShortcutBinding / resetShortcutBindings",
+      "consumer": "Focused Explorer shortcut resolver",
+      "save": "Existing per-binding Save",
+      "before": "PARTIAL",
+      "after": "PARTIAL",
+      "evidence": "Existing shortcut tests and registry check; physical keyboard and OS reservations pending"
+    },
+    {
+      "section": "Settings",
+      "control": "Automatically open login/attention",
+      "owner": "commitConfigChange(setAutoOpenAttention)",
+      "consumer": "Existing native attention workflow",
+      "save": "Save attention setting",
+      "before": "NOT TESTED",
+      "after": "NOT TESTED",
+      "evidence": "Source trace"
+    }
+  ],
+  "immediateActions": [
+    {
+      "section": "Connections",
+      "action": "Connect, cancel, retry, refresh, sign out and setup/authorization"
+    },
+    {
+      "section": "Manifests",
+      "action": "Export, validate and explicitly confirmed import"
+    },
+    {
+      "section": "Recovery",
+      "action": "Choose external folder, Back up now and restore with canonical confirmation"
+    },
+    {
+      "section": "Whole Cloud",
+      "action": "Enable/stop selected accounts, inspect jobs"
+    },
+    {
+      "section": "History",
+      "action": "Export all or selected range, cancel export, review and clear History"
+    },
+    {
+      "section": "Notifications",
+      "action": "Replay Welcome, both Success styles and Storage Full"
+    },
+    {
+      "section": "Loading Visuals",
+      "action": "Preview loading, preview transition, stop preview and choose preview surface/context"
+    },
+    {
+      "section": "Shortcuts",
+      "action": "Open Chrome shortcut settings; Chrome owns browser-wide binding edits"
+    },
+    {
+      "section": "Explorer",
+      "action": "Remove default location, copy displayed account ID"
+    },
+    {
+      "section": "Debug / Session",
+      "action": "Inspect API and diagnostics, download receipts, configure and start a temporary Python Lab session, end or revoke it"
+    }
+  ],
+  "readOnly": [
+    "Current API metadata",
+    "Build version",
+    "Cloudflare account names/IDs",
+    "Current backup location and native companion status",
+    "Fixed and Chrome-wide shortcut readback",
+    "Whole Cloud job status",
+    "Sample and duration readback"
+  ],
+  "groupingLimitations": [
+    "Per-account recovery controls repeat for each discovered bucket. The two schema fields are counted once.",
+    "The shortcut row is counted once per binding control type; each supported shortcut uses the same existing per-binding Save.",
+    "Export date ranges, formats, session parameters, account selections and preview context are operation inputs, not persisted preferences."
+  ]
+}

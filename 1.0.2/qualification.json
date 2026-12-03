@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "branch": "1.0.2",
+  "status": "BUILDABLE_ENGINEERING_TEST_CANDIDATE",
+  "branchStart": "04ec3ddb0313446121d98f541effab69c6149177",
+  "baselineHandoff": "3d1282ad6f5ad405c1edd412b3974129a5944dfd",
+  "baselineRuntime": "a0f4f26d9882e67c217521df2f076d78a03dc4a9",
+  "runtimeCommit": "32ffc1c80ad42c1765331b6fa4d11da268f77a6f",
+  "build": {
+    "packageVersion": "1.0.2",
+    "chromeManifestVersion": "3.35.3",
+    "package": "ReDown-1.0.2-Chrome-3.35.3.zip",
+    "sizeBytes": 9907614,
+    "sha256": "93e0ef47ec7c12096b4a169940a8fa504c461c84acaa0def8fda2cd9f28f498c",
+    "sourceDigest": "bd46ef8256807163885d75730d7757c04fbec9c52e6b8cd9943e3ff1cbef4b54",
+    "workerDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "archiveIntegrity": "PASS",
+    "oauthPermissionsAndCommandBindings": "MATCH_BASELINE",
+    "driveDelivery": {
+      "status": "BLOCKED",
+      "reason": "Automatic review requires explicit approval of this ZIP payload and a specific trusted Drive destination"
+    }
+  },
+  "tests": {
+    "baselineFull": {"total": 989, "pass": 987, "fail": 2},
+    "candidateFull": {"total": 989, "pass": 987, "fail": 2},
+    "candidateFocused": {"total": 800, "pass": 798, "fail": 2},
+    "exactScreenshotBuildAndLoading": {"total": 58, "pass": 58, "fail": 0},
+    "apiDocs": {"status": "PASS", "methods": 84, "shelfShortcuts": 3},
+    "journeys": {"seed": 102, "iterations": 48, "pass": 292, "fail": 0, "notTested": 2, "evidence": "journey-results.json"},
+    "onyxPinned": {"status": "PASS", "gates": 17, "evidence": "evidence/onyx-1.0.1-browser.json"},
+    "onyxCandidate": {"status": "PASS", "gates": 17, "evidence": "evidence/onyx-1.0.2-browser.json"},
+    "loadingBrowser": {"status": "PASS", "evidence": "evidence/loading-browser.json"},
+    "installed": {"status": "BLOCKED", "code": "UNPACKED_EXTENSION_DISABLED_BY_ADMINISTRATOR", "evidence": "evidence/installed-shelf.json"},
+    "windows": "NOT TESTED",
+    "liveProviders": "NOT TESTED"
+  },
+  "historicalRegressionFailures": [
+    "ratchet-owner-invariant-failure-map-is-exhaustive-and-source-owned",
+    "routing, OAuth, onboarding or Explorer source changes require a current workings update"
+  ],
+  "environment": {"platform": "Linux", "node": "v24.22.1", "chromium": "155.0.8059.79"},
+  "removal": {"status": "PASS", "evidence": "evidence/removal-package-diff.json"},
+  "report": "CHANGE_REPORT.md"
+}

@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "runtimeCommit": "32ffc1c80ad42c1765331b6fa4d11da268f77a6f",
+  "inventory": [
+    {
+      "assignment": "A",
+      "surface": "Initial Local, independent provider consent, retirement, durable canonical default, Save and top card",
+      "entryPoints": ["getScreenshotDefault", "setScreenshotDefault", "inspectScreenshotIntroduction", "Screenshots Shelf", "Chrome screenshot commands"],
+      "evidence": ["journey-results.json", "evidence/cluddy-invitation.png", "evidence/cluddy-really.png", "evidence/cluddy-instructions.png", "evidence/screenshot-default-card.png"],
+      "fixture": "PASS",
+      "packagedBrowser": "PASS",
+      "gaps": ["Physical native dispatch and installed MV3 suspension", "Live provider and same-account reconnect matrix", "Full visual reduced-motion, stale UI and unusual shortcut matrix"]
+    },
+    {
+      "assignment": "A/K",
+      "surface": "Onboarding fault isolation and module removal",
+      "entryPoints": ["Developer-only build compositions", "Canonical screenshot writer and capture"],
+      "evidence": ["journey-results.json", "evidence/removal-package-diff.json", "REMOVAL_BUILD.md"],
+      "fixture": "PASS",
+      "packagedBrowser": "PASS",
+      "gaps": ["Installed interruption during Chrome worker suspension", "Full storage failure and modal teardown combination matrix"]
+    },
+    {
+      "assignment": "B",
+      "surface": "Baseline and candidate regression and installed qualification",
+      "entryPoints": ["npm test", "npm run test:focused", "npm run test:shelf:extension"],
+      "evidence": ["qualification.json", "evidence/installed-shelf.json"],
+      "fixture": "PARTIAL",
+      "installedChromium": "BLOCKED",
+      "gaps": ["Administrator policy blocks unpacked extension", "Physical Windows and live-provider acceptance"]
+    },
+    {
+      "assignment": "C",
+      "surface": "Theme and finish first paint",
+      "entryPoints": ["Shelf boot and Aesthetic Settings"],
+      "evidence": ["evidence/onyx-1.0.1-browser.json", "evidence/onyx-1.0.2-browser.json"],
+      "packagedBrowser": "PARTIAL",
+      "gaps": ["All finish and cache/storage failure first-frame sweeps in installed Chrome", "Warm/cold Windows startup timing"]
+    },
+    {
+      "assignment": "D",
+      "surface": "Cloudflare spacing and stacked accessible Log out",
+      "entryPoints": ["Remotes and existing Cloudflare sign-out/status"],
+      "evidence": ["evidence/remotes-1.0.1-380.png", "evidence/remotes-1.0.2-380.png", "evidence/onyx-1.0.2-browser.json"],
+      "packagedBrowser": "PARTIAL",
+      "gaps": ["Live setup authorization, blocked and error card states", "Owner visual review"]
+    },
+    {
+      "assignment": "E/J",
+      "surface": "Draft replay, decoded transition and Borderless Monochrome first pixel caption",
+      "entryPoints": ["Loading Visuals Settings", "Gallery/History preview", "getGalleryLoadingVisual", "setGalleryLoadingVisual"],
+      "evidence": ["journey-results.json", "evidence/loading-browser.json", "evidence/monochrome-first-frame.png", "evidence/retro-reveal.png"],
+      "packagedBrowser": "PARTIAL",
+      "gaps": ["All nominal speeds on each actual production image surface", "Physical reduced-motion settings"]
+    },
+    {
+      "assignment": "F/G",
+      "surface": "Settings Save, draft/readback, visual priority and floating Cluddy",
+      "entryPoints": ["Existing preference writers", "Shelf Settings Save and preview buttons"],
+      "evidence": ["settings-inventory.json", "journey-results.json", "evidence/onyx-1.0.2-browser.json", "evidence/loading-browser.json"],
+      "packagedBrowser": "PARTIAL",
+      "gaps": ["Every preference and concurrent writer cross-product", "Windows recovery companion", "All floating geometry/theme combinations and storage failures"]
+    },
+    {
+      "assignment": "H",
+      "surface": "Basic provider card title/status and first-click coalescing",
+      "entryPoints": ["Remotes Connect, Refresh, Browse, Log out", "Existing Basic trusted status and auth actions"],
+      "evidence": ["evidence/onyx-1.0.2-browser.json", "qualification.json"],
+      "fixture": "PARTIAL",
+      "packagedBrowser": "PARTIAL",
+      "gaps": ["Native Chrome OAuth window cancellation timing", "Trusted first-click stress across all animation frames"]
+    },
+    {
+      "assignment": "I",
+      "surface": "Initial-only authorized Preparing Worker visual and Settings preview",
+      "entryPoints": ["Cloudflare setup methods", "Existing preparation receiver", "Settings previews"],
+      "evidence": ["evidence/loading-browser.json", "evidence/worker-immediate.png"],
+      "fixture": "PARTIAL",
+      "packagedBrowser": "PARTIAL",
+      "gaps": ["A complete initial setup through a live Cloudflare account", "Exact presentation counts across installed/restarted profiles"]
+    },
+    {
+      "assignment": "L",
+      "surface": "Typed provider-scoped programmatic control and repeatable customer journeys",
+      "entryPoints": ["Local API registry and agent gateway", "npm run check:api-docs", "npm run test:journeys:102"],
+      "evidence": ["AUTOMATION_SURFACE.md", "journey-results.json", "qualification.json"],
+      "fixture": "PASS",
+      "gaps": ["Some view-local preference surfaces need browser interaction", "Permission approval and native gestures cannot be fabricated by the test runner"]
+    }
+  ],
+  "installedWindows": "NOT TESTED",
+  "liveProviders": "NOT TESTED",
+  "storageAndTransportClassification": "Fixture provider responses and test account names. Existing engine code, real decoded images, real local receipt-store transitions and actual packaged browser interactions."
+}

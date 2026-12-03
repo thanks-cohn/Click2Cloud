@@ -1,0 +1,96 @@
+{
+  "class": "PACKAGED_FILES_IN_CHROMIUM_WITH_BROWSER_AND_PROVIDER_FIXTURES",
+  "reference": false,
+  "checks": [
+    {
+      "gate": "delayed-preference-and-color-release",
+      "state": "PASS"
+    },
+    {
+      "gate": "Remotes, Queue and History width and screenshots",
+      "width": 320,
+      "color": "dark",
+      "state": "PASS"
+    },
+    {
+      "gate": "Remotes, Queue and History width and screenshots",
+      "width": 380,
+      "color": "dark",
+      "state": "PASS"
+    },
+    {
+      "gate": "Remotes, Queue and History width and screenshots",
+      "width": 800,
+      "color": "dark",
+      "state": "PASS"
+    },
+    {
+      "gate": "Remotes, Queue and History width and screenshots",
+      "width": 320,
+      "color": "light",
+      "state": "PASS"
+    },
+    {
+      "gate": "Remotes, Queue and History width and screenshots",
+      "width": 380,
+      "color": "light",
+      "state": "PASS"
+    },
+    {
+      "gate": "Remotes, Queue and History width and screenshots",
+      "width": 800,
+      "color": "light",
+      "state": "PASS"
+    },
+    {
+      "gate": "Browse handler, accessible provider feedback and stationary logout geometry",
+      "state": "PASS"
+    },
+    {
+      "gate": "Queue scroll, recent active row height and bounded virtualization",
+      "rowHeight": 115,
+      "state": "PASS"
+    },
+    {
+      "gate": "History single disclosure, two-line timestamp, native actions and original motion",
+      "remainingMs": 3815,
+      "state": "PASS"
+    },
+    {
+      "gate": "History image and Immersive View plus real WAV and WebM playback from provider fixtures",
+      "state": "PASS"
+    },
+    {
+      "gate": "MP3 playback for all Basic providers, native seek, neon progress and offscreen cleanup",
+      "state": "PASS"
+    },
+    {
+      "gate": "Basic GO TO fallback, original two-action animation, and exact completed download bytes",
+      "state": "PASS"
+    },
+    {
+      "gate": "History dwell, editable counter, pagination and current search",
+      "state": "PASS"
+    },
+    {
+      "gate": "Mixed Explorer navigation preserves immersion and releases the previous media element",
+      "moved": [
+        "fixture-video-2.mp4",
+        "fixture-image.png",
+        "fixture-audio.wav"
+      ],
+      "state": "PASS"
+    },
+    {
+      "gate": "Separate Settings cards, four previews and persistent theme/style choices in disposable profile",
+      "state": "PASS"
+    },
+    {
+      "gate": "Screenshots and Downloads remain reachable through overflow",
+      "state": "PASS"
+    }
+  ],
+  "errors": [],
+  "browser": "155.0.8059.79",
+  "result": "PASS"
+}
