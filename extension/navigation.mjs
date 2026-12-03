@@ -1,14 +1,19 @@
 export const navigationDefaults = Object.freeze({
-  explorer:'main', remotes:'main', queue:'main', screenshot:'main', history:'main', downloads:'main', settings:'more'
+  explorer:'main', remotes:'main', queue:'main', history:'main', screenshot:'more', downloads:'more', settings:'more'
 });
 const legacyDefaults={explorer:'main',remotes:'main',queue:'main',history:'more',screenshot:'more',settings:'more'};
-const legacyOrder=Object.keys(legacyDefaults);
+const alphaDefaults={explorer:'main',remotes:'main',queue:'main',screenshot:'main',history:'main',downloads:'main',settings:'more'};
+const defaultEquivalent=(value,defaults)=>{
+  const order=Object.keys(defaults);
+  const savedOrder=Array.isArray(value.order)?value.order:Object.keys(value).filter(id=>Object.hasOwn(navigationDefaults,id));
+  return Object.keys(value).filter(id=>Object.hasOwn(navigationDefaults,id)).length===order.length &&
+    savedOrder.length===order.length && order.every((id,index)=>value[id]===defaults[id]&&savedOrder[index]===id);
+};
 const preference = 'shelfNavigationPlacementV1';
 const knownTabs = Object.keys(navigationDefaults);
 const mainTabs = value => value.order.filter(id => value[id] === 'main');
 export function normalizeNavigation(value) {
-  if(!value || legacyOrder.every(id=>value[id]===legacyDefaults[id])&&
-     (!Array.isArray(value.order)||value.order.length===legacyOrder.length&&value.order.every((id,index)=>id===legacyOrder[index])))
+  if(!value || defaultEquivalent(value,legacyDefaults) || defaultEquivalent(value,alphaDefaults))
     return {...navigationDefaults};
   const previous = Object.keys(value).filter(id => Object.hasOwn(navigationDefaults,id));
   const savedOrder = Array.isArray(value.order) ? value.order.filter(id => knownTabs.includes(id)) : previous;
@@ -42,8 +47,14 @@ export function installNavigation({header, menu, more, open, storage = chrome.st
     for (const [id,button] of buttons) button.hidden = placements[id] === 'gone';
     putInOrder(header,main);
     const edge=header.getBoundingClientRect().right-parseFloat(getComputedStyle(header).paddingRight);
-    const last=main.findIndex(button=>button.getBoundingClientRect().right>edge+.5);
-    const visible=new Set(last<0?main:main.slice(0,last));
+    const outOfRoom=button=>button.getBoundingClientRect().right>edge+.5;
+    let candidates=main;
+    if (main.length===4 && main.every((button,index)=>button.dataset.view===knownTabs[index]) && outOfRoom(main[3])) {
+      menu.append(main[2]);
+      candidates=main.filter(button=>button!==main[2]);
+    }
+    const last=candidates.findIndex(outOfRoom);
+    const visible=new Set(last<0?candidates:candidates.slice(0,last));
     const overflow=[];
     for(const id of placements.order){
       const button=buttons.get(id);

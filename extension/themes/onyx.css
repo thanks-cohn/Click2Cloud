@@ -14,7 +14,7 @@
 :root[data-aesthetic=onyx] #shell:is([data-view=remotes],[data-view=queue],[data-view=history])>main{background:var(--bg)}
 /* Shared Providers header and screenshot-derived Remotes geometry. 380px Shelf: ~336px cards, 76px
    ordinary rows, ~65px header. No mock account usage is imported. */
-.onyx-provider-meta,.onyx-slogan,.onyx-provider-detail-toggle,.onyx-mode-icon{display:none!important}
+.onyx-provider-meta,.onyx-slogan,.onyx-mode-icon{display:none!important}
 .legacy-slogan{font:inherit!important;color:inherit!important}
 :root[data-aesthetic=onyx] :is(#shell[data-view=remotes],#shell[data-view=queue],#shell[data-view=history],.app-header,#shell:not([data-view=explorer])>#manage-slot){
  --onyx-highlight:#ffffff08;--onyx-icon:#344354;--onyx-subtitle:#b4c5dc;
@@ -61,8 +61,8 @@
 :root[data-aesthetic=onyx]:not([data-theme=light]) .app-header #theme .onyx-moon,
 :root[data-aesthetic=onyx][data-theme=light] .app-header #theme .onyx-sun{display:block!important}
 @media(max-width:345px){
- :root[data-aesthetic=onyx] .app-header{--header-padding:6px;--header-gap:3px;--theme-size:28px}
- :root[data-aesthetic=onyx] .app-header nav>button{font-size:12px;padding-inline:4px}
+ :root[data-aesthetic=onyx] .app-header{--header-padding:5px;--header-gap:2px;--theme-size:28px}
+ :root[data-aesthetic=onyx] .app-header nav>button{font-size:12px;padding-inline:3px;margin-inline:0}
 }
 :root[data-aesthetic=onyx] #shell[data-view=remotes]{
  & > main{background:var(--bg)}
@@ -117,23 +117,27 @@
    Hover changes opacity only; neither refresh nor secondary actions add rows. */
 :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider{
  --onyx-motion-ease:cubic-bezier(.22,.61,.36,1);
- --onyx-edge-width:88px;--onyx-refresh-width:28px;--onyx-action-outline:color-mix(in srgb,var(--text) 27%,transparent);
- display:grid;grid-template-columns:minmax(0,1fr) var(--onyx-refresh-width) var(--onyx-edge-width);
+ --onyx-logout-width:0px;--onyx-edge-width:88px;--onyx-refresh-width:28px;--onyx-action-outline:color-mix(in srgb,var(--text) 27%,transparent);
+ display:grid;grid-template-columns:minmax(0,1fr) var(--onyx-logout-width) var(--onyx-refresh-width) var(--onyx-edge-width);
  grid-template-rows:minmax(74px,auto);gap:0;padding:0;
  transition:grid-template-columns .62s var(--onyx-motion-ease),border-color .4s ease,box-shadow .4s ease;
  & .remote-provider-heading{padding:12px 2px 12px 14px;min-height:74px}
  & .remote-provider-title{min-width:0}
- & .remote-provider-heading h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ & .remote-provider-heading h2{overflow-wrap:normal}
  & .remote-provider-title .onyx-provider-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  & .remote-provider-actions{display:contents}
+ &:has([data-logout]:not([hidden])){--onyx-logout-width:40px}
+ & .remote-provider-actions>[data-logout]:not([hidden]){
+  grid-column:2;grid-row:1;justify-self:center;
+ }
  /* A separate divider faces the open edge of the inset action. The
     button has exactly three outlined sides, not a four-sided pill. */
  & .remote-provider-actions::before{
-  content:"";grid-column:3;grid-row:1;align-self:center;justify-self:start;
+  content:"";grid-column:4;grid-row:1;align-self:center;justify-self:start;
   width:1px;height:44px;background:var(--line);pointer-events:none;
  }
  & .remote-provider-actions>button:is([data-go],[data-connect]){
-  grid-column:3;grid-row:1;align-self:center;justify-self:stretch;
+  grid-column:4;grid-row:1;align-self:center;justify-self:stretch;
   inline-size:auto;max-inline-size:none;block-size:44px;min-block-size:44px;margin:0 12px 0 8px;padding:5px 4px;
   white-space:normal;border:1px solid var(--onyx-action-outline);border-inline-start:0;
   border-radius:0 8px 8px 0;
@@ -141,7 +145,7 @@
  }
  & .remote-provider-actions>button:is([data-go],[data-connect]):hover{filter:brightness(1.13)}
  & .remote-provider-actions>[data-refresh]{
-  grid-column:2;grid-row:1;align-self:center;justify-self:center;
+  grid-column:3;grid-row:1;align-self:center;justify-self:center;
   inline-size:28px;block-size:32px;min-block-size:32px;max-inline-size:none;
   margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;
   color:var(--onyx-subtitle);opacity:0;pointer-events:none;transition:opacity .12s ease;
@@ -157,7 +161,7 @@
  &:not([data-onyx-connected]) .remote-provider-actions>[data-go],
  &[data-onyx-connected] .remote-provider-actions>[data-connect]{
   position:absolute;grid-column:auto;grid-row:auto;
-  inset-block-start:42px;inset-inline-start:69px;inset-inline-end:calc(var(--onyx-edge-width) + var(--onyx-refresh-width) + 3px);
+  inset-block-start:42px;inset-inline-start:var(--onyx-provider-caption-start,69px);inset-inline-end:calc(var(--onyx-edge-width) + var(--onyx-refresh-width) + var(--onyx-logout-width) + 3px);
   inline-size:auto;max-inline-size:none;block-size:19px;min-block-size:19px;
   margin:0;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   text-align:start;border:0;border-radius:3px;background:var(--panel);color:var(--onyx-subtitle);
@@ -169,7 +173,7 @@
  }
 }
 @media(max-width:345px){
- :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider{--onyx-edge-width:80px;--onyx-refresh-width:24px}
+ :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider{--onyx-edge-width:80px;--onyx-refresh-width:24px;--onyx-provider-caption-start:50px}
  :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider .remote-provider-actions>[data-refresh]{inline-size:24px}
  :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider .remote-provider-actions>button:is([data-go],[data-connect]){font-size:11px;margin-inline-end:8px}
 }
@@ -179,9 +183,9 @@
 /* Inline status stays within the fixed first row. Narrow shelves temporarily
    reuse the caption space; wider shelves have a separate middle status slot. */
 :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider{
- & :is(.remote-provider-activity:not([hidden]),.onyx-provider-detail-toggle){
-  position:absolute;inset-block-start:42px;inset-inline-start:69px;
-  inset-inline-end:calc(var(--onyx-edge-width) + var(--onyx-refresh-width) + 3px);
+ & :is(.remote-provider-activity:not([hidden])){
+  position:absolute;inset-block-start:42px;inset-inline-start:var(--onyx-provider-caption-start,69px);
+  inset-inline-end:calc(var(--onyx-edge-width) + var(--onyx-refresh-width) + var(--onyx-logout-width) + 3px);
   inline-size:auto;block-size:19px;min-block-size:0;margin:0;padding:0;
   font:600 11px/19px "Segoe UI",sans-serif;text-align:start;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -189,31 +193,19 @@
  }
  & .remote-provider-activity:not([hidden]){pointer-events:none;color:var(--onyx-subtitle)}
  & .remote-provider-activity[data-success]:not([hidden]){color:var(--onyx-green)}
- & .remote-provider-info{
-  position:absolute;inset:calc(74px + 1px) 8px auto 8px;z-index:5;
-  padding:10px 12px;margin:0;max-block-size:160px;overflow:auto;
-  border:1px solid var(--line);border-radius:8px;background:var(--panel);
-  box-shadow:0 6px 18px #0006;visibility:hidden;pointer-events:none;
- }
- & .remote-provider-info[data-onyx-details-open]{display:block;visibility:visible;pointer-events:auto}
- &:has(.remote-provider-info[data-onyx-details-open]){z-index:4}
- &:has(.remote-provider-info :is([data-feedback],[data-availability],[data-navigation]):not(:empty),[data-logout]:not([hidden])) .onyx-provider-detail-toggle{
-  display:block!important;color:var(--onyx-subtitle);text-decoration:underline;text-underline-offset:2px;
- }
- &:has(.remote-provider-info :is([data-feedback],[data-availability],[data-navigation]):not(:empty)) .remote-provider-activity:not([hidden]){
-  clip-path:inset(50%); /* Retain live announcement for assistive technology. */
- }
- &:has(.remote-provider-activity:not([hidden]),.remote-provider-info :is([data-feedback],[data-availability],[data-navigation]):not(:empty)) .remote-provider-title .onyx-provider-meta{visibility:hidden}
+ & .remote-provider-info{padding:0 14px 10px;overflow-wrap:anywhere}
+ & .remote-provider-info p:empty{display:none}
+ &:has(.remote-provider-activity:not([hidden])) .remote-provider-title .onyx-provider-meta{visibility:hidden}
  &:not([data-onyx-connected]) .remote-provider-actions>[data-go],
  &[data-onyx-connected] .remote-provider-actions>[data-connect]{z-index:2;pointer-events:none}
  &:not([data-onyx-connected]) .remote-provider-actions>[data-go]:focus,
  &[data-onyx-connected] .remote-provider-actions>[data-connect]:focus{pointer-events:auto}
 }
 @container (min-width:400px){
- :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider :is(.remote-provider-activity:not([hidden]),.onyx-provider-detail-toggle){
+ :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider :is(.remote-provider-activity:not([hidden])){
   inset-block-start:27px;inset-inline-start:max(195px,48%);text-align:end;
  }
- :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider:has(.remote-provider-activity:not([hidden]),.remote-provider-info :is([data-feedback],[data-availability],[data-navigation]):not(:empty)) .remote-provider-title .onyx-provider-meta{visibility:visible}
+ :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider:has(.remote-provider-activity:not([hidden])) .remote-provider-title .onyx-provider-meta{visibility:visible}
  :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider-heading{max-inline-size:max(195px,48cqi)}
 }
 .onyx-queue-metrics{display:none}
@@ -531,9 +523,28 @@
 :root[data-aesthetic=onyx] .header-controls{grid-column:3;grid-row:1}
 :root[data-aesthetic=onyx] .onyx-navigation-label{display:inline}
 :root[data-aesthetic=onyx] .remotes-navigation-label{display:none}
-:root[data-aesthetic=onyx] .remote-provider-info .onyx-logout{display:inline-block;margin-block-start:4px}
-:root:not([data-aesthetic=onyx]) .onyx-logout:not([hidden]){display:none}
-:root[data-aesthetic=onyx] .remote-provider-actions>[data-logout]{display:none}
+.provider-logout svg{display:none}
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .provider-logout:not([hidden]){
+ position:relative;display:inline-grid;place-items:center;vertical-align:middle;
+ inline-size:40px;min-inline-size:40px;block-size:44px;min-block-size:44px;
+ padding:0;border:0;background:transparent;box-shadow:none;color:var(--onyx-subtitle);
+}
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .provider-logout svg{display:block;inline-size:17px;block-size:17px}
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .provider-logout span{
+ position:absolute;inset-inline:0;inset-block-start:33px;text-align:center;pointer-events:none;
+ font:400 9px/10px "Segoe UI",sans-serif;letter-spacing:.35px;text-transform:uppercase;white-space:nowrap;
+ opacity:0;transition:opacity .18s ease;
+}
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .provider-logout:is(:hover,:focus-visible){color:var(--text)}
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .provider-logout:is(:hover,:focus-visible) span{opacity:1}
+@media(max-width:345px){
+ :root[data-aesthetic=onyx] #shell[data-view=remotes] .provider-logout span{visibility:hidden}
+ :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider-heading{gap:7px;padding-inline-start:9px}
+ :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider-heading img{width:34px;height:34px}
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-aesthetic=onyx] #shell[data-view=remotes] .provider-logout span{transition:none}
+}
 :root[data-aesthetic=onyx] .remote-provider [data-go]:focus-visible{opacity:1}
 @media(hover:none),(pointer:coarse){
  :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider .remote-provider-actions>[data-go],
@@ -669,10 +680,6 @@
 [data-job-empty]{display:none}
 :root[data-aesthetic=onyx] [data-job-empty]:not([hidden]){display:block}
 
-/* Keep the additional current actions reachable without growing the ordinary card. */
-:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider button.onyx-provider-detail-toggle[aria-expanded]{
- inset-block: auto 1px;inset-inline:auto 12px;block-size:16px;line-height:16px;font-size:10px;z-index:3;
-}
 :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider:not([data-onyx-connected]):hover [data-go],
 :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider[data-onyx-connected]:hover [data-connect]{
  opacity:1;pointer-events:auto;

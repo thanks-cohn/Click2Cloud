@@ -160,7 +160,8 @@ dialog:has([data-gallery]) #download-stream{flex:none;align-self:flex-start}
 .brand-lockup img{display:block}
 .app-header nav,.header-controls{display:flex;min-inline-size:0;align-items:center;gap:clamp(2px,1vw,6px)}
 .app-header :is(nav>button,#header-more,#theme){min-block-size:36px;padding:5px clamp(5px,1.2vw,10px);border:0}
-.app-header nav{grid-column:1/-1;min-block-size:32px;overflow:clip}
+.app-header nav{grid-column:1/-1;grid-row:2;min-block-size:32px;overflow:clip}
+.app-header .header-controls{grid-column:2;grid-row:1}
 .app-header nav>button{flex:1 0 auto;min-inline-size:34px;min-block-size:36px;white-space:nowrap}
 .app-header nav>button:focus-visible{outline-offset:-2px}
 .app-header #theme{display:grid;place-items:center;inline-size:var(--theme-size);block-size:var(--theme-size);padding:0;font-size:20px}

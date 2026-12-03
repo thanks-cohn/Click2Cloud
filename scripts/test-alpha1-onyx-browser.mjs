@@ -209,13 +209,30 @@ try{
   assert.deepEqual(await google.boundingBox(),before);
   await google.getByRole('button',{name:'GO TO Google Drive'}).click();
   assert.deepEqual(await page.evaluate(()=>window.fixtureGoTo),['google']);
-  await page.locator('.remote-provider[data-provider=dropbox]').getByRole('button',{name:'Details'}).click();
   await page.getByText('Sign in again to reach the original destination.').waitFor();
-  await page.keyboard.press('Escape');
-  assert.equal(await page.locator('.remote-provider[data-provider=dropbox] [data-onyx-details-open]').count(),0);
-  checks.push({gate:'Browse geometry, handler, live progress sample and reachable provider details',state:'PASS'});
+  const logout=google.getByRole('button',{name:'Log out of Google Drive'});
+  assert.equal(await logout.isVisible(),true);
+  const providerDock=async()=>google.locator('[data-logout],[data-refresh],[data-go]').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().toJSON()));
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('[data-provider=google] [data-refresh]')).opacity==='1');
+  const positions=await providerDock();
+  assert(positions[0].right<=positions[1].left&&positions[1].right<=positions[2].left);
+  assert.equal(await logout.locator('span').evaluate(node=>getComputedStyle(node).opacity),'0');
+  await logout.hover();
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('[data-provider=google] [data-logout] span')).opacity==='1');
+  assert.deepEqual(await providerDock(),positions);
+  await page.screenshot({path:join(output,'provider-logout.png')});
+  for(const width of [320,345,800]){
+   await page.setViewportSize({width,height:800});
+   await logout.focus();
+   assert.equal(await logout.locator('span').evaluate(node=>getComputedStyle(node).visibility),width<=345?'hidden':'visible');
+  }
+  checks.push({gate:'Browse handler, accessible provider feedback and stationary logout geometry',state:'PASS'});
+
 
   await navigate('queue');
+  const bulk=page.locator('.queue-jobs > .queue-actions > button');
+  assert.deepEqual(await bulk.allTextContents(),['Clear All','Cancel All']);
+  assert((await bulk.first().boundingBox()).x < (await bulk.last().boundingBox()).x);
   const queue=page.locator('.queue-job').first();
   await queue.waitFor();
   const rowHeight=await queue.evaluate(node=>node.getBoundingClientRect().height);

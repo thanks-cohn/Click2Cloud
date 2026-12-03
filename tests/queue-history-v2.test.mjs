@@ -19,7 +19,7 @@ const basic=id=>({id,provider:'google',state:'SAVED',confirmed:true,objectId:'re
 
 test('navigation repairs Settings and recognizes Downloads',()=>{
   assert.deepEqual(normalizeNavigation({settings:'gone',explorer:'gone',queue:'more',downloads:'main'}),{
-    settings:'more',explorer:'gone',queue:'more',downloads:'main',remotes:'main',screenshot:'main',history:'main'
+    settings:'more',explorer:'gone',queue:'more',downloads:'main',remotes:'main',screenshot:'more',history:'main'
   });
 });
 

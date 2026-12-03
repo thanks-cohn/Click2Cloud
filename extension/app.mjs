@@ -13,7 +13,7 @@ import {mountPythonLabSettings} from './python-lab-settings.mjs';
 import {createHistoryV2Preference} from './history-v2-preferences.mjs';
 import {createVisualFeedbackPreference,feedbackAccentKey} from '../src/aesthetic/visual-feedback.mjs';
 import {paintProviderUploadProgress} from './onyx-provider-progress.mjs';
-import {createBasicProviderCards} from './basic-provider-cards.mjs';
+import {createBasicProviderCards,providerLogoutLabel} from './basic-provider-cards.mjs';
 import {createBasicDiagnosticsExport} from './basic-diagnostics-export.mjs';
 import {wireImmersiveView} from './immersive-view.mjs';
 import {createScreenshotPage,screenshotFeedback,screenshotRequest} from './screenshot-page.mjs';
@@ -361,7 +361,7 @@ function renderConnection(){
   const caption={CONNECTED:'Connected',CONNECTING:'Signing in…',VERIFYING:'Authorization received. Checking account access…',
     DISCONNECTED:'Not connected',UNKNOWN:'Checking connection…'}[connection.state]??'Connection status unavailable';
   const updatePermissions=connection.permissions?.needsReconsent?'<button id="reauthorize">Update Cloudflare permissions</button>':'';
-  const controls=connected?(inExplorer?'':'<button id="browse" class="cf-connection-primary" data-authenticated title="Open File Explorer" aria-label="Connected · Open File Explorer">Connected</button><button id="sign-out">Sign out</button>')+updatePermissions:
+  const controls=connected?(inExplorer?'':`<button id="browse" class="cf-connection-primary" data-authenticated title="Open File Explorer" aria-label="Connected · Open File Explorer">Connected</button><button id="sign-out" class="provider-logout" aria-label="Log out of Cloudflare" title="Log out of Cloudflare">${providerLogoutLabel}</button>`)+updatePermissions:
     connection.state==='CONNECTING'?'<button id="login" class="cf-connection-primary">Connecting…</button><button id="cancel-login">Cancel sign-in</button><button id="check-connection">Refresh</button>'+(connection.authenticated?'<button id="sign-out">Sign out</button>':''):
     connection.state==='VERIFYING'?'<button id="verify-login">Check account authorization</button><button id="login">Connect again</button><button id="sign-out">Sign out</button>':
     connection.state==='DISCONNECTED'? `<button id="login" class="${inExplorer?'':'cf-connection-primary'} ${reconnectNeeded?'reconnect-needed':''}">${reconnectNeeded?'Reconnect':inExplorer?'Log In':'Connect to Cloudflare'}</button>`:
@@ -369,7 +369,7 @@ function renderConnection(){
   const showCaption=inExplorer||!['DISCONNECTED','CONNECTED'].includes(connection.state);
   const connectionIssue=names[connection.diagnostic?.code];
   connectionElement.innerHTML=`${inExplorer?'<strong>☁ Cloudflare</strong>':''}${showCaption?`<p class="muted cf-connection-caption" data-connection-state="${connection.state}">${caption}</p>`:''}${connectionIssue?
-    '<p class="muted" role="status">'+esc(connectionIssue)+'</p>':''}${controls}${connection.state==='DISCONNECTED'?'<p class="muted">Cloudflare authorization lets ReDown create a private redown bucket or reuse your existing redown bucket, which may be publicly readable, prepare its save Worker, and retain a small verification file. Cloudflare may charge for usage.</p>':''}`;
+    '<p class="muted" role="status">'+esc(connectionIssue)+'</p>':''}${controls}`;
   listen('#connection #sign-out','click',signOut);listen('#reauthorize','click',()=>login('#reauthorize'));
   listen('#verify-login','click',()=>login('#verify-login',{verifyOnly:true}));listen('#login','click',()=>login());
   listen('#cancel-login','click',async()=>{cloudflareLoginIntent++;await api('loginCancel');await connections();});listen('#browse','click',()=>show('explorer'));

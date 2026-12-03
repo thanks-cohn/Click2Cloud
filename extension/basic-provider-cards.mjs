@@ -1,6 +1,8 @@
 import {WAITING, WEB_SOURCE_PERMISSIONS} from '../src/basic/save-protocol.mjs';
 import {basicLocations,basicLocationLabel} from '../src/basic/lib/destinations.js';
 
+export const providerLogoutLabel = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m5-12 4 4-4 4m4-4H9"/></svg><span>Log out</span>`;
+
 const providers = [
   ['google', 'Google Drive', 'google-drive.png'],
   ['onedrive', 'OneDrive', 'onedrive.png'],
@@ -85,7 +87,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     const reconnect = status.phase === 'reconnect-needed';
     card.connect.textContent = authenticated ? 'Connected' : reconnect ? 'Reconnect' :
       status.phase === 'connecting' ? 'Connecting…' : status.connected ? 'Reconnect' : 'Connect';
-    card.logout.hidden = card.onyxLogout.hidden = !status.connected;
+    card.logout.hidden = !status.connected;
     card.caption.textContent=authenticated?'Connected':status.phase==='connecting'?'Connecting…':'Not connected';
     card.connect.closest('.remote-provider').toggleAttribute('data-onyx-connected',authenticated);
     card.connect.toggleAttribute('data-authenticated',authenticated);
@@ -107,41 +109,25 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
         <div class="remote-provider-title"><h2 id="remote-provider-${id}">${label}</h2><span class="onyx-provider-meta"><span class="onyx-free-caption">Checking connection…</span><span class="onyx-provider-transfer" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><span class="onyx-transfer-fill"></span></span></span></div>
       </div>
       <p role="status" class="remote-provider-activity" data-activity hidden></p>
-      <button type="button" class="onyx-provider-detail-toggle" aria-expanded="false" aria-controls="remote-provider-info-${id}">Details</button>
       <div class="remote-provider-info" id="remote-provider-info-${id}">
-        <button type="button" class="onyx-logout" data-onyx-logout hidden>Log out</button>
         <p class="muted" role="status" data-feedback></p>
         <p class="muted" role="status" data-navigation></p>
         <p class="muted" data-availability></p>
       </div>
       <div class="remote-provider-actions">
         <button type="button" class="primary" data-connect>Connect</button>
+        <button type="button" class="provider-logout" data-logout hidden aria-label="Log out of ${label}" title="Log out of ${label}">${providerLogoutLabel}</button>
         <button type="button" data-refresh aria-label="Refresh ${label}" title="Refresh ${label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 8a7.5 7.5 0 0 1 12.4-2L20 9M4 15l2.1 3a7.5 7.5 0 0 0 12.4-2"/></svg></button>
-        <button type="button" data-logout hidden>Log out</button>
         <button type="button" data-go aria-label="GO TO ${label}"><svg class="onyx-browse-outline" aria-hidden="true" focusable="false" viewBox="0 0 92 44" width="92" height="44"><path d="M91.5 22 V8 A7.5 7.5 0 0 0 84 .5 H0"/><path d="M91.5 22 V36 A7.5 7.5 0 0 1 84 43.5 H0"/></svg><span class="legacy-go-label">GO TO</span><span class="onyx-browse-label"><span class="onyx-browse-word">BROWSE</span><span class="onyx-browse-symbol" aria-hidden="true"><svg class="onyx-folder-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 9h18"/></svg><svg class="onyx-folder-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 19V5a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v2"/><path d="M3 19l3-9h16l-3 9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span></span></button>
       </div>
       <button type="button" data-continue hidden>Continue save</button>`;
     const get = key => section.querySelector('[data-' + key + ']');
     const card = {
-      label, connect: get('connect'), refresh: get('refresh'), logout: get('logout'), onyxLogout:get('onyx-logout'), caption:section.querySelector('.onyx-free-caption'), feedback: get('feedback'),
+      label, connect: get('connect'), refresh: get('refresh'), logout: get('logout'), caption:section.querySelector('.onyx-free-caption'), feedback: get('feedback'),
       availability: get('availability'), continueSave: get('continue'), activity: get('activity'),
       operation: 'auth.connect', revision: 0, request: 0, attemptRevision: 0, active: 0,
     };
     cards.set(id, card);
-    const detailToggle=section.querySelector('.onyx-provider-detail-toggle');
-    const info=section.querySelector('.remote-provider-info');
-    function setDetails(open){
-      info.toggleAttribute('data-onyx-details-open',open);
-      detailToggle.setAttribute('aria-expanded',String(open));
-    }
-    detailToggle.onclick=()=>setDetails(detailToggle.getAttribute('aria-expanded')!=='true');
-    section.addEventListener('keydown',event=>{
-      if(event.key!=='Escape'||!info.hasAttribute('data-onyx-details-open'))return;
-      event.stopPropagation();
-      setDetails(false);
-      detailToggle.focus({preventScroll:true});
-    });
-    section.addEventListener('focusout',event=>{if(!section.contains(event.relatedTarget))setDetails(false);});
     async function action(button, op, changesStatus = true) {
       if (button.getAttribute('aria-disabled') === 'true') return;
       if (changesStatus) card.revision++;
@@ -183,7 +169,6 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     card.connect.onclick = () => action(card.connect, card.operation);
     card.refresh.onclick = () => action(card.refresh, 'auth.refresh');
     card.logout.onclick = () => action(card.logout, 'auth.logout');
-    card.onyxLogout.onclick = () => action(card.onyxLogout, 'auth.logout');
     const go = get('go');
     go.onclick = () => action(go, 'providers.goTo', false);
     card.continueSave.onclick = async () => {
