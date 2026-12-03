@@ -8,6 +8,9 @@ import {chromium} from 'playwright-core';
 const packageRoot=resolve(process.env.C2C_ALPHA_BUILD??'dist/click2cloud');
 const output=resolve(process.env.C2C_ALPHA_EVIDENCE??'work/alpha1-onyx');
 const reference=process.env.C2C_ALPHA_BEFORE==='1';
+const journey=process.env.C2C_ALPHA_JOURNEY==='1';
+const manifest=JSON.parse(await readFile(join(packageRoot,'manifest.json')));
+const candidate=manifest.version_name==='1.0.4';
 const assets=Object.fromEntries(await Promise.all(Object.entries({
  'fixture-image.png':'tests/fixtures/images/picture.png',
  'fixture-audio.wav':'tests/fixtures/saved-media/tone.wav',
@@ -33,7 +36,7 @@ const server=createServer(async(request,response)=>{
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
-const evidence={class:'PACKAGED_FILES_IN_CHROMIUM_WITH_BROWSER_AND_PROVIDER_FIXTURES',reference,checks,errors};
+const evidence={class:'PACKAGED_FILES_IN_CHROMIUM_WITH_BROWSER_AND_PROVIDER_FIXTURES',version:manifest.version_name,reference,checks,errors};
 let browser;
 try{
  browser=await chromium.launch({executablePath:process.env.C2C_CHROME_EXECUTABLE??'/usr/bin/chromium',headless:true});
@@ -96,6 +99,7 @@ try{
      const values=storage();return Object.fromEntries([keys].flat().map(key=>[key,values[key]]));
     },
     async set(update){
+     if(window.failLoadingWrite&&Object.hasOwn(update,'redownLoadingPresentationV1'))throw Error('FIXTURE_FAILED_WRITE');
      const before=storage(),after={...before,...update};
      localStorage.setItem('alphaFixturePrefs',JSON.stringify(after));
      for(const listener of preferenceListeners)listener(changes(before,after),'local');
@@ -132,7 +136,7 @@ try{
   // Freeze the bounded fail-open timer while the two delayed reads are exercised.
   const time=Date.now();
   await page.clock.install({time:new Date(time)});
-  await page.clock.pauseAt(new Date(time+100));
+  await page.clock.pauseAt(new Date(time+30000));
   await load({hold:true});
   await page.waitForFunction(()=>document.documentElement.hasAttribute('data-aesthetic-pending')&&document.body&&typeof releaseAlphaTheme==='function',null,{polling:20});
   assert.equal(await page.locator('body').evaluate(node=>getComputedStyle(node).visibility),'hidden');
@@ -158,6 +162,17 @@ try{
   await target.waitForFunction(id=>document.querySelector('#shell').dataset.view===id,id);
  }
 
+ if(journey){
+  const result=await page.evaluate(async bytes=>(await import('/tests/fixtures/screenshot-ui-journey.mjs')).firstScreenshotJourney(bytes),screenshotBytes);
+  assert.equal(result.saved.length,2);
+  assert(result.saved.every(row=>row.matches));
+  assert(result.results.every(row=>row.state==='confirmed'&&row.recorded&&row.local));
+  await page.waitForTimeout(100);
+  const redundant=await page.getByText('Screenshot saved to Downloads.',{exact:true}).count();
+  assert.equal(Boolean(redundant),!candidate);
+  checks.push({gate:'Fresh Local screenshot terminal message and file boundary',state:'PASS',redundant,result});
+  await page.screenshot({path:join(output,'local-screenshot-message.png')});
+ }else{
  await page.evaluate(async assets=>{
   const {createHistoryStore}=await import('/src/queue/store.mjs');
   const store=createHistoryStore();
@@ -451,7 +466,7 @@ try{
   await navigate('settings');
   await page.locator('#screenshot-manifest').waitFor();
   assert(await page.locator('#portable-menu-manifests').isVisible());
-  assert.equal(await page.locator('.product-version').innerText(),'ReDown 1.0.1 · Alpha 1');
+  assert.equal(await page.locator('.product-version').innerText(),'ReDown '+manifest.version_name+' · Alpha 1');
   assert.equal(await page.locator('[data-preview]').count(),4);
   assert.equal(await page.locator('#debug-mode').isChecked(),false);
   assert.equal(await page.locator('#loading-visual-mode').inputValue(),'cloudy');
@@ -464,10 +479,35 @@ try{
   await page.locator('.cloudy-loader[data-appearance=gray][data-detail=full]').waitFor();
   await page.locator('[data-stop-loading]').click();
   assert.equal(await page.locator('.cloudy-loader').count(),0);
+  if(candidate){
+   assert.equal(await page.locator('#image-reveal-speed').inputValue(),'0.25');
+   assert.equal(await page.evaluate(async()=>Object.hasOwn(await chrome.storage.local.get('redownLoadingPresentationV1'),'redownLoadingPresentationV1')&&
+    (await chrome.storage.local.get('redownLoadingPresentationV1')).redownLoadingPresentationV1!==undefined),false);
+  }
   await page.locator('#image-reveal-style').selectOption('fade');
   await page.locator('#image-reveal-speed').focus();
   await page.keyboard.press('Home');
   await page.waitForFunction(()=>document.querySelector('#image-reveal-duration').textContent.includes('1280 ms'));
+  if(candidate){
+   await page.locator('[data-preview-transition]').click();
+   await page.waitForFunction(()=>document.querySelector('.loading-sample img')?.getAnimations()[0]?.effect.getTiming().duration===1280);
+   evidence.reveal={style:'fade',timingMs:1280,source:'decoded Settings image Web Animation timing'};
+   await page.evaluate(()=>window.failLoadingWrite=true);
+   await page.locator('[data-save-loading-presentation]').click();
+   await page.getByText('Save could not be confirmed. Your edits are available to retry.',{exact:true}).waitFor();
+   assert.equal(await page.locator('#image-reveal-speed').inputValue(),'0.25');
+   await page.evaluate(()=>window.failLoadingWrite=false);
+   await page.locator('[data-save-loading-presentation]').click();
+   await page.locator('[data-loading-save-status]').getByText('Saved.',{exact:true}).waitFor();
+   await page.locator('#loading-visual-mode').selectOption('plain');
+   assert.equal(await page.evaluate(async()=> (await productFixture.current.readGalleryLoadingVisual()).mode),'math');
+   await page.locator('#loading-visual-save').click();
+   await page.getByText('Loading visual saved locally.',{exact:true}).waitFor();
+   assert.equal(await page.evaluate(async()=> (await productFixture.current.readGalleryLoadingVisual()).mode),'plain');
+   await page.locator('#loading-visual-mode').selectOption('cloudy');
+   await page.locator('#loading-visual-save').click();
+   await page.getByText('Loading visual saved locally.',{exact:true}).waitFor();
+  }
   await page.locator('[data-stop-loading]').click();
   const other=await page.context().newPage();
   await other.goto(origin+'/extension/app.html?fixturePerformance=1');
@@ -478,6 +518,7 @@ try{
    page.locator('input[name=notificationStyle][value=classic]').check(),
    other.locator('select[name=notificationHover]').selectOption('false'),
   ]);
+  if(candidate)await Promise.all([page,other].map(surface=>surface.locator('[data-save-feedback]').click()));
   for(const surface of [page,other]){
    await surface.waitForFunction(()=>document.querySelector('input[name=notificationStyle][value=classic]').checked&&
     document.querySelector('select[name=notificationHover]').value==='false');
@@ -506,6 +547,7 @@ try{
   await navigate('downloads');
   await page.getByText('No ReDown downloads yet.').waitFor();
   checks.push({gate:'Screenshots and Downloads remain reachable through overflow',state:'PASS'});
+ }
  }
  assert.deepEqual(errors,[]);
  evidence.result='PASS';
