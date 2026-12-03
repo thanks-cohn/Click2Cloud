@@ -42,4 +42,4 @@ The actual preparation notification uses the approved V4 full borderless monochr
 Preparing Worker remains visible for actual preparation until ready, without an arbitrary display timeout or inherited Success expiration. Genuine terminal failure/cancel/stop and surface cleanup still apply; do not replay notices to extend their duration.
 
 ## Top navigation (B1)
-Default header: R | Files | Providers | Queue | History | More | Moon/Sun. Existing History button/view moves before Screenshots and Downloads; other main tabs fit after History as width permits. Use existing navigation measurement and customization, no new route or duplicate button. On narrow default layout prioritize Files, Providers and History when possible, with other tabs in More; preserve explicit customized placements and safe hit targets.
+Exact default header: R | Files | Providers | Queue | History | … | Sun/Moon. Four main tabs only; Screenshots, Downloads and Settings in More by default even at wide widths. Keep existing navigation customization and narrow-width overflow, safe hit targets and actual History routing. No additional default tabs or duplicate route.
