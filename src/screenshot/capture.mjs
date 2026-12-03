@@ -78,7 +78,7 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
     };
     let result;
     try{
-     result=prior.coalescedInto?{...prior,state:'coalesced'}:await uploader.deliver({output:destination,captureId:plan.captureId,operationId:plan.operationId,image:readOnly?undefined:image,bytes,byteLength:captured.bytes,
+     result=prior.coalescedInto?{...prior,state:'coalesced'}:await uploader.deliver({output:destination,captureId:plan.captureId,operationId:plan.operationId,origin:plan.context,image:readOnly?undefined:image,bytes,byteLength:captured.bytes,
        imageDigest:captured.sha256,retry,readOnly,binding:bindings?.[index],prior,trace:observe,
        async persist(fields){
         job.outputs[index]={...job.outputs[index],...fields};

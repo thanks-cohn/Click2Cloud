@@ -17,7 +17,7 @@ const until=async predicate=>{
  assert.fail('Expected state was not written');
 };
 function fixture(){
- const indexedDB=new IDBFactory(), items=new Map(), requests=[], observed=[];
+ const indexedDB=new IDBFactory(), items=new Map(), requests=[], observed=[], verified=[];
  let timestamp=1900000000000, downloadId=0;
  const options={};
  function create(){
@@ -35,14 +35,14 @@ function fixture(){
    async search({id,urlRegex}){return id===undefined?[...items.values()].filter(row=>new RegExp(urlRegex).test(row.url)):
     items.has(id)?[{...items.get(id)}]:[];}
   }};
-  const service=createLocalSaveDownloads({chrome,indexedDB,clock:()=>++timestamp,observe:row=>observed.push(row),
+  const service=createLocalSaveDownloads({chrome,indexedDB,clock:()=>++timestamp,observe:row=>observed.push(row),onVerified:row=>verified.push(row),
    acquire:async input=>{
     if(!input.sourceUrl)throw Object.assign(Error(),{code:'SOURCE_MISSING'});
     return {bytes,filename:'from-source.png',mime:'image/png'};
    }});
   return {service,chrome};
  }
- return {indexedDB,create,items,requests,observed,options};
+ return {indexedDB,create,items,requests,observed,verified,options};
 }
 
 const save=(service,id=crypto.randomUUID())=>service.screenshot({id,operationId:id,bytes,filename:'capture.png'});
@@ -131,4 +131,42 @@ test('Chrome completion evidence with a mismatched file length is a failed Local
  chrome.downloads.onChanged.emit({id:row.downloadId,state:{current:'complete'}});
  const result=await until(async()=>{const rowNow=await service.read(row.id);return rowNow.state==='failed'&&rowNow;});
  assert.equal(result.error,'LOCAL_DOWNLOAD_SIZE_MISMATCH');
+});
+
+test('Local Success is emitted once on committed native completion, including delayed screenshots and right-click saves',async()=>{
+ const f=fixture(),{service,chrome}=f.create();
+ const shot=await service.screenshot({id:crypto.randomUUID(),bytes,filename:'capture.png',origin:{windowId:17}});
+ const click=await service.click({srcUrl:'https://fixture.example/image.png'},{windowId:23});
+ assert.equal(shot.state,'pending');assert.equal(click.state,'pending');assert.equal(f.verified.length,0);
+ for(const row of [shot,click]){
+  Object.assign(f.items.get(row.downloadId),{state:'complete',fileSize:bytes.length});
+  chrome.downloads.onChanged.emit({id:row.downloadId,state:{current:'complete'}});
+  chrome.downloads.onChanged.emit({id:row.downloadId,state:{current:'complete'}});
+ }
+ await until(()=>f.verified.length===2);
+ assert.deepEqual(f.verified.map(r=>[r.id,r.originWindowId]).sort(),[[shot.id,17],[click.id,23]].sort());
+ await f.create().service.reconcilePending();
+ assert.equal(f.verified.length,2);
+ const bad=await save(service);
+ Object.assign(f.items.get(bad.downloadId),{state:'complete',fileSize:bytes.length-1});
+ chrome.downloads.onChanged.emit({id:bad.downloadId,state:{current:'complete'}});
+ await until(async()=> (await service.read(bad.id)).state==='failed');
+ assert.equal(f.verified.length,2);
+ f.options.state='complete';
+ const immediate=await save(service);
+ assert.equal(immediate.state,'complete');
+ assert.equal(f.verified.filter(r=>r.id===immediate.id).length,1);
+});
+
+test('A delayed Local completion recovered after worker restart emits one Success, not another download',async()=>{
+ const f=fixture(),{service}=f.create();
+ const row=await save(service);
+ assert.equal(f.verified.length,0);
+ Object.assign(f.items.get(row.downloadId),{state:'complete',fileSize:bytes.length});
+ const recovered=f.create().service;
+ await recovered.reconcilePending();
+ await recovered.reconcilePending();
+ assert.equal(f.requests.length,1);
+ assert.equal(f.verified.length,1);
+ assert.equal(f.verified[0].id,row.id);
 });

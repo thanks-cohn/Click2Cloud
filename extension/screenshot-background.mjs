@@ -37,7 +37,7 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
    const {target,outputId}=output;
    if(target.provider==='local'){
     try{
-     const saved=await localSaves.screenshot({id:outputId,operationId:input.operationId,bytes,filename:output.key});
+     const saved=await localSaves.screenshot({id:outputId,operationId:input.operationId,bytes,filename:output.key,origin:input.origin});
      const state={complete:'confirmed',failed:'failed',interrupted:'failed',canceled:'failed',unconfirmed:'unknown'}[saved.state]??'pending';
      return {outputId,state,code:saved.error,recoverable:false};
     }catch{return {outputId,state:'unknown',code:'LOCAL_SAVE_DOWNLOADS_UNAVAILABLE',recoverable:false};}
@@ -100,10 +100,10 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
   transient:outcome=>send({channel:'screenshot-result',transient:true,...outcome}),
   progress:job=>send({channel:'screenshot-result',operationId:job.plan.operationId,state:'uploading',windowId:job.plan.context?.windowId,total:job.outputs.length,local:job.localOnly}),
   outputSettled({target,key},result,job){
-   // The runner calls this only after a confirmed output and successful checkpoint.
-   // Local completions are genuine completed downloads, not download requests.
-   try{void Promise.resolve(onConfirmed?.(target.provider,result.outputId,job.plan.context)).catch(()=>{});}catch{}
+   // Local success is owned by the durable Chrome download completion callback,
+   // including downloads that finish after this runner returns pending.
    if(target.provider==='local')return;
+   try{void Promise.resolve(onConfirmed?.(target.provider,result.outputId,job.plan.context)).catch(()=>{});}catch{}
    if(target.provider==='cloudflare'){
     try{void Promise.resolve(fileApi.noteRemoteWrite({state:'verified',operationId:result.outputId,
      destination:{...target,provider:'cloudflare-r2',prefix:target.prefix.slice(0,-1)},receipt:{key}})).catch(()=>{});}

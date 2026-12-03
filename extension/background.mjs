@@ -94,8 +94,6 @@ async function accountQueueReceipt(project,row){
   void chrome.runtime.sendMessage({channel:'queue-history-accounting-pending'}).catch(()=>{});
  }
 }
-const localSaves=createLocalSaveDownloads({chrome,observe:row=>accountQueueReceipt(localSaveReceipt,row)});
-void localSaves.reconcilePending().catch(()=>lifecycle('LOCAL_SAVE_DOWNLOADS_UNAVAILABLE'));
 const independentMenuProvider=provider=>provider==='local'||!!basicMenuProvider(provider);
 function localSaveOutcome(row){
  const state={complete:'completed',failed:'failed',interrupted:'failed',canceled:'cancelled',unconfirmed:'uncertain'}[row.state]??'pending';
@@ -109,6 +107,9 @@ const shelfHistory=createShelfHistoryToggle({chrome,
 }});
 const saveNotice=createClosedShelfSaveNotice({chrome,preferences:visualFeedback,isClosed:shelfHistory.isClosed,
  observe:code=>diagnostics.emit({stage:'chrome.save-notice',outcome:code==='CUSTOM_NOTICE_RENDERED'?'ok':'failed',code,operationId:operationIdentity()})});
+const localSaves=createLocalSaveDownloads({chrome,observe:row=>accountQueueReceipt(localSaveReceipt,row),
+ onVerified:row=>saveNotice.saved('local','local:'+row.id,{windowId:row.originWindowId})});
+void localSaves.reconcilePending().catch(()=>lifecycle('LOCAL_SAVE_DOWNLOADS_UNAVAILABLE'));
 const basic=createBasicHost({chrome,trustedStorage,
  async readScreenshotOutput(operationId,outputId){
   return retainedScreenshotOutput(await current.readRemoteResult(operationId),{operationId,outputId});

@@ -103,7 +103,7 @@ function dataURL(id,bytes,mime) {
  return `data:${type};${markerFor(id)};base64,${base64}`;
 }
 
-export function createLocalSaveDownloads({chrome,indexedDB=globalThis.indexedDB,clock=Date.now,observe=()=>{},
+export function createLocalSaveDownloads({chrome,indexedDB=globalThis.indexedDB,clock=Date.now,observe=()=>{},onVerified=()=>{},
  acquire=(input,signal)=>acquireSource(input,{signal,includePreview:false,hasAccess:browserSourceAccess(chrome.permissions)})}) {
  const store=createStore(indexedDB), active=new Set(), downloads=chrome.downloads;
  function changed(row) {
@@ -111,12 +111,18 @@ export function createLocalSaveDownloads({chrome,indexedDB=globalThis.indexedDB,
   try { void Promise.resolve(observe(row)).catch(()=>{}); } catch {}
  }
  async function patch(id,fields) {
+  let newlyComplete=false;
   const result=await store.patch(id,prior=>{
    const changes=typeof fields==='function'?fields(prior):fields;
    if (!changes || Object.keys(changes).every(key=>Object.is(changes[key],prior[key]))) return;
+   newlyComplete=prior.state!=='complete'&&changes.state==='complete';
    return {...prior,...changes,updatedAt:clock()};
   });
-  if (result?.changed) changed(result.row);
+  if (result?.changed) {
+   changed(result.row);
+   // Only the transaction that first commits Chrome's confirmed completion emits Success.
+   if(newlyComplete){try{void Promise.resolve(onVerified(result.row)).catch(()=>{});}catch{}}
+  }
   return result?.row;
  }
  function ownership(item,id) {
@@ -156,12 +162,13 @@ export function createLocalSaveDownloads({chrome,indexedDB=globalThis.indexedDB,
   // Reconciliation only reads Chrome and never sends another download.
   for (const row of rows) await reconcile(row).catch(()=>{});
  }
- async function deliver({id=crypto.randomUUID(),operationId=id,sourceType,requestedFilename,source,onAccepted}) {
+ async function deliver({id=crypto.randomUUID(),operationId=id,sourceType,requestedFilename,source,onAccepted,origin}) {
   if (active.has(id)) return {state:'pending',id,operationId};
   active.add(id);
   try {
    const at=clock();
    const {row,created}=await store.begin({id,operationId,sourceType,filename:requestedFilename??'download',
+    ...(Number.isInteger(origin?.windowId)?{originWindowId:origin.windowId}:{}),
     createdAt:at,updatedAt:at,state:'preparing'});
    if (!created) return row;
    changed(row);
@@ -197,16 +204,16 @@ export function createLocalSaveDownloads({chrome,indexedDB=globalThis.indexedDB,
  return {list:page=>store.list(page),read:id=>store.get(id),reconcilePending,
   click(info,tab,onAccepted) {
    const sourceType=['image','video','audio'].includes(info.mediaType)?info.mediaType:info.srcUrl?'image':'link';
-   return deliver({sourceType,onAccepted,source:()=>acquire({sourceUrl:info.srcUrl||info.linkUrl||'',hostUrl:info.pageUrl||tab?.url||''})});
+   return deliver({sourceType,onAccepted,origin:tab,source:()=>acquire({sourceUrl:info.srcUrl||info.linkUrl||'',hostUrl:info.pageUrl||tab?.url||''})});
   },
-  saveSource({url,filename,bytes,contentType},{context,signal,onAccepted}={}) {
-   return deliver({sourceType:context??'link',requestedFilename:filename,onAccepted,source:async()=>{
+  saveSource({url,filename,bytes,contentType},{context,signal,onAccepted,origin}={}) {
+   return deliver({sourceType:context??'link',requestedFilename:filename,onAccepted,origin,source:async()=>{
     signal?.throwIfAborted();
     return bytes?{bytes,filename,mime:contentType}:acquire({sourceUrl:url,filename},signal);
    }});
   },
-  screenshot({id,operationId,bytes,filename}) {
-   return deliver({id,operationId,sourceType:'screenshot',requestedFilename:filename,
+  screenshot({id,operationId,bytes,filename,origin}) {
+   return deliver({id,operationId,sourceType:'screenshot',requestedFilename:filename,origin,
     source:async()=>({bytes,filename,mime:'image/png'})});
   }};
 }
