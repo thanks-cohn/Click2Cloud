@@ -36,8 +36,9 @@
     return imageReady;
   }
 
-  function reveal({id,provider,token,position,size,hover,windowId}) {
-    current?.();
+  function reveal({id,provider,token,position,size,hover,windowId,preview=false}) {
+    if(!preview)current?.();
+    let previewCurrent=true;
     const [name,color,width] = providers[provider];
     const noticeWidth = {small:253,standard:338,large:422}[size] ?? 422;
     const placement = position==='center'
@@ -83,21 +84,22 @@
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const expiresAt = Date.now()+duration;
     function dispose() {
-      if (current !== dispose) return;
+      if (preview ? !previewCurrent : current !== dispose) return;
+      previewCurrent=false;
       clearTimeout(expiry);
       for (const animation of animations) animation.cancel();
       host.remove();
-      current = undefined;
+      if(!preview)current = undefined;
       document.removeEventListener('visibilitychange',checkExpiry);
     }
     function checkExpiry(){if(Date.now()>=expiresAt)dispose();}
-    current = dispose;
+    if(!preview)current = dispose;
     dispose.id = id;
     dispose.token = token;
     const expiry = setTimeout(dispose,duration);
     function dismiss(){
       dispose();
-      void chrome.runtime.sendMessage({channel,dismiss:true,token,windowId}).catch(()=>{});
+      if(!preview)void chrome.runtime.sendMessage({channel,dismiss:true,token,windowId}).catch(()=>{});
     }
     close.onclick = event => {event.stopPropagation();dismiss();};
     close.onkeydown = event => {
@@ -130,6 +132,7 @@
       dispose();
       return false;
     }
+    if(preview)return dispose;
     seen.add(id);
     if (seen.size>128) seen.delete(seen.values().next().value);
     return true;
@@ -164,6 +167,11 @@
       return seen.has(id) || reveal(message);
     })().then(result=>{if(result!==undefined)respond(result);},()=>respond(false));
     return true;
+  });
+  if(isApp)document.addEventListener('redown-preview-success',event=>{
+    const detail=event.detail;
+    if(!detail||typeof detail!=='object'||!Object.hasOwn(providers,detail.provider))return;
+    detail.dispose=reveal({provider:detail.provider,position:detail.position,size:detail.size,hover:detail.hover,preview:true});
   });
   window.addEventListener('pagehide',()=>current?.());
 })();

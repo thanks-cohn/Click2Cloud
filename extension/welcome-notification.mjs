@@ -4,7 +4,10 @@ let host;
 let dismissed=false;
 function show(){
  if(host||dismissed)return;
- host=document.createElement('div');
+ host=renderWelcome({onDismiss:async()=>{dismissed=true;host=undefined;try{await chrome.storage.local.set({[key]:false});}catch{}}});
+}
+export function renderWelcome({onDismiss=()=>{}}={}){
+ const host=document.createElement('div');
  host.style.cssText='all:initial;position:fixed;inset:auto 8px 12px auto;width:min(422px,calc(100vw - 16px));z-index:2147483646;pointer-events:none';
  const shadow=host.attachShadow({mode:'closed'});
  shadow.innerHTML=`<style>*{box-sizing:border-box}.notice{position:relative;display:flex;align-items:center;gap:8px;padding:13px 24px 13px 10px;border:3px solid #14dfff;border-radius:16px;background-color:#1648b9;background-image:linear-gradient(115deg,#09236b22,#06318444),url('icons/welcome-marble.svg');background-size:cover;color:white;font:14px/1.35 Arial,sans-serif;box-shadow:0 0 0 1px #005bff,0 0 9px #00bfff,0 0 18px #0066ff99,inset 0 0 8px #83f5ff,0 6px 20px #0003;pointer-events:auto}.mascot{width:27%;object-fit:contain;flex:none}.copy{flex:1;min-width:0}svg{display:block;width:100%;overflow:visible}p{margin:0;font-family:"Arial Rounded MT Bold","Trebuchet MS",Verdana,sans-serif;font-size:13px;font-weight:900;letter-spacing:.25px;line-height:1.48;color:#fffbe4;text-shadow:0 2px 0 #123073,1px 0 #123073,-1px 0 #123073,0 -1px #123073,0 3px 5px #071c5980;-webkit-text-stroke:.25px currentColor}button{position:absolute;top:2px;right:3px;border:0;background:#123b99;color:white;border-radius:50%;font:22px Arial;cursor:pointer;width:28px;height:28px}button:focus-visible{outline:2px solid #0066FF}
@@ -53,11 +56,12 @@ function show(){
 .notice.entering{background:transparent;border-color:transparent;box-shadow:none}
 @media(prefers-reduced-motion:reduce){.notice,.notice *, .notice::before,.notice::after,.notice *::before,.notice *::after{animation:none!important;transition:none!important}.intro-frame,.intro-flash,.title-shine{display:none!important}.notice.entering{background:#1648b9;border-color:#14dfff}}
 </style><section class="notice entering" aria-label="Welcome to ReDown"><div class="sky" aria-hidden="true"></div><div class="intro-frame" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect class="trace" x="1" y="1" width="98" height="98" rx="4" ry="10" pathLength="100"/><rect class="runner" x="1" y="1" width="98" height="98" rx="4" ry="10" pathLength="100"/></svg></div><div class="intro-flash" aria-hidden="true"></div><div class="mascot-stage"><img class="mascot" src="icons/welcome-mascot.png" alt=""></div><div class="copy"><div class="title-stage"><svg viewBox="0 0 340 90" role="img" aria-label="Welcome!"><g font-family="Arial Black, Arial, sans-serif" font-weight="1000" font-size="53" letter-spacing="-2" text-anchor="middle" paint-order="stroke" stroke-linejoin="round"><g fill="#0049E7" stroke="#0049E7" stroke-width="4"><text x="175" y="70">WELCOME!</text><text x="173" y="68">WELCOME!</text><text x="171" y="66">WELCOME!</text><text x="169" y="64">WELCOME!</text></g><text x="166" y="61" fill="#00C83C" stroke="#FFDD00" stroke-width="5">WELCOME!</text></g></svg><span class="title-shine" aria-hidden="true"></span></div><p>Thank you so much for trying ReDown! We hope you enjoy your new way to save the web.</p></div><button type="button" aria-label="Dismiss welcome notification">×</button></section>`;
- shadow.querySelector('button').addEventListener('click',async()=>{dismissed=true;host?.remove();host=undefined;try{await chrome.storage.local.set({[key]:false});}catch{}});
+ shadow.querySelector('button').addEventListener('click',()=>{host.remove();onDismiss();});
  document.body.append(host);
  const notice=shadow.querySelector('.notice');
  const finish=()=>{notice.classList.remove('entering');shadow.querySelector('.intro-frame')?.remove();shadow.querySelector('.intro-flash')?.remove();};
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();else setTimeout(finish,2500);
+ return host;
 }
 try{
  chrome.storage.onChanged.addListener((changes,area)=>{if(area!=='local'||!changes[key])return;if(changes[key].newValue===true)show();else{dismissed=true;host?.remove();host=undefined;}});

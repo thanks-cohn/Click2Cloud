@@ -1,3 +1,4 @@
+import {mountNotificationPreviews} from './notification-previews.mjs';
 import {feedbackSwitches} from '../src/aesthetic/visual-feedback.mjs';
 
 export function mountVisualFeedbackSettings(parent, preference) {
@@ -38,6 +39,7 @@ export function mountVisualFeedbackSettings(parent, preference) {
     paint();
   };
   parent.append(section);
+  mountNotificationPreviews(parent,preference);
   paint();
   void preference.ready.then(paint);
 }
