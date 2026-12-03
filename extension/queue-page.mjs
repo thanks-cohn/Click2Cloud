@@ -3,13 +3,31 @@ import {historyOrnamentPattern,createHistoryOrnament} from './history-card-ornam
 import {historyCalendar,historyInterval} from '../src/queue/calendar.mjs';
 import {createHistoryCards,historyLocation,providerName,queueStatus} from './history-v2-cards.mjs';
 
-const rowHeight=82, jobBatch=10;
+const jobBatch=10;
 const element=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
+
+
+const svg=parts=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${parts}</svg>`;
+const icons={image:svg('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 18 6-6 4 4 3-3 4 5"/>'),video:svg('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/>'),archive:svg('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M10 3h4v9h-4zM10 16h4"/>'),folder:svg('<path d="M3 5h6l3 3h9v12H3z"/>'),check:svg('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'),alert:svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/>'),clock:svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>'),file:svg('<path d="M5 3h9l5 5v13H5zM14 3v5h5M8 13h8m-8 4h6"/>'),close:svg('<path d="m6 6 12 12M18 6 6 18"/>')};
+
+function queueFileIcon(filename=''){
+ if(/\.(avif|gif|jpe?g|png|webp|svg)$/i.test(filename))return icons.image;
+ if(/\.(mp4|m4v|webm)$/i.test(filename))return icons.video;
+ if(/\.(zip|gz|tar|rar|7z)$/i.test(filename))return icons.archive;
+ return icons.file;
+}
+function queueIcon(name,markup){
+ const icon=element('span');
+ icon.className='onyx-queue-icon '+name;
+ icon.setAttribute('aria-hidden','true');
+ icon.innerHTML=markup;
+ return icon;
+}
 
 export function mountLiveJobs(parent,{service,openRemotes,inspectReceipt,screenshotRequest,signal}) {
   const root=element('section');
   root.className='card queue-jobs';
-  root.innerHTML='<div class="queue-actions"><button type="button" data-cancel-all>Cancel All</button><button type="button" data-clear-all>Clear All</button></div><p data-job-counts role="status"></p><div class="onyx-queue-metrics" aria-hidden="true" hidden></div><p data-job-empty hidden>No jobs</p><p data-job-warning role="status"></p><button data-job-resync type="button" hidden>Retry receipt sync</button>'+
+  root.innerHTML='<div class="queue-actions"><button type="button" data-cancel-all>Cancel All</button><button type="button" data-clear-all>Clear All</button></div><p data-job-counts role="status"></p><div class="onyx-queue-metrics" aria-hidden="true" hidden></div><div data-job-empty hidden>'+icons.check+'<strong>Queue Clear</strong>No pending transfers.'+ '</div><p data-job-warning role="status"></p><button data-job-resync type="button" hidden>Retry receipt sync</button>'+
     '<div class="queue-job-window" tabindex="0" aria-label="Live jobs"><div data-job-padding-top></div><div data-job-items></div><div data-job-padding-bottom></div></div>';
   parent.append(root);
   const counts=root.querySelector('[data-job-counts]'),warning=root.querySelector('[data-job-warning]');
@@ -61,6 +79,7 @@ export function mountLiveJobs(parent,{service,openRemotes,inspectReceipt,screens
   let revision=0;
   const rendered=new Map();
   async function refresh(){
+    const rowHeight=usesShelfScroll()?115:82;
     const ticket=++revision, position=scrollPosition(), offset=Math.max(0,(Math.floor(position/(rowHeight*jobBatch))-1)*jobBatch);
     const limit=usesShelfScroll()?Math.max(jobBatch*3,(Math.ceil(outer.clientHeight/(rowHeight*jobBatch))+2)*jobBatch):
       offset===0&&position<rowHeight*3?jobBatch:jobBatch*3;
@@ -107,14 +126,28 @@ export function mountLiveJobs(parent,{service,openRemotes,inspectReceipt,screens
     title.title=job.filename??'';
     heading.append(title);
     const location=element('small',providerName(job.provider)+' · '+historyLocation(job.destination));
+    location.className='queue-legacy-location';
+    const provider=element('small',providerName(job.provider));
+    provider.className='onyx-queue-provider';
+    const path=element('div');
+    path.className='onyx-queue-path';
+    const destination=element('small',historyLocation(job.destination));
+    destination.title=destination.textContent;
+    path.append(queueIcon('onyx-queue-folder',icons.folder),destination);
     location.title=location.textContent;
     const state=element('div'), status=element('span',job.status==='verified'?'Completed':queueStatus(job.status));
     state.className='queue-job-state';
     status.className='queue-badge';status.dataset.outcome=job.status;
     const time=job.requestedAt?new Date(job.requestedAt).toLocaleTimeString():'N/A';
     status.title=job.code??'';
-    state.append(status,element('small',time));
-    row.append(heading,location,state);
+    const statusIcon=job.status==='verified'?icons.check:
+      ['waiting','needs-login'].includes(job.status)?icons.clock:
+      ['failed','blocked','uncertain'].includes(job.status)?icons.alert:null;
+    if(statusIcon)status.prepend(queueIcon('onyx-queue-status',statusIcon));
+    const stamp=element('small',time);
+    stamp.className='queue-job-time';
+    state.append(status,stamp);
+    row.append(queueIcon('onyx-queue-file',queueFileIcon(job.filename)),heading,provider,location,path,state);
     const actions=element('div');actions.className='queue-actions';
     if(job.rank===0&&job.status!=='cancelling'){
       const progress=element('progress');progress.max=100;
@@ -153,6 +186,8 @@ export function mountLiveJobs(parent,{service,openRemotes,inspectReceipt,screens
       button('Retry',b=>control(b,'retry',job));
     const close=button('×',b=>control(b,job.terminal?'dismiss':'cancel',job),heading);
     close.className='queue-dismiss';
+    close.firstChild.replaceWith(Object.assign(element('span','×'),{className:'queue-legacy-close'}));
+    close.append(queueIcon('onyx-queue-close',icons.close));
     close.disabled=!job.terminal&&!job.cancellable;
     close.title=job.terminal?'Dismiss job':job.status==='cancelling'?'Cancelling…':
       job.cancellable?'Cancel job':'Cancellation unavailable at this stage';

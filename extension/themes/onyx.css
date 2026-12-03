@@ -238,13 +238,6 @@
  /* Onyx virtualizes against the Shelf scrollport, not a second nested scrollbar. */
 :root[data-aesthetic=onyx] #shell[data-view=queue] .queue-job-window{max-height:none;overflow:visible;overflow-anchor:none}
 :root[data-aesthetic=onyx] #shell[data-view=queue]>main{overflow-anchor:none}
-/* Queue cards: open sides, a state-colored top rule and quiet bottom rule. */
-:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-job{background:var(--panel);border:0;border-block:1px solid var(--line);border-radius:0;padding-inline:7px}
-:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-job:is([data-queue-state=failed],[data-queue-state=uncertain],[data-queue-state=blocked]){border-block-start-color:var(--onyx-amber)}
-:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-job:is([data-queue-state=working],[data-queue-state=uploading],[data-queue-state=verifying]){border-block-start-color:var(--onyx-blue)}
-:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-job[data-queue-state=verified]{border-block-start-color:var(--onyx-green)}
-:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-badge[data-outcome=verified]{color:var(--onyx-green)}
-:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-badge[data-outcome=failed]{color:var(--onyx-amber)}
 /* Date and URL disclosure apply across themes. */
 .history-card-timestamp:not([hidden]){display:flex;flex-direction:column;align-items:flex-end;text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 .queue-history-card .queue-card-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);align-items:start}
@@ -347,7 +340,7 @@
  :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider[data-onyx-connected] [data-go]>.onyx-browse-outline>path{stroke:ButtonText}
 }
 :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider:not([data-onyx-connected]) .remote-provider-actions>[data-connect]{
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ white-space:normal;overflow-wrap:normal;line-height:1.06;padding-inline:2px;font-size:11px;
  animation:onyx-provider-action-enter .52s var(--onyx-motion-ease) both;
 }
 :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider[data-onyx-connected] .remote-provider-actions>[data-go] .onyx-browse-label{
@@ -546,12 +539,6 @@
  :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider .remote-provider-actions>[data-go],
  :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider .remote-provider-actions>[data-connect]{opacity:1;pointer-events:auto}
 }
-:root[data-aesthetic=onyx] #shell[data-view=queue] .queue-job{
- min-block-size:82px;align-content:start;
-}
-:root[data-aesthetic=onyx] #shell[data-view=queue] [data-job-empty]{
- padding:22px 12px;text-align:center;color:var(--muted);border-block:1px solid var(--line);
-}
 
 /* History spacing and ornament from the developed archive layout. */
 
@@ -694,3 +681,53 @@
 :root[data-aesthetic=onyx] #shell[data-view=history] .queue-actions:is(:hover,:focus-within)>svg.media-singularity-scene{display:none}
 
 :root[data-aesthetic=onyx] #shell[data-view=queue] [data-job-warning]:empty{display:none}
+
+/* Queue card and icon geometry from the approved standalone reference. */
+.onyx-queue-icon,.onyx-queue-provider,.onyx-queue-path{display:none!important}
+:root[data-aesthetic=onyx] #shell[data-view=queue]{
+ & .queue-job{
+  position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) auto;
+  grid-template-rows:minmax(20px,auto) minmax(17px,auto) auto 26px;
+  column-gap:10px;row-gap:2px;min-block-size:104px;margin-block-end:11px;
+  padding:12px;border:1px solid var(--line);border-radius:12px;
+  background:linear-gradient(145deg,var(--onyx-highlight),transparent 70%),var(--panel);
+  box-shadow:0 3px 8px #0000000a;
+ }
+ & .queue-job:is([data-queue-state=failed],[data-queue-state=uncertain],[data-queue-state=blocked]){border-inline-start:2px solid var(--onyx-amber)}
+ & .queue-job:is([data-queue-state=working],[data-queue-state=uploading],[data-queue-state=verifying]){border-inline-start:2px solid var(--onyx-blue)}
+ & .queue-job :is(.queue-legacy-location,.queue-legacy-close){display:none}
+ & .queue-job-heading{display:contents}
+ & .queue-job-heading strong{grid-column:2;grid-row:1;align-self:end;font:650 13px/1.4 var(--body-font)}
+ & .queue-job .onyx-queue-icon{display:inline-grid!important;place-items:center;flex:none}
+ & .onyx-queue-icon svg{display:block;inline-size:13px;block-size:13px}
+ & .onyx-queue-file{
+  grid-column:1;grid-row:1/3;inline-size:40px;block-size:40px;border-radius:10px;
+  background:var(--onyx-icon);color:var(--onyx-subtitle);
+ }
+ & .onyx-queue-file svg{inline-size:23px;block-size:23px}
+ & .queue-job .onyx-queue-provider{display:block!important;grid-column:2;grid-row:2;font-size:11px;color:var(--muted)}
+ & .queue-job-state{display:contents}
+ & .queue-job .queue-badge{
+  display:flex;align-items:center;justify-content:flex-end;gap:4px;grid-column:3;grid-row:1/3;align-self:center;
+  border:0;padding:0;background:transparent;font:500 11px var(--body-font);
+  max-inline-size:14ch;white-space:normal;text-align:end;overflow:visible;
+ }
+ & .queue-badge[data-outcome=verified]{color:var(--onyx-green)}
+ & .queue-badge:is([data-outcome=failed],[data-outcome=uncertain],[data-outcome=blocked]){color:var(--onyx-amber)}
+ & .queue-badge:is([data-outcome=working],[data-outcome=uploading],[data-outcome=verifying]){color:var(--onyx-blue)}
+ & .queue-job>.queue-actions{grid-column:1/-1;grid-row:3;min-inline-size:0;margin:0 0 4px;justify-content:flex-start}
+ & .queue-job progress{inline-size:min(100%,180px);accent-color:var(--onyx-blue)}
+ & .queue-job .onyx-queue-path{
+  display:flex!important;align-items:center;gap:5px;grid-column:1/3;grid-row:4;min-inline-size:0;color:var(--muted);
+ }
+ & .onyx-queue-folder svg{inline-size:15px;block-size:15px}
+ & .queue-job-time{grid-column:3;grid-row:4;align-self:center;margin-inline-end:25px;color:var(--muted);font-size:10.5px}
+ & .queue-job .queue-dismiss{grid-column:3;grid-row:4;justify-self:end;min-inline-size:24px;min-block-size:24px}
+ & [data-job-empty]:not([hidden]){padding:65px 10px;text-align:center;color:var(--muted);font-size:13px}
+ & [data-job-empty] svg{display:block;margin:0 auto 15px;width:44px;height:44px;color:var(--onyx-green)}
+ & [data-job-empty] strong{display:block;color:var(--text);font-size:18px;margin-block-end:7px}
+}
+@media(max-width:345px){
+ :root[data-aesthetic=onyx] #shell[data-view=queue] .queue-job{grid-template-columns:34px minmax(0,1fr) auto;column-gap:7px;padding-inline:10px}
+ :root[data-aesthetic=onyx] #shell[data-view=queue] .onyx-queue-file{inline-size:34px;block-size:34px}
+}

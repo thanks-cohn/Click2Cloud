@@ -4,6 +4,10 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium} from 'playwright-core';
+import {IDBFactory} from 'fake-indexeddb';
+import {createLocalSaveDownloads} from '../src/chrome/local-save-downloads.mjs';
+import {createClosedShelfSaveNotice} from '../src/chrome/save-notice.mjs';
+import {createVisualFeedbackPreference} from '../src/aesthetic/visual-feedback.mjs';
 
 const script=await readFile('dist/click2cloud/extension/console-save-notice.js');
 const art=await readFile('dist/click2cloud/extension/icons/redown-console-r.png');
@@ -29,12 +33,20 @@ let browser;
 try{
   browser=await chromium.launch({executablePath:process.env.C2C_CHROME_EXECUTABLE??'/usr/bin/chromium',headless:true});
   const page=await browser.newPage({viewport:{width:260,height:420}});
+  let claimListener;
+  const sender={id:'fixture',tab:{id:21,windowId:31},frameId:0};
+  await page.exposeFunction('fixtureNoticeClaim',message=>new Promise(resolve=>{
+    claimListener?.(message,sender,resolve);
+    if(message.claim!==true)resolve(undefined);
+  }));
   await page.addInitScript(()=>{
     // Open the otherwise closed shadow for accessibility and timing assertions.
     const attach=Element.prototype.attachShadow;
     Element.prototype.attachShadow=function(options){return attach.call(this,{...options,mode:'open'});};
     Object.defineProperty(window,'chrome',{value:{runtime:{id:'fixture',getURL:path=>new URL(path,location.origin).href,
-      sendMessage:async message=>message.claim===true&&message.token!=='expired-offer',
+      sendMessage:async message=>window.testProducerNotice
+        ? window.fixtureNoticeClaim(message)
+        : message.claim===true&&message.token!=='expired-offer',
       onMessage:{addListener(listener){
         window.emitConsoleNotice=(id,provider,sender='fixture',options={})=>new Promise(resolve=>{
           const reply=listener({channel:'redown-console-save',id,provider,surface:'page',token:id,deliverBy:Date.now()+500,...options},{id:sender},resolve);
@@ -90,6 +102,69 @@ try{
   assert.equal(await notice.count(),0);
   assert.equal(await send('cloudflare','cloudflare'),true);
   assert.equal(await notice.count(),0);
+  // Verify the production Local completion -> dispatcher -> page renderer chain.
+  // This fixture supplies the Chrome APIs, and IndexedDB persists the real Local records.
+  await page.reload();
+  await page.evaluate(()=>{window.testProducerNotice=true;});
+  const preferences=createVisualFeedbackPreference({
+    local:{get:async()=>({}),set:async()=>{}}
+  });
+  const records=new Map(), offers=[], downloads=[];
+  let changed;
+  const chrome={
+    runtime:{id:'fixture',getURL:path=>path,onMessage:{addListener(fn){claimListener=fn;}},
+      sendMessage:async()=>false},
+    tabs:{get:async()=>sender.tab,query:async()=>[sender.tab],
+      sendMessage:async(_,message)=>{
+        if(!message.stop)offers.push(message);
+        return send(message.id,message.provider,'fixture',message);
+      }},
+    downloads:{
+      onChanged:{addListener(fn){changed=fn;}},
+      async download(input){
+        downloads.push(input);
+        const id=downloads.length;
+        records.set(id,{id,state:'in_progress',byExtensionId:'fixture',url:input.url});
+        return id;
+      },
+      async search({id}){return records.has(id)?[records.get(id)]:[];}
+    }
+  };
+  const dispatcher=createClosedShelfSaveNotice({chrome,preferences,isClosed:async()=>true});
+  const local=createLocalSaveDownloads({indexedDB:new IDBFactory(),chrome,
+    acquire:async()=>({bytes:new Uint8Array([1]),filename:'local.png',mime:'image/png'}),
+    onVerified:row=>dispatcher.saved('local',row.id,{tabId:row.originTabId,windowId:row.originWindowId})});
+  for(const style of ['cloud','classic']){
+    await preferences.update(current=>({...current,notificationStyle:style,notificationHover:false}));
+    const row=style==='cloud'?await local.screenshot({
+      id:crypto.randomUUID(),operationId:'screenshot',bytes:new Uint8Array([1]),filename:'capture.png',
+      origin:{tabId:sender.tab.id,windowId:sender.tab.windowId}
+    }):await local.click({srcUrl:'https://example.test/source.png'},sender.tab);
+    assert.equal(row.state,'pending');
+    assert.equal(offers.some(offer=>offer.id===row.id),false);
+    const offerPromise=notice.waitFor();
+    Object.assign(records.get(row.downloadId),{state:'complete',fileSize:1});
+    changed({id:row.downloadId,state:{current:'complete'}});
+    changed({id:row.downloadId,state:{current:'complete'}});
+    await offerPromise;
+    assert.equal(offers.filter(offer=>offer.id===row.id).length,1);
+    assert.equal(offers.at(-1).style,style);
+    const result=await notice.evaluate(button=>{
+      const svg=button.parentElement.querySelector('svg');
+      return [svg.querySelector('rect').nextElementSibling.textContent,svg.querySelector('image').getAttribute('href')];
+    });
+    assert.equal(result[0],'Local');
+    assert(result[1].endsWith(style==='cloud'?'/success-cloud-mascot.png':'/redown-console-r.png'));
+    await notice.click();
+  }
+  assert.equal(downloads.length,2);
+  console.log('PASS: the Local screenshot and right-click producers render their chosen Success style exactly once after a simulated Chrome completion.');
+  await page.route('**/success-cloud-mascot.png',route=>route.abort());
+  await page.reload();
+  assert.equal(await send('missing-cloud-art','local',undefined,{style:'cloud'}),true);
+  assert.match(await notice.evaluate(button=>button.parentElement.querySelector('image').getAttribute('href')), /redown-console-r\.png$/);
+  await notice.click();
+  await page.unroute('**/success-cloud-mascot.png');
   await page.clock.install();
   await page.emulateMedia({reducedMotion:'reduce'});
   assert.equal(await send('reduced','google'),true);

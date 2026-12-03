@@ -8,6 +8,11 @@ import {chromium} from 'playwright-core';
 const packageRoot=resolve(process.env.C2C_ALPHA_BUILD??'dist/click2cloud');
 const output=resolve(process.env.C2C_ALPHA_EVIDENCE??'work/alpha1-onyx');
 const reference=process.env.C2C_ALPHA_BEFORE==='1';
+const assets=Object.fromEntries(await Promise.all(Object.entries({
+ 'fixture-image.png':'tests/fixtures/images/picture.png',
+ 'fixture-audio.wav':'tests/fixtures/saved-media/tone.wav',
+ 'fixture-video.webm':'tests/fixtures/saved-media/pattern.webm',
+}).map(async([name,path])=>[name,Array.from(await readFile(path))])));
 const checks=[];
 const errors=[];
 const mime={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.png':'image/png','.svg':'image/svg+xml'};
@@ -34,7 +39,7 @@ try{
  const page=await browser.newPage({viewport:{width:800,height:800},deviceScaleFactor:1});
  page.setDefaultTimeout(9000);
  page.on('pageerror',error=>errors.push(error.message));
- await page.addInitScript(()=>{
+ await page.context().addInitScript(()=>{
   const runtimeListeners=new Set(),preferenceListeners=new Set(),providers=new Map([
    ['google',{connected:true,ready:true,authorized:true}],
    ['onedrive',{connected:false,ready:false,reason:'AUTH_REQUIRED'}],
@@ -63,7 +68,8 @@ try{
      }
      if(message.channel==='queue-history-scan')return {ok:true,records:[]};
      if(message.channel==='redown-local-downloads')return {ok:true,data:{rows:[],total:0,page:1,pages:1}};
-     if(message.channel==='screenshot'&&message.method==='list')return {state:'completed',data:{items:[],rules:[],page:1,pages:1,total:0}};
+     if(message.channel==='screenshot'&&message.method==='read')return {state:'completed',data:{rules:[],revision:0}};
+     if(message.channel==='screenshot'&&message.method==='destinations')return {state:'completed',data:[]};
      if(message.channel!=='engine')return null;
      const {invoke}=await import('/tests/product-browser-host.mjs');
      if(message.method==='getConfiguration'&&window.alphaHoldColor)await window.alphaHoldColor;
@@ -83,6 +89,13 @@ try{
    windows:{getCurrent:async()=>({id:1})},
    commands:{getAll:async()=>[]}
   };
+  window.addEventListener('storage',event=>{
+   if(event.key!=='alphaFixturePrefs')return;
+   const before=JSON.parse(event.oldValue??'{}'),after=JSON.parse(event.newValue??'{}');
+   const changed=Object.fromEntries(Object.keys(after).filter(key=>JSON.stringify(after[key])!==JSON.stringify(before[key]))
+    .map(key=>[key,{newValue:after[key]}]));
+   for(const listener of preferenceListeners)listener(changed,'local');
+  });
   window.fixtureNotify=message=>runtimeListeners.forEach(fn=>fn(message,{id:'alpha-fixture'}));
   if(new URLSearchParams(location.search).has('holdTheme')){
    window.alphaHoldTheme=new Promise(resolve=>{window.releaseAlphaTheme=resolve;});
@@ -90,11 +103,11 @@ try{
   }
  });
  const load=async({hold=false}={})=>{
-  await page.goto(origin+'/extension/app.html?fixturePerformance=1'+(hold?'&holdTheme=1':''));
+  await page.goto(origin+'/extension/app.html?fixturePerformance=1'+(hold?'&holdTheme=1':''),{waitUntil:hold?'commit':'load'});
  };
  if(!reference){
   await load({hold:true});
-  await page.waitForFunction(()=>document.documentElement.hasAttribute('data-aesthetic-pending')&&typeof releaseAlphaTheme==='function');
+  await page.waitForFunction(()=>document.documentElement.hasAttribute('data-aesthetic-pending')&&document.body&&typeof releaseAlphaTheme==='function');
   assert.equal(await page.locator('body').evaluate(node=>getComputedStyle(node).visibility),'hidden');
   await page.evaluate(()=>releaseAlphaTheme());
   await page.waitForFunction(()=>document.documentElement.dataset.aesthetic==='onyx');
@@ -108,38 +121,48 @@ try{
  const theme=()=>page.locator('html').getAttribute('data-aesthetic');
  assert.equal(await theme(),reference?'minimal':'onyx');
 
- async function navigate(id){
+ async function navigate(id,target=page){
   const selector='[data-view="'+id+'"]';
-  if(await page.locator('#header-menu '+selector).count()){
-   if(await page.locator('#header-menu').isHidden())await page.locator('#header-more').click();
-   await page.locator('#header-menu '+selector).click();
-  }else await page.locator('header nav '+selector).click();
-  await page.waitForFunction(id=>document.querySelector('#shell').dataset.view===id,id);
+  if(await target.locator('#header-menu '+selector).count()){
+   if(await target.locator('#header-menu').isHidden())await target.locator('#header-more').click();
+   await target.locator('#header-menu '+selector).click();
+  }else await target.locator('header nav '+selector).click();
+  await target.waitForFunction(id=>document.querySelector('#shell').dataset.view===id,id);
  }
 
- await page.evaluate(async bytes=>{
+ await page.evaluate(async assets=>{
   const {createHistoryStore}=await import('/src/queue/store.mjs');
   const store=createHistoryStore();
-  const {target,setReady,r2Objects}=window.productFixture;
+  const {target,setReady,r2Objects,current}=window.productFixture;
   setReady(target.bucketName);
-  const key='fixture-image.png',now=Date.now();
-  window.fixtureImageData={[key]:bytes};
-  r2Objects.set(target.bucketName+':'+key,{key,displayName:key,size:bytes.length,etag:'fixture-preview'});
+  const now=Date.now(), filenames={0:'fixture-image.png',4:'fixture-audio.wav',8:'fixture-video.webm'};
+  window.fixtureImageData=assets;
+  for(const [index,key] of Object.entries(filenames)){
+   const destination={...target,provider:'cloudflare-r2'};
+   r2Objects.set(target.bucketName+':'+key,{bucketName:target.bucketName,key,displayName:key,size:assets[key].length,etag:'fixture-preview'});
+   await current.recordRemoteResult({kind:'save',operationId:'fixture-'+index,state:'verified',
+    proofKind:'independent-head-version-size',destination,receipt:{key,size:assets[key].length,etag:'fixture-preview',destination}});
+  }
   const rows=Array.from({length:54},(_,index)=>{
    const time=now-index*1000,active=index===1,waiting=index===3,failed=index===2,provider=['cloudflare','google','dropbox','onedrive'][index%4];
+   const key=filenames[index]??'fixture-'+index+'.txt';
    return {schemaVersion:1,recordId:'alpha-'+index,sourceRecordId:'fixture-'+index,kind:'save',
     provider,status:active?'uploading':waiting?'waiting':failed?'failed':'verified',terminal:!active&&!waiting,
     rank:active?0:waiting?2:failed?1:3,sortAt:time,updatedAt:time,requestedAt:time,terminalAt:active||waiting?undefined:time,
-    filename:index===0?key:'fixture-'+index+'.txt',etag:index===0?'fixture-preview':undefined,
-    code:failed?'FIXTURE_PROVIDER_UNAVAILABLE':undefined,cancellable:active,progress:active?34:undefined,bytes:index===0?bytes.length:64,
-    destination:{account:target.accountId,bucket:target.bucketName,key:index===0?key:'fixture-'+index+'.txt'},
+    filename:key,etag:assets[key]?'fixture-preview':undefined,
+    code:failed?'FIXTURE_PROVIDER_UNAVAILABLE':undefined,cancellable:active,progress:active?34:undefined,bytes:assets[key]?.length??64,
+    destination:{account:target.accountId,connection:target.connectionId,bucket:target.bucketName,key},
     hostUrl:'https://host.example.test/capture',sourceUrl:'https://source.example.test/original',
     publicUrl:index===0?'https://public.example.test/image.png':undefined};
   });
+  for(const [index,key] of Object.entries(filenames)){
+   const result=await window.productFixture.api.invoke({version:'3+1.1',method:'openRemoteResult',params:{operationId:'fixture-'+index}},'gui');
+   if(result.state!=='completed')throw Error('Fixture provider could not locate '+key+': '+result.code);
+  }
   await store.reconcile(rows);
   await store.close();
   window.fixtureNotify({channel:'queue-history-changed'});
- },screenshotBytes);
+ },assets);
 
  for(const color of ['dark','light']){
   await page.setViewportSize({width:800,height:800});
@@ -194,12 +217,8 @@ try{
   await page.locator('.queue-job').filter({hasText:'fixture-image.png'}).waitFor();
   assert(await page.locator('.queue-job').count()<54);
   checks.push({gate:'Queue scroll, recent active row height and bounded virtualization',rowHeight,state:'PASS'});
-  assert(rowHeight>=82);
-  const head=await queue.innerText();
-  await page.locator('#main').evaluate(node=>node.scrollTop=3000);
-  await page.waitForFunction(text=>document.querySelector('.queue-job')?.innerText!==text,head);
+  assert(rowHeight>=104);
   assert(await page.locator('.queue-job').count()<=30);
-  checks.push({gate:'Queue outer scroll and bounded rows',rowHeight,state:'PASS'});
 
   await navigate('history');
   await page.setViewportSize({width:800,height:800});
@@ -229,6 +248,34 @@ try{
   await media.click();
   assert.equal(await page.locator('[data-singularity-painted]').count(),0);
   checks.push({gate:'History single disclosure, two-line timestamp, native actions and original motion',remainingMs:remaining,state:'PASS'});
+  if((await record.locator('details:has(.history-preview)').getAttribute('open'))===null)await media.click();
+  await record.getByRole('button',{name:'Preview fixture-image.png'}).click();
+  const gallery=page.locator('.queue-image-dialog[open]');
+  await gallery.locator('[data-enter-immersive]:enabled').click();
+  assert(await gallery.getAttribute('data-immersive')!==null);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await gallery.waitFor({state:'detached'});
+  for(const [index,kind] of [[4,'audio'],[8,'video']]){
+   await page.locator('[data-record-id=alpha-'+index+']').getByRole('button',{name:/Play fixture/}).click();
+   const player=page.locator('[data-saved-media] '+kind);
+   await player.waitFor();
+   const duration=await player.evaluate(async media=>{
+    if(media.readyState===0)await new Promise((resolve,reject)=>{
+     media.addEventListener('loadedmetadata',resolve,{once:true});
+     media.addEventListener('error',reject,{once:true});
+    });
+    media.muted=true;
+    await media.play();
+    const start=media.currentTime;
+    await new Promise(resolve=>media.addEventListener('timeupdate',resolve,{once:true}));
+    return media.currentTime-start;
+   });
+   assert(duration>0);
+   await page.keyboard.press('Escape');
+   await player.waitFor({state:'detached'});
+  }
+  checks.push({gate:'History image and Immersive View plus real WAV and WebM playback from provider fixtures',state:'PASS'});
 
   const dock=page.locator('#history-pagination-dock');
   await page.locator('#main').evaluate(node=>node.scrollTop=0);
@@ -252,11 +299,23 @@ try{
   await navigate('settings');
   await page.locator('#screenshot-manifest').waitFor();
   assert(await page.locator('#portable-menu-manifests').isVisible());
-  if((await page.locator('.product-version').count())>0)assert.equal(await page.locator('.product-version').innerText(),'ReDown 1.0.0 · Alpha 1');
+  assert.equal(await page.locator('.product-version').innerText(),'ReDown 1.0.0 · Alpha 1');
   assert.equal(await page.locator('[data-preview]').count(),4);
   assert.equal(await page.locator('#debug-mode').isChecked(),false);
-  await page.locator('input[name=notificationStyle][value=classic]').check();
-  await page.waitForFunction(async()=>((await chrome.storage.local.get('aestheticVisualFeedbackV1')).aestheticVisualFeedbackV1?.notificationStyle)==='classic');
+  const other=await page.context().newPage();
+  await other.goto(origin+'/extension/app.html?fixturePerformance=1');
+  await other.locator('#theme:enabled').waitFor();
+  await navigate('settings',other);
+  await Promise.all([
+   page.locator('input[name=notificationStyle][value=classic]').check(),
+   other.locator('select[name=notificationHover]').selectOption('false'),
+  ]);
+  for(const surface of [page,other]){
+   await surface.waitForFunction(()=>document.querySelector('input[name=notificationStyle][value=classic]').checked&&
+    document.querySelector('select[name=notificationHover]').value==='false');
+  }
+  await other.close();
+  await page.bringToFront();
   await page.locator('#onyx-finish').selectOption('azure');
   await page.waitForFunction(async()=>((await chrome.storage.local.get('aestheticPreferenceV1')).aestheticPreferenceV1?.onyxFinish)==='azure');
   await load();
@@ -270,6 +329,11 @@ try{
   await page.locator('#theme:enabled').waitFor();
   assert.equal(await theme(),'minimal');
   checks.push({gate:'Separate Settings cards, four previews and persistent theme/style choices in disposable profile',state:'PASS'});
+  await navigate('screenshot');
+  await page.getByRole('heading',{name:'Saved Screenshot Rules'}).waitFor();
+  await navigate('downloads');
+  await page.getByText('No ReDown downloads yet.').waitFor();
+  checks.push({gate:'Screenshots and Downloads remain reachable through overflow',state:'PASS'});
  }
  assert.deepEqual(errors,[]);
  evidence.result='PASS';

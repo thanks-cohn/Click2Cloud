@@ -2,11 +2,16 @@ const notificationId = 'redown-verified-save';
 const channel = 'redown-console-save';
 const providers = Object.freeze({cloudflare:'Cloudflare R2',google:'Google Drive',dropbox:'Dropbox',onedrive:'OneDrive',local:'Local'});
 
-export function createClosedShelfSaveNotice({chrome, preferences, isClosed, observe = () => {}}) {
+export function createClosedShelfSaveNotice({chrome, preferences, isClosed, observe: report = () => {}}) {
   const seen = new Set(), openedWhileSuppressed = new Map();
   let version = 0, sequence = 0;
   const windows = new Map();
-  const clearStaleNative = () => void chrome.notifications?.clear?.(notificationId).catch(()=>{});
+  function observe(code) {
+    try { void Promise.resolve(report(code)).catch(()=>{}); } catch {}
+  }
+  function clearStaleNative() {
+    try { void Promise.resolve(chrome.notifications?.clear?.(notificationId)).catch(()=>{}); } catch {}
+  }
   clearStaleNative();
   function queue(slot, work) {
     slot.updates = slot.updates.then(work).catch(()=>observe('CUSTOM_NOTICE_DELIVERY_FAILED'));

@@ -34,7 +34,7 @@ export function mountScreenshotManifestPanel(root,{api}){
  let busy=false,draft;
 
  function render(){
-  root.toggleAttribute('aria-busy',busy);
+  root.setAttribute('aria-busy',String(busy));
   review.hidden=!draft;
   exportButton.disabled=importButton.disabled=busy||!!draft;
   apply.disabled=cancel.disabled=busy;
