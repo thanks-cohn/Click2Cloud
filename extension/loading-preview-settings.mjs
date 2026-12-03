@@ -80,15 +80,18 @@ export function mountLoadingPreviewSettings(section,{preferences,selection}){
   saveButton.disabled=saving||!draft.size;
   paintSpeed();
  }
+ function playIfVisible(next){
+  const rect=sample.getBoundingClientRect();
+  if(rect.bottom>0&&rect.top<innerHeight)void play(next);
+  else stop();
+ }
  function change(key,value,next){
   const committed=preferences.value;
   if(!saving&&value===(key==='retro'||key==='fade'?committed.speeds[key]:committed[key]))draft.delete(key);
   else draft.set(key,value);
   saveStatus.textContent='';
   paint();
-  const rect=sample.getBoundingClientRect();
-  if(rect.bottom>0&&rect.top<innerHeight)void play(next);
-  else stop();
+  playIfVisible(next);
  }
  saveButton.onclick=async()=>{
   const changes=new Map(draft);
@@ -114,7 +117,8 @@ export function mountLoadingPreviewSettings(section,{preferences,selection}){
  };
  const replay=()=>{if(kind)void play(kind);};
  context.onchange=surface.onchange=replay;
- section.addEventListener('redown-loader-selection',replay);
+ const loaderChanged=event=>{if(event.detail===context.value)playIfVisible(kind??'loading');};
+ section.addEventListener('redown-loader-selection',loaderChanged);
  find('[data-preview-loading]').onclick=()=>void play('loading');
  find('[data-preview-transition]').onclick=()=>void play('transition');
  find('[data-stop-loading]').onclick=stop;
@@ -130,7 +134,7 @@ export function mountLoadingPreviewSettings(section,{preferences,selection}){
  paint();
  return ()=>{
   closed=true;stop();observer.disconnect();unsubscribe();
-  section.removeEventListener('redown-loader-selection',replay);
+  section.removeEventListener('redown-loader-selection',loaderChanged);
   document.removeEventListener('visibilitychange',onVisibility);
   document.removeEventListener('redown-live-success',stop);
   document.removeEventListener('redown-live-operation-notice',stop);

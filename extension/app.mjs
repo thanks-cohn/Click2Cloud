@@ -1945,7 +1945,7 @@ function bindLoadingVisualControls(context,prefix,visual){
  const save=$('#'+prefix+'-save'),description=$('#'+prefix+'-description'),output=$('#'+prefix+'-result');
  let draftMode,mediaEdit,reading=false,saving=false;
  const report=text=>{output.textContent=text;};
- const repaintPreview=()=>control.closest('[data-loading-settings]')?.dispatchEvent(new Event('redown-loader-selection'));
+ const repaintPreview=()=>control.closest('[data-loading-settings]')?.dispatchEvent(new CustomEvent('redown-loader-selection',{detail:context}));
  const paint=()=>{
   control.value=draftMode??effectiveVisual(context,visual).mode;
   description.textContent=mediaEdit===null?'Local media will be removed on Save.':
@@ -1963,11 +1963,12 @@ function bindLoadingVisualControls(context,prefix,visual){
    if(context==='gallery')cachedGalleryVisual=null;
    else cachedHistoryVisual=null;
    visual=result;
-   const readback=await api('getGalleryLoadingVisual',{context},{quiet:true});
+   const readback=await api('getGalleryLoadingVisual',{context,...(mediaEdit?{includeMedia:true}:{})},{quiet:true});
    if(readback.revision!==result.revision||readback.mode!==params.mode||
-    mediaEdit===null&&readback.media||mediaEdit&&readback.media?.name!==mediaEdit.name)
+    mediaEdit===null&&readback.media||mediaEdit&&(readback.media?.name!==mediaEdit.name||
+     readback.media.type!==mediaEdit.type||readback.media.base64!==mediaEdit.base64))
     throw Error('LOADING_VISUAL_UNCONFIRMED');
-   visual=readback;draftMode=mediaEdit=undefined;
+   visual=result;draftMode=mediaEdit=undefined;
    report('Loading visual saved locally.');
   }catch(error){
    visual=await api('getGalleryLoadingVisual',{context},{quiet:true}).catch(()=>visual);
@@ -2002,7 +2003,8 @@ function bindLoadingVisualControls(context,prefix,visual){
   if(draftMode===undefined&&mediaEdit===undefined)return committed();
   const mode=draftMode??effectiveVisual(context,visual).mode;
   if(mode!=='media')return {mode};
-  return mediaEdit?{mode,blob:loadingMedia(mediaEdit).blob}:committed();
+  const media=mediaEdit??(await api('getGalleryLoadingVisual',{context,includeMedia:true},{quiet:true})).media;
+  return {mode,...(media?{blob:loadingMedia(media).blob}:{})};
  };
 }
 async function renderSettings(){
@@ -2107,7 +2109,7 @@ async function renderSettings(){
   onyxFinish.onchange=event=>showAppearanceResult(aesthetic.applyOnyxFinish(event.target.value));
   palettes.onchange=event=>showAppearanceResult(aesthetic.applyPalette(event.target.value));
   syncAppearance();
-  if(aesthetic.getActive().error)appearanceStatus.textContent='Saved appearance unavailable. Showing Minimal.';
+  if(aesthetic.getActive().error)appearanceStatus.textContent='Saved appearance unavailable. Showing '+(appearance.selectedOptions[0]?.textContent??'the available theme')+'.';
   $('#setting-theme').value=state.product.theme;$('#cadence').value=policy.cadence;$('#backup-location').value=policy.location;
   listen('#setting-theme','change',e=>change({type:'setTheme',theme:e.target.value}));
   $$('[data-provider-visible]').forEach(input=>input.onchange=async()=>{try{await change({type:'setProviderMenuVisibility',provider:input.dataset.providerVisible,visible:input.checked});}catch(e){input.checked=!input.checked;status(e.message);}});
