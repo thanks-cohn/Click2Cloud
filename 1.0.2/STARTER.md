@@ -1,0 +1,7 @@
+# Lightweight Codex starter — ReDown 1.0.2
+
+Work exclusively on branch `1.0.2` of `thanks-cohn/Click2Cloud`. Read and implement `1.0.2/BASELINE.md` in full. Foundation: qualified 1.0.1 handoff `3d1282ad6f5ad405c1edd412b3974129a5944dfd`, runtime `a0f4f26d9882e67c217521df2f076d78a03dc4a9`. Preserve the existing engines and previous qualification evidence. Target public 1.0.2 / Chrome 3.35.3 after verification.
+
+Fresh screenshots save locally until affirmative customer selection. First usable connection to each of the four providers offers the approved centered Chibi Cloudy Switch to [Provider]? Yes/No invitation; login alone never changes destination. Yes persists the exact new target; No/dismissal keeps the current target. Local-to-Cloud only: approved pink/white/yellow REALLY? reveal with 3D Cloudy, then readable instructions and actual configured shortcut keys. Cloud-to-Cloud: same Chibi invitation, simple confirmation/instructions, no REALLY? or 3D mascot. One invitation per provider; preserve explicit/imported preferences, operation identity and previous local files. Use the pinned Ani-Lab prototype and art in BASELINE.md, not an approximation.
+
+Reuse canonical destination/authorization/notification infrastructure; no new permissions, unrelated redesign, Worker changes or dependency upgrades. Run focused and full regressions, packaged browser checks, build/package and document qualification; owner physical Windows/live-provider acceptance remains separate. Do not modify 1.0.1 or main, merge, deploy or publish.
