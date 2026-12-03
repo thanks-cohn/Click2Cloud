@@ -17,3 +17,6 @@ Stable reserved video frame with Cloudy/placeholder before decode; actual poster
 
 ## Image reveal (owner follow-up)
 Independent Setting: Fade in (proposed unset default), SNES Venetian blinds (horizontal pixel-like shutters), Instant. Preserve all legacy loader options; match transition to the actual decoded image in a reserved surface with no blank flash. Prefer opacity and simple bounded CSS reveal; no new image copies, no per-frame CPU-intensive processing. Pause/stop loader when decoded image is ready, then dispose after the cosmetic transition. Refer to BASELINE.md section A3 for lifecycle/performance/acceptance. Earlier exact reveal source is unconfirmed; do not borrow the unrelated SUCCESS animation. Existing Cloudy source snapshots remain unmodified.
+
+## Approved reveal and preview refinement
+Classic Pokémon-inspired Game Boy/SNES scene transition: alternating horizontal strips retract sideways with crisp stepped timing. Native horizontal speed slider (proposed 0.25×–2×), per-style persistence; separate loader-only and combined reveal previews for all available loaders, including both Cloudy surfaces. See A4–A5. No copied game art or flashing. Earlier A3 provisional vertical shutters are superseded by A4.
