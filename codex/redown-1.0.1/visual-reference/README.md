@@ -35,3 +35,6 @@ Same selected background and final caption color/position from the first frame: 
 
 ## Cloudy detail toggle (A8)
 Full Cloudy animation defaults OFF. Default V4 monochrome shows Loading... followed by stationary Cloudy with spinning propeller only. No landscape, bobbing, Z symbols, stars, cycling dots or other decorative layers in OFF mode; omit actual drawing/mounting work. ON restores the progressive full scene. Applies to all four palettes and both Cloudy surfaces, independent of reveal/loader choices. Use the existing local production preview to compare both modes. No extra engine or operational dependency; static Loading... fallback. Original reference files stay immutable; production adaptations documented.
+
+## Native preparation notice and detail preference clarification
+When no ReDown interface is visible, retain the existing small native Chrome preparation notification with a static locally packaged icon derived from the approved loading Cloudy sprite, replacing the green R for preparation only. Do not force open UI or alter other approved notice artwork. With visible ReDown, use the custom Cloudy notice. Full-scene layers apply only when the global Full Cloudy animation setting is ON; Settings preview updates immediately, actual visuals take the saved choice on their next mount. No per-image toggle or live synchronization subsystem.
