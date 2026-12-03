@@ -1,17 +1,18 @@
 import {createScreenshotRules,screenshotTarget,screenshotCommands,screenshotError,captureUuid} from '../src/screenshot/rules.mjs';
-import {createScreenshotCapture} from '../src/screenshot/capture.mjs';
+import {createScreenshotCapture,screenshotAggregate} from '../src/screenshot/capture.mjs';
 import {createScreenshotRetryCache} from '../src/screenshot/retry-cache.mjs';
 import {captureHistoryContext,safeHistoryURL} from '../src/history/model.mjs';
 import {createDirectScreenshotUpload} from '../src/cloudflare/screenshot-direct-upload.mjs';
 import {screenshotProviderLabel} from '../src/screenshot/connections.mjs';
 import {retainedScreenshotOutput,matchScreenshotObject} from '../src/history/screenshot-output.mjs';
 
-export function createScreenshotBackground({chrome,oauth,current,fileApi,screenshotConnections,basic,historyUrls,onVerified,onConfirmed,observeResult,retryCache=createScreenshotRetryCache()}){
+export function createScreenshotBackground({chrome,oauth,current,fileApi,screenshotConnections,basic,localSaves,historyUrls,onVerified,onConfirmed,observeResult,retryCache=createScreenshotRetryCache()}){
  const storage=chrome.storage.local;
  const r2=createDirectScreenshotUpload(oauth);
  const send=message=>chrome.runtime.sendMessage(message).catch(()=>{});
  async function authorizeTarget(input){
   const target=screenshotTarget(input);
+  if(target.provider==='local')return target;
   if(target.provider!=='cloudflare'){
    if(target.location){
     const [binding]=screenshotConnections.bind({outputs:[{target}]},await screenshotConnections.connected());
@@ -31,8 +32,15 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
   bind:screenshotConnections.bind,
   resolveDefault:screenshotConnections.resolveDefault,
   async deliver(input){
-   const {output,binding,retry,trace,image}=input;
+   const {output,binding,retry,trace,image,bytes}=input;
    const {target,outputId}=output;
+   if(target.provider==='local'){
+    try{
+     const saved=await localSaves.screenshot({id:outputId,operationId:input.operationId,bytes,filename:output.key});
+     const state={complete:'confirmed',failed:'failed',interrupted:'failed',canceled:'failed',unconfirmed:'unknown'}[saved.state]??'pending';
+     return {outputId,state,code:saved.error,recoverable:false};
+    }catch{return {outputId,state:'unknown',code:'LOCAL_SAVE_DOWNLOADS_UNAVAILABLE',recoverable:false};}
+   }
    if(target.provider!=='cloudflare'){
     if(!retry&&!binding){
      const code='SCREENSHOT_DESTINATION_UNAVAILABLE';
@@ -69,6 +77,15 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
  const rules=createScreenshotRules({storage,authorizeTarget});
  const runner=createScreenshotCapture({chrome,rules,uploader,retryCache,
   async record(job){
+   if(job.localOnly)return;
+   const keep=job.plan.outputs.map(output=>output.target.provider!=='local');
+   if(keep.includes(false)){
+    const outputs=job.outputs.filter((_,index)=>keep[index]);
+    job={...job,state:screenshotAggregate(outputs),outputs,
+     plan:{...job.plan,outputs:job.plan.outputs.filter((_,index)=>keep[index])},
+     attempts:job.attempts.map(attempt=>({...attempt,outputIds:attempt.outputIds.filter(id=>outputs.some(output=>output.outputId===id))})),
+     trace:job.trace.filter(event=>!event.outputId||outputs.some(output=>output.outputId===event.outputId))};
+   }
    const saved=await current.recordRemoteResult({
    operationId:job.plan.operationId,kind:'screenshot-to-cloud',state:job.state,code:job.code,
    attemptedFilename:'Screenshot',bytes:job.captured?.bytes,historyContext:captureHistoryContext({pageUrl:job.plan.context?.url}),
@@ -80,8 +97,9 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
   },
   read:async id=>{const row=await current.readRemoteResult(id);return row?.kind==='screenshot-to-cloud'?row.screenshot:null;},
   transient:outcome=>send({channel:'screenshot-result',transient:true,...outcome}),
-  progress:job=>send({channel:'screenshot-result',operationId:job.plan.operationId,state:'uploading',windowId:job.plan.context?.windowId,total:job.outputs.length}),
+  progress:job=>send({channel:'screenshot-result',operationId:job.plan.operationId,state:'uploading',windowId:job.plan.context?.windowId,total:job.outputs.length,local:job.localOnly}),
   outputSettled({target,key},result,job){
+   if(target.provider==='local')return;
    onConfirmed?.(target.provider,result.outputId);
    if(target.provider==='cloudflare'){
     try{void Promise.resolve(fileApi.noteRemoteWrite({state:'verified',operationId:result.outputId,
@@ -101,7 +119,7 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
    const code=job.code??(confirmed?undefined:job.outputs.find(output=>output.code)?.code);
    const destinations=job.plan.outputs.map(({target})=>screenshotProviderLabel(target.provider));
    await send({channel:'screenshot-result',operationId:job.plan.operationId,windowId:job.plan.context?.windowId,
-    confirmed,total,state:job.state,code,recorded,retryable,destinations});
+    confirmed,total,state:job.state,code,recorded,retryable,destinations,local:job.localOnly,hasLocal:job.localOnly||destinations.includes('Local')});
   }
  });
  async function historyOutput(params){

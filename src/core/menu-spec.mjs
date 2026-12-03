@@ -182,9 +182,11 @@ export function compileMenuSpec(options={}) {
           }
         }
       }
+      add({id:stableId('provider-entry','local'),label:'Local',role:'provider-action',providerAction:'local',
+        origin:{mode:null,provider:'local'},reason:'PROVIDER_ACTION',contexts:['image','link','video','audio']});
       // Providers lead; independent Quick leaves follow in user-configured order.
       // Availability stays truthful (including setup actions), independently of placement.
-      for(const row of quickRows)add({...row,label:['Cloudflare','Google Drive','Dropbox','OneDrive',...(composition.cloudflareShape==='flat-save'?['REDOWN']:[])].includes(row.label)?'Quick: '+row.label:row.label,placement:'quick:'+row.placement,origin:{mode:row.sourceMode,provider:row.target.provider}});
+      for(const row of quickRows)add({...row,label:['Cloudflare','Google Drive','Dropbox','OneDrive','Local',...(composition.cloudflareShape==='flat-save'?['REDOWN']:[])].includes(row.label)?'Quick: '+row.label:row.label,placement:'quick:'+row.placement,origin:{mode:row.sourceMode,provider:row.target.provider}});
       // Trusted future contributors remain independent flat actions. No second
       // Cloudflare owner or legacy REDOWN/provider parent is accepted here.
       for(const peer of options.flatProviders??[])if(!['cloudflare','google-drive','dropbox','onedrive'].includes(peer.target?.provider)&&options.product?.providerVisibility?.[peer.target?.provider]!==false)add({id:peer.id,label:peer.label,role:'save',target:normalizeTarget(peer.target),enabled:peer.enabled===true,placement:'flat:'+peer.id,origin:{mode:null,provider:peer.target.provider}});

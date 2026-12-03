@@ -1,7 +1,7 @@
 import {basicAuthKey,basicScreenshotConnection} from '../src/basic/lib/auth.js';
 import {cf_default,redownRoot} from '../src/cloudflare/default.mjs';
 import {createHistoryStore,HISTORY_CLEANUP_ALARM,QUEUE_CLEANUP_ALARM} from '../src/queue/store.mjs';
-import {basicReceipt,currentReceipt,folderUploadReceipts,localDownloadReceipt} from '../src/queue/receipts.mjs';
+import {basicReceipt,currentReceipt,folderUploadReceipts,localDownloadReceipt,localSaveReceipt} from '../src/queue/receipts.mjs';
 import {BASIC_CHANNEL, basicMenuProvider, createBasicHost} from '../src/basic/host.mjs';
 import {createScreenshotConnections} from '../src/screenshot/connections.mjs';
 import {createScreenshotBackground} from './screenshot-background.mjs';
@@ -58,6 +58,7 @@ import {createCloudflareSaveContinuity} from '../src/chrome/cloudflare-save-cont
 import {createLocalUploadService,uploadCode} from '../src/chrome/local-upload-service.mjs';
 import {observeReceiptDelivery,receiptDataURL} from '../src/chrome/receipt-delivery.mjs';
 import {createLocalDownloads,downloadReceiptPreferenceKey,localDownloadChannel} from '../src/chrome/local-download-service.mjs';
+import {createLocalSaveDownloads,localDownloadsChannel} from '../src/chrome/local-save-downloads.mjs';
 import {createLocalUploadBatches} from '../src/chrome/local-upload-batch.mjs';
 import {qualifyUploadReceipt,readUploadReceiptSettings} from '../src/chrome/upload-receipt-policy.mjs';
 import {downloadUploadReceipt,uploadReceiptGate} from '../src/chrome/local-upload-receipt-download.mjs';
@@ -92,6 +93,14 @@ async function accountQueueReceipt(project,row){
  }catch{
   void chrome.runtime.sendMessage({channel:'queue-history-accounting-pending'}).catch(()=>{});
  }
+}
+const localSaves=createLocalSaveDownloads({chrome,observe:row=>accountQueueReceipt(localSaveReceipt,row)});
+void localSaves.reconcilePending().catch(()=>lifecycle('LOCAL_SAVE_DOWNLOADS_UNAVAILABLE'));
+const independentMenuProvider=provider=>provider==='local'||!!basicMenuProvider(provider);
+function localSaveOutcome(row){
+ const state={complete:'completed',failed:'failed',interrupted:'failed',canceled:'cancelled',unconfirmed:'uncertain'}[row.state]??'pending';
+ return {state,code:row.error??(state==='completed'?'LOCAL_DOWNLOAD_COMPLETE':'LOCAL_DOWNLOAD_REQUESTED'),
+  operationId:row.operationId};
 }
 const shelfHistory=createShelfHistoryToggle({chrome,
  onClosed:windowId=>void restoreInitializationAlarm({windowId}).catch(()=>{}),
@@ -459,6 +468,7 @@ const getAuthorization=async selection=>{
 const depthClick=createDepthNativeClick({current,inspect:()=>registrar.inspect(),authorize:getAuthorization,
  feedback:createDepthFeedback(chrome,()=>{void dailyBadge.refresh();})});
 async function invokeProviderAction(input){
+ if(input.provider==='local'&&input.source)return localSaveOutcome(await localSaves.saveSource(input.source,input));
  if(revoking)return {state:'blocked',code:'DISCONNECTING'};
  return cloudflare.invoke(input);
 }
@@ -491,7 +501,7 @@ function observeDeliveredClick(delivery){
  };
 }
 let screenshots;
-const screenshotHost=()=>screenshots??=createScreenshotBackground({chrome,oauth:setupOauth,current,fileApi,screenshotConnections,basic:basic.screenshot,onVerified:onVerifiedCurrent,
+const screenshotHost=()=>screenshots??=createScreenshotBackground({chrome,oauth:setupOauth,current,fileApi,screenshotConnections,basic:basic.screenshot,localSaves,onVerified:onVerifiedCurrent,
  onConfirmed:(provider,id)=>saveNotice.saved(provider,'screenshot:'+id),
  observeResult:row=>accountQueueReceipt(currentReceipt,row),historyUrls:async(method,output,params)=>{
  if(method==='history-connect-domain'){
@@ -514,10 +524,11 @@ const readNativeRegistration=async()=>(await chrome.storage.local.get('nativeReg
 const rightClickObservation=createRightClickObservation({readCurrent,inspectNative:()=>registrar.inspect(),
  readPlan:provisioner.lookup,readResult:current.readRemoteResult,
  readLastOperation:async()=>(await chrome.storage.local.get('lastSave')).lastSave?.operationId,readConnection:oauth.status});
-const registrar=createChromeRegistrar({chrome,epoch:workerEpoch,readRegistration:readNativeRegistration,retiredRoots:['click2cloud-screenshot'],observeClick:observeDeliveredClick,depthClick,readDepthClickRow:async id=>(await readNativeRegistration())?.desired?.rows.find(r=>r.id===id&&r.origin?.mode==='depth'),beforeApply:async spec=>{const s=await readCurrent();if(s.generation.desired!==spec.generation||spec.mode==='composite'&&spec.modeRevision!==s.product.revision)throw Object.assign(Error(),{code:'STALE_GENERATION'});},onGesture:(info,tab)=>{projectile.arm(info,tab);const native=registrar.inspect(),row=native.desired?.rows.find(r=>r.id===String(info.menuItemId)),provider=row?.providerAction??row?.origin?.provider;attention.gesture(info,tab,{provider,enabled:!!row&&!native.pending&&native.acknowledgedGeneration===native.desired?.generation&&['save','provider-action'].includes(row.role),needsAttention:!basicMenuProvider(provider)&&(row?.role==='provider-action'||row?.actionKind==='attention'||connectionObservation?.state==='DISCONNECTED')});
+const registrar=createChromeRegistrar({chrome,epoch:workerEpoch,readRegistration:readNativeRegistration,retiredRoots:['click2cloud-screenshot'],observeClick:observeDeliveredClick,depthClick,readDepthClickRow:async id=>(await readNativeRegistration())?.desired?.rows.find(r=>r.id===id&&r.origin?.mode==='depth'),beforeApply:async spec=>{const s=await readCurrent();if(s.generation.desired!==spec.generation||spec.mode==='composite'&&spec.modeRevision!==s.product.revision)throw Object.assign(Error(),{code:'STALE_GENERATION'});},onGesture:(info,tab)=>{projectile.arm(info,tab);const native=registrar.inspect(),row=native.desired?.rows.find(r=>r.id===String(info.menuItemId)),provider=row?.providerAction??row?.origin?.provider;attention.gesture(info,tab,{provider,enabled:!!row&&!native.pending&&native.acknowledgedGeneration===native.desired?.generation&&['save','provider-action'].includes(row.role),needsAttention:!independentMenuProvider(provider)&&(row?.role==='provider-action'||row?.actionKind==='attention'||connectionObservation?.state==='DISCONNECTED')});
 },beforeClick:async info=>{
     const native=registrar.inspect(),itemId=String(info.menuItemId);
     const delivered=native.desired?.rows.find(r=>r.id===itemId);
+    if(delivered?.providerAction==='local'&&!native.pending)return;
     // Basic uses its own authorization. The registrar still checks current
     // native acknowledgement, visibility and click context before dispatch.
     if(delivered?.role==='provider-action'&&basicMenuProvider(delivered.providerAction)&&!native.pending){
@@ -532,17 +543,18 @@ const registrar=createChromeRegistrar({chrome,epoch:workerEpoch,readRegistration
     }
     const retained=native.lastAcknowledged?null:await readNativeRegistration();
     const previous=native.lastAcknowledged??(retained?.state==='acknowledged'?retained.desired:null);
-    const priorBasic=retained?.desired?.rows.find(r=>r.id===itemId&&basicMenuProvider(r.providerAction));
+    const priorBasic=retained?.desired?.rows.find(r=>r.id===itemId&&independentMenuProvider(r.providerAction));
     const prior=previous?.rows.find(r=>r.id===itemId)??(delivered?.role==='provider-action'?delivered:priorBasic);
-    if(revoking&&!basicMenuProvider(prior?.providerAction))throw Object.assign(Error(),{code:'AUTH_REQUIRED'});
+    if(revoking&&!independentMenuProvider(prior?.providerAction))throw Object.assign(Error(),{code:'AUTH_REQUIRED'});
     await nativeReady();
     const next=registrar.inspect().desired?.rows.find(r=>r.id===itemId);
     if(!prior||!next||prior.role!==next.role||prior.actionId!==next.actionId)
       throw Object.assign(Error(),{code:'STALE_GENERATION'});
-  },sink:diagnostics,persist:state=>chrome.storage.local.set({nativeRegistration:state}),getAuthorization,dispatchOwnsAuthorization:true,isIndependentProvider:basicMenuProvider,
+  },sink:diagnostics,persist:state=>chrome.storage.local.set({nativeRegistration:state}),getAuthorization,dispatchOwnsAuthorization:true,isIndependentProvider:independentMenuProvider,
   dispatchAttention:(provider,info)=>invokeProviderAction({provider,attentionContext:attention.context(info)}),
   dispatch:async(action,{info,tab,generation,depthAuthorization,observation})=>{
     const onAccepted=projectile.forClick(info);
+    if(action.providerAction==='local')return localSaveOutcome(await localSaves.click(info,tab,onAccepted));
     const provider=basicMenuProvider(action.providerAction);
     if(provider){
       const result=await basic.click(provider,info,tab,onAccepted,action.basicTarget);
@@ -1058,6 +1070,12 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
     Promise.resolve().then(()=>screenshotHost().request(message.method,message.params)).then(data=>respond({state:'completed',data}),error=>
      respond({state:'failed',code:/^[A-Z][A-Z0-9_]{1,79}$/.test(error?.code??'')?error.code:'SCREENSHOT_REQUEST_FAILED',
       ...(Number.isSafeInteger(error?.httpStatus)?{httpStatus:error.httpStatus}:{}),...(error?.providerCodes?{providerCodes:error.providerCodes}:{})}));
+    return true;
+  }
+  if(message?.channel===localDownloadsChannel){
+    if(!appSenderDecision(chrome.runtime,sender).accepted){respond({ok:false,code:'UNTRUSTED_APP_SENDER'});return false;}
+    if(message.method!=='list'||!Number.isSafeInteger(message.page)||message.page<1){respond({ok:false,code:'DOWNLOADS_REQUEST_INVALID'});return false;}
+    localSaves.list(message.page).then(data=>respond({ok:true,data}),()=>respond({ok:false,code:'LOCAL_SAVE_DOWNLOADS_UNAVAILABLE'}));
     return true;
   }
   if(message?.channel==='recorder'){

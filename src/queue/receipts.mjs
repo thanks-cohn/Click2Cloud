@@ -85,6 +85,19 @@ export function localDownloadReceipt(row){
   })];
 }
 
+export function localSaveReceipt(row) {
+  const terminal=['complete','failed','interrupted','canceled','unconfirmed'].includes(row.state);
+  const status={complete:'verified',canceled:'cancelled',interrupted:'failed',unconfirmed:'uncertain'}[row.state]??
+    (terminal?row.state:'working');
+  return [base('local-save',row.id,{
+    provider:'local',kind:'download',status,terminal,requestedAt:row.createdAt,updatedAt:row.updatedAt,
+    terminalAt:terminal?row.updatedAt:null,deliveryId:row.id,actionId:row.operationId,
+    filename:row.filename,bytes:number(row.bytes),code:code(row.error),includeHistory:false,
+    destination:row.lastLocation?location({path:row.lastLocation}):null,
+    proofLevel:row.state==='complete'?'chrome-download-complete':null,rank:terminal?3:0,
+  })];
+}
+
 export function folderUploadReceipts(batch){
   const terminal=['verified','failed','cancelled','unconfirmed'].includes(batch.phase);
   return batch.groups.map(group=>{

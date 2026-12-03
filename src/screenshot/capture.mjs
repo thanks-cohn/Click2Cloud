@@ -49,13 +49,15 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
  }
  async function deliver(job,image,{retry=false,bindings,readOnly=false}={}){
   const {plan,captured}=job;
-  job.method=plan.outputs.every(output=>output.target.provider==='cloudflare')?directScreenshotMethod:'provider-screenshot';
+  job.method=job.localOnly?'local-download':plan.outputs.every(output=>['cloudflare','local'].includes(output.target.provider))
+   ?directScreenshotMethod:'provider-screenshot';
   const indexes=plan.outputs.flatMap((_,index)=>{
    const output=job.outputs[index];
    return ['confirmed','coalesced'].includes(output.state)||!readOnly&&output.recoverable===false?[]:[index];
   });
   if(!indexes.length)return;
-  const basic=indexes.filter(index=>plan.outputs[index].target.provider!=='cloudflare');
+  const local=indexes.filter(index=>plan.outputs[index].target.provider==='local');
+  const basic=indexes.filter(index=>!['cloudflare','local'].includes(plan.outputs[index].target.provider));
   const cloudflare=indexes.filter(index=>plan.outputs[index].target.provider==='cloudflare');
   const attempt={startedAt:now(),requestedBytes:image?.size??0,method:job.method,
    outputIds:indexes.map(index=>plan.outputs[index].outputId),state:'started'};
@@ -76,7 +78,7 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
     };
     let result;
     try{
-     result=prior.coalescedInto?{...prior,state:'coalesced'}:await uploader.deliver({output:destination,captureId:plan.captureId,image:readOnly?undefined:image,bytes,byteLength:captured.bytes,
+     result=prior.coalescedInto?{...prior,state:'coalesced'}:await uploader.deliver({output:destination,captureId:plan.captureId,operationId:plan.operationId,image:readOnly?undefined:image,bytes,byteLength:captured.bytes,
        imageDigest:captured.sha256,retry,readOnly,binding:bindings?.[index],prior,trace:observe,
        async persist(fields){
         job.outputs[index]={...job.outputs[index],...fields};
@@ -140,9 +142,9 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
     }else await upload(index);
    }
   }
-  await Promise.all(lanes.size?
-   [...Array.from(lanes.values(),basicLane),...workers(cloudflare,1)]:workers(indexes,3));
-  attempt.state=image?(job.method===directScreenshotMethod?'direct-r2-completed':'provider-deliveries-completed'):'readback-only';
+  await Promise.all([...workers(local,1),...(lanes.size?
+   [...Array.from(lanes.values(),basicLane),...workers(cloudflare,1)]:workers(cloudflare,3))]);
+  attempt.state=image?(job.localOnly?'local-download-requested':job.method===directScreenshotMethod?'direct-r2-completed':'provider-deliveries-completed'):'readback-only';
   attempt.finishedAt=now();
   if(job.state==='confirmed')await retryCache.remove(plan.operationId).catch(()=>{});
  }
@@ -169,16 +171,14 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
    let tabError;
    try{source=await openVisibleTabSource(chrome,tab,{trace:observe});}
    catch(error){tabError=error;}
-   let destinations,config;
+   let config;
    try{
-    destinations=await uploader.connections();
     config=oneOff?{dedup:true,rules:[]}:await rules.read();
-    if(!destinations.some(entry=>entry.connected!==false)&&!config.defaultTarget&&!config.rules.length&&!oneOff)
-     return admissionFailure('AUTH_REQUIRED',source?.context.windowId??tab?.windowId);
    }catch(error){return admissionFailure(observedCode(error,'SCREENSHOT_RULES_UNAVAILABLE'),source?.context.windowId??tab?.windowId);}
    job.diagnosticsEnabled=config.diagnosticsEnabled!==false;
+   job.localOnly=oneOff?.provider==='local'||config.defaultTarget?.provider==='local'&&
+    !config.rules.some(rule=>rule.active&&rule.destinations.some(target=>target.provider!=='local'));
    if(!job.diagnosticsEnabled)job.trace=[];
-   await checkpoint(job);
    try{
     if(!source)throw tabError;
     job.plan.context=source.context;
@@ -186,6 +186,14 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
      throw Object.assign(screenshotError('SCREENSHOT_PAGE_CHANGED'),{stage:'tab-observation'});
     const params={ids,config,context:source.context,oneOff:oneOff?screenshotTarget(oneOff):null,startedAt};
     let plan=capturePlan(params);
+    if(!plan&&config.defaultTarget?.provider==='local')plan=capturePlan({...params,defaultTarget:config.defaultTarget});
+    let destinations=[];
+    if(!plan||plan.outputs.some(output=>output.target.provider!=='local')){
+     try{destinations=await uploader.connections();}
+     catch(error){if(!plan?.outputs.some(output=>output.target.provider==='local'))throw error;}
+    }
+    if(!destinations.some(entry=>entry.connected!==false)&&!config.defaultTarget&&!config.rules.length&&!oneOff)
+     return admissionFailure('AUTH_REQUIRED',source.context.windowId??tab?.windowId);
     if(!plan){
      const suggested=permitsAutomaticDefault(config,ids,source.context)?destinations.find(entry=>entry.connected!==false)?.target:null;
      const target=config.defaultTarget??(suggested&&uploader.resolveDefault?await uploader.resolveDefault(suggested):suggested);
@@ -196,8 +204,10 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
     const bindings=uploader.bind(plan,destinations);
     const bound=bindBasicScreenshotPlan(plan,bindings);
     job.plan=bound.plan;
+    job.localOnly=job.plan.outputs.every(output=>output.target.provider==='local');
     job.outputs=job.plan.outputs.map(({outputId,effectiveDestination})=>({outputId,state:'pending',comparison:'not_checked',
      ...(effectiveDestination?{effectiveDestination,safeRetry:true}:{})}));
+    await checkpoint(job);
     if(bindings.every(binding=>!binding))throw Object.assign(screenshotError('SCREENSHOT_DESTINATION_UNAVAILABLE'),{stage:'authorization'});
     const captureStarted=performance.now();
     const image=await source.capture();
@@ -207,7 +217,7 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
     job.captured={at:now(),bytes:image.size,mime:'image/png',sha256:await screenshotDigest(await image.arrayBuffer())};
     observe('PNG_CAPTURED','ok',{bytes:image.size,elapsedMs:performance.now()-captureStarted});
     try{void Promise.resolve(progress(job)).catch(()=>{});}catch{}
-    try{
+    if(!job.localOnly)try{
      await retryCache.store(ids.operationId,image);
      job.cachedAt=now();job.retryExpiresAt=new Date(Date.now()+screenshotRetryLifetime).toISOString();
     }catch{job.originalUnavailable=true;}

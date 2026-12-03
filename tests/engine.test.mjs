@@ -96,7 +96,7 @@ test('an unrelated disconnected provider callback cannot block an acknowledged C
   authorized:true,workerReady:true,complete:true,folders:['Pictures/']}]},product:state.product});
  try{
   const multi=await compile(),row=multi.rows.find(row=>row.role==='save');
-  assert.deepEqual(multi.rows.filter(row=>row.role==='provider-action').map(row=>row.providerAction),['google-drive','dropbox','onedrive']);
+  assert.deepEqual(multi.rows.filter(row=>row.role==='provider-action').map(row=>row.providerAction),['google-drive','dropbox','onedrive','local']);
   const partial=await engine.apply(multi);
   assert.equal(partial.code,'NATIVE_APPLY_INCOMPLETE');
   assert.equal(registrar.inspect().acknowledgedGeneration,null);

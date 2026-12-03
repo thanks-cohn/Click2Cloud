@@ -17,9 +17,9 @@ const record=(id,sortAt=base,extra={})=>({
 const basic=id=>({id,provider:'google',state:'SAVED',confirmed:true,objectId:'readback-object',
   filename:'sample.png',createdAt:new Date(base).toISOString(),updatedAt:new Date(base+3000).toISOString()});
 
-test('navigation repairs Settings and ignores the Downloads entry',()=>{
+test('navigation repairs Settings and recognizes Downloads',()=>{
   assert.deepEqual(normalizeNavigation({settings:'gone',explorer:'gone',queue:'more',downloads:'main'}),{
-    settings:'more',explorer:'gone',queue:'more',history:'main',screenshot:'main',remotes:'main'
+    settings:'more',explorer:'gone',queue:'more',downloads:'main',remotes:'main',screenshot:'main',history:'main'
   });
 });
 

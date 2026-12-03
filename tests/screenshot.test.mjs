@@ -1,4 +1,5 @@
 import {exportHistory,validateHistoryPreferences} from '../src/history/model.mjs';
+import {hasVerifiedSave} from '../src/history/verified-save.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -800,3 +801,59 @@ if(process.env.C2C_SCREENSHOT_DIAGNOSTICS_BENCHMARK==='1')
   }
   t.diagnostic(JSON.stringify(batches));
  });
+
+test('Local screenshot capture skips remote resolution and mixed capture retains only independently proven cloud output',async()=>{
+ const fixture=browserFixture(),storage={},rows=new Map(),messages=[],local=[];
+ const remote={provider:'google',accountId:'fixture-google',location:'general-cloud'};
+ const localTarget={provider:'local'};
+ assert.throws(()=>screenshotTarget({...localTarget,accountId:'cloud'}),{code:'SCREENSHOT_TARGET_INVALID'});
+ const {chrome}=fixture;
+ chrome.storage={local:{get:async key=>({[key]:storage[key]}),set:async values=>Object.assign(storage,structuredClone(values))}};
+ chrome.runtime={sendMessage:async message=>{messages.push(message);}};
+ let connectionReads=0,remoteWrites=0,exhausted=false;
+ const host=createScreenshotBackground({chrome,oauth:{},fileApi:{},
+  current:{async recordRemoteResult(row){rows.set(row.operationId,structuredClone(row));return row;},
+   readRemoteResult:async id=>rows.get(id)},
+  screenshotConnections:{connected:async()=>{connectionReads++;return [{target:remote,connected:true}];},
+   bind:(plan,available)=>plan.outputs.map(({target})=>target.provider==='local'?{target}:available[0])},
+  basic:{async deliver({output,bytes}){
+   assert.deepEqual(Buffer.from(bytes),png);
+   if(exhausted)return {outputId:output.outputId,state:'blocked',code:'REMOTE_ALLOWANCE_EXHAUSTED'};
+   remoteWrites++;
+   return {outputId:output.outputId,state:'confirmed',method:'basic-provider-upload',comparison:'match',
+    objectId:'fixture-proof',verification:'provider-checksum',bytes:bytes.length,checksum:bytesHash};
+  }},
+  localSaves:{async screenshot(value){local.push(value);assert.deepEqual(Buffer.from(value.bytes),png);return {state:'complete'};}},
+  retryCache:cacheFixture()});
+ const command=async key=>{
+  const prior=messages.filter(item=>item.channel==='screenshot-result'&&item.state!=='uploading').length;
+  host.onCommand(key,fixture.tab);
+  for(let attempt=0;attempt<100;attempt++){
+   const settled=messages.filter(item=>item.channel==='screenshot-result'&&item.state!=='uploading');
+   if(settled.length===prior+1)return settled.at(-1);
+   await new Promise(resolve=>setTimeout(resolve,2));
+  }
+  assert.fail('No capture result');
+ };
+ await host.request('select-default',{target:localTarget});
+ assert.deepEqual((await host.request('read')).defaultTarget,localTarget);
+ assert.equal((await command(screenshotCommands[0])).confirmed,1);
+ assert.equal((await command(screenshotCommands[1])).confirmed,1);
+ assert.equal(connectionReads,0);assert.equal(remoteWrites,0);assert.equal(rows.size,0);
+ const config=await host.request('save',{name:'Mixed',websites:[{kind:'all'}],destinations:[localTarget,remote]});
+ assert.equal(config.rules.length,1);
+ const mixed=await command(screenshotCommands[0]);
+ assert.equal(mixed.confirmed,2);
+ assert.equal(remoteWrites,1);assert.equal(local.length,3);
+ assert.equal(local.at(-1).operationId,mixed.operationId);
+ const receipt=rows.get(mixed.operationId).screenshot;
+ assert.deepEqual(receipt.plan.outputs.map(output=>output.target.provider),['google']);
+ assert.equal(receipt.outputs[0].objectId,'fixture-proof');
+ assert.equal(receipt.state,'confirmed');
+ assert.equal(hasVerifiedSave(rows.get(mixed.operationId)),true);
+ exhausted=true;
+ const blocked=await command(screenshotCommands[1]);
+ assert.equal(blocked.confirmed,1);assert.equal(local.length,4);assert.equal(remoteWrites,1);
+ assert.equal(rows.get(blocked.operationId).state,'blocked');
+ assert.equal(hasVerifiedSave(rows.get(blocked.operationId)),false);
+});

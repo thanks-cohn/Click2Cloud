@@ -1,5 +1,13 @@
 # Click2Cloud Right-Click Engine and Menu Configuration — Source ↔ API Documentation
 
+## ReDown 3.34.9 native Basic and Local delivery
+
+`previewNativeMenu` and `reconcileNativeMenu` still use the existing composite compiler and registrar. Basic actions are flat and their identity binds provider, account and root. The separate trusted Basic Settings operations `settings.getMenuDestination` and `settings.setMenuDestination` verify the stored account binding. They select the location for future ordinary clicks, with ReDown Folder as default. `createBasicHost.click` reads the preference before `saves.start` admits the operation. A retired account or a stale Chrome row cannot borrow another account's permissions. Existing explicit Basic API and screenshot target intents keep their original meaning.
+
+Local has a stable sibling action in resource contexts from the outset. The registrar verifies the action and existing Chrome ACK. The native click and confirmed trusted `dispatchSave` use the existing byte source authority and the same Chrome Downloads adapter. Each output obtains a durable metadata record before submission. A native download ID is pending until Chrome supplies terminal evidence. Worker recovery checks the original ID or verifies the per-output marker and extension owner via Chrome, keeping ambiguity visible and avoiding replay. Local output rows appear in Downloads and operational Queue. They never enter remote History or verified remote accounting. Explicit screenshot Local has the same delivery contract and uses the original captured PNG. The existing Automatic policy continues to resolve cloud destinations independently.
+
+The additive contracts, failure boundaries and tests are recorded in the [3.34.9 change ledger](../../codex/redown-3.34.9/CHANGE_LEDGER.md).
+
 ## 0.3.28 consent, save control, and provider markers
 
 The Cloudflare Remotes card uses the existing sign-in and reconnect path.

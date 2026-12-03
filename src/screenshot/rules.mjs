@@ -9,6 +9,7 @@ export const screenshotCommands=Object.freeze(['screenshot.capture.alt-q','scree
 export const screenshotPreference='screenshotRulesV1';
 export const screenshotRulePageSize=25;
 export const screenshotError=code=>Object.assign(Error(code),{code});
+export const localScreenshotTarget=Object.freeze({provider:'local'});
 export function ordinaryPage(value){
  try{
   const url=new URL(value);
@@ -37,6 +38,10 @@ export function matchesWebsite(websites,url){
    url.hostname===site.value||site.kind==='domain'&&url.hostname.endsWith('.'+site.value)));
 }
 export function screenshotTarget(target){
+ if(target?.provider==='local'){
+  if(Object.keys(target).length!==1)throw screenshotError('SCREENSHOT_TARGET_INVALID');
+  return localScreenshotTarget;
+ }
  if(PROVIDERS.some(provider=>provider.id===target?.provider)){
   const {provider,accountId,rootId,location}=target;
   const valid=value=>typeof value==='string'&&value.length>0&&value.length<=1024&&!/[\x00-\x1f]/.test(value);
@@ -51,7 +56,7 @@ export function screenshotTarget(target){
   throw screenshotError('SCREENSHOT_TARGET_INVALID');
  return normalized;
 }
-export const screenshotTargetKey=target=>target.provider==='cloudflare'?targetKey(target):
+export const screenshotTargetKey=target=>target.provider==='local'?'local':target.provider==='cloudflare'?targetKey(target):
  basicDestinationKey(target);
 
 function validatedRule(value){
@@ -166,7 +171,7 @@ export function capturePlan({ids,config,context,oneOff,defaultTarget,automaticDe
   if(!rule.active||rule.shortcut&&rule.shortcut!==ids.commandId||!matchesWebsite(rule.websites,url))continue;
   if(rule.ruleId)matchedRules.push({ruleId:rule.ruleId,name:rule.name});
   for(const requested of rule.destinations){
-   const automatic=rule.ruleId&&rule.ruleId===config.automaticRuleId&&requested.provider!=='cloudflare'&&!requested.location;
+   const automatic=rule.ruleId&&rule.ruleId===config.automaticRuleId&&PROVIDERS.some(item=>item.id===requested.provider)&&!requested.location;
    const target=automatic?screenshotTarget({...requested,location:redownFolder}):requested;
    const identity=JSON.stringify([screenshotTargetKey(target),config.dedup?null:rule.ruleId]);
    if(!claims.has(identity))claims.set(identity,{target,ruleIds:new Set(),...(automatic?{automatic:true}:{})});

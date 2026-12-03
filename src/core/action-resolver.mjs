@@ -24,8 +24,8 @@ export function resolveMenuAction(spec,selection={}) {
   if(row.role==='provider-action'){
     const {basicTarget,providerAction}=row;
     const bound=basicTarget?basicDestinationKey(basicTarget):providerAction;
-    if(!['google-drive','dropbox','onedrive','cloudflare'].includes(providerAction)||
-       basicTarget&&(providerAction==='cloudflare'||basicTarget.provider!==(providerAction==='google-drive'?'google':providerAction)||
+    if(!['google-drive','dropbox','onedrive','cloudflare','local'].includes(providerAction)||
+       basicTarget&&(['cloudflare','local'].includes(providerAction)||basicTarget.provider!==(providerAction==='google-drive'?'google':providerAction)||
         typeof basicTarget.accountId!=='string'||!basicTarget.accountId||
         basicTarget.location!==undefined&&!basicLocations.includes(basicTarget.location))||
        row.actionId!==stableId('provider-action',bound)||!row.visible||!row.enabled||!row.contexts.includes(context))

@@ -44,6 +44,12 @@ test('historical non-Narrow/non-Depth projection is preserved through the Basic 
  const names=new Set(unchanged.map(s=>s.name));
  const actual=unchanged.map(input=>{
   const projection=structuredClone(compileMenuSpec(input));
+  const local=projection.rows.filter(row=>row.providerAction==='local');
+  assert.equal(local.length,1);
+  assert.equal(local[0].parentId,null);
+  projection.rows=projection.rows.filter(row=>row.providerAction!=='local');
+  projection.nodes=projection.rows;
+  projection.coverage.rowCount--;
   const basic=projection.rows.filter(row=>row.role==='provider-action'&&row.providerAction!=='cloudflare');
   assert.deepEqual(basic.map(row=>row.providerAction),['google-drive','dropbox','onedrive']);
   // 8edc19c shipped these providers for content gestures. Verify their current

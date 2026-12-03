@@ -3,12 +3,12 @@ import {basicAuthKey,basicScreenshotConnection,identityMatches} from '../basic/l
 import {cloudflareOAuthKey,cloudflareScreenshotConnections} from '../auth/cloudflare-oauth.mjs';
 import {redownRoot} from '../cloudflare/default.mjs';
 import {compare} from '../core/menu-identity.mjs';
-import {screenshotTarget,screenshotTargetKey} from './rules.mjs';
+import {localScreenshotTarget,screenshotTarget,screenshotTargetKey} from './rules.mjs';
 import {basicDestinationKeys,basicDestinationRecord,basicLocations,generalCloud,redownFolder,resolveBasicDestination}
  from '../basic/lib/destinations.js';
 
 export const screenshotProviders=Object.freeze([
- ...PROVIDERS,{id:'cloudflare',label:'Cloudflare R2'}
+ ...PROVIDERS,{id:'cloudflare',label:'Cloudflare R2'},{id:'local',label:'Local'}
 ]);
 export const screenshotProviderLabel=id=>screenshotProviders.find(provider=>provider.id===id)?.label;
 export const screenshotConnectionKeys=[...PROVIDERS.map(({id})=>basicAuthKey(id)),cloudflareOAuthKey];
@@ -37,20 +37,21 @@ export function createScreenshotConnections({chrome,trustedStorage,basicConnecti
    compare(screenshotTargetKey(a.target),screenshotTargetKey(b.target)));
  }
  function bind(plan,connections){
-  return plan.outputs.map(({target})=>connections.find(entry=>entry.connected!==false&&(target.provider==='cloudflare'?
+  return plan.outputs.map(({target})=>target.provider==='local'?{target}:connections.find(entry=>entry.connected!==false&&(target.provider==='cloudflare'?
    entry.target.provider===target.provider&&entry.target.accountId===target.accountId:
    entry.target.provider===target.provider&&identityMatches(target.provider,
     [target.accountId,...(target.rootId?[target.rootId]:[])],
     [entry.target.accountId,...(entry.target.rootId?[entry.target.rootId]:[])]))));
  }
  async function resolveDefault(target){
+  if(target?.provider==='local')return localScreenshotTarget;
   if(target&&target.provider!=='cloudflare')return screenshotTarget({...target,location:redownFolder});
   if(!target||!readCloudflareDefault)return target;
   const destination=await readCloudflareDefault(target.accountId);
   return destination?screenshotTarget({...destination,prefix:target.prefix}):null;
  }
  async function choices(){
-  return (await connected()).flatMap(({target,label,connected,readiness})=>{
+  const remote=(await connected()).flatMap(({target,label,connected,readiness})=>{
    if(target.provider==='cloudflare')return [{target,label,connected}];
    const {provider,accountId,rootId}=target;
    const identity=[accountId,...(rootId?[rootId]:[])];
@@ -58,6 +59,7 @@ export function createScreenshotConnections({chrome,trustedStorage,basicConnecti
     readiness:location===redownFolder?readiness?.state??'pending':'authorized-location',
     effectiveDestination:connected?resolveBasicDestination(provider,identity,location,readiness):null}));
   });
+  return [...remote,{target:localScreenshotTarget,label:'Local',connected:true}];
  }
  return {connected,bind,resolveDefault,choices};
 }

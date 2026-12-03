@@ -1,6 +1,6 @@
 import {basicDestinationKeys,basicLocationLabel,redownFolder} from '../src/basic/lib/destinations.js';
 import {screenshotConnectionKeys,screenshotProviderLabel,screenshotProviders} from '../src/screenshot/connections.mjs';
-import {screenshotCommands,screenshotDefaultName,screenshotPreference,screenshotRulePageSize,screenshotTargetKey,websiteCondition} from '../src/screenshot/rules.mjs';
+import {localScreenshotTarget,screenshotCommands,screenshotDefaultName,screenshotPreference,screenshotRulePageSize,screenshotTargetKey,websiteCondition} from '../src/screenshot/rules.mjs';
 import {chromeCommandBindings,openChromeShortcuts,screenshotShortcutSetupKey} from '../src/chrome/command-bindings.mjs';
 
 const scopes=[['all','All websites'],['domain','Entire domain + subdomains'],['host','Exact hostname'],['url','Specific full URL']];
@@ -49,10 +49,16 @@ const screenshotMessages={
  SCOPE_UNAUTHORIZED:'This Cloudflare account is unavailable or unauthorized.'
 };
 export const screenshotMessage=(code,fallback)=>screenshotMessages[code]??fallback;
-export function screenshotFeedback({state,confirmed,total,retryable,code,recorded,transient,destinations=[]}){
+export function screenshotFeedback({state,confirmed,total,retryable,code,recorded,transient,destinations=[],local,hasLocal}){
+ if(local){
+  if(state==='uploading')return 'Saving screenshot to Local…';
+  if(confirmed===total&&confirmed>0)return 'Screenshot saved to Downloads.';
+  if(['pending','unknown','partial'].includes(state))return 'Check Downloads for the screenshot status.';
+  return screenshotMessage(code,'The screenshot could not be saved. Check Downloads for any attempted files.');
+ }
  if(state==='uploading')return `Screenshot captured. Uploading to ${total} ${total===1?'folder':'folders'}…`;
  if(recorded===false)return 'The screenshot result could not be added to History.';
- if(confirmed)return `Saved to ${confirmed} of ${total} destinations.${retryable?` Retry remaining ${retryable} in History.`:''}`;
+ if(confirmed)return `Saved to ${confirmed} of ${total} destinations.${hasLocal?' Check Downloads for Local status.':''}${retryable?` Retry remaining ${retryable} in History.`:''}`;
  if(code==='SCREENSHOT_DESTINATION_UNAVAILABLE'&&destinations.length)return destinations.join(', ')+' is unavailable. Check Remotes.';
  if(transient)return screenshotMessage(code,'The screenshot could not start. Try again after checking the selected destination.');
  return screenshotMessage(code,retryable?'Screenshot captured. Upload delayed. Retry in History.':'Open History for the screenshot result.');
@@ -67,6 +73,7 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
  let mounted;
  function stop(){mounted?.stop();mounted=undefined;}
  const describeTarget=target=>{
+  if(target?.provider==='local')return 'Local';
   if(target?.provider&&target.provider!=='cloudflare')
    return screenshotProviderLabel(target.provider)+' · '+(target.location?basicLocationLabel(target.location):'Account default');
   const accounts=connectedAccounts(),account=accounts.find(item=>item.id===target?.accountId);
@@ -155,6 +162,11 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
   const choices=new Map();
   const options=automatic?[new Option('Automatic','')]:[new Option('Choose a provider','')];
   for(const {id,label} of screenshotProviders){
+   if(id==='local'){
+    choices.set('local',localScreenshotTarget);
+    options.push(new Option(label,'local'));
+    continue;
+   }
    const entries=connections.filter(({target,connected})=>target.provider===id&&connected!==false);
    if(id==='cloudflare'){
     options.push(Object.assign(new Option(label+(entries.length?' · Connected':' · Unavailable'),id),
@@ -386,7 +398,7 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
  async function mount(parent){
   stop();
   const page=element('section');page.className='page screenshot-page';
-  page.innerHTML='<h1>Screenshots</h1><div class="muted" data-keys></div><label>Default screenshot destination <select data-default-target size="5" disabled><option value="">Automatic</option></select></label><div data-default-folder></div><p data-default-status role="status"></p><h2>Add Screenshot Rule</h2><form id="screenshot-form"><fieldset><legend>Website</legend><div data-websites></div></fieldset><fieldset><legend>Destinations</legend><div data-directories></div></fieldset><button class="primary">Save</button><p role="status"></p></form><section><h2>Saved Screenshot Rules</h2><p class="muted">Matching active rules use their assigned destinations. The default applies when no active rule matches.</p><div data-cards></div><div class="screenshot-pagination" data-pages></div><p data-rule-status role="status"></p></section>';
+  page.innerHTML='<h1>Screenshots</h1><div class="muted" data-keys></div><label>Default screenshot destination <select data-default-target size="6" disabled><option value="">Automatic</option><option value="local">Local</option></select></label><div data-default-folder></div><p data-default-status role="status"></p><h2>Add Screenshot Rule</h2><form id="screenshot-form"><fieldset><legend>Website</legend><div data-websites></div></fieldset><fieldset><legend>Destinations</legend><div data-directories></div></fieldset><button class="primary">Save</button><p role="status"></p></form><section><h2>Saved Screenshot Rules</h2><p class="muted">Matching active rules use their assigned destinations. The default applies when no active rule matches.</p><div data-cards></div><div class="screenshot-pagination" data-pages></div><p data-rule-status role="status"></p></section>';
   parent.replaceChildren(page);
   const form=page.querySelector('form'),cards=page.querySelector('[data-cards]'),pager=page.querySelector('[data-pages]'),feedback=page.querySelector('[data-rule-status]');
   const readSites=sites(form.querySelector('[data-websites]'),[{kind:'all'}]);
@@ -413,7 +425,7 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
    selection.value=editingCloudflare||chosen?.provider==='cloudflare'?'cloudflare':chosen?screenshotTargetKey(chosen):'';
    selection.disabled=!config||savingDefault;
    const paused=config?.defaultHandled&&!Object.hasOwn(config,'defaultTarget');
-   const first=connected.find(entry=>entry.connected!==false);
+   const first=connected.find(entry=>entry.connected!==false&&entry.target.provider!=='local');
    const automatic=first?.target.location?connected.find(entry=>entry.target.provider===first.target.provider&&
     entry.target.accountId===first.target.accountId&&entry.target.location===redownFolder):first;
    const automaticName=automatic&&screenshotProviderLabel(automatic.target.provider)+

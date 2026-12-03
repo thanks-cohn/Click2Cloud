@@ -116,7 +116,7 @@ test('P0 first login and reconnect schedule the canonical menu even when setup f
   cloudflare:{async prepareInitialization(){return {state:'blocked',code:'INITIALIZATION_WAKE_UNAVAILABLE'};}}
  });
  assert.equal((await api.reconcile({lifecycle:true,refreshDepthReadiness:false})).state,'completed');
- const before=[...f.rows.keys()];assert.equal(before.length,4);
+ const before=[...f.rows.keys()];assert.equal(before.length,5);
  for(let i=0;i<2;i++){
   const login=await api.invoke(request,'gui');
   assert.equal(login.data.state,'CONNECTED');assert.equal(login.data.initialization.code,'INITIALIZATION_WAKE_UNAVAILABLE');

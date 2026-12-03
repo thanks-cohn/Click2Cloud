@@ -107,6 +107,7 @@ export async function acquireSource(
     maxBytes = MAX_SOURCE_BYTES,
     timeoutMs = 45000,
     hasAccess = async () => true,
+    includePreview = true,
     signal,
   } = {},
 ) {
@@ -224,7 +225,7 @@ export async function acquireSource(
       mime,
     );
     let preview;
-    if (size <= retainedPreviewLimit && /^image\/(png|jpeg|gif|webp|avif)$/.test(mime)) preview = encodePreview(bytes,mime);
+    if (includePreview && size <= retainedPreviewLimit && /^image\/(png|jpeg|gif|webp|avif)$/.test(mime)) preview = encodePreview(bytes,mime);
     return { bytes, filename, mime, preview };
   } catch (e) {
     signal?.throwIfAborted();

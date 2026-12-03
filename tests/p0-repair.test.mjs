@@ -13,7 +13,7 @@ import {RemoteClaims} from '../src/cloudflare/worker.mjs';
 import {signGrant,remoteDestination,PROTOCOL} from '../src/cloudflare/wire.mjs';
 const target={provider:'cloudflare',connectionId:'cloudflare:a',accountId:'a',bucketName:'photos',prefix:'chosen/'};
 const empty=()=>({simple:{destinations:[]},nested:{destinations:[]},depth:{scopes:[]}});
-const providers=['Google Drive','Dropbox','OneDrive','Cloudflare'];
+const providers=['Google Drive','Dropbox','OneDrive','Cloudflare','Local'];
 test('public address classification blocks special-use IPv4/IPv6 including encoded URL literals',()=>{
  for(const ip of ['127.0.0.1','10.0.0.1','100.64.0.1','169.254.169.254','172.16.1.1','192.168.0.1','192.0.2.1','198.18.0.1','198.51.100.1','203.0.113.1','224.1.1.1','255.255.255.255','::1','::ffff:8.8.8.8','64:ff9b::a00:1','fc00::1','fe80::1','ff02::1','2001:db8::1','2002::1','3fff::1'])assert.equal(publicAddress(ip),false,ip);
  for(const ip of ['1.1.1.1','8.8.8.8','93.184.216.34','2606:4700:4700::1111','2001:4860:4860::8888'])assert(publicAddress(ip),ip);
@@ -36,13 +36,13 @@ test('more than five safe redirects work; cycles and private redirects fail clos
  const s=await sourceFetch('https://public.org/0',{fetch:async u=>{const i=Number(new URL(u).pathname.slice(1));return i<8?new Response(null,{status:302,headers:{location:'/'+(i+1)}}):new Response('done');}});assert.equal(await new Response(s.body).text(),'done');
  await assert.rejects(sourceFetch('https://public.org/0',{fetch:async()=>new Response(null,{status:302,headers:{location:'https://127.0.0.1/'}})}),{code:'SOURCE_DENIED'});
 });
-test('actual API create/delete, migrated revision and restart retain permanent four providers',async()=>{
+test('actual API create/delete, migrated revision and restart retain the permanent provider and Local actions',async()=>{
  let state={product:productState({revision:7}),configs:empty(),generation:{desired:0,applied:null}};
  const current={read:async()=>structuredClone(state),findRetry:async()=>null,commitProduct:async n=>{state={...state,product:{...n.product,revision:state.product.revision+1},configs:n.configs};return {};},setDesiredGeneration:async g=>{state.generation.desired=g;},acknowledgeGeneration:async g=>{state.generation.applied=g;}};
  const make=()=>{const chrome={runtime:{},contextMenus:{create:(_p,cb)=>cb(),removeAll:cb=>cb(),onClicked:{addListener(){},removeListener(){}}}},registrar=createChromeRegistrar({chrome});const engine=createEngine({current,registrar,getAuthorization:async()=>null});const api=createEngineApi({engine,current,authorize:async()=>true,confirm:async()=>true,getInventory:async()=>({scopes:[{target,authorized:true,workerReady:false,folders:['chosen/']}] }),recovery:{writeVerified:async()=>({})}});return {api,engine};};
  const verify=async (api,labels=providers)=>{const r=await api.invoke({version:'3+1.1',method:'previewNativeMenu',params:{}},'gui');assert.deepEqual(r.data.rows.filter(r=>r.parentId===null).map(r=>r.label),labels);};let {api}=make();await verify(api);
  const change=changes=>api.invoke({version:'3+1.1',method:'commitConfigChange',params:{changes,expectedRevision:state.product.revision,idempotencyKey:crypto.randomUUID()}},'gui');
- assert.equal((await change([{type:'createDestination',mode:'simple',target}])).state,'completed');await verify(api,[...providers.slice(0,3),'REDOWN']);const id=state.configs.simple.destinations[0].id;await change([{type:'deleteDestinationConfig',mode:'simple',id}]);await verify(api);({api}=make());await api.reconcile();await verify(api);assert(!state.product.cloudflare.removed.includes('a'));
+ assert.equal((await change([{type:'createDestination',mode:'simple',target}])).state,'completed');await verify(api,[...providers.slice(0,3),'REDOWN','Local']);const id=state.configs.simple.destinations[0].id;await change([{type:'deleteDestinationConfig',mode:'simple',id}]);await verify(api);({api}=make());await api.reconcile();await verify(api);assert(!state.product.cloudflare.removed.includes('a'));
 });
 test('customized never-initialized menu offers initial setup; explicit removal and chosen account win',async()=>{
  const state={product:productState({menuCustomized:true}),configs:empty()};let opens=0,saves=0;

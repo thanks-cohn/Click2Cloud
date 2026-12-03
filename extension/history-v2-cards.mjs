@@ -16,7 +16,7 @@ export const historyPreset = Object.freeze({
   full:Object.freeze({showSourceUrl:true,showHostUrl:true,showRemoteUrl:true,showFileSize:true,showVerification:true,showAdvancedDetails:true}),
   compact:Object.freeze({showSourceUrl:false,showHostUrl:false,showRemoteUrl:false,showFileSize:false,showVerification:false,showAdvancedDetails:false})
 });
-export const providerName = value => Object.hasOwn(historyV2Providers,value) ? historyV2Providers[value] : 'N/A';
+export const providerName = value => value==='local'?'Local':Object.hasOwn(historyV2Providers,value) ? historyV2Providers[value] : 'N/A';
 export const queueStatus = value => ({
   working:'Working',waiting:'Pending',uploading:'Uploading',verifying:'Verifying',verified:'Verified',cancelling:'Cancelling',
   uploaded:'Uploaded · verification unavailable',failed:'Failed',blocked:'Blocked',uncertain:'Outcome uncertain',

@@ -1,5 +1,5 @@
 export const navigationDefaults = Object.freeze({
-  explorer:'main', remotes:'main', queue:'main', screenshot:'main', history:'main', settings:'more'
+  explorer:'main', remotes:'main', queue:'main', screenshot:'main', history:'main', downloads:'main', settings:'more'
 });
 const legacyDefaults={explorer:'main',remotes:'main',queue:'main',history:'more',screenshot:'more',settings:'more'};
 const legacyOrder=Object.keys(legacyDefaults);
