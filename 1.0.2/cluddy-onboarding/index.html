@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cluddy — ReDown REALLY? / Switch to Cloud (v1)</title>
+<style>
+*{box-sizing:border-box}body{margin:48px auto;padding:20px;max-width:760px;background:#171319;color:#eee;font:16px system-ui,sans-serif}a{color:#c58aff}h1{font-size:25px;margin:22px 0 6px}p{color:#bbb;line-height:1.5}.stage{background:#242127;border-radius:12px;min-height:350px;padding:16px;display:grid;place-items:center;position:relative}.notice{width:min(422px,100%);position:relative;background:#fff;color:#222;border-radius:12px;border:3px solid #ffce28;box-shadow:0 5px 18px #0003;padding:14px;overflow:hidden}.invite{text-align:center;padding:18px 20px 16px;border:1px solid #ddd}.invite img{width:142px;height:104px;object-fit:contain;display:block;margin:0 auto 8px}.invite h2{font-size:21px;line-height:1.25;margin:0 0 5px;letter-spacing:-.5px}.invite p{color:#555;font-size:13px;margin:0 0 15px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions button{font:600 14px system-ui;padding:9px;border:1px solid #ccc;border-radius:7px;background:#fff;color:#222;cursor:pointer}.actions .yes{background:#1867de;color:white;border-color:#1867de}.close{position:absolute;right:2px;top:2px;width:30px;height:30px;background:transparent;border:0;color:#777;font-size:21px;cursor:pointer;z-index:5}.reward{padding:16px 16px 12px;perspective:650px}.reward-body{display:grid;grid-template-columns:31% minmax(0,1fr);align-items:center;min-height:112px;gap:5px}.mascot{width:100%;height:auto;max-height:116px;object-fit:contain;transform-origin:center}.message{display:grid;align-items:center;min-width:0;min-height:106px}.message>*{grid-area:1/1}.headline{display:block;width:100%;overflow:visible;transform-origin:center;pointer-events:none}.instructions{font-size:12px;color:#444;line-height:1.4;min-width:0}.instructions strong{display:block;font-size:16px;color:#222;line-height:1.3;margin:0 0 4px}.keys{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0 3px}.keys kbd{font:700 13px system-ui;border:1px solid #d7b84b;border-bottom-width:3px;border-radius:5px;background:#fff9dd;color:#333;padding:3px 8px;white-space:nowrap}.plus{color:#777;font-weight:bold}.track{height:2px;background:#f5e8b5;margin-top:8px}.timer{height:2px;background:#ffc918;transform-origin:left}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:14px 0}.controls label{display:grid;gap:5px;font-size:12px;color:#ccc}.controls select,.controls input,.toolbar button{min-width:0;background:#211e24;color:#eee;border:1px solid #888;border-radius:8px;padding:8px;font:inherit}.toolbar{display:flex;flex-wrap:wrap;gap:8px}.toolbar button{cursor:pointer;font-size:14px}.toolbar button:hover{border-color:#ffcf24}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #e8b73a;outline-offset:3px}.feedback{min-height:2em;font-size:13px;color:#bbb}.empty{font-size:14px;color:#bbb;text-align:center}.caption{font-size:12px;color:#aaa} [hidden]{display:none!important}
+@media(max-width:380px){.stage{padding:8px}.reward{padding:12px 10px 8px}.invite{padding:16px 12px}.reward-body{grid-template-columns:29% minmax(0,1fr)}.instructions strong{font-size:14px}}
+</style>
+</head>
+<body>
+<a href="https://github.com/thanks-cohn/ani-lab/tree/0181476c27200aa6644646c1bda9c599228ba81a/redown-really-v1">Original Ani-Lab source</a>
+<h1>005 — ReDown: REALLY?</h1>
+<p>1.0.2 visual prototype · Chibi invitation, Local-to-Cloud celebration, Cloud-to-Cloud switch. No actual screenshot, login, upload or settings change.</p>
+<div class="stage" id="stage">
+  <section class="notice invite" id="invite" aria-labelledby="inviteTitle">
+    <button class="close" id="closeInvite" aria-label="Dismiss invitation">×</button>
+    <img src="./cloudy-chibi.png" alt="" width="142" height="104">
+    <h2 id="inviteTitle">Switch to Google Drive?</h2>
+    <p id="inviteBody">Save future screenshots directly to Google Drive?</p>
+    <div class="actions"><button id="no">No</button><button class="yes" id="yes">Yes</button></div>
+  </section>
+  <section class="notice reward" id="reward" role="status" aria-label="Screenshot destination changed" hidden>
+    <button class="close" id="closeReward" aria-label="Dismiss confirmation">×</button>
+    <div class="reward-body">
+      <img class="mascot" id="mascot" src="./cloudy-really.png" alt="" width="120" height="116">
+      <div class="message">
+        <svg id="headline" class="headline" viewBox="0 0 250 100" role="img" aria-label="REALLY?">
+          <defs><linearGradient id="pink" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffbce2"/><stop offset="48%" stop-color="#ff80c3"/><stop offset="100%" stop-color="#f34da7"/></linearGradient></defs>
+          <g font-family="Arial Black, Impact, Arial, sans-serif" font-weight="1000" font-size="49" stroke-linejoin="round" transform="translate(11 63) rotate(-3)">
+            <text x="0" y="6" textLength="228" lengthAdjust="spacingAndGlyphs" fill="#d68c00" stroke="#d68c00" stroke-width="10">REALLY?</text>
+            <text x="0" y="3" textLength="228" lengthAdjust="spacingAndGlyphs" fill="#edaa12" stroke="#edaa12" stroke-width="10">REALLY?</text>
+            <text x="0" y="0" textLength="228" lengthAdjust="spacingAndGlyphs" fill="#ffda24" stroke="#ffda24" stroke-width="10">REALLY?</text>
+            <text x="0" y="0" textLength="228" lengthAdjust="spacingAndGlyphs" fill="#fff" stroke="#fff" stroke-width="5">REALLY?</text>
+            <text x="0" y="0" textLength="228" lengthAdjust="spacingAndGlyphs" fill="url(#pink)">REALLY?</text>
+          </g>
+        </svg>
+        <div id="instructions" class="instructions" hidden>
+          <strong id="instructionTitle">You're all set!</strong>
+          <span id="destinationLine"></span>
+          <div class="keys" id="keys" aria-label="Example configured screenshot shortcut"></div>
+          <span id="instructionLine"></span>
+        </div>
+      </div>
+    </div>
+    <div class="track"><div class="timer" id="timer"></div></div>
+  </section>
+  <div id="empty" class="empty" hidden>Choose another first connection or replay the invitation.</div>
+</div>
+<div class="controls">
+  <label>Current screenshot destination<select id="source"><option>Local</option><option>Google Drive</option><option>Dropbox</option><option>OneDrive</option><option>Cloudflare</option></select></label>
+  <label>Newly connected provider<select id="target"><option>Google Drive</option><option>Dropbox</option><option>OneDrive</option><option>Cloudflare</option></select></label>
+  <label>Example configured shortcut<input id="shortcut" value="Alt+Q" placeholder="Unassigned if blank" maxlength="60"></label>
+</div>
+<div class="toolbar"><button id="connect">Simulate first connection</button><button id="replay">↻ Replay invitation</button><button id="reset">Reset four invitations</button></div>
+<p class="feedback" id="feedback" aria-live="polite"></p>
+<p class="caption">Replay is a lab-only override. The first-connection simulation consumes one invitation per provider when answered or dismissed. The demo uses an editable sample shortcut; production must read the real configured command. Existing Success and Storage Full prototypes are unchanged.</p>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const source=$('source'),target=$('target'),shortcut=$('shortcut'),invite=$('invite'),reward=$('reward'),headline=$('headline'),instructions=$('instructions'),mascot=$('mascot'),timer=$('timer'),empty=$('empty'),feedback=$('feedback');
+const seen=new Set();let offer=null,animations=[],timers=[],generation=0;
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function cancel(){generation++;for(const a of animations)a.cancel();animations=[];for(const t of timers)clearTimeout(t);timers=[];reward.style.opacity='';}
+function play(el,frames,options){if(typeof el.animate!=='function')return;try{animations.push(el.animate(frames,options));}catch{}}
+function later(fn,ms){const g=generation;timers.push(setTimeout(()=>{if(g===generation)fn();},ms));}
+function screen(mode){invite.hidden=mode!=='invite';reward.hidden=mode!=='reward';empty.hidden=mode!=='empty';}
+function status(s){feedback.textContent=s+'  ·  '+seen.size+'/4 invitations used';}
+function open(force=false){
+  cancel();offer=null;const from=source.value,to=target.value;
+  if(from===to){screen('empty');status('Already saving to '+to+'. Choose a different provider.');return;}
+  if(!force&&seen.has(to)){screen('empty');status(to+' has already received its first-connection invitation.');return;}
+  offer={from,to,force};
+  $('inviteTitle').textContent='Switch to '+to+'?';
+  $('inviteBody').textContent=from==='Local'?'Save future screenshots directly to '+to+'?':'Save future screenshots to '+to+' instead of '+from+'?';
+  screen('invite');status('Current destination: '+from+'.');
+}
+function showKeys(){
+  const raw=shortcut.value.trim(),keys=$('keys');keys.replaceChildren();
+  if(!raw){$('instructionLine').textContent='Set your screenshot shortcut in Chrome’s extension shortcuts.';return;}
+  for(const [i,k] of raw.split('+').map(s=>s.trim()).filter(Boolean).entries()){
+    if(i){const plus=document.createElement('span');plus.className='plus';plus.textContent='+';keys.append(plus);}
+    const key=document.createElement('kbd');key.textContent=k;keys.append(key);
+  }
+  $('instructionLine').textContent='Press your screenshot shortcut to start saving.';
+}
+function confirm(from,to){
+  cancel();screen('reward');const celebration=from==='Local';mascot.src=celebration?'./cloudy-really.png':'./cloudy-chibi.png';
+  $('instructionTitle').textContent=celebration?'You’re all set!':'Destination switched!';
+  $('destinationLine').textContent='Screenshots now go directly to '+to+'.';showKeys();
+  headline.hidden=!celebration;instructions.hidden=celebration;
+  const duration=10000;
+  const motion=!reduced()&&typeof reward.animate==='function';
+  if(celebration&&motion){
+    play(mascot,[{opacity:0,transform:'perspective(500px) rotateY(-80deg) rotateZ(-18deg) scale(.45)'},{opacity:1,transform:'perspective(500px) rotateY(-40deg) rotateZ(-8deg) scale(.85)',offset:.35},{opacity:1,transform:'translateY(-3px) rotateZ(2deg) scale(1.08)',offset:.78},{opacity:1,transform:'translateY(0) rotateZ(0) scale(1)'}],{duration:900,fill:'both',easing:'cubic-bezier(.2,.65,.25,1)'});
+    play(headline,[{opacity:0,transform:'scale(.82)'},{opacity:.55,transform:'scale(.96)',offset:.35},{opacity:1,transform:'scale(1)'}],{delay:500,duration:600,fill:'both',easing:'ease-out'});
+    later(()=>{instructions.hidden=false;play(headline,[{opacity:1},{opacity:0}],{duration:320,fill:'forwards'});play(instructions,[{opacity:0},{opacity:1}],{duration:320,fill:'both'});later(()=>{headline.hidden=true;},330);},2300);
+  }else if(celebration){later(()=>{headline.hidden=true;instructions.hidden=false;},1600);}
+  if(motion){play(timer,[{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration,fill:'forwards'});play(reward,[{opacity:1},{opacity:0}],{delay:9300,duration:700,fill:'forwards'});}
+  later(()=>{cancel();screen('empty');},duration);
+}
+function decide(yes){
+ if(!offer)return;const {from,to,force}=offer;offer=null;
+ if(!force)seen.add(to);
+ if(yes){source.value=to;status('Accepted: '+from+' → '+to+'.');confirm(from,to);}
+ else{cancel();screen('empty');status('Kept '+from+'; no destination change.');}
+}
+$('yes').onclick=()=>decide(true);$('no').onclick=()=>decide(false);$('closeInvite').onclick=()=>decide(false);
+$('closeReward').onclick=()=>{cancel();screen('empty');};
+$('connect').onclick=()=>open(false);$('replay').onclick=()=>open(true);
+$('reset').onclick=()=>{cancel();seen.clear();source.value='Local';target.value='Google Drive';open(false);};
+source.onchange=target.onchange=()=>open(false);shortcut.onchange=()=>{if(!reward.hidden)showKeys();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!invite.hidden)decide(false);else if(!reward.hidden){cancel();screen('empty');}}});
+open(false);
+})();
+</script>
+</body></html>
