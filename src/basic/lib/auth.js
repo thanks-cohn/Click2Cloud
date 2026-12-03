@@ -764,10 +764,12 @@ export function createAuth({
     }
     return login;
   }
-  function authorizationAfterConnect(id) {
+  function authorizationAfterConnect(id, {consume = true} = {}) {
     if (id !== 'google') return authorization(id);
     const slot = slots.google, recent = slot.recentLoginGrant;
-    slot.recentLoginGrant = undefined;
+    // Folder preparation may borrow the freshly verified grant without
+    // consuming the existing one-shot continuation reserved for a pending save.
+    if (consume) slot.recentLoginGrant = undefined;
     if (!recent || recent.expires <= now() || recent.ticket !== slot.epoch || slot.login)
       return authorization(id);
     return {...recent.grant,isCurrent:()=>slot.epoch===recent.ticket&&!slot.login};
