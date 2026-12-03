@@ -1,3 +1,4 @@
+import {storageFull} from './storage-full.mjs';
 import {acquireSource,browserSourceAccess,sanitizeFilename} from '../basic/lib/source.js';
 import {passiveObservation} from '../core/boundary-observation.mjs';
 
@@ -103,7 +104,7 @@ function dataURL(id,bytes,mime) {
  return `data:${type};${markerFor(id)};base64,${base64}`;
 }
 
-export function createLocalSaveDownloads({chrome,indexedDB=globalThis.indexedDB,clock=Date.now,observe=()=>{},onVerified=()=>{},noticeSession=()=>undefined,
+export function createLocalSaveDownloads({chrome,indexedDB=globalThis.indexedDB,clock=Date.now,observe=()=>{},onVerified=()=>{},onStorageFull=()=>{},noticeSession=()=>undefined,
  acquire=(input,signal)=>acquireSource(input,{signal,includePreview:false,hasAccess:browserSourceAccess(chrome.permissions)})}) {
  const store=createStore(indexedDB), active=new Set(), downloads=chrome.downloads;
  function changed(row) {
@@ -111,16 +112,18 @@ export function createLocalSaveDownloads({chrome,indexedDB=globalThis.indexedDB,
   try { void Promise.resolve(observe(row)).catch(()=>{}); } catch {}
  }
  async function patch(id,fields) {
-  let newlyComplete=false;
+  let newlyComplete=false,newlyFull=false;
   const result=await store.patch(id,prior=>{
    const changes=typeof fields==='function'?fields(prior):fields;
    if (!changes || Object.keys(changes).every(key=>Object.is(changes[key],prior[key]))) return;
    newlyComplete=prior.state!=='complete'&&changes.state==='complete';
+   newlyFull=!storageFull('local',prior.error)&&storageFull('local',changes.error);
    return {...prior,...changes,updatedAt:clock()};
   });
   if (result?.changed) {
    changed(result.row);
    // Only the transaction that first commits Chrome's confirmed completion emits Success.
+   if(newlyFull){try{void Promise.resolve(onStorageFull(result.row)).catch(()=>{});}catch{}}
    if(newlyComplete){try{void Promise.resolve(onVerified(result.row)).catch(()=>{});}catch{}}
   }
   return result?.row;

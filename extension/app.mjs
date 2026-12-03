@@ -1,3 +1,4 @@
+import {storageFull} from '../src/chrome/storage-full.mjs';
 import {BUILD_INFO} from '../src/build-info.mjs';
 import {createDownloadsPage} from './downloads-page.mjs';
 import {localDownloadsChannel} from '../src/chrome/local-save-downloads.mjs';
@@ -146,6 +147,7 @@ const status=(s,{attention,noticeKey}={})=>{const el=$('#status');
  }el.dataset.diagnostic='';el.dataset.code='';if(/^\d+ items|^Ready ·|^Saved \d+/.test(value)){el.hidden=true;el.textContent='';return;}const raw=/^[A-Z][A-Z0-9_]+$/.test(value);if(raw){el.dataset.code=value;el.dataset.diagnostic=value;}if(value.startsWith('Click2Cloud could not start'))el.dataset.diagnostic=value;el.textContent=raw?(names[value]??'The operation could not be completed. Inspect the relevant panel for details.'):value.startsWith('Click2Cloud could not start')?'Click2Cloud could not start. Your saved data was kept. Use Retry or inspect engine diagnostics.':value==='OK'?'The operation could not be confirmed.':value;el.hidden=!debugMode||!value;quietFeedback(value,attention,noticeKey);};
 const cloudflareContinuityMessages={
  CLOUDFLARE_PREPARING:'Cloudflare is preparing saves in the background.',
+ STORAGE_FULL:'Storage is full. Free space or choose another destination. Check an uncertain save before retrying.',
  INITIALIZATION_WAKE_UNAVAILABLE:'Cloudflare is connected. Background preparation could not start yet.',
  CLOUDFLARE_PREPARATION_EXHAUSTED:'This save could not start after several attempts. Check Queue for details.',
  REMOTE_RECONCILIATION_PENDING:'ReDown is checking whether this file was saved.',
@@ -2238,7 +2240,7 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
  if(message?.channel==='redown-basic-attempt'){
   const attempt=message.attempt;
   basicCards.onAttempt(attempt);
-  if(['FAILED','UNCERTAIN'].includes(attempt?.state))
+  if(['FAILED','UNCERTAIN'].includes(attempt?.state)&&attempt.code!=='STORAGE_FULL')
    notifications.show([attempt.message,attempt.nextAction].filter(Boolean).join(' ')||'Provider save did not complete.',{key:saveNoticeKey(attempt.id,attempt.state),error:true});
   return;
  }
@@ -2278,6 +2280,9 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
    const current=await api('inspectRemoteReceipt',{operationId:result.operationId});if(current.reconciliation?.state!=='verified'){status(current.reconciliation?.code??current.code??'Save verification is pending. Inspect the receipt before retrying.');return;}
    imageReader.clear();clearThumbnails();listingReader.invalidate();const d=current.receipt?.destination??current.destination;
    if(affectsDirectory(d))await reloadCurrentDirectory();status('Saved and independently verified.',{noticeKey});
+  }else if(storageFull('cloudflare',result.code)){
+   notifications.clearMatching(saveNoticeKey(result.operationId,'pending'));
+   status(names.STORAGE_FULL);
   }else if(view==='remotes'&&result.code==='SOURCE_UNAVAILABLE')status('Save source unavailable. See History for details.',{attention:true,noticeKey});
   else status(result.state==='pending'?'Saving remotely · '+(result.stage??'accepted'):names[result.code]??result.code??result.state,{attention:result.state!=='pending',noticeKey});
  })().catch(e=>status(e.message));

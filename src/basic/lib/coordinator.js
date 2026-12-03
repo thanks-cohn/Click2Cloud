@@ -362,7 +362,7 @@ export function createCoordinator({
         ...transfer,
         failedStage: phase,
         code: error.code,
-        cause: error.message,
+        cause: e.providerDetail??error.message,
         ...(Number.isInteger(e.httpStatus) ? { httpStatus: e.httpStatus } : {}),
       });
     } finally {

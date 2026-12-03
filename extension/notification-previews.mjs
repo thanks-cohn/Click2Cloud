@@ -26,10 +26,12 @@ export function mountNotificationPreviews(parent,preference,successSettings,feed
  if(feedback)section.append(feedback);
  parent.after(section);
  document.addEventListener('redown-live-success',clearPreview);
+ document.addEventListener('redown-live-operation-notice',clearPreview);
  window.addEventListener('pagehide',clearPreview);
  return ()=>{
   clearPreview();
   document.removeEventListener('redown-live-success',clearPreview);
+  document.removeEventListener('redown-live-operation-notice',clearPreview);
   window.removeEventListener('pagehide',clearPreview);
  };
 }

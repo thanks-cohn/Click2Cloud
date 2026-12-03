@@ -20,6 +20,7 @@ import {coalesceFileReads} from '../src/explorer/read-coalescer.mjs';
 import {attachFilenameSearch} from '../src/explorer/search-file-api.mjs';
 import {createShelfAttention,createShelfHistoryToggle,shelfHistoryCommand,shelfExplorerSearchCommand} from '../src/chrome/provider-panel.mjs';
 import {createDailyBadge} from '../src/chrome/daily-badge.mjs';
+import {storageFull} from '../src/chrome/storage-full.mjs';
 import {createClosedShelfSaveNotice} from '../src/chrome/save-notice.mjs';
 import {createPreparationNotice,preparationNoticeChannel} from '../src/chrome/preparation-notice.mjs';
 import {createVisualFeedbackPreference} from '../src/aesthetic/visual-feedback.mjs';
@@ -120,6 +121,11 @@ const localNoticeReady=(async()=>{
 })().catch(()=>{});
 const localSaves=createLocalSaveDownloads({chrome,observe:row=>accountQueueReceipt(localSaveReceipt,row),
  noticeSession:()=>localNoticeSession,
+ onStorageFull:async row=>{
+  await localNoticeReady;
+  if(localNoticeSession&&row.originSession===localNoticeSession&&Number.isInteger(row.originWindowId)&&Number.isInteger(row.originTabId))
+   void saveNotice.storageFull('local','local:'+row.id,{windowId:row.originWindowId,tabId:row.originTabId});
+ },
  onVerified:async row=>{
   await localNoticeReady;
   if(localNoticeSession&&row.originSession===localNoticeSession&&Number.isInteger(row.originWindowId)&&Number.isInteger(row.originTabId))
@@ -132,7 +138,11 @@ const basic=createBasicHost({chrome,trustedStorage,
  },onVerified:receipt=>{
  saveNotice.saved(receipt.provider,'basic:'+receipt.id);
  return dailyBadge.recordBasicVerified(receipt.badgeVerifiedAt);
-},observeAttempt:row=>accountQueueReceipt(basicReceipt,row)});
+},observeAttempt:row=>{
+ if(['FAILED','UNCERTAIN'].includes(row?.state)&&storageFull(row.provider,row.code))
+  void saveNotice.storageFull(row.provider,'basic:'+row.id);
+ return accountQueueReceipt(basicReceipt,row);
+}});
 const basicProviders=['google','dropbox','onedrive'];
 const basicAuthKeys=basicProviders.map(basicAuthKey);
 async function readBasicDestinations(){
@@ -326,6 +336,8 @@ function onVerifiedCurrent(row){
 async function recordRemote(value){
  const saved=await current.recordRemoteResult(value,{onVerified:onVerifiedCurrent});
  void accountQueueReceipt(currentReceipt,saved);
+ if(saved.kind==='save'&&saved.state!=='verified'&&saved.state!=='pending'&&storageFull('cloudflare',saved.code))
+  void saveNotice.storageFull('cloudflare','r2:'+saved.operationId);
  try{void chrome.runtime.sendMessage({channel:'remote-result',result:{operationId:saved.operationId,state:saved.state,code:saved.code,kind:saved.kind,destination:saved.destination,key:saved.receipt?.key,stage:saved.stage,bytes:saved.bytes}}).catch(()=>{});}catch{/* No open app is normal; durable results remain inspectable. */}
  try{void Promise.resolve(fileApi.noteRemoteWrite(saved)).catch(()=>{});}catch{}
  return saved;
@@ -519,7 +531,13 @@ function observeDeliveredClick(delivery){
 let screenshots;
 const screenshotHost=()=>screenshots??=createScreenshotBackground({chrome,oauth:setupOauth,current,fileApi,screenshotConnections,basic:basic.screenshot,localSaves,onVerified:onVerifiedCurrent,
  onConfirmed:(provider,id,origin)=>saveNotice.saved(provider,'screenshot:'+id,origin),
- observeResult:row=>accountQueueReceipt(currentReceipt,row),historyUrls:async(method,output,params)=>{
+ observeResult:row=>{
+  if(row.screenshot?.finishedAt)for(const output of row.screenshot.outputs??[]){
+   if(output.state!=='confirmed'&&storageFull(output.provider,output.code))
+    void saveNotice.storageFull(output.provider,'screenshot:'+output.outputId);
+  }
+  return accountQueueReceipt(currentReceipt,row);
+ },historyUrls:async(method,output,params)=>{
  if(method==='history-connect-domain'){
   if(params.confirmed!==true)throw Object.assign(Error('CONFIRMATION_REQUIRED'),{code:'CONFIRMATION_REQUIRED'});
   if(typeof params.domain!=='string')throw Object.assign(Error('CUSTOM_DOMAIN_INVALID'),{code:'CUSTOM_DOMAIN_INVALID'});

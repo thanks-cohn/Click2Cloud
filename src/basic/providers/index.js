@@ -1,3 +1,4 @@
+import {providerStorageFull,STORAGE_FULL} from '../../chrome/storage-full.mjs';
 import {encodePreview, livePreviewLimit, previewError, validatePreviewImage} from '../lib/preview.mjs';
 
 // Byte-only provider adapters. URLs of the source/page never enter this layer.
@@ -130,9 +131,36 @@ async function dropboxConflict(response, stage, uncertain) {
   const requestId = response.headers.get("x-dropbox-request-id");
   const category = tags.length ? tags.join("/") : "unclassified";
   const reference = /^[a-f0-9]{32}$/i.test(requestId ?? "") ? " · request " + requestId : "";
-  const error = fail("DROPBOX_UPLOAD_CONFLICT", `Dropbox ${stage} returned HTTP 409 · ${category}${reference}.`, uncertain, 409);
+  const rawError = fail("DROPBOX_UPLOAD_CONFLICT", `Dropbox ${stage} returned HTTP 409 · ${category}${reference}.`, uncertain, 409);
+  if(providerStorageFull('dropbox',409,category))return fullStorage(rawError);
   return stage === 'files/upload_session/finish' && ['path/no_write_permission','path/not_found'].includes(category)
-    ? Object.assign(error,{folderRejectionEvidence:true}) : error;
+    ? Object.assign(rawError,{folderRejectionEvidence:true}) : rawError;
+}
+
+function fullStorage(original){
+ const error=fail(STORAGE_FULL,'Storage is full at this destination.',original.uncertain,original.httpStatus);
+ error.nextAction=(original.uncertain?'Check the original outcome in the provider before retrying. ':'')+
+   'Free up storage or choose another destination.';
+ error.providerDetail=original.message;
+ return error;
+}
+
+async function classifyWriteFailure(response,provider,original){
+ if(!((provider==='google'&&response.status===403)||(provider==='onedrive'&&response.status===507)))return original;
+ const reader=response.body?.getReader();
+ if(!reader)return original;
+ const decoder=new TextDecoder();
+ let raw='',length=0;
+ try{
+  for(;;){
+   const {value,done}=await reader.read();
+   if(done){return providerStorageFull(provider,response.status,JSON.parse(raw+decoder.decode()))?fullStorage(original):original;}
+   length+=value.byteLength;
+   if(length>8192)return original;
+   raw+=decoder.decode(value,{stream:true});
+  }
+ }catch{return original;}
+ finally{void reader.cancel().catch(()=>{});}
 }
 
 export function createAdapters({ fetch = globalThis.fetch } = {}) {
@@ -181,8 +209,8 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
     const r = await request(url, options, uncertain, readOnly);
     if (r.status === 409 && dropboxUploadStages.has(dropboxStage))
       throw await dropboxConflict(r, dropboxStage, uncertain);
-    if (!r.ok)
-      throw fail(
+    if (!r.ok){
+      const original=fail(
         r.status === 401
           ? "PROVIDER_AUTH_REVOKED"
           : r.status === 403
@@ -194,6 +222,11 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
         uncertain || r.status >= 500,
         r.status,
       );
+      const write=['POST','PUT','PATCH'].includes(options.method);
+      const provider=write&&url.startsWith('https://www.googleapis.com/upload/drive/')?'google':
+       write&&url.startsWith(GRAPH)&&url.endsWith('/createUploadSession')?'onedrive':null;
+      throw await classifyWriteFailure(r,provider,original);
+    }
     let data;
     try {
       data = await r.json();
@@ -447,9 +480,9 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       true,
     );
     if (!begin.ok) {
-      const error = fail("GOOGLE_SESSION_REJECTED",
-        `Google could not start the upload (HTTP ${begin.status}).`,begin.status >= 500,begin.status);
-      throw destination?.folderId && [403,404].includes(begin.status) ? folderRejected(error) : error;
+      const error = await classifyWriteFailure(begin,'google',fail("GOOGLE_SESSION_REJECTED",
+        `Google could not start the upload (HTTP ${begin.status}).`,begin.status >= 500,begin.status));
+      throw error.code!==STORAGE_FULL && destination?.folderId && [403,404].includes(begin.status) ? folderRejected(error) : error;
     }
     let endpoint;
     try {
@@ -760,12 +793,12 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
         );
         if (last) {
           if (![200, 201].includes(response.status))
-            throw fail(
+            throw await classifyWriteFailure(response,'onedrive',fail(
               "ONEDRIVE_COMMIT_UNCERTAIN",
               `OneDrive did not confirm finalization (HTTP ${response.status}).`,
               true,
               response.status,
-            );
+            ));
           try {
             receipt = await response.json();
           } catch {
@@ -777,12 +810,12 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
           }
         } else {
           if (response.status !== 202)
-            throw fail(
+            throw await classifyWriteFailure(response,'onedrive',fail(
               "ONEDRIVE_RANGE_UNCERTAIN",
               `OneDrive did not confirm the uploaded range (HTTP ${response.status}).`,
               true,
               response.status,
-            );
+            ));
           let progress;
           try {
             progress = await response.json();

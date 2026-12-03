@@ -128,7 +128,8 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
       result = await Promise.race([
         sendCustom(notice,{id:event.id,provider:event.provider,deliverBy:notice.deliverBy,
           position:preferences.value.notificationPosition, size:preferences.value.notificationSize,
-          hover:preferences.value.notificationHover, style:preferences.value.notificationStyle}).catch(()=>undefined),
+          hover:preferences.value.notificationHover, style:preferences.value.notificationStyle,
+          ...(event.storageFull?{storageFull:true}:{})}).catch(()=>undefined),
         new Promise(resolve=>{timer=setTimeout(resolve,650);})
       ]);
     } finally {
@@ -173,12 +174,12 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
     return {state:state?'surface-unavailable':'suppressed'};
   }
 
-  function submit(provider,id,distinct,origin) {
+  function submit(provider,id,distinct,origin,storageFull=false) {
     if (!Object.hasOwn(providers,provider)||typeof id!=='string'||!id||seen.has(id))
       return Promise.resolve({state:'duplicate'});
     seen.add(id);
     if (seen.size>128) seen.delete(seen.values().next().value);
-    const event = {provider,id,version,openAllowed:openAllowed(),sequence:++sequence,distinct};
+    const event = {provider,id,version,openAllowed:openAllowed(),sequence:++sequence,distinct,storageFull};
     return (async()=>{
       if(Number.isInteger(origin?.tabId)&&Number.isInteger(origin?.windowId)){
         const source=await chrome.tabs.get(origin.tabId).catch(()=>null);
@@ -216,5 +217,6 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
     });
   }
   return {saved(provider,id,origin){void submit(provider,id,false,origin);},
-    savedBatch(id,origin){return submit('cloudflare','cloudflare-upload:'+id,true,origin);},shelfOpened};
+    savedBatch(id,origin){return submit('cloudflare','cloudflare-upload:'+id,true,origin);},
+    storageFull(provider,id,origin){return submit(provider,'storage-full:'+id,true,origin,true);},shelfOpened};
 }

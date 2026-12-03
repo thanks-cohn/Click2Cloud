@@ -254,6 +254,27 @@
       // Claim while the addressed document is ready to receive the offer.
       // Artwork decoding and painting are acknowledged separately.
       if(!await chrome.runtime.sendMessage({channel,claim:true,token,windowId:message.windowId}))return false;
+      if(message.storageFull===true){
+        const {renderStorageFull}=await import(chrome.runtime.getURL('extension/storage-full-notification.mjs'));
+        if(stopped.has(token)||document.hidden)return false;
+        current?.();
+        if(isApp)document.dispatchEvent(new Event('redown-live-operation-notice'));
+        const host=renderStorageFull({preview:false,onDismiss:()=>{
+          dispose();
+          void chrome.runtime.sendMessage({channel,dismiss:true,token,windowId:message.windowId}).catch(()=>{});
+        }});
+        const dispose=()=>{
+          clearTimeout(expiry);host.remove();
+          if(current===dispose){current=undefined;document.dispatchEvent(new CustomEvent('redown-priority-notice',{detail:false}));}
+        };
+        dispose.token=token;
+        current=dispose;
+        const expiry=setTimeout(dispose,duration);
+        document.dispatchEvent(new CustomEvent('redown-priority-notice',{detail:true}));
+        seen.add(id);
+        if(seen.size>128)seen.delete(seen.values().next().value);
+        return true;
+      }
       let style=message.style==='cloud'?'cloud':'classic';
       if(stopped.has(token)||document.hidden)return false;
       const fallback=style==='cloud'?loadArtwork('classic'):null;

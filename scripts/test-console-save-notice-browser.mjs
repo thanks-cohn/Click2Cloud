@@ -12,10 +12,16 @@ import {createVisualFeedbackPreference} from '../src/aesthetic/visual-feedback.m
 const script=await readFile('dist/click2cloud/extension/console-save-notice.js');
 const art=await readFile('dist/click2cloud/extension/icons/redown-console-r.png');
 const cloudArt=await readFile('dist/click2cloud/extension/icons/success-cloud-mascot.png');
+const storageFull=await readFile('dist/click2cloud/extension/storage-full-notification.mjs');
+const storageFullArt=await readFile('dist/click2cloud/extension/icons/storage-full-mascot.png');
 const baseline=process.env.C2C_BASELINE_BUILD&&await readFile(join(process.env.C2C_BASELINE_BUILD,'extension/console-save-notice.js'));
 const server=createServer((request,response)=>{
   if(request.url==='/extension/console-save-notice.js'){
     response.writeHead(200,{'Content-Type':'text/javascript'}).end(script);
+  }else if(request.url==='/extension/storage-full-notification.mjs'){
+    response.writeHead(200,{'Content-Type':'text/javascript'}).end(storageFull);
+  }else if(request.url==='/extension/icons/storage-full-mascot.png'){
+    response.writeHead(200,{'Content-Type':'image/png'}).end(storageFullArt);
   }else if(request.url==='/baseline-console.js'&&baseline){
     response.writeHead(200,{'Content-Type':'text/javascript'}).end(baseline);
   }else if(request.url==='/extension/icons/success-cloud-mascot.png'){
@@ -133,7 +139,8 @@ try{
   const dispatcher=createClosedShelfSaveNotice({chrome,preferences,isClosed:async()=>true});
   const local=createLocalSaveDownloads({indexedDB:new IDBFactory(),chrome,
     acquire:async()=>({bytes:new Uint8Array([1]),filename:'local.png',mime:'image/png'}),
-    onVerified:row=>dispatcher.saved('local',row.id,{tabId:row.originTabId,windowId:row.originWindowId})});
+    onVerified:row=>dispatcher.saved('local',row.id,{tabId:row.originTabId,windowId:row.originWindowId}),
+    onStorageFull:row=>dispatcher.storageFull('local',row.id,{tabId:row.originTabId,windowId:row.originWindowId})});
   for(const style of ['cloud','classic']){
     await preferences.update(current=>({...current,notificationStyle:style,notificationHover:false}));
     const row=style==='cloud'?await local.screenshot({
@@ -158,6 +165,20 @@ try{
     await notice.click();
   }
   assert.equal(downloads.length,2);
+  const full=await local.click({srcUrl:'https://example.test/source.png'},sender.tab);
+  const exhausted=page.getByRole('button',{name:'Dismiss storage full notification'});
+  Object.assign(records.get(full.downloadId),{state:'interrupted',error:'FILE_NO_SPACE'});
+  changed({id:full.downloadId,state:{current:'interrupted'}});
+  changed({id:full.downloadId,state:{current:'interrupted'}});
+  await exhausted.waitFor();
+  assert.equal(offers.filter(offer=>offer.id==='storage-full:'+full.id).length,1);
+  assert.equal(offers.at(-1).storageFull,true);
+  assert(await exhausted.evaluate(button=>button.parentElement.querySelector('img').src.endsWith('/extension/icons/storage-full-mascot.png')));
+  assert.equal(await exhausted.evaluate(button=>button.parentElement.getAttribute('aria-label')),'Storage full notification');
+  assert.equal((await local.read(full.id)).state,'interrupted');
+  assert.equal(downloads.length,3);
+  await exhausted.click();
+
   console.log('PASS: the Local screenshot and right-click producers render their chosen Success style exactly once after a simulated Chrome completion.');
   await page.route('**/success-cloud-mascot.png',route=>route.abort());
   await page.reload();
