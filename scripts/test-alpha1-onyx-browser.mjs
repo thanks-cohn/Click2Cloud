@@ -668,11 +668,31 @@ try{
   assert(await page.locator('input[name=notificationStyle][value=classic]').isChecked());
   if(candidate){
    await page.locator('#image-reveal-style').selectOption('instant');
+   // Reload discards the in-process provider fixture, just as it discards page-owned drafts.
+   await page.evaluate(bytes=>{
+    const {target,r2Objects,setReady}=window.productFixture;
+    const key='fixture-image.png';
+    window.fixtureImageData={[key]:bytes};
+    setReady(target.bucketName);
+    r2Objects.set(target.bucketName+':'+key,{bucketName:target.bucketName,key,displayName:key,size:bytes.length,etag:'fixture-preview'});
+    const animate=Element.prototype.animate;
+    Element.prototype.animate=function(...args){
+     const animation=animate.apply(this,args);
+     if(this instanceof HTMLImageElement&&this.closest('[data-record-id=alpha-0] .history-preview-frame'))
+      window.fixtureHistoryRevealMs=animation.effect.getTiming().duration;
+     return animation;
+    };
+   },screenshotBytes);
    await navigate('history');
-   const image=page.locator('[data-record-id=alpha-0]').getByRole('button',{name:'Preview fixture-image.png'});
-   await image.click();
-   await page.waitForFunction(()=>document.querySelector('.queue-image-dialog[open] img')?.getAnimations()
-    .some(animation=>animation.effect.getTiming().duration===1280));
+   const restored=page.locator('[data-record-id=alpha-0]');
+   await restored.scrollIntoViewIfNeeded();
+   if(await restored.locator('details:has(.history-preview)').getAttribute('open')===null)
+    await restored.getByText('Media',{exact:true}).click();
+   await page.waitForFunction(()=>window.fixtureHistoryRevealMs===1280);
+   await restored.getByRole('button',{name:'Preview fixture-image.png'}).click();
+   const cached=page.locator('.queue-image-dialog[open] img:not([hidden])');
+   await cached.waitFor();
+   assert.equal(await cached.evaluate(image=>image.getAnimations().length),0);
    await page.keyboard.press('Escape');
    await navigate('settings');
    assert.equal(await page.locator('#image-reveal-style').inputValue(),'fade');
