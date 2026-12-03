@@ -632,3 +632,38 @@ test('Google folder preparation cannot borrow an expired login grant', async () 
   assert.equal(grant.isCurrent(),true);
   assert.ok(f.native.length>before,'expired login grant must use existing authorization checks');
 });
+
+test('Google screenshot borrows only the existing recent login grant and probes Drive without reminting',async()=>{
+  const f=setup({id:'google'});
+  await f.auth.connect('google');
+  const before=f.native.length;
+  const probesBefore=f.calls.filter(c=>c.url?.includes('/drive/v3/about')).length;
+  const original=f.chrome.identity.getAuthToken;
+  f.chrome.identity.getAuthToken=async options=>{
+    if(!options.interactive)throw Error('User interaction required.');
+    return original(options);
+  };
+  const grant=await f.auth.screenshotAuthorization('google');
+  assert.equal(grant.accessToken,'google-access');
+  assert.equal(grant.isCurrent(),true);
+  assert.equal(f.native.length,before);
+  assert.equal(f.calls.filter(c=>c.url?.includes('/drive/v3/about')).length,probesBefore+1);
+  const continuation=await f.auth.authorizationAfterConnect('google');
+  assert.equal(continuation.accessToken,grant.accessToken);
+  await f.auth.logout('google');
+  assert.equal(grant.isCurrent(),false);
+  await assert.rejects(f.auth.screenshotAuthorization('google'),{code:'AUTH_SIGNED_OUT'});
+});
+test('Google screenshot after existing five-second continuation expires still requires normal Chrome authorization',async()=>{
+  const f=setup({id:'google'});
+  await f.auth.connect('google');
+  f.advance(5001);
+  f.chrome.identity.getAuthToken=async()=>{throw Error('User interaction required.');};
+  await assert.rejects(f.auth.screenshotAuthorization('google'),{code:'AUTH_REQUIRED'});
+});
+test('Google screenshot cannot use a recent grant to bypass saved account identity',async()=>{
+  const f=setup({id:'google'});
+  await f.auth.connect('google');
+  f.store['redownRemoteBasicV1:auth:google'].identity=['different-account'];
+  await assert.rejects(f.auth.screenshotAuthorization('google'),{code:'AUTH_ACCOUNT_CHANGED'});
+});

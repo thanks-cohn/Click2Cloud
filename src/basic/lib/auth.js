@@ -405,7 +405,7 @@ export function createAuth({
     return wait(native,signal);
   }
 
-  async function googleToken(prompt, expected, ticket, signal) {
+  async function googleToken(prompt, expected, ticket, signal, recentGrant) {
     async function read(allowPrompt) {
       signal.throwIfAborted();
       const request = () => browserCall("getAuthToken", {
@@ -423,7 +423,9 @@ export function createAuth({
     }
     let token, identity;
     try {
-      token = await read(prompt);
+      // November 1 REDOWN reused its just-authorized token for the next operation.
+      // Reuse only an existing, bounded continuation; still verify it with Drive.
+      token = recentGrant ?? await read(prompt);
     } catch (error) {
       signal.throwIfAborted();
       if (!prompt || error.code === "AUTH_CONNECTING" || !googleTokenMaySettle.has(error.code)) throw error;
@@ -447,6 +449,8 @@ export function createAuth({
       if (error.httpStatus !== 401) throw error;
       signal.throwIfAborted();
       if (slots.google.epoch !== ticket) throw changed();
+      if(slots.google.recentLoginGrant?.grant.accessToken===token.accessToken)
+        slots.google.recentLoginGrant=undefined;
       await browserCall("removeCachedAuthToken", {token: token.accessToken});
       // One passive retry of an expired cached token. Never open a second popup.
       token = await read(false);
@@ -568,7 +572,7 @@ export function createAuth({
       if (slot.logout === pending) slot.logout = undefined;
     }
   }
-  function authorization(id) {
+  function authorization(id, {reuseRecentGoogleGrant=false}={}) {
     valid(id);
     const slot = slots[id];
     if (slot.logout) return slot.logout.then(()=>{throw signedOut();});
@@ -594,8 +598,12 @@ export function createAuth({
         throw fail("AUTH_SCOPE_REQUIRED", "Required upload permissions are missing.");
       if (!Array.isArray(record.identity) || !record.identity.length)
         throw fail("AUTH_REQUIRED", "Reconnect to verify the saved account.");
+      const recent=slot.recentLoginGrant;
+      const reusable=id==='google'&&reuseRecentGoogleGrant&&recent&&
+        recent.ticket===ticket&&recent.expires>now()&&!slot.login&&
+        identityMatches(id,record.identity,recent.grant.identity)&&granted(id,recent.grant.scopes);
       const {accessToken, identity, scopes} = id === "google"
-        ? await googleToken(false, record.identity, ticket, signal)
+        ? await googleToken(false, record.identity, ticket, signal,reusable?recent.grant:undefined)
         : await oauthToken(id, record, ticket, signal);
       signal.throwIfAborted();
       if (slot.epoch !== ticket || slot.login) throw changed();
@@ -785,7 +793,7 @@ export function createAuth({
     screenshotConnection: (id, record) => basicScreenshotConnection(id, record, slots[id]?.screenshotReason),
     async screenshotAuthorization(id) {
       try {
-        const grant=await authorization(id);
+        const grant=await authorization(id,{reuseRecentGoogleGrant:id==='google'});
         slots[id].screenshotReason=undefined;
         return grant;
       } catch (error) {
