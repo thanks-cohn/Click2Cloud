@@ -4,3 +4,5 @@ Work only in branch `1.0.1` of `thanks-cohn/Click2Cloud`. Read and implement `co
 Use native reveal speed slider and production-backed live loader-only and combined preview controls per A4–A5. Retro Battle Reveal uses owner-approved classic Pokémon-inspired alternating pixel-stepped strips; no copied game assets.
 
 Media scope correction: no broad Basic audio/video expansion, no waveform analysis; use actual-time neon progress with seeking. Download must work in History for Cloudflare, Google Drive, OneDrive and Dropbox wherever safe exact-object retrieval is possible. Investigate Basic MP3 for each provider and implement wherever feasible; document blockers without destabilizing existing engines. See E–E2.
+
+Reuse the original Media Singularity on eligible Basic History image/screenshot cards with working Download and GO TO (E3). Basic GO TO calls the same existing providers.goTo operation as Remotes; preserve Cloudflare exact-object GO TO, existing close/reopen/reversal and native fallbacks.
