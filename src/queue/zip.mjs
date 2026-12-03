@@ -27,7 +27,7 @@ export async function historyStageDirectory(){
  return root.getDirectoryHandle('redown-history-transfer',{create:true});
 }
 export function historyStageName(id){
- if(!/^[a-f0-9-]{36}$/.test(id??''))throw Object.assign(Error('INVALID_INPUT'),{code:'INVALID_INPUT'});
+ if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(id??''))throw Object.assign(Error('INVALID_INPUT'),{code:'INVALID_INPUT'});
  return 'basic-'+id;
 }
 
@@ -60,7 +60,7 @@ export async function withHistoryDownload(filename, write, {signal, download} = 
   });
 }
 
-export async function saveDownload(url, filename, signal) {
+export async function saveDownload(url, filename, signal, expectedBytes) {
   signal?.throwIfAborted();
   const id = await chrome.downloads.download({url, filename});
   await new Promise((resolve, reject) => {
@@ -74,18 +74,27 @@ export async function saveDownload(url, filename, signal) {
       void chrome.downloads.cancel(id).catch(() => {});
       finish(signal.reason);
     }
-    function check(state) {
-      if (state === 'complete') finish();
-      else if (state === 'interrupted') finish(Error('HISTORY_DOWNLOAD_INTERRUPTED'));
+    async function check(state,error){
+      if(state==='interrupted')
+        finish(Error(expectedBytes!==undefined&&error==='FILE_NO_SPACE'?'LOCAL_DISK_EXHAUSTED':'HISTORY_DOWNLOAD_INTERRUPTED'));
+      else if(state==='complete'){
+        if(expectedBytes!==undefined){
+          const [item]=await chrome.downloads.search({id});
+          if(Number.isSafeInteger(item?.fileSize)&&item.fileSize>=0&&item.fileSize!==expectedBytes){
+            finish(Error('HISTORY_DOWNLOAD_SIZE_MISMATCH'));return;
+          }
+        }
+        finish();
+      }
     }
     function onChange(delta) {
-      if (delta.id === id && delta.state) check(delta.state.current);
+      if (delta.id === id && delta.state) void check(delta.state.current,delta.error?.current).catch(finish);
     }
     chrome.downloads.onChanged.addListener(onChange);
     signal?.addEventListener('abort', abort, {once:true});
     if (signal?.aborted) abort();
     void chrome.downloads.search({id}).then(([item]) => {
-      if (item) check(item.state);
+      if (item) void check(item.state,item.error).catch(finish);
       else finish(Error('HISTORY_DOWNLOAD_UNAVAILABLE'));
     }, finish);
   });

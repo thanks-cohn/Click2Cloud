@@ -59,9 +59,9 @@ export function mountCloudy(parent,{appearance='mono',full=false,floating=false,
  let scene,timer,disposed=false,failed=false,paused=true,reduced=false,offset=0,started=0;
  let fraction,labelText;
  const stop=()=>{win.clearTimeout(timer);timer=undefined;};
- function plain(){
+ function plain(text=labelText??'Loading'){
   caption.hidden=false;
-  caption.textContent='Loading...';
+  caption.textContent=text+'...';
   screen.removeAttribute('data-moving');
   host.dataset.stage='0';
  }
@@ -71,7 +71,7 @@ export function mountCloudy(parent,{appearance='mono',full=false,floating=false,
   for(const child of [...screen.children])if(child!==caption&&child!==bar)child.remove();
  }
  function fail(){
-  failed=true;stop();discardScene();plain();host.dataset.failed='';
+  failed=true;stop();discardScene();plain('Loading');host.dataset.failed='';
  }
  function update({label:nextLabel=label,progress:nextProgress=progress}={}){
   labelText=String(nextLabel).replace(/[.…]+$/,'');
@@ -108,8 +108,8 @@ export function mountCloudy(parent,{appearance='mono',full=false,floating=false,
    if(delay!==null)timer=win.setTimeout(paint,Math.max(1,delay));
   }catch{fail();}
  }
- plain();
  update();
+ plain();
  return {
   element:host,
   update(values){try{if(!disposed&&!failed)update(values);}catch{fail();}},

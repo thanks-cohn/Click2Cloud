@@ -18,12 +18,14 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
   }
   const master = () => preferences.value.notifications !== false;
   const openAllowed = () => preferences.value.notificationsWhileOpen !== false;
+  const enabled = event => event.storageFull || master() && event.version === version;
+  const fitsOpenShelf = event => event.storageFull || event.openAllowed && openAllowed();
 
   async function eligible(event) {
     const closed = await isClosed(event.windowId);
-    if (!master() || event.version !== version || event.cancelled ||
-        (openedWhileSuppressed.get(event.windowId) ?? 0) > event.sequence ||
-        !closed && (!event.openAllowed || !openAllowed())) return null;
+    if (!enabled(event) || event.cancelled ||
+        !event.storageFull && (openedWhileSuppressed.get(event.windowId) ?? 0) > event.sequence ||
+        !closed && !fitsOpenShelf(event)) return null;
     return {closed};
   }
   function sendCustom(notice, message) {
@@ -51,8 +53,8 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
     if (openAllowed()) return;
     openedWhileSuppressed.set(windowId,++sequence);
     const slot = windows.get(windowId);
-    suppress(slot?.offer);
-    suppress(slot?.active);
+    if(!slot?.offer?.event.storageFull)suppress(slot?.offer);
+    if(!slot?.active?.event.storageFull)suppress(slot?.active);
   }
   chrome.windows?.onRemoved?.addListener(windowId=>{
     const slot = windows.get(windowId);
@@ -72,8 +74,8 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
       for (const slot of windows.values()) {
         clearTimeout(slot.pending);
         slot.next = slot.pending = undefined;
-        suppress(slot.offer);
-        suppress(slot.active);
+        if(!slot.offer?.event.storageFull)suppress(slot.offer);
+        if(!slot.active?.event.storageFull)suppress(slot.active);
       }
     } else if (!openAllowed()) {
       for (const windowId of windows.keys()) {
@@ -112,8 +114,8 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
     }
     // The background chose the surface immediately before sending the offer.
     // Do not put a second Chrome context lookup on the renderer's claim path.
-    const accepted = master() && candidate.event.version===version && !candidate.event.cancelled &&
-      (candidate.surface!=='shelf'||openAllowed()) && Date.now()<candidate.deliverBy;
+    const accepted = enabled(candidate.event) && !candidate.event.cancelled &&
+      (candidate.surface!=='shelf'||fitsOpenShelf(candidate.event)) && Date.now()<candidate.deliverBy;
     if (accepted) candidate.claimed = true;
     respond(accepted);
   });
@@ -155,7 +157,7 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
 
   async function deliver(event) {
     await preferences.ready;
-    if (!master() || event.version!==version || event.cancelled || !windows.has(event.windowId)) return {state:'suppressed'};
+    if (!enabled(event) || event.cancelled || !windows.has(event.windowId)) return {state:'suppressed'};
 
     const attempted = new Set();
     let state;
@@ -192,7 +194,7 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
         return {state:'surface-unavailable'};
       }
       await preferences.ready;
-      if (!master()||event.version!==version) return {state:'suppressed'};
+      if (!enabled(event)) return {state:'suppressed'};
       event.tabId=tab.id;
       event.windowId=tab.windowId;
       const slot=windows.get(tab.windowId)??{updates:Promise.resolve()};

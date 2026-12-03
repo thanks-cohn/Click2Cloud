@@ -56,7 +56,7 @@ export async function downloadBasicHistoryFile(record,filename,signal){
   let url;
   try{
    url=URL.createObjectURL(file.slice(0,file.size,'application/octet-stream'));
-   await saveDownload(url,filename,signal);
+   await saveDownload(url,filename,signal,file.size);
   }finally{
    if(url)URL.revokeObjectURL(url);
    await release();

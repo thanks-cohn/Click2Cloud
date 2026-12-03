@@ -548,7 +548,7 @@
 :root[data-aesthetic=onyx] .remote-provider [data-go]:focus-visible{opacity:1}
 @media(hover:none),(pointer:coarse){
  :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider .remote-provider-actions>[data-go],
- :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider .remote-provider-actions>[data-connect]{opacity:1;pointer-events:auto}
+ :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider:not([data-onyx-connected]) .remote-provider-actions>[data-connect]{opacity:1;pointer-events:auto}
 }
 
 /* History spacing and ornament from the developed archive layout. */
@@ -680,9 +680,14 @@
 [data-job-empty]{display:none}
 :root[data-aesthetic=onyx] [data-job-empty]:not([hidden]){display:block}
 
-:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider:not([data-onyx-connected]):hover [data-go],
-:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider[data-onyx-connected]:hover [data-connect]{
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider:not([data-onyx-connected]):hover [data-go]{
  opacity:1;pointer-events:auto;
+}
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider[data-onyx-connected]:not(:has(.onyx-provider-meta[data-onyx-transfer])) .remote-provider-actions>[data-connect]{
+ pointer-events:auto;
+}
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider[data-onyx-connected]:has(.onyx-provider-meta[data-onyx-transfer]) .remote-provider-actions>[data-connect]:focus-visible{
+ inset-block-start:58px;block-size:15px;min-block-size:15px;
 }
 
 :root[data-aesthetic=onyx] #shell[data-view=history] .queue-actions:is(:hover,:focus-within)>svg.media-singularity-scene{display:none}

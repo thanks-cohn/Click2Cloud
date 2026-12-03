@@ -1294,13 +1294,15 @@ await invoke('getGalleryLoadingVisual', {"includeMedia":false});
 
 ### setGalleryLoadingVisual
 
-<!-- method-contract {"name":"setGalleryLoadingVisual","scope":"configure","effectful":true,"status":"implemented","input":"be0ff92844189a922847483818e69ee9b8f5169386a4c265097c3aa8285a7047","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+<!-- method-contract {"name":"setGalleryLoadingVisual","scope":"configure","effectful":true,"status":"implemented","input":"b55ece8cbdf676d74914c4157cd285bc5007aa48f434f9820e7d82cc8f9a9b80","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
 
 Stores a context’s loading visual with its own revision. Choose plain, mathematical geometry, harmonic signal or custom media. Omit context for the existing Gallery preference.
 
 Returns the new preference and revision. Supported media is validated and capped at 8 MiB.
 
 **Access and status** · `configure` · registry effectful `true` · implemented.
+
+Select `cloudy` to use the configured borderless Cloudy appearance. Changing the loading mode keeps the separate reveal and speed preferences.
 
 **Input** · `expectedRevision` (integer), `mode` ("math" or "harmonic" or "media" or "plain"), `context?` ("gallery" or "history"), `removeMedia?` (boolean), `media?` (object). A trailing `?` marks an optional field.
 

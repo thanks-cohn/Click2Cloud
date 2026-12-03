@@ -36,7 +36,7 @@ export const CONTRACTS = Object.freeze({
   "history.get": { id: "string" },
   "history.readImagePreview": {id:"string",provider:"provider",accountId:"string",objectId:"string",requestId:"string",outputId:"string?"},
   "history.cancelImagePreview": {requestId:"string"},
-  "history.stageDownload": {id:"string",provider:"provider",accountId:"string",objectId:"string",requestId:"string",outputId:"string?"},
+  "history.stageDownload": {id:"string",provider:"provider",accountId:"string",objectId:"string",requestId:"string",outputId:"string?",playback:"boolean?"},
   "history.cancelDownload": {requestId:"string"},
   "history.delete": { id: "string" },
   "history.clear": {},

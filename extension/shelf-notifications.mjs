@@ -52,11 +52,18 @@ export function createShelfNotifications(document) {
   const remember = keys => {
       try { window.sessionStorage.setItem(SESSION_KEY, JSON.stringify([...keys])); } catch {}
   };
+  let prioritizingError=false;
   const notices = createTransientNotice({seen,remember,
     paint(notice) {
       banner.classList.toggle('explorer-mini-toast', notice?.explorer === true);
       banner.classList.toggle('notice-error', notice?.error === true);
       banner.hidden = !notice;
+      const error=notice?.error===true;
+      if(prioritizingError!==error){
+        prioritizingError=error;
+        if(typeof window.CustomEvent==='function')
+          document.dispatchEvent(new window.CustomEvent('redown-priority-notice',{detail:{source:'shelf-error',active:error}}));
+      }
       message.textContent = live.textContent = notice?.text ?? '';
     },
   });

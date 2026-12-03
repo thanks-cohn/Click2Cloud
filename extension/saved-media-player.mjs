@@ -1,3 +1,5 @@
+import {wireAudioProgress} from './media-progress.mjs';
+import {mountLoadingVisual} from '../src/explorer/loading-visual.mjs';
 import {mediaPreviewLimit, readSavedMedia, savedMediaType} from '../src/explorer/saved-media.mjs';
 
 const messages = {
@@ -21,93 +23,188 @@ const messages = {
  RANGE_NOT_SUPPORTED: 'The provider did not return a usable byte range.',
  ENGINE_READ_TIMEOUT: 'The provider read timed out. Check your connection and try again.',
  RESULT_LOOKUP_FAILED: 'Could not locate the saved file. Check your connection and access in Remotes.',
+ PREVIEW_READ_SCOPE_MISSING:'Use Download on this History card to authorize read access, then open playback again.',
+ AUTH_ACCOUNT_CHANGED:'Reconnect the original saved account in Remotes.',
  MEDIA_READ_TIMEOUT: 'Playback preparation timed out. Try again or use Download.'
 };
 
-const markup = `<section class="saved-media-player" data-saved-media>
- <p data-media-status role="status">Preparing playback…</p>
- <div data-media-surface></div>
- <button type="button" data-media-download disabled>Download</button>
-</section>`;
+const audioControls=`<div data-neon-audio hidden>
+ <button type="button" data-audio-toggle disabled>Play</button>
+ <div class="neon-seek"><span data-audio-fill aria-hidden="true"></span>
+ <input type="range" data-audio-seek aria-label="Seek audio" min="0" max="1" step="0.05" value="0" disabled></div>
+ <output data-audio-time>0:00 / –:––</output>
+</div>`;
 
-export function createSavedMediaPlayer({dialog, closeDialog, api, report}) {
+export function createSavedMediaPlayer({dialog,closeDialog,api,report}) {
  let active;
 
- function reset() {
-  const session = active;
-  if (!session) return;
-  active = undefined;
-  session.controller.abort();
-  session.release();
+ function reset(){
+  const session=active;
+  if(!session)return;
+  active=undefined;
+  session.dispose();
  }
 
- async function open({title, key, resolve, download}) {
-  dialog(title, markup);
-  const root = document.querySelector('[data-saved-media]');
-  const status = root.querySelector('[data-media-status]');
-  const button = root.querySelector('[data-media-download]');
-  const controller = new AbortController();
-  const deadline = AbortSignal.timeout(120000);
-  const signal = AbortSignal.any([controller.signal, deadline]);
-  const read = (method, input) => api(method, input, {quiet: true, reconnect: false, readTimeout: 15000, signal});
-  let resource, url;
-  const type = savedMediaType({key});
-  const media = document.createElement(type?.startsWith('audio/') ? 'audio' : 'video');
-  const session = active = {controller, release};
-  const current = () => active === session && !controller.signal.aborted && root.isConnected;
-  function release() {
-   media.pause();
-   if (media.hasAttribute('src')) {
-    media.removeAttribute('src');
-    media.load();
-   }
-   media.remove();
-   if (url) {
-    URL.revokeObjectURL(url);
-    url = undefined;
-   }
-  }
-  function showError(code, fallback = 'The saved file could not be read. Check your connection and try again.') {
-   if (!current()) return;
-   status.hidden = false;
-   status.setAttribute('role', 'alert');
-   status.dataset.code = code;
-   status.textContent = messages[code] ?? fallback;
-  }
-
-  button.onclick = () => {
-   if (current() && resource) void download(resource, controller.signal).catch(error => { if (current()) report(error.message); });
+ function open({title,key,resolve,readBlob,download,loadingVisual,navigation,initiallyImmersive=false}){
+  reset();
+  const video=savedMediaType({key})?.startsWith('video/');
+  dialog(title,`<section class="saved-media-player" data-saved-media ${navigation?'data-gallery':''} ${video?'data-video':''}>
+   <p data-media-status role="status">Preparing playback…</p>
+   <div data-media-surface>${video?'':audioControls}</div>
+   ${navigation?.markup??''}
+   <div class="saved-media-actions"><button type="button" data-media-resume hidden>Prepare playback</button>
+   <button type="button" data-media-immersive>Immersive View</button>
+   <button type="button" data-media-download disabled>Download</button></div>
+   <button type="button" id="exit-immersive" data-exit-immersive aria-label="Exit Immersive View">×</button>
+  </section>`);
+  const root=document.querySelector('[data-saved-media]'),frame=root.closest('dialog');
+  const status=root.querySelector('[data-media-status]'),surface=root.querySelector('[data-media-surface]');
+  const button=root.querySelector('[data-media-download]'),resume=root.querySelector('[data-media-resume]');
+  const enter=root.querySelector('[data-media-immersive]'),exit=root.querySelector('[data-exit-immersive]');
+  const controls=root.querySelector('[data-neon-audio]');
+  let task,media,resource,visible=false,started=false;
+  const session=active={dispose,exitImmersive};
+  const belongs=()=>active===session&&root.isConnected&&frame.open;
+  const displayed=()=>belongs()&&!document.hidden&&visible;
+  const mediaError=(code,fallback='The saved file could not be read. Check your connection and try again.')=>{
+   status.style.visibility='visible';
+   status.setAttribute('role','alert');status.dataset.code=code;status.textContent=messages[code]??fallback;
   };
-  media.controls = true;
-  media.preload = 'metadata';
-  media.setAttribute('aria-label', title);
-  media.addEventListener('loadedmetadata', () => {
-   if (current() && url) status.hidden = true;
-  });
-  media.addEventListener('error', () => {
-   if (!current() || !url) return;
-   const code = media.error?.code;
-   release();
-   showError(code === 3 ? 'MEDIA_DECODE_FAILED' : 'MEDIA_CODEC_OR_CONTAINER_UNSUPPORTED',
-    code === 3 ? 'The browser could not decode this saved media. It may be damaged.' :
-     'The browser could not open this media. The format or codec may be unsupported, or the file may be damaged.');
-  });
+  const syncControls=()=>{
+   const immersing=frame.hasAttribute('data-immersive');
+   enter.hidden=immersing;
+   if(controls){
+    controls.hidden=!immersing;
+    if(media)media.controls=!immersing;
+   }
+  };
+  function exitImmersive(){
+   if(!frame.hasAttribute('data-immersive'))return false;
+   frame.removeAttribute('data-immersive');syncControls();
+   enter.focus({preventScroll:true});
+   return true;
+  }
+  enter.onclick=()=>{
+   frame.setAttribute('data-immersive','');syncControls();
+   exit.focus({preventScroll:true});
+  };
+  exit.onclick=exitImmersive;
+  frame.toggleAttribute('data-immersive',initiallyImmersive);
+  navigation?.bind(root);
+  syncControls();
+  if(initiallyImmersive&&!frame.contains(document.activeElement))exit.focus({preventScroll:true});
 
-  try {
-   resource = await resolve(read, signal);
-   if (!current()) return;
-   signal.throwIfAborted();
-   button.disabled = false;
-   const blob = await readSavedMedia(input => read('readFileChunk', input), resource, signal);
-   if (!current()) return;
-   signal.throwIfAborted();
-   url = URL.createObjectURL(blob);
-   root.querySelector('[data-media-surface]').append(media);
-   media.src = url;
-  } catch (error) {
-   if (current()) showError(deadline.aborted ? 'MEDIA_READ_TIMEOUT' : error.code ?? 'FILE_READ_FAILED');
+  function release(){
+   const prior=task;
+   task=undefined;
+   prior?.controller.abort();
+   prior?.stopLoading?.();
+   if(media){
+    media.pause();media.removeAttribute('src');media.load();media.remove();media=undefined;
+   }
+   if(prior?.url)URL.revokeObjectURL(prior.url);
+   void prior?.releaseBlob?.();
+   if(controls){
+    controls.querySelector('[data-audio-toggle]').disabled=true;
+    controls.querySelector('[data-audio-toggle]').textContent='Play';
+    controls.querySelector('[data-audio-seek]').disabled=true;
+    controls.querySelector('[data-audio-fill]').style.transform='scaleX(0)';
+    controls.querySelector('[data-audio-time]').value='0:00 / –:––';
+   }
+  }
+  function suspend(){
+   if(!task)return;
+   release();
+   status.setAttribute('role','status');status.style.visibility='visible';
+   status.textContent='Playback stopped when this file left view.';
+   resume.hidden=false;
+  }
+  function onVisibility(){
+   if(document.hidden)suspend();
+   else if(!started&&displayed())void start();
+  }
+  const observer=new IntersectionObserver(entries=>{
+   visible=entries.at(-1)?.isIntersecting===true;
+   if(!visible)suspend();
+   else if(!started&&displayed())void start();
+  });
+  observer.observe(surface);
+  document.addEventListener('visibilitychange',onVisibility);
+  function dispose(){
+   release();observer.disconnect();document.removeEventListener('visibilitychange',onVisibility);
+  }
+  resume.onclick=()=>{if(displayed())void start();};
+
+  button.disabled=!download||!readBlob;
+  button.onclick=()=>{
+   if(!download||!resource&&!readBlob)return;
+   const original=resource;
+   const controller=new AbortController();
+   button.disabled=true;
+   // The requested export owns its own lifetime even when playback is removed.
+   void Promise.resolve().then(()=>download(original,controller.signal)).catch(error=>report(error.message))
+    .finally(()=>{if(belongs())button.disabled=false;});
+  };
+  async function start(){
+   if(task||!displayed())return;
+   started=true;
+   resume.hidden=true;
+   status.setAttribute('role','status');status.style.visibility='visible';status.textContent='Preparing playback…';
+   const controller=new AbortController(),deadline=AbortSignal.timeout(120000);
+   const signal=AbortSignal.any([controller.signal,deadline]);
+   const current=task={controller};
+   const stillCurrent=()=>displayed()&&task===current&&!controller.signal.aborted;
+   const read=(method,input)=>api(method,input,{quiet:true,reconnect:false,readTimeout:15000,signal});
+   if(video)void Promise.resolve().then(()=>loadingVisual?.()).then(selection=>{
+    if(!stillCurrent()||media)return;
+    current.stopLoading=mountLoadingVisual(surface,selection??{mode:'plain'});
+   }).catch(()=>{});
+   try{
+    let blob;
+    if(readBlob){
+     const prepared=await readBlob(signal);
+     if(!stillCurrent()){await prepared.release?.();return;}
+     current.releaseBlob=prepared.release;blob=prepared.blob;
+    }else{
+     const located=await resolve(read,signal);
+     if(!stillCurrent())return;
+     resource=located;
+     button.disabled=!download;
+     blob=await readSavedMedia(input=>read('readFileChunk',input),located,signal);
+    }
+    signal.throwIfAborted();
+    if(!stillCurrent())return;
+    media=document.createElement(video?'video':'audio');
+    media.preload='metadata';media.setAttribute('aria-label',title);
+    media.addEventListener('loadedmetadata',()=>{
+     if(!stillCurrent())return;
+     current.stopLoading?.();current.stopLoading=undefined;
+     status.style.visibility='hidden';
+    },{signal:controller.signal});
+    media.addEventListener('error',()=>{
+     if(!stillCurrent())return;
+     const code=media.error?.code;
+     release();
+     mediaError(code===3?'MEDIA_DECODE_FAILED':'MEDIA_CODEC_OR_CONTAINER_UNSUPPORTED',
+      code===3?'The browser could not decode this saved media. It may be damaged.':
+      'The browser could not open this media. The format or codec may be unsupported, or the file may be damaged.');
+    },{signal:controller.signal});
+    media.addEventListener('play',()=>{if(!stillCurrent())suspend();},{signal:controller.signal});
+    const updateProgress=controls?wireAudioProgress(media,controls,controller.signal,error=>mediaError(error.name,error.message)):null;
+    syncControls();
+    if(video)media.controls=true;
+    surface.append(media);
+    current.url=URL.createObjectURL(blob);
+    media.src=current.url;
+    updateProgress?.();
+   }catch(error){
+    if(stillCurrent()){
+     release();
+     mediaError(deadline.aborted?'MEDIA_READ_TIMEOUT':error.code??'FILE_READ_FAILED');
+    }
+   }
   }
  }
 
- return {open, reset, close: () => { if (active) closeDialog(); }};
+ return {open,reset,exitImmersive:()=>active?.exitImmersive(),close:()=>{if(active)closeDialog();}};
 }

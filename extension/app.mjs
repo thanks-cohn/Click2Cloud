@@ -468,7 +468,7 @@ function workerUpdateMarkup(readiness){
  return readiness?.target&&['WORKER_UPGRADE_APPROVAL_REQUIRED','WORKER_BUILD_MISMATCH'].includes(code)?'<p>Update code in the existing Worker and verify readback. Keep this bucket, destination and saved setup approval. Cloudflare usage may be billed.</p><button id="update-worker">Update existing Worker</button>':'';
 }
 function setupStatusMarkup(){
- if(cloudflareState?.retrying)return '<p role="status">Cloudflare is waiting to retry setup.</p>';
+ if(cloudflareState?.retrying&&cloudflareState.code!=='R2_CONFIRMED_INACTIVE')return '<p role="status">Cloudflare is waiting to retry setup.</p>';
  const code=cloudflareState?.code;
  if(!code||['CLOUDFLARE_READY','READY'].includes(code)||reconnectCodes.has(code))return '';
  const text=names[code]??readinessNames[code];
@@ -637,7 +637,7 @@ const queuePage=createQueuePage({service:queueService,screenshotRequest,openRemo
 const basicPreviewAccess=new Map();
 const historyUI=createHistoryArchive({service:queueService,metadataPreference:historyV2Preference,api,screenshotRequest,
  loadingVisual:()=>getHistoryVisualSelection(), revealPreference:()=>loadingPreferences.reveal(),
- playMedia:savedMediaPlayer.open,
+ playMedia:options=>savedMediaPlayer.open({...options,loadingVisual:getHistoryVisualSelection}),
  rename:renameHistoryRecord, renameError:error=>fileError('Rename',error),
  canRead:record=>record.provider==='cloudflare'&&connection?.state==='CONNECTED'&&
    connection.accounts?.some(account=>account.id===record.destination?.account),
@@ -1141,30 +1141,46 @@ async function startGalleryVisual(frame,ticket,signal){
   }
  }catch{/* Loading artwork never prevents an authenticated object read. */}
 }
-function galleryControls(e){return `<div class="gallery-controls"><button id="gallery-previous" class="gallery-arrow" title="Previous image" aria-label="Previous image" aria-keyshortcuts="ArrowLeft" ${!galleryStep(ordered(),e.key,-1)?'disabled':''}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15.25 5.5 8.75 12l6.5 6.5"/></svg></button><span class="sr-only" role="status">${cursor?'More files may be loaded in Explorer.':''}</span><button id="gallery-next" class="gallery-arrow" title="Next image" aria-label="Next image" aria-keyshortcuts="ArrowRight" ${!galleryStep(ordered(),e.key,1)?'disabled':''}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8.75 5.5 15.25 12l-6.5 6.5"/></svg></button></div>`;}
-function moveGallery(direction){if(!gallery)return;const next=galleryStep(ordered(),gallery.key,direction);if(next)void openEntry(next).catch(e=>status(imageMessage(e.code)));}
+function explorerGalleryStep(key,direction){
+ return galleryStep(ordered(),key,direction,item=>isImage(item)||source?.provider==='cloudflare'&&!!savedMediaType(item));
+}
+function selectGalleryEntry(e,target){
+ galleryReturnKey=e.key;gallery={key:e.key,target};
+ selected=new Set([e.key]);focusIndex=listingOrder.index(e.key)??0;updateSelection();
+}
+function bindGalleryArrows(){
+ listen('#gallery-previous','click',()=>moveGallery(-1));listen('#gallery-next','click',()=>moveGallery(1));
+}
+function galleryControls(e){return `<div class="gallery-controls"><button id="gallery-previous" class="gallery-arrow" title="Previous file" aria-label="Previous file" aria-keyshortcuts="ArrowLeft" ${!explorerGalleryStep(e.key,-1)?'disabled':''}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15.25 5.5 8.75 12l6.5 6.5"/></svg></button><span class="sr-only" role="status">${cursor?'More files may be loaded in Explorer.':''}</span><button id="gallery-next" class="gallery-arrow" title="Next file" aria-label="Next file" aria-keyshortcuts="ArrowRight" ${!explorerGalleryStep(e.key,1)?'disabled':''}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8.75 5.5 15.25 12l-6.5 6.5"/></svg></button></div>`;}
+function moveGallery(direction){if(!gallery)return;const next=explorerGalleryStep(gallery.key,direction);if(next)void openEntry(next).catch(e=>status(imageMessage(e.code)));}
 async function openEntry(e){
  if(e.folder)return navigate({...source,prefix:e.key});
- if(source?.provider==='cloudflare'&&savedMediaType(e)){
-  const target=structuredClone(source);
-  closeDialog();
+ const target=structuredClone(source);
+ const wasImmersive=!!gallery&&$('#dialog').hasAttribute('data-immersive');
+ if(target?.provider==='cloudflare'&&savedMediaType(e)){
+  immersiveView?.dispose();immersiveView=null;
+  stopGalleryVisual();previewAbort?.abort();previewEpoch++;editPreviewFilename=null;
+  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
+  selectGalleryEntry(e,target);
   return savedMediaPlayer.open({
    title:e.displayName??e.key.split('/').at(-1),key:e.key,
    resolve:(read,signal)=>explorerMediaObject(read,target,e,signal),
-   download:resource=>explorerExports.download(target,resource,'original')
+   download:resource=>explorerExports.download(target,resource,'original'),
+   navigation:{markup:galleryControls(e),bind:bindGalleryArrows},
+   initiallyImmersive:wasImmersive,loadingVisual:getGalleryVisualSelection
   });
  }
  const continuing=!!(isImage(e)&&immersiveView&&$('#dialog').open&&$('[data-gallery]'));
  stopGalleryVisual();previewAbort?.abort();const controller=new AbortController();previewAbort=controller;const ticket=++previewEpoch,captured=structuredClone(source),started=performance.now(),image=isImage(e),text=isTextPreview(e.key);
  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
- if(image){galleryReturnKey??=e.key;gallery={key:e.key,target:captured};selected=new Set([e.key]);focusIndex=listingOrder.index(e.key)??0;updateSelection();}else{gallery=null;galleryReturnKey=null;}
+ if(image){selectGalleryEntry(e,captured);}else{gallery=null;galleryReturnKey=null;}
  const body=image?`<section data-gallery>${galleryControls(e)}<div class="image-frame"><p id="preview-state" role="status">Loading image…</p><img class="preview" alt="File preview" hidden><p id="preview-error" role="alert" hidden></p></div></section>`:'<p id="preview-state" role="status">Loading preview…</p>';
  const zoomControls='<div class="immersive-controls"><button type="button" disabled>Fit</button><label><span class="sr-only">Zoom relative to Fit</span><input type="range" min="100" max="400" step="1" value="100" disabled></label><output>100%</output></div>';
  const actions=(image?'<button id="immersive-view" disabled>Immersive View</button>':'')+'<button id="download-stream">Download</button>' +(image&&explorerExports.options.tags?'<button id="preview-tags">Add Tags</button>':'');
  if(continuing){
   $('#dialog-title').textContent=e.displayName??e.key;
-  $('#gallery-previous').disabled=!galleryStep(ordered(),e.key,-1);
-  $('#gallery-next').disabled=!galleryStep(ordered(),e.key,1);
+  $('#gallery-previous').disabled=!explorerGalleryStep(e.key,-1);
+  $('#gallery-next').disabled=!explorerGalleryStep(e.key,1);
   const img=$('img.preview');
   img.hidden=true;img.removeAttribute('src');
   $('#preview-state').hidden=false;$('#preview-error').hidden=true;
@@ -1172,8 +1188,8 @@ async function openEntry(e){
  }else{
   dialog(e.displayName??e.key,body+(image?'<button id="exit-immersive" type="button" aria-label="Exit Immersive View" title="Exit Immersive View (Esc)">×</button><div class="gallery-actions">'+actions+'</div>'+zoomControls:actions),'',false,true);
   if(image){
-   immersiveView=wireImmersiveView($('#dialog'));
-   listen('#gallery-previous','click',()=>moveGallery(-1));listen('#gallery-next','click',()=>moveGallery(1));
+   immersiveView=wireImmersiveView($('#dialog'),{initiallyImmersive:wasImmersive});
+   bindGalleryArrows();
   }
  }
  if($('#preview-tags'))$('#preview-tags').onclick=()=>{void explorerExports.tags(captured,e);};
@@ -1311,8 +1327,8 @@ function bindInlineRename(entry,target,ticket){
     bindInlineRename(renamed,target,ticket);
     $('#download-stream').onclick=()=>{void downloadEntry(renamed).catch(error=>status(error.message));};
     if($('#preview-tags'))$('#preview-tags').onclick=()=>{void explorerExports.tags(target,renamed);};
-    $('#gallery-previous').disabled=!galleryStep(ordered(),renamed.key,-1);
-    $('#gallery-next').disabled=!galleryStep(ordered(),renamed.key,1);
+    $('#gallery-previous').disabled=!explorerGalleryStep(renamed.key,-1);
+    $('#gallery-next').disabled=!explorerGalleryStep(renamed.key,1);
    }catch(error){
     if(!input.isConnected)return;
     feedback.textContent=fileError('Rename',error);
@@ -1328,7 +1344,7 @@ function bindInlineRename(entry,target,ticket){
 }
 const previewInput='input:not([type=range]),textarea,select,[contenteditable]';
 function dismissPreview(){
- if(!immersiveView?.escape())closeDialog();
+ if(!immersiveView?.escape()&&!savedMediaPlayer.exitImmersive())closeDialog();
 }
 $('#dialog').addEventListener('keydown',event=>{
  if(!gallery||event.defaultPrevented||event.isComposing||event.ctrlKey||event.altKey||event.metaKey||
@@ -1343,7 +1359,7 @@ $('#dialog').addEventListener('keydown',event=>{
   if(!event.repeat)editPreviewFilename?.();
   return;
  }
- if(event.target.closest('input[type=range]'))return;
+ if(event.target.closest('input[type=range],video,audio'))return;
  if(immersiveView?.handleKey(event))event.preventDefault();
  else if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
   event.preventDefault();

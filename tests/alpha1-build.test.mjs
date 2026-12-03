@@ -6,7 +6,7 @@ import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import test from 'node:test';
 
-test('Alpha 1 packaging enforces product and Chrome versions independently',async()=>{
+test('ReDown packaging enforces product and Chrome versions independently',async()=>{
  const root=resolve(new URL('..',import.meta.url).pathname);
  const scratch=await mkdtemp(join(tmpdir(),'redown-alpha1-build-'));
  const paths=['extension','src','scripts','right2cloud-module','package.json','package-lock.json'];
@@ -28,16 +28,16 @@ test('Alpha 1 packaging enforces product and Chrome versions independently',asyn
   assert.equal(BUILD_INFO.revision,revision);
   assert.equal(BUILD_INFO.productVersion,manifest.version_name);
   assert.equal(BUILD_INFO.extensionVersion,manifest.version);
-  assert.equal(BUILD_INFO.productVersion,'1.0.0');
-  assert.equal(BUILD_INFO.extensionVersion,'3.35.1');
+  assert.equal(BUILD_INFO.productVersion,'1.0.1');
+  assert.equal(BUILD_INFO.extensionVersion,'3.35.2');
   assert.equal(BUILD_INFO.releaseStage,'Alpha 1');
   assert.match(BUILD_INFO.sourceDigest,/^[a-f0-9]{64}$/);
   assert.match(BUILD_INFO.workerCodeDigest,/^[A-Za-z0-9_-]{43}$/);
   for(const [path,change,failure] of [
-   ['package.json',value=>{value.version='1.0.1';},'PRODUCT_VERSION_MISMATCH'],
-   ['package-lock.json',value=>{value.version='1.0.1';},'PRODUCT_VERSION_MISMATCH'],
-   ['package-lock.json',value=>{value.packages[''].version='1.0.1';},'PRODUCT_VERSION_MISMATCH'],
-   ['extension/manifest.json',value=>{value.version_name='1.0.1';},'PRODUCT_VERSION_MISMATCH'],
+   ['package.json',value=>{value.version='1.0.0';},'PRODUCT_VERSION_MISMATCH'],
+   ['package-lock.json',value=>{value.version='1.0.0';},'PRODUCT_VERSION_MISMATCH'],
+   ['package-lock.json',value=>{value.packages[''].version='1.0.0';},'PRODUCT_VERSION_MISMATCH'],
+   ['extension/manifest.json',value=>{value.version_name='1.0.0';},'PRODUCT_VERSION_MISMATCH'],
    ['extension/manifest.json',value=>{value.version='3.34.9';},'EXTENSION_VERSION_MISMATCH'],
   ]){
    const file=join(scratch,path),original=await readFile(file,'utf8'),value=JSON.parse(original);

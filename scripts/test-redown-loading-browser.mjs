@@ -21,7 +21,7 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.C2C_CHROME_EXECUTABLE??'/usr/bin/chromium'});
 const page=await browser.newPage({viewport:{width:320,height:730}});
-const evidence={browser:browser.version(),measurements:[],errors:[],cases:[]};
+const evidence={browser:browser.version(),measurements:[],comparison:[],errors:[],cases:[]};
 page.on('pageerror',error=>evidence.errors.push(error.message));
 await page.goto('http://127.0.0.1:'+server.address().port);
 try{
@@ -32,15 +32,17 @@ try{
    this.visual?.destroy();this.visual=mountCloudy(root,options);this.visual.setPaused(false);
   }};
   const painted=CanvasRenderingContext2D.prototype.fillRect;
-  window.calls=0;
+  window.calls=0;window.frames=0;
+  const raf=window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame=callback=>raf(time=>{window.frames++;return callback(time);});
   CanvasRenderingContext2D.prototype.fillRect=function(...args){window.calls++;return painted.apply(this,args);};
  });
  for(const appearance of ['mono','gray','green','console']){
   for(const floating of [false,true]){
    for(const full of [false,true]){
     const options={appearance,floating,full};
-    await page.evaluate(options=>art.make(options),options);
-    assert.equal(await page.locator('.cloudy-loader').getAttribute('data-stage'),'0');
+    const initial=await page.evaluate(options=>{art.make(options);return art.visual.element.dataset.stage;},options);
+    assert.equal(initial,'0');
     await page.waitForFunction(()=>art.visual.element.dataset.stage==='1');
     if(full){
      await page.waitForFunction(()=>art.visual.element.dataset.stage==='2');
@@ -61,6 +63,56 @@ try{
   }
  }
  evidence.cases.push('All four appearances, embedded and floating, staged simple and full motion, pause and disposal under restrictive CSP');
+ const cdp=await page.context().newCDPSession(page);
+ await cdp.send('Performance.enable');
+ const metrics=async()=>Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(({name,value})=>[name,value]));
+ for(const fixture of ['v2-archive','v3-archive','v4-simple','v4-full','math']){
+  await page.evaluate(async fixture=>{
+   art.visual?.destroy();
+   const root=document.querySelector('main');
+   if(fixture.endsWith('archive')){
+    const name=fixture.split('-')[0];
+    const {mountCloudyLoader}=await import('/reference/redown-cloudy-loader-'+name+'/cloudy-loader.mjs');
+    const source=mountCloudyLoader(root);
+    art.visual={destroy:()=>source.dispose()};
+   }else if(fixture==='math'){
+    const {mountLoadingVisual}=await import('/src/explorer/loading-visual.mjs');
+    art.visual={destroy:mountLoadingVisual(root,{mode:'math'})};
+   }else art.make({appearance:'mono',full:fixture==='v4-full'});
+  },fixture);
+  await page.waitForTimeout(700);
+  const before=await metrics();
+  const start=await page.evaluate(()=>({calls,frames}));
+  await page.waitForTimeout(1000);
+  const end=await page.evaluate(()=>({calls,frames}));
+  const after=await metrics();
+  evidence.comparison.push({fixture,intervalMs:1000,fillRectCalls:end.calls-start.calls,
+   rafCallbacks:end.frames-start.frames,rendererTaskMs:Math.round((after.TaskDuration-before.TaskDuration)*1000),
+   rendererScriptMs:Math.round((after.ScriptDuration-before.ScriptDuration)*1000)});
+ }
+ await page.evaluate(()=>art.visual.destroy());
+ await page.evaluate(async()=>{
+  const {mountPreparationReceiver}=await import('/extension/preparation-notice.mjs');
+  window.prepProjection=null;window.prepRenderers=new Set();
+  mountPreparationReceiver({runtime:{id:'fixture',onMessage:{addListener:fn=>prepRenderers.add(fn)},
+   sendMessage:async()=>prepProjection}});
+  window.paintPrep=token=>{
+   prepProjection=token;
+   for(const render of prepRenderers)render({channel:'redown-preparation-notice',refresh:true},{id:'fixture'});
+  };
+ });
+ assert.equal(await page.locator('.cloudy-loader[data-preparing]').count(),0);
+ await page.evaluate(()=>paintPrep('active-attempt'));
+ await page.locator('.cloudy-loader[data-preparing][data-stage="3"]').waitFor();
+ await page.evaluate(()=>paintPrep('active-attempt'));
+ assert.equal(await page.locator('.cloudy-loader[data-preparing]').count(),1);
+ await page.evaluate(()=>document.dispatchEvent(new CustomEvent('redown-priority-notice',{detail:true})));
+ await page.locator('.cloudy-loader[data-preparing]').waitFor({state:'detached'});
+ await page.evaluate(()=>document.dispatchEvent(new CustomEvent('redown-priority-notice',{detail:false})));
+ await page.locator('.cloudy-loader[data-preparing][data-stage="3"]').waitFor();
+ await page.evaluate(()=>paintPrep(null));
+ await page.locator('.cloudy-loader[data-preparing]').waitFor({state:'detached'});
+ evidence.cases.push('Worker receiver follows an active snapshot, deduplicates, yields to live feedback and clears on a terminal snapshot');
  await page.evaluate(()=>{art.make({immediate:true,floating:true,label:'Preparing Worker',announce:true});});
  assert.equal(await page.locator('.cloudy-loader').getAttribute('data-stage'),'3');
  await page.screenshot({path:join(output,'worker-immediate.png')});

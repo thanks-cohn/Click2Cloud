@@ -11,7 +11,7 @@ export function imageType(b){
  if(b.length>=12&&ascii(0,4)==='RIFF'&&ascii(8,4)==='WEBP')return 'image/webp';
  fail('IMAGE_BYTES_INVALID');
 }
-export function galleryStep(rows,key,direction){const images=rows.filter(isImage),index=images.findIndex(e=>e.key===key),next=index+direction;return index>=0&&next>=0&&next<images.length?images[next]:null;}
+export function galleryStep(rows,key,direction,eligible=isImage){const images=rows.filter(eligible),index=images.findIndex(e=>e.key===key),next=index+direction;return index>=0&&next>=0&&next<images.length?images[next]:null;}
 // Header dimensions bound decoded pixels before passing bytes to a browser decoder.
 export function imageDimensions(b,type=imageType(b)){
  const view=new DataView(b.buffer,b.byteOffset,b.byteLength),u16=(i,le=false)=>i+2<=b.length?view.getUint16(i,le):0,u24=i=>b[i]|b[i+1]<<8|b[i+2]<<16;let width=0,height=0;

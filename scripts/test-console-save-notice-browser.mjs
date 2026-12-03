@@ -165,6 +165,7 @@ try{
     await notice.click();
   }
   assert.equal(downloads.length,2);
+  await preferences.update(current=>({...current,notifications:false}));
   const full=await local.click({srcUrl:'https://example.test/source.png'},sender.tab);
   const exhausted=page.getByRole('button',{name:'Dismiss storage full notification'});
   Object.assign(records.get(full.downloadId),{state:'interrupted',error:'FILE_NO_SPACE'});

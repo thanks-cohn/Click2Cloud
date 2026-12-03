@@ -1,7 +1,7 @@
-import {authorizeBasicDownload,basicDownloadAvailable,basicHistoryProvider,downloadBasicHistoryFile,openBasicDestination} from './basic-history-download.mjs';
+import {authorizeBasicDownload,basicDownloadAvailable,basicHistoryProvider,downloadBasicHistoryFile,openBasicDestination,stageBasicHistoryFile} from './basic-history-download.mjs';
 import {revealImage} from '../src/explorer/image-reveal.mjs';
 import {basicLocationLabel} from '../src/basic/lib/destinations.js';
-import {historyMediaObject,savedMediaType} from '../src/explorer/saved-media.mjs';
+import {historyMediaObject,mediaPreviewLimit,savedMediaType} from '../src/explorer/saved-media.mjs';
 import {hashBlob,incrementalSHA256} from '../src/recorder/archive-stream.mjs';
 import {createImageReader,isImage,readPreviewBytes} from '../src/explorer/image-preview.mjs';
 import {mountLoadingVisual} from '../src/explorer/loading-visual.mjs';
@@ -55,12 +55,14 @@ const errorMessage = (error, fallback) => ({
   RESULT_LOOKUP_FAILED:'The file could not be verified. Check access in Remotes.',
   INSUFFICIENT_PERMISSION:'This account does not have permission to read the file.',
   HISTORY_DOWNLOAD_INTERRUPTED:'Chrome interrupted the file download.',
+  HISTORY_DOWNLOAD_SIZE_MISMATCH:'Chrome reported a different completed file size.',
   AUTH_ACCOUNT_CHANGED:'Reconnect the original saved account in Remotes.',
   AUTH_CHANGED:'The provider connection changed. Check Remotes before downloading.',
   PROVIDER_AUTH_REVOKED:'Reconnect the saved account in Remotes.',
   PROVIDER_PERMISSION:'The saved provider account does not have access to this file.',
   DOWNLOAD_PROOF_UNAVAILABLE:'This receipt does not establish an exact downloadable file.',
   PREVIEW_READ_SCOPE_MISSING:'Dropbox needs permission to read the saved file.',
+  PREVIEW_PROVIDER_UNAVAILABLE:'The provider could not return this file. Check Remotes and try again.',
   LOCAL_DISK_EXHAUSTED:'Free local storage before downloading.'
 })[error.code ?? error.message] ?? (error.name==='AbortError'?'Cancelled.':fallback);
 const previewAccessDenied=new Set(['AUTH_REQUIRED','AUTH_SIGNED_OUT','AUTH_ACCOUNT_CHANGED','AUTH_REVOKED',
@@ -701,6 +703,18 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       }));
       play.setAttribute('aria-label','Play '+record.filename);
       play.disabled=canRead(record)===false;
+      actions.append(play);
+    }
+    if(playMedia&&basicDownloadAvailable(record)&&/\.mp3$/i.test(record.filename??'')&&
+       record.bytes>0&&record.bytes<=mediaPreviewLimit){
+      const play=action('Play',()=>playMedia({title:record.filename,key:record.filename,
+        readBlob:async signal=>{
+          const {file,release}=await stageBasicHistoryFile(record,signal,{playback:true});
+          return {blob:file.slice(0,file.size,'audio/mpeg'),release};
+        },
+        download:(_,signal)=>downloadBasicHistoryFile(record,filename(record.filename),signal)
+      }));
+      play.setAttribute('aria-label','Play '+record.filename);
       actions.append(play);
     }
     const previewable=basic ? !!basicImageMime(record) :

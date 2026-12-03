@@ -3,7 +3,8 @@ import {preparationNoticeChannel as channel} from '../src/chrome/preparation-not
 
 export function mountPreparationReceiver({runtime=chrome.runtime,windowId=Promise.resolve(null)}={}){
  const doc=document;
- let job,generation=0,priority=false,closed=false;
+ let job,generation=0,closed=false;
+ const priority=new Set();
  function dispose(){
   const old=job;
   job=undefined;
@@ -14,15 +15,16 @@ export function mountPreparationReceiver({runtime=chrome.runtime,windowId=Promis
  }
  async function reconcile(){
   const ticket=++generation;
-  if(closed||doc.hidden||priority){dispose();return;}
+  if(closed||doc.hidden||priority.size){dispose();return;}
   const token=await Promise.resolve().then(async()=>runtime.sendMessage({channel,read:true,windowId:await windowId})).catch(()=>null);
   if(ticket!==generation||closed)return;
-  if(token&&job?.token===token)return;
+  const parent=doc.querySelector('dialog:modal')??doc.body??doc.documentElement;
+  if(token&&job?.token===token&&job.visual.element?.parentElement===parent)return;
   dispose();
   if(!token)return;
   let visual;
   try{
-   visual=mountCloudy(doc.body??doc.documentElement,{floating:true,immediate:true,label:'Preparing Worker',announce:true});
+   visual=mountCloudy(parent,{floating:true,immediate:true,label:'Preparing Worker',announce:true});
    visual.element.dataset.preparing='';
   }catch{
    const label=doc.createElement('div');
@@ -30,8 +32,8 @@ export function mountPreparationReceiver({runtime=chrome.runtime,windowId=Promis
    label.style.cssText='position:fixed;bottom:18px;right:18px;width:min(253px,calc(100vw - 36px));aspect-ratio:2/1;display:grid;place-items:end center;padding-bottom:6px;background:#000;color:#fff;z-index:2147482999;pointer-events:none;box-sizing:border-box';
    label.textContent='Loading...';
    label.setAttribute('aria-label','Preparing Worker');
-   (doc.body??doc.documentElement).append(label);
-   visual={destroy:()=>label.remove(),setPaused(){},setReducedMotion(){}};
+   parent.append(label);
+   visual={element:label,destroy:()=>label.remove(),setPaused(){},setReducedMotion(){}};
   }
   doc.dispatchEvent(new Event('redown-live-operation-notice'));
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -47,12 +49,22 @@ export function mountPreparationReceiver({runtime=chrome.runtime,windowId=Promis
  function onMessage(message,sender){
   if(sender.id===runtime.id&&message?.channel===channel&&message.refresh)void reconcile();
  }
- function onPriority(event){priority=event.detail===true;void reconcile();}
+ function onPriority(event){
+  const source=event.detail?.source??'custom-notice';
+  const active=event.detail===true||event.detail?.active===true;
+  if(active)priority.add(source);
+  else priority.delete(source);
+  void reconcile();
+ }
  function blockPreview(event){if(job)event.preventDefault();}
  function close(){closed=true;generation++;dispose();}
  doc.addEventListener('redown-priority-notice',onPriority);
  doc.addEventListener('redown-check-notification-preview',blockPreview);
  doc.addEventListener('visibilitychange',reconcile);
+ doc.addEventListener('close',()=>{if(job)void reconcile();},true);
+ doc.addEventListener('focusin',()=>{
+  if(job&&doc.querySelector('dialog:modal')&&job.visual.element?.parentElement!==doc.querySelector('dialog:modal'))void reconcile();
+ });
  runtime.onMessage.addListener(onMessage);
  window.addEventListener('pagehide',close);
  window.addEventListener('pageshow',()=>{closed=false;void reconcile();});
