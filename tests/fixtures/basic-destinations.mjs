@@ -14,7 +14,7 @@ export function basicDestinationFixture() {
  const controls={};
  const makeFolder=(provider,id)=>{
   if(provider==='google')return {id,name:'redown',mimeType:googleMime,trashed:false,
-   appProperties:{redownDestination:'v1'},capabilities:{canAddChildren:true}};
+   appProperties:{redownDestination:'v1'},capabilities:{canAddChildren:true},parents:[root]};
   if(provider==='dropbox')return {'.tag':'folder',id,path_lower:'/redown',name:'redown'};
   return {id,name:'redown',folder:{},parentReference:{id:root,driveId:drive}};
  };
@@ -63,17 +63,19 @@ export function basicDestinationFixture() {
   if(path==='/v1.0/me')return json({id:identities.onedrive[0]});
   if(path.endsWith('/get_current_account'))return json({account_id:identities.dropbox[0],root_info:{home_namespace_id:root}});
   if(path.endsWith('/list_folder'))return json({entries:[],has_more:false});
+  if(path==='/drive/v3/files/root')return json({id:root});
   if(path.endsWith('/files/generateIds'))return json({ids:['google-reserved-'+(++row.idCount)]});
   if(path==='/drive/v3/files'&&method==='POST'){
    assert.deepEqual(data.parents,['root']);
    assert.equal(data.appProperties.redownDestination,'v1');
-   return writeFolder(provider,data.id);
+   const response=await writeFolder(provider,data.id);
+   return response.ok&&url.searchParams.get('fields')==='id'?json({id:data.id},201):response;
   }
   if(path==='/drive/v3/files'){
    const query=url.searchParams.get('q');
    assert(query);
    const [,parent,name]=/^'([^']+)' in parents and trashed = false and name = '([^']+)'$/.exec(query)??[];
-   if(name==='redown')return json({files:row.folders.filter(folder=>!folder.trashed)});
+   if(name==='redown')return json({files:controls.hideGoogleFolderListing?[]:row.folders.filter(folder=>!folder.trashed)});
    const files=row.files.filter(file=>file.parent===parent&&file.name===name);
    return json({files:await Promise.all(files.map(file=>metadata(provider,file)))});
   }

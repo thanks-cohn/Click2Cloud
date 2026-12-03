@@ -338,3 +338,28 @@ test('ordinary Basic preference is identity-scoped and separate from explicit an
  assert.equal(capturePlan({ids:screenshotIds(command),config:isolatedAutomatic,context,startedAt}).outputs[0].target.location,redownFolder);
  assert.equal(compile().rows.find(item=>item.basicTarget).actionId,row.actionId);
 });
+
+test('Google reserved folder is independently verified even when the root listing is delayed',async()=>{
+ const fixture=setup(),grant=fixture.grant('google');
+ fixture.controls.hideGoogleFolderListing=true;
+ const ready=await fixture.destinations().prepare('google',grant);
+ assert.equal(ready.state,'ready');
+ assert.equal(ready.folder.id,fixture.rows.google.folders[0].id);
+ assert.equal(fixture.rows.google.createCount,1);
+ const reused=await fixture.destinations().prepare('google',grant,{force:true});
+ assert.equal(reused.state,'ready');
+ assert.equal(reused.folder.id,ready.folder.id);
+ assert.equal(fixture.rows.google.createCount,1);
+});
+
+test('Google direct ID recovery refuses a folder moved out of the authorized root',async()=>{
+ const fixture=setup(),grant=fixture.grant('google');
+ const ready=await fixture.destinations().prepare('google',grant);
+ assert.equal(ready.state,'ready');
+ fixture.controls.hideGoogleFolderListing=true;
+ fixture.rows.google.folders[0].parents=['other-parent'];
+ const result=await fixture.destinations().prepare('google',grant,{force:true});
+ assert.equal(result.state,'unavailable');
+ assert.equal(result.reason,'REDOWN_FOLDER_UNVERIFIED');
+ assert.equal(fixture.rows.google.createCount,1);
+});

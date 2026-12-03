@@ -1,0 +1,30 @@
+# Graft experiment ledger
+
+## Baseline
+
+- Runtime: `7e9acc937cee91850c6c88486b01ec0767e5b517` (1.0.4).
+- Owner observations: Google Drive folder stuck Preparing; remote screenshot authorization failures followed by unexpected Local saves. OneDrive folder works. Cloudflare explicit selector also reported ineffective; distinct issue.
+
+## Increment 01 — Borrow freshly verified authorization
+
+| Commit | Change |
+| --- | --- |
+| [8850aff](https://github.com/thanks-cohn/Click2Cloud/commit/8850aff9dcd5d3dee93d5fa79e4621bc6a37e3fc) | Existing Google recent-login grant can be borrowed without consuming pending-save continuation. |
+| [7344d2b](https://github.com/thanks-cohn/Click2Cloud/commit/7344d2b070ab21e4e460f2674d952bac48903d06) | Host prepares folder using borrowed grant, rather than immediately requesting authorization again. Runtime milestone. |
+| [42fd0e7](https://github.com/thanks-cohn/Click2Cloud/commit/42fd0e726099c86df7da2d7b63cf4c27eb86c195) | Focused auth tests added, not executed here. |
+| [a6833a1](https://github.com/thanks-cohn/Click2Cloud/commit/a6833a1eef9b2c5c19ba6fa3a02115116fdbf8dc) | Experiment rationale and verification plan. |
+| [661c690](https://github.com/thanks-cohn/Click2Cloud/commit/661c690d5675d257e9ae0bc247bf51bdd477dc99) | Documentation-only branch tip before owner's reported build. |
+
+**Owner field report (December 3):** Build completed; screenshot saving works again, and unexpected Local rerouting was not observed. Delivery into ReDown folder still believed not to work. Exact installed commit and remote parent/bytes were not independently verified.
+
+**Conclusion:** provisional recovery of remote saving, associated with the same-grant experiment. Causation and sustained authorization are not proved. No routing code changed, so the Local rerouting mechanism has not been removed. Folder creation/reuse remains unresolved. Preserve this runtime milestone as a rollback anchor.
+
+## Increment 02 — Exact-ID folder verification (candidate)
+
+Historical reference: REDOWN commit [723a0ac](https://github.com/thanks-cohn/REDOWN/commit/723a0acddbe91e8656ee24b0d8a0168a486b8084), November 1. Original creates with `fields=id`, then verifies exact folder ID. Current implementation previously required full create-response metadata and a subsequent listing match.
+
+Changes in this commit: Google-only create acknowledges the reserved ID, and existing preparation invokes direct metadata lookup of known/reserved ID; if listing cannot confirm root membership, verify against root ID. Preserve current lowercase name, app ownership marker, writable check, account fencing, reservation and ambiguity safeguards. Preserve all other providers, auth behavior from Increment 01, and routing. Added fixture tests for delayed listing/reuse and moved-folder rejection.
+
+Limitations: direct lookup still requires valid app-specific access; cannot assume older app-created folders are visible under a different OAuth identity. Root lookup may fail under restricted consent; fail safely, not adopt unverified folders. Existing discovery with no saved ID still uses name search. Actual reason for Preparing is not yet established. Tests added, not executed in this environment; live folder creation/reuse not yet verified.
+
+Acceptance: build and run focused tests, connect once, verify actual folder and ID, inspect readiness, confirm actual parent and file bytes, reload/reconnect without duplicate folder. Use a disposable profile for reinstall tests. If unsuccessful, record exact folder-stage failure and API status without credentials. No automatic Remote-to-Local fallback change in this increment; that is a separate mandatory routing experiment.
