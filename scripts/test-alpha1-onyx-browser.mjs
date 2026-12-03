@@ -36,7 +36,8 @@ let browser;
 try{
  browser=await chromium.launch({executablePath:process.env.C2C_CHROME_EXECUTABLE??'/usr/bin/chromium',headless:true});
  evidence.browser=browser.version();
- const page=await browser.newPage({viewport:{width:800,height:800},deviceScaleFactor:1});
+ const context=await browser.newContext({viewport:{width:800,height:800},deviceScaleFactor:1});
+ const page=await context.newPage();
  page.setDefaultTimeout(9000);
  page.on('pageerror',error=>errors.push(error.message));
  await page.context().addInitScript(()=>{
@@ -106,14 +107,19 @@ try{
   await page.goto(origin+'/extension/app.html?fixturePerformance=1'+(hold?'&holdTheme=1':''),{waitUntil:hold?'commit':'load'});
  };
  if(!reference){
+  // Freeze the bounded fail-open timer while the two delayed reads are exercised.
+  const time=Date.now();
+  await page.clock.install({time:new Date(time)});
+  await page.clock.pauseAt(new Date(time+100));
   await load({hold:true});
-  await page.waitForFunction(()=>document.documentElement.hasAttribute('data-aesthetic-pending')&&document.body&&typeof releaseAlphaTheme==='function');
+  await page.waitForFunction(()=>document.documentElement.hasAttribute('data-aesthetic-pending')&&document.body&&typeof releaseAlphaTheme==='function',null,{polling:20});
   assert.equal(await page.locator('body').evaluate(node=>getComputedStyle(node).visibility),'hidden');
   await page.evaluate(()=>releaseAlphaTheme());
-  await page.waitForFunction(()=>document.documentElement.dataset.aesthetic==='onyx');
+  await page.waitForFunction(()=>document.documentElement.dataset.aesthetic==='onyx',null,{polling:20});
   assert.equal(await page.locator('body').evaluate(node=>getComputedStyle(node).visibility),'hidden');
   await page.evaluate(()=>releaseAlphaColor());
-  await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-aesthetic-pending'));
+  await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-aesthetic-pending'),null,{polling:20});
+  await page.clock.resume();
   checks.push({gate:'delayed-preference-and-color-release',state:'PASS'});
  }else await load();
  await page.locator('#theme:enabled').waitFor();
@@ -306,6 +312,7 @@ try{
   await other.goto(origin+'/extension/app.html?fixturePerformance=1');
   await other.locator('#theme:enabled').waitFor();
   await navigate('settings',other);
+  await other.locator('#screenshot-manifest').waitFor();
   await Promise.all([
    page.locator('input[name=notificationStyle][value=classic]').check(),
    other.locator('select[name=notificationHover]').selectOption('false'),
