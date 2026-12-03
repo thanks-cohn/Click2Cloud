@@ -1,0 +1,99 @@
+{
+  "screenshots": [],
+  "configuration": [],
+  "authRetries": [
+    {
+      "provider": "google",
+      "status": "PASS",
+      "burstClicks": 4,
+      "opens": 2,
+      "ownedPopupClosed": 0,
+      "requirement": "explicit click after simulated browser settlement",
+      "evidenceClass": "installed Chrome Shelf; identity and popup lookup at controlled fixture boundary"
+    },
+    {
+      "provider": "onedrive",
+      "status": "PASS",
+      "burstClicks": 4,
+      "opens": 2,
+      "ownedPopupClosed": 1,
+      "requirement": "single logical replacement",
+      "evidenceClass": "installed Chrome Shelf; identity and popup lookup at controlled fixture boundary"
+    },
+    {
+      "provider": "dropbox",
+      "status": "PASS",
+      "burstClicks": 4,
+      "opens": 2,
+      "ownedPopupClosed": 1,
+      "requirement": "single logical replacement",
+      "evidenceClass": "installed Chrome Shelf; identity and popup lookup at controlled fixture boundary"
+    },
+    {
+      "provider": "cloudflare",
+      "status": "PASS",
+      "burstClicks": 4,
+      "opens": 2,
+      "ownedPopupClosed": 1,
+      "requirement": "single logical replacement",
+      "evidenceClass": "installed Chrome Shelf; identity and popup lookup at controlled fixture boundary"
+    }
+  ],
+  "installed": {
+    "id": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "version": "3.34.9",
+    "version_name": "3.34.9",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.9",
+      "revision": "6ceba9dc6c6e31545028398dac43345afb4c82b2",
+      "sourceDigest": "c87161b97af4429219d214c42fa477425f471e89733dfab515539bc48f1e786a",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    }
+  },
+  "nativeBasic": [
+    {
+      "provider": "google",
+      "suffix": "after-connect-retry",
+      "menu": [
+        "Google Drive",
+        "Dropbox",
+        "OneDrive",
+        "Cloudflare",
+        "Local"
+      ],
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "verifiedHistory": true
+    },
+    {
+      "provider": "onedrive",
+      "suffix": "after-connect-retry",
+      "menu": [
+        "Google Drive",
+        "Dropbox",
+        "OneDrive",
+        "Cloudflare",
+        "Local"
+      ],
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "verifiedHistory": true
+    },
+    {
+      "provider": "dropbox",
+      "suffix": "after-connect-retry",
+      "menu": [
+        "Google Drive",
+        "Dropbox",
+        "OneDrive",
+        "Cloudflare",
+        "Local"
+      ],
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "verifiedHistory": true
+    }
+  ]
+}

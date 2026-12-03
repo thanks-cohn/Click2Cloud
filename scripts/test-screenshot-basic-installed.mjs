@@ -767,6 +767,7 @@ async function installedConnectRetries(){
    else await wait(async()=> (await control())?.text==='Connected','successful Basic connection');
    const result=await sw.evaluate(()=>({opens:retiredFixtureBrowser.opens,closed:retiredFixtureBrowser.closed}));
    assert.deepEqual(result,{opens:2,closed:provider==='google'?0:1});
+   if(provider!=='cloudflare')await nativeBasicSave(context,provider,'after-connect-retry',{configuredCloudflare:true});
    evidence.authRetries.push({provider,status:'PASS',burstClicks:4,opens:result.opens,ownedPopupClosed:result.closed,
     requirement:provider==='google'?'explicit click after simulated browser settlement':'single logical replacement',
     evidenceClass:'installed Chrome Shelf; identity and popup lookup at controlled fixture boundary'});

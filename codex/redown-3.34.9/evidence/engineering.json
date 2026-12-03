@@ -1,0 +1,38 @@
+{
+  "runtimeCommit": "6ceba9dc6c6e31545028398dac43345afb4c82b2",
+  "node": "v24.22.1",
+  "npm": "11.9.0",
+  "browser": "Google Chrome 158.0.8127.107",
+  "platform": "Linux (x64)",
+  "baseline": {
+    "command": "npm test",
+    "tests": 958,
+    "pass": 958,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "candidate": {
+    "command": "npm test",
+    "tests": 967,
+    "pass": 967,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "baselineRuntime": "0a494b7dbbe7d83e0ebe7e4829c9867d40009ada",
+  "apiDocs": {
+    "command": "npm run check:api-docs",
+    "methods": 78,
+    "shortcutCommands": 3,
+    "result": "PASS"
+  },
+  "package": {
+    "entries": 250,
+    "bytes": 837959,
+    "sha256": "a6d201db98045935bb993b09fdb523e8cef0c40ff3f605994b800374a8a1f6c0",
+    "reproducibleByteForByte": true
+  }
+}

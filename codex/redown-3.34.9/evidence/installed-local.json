@@ -1,0 +1,88 @@
+{
+  "screenshots": [],
+  "configuration": [],
+  "installed": {
+    "id": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "version": "3.34.9",
+    "version_name": "3.34.9",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.9",
+      "revision": "6ceba9dc6c6e31545028398dac43345afb4c82b2",
+      "sourceDigest": "c87161b97af4429219d214c42fa477425f471e89733dfab515539bc48f1e786a",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    }
+  },
+  "localSourceFailure": {
+    "state": "failed",
+    "code": "SOURCE_HTTP_ERROR"
+  },
+  "local": {
+    "virginNative": {
+      "filename": "ordinary-local-virgin.png",
+      "source": "image",
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "bytes": 290
+    },
+    "virginScreens": [
+      {
+        "filename": "Screenshot-d04b26bb-5201-4c4c-8067-27db502e9cc1-1.png",
+        "source": "screenshot",
+        "sha256": "4a6028b766d26c98a0b97f0f78bdb49d8f1ca7d6237ddf74df3d2fcafc734958",
+        "bytes": 7578,
+        "shortcut": "Alt+Q",
+        "operationId": "2fb68e21-3159-49bf-93b5-85924b0d26da"
+      },
+      {
+        "filename": "Screenshot-b942c53a-7c64-464c-9d78-a849fe9aeb7d-1.png",
+        "source": "screenshot",
+        "sha256": "4a6028b766d26c98a0b97f0f78bdb49d8f1ca7d6237ddf74df3d2fcafc734958",
+        "bytes": 7578,
+        "shortcut": "Ctrl+Shift+Y",
+        "operationId": "f3dd269d-a8a6-46a2-a947-1dcaf98c5cbf"
+      }
+    ],
+    "virginRemoteRequests": 0,
+    "connectedNative": {
+      "filename": "ordinary-local-connected.png",
+      "source": "image",
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "bytes": 290
+    },
+    "mixed": {
+      "filename": "Screenshot-1c199a53-b267-401f-8e4c-c342ac01886a-1.png",
+      "source": "screenshot",
+      "sha256": "4a6028b766d26c98a0b97f0f78bdb49d8f1ca7d6237ddf74df3d2fcafc734958",
+      "bytes": 7578,
+      "shortcut": "Alt+Q",
+      "operationId": "94f2f191-df1b-4dd5-8b37-fae5e7475952"
+    },
+    "remoteWrites": 1,
+    "remoteVerifiedOperations": 1,
+    "signedOutNative": {
+      "filename": "ordinary-local-signed-out.png",
+      "source": "image",
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "bytes": 290
+    },
+    "recordsBeforeBrowserRestart": 7,
+    "recordsAfterBrowserRestart": 8,
+    "afterRestart": [
+      {
+        "filename": "Screenshot-1e2beea6-bda5-4b83-a079-32804a0b17c9-1.png",
+        "source": "screenshot",
+        "sha256": "4a6028b766d26c98a0b97f0f78bdb49d8f1ca7d6237ddf74df3d2fcafc734958",
+        "bytes": 7578,
+        "shortcut": "Ctrl+Shift+Y",
+        "operationId": "9889ed76-d1a5-4081-9121-810c45129f45"
+      }
+    ],
+    "pagesAt61": [
+      30,
+      30,
+      1
+    ],
+    "evidenceClass": "installed Chrome with disposable HTTPS providers and actual disk bytes"
+  }
+}
