@@ -1164,7 +1164,7 @@ async function nativeReady(){
 }
 for(const event of [chrome.runtime.onInstalled,chrome.runtime.onStartup])event?.addListener(details=>{
  scheduleNative('NATIVE_STARTUP');void dailyBadge.refresh();
- if(details?.reason==='install')void chrome.storage.local.set({[screenshotShortcutSetupKey]:true}).catch(()=>{});
+ if(details?.reason==='install'){void chrome.storage.local.set({[screenshotShortcutSetupKey]:true}).catch(()=>{});void chrome.storage.local.set({redownWelcomePendingV1:true}).catch(()=>{});}
 });
 chrome.storage.onChanged?.addListener((changes,area)=>{
  if(area!=='local')return;
