@@ -230,7 +230,21 @@ try{
     assert.equal(first.visibility,'hidden');
     if(theme==='dark'){
      const {data}=await cdp.send('Page.captureScreenshot');
+     const uniform=await page.evaluate(async({data,hex})=>{
+      const image=new Image();
+      image.src='data:image/png;base64,'+data;
+      await image.decode();
+      const canvas=document.createElement('canvas');
+      canvas.width=image.width;canvas.height=image.height;
+      const context=canvas.getContext('2d');
+      context.drawImage(image,0,0);
+      const target=[...hex.matchAll(/../g)].map(([pair])=>parseInt(pair,16));
+      const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;
+      return !pixels.some((value,index)=>index%4<3&&value!==target[index%4]);
+     },{data,hex});
+     assert.equal(uniform,true,'Visible descendants leaked into the held first frame for '+finish);
      await writeFile(join(output,'first-paint-'+finish+'.png'),Buffer.from(data,'base64'));
+     first.uniform=uniform;
     }
     // One case exercises the actual timer, all others restore before it.
     const timeout=theme==='dark'&&finish==='azure';
@@ -562,6 +576,23 @@ try{
   assert.equal(await page.locator('#loading-visual-mode').inputValue(),'cloudy');
   assert.equal(await page.locator('#image-reveal-style').inputValue(),'retro');
   assert.equal(await page.locator('#full-cloudy-animation').isChecked(),false);
+  if(candidate){
+   await page.locator('#loading-demo-surface').selectOption('floating');
+   await page.locator('[data-preview-loading]').click();
+   const floating=page.locator('body > .loading-visual:has(.cloudy-loader[data-floating])');
+   await floating.waitFor({state:'attached'});
+   const geometry=await floating.evaluate(root=>{
+    const preview=root.querySelector('.cloudy-loader'),bounds=preview.getBoundingClientRect();
+    return {zIndex:getComputedStyle(root).zIndex,pointerEvents:getComputedStyle(root).pointerEvents,
+     width:bounds.width,visible:bounds.bottom<innerHeight&&bounds.right<innerWidth};
+   });
+   assert.deepEqual(geometry,{zIndex:'61',pointerEvents:'none',width:344,visible:true});
+   await page.screenshot({path:join(output,'floating-settings-preview.png')});
+   await page.evaluate(()=>document.dispatchEvent(new Event('redown-live-success')));
+   await floating.waitFor({state:'detached'});
+   await page.locator('#loading-demo-surface').selectOption('embedded');
+   checks.push({gate:'Floating Settings preview foreground and live feedback cleanup',state:'PASS',geometry});
+  }
   await page.locator('#cloudy-appearance').selectOption('gray');
   await page.locator('#full-cloudy-animation').check();
   await page.locator('[data-preview-loading]').scrollIntoViewIfNeeded();
@@ -626,6 +657,18 @@ try{
   assert.equal(await page.locator('#cloudy-appearance').inputValue(),'gray');
   assert(await page.locator('#full-cloudy-animation').isChecked());
   assert(await page.locator('input[name=notificationStyle][value=classic]').isChecked());
+  if(candidate){
+   await page.locator('#image-reveal-style').selectOption('instant');
+   await navigate('history');
+   const image=page.locator('[data-record-id=alpha-0]').getByRole('button',{name:'Preview fixture-image.png'});
+   await image.click();
+   await page.waitForFunction(()=>document.querySelector('.queue-image-dialog[open] img')?.getAnimations()
+    .some(animation=>animation.effect.getTiming().duration===1280));
+   await page.keyboard.press('Escape');
+   await navigate('settings');
+   assert.equal(await page.locator('#image-reveal-style').inputValue(),'fade');
+   checks.push({gate:'Decoded History image applies stored duration after discarding an unsaved style',state:'PASS',duration:1280});
+  }
   await page.locator('#appearance').selectOption('minimal');
   await page.waitForFunction(async()=>((await chrome.storage.local.get('aestheticPreferenceV1')).aestheticPreferenceV1?.id)==='minimal');
   await load();

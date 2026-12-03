@@ -19,7 +19,7 @@ const cases=[
  ['save-notices','packaged-browser',node,['scripts/test-console-save-notice-browser.mjs']],
  ['manifest-ui','packaged-browser',node,['scripts/test-screenshot-manifest-panel-browser.mjs']],
  ['history-url','packaged-browser',node,['scripts/test-screenshot-history-url-browser.mjs']],
- ['provider-contracts','fixture',node,['--test','tests/basic-auth.test.mjs','tests/basic-history-download.test.mjs','tests/basic-core.test.mjs','tests/basic-providers.test.mjs','tests/cloudflare-oauth.test.mjs','tests/cloudflare-onboarding.test.mjs','tests/release-0327.test.mjs']],
+ ['provider-contracts','fixture',node,['--test','tests/basic-auth.test.mjs','tests/basic-history-download.test.mjs','tests/basic-core.test.mjs','tests/basic-providers.test.mjs','tests/oauth-v3p1.test.mjs','tests/oauth-focused.test.mjs','tests/cloudflare-onboarding.test.mjs','tests/release-0327.test.mjs']],
  ['history-settings','fixture',node,['--test','tests/queue-history-v2.test.mjs','tests/redown-loading.test.mjs','tests/storage-full.test.mjs','tests/alpha1-build.test.mjs']],
  ['api-docs','fixture',npm,['run','check:api-docs']],
  ['installed-shelf','installed-chrome',npm,['run','test:shelf:extension'],{C2C_HEADLESS:'1'}]
