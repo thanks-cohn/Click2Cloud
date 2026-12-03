@@ -119,7 +119,8 @@ export function createAestheticHost({root,storage,packages=themePackages,busyPac
    if(isPreference(scheme)&&schemes.has(scheme.id))palette=scheme.id;
    // Keep the durable IDs for Minimal and Remote V1 and read old Bit o' Polish
    // preferences as Minimal. The independently saved palette stays intact.
-   if(saved===undefined||isPreference(saved)&&saved.id==='high-polish')return apply({persist:false});
+   if(saved===undefined)return apply({id:themes.has('onyx')?'onyx':minimal.id,persist:false});
+   if(isPreference(saved)&&saved.id==='high-polish')return apply({persist:false});
    if(isPreference(saved)){
     const style=saved.nostalgiaStyle===undefined?defaultStyle:saved.nostalgiaStyle;
     if(styles.some(item=>item.id===style))nostalgiaStyle=style;
