@@ -107,7 +107,12 @@
       svg.insertBefore(stars,svg.querySelector('image'));
       const face=svg.querySelector('text');
       const title=face.parentElement;
-      title.setAttribute('data-cloud-title','');
+      // Keep the original right-column translation on a stationary outer group.
+      // Animate an inner group instead: CSS transforms override SVG transform attributes.
+      const animatedTitle=document.createElementNS(ns,'g');
+      animatedTitle.setAttribute('data-cloud-title','');
+      title.append(animatedTitle);
+      animatedTitle.append(face);
       face.setAttribute('fill','url(#success-face)');
       face.setAttribute('stroke','#16ef48');
       face.setAttribute('stroke-width','3.5');
@@ -120,13 +125,13 @@
         layer.setAttribute('fill','#0343ca');
         layer.setAttribute('stroke',depth===7?'#071f70':'#075bfa');
         layer.setAttribute('stroke-width','3.5');
-        title.insertBefore(layer,face);
+        animatedTitle.insertBefore(layer,face);
       }
       const rim=face.cloneNode(true);
       rim.setAttribute('fill','#00b84b');
       rim.setAttribute('stroke','#087bff');
       rim.setAttribute('stroke-width','6');
-      title.insertBefore(rim,face);
+      animatedTitle.insertBefore(rim,face);
 
     }
     const logo = visual.querySelector('image');
@@ -194,7 +199,8 @@
           {opacity:1,transform:'perspective(500px) rotateY(8deg) rotateZ(2deg) scale(1.06)',offset:.85},
           {opacity:1,transform:'perspective(500px) rotateY(0deg) rotateZ(0deg) scale(1)'}
         ],{duration:900,fill:'both',easing:'cubic-bezier(.2,.65,.25,1)'});
-        play(word,[{opacity:0,transform:'scale(.82)',letterSpacing:'3px'},
+        if(cloud)play(word,[{opacity:0,transform:'scale(.82)'},{opacity:.4,transform:'scale(.94)',offset:.35},{opacity:1,transform:'scale(1)'}],{delay:650,duration:650,fill:'both',easing:'ease-out'});
+        else play(word,[{opacity:0,transform:'scale(.82)',letterSpacing:'3px'},
           {opacity:.4,transform:'scale(.94)',letterSpacing:'1px',offset:.35},
           {opacity:1,transform:'scale(1)',letterSpacing:'0px'}],{delay:650,duration:650,fill:'both',easing:'ease-out'});
         play(tag,[{opacity:0,clipPath:'inset(0 100% 0 0)'},{opacity:1,clipPath:'inset(0 0 0 0)'}],{delay:1250,duration:240,fill:'both'});
