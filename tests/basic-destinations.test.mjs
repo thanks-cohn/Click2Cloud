@@ -134,9 +134,9 @@ for(const provider of ['google','dropbox','onedrive']){
  });
 }
 
-test('Google ambiguous names produce no app-created folder and keep General Cloud eligible',async()=>{
+test('Google multiple owned folders remain ambiguous and keep General Cloud eligible',async()=>{
  const fixture=setup(),rows=fixture.rows.google;
- rows.folders.push(...['first','second'].map(id=>({...fixture.makeFolder('google',id),appProperties:{}})));
+ rows.folders.push(...['first','second'].map(id=>fixture.makeFolder('google',id)));
  const result=await fixture.destinations().prepare('google',fixture.grant('google'));
  assert.equal(result.reason,'REDOWN_FOLDER_AMBIGUOUS');
  assert.equal(rows.createCount,0);
@@ -339,17 +339,50 @@ test('ordinary Basic preference is identity-scoped and separate from explicit an
  assert.equal(compile().rows.find(item=>item.basicTarget).actionId,row.actionId);
 });
 
-test('Google collision-isolation folder leaves an existing REDOWN folder untouched',async()=>{
+test('Google owned-folder discovery leaves an existing foreign REDOWN folder untouched',async()=>{
  const fixture=setup(),grant=fixture.grant('google');
  const legacy={...fixture.makeFolder('google','legacy-folder'),name:'REDOWN',appProperties:{redown:'drive-v1'}};
  fixture.rows.google.folders.push(legacy);
  const first=await fixture.destinations().prepare('google',grant);
  assert.equal(first.state,'ready');
  assert.equal(fixture.rows.google.folders.length,2);
- assert.equal(fixture.rows.google.folders[1].name,'7319462850');
+ assert.equal(fixture.rows.google.folders[1].name,'redown');
  assert.deepEqual(fixture.rows.google.folders[0],legacy);
  const second=await fixture.destinations().prepare('google',grant,{force:true});
  assert.equal(second.state,'ready');
  assert.equal(second.folder.id,first.folder.id);
+ assert.equal(fixture.rows.google.createCount,1);
+});
+
+test('Google app-owned folder rediscovery after local settings loss does not create another folder',async()=>{
+ const fixture=setup(),grant=fixture.grant('google');
+ const folder=fixture.makeFolder('google','already-created');
+ fixture.rows.google.folders.push(folder);
+ const result=await fixture.destinations().prepare('google',grant);
+ assert.equal(result.state,'ready');
+ assert.equal(result.folder.id,folder.id);
+ assert.equal(result.preparationStage,'ready');
+ assert.equal(fixture.rows.google.createCount,0);
+});
+test('Google folder creation rejection preserves a specific stage and HTTP status',async()=>{
+ const fixture=setup(),grant=fixture.grant('google');
+ fixture.controls.denyFolder='google';
+ const result=await fixture.destinations().prepare('google',grant);
+ assert.equal(result.state,'unavailable');
+ assert.equal(result.preparationStage,'create');
+ assert.equal(result.failureCode,'REDOWN_FOLDER_CREATION_REJECTED');
+ assert.equal(result.httpStatus,403);
+});
+test('Google create readback accepts reserved ID despite delayed listing only with verified root',async()=>{
+ const fixture=setup(),grant=fixture.grant('google');
+ fixture.controls.hideGoogleFolderListing=true;
+ const result=await fixture.destinations().prepare('google',grant);
+ assert.equal(result.state,'ready');
+ assert.equal(result.folder.id,fixture.rows.google.folders[0].id);
+ assert.equal(fixture.rows.google.createCount,1);
+ fixture.rows.google.folders[0].parents=['other-parent'];
+ const moved=await fixture.destinations().prepare('google',grant,{force:true});
+ assert.equal(moved.state,'unavailable');
+ assert.equal(moved.failureCode,'REDOWN_FOLDER_UNVERIFIED');
  assert.equal(fixture.rows.google.createCount,1);
 });

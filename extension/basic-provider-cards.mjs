@@ -149,7 +149,14 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       try {
         const result = await call(op, id);
         if (changesStatus && revision === card.revision) paint(card, result);
-        completed = current() && (changesStatus ? result.ready === true && result.connected === true && card.isReady : result.opened === true);
+        if(current()&&signingIn&&id==='google'&&result.folderPreparation&&result.folderPreparation.state!=='ready'){
+          const folder=result.folderPreparation;
+          feedback.textContent='ReDown folder: '+(folder.preparationStage??'preparation')+' — '+(folder.failureCode??folder.reason??'unavailable')+
+            (folder.httpStatus?' (HTTP '+folder.httpStatus+')':'')+'.';
+          card.problem=true;
+        }
+        completed = current() && (changesStatus ? result.ready === true && result.connected === true && card.isReady : result.opened === true)
+          && !card.problem;
       } catch (error) {
         if (current()) {
           card.problem=true;

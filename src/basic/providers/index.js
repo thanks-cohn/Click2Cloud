@@ -242,8 +242,8 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
   const headers = (token) => ({ Authorization: `Bearer ${token}` });
   const folderName = 'redown';
   const folderPath = '/redown';
-  // Experiment 03 only: fixed collision-isolation name for Google Drive.
-  const googleFolderName = '7319462850';
+  // Restore the standard name after the failed collision-isolation experiment.
+  const googleFolderName = folderName;
   const googleFolderType = 'application/vnd.google-apps.folder';
   const googleFolderFields = 'id,name,mimeType,trashed,appProperties,capabilities(canAddChildren)';
   const graphFolderFields = 'id,name,folder,parentReference,deleted';
@@ -263,30 +263,57 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
     return response.json();
   }
   function driveFolder(object) {
-    return typeof object?.id === 'string' && !!object.id && object.name === googleFolderName &&
+    return typeof object?.id === 'string' && /^[A-Za-z0-9_-]+$/.test(object.id) && object.name === googleFolderName &&
       object.mimeType === googleFolderType && object.trashed === false &&
       object.appProperties?.redownDestination === 'v1' && object.capabilities?.canAddChildren === true;
   }
-  async function findDriveFolder({token,signal,known,attempt}) {
-    const query = new URLSearchParams({
-      q: "'root' in parents and trashed = false and name = '"+googleFolderName+"'",
-      fields: 'nextPageToken,incompleteSearch,files('+googleFolderFields+')', pageSize:'10', corpora:'user'
-    });
-    const result = await json(GOOGLE+'files?'+query,{headers:headers(token),signal},false,true);
-    if (!Array.isArray(result.files) || result.nextPageToken || result.incompleteSearch) throw folderAmbiguous();
-    const expected = attempt?.id ?? known?.id;
-    const candidates = expected ? result.files.filter(item => item.id === expected) : result.files;
-    if (!candidates.length && !result.files.length) {
-      if (!known || attempt) return null;
-      // A listing can lose an app-readable folder after access changes. Use
-      // the old ID to distinguish confirmed trash from incomplete evidence.
-      const original = await json(GOOGLE+'files/'+encodeURIComponent(known.id)+'?fields=id,trashed',
+  // Adapt REDOWN's 2026-11-01 lookup / owned-folder discovery. Keep this
+  // application's ownership marker, current OAuth grant and account fence.
+  async function lookupDriveFolder(id,token,signal) {
+    try {
+      return await json(GOOGLE+'files/'+encodeURIComponent(id)+'?fields='+googleFolderFields+',parents',
         {headers:headers(token),signal},false,true);
-      if (original.id === known.id && original.trashed === true) return null;
-      throw folderUnverified();
+    } catch(error) {
+      if(error.httpStatus===404)return null;
+      throw error;
     }
-    if (candidates.length !== 1 || !driveFolder(candidates[0])) throw folderAmbiguous();
-    return {id:candidates[0].id};
+  }
+  async function findDriveFolder({token,signal,known,attempt}) {
+    const expected=attempt?.id??known?.id;
+    const direct=expected?await lookupDriveFolder(expected,token,signal):null;
+    // A known inaccessible folder must not be replaced merely because a read
+    // returns 404; an unresolved reserved ID can be retried with the same ID.
+    if(expected&&direct===null&&known&&!attempt)throw folderUnverified();
+    if(direct&&direct.id!==expected)throw folderUnverified();
+    if(direct&&direct.trashed!==true&&!driveFolder(direct))throw folderUnverified();
+    const query = new URLSearchParams({
+      spaces:'drive',
+      q: "'root' in parents and trashed = false and mimeType = '"+googleFolderType+"' and name = '"+googleFolderName+"' and appProperties has { key='redownDestination' and value='v1' }",
+      fields:'nextPageToken,incompleteSearch,files('+googleFolderFields+')',pageSize:'100',corpora:'user'
+    });
+    const result=await json(GOOGLE+'files?'+query,{headers:headers(token),signal},false,true);
+    if(!Array.isArray(result.files)||result.nextPageToken||result.incompleteSearch)throw folderAmbiguous();
+    if(direct&&driveFolder(direct)){
+      const matched=result.files.filter(item=>item.id===expected);
+      if(matched.length===1&&driveFolder(matched[0]))return {id:expected};
+      if(matched.length||result.files.length)throw folderAmbiguous();
+      // A delayed listing need not imply an absent folder. Independently
+      // verify the parent rather than adopting a moved folder.
+      const root=await json(GOOGLE+'files/root?fields=id',{headers:headers(token),signal},false,true);
+      if(!root.id||!Array.isArray(direct.parents)||direct.parents.length!==1||direct.parents[0]!==root.id)
+        throw folderUnverified();
+      return {id:expected};
+    }
+    if(expected&&attempt){
+      if(result.files.length)throw folderAmbiguous();
+      return null;
+    }
+    if(!result.files.length)return null;
+    if(result.files.length!==1||!driveFolder(result.files[0]))throw folderAmbiguous();
+    const found=result.files[0];
+    const verified=await lookupDriveFolder(found.id,token,signal);
+    if(!driveFolder(verified)||verified.id!==found.id)throw folderUnverified();
+    return {id:found.id};
   }
   async function reserveDriveId({token,signal}) {
     const {ids} = await json(GOOGLE+'files/generateIds?count=1&space=drive&type=files',
@@ -296,12 +323,18 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
     return {id:ids[0]};
   }
   async function createDriveFolder({token,signal,attempt}) {
-    const object = await createFolder(GOOGLE+'files?fields='+googleFolderFields,postJson(token,signal,{
-      id:attempt.id,name:googleFolderName,mimeType:googleFolderType,parents:['root'],
-      appProperties:{redownDestination:'v1'}
-    }));
-    if (object.id !== attempt.id || !driveFolder(object)) throw folderUnverified();
-    return {id:object.id};
+    // The November 1 transaction creates with fields=id, then reads back
+    // metadata. A 409 is reconciliation, not success; the caller must verify.
+    try {
+      const object=await createFolder(GOOGLE+'files?fields=id',postJson(token,signal,{
+        id:attempt.id,name:googleFolderName,mimeType:googleFolderType,parents:['root'],
+        appProperties:{redownDestination:'v1'}
+      }));
+      if(object.id!==attempt.id)throw folderUnverified();
+    } catch(error) {
+      if(error.httpStatus!==409)throw error;
+    }
+    return {id:attempt.id};
   }
   const dropboxHome = {'Dropbox-API-Path-Root':'{".tag":"home"}'};
   const dropboxApi = 'https://api.dropboxapi.com/2/files/';

@@ -81,12 +81,21 @@ export function createBasicHost({chrome, trustedStorage, indexedDB = globalThis.
     const folderGrant = provider === 'google'
       ? auth.authorizationAfterConnect(provider,{consume:false})
       : auth.authorization(provider);
-    void Promise.resolve(folderGrant).then(grant => destinations.prepare(provider,grant)).catch(() => {});
+    const folderWork=Promise.resolve(folderGrant).then(async grant=>{
+      const outcome=await destinations.prepare(provider,grant,{force:provider==='google'});
+      if(!grant.isCurrent())return {state:'unavailable',failureCode:'AUTH_ACCOUNT_CHANGED',preparationStage:'authorization'};
+      return outcome?{state:outcome.state,reason:outcome.reason,preparationStage:outcome.preparationStage,
+        failureCode:outcome.failureCode,httpStatus:outcome.httpStatus}:null;
+    }).catch(error=>({state:'unavailable',preparationStage:'authorization-or-storage',
+      failureCode:/^[A-Z][A-Z0-9_]{1,79}$/.test(error?.code??'')?error.code:'REDOWN_FOLDER_UNAVAILABLE'}));
     void (async () => {
       if (!await intents.get(provider)) return;
       const {coordinator} = await durable();
       await coordinator.afterLogin(provider);
     })().catch(() => {});
+    // Existing provider status is published independently. Only the Google
+    // Connect response waits for its bounded folder transaction outcome.
+    if(provider==='google')return folderWork;
   }});
   async function click(provider, info, tab, onAccepted, target) {
     try {

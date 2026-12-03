@@ -121,6 +121,9 @@ export function createApi({auth, chrome, durable, destinations, afterAuth, previ
     return basicLocations.map(location=>({
       provider,accountId,...(rootId?{rootId}:{}),location,label:basicLocationLabel(location),connected,
       readiness:location===redownFolder?readiness?.state??'pending':'authorized-location',
+      ...(provider==='google'&&location===redownFolder&&readiness?{
+        readinessReason:readiness.reason,preparationStage:readiness.preparationStage,
+        failureCode:readiness.failureCode,httpStatus:readiness.httpStatus}:{}),
       effectiveDestination:connected?resolveBasicDestination(provider,identity,location,readiness):null
     }));
   }
@@ -188,7 +191,14 @@ export function createApi({auth, chrome, durable, destinations, afterAuth, previ
           previewIdentity=[row.destination.accountId,row.destination.namespace];
         }
         const result = await auth[op === "auth.connect" ? "connect" : "reconnect"](input.provider,previewIdentity,{restart:!previewIdentity});
-        if (result.ready&&!previewIdentity) afterAuth?.(input.provider);
+        if (result.ready&&!previewIdentity) {
+          const preparation=afterAuth?.(input.provider);
+          if(input.provider==='google'){
+            const folderPreparation=await preparation;
+            const connection=folderPreparation?.failureCode==='AUTH_ACCOUNT_CHANGED'?await auth.snapshot(input.provider):result;
+            return {...describe(connection),...(folderPreparation?{folderPreparation}:{})};
+          }
+        }
         return describe(result);
       }
       case "auth.logout":
