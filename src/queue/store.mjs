@@ -54,13 +54,16 @@ function searchKeys(record){
 }
 
 export const normalizeHistoryQuery = value => value?.normalize('NFC').toLowerCase().trim().replace(/\s+/gu,' ') ?? '';
-function matchesHistory(record, terms){
-  const {filename,provider,destination,hostname,hostTitle,hostUrl,sourceUrl,originalUrl} = record;
-  const fields = [filename,provider,destination?.bucket,destination?.key,destination?.folder,destination?.path,
-    [destination?.bucket,destination?.key ?? destination?.folder].filter(Boolean).join(' / '),
-    {google:'Google Drive',cloudflare:'Cloudflare R2',dropbox:'Dropbox',onedrive:'OneDrive'}[provider],
-    hostname,hostTitle,hostUrl,sourceUrl,originalUrl].filter(value=>typeof value==='string').map(normalizeHistoryQuery);
-  return terms.every(term=>fields.some(field=>field.includes(term)));
+function websiteHostname(raw){
+  if(typeof raw!=='string'||!/^https?:\/\//i.test(raw))return '';
+  try{
+    const url=new URL(raw);
+    return url.username||url.password?'':url.hostname;
+  }catch{return '';}
+}
+function matchesHistory({filename,hostUrl,sourceUrl}, query){
+  return [filename,websiteHostname(hostUrl),websiteHostname(sourceUrl)]
+    .some(field=>typeof field==='string'&&normalizeHistoryQuery(field).includes(query));
 }
 
 export function createHistoryStore({indexedDB = globalThis.indexedDB, locks = globalThis.navigator?.locks,
@@ -305,14 +308,14 @@ export function createHistoryStore({indexedDB = globalThis.indexedDB, locks = gl
         const index=s.records.index(kind?'kind':'chronology');
         const range=selection({from,end,kind}),items=[];
         if(normalized){
-          const terms=normalized.split(' '),last=[],offset=(page-1)*PAGE_SIZE;
+          const last=[],offset=(page-1)*PAGE_SIZE;
           let total=0,rangeEmpty=true;
           // Scan retained metadata in display order. Legacy records need no index
           // rebuild, and only the requested and final pages are kept in memory.
           function visit(record){
             signal?.throwIfAborted();
             rangeEmpty=false;
-            if(!matchesHistory(record,terms))return;
+            if(!matchesHistory(record,normalized))return;
             const {searchKeys,...item}=record;
             if(total%PAGE_SIZE===0)last.length=0;
             last.push(item);

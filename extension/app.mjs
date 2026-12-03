@@ -2266,7 +2266,7 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
  if(message?.channel==='screenshot-result'){
   void shelfWindow.then(id=>{
    if(message.windowId!=null&&id!==message.windowId)return;
-   if(!message.hasLocal&&message.recorded&&message.state==='confirmed'&&message.confirmed>0&&message.confirmed===message.total){
+   if(message.recorded&&message.state==='confirmed'&&message.confirmed>0&&message.confirmed===message.total){
     notifications.clearMatching(`screenshot:${message.operationId}:uploading:undefined`);
     return;
    }

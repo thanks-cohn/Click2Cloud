@@ -247,7 +247,7 @@ function bindHistoryPaginationReveal(dock,main,content,signal){
 export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRead,playMedia,loadingVisual,signal,metadataPreference,rename,renameError,state={page:1}}) {
   const root=element('section');
   root.className='card queue-archive';
-  root.innerHTML='<label class="queue-search"><span class="queue-search-label">Find saved files</span><input data-history-find type="search" placeholder="Filename, provider or a word"></label>'+
+  root.innerHTML='<label class="queue-search"><span class="queue-search-label">Find saved files</span><input data-history-find type="search" placeholder="Filename or website"></label>'+
     '<p role="status" data-history-notice></p><div data-history-records></div>'+
     '<p class="queue-single-page" hidden>Page 1 of 1</p>'+
     '<form class="queue-pager" aria-label="History pages" hidden><button type="button" data-first aria-label="First page" title="First page">«</button>'+

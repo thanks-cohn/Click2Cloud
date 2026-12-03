@@ -314,8 +314,7 @@ async function resumeInitialization(){
    await chrome.storage.local.set({[cloudflareInitializationRetry]:{...attempt,stopped:true,stopCode}});
    await chrome.alarms.clear(cloudflareInitializationAlarm);
   }
-  if(nativeSaveReady)showCloudflareInitialization('Ready to save','Cloudflare is ready for right-click saves.');
-  else if(!retrying&&result.state!=='completed'&&result.code!=='NO_PENDING_SETUP')
+  if(!nativeSaveReady&&!retrying&&result.state!=='completed'&&result.code!=='NO_PENDING_SETUP')
    showCloudflareInitialization('Cloudflare setup paused','Check Cloudflare in ReDown Remotes for the next step.');
   void chrome.runtime.sendMessage({channel:'cloudflare-initialization-result',result:{
    state:needsAck?'pending':result.state,code:stopCode,stage:result.stage,retrying,nativeSaveReady
@@ -323,7 +322,7 @@ async function resumeInitialization(){
  });
 }
 const cloudflare=createCloudflareOnboarding({current,oauth:setupOauth,inspectBucket:checkSelectedBucket,
- onDefaultSave:saveCloudflareDefault,onInitializationPending:armInitialization,onPreparingWorker:preparationNotice.begin,onInitialDestination:(target,sessionId)=>{
+ onDefaultSave:saveCloudflareDefault,onInitializationPending:armInitialization,onInitialDestination:(target,sessionId)=>{
   scheduleNative('NATIVE_LOGIN');
   void chrome.runtime.sendMessage({channel:'cloudflare-initial-destination',accountId:target.accountId,sessionId}).catch(()=>{});
  },provisioner:{...provisioner,markVerified:async(t,sessionId)=>{await provisioner.markVerified(t,sessionId);snapshots.clear();}},transport:remote,readRequestedTarget:async()=>(await attention.read())?.target,openShelf:(provider,target,details)=>attention.attend(provider??'cloudflare',target,details),record:recordRemote,history:options=>current.readRemoteResults(options)});
