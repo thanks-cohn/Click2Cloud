@@ -15,7 +15,7 @@ export function wireHistoryDestinationUrls(details,{request,params,location,conf
  const body=details.querySelector('[data-destination-urls]');
  if(!confirmed){body.textContent='Public URLs are available after this file is verified.';return;}
  let sequence=0;
- details.addEventListener('toggle',()=>{
+ function refreshPanel(){
   const ticket=++sequence;
   if(!details.open||!isVisible())return;
   const current=()=>ticket===sequence&&details.isConnected&&details.open&&isVisible();
@@ -85,5 +85,7 @@ export function wireHistoryDestinationUrls(details,{request,params,location,conf
    });
   };
   void run('Checking public domains…',discover);
- });
+ }
+ details.addEventListener('toggle',refreshPanel);
+ return refreshPanel;
 }

@@ -11,6 +11,7 @@ import {mountUploadReceiptSettings} from './upload-receipt-settings.mjs';
 import {mountPythonLabSettings} from './python-lab-settings.mjs';
 import {createHistoryV2Preference} from './history-v2-preferences.mjs';
 import {createVisualFeedbackPreference,feedbackAccentKey} from '../src/aesthetic/visual-feedback.mjs';
+import {paintProviderUploadProgress} from './onyx-provider-progress.mjs';
 import {createBasicProviderCards} from './basic-provider-cards.mjs';
 import {createBasicDiagnosticsExport} from './basic-diagnostics-export.mjs';
 import {wireImmersiveView} from './immersive-view.mjs';
@@ -520,6 +521,19 @@ const basicCards=createBasicProviderCards({runtime:chrome.runtime,document,permi
  pulseEnabled:()=>visualFeedback.value.cardPulse});
 visualFeedback.subscribe(value=>{if(!value.cardPulse)basicCards.clearSuccesses();});
 const basicDiagnostics=createBasicDiagnosticsExport({runtime:chrome.runtime,confirm:message=>window.confirm(message)});
+let progressRevision=0;
+function refreshProviderUploadProgress(){
+ if(view!=='remotes'||aesthetic.getActive().id!=='onyx')return;
+ const revision=++progressRevision;
+ void (async()=>{
+  const first=await queueService.store.jobs({limit:20});
+  const rows=first.working>first.items.length?(await queueService.store.jobs({limit:first.working})).items:first.items;
+  if(revision===progressRevision&&view==='remotes'&&aesthetic.getActive().id==='onyx')
+   paintProviderUploadProgress($('#main'),rows);
+ })().catch(()=>{
+  if(revision===progressRevision&&view==='remotes')paintProviderUploadProgress($('#main'),[]);
+ });
+}
 function renderRemotes(){
   if(view!=='remotes')return;
   connectionElement.remove();
@@ -528,11 +542,12 @@ function renderRemotes(){
     <div class="remotes-intro"><h1 class="remotes-headline"><span>All Your Clouds</span> <span>One Place</span></h1></div>
     <div id="basic-provider-slot"></div>
     <h2 class="remote-interlude"><span><span class="legacy-slogan">The Future Is NOW</span><span class="onyx-slogan">The Future Is Now</span></span><span>True Remote Is Here</span></h2>
-    <div class="card remote-cloudflare"><h2><span class="cf-legacy-mark">☁</span><svg class="cf-chrome-mark" viewBox="0 0 48 32" aria-hidden="true"><path fill="#f48120" d="M4 25a8 8 0 0 1 9-9 13 13 0 0 1 25 2l-3 7Z"/><path fill="#faae40" d="M37 17a7 7 0 1 1 3 12H34Z"/><path fill="#f48120" d="M3 27h30v3H3Z"/></svg> Cloudflare R2</h2><div id="remotes-connection"></div></div>${setupStatusMarkup()}${connection?.state==='CONNECTED'&&cloudflareState?.code==='SETUP_APPROVAL_REQUIRED'?'<p>Automatic setup needs your approval: create a private redown bucket or reuse the selected account’s existing redown bucket, which may be publicly readable, prepare its save Worker, and retain a small verification file. Cloudflare may charge for usage.</p><button id="authorize-setup">Authorize automatic setup</button>':''}${workerUpdateMarkup(cloudflareState)}${workerFailureMarkup(cloudflareState?.diagnostic)}${ordinarySetupReview()}<button id="cloudflare-setup" class="remote-v1-copy">Review Cloudflare setup</button>${configurationIssue?recoveryCard():''}</section>`;
+    <div class="card remote-cloudflare"><h2><span class="cf-legacy-mark">☁</span><svg class="cf-chrome-mark" viewBox="0 0 48 32" aria-hidden="true"><path fill="#f48120" d="M4 25a8 8 0 0 1 9-9 13 13 0 0 1 25 2l-3 7Z"/><path fill="#faae40" d="M37 17a7 7 0 1 1 3 12H34Z"/><path fill="#f48120" d="M3 27h30v3H3Z"/></svg> Cloudflare R2</h2><p class="onyx-provider-meta onyx-cloudflare-meta"><span class="onyx-free-caption"></span><span class="onyx-provider-transfer" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><span class="onyx-transfer-fill"></span></span></p><div id="remotes-connection"></div></div>${setupStatusMarkup()}${connection?.state==='CONNECTED'&&cloudflareState?.code==='SETUP_APPROVAL_REQUIRED'?'<p>Automatic setup needs your approval: create a private redown bucket or reuse the selected account’s existing redown bucket, which may be publicly readable, prepare its save Worker, and retain a small verification file. Cloudflare may charge for usage.</p><button id="authorize-setup">Authorize automatic setup</button>':''}${workerUpdateMarkup(cloudflareState)}${workerFailureMarkup(cloudflareState?.diagnostic)}${ordinarySetupReview()}<button id="cloudflare-setup" class="remote-v1-copy">Review Cloudflare setup</button>${configurationIssue?recoveryCard():''}</section>`;
   if(aesthetic.getActive().id!=='standard')$('#cloudflare-setup')?.remove();
   basicCards.mount($('#basic-provider-slot'));
   focusedProvider?.focus({preventScroll:true});
   $('#remotes-connection').append(connectionElement);connectionElement.hidden=false;renderConnection();
+  refreshProviderUploadProgress();
   listen('#update-worker','click',()=>authorizeCloudflare(cloudflareState.accountId,cloudflareState.target));listen('#reauthorize-worker','click',()=>login('#reauthorize-worker'));listen('#resume-worker','click',resumeWorkerSetup);listen('#authorize-setup','click',()=>authorizeCloudflare(cloudflareState.accountId,selectedCloudflareTarget()));listen('#review-selected','click',cloudflarePanel);listen('#cloudflare-setup','click',cloudflarePanel);applyDebugMode(debugMode);
   listen('#open-explorer','click',async()=>{await show('explorer');});
   bindRecovery();
@@ -2139,6 +2154,7 @@ function downloadEntry(entry){
 
 chrome.runtime.onMessage?.addListener((message,sender)=>{
  if(sender?.id!==chrome.runtime.id)return;
+ if(message?.channel==='queue-history-changed')refreshProviderUploadProgress();
  if(['shelf-history-show','shelf-explorer-search'].includes(message?.channel)){
   const requestedAt=viewEpoch;
   void shelfWindow.then(async id=>{

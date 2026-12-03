@@ -523,8 +523,8 @@
 :root[data-aesthetic=onyx] #shell[data-view=history] .queue-actions[data-media-singularity]>svg.media-singularity-scene{
  display:block;position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;
 }
-:root[data-aesthetic=onyx] #shell[data-view=history] .queue-actions[data-media-singularity][data-singularity-painted]>button:is([data-download],[data-go]){
- opacity:0!important;pointer-events:none!important;
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-actions[data-media-singularity][data-singularity-painted]:not(:hover,:focus-within)>button:is([data-download],[data-go]){
+ opacity:0!important;
 }
 
 .onyx-browse-outline,.onyx-navigation-label{display:none}
@@ -683,10 +683,14 @@
 :root[data-aesthetic=onyx] [data-job-empty]:not([hidden]){display:block}
 
 /* Keep the additional current actions reachable without growing the ordinary card. */
-:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider .onyx-provider-detail-toggle{
- inset:auto 12px 1px auto;block-size:16px;line-height:16px;font-size:10px;
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider button.onyx-provider-detail-toggle[aria-expanded]{
+ inset-block: auto 1px;inset-inline:auto 12px;block-size:16px;line-height:16px;font-size:10px;z-index:3;
 }
 :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider:not([data-onyx-connected]):hover [data-go],
 :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider[data-onyx-connected]:hover [data-connect]{
  opacity:1;pointer-events:auto;
 }
+
+:root[data-aesthetic=onyx] #shell[data-view=history] .queue-actions:is(:hover,:focus-within)>svg.media-singularity-scene{display:none}
+
+:root[data-aesthetic=onyx] #shell[data-view=queue] [data-job-warning]:empty{display:none}

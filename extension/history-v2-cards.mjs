@@ -7,6 +7,7 @@ import {unavailableImageArtwork} from './history-preview-unavailable.mjs';
 import {withHistoryDownload} from '../src/queue/zip.mjs';
 import {safeHistoryURL} from '../src/history/model.mjs';
 import {wireHistoryDestinationUrls} from './history-destination-urls.mjs';
+import {wireMediaSingularity} from './media-singularity.mjs';
 import {wireImmersiveView} from './immersive-view.mjs';
 import {authorizeDropboxHistoryPreview,basicImageMime,loadBasicHistoryImage} from './basic-history-preview.mjs';
 import {createScreenshotRetryCache} from '../src/screenshot/retry-cache.mjs';
@@ -686,6 +687,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     if(!basic&&previewable){
       const media=disclosure('Media',preferences.previews==='all'||preferences.previews==='first'&&isFirstPage);
       thumbnail(media);article.append(media);
+      if(actions.childElementCount===2)wireMediaSingularity(media,actions,signal);
     }
     if(actions.childElementCount)article.append(actions);
     article.append(feedback);
@@ -713,10 +715,16 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
           const link=node('a',publicURL,'history-record-url');
           link.href=publicURL;link.title=publicURL;link.target='_blank';link.rel='noreferrer noopener';publicURLs.append(link);
         }
-        const update=()=>{publicURLs.hidden=!historyV2FieldVisible(view,record.provider,'publicUrl',true);};
+        let refreshPublicUrls;
+        const update=()=>{
+          const hidden=!historyV2FieldVisible(view,record.provider,'publicUrl',true);
+          if(publicURLs.hidden===hidden)return;
+          publicURLs.hidden=hidden;
+          refreshPublicUrls?.();
+        };
         metadata.push(update);update();
         urls.append(publicURLs);
-        if(screenshotURLs)wireHistoryDestinationUrls(urls,{request:screenshotRequest,
+        if(screenshotURLs)refreshPublicUrls=wireHistoryDestinationUrls(urls,{request:screenshotRequest,
           params:{operationId:record.sourceRecordId,outputId:record.deliveryId},
           location:{bucketName:record.destination.bucket},confirmed:record.status==='verified',
           isVisible:()=>!publicURLs.hidden});
