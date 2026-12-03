@@ -8,6 +8,7 @@ export function mountVisualFeedbackSettings(parent, preference) {
     ${Object.entries(feedbackSwitches).filter(([key])=>key!=='notifications').map(([key,label]) => `<label class="settings-row">${label}<input type="checkbox" name="${key}"></label>`).join('')}
     <fieldset><legend>Success Notifications</legend>
       <label class="settings-row">Show success notifications <select name="notifications"><option value="true">Yes</option><option value="false">No</option></select></label>
+      <label class="settings-row">Success style <select name="notificationStyle"><option value="cloud">Cloud Celebration</option><option value="classic">Classic R</option></select></label>
       <label class="settings-row">Show while Shelf is open <select name="notificationsWhileOpen" data-notification-option><option value="true">Yes</option><option value="false">No</option></select></label>
       <label class="settings-row">Dismiss on hover <select name="notificationHover" data-notification-option><option value="true">Yes</option><option value="false">No</option></select></label>
       <div class="settings-row"><label for="success-notice-position">Position</label><select id="success-notice-position" name="notificationPosition" data-notification-option><option value="center">Center</option><option value="bottom-right">Bottom-right</option></select></div>

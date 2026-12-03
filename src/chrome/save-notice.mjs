@@ -123,7 +123,7 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
       result = await Promise.race([
         sendCustom(notice,{id:event.id,provider:event.provider,deliverBy:notice.deliverBy,
           position:preferences.value.notificationPosition, size:preferences.value.notificationSize,
-          hover:preferences.value.notificationHover}).catch(()=>undefined),
+          hover:preferences.value.notificationHover, style:preferences.value.notificationStyle}).catch(()=>undefined),
         new Promise(resolve=>{timer=setTimeout(resolve,650);})
       ]);
     } finally {

@@ -10,19 +10,21 @@
   const duration = 10000;
   const channel = 'redown-console-save';
   const seen = new Set(), stopped = new Set();
-  const asset = chrome.runtime.getURL('extension/icons/redown-console-r.png');
+  const assets = {classic:chrome.runtime.getURL('extension/icons/redown-console-r.png'),cloud:chrome.runtime.getURL('extension/icons/success-cloud-mascot.png')};
   const isApp = location.protocol === 'chrome-extension:' && location.pathname === '/extension/app.html';
-  let imageReady, current;
+  const imageReady = new Map();
+  let current;
   let appTarget;
   const target = isApp ? Promise.all([chrome.windows.getCurrent(),chrome.tabs.getCurrent()])
     .then(([window,tab])=>appTarget={windowId:tab?.windowId??window.id,tabId:tab?.id,surface:tab?'app':'shelf'})
     .catch(()=>null) : null;
 
-  function loadArtwork() {
-    if (imageReady) return imageReady;
+  function loadArtwork(style) {
+    const asset=assets[style];
+    if (imageReady.has(style)) return imageReady.get(style);
     const image = new Image();
     let timeout;
-    imageReady = new Promise(resolve => {
+    const ready = new Promise(resolve => {
       image.onload = () => resolve(true);
       image.onerror = () => resolve(false);
       timeout = setTimeout(() => resolve(false),350);
@@ -30,15 +32,18 @@
     }).then(loaded => {
       clearTimeout(timeout);
       image.onload = image.onerror = null;
-      if (!loaded) imageReady = undefined;
+      if (!loaded) imageReady.delete(style);
       return loaded;
     });
-    return imageReady;
+    imageReady.set(style,ready);
+    return ready;
   }
 
-  function reveal({id,provider,token,position,size,hover,windowId,preview=false}) {
+  function reveal({id,provider,token,position,size,hover,windowId,preview=false,style='classic'}) {
     if(!preview)current?.();
     let previewCurrent=true;
+    const cloud=style==='cloud';
+    const asset=assets[cloud?'cloud':'classic'];
     const [name,color,width] = providers[provider];
     const noticeWidth = {small:253,standard:338,large:422}[size] ?? 422;
     const placement = position==='center'
@@ -51,6 +56,11 @@
     const reward = document.createElement('div');
     reward.style.cssText = 'position:relative;box-sizing:border-box;padding:16px 16px 12px;background:#080808;border-radius:12px;perspective:650px;color:#eee;font:16px system-ui;';
     reward.style.pointerEvents = 'auto';
+    if(cloud){
+      reward.style.background='radial-gradient(ellipse at 16% 56%,#9f71ff77,transparent 46%),radial-gradient(ellipse at 85% 16%,#5249bd99,transparent 48%),linear-gradient(150deg,#21113d,#110e32 55%,#37225f)';
+      reward.style.border='2px solid #14dfff';
+      reward.style.boxShadow='0 0 8px #00bfff,0 0 17px #0066ff99,inset 0 0 12px #9764f855';
+    }
     if(size==='small')reward.style.padding='10px 10px 7px';
     if(size==='standard')reward.style.padding='13px 13px 10px';
     const close = document.createElement('button');
@@ -65,6 +75,20 @@
       <g transform="translate(112,15)"><text x="0" y="42" textLength="235" lengthAdjust="spacingAndGlyphs" font-family="Arial Black, Impact, Arial, sans-serif" font-weight="1000" font-size="43" fill="#ffe097">SUCCESS!</text></g>
       <g><rect x="112" y="77" width="${width}" height="25" rx="2" fill="${color}"/><text x="${112+width/2}" y="94" fill="#171717" font-family="system-ui" font-size="13" font-weight="bold" text-anchor="middle">${name}</text></g>
     </svg>`;
+    if(cloud){
+      const svg=visual.querySelector('svg');
+      const ns='http://www.w3.org/2000/svg';
+      const stars=document.createElementNS(ns,'g');
+      stars.setAttribute('aria-hidden','true');
+      stars.innerHTML='<path d="M16 8l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#ffe068"/><path d="M91 5l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#ffe068"/><path d="M103 91l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#ffe068"/><circle cx="57" cy="6" r="1.5" fill="#fff"/><circle cx="343" cy="68" r="2" fill="#fff"/>';
+      svg.prepend(stars);
+      const word=svg.querySelector('text');
+      word.setAttribute('fill','#ffe059');
+      word.setAttribute('stroke','#fa7544');
+      word.setAttribute('stroke-width','2');
+      word.setAttribute('paint-order','stroke');
+      word.style.filter='drop-shadow(2px 4px 0 #6536c8)';
+    }
     const logo = visual.querySelector('image');
     logo.setAttribute('href',asset);
     const word = visual.querySelector('text'), tag = visual.querySelector('rect').parentElement;
@@ -115,7 +139,11 @@
     document.addEventListener('visibilitychange',checkExpiry);
     try {
       if (!reduced) {
-        play(logo,[
+        if(cloud){
+          play(logo,[{opacity:0,transform:'translateY(14px) scale(.3) rotate(-12deg)'},{opacity:1,transform:'translateY(-10px) scale(1.12) rotate(5deg)',offset:.58},{opacity:1,transform:'translateY(3px) scale(.97)',offset:.8},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:900,fill:'both',easing:'cubic-bezier(.2,.75,.25,1)'});
+          const stars=visual.querySelector('g[aria-hidden=true]');
+          play(stars,[{opacity:.35},{opacity:1},{opacity:.35}],{duration:1600,iterations:Infinity,easing:'ease-in-out'});
+        }else play(logo,[
           {opacity:0,transform:'perspective(500px) rotateY(-85deg) rotateZ(-28deg) scale(.3)'},
           {opacity:1,transform:'perspective(500px) rotateY(-55deg) rotateZ(-12deg) scale(.8)',offset:.35},
           {opacity:1,transform:'perspective(500px) rotateY(8deg) rotateZ(2deg) scale(1.06)',offset:.85},
@@ -163,15 +191,22 @@
       // Claim while the addressed document is ready to receive the offer.
       // Artwork decoding and painting are acknowledged separately.
       if(!await chrome.runtime.sendMessage({channel,claim:true,token,windowId:message.windowId}))return false;
-      if(stopped.has(token)||document.hidden||!await loadArtwork()||stopped.has(token)||document.hidden)return false;
-      return seen.has(id) || reveal(message);
+      let style=message.style==='cloud'?'cloud':'classic';
+      if(stopped.has(token)||document.hidden)return false;
+      if(!await loadArtwork(style)){
+        if(style!=='cloud')return false;
+        style='classic';
+        if(!await loadArtwork(style))return false;
+      }
+      if(stopped.has(token)||document.hidden)return false;
+      return seen.has(id) || reveal({...message,style});
     })().then(result=>{if(result!==undefined)respond(result);},()=>respond(false));
     return true;
   });
   if(isApp)document.addEventListener('redown-preview-success',event=>{
     const detail=event.detail;
     if(!detail||typeof detail!=='object'||!Object.hasOwn(providers,detail.provider))return;
-    detail.dispose=reveal({provider:detail.provider,position:detail.position,size:detail.size,hover:detail.hover,preview:true});
+    detail.dispose=reveal({provider:detail.provider,position:detail.position,size:detail.size,hover:detail.hover,style:detail.style,preview:true});
   });
   window.addEventListener('pagehide',()=>current?.());
 })();
