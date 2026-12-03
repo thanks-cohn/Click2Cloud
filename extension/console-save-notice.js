@@ -57,9 +57,14 @@
     reward.style.cssText = 'position:relative;box-sizing:border-box;padding:16px 16px 12px;background:#080808;border-radius:12px;perspective:650px;color:#eee;font:16px system-ui;';
     reward.style.pointerEvents = 'auto';
     if(cloud){
-      reward.style.background='radial-gradient(ellipse at 16% 56%,#9f71ff77,transparent 46%),radial-gradient(ellipse at 85% 16%,#5249bd99,transparent 48%),linear-gradient(150deg,#21113d,#110e32 55%,#37225f)';
+      reward.style.background='radial-gradient(ellipse at 48% 105%,#eefbff 0%,#b2e6ff 13%,#65b9f5 30%,#417fce 48%,#243a83 68%,#101432 87%,#080d24 100%)';
+      reward.style.isolation='isolate';
+      const atmosphere=document.createElement('div');
+      atmosphere.setAttribute('aria-hidden','true');
+      atmosphere.style.cssText='position:absolute;inset:0;border-radius:10px;overflow:hidden;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 20% 86%,#f4fcff99 0%,transparent 32%),radial-gradient(ellipse at 69% 94%,#ffffff99 0%,transparent 35%),radial-gradient(ellipse at 50% 42%,#91c6ff44,transparent 62%),linear-gradient(90deg,#05091d88,transparent 24%,transparent 76%,#05091d88)';
+      reward.append(atmosphere);
       reward.style.border='2px solid #14dfff';
-      reward.style.boxShadow='0 0 8px #00bfff,0 0 17px #0066ff99,inset 0 0 12px #9764f855';
+      reward.style.boxShadow='0 0 0 1px #0045ff,0 0 7px #38eaff,0 0 18px #0066ff88,inset 0 0 16px #060d4288,inset 0 1px 0 #dcfcff';
     }
     if(size==='small')reward.style.padding='10px 10px 7px';
     if(size==='standard')reward.style.padding='13px 13px 10px';
@@ -80,18 +85,53 @@
       const ns='http://www.w3.org/2000/svg';
       const stars=document.createElementNS(ns,'g');
       stars.setAttribute('aria-hidden','true');
-      stars.innerHTML='<path d="M16 8l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#ffe068"/><path d="M91 5l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#ffe068"/><path d="M103 91l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#ffe068"/><circle cx="57" cy="6" r="1.5" fill="#fff"/><circle cx="343" cy="68" r="2" fill="#fff"/>';
-      svg.prepend(stars);
-      const word=svg.querySelector('text');
-      word.setAttribute('fill','#ffe059');
-      word.setAttribute('stroke','#fa7544');
-      word.setAttribute('stroke-width','2');
-      word.setAttribute('paint-order','stroke');
-      word.style.filter='drop-shadow(2px 4px 0 #6536c8)';
+      // Faceted gold and icy-blue stars, placed away from the headline.
+      const positions=[[12,11,5,'gold'],[91,10,7,'ice'],[104,94,5,'gold'],[350,9,5,'ice'],[358,68,4,'gold'],[7,91,3,'ice'],[57,5,2,'ice'],[297,98,3,'gold'],[339,103,2,'ice']];
+      const defs=document.createElementNS(ns,'defs');
+      defs.innerHTML='<linearGradient id="star-gold" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fffde3"/><stop offset=".45" stop-color="#ffe65b"/><stop offset="1" stop-color="#ff9b28"/></linearGradient><linearGradient id="star-ice" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#a5faff"/><stop offset="1" stop-color="#428aff"/></linearGradient><linearGradient id="success-face" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffddb"/><stop offset=".35" stop-color="#fff4a4"/><stop offset="1" stop-color="#ffd44a"/></linearGradient>';
+      svg.prepend(defs);
+      for(const [x,y,r,tint] of positions){
+        const group=document.createElementNS(ns,'g');
+        group.setAttribute('transform','translate('+x+' '+y+')');
+        const star=document.createElementNS(ns,'path');
+        const points=Array.from({length:10},(_,i)=>{const angle=-Math.PI/2+i*Math.PI/5;const radius=i%2?r*.46:r;return [Math.cos(angle)*radius,Math.sin(angle)*radius].map(n=>n.toFixed(2)).join(',');}).join(' ');
+        star.setAttribute('d','M'+points.replaceAll(' ',' L')+' Z');
+        star.setAttribute('fill','url(#star-'+tint+')');
+        star.setAttribute('stroke',tint==='gold'?'#fff5ba':'#dbffff');
+        star.setAttribute('stroke-width','.45');
+        star.style.filter='drop-shadow(0 0 '+(r>4?'2.5':'1.2')+'px '+(tint==='gold'?'#ffd557':'#7efaff')+')';
+        star.style.transformBox='fill-box';
+        star.style.transformOrigin='center';
+        group.append(star);stars.append(group);
+      }
+      svg.insertBefore(stars,svg.querySelector('image'));
+      const face=svg.querySelector('text');
+      const title=face.parentElement;
+      title.setAttribute('data-cloud-title','');
+      face.setAttribute('fill','url(#success-face)');
+      face.setAttribute('stroke','#16ef48');
+      face.setAttribute('stroke-width','3.5');
+      face.setAttribute('paint-order','stroke');
+      face.setAttribute('stroke-linejoin','round');
+      for(let depth=7;depth>=1;depth--){
+        const layer=face.cloneNode(true);
+        layer.setAttribute('x',String(depth*.65));
+        layer.setAttribute('y',String(42+depth*.65));
+        layer.setAttribute('fill','#0343ca');
+        layer.setAttribute('stroke',depth===7?'#071f70':'#075bfa');
+        layer.setAttribute('stroke-width','3.5');
+        title.insertBefore(layer,face);
+      }
+      const rim=face.cloneNode(true);
+      rim.setAttribute('fill','#00b84b');
+      rim.setAttribute('stroke','#087bff');
+      rim.setAttribute('stroke-width','6');
+      title.insertBefore(rim,face);
+
     }
     const logo = visual.querySelector('image');
     logo.setAttribute('href',asset);
-    const word = visual.querySelector('text'), tag = visual.querySelector('rect').parentElement;
+    const word = cloud?visual.querySelector('[data-cloud-title]'):visual.querySelector('text'), tag = visual.querySelector('rect').parentElement;
     for (const element of [logo,word,tag]) element.style.transformBox = 'fill-box';
     logo.style.transformOrigin = word.style.transformOrigin = 'center';
     tag.style.transformOrigin = 'left center';
@@ -99,6 +139,7 @@
     track.style.cssText = 'height:2px;background:#343434;margin-top:8px';
     timer.style.cssText = 'height:2px;background:#ffe097;transform-origin:left';
     track.append(timer);
+    if(cloud){visual.style.position='relative';track.style.position='relative';timer.style.background='linear-gradient(90deg,#00e54d,#39dfff,#fff1a3)';close.style.color='#e8faff';}
     reward.append(close,visual,track);
     shadow.append(reward);
     (isApp&&document.querySelector('dialog:modal')||document.documentElement).append(host);
@@ -141,8 +182,12 @@
       if (!reduced) {
         if(cloud){
           play(logo,[{opacity:0,transform:'translateY(14px) scale(.3) rotate(-12deg)'},{opacity:1,transform:'translateY(-10px) scale(1.12) rotate(5deg)',offset:.58},{opacity:1,transform:'translateY(3px) scale(.97)',offset:.8},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:900,fill:'both',easing:'cubic-bezier(.2,.75,.25,1)'});
-          const stars=visual.querySelector('g[aria-hidden=true]');
-          play(stars,[{opacity:.35},{opacity:1},{opacity:.35}],{duration:1600,iterations:Infinity,easing:'ease-in-out'});
+          const stars=visual.querySelectorAll('g[aria-hidden=true] path');
+          for(const [index,star] of [...stars].entries()){
+            const period=2200+Math.random()*3100;
+            const phase=-(index*317+Math.random()*1100);
+            play(star,[{opacity:.44,transform:'scale(.85)'},{opacity:.62,transform:'scale(.96)',offset:.28},{opacity:1,transform:'scale(1.16)',offset:.47},{opacity:.72,transform:'scale(1)',offset:.65},{opacity:.44,transform:'scale(.85)'}],{duration:period,delay:phase,iterations:Infinity,easing:'ease-in-out'});
+          }
         }else play(logo,[
           {opacity:0,transform:'perspective(500px) rotateY(-85deg) rotateZ(-28deg) scale(.3)'},
           {opacity:1,transform:'perspective(500px) rotateY(-55deg) rotateZ(-12deg) scale(.8)',offset:.35},
