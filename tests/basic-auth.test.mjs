@@ -602,3 +602,33 @@ test('Google Drive retires repeat-click waiters, releases timeout and fences lat
   assert.equal((await reconnected).ready,true);
   assert.deepEqual(f.calls.filter(call=>call.options?.headers?.Authorization).map(call=>call.options.headers.Authorization),['Bearer current']);
 });
+
+
+test('Google folder preparation borrows the current login grant without consuming pending-save continuation', async () => {
+  const f = setup({id:'google'});
+  assert.equal((await f.auth.connect('google')).ready, true);
+  const before = f.native.length;
+  const folder = await f.auth.authorizationAfterConnect('google',{consume:false});
+  assert.equal(folder.accessToken,'google-access');
+  assert.deepEqual(folder.identity,['account']);
+  assert.equal(folder.isCurrent(),true);
+  assert.equal(f.native.length,before);
+  const continuation = await f.auth.authorizationAfterConnect('google');
+  assert.equal(continuation.accessToken,folder.accessToken);
+  assert.equal(f.native.length,before);
+  await f.auth.authorizationAfterConnect('google');
+  assert.ok(f.native.length>before,'the consumed grant must not become a permanent token cache');
+  await f.auth.logout('google');
+  assert.equal(folder.isCurrent(),false);
+  assert.equal(continuation.isCurrent(),false);
+});
+
+test('Google folder preparation cannot borrow an expired login grant', async () => {
+  const f=setup({id:'google'});
+  assert.equal((await f.auth.connect('google')).ready,true);
+  const before=f.native.length;
+  f.advance(5001);
+  const grant=await f.auth.authorizationAfterConnect('google',{consume:false});
+  assert.equal(grant.isCurrent(),true);
+  assert.ok(f.native.length>before,'expired login grant must use existing authorization checks');
+});
