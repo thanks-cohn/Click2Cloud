@@ -26,8 +26,9 @@ const snapshot=()=>page.evaluate(async()=>({
  effects:window.engineCalls.filter(method=>/^(set|commit|dispatch|initialize|approve|recover|fileAction)/.test(method))
 }));
 const before=await snapshot();
-assert.deepEqual(await page.locator('#appearance option').allTextContents(),['Minimal','Remote V1','Golden Age','Oceania','Nostalgia','Frames']);
-assert.equal(await page.locator('#appearance').inputValue(),'minimal');
+assert.deepEqual(await page.locator('#appearance option').allTextContents(),['Minimal','Remote V1','Golden Age','Oceania','Nostalgia','Frames','Chrome','Onyx']);
+assert.equal(await page.locator('#appearance').inputValue(),'onyx');
+await page.locator('#appearance').selectOption('minimal');
 const palette=page.locator('#aesthetic-palette');
 assert.deepEqual(await palette.getByRole('radio').all().then(items=>Promise.all(items.map(item=>item.getAttribute('value')))),
  ['original-rose','ocean-blue','emerald-forest','amethyst','sunset-amber']);
