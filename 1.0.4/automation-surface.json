@@ -1,0 +1,74 @@
+{
+  "revision": "7e9acc937cee91850c6c88486b01ec0767e5b517",
+  "packageSha256": "5c414622000f909121c64a4d3a339d38fd902e6ecb89ff3fa3b756d5e33bd714",
+  "registry": {
+    "verifiedMethods": 81,
+    "verifiedShortcuts": 3,
+    "newMethods": 0
+  },
+  "authorization": {
+    "scopedGrantRequired": true,
+    "gestureForNativeActions": true,
+    "runtimeFixtureBypassAdded": false,
+    "newPermission": false
+  },
+  "surfaces": [
+    {
+      "surface": "Gallery/History loading mode or media",
+      "write": "setGalleryLoadingVisual",
+      "read": "getGalleryLoadingVisual",
+      "owner": "CURRENT",
+      "verification": "shelf-workflows"
+    },
+    {
+      "surface": "Reveal and Cloudy",
+      "write": "Settings / Save animation settings",
+      "read": "Rendered committed Settings and decoded image after reopen",
+      "owner": "existing Chrome presentation preference",
+      "verification": "loading"
+    },
+    {
+      "surface": "Visual feedback",
+      "write": "Settings / Save visual feedback",
+      "read": "Committed selectable value and rendered notice",
+      "owner": "existing Chrome presentation preference",
+      "verification": "save-notices"
+    },
+    {
+      "surface": "Screenshot routing",
+      "write": "original selector or scoped manifest operations",
+      "read": "existing read and History/Downloads results",
+      "owner": "screenshot rules and capture",
+      "verification": "screenshots-ui"
+    },
+    {
+      "surface": "History search",
+      "write": "Find saved files input",
+      "read": "matched cards and pagination",
+      "owner": "IndexedDB history projection",
+      "verification": "history-settings"
+    },
+    {
+      "surface": "Visual-only presentation",
+      "write": "Shelf opens or existing preview actions",
+      "read": "real Chromium frames",
+      "owner": "Shelf CSS and renderers",
+      "verification": "first-paint"
+    },
+    {
+      "surface": "Native connect, logout and save",
+      "write": "existing user gesture or Chrome binding",
+      "read": "connection state and actual file/receipt",
+      "owner": "protected engine",
+      "verification": "installed-shelf; owner live gate"
+    }
+  ],
+  "journeyResults": "journey-results.json",
+  "coverage": {
+    "fixture": "PARTIAL",
+    "packagedBrowser": "PARTIAL",
+    "installedChrome": "BLOCKED",
+    "physicalWindows": "NOT TESTED",
+    "authorizedLiveProviders": "NOT TESTED"
+  }
+}

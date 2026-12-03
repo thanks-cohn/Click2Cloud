@@ -1,0 +1,48 @@
+Theme|app.mjs #appearance change|AestheticHost.apply, package CSS, Shelf layout
+Palette|app.mjs #aesthetic-palette change|AestheticHost.applyPalette, Minimal/Frames CSS
+Nostalgia style|app.mjs #nostalgia-style change|AestheticHost.applyNostalgiaStyle, theme CSS
+Onyx finish|app.mjs #onyx-finish change|AestheticHost.applyOnyxFinish, Onyx CSS
+Color mode|app.mjs #setting-theme change|CURRENT setTheme, root theme
+Busy cursor|app.mjs #busy-cursor-style change|AestheticHost.applyBusyCursor, Explorer cursor
+Provider card pulse|visual-feedback-settings.mjs change|visual feedback preference, provider success
+Energy projectile|visual-feedback-settings.mjs change|visual feedback preference, projectile
+Rapid-click escalation|visual-feedback-settings.mjs change|visual feedback preference, projectile
+Toolbar transmission|visual-feedback-settings.mjs change|visual feedback preference, toolbar
+Show success notifications|visual-feedback-settings.mjs change|visual feedback preference, save notice
+Success style|visual-feedback-settings.mjs change|visual feedback preference, save notice
+Show while Shelf open|visual-feedback-settings.mjs change|visual feedback preference, save notice
+Dismiss on hover|visual-feedback-settings.mjs change|visual feedback preference, save notice
+Success position|visual-feedback-settings.mjs change|visual feedback preference, save notice
+Success size|visual-feedback-settings.mjs change|visual feedback preference, save notice
+Projectile speed|visual-feedback-settings.mjs change|visual feedback preference, projectile
+Projectile colors|visual-feedback-settings.mjs change|visual feedback preference, projectile
+Gallery mode and local media|app.mjs bindLoadingVisualControls|set/getGalleryLoadingVisual gallery, Explorer reader
+History mode and local media|app.mjs bindLoadingVisualControls|set/getGalleryLoadingVisual history, History/immersive reader
+Cloudy appearance|loading-preview-settings.mjs change|loading presentation, Gallery/History and Settings renderer
+Cloudy full animation|loading-preview-settings.mjs change|loading presentation, Gallery/History stage gating
+Reveal style|loading-preview-settings.mjs change|loading presentation, revealImage post-decode
+Retro speed|loading-preview-settings.mjs range|loading presentation, revealImage duration
+Fade speed|loading-preview-settings.mjs range|loading presentation, revealImage duration
+Navigation placements and order (seven tabs)|navigation.mjs installNavigation|local navigation preference, header/More placement
+Provider menu visibility (four providers)|app.mjs data-provider-visible change|CURRENT setProviderMenuVisibility, native menu projection
+Basic provider menu placement (three providers)|basic-provider-cards.mjs mountMenuSettings|existing provider placement writer, native menu
+Favorites (four providers)|app.mjs data-favorite change|CURRENT setFavorite, favorite markers
+Screenshot default selector and Cloudflare folder|screenshot-page.mjs|screenshot select-default/read, capture admission
+Screenshot rules (name, shortcut, scope, website, provider/account/location/folder, active)|screenshot-page.mjs|screenshot save/toggle/read, rule filters and capture admission
+Screenshot dedup|screenshot-page.mjs|screenshot dedup/read, capture plan
+Screenshot diagnostics|screenshot-page.mjs|screenshot diagnostics/read, capture trace
+Screenshot shortcut binding|shortcut-settings.mjs|Chrome shortcuts, Chrome commands
+History retention mode / maximum / timer|queue-settings.mjs mountHistorySettings|History preferences, store retention
+History browsing provenance / include screenshots|queue-settings.mjs mountHistorySettings|History settings and export controls
+History disclosure defaults (Host/Source URLs)|queue-settings.mjs mountHistorySettings|History display record, URL disclosure
+History date grouping / range / previews / Basic previews / timezone|queue-settings.mjs mountHistorySettings|History view preference and card renderer
+Queue normal retention / errors toggle / error retention|queue-settings.mjs mountQueueSettings|queue service preference, runtime retention
+Recovery cadence / Simple / Narrow|app.mjs updateRecoveryPolicy|CURRENT recovery policy, scheduled backup
+Recovery crawl enabled / depth per bucket|app.mjs data-recovery and data-crawl-depth|CURRENT recovery policy, crawler
+Windows backup location|app.mjs #backup-location change|CURRENT recovery policy, native companion unavailable
+Confirm Explorer deletion|app.mjs #confirm-explorer-delete change|local delete preference, Explorer delete confirmation
+Explorer divider|shortcut-settings.mjs divider change|local layout preference, Explorer layout
+Debug mode|app.mjs #debug-mode change|debugPreference.set, panel visibility and recording consent
+Basic diagnostics retention|recorder-panel.mjs|recorder configuration, retention
+Automatic debug upload receipts|app.mjs #automatic-upload-receipts change|debug-local policy, upload output
+Normal upload receipts (file/folder/large/thresholds)|upload-receipt-settings.mjs|upload receipt policy key, Explorer upload receipt

@@ -1,0 +1,1049 @@
+{
+  "schemaVersion": 1,
+  "branch": "1.0.4",
+  "baselineRevision": "345ff760edb61d3aa24b900b5d2095830f221ee9",
+  "pinnedRuntime": "a0f4f26d9882e67c217521df2f076d78a03dc4a9",
+  "runtimeRevision": "7e9acc937cee91850c6c88486b01ec0767e5b517",
+  "releaseGate": "BLOCKED",
+  "status": "BUILDABLE_TESTING_CANDIDATE",
+  "environment": {
+    "platform": "linux",
+    "release": "6.18.64",
+    "node": "v24.22.1",
+    "chromium": "156.0.8078.79"
+  },
+  "package": {
+    "name": "ReDown-1.0.4-Chrome-3.35.4.zip",
+    "sha256": "5c414622000f909121c64a4d3a339d38fd902e6ecb89ff3fa3b756d5e33bd714",
+    "bytes": 5909324,
+    "archiveIntegrity": "PASS",
+    "manifestAtRoot": true,
+    "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "manifestOtherFieldsByteEquivalentByJSON": {
+      "action": true,
+      "background": true,
+      "commands": true,
+      "content_scripts": true,
+      "content_security_policy": true,
+      "description": true,
+      "host_permissions": true,
+      "icons": true,
+      "key": true,
+      "manifest_version": true,
+      "name": true,
+      "oauth2": true,
+      "optional_permissions": true,
+      "permissions": true,
+      "short_name": true,
+      "side_panel": true,
+      "web_accessible_resources": true
+    },
+    "metadata": {
+      "extensionVersion": "3.35.4",
+      "productVersion": "1.0.4",
+      "releaseStage": "Alpha 1",
+      "revision": "7e9acc937cee91850c6c88486b01ec0767e5b517",
+      "sourceDigest": "0c42ab12f25cea435e7b49b92a5f8de28f98eef0dd45ff11a0ffd6875cf32813",
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    }
+  },
+  "versionCollision": {
+    "check": "1.0.4 ancestry and tracked metadata, remote matching tags and GitHub release list",
+    "result": "No matching version found in these sources"
+  },
+  "build": {
+    "command": "npm ci && npm run build:extension",
+    "status": "PASS",
+    "evidence": [
+      "evidence/candidate-install.log",
+      "evidence/candidate-build.log"
+    ]
+  },
+  "suites": [
+    {
+      "command": "npm test",
+      "revision": "345ff760edb61d3aa24b900b5d2095830f221ee9",
+      "tests": 989,
+      "pass": 987,
+      "fail": 2,
+      "status": "FAIL",
+      "classification": "BASELINE_REPRODUCED"
+    },
+    {
+      "command": "npm run test:focused",
+      "revision": "345ff760edb61d3aa24b900b5d2095830f221ee9",
+      "tests": 800,
+      "pass": 798,
+      "fail": 2,
+      "status": "FAIL",
+      "classification": "BASELINE_REPRODUCED"
+    },
+    {
+      "command": "npm test",
+      "revision": "7e9acc937cee91850c6c88486b01ec0767e5b517",
+      "tests": 991,
+      "pass": 989,
+      "fail": 2,
+      "status": "FAIL",
+      "classification": "BASELINE_REPRODUCED"
+    },
+    {
+      "command": "npm run test:focused",
+      "revision": "7e9acc937cee91850c6c88486b01ec0767e5b517",
+      "tests": 802,
+      "pass": 800,
+      "fail": 2,
+      "status": "FAIL",
+      "classification": "BASELINE_REPRODUCED"
+    }
+  ],
+  "knownBaselineFailures": [
+    {
+      "name": "Reliability invariant evidence inventory",
+      "error": "RELIABILITY_MAPPING_MISSING",
+      "evidence": [
+        "baseline-full.log",
+        "candidate-full.log"
+      ]
+    },
+    {
+      "name": "Cloudflare/right-click workings inventory",
+      "error": "routing, OAuth, onboarding or Explorer source changes require a current workings update",
+      "evidence": [
+        "baseline-full.log",
+        "candidate-full.log"
+      ]
+    },
+    {
+      "name": "Broad product browser",
+      "error": "PLAYWRIGHT_BOOTSTRAP_TIMEOUT at Remotes headline",
+      "evidence": [
+        "baseline-product-browser.log",
+        "candidate-product-browser.log"
+      ]
+    },
+    {
+      "name": "Broad aesthetic browser",
+      "error": "PLAYWRIGHT_BOOTSTRAP_TIMEOUT before product fixture",
+      "evidence": [
+        "baseline-aesthetic-browser.log",
+        "candidate-aesthetic-browser.log"
+      ]
+    },
+    {
+      "name": "History URL browser",
+      "error": "PLAYWRIGHT_BOOTSTRAP_TIMEOUT at #theme:enabled",
+      "evidence": [
+        "baseline-history-url.log",
+        "candidate-history-url.log"
+      ]
+    },
+    {
+      "name": "Superseded standalone Cloudflare OAuth script",
+      "error": "Missing CLOUDFLARE_AUTH_KEY export",
+      "evidence": [
+        "baseline-legacy-cloudflare-oauth.log",
+        "interim-legacy-cloudflare-oauth.log"
+      ]
+    },
+    {
+      "name": "Superseded OAuth-focused script",
+      "error": "OAUTH_REDIRECT_SETUP_REQUIRED and obsolete callback expectation",
+      "evidence": [
+        "baseline-legacy-oauth-focused.log",
+        "interim-legacy-oauth-focused.log"
+      ]
+    }
+  ],
+  "requirements": {
+    "1": {
+      "status": "PASS",
+      "assessment": "Observed and corrected generated-rule override in independent Node and packaged selector journeys. Installed and live remain open."
+    },
+    "4": {
+      "status": "PARTIAL",
+      "assessment": "Saved Onyx light/dark matrix and held-frame pixels passed. Complete all-theme, rejected-read and native startup matrix remains open."
+    },
+    "5": {
+      "status": "PARTIAL",
+      "assessment": "Measured Cloudflare header and action gaps. Intermediate reconnect and full touch/state matrix remains open."
+    },
+    "6": {
+      "status": "PASS",
+      "assessment": "Connected Logout width and same handler observed in packaged browser. Live authorization is independent."
+    },
+    "7": {
+      "status": "PASS",
+      "assessment": "Draft and real History reveal use the correct settings in the packaged fixture. Exhaustive Gallery/Explorer combinations remain open."
+    },
+    "8": {
+      "status": "PASS",
+      "assessment": "Actual browser animation timings tested for the six requested speed/style combinations. No live provider image run."
+    },
+    "9": {
+      "status": "PASS",
+      "assessment": "Missing/invalid Retro default and preserved valid committed speeds checked. Full installed/import upgrade path remains open."
+    },
+    "10": {
+      "status": "PARTIAL",
+      "assessment": "Inventory and canonical ownership complete within traced UI; individual readback and restart tests are incomplete."
+    },
+    "11": {
+      "status": "PARTIAL",
+      "assessment": "Save-control writer, retry/reopen and independent window fields tested. Exhaustive file and error matrix remains open."
+    },
+    "12": {
+      "status": "PASS",
+      "assessment": "Floating wrapper geometry, hit policy and live-operation cleanup verified in Chromium fixture. Native matrix remains open."
+    },
+    "13": {
+      "status": "PARTIAL",
+      "assessment": "Three widths and layout/handler regressions covered. Every transient/touch/provider combination remains open."
+    },
+    "14": {
+      "status": "PARTIAL",
+      "assessment": "Presentation-only change and active onboarding/ACK/verified save fixtures. Installed Worker sequence remains open."
+    },
+    "15": {
+      "status": "PASS",
+      "assessment": "Stage 0 pixel glyphs, later stages, reduced motion and fallback verified in Chromium."
+    },
+    "16": {
+      "status": "PASS",
+      "assessment": "Existing scoped routes, browser interaction/readback limitation and API docs check recorded."
+    },
+    "17": {
+      "status": "PARTIAL",
+      "assessment": "Repeatable suite executed, replayable evidence emitted, historic browser failures and installed gaps recorded."
+    },
+    "18": {
+      "status": "PASS",
+      "assessment": "Filename/hostname scope, malformed metadata, history pagination and negative cases verified in automated tests."
+    },
+    "19": {
+      "status": "PASS",
+      "assessment": "Baseline fresh Local extra message reproduced and candidate quieted with delivery still verified. Live mixed route remains open."
+    },
+    "20": {
+      "status": "BLOCKED",
+      "assessment": "Installed Chrome policy, physical Windows and authorized live provider acceptance remain open."
+    }
+  },
+  "providerGates": [
+    {
+      "provider": "Google Drive",
+      "scenario": "Connect and verify authorization",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "Google Drive",
+      "scenario": "First actual save and readback",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "Google Drive",
+      "scenario": "Logout and check status",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "Google Drive",
+      "scenario": "Reconnect and second actual save",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "Google Drive",
+      "scenario": "Cancel, delay, expiry and recovery",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "Google Drive",
+      "scenario": "Shelf reopen, restart and suspension",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "Google Drive",
+      "scenario": "Concurrent activity, one failing provider",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "Dropbox",
+      "scenario": "Connect and verify authorization",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "Dropbox",
+      "scenario": "First actual save and readback",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "Dropbox",
+      "scenario": "Logout and check status",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "Dropbox",
+      "scenario": "Reconnect and second actual save",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "Dropbox",
+      "scenario": "Cancel, delay, expiry and recovery",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "Dropbox",
+      "scenario": "Shelf reopen, restart and suspension",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "Dropbox",
+      "scenario": "Concurrent activity, one failing provider",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "OneDrive",
+      "scenario": "Connect and verify authorization",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "OneDrive",
+      "scenario": "First actual save and readback",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "OneDrive",
+      "scenario": "Logout and check status",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "OneDrive",
+      "scenario": "Reconnect and second actual save",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "OneDrive",
+      "scenario": "Cancel, delay, expiry and recovery",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "OneDrive",
+      "scenario": "Shelf reopen, restart and suspension",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "OneDrive",
+      "scenario": "Concurrent activity, one failing provider",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "Cloudflare R2",
+      "scenario": "Connect and verify authorization",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "Cloudflare R2",
+      "scenario": "First actual save and readback",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "PARTIAL",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "Cloudflare R2",
+      "scenario": "Logout and check status",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "PASS",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "Cloudflare R2",
+      "scenario": "Reconnect and second actual save",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "Cloudflare R2",
+      "scenario": "Cancel, delay, expiry and recovery",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "Cloudflare R2",
+      "scenario": "Shelf reopen, restart and suspension",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    },
+    {
+      "provider": "Cloudflare R2",
+      "scenario": "Concurrent activity, one failing provider",
+      "expected": "Truthful state and independently verified delivery where applicable",
+      "fixture": "PARTIAL",
+      "packagedBrowser": "NOT TESTED",
+      "installedChrome": "BLOCKED",
+      "physicalWindows": "NOT TESTED",
+      "liveDelivery": "NOT TESTED",
+      "actual": "Active contract and transport cases are isolated. No complete native or live cycle.",
+      "reason": "Managed Chromium policy bars unpacked installation. No physical Windows profile or authorized live test accounts in this run.",
+      "evidence": [
+        "evidence/candidate-provider-contracts.log",
+        "evidence/candidate-screenshot.log",
+        "evidence/candidate-installed-chrome.json"
+      ]
+    }
+  ],
+  "coverage": {
+    "fixture": "PARTIAL",
+    "packagedBrowser": "PARTIAL",
+    "installedChrome": "BLOCKED",
+    "physicalWindows": "NOT TESTED",
+    "authorizedLiveProviders": "NOT TESTED"
+  },
+  "apiDocumentation": "PASS",
+  "ownerFinalVerifier": true,
+  "worktreeRemoteUpdated": false,
+  "merged": false,
+  "published": false,
+  "deployed": false,
+  "evidence": [
+    {
+      "path": "evidence/baseline-aesthetic-browser.log",
+      "bytes": 276,
+      "sha256": "7f2f4833db7eda282e7c99d94581f14565b3a97c0fac5044bf7c265225c698e2"
+    },
+    {
+      "path": "evidence/baseline-build.log",
+      "bytes": 259,
+      "sha256": "0617e7371d65e3ff495646c64af769975ad3ee25fc0c3ab60c2371dde5c5f76a"
+    },
+    {
+      "path": "evidence/baseline-focused.log",
+      "bytes": 94586,
+      "sha256": "f047ed7eb7a416cd7a739fe454843fbff1529f2d7629529c11f5b96c83dafef7"
+    },
+    {
+      "path": "evidence/baseline-full.log",
+      "bytes": 114560,
+      "sha256": "c22db330d583b077f1d1aef461bf2c27e8b61204a11fe179533dca5c9228a5bf"
+    },
+    {
+      "path": "evidence/baseline-generated-route.log",
+      "bytes": 1213,
+      "sha256": "f152026435db735adf0c0868ade55244868a7d309daed01cfa09738cedc7dc52"
+    },
+    {
+      "path": "evidence/baseline-history-url.log",
+      "bytes": 424,
+      "sha256": "5db698b9c771e1f7af04a094a511df8d5de7d9314679609aa731be7cb852c6bb"
+    },
+    {
+      "path": "evidence/baseline-install.log",
+      "bytes": 233,
+      "sha256": "90b985a48efa0d7abc4c1bf44097bc32676e5bac2244cc851cc7e2d7c4a6ac25"
+    },
+    {
+      "path": "evidence/baseline-legacy-cloudflare-oauth.log",
+      "bytes": 1012,
+      "sha256": "fc1a1eb415d55e665827096cac96a4d894fe4eae3443ee7c39c120edde4c7a31"
+    },
+    {
+      "path": "evidence/baseline-legacy-oauth-focused.log",
+      "bytes": 2633,
+      "sha256": "bcc51b872960bffe821c1bf7e5ed441a224997d82036c9bf412472676d75d138"
+    },
+    {
+      "path": "evidence/baseline-loading.json",
+      "bytes": 4898,
+      "sha256": "a69715d203e6c7daf900fe41d7efec23320dcc7b0db346e8c71ba561d0f3dc3e"
+    },
+    {
+      "path": "evidence/baseline-product-browser.log",
+      "bytes": 415,
+      "sha256": "1882da7bd424a44af42b7c2eec156e168db8b1d4b13edd30a62cb848572de7c8"
+    },
+    {
+      "path": "evidence/baseline-screenshots-ui-generated-route-selector.png",
+      "bytes": 62190,
+      "sha256": "25086608960f927de75cb8959bf4c9054de137f223cc10449f36bc787c97eedd"
+    },
+    {
+      "path": "evidence/baseline-screenshots-ui-local-screenshot-message.png",
+      "bytes": 73207,
+      "sha256": "488a5c87febe5c078e8cc18bd3d1569839f618dcf8aacec051f40450ceb692c2"
+    },
+    {
+      "path": "evidence/baseline-screenshots-ui.json",
+      "bytes": 2587,
+      "sha256": "9ecc23442265e0c25f6cca71e1a0680a42eee7639289053549ac224a8cb97685"
+    },
+    {
+      "path": "evidence/baseline-shelf-workflows.json",
+      "bytes": 2640,
+      "sha256": "2167605143354eae6dc9e2b0159b8ed66dbdc0f7aa75a4bbe587125550cc98d0"
+    },
+    {
+      "path": "evidence/candidate-aesthetic-browser.log",
+      "bytes": 263,
+      "sha256": "fffad00c8e438299d45c3f898f5e7a9692cbd7e94ef3907f81b94641b1fd5c7e"
+    },
+    {
+      "path": "evidence/candidate-api-docs.log",
+      "bytes": 128,
+      "sha256": "58a43e92365edf8ea945ef97a3bcef6831c9d13ce828ccb0a0cabe4f9f3ffb4a"
+    },
+    {
+      "path": "evidence/candidate-build.log",
+      "bytes": 259,
+      "sha256": "5936779bdb3ba75fae0c3135d2efc99dea508ede5b5293c9c26b14249b169b75"
+    },
+    {
+      "path": "evidence/candidate-first-paint-first-paint-azure.png",
+      "bytes": 3606,
+      "sha256": "d51fd40aa1fd98cd6533264e48df4f0e99875b00137d73d1eb53760b19bc69b0"
+    },
+    {
+      "path": "evidence/candidate-first-paint-first-paint-gunmetal.png",
+      "bytes": 3606,
+      "sha256": "863c63031ee83271918fad091f7d12bbd726819dabb1c6ea206055207b54fa7d"
+    },
+    {
+      "path": "evidence/candidate-first-paint-first-paint-obsidian.png",
+      "bytes": 3605,
+      "sha256": "87964fffc8c16fe5f3d0fac64815f19bee13bcece13f237b0a95596cd89ea64f"
+    },
+    {
+      "path": "evidence/candidate-first-paint-first-paint-onyx.png",
+      "bytes": 3606,
+      "sha256": "a5e4dc343f591401493ec87653705f07ba1d82bcab9e1fba28541ec05c7482a4"
+    },
+    {
+      "path": "evidence/candidate-first-paint-first-paint-platinum.png",
+      "bytes": 3606,
+      "sha256": "4f05ac7971968c79d3eb278dbb569ed9a801c85a97ebe52cd1eb436c1232b790"
+    },
+    {
+      "path": "evidence/candidate-first-paint.json",
+      "bytes": 4214,
+      "sha256": "877d22f974b7e0a853343d457256965cf4577ac51958b8a19f5af7ecf8c13f48"
+    },
+    {
+      "path": "evidence/candidate-first-paint.log",
+      "bytes": 2659,
+      "sha256": "0a9d239243a81c5c6592304d705d2d5d4dbba5ff35bfebba5f49e09a127bf35a"
+    },
+    {
+      "path": "evidence/candidate-focused.log",
+      "bytes": 98338,
+      "sha256": "682d4358e23dd604803c2b44f06ab59ed361d0f323d8a5140d3f9f999ca1927e"
+    },
+    {
+      "path": "evidence/candidate-full.log",
+      "bytes": 116498,
+      "sha256": "e45e80cf5f9097f90ea43297ba576347b3b1114e1d8ed27b3f34adc12fc8a9c2"
+    },
+    {
+      "path": "evidence/candidate-history-settings.log",
+      "bytes": 1510,
+      "sha256": "98a8ab888af615b540c6e3e39dc1295f43d4fa95bddb5bcef282e573ac376dff"
+    },
+    {
+      "path": "evidence/candidate-history-url.json",
+      "bytes": 548,
+      "sha256": "c84dbcd00bb94f8f07291f744eb1bda202b46e0cba8bd3eeea5be73847ba0bac"
+    },
+    {
+      "path": "evidence/candidate-history-url.log",
+      "bytes": 404,
+      "sha256": "057db14730b271b7e899d22643206c91cb4cf8ecda288b8aebfee67e21fa068b"
+    },
+    {
+      "path": "evidence/candidate-install.log",
+      "bytes": 25,
+      "sha256": "7a0a95ca0a06c96ae4a16d267d78c08c6ce8e6a9c6a1c440455c82c65d833c08"
+    },
+    {
+      "path": "evidence/candidate-installed-chrome.json",
+      "bytes": 908,
+      "sha256": "a6ab80b3ce6ce4f99619306d0d901357f1ea3f4b321a757ce4b3f23b9e4adf72"
+    },
+    {
+      "path": "evidence/candidate-installed-shelf.log",
+      "bytes": 240,
+      "sha256": "d2cc3dc48908a942d6a6ff972b5d9293f28941d9ceb9b90d4d8183e0dfaa2ea5"
+    },
+    {
+      "path": "evidence/candidate-loading-fade-reveal.png",
+      "bytes": 2244,
+      "sha256": "d25386e314ed441e039704652c3af6acf1aca66ed379f42040604f8d87c75872"
+    },
+    {
+      "path": "evidence/candidate-loading-retro-reveal.png",
+      "bytes": 2375,
+      "sha256": "c7e927ed3b558f8ea86958469ec5169a15d52b0963c2cfbf53f4a20de06b8735"
+    },
+    {
+      "path": "evidence/candidate-loading.json",
+      "bytes": 4889,
+      "sha256": "29e2ba48bd3085b2af3ab1ef8051f1252fe824002b83c46e8affff0e9d716668"
+    },
+    {
+      "path": "evidence/candidate-loading.log",
+      "bytes": 3323,
+      "sha256": "895af9f565f47b8c2c9230a0dd1ca1cca4a15e963833774f69eb06afcff810ad"
+    },
+    {
+      "path": "evidence/candidate-manifest-ui.log",
+      "bytes": 188,
+      "sha256": "8fb8db4fbdbc365a53c8df7bd8e9a9aa12e1f5378f450fd7f08272880a4271fa"
+    },
+    {
+      "path": "evidence/candidate-product-browser.log",
+      "bytes": 402,
+      "sha256": "4831604306197ec94e250122853b477dc83addac47bad474350080425bb87e77"
+    },
+    {
+      "path": "evidence/candidate-provider-contracts.log",
+      "bytes": 21093,
+      "sha256": "8131df16c59470cec6fd77f703395e22c70e24551f47ddc4500d033b85371c24"
+    },
+    {
+      "path": "evidence/candidate-save-notices.log",
+      "bytes": 323,
+      "sha256": "9ae238fbfb7b854ea62369b52420ee6501b2aca8480c2b68987f454e9e84a6d6"
+    },
+    {
+      "path": "evidence/candidate-screenshot.log",
+      "bytes": 7925,
+      "sha256": "3289812c08be1e59e8a700f8046f6baf7582bec99ad654565570757e3174cbbe"
+    },
+    {
+      "path": "evidence/candidate-screenshots-ui-generated-route-selector.png",
+      "bytes": 62189,
+      "sha256": "0019e6f5f758da9f9eeb3d812e8b1c97188676e33de7141cfa026e048fd81aba"
+    },
+    {
+      "path": "evidence/candidate-screenshots-ui-local-screenshot-message.png",
+      "bytes": 72159,
+      "sha256": "e190a4bb04296dffdfca781776fd59a8b42349adad85148cd50682614f8302f2"
+    },
+    {
+      "path": "evidence/candidate-screenshots-ui.json",
+      "bytes": 2186,
+      "sha256": "168afc8c8619f7a52d9e3b218abe108e9740ccad9a9c5a8f9559e1a0c54b7a5b"
+    },
+    {
+      "path": "evidence/candidate-screenshots-ui.log",
+      "bytes": 1487,
+      "sha256": "e03718a737f4263cf6aa10fcba91e74546d8594bb84c4f4271275f7a9a8a5f34"
+    },
+    {
+      "path": "evidence/candidate-shelf-retest-command.log",
+      "bytes": 119,
+      "sha256": "3de77fba980327d50e608a62469fc886a5565c0b5805e14f7a02971a1050a939"
+    },
+    {
+      "path": "evidence/candidate-shelf-retest.log",
+      "bytes": 3070,
+      "sha256": "479ab4622fe18d519bd069ff0072cf8bf56adf57394b830a1001eb179091dc20"
+    },
+    {
+      "path": "evidence/candidate-shelf-workflows-floating-settings-preview.png",
+      "bytes": 46679,
+      "sha256": "a49ed84ede10bd9d6353a1a3bba5df0a522ae66077b05d1731c5c72431a9317a"
+    },
+    {
+      "path": "evidence/candidate-shelf-workflows-original.json",
+      "bytes": 3890,
+      "sha256": "f9f6a9f69437e7c6a5f499167a0482b4e666c1201e44ad3f92a09146fa8002eb"
+    },
+    {
+      "path": "evidence/candidate-shelf-workflows-provider-logout.png",
+      "bytes": 76618,
+      "sha256": "c23cfb900ad1cdee04fddd661c3c13a82dad7caf4ec2547736a44d276ef69308"
+    },
+    {
+      "path": "evidence/candidate-shelf-workflows-remotes-dark-320.png",
+      "bytes": 60680,
+      "sha256": "d56b6fe4de848a8a11ea1f48a967f20f9dd0c6c81a440359209e6191163f4d33"
+    },
+    {
+      "path": "evidence/candidate-shelf-workflows-remotes-light-800.png",
+      "bytes": 83437,
+      "sha256": "b9ba8221bf8446d0d016b3c6a944b9238ab1dc17329b9d61cace4ff593ea089b"
+    },
+    {
+      "path": "evidence/candidate-shelf-workflows.json",
+      "bytes": 4219,
+      "sha256": "eb10039682c34b9df0330bfa3f89899743463b0eeb563154117be09ac02029fd"
+    },
+    {
+      "path": "evidence/candidate-shelf-workflows.log",
+      "bytes": 347,
+      "sha256": "7f779520f5acba5cb8563c30572e758f5912a1d77571d264d2f9afeb2fbabdc6"
+    },
+    {
+      "path": "evidence/candidate-stress-screenshot-1.log",
+      "bytes": 7920,
+      "sha256": "6bf256ccae7dbb8f051323491cca2bc9a6ffef47bf87b37b9528d76f4aecf349"
+    },
+    {
+      "path": "evidence/candidate-stress-screenshot-2.log",
+      "bytes": 7924,
+      "sha256": "7d0edc0111ae79cd687e9c5fb86bfd8398dcf0a14a3d286fa4f750b4d5d9a8d6"
+    },
+    {
+      "path": "evidence/candidate-stress.log",
+      "bytes": 140,
+      "sha256": "bbc96b6249e1fecf16e4ee6a40960c5726aa7a57775ff78befa08ea9c78a6902"
+    },
+    {
+      "path": "evidence/interim-history-cached-thumbnail.log",
+      "bytes": 232,
+      "sha256": "6f91aacf88eaecb28e07b9d7ff1df3a9495eea67e2136f86bee9a71bf98fee7f"
+    },
+    {
+      "path": "evidence/interim-legacy-cloudflare-oauth.log",
+      "bytes": 21509,
+      "sha256": "f1f2268b91369d5f0f18382e17a97bb9a793c3e65a62a27cb3013e59316b9332"
+    },
+    {
+      "path": "evidence/interim-legacy-oauth-focused.log",
+      "bytes": 23497,
+      "sha256": "6fa98ce5b7350adb01bd9a711dced389c349b67e70cb176b3a319f9a8c878074"
+    },
+    {
+      "path": "evidence/interim-shelf-workflows.log",
+      "bytes": 232,
+      "sha256": "577a8e1f9d6cd8ec7375b153d24d9a62830261b9ee08f93fd18f904aafcc6e03"
+    },
+    {
+      "path": "evidence/settings-audit-before-edit.tsv",
+      "bytes": 5047,
+      "sha256": "80869462a4b8bf0af566e3e2f3762819656f13b5757bf9cd479a41637a50dc13"
+    }
+  ],
+  "verificationHarnessSha256": {
+    "scripts/test-alpha1-onyx-browser.mjs": "43e45878ef98ffee8c41d544e41191384181469e94bcab5a7e4959b7d09d191d",
+    "scripts/qualify-1.0.4.mjs": "ee0f2db966c6dcc64394386a40399b65fa3e80342c71d28ab2ec143ccf595c89",
+    "scripts/test-redown-loading-browser.mjs": "4c21a5d5376b38fb1a29bc1d9cbc2da83b42fa56cb74fd0a009ef2aa28ae9532",
+    "tests/fixtures/screenshot-ui-journey.mjs": "0f54d7fa946b687cd89b213e9eb6540142de9610754326f3368ff355d8df1093"
+  },
+  "verificationHarnessNote": "The post-build browser-only fixture retest uses the same runtime ZIP and rebuilds its isolated provider object after reload. It samples the inline image decode and preserves cached-thumbnail behavior."
+}

@@ -1,0 +1,191 @@
+{
+  "class": "PACKAGED_FILES_IN_CHROMIUM_WITH_BROWSER_AND_PROVIDER_FIXTURES",
+  "version": "1.0.4",
+  "reference": false,
+  "checks": [
+    {
+      "gate": "First visible Shelf at all saved Onyx finishes and modes",
+      "state": "PASS"
+    }
+  ],
+  "errors": [],
+  "browser": "156.0.8078.79",
+  "firstPaint": [
+    {
+      "theme": "dark",
+      "finish": "onyx",
+      "first": {
+        "ms": 151,
+        "pending": true,
+        "background": "rgb(19, 23, 30)",
+        "visibility": "hidden",
+        "uniform": true
+      },
+      "release": {
+        "ms": 693,
+        "visibility": "visible",
+        "finish": "onyx",
+        "color": "rgb(19, 23, 30)"
+      },
+      "timeout": false
+    },
+    {
+      "theme": "dark",
+      "finish": "platinum",
+      "first": {
+        "ms": 198,
+        "pending": true,
+        "background": "rgb(232, 237, 243)",
+        "visibility": "hidden",
+        "uniform": true
+      },
+      "release": {
+        "ms": 776,
+        "visibility": "visible",
+        "finish": "platinum",
+        "color": "rgb(232, 237, 243)"
+      },
+      "timeout": false
+    },
+    {
+      "theme": "dark",
+      "finish": "gunmetal",
+      "first": {
+        "ms": 149,
+        "pending": true,
+        "background": "rgb(48, 54, 62)",
+        "visibility": "hidden",
+        "uniform": true
+      },
+      "release": {
+        "ms": 689,
+        "visibility": "visible",
+        "finish": "gunmetal",
+        "color": "rgb(48, 54, 62)"
+      },
+      "timeout": false
+    },
+    {
+      "theme": "dark",
+      "finish": "obsidian",
+      "first": {
+        "ms": 172,
+        "pending": true,
+        "background": "rgb(16, 17, 19)",
+        "visibility": "hidden",
+        "uniform": true
+      },
+      "release": {
+        "ms": 906,
+        "visibility": "visible",
+        "finish": "obsidian",
+        "color": "rgb(16, 17, 19)"
+      },
+      "timeout": false
+    },
+    {
+      "theme": "dark",
+      "finish": "azure",
+      "first": {
+        "ms": 291,
+        "pending": true,
+        "background": "rgb(16, 29, 45)",
+        "visibility": "hidden",
+        "uniform": true
+      },
+      "release": {
+        "ms": 1405,
+        "visibility": "visible",
+        "finish": "azure",
+        "color": "rgb(16, 29, 45)"
+      },
+      "timeout": true
+    },
+    {
+      "theme": "light",
+      "finish": "onyx",
+      "first": {
+        "ms": 80,
+        "pending": true,
+        "background": "rgb(232, 237, 243)",
+        "visibility": "hidden"
+      },
+      "release": {
+        "ms": 387,
+        "visibility": "visible",
+        "finish": "onyx",
+        "color": "rgb(232, 237, 243)"
+      },
+      "timeout": false
+    },
+    {
+      "theme": "light",
+      "finish": "platinum",
+      "first": {
+        "ms": 95,
+        "pending": true,
+        "background": "rgb(232, 237, 243)",
+        "visibility": "hidden"
+      },
+      "release": {
+        "ms": 487,
+        "visibility": "visible",
+        "finish": "platinum",
+        "color": "rgb(232, 237, 243)"
+      },
+      "timeout": false
+    },
+    {
+      "theme": "light",
+      "finish": "gunmetal",
+      "first": {
+        "ms": 117,
+        "pending": true,
+        "background": "rgb(232, 237, 243)",
+        "visibility": "hidden"
+      },
+      "release": {
+        "ms": 410,
+        "visibility": "visible",
+        "finish": "gunmetal",
+        "color": "rgb(232, 237, 243)"
+      },
+      "timeout": false
+    },
+    {
+      "theme": "light",
+      "finish": "obsidian",
+      "first": {
+        "ms": 133,
+        "pending": true,
+        "background": "rgb(232, 237, 243)",
+        "visibility": "hidden"
+      },
+      "release": {
+        "ms": 651,
+        "visibility": "visible",
+        "finish": "obsidian",
+        "color": "rgb(232, 237, 243)"
+      },
+      "timeout": false
+    },
+    {
+      "theme": "light",
+      "finish": "azure",
+      "first": {
+        "ms": 311,
+        "pending": true,
+        "background": "rgb(232, 237, 243)",
+        "visibility": "hidden"
+      },
+      "release": {
+        "ms": 907,
+        "visibility": "visible",
+        "finish": "azure",
+        "color": "rgb(232, 237, 243)"
+      },
+      "timeout": false
+    }
+  ],
+  "result": "PASS"
+}

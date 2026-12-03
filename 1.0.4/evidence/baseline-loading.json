@@ -1,0 +1,230 @@
+{
+  "version": "1.0.1",
+  "browser": "156.0.8078.79",
+  "measurements": [
+    {
+      "appearance": "mono",
+      "floating": false,
+      "full": false,
+      "fillRectCallsOver525ms": 540
+    },
+    {
+      "appearance": "mono",
+      "floating": false,
+      "full": true,
+      "fillRectCallsOver525ms": 775
+    },
+    {
+      "appearance": "mono",
+      "floating": true,
+      "full": false,
+      "fillRectCallsOver525ms": 536
+    },
+    {
+      "appearance": "mono",
+      "floating": true,
+      "full": true,
+      "fillRectCallsOver525ms": 775
+    },
+    {
+      "appearance": "gray",
+      "floating": false,
+      "full": false,
+      "fillRectCallsOver525ms": 600
+    },
+    {
+      "appearance": "gray",
+      "floating": false,
+      "full": true,
+      "fillRectCallsOver525ms": 915
+    },
+    {
+      "appearance": "gray",
+      "floating": true,
+      "full": false,
+      "fillRectCallsOver525ms": 600
+    },
+    {
+      "appearance": "gray",
+      "floating": true,
+      "full": true,
+      "fillRectCallsOver525ms": 915
+    },
+    {
+      "appearance": "green",
+      "floating": false,
+      "full": false,
+      "fillRectCallsOver525ms": 600
+    },
+    {
+      "appearance": "green",
+      "floating": false,
+      "full": true,
+      "fillRectCallsOver525ms": 915
+    },
+    {
+      "appearance": "green",
+      "floating": true,
+      "full": false,
+      "fillRectCallsOver525ms": 600
+    },
+    {
+      "appearance": "green",
+      "floating": true,
+      "full": true,
+      "fillRectCallsOver525ms": 915
+    },
+    {
+      "appearance": "console",
+      "floating": false,
+      "full": false,
+      "fillRectCallsOver525ms": 0
+    },
+    {
+      "appearance": "console",
+      "floating": false,
+      "full": true,
+      "fillRectCallsOver525ms": 0
+    },
+    {
+      "appearance": "console",
+      "floating": true,
+      "full": false,
+      "fillRectCallsOver525ms": 0
+    },
+    {
+      "appearance": "console",
+      "floating": true,
+      "full": true,
+      "fillRectCallsOver525ms": 0
+    }
+  ],
+  "comparison": [
+    {
+      "fixture": "v2-archive",
+      "intervalMs": 1000,
+      "fillRectCalls": 5690,
+      "rafCallbacks": 60,
+      "rendererTaskMs": 36,
+      "rendererScriptMs": 13
+    },
+    {
+      "fixture": "v3-archive",
+      "intervalMs": 1000,
+      "fillRectCalls": 2034,
+      "rafCallbacks": 0,
+      "rendererTaskMs": 13,
+      "rendererScriptMs": 4
+    },
+    {
+      "fixture": "v4-simple",
+      "intervalMs": 1000,
+      "fillRectCalls": 1088,
+      "rafCallbacks": 0,
+      "rendererTaskMs": 40,
+      "rendererScriptMs": 12
+    },
+    {
+      "fixture": "v4-full",
+      "intervalMs": 1000,
+      "fillRectCalls": 1630,
+      "rafCallbacks": 0,
+      "rendererTaskMs": 11,
+      "rendererScriptMs": 3
+    },
+    {
+      "fixture": "math",
+      "intervalMs": 1000,
+      "fillRectCalls": 0,
+      "rafCallbacks": 60,
+      "rendererTaskMs": 126,
+      "rendererScriptMs": 14
+    }
+  ],
+  "errors": [],
+  "cases": [
+    "All four appearances, embedded and floating, staged simple and full motion, pause and disposal under restrictive CSP",
+    "Worker receiver follows an active snapshot, deduplicates, yields to live feedback and clears on a terminal snapshot",
+    "Immediate full Worker scene, reduced motion, failed canvas mounts fall open without retries",
+    "Decoded image, alternating bounded strips, fade, immediate cancellation and instant"
+  ],
+  "firstFrames": [
+    {
+      "appearance": "mono",
+      "floating": false,
+      "full": false,
+      "stage": "0",
+      "pixelGlyphs": false,
+      "captionHidden": false
+    },
+    {
+      "appearance": "mono",
+      "floating": false,
+      "full": true,
+      "stage": "0",
+      "pixelGlyphs": false,
+      "captionHidden": false
+    },
+    {
+      "appearance": "mono",
+      "floating": true,
+      "full": false,
+      "stage": "0",
+      "pixelGlyphs": false,
+      "captionHidden": false
+    },
+    {
+      "appearance": "mono",
+      "floating": true,
+      "full": true,
+      "stage": "0",
+      "pixelGlyphs": false,
+      "captionHidden": false
+    }
+  ],
+  "revealTimings": [
+    {
+      "style": "retro",
+      "speed": 0.25,
+      "endTime": 1600,
+      "observedMs": 1604,
+      "animations": 10
+    },
+    {
+      "style": "retro",
+      "speed": 1,
+      "endTime": 400,
+      "observedMs": 430,
+      "animations": 10
+    },
+    {
+      "style": "retro",
+      "speed": 2,
+      "endTime": 200,
+      "observedMs": 228,
+      "animations": 10
+    },
+    {
+      "style": "fade",
+      "speed": 0.25,
+      "endTime": 1280,
+      "observedMs": 1296,
+      "animations": 1
+    },
+    {
+      "style": "fade",
+      "speed": 1,
+      "endTime": 320,
+      "observedMs": 348,
+      "animations": 1
+    },
+    {
+      "style": "fade",
+      "speed": 2,
+      "endTime": 160,
+      "observedMs": 189,
+      "animations": 1
+    }
+  ],
+  "result": "PASS"
+}

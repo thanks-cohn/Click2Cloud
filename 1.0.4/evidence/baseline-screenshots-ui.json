@@ -1,0 +1,89 @@
+{
+  "class": "PACKAGED_FILES_IN_CHROMIUM_WITH_BROWSER_AND_PROVIDER_FIXTURES",
+  "version": "1.0.1",
+  "reference": false,
+  "checks": [
+    {
+      "gate": "delayed-preference-and-color-release",
+      "state": "PASS"
+    },
+    {
+      "gate": "Fresh Local screenshot terminal message and file boundary",
+      "state": "PASS",
+      "redundant": 2,
+      "result": {
+        "saved": [
+          {
+            "id": "55502fe7-41bc-43e8-b2b8-d6ff890f6c3d-1",
+            "operationId": "a61313c9-428e-4435-9384-020c678b531e",
+            "filename": "Screenshot-55502fe7-41bc-43e8-b2b8-d6ff890f6c3d-1.png",
+            "matches": true
+          },
+          {
+            "id": "d4894f6f-603d-4da8-aa35-86775707a53e-1",
+            "operationId": "84c3c2fb-a5cc-4293-a85c-1e95dbdd00c8",
+            "filename": "Screenshot-d4894f6f-603d-4da8-aa35-86775707a53e-1.png",
+            "matches": true
+          }
+        ],
+        "discovery": 2,
+        "automatic": 2,
+        "r2Objects": [],
+        "remote": [],
+        "results": [
+          {
+            "state": "confirmed",
+            "local": true,
+            "recorded": true,
+            "operationId": "a61313c9-428e-4435-9384-020c678b531e"
+          },
+          {
+            "state": "confirmed",
+            "local": true,
+            "recorded": true,
+            "operationId": "84c3c2fb-a5cc-4293-a85c-1e95dbdd00c8"
+          }
+        ]
+      }
+    },
+    {
+      "gate": "Existing selector to committed generated rule and PNG delivery",
+      "state": "PASS",
+      "requested": "local",
+      "actual": "cloudflare",
+      "automatic": 1,
+      "discovery": 1,
+      "operation": {
+        "state": "confirmed",
+        "local": false,
+        "recorded": true,
+        "operationId": "44437c23-0def-42f2-9a39-2e38edf6173f"
+      },
+      "localOutputs": [],
+      "remoteOutputs": [
+        {
+          "operationId": "44437c23-0def-42f2-9a39-2e38edf6173f",
+          "state": "confirmed",
+          "targets": [
+            {
+              "provider": "cloudflare",
+              "accountId": "[fixture identifier omitted]",
+              "connectionId": "[fixture identifier omitted]",
+              "bucketName": "redown",
+              "prefix": "screenshots/"
+            }
+          ],
+          "outputs": [
+            {
+              "outputId": "ccd0eefb-04be-4400-967b-9733a9ec9e10-1",
+              "checksum": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "browser": "156.0.8078.79",
+  "result": "PASS"
+}

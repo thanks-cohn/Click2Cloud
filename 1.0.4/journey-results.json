@@ -1,0 +1,291 @@
+{
+  "revision": "7e9acc937cee91850c6c88486b01ec0767e5b517",
+  "build": {
+    "extensionVersion": "3.35.4",
+    "productVersion": "1.0.4",
+    "releaseStage": "Alpha 1",
+    "revision": "7e9acc937cee91850c6c88486b01ec0767e5b517",
+    "sourceDigest": "0c42ab12f25cea435e7b49b92a5f8de28f98eef0dd45ff11a0ffd6875cf32813",
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "seed": "redown-1.0.4-fixtures-v1",
+  "environment": {
+    "platform": "linux",
+    "release": "6.18.64",
+    "node": "v24.22.1"
+  },
+  "cases": [
+    {
+      "id": "screenshot",
+      "name": "screenshot",
+      "kind": "fixture",
+      "iteration": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "tests/screenshot.test.mjs",
+        "tests/screenshot-manifest.test.mjs"
+      ],
+      "expected": "PASS",
+      "status": "PASS",
+      "actual": "Command completed",
+      "exitCode": 0,
+      "durationMs": 8248,
+      "log": "evidence/candidate-screenshot.log"
+    },
+    {
+      "id": "screenshots-ui",
+      "name": "screenshots-ui",
+      "kind": "packaged-browser",
+      "iteration": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/test-alpha1-onyx-browser.mjs"
+      ],
+      "expected": "Both fresh Local captures save bytes without the redundant notice; selected Local stays Local on a generated match",
+      "status": "PASS",
+      "actual": "Command completed",
+      "exitCode": 0,
+      "durationMs": 4836,
+      "log": "evidence/candidate-screenshots-ui.log"
+    },
+    {
+      "id": "first-paint",
+      "name": "first-paint",
+      "kind": "packaged-browser",
+      "iteration": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/test-alpha1-onyx-browser.mjs"
+      ],
+      "expected": "Saved finish colors, no leaked child pixels, correct first visible layout and bounded timeout",
+      "status": "PASS",
+      "actual": "Command completed",
+      "exitCode": 0,
+      "durationMs": 14057,
+      "log": "evidence/candidate-first-paint.log"
+    },
+    {
+      "id": "shelf-workflows",
+      "name": "shelf-workflows",
+      "kind": "packaged-browser",
+      "iteration": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/test-alpha1-onyx-browser.mjs"
+      ],
+      "expected": "Open the retained History image after reopening Settings",
+      "status": "FAIL",
+      "actual": "Packaged fixture did not recreate the provider-side test object after document reload",
+      "exitCode": 1,
+      "durationMs": 41035,
+      "log": "evidence/candidate-shelf-workflows.log",
+      "classification": "FIXTURE_RETEST",
+      "errorCode": "PLAYWRIGHT_FIXTURE_IMAGE_TIMEOUT"
+    },
+    {
+      "id": "loading",
+      "name": "loading",
+      "kind": "packaged-browser",
+      "iteration": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/test-redown-loading-browser.mjs"
+      ],
+      "expected": "PASS",
+      "status": "PASS",
+      "actual": "Command completed",
+      "exitCode": 0,
+      "durationMs": 35130,
+      "log": "evidence/candidate-loading.log"
+    },
+    {
+      "id": "save-notices",
+      "name": "save-notices",
+      "kind": "packaged-browser",
+      "iteration": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/test-console-save-notice-browser.mjs"
+      ],
+      "expected": "PASS",
+      "status": "PASS",
+      "actual": "Command completed",
+      "exitCode": 0,
+      "durationMs": 4276,
+      "log": "evidence/candidate-save-notices.log"
+    },
+    {
+      "id": "manifest-ui",
+      "name": "manifest-ui",
+      "kind": "packaged-browser",
+      "iteration": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/test-screenshot-manifest-panel-browser.mjs"
+      ],
+      "expected": "PASS",
+      "status": "PASS",
+      "actual": "Command completed",
+      "exitCode": 0,
+      "durationMs": 2087,
+      "log": "evidence/candidate-manifest-ui.log"
+    },
+    {
+      "id": "history-url",
+      "name": "history-url",
+      "kind": "packaged-browser",
+      "iteration": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/test-screenshot-history-url-browser.mjs"
+      ],
+      "expected": "Load Shelf, inspect durable screenshot Host URL preferences and verify the History card",
+      "status": "FAIL",
+      "actual": "#theme:enabled timed out before the first workflow step on both revisions",
+      "exitCode": 1,
+      "durationMs": 12056,
+      "log": "evidence/candidate-history-url.log",
+      "classification": "BASELINE_REPRODUCED",
+      "errorCode": "PLAYWRIGHT_BOOTSTRAP_TIMEOUT"
+    },
+    {
+      "id": "provider-contracts",
+      "name": "provider-contracts",
+      "kind": "fixture",
+      "iteration": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "tests/basic-auth.test.mjs",
+        "tests/basic-history-download.test.mjs",
+        "tests/basic-core.test.mjs",
+        "tests/basic-providers.test.mjs",
+        "tests/oauth-v3p1.test.mjs",
+        "tests/cloudflare-onboarding.test.mjs",
+        "tests/release-0327.test.mjs"
+      ],
+      "expected": "Active production OAuth, onboarding, account binding, verified fixture transfers and recovery",
+      "status": "PASS",
+      "actual": "Command completed",
+      "exitCode": 0,
+      "durationMs": 14773,
+      "log": "evidence/candidate-provider-contracts.log"
+    },
+    {
+      "id": "history-settings",
+      "name": "history-settings",
+      "kind": "fixture",
+      "iteration": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "tests/queue-history-v2.test.mjs",
+        "tests/redown-loading.test.mjs",
+        "tests/storage-full.test.mjs",
+        "tests/alpha1-build.test.mjs"
+      ],
+      "expected": "PASS",
+      "status": "PASS",
+      "actual": "Command completed",
+      "exitCode": 0,
+      "durationMs": 5314,
+      "log": "evidence/candidate-history-settings.log"
+    },
+    {
+      "id": "api-docs",
+      "name": "api-docs",
+      "kind": "fixture",
+      "iteration": 1,
+      "command": [
+        "npm",
+        "run",
+        "check:api-docs"
+      ],
+      "expected": "PASS",
+      "status": "PASS",
+      "actual": "Command completed",
+      "exitCode": 0,
+      "durationMs": 349,
+      "log": "evidence/candidate-api-docs.log"
+    },
+    {
+      "id": "installed-shelf",
+      "name": "installed-shelf",
+      "kind": "installed-chrome",
+      "iteration": 1,
+      "command": [
+        "npm",
+        "run",
+        "test:shelf:extension"
+      ],
+      "expected": "PASS",
+      "status": "BLOCKED",
+      "actual": "UNPACKED_EXTENSION_DISABLED_BY_ADMINISTRATOR",
+      "exitCode": 2,
+      "durationMs": 2166,
+      "log": "evidence/candidate-installed-shelf.log",
+      "errorCode": "UNPACKED_EXTENSION_DISABLED_BY_ADMINISTRATOR"
+    },
+    {
+      "id": "shelf-workflows-retest",
+      "name": "shelf-workflows",
+      "kind": "packaged-browser",
+      "iteration": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/test-alpha1-onyx-browser.mjs"
+      ],
+      "expected": "PASS",
+      "status": "PASS",
+      "actual": "Command completed",
+      "exitCode": 0,
+      "durationMs": 28584,
+      "log": "evidence/candidate-shelf-retest.log",
+      "retestOf": "shelf-workflows",
+      "notes": "Recreated the provider fixture after reload, measured the first decoded inline History image, and confirmed opening the cached thumbnail does not replay a transition."
+    },
+    {
+      "id": "screenshot-1",
+      "name": "screenshot",
+      "kind": "fixture",
+      "iteration": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "tests/screenshot.test.mjs",
+        "tests/screenshot-manifest.test.mjs"
+      ],
+      "expected": "PASS",
+      "status": "PASS",
+      "actual": "Command completed",
+      "exitCode": 0,
+      "durationMs": 8061,
+      "log": "evidence/candidate-stress-screenshot-1.log"
+    },
+    {
+      "id": "screenshot-2",
+      "name": "screenshot",
+      "kind": "fixture",
+      "iteration": 2,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "tests/screenshot.test.mjs",
+        "tests/screenshot-manifest.test.mjs"
+      ],
+      "expected": "PASS",
+      "status": "PASS",
+      "actual": "Command completed",
+      "exitCode": 0,
+      "durationMs": 6661,
+      "log": "evidence/candidate-stress-screenshot-2.log"
+    }
+  ],
+  "package": {
+    "sha256": "5c414622000f909121c64a4d3a339d38fd902e6ecb89ff3fa3b756d5e33bd714",
+    "bytes": 5909324
+  }
+}

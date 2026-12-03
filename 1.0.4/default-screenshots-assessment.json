@@ -1,0 +1,216 @@
+{
+  "requirement": 1,
+  "baselineRevision": "345ff760edb61d3aa24b900b5d2095830f221ee9",
+  "candidateRevision": "7e9acc937cee91850c6c88486b01ec0767e5b517",
+  "packageSha256": "5c414622000f909121c64a4d3a339d38fd902e6ecb89ff3fa3b756d5e33bd714",
+  "runtimeFiles": [
+    "src/screenshot/rules.mjs",
+    "src/screenshot/capture.mjs"
+  ],
+  "runtimeFunctions": [
+    "capturePlan",
+    "start"
+  ],
+  "newState": 0,
+  "newDependencies": 0,
+  "baselineObserved": {
+    "requested": {
+      "provider": "local"
+    },
+    "effective": "cloudflare",
+    "state": "confirmed",
+    "operationId": "047e8ae7-8a52-43c9-90b0-30473ee1d422",
+    "outputId": "233f2923-6f1e-4bf5-bf24-05eea3bffb1a-1",
+    "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+    "discovery": 1,
+    "automatic": 1,
+    "r2Writes": 1
+  },
+  "candidateObserved": {
+    "requested": {
+      "provider": "local"
+    },
+    "effective": "local",
+    "state": "confirmed",
+    "operationId": "866cee88-6bd9-4cc0-91a1-c4039f3d1c6d",
+    "outputId": "561bf9ca-c9a7-4abf-8beb-36282fa04e14-1",
+    "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+    "discovery": 0,
+    "automatic": 0,
+    "r2Writes": 0
+  },
+  "candidateRouteMatrix": [
+    {
+      "provider": "cloudflare",
+      "requestedLocation": "Chosen/Nested/",
+      "admitted": "cloudflare",
+      "effective": "Chosen/Nested/",
+      "automatic": 0,
+      "operationId": "7a62cd3a-38b7-4449-bfc7-4eff5db4d07a",
+      "outputId": "a679b350-7901-49f6-9f2c-e19e86d9d5c8-1",
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "state": "confirmed"
+    },
+    {
+      "provider": "google",
+      "requestedLocation": "general-cloud",
+      "admitted": "google",
+      "effective": "general-cloud",
+      "automatic": 0,
+      "operationId": "26e6742d-392d-43a1-b65f-1f90b5a2d3e0",
+      "outputId": "bbd1a1bc-27dd-4f69-9ccd-0bf816ef9474-1",
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "state": "confirmed"
+    },
+    {
+      "provider": "google",
+      "requestedLocation": "redown-folder",
+      "admitted": "google",
+      "effective": "redown-folder",
+      "automatic": 0,
+      "operationId": "7fb13cea-83d9-4551-98a3-4728f83fafba",
+      "outputId": "5302ecb4-d3c7-45a2-8564-2fff561aec80-1",
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "state": "confirmed"
+    },
+    {
+      "provider": "dropbox",
+      "requestedLocation": "general-cloud",
+      "admitted": "dropbox",
+      "effective": "general-cloud",
+      "automatic": 0,
+      "operationId": "06d0324d-21fd-4c5a-a7b1-13e1b45cdd95",
+      "outputId": "55a7ff82-b2ad-4e02-8d94-30d88bb4cc85-1",
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "state": "confirmed"
+    },
+    {
+      "provider": "dropbox",
+      "requestedLocation": "redown-folder",
+      "admitted": "dropbox",
+      "effective": "redown-folder",
+      "automatic": 0,
+      "operationId": "2b284e27-5f4c-4376-8418-a5c1363a0a58",
+      "outputId": "9001588d-7717-4779-9fb4-342bac26b96f-1",
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "state": "confirmed"
+    },
+    {
+      "provider": "onedrive",
+      "requestedLocation": "general-cloud",
+      "admitted": "onedrive",
+      "effective": "general-cloud",
+      "automatic": 0,
+      "operationId": "937e6f44-f22c-4639-8e2d-47326fcfc27c",
+      "outputId": "63845b06-0030-4f2e-be9a-dd7c8ffc0dd7-1",
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "state": "confirmed"
+    },
+    {
+      "provider": "onedrive",
+      "requestedLocation": "redown-folder",
+      "admitted": "onedrive",
+      "effective": "redown-folder",
+      "automatic": 0,
+      "operationId": "ddc03443-ff8f-4cf9-be2f-5723432c86a7",
+      "outputId": "3931db5c-5871-433e-b4a5-cb66e03140ee-1",
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "state": "confirmed"
+    }
+  ],
+  "baselineAndCandidateBrowser": [
+    "evidence/baseline-screenshots-ui.json",
+    "evidence/candidate-screenshots-ui.json"
+  ],
+  "settingsWritersAndSchema": "PRESERVED",
+  "decisionFlow": {
+    "baseline": "Explicit target persisted but matched generated provenance forces Automatic replan",
+    "candidate": "Explicit canonical target becomes the generated claim before discovery, without Automatic decoration. Existing binding decides effective delivery."
+  },
+  "failureModes": [
+    "Missing/null and damaged falsy sentinels remain on existing paths",
+    "Explicit folder may legitimately fall back and must be recorded as effective",
+    "Offline Local skips remote discovery",
+    "Disabled/custom/deleted rules retain matching provenance",
+    "Dedup and in-flight admission remain owned by existing engine",
+    "Original card may still display its persisted rule route"
+  ],
+  "verificationCommands": [
+    "node --test --test-name-pattern=committed tests/screenshot.test.mjs",
+    "npm run test:journeys:1.0.4 -- --case=screenshots-ui"
+  ],
+  "reversion": "git restore --source=345ff76 -- src/screenshot/capture.mjs src/screenshot/rules.mjs",
+  "lineAnchors": {
+    "src/screenshot/rules.mjs": 238,
+    "src/screenshot/capture.mjs": 190
+  },
+  "overallGrade": "B",
+  "provisional": true,
+  "releaseGate": "BLOCKED",
+  "conclusion": "RETAIN_FOR_OWNER_TESTING",
+  "scores": {
+    "longevity": {
+      "rating": 9,
+      "rationale": "Two functions depend on existing canonical intent and provenance."
+    },
+    "scopeCreep": {
+      "rating": 0,
+      "rationale": "Two runtime files and distinct verification and documentation."
+    },
+    "complexityCreep": {
+      "rating": 1,
+      "rationale": "One explicit claim predicate and one resolver guard, zero new state or dependencies."
+    },
+    "functionalCorrectness": {
+      "rating": 9,
+      "rationale": "Observed before and after actual synthetic PNG and receipt boundaries."
+    },
+    "faultIsolationRecoverability": {
+      "rating": 8,
+      "rationale": "Offline Local and established binding fallback verified."
+    },
+    "backwardCompatibility": {
+      "rating": 9,
+      "rationale": "Existing planner, writer, schema and manifest tests still pass."
+    },
+    "scriptabilityReproducibility": {
+      "rating": 9,
+      "rationale": "Node and packaged journeys directly replay the original selector/command path."
+    },
+    "testConfidence": {
+      "rating": 7,
+      "rationale": "Native Windows and live account delivery remain unverified."
+    },
+    "reversibility": {
+      "rating": 9,
+      "rationale": "Independent two-file source rollback and regression replay with no migration."
+    }
+  },
+  "scales": {
+    "quality": "0 absent or failing, 5 limited, 10 strong within tested scope",
+    "creep": "0 no unjustified burden, 5 material burden, 10 extensive expansion"
+  },
+  "limitations": [
+    "Installed Chrome policy blocked",
+    "Physical Windows and live provider coverage open",
+    "Full Cartesian rule/fault and installed upgrade matrix open"
+  ],
+  "blobAnchors": {
+    "extension/screenshot-page.mjs": {
+      "before": "d78240a8bdaa8ab107d4b7d775b0bbfd401f885e",
+      "after": "d78240a8bdaa8ab107d4b7d775b0bbfd401f885e"
+    },
+    "extension/screenshot-background.mjs": {
+      "before": "f8294f8e51832eaa1aa911f95a87ed9ba6e5ee8d",
+      "after": "f8294f8e51832eaa1aa911f95a87ed9ba6e5ee8d"
+    },
+    "src/screenshot/rules.mjs": {
+      "before": "a57b4fe3fb14d3e3f8aa11ec84c7d40d5a126076",
+      "after": "3adc7e53ee49fb4f8ee4489c6d7b5ca0c692c4a7"
+    },
+    "src/screenshot/capture.mjs": {
+      "before": "4390dae232fea5e5dedf841bcc00ad8f4843e386",
+      "after": "f850d69444f3f567baf525de5ac30a7b57a98f6e"
+    }
+  }
+}

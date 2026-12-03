@@ -1,0 +1,155 @@
+{
+  "class": "PACKAGED_FILES_IN_CHROMIUM_WITH_BROWSER_AND_PROVIDER_FIXTURES",
+  "version": "1.0.4",
+  "reference": false,
+  "checks": [
+    {
+      "gate": "delayed-preference-and-color-release",
+      "state": "PASS"
+    },
+    {
+      "gate": "Remotes, Queue and History width and screenshots",
+      "width": 320,
+      "color": "dark",
+      "state": "PASS"
+    },
+    {
+      "gate": "Remotes, Queue and History width and screenshots",
+      "width": 380,
+      "color": "dark",
+      "state": "PASS"
+    },
+    {
+      "gate": "Remotes, Queue and History width and screenshots",
+      "width": 800,
+      "color": "dark",
+      "state": "PASS"
+    },
+    {
+      "gate": "Remotes, Queue and History width and screenshots",
+      "width": 320,
+      "color": "light",
+      "state": "PASS"
+    },
+    {
+      "gate": "Remotes, Queue and History width and screenshots",
+      "width": 380,
+      "color": "light",
+      "state": "PASS"
+    },
+    {
+      "gate": "Remotes, Queue and History width and screenshots",
+      "width": 800,
+      "color": "light",
+      "state": "PASS"
+    },
+    {
+      "gate": "Browse handler, accessible provider feedback and stationary logout geometry",
+      "state": "PASS"
+    },
+    {
+      "gate": "Queue scroll, recent active row height and bounded virtualization",
+      "rowHeight": 115,
+      "state": "PASS"
+    },
+    {
+      "gate": "History single disclosure, two-line timestamp, native actions and original motion",
+      "remainingMs": 3832,
+      "state": "PASS"
+    },
+    {
+      "gate": "History image and Immersive View plus real WAV and WebM playback from provider fixtures",
+      "state": "PASS"
+    },
+    {
+      "gate": "MP3 playback for all Basic providers, native seek, neon progress and offscreen cleanup",
+      "state": "PASS"
+    },
+    {
+      "gate": "Basic GO TO fallback, original two-action animation, and exact completed download bytes",
+      "state": "PASS"
+    },
+    {
+      "gate": "History dwell, editable counter, pagination and current search",
+      "state": "PASS"
+    },
+    {
+      "gate": "Mixed Explorer navigation preserves immersion and releases the previous media element",
+      "moved": [
+        "fixture-video-2.mp4",
+        "fixture-image.png",
+        "fixture-audio.wav"
+      ],
+      "state": "PASS"
+    },
+    {
+      "gate": "Floating Settings preview foreground and live feedback cleanup",
+      "state": "PASS",
+      "geometry": {
+        "zIndex": "61",
+        "pointerEvents": "none",
+        "width": 344,
+        "visible": true
+      }
+    }
+  ],
+  "errors": [],
+  "browser": "156.0.8078.79",
+  "cloudflare": [
+    {
+      "width": 320,
+      "color": "dark",
+      "gap": 12,
+      "actionGap": 8,
+      "logoutWidth": 262,
+      "connectionWidth": 262
+    },
+    {
+      "width": 380,
+      "color": "dark",
+      "gap": 12,
+      "actionGap": 8,
+      "logoutWidth": 319.625,
+      "connectionWidth": 319.625
+    },
+    {
+      "width": 800,
+      "color": "dark",
+      "gap": 12,
+      "actionGap": 8,
+      "logoutWidth": 668,
+      "connectionWidth": 668
+    },
+    {
+      "width": 320,
+      "color": "light",
+      "gap": 12,
+      "actionGap": 8,
+      "logoutWidth": 262,
+      "connectionWidth": 262
+    },
+    {
+      "width": 380,
+      "color": "light",
+      "gap": 12,
+      "actionGap": 8,
+      "logoutWidth": 319.625,
+      "connectionWidth": 319.625
+    },
+    {
+      "width": 800,
+      "color": "light",
+      "gap": 12,
+      "actionGap": 8,
+      "logoutWidth": 668,
+      "connectionWidth": 668
+    }
+  ],
+  "reveal": {
+    "style": "fade",
+    "timingMs": 1280,
+    "source": "decoded Settings image Web Animation timing"
+  },
+  "result": "FAIL",
+  "failure": "locator.click: Timeout 9000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-record-id=alpha-0]').getByRole('button', { name: 'Preview fixture-image.png' })\u001b[22m\n"
+}
