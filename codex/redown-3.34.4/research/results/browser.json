@@ -1,0 +1,237 @@
+{
+  "status": "PASS",
+  "exactRuntime": "9a7755305fe7b718d89eff92732512ad0d200a61",
+  "layer": "disposable installed MV3 and loopback",
+  "shortcuts": [
+    {
+      "id": "SC-layout-all-commands",
+      "status": "PASS",
+      "declared": 4,
+      "released": [],
+      "registered": {
+        "screenshot.capture.alt-q": "Alt+Q",
+        "screenshot.capture.ctrl-shift-y": "Ctrl+Shift+Y",
+        "shelf.explorer.search": "Alt+Shift+F",
+        "shelf.history.toggle": "Alt+Shift+H"
+      },
+      "first": {
+        "clicks": 1,
+        "direct": 1,
+        "held": 1,
+        "rejected": 0,
+        "untrusted": 0,
+        "frame": "top"
+      },
+      "guardrails": {
+        "distinctEligible": 4,
+        "syntheticRejected": 1,
+        "editingAndClosedShadowRejected": 2,
+        "frameDelivered": 1,
+        "frameAdmitted": 0,
+        "ordinaryLinkNavigates": true,
+        "focusLossAndReleaseDoNotArm": true,
+        "restrictedChromeDocumentBlank": true
+      },
+      "x11": {
+        "status": "PASS",
+        "delivered": 1,
+        "commands": [
+          "shelf.history.toggle",
+          "shelf.explorer.search",
+          "screenshot.capture.alt-q",
+          "screenshot.capture.ctrl-shift-y"
+        ],
+        "limit": "XTest on disposable Linux display; no physical Windows input"
+      }
+    },
+    {
+      "id": "SC-layout-without-history",
+      "status": "PASS",
+      "declared": 3,
+      "released": [
+        "shelf.history.toggle"
+      ],
+      "registered": {
+        "screenshot.capture.alt-q": "Alt+Q",
+        "screenshot.capture.ctrl-shift-y": "Ctrl+Shift+Y",
+        "shelf.explorer.search": "Alt+Shift+F"
+      },
+      "first": {
+        "clicks": 1,
+        "direct": 1,
+        "held": 1,
+        "rejected": 0,
+        "untrusted": 0,
+        "frame": "top"
+      },
+      "x11": {
+        "status": "PASS",
+        "delivered": 1,
+        "commands": [
+          "shelf.explorer.search",
+          "screenshot.capture.alt-q",
+          "screenshot.capture.ctrl-shift-y"
+        ],
+        "limit": "XTest on disposable Linux display; no physical Windows input"
+      }
+    },
+    {
+      "id": "SC-layout-without-search",
+      "status": "PASS",
+      "declared": 3,
+      "released": [
+        "shelf.explorer.search"
+      ],
+      "registered": {
+        "screenshot.capture.alt-q": "Alt+Q",
+        "screenshot.capture.ctrl-shift-y": "Ctrl+Shift+Y",
+        "shelf.history.toggle": "Alt+Shift+H"
+      },
+      "first": {
+        "clicks": 1,
+        "direct": 1,
+        "held": 1,
+        "rejected": 0,
+        "untrusted": 0,
+        "frame": "top"
+      },
+      "x11": {
+        "status": "PASS",
+        "delivered": 1,
+        "commands": [
+          "shelf.history.toggle",
+          "screenshot.capture.alt-q",
+          "screenshot.capture.ctrl-shift-y"
+        ],
+        "limit": "XTest on disposable Linux display; no physical Windows input"
+      }
+    },
+    {
+      "id": "SC-layout-without-both",
+      "status": "PASS",
+      "declared": 2,
+      "released": [
+        "shelf.history.toggle",
+        "shelf.explorer.search"
+      ],
+      "registered": {
+        "screenshot.capture.alt-q": "Alt+Q",
+        "screenshot.capture.ctrl-shift-y": "Ctrl+Shift+Y"
+      },
+      "first": {
+        "clicks": 1,
+        "direct": 1,
+        "held": 1,
+        "rejected": 0,
+        "untrusted": 0,
+        "frame": "top"
+      },
+      "x11": {
+        "status": "PASS",
+        "delivered": 1,
+        "commands": [
+          "screenshot.capture.alt-q",
+          "screenshot.capture.ctrl-shift-y"
+        ],
+        "limit": "XTest on disposable Linux display; no physical Windows input"
+      }
+    }
+  ],
+  "downloads": [
+    {
+      "id": "DL-native-and-history",
+      "status": "PASS",
+      "canonicalHistoryReadback": true,
+      "canonicalReceiptReadback": true,
+      "repeatedIDsDistinct": true,
+      "completeState": "complete",
+      "cancel": {
+        "state": "interrupted",
+        "error": "USER_CANCELED"
+      },
+      "rejection": "SERVER_BAD_CONTENT",
+      "createdEvents": 6,
+      "ownedAtCreated": 0,
+      "ownedAtLookup": 6,
+      "erasedRecordMissing": true,
+      "unrelatedOwnershipExcluded": true,
+      "browserPreferences": "Playwright disposable download directory; native Save As UI not exercised"
+    },
+    {
+      "id": "DL-indexed-pagination",
+      "status": "PASS",
+      "cases": [
+        {
+          "records": 0,
+          "pages": [
+            0
+          ],
+          "maxCursorVisits": 0,
+          "firstFilteredPage": 0
+        },
+        {
+          "records": 1,
+          "pages": [
+            1
+          ],
+          "maxCursorVisits": 1,
+          "firstFilteredPage": 0
+        },
+        {
+          "records": 39,
+          "pages": [
+            39
+          ],
+          "maxCursorVisits": 39,
+          "firstFilteredPage": 19
+        },
+        {
+          "records": 40,
+          "pages": [
+            40
+          ],
+          "maxCursorVisits": 40,
+          "firstFilteredPage": 20
+        },
+        {
+          "records": 41,
+          "pages": [
+            40,
+            1
+          ],
+          "maxCursorVisits": 41,
+          "firstFilteredPage": 20
+        },
+        {
+          "records": 80,
+          "pages": [
+            40,
+            40
+          ],
+          "maxCursorVisits": 41,
+          "firstFilteredPage": 40
+        },
+        {
+          "records": 81,
+          "pages": [
+            40,
+            40,
+            1
+          ],
+          "maxCursorVisits": 41,
+          "firstFilteredPage": 40
+        }
+      ]
+    },
+    {
+      "id": "DL-same-profile-browser-restart",
+      "status": "PASS",
+      "nativeIdRetained": true,
+      "terminalState": "complete",
+      "historicalFilenameKnown": true,
+      "erasureRetained": true,
+      "metadataTopRetained": true
+    }
+  ],
+  "browser": "143.0.7499.4"
+}

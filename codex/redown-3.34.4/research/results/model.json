@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "layer": "pure model, no runtime implementation",
+  "exactRuntime": "9a7755305fe7b718d89eff92732512ad0d200a61",
+  "results": [
+    {
+      "id": "DL-route-ownership",
+      "status": "PASS",
+      "layer": "normalized source table",
+      "routes": 12,
+      "unrelated": 0,
+      "cloudOnly": 0
+    },
+    {
+      "id": "DL-reconcile",
+      "status": "PASS",
+      "layer": "snapshot/restart model",
+      "publications": 1,
+      "reconciliations": 2,
+      "ownedRecords": 2,
+      "lateEventPreservesOrder": true,
+      "retainsTerminalAfterEvidenceErasure": true,
+      "unprovenBeforeIdRemainsUncertain": true,
+      "redactionSentinelAbsent": true
+    },
+    {
+      "id": "DL-outcomes",
+      "status": "PASS",
+      "layer": "normalized outcome contract",
+      "explicitUnknownPath": true,
+      "outcomes": 5
+    },
+    {
+      "id": "DL-routing",
+      "status": "PASS",
+      "layer": "frozen target and failure-isolation model",
+      "localWithoutAccount": true,
+      "mixedFailureDirections": 2,
+      "editBothDirections": true,
+      "cloudOnlyAllowanceOwnerUnchanged": true
+    }
+  ]
+}

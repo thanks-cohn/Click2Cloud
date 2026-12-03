@@ -36,13 +36,13 @@ export function generateChromePlan(spec) {
     const properties = { id: row.id, type: row.type, contexts: freeze([...row.contexts]), enabled: row.enabled !== false, visible: row.visible !== false };
     if (row.parentId != null) properties.parentId = row.parentId;
     if (row.type !== 'separator') properties.title = row.label;
-    plan.push(freeze({ itemId: row.id, actionId: row.actionId ?? null, target: row.target ?? null, parentId: row.parentId ?? null, properties: freeze(properties) }));
+    plan.push(freeze({ itemId: row.id, actionId: row.actionId ?? null, target: row.target ?? null, ...(row.basicTarget?{basicTarget:row.basicTarget}:{}), parentId: row.parentId ?? null, properties: freeze(properties) }));
     seen.add(row.id); parents.set(row.id, row.role);
   }
   return freeze({ schemaVersion: 1, generation: spec.generation, rows: freeze(plan), evidenceClass: 'generated' });
 }
 
-export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist, readRegistration, retiredRoots = [], epoch = 1, dispatch, dispatchAttention, getAuthorization, onOutcome, nextOperationId, beforeClick=async()=>{},beforeApply=async()=>{},onGesture, observeClick, depthClick, readDepthClickRow, dispatchOwnsAuthorization=false } = {}) {
+export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist, readRegistration, retiredRoots = [], epoch = 1, dispatch, dispatchAttention, isIndependentProvider=()=>false, getAuthorization, onOutcome, nextOperationId, beforeClick=async()=>{},beforeApply=async()=>{},onGesture, observeClick, depthClick, readDepthClickRow, dispatchOwnsAuthorization=false } = {}) {
   if (owners.has(chrome)) throw issue('REGISTRAR_ALREADY_OWNED');
   if (!chrome?.contextMenus?.create) throw issue('CHROME_UNAVAILABLE');
   if (!Number.isFinite(timeoutMs) || timeoutMs < 1) throw issue('INVALID_ACK_TIMEOUT');
@@ -248,22 +248,55 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,
     emit('resolver', result.state === 'completed' ? 'ok' : 'blocked', result.code, id, acknowledged.generation);
     return result;
   }
+  // A failed independent Basic root cannot erase a fully acknowledged R2 route.
+  // Keep the global generation partial and require each exact ancestor ACK.
+  function cloudflareRouteAcknowledged(itemId,generation) {
+    if(pending||lastOutcome?.code!=='NATIVE_APPLY_INCOMPLETE'||lastOutcome.persistence!=='saved'||
+      desired?.generation!==generation||lastOutcome.generation!==generation)return false;
+    const rows=new Map(desired.rows.map(row=>[row.id,row]));
+    const failed=acknowledgements.filter(ack=>ack.state!=='acknowledged');
+    if(!failed.length||failed.some(ack=>{
+      const row=rows.get(ack.itemId);
+      return !row||!isIndependentProvider(row.providerAction??row.origin?.provider);
+    }))return false;
+    const row=rows.get(itemId);
+    return row?.role==='save'&&row.target?.provider==='cloudflare'&&row.actionKind!=='attention'&&
+      row.enabled&&row.visible&&exactAncestorsAcknowledged(row,rows);
+  }
+  function exactAncestorsAcknowledged(row,rows=new Map(desired.rows.map(row=>[row.id,row]))){
+    const currentAcks=new Set(acknowledgements.filter(ack=>ack.state==='acknowledged').map(ack=>ack.itemId));
+    while(row){
+      if(!installed.has(row.id)||!currentAcks.has(row.id))return false;
+      if(row.parentId===null)return true;
+      row=rows.get(row.parentId);
+    }
+    return false;
+  }
   async function handleClickBase(info = {}, tab, depthAuthorization, observation) {
     try{await beforeClick(info);}catch(error){const out=freeze({state:'blocked',code:error.code==='STALE_GENERATION'?'STALE_GENERATION':'CURRENT_AUTHORIZATION_REQUIRED'});try{onOutcome?.(out);}catch{}return out;}
+    const itemId=String(info.menuItemId), row=desired?.rows.find(r=>r.id===itemId);
+    const context=['video','audio'].includes(info.mediaType)?info.mediaType:info.srcUrl?'image':info.linkUrl?'link':'page';
+    // Only targetless independent actions may use an individual Chrome ACK.
+    // The owner's beforeClick validates CURRENT; the Basic API checks its own OAuth.
+    const independent=!pending&&lastOutcome?.generation===desired?.generation&&
+      lastOutcome?.code==='NATIVE_APPLY_INCOMPLETE'&&lastOutcome.persistence==='saved'&&
+      row?.role==='provider-action'&&!row.target&&isIndependentProvider(row.providerAction)&&
+      (row.basicTarget?exactAncestorsAcknowledged(row):installed.has(row.id));
+    const scopedCloudflare=dispatchOwnsAuthorization&&cloudflareRouteAcknowledged(itemId,desired?.generation);
+    const providerPlan=independent||scopedCloudflare?desired:acknowledged;
     // Passive identity join after cold-start hydration; never authorizes a route.
-    passiveObservation(observation,{stage:'native.identity',row:acknowledged?.rows.find(r=>r.id===String(info.menuItemId)),menuGeneration:acknowledged?.generation});
-    if(acknowledged?.rows.some(r=>r.id===String(info.menuItemId)&&r.role==='provider-action')){
-      const r=resolveClick({itemId:String(info.menuItemId),generation:acknowledged.generation,context:['video','audio'].includes(info.mediaType)?info.mediaType:info.srcUrl?'image':info.linkUrl?'link':'page',authorizedTargets:[]});
+    passiveObservation(observation,{stage:'native.identity',row:providerPlan?.rows.find(r=>r.id===itemId),menuGeneration:providerPlan?.generation});
+    if(providerPlan?.rows.some(r=>r.id===itemId&&r.role==='provider-action')){
+      const selection={itemId,generation:providerPlan.generation,context,authorizedTargets:[]};
+      const r=independent?resolveMenuAction(providerPlan,{...selection,acknowledgedGeneration:providerPlan.generation}):resolveClick(selection);
       if(r.state!=='completed'||!dispatch)return r;
       try{const out=await dispatch(r.action,{info,tab,observation,...(depthAuthorization?{depthAuthorization}:{}),generation:r.generation});onOutcome?.(out);return out;}catch{return {state:'failed',code:'PROVIDER_ACTION_FAILED'};}
     }
-    const rowForDepth=()=>desired?.rows.find(r=>r.id===String(info.menuItemId));
-    const row=rowForDepth(), context=['video','audio'].includes(info.mediaType)?info.mediaType:info.srcUrl?'image':info.linkUrl?'link':'page';
     // If only part of Chrome's tree acknowledged, a confirmed provider-only
     // row can still open attention. This path never supplies a save source.
     if(dispatchAttention&&!pending&&lastOutcome?.generation===desired?.generation&&
       lastOutcome?.code==='NATIVE_APPLY_INCOMPLETE'&&row?.role==='provider-action'&&
-      row.enabled&&row.visible&&row.contexts.includes(context)&&installed.has(row.id)){
+      !isIndependentProvider(row.providerAction)&&row.enabled&&row.visible&&row.contexts.includes(context)&&installed.has(row.id)){
       let result;
       try{result=await dispatchAttention(row.providerAction,info);}
       catch{result=freeze({state:'failed',code:'PROVIDER_ACTION_FAILED'});}
@@ -274,7 +307,7 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,
     // exact action binding and fresh authority. Do not do a second resolution
     // with a different authority observation before sending it the gesture.
     if(dispatchOwnsAuthorization){
-      const generation=acknowledged?.generation;
+      const generation=scopedCloudflare?desired.generation:acknowledged?.generation;
       if(!pending&&generation!=null&&desired?.generation===generation&&row?.role==='save'&&dispatch){
         let result;
         try{result=await dispatch(row,{info,tab,generation,observation,depthAuthorization});}
@@ -284,7 +317,7 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,
       }
     }
     let authorization;
-    try { authorization = await (depthAuthorization??getAuthorization)?.(depthAuthorization?rowForDepth().target:info, tab); }
+    try { authorization = await (depthAuthorization??getAuthorization)?.(depthAuthorization?row.target:info, tab); }
     catch { authorization = null; }
     if (!authorization || !Array.isArray(authorization.authorizedTargets)) {
       const row=acknowledged?.rows.find(r=>r.id===String(info.menuItemId)&&(r.setupProvider==='cloudflare'||r.role==='save'&&r.target?.provider==='cloudflare'));
@@ -324,7 +357,7 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,
     void handleClick(info, tab).catch(()=>{});
   };
   chrome.contextMenus.onClicked?.addListener(listener);
-  const owner = freeze({ apply, inspect, resolveClick, handleClick,
+  const owner = freeze({ apply, inspect, resolveClick, handleClick, cloudflareRouteAcknowledged,
     async recover(spec) {
       emit('chrome.recovery', 'interrupted', 'PREVIOUS_PROCESS_ACK_NOT_CURRENT', nextId(), spec?.generation);
       // Persisted ACKs are historical, never installed evidence for this epoch.

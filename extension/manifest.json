@@ -3,11 +3,13 @@
   "icons": {"16": "extension/icons/redown-16.png", "32": "extension/icons/redown-32.png", "48": "extension/icons/redown-48.png", "128": "extension/icons/redown-128.png"},
   "name": "REDOWN",
   "short_name": "REDOWN",
-  "version": "0.3.23",
+  "version": "3.34.9",
+  "version_name": "3.34.9",
   "description": "REDOWN \u2014 cloud Explorer and secure V3+1 native save destinations.",
   "permissions": [
     "contextMenus",
     "storage",
+    "unlimitedStorage",
     "identity",
     "alarms",
     "activeTab",
@@ -16,6 +18,7 @@
     "webNavigation",
     "downloads"
   ],
+  "optional_permissions": ["nativeMessaging"],
   "background": {
     "service_worker": "extension/background.mjs",
     "type": "module"
@@ -28,12 +31,24 @@
     "extension_pages": "script-src 'self'; object-src 'none'"
   },
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu2FOFIYSlNnsFqHpF2AfbFseeW3kTQjN/swVY1iEOgCphfSmW1riR7heWs9zkPM912k+hnVtECOp0B2ppbqZP9PBHHAYdHf/VQ3CSndq561O0M3LeVc/S6OIU03g92TWTs5EncYbgCshNNhJlxkAcxxYXBPGraQt6Y6JxDoSQMW9oYxSC2+1ROSvnjuqD9B+UcIi91h0n4qzgzbmriaGMbaSOBxZrq6Q3PjdIIypNJHk9vjnRoZ1qFmv9M5B8gtQxXCwy1EO6MXsaCmboBh0NB5Wq8en1cIZyhTu8WmTU7HP60wWfNSwhvOQCT650orihJCZWTuyVRCLXhBB+L1kdQIDAQAB",
+  "oauth2": {
+    "client_id": "763628402500-nnvp04squ9dfpbsvp64egvgkhddlb0ff.apps.googleusercontent.com",
+    "scopes": ["https://www.googleapis.com/auth/drive.file"]
+  },
   "host_permissions": [
+    "https://www.googleapis.com/*",
+    "https://login.microsoftonline.com/*",
+    "https://graph.microsoft.com/*",
+    "https://*.1drv.com/*",
+    "https://*.onedrive.com/*",
+    "https://*.my.microsoftpersonalcontent.com/*",
+    "https://*.sharepoint.com/*",
+    "https://*.sharepoint-df.com/*",
+    "https://api.dropboxapi.com/*",
+    "https://content.dropboxapi.com/*",
     "https://api.cloudflare.com/*",
     "https://dash.cloudflare.com/*",
-    "https://*.workers.dev/*"
-  ],
-  "optional_host_permissions": [
+    "https://*.workers.dev/*",
     "https://*/*",
     "http://*/*"
   ],
@@ -57,5 +72,15 @@
   },
   "side_panel": {
     "default_path": "extension/app.html"
-  }
+  },
+  "web_accessible_resources": [{
+    "resources": ["extension/icons/redown-console-r.png"],
+    "matches": ["https://*/*", "http://*/*"]
+  }],
+  "content_scripts": [{
+    "matches": ["https://*/*", "http://*/*"],
+    "js": ["extension/projectile.js", "extension/console-save-notice.js"],
+    "run_at": "document_start",
+    "all_frames": true
+  }]
 }

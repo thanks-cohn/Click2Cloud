@@ -1,0 +1,63 @@
+{
+  "runtimeRevision": "f8e0e6cbdabd4962eaa53645662dd7844fe34df9",
+  "heldCloudflareRefresh": {
+    "screenshots": [
+      {
+        "shortcut": "Alt+Q",
+        "bytes": 8134,
+        "sha256": "03fcf2a1f317f7e51032a0d6976e6fe8278b56f86566cb2389941a29ef85f15f"
+      },
+      {
+        "shortcut": "Ctrl+Shift+Y",
+        "bytes": 13591,
+        "sha256": "9d52950f5224d2f89edff84cf036fc69df57f1357840725d21c75e5f574c4ea7"
+      }
+    ],
+    "providerDefault": 1,
+    "exactRoute": true,
+    "nativeSave": true,
+    "healthyFinishedBeforeRelease": true,
+    "recovery": "completed"
+  },
+  "nativeBasic": [
+    {
+      "provider": "google",
+      "suffix": "while-inventory-held",
+      "menu": [
+        "Google Drive",
+        "Dropbox",
+        "OneDrive",
+        "REDOWN"
+      ],
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "verifiedHistory": true
+    },
+    {
+      "provider": "google",
+      "suffix": "r2-pending",
+      "menu": [
+        "Google Drive",
+        "Dropbox",
+        "OneDrive",
+        "Cloudflare"
+      ],
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "verifiedHistory": true
+    },
+    {
+      "provider": "dropbox",
+      "suffix": "r2-unavailable-after-restart",
+      "menu": [
+        "Google Drive",
+        "Dropbox",
+        "OneDrive",
+        "Cloudflare"
+      ],
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "verifiedHistory": true
+    }
+  ]
+}

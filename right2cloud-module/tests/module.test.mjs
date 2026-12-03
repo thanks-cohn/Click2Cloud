@@ -41,3 +41,21 @@ test('write null preserves existing object with explicit conflict',async()=>{con
 test('expired Worker authorization and prewrite revocation perform no PUT',async()=>{for(const expired of [true,false]){const s=setup();if(expired)s.capability.expiresAt=0;const w=createWorker({authenticate:async()=>s.capability,claimOperation:async()=>true,recheckAuthorization:async()=>false,fetch:async()=>new Response(data)});const r=await w.fetch(new Request('https://compute.public.net/remote-save',{method:'POST',body:JSON.stringify(intent())}),{});assert.equal((await r.json()).state,'blocked');assert.equal(s.counts().writes,0);}});
 
 test('public HTTPS custom ports are allowed by URL policy and still require safe connect-time egress',()=>{assert.equal(publicUrl('https://files.public.net:444/a').port,'444');});
+
+test('HTTP 206 must describe the entire identity-encoded source before acquisition',async()=>{
+ const read=(range,options={})=>sourceFetch('https://files.public.net/a.mp4',{
+  maxBytes:20,fetch:async()=>new Response(data,{status:206,headers:{
+   'content-range':range,...options
+  }})
+ });
+ for(const [range,headers] of [
+  ['bytes 0-3/9',{'content-length':'4'}],
+  ['bytes 2-5/6',{}],
+  ['bytes 0-3/*',{}],
+  ['bytes 0-3/4',{'content-length':'3'}],
+  ['bytes 0-3/4',{'content-encoding':'gzip'}]
+ ])await assert.rejects(()=>read(range,headers),{code:'SOURCE_PARTIAL_CONTENT',httpStatus:206});
+ const complete=await read('bytes 0-3/4');
+ assert.equal(complete.length,4);
+ assert.deepEqual(new Uint8Array(await new Response(complete.body).arrayBuffer()),data);
+});

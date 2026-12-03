@@ -1,5 +1,5 @@
 /* Palettes supply color and typography only. Layout belongs to app.css. */
-:root[data-aesthetic=minimal]{
+:root:is([data-aesthetic=minimal],[data-aesthetic=frames]){
  --bg:var(--a-color-background-dark,#12151b);
  --panel:var(--a-color-surface-dark,#1b2028);
  --raised:var(--a-color-raised-dark,#252d38);
@@ -16,7 +16,7 @@
  --body-weight:var(--a-weight-body,400);
  --control-weight:var(--a-weight-control,550);
 }
-:root[data-aesthetic=minimal][data-theme=light]{
+:root:is([data-aesthetic=minimal],[data-aesthetic=frames])[data-theme=light]{
  --bg:var(--a-color-background-light,#f4f5f7);
  --panel:var(--a-color-surface-light,#fff);
  --raised:var(--a-color-raised-light,#eceff3);
@@ -27,3 +27,77 @@
  --selected:var(--a-color-selection-light,#fce8ed);
  --focus:var(--a-color-focus-light,#a8173a);
 }
+
+/* Remotes uses the same type, surfaces and controls as the rest of the Shelf. */
+.remotes-page{max-inline-size:740px;margin-inline:auto}
+.remote-providers{display:grid;gap:var(--remote-gap,10px);min-inline-size:0}
+.remote-provider{display:grid;grid-template-columns:minmax(0,1fr) 5.5rem;gap:7px 6px;min-inline-size:0;margin:0;overflow-wrap:anywhere}
+.remote-provider-heading{display:flex;align-items:center;gap:10px;min-inline-size:0}
+.remote-provider-heading img{display:block;flex:none}
+.remote-provider-heading h2{font-size:16px;margin:0}
+.remote-provider-activity{align-self:center;text-align:end;white-space:nowrap;color:var(--muted)}
+.remote-provider-activity[data-success]{color:#83e8ae;font-weight:700}
+:root[data-theme=light] .remote-provider-activity[data-success]{color:#087a35}
+.remote-provider-info{grid-column:1/-1;font-size:12px;text-align:end}
+.remote-provider-info:not(:has([data-availability]:not(:empty),[data-feedback]:not(:empty),[data-navigation]:not(:empty))){display:none}
+.remote-provider-info p{text-align:start}
+.remote-provider-actions{grid-column:1/-1;display:flex;align-items:center;gap:6px}
+.remote-provider-actions [data-connect]{margin-inline-end:auto}
+.remote-provider>[data-continue]{grid-column:1/-1;justify-self:start}
+.remote-provider button{min-block-size:36px;max-inline-size:100%;padding-inline:8px;font-size:12px;white-space:normal;overflow-wrap:anywhere}
+.remote-provider-actions :is([data-refresh],[data-go],[data-connect]){white-space:nowrap}
+.remote-provider-actions [data-refresh]{display:grid;place-items:center;flex:none;inline-size:36px;block-size:36px;padding:0}
+.remote-provider-actions [data-refresh] svg{inline-size:17px;block-size:17px}
+.remote-provider-actions [data-go]{flex:none}
+.remote-provider-actions [data-connect]{min-inline-size:0;overflow:hidden;text-overflow:ellipsis}
+.remote-provider button[data-authenticated],.remote-cloudflare button[data-authenticated]{border-color:#629b70}
+@media(hover:hover) and (pointer:fine){
+ .remote-provider-actions [data-refresh]{opacity:0;pointer-events:none;transition:opacity .24s ease .55s}
+ .remote-provider:is(:hover,:focus-within) [data-refresh],.remote-provider-actions [data-refresh][aria-busy=true]{
+  opacity:1;pointer-events:auto;transition-delay:0s
+ }
+}
+.remote-provider-actions button[aria-disabled=true]{opacity:.58;cursor:progress}
+.remote-provider :is([data-feedback],[data-availability],[data-navigation]):empty{display:none}
+.remote-provider p{margin:0;font-size:12px}
+.remote-provider-details summary{cursor:pointer;font-weight:600;font-size:12px}
+.remote-provider-details[open] > p{margin-block:4px 8px}
+.remote-provider-details:not([hidden]){border-block-start:1px solid var(--line);padding-block-start:8px}
+@media(max-width:420px){
+ .remote-provider{padding-block:10px}
+ .remote-provider-actions{gap:4px}
+ .remote-provider-actions button{padding-inline:6px;font-size:11px;line-height:1.16}
+}
+.remote-interlude{
+ display:grid;justify-items:center;gap:3px;container-type:inline-size;
+ margin:0;margin-block:clamp(15px,4vw,36px);padding-block:clamp(8px,2.4vw,18px);
+ color:var(--text);text-align:center;line-height:1.12;
+}
+.remote-interlude span{display:block;max-inline-size:100%;white-space:nowrap}
+.remote-interlude span:first-child{font-size:clamp(10px,5cqi,22px);color:var(--muted)}
+.remote-interlude span:last-child{font-size:clamp(14px,8.2cqi,42px)}
+@container (width < 145px){.remote-interlude span{white-space:normal}}
+.remote-provider,.remote-cloudflare{transition:transform 180ms ease,border-color 180ms ease,box-shadow 180ms ease}
+.remote-provider:focus-within,.remote-cloudflare:focus-within{border-color:var(--focus)}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .remote-provider:hover,.remote-cloudflare:hover{
+  transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 42%,var(--line));
+  box-shadow:var(--surface-hover,0 6px 17px #0003);
+ }
+}
+
+#basic-diagnostics{border-block-start:1px solid var(--line);padding-block-start:8px;margin-block-start:12px}
+#export-basic-diagnostics{min-block-size:36px;white-space:normal;text-align:start}
+#basic-diagnostics-status:empty{margin:0}
+
+:root:not([data-aesthetic=standard]) :is(#settings-recovery,#settings-whole-cloud,.remote-v1-copy){display:none}
+#shell[data-view=remotes]>#manage-slot{justify-content:space-between}
+#shell:not([data-view=remotes]) #repair-me{display:none}
+#repair-me{
+ flex:none;min-block-size:36px;padding:5px 10px;pointer-events:auto;
+ color:#c8ffdb;background:#142d1c;border-color:#65bc83;box-shadow:0 0 7px #61e98750;
+}
+#repair-me:hover{background:#1b3a25}
+#repair-me:not(:disabled){animation:repair-outline 2.6s ease-in-out infinite}
+@keyframes repair-outline{50%{border-color:#c7ffda;box-shadow:0 0 9px #61e98775}}
+.chrome-appearance-icon,.cf-chrome-mark{display:none}

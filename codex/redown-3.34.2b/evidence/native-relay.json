@@ -1,0 +1,1482 @@
+{
+  "nativeChromeBuild": "143.0.7499.4",
+  "platform": "Linux X11",
+  "baselineControls": {
+    "welcomeOpen": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "extensionVersion": "3.34.1",
+        "revision": "f8e0e6cbdabd4962eaa53645662dd7844fe34df9",
+        "sourceDigest": "13204ecce7bac251dc665214e018174ee17b5dcc9ecda4e6abbd73cc19286c7c",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "scenarios": [
+        {
+          "mode": "virgin",
+          "status": "PASS",
+          "browser": "143.0.7499.4",
+          "visibleMenu": [
+            "REDOWN",
+            "REDOWN"
+          ],
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 3,
+          "operationId": "9539c838-1a7f-4563-9121-8ad57c122179",
+          "key": "first-virgin.png",
+          "bytes": 70,
+          "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 1,
+          "shelfOpened": true,
+          "preparationTrigger": "login",
+          "preparationFault": null,
+          "preparationTimeline": [
+            {
+              "event": "verified login with Welcome open",
+              "elapsedMs": 4345,
+              "authorization": "CONNECTED",
+              "consent": false,
+              "approval": true,
+              "setupId": "v1:119069ce-a8b4-4e49-bdde-2bd3bc2977cb",
+              "wakeAttempt": 1,
+              "nativeClosed": 0
+            },
+            {
+              "event": "login",
+              "elapsedMs": 5310,
+              "authorization": "CONNECTED",
+              "consent": false,
+              "approval": true,
+              "setupId": "v1:119069ce-a8b4-4e49-bdde-2bd3bc2977cb",
+              "wakeAttempt": 1,
+              "nativeClosed": 0
+            }
+          ],
+          "welcomeOpenAtSave": true,
+          "shelfDestroyedWithWelcomeUntouched": false,
+          "backgroundRestarted": false,
+          "oauthCallbacks": 1,
+          "loginOrder": [
+            "cloudflare"
+          ],
+          "userScreenshotAssignmentRetained": false,
+          "bucketCreates": 1,
+          "domainCalls": [],
+          "inventoryCase": "empty",
+          "sourceKind": "image",
+          "loginToMenuMs": 5337,
+          "gestureToAdmissionMs": 19266,
+          "admissionThroughVerificationMs": 6745,
+          "lostProbeReply": false,
+          "probeWrites": 1
+        }
+      ]
+    },
+    "destroyedApplicationTab": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "extensionVersion": "3.34.1",
+        "revision": "f8e0e6cbdabd4962eaa53645662dd7844fe34df9",
+        "sourceDigest": "13204ecce7bac251dc665214e018174ee17b5dcc9ecda4e6abbd73cc19286c7c",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "scenarios": [
+        {
+          "mode": "virgin",
+          "status": "PASS",
+          "browser": "143.0.7499.4",
+          "visibleMenu": [
+            "REDOWN",
+            "REDOWN"
+          ],
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 3,
+          "operationId": "db94d6c5-03b4-4467-9a34-69819dcdfd33",
+          "key": "first-virgin.png",
+          "bytes": 70,
+          "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 1,
+          "shelfOpened": false,
+          "setupNotice": {
+            "titles": [
+              "Getting ready…",
+              "Ready to save"
+            ],
+            "desired": 3,
+            "acknowledged": 3,
+            "notificationRejected": true
+          },
+          "shelfDestroyedWithWelcomeUntouched": true,
+          "backgroundRestarted": false,
+          "oauthCallbacks": 1,
+          "loginOrder": [
+            "cloudflare"
+          ],
+          "userScreenshotAssignmentRetained": false,
+          "bucketCreates": 1,
+          "domainCalls": [],
+          "inventoryCase": "empty",
+          "sourceKind": "image",
+          "loginToMenuMs": 23,
+          "gestureToAdmissionMs": 4052,
+          "admissionThroughVerificationMs": 3904,
+          "lostProbeReply": false,
+          "probeWrites": 1
+        }
+      ]
+    }
+  },
+  "priorCandidateModeControl": {
+    "status": "PASS",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.3",
+      "revision": "241360ba968a61b7a796aa55411786c4f46be7cc",
+      "sourceDigest": "b89dfc4d9163cf8980d682820a13032c40da336a82ceba1ff5d3ba79e189a1ac",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+    "remoteCloudflareWrites": 0,
+    "scenarios": [
+      {
+        "mode": "simple",
+        "status": "PASS",
+        "browser": "143.0.7499.4",
+        "visibleMenu": [
+          "REDOWN",
+          "REDOWN"
+        ],
+        "menuGeneration": 2,
+        "actualAppliedGeneration": 2,
+        "operationId": "ef0498e6-e400-454f-915d-20b376bae674",
+        "key": "qa/QAleaf/first-simple.txt",
+        "bytes": 41,
+        "sha256": "c87a50ae93618edf2147254dad6096e06c6cfa46606d6f698b0c77eb0aeba3c3",
+        "verifiedObjects": 1,
+        "deployments": 1,
+        "publicationRequests": 1,
+        "shelfOpened": false
+      },
+      {
+        "mode": "nested",
+        "status": "PASS",
+        "browser": "143.0.7499.4",
+        "visibleMenu": [
+          "REDOWN",
+          "Cloudflare",
+          "archive",
+          "qa",
+          "QANarrow"
+        ],
+        "menuGeneration": 2,
+        "actualAppliedGeneration": 2,
+        "operationId": "47c80e2f-2c33-4089-bed5-c0078305c614",
+        "key": "qa/QAleaf/first-nested.txt",
+        "bytes": 41,
+        "sha256": "125bb1e2b5dea48198c0a6159777631b7971e648d368fd698bc286d0b583b242",
+        "verifiedObjects": 1,
+        "deployments": 1,
+        "publicationRequests": 1,
+        "shelfOpened": false
+      },
+      {
+        "mode": "depth",
+        "status": "PASS",
+        "browser": "143.0.7499.4",
+        "visibleMenu": [
+          "REDOWN",
+          "Cloudflare",
+          "qa",
+          "QAleaf"
+        ],
+        "menuGeneration": 2,
+        "actualAppliedGeneration": 2,
+        "operationId": "47d9f142-e0f8-41be-9690-51a359b9d85c",
+        "key": "qa/QAleaf/first-depth.txt",
+        "bytes": 40,
+        "sha256": "79b500879f9bcd640e64e65533b0ef5a7d00ec241e2ed348085b6a033240f17a",
+        "verifiedObjects": 1,
+        "deployments": 1,
+        "publicationRequests": 1,
+        "shelfOpened": false
+      }
+    ]
+  },
+  "candidateRuns": {
+    "login-none": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "extensionVersion": "3.34.3",
+        "revision": "d4924354c4d49e549f404cb55d055e5e884bac39",
+        "sourceDigest": "ebc6d2be1c6d0e9c846124a237b71c7540b0b53ee9368810eb781bde27e87783",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "scenarios": [
+        {
+          "mode": "virgin",
+          "status": "PASS",
+          "browser": "143.0.7499.4",
+          "visibleMenu": [
+            "REDOWN",
+            "REDOWN"
+          ],
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 2,
+          "operationId": "1f7557f6-485e-45c4-9546-068ad2fb681d",
+          "key": "first-virgin.png",
+          "bytes": 70,
+          "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 1,
+          "shelfOpened": true,
+          "preparationTrigger": "login",
+          "preparationFault": "",
+          "preparationTimeline": [
+            {
+              "event": "verified login with Welcome open",
+              "elapsedMs": 1644,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": true,
+              "setupId": "v1:fd6c8566-5c66-4573-a7f2-115142927e2d",
+              "wakeAttempt": 1,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            },
+            {
+              "event": "login",
+              "elapsedMs": 3291,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": true,
+              "setupId": "v1:fd6c8566-5c66-4573-a7f2-115142927e2d",
+              "wakeAttempt": 1,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            }
+          ],
+          "welcomeOpenAtSave": true,
+          "shelfDestroyedWithWelcomeUntouched": false,
+          "backgroundRestarted": false,
+          "oauthCallbacks": 1,
+          "loginOrder": [
+            "cloudflare"
+          ],
+          "userScreenshotAssignmentRetained": false,
+          "bucketCreates": 1,
+          "domainCalls": [],
+          "inventoryCase": "empty",
+          "sourceKind": "image",
+          "loginToMenuMs": 3305,
+          "gestureToAdmissionMs": 9924,
+          "admissionThroughVerificationMs": 6594,
+          "lostProbeReply": false,
+          "probeWrites": 1
+        }
+      ]
+    },
+    "close-admission": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "extensionVersion": "3.34.3",
+        "revision": "d4924354c4d49e549f404cb55d055e5e884bac39",
+        "sourceDigest": "ebc6d2be1c6d0e9c846124a237b71c7540b0b53ee9368810eb781bde27e87783",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "scenarios": [
+        {
+          "mode": "virgin",
+          "status": "PASS",
+          "browser": "143.0.7499.4",
+          "visibleMenu": [
+            "REDOWN",
+            "REDOWN"
+          ],
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 2,
+          "operationId": "a6765656-ee53-4af8-94e5-4fb0bc3dfc88",
+          "key": "first-virgin.png",
+          "bytes": 70,
+          "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 1,
+          "shelfOpened": true,
+          "preparationTrigger": "close",
+          "preparationFault": "admission",
+          "preparationTimeline": [
+            {
+              "event": "verified login with Welcome open",
+              "elapsedMs": 564,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": false,
+              "setupId": null,
+              "wakeAttempt": null,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            },
+            {
+              "event": "close",
+              "elapsedMs": 2634,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": true,
+              "setupId": "v1:46253ae8-2c76-46bc-9daa-26d1a95835c1",
+              "wakeAttempt": 1,
+              "wakeStopped": false,
+              "nativeClosed": 1
+            }
+          ],
+          "welcomeOpenAtSave": false,
+          "shelfDestroyedWithWelcomeUntouched": true,
+          "backgroundRestarted": false,
+          "oauthCallbacks": 1,
+          "loginOrder": [
+            "cloudflare"
+          ],
+          "userScreenshotAssignmentRetained": false,
+          "bucketCreates": 1,
+          "domainCalls": [],
+          "inventoryCase": "empty",
+          "sourceKind": "image",
+          "loginToMenuMs": 2645,
+          "gestureToAdmissionMs": 12595,
+          "admissionThroughVerificationMs": 4633,
+          "lostProbeReply": false,
+          "probeWrites": 1
+        }
+      ]
+    },
+    "close-wake": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "extensionVersion": "3.34.3",
+        "revision": "d4924354c4d49e549f404cb55d055e5e884bac39",
+        "sourceDigest": "ebc6d2be1c6d0e9c846124a237b71c7540b0b53ee9368810eb781bde27e87783",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "scenarios": [
+        {
+          "mode": "virgin",
+          "status": "PASS",
+          "browser": "143.0.7499.4",
+          "visibleMenu": [
+            "REDOWN",
+            "REDOWN"
+          ],
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 2,
+          "operationId": "ab180e57-ebdc-4d73-b8c5-499e2e0be9eb",
+          "key": "first-virgin.png",
+          "bytes": 70,
+          "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 1,
+          "shelfOpened": true,
+          "preparationTrigger": "close",
+          "preparationFault": "wake",
+          "preparationTimeline": [
+            {
+              "event": "verified login with Welcome open",
+              "elapsedMs": 571,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": true,
+              "setupId": "v1:0c439968-5de5-48de-bb40-88102894cbf5",
+              "wakeAttempt": 0,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            },
+            {
+              "event": "close",
+              "elapsedMs": 1891,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": true,
+              "setupId": "v1:0c439968-5de5-48de-bb40-88102894cbf5",
+              "wakeAttempt": 1,
+              "wakeStopped": false,
+              "nativeClosed": 1
+            }
+          ],
+          "welcomeOpenAtSave": false,
+          "shelfDestroyedWithWelcomeUntouched": true,
+          "backgroundRestarted": false,
+          "oauthCallbacks": 1,
+          "loginOrder": [
+            "cloudflare"
+          ],
+          "userScreenshotAssignmentRetained": false,
+          "bucketCreates": 1,
+          "domainCalls": [],
+          "inventoryCase": "empty",
+          "sourceKind": "image",
+          "loginToMenuMs": 2041,
+          "gestureToAdmissionMs": 24200,
+          "admissionThroughVerificationMs": 6548,
+          "lostProbeReply": false,
+          "probeWrites": 1
+        }
+      ]
+    },
+    "x-admission": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "extensionVersion": "3.34.3",
+        "revision": "d4924354c4d49e549f404cb55d055e5e884bac39",
+        "sourceDigest": "ebc6d2be1c6d0e9c846124a237b71c7540b0b53ee9368810eb781bde27e87783",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "scenarios": [
+        {
+          "mode": "virgin",
+          "status": "PASS",
+          "browser": "143.0.7499.4",
+          "visibleMenu": [
+            "REDOWN",
+            "REDOWN"
+          ],
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 2,
+          "operationId": "2d7655b0-fe6c-49ef-a30d-0415f39c5aae",
+          "key": "first-virgin.png",
+          "bytes": 70,
+          "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 1,
+          "shelfOpened": true,
+          "preparationTrigger": "x",
+          "preparationFault": "admission",
+          "preparationTimeline": [
+            {
+              "event": "verified login with Welcome open",
+              "elapsedMs": 772,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": false,
+              "setupId": null,
+              "wakeAttempt": null,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            },
+            {
+              "event": "x",
+              "elapsedMs": 2703,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": true,
+              "setupId": "v1:858f9e58-5db8-47f1-9810-cbe6a71d8c32",
+              "wakeAttempt": 1,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            }
+          ],
+          "welcomeOpenAtSave": false,
+          "shelfDestroyedWithWelcomeUntouched": false,
+          "backgroundRestarted": false,
+          "oauthCallbacks": 1,
+          "loginOrder": [
+            "cloudflare"
+          ],
+          "userScreenshotAssignmentRetained": false,
+          "bucketCreates": 1,
+          "domainCalls": [],
+          "inventoryCase": "empty",
+          "sourceKind": "image",
+          "loginToMenuMs": 2708,
+          "gestureToAdmissionMs": 20715,
+          "admissionThroughVerificationMs": 5174,
+          "lostProbeReply": false,
+          "probeWrites": 1
+        }
+      ]
+    },
+    "x-wake": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "extensionVersion": "3.34.3",
+        "revision": "d4924354c4d49e549f404cb55d055e5e884bac39",
+        "sourceDigest": "ebc6d2be1c6d0e9c846124a237b71c7540b0b53ee9368810eb781bde27e87783",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "scenarios": [
+        {
+          "mode": "virgin",
+          "status": "PASS",
+          "browser": "143.0.7499.4",
+          "visibleMenu": [
+            "REDOWN",
+            "REDOWN"
+          ],
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 2,
+          "operationId": "8406b854-0adb-41f7-88ad-7b9b992760ee",
+          "key": "first-virgin.png",
+          "bytes": 70,
+          "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 1,
+          "shelfOpened": true,
+          "preparationTrigger": "x",
+          "preparationFault": "wake",
+          "preparationTimeline": [
+            {
+              "event": "verified login with Welcome open",
+              "elapsedMs": 451,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": true,
+              "setupId": "v1:fe13630c-38a2-4733-a54e-213ff17e49e3",
+              "wakeAttempt": 0,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            },
+            {
+              "event": "x",
+              "elapsedMs": 1024,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": true,
+              "setupId": "v1:fe13630c-38a2-4733-a54e-213ff17e49e3",
+              "wakeAttempt": 1,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            }
+          ],
+          "welcomeOpenAtSave": false,
+          "shelfDestroyedWithWelcomeUntouched": false,
+          "backgroundRestarted": false,
+          "oauthCallbacks": 1,
+          "loginOrder": [
+            "cloudflare"
+          ],
+          "userScreenshotAssignmentRetained": false,
+          "bucketCreates": 1,
+          "domainCalls": [],
+          "inventoryCase": "empty",
+          "sourceKind": "image",
+          "loginToMenuMs": 1029,
+          "gestureToAdmissionMs": 19512,
+          "admissionThroughVerificationMs": 3723,
+          "lostProbeReply": false,
+          "probeWrites": 1
+        }
+      ]
+    },
+    "skip-admission": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "extensionVersion": "3.34.3",
+        "revision": "d4924354c4d49e549f404cb55d055e5e884bac39",
+        "sourceDigest": "ebc6d2be1c6d0e9c846124a237b71c7540b0b53ee9368810eb781bde27e87783",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "scenarios": [
+        {
+          "mode": "virgin",
+          "status": "PASS",
+          "browser": "143.0.7499.4",
+          "visibleMenu": [
+            "REDOWN",
+            "REDOWN"
+          ],
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 2,
+          "operationId": "d1e18081-2c06-4865-8eb5-60c5ba591832",
+          "key": "first-virgin.png",
+          "bytes": 70,
+          "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 1,
+          "shelfOpened": true,
+          "preparationTrigger": "skip",
+          "preparationFault": "admission",
+          "preparationTimeline": [
+            {
+              "event": "verified login with Welcome open",
+              "elapsedMs": 997,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": false,
+              "setupId": null,
+              "wakeAttempt": null,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            },
+            {
+              "event": "skip",
+              "elapsedMs": 2871,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": true,
+              "setupId": "v1:5f757788-75e4-4493-b2c7-31ad37b9fc1d",
+              "wakeAttempt": 1,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            }
+          ],
+          "welcomeOpenAtSave": false,
+          "shelfDestroyedWithWelcomeUntouched": false,
+          "backgroundRestarted": false,
+          "oauthCallbacks": 1,
+          "loginOrder": [
+            "cloudflare"
+          ],
+          "userScreenshotAssignmentRetained": false,
+          "bucketCreates": 1,
+          "domainCalls": [],
+          "inventoryCase": "empty",
+          "sourceKind": "image",
+          "loginToMenuMs": 2886,
+          "gestureToAdmissionMs": 24428,
+          "admissionThroughVerificationMs": 3138,
+          "lostProbeReply": false,
+          "probeWrites": 1
+        }
+      ]
+    },
+    "skip-wake": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "extensionVersion": "3.34.3",
+        "revision": "d4924354c4d49e549f404cb55d055e5e884bac39",
+        "sourceDigest": "ebc6d2be1c6d0e9c846124a237b71c7540b0b53ee9368810eb781bde27e87783",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "scenarios": [
+        {
+          "mode": "virgin",
+          "status": "PASS",
+          "browser": "143.0.7499.4",
+          "visibleMenu": [
+            "REDOWN",
+            "REDOWN"
+          ],
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 2,
+          "operationId": "293c55a8-fdb0-4b8a-b033-9977a9a1c99d",
+          "key": "first-virgin.png",
+          "bytes": 70,
+          "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 1,
+          "shelfOpened": true,
+          "preparationTrigger": "skip",
+          "preparationFault": "wake",
+          "preparationTimeline": [
+            {
+              "event": "verified login with Welcome open",
+              "elapsedMs": 381,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": true,
+              "setupId": "v1:265c2664-76e5-4517-9656-3f6768a2de0e",
+              "wakeAttempt": 0,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            },
+            {
+              "event": "skip",
+              "elapsedMs": 903,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": true,
+              "setupId": "v1:265c2664-76e5-4517-9656-3f6768a2de0e",
+              "wakeAttempt": 1,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            }
+          ],
+          "welcomeOpenAtSave": false,
+          "shelfDestroyedWithWelcomeUntouched": false,
+          "backgroundRestarted": false,
+          "oauthCallbacks": 1,
+          "loginOrder": [
+            "cloudflare"
+          ],
+          "userScreenshotAssignmentRetained": false,
+          "bucketCreates": 1,
+          "domainCalls": [],
+          "inventoryCase": "empty",
+          "sourceKind": "image",
+          "loginToMenuMs": 907,
+          "gestureToAdmissionMs": 22371,
+          "admissionThroughVerificationMs": 5077,
+          "lostProbeReply": false,
+          "probeWrites": 1
+        }
+      ]
+    },
+    "start-admission": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "extensionVersion": "3.34.3",
+        "revision": "d4924354c4d49e549f404cb55d055e5e884bac39",
+        "sourceDigest": "ebc6d2be1c6d0e9c846124a237b71c7540b0b53ee9368810eb781bde27e87783",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "scenarios": [
+        {
+          "mode": "virgin",
+          "status": "PASS",
+          "browser": "143.0.7499.4",
+          "visibleMenu": [
+            "REDOWN",
+            "REDOWN"
+          ],
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 2,
+          "operationId": "466194ee-0c05-4e5e-883f-581518323195",
+          "key": "first-virgin.png",
+          "bytes": 70,
+          "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 1,
+          "shelfOpened": true,
+          "preparationTrigger": "start",
+          "preparationFault": "admission",
+          "preparationTimeline": [
+            {
+              "event": "verified login with Welcome open",
+              "elapsedMs": 945,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": false,
+              "setupId": null,
+              "wakeAttempt": null,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            },
+            {
+              "event": "start",
+              "elapsedMs": 2211,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": true,
+              "setupId": "v1:8d2fda22-8922-4284-b524-e42c42b47e50",
+              "wakeAttempt": 1,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            }
+          ],
+          "welcomeOpenAtSave": false,
+          "shelfDestroyedWithWelcomeUntouched": false,
+          "backgroundRestarted": false,
+          "oauthCallbacks": 1,
+          "loginOrder": [
+            "cloudflare"
+          ],
+          "userScreenshotAssignmentRetained": false,
+          "bucketCreates": 1,
+          "domainCalls": [],
+          "inventoryCase": "empty",
+          "sourceKind": "image",
+          "loginToMenuMs": 2214,
+          "gestureToAdmissionMs": 25433,
+          "admissionThroughVerificationMs": 6280,
+          "lostProbeReply": false,
+          "probeWrites": 1
+        }
+      ]
+    },
+    "start-wake": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "extensionVersion": "3.34.3",
+        "revision": "d4924354c4d49e549f404cb55d055e5e884bac39",
+        "sourceDigest": "ebc6d2be1c6d0e9c846124a237b71c7540b0b53ee9368810eb781bde27e87783",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "scenarios": [
+        {
+          "mode": "virgin",
+          "status": "PASS",
+          "browser": "143.0.7499.4",
+          "visibleMenu": [
+            "REDOWN",
+            "REDOWN"
+          ],
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 2,
+          "operationId": "addce525-87ef-4c4f-9f3d-69c3f17f5a4f",
+          "key": "first-virgin.png",
+          "bytes": 70,
+          "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 1,
+          "shelfOpened": true,
+          "preparationTrigger": "start",
+          "preparationFault": "wake",
+          "preparationTimeline": [
+            {
+              "event": "verified login with Welcome open",
+              "elapsedMs": 589,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": true,
+              "setupId": "v1:9a107a96-9421-42b2-a5f3-45fdbe68b3ae",
+              "wakeAttempt": 0,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            },
+            {
+              "event": "start",
+              "elapsedMs": 1194,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": true,
+              "setupId": "v1:9a107a96-9421-42b2-a5f3-45fdbe68b3ae",
+              "wakeAttempt": 1,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            }
+          ],
+          "welcomeOpenAtSave": false,
+          "shelfDestroyedWithWelcomeUntouched": false,
+          "backgroundRestarted": false,
+          "oauthCallbacks": 1,
+          "loginOrder": [
+            "cloudflare"
+          ],
+          "userScreenshotAssignmentRetained": false,
+          "bucketCreates": 1,
+          "domainCalls": [],
+          "inventoryCase": "empty",
+          "sourceKind": "image",
+          "loginToMenuMs": 1199,
+          "gestureToAdmissionMs": 19426,
+          "admissionThroughVerificationMs": 6191,
+          "lostProbeReply": false,
+          "probeWrites": 1
+        }
+      ]
+    },
+    "restart-admission": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "extensionVersion": "3.34.3",
+        "revision": "d4924354c4d49e549f404cb55d055e5e884bac39",
+        "sourceDigest": "ebc6d2be1c6d0e9c846124a237b71c7540b0b53ee9368810eb781bde27e87783",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "scenarios": [
+        {
+          "mode": "virgin",
+          "status": "PASS",
+          "browser": "143.0.7499.4",
+          "visibleMenu": [
+            "REDOWN",
+            "REDOWN"
+          ],
+          "menuGeneration": 3,
+          "actualAppliedGeneration": 3,
+          "operationId": "765660a1-c573-4bce-ab56-520b64e24297",
+          "key": "first-virgin.png",
+          "bytes": 70,
+          "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 1,
+          "shelfOpened": true,
+          "preparationTrigger": "restart",
+          "preparationFault": "admission",
+          "preparationTimeline": [
+            {
+              "event": "verified login with Welcome open",
+              "elapsedMs": 605,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": false,
+              "setupId": null,
+              "wakeAttempt": null,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            },
+            {
+              "event": "restart",
+              "elapsedMs": 3916,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": true,
+              "setupId": "v1:84afd361-eaa4-4caa-aff1-98f888aaa44c",
+              "wakeAttempt": 1,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            }
+          ],
+          "welcomeOpenAtSave": false,
+          "shelfDestroyedWithWelcomeUntouched": false,
+          "backgroundRestarted": false,
+          "oauthCallbacks": 1,
+          "loginOrder": [
+            "cloudflare"
+          ],
+          "userScreenshotAssignmentRetained": false,
+          "bucketCreates": 1,
+          "domainCalls": [],
+          "inventoryCase": "empty",
+          "sourceKind": "image",
+          "loginToMenuMs": 3919,
+          "gestureToAdmissionMs": 27067,
+          "admissionThroughVerificationMs": 5841,
+          "lostProbeReply": false,
+          "probeWrites": 1
+        }
+      ]
+    },
+    "restart-wake": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "extensionVersion": "3.34.3",
+        "revision": "d4924354c4d49e549f404cb55d055e5e884bac39",
+        "sourceDigest": "ebc6d2be1c6d0e9c846124a237b71c7540b0b53ee9368810eb781bde27e87783",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "scenarios": [
+        {
+          "mode": "virgin",
+          "status": "PASS",
+          "browser": "143.0.7499.4",
+          "visibleMenu": [
+            "REDOWN",
+            "REDOWN"
+          ],
+          "menuGeneration": 3,
+          "actualAppliedGeneration": 3,
+          "operationId": "a03b8b99-ac23-463d-94b2-205c4d1c8dc3",
+          "key": "first-virgin.png",
+          "bytes": 70,
+          "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 1,
+          "shelfOpened": true,
+          "preparationTrigger": "restart",
+          "preparationFault": "wake",
+          "preparationTimeline": [
+            {
+              "event": "verified login with Welcome open",
+              "elapsedMs": 1338,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": true,
+              "setupId": "v1:454a0e22-0bc8-406c-a296-2cb791338982",
+              "wakeAttempt": 0,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            },
+            {
+              "event": "restart",
+              "elapsedMs": 7814,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": true,
+              "setupId": "v1:454a0e22-0bc8-406c-a296-2cb791338982",
+              "wakeAttempt": 1,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            }
+          ],
+          "welcomeOpenAtSave": false,
+          "shelfDestroyedWithWelcomeUntouched": false,
+          "backgroundRestarted": false,
+          "oauthCallbacks": 1,
+          "loginOrder": [
+            "cloudflare"
+          ],
+          "userScreenshotAssignmentRetained": false,
+          "bucketCreates": 1,
+          "domainCalls": [],
+          "inventoryCase": "empty",
+          "sourceKind": "image",
+          "loginToMenuMs": 7823,
+          "gestureToAdmissionMs": 15998,
+          "admissionThroughVerificationMs": 4305,
+          "lostProbeReply": false,
+          "probeWrites": 1
+        }
+      ]
+    },
+    "exhausted": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "extensionVersion": "3.34.3",
+        "revision": "d4924354c4d49e549f404cb55d055e5e884bac39",
+        "sourceDigest": "ebc6d2be1c6d0e9c846124a237b71c7540b0b53ee9368810eb781bde27e87783",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "scenarios": [
+        {
+          "mode": "virgin",
+          "status": "PASS",
+          "closedShelfNegative": "exhausted",
+          "preparationTimeline": [
+            {
+              "event": "verified login with Welcome open",
+              "elapsedMs": 787,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": true,
+              "setupId": "v1:a01a65fc-ab66-4011-b3bd-a2142b918ed9",
+              "wakeAttempt": 0,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            },
+            {
+              "event": "two real Shelf closures with an exhausted wake",
+              "elapsedMs": 4623,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": true,
+              "setupId": "v1:a01a65fc-ab66-4011-b3bd-a2142b918ed9",
+              "wakeAttempt": 5,
+              "wakeStopped": true,
+              "nativeClosed": 2
+            }
+          ],
+          "deployments": 0,
+          "publicationRequests": 0
+        }
+      ]
+    },
+    "unrelated": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "extensionVersion": "3.34.3",
+        "revision": "d4924354c4d49e549f404cb55d055e5e884bac39",
+        "sourceDigest": "ebc6d2be1c6d0e9c846124a237b71c7540b0b53ee9368810eb781bde27e87783",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "scenarios": [
+        {
+          "mode": "virgin",
+          "status": "PASS",
+          "browser": "143.0.7499.4",
+          "visibleMenu": [
+            "REDOWN",
+            "REDOWN"
+          ],
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 2,
+          "operationId": "fbb7eb11-3db1-4f7c-b4f5-3a8327fa4de1",
+          "key": "first-virgin.png",
+          "bytes": 70,
+          "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 1,
+          "shelfOpened": true,
+          "preparationTrigger": "close",
+          "preparationFault": "admission",
+          "preparationTimeline": [
+            {
+              "event": "verified login with Welcome open",
+              "elapsedMs": 638,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": false,
+              "setupId": null,
+              "wakeAttempt": null,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            },
+            {
+              "event": "unrelated browser window closed",
+              "elapsedMs": 1189,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": false,
+              "setupId": null,
+              "wakeAttempt": null,
+              "wakeStopped": false,
+              "nativeClosed": 0
+            },
+            {
+              "event": "close",
+              "elapsedMs": 4475,
+              "authorization": "CONNECTED",
+              "consent": true,
+              "approval": true,
+              "setupId": "v1:a01f62eb-b99f-4230-8ba5-07b7884aaa62",
+              "wakeAttempt": 1,
+              "wakeStopped": false,
+              "nativeClosed": 1
+            }
+          ],
+          "welcomeOpenAtSave": false,
+          "shelfDestroyedWithWelcomeUntouched": true,
+          "backgroundRestarted": false,
+          "oauthCallbacks": 1,
+          "loginOrder": [
+            "cloudflare"
+          ],
+          "userScreenshotAssignmentRetained": false,
+          "bucketCreates": 1,
+          "domainCalls": [],
+          "inventoryCase": "empty",
+          "sourceKind": "image",
+          "loginToMenuMs": 4514,
+          "gestureToAdmissionMs": 24793,
+          "admissionThroughVerificationMs": 7579,
+          "lostProbeReply": false,
+          "probeWrites": 1
+        }
+      ]
+    },
+    "installedModeMatrix": {
+      "status": "FAIL",
+      "build": {
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "extensionVersion": "3.34.3",
+        "revision": "d4924354c4d49e549f404cb55d055e5e884bac39",
+        "sourceDigest": "ebc6d2be1c6d0e9c846124a237b71c7540b0b53ee9368810eb781bde27e87783",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "scenarios": [
+        {
+          "mode": "simple",
+          "status": "PASS",
+          "browser": "143.0.7499.4",
+          "visibleMenu": [
+            "REDOWN",
+            "REDOWN"
+          ],
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 2,
+          "operationId": "4f357e39-d164-4597-9ca9-317356c6d20c",
+          "key": "qa/QAleaf/first-simple.txt",
+          "bytes": 41,
+          "sha256": "c87a50ae93618edf2147254dad6096e06c6cfa46606d6f698b0c77eb0aeba3c3",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 1,
+          "shelfOpened": false
+        },
+        {
+          "mode": "nested",
+          "status": "FAIL",
+          "code": "ERR_ASSERTION",
+          "message": "Expected values to be strictly equal:\n\n2 !== 1\n",
+          "fixtureErrors": [],
+          "deployStarted": 2,
+          "workerPaths": [
+            "/capabilities",
+            "/probe",
+            "/capabilities",
+            "/capabilities",
+            "/remote-save",
+            "/verify"
+          ],
+          "publications": [
+            {
+              "operationId": "f4ecb006-9531-4fb2-a338-01a0d5c2a9ba",
+              "prefix": "qa/QAleaf"
+            }
+          ],
+          "nativeClicks": [
+            "c2c:item:df58de9316c29657"
+          ]
+        },
+        {
+          "mode": "depth",
+          "status": "PASS",
+          "browser": "143.0.7499.4",
+          "visibleMenu": [
+            "REDOWN",
+            "Cloudflare",
+            "qa",
+            "QAleaf"
+          ],
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 2,
+          "operationId": "4745f73c-4891-4d6b-97d0-490279808be1",
+          "key": "qa/QAleaf/first-depth.txt",
+          "bytes": 40,
+          "sha256": "79b500879f9bcd640e64e65533b0ef5a7d00ec241e2ed348085b6a033240f17a",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 1,
+          "shelfOpened": false
+        }
+      ]
+    },
+    "candidateNarrowRepeat": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "extensionVersion": "3.34.3",
+        "revision": "d4924354c4d49e549f404cb55d055e5e884bac39",
+        "sourceDigest": "ebc6d2be1c6d0e9c846124a237b71c7540b0b53ee9368810eb781bde27e87783",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "scenarios": [
+        {
+          "mode": "nested",
+          "status": "PASS",
+          "browser": "143.0.7499.4",
+          "visibleMenu": [
+            "REDOWN",
+            "Cloudflare",
+            "archive",
+            "qa",
+            "QANarrow"
+          ],
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 2,
+          "operationId": "4dac0bdd-5a3a-4e2c-bb6d-1dfba825872f",
+          "key": "qa/QAleaf/first-nested.txt",
+          "bytes": 41,
+          "sha256": "125bb1e2b5dea48198c0a6159777631b7971e648d368fd698bc286d0b583b242",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 1,
+          "shelfOpened": false
+        }
+      ]
+    },
+    "baselineNarrowRepeat": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "extensionVersion": "3.34.1",
+        "revision": "f8e0e6cbdabd4962eaa53645662dd7844fe34df9",
+        "sourceDigest": "13204ecce7bac251dc665214e018174ee17b5dcc9ecda4e6abbd73cc19286c7c",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "scenarios": [
+        {
+          "mode": "nested",
+          "status": "PASS",
+          "browser": "143.0.7499.4",
+          "visibleMenu": [
+            "REDOWN",
+            "Cloudflare",
+            "archive",
+            "qa",
+            "QANarrow"
+          ],
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 2,
+          "operationId": "2efd0280-990e-4779-8f1f-87f8d477050f",
+          "key": "qa/QAleaf/first-nested.txt",
+          "bytes": 41,
+          "sha256": "125bb1e2b5dea48198c0a6159777631b7971e648d368fd698bc286d0b583b242",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 1,
+          "shelfOpened": false
+        }
+      ]
+    },
+    "baselineToCandidateCompatibleWorker": {
+      "status": "PASS",
+      "build": {
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "extensionVersion": "3.34.1",
+        "revision": "f8e0e6cbdabd4962eaa53645662dd7844fe34df9",
+        "sourceDigest": "13204ecce7bac251dc665214e018174ee17b5dcc9ecda4e6abbd73cc19286c7c",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "scenarios": [
+        {
+          "mode": "virgin",
+          "status": "PASS",
+          "browser": "143.0.7499.4",
+          "visibleMenu": [
+            "REDOWN",
+            "REDOWN"
+          ],
+          "menuGeneration": 2,
+          "actualAppliedGeneration": 3,
+          "operationId": "a3d47528-cb88-4b2a-8c84-c13f99afa2e2",
+          "key": "first-virgin.png",
+          "bytes": 70,
+          "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+          "verifiedObjects": 1,
+          "deployments": 1,
+          "publicationRequests": 1,
+          "shelfOpened": false,
+          "upgrade": {
+            "build": {
+              "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+              "extensionVersion": "3.34.3",
+              "revision": "d4924354c4d49e549f404cb55d055e5e884bac39",
+              "sourceDigest": "ebc6d2be1c6d0e9c846124a237b71c7540b0b53ee9368810eb781bde27e87783",
+              "apiVersion": "3+1.1",
+              "remoteProtocol": "click2cloud-remote-2"
+            },
+            "routePreserved": true,
+            "legacyRoutingDefaultPreserved": true,
+            "verifiedReceiptPreserved": true,
+            "legacyWorker": {
+              "name": "click2cloud-r2-e7b56a9d4d4a4c19bd3f",
+              "digest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI"
+            },
+            "postUpgradeSave": {
+              "operationId": "ebe4d452-cce0-45b3-816e-45fd87a9cca8",
+              "key": "upgrade-first-virgin.png",
+              "bytes": 70,
+              "sha256": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+              "visibleMenu": [
+                "REDOWN",
+                "REDOWN"
+              ],
+              "fileMetadata": true
+            },
+            "extraBucketCreates": 0,
+            "extraWorkerDeployments": 0,
+            "extraProbeWrites": 0
+          },
+          "shelfDestroyedWithWelcomeUntouched": true,
+          "backgroundRestarted": false,
+          "oauthCallbacks": 1,
+          "loginOrder": [
+            "cloudflare"
+          ],
+          "userScreenshotAssignmentRetained": false,
+          "bucketCreates": 1,
+          "domainCalls": [],
+          "inventoryCase": "empty",
+          "sourceKind": "image",
+          "loginToMenuMs": 33,
+          "gestureToAdmissionMs": 6557,
+          "admissionThroughVerificationMs": 14252,
+          "lostProbeReply": false,
+          "probeWrites": 1
+        }
+      ]
+    },
+    "nonVirginControlWithoutProviderDefault": {
+      "status": "FAIL",
+      "build": {
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "extensionVersion": "3.34.1",
+        "revision": "f8e0e6cbdabd4962eaa53645662dd7844fe34df9",
+        "sourceDigest": "13204ecce7bac251dc665214e018174ee17b5dcc9ecda4e6abbd73cc19286c7c",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceLayer": "native-Chromium-X11-local-Workerd-R2",
+      "remoteCloudflareWrites": 0,
+      "scenarios": [
+        {
+          "mode": "simple",
+          "status": "FAIL",
+          "code": "Error",
+          "message": "Timeout waiting for in-place provider default migration",
+          "fixtureErrors": [],
+          "verifiedProof": {
+            "operationId": "f95d421b-3f53-4a48-b639-050c6bdbb183",
+            "key": "qa/QAleaf/first-simple.txt",
+            "bytes": 41,
+            "sha256": "c87a50ae93618edf2147254dad6096e06c6cfa46606d6f698b0c77eb0aeba3c3"
+          },
+          "deployStarted": 1,
+          "workerPaths": [
+            "/capabilities",
+            "/probe",
+            "/capabilities",
+            "/capabilities",
+            "/capabilities",
+            "/remote-save",
+            "/verify"
+          ],
+          "publications": [
+            {
+              "operationId": "f95d421b-3f53-4a48-b639-050c6bdbb183",
+              "prefix": "qa/QAleaf"
+            }
+          ],
+          "nativeClicks": [
+            "c2c:provider-entry:89a372375b51a98e"
+          ]
+        }
+      ]
+    }
+  }
+}

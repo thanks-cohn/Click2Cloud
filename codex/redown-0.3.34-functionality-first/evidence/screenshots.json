@@ -1,0 +1,232 @@
+{
+  "screenshots": [
+    {
+      "provider": "google",
+      "bytes": 6745,
+      "sha256": "caa69f21f64d360a3d3ebf722e3c4d8280e8e946057f56bd5cdab8d9f80894a4",
+      "cloudflareRequests": 0,
+      "proof": "provider-checksum",
+      "visibleDefault": true,
+      "shortcut": "Alt+Q",
+      "guiFixtureLogin": true,
+      "history": true,
+      "rawExport": true,
+      "preview": true
+    },
+    {
+      "provider": "google",
+      "bytes": 21479,
+      "sha256": "2bb5f63d0792074c30eccedea397e8c4b05799c10ea5b4fdffdbf2891c68cc0e",
+      "cloudflareRequests": 0,
+      "proof": "provider-checksum",
+      "visibleDefault": true,
+      "shortcut": "Ctrl+Shift+Y",
+      "guiFixtureLogin": true,
+      "history": true,
+      "rawExport": true,
+      "preview": true,
+      "restartAfterCacheExpiry": true
+    },
+    {
+      "provider": "onedrive",
+      "bytes": 6745,
+      "sha256": "caa69f21f64d360a3d3ebf722e3c4d8280e8e946057f56bd5cdab8d9f80894a4",
+      "cloudflareRequests": 0,
+      "proof": "provider-checksum",
+      "visibleDefault": true,
+      "shortcut": "Alt+Q",
+      "guiFixtureLogin": true,
+      "history": true,
+      "rawExport": true,
+      "preview": true
+    },
+    {
+      "provider": "onedrive",
+      "bytes": 20578,
+      "sha256": "0fcc8090cc2821f2b326175a486b206825bbc02b28fb7aea65892fe9fb4b1785",
+      "cloudflareRequests": 0,
+      "proof": "provider-checksum",
+      "visibleDefault": true,
+      "shortcut": "Ctrl+Shift+Y",
+      "guiFixtureLogin": true,
+      "history": true,
+      "rawExport": true,
+      "preview": true,
+      "restartAfterCacheExpiry": true
+    },
+    {
+      "provider": "dropbox",
+      "bytes": 6745,
+      "sha256": "caa69f21f64d360a3d3ebf722e3c4d8280e8e946057f56bd5cdab8d9f80894a4",
+      "cloudflareRequests": 0,
+      "proof": "provider-checksum",
+      "visibleDefault": true,
+      "shortcut": "Alt+Q",
+      "guiFixtureLogin": true,
+      "history": true,
+      "rawExport": true,
+      "preview": true
+    },
+    {
+      "provider": "dropbox",
+      "bytes": 21767,
+      "sha256": "8af6c0fbfe8b64b321c45d3ce79ef0e0684d6b6a83f9df5479f73b6f1c9e3f8a",
+      "cloudflareRequests": 0,
+      "proof": "provider-checksum",
+      "visibleDefault": true,
+      "shortcut": "Ctrl+Shift+Y",
+      "guiFixtureLogin": true,
+      "history": true,
+      "rawExport": true,
+      "preview": true,
+      "restartAfterCacheExpiry": true
+    },
+    {
+      "provider": "cloudflare",
+      "shortcut": "Alt+Q",
+      "bytes": 7527,
+      "sha256": "1c0f6d1ec1acdde63ca81741757a684c2f62ce61e253563f3c334a1fe9fd8e5a",
+      "proof": "direct-r2-get-sha256",
+      "visibleDefault": true,
+      "guiFixtureLogin": true,
+      "history": true,
+      "preview": true
+    },
+    {
+      "provider": "cloudflare",
+      "shortcut": "Ctrl+Shift+Y",
+      "bytes": 17282,
+      "sha256": "acd827dde107d67884c5006d846f9503eb40aabf5c1a08f9f0fcd2f12122a5cc",
+      "proof": "direct-r2-get-sha256",
+      "visibleDefault": true,
+      "guiFixtureLogin": true,
+      "history": true,
+      "preview": true,
+      "restartAfterCacheExpiry": true
+    }
+  ],
+  "configuration": [
+    "An explicit R2 rule overrides a Basic default, and a Basic rule overrides an explicit R2 default",
+    "All three card replacements, reverse switches, cancelled edits, and real publication/History with zero R2 calls on Basic routes",
+    "Restart, unavailable explicit selection, disabled disconnected card choice, Automatic restoration and promotion after removal"
+  ],
+  "nativeBasic": [
+    {
+      "provider": "google",
+      "suffix": "no-cloudflare",
+      "menu": [
+        "Google Drive",
+        "Dropbox",
+        "OneDrive",
+        "Cloudflare"
+      ],
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "verifiedHistory": true
+    },
+    {
+      "provider": "onedrive",
+      "suffix": "no-cloudflare",
+      "menu": [
+        "Google Drive",
+        "Dropbox",
+        "OneDrive",
+        "Cloudflare"
+      ],
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "verifiedHistory": true
+    },
+    {
+      "provider": "dropbox",
+      "suffix": "no-cloudflare",
+      "menu": [
+        "Google Drive",
+        "Dropbox",
+        "OneDrive",
+        "Cloudflare"
+      ],
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "verifiedHistory": true
+    },
+    {
+      "provider": "google",
+      "suffix": "r2-pending",
+      "menu": [
+        "Google Drive",
+        "Dropbox",
+        "OneDrive",
+        "Cloudflare"
+      ],
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "verifiedHistory": true
+    },
+    {
+      "provider": "dropbox",
+      "suffix": "r2-unavailable-after-restart",
+      "menu": [
+        "Google Drive",
+        "Dropbox",
+        "OneDrive",
+        "Cloudflare"
+      ],
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "verifiedHistory": true
+    }
+  ],
+  "installed": {
+    "id": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "version": "3.34.1",
+    "version_name": "3.34.1",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.1",
+      "revision": "f8e0e6cbdabd4962eaa53645662dd7844fe34df9",
+      "sourceDigest": "13204ecce7bac251dc665214e018174ee17b5dcc9ecda4e6abbd73cc19286c7c",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    }
+  },
+  "previewFailures": [
+    "missing object",
+    "same-size replaced content",
+    "provider read rejected"
+  ],
+  "reconciliation": {
+    "provider": "dropbox",
+    "verifiedBytes": true,
+    "lostAcknowledgement": true,
+    "duplicateWrites": 0,
+    "cloudflareRequests": 0
+  },
+  "mixedHistory": {
+    "cloudflare": "verified save retained during preview read outage",
+    "failure": "Reconnect Cloudflare in Remotes.",
+    "google": "byte-verified thumbnail and Immersive View"
+  },
+  "stalledR2": {
+    "histories": [
+      "e65b105f-00e6-4483-85af-db90a2255d5f-2",
+      "e65b105f-00e6-4483-85af-db90a2255d5f-3"
+    ],
+    "finishedBeforeR2": false,
+    "independentBasicByteProof": true,
+    "oneDeniedAndOneImmersivePreview": true,
+    "finalStates": [
+      "blocked",
+      "confirmed",
+      "confirmed"
+    ],
+    "recovery": {
+      "state": "confirmed",
+      "verifiedProviders": [
+        "cloudflare",
+        "google",
+        "dropbox"
+      ]
+    }
+  }
+}

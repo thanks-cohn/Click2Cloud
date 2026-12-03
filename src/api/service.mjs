@@ -1,3 +1,5 @@
+import {isTextPreview} from '../explorer/r2-adapter.mjs';
+import {providerDefaults} from '../explorer/configuration.mjs';
 import {objectUrls,objectTags,safeObjectMetadata,verifiedDomains,verifiedDevelopmentDomain,metadataBudget,TAG_KEY} from '../explorer/object-exports.mjs';
 import {apiShortcutMetadata,listCommands} from './shortcuts.mjs';
 import {locateSavedResult} from '../history/navigation.mjs';
@@ -43,19 +45,19 @@ const manifestDefinitions={
 };
 const definitions={
  ...manifestDefinitions,
-  getGalleryLoadingVisual:['inspect',obj({includeMedia:bool})],setGalleryLoadingVisual:['configure',obj({expectedRevision:num,mode:{enum:['math','media','plain']},removeMedia:bool,media:obj({name:{type:'string',minLength:1,maxLength:256},type:{enum:['image/png','image/jpeg','image/webp','image/gif','video/mp4']},base64:{type:'string',minLength:1,maxLength:11184812}},['name','type','base64'])},['expectedRevision','mode'])],
-  initializeCloudflare:['provision',obj({resume:bool})],inspectShelfAttention:['inspect',obj()],openCloudflareDestinations:['configure',obj()],inspectCloudflare:['inspect',obj()],checkCloudflareR2:['inspect',obj({accountId:str,target})],selectCloudflareAccount:['configure',obj({accountId:str},['accountId'])],openCloudflareActivation:['configure',obj({accountId:str},['accountId'])],
+  getGalleryLoadingVisual:['inspect',obj({includeMedia:bool,context:{enum:['gallery','history']}})],setGalleryLoadingVisual:['configure',obj({expectedRevision:num,mode:{enum:['math','harmonic','media','plain']},context:{enum:['gallery','history']},removeMedia:bool,media:obj({name:{type:'string',minLength:1,maxLength:256},type:{enum:['image/png','image/jpeg','image/webp','image/gif','video/mp4']},base64:{type:'string',minLength:1,maxLength:11184812}},['name','type','base64'])},['expectedRevision','mode'])],
+  initializeCloudflare:['provision',obj({resume:bool,accountId:str})],inspectShelfAttention:['inspect',obj()],openCloudflareDestinations:['configure',obj()],inspectCloudflare:['inspect',obj()],checkCloudflareR2:['inspect',obj({accountId:str,target})],selectCloudflareAccount:['configure',obj({accountId:str},['accountId'])],openCloudflareActivation:['configure',obj({accountId:str},['accountId'])],
   approveCloudflareSetup:['provision',obj({accountId:str,expectedRevision:num,idempotencyKey:str},['accountId','expectedRevision','idempotencyKey'])],repairCloudflareDestination:['provision',obj({accountId:str,target,expectedRevision:num,idempotencyKey:str},['accountId','expectedRevision','idempotencyKey'])],
   recoverCloudflareDestination:['provision',obj({target,expectedRevision:num,idempotencyKey:str,authorizeSetup:bool,screenshotUpgrade:bool},['target'])],
   invokeProviderAction:['execute',obj({provider:{enum:['cloudflare','google-drive','dropbox','onedrive']},generation:num,source:obj({url:str,filename:str,responseFilename:bool},['url','filename']),idempotencyKey:str},['provider','idempotencyKey'])],
-  getHistoryPreferences:['inspect',obj()],setHistoryPreferences:['configure',obj({range:{enum:['all','daily','weekly']},previews:{enum:['all','first','closed']},timezone:str},['range','previews','timezone'])],
+  getHistoryPreferences:['inspect',obj()],setHistoryPreferences:['configure',obj({range:{enum:['all','daily','weekly']},previews:{enum:['all','first','closed']},timezone:str,expandScreenshotHostURL:bool},['range','previews','timezone'])],
   inspectRemoteHistory:['inspect',obj({operationIds:{...arr(str),minItems:1,maxItems:64},customer:bool,cursor:str,limit:{type:'integer',minimum:1,maximum:100}})],inspectRemoteReceipt:['inspect',obj({operationId:str,target},['operationId'])],inspectCloudflareSetup:['inspect',obj({accountId:str,idempotencyKey:str},['accountId','idempotencyKey'])],cancelRemoteOperation:['execute',obj({target,operationId:str},['target','operationId'])],openRemoteResult:['inspect',obj({operationId:str},['operationId'])],refreshExplorer:['inspect',obj({source:target,cursor:str},['source'])],enterExplorer:['inspect',obj()],navigateExplorer:['inspect',obj({target},['target'])],readFileChunk:['inspect',obj({source:target,key:str,offset:num,etag:str,length:{type:'integer',minimum:1,maximum:65536}},['source','key','offset'])],
   inspectExplorerContextMenu:['inspect',obj({target,entry:obj({key:str,folder:bool,displayName:str},['key','folder']),hasClipboard:bool},['target'])],previewContextMenu:['inspect',obj({context:{enum:['image','link','page','selection','video','audio']}})],describeCapabilities:['inspect',obj({section:{enum:['reliability']}})],getConfiguration:['inspect',obj()],getEngineHealth:['inspect',obj({view:{enum:['health','trace','support']},operationId:num,cursor:str,limit:{type:'integer',minimum:1,maximum:128}})],getProviderConnections:['inspect',obj()],
   loginBegin:['auth',obj({verifyOnly:bool})],loginStatus:['inspect',obj()],loginCancel:['auth',obj()],disconnect:['auth',obj()],
   fileAction:['execute',obj({action:{enum:['mkdir','copy','move','rename','delete','createBucket']},authorizeSetup:bool,source:target,destination:target,entry:obj({key:str,folder:bool,displayName:str},['key','folder']),name:str,conflict:{enum:['keep','skip','replace']},idempotencyKey:str},['action','source','idempotencyKey'])],
   listAccounts:['inspect',obj()],listAuthorizedBuckets:['inspect',obj({accountId:str,cursor:str},['accountId'])],
   listFolders:['inspect',obj({source:target,cursor:str},['source'])],fileMetadata:['inspect',obj({source:target,key:str},['source','key'])],
-  readFile:['inspect',obj({source:target,entry:obj({key:str,folder:bool},['key','folder'])},['source','entry'])],
+  readFile:['inspect',obj({source:target,entry:obj({key:str,folder:bool},['key','folder']),textPreview:obj({etag:str,size:num})},['source','entry'])],
   listDestinations:['inspect',obj({mode:{enum:['simple','nested','narrow','depth']},cursor:str,limit:{type:'integer',minimum:1,maximum:20}})],
   inspectMenuTree:['inspect',obj({generation:num,cursor:str,limit:{type:'integer',minimum:1,maximum:1000},parentId:str,recursive:bool,includeOmissions:bool},['generation'])],previewNativeMenu:['inspect',obj()],inspectNativeACK:['inspect',obj()],getOrganizationSuggestion:['inspect',obj()],
   previewConfigChange:['configure',obj({changes:arr(change),expectedRevision:num},['changes','expectedRevision'])],
@@ -99,7 +101,7 @@ export function organizationSuggestion(spec,product) {
   return {count,eligible:count>=7&&product.suggestionDismissed!==signature,signature};
 }
 /** Same source-owned API for GUI and separately granted local agents. No network listener. */
-export function createEngineApi({engine,current,fileApi,oauth,getInventory,authorize,confirm=async()=>false,navigate=async()=>{},recovery,wholeCloud,recoveryCrawl,cloudflare,attention,diagnostics,breadcrumbs,readNative=async()=>null,scheduleNative,readStorageHealth=async()=>({state:'UNOBSERVED'}),readState=context=>current.read(context),prepareFileWorker,manifestStore=createManifestStore(),manifestLocations,shortcutStore,onHistoryPreferenceChange,readCustomDomains,readManagedDomain,enableManagedDomain,readExportOptions}={}) {
+export function createEngineApi({engine,current,fileApi,oauth,getInventory,readBasicDestinations=async()=>[],authorize,confirm=async()=>false,navigate=async()=>{},recovery,wholeCloud,recoveryCrawl,cloudflare,attention,diagnostics,breadcrumbs,readNative=async()=>null,scheduleNative,startCloudflareInitialization,onCloudflareLoginCommitted,cancelCloudflareSave,readStorageHealth=async()=>({state:'UNOBSERVED'}),readState=context=>current.read(context),prepareFileWorker,manifestStore=createManifestStore(),manifestLocations,shortcutStore,onHistoryPreferenceChange,readCustomDomains,readManagedDomain,enableManagedDomain,readExportOptions}={}) {
   if(!engine||!current||typeof authorize!=='function')throw TypeError('Trusted owners required');
   let queue=Promise.resolve(),nativeQueue=Promise.resolve(),traceInspector;
   async function bucketPublicDomains(source, confirmed) {
@@ -120,32 +122,83 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
       ...(!domainCheckComplete?{domainCheckCode:reasons.find(Boolean)??'PUBLIC_DOMAIN_CHECK_INCOMPLETE'}:{})};
   }
   async function loadCurrent(context){try{return await readState(context);}catch(error){const candidate=error.code??error.message,code=typeof candidate==='string'&&/^[A-Z][A-Z0-9_]{1,79}$/.test(candidate)?candidate:'STORAGE_UNAVAILABLE';throw Object.assign(Error(code),{code,diagnostic:{stage:'current-read',...(['CURRENT_STORE','BACKGROUND_NATIVE_FENCE'].includes(error.origin)?{origin:error.origin}:{}),...(['ESTABLISHED_BOUNDARY_MISSING','HISTORICAL_EVIDENCE_WITHOUT_CONFIGURATION','REQUIRED_RECORD_MISSING','GENERATION_RECORD_MISSING','NATIVE_GENERATION_WITH_ZERO_CURRENT'].includes(error.subreason)?{subreason:error.subreason}:{}),...(['AbortError','InvalidStateError','QuotaExceededError','SecurityError','VersionError','UnknownError'].includes(error.name)?{causeName:error.name}:{})}});}}
-  const compile=async state=>engine.compile({mode:'composite',configs:state.configs,product:state.product,defaultTarget:state.product.defaultTarget,inventory:await getInventory()});
-  async function buildAndApply({refreshTargets=[],refreshDepth=false,refreshDepthReadiness=false,depthTarget,depthBudget,preparedTargets=[],saveSelection,lifecycle=false}={}){
+  const compile=async state=>engine.compile({mode:'composite',configs:state.configs,product:state.product,defaultTarget:state.product.defaultTarget,basicDestinations:await readBasicDestinations(),inventory:await getInventory({localOnly:true,currentState:state})});
+  // 3+1.1 reconcileNativeMenu / commitConfigChange. Boot and provider visibility
+  // use local observations. Only explicit Cloudflare refreshes get a live budget.
+  async function nativeInventory(options,timeoutMs){
+    const controller=new AbortController();
+    let timer;
     try{
-      const state=await (lifecycle?loadCurrent():current.read());
+      return await Promise.race([
+        getInventory({...options,signal:controller.signal}),
+        new Promise((_,reject)=>{timer=setTimeout(()=>{
+          const error=Object.assign(Error(),{code:'CLOUDFLARE_INVENTORY_TIMEOUT'});
+          reject(error);controller.abort(error);
+        },timeoutMs);})
+      ]);
+    }finally{clearTimeout(timer);}
+  }
+  async function buildAndApply({refreshTargets=[],refreshDepth=false,refreshDepthReadiness=false,depthTarget,depthBudget,preparedTargets=[],saveSelection,lifecycle=false,primeBasic=false}={}){
+    try{
+      const state=await loadCurrent();
+      const generation=state.generation?.desired;
       const selectedDepthKeys=saveSelection&&new Set(saveSelection.filter(s=>s.mode==='depth').map(s=>scopeKey(s.target)));
-      const emptyAssignment=lifecycle&&!state.product.defaultTarget&&Object.values(state.configs).every(config=>!(config.destinations??config.scopes).length);
-      // The verified empty projection needs only CURRENT and Chrome. Existing
-      // configurations use local readiness and Depth observations on wake.
-      const inventory=lifecycle&&emptyAssignment?{scopes:[]}:await getInventory({refreshTargets,refreshDepthReadiness,depthBudget,preparedTargets,saveSelection,localOnly:lifecycle,
-        refreshDepthScopes:refreshDepth&&state.product.show.depth&&state.product.providerVisibility.cloudflare
-          ?state.configs.depth.scopes.filter(s=>(!depthTarget||scopeKey(s.target)===scopeKey(depthTarget))&&(!selectedDepthKeys||selectedDepthKeys.has(scopeKey(s.target)))):[]});
-      const options={mode:'composite',configs:state.configs,product:state.product,defaultTarget:state.product.defaultTarget,inventory};
-      let spec;
-      if(lifecycle&&state.generation.desired>0){
-        const generation=state.generation.desired;
-        const cached=engine.getMenu(generation)??(await readNative().catch(()=>null))?.desired;
-        if(cached?.generation===generation){
-          const candidate=await engine.compile({...options,generation});
-          // A persisted spec is only a comparison baseline. Never dispatch
-          // from it without compiling the same routes from validated CURRENT.
-          const signature=({mode,modeRevision,rows})=>JSON.stringify({mode,modeRevision,rows});
-          if(signature(candidate)===signature(cached))spec=engine.getMenu(generation)??candidate;
+      const hasCloudflareRoutes=state.product.providerVisibility.cloudflare&&
+        (state.product.defaultTarget?.provider==='cloudflare'||Object.values(state.configs).some(config=>
+          (config.destinations??config.scopes).some(row=>row.target.provider==='cloudflare')));
+      const refreshDepthScopes=refreshDepth&&state.product.show.depth
+        ?state.configs.depth.scopes.filter(s=>(!depthTarget||scopeKey(s.target)===scopeKey(depthTarget))&&(!selectedDepthKeys||selectedDepthKeys.has(scopeKey(s.target)))):[];
+      const live=hasCloudflareRoutes&&!lifecycle&&(refreshTargets.length>0||refreshDepthReadiness||refreshDepthScopes.length>0);
+      const local={currentState:state,preparedTargets,saveSelection,localOnly:true};
+      const evidence=engine.getEvidence?.();
+      const currentAck=!evidence?.pending&&evidence?.lastOutcome?.state==='completed'&&
+        evidence.acknowledgedGeneration===generation&&engine.matchesCurrent?.(evidence.desired,state)
+        ?evidence.lastOutcome:null;
+      const pending=error=>({state:'pending',code:/^[A-Z][A-Z0-9_]+$/.test(error?.code??'')?error.code:'CLOUDFLARE_INVENTORY_UNAVAILABLE'});
+      const applyInventory=(inventory,generation)=>serializeNative(async()=>{
+        const latest=await loadCurrent();
+        if(latest.product.revision!==state.product.revision)return {state:'blocked',code:'STALE_CONFIGURATION'};
+        const options={mode:'composite',configs:state.configs,product:state.product,defaultTarget:state.product.defaultTarget,inventory,basicDestinations:await readBasicDestinations()};
+        let spec;
+        if(generation>0){
+          const retained=engine.getMenu?.(generation);
+          const cached=retained??(await readNative().catch(()=>null))?.desired;
+          if(cached?.generation===generation){
+            const candidate=await engine.compile({...options,generation});
+            // Persisted ACKs are comparisons only. Recompile against CURRENT
+            // and obtain a real Chrome ACK before using a cold plan.
+            const signature=({mode,modeRevision,rows})=>JSON.stringify({mode,modeRevision,rows});
+            if(signature(candidate)===signature(cached))spec=retained??candidate;
+          }
+        }
+        return engine.apply(spec??await engine.compile(options));
+      });
+      let inventory,localNative,cloudflareInventory;
+      if(!live||primeBasic&&!currentAck){
+        if(hasCloudflareRoutes)try{inventory=await nativeInventory(local,1500);}catch(error){cloudflareInventory=pending(error);}
+        // Keep an already acknowledged, current plan when the cache itself
+        // cannot be read. A cold worker still needs a fresh canonical apply.
+        localNative=cloudflareInventory&&currentAck
+          ?{...currentAck,retained:true}:await applyInventory(inventory??{scopes:[]},lifecycle?generation:undefined);
+      }
+      if(live){
+        // A standalone native reconcile primes Basic before a live refresh.
+        // Explicit Cloudflare edits retain their exact discovery/ACK ordering.
+        if(localNative&&!['completed','partial'].includes(localNative.state))return localNative;
+        try{inventory=await nativeInventory({...local,localOnly:false,refreshTargets,refreshDepthReadiness,refreshDepthScopes,depthBudget},25000);}
+        catch(error){
+          cloudflareInventory=pending(error);
+          if(!primeBasic)return {state:'blocked',code:cloudflareInventory.code,cloudflareInventory};
+          const native=localNative??{...currentAck,retained:true};
+          return {...native,cloudflareInventory,...(native.state==='completed'?{state:'partial',code:cloudflareInventory.code}:{})};
         }
       }
-      spec??=await engine.compile(options);
-      const native=await engine.apply(spec);
+      inventory??={scopes:[]};
+      cloudflareInventory=live?inventory.cloudflareInventory:cloudflareInventory??inventory.cloudflareInventory;
+      const native=live?await applyInventory(inventory,primeBasic?(localNative?.appliedGeneration??generation):undefined):localNative;
+      if(cloudflareInventory){
+        return {...native,cloudflareInventory,...(live&&native.state==='completed'?{state:'partial',code:cloudflareInventory.code}:{})};
+      }
       const selectedDepth=depthTarget&&inventory.depthScopes?.filter(s=>scopeKey(s.target)===scopeKey(depthTarget));
       const configuredDepth=depthTarget&&state.configs.depth?.scopes.some(s=>scopeKey(s.target)===scopeKey(depthTarget));
       const coverage=selectedDepthKeys
@@ -158,12 +211,15 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
       return {state:'blocked',code:/^[A-Z][A-Z0-9_]+$/.test(code??'')?code:'NATIVE_RECONCILE_UNAVAILABLE'};
     }
   }
-  function applyCurrent(options){
-    const task=nativeQueue.then(()=>buildAndApply(options));
+  // Only compile/apply owns the shared native queue. A live provider read
+  // may finish later and must revalidate the configuration before applying.
+  function serializeNative(apply){
+    const task=nativeQueue.then(apply);
     nativeQueue=task.catch(()=>{});
     return task;
   }
-  const reconcile=({refreshDepthReadiness=true,lifecycle=false}={})=>applyCurrent({refreshDepthReadiness,lifecycle});
+  const applyCurrent=options=>buildAndApply(options);
+  const reconcile=({refreshDepthReadiness=true,lifecycle=false}={})=>applyCurrent({refreshDepthReadiness,lifecycle,primeBasic:true});
   const manifests=createManifestService({current,readCurrent:loadCurrent,store:manifestStore,locations:manifestLocations,oauth,authorize,confirm,applyCurrent,version:BUILD_INFO.extensionVersion});
   // Save selects current visible routes. No cloud action is derived from rows
   // merely observed in Explorer, hidden entries or a previous menu generation.
@@ -205,11 +261,13 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
   }
   async function prepareSelected(selected,revision,verifiedDefault){
     const results=new Map();
+    const needsScopedProjection=new Set(selected.filter(({mode})=>mode!=='simple').map(({target})=>scopeKey(target)));
     if(verifiedDefault)results.set(targetKey(verifiedDefault),{state:'completed'});
     for(const {target} of selected){
       const key=targetKey(target);
       if(results.has(key))continue;
-      try{results.set(key,await cloudflare.recoverDestination({target,expectedRevision:revision,authorizeSetup:true}));}
+      try{results.set(key,await cloudflare.recoverDestination({target,expectedRevision:revision,authorizeSetup:true,
+        preserveReadyScope:!needsScopedProjection.has(scopeKey(target))}));}
       catch(error){const code=error?.code??error?.message;results.set(key,{state:'blocked',code:/^[A-Z][A-Z0-9_]+$/.test(code??'')?code:'WORKER_RECOVERY_FAILED'});}
     }
     return results;
@@ -259,14 +317,21 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
     if(readiness?.state!=='READY'||!evidence)return readiness;
     if(evidence.pending||evidence.acknowledgedGeneration==null||evidence.acknowledgedGeneration!==evidence.desired?.generation)return {...readiness,state:'NATIVE_APPLY_INCOMPLETE',code:'NATIVE_APPLY_INCOMPLETE'};
     const row=evidence.desired?.rows?.find(r=>r.role==='save'&&readiness.target&&r.target&&targetKey(r.target)===targetKey(readiness.target));
-    return row&&!row.enabled?{...readiness,state:'REPAIR_REQUIRED',code:row.reason??'DESTINATION_NOT_READY'}:readiness;
+    if(!row||!row.enabled||row.visible===false||row.actionKind==='attention')
+      return {...readiness,state:'REPAIR_REQUIRED',code:row?.reason??'DESTINATION_NOT_REGISTERED'};
+    return readiness;
   }
   async function finishInitialization(data,{refreshDepthReadiness=true}={}){
-    const native=await reconcile({refreshDepthReadiness});if(data.state!=='completed')return {...data,native};
+    const native=await applyCurrent({refreshDepthReadiness});if(data.state!=='completed')return {...data,native};
     if(native.state!=='completed')return {...data,native,state:'partial',code:'NATIVE_APPLY_INCOMPLETE'};
     const readiness=nativeReadiness({state:'READY',target:data.target});return {...data,native,...(readiness.state!=='READY'?{state:'blocked',code:readiness.code}:{})};
   }
-  async function invoke(request,actor,{screenshotHistory=false}={}) {
+  async function resumeCloudflare(accountId,{target,expectedSetupId,expectedSession}={}){
+    if(!cloudflare)fail('CLOUDFLARE_HOST_UNAVAILABLE');
+    await loadCurrent();
+    return cloudflare.initialize({accountId,target,expectedSetupId,expectedSession,resume:true,pendingOnly:true});
+  }
+  async function invoke(request,actor,{screenshotHistory=false,signal,windowId}={}) {
     const operationId=crypto.randomUUID(),traceId=operationIdentity(),requestStarted=performance.now(),inspectOnly=['getEngineHealth','describeCapabilities','requestRestorePreview'].includes(request?.method);const traceMethodIndex=toolRegistry.findIndex(t=>t.name===request?.method)+1;const startSignal=inspectOnly?0:observe(diagnostics?.emit,'api.invoke','started','API_INVOKE_STARTED',{operationId:traceId},[],traceMethodIndex);
     try {
       if(request?.version!=='3+1.1'||Object.keys(request).some(k=>!['version','method','params'].includes(k))||!Object.hasOwn(definitions,request.method))fail('VERSION_OR_METHOD_UNSUPPORTED');
@@ -274,16 +339,24 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
       if(await authorize({actor,scope,method,params})!==true)fail('PERMISSION_DENIED');
       const work=async()=>{
         // Authentication and introspection do not depend on menu/configuration storage.
-        const independent=['listDirectoryObjects','getPublicUrls','enableBucketPublicAccess','getExportObjectMetadata','listCommands','getShortcutBindings','setShortcutBinding','resetShortcutBindings','fileAction','getHistoryPreferences','setHistoryPreferences','inspectRemoteHistory','getGalleryLoadingVisual','setGalleryLoadingVisual','loginBegin','loginStatus','loginCancel','disconnect','getProviderConnections','describeCapabilities','inspectShelfAttention','getEngineHealth','requestRestorePreview','restoreRightClickMenu','inspectBackupRoots','chooseBackupLocation',...Object.keys(manifestDefinitions).filter(m=>m!=='exportMenuManifest')].includes(method);
+        const independent=['readFile','listDirectoryObjects','getPublicUrls','enableBucketPublicAccess','getExportObjectMetadata','listCommands','getShortcutBindings','setShortcutBinding','resetShortcutBindings','fileAction','getHistoryPreferences','setHistoryPreferences','inspectRemoteHistory','getGalleryLoadingVisual','setGalleryLoadingVisual','loginBegin','loginStatus','loginCancel','disconnect','getProviderConnections','describeCapabilities','inspectShelfAttention','getEngineHealth','requestRestorePreview','restoreRightClickMenu','inspectBackupRoots','chooseBackupLocation',...Object.keys(manifestDefinitions).filter(m=>m!=='exportMenuManifest')].includes(method);
         let state=independent?null:await loadCurrent({operationId:traceId,requires:startSignal?[startSignal]:[]}),data,receipt;
         // Resolve IDs against the current authoritative state before account scoping.
         const bindings=[];
-        if(method==='initializeCloudflare')bindings.push(...((await oauth.status()).accounts??[]).map(a=>({accountId:a.id})));
+        if(method==='initializeCloudflare')bindings.push(...(params.accountId?[{accountId:params.accountId}]:
+          ((await oauth.status()).accounts??[]).map(a=>({accountId:a.id}))));
         if(['inspectRemoteReceipt','openRemoteResult'].includes(method)&&!params.target){const saved=await current.readRemoteResult?.(params.operationId);if(saved?.destination)bindings.push(saved.destination);if(saved?.receipt?.destination)bindings.push(saved.receipt.destination);}
         for(const c of params.changes??[])if(c.id){const d=Object.values(state.configs).flatMap(c=>c.destinations??[]).find(d=>d.id===c.id);if(d)bindings.push(d.target);}
+        let providerActionRow;
         if(method==='invokeProviderAction'){
-          const spec=params.generation===undefined?null:engine.getMenu(params.generation),row=spec?.rows.find(r=>r.id===stableId('provider-entry',params.provider)&&r.role==='save');
-          const target=row?.target??(state.product.defaultTarget?.provider===params.provider?state.product.defaultTarget:null);if(target)bindings.push(target);
+          const spec=params.generation===undefined?null:engine.getMenu(params.generation);
+          const selection=params.provider==='cloudflare'?await cloudflare?.defaultSelection?.():null;
+          providerActionRow=spec?.rows.find(row=>row.providerAction===params.provider||
+            row.role==='save'&&row.id===stableId('provider-entry',params.provider))??
+            spec?.rows.find(row=>row.role==='save'&&selection?.target&&row.target&&targetKey(row.target)===targetKey(selection.target));
+          const target=providerActionRow?.target??selection?.target;
+          if(target)bindings.push(target);
+          else if(selection)bindings.push({accountId:selection.accountId});
         }
         if((params.changes??[]).some(c=>c.type==='clearDefault')&&state.product.defaultTarget)bindings.push(state.product.defaultTarget);
         if(params.itemId){const row=engine.getMenu(params.generation)?.rows.find(r=>r.id===params.itemId);if(row?.target)bindings.push(row.target);}
@@ -294,15 +367,20 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
           if(!shortcutStore)fail('SHORTCUT_STORAGE_UNAVAILABLE');
           data={bindings:await (method==='getShortcutBindings'?shortcutStore.read():method==='setShortcutBinding'?shortcutStore.set(params.commandId,params.chord):shortcutStore.reset())};
         }
-        else if(method==='getGalleryLoadingVisual')data=await current.readGalleryLoadingVisual(params.includeMedia);
+        else if(method==='getGalleryLoadingVisual')data=await current.readGalleryLoadingVisual(params.includeMedia,params.context);
         else if(method==='setGalleryLoadingVisual')data=await current.setGalleryLoadingVisual(params);
         else if(['initializeCloudflare','inspectCloudflare','checkCloudflareR2','selectCloudflareAccount','openCloudflareActivation','approveCloudflareSetup','repairCloudflareDestination','recoverCloudflareDestination','invokeProviderAction','inspectRemoteHistory','inspectRemoteReceipt'].includes(method)){
           if(!cloudflare)fail('CLOUDFLARE_HOST_UNAVAILABLE');
           if(['openCloudflareActivation','approveCloudflareSetup','repairCloudflareDestination','invokeProviderAction'].includes(method)&&await confirm({actor,scope,method,params})!==true)fail('CONFIRMATION_REQUIRED');
-          if(method==='initializeCloudflare'){data=await finishInitialization(await cloudflare.initialize(params));}
+          if(method==='initializeCloudflare'){
+            data=params.accountId?await resumeCloudflare(params.accountId):await finishInitialization(await cloudflare.initialize(params));
+          }
           if(method==='inspectCloudflare'){data=await cloudflare.inspect();data.status=nativeReadiness(data.status);}
           if(method==='checkCloudflareR2')data=nativeReadiness(await cloudflare.check(params.accountId,params.target));
-          if(method==='selectCloudflareAccount')data=await cloudflare.select(params.accountId);
+          if(method==='selectCloudflareAccount'){
+            data=await cloudflare.select(params.accountId);
+            if(data.state==='pending')startCloudflareInitialization?.();
+          }
           if(method==='openCloudflareActivation')data=await cloudflare.activation(params.accountId);
           if(method==='approveCloudflareSetup'||method==='repairCloudflareDestination'){data=await cloudflare.setup({...params,repair:method==='repairCloudflareDestination'});if(data.state==='completed')data=await finishInitialization(data);}
           // Existing approval can resume this exact configured bucket. New
@@ -310,7 +388,10 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
           if(method==='recoverCloudflareDestination'){
             if(params.screenshotUpgrade&&!params.authorizeSetup||params.authorizeSetup&&await confirm({actor,scope,method,params})!==true)
               fail('CONFIRMATION_REQUIRED');
-            data=await cloudflare.recoverDestination(params);
+            const pending=params.screenshotUpgrade?null:await cloudflare.pendingInitialization?.(
+              params.target.accountId,{state,target:params.target});
+            data=pending?await resumeCloudflare(params.target.accountId,{target:params.target,expectedSetupId:pending.idempotencyKey})
+              :await cloudflare.recoverDestination(params);
             if(data.state==='completed'&&!params.screenshotUpgrade){
               const native=await applyCurrent({refreshDepth:true,refreshTargets:[params.target],depthTarget:params.target});
               let readiness=nativeReadiness(await cloudflare.check(params.target.accountId,params.target));
@@ -319,7 +400,15 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
               data={...data,native,readiness,...(native.state!=='completed'?{state:'partial',code:native.code??'NATIVE_APPLY_INCOMPLETE'}:readiness.state!=='READY'?{state:'blocked',code:readiness.code??readiness.worker?.code??readiness.state}:{})};
             }
           }
-          if(method==='invokeProviderAction'){if(!await current.reserveOperation(actor+':provider:'+params.idempotencyKey,Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(params)))),b=>b.toString(16).padStart(2,'0')).join('')))fail('SAVE_RETRY_REQUIRES_INSPECTION');if(params.source){if(!Number.isSafeInteger(params.generation))fail('GENERATION_REQUIRED');const spec=engine.getMenu(params.generation),row=spec?.rows.find(r=>r.providerAction===params.provider||r.role==='save'&&r.id===stableId('provider-entry',params.provider)||r.role==='save'&&r.target?.provider===params.provider&&state.product.defaultTarget&&targetKey(r.target)===targetKey(state.product.defaultTarget));if(!row)fail('CANONICAL_ACTION_UNAVAILABLE');data=await engine.save({itemId:row.id,generation:params.generation,context:'link',source:params.source});}else data=await cloudflare.invoke(params);}
+          if(method==='invokeProviderAction'){
+            if(!await current.reserveOperation(actor+':provider:'+params.idempotencyKey,Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(params)))),b=>b.toString(16).padStart(2,'0')).join('')))fail('SAVE_RETRY_REQUIRES_INSPECTION');
+            if(params.source){
+              if(!Number.isSafeInteger(params.generation))fail('GENERATION_REQUIRED');
+              if(!providerActionRow)fail('CANONICAL_ACTION_UNAVAILABLE');
+              data=await engine.save({itemId:providerActionRow.id,generation:params.generation,context:'link',source:params.source,
+                authorizeProviderTarget:target=>authorize({actor,scope,method,params,bindings:[target]})});
+            }else data=await cloudflare.invoke(params);
+          }
           if(method==='inspectRemoteHistory'){
             const ids=params.operationIds;
             if(ids&&(actor!=='gui'||!params.customer||params.cursor||params.limit))fail('INVALID_REQUEST');
@@ -341,7 +430,7 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
         else if(method==='inspectShelfAttention')data=await attention?.read()??null;
         else if(method==='openCloudflareDestinations'){if(!cloudflare)fail('CLOUDFLARE_HOST_UNAVAILABLE');data=await cloudflare.manage();}
         else if(method==='inspectCloudflareSetup')data=await cloudflare.setupStatus(params);
-        else if(method==='cancelRemoteOperation'){if(await confirm({actor,method,params})!==true)fail('CONFIRMATION_REQUIRED');data=await cloudflare.cancel(params);}
+        else if(method==='cancelRemoteOperation'){if(await confirm({actor,method,params})!==true)fail('CONFIRMATION_REQUIRED');data=await (cancelCloudflareSave??cloudflare.cancel)(params);}
         else if(method==='getHistoryPreferences')data=await current.readHistoryPreferences();
         else if(method==='setHistoryPreferences'){data=await current.setHistoryPreferences(params);onHistoryPreferenceChange?.();}
         else if(method==='openRemoteResult')data=await locateSavedResult(await current.readRemoteResult(params.operationId),fileApi);
@@ -381,41 +470,38 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
         else if(method==='getProviderConnections'||method==='loginStatus')data=await oauth.status();
         else if(['loginBegin','loginCancel','disconnect'].includes(method)) {
           if(await confirm({actor,method,params})!==true)fail('HUMAN_INTERACTION_REQUIRED');
-          if(method==='loginBegin'&&params.verifyOnly){await oauth.authority();data=await oauth.status();}else data=await oauth[{loginBegin:'connect',loginCancel:'cancel',disconnect:'disconnect'}[method]]();
-          if(method==='loginBegin'&&data?.state==='CONNECTED'){
-            // OAuth and local menu maintenance can finish independently of
-            // provisioning, even on a first login with no saved destinations.
-            if(scheduleNative)scheduleNative('NATIVE_LOGIN');
-          }
-          // Explicit Login includes authorized save preparation. Authentication
-          // stays successful even if local state or provider setup is blocked.
+          if(method==='loginBegin'&&params.verifyOnly){await oauth.authority();data=await oauth.status();}else if(method==='loginBegin')data=await oauth.connect(actor==='gui'?{prepare:true,windowId}:undefined);
+          else data=await oauth[method==='loginCancel'?'cancel':'disconnect']();
           if(method==='loginBegin'&&!params.verifyOnly&&data?.state==='CONNECTED'){
-            let stage='configuration';const initializationId=crypto.randomUUID();
+            const {setupSession,...connection}=data;
+            data=connection;
+            let stage='configuration';const operationId=crypto.randomUUID();
             try{
-              const saved=await loadCurrent({operationId:traceId});
-              const hasSaved=!!saved.product.defaultTarget||Object.values(saved.configs).some(config=>(config.destinations??config.scopes).length);
+              await loadCurrent({operationId:traceId});
               stage='authorization';
               if(await authorize({actor,scope:'provision',method:'initializeCloudflare',params:{},bindings:(data.accounts??[]).map(a=>({accountId:a.id}))})!==true)fail('PERMISSION_DENIED');
-              stage='cloudflare-initialization';
+              stage='initialization-admission';
               if(!cloudflare)fail('CLOUDFLARE_HOST_UNAVAILABLE');
-              const prepared=await cloudflare.initialize({authorizeSetup:true,resume:true});
-              stage='native-registration';
-              let initialization=prepared;
-              if(prepared.state==='completed')initialization=await finishInitialization(prepared,{refreshDepthReadiness:false});
-              else if(hasSaved){
-                // A setup issue for one target or the absence of a preferred
-                // target must not keep other saved routes in signed-out mode.
-                const native=await applyCurrent({saveSelection:[]});
-                initialization=prepared.code==='CHOOSE_DESTINATION'&&native.state==='completed'
-                  ?{state:'completed',code:'SAVED_DESTINATIONS_RESTORED',stage:'native-registration',native}
-                  :{...prepared,native};
+              if(oauth.preparationContext&&!setupSession)fail('AUTHORIZATION_REVOKED');
+              const context=await oauth.preparationContext?.();
+              const initialization=await cloudflare.prepareInitialization({
+                accountId:context?.sessionId===setupSession?context?.setupConsent?.accountId:undefined,
+                expectedSession:setupSession,explicitLogin:true
+              });
+              data={...data,initialization:{operationId,stage,...initialization}};
+              if(initialization.state==='pending'||initialization.state==='completed')startCloudflareInitialization?.(initialization);
+              if(initialization.state==='pending'||initialization.state==='completed'){
+                void Promise.resolve(cloudflare.primeConfigured?.((data.accounts??[]).map(a=>a.id),{resumeOnly:true,excludeRedown:true})).catch(()=>{});
               }
-              data={...data,initialization:{...initialization,operationId:initializationId,stage:initialization.stage??(initialization.native?.state&&initialization.native.state!=='completed'?'native-registration':prepared.state==='completed'?'ready':'cloudflare-initialization')}};
             }catch(error){
               const code=/^[A-Z][A-Z0-9_]{1,79}$/.test(error.code??'')?error.code:'INITIALIZATION_FAILED';
-              data={...data,initialization:{state:'blocked',code,stage,operationId:initializationId,...(safeWorkerDiagnostic(error.diagnostic)?{diagnostic:safeWorkerDiagnostic(error.diagnostic)}:{})}};
+              if(code==='INITIALIZATION_WAKE_UNAVAILABLE')startCloudflareInitialization?.({restoreWake:true});
+              data={...data,initialization:{state:'blocked',code,stage,operationId,...(safeWorkerDiagnostic(error.diagnostic)?{diagnostic:safeWorkerDiagnostic(error.diagnostic)}:{})}};
+            }finally{
+              scheduleNative?.('NATIVE_LOGIN');
+              onCloudflareLoginCommitted?.();
             }
-          }
+          }else if(method==='loginBegin'&&data?.state==='CONNECTED')scheduleNative?.('NATIVE_LOGIN');
 
         }
         else if(method==='fileAction'){
@@ -425,18 +511,33 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
           const createBucket=params.action==='createBucket',needsName=params.action==='mkdir'||createBucket;
           if(needsName?!params.name:!params.entry||!params.entry.key.startsWith(s.prefix))fail('SOURCE_SCOPE_MISMATCH');
           if(createBucket&&(s.prefix||s.bucketName!==params.name||!/^[a-z0-9](?:[a-z0-9-]{1,61})[a-z0-9]$/.test(params.name)))fail('BUCKET_NAME_INVALID');
-          const operationTarget=fileOperationTarget(s,d),sourceBucket=s.bucketName===d.bucketName?undefined:s.bucketName;
           if(['rename'].includes(params.action)&&!params.name||['copy','move'].includes(params.action)&&!params.destination)fail('INVALID_REQUEST');
+          const singleRename=params.action==='rename'&&!params.entry.folder;
+          if(singleRename&&targetKey(s)!==targetKey(d))fail('FILE_SCOPE_MISMATCH');
+          // Search can surface descendants of the current folder. Sign a
+          // single-file rename for the object's actual parent in either view.
+          const fileSource=singleRename?{...s,prefix:params.entry.key.slice(0,params.entry.key.lastIndexOf('/')+1)}:s;
+          const operationTarget=fileOperationTarget(fileSource,singleRename?fileSource:d),sourceBucket=s.bucketName===d.bucketName?undefined:s.bucketName;
           if(await confirm({actor,method,params})!==true)fail('CONFIRMATION_REQUIRED');
           if(params.authorizeSetup&&prepareFileWorker&&await authorize({actor,scope:'provision',method:'recoverCloudflareDestination',params:{},bindings:[s,d]})!==true)fail('PERMISSION_DENIED');
-          if(!createBucket&&prepareFileWorker)await prepareFileWorker(operationTarget,{sourceBucket,authorizeSetup:params.authorizeSetup});
+          // Ordinary rename uses the signed file transport's exact-prefix
+          // readiness check. The setup path requires a bucket-wide binding
+          // and can perform infrastructure changes only with explicit consent.
+          if(!createBucket&&prepareFileWorker&&(!singleRename||params.authorizeSetup))await prepareFileWorker(operationTarget,{sourceBucket,authorizeSetup:params.authorizeSetup});
           if(!await current.reserveOperation(actor+':files:'+params.idempotencyKey,await digest(params)))fail('FILE_RETRY_REQUIRES_INSPECTION');
-          const input={source:s,...(params.destination?{destination:d}:{}),...(params.entry?{entry:params.entry,entries:[params.entry]}:{}),...(params.name?{name:params.name,newName:params.name}:{}),conflict:params.conflict??'keep'};
+          const input={source:fileSource,...(!singleRename&&params.destination?{destination:d}:{}),...(params.entry?{entry:params.entry,entries:[params.entry]}:{}),...(params.name?{name:params.name,newName:params.name}:{}),conflict:singleRename?'skip':params.conflict??'keep'};
           const destination=remoteDestination(operationTarget);
           await current.recordRemoteResult?.({kind:'file-action',operationId,state:'pending',code:'FILE_ACTION_PENDING',destination});
           data=await fileApi.run(params.action,createBucket?{accountId:s.accountId,name:params.name}:input,{operationId});
           if(params.action==='rename'&&data.state!=='completed'&&!data.code&&data.data?.code)data={...data,code:data.data.code};
-          const r=data.data;await current.recordRemoteResult?.({kind:'file-action',operationId,state:data.state==='completed'&&r?.receipt?'verified':data.state,code:r?.code??data.code??'FILE_ACTION_RESULT',destination,receipt:r?.receipt});
+          const r=data.data,receipt=r?.receipt;
+          if(singleRename&&data.state==='completed'&&(r?.code!=='FILE_ACTION_VERIFIED'||r.completed!==1||receipt?.key!==fileSource.prefix+params.name||
+            receipt.operationId!==operationId||!receipt.etag||!receipt.version||!Number.isSafeInteger(receipt.size)||receipt.size<0||
+            ['provider','connectionId','accountId','bucketName','prefix'].some(field=>receipt.destination?.[field]!==destination[field]))){
+            data={state:'uncertain',code:'FILE_RENAME_UNCONFIRMED'};
+          }
+          const finalReceipt=data.data?.receipt;
+          await current.recordRemoteResult?.({kind:'file-action',operationId,state:data.state==='completed'&&finalReceipt?'verified':data.state,code:data.code??r?.code??'FILE_ACTION_RESULT',destination,receipt:finalReceipt});
         }
         else if(method==='listAccounts')data=await fileApi.run('accounts');
         else if(method==='listAuthorizedBuckets')data=await fileApi.run('buckets',params);
@@ -496,10 +597,19 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
           if((method==='readFile'&&(params.entry.folder||!params.entry.key.startsWith(s.prefix)))||(method==='readFileChunk'&&!params.key.startsWith(s.prefix)))fail('SOURCE_SCOPE_MISMATCH');
           if(method==='readFileChunk')data=await fileApi.run('readChunk',params);
           else if(method==='readFile') {
+            const preview=params.textPreview;
+            if(preview)signal?.throwIfAborted();
+            if(preview&&!isTextPreview(params.entry.key))fail('TEXT_PREVIEW_TYPE_UNSUPPORTED');
+            const limit=preview?providerDefaults.textPreviewMaxBytes:8*1024*1024;
             const chunks=[];let size=0;
-            const result=await fileApi.run('readStream',{source:s,key:params.entry.key},{onChunk:chunk=>{size+=chunk.length;if(size>8*1024*1024)fail('PREVIEW_SIZE_LIMIT');chunks.push(chunk);}});
+            const result=await fileApi.run('readStream',{source:s,key:params.entry.key,
+              ...(preview?{maxBytes:limit,etag:preview.etag,expectedSize:preview.size}:{})
+            },{...(preview?{signal:AbortSignal.any([AbortSignal.timeout(providerDefaults.requestTimeoutMs),...(signal?[signal]:[])])}:{}),onChunk:chunk=>{
+              size+=chunk.length;if(size>limit)fail('PREVIEW_SIZE_LIMIT');chunks.push(chunk);
+            }});
             const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length;}
-            data=result.state==='completed'?{state:'completed',data:{bytes:Array.from(bytes),key:params.entry.key}}:result;
+            data=result.state==='completed'?{state:'completed',data:{bytes:Array.from(bytes),key:params.entry.key,
+              ...(preview?{truncated:result.data.truncated===true}:{})}}:result;
           } else if(method!=='fileMetadata'&&fileApi.listDirectory)data=await fileApi.listDirectory(params,{fresh:method==='refreshExplorer'});
           else data=await fileApi.run({listFolders:'list',refreshExplorer:'list',fileMetadata:'stat'}[method],params);
         }
@@ -526,14 +636,18 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
           for(const c of replay?[]:params.changes)if(['createDestination','makeDefault'].includes(c.type)) {
             const t=normalizeTarget(c.target),inv=await getInventory(),scope=inv.scopes.find(s=>scopeKey(s.target??s)===scopeKey(t));
             if(!scope?.authorized||!['',...(scope.folders??[]).map(f=>typeof f==='string'?f:f.prefix??f.target?.prefix)].includes(t.prefix)){
-              if(c.type!=='makeDefault'||!c.ensureSimple)fail('TARGET_NOT_DISCOVERED');
+              // Explorer can select a bucket before its object listing has
+              // reached the menu inventory. Verify the exact location through
+              // the authorized R2 File API, which needs no prepared Worker.
+              if(t.provider!=='cloudflare'||!fileApi||c.type==='makeDefault'&&!c.ensureSimple&&params.prepareModes===undefined)fail('TARGET_NOT_DISCOVERED');
               const authority=await oauth.status();
-              if(t.provider!=='cloudflare'||t.connectionId!=='cloudflare:'+t.accountId||authority.state!=='CONNECTED'||!authority.accounts?.some(a=>a.id===t.accountId))fail('AUTH_REQUIRED');
+              if(t.connectionId!=='cloudflare:'+t.accountId||authority.state!=='CONNECTED'||!authority.accounts?.some(a=>a.id===t.accountId))fail('AUTH_REQUIRED');
               const listed=await fileApi.run('listRaw',{source:t});
-              if(listed.state!=='completed'||t.prefix&&!listed.data?.entries?.some(e=>e.key.startsWith(t.prefix)))fail('TARGET_NOT_DISCOVERED');
+              if(listed.state!=='completed')fail(listed.code??'TARGET_NOT_DISCOVERED');
+              if(!Array.isArray(listed.data?.entries)||t.prefix&&!listed.data.entries.some(e=>e.key.startsWith(t.prefix)))fail('TARGET_NOT_DISCOVERED');
             }
           }
-          for(const c of replay?[]:params.changes)if(c.type==='setFavorite'&&c.favorite){const connection=await oauth.status();if(!connection.connections?.some(x=>x.connectionId===c.connectionId))fail('CONNECTION_UNKNOWN');}
+          for(const c of replay?[]:params.changes)if(c.type==='setFavorite'&&c.favorite&&!/^provider:(google-drive|onedrive|dropbox|cloudflare)$/.test(c.connectionId)){const connection=await oauth.status();if(!connection.connections?.some(x=>x.connectionId===c.connectionId))fail('CONNECTION_UNKNOWN');}
           const readySave=params.prepareModes!==undefined;
           const unchanged=readySave&&!params.changes.length;
           if(unchanged&&params.expectedRevision!==state.product.revision)fail('REVISION_CONFLICT');
@@ -547,7 +661,7 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
           if(method==='previewConfigChange')data={configuration:next,diff:diffMenuSpecs(await compile(state),await compile(next))};
           else {
             if((selected.length||params.changes.some(c=>c.type==='deleteDestinationConfig'||c.type==='setDepthDisplayBuckets'&&state.configs.depth.scopes.some(old=>!c.scopes.some(n=>targetKey(n.target)===targetKey(old.target)))))&&await confirm({actor,method,params})!==true)fail('CONFIRMATION_REQUIRED');
-            const newDefault=prepareFileWorker&&!replay&&params.changes.some(c=>c.type==='makeDefault')?next.product.defaultTarget:null;
+            const newDefault=prepareFileWorker&&!replay&&next.product.defaultTarget?.provider==='cloudflare'&&params.changes.some(c=>c.type==='makeDefault')?next.product.defaultTarget:null;
             if(newDefault){
               const allowSetup=readySave&&await authorize({actor,scope:'provision',method:'recoverCloudflareDestination',params:{},bindings:[newDefault]})===true;
               if(readySave&&!selected.length&&await confirm({actor,method,params})!==true)fail('CONFIRMATION_REQUIRED');
@@ -558,15 +672,19 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
             receipt=unchanged?{after:state.product.revision,replayed:false}:await current.commitProduct({...next,expectedRevision:params.expectedRevision,idempotencyKey:actor+':'+params.idempotencyKey,fingerprint:JSON.stringify(params),...(readySave?{destinationSelection:selected}:{}),traceContext:{operationId:traceId,requires:startSignal?[startSignal]:[]}});
             const added=[...new Map(params.changes.flatMap(c=>['createDestination','makeDefault'].includes(c.type)?[c.target]:[]).map(t=>[targetKey(t),t])).values()];
             const refreshDepth=readySave?selected.some(s=>s.mode==='depth'):params.changes.some(c=>c.type==='setDepthDisplayBuckets'||c.type==='setShowInChrome'&&c.show.depth);
-            const displayOnly=params.changes.every(c=>['setView','setTheme','setExplorerLayout'].includes(c.type)),evidence=engine.getEvidence?.();
+            const visibilityOnly=params.changes.every(c=>c.type==='setProviderMenuVisibility');
+            const changesBasicVisibility=params.changes.some(c=>c.type==='setProviderMenuVisibility'&&c.provider!=='cloudflare');
+            const displayOnly=params.changes.every(c=>['setView','setTheme','setExplorerLayout','setFavorite'].includes(c.type)),evidence=engine.getEvidence?.();
             const superseded=receipt.replayed&&(await current.read()).product.revision!==receipt.after;
-            const prepared=superseded?new Map():await prepareSelected(selected,receipt.after,newDefault);
-            const preparedTargets=selected.filter(s=>prepared.get(targetKey(s.target))?.state==='completed').map(s=>s.target);
+            // Record the already confirmed bucket setup consent before exposing
+            // its route. A first native click can own or join preparation.
+            if(!superseded)for(const {target} of new Map(selected.map(entry=>[scopeKey(entry.target),entry])).values())
+              await cloudflare.rememberDestinationApproval?.(target);
             let native;
             try{native=superseded?{state:'blocked',code:'CONFIGURATION_SUPERSEDED'}:!readySave&&displayOnly&&evidence
               ?(evidence.lastOutcome?.state==='completed'&&!evidence.pending&&evidence.acknowledgedGeneration===evidence.desired?.generation?{...evidence.lastOutcome,retained:true}:{state:'partial',code:'NATIVE_APPLY_INCOMPLETE',retained:true})
               :!readySave&&receipt.replayed&&!refreshDepth&&evidence?.lastOutcome?.state==='completed'&&!evidence.pending&&evidence.desired?.modeRevision===receipt.after
-                ?evidence.lastOutcome:await applyCurrent({refreshTargets:readySave||newDefault?[]:added,refreshDepth,refreshDepthReadiness:!readySave&&!newDefault&&!evidence?.desired,preparedTargets,saveSelection:readySave?selected:newDefault?[]:undefined});}
+                ?evidence.lastOutcome:await applyCurrent({refreshTargets:[],refreshDepth,refreshDepthReadiness:!visibilityOnly&&!readySave&&!newDefault&&!evidence?.desired,saveSelection:readySave?selected:newDefault?[]:undefined,primeBasic:changesBasicVisibility});}
             catch(error){
               if(!newDefault||!params.changes.some(c=>c.type==='makeDefault'&&c.ensureSimple))throw error;
               native={state:'partial',code:error.code??'NATIVE_RECONCILE_UNAVAILABLE'};
@@ -587,6 +705,10 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
                 await applyCurrent({saveSelection:[]});
                 fail(native.code??'NATIVE_APPLY_INCOMPLETE');
               }
+            }
+            const prepared=superseded?new Map():await prepareSelected(selected,receipt.after,newDefault);
+            if(!readySave&&!superseded&&added.length&&await authorize({actor,scope:'provision',method:'recoverCloudflareDestination',params:{},bindings:added})===true){
+              for(const target of added.slice(0,8))void Promise.resolve(cloudflare?.ensureSaveReady?.(target)).catch(()=>{});
             }
             let backup;
             if(unchanged)backup={state:'NOT_REPEATED'};else if(receipt.replayed)backup={state:'NOT_REPEATED',code:'IDEMPOTENT_REPLAY'};else try{backup=await recovery.writeVerified(await current.read());}catch{backup={state:'BLOCKED',code:'EXTERNAL_RECOVERY_UNAVAILABLE'};}
@@ -611,7 +733,7 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
                   candidates.find(row=>!actionable(row))?.reason??'DESTINATION_NOT_REGISTERED'});
               }
               const blocked=destinationReadiness.find(r=>r.state!=='READY');
-              if(blocked&&native.state==='completed')native={...native,state:'partial',code:blocked.code};
+              if(blocked&&native.state==='completed'&&!cloudflare?.ensureSaveReady)native={...native,state:'partial',code:blocked.code};
             }
             for(const target of readySave?[]:added){
               const row=engine.getEvidence?.().desired?.rows.find(r=>r.target&&targetKey(r.target)===targetKey(target));
@@ -624,7 +746,7 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
             data={configuration,native,backup,destinationReadiness};
           }
         }
-        else if(method==='reconcileNativeMenu'){if(await authorize({actor,scope,method,params,bindings:{configs:state.configs,defaultTarget:state.product.defaultTarget}})!==true)fail('PERMISSION_DENIED');if(params.expectedGeneration!==state.generation.desired)fail('GENERATION_CONFLICT');data=await applyCurrent({refreshDepth:true,refreshDepthReadiness:true});}
+        else if(method==='reconcileNativeMenu'){if(await authorize({actor,scope,method,params,bindings:{configs:state.configs,defaultTarget:state.product.defaultTarget}})!==true)fail('PERMISSION_DENIED');if(params.expectedGeneration!==state.generation.desired)fail('GENERATION_CONFLICT');data=await applyCurrent({refreshDepth:true,refreshDepthReadiness:true,primeBasic:true});}
         else if(method==='chooseBackupLocation'){if(await confirm({actor,method,params})!==true)fail('CONFIRMATION_REQUIRED');data=await recovery.choose(params);}
         else if(method==='inspectRecoveryCoverage')data=await recoveryCrawl.inspect(params.target);
         else if(method==='runRecoveryPage'){const policy=state.product.recovery.buckets.find(b=>scopeKey(b.target)===scopeKey(params.target));if(!policy?.enabled)fail('RECOVERY_NOT_ENABLED');data=await recoveryCrawl.tick(policy,{cadence:state.product.recovery.cadence});}
@@ -677,9 +799,9 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,autho
         return {version:'3+1.1',state:['failed','blocked','partial','uncertain','cancelled'].includes(status)?status:'completed',code:inspection?'OK':status==='partial'&&data?.native?data.native.code??'NATIVE_APPLY_INCOMPLETE':data?.code??'OK',data,...(safeWorkerDiagnostic(data?.diagnostic)?{diagnostic:safeWorkerDiagnostic(data.diagnostic)}:{}),receipt:{operationId,traceId,durationMs:Math.round(performance.now()-requestStarted),method,before:receipt?.before??state?.product.revision??null,after:receipt?.after??state?.product.revision??null,replayed:receipt?.replayed??false}};
       };
       // Auth must remain cancellable while a provider sign-in window is pending.
-      if(scope==='inspect'||['enableBucketPublicAccess','initializeCloudflare','loginBegin','loginCancel','disconnect','loginStatus','inspectCloudflare','checkCloudflareR2','inspectRemoteHistory','inspectRemoteReceipt','inspectCloudflareSetup','openRemoteResult','readFileChunk','refreshExplorer','navigateExplorer','fileAction','dispatchSave','dispatchExplorerSave','invokeProviderAction','cancelRemoteOperation'].includes(request.method))return await work();
+      if(scope==='inspect'||['enableBucketPublicAccess','initializeCloudflare','loginBegin','loginCancel','disconnect','loginStatus','inspectCloudflare','checkCloudflareR2','inspectRemoteHistory','inspectRemoteReceipt','inspectCloudflareSetup','openRemoteResult','readFile','readFileChunk','refreshExplorer','navigateExplorer','fileAction','dispatchSave','dispatchExplorerSave','invokeProviderAction','cancelRemoteOperation'].includes(request.method))return await work();
       const task=queue.then(work,work);queue=task.catch(()=>{});return await task;
     } catch(error){if(!inspectOnly)observe(diagnostics?.emit,'api.invoke','failed',REASON_CODES.includes(error?.code)?error.code:'API_INVOKE_FAILED',{operationId:traceId},startSignal?[startSignal]:[],traceMethodIndex);const code=/^[A-Z][A-Z0-9_]+$/.test(error?.code??error?.message)?error.code??error.message:'OPERATION_FAILED';return {version:'3+1.1',state:['PERMISSION_DENIED','AUTH_REQUIRED','HUMAN_INTERACTION_REQUIRED','EXTERNAL_RECOVERY_UNAVAILABLE'].includes(code)?'blocked':'failed',code,...(safeWorkerDiagnostic(error?.diagnostic)?{diagnostic:safeWorkerDiagnostic(error.diagnostic)}:error?.diagnostic?.stage==='current-read'?{diagnostic:error.diagnostic}:{}),receipt:{operationId,traceId,method:request?.method??null}};}
   }
-  return Object.freeze({invoke,tools:toolRegistry,reconcile});
+  return Object.freeze({invoke,tools:toolRegistry,reconcile,resumeCloudflare});
 }

@@ -1,16 +1,81 @@
 # Click2Cloud Right-Click Engine and Menu Configuration — Source ↔ API Documentation
 
+## ReDown 3.34.9 native Basic and Local delivery
+
+`previewNativeMenu` and `reconcileNativeMenu` still use the existing composite compiler and registrar. Basic actions are flat and their identity binds provider, account and root. The separate trusted Basic Settings operations `settings.getMenuDestination` and `settings.setMenuDestination` verify the stored account binding. They select the location for future ordinary clicks, with ReDown Folder as default. `createBasicHost.click` reads the preference before `saves.start` admits the operation. A retired account or a stale Chrome row cannot borrow another account's permissions. Existing explicit Basic API and screenshot target intents keep their original meaning.
+
+Local has a stable sibling action in resource contexts from the outset. The registrar verifies the action and existing Chrome ACK. The native click and confirmed trusted `dispatchSave` use the existing byte source authority and the same Chrome Downloads adapter. Each output obtains a durable metadata record before submission. A native download ID is pending until Chrome supplies terminal evidence. Worker recovery checks the original ID or verifies the per-output marker and extension owner via Chrome, keeping ambiguity visible and avoiding replay. Local output rows appear in Downloads and operational Queue. They never enter remote History or verified remote accounting. Explicit screenshot Local has the same delivery contract and uses the original captured PNG. The existing Automatic policy continues to resolve cloud destinations independently.
+
+The additive contracts, failure boundaries and tests are recorded in the [3.34.9 change ledger](../../codex/redown-3.34.9/CHANGE_LEDGER.md).
+
+## 0.3.28 consent, save control, and provider markers
+
+The Cloudflare Remotes card uses the existing sign-in and reconnect path.
+Review save setup opens the existing scoped setup flow. The user sees the
+Worker and verification-file cost disclosure at approval. The existing
+`approveCloudflareSetup` and `recoverCloudflareDestination` methods still validate
+the account and target, use recorded approval where applicable, and require
+native ACK and provider verification before the destination is ready.
+
+Queue cancellation uses the same authorized Cloudflare transport as
+`cancelRemoteOperation`. Before dispatch, the extension aborts locally. Once
+submitted, it sends the existing signed stop request and continues receipt
+verification. If the Worker reports a bound pre-write interruption, the result
+can be cancelled. A verified write wins the race. An ambiguous write remains
+inspectable through `inspectRemoteReceipt`. For Basic saves, the existing
+coordinator can abort source reads and upload preparation until an adapter
+starts its final write. Basic retry revalidates the exact provider account or
+root and consumes a short-lived descriptor before starting a linked attempt.
+Neither controlling Queue rows nor changing Queue retention removes receipts.
+
+`setFavorite`, inside `commitConfigChange` and `previewConfigChange`, accepts
+`provider:google-drive`, `provider:onedrive`, `provider:dropbox` and
+`provider:cloudflare` as presentation markers without a provider session.
+Existing connection-specific identifiers remain valid with the existing
+authorization check. Favorites do not participate in native routing or
+invalidate an acknowledged menu.
+
+## 0.3.27 save feedback
+
+The native listener retains the tab, frame and delivery time for the optional
+energy projectile. The existing `3+1.1` `dispatchSave` and
+`invokeProviderAction` paths and Basic `saves.start` continue to own routing and
+authorization. The effect receives only the native callback. Cloudflare invokes
+it after a matching Worker `REMOTE_ACCEPTED` or synchronous `written` response.
+Basic invokes it after committing the original native attempt’s `UPLOADING`
+state with account authorization and source bytes in hand. Replayed attempts,
+permission prompts, setup-only actions and rejected dispatches do not invoke it.
+The target frame uses its recent trusted context-menu coordinates and animates
+inside the webpage. The callbacks have no write or decision authority and their
+failures do not propagate into saving.
+
+The durable first-verification callbacks still own badge counting. Optional
+toolbar feedback uses the Chrome action icon and badge background in R → badge
+→ R order. A coalesced desktop notice uses the same confirmed save completion
+and checks for a live Chrome `SIDE_PANEL` context. Partial screenshot delivery
+retains the existing count for a verified output. The settings for these effects
+are local presentation preferences. Test coverage and installed-browser limits
+are recorded in the [0.3.27 verification report](../../11.24.2026/REDOWN_0327_VERIFICATION.md).
+
 ## 0.3.23 native menu lifecycle
 
 `extension/background.mjs:scheduleNative` joins startup, installation, worker
 evaluation, and successful `3+1.1` `loginBegin` or disconnect with the existing
 `reconcileNativeMenu` implementation. Lifecycle work validates durable CURRENT
-before compilation. A confirmed empty assignment compiles the standard provider
-actions from saved visibility alone. Established assignments use local inventory
-and retained Depth observations. Login schedules this work as soon as OAuth
-reports `CONNECTED`, independently of setup or cloud availability. Passive work
-does not provision anything. Settings and explicit `reconcileNativeMenu` retain
-their configure scope, expected generation, and fresh verification paths.
+before compilation. With Cloudflare hidden or no assigned routes, compilation
+uses saved visibility without reading Cloudflare inventory. Established routes use
+local OAuth status and retained inventory and Depth observations. When a local
+read fails or exceeds 1.5 seconds, a matching current ACK can be retained. A cold
+worker compiles from validated CURRENT with unconfirmed Cloudflare routes requiring
+attention. Login schedules local reconciliation as soon as OAuth reports
+`CONNECTED`. Passive reconciliation makes no provider requests or provisioning writes.
+Settings and explicit `reconcileNativeMenu` retain their configure scope and
+expected generation. Standalone native reconciliation reuses current ACKs or
+applies the local projection before refreshing Cloudflare. Explicit destination
+preparation and manifest import preserve the exact discovery and apply order.
+Live refresh has a 25-second deadline, and a failure reports Cloudflare inventory
+as pending. An already acknowledged Basic action can use its current visibility
+and generation while Cloudflare determines the result of an unrelated edit.
 The screenshot host initializes on demand outside the native registration path.
 
 `src/chrome/registrar.mjs:apply` validates the parent-first plan before touching
@@ -24,11 +89,14 @@ Missing or corrupt CURRENT blocks mutation, and transient API failures preserve
 healthy rows for a subsequent reconciliation.
 
 `inspectNativeACK` reports confirmed and partial Chrome operations independently
-of visible rendering. A partially acknowledged generation cannot authorize a
-save. A confirmed provider-only action still reaches the existing attention
-entrypoint when CURRENT binds that ID and action. Normal native saves remain
-owned by `dispatchSave` and revalidate the current generation, action, provider
-account, bucket and prefix. Regression coverage lives in
+of visible rendering. Cloudflare saves require a fully acknowledged generation and
+`dispatchSave` revalidates the generation, action, account, bucket and prefix. A
+targetless Google Drive, OneDrive or Dropbox action with an individual Chrome ACK
+can dispatch during a partial apply after the worker validates CURRENT and the
+registrar validates the visible row and click context. Basic's `saves.start` checks
+the selected provider's authorization before acquisition. An authorization failure
+opens that provider's existing Shelf recovery when automatic attention is enabled.
+Regression coverage lives in
 `tests/native-menu-lifecycle.test.mjs`. Installed browser acceptance is tracked
 in the release evidence separately.
 
@@ -930,6 +998,15 @@ and possible charges before calling with `authorizeSetup`. Trusted tool
 callers also need the provision grant. `Create Bucket` is in Explorer More and
 reads back the exact authorized name following the single create attempt.
 
+For an ordinary single-file Rename, the Explorer context menu, F2, and both
+image viewers call the same `fileAction` operation. The API signs for the
+object's parent folder, including when the Explorer search lists a descendant.
+It reuses a ready plan that covers that folder. The transport checks live R2
+authorization and the deployed Worker capabilities and digest before dispatch.
+A collision uses the existing conditional write and skip policy. The API
+records a verified receipt only for the requested new key and operation.
+Inspect the folder before retrying an uncertain result.
+
 Each ordinary Worker binds one R2 bucket. Narrow saved leaves and visible
 ancestors, including bucket root, use its bucket-wide readiness. The signed
 capability still binds the exact account, bucket, prefix, operation and
@@ -1007,3 +1084,190 @@ independently. Grouped ZIP Download continues to use recursive inventory. The
 Destinations Manager groups its draft controls and status around the existing
 `commitConfigChange` Save. Its 20-row paging, confirmation and native ACK
 still use the same manager and registrar code.
+
+## REDOWN 0.3.29 Get URL visibility
+
+`inspectExplorerContextMenu` reads the same local Explorer export preference
+as the Shelf. A missing Get URL preference enables its menu item, and an
+explicit Off remains authoritative across restart. Reset to Defaults restores
+On. The existing context eligibility, account checks, and explicit consent for
+enabling a bucket’s public endpoint still apply. Reading or resetting this
+visibility preference performs no provider request or public access change.
+The release browser regressions exercise the default, persistence, reset, and
+public-URL confirmation flow.
+
+## Explorer local Upload in 0.3.29
+
+The Explorer toolbar uses the Universal File API's existing `upload`
+operation. The authenticated Shelf transports a short-lived, single-use file
+ticket because Chrome extension messages carry JSON. A browser File is
+structured-cloned through extension-local IndexedDB and is consumed when the
+background starts the operation. The ticket expires if the Shelf closes before
+dispatch. The Shelf checks write availability for the current account, bucket,
+and prefix. Upload rechecks OAuth and the existing Worker plan before sending
+bytes, and leaves provisioning to the existing setup flow.
+
+The R2 adapter streams its byte comparison from the temporary object and calls
+the existing signed file move using the requested filename. It accepts a
+verified final copy receipt for the same directory and retains the existing
+Keep conflict policy. The Shelf processes one file at a time, stops on an
+unconfirmed result, and refreshes the directory after confirmed uploads.
+Closing the connection or choosing Cancel requests abort. Ambiguous writes keep
+their recovery key and are never replayed. `tests/explorer-upload.test.mjs`
+calls the existing File API directly, and the release browser fixture exercises
+the picker, cancellation, and refresh through the toolbar.
+
+## REDOWN 0.3.30 destination discovery and recovery
+
+The existing `commitConfigChange` and `previewConfigChange` validate the
+requested cloud target against the menu inventory. If the inventory lacks an
+authorized Cloudflare entry, the exact connected account, bucket and prefix
+are checked through the existing R2 File API. A nonroot prefix needs a
+matching object or folder marker. This read does not prepare a Worker or
+write configuration.
+
+A confirmed editor Save uses the existing `prepareModes` contract. The
+canonical revision and idempotency checks precede configuration persistence.
+For visible changed targets, existing provisioning authorization and
+`recoverCloudflareDestination` govern scoped readiness and verification.
+The registrar acknowledgement and route verification determine whether a
+destination is ready. A new right-click is still required to save a file.
+An exhausted recoverable Worker failure can reveal **Repair Me**, which
+uses the existing authorized recovery and native reconciliation path.
+Evidence is recorded in the [0.3.30 verification report](../../11.25.2026/REDOWN_0330_VERIFICATION.md).
+
+## Part 2B.1 independent first saves
+
+`3+1.1 commitConfigChange` stores the confirmed exact assignments and applicable
+bucket setup approval before it registers the routes and receives Chrome's
+callbacks. An authorized route whose Worker proof is pending remains selectable.
+The API reports Chrome acknowledgement and Worker readiness independently.
+Narrow's visible ancestor can enter the same readiness path when its target
+is independently eligible and only Worker proof is missing. A hidden route,
+missing inventory, a nonwritable folder or lost authorization still follows its
+existing restrictions. The compiler retains immutable action identity and the
+product's existing menu labels and hierarchy.
+
+`3+1.1 dispatchSave` and native `contextMenus.onClicked` converge in
+`createEngine.save`. Once the resolver admits the exact route and original
+source, the existing signed `remote.save` retains its operation ID and joins the
+shared onboarding readiness path. The resolver rechecks the authorized session
+and current acknowledged route before publication. A reconciliation can retain
+the operation only when the exact route survives. Losing the route or session
+fences the original operation. Depth-specific observation runs around the
+common dispatch and cannot block the transfer.
+
+`recoverCloudflareDestination` owns authenticated health, bounded retries and
+the existing setup/probe ledger. Its deployment key uses the account and bucket
+plus a source-bucket binding when applicable. It joins prior durable work, uses
+an existing verified compatible Worker and checks the recorded deployed digest.
+Deployment and verification records are fenced by the OAuth session. A provider
+endpoint failure needs confirmed management-plane absence before the same
+owned script can be recreated. Interrupted probes are reconciled by their
+original operation ID. Losing an established private plan leaves its scope
+blocked until its ownership and signing material can be restored. A failed
+or uncertain user-object publication stays in the existing verification flow.
+
+The paired Python Laboratory's read-only `rightClickInspect` observes the exact
+approved prefix and mode. It reads the canonical menu/ACK, a local plan and
+correlated save evidence without advancing readiness. Its result keeps native
+input and independent byte verification unknown until measured separately.
+The existing CMD fixture drives the production registrar and signed transport
+against isolated Workerd and independently checks reopened object hashes.
+The packaged browser runner uses each mode with a fresh profile and can drive
+the actual native menu on Linux/X11.
+
+### Case 83 post-probe capability recovery
+
+`recoverCloudflareDestination` uses the existing capability read policy before
+setup, during propagation, and after recording a verified readiness probe.
+After the probe, a transient transport or response failure gets up to two
+read-only retries. Each retry rechecks the original OAuth session, configured
+scope and setup approval. A current authenticated `READY` response is still
+required. Exhaustion returns the observed failure and retains the probe
+record. A retry issues no deployment, probe write or user publication, and a
+lost session fences further requests. The unchanged dispatcher continues its
+original operation and exact target only after the capability check succeeds.
+
+The existing paired CMD runner pins seed `271127`, Case `83`, to Depth with a
+missing endpoint and both transient faults. It requires confirmed script absence, one replacement deployment,
+one readiness probe, one exact publication under the initially admitted
+operation ID and a matching independently reopened SHA-256. The fixture shuts
+down the old local runtime before starting its replacement and records safe
+startup or dispatch error codes separately from the production verdict.
+
+### Case 65 interrupted readiness write during evicted setup
+
+`recoverCloudflareDestination` retains the setup probe ID before dispatch. When
+the reply is uncertain, the active save invokes the same `/probe-status` read
+used when resuming the ledger. It makes at most three reads, with a 2.5-second
+request timeout per read and authority and exact scope checks around each read.
+Verified bytes under the original probe ID allow the normal authenticated
+`READY` gate and original save to continue. An explicit pre-write rejection
+records noncompletion. Missing readback leaves the existing probe uncertain,
+since the first write can still be in flight. No automatic probe replay occurs.
+
+### Shared readiness proof and Laboratory warm initialization
+
+Approved account setup, destination recovery, Explorer Default, reviewed
+manifest preparation and ordinary Laboratory warm initialization use the same
+bounded reconciliation in `reconcileReadinessProbe`. Each owner retains its own
+operation identity, authorization checks and existing ledger. The account and
+destination preparation paths use the same bucket lock to serialize work for
+that bucket. A request that was rejected before writing may be retried through
+its authorized setup path. A write with an uncertain outcome stays fenced to
+read-only status for the original probe ID. Unavailable or absent readback
+leaves it unresolved, including after an extension restart. A verified result
+requires the signed plan, the exact account/bucket/prefix and probe key, the
+original ID in the response and receipt, and the Worker’s independent byte
+comparison. The caller revalidates authorization before accepting proof. The
+existing authenticated capability check remains the dispatch gate for a save.
+
+Ordinary warm initialization retains the original reply and later readback in
+the same receipt. Each warm condition has a deterministic lost-response replay
+through the real local Workerd/R2 path in Simple, Narrow and Depth. The dedicated
+initialization failure experiments still fail before scenario dispatch. Case
+65 still exercises an interrupted setup probe during a save, and Case 83
+still exercises the endpoint replacement and capability retry. User publication
+uses its existing operation status and receipt reconciliation.
+
+## REDOWN 0.3.32.6 candidate peer registration and source completeness
+
+`createChromeRegistrar.cloudflareRouteAcknowledged` accepts the current Cloudflare
+save row only when every ancestor has a current ACK and the persisted partial
+generation failed exclusively on independent Basic provider roots. The global
+`inspectNativeACK` observation stays partial. The background rechecks CURRENT,
+then `createEngine.save` validates the exact route, configuration, context and
+OAuth session again before publication. Stale items, failed ancestors, revoked
+authority and unsaved partial ACKs remain fenced. The existing Basic path keeps
+its own account authorization.
+
+The existing Right2Cloud `sourceFetch` accepts HTTP 206 only when the identity
+range covers the complete object and the available Content-Length agrees.
+Rejected partial replies stop at headers before an object writer can run.
+
+## REDOWN 0.3.32.6 candidate virgin setup
+
+`loginBegin` retains its existing provisioning authorization. On a confirmed
+empty profile, `initializeAccount` writes the approved account and `redown/`
+intent before inventory. `setupLocked` verifies creation or existing privacy
+before it commits the exact Simple assignment and Default. The background
+reconciles Chrome immediately, and the existing save resolver can wait for
+shared bucket preparation. Verified readiness remains separate from assignment.
+Removing or changing the intended destination fences recovery. An existing
+inventory with no private `redown` and no chosen target requires selection.
+The welcome controls dismiss an informational dialog. They carry no setup or
+menu authority.
+
+Only a matching incomplete setup ledger with existing account approval can
+continue from the bounded initialization alarm. Each wake rechecks the original
+account and destination. Uncertain bucket or probe writes are inspected before
+continuing. For an approved virgin setup, a confirmed missing Workers.dev
+subdomain and create-capable authorization may initialize the account subdomain
+under the existing deployment owner. Existing subdomains are reused.
+
+If a save already admitted on that route finishes preparation during a
+replacement apply, the engine waits up to five seconds for the existing apply
+only when its compiled intent and exact action still match. It then rereads
+CURRENT, native ACK and OAuth before publication. There is no synthetic ACK or
+retry of the publication.
