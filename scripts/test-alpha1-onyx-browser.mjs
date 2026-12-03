@@ -136,7 +136,7 @@ try{
  const load=async({hold=false}={})=>{
   await page.goto(origin+'/extension/app.html?fixturePerformance=1'+(hold?'&holdTheme=1':''),{waitUntil:hold?'commit':'load'});
  };
- if(!reference){
+ if(!reference&&journey!=='first-paint'){
   // Freeze the bounded fail-open timer while the two delayed reads are exercised.
   const time=Date.now();
   await page.clock.install({time:new Date(time)});
@@ -205,6 +205,7 @@ try{
    operation:compared.result.results[0],localOutputs:compared.result.saved,remoteOutputs:compared.result.remote});
  }else if(journey==='first-paint'){
   evidence.firstPaint=[];
+  const cdp=await context.newCDPSession(page);
   for(const [theme,finishes] of Object.entries({dark:{onyx:'13171e',platinum:'e8edf3',gunmetal:'30363e',obsidian:'101113',azure:'101d2d'},light:{onyx:'e8edf3',platinum:'e8edf3',gunmetal:'e8edf3',obsidian:'e8edf3',azure:'e8edf3'}})){
    if(await page.locator('html').getAttribute('data-theme')!==theme){
     await page.locator('#theme').click();
@@ -227,7 +228,10 @@ try{
     })));
     assert.equal(first.background,'rgb('+hex.match(/../g).map(pair=>parseInt(pair,16)).join(', ')+')');
     assert.equal(first.visibility,'hidden');
-    if(theme==='dark')await page.screenshot({path:join(output,'first-paint-'+finish+'.png')});
+    if(theme==='dark'){
+     const {data}=await cdp.send('Page.captureScreenshot');
+     await writeFile(join(output,'first-paint-'+finish+'.png'),Buffer.from(data,'base64'));
+    }
     // One case exercises the actual timer, all others restore before it.
     const timeout=theme==='dark'&&finish==='azure';
     if(!timeout){
