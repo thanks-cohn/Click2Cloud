@@ -5,18 +5,18 @@
 <link rel="stylesheet" href="themes/oceania.css">
 <link rel="stylesheet" href="themes/kawaii.css">
 <link rel="stylesheet" href="themes/dungeon-master.css">
-<link rel="stylesheet" href="themes/heroine.css"><link rel="stylesheet" href="themes/frames.css"><link rel="stylesheet" href="themes/chrome.css"></head>
+<link rel="stylesheet" href="themes/heroine.css"><link rel="stylesheet" href="themes/frames.css"><link rel="stylesheet" href="themes/chrome.css"><link rel="stylesheet" href="themes/onyx.css"><link rel="stylesheet" href="themes/scrollbars.css"><link rel="stylesheet" href="themes/selects.css"><script src="theme-first-paint.js"></script></head>
 <body><header class="app-header">
   <div class="brand-lockup"><img src="icons/redown-48.png" width="35" height="35" alt="REDOWN"></div>
   <div class="header-controls">
     <div class="header-more"><button id="header-more" aria-haspopup="menu" aria-expanded="false" aria-controls="header-menu" aria-label="More"><span aria-hidden="true">⋯</span></button>
       <div id="header-menu" role="menu" hidden><button role="menuitem" disabled data-view="settings">Settings</button><button role="menuitem" id="help-diagnose" data-debug-only hidden>Help · Diagnose</button></div>
     </div>
-    <button disabled id="theme" aria-label="Switch Light or Dark theme"><span class="theme-sun" aria-hidden="true">☀</span><span class="theme-moon" aria-hidden="true">◐</span><span class="chrome-appearance-icon" aria-hidden="true"></span></button>
+    <button disabled id="theme" aria-label="Switch Light or Dark theme"><span class="theme-sun" aria-hidden="true">☀</span><span class="theme-moon" aria-hidden="true">◐</span><span class="chrome-appearance-icon" aria-hidden="true"></span><svg class="onyx-mode-icon onyx-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M15.3 2.7A9.6 9.6 0 1 0 21.4 17a8.1 8.1 0 0 1-6.1-14.3Z"/></svg><svg class="onyx-mode-icon onyx-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2.8M12 19.2V22M2 12h2.8M19.2 12H22M4.9 4.9l2 2M17.1 17.1l2 2M19.1 4.9l-2 2M6.9 17.1l-2 2"/></svg></button>
   </div>
   <nav aria-label="Application">
     <button disabled data-view="explorer" aria-label="File Explorer">Files</button>
-    <button disabled data-view="remotes" aria-current="page">Remotes</button>
+    <button disabled data-view="remotes" aria-current="page"><span class="remotes-navigation-label">Remotes</span><span class="onyx-navigation-label">Providers</span></button>
     <button disabled data-view="queue">Queue</button>
     <button disabled data-view="screenshot">Screenshots</button>
     <button disabled data-view="history">History</button>

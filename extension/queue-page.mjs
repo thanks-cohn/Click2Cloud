@@ -1,4 +1,5 @@
 import {VISIBILITY_MS} from '../src/queue/store.mjs';
+import {historyOrnamentPattern,createHistoryOrnament} from './history-card-ornament.mjs';
 import {historyCalendar,historyInterval} from '../src/queue/calendar.mjs';
 import {createHistoryCards,historyLocation,providerName,queueStatus} from './history-v2-cards.mjs';
 
@@ -8,11 +9,26 @@ const element=(tag,text)=>Object.assign(document.createElement(tag),text==null?{
 export function mountLiveJobs(parent,{service,openRemotes,inspectReceipt,screenshotRequest,signal}) {
   const root=element('section');
   root.className='card queue-jobs';
-  root.innerHTML='<div class="queue-actions"><button type="button" data-cancel-all>Cancel All</button><button type="button" data-clear-all>Clear All</button></div><p data-job-counts role="status"></p><p data-job-warning role="status"></p><button data-job-resync type="button" hidden>Retry receipt sync</button>'+
+  root.innerHTML='<div class="queue-actions"><button type="button" data-cancel-all>Cancel All</button><button type="button" data-clear-all>Clear All</button></div><p data-job-counts role="status"></p><div class="onyx-queue-metrics" aria-hidden="true" hidden></div><p data-job-empty hidden>No jobs</p><p data-job-warning role="status"></p><button data-job-resync type="button" hidden>Retry receipt sync</button>'+
     '<div class="queue-job-window" tabindex="0" aria-label="Live jobs"><div data-job-padding-top></div><div data-job-items></div><div data-job-padding-bottom></div></div>';
   parent.append(root);
   const counts=root.querySelector('[data-job-counts]'),warning=root.querySelector('[data-job-warning]');
   const scroll=root.querySelector('.queue-job-window'),list=root.querySelector('[data-job-items]');
+  const outer=parent.closest('#main');
+  const usesShelfScroll=()=>!!outer&&document.documentElement.dataset.aesthetic==='onyx'&&outer.closest('#shell')?.dataset.view==='queue';
+  function scrollPosition(){
+    if(!usesShelfScroll())return scroll.scrollTop;
+    return Math.max(0,outer.getBoundingClientRect().top+outer.clientTop-scroll.getBoundingClientRect().top);
+  }
+  function resetScroll(){
+    if(usesShelfScroll())outer.scrollTop=0;
+    else scroll.scrollTop=0;
+  }
+  const metrics=root.querySelector('.onyx-queue-metrics');
+  const metricNodes=['Working','Waiting','Attention','Finished'].map(label=>{
+    const item=element('div');item.dataset.metric=label.toLowerCase();
+    const number=element('strong','—');item.append(number,element('span',label));metrics.append(item);return number;
+  });
   const top=root.querySelector('[data-job-padding-top]'), bottom=root.querySelector('[data-job-padding-bottom]');
   const resync=root.querySelector('[data-job-resync]');
   resync.onclick=async()=>{
@@ -45,17 +61,22 @@ export function mountLiveJobs(parent,{service,openRemotes,inspectReceipt,screens
   let revision=0;
   const rendered=new Map();
   async function refresh(){
-    const ticket=++revision, offset=Math.max(0,(Math.floor(scroll.scrollTop/(rowHeight*jobBatch))-1)*jobBatch);
+    const ticket=++revision, position=scrollPosition(), offset=Math.max(0,(Math.floor(position/(rowHeight*jobBatch))-1)*jobBatch);
+    const limit=usesShelfScroll()?Math.max(jobBatch*3,(Math.ceil(outer.clientHeight/(rowHeight*jobBatch))+2)*jobBatch):
+      offset===0&&position<rowHeight*3?jobBatch:jobBatch*3;
     try{
-      const result=await service.store.jobs({offset,limit:offset===0&&scroll.scrollTop<rowHeight*3?jobBatch:jobBatch*3});
+      const result=await service.store.jobs({offset,limit});
       if(signal.aborted||ticket!==revision)return;
-      if(offset>=result.total&&scroll.scrollTop>0){
-        scroll.scrollTop=0;
+      if(offset>=result.total&&position>0){
+        resetScroll();
         return void refresh();
       }
       resync.hidden=!service.accountingPending;
 
       counts.textContent=result.total?`Working ${result.working} · Waiting ${result.waiting} · Needs attention ${result.attention} · Finished ${result.finished}`:'No jobs';
+      [result.working,result.waiting,result.attention,result.finished].forEach((count,index)=>{metricNodes[index].textContent=String(count);});
+      metrics.hidden=false;
+      root.querySelector('[data-job-empty]').hidden=!!result.total;
       scroll.hidden=!result.total;
       top.style.height=(offset*rowHeight)+'px';
       bottom.style.height=(Math.max(0,result.total-offset-result.items.length)*rowHeight)+'px';
@@ -80,7 +101,7 @@ export function mountLiveJobs(parent,{service,openRemotes,inspectReceipt,screens
     }
   }
   function renderJob(job){
-    const row=element('article');row.className='queue-job';
+    const row=element('article');row.className='queue-job';row.dataset.queueState=job.status;
     const heading=element('div'), title=element('strong',job.filename??'N/A');
     heading.className='queue-job-heading';
     title.title=job.filename??'';
@@ -140,19 +161,58 @@ export function mountLiveJobs(parent,{service,openRemotes,inspectReceipt,screens
     return row;
   }
   let frame;
-  scroll.addEventListener('scroll',()=>{
+  const schedule=()=>{
     cancelAnimationFrame(frame);
     frame=requestAnimationFrame(()=>void refresh());
-  },{signal});
-  signal.addEventListener('abort',()=>cancelAnimationFrame(frame),{once:true});
+  };
+  scroll.addEventListener('scroll',()=>{if(!usesShelfScroll())schedule();},{signal});
+  outer?.addEventListener('scroll',()=>{if(usesShelfScroll())schedule();},{signal});
+  const appearance=new MutationObserver(schedule);
+  appearance.observe(document.documentElement,{attributeFilter:['data-aesthetic']});
+  const viewport=new ResizeObserver(()=>{if(usesShelfScroll())schedule();});
+  if(outer)viewport.observe(outer);
+  signal.addEventListener('abort',()=>{cancelAnimationFrame(frame);appearance.disconnect();viewport.disconnect();},{once:true});
   void refresh();
   return {refresh};
+}
+
+// The transparent overlay cannot capture the pointer while hidden. Observe
+// the shell instead, and reveal only after a continuous one-second dwell.
+function bindHistoryPaginationReveal(dock,main,content,signal){
+  const shell=main?.parentElement;
+  if(!shell)return;
+  let hovered=false, dwellComplete=false, dwellTimer;
+  const sync=()=>{
+    const atBottom=main.scrollHeight-main.clientHeight-main.scrollTop<=2;
+    dock.toggleAttribute('data-revealed',atBottom||dwellComplete);
+  };
+  const clearHover=()=>{
+    clearTimeout(dwellTimer);dwellTimer=undefined;
+    hovered=false;dwellComplete=false;sync();
+  };
+  const pointerMove=event=>{
+    if(event.pointerType==='touch')return;
+    const r=dock.getBoundingClientRect();
+    const inside=r.height>0&&event.clientX>=r.left&&event.clientX<=r.right&&
+      event.clientY>=r.top-6&&event.clientY<=shell.getBoundingClientRect().bottom;
+    if(!inside){if(hovered)clearHover();return;}
+    if(hovered)return;
+    hovered=true;
+    dwellTimer=setTimeout(()=>{dwellComplete=hovered;sync();},1000);
+  };
+  shell.addEventListener('pointermove',pointerMove,{passive:true,signal});
+  shell.addEventListener('pointerleave',clearHover,{signal});
+  main.addEventListener('scroll',sync,{passive:true,signal});
+  const resize=new ResizeObserver(sync);
+  resize.observe(main);resize.observe(content);resize.observe(dock);
+  signal.addEventListener('abort',()=>{clearTimeout(dwellTimer);resize.disconnect();},{once:true});
+  sync();
 }
 
 export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRead,playMedia,loadingVisual,signal,metadataPreference,rename,renameError,state={page:1}}) {
   const root=element('section');
   root.className='card queue-archive';
-  root.innerHTML='<label class="queue-search">Find saved files<input data-history-find type="search" placeholder="Filename, provider or a word"></label>'+
+  root.innerHTML='<label class="queue-search"><span class="queue-search-label">Find saved files</span><input data-history-find type="search" placeholder="Filename, provider or a word"></label>'+
     '<p role="status" data-history-notice></p><div data-history-records></div>'+
     '<p class="queue-single-page" hidden>Page 1 of 1</p>'+
     '<form class="queue-pager" aria-label="History pages" hidden><button type="button" data-first aria-label="First page" title="First page">«</button>'+
@@ -163,9 +223,32 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
   const list=root.querySelector('[data-history-records]'),notice=root.querySelector('[data-history-notice]');
   const form=root.querySelector('form'),input=form.querySelector('input'),find=root.querySelector('[data-history-find]');
   const singlePage=root.querySelector('.queue-single-page');
-  let page=state.page??1, pages=1, generation=0, cardScope, cards, lastSignature, debounce, reading, editingPage=false;
+  let page=state.page??1, pages=1, total=0, generation=0, cardScope, cards, lastSignature, debounce, reading, editingPage=false;
   const unsubscribe=metadataPreference?.subscribe(value=>cards?.setVisibility(value));
   const groupState=new Map(), cardDisclosures=new Map();
+  const main=parent.closest('#main');
+  const inlinePager=document.createComment('History pagination');
+  form.before(inlinePager);
+  const dock=element('div');dock.id='history-pagination-dock';
+  const onyx=()=>!!main&&document.documentElement.dataset.aesthetic==='onyx';
+  function positionPager(){
+    if(onyx()){
+      if(!dock.isConnected){main.after(dock);dock.append(form);}
+    }else if(dock.isConnected){
+      inlinePager.after(form);
+      dock.remove();
+    }
+    if(!editingPage)input.value=onyx()?String(page).padStart(2,'0'):String(page);
+    form.hidden=pages<=1&&(!onyx()||!total);
+    singlePage.hidden=onyx()||pages>1||!total;
+  }
+  if(main){
+    bindHistoryPaginationReveal(dock,main,parent,signal);
+    const theme=new MutationObserver(positionPager);
+    theme.observe(document.documentElement,{attributeFilter:['data-aesthetic']});
+    signal.addEventListener('abort',()=>{theme.disconnect();dock.remove();},{once:true});
+    positionPager();
+  }
   const urlDisclosures=state.urlDisclosures??=new Map();
   list.addEventListener('click',event=>{
     const summary=event.target.closest('summary');
@@ -193,6 +276,7 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
       selectFolderRepresentative:(id,operation)=>service.store.selectFolderRepresentative(id,operation),
       preferences:prefs,isFirstPage:page===1,visibility:metadataPreference?.value,rename,renameError,onGalleryClosed:()=>void refresh({force:true})});
     const groups=new Map(), contents=document.createDocumentFragment();
+    let previousOrnament;
     for(const row of items){
       let parent=contents;
       for(const [key,label] of historyCalendar(row.terminalAt??row.requestedAt,prefs.timezone)){
@@ -209,6 +293,9 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
         parent=group;
       }
       const card=cards.render(row), previous=cardDisclosures.get(row.recordId);
+      const ornament=historyOrnamentPattern(row.recordId,previousOrnament);
+      previousOrnament=ornament;
+      card.insertBefore(createHistoryOrnament(document,ornament),card.querySelector(':scope > .history-urls'));
       if(previous)[...card.querySelectorAll('details')].forEach(detail=>{
         const title=detail.querySelector('summary')?.textContent;
         if(previous.has(title))detail.open=previous.get(title);
@@ -238,15 +325,13 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
       if(prefs.timer!=='off')range.from=Math.max(range.from??0,Date.now()-VISIBILITY_MS);
       const result=await service.store.page({page,...range,query,signal:requestSignal});
       if(signal.aborted||ticket!==generation||cards?.previewOpen||list.querySelector('input:not([type=range]):focus'))return;
-      page=state.page=result.page;pages=result.pages;state.query=find.value;
+      page=state.page=result.page;pages=result.pages;total=result.total;state.query=find.value;
       const text=result.total?result.total.toLocaleString()+(result.total===1?' result':' results'):
         query&&!result.rangeEmpty?'No saved files match your search.':'No saves in this display range.';
       const timer=prefs.timer==='off'?'':' · 15-minute '+(prefs.timer==='delete'?'Delete':'Hide');
       notice.textContent=text+timer+(service.accountingPending?' · Some receipts are awaiting reconciliation.':'');
-      form.hidden=pages<=1;
-      singlePage.hidden=pages>1 || !result.total;
+      positionPager();
       input.max=String(pages);
-      if(!editingPage)input.value=String(page);
       form.querySelector('[data-pages]').textContent='/ '+pages.toLocaleString();
       form.querySelector('[data-first]').disabled=form.querySelector('[data-prev]').disabled=page<=1;
       form.querySelector('[data-last]').disabled=form.querySelector('[data-next]').disabled=page>=pages;
@@ -263,7 +348,7 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
   form.onsubmit=event=>{event.preventDefault();if(input.reportValidity())select(input.valueAsNumber);};
   input.oninput=()=>{editingPage=true;};
   input.onchange=()=>{if(input.checkValidity())select(input.valueAsNumber);};
-  input.onblur=()=>{if(!input.checkValidity()){editingPage=false;input.value=String(page);}};
+  input.onblur=()=>{if(!input.checkValidity()){editingPage=false;input.value=onyx()?String(page).padStart(2,'0'):String(page);}};
   form.querySelector('[data-first]').onclick=()=>select(1);
   form.querySelector('[data-prev]').onclick=()=>select(page-1);
   form.querySelector('[data-next]').onclick=()=>select(page+1);
