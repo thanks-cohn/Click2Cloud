@@ -187,7 +187,7 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
     const params={ids,config,context:source.context,oneOff:oneOff?screenshotTarget(oneOff):null,
      defaultTarget:config.defaultTarget,startedAt};
     let plan=capturePlan(params),destinations=[],discoveryError;
-    const generated=!!config.automaticRuleId&&plan?.matchedRuleIds.includes(config.automaticRuleId);
+    const generated=config.defaultTarget==null&&!!config.automaticRuleId&&plan?.matchedRuleIds.includes(config.automaticRuleId);
     const automatic=!plan&&!oneOff&&permitsAutomaticDefault(config,ids,source.context);
     if(automatic||generated||plan?.outputs.some(output=>output.target.provider!=='local')){
      try{destinations=await uploader.connections();}

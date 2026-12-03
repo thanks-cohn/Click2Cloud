@@ -235,9 +235,11 @@ export function capturePlan({ids,config,context,oneOff,defaultTarget,automaticDe
   if(!rule.active||rule.shortcut&&rule.shortcut!==ids.commandId||!matchesWebsite(rule.websites,url))continue;
   if(rule.ruleId)matchedRules.push({ruleId:rule.ruleId,name:rule.name});
   const generated=rule.ruleId&&rule.ruleId===config.automaticRuleId;
-  const destinations=generated&&automaticRuleTarget!==undefined?(automaticRuleTarget?[automaticRuleTarget]:[]):rule.destinations;
+  const explicit=generated&&defaultTarget!=null;
+  const destinations=explicit?[defaultTarget]:
+   generated&&automaticRuleTarget!==undefined?(automaticRuleTarget?[automaticRuleTarget]:[]):rule.destinations;
   for(const requested of destinations){
-   const automatic=generated&&PROVIDERS.some(item=>item.id===requested.provider);
+   const automatic=generated&&!explicit&&PROVIDERS.some(item=>item.id===requested.provider);
    const target=automatic&&!requested.location?screenshotTarget({...requested,location:redownFolder}):requested;
    const identity=JSON.stringify([screenshotTargetKey(target),config.dedup?null:rule.ruleId]);
    if(!claims.has(identity))claims.set(identity,{target,ruleIds:new Set(),...(automatic?{automatic:true}:{})});

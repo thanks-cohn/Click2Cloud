@@ -963,3 +963,54 @@ test('Local screenshot capture skips remote resolution and mixed capture retains
  assert.equal(rows.get(blocked.operationId).state,'blocked');
  assert.equal(hasVerifiedSave(rows.get(blocked.operationId)),false);
 });
+
+test('committed Local beats generated R2 through the existing command, writer and receipt boundaries', {timeout:10000}, async()=>{
+ const provider=directFixture(({call})=>!call.path.includes('/objects')?
+  Response.json({success:true,result:{name:call.bucket}}):null);
+ const browser=browserFixture(),settings={},history=new Map(),downloads=new Map();
+ const storage={get:async key=>({[key]:structuredClone(settings[key])}),
+  set:async update=>Object.assign(settings,structuredClone(update))};
+ const connection={target:fixtureTarget,sessionId:fixtureSession};
+ const authority=createScreenshotConnections({});
+ let discovery=0,automatic=0,offline=false,terminal;
+ const screenshotConnections={
+  connected:async()=>{discovery++;if(offline)throw Object.assign(Error('Offline fixture'),{code:'FIXTURE_OFFLINE'});return [connection];},
+  bind:authority.bind,
+  resolveAutomaticDefault:entries=>{automatic++;return authority.resolveAutomaticDefault(entries);}
+ };
+ Object.assign(browser.chrome,{storage:{local:storage},runtime:{
+  async sendMessage(message){if(message.channel==='screenshot-result'&&message.state!=='uploading')terminal(message);}
+ }});
+ const background=createScreenshotBackground({chrome:browser.chrome,oauth:provider.oauth,screenshotConnections,retryCache:cacheFixture(),
+  current:{recordRemoteResult:async job=>history.set(job.operationId,structuredClone(job)),readRemoteResult:async id=>history.get(id)},
+  localSaves:{async screenshot(input){downloads.set(input.id,input);return {state:'complete'};}},
+  fileApi:{noteRemoteWrite(){}}});
+ const fresh=await createScreenshotRules({storage,discoverDefault:async()=>fixtureTarget}).change('initialize-default');
+ const run=command=>new Promise(resolve=>{terminal=resolve;background.onCommand(command,browser.tab);});
+ const automaticResult=await run(screenshotCommands[0]);
+ const automaticReceipt=history.get(automaticResult.operationId).screenshot;
+ assert.equal(automaticReceipt.plan.outputs[0].target.provider,'cloudflare');
+ assert.deepEqual([...provider.objects.values()],[png]);
+ assert.equal(automaticReceipt.outputs[0].checksum,bytesHash);
+ const selected=await background.request('select-default',{target:{provider:'local'}});
+ assert.equal(selected.automaticRuleId,fresh.automaticRuleId);
+ assert.deepEqual(selected.rules,fresh.rules);
+ const counts=[discovery,automatic,provider.objects.size];
+ const result=await run(screenshotCommands[1]);
+ const cloudReceipt=history.get(result.operationId)?.screenshot;
+ const localReceipt=[...downloads.values()].find(row=>row.operationId===result.operationId);
+ console.log('Generated default fixture '+JSON.stringify({requested:selected.defaultTarget,
+  effective:cloudReceipt?.plan.outputs[0]?.target.provider??(localReceipt?'local':null),
+  state:result.state,operationId:result.operationId,outputId:cloudReceipt?.outputs[0]?.outputId??localReceipt?.id,
+  sha256:cloudReceipt?.outputs[0]?.checksum??(localReceipt&&await screenshotDigest(localReceipt.bytes)),
+  discovery:discovery-counts[0],automatic:automatic-counts[1],r2Writes:provider.objects.size-counts[2]}));
+ assert.equal(result.state,'confirmed');
+ assert.equal(result.local,true);
+ assert.deepEqual(Buffer.from(localReceipt.bytes),png);
+ assert.equal(cloudReceipt,undefined);
+ assert.deepEqual([discovery,automatic,provider.objects.size],counts);
+ offline=true;
+ assert.equal((await run(screenshotCommands[0])).state,'confirmed');
+ assert.deepEqual([discovery,automatic,provider.objects.size],counts);
+ assert.deepEqual(await background.request('read'),selected);
+});
