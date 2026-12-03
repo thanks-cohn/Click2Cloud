@@ -1,40 +1,74 @@
 import {createScreenshotBackground} from '/extension/screenshot-background.mjs';
-import {screenshotCommands} from '/src/screenshot/rules.mjs';
+import {createScreenshotRules,screenshotCommands} from '/src/screenshot/rules.mjs';
 import {createScreenshotConnections} from '/src/screenshot/connections.mjs';
 
-export async function firstScreenshotJourney(bytes){
- const saved=[],results=[],pending=new Map();
+export async function screenshotJourney(bytes,{generated=false}={}){
+ const saved=[],remote=new Map(),objects=new Map(),results=[];
  const events={addListener(){},removeListener(){}};
  const url='https://journey.example.net/fixture',tab={id:2,windowId:1,url};
+ const target={provider:'cloudflare',accountId:'fixture',connectionId:'cloudflare:fixture',bucketName:'redown',prefix:'screenshots/'};
  const image='data:image/png;base64,'+btoa(String.fromCharCode(...bytes));
- const storage={},local={
+ const storage={};
+ const local={
   async get(key){return {[key]:structuredClone(storage[key])};},
   async set(values){Object.assign(storage,structuredClone(values));}
  };
- const {bind}=createScreenshotConnections({});
+ const {bind,resolveAutomaticDefault}=createScreenshotConnections({});
+ let terminal,discovery=0,automatic=0;
  const chrome={
   storage:{local},
   runtime:{async sendMessage(message){
    window.fixtureNotify(message);
-   if(message.channel==='screenshot-result'&&message.state!=='uploading'){
-    results.push(message);pending.get('command')?.(message);
-   }
+   if(message.channel==='screenshot-result'&&message.state!=='uploading'){results.push(message);terminal(message);}
   }},
   windows:{getLastFocused:async()=>({id:1,type:'normal',focused:true}),onFocusChanged:events},
   tabs:{query:async()=>[tab],onActivated:events,onUpdated:events,onRemoved:events,onReplaced:events,captureVisibleTab:async()=>image},
   webNavigation:{getFrame:async()=>({documentId:'fixture-document',url,documentLifecycle:'active'}),onCommitted:events,onHistoryStateUpdated:events}
  };
- const background=createScreenshotBackground({chrome,oauth:{async authority(){throw Error("Local must not authorize R2");}},screenshotConnections:{connected:async()=>[],bind},
-  current:{async recordRemoteResult(){throw Error('Local output entered remote History');}},
-  localSaves:{async screenshot(input){
-   saved.push({id:input.id,operationId:input.operationId,filename:input.filename,matches:bytes.every((value,i)=>input.bytes[i]===value)});
-   return {state:'complete'};
-  }}
- });
- for(const command of screenshotCommands){
-  const done=new Promise(resolve=>pending.set('command',resolve));
-  background.onCommand(command,tab);
-  await done;
- }
- return {saved,results:results.map(({state,local,recorded,operationId})=>({state,local,recorded,operationId}))};
+ const oauth={
+  async authority(){
+   if(!generated)throw Error('Fresh Local must not authorize R2');
+   return {sessionId:'fixture',accounts:[{id:target.accountId}]};
+  },
+  async request(path,options){
+   const [bucket,key]=path.split('/buckets/')[1].split('/objects/');
+   if(!key)return Response.json({success:true,result:{name:bucket}});
+   if(options.method==='PUT'){
+    options.onSend?.();
+    const payload=new Uint8Array(await options.body.arrayBuffer());
+    objects.set(path,payload);
+    return Response.json({success:true,result:{key:key.split('/').map(decodeURIComponent).join('/'),size:payload.length}});
+   }
+   return objects.has(path)?new Response(objects.get(path)):new Response(null,{status:404});
+  }
+ };
+ const background=createScreenshotBackground({chrome,oauth,screenshotConnections:{
+  connected:async()=>{discovery++;return generated?[{target,sessionId:'fixture'}]:[];},
+  bind,resolveAutomaticDefault:entries=>{automatic++;return resolveAutomaticDefault(entries);}
+ },
+ current:{async recordRemoteResult(row){remote.set(row.operationId,structuredClone(row));},async readRemoteResult(id){return remote.get(id);}},
+ fileApi:{noteRemoteWrite(){}},
+ localSaves:{async screenshot(input){
+  saved.push({id:input.id,operationId:input.operationId,filename:input.filename,matches:equalBytes(input.bytes)});
+  return {state:'complete'};
+ }}});
+ if(generated)await createScreenshotRules({storage:local,discoverDefault:async()=>target}).change('initialize-default');
+ function equalBytes(actual){return actual.length===bytes.length&&bytes.every((value,i)=>actual[i]===value);}
+ return {
+  request:background.request,
+  start(index){return new Promise(resolve=>{terminal=resolve;background.onCommand(screenshotCommands[index],tab);});},
+  result(){
+   return {saved,discovery,automatic,r2Objects:[...objects.values()].map(equalBytes),
+    remote:[...remote.values()].map(({operationId,screenshot:{plan,outputs,state}})=>({
+     operationId,state,targets:plan.outputs.map(output=>output.target),outputs:outputs.map(({outputId,checksum})=>({outputId,checksum}))
+    })),
+    results:results.map(({state,local,recorded,operationId})=>({state,local,recorded,operationId}))};
+  }
+ };
+}
+
+export async function firstScreenshotJourney(bytes){
+ const fixture=await screenshotJourney(bytes);
+ for(const index of screenshotCommands.keys())await fixture.start(index);
+ return fixture.result();
 }

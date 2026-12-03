@@ -5,7 +5,8 @@ import {join,resolve,extname} from 'node:path';
 import {chromium} from 'playwright-core';
 
 const output=resolve(process.env.C2C_LOADING_EVIDENCE??'work/redown-loading');
-const built=resolve('dist/click2cloud');
+const built=resolve(process.env.C2C_LOADING_BUILD??'dist/click2cloud');
+const {version_name:version}=JSON.parse(await readFile(join(built,'manifest.json')));
 const references=resolve('codex/redown-1.0.1/visual-reference');
 const server=createServer(async(req,res)=>{
  const path=new URL(req.url,'http://fixture').pathname;
@@ -21,7 +22,7 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.C2C_CHROME_EXECUTABLE??'/usr/bin/chromium'});
 const page=await browser.newPage({viewport:{width:320,height:730}});
-const evidence={browser:browser.version(),measurements:[],comparison:[],errors:[],cases:[]};
+const evidence={version,browser:browser.version(),measurements:[],comparison:[],errors:[],cases:[],firstFrames:[],revealTimings:[]};
 page.on('pageerror',error=>evidence.errors.push(error.message));
 await page.goto('http://127.0.0.1:'+server.address().port);
 try{
@@ -41,8 +42,19 @@ try{
   for(const floating of [false,true]){
    for(const full of [false,true]){
     const options={appearance,floating,full};
-    const initial=await page.evaluate(options=>{art.make(options);return art.visual.element.dataset.stage;},options);
-    assert.equal(initial,'0');
+    const initial=await page.evaluate(options=>{
+     art.make(options);
+     const host=art.visual.element,canvas=host.shadowRoot.querySelector('canvas');
+     const pixels=canvas?.getContext('2d').getImageData(0,64,canvas.width,16).data;
+     return {stage:host.dataset.stage,pixelGlyphs:pixels?.some((value,index)=>index%4===0&&value===255)??false,
+      captionHidden:host.shadowRoot.querySelector('.caption').hidden};
+    },options);
+    assert.equal(initial.stage,'0');
+    if(appearance==='mono'){
+     assert.equal(initial.pixelGlyphs,version==='1.0.4');
+     assert.equal(initial.captionHidden,version==='1.0.4');
+     evidence.firstFrames.push({...options,...initial});
+    }
     await page.waitForFunction(()=>art.visual.element.dataset.stage==='1');
     if(full){
      await page.waitForFunction(()=>art.visual.element.dataset.stage==='2');
@@ -150,6 +162,27 @@ try{
  await page.evaluate(()=>demo('instant',1));
  assert.equal(await page.locator('img').evaluate(image=>image.getAnimations().length),0);
  evidence.cases.push('Decoded image, alternating bounded strips, fade, immediate cancellation and instant');
+ for(const [style,base] of [['retro',400],['fade',320]]){
+  for(const speed of [.25,1,2]){
+   const timing=await page.evaluate(async({style,speed})=>{
+    const start=performance.now();
+    demo(style,speed);
+    const animations=document.querySelector('main').getAnimations({subtree:true});
+    const endTime=Math.max(...animations.map(animation=>animation.effect.getComputedTiming().endTime));
+    await Promise.allSettled(animations.map(animation=>animation.finished));
+    return {style,speed,endTime,observedMs:Math.round(performance.now()-start),animations:animations.length};
+   },{style,speed});
+   assert.equal(timing.endTime,base/speed);
+   assert.equal(timing.animations,style==='retro'?10:1);
+   assert(timing.observedMs>=timing.endTime-55);
+   evidence.revealTimings.push(timing);
+  }
+ }
+ await page.emulateMedia({reducedMotion:'reduce'});
+ assert.equal(await page.evaluate(()=>{
+  demo('retro',.25);
+  return document.querySelector('main').getAnimations({subtree:true}).length;
+ }),0);
  assert.deepEqual(evidence.errors,[]);
  evidence.result='PASS';
 }catch(error){evidence.result='FAIL';evidence.failure=error.stack;process.exitCode=1;}

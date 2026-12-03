@@ -8,7 +8,7 @@ import {chromium} from 'playwright-core';
 const packageRoot=resolve(process.env.C2C_ALPHA_BUILD??'dist/click2cloud');
 const output=resolve(process.env.C2C_ALPHA_EVIDENCE??'work/alpha1-onyx');
 const reference=process.env.C2C_ALPHA_BEFORE==='1';
-const journey=process.env.C2C_ALPHA_JOURNEY==='1';
+const journey=process.env.C2C_ALPHA_JOURNEY;
 const manifest=JSON.parse(await readFile(join(packageRoot,'manifest.json')));
 const candidate=manifest.version_name==='1.0.4';
 const assets=Object.fromEntries(await Promise.all(Object.entries({
@@ -86,6 +86,10 @@ try{
      }
      if(message.channel==='queue-history-scan')return {ok:true,records:[]};
      if(message.channel==='redown-local-downloads')return {ok:true,data:{rows:[],total:0,page:1,pages:1}};
+     if(message.channel==='screenshot'&&window.screenshotJourney){
+      try{return {state:'completed',data:await window.screenshotJourney.request(message.method,message.params)};}
+      catch(error){return {state:'blocked',code:error.code??error.message};}
+     }
      if(message.channel==='screenshot'&&message.method==='read')return {state:'completed',data:{rules:[],revision:0}};
      if(message.channel==='screenshot'&&message.method==='destinations')return {state:'completed',data:[]};
      if(message.channel!=='engine')return null;
@@ -162,7 +166,7 @@ try{
   await target.waitForFunction(id=>document.querySelector('#shell').dataset.view===id,id);
  }
 
- if(journey){
+ if(journey==='1'){
   const result=await page.evaluate(async bytes=>(await import('/tests/fixtures/screenshot-ui-journey.mjs')).firstScreenshotJourney(bytes),screenshotBytes);
   assert.equal(result.saved.length,2);
   assert(result.saved.every(row=>row.matches));
@@ -172,6 +176,75 @@ try{
   assert.equal(Boolean(redundant),!candidate);
   checks.push({gate:'Fresh Local screenshot terminal message and file boundary',state:'PASS',redundant,result});
   await page.screenshot({path:join(output,'local-screenshot-message.png')});
+  await page.evaluate(async bytes=>{
+   const {screenshotJourney}=await import('/tests/fixtures/screenshot-ui-journey.mjs');
+   window.screenshotJourney=await screenshotJourney(bytes,{generated:true});
+  },screenshotBytes);
+  await navigate('screenshot');
+  const selector=page.locator('[data-default-target]');
+  await selector.selectOption('local');
+  await page.getByText('Default destination saved.',{exact:true}).waitFor();
+  const compared=await page.evaluate(async()=>{
+   const before=window.screenshotJourney.result();
+   const committed=await window.screenshotJourney.request('read');
+   await window.screenshotJourney.start(0);
+   const after=window.screenshotJourney.result();
+   return {committed,result:after,discovery:after.discovery-before.discovery,automatic:after.automatic-before.automatic,
+    readback:await window.screenshotJourney.request('read')};
+  });
+  assert.deepEqual(compared.committed.defaultTarget,{provider:'local'});
+  assert.deepEqual(compared.committed,compared.readback);
+  assert.equal(compared.result.results[0].state,'confirmed');
+  assert.equal(compared.result.results[0].local,candidate);
+  assert.equal(compared.automatic,candidate?0:1);
+  assert.equal(compared.discovery,candidate?0:1);
+  assert(candidate?compared.result.saved[0].matches:compared.result.r2Objects[0]);
+  await page.screenshot({path:join(output,'generated-route-selector.png')});
+  checks.push({gate:'Existing selector to committed generated rule and PNG delivery',state:'PASS',
+   requested:'local',actual:candidate?'local':'cloudflare',automatic:compared.automatic,discovery:compared.discovery,
+   operation:compared.result.results[0],localOutputs:compared.result.saved,remoteOutputs:compared.result.remote});
+ }else if(journey==='first-paint'){
+  evidence.firstPaint=[];
+  for(const [theme,finishes] of Object.entries({dark:{onyx:'13171e',platinum:'e8edf3',gunmetal:'30363e',obsidian:'101113',azure:'101d2d'},light:{onyx:'e8edf3',platinum:'e8edf3',gunmetal:'e8edf3',obsidian:'e8edf3',azure:'e8edf3'}})){
+   if(await page.locator('html').getAttribute('data-theme')!==theme){
+    await page.locator('#theme').click();
+    await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,theme);
+   }
+   for(const [finish,hex] of Object.entries(finishes)){
+    await navigate('settings');
+    await page.locator('#onyx-finish').selectOption(finish);
+    const hint='#'+hex;
+    await page.waitForFunction(({finish,theme,hint})=>{
+     const cached=JSON.parse(localStorage.getItem('redownShelfPaintV1'));
+     return cached?.finish===finish&&cached.theme===theme&&cached.background===hint;
+    },{finish,theme,hint});
+    await load({hold:true});
+    await page.waitForFunction(()=>document.body&&typeof releaseAlphaTheme==='function',null,{polling:20});
+    const first=await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>{
+     const root=document.documentElement;
+     resolve({ms:Math.round(performance.now()),pending:root.hasAttribute('data-aesthetic-pending'),
+      background:getComputedStyle(root).backgroundColor,visibility:getComputedStyle(document.body).visibility});
+    })));
+    assert.equal(first.background,'rgb('+hex.match(/../g).map(pair=>parseInt(pair,16)).join(', ')+')');
+    assert.equal(first.visibility,'hidden');
+    if(theme==='dark')await page.screenshot({path:join(output,'first-paint-'+finish+'.png')});
+    // One case exercises the actual timer, all others restore before it.
+    const timeout=theme==='dark'&&finish==='azure';
+    if(!timeout){
+     await page.evaluate(()=>{releaseAlphaTheme();releaseAlphaColor();});
+    }
+    await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-aesthetic-pending'));
+    const release=await page.evaluate(()=>({ms:Math.round(performance.now()),visibility:getComputedStyle(document.body).visibility,
+     finish:document.documentElement.dataset.onyxFinish,color:getComputedStyle(document.querySelector('#main')).backgroundColor}));
+    assert.equal(release.visibility,'visible');
+    assert.equal(release.finish,finish);
+    assert.equal(release.color,first.background);
+    evidence.firstPaint.push({theme,finish,first,release,timeout});
+    if(timeout)await page.evaluate(()=>{releaseAlphaTheme();releaseAlphaColor();});
+    await page.locator('#theme:enabled').waitFor();
+   }
+  }
+  checks.push({gate:'First visible Shelf at all saved Onyx finishes and modes',state:'PASS'});
  }else{
  await page.evaluate(async assets=>{
   const {createHistoryStore}=await import('/src/queue/store.mjs');
@@ -247,6 +320,19 @@ try{
      const cards=await page.locator('.remote-provider, .remote-cloudflare').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().toJSON()));
      assert.equal(cards.length,4);
      assert(cards.every((card,i)=>!i||card.top>=cards[i-1].bottom-1&&card.left===cards[0].left&&card.width===cards[0].width));
+     const cloudflare=await page.locator('.remote-cloudflare').evaluate(card=>{
+      const rect=query=>card.querySelector(query)?.getBoundingClientRect().toJSON();
+      return {icon:rect('.cf-chrome-mark'),connection:rect('#connection'),control:rect('#browse'),logout:rect('#sign-out')};
+     });
+     if(cloudflare.control&&cloudflare.logout){
+      (evidence.cloudflare??=[]).push({width,color,gap:cloudflare.control.top-cloudflare.icon.bottom,
+       actionGap:cloudflare.logout.top-cloudflare.control.bottom,logoutWidth:cloudflare.logout.width,connectionWidth:cloudflare.connection.width});
+      if(candidate){
+       assert(cloudflare.control.top-cloudflare.icon.bottom>=10);
+       assert(cloudflare.logout.top-cloudflare.control.bottom>=7);
+       assert.equal(cloudflare.logout.width,cloudflare.connection.width);
+      }
+     }
     }
     await page.screenshot({path:join(output,id+'-'+color+'-'+width+'.png')});
    }
@@ -547,6 +633,13 @@ try{
   await navigate('downloads');
   await page.getByText('No ReDown downloads yet.').waitFor();
   checks.push({gate:'Screenshots and Downloads remain reachable through overflow',state:'PASS'});
+  if(candidate){
+   await navigate('remotes');
+   await page.locator('#sign-out').click();
+   await page.locator('#login').waitFor();
+   assert.equal(await page.evaluate(async()=> (await productFixture.oauth.status()).state),'DISCONNECTED');
+   checks.push({gate:'Cloudflare full-size control reaches existing logout handler',state:'PASS'});
+  }
  }
  }
  assert.deepEqual(errors,[]);

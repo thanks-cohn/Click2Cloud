@@ -1014,3 +1014,91 @@ test('committed Local beats generated R2 through the existing command, writer an
  assert.deepEqual([discovery,automatic,provider.objects.size],counts);
  assert.deepEqual(await background.request('read'),selected);
 });
+
+test('generated defaults preserve selected providers, exact binding, fallback and admitted captures', {timeout:15000}, async()=>{
+ const provider=directFixture(({call})=>!call.path.includes('/objects')?
+  Response.json({success:true,result:{name:call.bucket}}):null);
+ const basicTargets=['google','dropbox','onedrive'].map((id,index)=>screenshotTarget({
+  provider:id,accountId:'fixture-'+id,...(index?{rootId:id+'-root'}:{})
+ }));
+ const alternate=screenshotTarget({...fixtureTarget,bucketName:'alternate-bucket',prefix:'Chosen/Nested/'});
+ const browser=browserFixture(async()=>{await onCapture?.();});
+ const settings={},history=new Map(),downloads=new Map(),basicFiles=new Map();
+ const storage={get:async key=>({[key]:structuredClone(settings[key])}),
+  set:async update=>Object.assign(settings,structuredClone(update))};
+ const authority=createScreenshotConnections({});
+ let calls=0,terminal,onCapture,connected=true,ready=true;
+ const screenshotConnections={
+  connected:async()=>[{target:fixtureTarget,sessionId:fixtureSession},...basicTargets.map(target=>({
+   target,connected,readiness:ready?{state:'ready',folder:{id:'chosen-folder-'+target.provider}}:{state:'pending'}
+  }))],
+  bind:authority.bind,
+  resolveAutomaticDefault:entries=>{calls++;return authority.resolveAutomaticDefault(entries);}
+ };
+ const basic=createBasicScreenshotTransport({authorization:async id=>{
+  const target=basicTargets.find(item=>item.provider===id);
+  return {identity:[target.accountId,...(target.rootId?[target.rootId]:[])],accessToken:'fixture',isCurrent:()=>true};
+ }},Object.fromEntries(basicTargets.map(({provider})=>[provider,{async upload(input){
+  await input.beforeCommit();input.onCommitting();
+  const objectId=provider+':'+input.filename;
+  basicFiles.set(objectId,Buffer.from(input.bytes));input.onConfirming();
+  return {confirmed:true,provider,id:objectId,name:input.filename,requestedName:input.filename,
+   size:basicFiles.get(objectId).length,byteVerification:'content-readback'};
+ }}])));
+ Object.assign(browser.chrome,{storage:{local:storage},runtime:{
+  async sendMessage(message){if(message.channel==='screenshot-result'&&message.state!=='uploading')terminal(message);}
+ }});
+ const open=()=>createScreenshotBackground({chrome:browser.chrome,oauth:provider.oauth,basic,screenshotConnections,retryCache:cacheFixture(),
+  current:{recordRemoteResult:async row=>history.set(row.operationId,structuredClone(row)),readRemoteResult:async id=>history.get(id)},
+  localSaves:{async screenshot(input){downloads.set(input.id,input);return {state:'complete'};}},fileApi:{noteRemoteWrite(){}}});
+ let background=open();
+ const fresh=await createScreenshotRules({storage,discoverDefault:async()=>fixtureTarget}).change('initialize-default');
+ const run=(command=screenshotCommands[0])=>new Promise(resolve=>{terminal=resolve;background.onCommand(command,browser.tab);});
+ const cases=[];
+ for(const requested of [alternate,...basicTargets.flatMap(target=>['general-cloud','redown-folder'].map(location=>({...target,location}))) ]){
+  const config=await background.request('select-default',{target:requested});
+  const automaticBefore=calls;
+  background=open(); // Worker reconstruction with the same durable profile.
+  const result=await run();
+  const receipt=history.get(result.operationId).screenshot;
+  const [planned]=receipt.plan.outputs,[output]=receipt.outputs;
+  cases.push({provider:requested.provider,requestedLocation:requested.location??requested.prefix,admitted:planned.target.provider,
+   effective:output.effectiveDestination?.location??planned.target.prefix,automatic:calls-automaticBefore,
+   operationId:receipt.plan.operationId,outputId:output.outputId,sha256:output.checksum,state:result.state});
+  assert.equal(result.state,'confirmed');
+  assert.deepEqual(planned.target,config.defaultTarget);
+  assert.equal(planned.automatic,undefined);
+  assert.equal(calls,automaticBefore);
+  assert.equal(output.checksum,bytesHash);
+  if(requested.provider==='cloudflare'){
+   assert(planned.key.startsWith(alternate.prefix));
+   assert.deepEqual([...provider.objects.values()].at(-1),png);
+  }else{
+   assert.equal(output.effectiveDestination.rootId,requested.rootId);
+   assert.equal(output.effectiveDestination.location,requested.location);
+   assert.deepEqual(basicFiles.get(output.objectId),png);
+   assert.equal((await background.request('history-output',{operationId:result.operationId,outputId:output.outputId})).object.id,output.objectId);
+  }
+  assert.deepEqual((await background.request('read')).rules,fresh.rules);
+ }
+ const drive={...basicTargets[0],location:'redown-folder'};
+ const committed=await background.request('select-default',{target:drive});
+ ready=false;
+ const fallback=history.get((await run()).operationId).screenshot;
+ assert.equal(fallback.plan.outputs[0].target.location,'redown-folder');
+ assert.equal(fallback.outputs[0].effectiveDestination.location,'general-cloud');
+ assert.equal(fallback.outputs[0].effectiveDestination.fallbackReason,'REDOWN_FOLDER_PENDING');
+ assert.deepEqual(await background.request('read'),committed);
+ connected=false;
+ const local=await run();
+ assert.equal(local.local,true);
+ assert.deepEqual(Buffer.from([...downloads.values()].at(-1).bytes),png);
+ assert.deepEqual(await background.request('read'),committed);
+ connected=ready=true;
+ onCapture=async()=>{onCapture=null;await background.request('select-default',{target:{provider:'local'}});};
+ const admitted=history.get((await run(screenshotCommands[1])).operationId).screenshot;
+ assert.equal(admitted.outputs[0].effectiveDestination.location,'redown-folder');
+ assert.equal((await run()).local,true);
+ assert.equal(calls,0);
+ console.log('Generated default matrix '+JSON.stringify(cases));
+});
