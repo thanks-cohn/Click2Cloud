@@ -54,6 +54,7 @@ const server=createServer({key:await readFile(key),cert:await readFile(cert)},as
   host.includes('cloudflare')?'cloudflare':'onedrive';
  try{
   if(host===site){
+   if(path.endsWith('-source-failure.png'))return res.writeHead(404).end();
    if(path.endsWith('.png'))return res.writeHead(200,{'content-type':pngMime,'content-length':ordinaryImage.length}).end(ordinaryImage);
    return res.writeHead(200,{'content-type':'text/html'})
     .end('<title>Local PNG fixture</title><body style="background:#572987">Screenshot fixture '+path+
@@ -187,9 +188,17 @@ const wait=async(fn,label)=>{
  for(let i=0;i<100;i++){const result=await fn();if(result)return result;await delay(100);}
  throw Error('Timeout: '+label+' '+JSON.stringify({provider:fixture.provider,error:fixture.error,providerWrites:Object.values(fixture.providers).map(row=>row.writes.length)}));
 };
-async function launch(name,packagePath=extension){
+async function launch(name,packagePath=extension,downloadDirectory){
+ const location=join(profile,name);
+ if(downloadDirectory){
+  const preferences=join(location,'Default','Preferences');
+  await mkdir(join(location,'Default'),{recursive:true});
+  const previous=await readFile(preferences,'utf8').then(JSON.parse,error=>{if(error.code==='ENOENT')return {};throw error;});
+  previous.download={...previous.download,default_directory:downloadDirectory,prompt_for_download:false,directory_upgrade:true};
+  await writeFile(preferences,JSON.stringify(previous));
+ }
  const installWithCDP=process.env.C2C_CHROME_CDP_INSTALL==='1';
- const context=await chromium.launchPersistentContext(join(profile,name),{headless:false,
+ const context=await chromium.launchPersistentContext(location,{headless:false,
   executablePath:process.env.C2C_CHROME_EXECUTABLE,viewport:null,ignoreDefaultArgs:['--disable-extensions'],
   args:['--no-sandbox','--no-proxy-server','--ignore-certificate-errors','--window-size=1200,850',
    ...(installWithCDP?['--enable-unsafe-extension-debugging']:['--disable-extensions-except='+packagePath,'--load-extension='+packagePath]),
@@ -768,7 +777,7 @@ async function installedLocalDownloads(){
  fixture={provider:'dropbox',cloudflare:0,providers:fixtureRows(),remoteRequests:0};
  const directory=join(profile,'local-output');
  await mkdir(directory);
- let context=await launch('local-downloads');
+ let context=await launch('local-downloads',extension,directory);
  const browserBehavior=async behavior=>{
   const client=await context.browser().newBrowserCDPSession();
   await client.send('Browser.setDownloadBehavior',{behavior,downloadPath:directory});
@@ -798,12 +807,15 @@ async function installedLocalDownloads(){
  };
  const verifyDisk=async(row,expected)=>{
   assert.equal(row.state,'complete');assert(Number.isInteger(row.downloadId));
+  assert.equal(resolve(row.lastLocation),join(directory,row.filename));
   assert.equal(digest(await readFile(row.lastLocation)),expected.sha256);
   assert.equal((await readFile(row.lastLocation)).length,expected.bytes);
   return {filename:row.filename,source:row.sourceType,sha256:expected.sha256,bytes:expected.bytes};
  };
  const native=async suffix=>nativeBasicSave(context,'local',suffix,{outcome:async({filename})=>{
-  const row=await wait(async()=> (await list()).rows.find(item=>item.filename===filename&&item.state==='complete'),'native Local complete');
+  let row;
+  try{row=await wait(async()=> (await list()).rows.find(item=>item.filename===filename&&item.state==='complete'),'native Local complete');}
+  catch(error){error.message+=' '+JSON.stringify((await list()).rows.map(({filename,state,error,bytes,downloadId})=>({filename,state,error,bytes,downloadId})));throw error;}
   return verifyDisk(row,{sha256:digest(ordinaryImage),bytes:ordinaryImage.length});
  }});
  const screens=async shortcutsToRun=>{
@@ -855,14 +867,13 @@ async function installedLocalDownloads(){
   await basicCall(app,'auth.logout',{provider:'dropbox'});
   const signedOutNative=await native('signed-out');
   const beforeFailure=(await list()).total;
-  await browserBehavior('deny');
-  await nativeBasicSave(context,'local','chrome-denied',{outcome:async()=>{
-   const failed=await wait(async()=>{const data=await list(),row=data.rows[0];return data.total===beforeFailure+1&&['failed','interrupted','canceled'].includes(row.state)&&row;},'Chrome download did not complete');
-   evidence.chromeDenial={state:failed.state,code:failed.error};
+  await nativeBasicSave(context,'local','source-failure',{outcome:async()=>{
+   const failed=await wait(async()=>{const data=await list(),row=data.rows[0];return data.total===beforeFailure+1&&row.state==='failed'&&row;},'source download did not complete');
+   assert.equal(failed.error,'SOURCE_HTTP_ERROR');assert.equal(failed.downloadId,undefined);
+   evidence.localSourceFailure={state:failed.state,code:failed.error};
   }});
-  await browserBehavior('allow');
   const beforeRestart=await list();
-  await context.close();context=await launch('local-downloads');await mount();
+  await context.close();context=await launch('local-downloads',extension,directory);await mount();
   assert.equal((await list()).total,beforeRestart.total);
   assert.equal((await rules(app)).defaultTarget.provider,'local');
   const afterRestart=await screens(shortcuts.slice(1));
