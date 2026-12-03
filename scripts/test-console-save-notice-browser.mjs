@@ -184,7 +184,8 @@ try{
   await page.reload();
   assert.equal(await send('missing-cloud-art','local',undefined,{style:'cloud'}),true);
   assert.match(await notice.evaluate(button=>button.parentElement.querySelector('image').getAttribute('href')), /redown-console-r\.png$/);
-  await notice.click();
+  await notice.focus();
+  await page.keyboard.press('Enter');
   await page.unroute('**/success-cloud-mascot.png');
   await page.clock.install();
   await page.emulateMedia({reducedMotion:'reduce'});

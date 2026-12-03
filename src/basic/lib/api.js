@@ -1,3 +1,4 @@
+import {createHistoryDownloadReader} from './history-download.js';
 import {trustedAppSender} from '../../chrome/trusted-sender.mjs';
 import { PROVIDERS, providerId, fail, safeError } from "./common.js";
 import { exportDiagnostics, zipDataUrl } from "./zip.js";
@@ -13,7 +14,7 @@ export const CONTRACTS = Object.freeze({
   "providers.checkSaveReadiness": { provider: "provider" },
   "providers.goTo": { provider: "provider" },
   "auth.connect": { provider: "provider" },
-  "auth.reconnect": { provider: "provider", previewId: "string?", outputId: "string?" },
+  "auth.reconnect": { provider: "provider", previewId: "string?", downloadId:"string?", outputId: "string?" },
   "auth.refresh": { provider: "provider" },
   "auth.logout": { provider: "provider" },
   "saves.start": {
@@ -35,6 +36,8 @@ export const CONTRACTS = Object.freeze({
   "history.get": { id: "string" },
   "history.readImagePreview": {id:"string",provider:"provider",accountId:"string",objectId:"string",requestId:"string",outputId:"string?"},
   "history.cancelImagePreview": {requestId:"string"},
+  "history.stageDownload": {id:"string",provider:"provider",accountId:"string",objectId:"string",requestId:"string",outputId:"string?"},
+  "history.cancelDownload": {requestId:"string"},
   "history.delete": { id: "string" },
   "history.clear": {},
   "counter.get": {},
@@ -102,6 +105,8 @@ export function validateBasicRequest(message) {
 export function createApi({auth, chrome, durable, destinations, afterAuth, previewAdapters, readScreenshotOutput}) {
   const previews = createHistoryPreviewReader({auth,adapters:previewAdapters,readScreenshotOutput,
     readAttempt:async id => (await durable()).store.getAttempt(id)});
+  const downloads=createHistoryDownloadReader({auth,adapters:previewAdapters,readScreenshotOutput,
+    readAttempt:async id=>(await durable()).store.getAttempt(id)});
   const describe = status => ({
     ...PROVIDERS.find(p => p.id === providerId(status.provider)),
     ...status,
@@ -165,7 +170,11 @@ export function createApi({auth, chrome, durable, destinations, afterAuth, previ
       case "auth.connect":
       case "auth.reconnect": {
         let previewIdentity;
-        if(input.outputId!==undefined){
+        if(input.downloadId!==undefined){
+          if(op!=='auth.reconnect'||input.provider!=='dropbox'||input.previewId)
+            throw fail('INVALID_INPUT','File-read consent requires a confirmed Dropbox save.');
+          previewIdentity=await downloads.dropboxIdentity(input.downloadId,input.outputId);
+        }else if(input.outputId!==undefined){
           if(op!=='auth.reconnect'||input.provider!=='dropbox'||!input.previewId)
             throw fail('INVALID_INPUT','Dropbox image consent requires a saved screenshot.');
           previewIdentity=await previews.dropboxScreenshotIdentity(input.previewId,input.outputId);
@@ -186,6 +195,10 @@ export function createApi({auth, chrome, durable, destinations, afterAuth, previ
         return describe(await auth.logout(input.provider));
       case "auth.refresh":
         return describe(await auth.refresh(input.provider));
+      case "history.stageDownload":
+        return downloads.stage(input,owner);
+      case "history.cancelDownload":
+        return downloads.cancel(input.requestId,owner);
       case "history.readImagePreview":
         return previews.read(input,owner);
       case "history.cancelImagePreview":

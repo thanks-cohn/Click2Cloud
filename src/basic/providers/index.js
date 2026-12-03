@@ -358,34 +358,55 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
     dropbox:{find:findDropboxFolder,create:createDropboxFolder},
     onedrive:{find:findGraphFolder,create:createGraphFolder}
   };
-  async function readImage(provider, {id, size, mime, token, signal, checksum}) {
-    if (!Number.isSafeInteger(size) || size < 1) throw previewError('PREVIEW_SIZE_UNKNOWN');
-    if (size > livePreviewLimit) throw previewError('PREVIEW_SIZE_LIMIT');
-    const item = encodeURIComponent(id);
-    const urls = {
-      google: GOOGLE+`files/${item}?alt=media`,
-      onedrive: GRAPH+`me/drive/items/${item}/content`,
-      dropbox: 'https://content.dropboxapi.com/2/files/download'
+  async function savedContent(provider,{id,size,token,signal,drive,revision}){
+    const item=encodeURIComponent(id);
+    const driveItems=drive?`drives/${encodeURIComponent(drive)}/items/`:'me/drive/items/';
+    const urls={
+      google:GOOGLE+`files/${item}?alt=media`,
+      onedrive:GRAPH+driveItems+item+'/content',
+      dropbox:'https://content.dropboxapi.com/2/files/download'
     };
-    const options = {headers:headers(token),signal,redirect:'follow'};
-    if (provider === 'dropbox') {
-      options.method = 'POST';
-      options.redirect = 'error';
-      options.headers['Dropbox-API-Arg'] = JSON.stringify({path:id});
+    const options={headers:headers(token),signal,redirect:'follow'};
+    if(provider==='dropbox'){
+      options.method='POST';
+      options.redirect='error';
+      options.headers['Dropbox-API-Arg']=JSON.stringify({path:id});
     }
-    const response = await request(urls[provider],options);
-    if (!response.ok || !response.body) {
+    const response=await request(urls[provider],options);
+    if(!response.ok||!response.body){
       await response.body?.cancel().catch(()=>{});
       throw previewError(({401:'PROVIDER_AUTH_REVOKED',403:'PROVIDER_PERMISSION',404:'RESULT_NOT_FOUND',
-        ...(provider === 'dropbox' ? {409:'RESULT_NOT_FOUND'} : {})})[response.status] ?? 'PREVIEW_PROVIDER_UNAVAILABLE');
+        ...(provider==='dropbox'?{409:'RESULT_NOT_FOUND'}:{})})[response.status]??'PREVIEW_PROVIDER_UNAVAILABLE');
     }
-    const reader = response.body.getReader();
-    try {
-      if (provider === 'dropbox') {
-        let metadata;
-        try { metadata = JSON.parse(response.headers.get('Dropbox-API-Result')); } catch {}
-        if (metadata?.id !== id || metadata?.size !== size) throw previewError('RESULT_CHANGED');
+    if(provider==='dropbox'){
+      let metadata;
+      try{metadata=JSON.parse(response.headers.get('Dropbox-API-Result'));}catch{}
+      if(metadata?.id!==id||metadata?.size!==size||revision&&metadata.rev!==revision){
+        await response.body.cancel().catch(()=>{});
+        throw previewError('RESULT_CHANGED');
       }
+    }
+    return response.body.getReader();
+  }
+  async function readSavedContent(provider,input){
+    const reader=await savedContent(provider,input);
+    try{
+      for(;;){
+        input.signal.throwIfAborted();
+        const {value,done}=await reader.read();
+        if(done)break;
+        await input.write(value);
+      }
+    }finally{
+      await reader.cancel().catch(()=>{});
+      reader.releaseLock();
+    }
+  }
+  async function readImage(provider,{id,size,mime,token,signal,checksum}){
+    if(!Number.isSafeInteger(size)||size<1)throw previewError('PREVIEW_SIZE_UNKNOWN');
+    if(size>livePreviewLimit)throw previewError('PREVIEW_SIZE_LIMIT');
+    const reader=await savedContent(provider,{id,size,token,signal});
+    try{
       const bytes = new Uint8Array(size);
       let offset = 0;
       for (;;) {
@@ -946,6 +967,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       id,
       {
         readImage: input => readImage(id,input),
+        readSavedContent: input => readSavedContent(id,input),
         reconcileScreenshot: recovery[id],
         folder:folders[id],
         async upload(input) {

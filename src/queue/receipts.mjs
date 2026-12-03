@@ -38,6 +38,8 @@ export function basicReceipt(row) {
     filename:text(row.filename),sourceUrl:safeHistoryURL(row.sourceUrl),hostUrl:safeHistoryURL(row.hostUrl),
     bytes:number(row.bytes),mime:text(row.mime),destination:location(row.destination??row.effectiveDestination),code:code(row.code),
     ...(row.requestedDestination?.location?{requestedDestination:row.requestedDestination}:{}),
+    checksum:verified&&/^[a-f0-9]{64}$/.test(row.publication?.evidence?.imageDigest??'')?
+      row.publication.evidence.imageDigest:null,
     durationMs:number(row.durationMs),parentAttemptId:text(row.parentAttemptId),
     cancellable:!terminal&&!row.cancelRequested&&!['CONFIRMING','CANCELLING'].includes(row.state)&&(row.state!=='UPLOADING'||row.cancellable===true),
     retryable:row.retryable===true&&!row.retryAttemptId,retryExpiresAt:time(row.retryExpiresAt),

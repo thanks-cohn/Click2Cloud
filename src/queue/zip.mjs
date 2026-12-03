@@ -22,12 +22,20 @@ export function createHistoryZip(write, signal) {
   };
 }
 
+export async function historyStageDirectory(){
+ const root=await navigator.storage.getDirectory();
+ return root.getDirectoryHandle('redown-history-transfer',{create:true});
+}
+export function historyStageName(id){
+ if(!/^[a-f0-9-]{36}$/.test(id??''))throw Object.assign(Error('INVALID_INPUT'),{code:'INVALID_INPUT'});
+ return 'basic-'+id;
+}
+
 // The file returned by OPFS is disk backed. A lock keeps another Shelf from
 // reclaiming a staged download while it is still being written or transferred.
 export async function withHistoryDownload(filename, write, {signal, download} = {}) {
   return navigator.locks.request('redown-history-file-export', {signal}, async () => {
-    const root = await navigator.storage.getDirectory();
-    const directory = await root.getDirectoryHandle('redown-history-transfer', {create:true});
+    const directory = await historyStageDirectory();
     const staging = 'transfer';
     const handle = await directory.getFileHandle(staging, {create:true});
     const writer = await handle.createWritable();
@@ -52,7 +60,7 @@ export async function withHistoryDownload(filename, write, {signal, download} = 
   });
 }
 
-async function saveDownload(url, filename, signal) {
+export async function saveDownload(url, filename, signal) {
   signal?.throwIfAborted();
   const id = await chrome.downloads.download({url, filename});
   await new Promise((resolve, reject) => {

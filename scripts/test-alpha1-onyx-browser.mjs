@@ -60,6 +60,16 @@ try{
     async sendMessage(message){
      if(message.channel==='redown-basic-v1'){
       const {provider}=message.input;
+      if(message.op==='history.get'&&message.input.id==='fixture-9')return {ok:true,value:window.basicImageFixture};
+      if(message.op==='history.stageDownload'){
+       const {createHistoryDownloadReader}=await import('/src/basic/lib/history-download.js');
+       const reader=createHistoryDownloadReader({
+        readAttempt:async()=>window.basicImageFixture,
+        auth:{authorization:async()=>({identity:['fixture-basic-account'],accessToken:'fixture',isCurrent:()=>true})},
+        adapters:{google:{async readSavedContent({write}){await write(new Uint8Array(window.fixtureImageData['fixture-image.png']));}}}
+       });
+       return {ok:true,value:await reader.stage(message.input,'alpha-fixture')};
+      }
       if(message.op==='history.latestOutcome')return {ok:true,value:null};
       if(message.op==='providers.goTo'){
        (window.fixtureGoTo??=[]).push(provider);
@@ -88,7 +98,15 @@ try{
     }
    },onChanged:{addListener:fn=>preferenceListeners.add(fn),removeListener:fn=>preferenceListeners.delete(fn)}},
    windows:{getCurrent:async()=>({id:1})},
-   commands:{getAll:async()=>[]}
+   commands:{getAll:async()=>[]},
+   downloads:{
+    async download({url,filename}){
+     window.fixtureDownloaded={filename,bytes:[...new Uint8Array(await (await fetch(url)).arrayBuffer())]};
+     return 1;
+    },
+    search:async()=>[{id:1,state:'complete'}],
+    onChanged:{addListener(){},removeListener(){}}
+   }
   };
   window.addEventListener('storage',event=>{
    if(event.key!=='alphaFixturePrefs')return;
@@ -161,6 +179,13 @@ try{
     hostUrl:'https://host.example.test/capture',sourceUrl:'https://source.example.test/original',
     publicUrl:index===0?'https://public.example.test/image.png':undefined};
   });
+  const basicBytes=new Uint8Array(assets['fixture-image.png']);
+  const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',basicBytes))].map(byte=>byte.toString(16).padStart(2,'0')).join('');
+  window.basicImageFixture={id:'fixture-9',provider:'google',objectId:'file-basic',state:'SAVED',confirmed:true,
+   filename:'fixture-basic.png',mime:'image/png',bytes:basicBytes.length,destination:{accountId:'fixture-basic-account'},
+   publication:{evidence:{imageDigest:hash}},preview:btoa(String.fromCharCode(...basicBytes))};
+  Object.assign(rows[9],{sourceApi:'basic:google',filename:'fixture-basic.png',mime:'image/png',checksum:hash,
+   providerObjectId:'file-basic',bytes:basicBytes.length,destination:{account:'fixture-basic-account'}});
   for(const [index,key] of Object.entries(filenames)){
    const result=await window.productFixture.api.invoke({version:'3+1.1',method:'openRemoteResult',params:{operationId:'fixture-'+index}},'gui');
    if(result.state!=='completed')throw Error('Fixture provider could not locate '+key+': '+result.code);
@@ -299,6 +324,26 @@ try{
    await player.waitFor({state:'detached'});
   }
   checks.push({gate:'History image and Immersive View plus real WAV and WebM playback from provider fixtures',state:'PASS'});
+
+  const legacy=page.locator('[data-record-id=alpha-5]');
+  assert.equal(await legacy.locator('[data-download]').count(),0);
+  await legacy.getByRole('button',{name:'GO TO',exact:true}).click();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const basicImage=page.locator('[data-record-id=alpha-9]');
+  const basicActions=basicImage.locator('.queue-actions');
+  assert.deepEqual(await basicActions.locator('button').allTextContents(),['Download','GO TO']);
+  const imageDisclosure=basicImage.getByText('Image',{exact:true});
+  await imageDisclosure.click();
+  await basicActions.locator('svg.media-singularity-scene').waitFor();
+  await imageDisclosure.click();
+  await basicActions.locator('[data-download]').focus();
+  await basicActions.locator('[data-download]').press('Enter');
+  await basicImage.getByText('Download complete.',{exact:true}).waitFor();
+  const basicDownloaded=await page.evaluate(()=>window.fixtureDownloaded);
+  assert.deepEqual(basicDownloaded,{filename:'fixture-basic.png',bytes:assets['fixture-image.png']});
+  await basicActions.getByRole('button',{name:'GO TO',exact:true}).click();
+  assert.deepEqual((await page.evaluate(()=>window.fixtureGoTo)).slice(-2),['google','google']);
+  checks.push({gate:'Basic GO TO fallback, original two-action animation, and exact completed download bytes',state:'PASS'});
 
   const dock=page.locator('#history-pagination-dock');
   await page.locator('#main').evaluate(node=>node.scrollTop=0);

@@ -1,3 +1,4 @@
+import {authorizeBasicDownload,basicDownloadAvailable,basicHistoryProvider,downloadBasicHistoryFile,openBasicDestination} from './basic-history-download.mjs';
 import {revealImage} from '../src/explorer/image-reveal.mjs';
 import {basicLocationLabel} from '../src/basic/lib/destinations.js';
 import {historyMediaObject,savedMediaType} from '../src/explorer/saved-media.mjs';
@@ -53,7 +54,14 @@ const errorMessage = (error, fallback) => ({
   R2_BUCKET_ACCESS_DENIED:'This account does not have permission to read the saved bucket.',
   RESULT_LOOKUP_FAILED:'The file could not be verified. Check access in Remotes.',
   INSUFFICIENT_PERMISSION:'This account does not have permission to read the file.',
-  HISTORY_DOWNLOAD_INTERRUPTED:'Chrome interrupted the file download.'
+  HISTORY_DOWNLOAD_INTERRUPTED:'Chrome interrupted the file download.',
+  AUTH_ACCOUNT_CHANGED:'Reconnect the original saved account in Remotes.',
+  AUTH_CHANGED:'The provider connection changed. Check Remotes before downloading.',
+  PROVIDER_AUTH_REVOKED:'Reconnect the saved account in Remotes.',
+  PROVIDER_PERMISSION:'The saved provider account does not have access to this file.',
+  DOWNLOAD_PROOF_UNAVAILABLE:'This receipt does not establish an exact downloadable file.',
+  PREVIEW_READ_SCOPE_MISSING:'Dropbox needs permission to read the saved file.',
+  LOCAL_DISK_EXHAUSTED:'Free local storage before downloading.'
 })[error.code ?? error.message] ?? (error.name==='AbortError'?'Cancelled.':fallback);
 const previewAccessDenied=new Set(['AUTH_REQUIRED','AUTH_SIGNED_OUT','AUTH_ACCOUNT_CHANGED','AUTH_REVOKED',
   'PROVIDER_AUTH_REVOKED','PROVIDER_PERMISSION','AUTH_SCOPE_REQUIRED','RECONNECT_REQUIRED','REAUTH_REQUIRED',
@@ -636,25 +644,37 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     feedback.setAttribute('role','status');
     names.set(record.recordId,[heading,record,feedback]);nameControl(heading,record,feedback);
     const unavailable=basic?'':downloadReason(record);
-    if(!basic&&!unavailable){
+    if(!basic&&!unavailable||basicDownloadAvailable(record)){
     const downloadFile=action('Download',()=>{
       const controller=new AbortController();
+      actions.querySelector('[data-download-authorize]')?.remove();
       downloadFile.disabled=true;
       feedback.textContent='Downloading saved file…';
       const cancel=action('Cancel download',()=>controller.abort());
       actions.append(cancel);
-      void download(record,controller.signal).then(()=>{feedback.textContent='Download complete.';},
-        error=>{feedback.textContent=errorMessage(error,'Download failed. Check the connection and saved file.');})
+      const save=basic?downloadBasicHistoryFile(record,filename(record.filename),controller.signal):download(record,controller.signal);
+      void save.then(()=>{feedback.textContent='Download complete.';},error=>{
+        feedback.textContent=errorMessage(error,'Download failed. Check the connection and saved file.');
+        if(record.provider!=='dropbox'||error.code!=='PREVIEW_READ_SCOPE_MISSING')return;
+        const authorize=action('Allow Dropbox file-read access',async()=>{
+          authorize.disabled=true;
+          try{await authorizeBasicDownload(record);authorize.remove();feedback.textContent='File access authorized. Choose Download to retrieve the file.';}
+          catch{feedback.textContent='Dropbox file access could not be authorized. Check Remotes.';}
+          finally{authorize.disabled=false;}
+        });
+        authorize.dataset.downloadAuthorize='';
+        actions.append(authorize);
+      })
         .finally(()=>{downloadFile.disabled=false;cancel.remove();});
     });
     downloadFile.dataset.download='';
     downloadFile.setAttribute('aria-label','Download '+(record.filename ?? 'saved file'));
     actions.append(downloadFile);
     }
-    if(record.status==='verified'&&!basic&&record.destination?.key&&canRead(record)!==false) {
+    if(record.status==='verified'&&(basicHistoryProvider(record.provider)||!basic&&record.destination?.key&&canRead(record)!==false)) {
       const go=action('GO TO',async()=>{
         go.disabled=true;
-        try{await goTo(record);}catch(error){feedback.textContent=errorMessage(error,'Saved location is unavailable.');}
+        try{await (basic?openBasicDestination(record.provider):goTo(record));}catch(error){feedback.textContent=errorMessage(error,'Saved location is unavailable.');}
         finally{go.disabled=false;}
       });
       go.dataset.go='';
@@ -712,6 +732,8 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       if(previewable){
         const image=disclosure('Image',imagePref==='all'||imagePref==='first'&&isFirstPage);
         thumbnail(image);article.append(image);
+        if(actions.childElementCount===2&&actions.querySelector('[data-download]')&&actions.querySelector('[data-go]'))
+          wireMediaSingularity(image,actions,signal);
       }
       const host=safeHistoryURL(record.hostUrl);
       if(host)article.append(node('p',new URL(host).hostname,'queue-location'));
