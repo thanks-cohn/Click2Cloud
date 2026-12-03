@@ -639,7 +639,16 @@ try{
    page.locator('input[name=notificationStyle][value=classic]').check(),
    other.locator('select[name=notificationHover]').selectOption('false'),
   ]);
-  if(candidate)await Promise.all([page,other].map(surface=>surface.locator('[data-save-feedback]').click()));
+  if(candidate){
+   // The second window commits while the first still has a pending draft.
+   await other.locator('[data-save-feedback]').click();
+   await other.locator('[data-save-feedback]:disabled').waitFor();
+   await page.waitForFunction(async()=>{
+    const data=await chrome.storage.local.get('aestheticVisualFeedbackV1');
+    return data.aestheticVisualFeedbackV1?.notificationHover===false;
+   });
+   await page.locator('[data-save-feedback]').click();
+  }
   for(const surface of [page,other]){
    await surface.waitForFunction(()=>document.querySelector('input[name=notificationStyle][value=classic]').checked&&
     document.querySelector('select[name=notificationHover]').value==='false');
