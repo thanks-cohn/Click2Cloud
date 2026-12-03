@@ -1,6 +1,6 @@
 # Click2Cloud V3+1.1 API command reference
 
-Click2Cloud 0.3.20 runs a trusted local API in the Chrome extension service worker. The Shelf uses the same operation registry and domain owners as host-authorized clients. The extension exposes no public HTTP listener, external messaging endpoint or desktop-control service.
+ReDown runs a trusted local API in the Chrome extension service worker. The Shelf uses the same operation registry and domain owners as host-authorized clients. The extension exposes no public HTTP listener, external messaging endpoint or desktop-control service.
 
 ## Quick start
 
@@ -111,14 +111,14 @@ Run the fixture harness repeatedly without production credentials using `npm run
 
 ## Method index
 
-The source snapshot contains **78 callable methods** under API version **3+1.1**. The schema fingerprints below come from the canonical registry. The exact registry and examples are checked by `npm run check:api-docs`.
+The source snapshot contains **81 callable methods** under API version **3+1.1**. The schema fingerprints below come from the canonical registry. The exact registry and examples are checked by `npm run check:api-docs`.
 
 | Scope | Methods |
 | --- | --- |
 | auth | 3 |
-| configure | 17 |
+| configure | 18 |
 | execute | 5 |
-| inspect | 42 |
+| inspect | 44 |
 | provision | 6 |
 | restore | 5 |
 
@@ -1402,6 +1402,58 @@ Returns health, paginated traces or a support report. Its evidence is bounded an
 
 ```js
 await invoke('getEngineHealth', {"view":"health"});
+```
+
+## Screenshot Manifest
+
+[Portable format, operations and errors](../../codex/redown-3.35/SCREENSHOT_MANIFEST_SCHEMA.md)
+
+### exportScreenshotManifest
+
+<!-- method-contract {"name":"exportScreenshotManifest","scope":"inspect","effectful":false,"status":"implemented","input":"ff1b2d8857c8e4a2cd87b566a798c5d1cd937fe8a13363e59a51231b4b328939","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+
+Reads the complete screenshot configuration through the screenshot settings owner. Returns portable JSON and a separate live revision with the rule count. The document retains logical destinations and default provenance and omits runtime IDs, authentication, files and operation history.
+
+**Access and status** · `inspect` · registry effectful `false` · implemented.
+
+**Input** · None.
+
+**Result** · `data = {revision: number, ruleCount: number, json: string}`. Agents require a full-configuration grant and scope for retained accounts.
+
+```js
+await invoke('exportScreenshotManifest', {});
+```
+
+### validateScreenshotManifest
+
+<!-- method-contract {"name":"validateScreenshotManifest","scope":"inspect","effectful":false,"status":"implemented","input":"6e8919ba2f9500523340d789aac018f27ad21de047469c4955f3a5af62b64c79","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+
+Parses a bounded portable Screenshot Manifest with production rule and destination validation. Returns the current screenshot configuration revision and the incoming rule count. Validation leaves settings untouched and reads no provider authorization or readiness.
+
+**Access and status** · `inspect` · registry effectful `false` · implemented.
+
+**Input** · `json` string containing the UTF-8 document, up to 2 MiB.
+
+**Result** · `data = {revision: number, ruleCount: number}`. Agents require the registered method grant and scope for the incoming account references.
+
+```js
+await invoke('validateScreenshotManifest', {"json":"{\"schemaVersion\":1,\"rules\":[]}"});
+```
+
+### applyScreenshotManifest
+
+<!-- method-contract {"name":"applyScreenshotManifest","scope":"configure","effectful":true,"status":"implemented","input":"1405353ef000114d2b485e67b2ec0fea1659d00aa7a917cf4e75a59ecb492f01","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+
+Replaces the screenshot settings and all saved rules in one serialized write. The revision must still match the one observed at validation, and the trusted caller must confirm the exact request. An equivalent file applied at the current revision leaves the existing IDs and revision in place. Remote references stay saved even when currently unavailable.
+
+**Access and status** · `configure` · registry effectful `true` · implemented.
+
+**Input** · `json` string as for validation, `expectedRevision` nonnegative integer, and `confirmed` literal true.
+
+**Result** · `data = {revision: number, ruleCount: number}`. Agents require a full-configuration grant and scope for the imported and replaced accounts. The host must approve the exact request. On a revision conflict, validate again and obtain a new approval.
+
+```js
+await invoke('applyScreenshotManifest', {"json":"{\"schemaVersion\":1,\"rules\":[]}","expectedRevision":0,"confirmed":true});
 ```
 
 ## Shortcut and UI commands

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "name": "All configured Basic locations",
+      "active": true,
+      "websites": [
+        {
+          "kind": "all"
+        }
+      ],
+      "destinations": [
+        {
+          "provider": "google",
+          "accountId": "isolated-account",
+          "location": "general-cloud"
+        },
+        {
+          "provider": "google",
+          "accountId": "isolated-account",
+          "location": "redown-folder"
+        },
+        {
+          "provider": "dropbox",
+          "accountId": "isolated-account",
+          "location": "general-cloud"
+        },
+        {
+          "provider": "dropbox",
+          "accountId": "isolated-account",
+          "location": "redown-folder"
+        },
+        {
+          "provider": "onedrive",
+          "accountId": "isolated-account",
+          "rootId": "2345678",
+          "location": "general-cloud"
+        },
+        {
+          "provider": "onedrive",
+          "accountId": "isolated-account",
+          "rootId": "2345678",
+          "location": "redown-folder"
+        }
+      ]
+    }
+  ]
+}

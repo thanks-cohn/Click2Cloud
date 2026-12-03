@@ -9241,7 +9241,7 @@
       "extension/app.css": "b0fdd7cc69f69547e64411eb7c5b86c7e645adb27d3f3f4e1ec4bcaada7af46c",
       "extension/app.html": "ff2f6adab1fed1165e928397f711d0da6420ef115b6c4f7aadb7ac8b79f37cf9",
       "extension/app.mjs": "d4f77aebcf179051b6582369d7bc7ae1d82917d070bb55052302aab145b436ca",
-      "extension/background.mjs": "1d6c87cbf4a5f3959b9f4b0e14d2e70a7eb2ca111565e455a8dceb8c780e7b86",
+      "extension/background.mjs": "552b751d54f123137f7c5a123469a1e660aaec2cb0b926aed1ff1fc494a5f48c",
       "extension/basic-diagnostics-export.mjs": "6fed1977d469fac859d47b8437015d9c54da3be473f089ad363b18ba63f6e2fe",
       "extension/basic-history-preview.mjs": "acb127c153deee95c2fd2c7099c58b249e6c47cb6bf11a2dc9164745a0f84555",
       "extension/basic-provider-cards.mjs": "565bdcf098eaedd30b8c0ac4470ea4a8a5166d671f020fd44ae8ebc01462b188",
@@ -9292,7 +9292,7 @@
       "extension/recorder-panel.css": "88f0585dca6657875ecc8c1aab19ae9bb17bafee76d8151afbfbc05e0d60a1d3",
       "extension/recorder-panel.mjs": "281dcb09d54d00bdae0f3f9c9f3f0ea12e13c3067d7e13f940bae5f817798302",
       "extension/saved-media-player.mjs": "1dcc50eff7638223098ab57205796c6b5d05f801ee72b2b7bd33f617010d7474",
-      "extension/screenshot-background.mjs": "7ebf841dd9477f295fdaa764576427eed17f3f681e160c379794392f3156ebce",
+      "extension/screenshot-background.mjs": "cf9d930015e416f2cfedaa8b8ae02c7d58aed07900961d64165e43407c01a5cc",
       "extension/screenshot-page.mjs": "8871e426701b64153d66891ffa009d83e180aade56edf2be70b2c3ae02fb11fb",
       "extension/shelf-notifications.mjs": "caff85f0b2d0cb1907b30db0ba480331a7ca0080d4bdf783671b6503c7e23f14",
       "extension/shortcut-settings.mjs": "8d62a9aabb33a0d12141e95d29d4be12c9daac4a55838f563912ee90f27d1838",
@@ -9323,8 +9323,8 @@
       "src/api/explorer-context-menu.mjs": "95c4a0a58757ac43d204b531dd07aa67c99de08c29f4f8e4eb359b21ce7738f5",
       "src/api/gateway.mjs": "c5b2c7a7c8450026e21ed817719f8c703e4eff8ceae8797c6acf4c7292eeca1b",
       "src/api/menu-view.mjs": "0e2fd6ede812b94d280f223fdc2cf08f591f9133b17cdb6d79f0bf448301ceba",
-      "src/api/permissions.mjs": "46937906b8c1587f771e14b759a0aa152acd274cbf45962a0e26347dfaad759c",
-      "src/api/service.mjs": "39deada91618baa83f9c8b78c13d45929028caf7b65895a5d71d7c1e836fa8c8",
+      "src/api/permissions.mjs": "383b875ebaf0a6e1ba42f6c8d65bf80a7760d91a7fe9e83df5117da4f1d0a4b0",
+      "src/api/service.mjs": "62a4e1b641558db1056960675dd2fd459b29b49f5ce8fdf9685f6cc40bb316c0",
       "src/api/shortcuts.mjs": "e294d5fabcd88fbd8090506cf5617de0d9bd6685d4566619feb1c54ef34f7db7",
       "src/api/whole-cloud.mjs": "9e74238b00704b2e7978c3af7786752ce29729015d706230e930701ab472c5d7",
       "src/auth/chrome-auth-popup.mjs": "05d81526e78ae84700a7d98bf0e0861ddb4e0898544d576670811793646af3ef",
@@ -9435,7 +9435,7 @@
       "src/explorer/search-file-api.mjs": "9059f90323a7c6df761083af0817bbee7e08347f9fee50023e41478e222180bc",
       "src/glaciaring/agent-api.mjs": "ff4d6c360799c5010d87acbd0cf09bf3b266b3ff27c67121f7d3c6fa4046f01e",
       "src/glaciaring/breadcrumbs.mjs": "8bc0402ab039f1f4dbc202a32f6d9c2be1612b746220ba42cdfee358ab083f4b",
-      "src/glaciaring/catalog.mjs": "0559d38a991cdd86984f856d4f3a26b2c1a1fb363cf1a3ba6db1259930694e5a",
+      "src/glaciaring/catalog.mjs": "7a4f3cb34a8cdb706e381be40d170ff75e2d2eb3ed9da0e402bc6bfa10bfab8f",
       "src/glaciaring/index.mjs": "1d0762320b0ffff2dc768a1ff494f19171b819ad03b23020de80cb77134e90c0",
       "src/glaciaring/reliability.mjs": "4cb85bec8ea3b1ce664c436648756f868a179d3fd2709f78e801dcfba784e032",
       "src/glaciaring/support-report.mjs": "89ddf6b76469492630b2978dbdd4ea590fbb47b43bdfb3a4d9e5d6ccbc207443",
@@ -9477,7 +9477,7 @@
       "src/screenshot/capture.mjs": "0bb1aa8e950631e36c5560f43a4c1e08cb8f9489803b28241f7fde53e6cad162",
       "src/screenshot/connections.mjs": "e7d21d864dbc485131f698c092406f083130742c5d82195784ab5411d82e80da",
       "src/screenshot/retry-cache.mjs": "8e0d83dd44edf73621d75f2ccb332939ed86386099452debfcd91571451b27e0",
-      "src/screenshot/rules.mjs": "07f647791e82a8b8576bd12bfd793ff4c1142a2de448c87b10410aed79d4b656"
+      "src/screenshot/rules.mjs": "22aa94f17bc03fac07f3b7b01c1df21315cac86657862c0979b167c201d055fb"
     },
     "entrypoints": [
       "ENTRY_REGISTER",
@@ -12866,6 +12866,33 @@
       "ENTRY_CLIENT_RESPONSE"
     ],
     "apiParity": [
+      {
+        "method": "exportScreenshotManifest",
+        "scope": "inspect",
+        "version": "3+1.1",
+        "effectful": false,
+        "owner": "src/api/service.mjs:invoke → src/screenshot/rules.mjs:createScreenshotRules",
+        "authorization": "Trusted Shelf or host method grant. Affected account scope, full configuration and one-operation confirmation as applicable.",
+        "coverage": "Production API fixture, portable schema and exact files under codex/redown-3.35"
+      },
+      {
+        "method": "validateScreenshotManifest",
+        "scope": "inspect",
+        "version": "3+1.1",
+        "effectful": false,
+        "owner": "src/api/service.mjs:invoke → src/screenshot/rules.mjs:createScreenshotRules",
+        "authorization": "Trusted Shelf or host method grant. Affected account scope, full configuration and one-operation confirmation as applicable.",
+        "coverage": "Production API fixture, portable schema and exact files under codex/redown-3.35"
+      },
+      {
+        "method": "applyScreenshotManifest",
+        "scope": "configure",
+        "version": "3+1.1",
+        "effectful": true,
+        "owner": "src/api/service.mjs:invoke → src/screenshot/rules.mjs:createScreenshotRules",
+        "authorization": "Trusted Shelf or host method grant. Affected account scope, full configuration and one-operation confirmation as applicable.",
+        "coverage": "Production API fixture, portable schema and exact files under codex/redown-3.35"
+      },
       {
         "method": "exportMenuManifest",
         "scope": "inspect",

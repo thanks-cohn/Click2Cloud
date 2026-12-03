@@ -71,6 +71,62 @@ function validatedRule(value){
 }
 const defaults=()=>({schemaVersion:1,revision:0,dedup:true,rules:[]});
 export const screenshotDefaultName='Default Screenshots';
+export const screenshotManifestMaxBytes=2*1024*1024;
+const manifestFields=(value,allowed)=>{
+ if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!allowed.includes(key)))
+  throw screenshotError('SCREENSHOT_MANIFEST_INVALID');
+};
+function manifestTarget(input){
+ const {provider}=input??{};
+ const fields=provider==='local'?['provider']:provider==='cloudflare'?
+  ['provider','accountId','bucketName','prefix']:['provider','accountId','rootId','location'];
+ manifestFields(input,fields);
+ return screenshotTarget(provider==='cloudflare'?{...input,connectionId:'cloudflare:'+input.accountId}:input);
+}
+function checkManifestSize(json){
+ if(typeof json!=='string'||!json.length)throw screenshotError('SCREENSHOT_MANIFEST_INVALID');
+ if(json.length>screenshotManifestMaxBytes||new TextEncoder().encode(json).length>screenshotManifestMaxBytes)
+  throw screenshotError('SCREENSHOT_MANIFEST_TOO_LARGE');
+}
+export function parseScreenshotManifest(json){
+ checkManifestSize(json);
+ let manifest;
+ try{manifest=JSON.parse(json.replace(/^\uFEFF/,''));}
+ catch{throw screenshotError('SCREENSHOT_MANIFEST_INVALID');}
+ if(Number.isSafeInteger(manifest?.schemaVersion)&&manifest.schemaVersion!==1)
+  throw screenshotError('SCREENSHOT_MANIFEST_VERSION_UNSUPPORTED');
+ try{
+  manifestFields(manifest,['schemaVersion','rules','dedup','diagnosticsEnabled','defaultHandled','defaultTarget','automaticRule']);
+  const {schemaVersion,rules,dedup=true,diagnosticsEnabled=true,defaultHandled=false,defaultTarget,automaticRule}=manifest;
+  if(schemaVersion!==1||!Array.isArray(rules)||[dedup,diagnosticsEnabled,defaultHandled].some(value=>typeof value!=='boolean')||
+    automaticRule!==undefined&&(!Number.isSafeInteger(automaticRule)||automaticRule<0||automaticRule>=rules.length))
+   throw screenshotError('SCREENSHOT_MANIFEST_INVALID');
+  const normalized=rules.map(rule=>{
+   manifestFields(rule,['name','active','websites','destinations','shortcut']);
+   if(Object.hasOwn(rule,'shortcut')&&rule.shortcut!==null&&!screenshotCommands.includes(rule.shortcut))
+    throw screenshotError('SCREENSHOT_MANIFEST_INVALID');
+   for(const website of rule.websites)manifestFields(website,website?.kind==='all'?['kind']:['kind','value']);
+   return validatedRule({...rule,destinations:rule.destinations.map(manifestTarget),ruleId:crypto.randomUUID(),revision:1});
+  });
+  return {schemaVersion,dedup,diagnosticsEnabled,defaultHandled,rules:normalized,
+   ...(defaultTarget!==undefined?{defaultTarget:defaultTarget===null?null:manifestTarget(defaultTarget)}:{}),
+   ...(automaticRule!==undefined?{automaticRuleId:normalized[automaticRule].ruleId}:{})};
+ }catch{throw screenshotError('SCREENSHOT_MANIFEST_INVALID');}
+}
+export function screenshotManifestJson(config,{bounded=false}={}){
+ const target=({connectionId,...portable})=>portable;
+ const automaticRule=config.rules.findIndex(rule=>rule.ruleId===config.automaticRuleId);
+ const manifest={schemaVersion:1,dedup:config.dedup,diagnosticsEnabled:config.diagnosticsEnabled!==false,
+  defaultHandled:config.defaultHandled===true,
+  ...(Object.hasOwn(config,'defaultTarget')?{defaultTarget:config.defaultTarget?target(config.defaultTarget):null}:{}),
+  ...(automaticRule!==-1?{automaticRule}:{}),
+  rules:config.rules.map(({name,active,websites,destinations,shortcut})=>({
+   name,active,websites,destinations:destinations.map(target),...(shortcut?{shortcut}:{})
+  }))};
+ const json=JSON.stringify(manifest)+'\n';
+ if(bounded)checkManifestSize(json);
+ return json;
+}
 
 export function createScreenshotRules({storage,authorizeTarget,discoverDefault=async()=>null}){
  let writes=Promise.resolve();
@@ -100,8 +156,16 @@ export function createScreenshotRules({storage,authorizeTarget,discoverDefault=a
  }
  function change(method,params={}){
   const work=writes.catch(()=>{}).then(async()=>{
-   const config=await read();
-   if(method==='select-default'){
+   let config=await read();
+   if(method==='replace-manifest'){
+    if(config.revision!==params.expectedRevision)throw screenshotError('SCREENSHOT_CONFIGURATION_CHANGED');
+    const replacement=parseScreenshotManifest(params.json);
+    // Account scope and confirmation are checked on the exact pair inside
+    // the same write queue that excludes concurrent rule edits.
+    await params.approve(config,replacement);
+    if(screenshotManifestJson(config)===screenshotManifestJson(replacement,{bounded:true}))return config;
+    config={...replacement,revision:config.revision};
+   }else if(method==='select-default'){
     const target=params.target===null?null:screenshotTarget(params.target);
     config.defaultTarget=target?await authorizeAssignment(target):null;
    }else if(method==='diagnostics'){

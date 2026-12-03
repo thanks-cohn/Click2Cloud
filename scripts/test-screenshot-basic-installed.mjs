@@ -1005,8 +1005,98 @@ async function installedLocalDownloads(){
  }finally{await context.close();}
 }
 
+async function installedScreenshotManifest(){
+ fixture={provider:'manifest',cloudflare:0,providers:fixtureRows(),remoteRequests:0};
+ const directory=join(profile,'manifest-downloads');
+ const manifests=new URL('../codex/redown-3.35/manifests/',import.meta.url);
+ const hashes=JSON.parse(await readFile(new URL('../codex/redown-3.35/manifests.sha256.json',import.meta.url)));
+ const files=Object.fromEntries(await Promise.all(Object.entries(hashes).map(async ([filename,sha256])=>{
+  const json=await readFile(new URL(filename,manifests),'utf8');
+  assert.equal(digest(json),sha256,filename);
+  return [filename,{json,sha256}];
+ })));
+ await mkdir(directory);
+ let context,sw,app;
+ async function mount(){
+  context=await launch('screenshot-manifest',extension,directory);
+  sw=await worker(context);
+  app=await context.newPage();await app.goto(appUrl);
+  const downloads=await context.browser().newBrowserCDPSession();
+  await downloads.send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:directory});
+  await downloads.detach();
+ }
+ const invoke=(method,params={})=>app.evaluate(({method,params})=>chrome.runtime.sendMessage({
+  channel:'engine',version:'3+1.1',method,params
+ }),{method,params});
+ const call=async(method,params)=>{
+  const result=await invoke(method,params);
+  assert.equal(result.state,'completed',JSON.stringify(result));
+  return result.data;
+ };
+ const snapshot=()=>call('exportScreenshotManifest');
+ const validate=json=>call('validateScreenshotManifest',{json});
+ const apply=(json,expectedRevision)=>call('applyScreenshotManifest',{json,expectedRevision,confirmed:true});
+ const list=()=>app.evaluate(async()=>(await chrome.runtime.sendMessage({
+  channel:'redown-local-downloads',method:'list',page:1
+ })).data);
+ try{
+  await mount();
+  evidence.installed=await installed(sw);
+  const virgin=await snapshot();
+  assert.deepEqual(virgin,{revision:0,ruleCount:0,json:virgin.json});
+  await screenshotCall(app,'save',{name:'Preexisting settings',websites:[],destinations:[{provider:'local'}]});
+  evidence.manifestApi=[];
+  for(const [name,{json,sha256}] of Object.entries(files)){
+   const prior=await snapshot();
+   const {revision,ruleCount}=await validate(json);
+   assert.equal(revision,prior.revision);
+   assert.deepEqual(await snapshot(),prior);
+   const applied=await apply(json,revision);
+   const readback=await snapshot();
+   assert.equal(applied.ruleCount,ruleCount);
+   assert.deepEqual(JSON.parse(readback.json),{dedup:true,diagnosticsEnabled:true,defaultHandled:false,...JSON.parse(json)});
+   assert.equal((await apply(json,readback.revision)).revision,readback.revision);
+   evidence.manifestApi.push({file:name,sha256,rules:ruleCount,state:'passed'});
+  }
+  const prior=await snapshot();
+  const invalid=await invoke('applyScreenshotManifest',{json:'{',expectedRevision:prior.revision,confirmed:true});
+  assert.equal(invalid.code,'SCREENSHOT_MANIFEST_INVALID');
+  assert.deepEqual(await snapshot(),prior);
+  const targetFile=files['basic-destinations.json'];
+  await apply(targetFile.json,prior.revision);
+  const beforeRestart=await snapshot();
+  await context.close();await mount();
+  assert.deepEqual(await snapshot(),beforeRestart);
+  await sw.evaluate(()=>{
+   const capture=chrome.tabs.captureVisibleTab.bind(chrome.tabs);
+   chrome.tabs.captureVisibleTab=async(...args)=>{
+    const result=await capture(...args);
+    const bytes=await (await fetch(result)).arrayBuffer();
+    globalThis.manifestCapture=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))]
+     .map(byte=>byte.toString(16).padStart(2,'0')).join('');
+    return result;
+   };
+  });
+  const sitePage=await context.newPage();
+  await sitePage.goto('https://'+site+'/manifest-api');
+  await press(sitePage,shortcuts[0][2]);
+  const saved=await wait(async()=>{
+   const rows=await list();
+   return rows.total===1&&rows.rows.find(row=>row.state==='complete'&&row.sourceType==='screenshot');
+  },'native Local download after manifest restart');
+  const bytes=await readFile(saved.lastLocation),sha256=digest(bytes);
+  assert.equal(sha256,await sw.evaluate(()=>globalThis.manifestCapture));
+  assert.equal(fixture.remoteRequests,0);
+  assert.deepEqual(await reviews(sw),[]);
+  assert.deepEqual(await snapshot(),beforeRestart);
+  evidence.manifestRestart={file:'basic-destinations.json',manifestSha256:targetFile.sha256,
+   captureSha256:sha256,bytes:bytes.length,outputs:1,state:saved.state,remoteRequests:0,remoteReceipts:0};
+ }finally{await context?.close();}
+}
+
 try{
- if(process.env.C2C_LOCAL_DOWNLOADS_ONLY==='1')await installedLocalDownloads();
+ if(process.env.C2C_SCREENSHOT_MANIFEST_ONLY==='1')await installedScreenshotManifest();
+ else if(process.env.C2C_LOCAL_DOWNLOADS_ONLY==='1')await installedLocalDownloads();
  else if(process.env.C2C_AUTH_RETRY_ONLY==='1')await installedConnectRetries();
  else {
  if(heldSetupOnly){

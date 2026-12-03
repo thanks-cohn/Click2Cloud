@@ -1,0 +1,11 @@
+{
+  "basic-destinations.json": "b1de0f057c4e9fe47dfa6824fb71f92760336b860549486c2f8e04dd867dd404",
+  "cloudflare.json": "5f5ddfdfbc164f4aa93c37eeab80728865d7cc1cf13ed7368bd6f3c8d5bf3ac3",
+  "dedup-off.json": "707ab98ab79ce54e06d9c0bf4faddb4c7cc1c9c13aec467aa8aedc3115bdaab7",
+  "dedup-on.json": "aff852c02dec00553b22b3faaed80c118b35980450af9db2ad922dba16172ad0",
+  "empty-automatic.json": "be38d32af097fcef009b7894fd5ed42697b9a0c656c981a4253b200d6e10e7c6",
+  "explicit-local.json": "eff45ef76bec289c5205c77c99bca50866a10b4ace1794374a9de1d14d467b42",
+  "generated-automatic.json": "fda4f345a1faa58c3df138357740e47b725fffa587685cd4e5518e24edff237c",
+  "mixed-local-cloud.json": "3ffd9823dede36493666dc63d5426ee2ac84466633eef7b7af2ab145e7fcf58b",
+  "website-commands.json": "14d02cf49ba3a914d1048a2d2be777dda586c2b1cde0533002bbd755d5c90d05"
+}

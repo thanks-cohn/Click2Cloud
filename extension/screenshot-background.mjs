@@ -163,7 +163,7 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
   throw screenshotError('SCREENSHOT_REQUEST_INVALID');
  }
  return {
-  request,
+  request,settings:rules,
   onCommand(command,tab){if(screenshotCommands.includes(command))void runner.start(command,tab).catch(()=>{});},
   prune:()=>retryCache.prune().catch(()=>{})
  };
