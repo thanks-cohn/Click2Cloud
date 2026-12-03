@@ -75,7 +75,13 @@ export function createBasicHost({chrome, trustedStorage, indexedDB = globalThis.
     return opening;
   }
   const api = createApi({auth, chrome, durable, destinations, previewAdapters:adapters, readScreenshotOutput, afterAuth(provider) {
-    void auth.authorization(provider).then(grant => destinations.prepare(provider,grant)).catch(() => {});
+    // Graft experiment: as in REDOWN's original connect-and-prepare flow,
+    // prepare Google Drive with the just-verified grant when still current.
+    // Do not consume a pending save's existing continuation or alter other providers.
+    const folderGrant = provider === 'google'
+      ? auth.authorizationAfterConnect(provider,{consume:false})
+      : auth.authorization(provider);
+    void Promise.resolve(folderGrant).then(grant => destinations.prepare(provider,grant)).catch(() => {});
     void (async () => {
       if (!await intents.get(provider)) return;
       const {coordinator} = await durable();
