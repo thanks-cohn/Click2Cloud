@@ -1,6 +1,6 @@
 const notificationId = 'redown-verified-save';
 const channel = 'redown-console-save';
-const providers = Object.freeze({cloudflare:'Cloudflare R2',google:'Google Drive',dropbox:'Dropbox',onedrive:'OneDrive'});
+const providers = Object.freeze({cloudflare:'Cloudflare R2',google:'Google Drive',dropbox:'Dropbox',onedrive:'OneDrive',local:'Local'});
 
 export function createClosedShelfSaveNotice({chrome, preferences, isClosed, observe = () => {}}) {
   const seen = new Set(), openedWhileSuppressed = new Map();
@@ -123,7 +123,7 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
       result = await Promise.race([
         sendCustom(notice,{id:event.id,provider:event.provider,deliverBy:notice.deliverBy,
           position:preferences.value.notificationPosition, size:preferences.value.notificationSize,
-          hover:preferences.value.notificationHover}).catch(()=>undefined),
+          hover:preferences.value.notificationHover, style:preferences.value.notificationStyle}).catch(()=>undefined),
         new Promise(resolve=>{timer=setTimeout(resolve,650);})
       ]);
     } finally {
@@ -206,6 +206,6 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
       return {state:'failed'};
     });
   }
-  return {saved(provider,id){void submit(provider,id,false);},
+  return {saved(provider,id,origin){void submit(provider,id,false,origin);},
     savedBatch(id,origin){return submit('cloudflare','cloudflare-upload:'+id,true,origin);},shelfOpened};
 }

@@ -17,6 +17,7 @@ export function normalizeVisualFeedback(value) {
   return Object.freeze({...flags,
     notificationsWhileOpen:value?.notificationsWhileOpen!==false,
     notificationHover:value?.notificationHover!==false,
+    notificationStyle:value?.notificationStyle==='classic'?'classic':'cloud',
     notificationPosition:value?.notificationPosition==='center'?'center':'bottom-right',
     notificationSize:['small','standard','large'].includes(value?.notificationSize)?value.notificationSize:'large',
     speed:Object.hasOwn(flightDurations,value?.speed) ? value.speed : 'normal',

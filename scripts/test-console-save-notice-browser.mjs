@@ -7,12 +7,15 @@ import {chromium} from 'playwright-core';
 
 const script=await readFile('dist/click2cloud/extension/console-save-notice.js');
 const art=await readFile('dist/click2cloud/extension/icons/redown-console-r.png');
+const cloudArt=await readFile('dist/click2cloud/extension/icons/success-cloud-mascot.png');
 const baseline=process.env.C2C_BASELINE_BUILD&&await readFile(join(process.env.C2C_BASELINE_BUILD,'extension/console-save-notice.js'));
 const server=createServer((request,response)=>{
   if(request.url==='/extension/console-save-notice.js'){
     response.writeHead(200,{'Content-Type':'text/javascript'}).end(script);
   }else if(request.url==='/baseline-console.js'&&baseline){
     response.writeHead(200,{'Content-Type':'text/javascript'}).end(baseline);
+  }else if(request.url==='/extension/icons/success-cloud-mascot.png'){
+    response.writeHead(200,{'Content-Type':'image/png'}).end(cloudArt);
   }else if(request.url==='/extension/icons/redown-console-r.png'){
     response.writeHead(200,{'Content-Type':'image/png'}).end(art);
   }else{
@@ -68,6 +71,19 @@ try{
     assert.match(actual.image,/\/extension\/icons\/redown-console-r\.png$/);
     assert.deepEqual(actual.animations,[[0,900],[0,10000],[650,650],[1250,240],[9200,800]]);
     assert(actual.bounds.left>=0&&actual.bounds.right<=260&&actual.bounds.bottom<=420);
+  }
+  for(const [provider,label] of [...Object.entries(providerTags).map(([p,t])=>[p,t[0]]),['local','Local']]){
+    for(const style of ['cloud','classic']){
+      assert.equal(await send('screenshot:'+provider+':'+style,provider,undefined,{style,hover:false}),true);
+      assert.equal(await notice.count(),1);
+      const actual=await notice.evaluate(button=>{
+        const svg=button.parentElement.querySelector('svg'),rect=svg.querySelector('rect');
+        return {label:rect.nextElementSibling.textContent,art:svg.querySelector('image').getAttribute('href'),title:svg.querySelector('[data-cloud-title]')?.parentElement.getAttribute('transform')};
+      });
+      assert.equal(actual.label,label);
+      assert(actual.art.endsWith(style==='cloud'?'/success-cloud-mascot.png':'/redown-console-r.png'));
+      if(style==='cloud')assert.equal(actual.title,'translate(112,15)');
+    }
   }
   await notice.focus();
   await page.keyboard.press('Enter');

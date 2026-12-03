@@ -502,7 +502,7 @@ function observeDeliveredClick(delivery){
 }
 let screenshots;
 const screenshotHost=()=>screenshots??=createScreenshotBackground({chrome,oauth:setupOauth,current,fileApi,screenshotConnections,basic:basic.screenshot,localSaves,onVerified:onVerifiedCurrent,
- onConfirmed:(provider,id)=>saveNotice.saved(provider,'screenshot:'+id),
+ onConfirmed:(provider,id,origin)=>saveNotice.saved(provider,'screenshot:'+id,origin),
  observeResult:row=>accountQueueReceipt(currentReceipt,row),historyUrls:async(method,output,params)=>{
  if(method==='history-connect-domain'){
   if(params.confirmed!==true)throw Object.assign(Error('CONFIRMATION_REQUIRED'),{code:'CONFIRMATION_REQUIRED'});
@@ -1165,7 +1165,7 @@ async function nativeReady(){
 }
 for(const event of [chrome.runtime.onInstalled,chrome.runtime.onStartup])event?.addListener(details=>{
  scheduleNative('NATIVE_STARTUP');void dailyBadge.refresh();
- if(details?.reason==='install')void chrome.storage.local.set({[screenshotShortcutSetupKey]:true}).catch(()=>{});
+ if(details?.reason==='install'){void chrome.storage.local.set({[screenshotShortcutSetupKey]:true}).catch(()=>{});void chrome.storage.local.set({redownWelcomePendingV1:true}).catch(()=>{});}
 });
 chrome.storage.onChanged?.addListener((changes,area)=>{
  if(area!=='local')return;

@@ -74,7 +74,7 @@
     "default_path": "extension/app.html"
   },
   "web_accessible_resources": [{
-    "resources": ["extension/icons/redown-console-r.png"],
+    "resources": ["extension/icons/redown-console-r.png", "extension/icons/success-cloud-mascot.png"],
     "matches": ["https://*/*", "http://*/*"]
   }],
   "content_scripts": [{

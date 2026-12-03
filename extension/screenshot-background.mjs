@@ -100,8 +100,10 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
   transient:outcome=>send({channel:'screenshot-result',transient:true,...outcome}),
   progress:job=>send({channel:'screenshot-result',operationId:job.plan.operationId,state:'uploading',windowId:job.plan.context?.windowId,total:job.outputs.length,local:job.localOnly}),
   outputSettled({target,key},result,job){
+   // The runner calls this only after a confirmed output and successful checkpoint.
+   // Local completions are genuine completed downloads, not download requests.
+   try{void Promise.resolve(onConfirmed?.(target.provider,result.outputId,job.plan.context)).catch(()=>{});}catch{}
    if(target.provider==='local')return;
-   onConfirmed?.(target.provider,result.outputId);
    if(target.provider==='cloudflare'){
     try{void Promise.resolve(fileApi.noteRemoteWrite({state:'verified',operationId:result.outputId,
      destination:{...target,provider:'cloudflare-r2',prefix:target.prefix.slice(0,-1)},receipt:{key}})).catch(()=>{});}
