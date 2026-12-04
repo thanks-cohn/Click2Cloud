@@ -57,3 +57,7 @@ Record each failed or abandoned alternative separately even when no changes surv
 ## Completion gate
 
 Before final handoff: all historical experiments inventoried and dispositioned; every candidate/reversion documented; actual comparable targeted and regression results recorded; final integrated build and tests reported, including baseline failures; unresolved contract decisions and blocked tests explicit; original and final revisions plus rollback references recorded; owner Windows/live-provider verification pending where not performed. No unconditional release approval on missing evidence. Preserve historical ledger and original working references. No merge or publish unless separately authorized.
+
+## Incoming owner evidence (not independent Codex qualification)
+
+December 3, 2026: owner reports “works!” following Experiment 10 candidate dc2b6cc handoff. See experiment-10-screenshot-storage-receipt.md. Preserve this field observation; independently reproduce and qualify exact cases before final disposition. #needs-codex-approval #no-further-issues-not-proven-yet

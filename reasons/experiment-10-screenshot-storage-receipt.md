@@ -21,3 +21,9 @@ Tests authored in tests/storage-full.test.mjs: real Dropbox adapter with mocked 
 ### Final source-review correction
 
 Exclude Local from the screenshot mascot dispatcher (existing native download completion owns Local notices); dispatch only for outputs included in the latest attempt, not an old untouched failed sibling. Show Captured only with recorded positive bytes, not merely a generated capture ID. Added Local ownership negative control; tests remain unexecuted.
+
+## Owner field result — December 3, 2026
+
+Following the Experiment 10 install instructions (runtime dc2b6cc), the owner reported “works!”. Record this as owner-reported successful field behavior for the Experiment 10 candidate, not independent confirmation of every individual acceptance case. Exact observed HTTP status, notification surface, receipt contents, repeated verification and live-provider permutations were not separately supplied. No additional runtime changes. Preserve the candidate as a comparison/rollback reference; independent Codex audit and full regression qualification remain pending.
+
+#needs-codex-approval #no-further-issues-not-proven-yet

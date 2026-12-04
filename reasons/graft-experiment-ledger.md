@@ -176,3 +176,7 @@ Experiment 10 source-review follow-up: exclude Local to preserve native notice o
 ### Next Codex run — mandatory comparative audit ledger (documentation only)
 
 Owner clarified that each experiment must be independently evaluated for viability, stability and longevity; test existing implementations and justified alternatives, regression-test both, retain the better evidence-supported implementation, and document all decisions including no-change and failed/reverted candidates in a separate reasons/ledger-codex-changed.md. Added binding mandate to thissucks.md and next assignment, initialized pending ledger with inventory and completion gate, updated assignment audit A16 and preserved Experiment 10 as current candidate baseline. No runtime changes, test execution or Codex run claimed.
+
+### Experiment 10 — owner field success
+
+Owner reports “works!” after Experiment 10 handoff on December 3, 2026. Reference candidate dc2b6cc. General field success recorded; individual acceptance cases and full regression suite not separately proven. #needs-codex-approval #no-further-issues-not-proven-yet
