@@ -154,3 +154,7 @@ Added binding end-result-over-implementation direction to thissucks.md: preserve
 ### Experiment 09 — stable provider feedback and floating top notices
 
 Owner requests no ordinary feedback-driven card height changes and no footer/Manage Destinations movement; all ordinary notices float at top. Implemented compact Onyx status projection and reused existing detailed notice surface; relocated shared feedback stack into the top of Shelf out of layout flow. Before/after V09–V15, scope, limitations and rollback documented in [experiment-09-stable-feedback.md](experiment-09-stable-feedback.md). Packaged regression assertions added; not run here. No auth/routing/manifest changes. Windows visual and regression acceptance pending.
+
+### Provisional screenshot active-card budget (documentation only)
+
+Owner sets four active screenshot cards for initial release, subject to revision; preserve existing two-active-operation admission. Updated next Codex assignment and routing policy, added T24–T30, corrected baseline instruction to preserve successful Experiment 07 and later UI candidates. Explicitly distinguish card count, output count, global concurrency and time-window rate limits; no new cooldown or silent truncation. Complementary four-output/three-global-delivery limits are recommendations pending qualification, not implemented. No code, tests or Codex execution in this commit.
