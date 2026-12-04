@@ -1,6 +1,6 @@
 # Codex independent experiment audit and change ledger
 
-Status: awaiting next Codex execution. Prepared as a mandatory deliverable, not a completed audit. Initial source reference: dc2b6cc227dac92392b40c07719d474ceea36edf; pin the actual starting runtime and branch revision at execution. Branch: test-google-drive-folder-recovery.
+Status: awaiting next Codex execution. Prepared as a mandatory deliverable, not a completed audit. Frozen full regression reference: 2085bd3a597d08a38c5fae5b47b76acb74de2b4a on test-google-drive-folder-recovery. Codex-only working branch: codex/test-google-drive-folder-recovery. Target candidate: ReDown 1.0.5 / Chrome 3.35.5. Pin actual execution revision separately; do not modify original branch.
 
 ## Authority
 Follow the final distillation and mandatory comparative audit in [thissucks.md](thissucks.md) and [CODEX-deterministic-screenshot-default.md](CODEX-deterministic-screenshot-default.md). The [graft experiment ledger](graft-experiment-ledger.md), reports, owner evidence, and before/after logic tables are historical evidence; retain them unchanged. This new document is the independent Codex decision trail. Its name does not restrict it to changed code: retained, rejected, superseded, failed, and blocked cases must be included.
@@ -28,6 +28,7 @@ Follow the final distillation and mandatory comparative audit in [thissucks.md](
 | 09 | Compact feedback, stable card layout; top placement superseded | Pending | experiment-09-stable-feedback.md |
 | 09b | Bottom floating notifications above fixed footer | Pending | experiment-09-stable-feedback.md / a66228c |
 | 10 and follow-up | Storage-full quota evidence/mascot, local expandable receipt, preserved uncertainty and Local notice ownership | Pending | experiment-10-screenshot-storage-receipt.md / dc2b6cc |
+| 11 | Bare close glyphs on Welcome and dismissible Shelf notices | Pending | experiment-11-bare-notification-close.md / 2085bd3 |
 
 Seed summaries are not independent findings. Verify exact historical scope, outcomes and commits, and add any missing experiments before declaring inventory complete.
 
@@ -61,3 +62,7 @@ Before final handoff: all historical experiments inventoried and dispositioned; 
 ## Incoming owner evidence (not independent Codex qualification)
 
 December 3, 2026: owner reports “works!” following Experiment 10 candidate dc2b6cc handoff. See experiment-10-screenshot-storage-receipt.md. Preserve this field observation; independently reproduce and qualify exact cases before final disposition. #needs-codex-approval #no-further-issues-not-proven-yet
+
+## Owner baseline freeze and mirror handoff
+
+December 3, 2026: owner reports current branch is beautiful, responsive and has resolved many issues. Full regression baseline frozen at 2085bd3a597d08a38c5fae5b47b76acb74de2b4a; mirror created from that exact SHA. This is overall owner feedback, not individual test execution or independent release acceptance. Compare full baseline against 1.0.5 candidate, log all actual results and preserve original branch. Owner may manually push annotated tag 1.0.4-golden-graft-baseline. No runtime/version changes or test execution in this handoff commit.
