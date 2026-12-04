@@ -8,7 +8,7 @@
   "description": {
     "version": 1,
     "build": {
-      "extensionVersion": "3.35.6",
+      "extensionVersion": "3.35.8",
       "apiVersion": "3+1.1"
     },
     "permissionPolicy": {
@@ -726,6 +726,11 @@
             "expectedRevision": {
               "type": "integer",
               "minimum": 0
+            },
+            "expectedSnapshot": {
+              "type": "string",
+              "minLength": 6,
+              "maxLength": 36
             },
             "confirmed": {
               "enum": [

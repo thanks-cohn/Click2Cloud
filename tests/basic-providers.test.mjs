@@ -495,7 +495,7 @@ for (const provider of ["google", "dropbox", "onedrive"]) {
     assert.equal(result.bytes,value.bytes.byteLength);
     assert.equal(result.verification,"provider-checksum");
     assert.equal(result.destination.accountId,accountId);
-    assert.deepEqual(events.map(event=>event[0]),["AUTHORIZATION","PROVIDER_ACKNOWLEDGED","BYTE_VERIFICATION"]);
+    assert.deepEqual(events.map(event=>event[0]),["AUTHORIZATION","BASIC_UPLOAD_SENT","PROVIDER_ACKNOWLEDGED","BYTE_VERIFICATION"]);
     assert.deepEqual(f.calls.flatMap(call=>call.body instanceof Uint8Array?[...call.body]:[]),[...value.bytes]);
     const calls = f.calls.length;
     const unrelated = await transport.deliver({...input,retry:true,prior:{state:"unknown"}});
