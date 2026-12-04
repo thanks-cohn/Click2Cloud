@@ -99,7 +99,7 @@ export function mountScreenshotManifestPanel(root,{api}){
    draft=undefined;
    status.textContent='Applying Screenshot Manifest…';
    const {ruleCount}=await api('applyScreenshotManifest',{...validated,confirmed:true});
-   status.textContent=`Screenshot configuration saved with ${ruleCount} ${ruleCount===1?'rule':'rules'}.`+(cardBudget?` The local limit is ${cardBudget.limit} active cards per shortcut.`:'');
+   status.textContent=`Screenshot configuration saved with ${ruleCount} ${ruleCount===1?'rule':'rules'}.`;
   },'Could not confirm that the manifest was saved. Export the current configuration to check before retrying.');
   importButton.focus();
  };

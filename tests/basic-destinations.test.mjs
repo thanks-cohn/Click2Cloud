@@ -3,7 +3,7 @@ import test from 'node:test';
 import {createAdapters,sha256} from '../src/basic/providers/index.js';
 import {createBasicDestinations,generalCloud,redownFolder,resolveBasicDestination} from '../src/basic/lib/destinations.js';
 import {createBasicScreenshotTransport} from '../src/basic/lib/screenshot.js';
-import {capturePlan,createScreenshotRules,screenshotIds,screenshotTarget,screenshotTargetKey} from '../src/screenshot/rules.mjs';
+import {capturePlan,createScreenshotRules,screenshotDefaultCard,screenshotIds,screenshotTarget,screenshotTargetKey} from '../src/screenshot/rules.mjs';
 import {bindBasicScreenshotPlan} from '../src/screenshot/connections.mjs';
 import {basicDestinationFixture} from './fixtures/basic-destinations.mjs';
 import {createApi} from '../src/basic/lib/api.js';
@@ -152,20 +152,22 @@ test('canonical rule and explicit default preserve both location intents on stor
  await rules.change('save',{name:'Default Screenshots',websites:[],destinations:[general,folder,general]});
  await rules.change('select-default',{target:general});
  const config=await createScreenshotRules(options).read();
- assert.deepEqual(config.rules[0].destinations,[general,folder]);
+ assert.deepEqual(config.rules.find(rule=>rule.ruleId!==config.defaultRuleId).destinations,[general,folder]);
  assert.equal(config.automaticRuleId,undefined);
- assert.deepEqual(config.defaultTarget,general);
+ assert.deepEqual(screenshotDefaultCard(config).destinations,[general]);
  const legacy=makeTarget(fixture,'google');
  assert.equal(legacy.location,undefined);
  assert.notEqual(screenshotTargetKey(legacy),screenshotTargetKey(general));
- const automatic=createScreenshotRules({...options,storage:setup().storage,discoverDefault:async()=>legacy});
- const initialized=await automatic.change('initialize-default');
+ const first=createScreenshotRules({...options,storage:setup().storage});
+ await first.change('reserve-default',{target:folder});
+ const initialized=await first.change('prove-default',{target:folder,current:async()=>true});
  const plan=capturePlan({ids:screenshotIds(command),config:initialized,context,startedAt});
  assert.equal(plan.outputs[0].target.location,redownFolder);
- assert.equal(plan.outputs[0].automatic,true);
- const edited=await automatic.change('save',{ruleId:initialized.automaticRuleId,expectedRevision:1,
+ assert.equal(initialized.defaultOrigin,'first-connection');
+ const edited=await first.change('save',{ruleId:initialized.defaultRuleId,expectedRevision:1,
   name:'Default Screenshots',websites:[{kind:'all'}],destinations:[legacy]});
- assert.equal(edited.automaticRuleId,undefined);
+ assert.equal(edited.defaultOrigin,undefined);
+ assert.equal(edited.defaultRuleId,initialized.defaultRuleId);
  assert.equal(capturePlan({ids:screenshotIds(command),config:edited,context,startedAt}).outputs[0].target.location,undefined);
 });
 
@@ -302,7 +304,7 @@ test('a grant retired after recording a fresh create fence does not strand an un
  }
 });
 
-test('ordinary Basic preference is identity-scoped and separate from explicit and Automatic screenshot intent', async () => {
+test('ordinary Basic preference is identity-scoped and separate from explicit and first-connection screenshot intent', async () => {
  const f=setup(), provider='dropbox';
  const grant=f.grant(provider), [accountId,rootId]=grant.identity;
  const explicit=makeTarget(f,provider,redownFolder);
@@ -333,8 +335,9 @@ test('ordinary Basic preference is identity-scoped and separate from explicit an
  await assert.rejects(api.invoke('settings.setMenuDestination',input),{code:'AUTH_ACCOUNT_CHANGED'});
  identity=grant.identity;
  assert.equal((await read()).location,generalCloud);
- const isolatedAutomatic=await createScreenshotRules({storage:{get:async()=>({}),set:async()=>{}},
-  discoverDefault:async()=>makeTarget(f,provider,undefined)}).change('initialize-default');
+ const isolated=createScreenshotRules({storage:setup().storage});
+ await isolated.change('reserve-default',{target:explicit});
+ const isolatedAutomatic=await isolated.change('prove-default',{target:explicit,current:async()=>true});
  assert.equal(capturePlan({ids:screenshotIds(command),config:isolatedAutomatic,context,startedAt}).outputs[0].target.location,redownFolder);
  assert.equal(compile().rows.find(item=>item.basicTarget).actionId,row.actionId);
 });
