@@ -1,0 +1,1157 @@
+{
+  "orderCases": [
+    {
+      "order": [
+        "google",
+        "dropbox",
+        "onedrive",
+        "cloudflare"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "google",
+      "resolved": "google",
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "dropbox",
+        "onedrive",
+        "cloudflare"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "google",
+      "resolved": "google",
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "dropbox",
+        "onedrive",
+        "cloudflare"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "google",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "dropbox",
+        "onedrive",
+        "cloudflare"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "google",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "dropbox",
+        "cloudflare",
+        "onedrive"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "google",
+      "resolved": "google",
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "dropbox",
+        "cloudflare",
+        "onedrive"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "google",
+      "resolved": "google",
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "dropbox",
+        "cloudflare",
+        "onedrive"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "google",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "dropbox",
+        "cloudflare",
+        "onedrive"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "google",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "onedrive",
+        "dropbox",
+        "cloudflare"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "google",
+      "resolved": "google",
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "onedrive",
+        "dropbox",
+        "cloudflare"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "google",
+      "resolved": "google",
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "onedrive",
+        "dropbox",
+        "cloudflare"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "google",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "onedrive",
+        "dropbox",
+        "cloudflare"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "google",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "onedrive",
+        "cloudflare",
+        "dropbox"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "google",
+      "resolved": "google",
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "onedrive",
+        "cloudflare",
+        "dropbox"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "google",
+      "resolved": "google",
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "onedrive",
+        "cloudflare",
+        "dropbox"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "google",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "onedrive",
+        "cloudflare",
+        "dropbox"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "google",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "cloudflare",
+        "dropbox",
+        "onedrive"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "google",
+      "resolved": "google",
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "cloudflare",
+        "dropbox",
+        "onedrive"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "google",
+      "resolved": "google",
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "cloudflare",
+        "dropbox",
+        "onedrive"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "google",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "cloudflare",
+        "dropbox",
+        "onedrive"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "google",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "cloudflare",
+        "onedrive",
+        "dropbox"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "google",
+      "resolved": "google",
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "cloudflare",
+        "onedrive",
+        "dropbox"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "google",
+      "resolved": "google",
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "cloudflare",
+        "onedrive",
+        "dropbox"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "google",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "google",
+        "cloudflare",
+        "onedrive",
+        "dropbox"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "google",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "google",
+        "onedrive",
+        "cloudflare"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "dropbox",
+      "resolved": "dropbox",
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "google",
+        "onedrive",
+        "cloudflare"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "dropbox",
+      "resolved": "dropbox",
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "google",
+        "onedrive",
+        "cloudflare"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "dropbox",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "google",
+        "onedrive",
+        "cloudflare"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "dropbox",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "google",
+        "cloudflare",
+        "onedrive"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "dropbox",
+      "resolved": "dropbox",
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "google",
+        "cloudflare",
+        "onedrive"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "dropbox",
+      "resolved": "dropbox",
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "google",
+        "cloudflare",
+        "onedrive"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "dropbox",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "google",
+        "cloudflare",
+        "onedrive"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "dropbox",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "onedrive",
+        "google",
+        "cloudflare"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "dropbox",
+      "resolved": "dropbox",
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "onedrive",
+        "google",
+        "cloudflare"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "dropbox",
+      "resolved": "dropbox",
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "onedrive",
+        "google",
+        "cloudflare"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "dropbox",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "onedrive",
+        "google",
+        "cloudflare"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "dropbox",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "onedrive",
+        "cloudflare",
+        "google"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "dropbox",
+      "resolved": "dropbox",
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "onedrive",
+        "cloudflare",
+        "google"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "dropbox",
+      "resolved": "dropbox",
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "onedrive",
+        "cloudflare",
+        "google"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "dropbox",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "onedrive",
+        "cloudflare",
+        "google"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "dropbox",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "cloudflare",
+        "google",
+        "onedrive"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "dropbox",
+      "resolved": "dropbox",
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "cloudflare",
+        "google",
+        "onedrive"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "dropbox",
+      "resolved": "dropbox",
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "cloudflare",
+        "google",
+        "onedrive"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "dropbox",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "cloudflare",
+        "google",
+        "onedrive"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "dropbox",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "cloudflare",
+        "onedrive",
+        "google"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "dropbox",
+      "resolved": "dropbox",
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "cloudflare",
+        "onedrive",
+        "google"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "dropbox",
+      "resolved": "dropbox",
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "cloudflare",
+        "onedrive",
+        "google"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "dropbox",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "dropbox",
+        "cloudflare",
+        "onedrive",
+        "google"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "dropbox",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "google",
+        "dropbox",
+        "cloudflare"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "onedrive",
+      "resolved": "onedrive",
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "google",
+        "dropbox",
+        "cloudflare"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "onedrive",
+      "resolved": "onedrive",
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "google",
+        "dropbox",
+        "cloudflare"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "onedrive",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "google",
+        "dropbox",
+        "cloudflare"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "onedrive",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "google",
+        "cloudflare",
+        "dropbox"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "onedrive",
+      "resolved": "onedrive",
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "google",
+        "cloudflare",
+        "dropbox"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "onedrive",
+      "resolved": "onedrive",
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "google",
+        "cloudflare",
+        "dropbox"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "onedrive",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "google",
+        "cloudflare",
+        "dropbox"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "onedrive",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "dropbox",
+        "google",
+        "cloudflare"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "onedrive",
+      "resolved": "onedrive",
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "dropbox",
+        "google",
+        "cloudflare"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "onedrive",
+      "resolved": "onedrive",
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "dropbox",
+        "google",
+        "cloudflare"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "onedrive",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "dropbox",
+        "google",
+        "cloudflare"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "onedrive",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "dropbox",
+        "cloudflare",
+        "google"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "onedrive",
+      "resolved": "onedrive",
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "dropbox",
+        "cloudflare",
+        "google"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "onedrive",
+      "resolved": "onedrive",
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "dropbox",
+        "cloudflare",
+        "google"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "onedrive",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "dropbox",
+        "cloudflare",
+        "google"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "onedrive",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "cloudflare",
+        "google",
+        "dropbox"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "onedrive",
+      "resolved": "onedrive",
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "cloudflare",
+        "google",
+        "dropbox"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "onedrive",
+      "resolved": "onedrive",
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "cloudflare",
+        "google",
+        "dropbox"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "onedrive",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "cloudflare",
+        "google",
+        "dropbox"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "onedrive",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "cloudflare",
+        "dropbox",
+        "google"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "onedrive",
+      "resolved": "onedrive",
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "cloudflare",
+        "dropbox",
+        "google"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "onedrive",
+      "resolved": "onedrive",
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "cloudflare",
+        "dropbox",
+        "google"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "onedrive",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "onedrive",
+        "cloudflare",
+        "dropbox",
+        "google"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "onedrive",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "google",
+        "dropbox",
+        "onedrive"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "cloudflare",
+      "resolved": "cloudflare",
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "google",
+        "dropbox",
+        "onedrive"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "cloudflare",
+      "resolved": "cloudflare",
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "google",
+        "dropbox",
+        "onedrive"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "cloudflare",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "google",
+        "dropbox",
+        "onedrive"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "cloudflare",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "google",
+        "onedrive",
+        "dropbox"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "cloudflare",
+      "resolved": "cloudflare",
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "google",
+        "onedrive",
+        "dropbox"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "cloudflare",
+      "resolved": "cloudflare",
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "google",
+        "onedrive",
+        "dropbox"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "cloudflare",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "google",
+        "onedrive",
+        "dropbox"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "cloudflare",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "dropbox",
+        "google",
+        "onedrive"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "cloudflare",
+      "resolved": "cloudflare",
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "dropbox",
+        "google",
+        "onedrive"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "cloudflare",
+      "resolved": "cloudflare",
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "dropbox",
+        "google",
+        "onedrive"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "cloudflare",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "dropbox",
+        "google",
+        "onedrive"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "cloudflare",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "dropbox",
+        "onedrive",
+        "google"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "cloudflare",
+      "resolved": "cloudflare",
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "dropbox",
+        "onedrive",
+        "google"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "cloudflare",
+      "resolved": "cloudflare",
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "dropbox",
+        "onedrive",
+        "google"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "cloudflare",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "dropbox",
+        "onedrive",
+        "google"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "cloudflare",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "onedrive",
+        "google",
+        "dropbox"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "cloudflare",
+      "resolved": "cloudflare",
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "onedrive",
+        "google",
+        "dropbox"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "cloudflare",
+      "resolved": "cloudflare",
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "onedrive",
+        "google",
+        "dropbox"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "cloudflare",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "onedrive",
+        "google",
+        "dropbox"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "cloudflare",
+      "resolved": null,
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "onedrive",
+        "dropbox",
+        "google"
+      ],
+      "branch": "first-verified",
+      "firstReserved": "cloudflare",
+      "resolved": "cloudflare",
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "onedrive",
+        "dropbox",
+        "google"
+      ],
+      "branch": "later-ready-first",
+      "firstReserved": "cloudflare",
+      "resolved": "cloudflare",
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "onedrive",
+        "dropbox",
+        "google"
+      ],
+      "branch": "explicit-local",
+      "firstReserved": "cloudflare",
+      "resolved": "local",
+      "revision": 2
+    },
+    {
+      "order": [
+        "cloudflare",
+        "onedrive",
+        "dropbox",
+        "google"
+      ],
+      "branch": "empty-import",
+      "firstReserved": "cloudflare",
+      "resolved": null,
+      "revision": 2
+    }
+  ],
+  "cardinalityCases": 500
+}
