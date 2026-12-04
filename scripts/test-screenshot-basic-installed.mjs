@@ -1512,10 +1512,15 @@ try{
   const context=await launch('held-cloudflare-setup');
   try{
    const sw=await worker(context);
-   const app=await context.newPage();await app.goto(appUrl);await basicLogin(app,'google');
+   const app=await context.newPage();await app.goto(appUrl);
+   const auth=await basicCall(app,'auth.connect',{provider:'google'});
+   assert.equal(auth.ready,true,JSON.stringify(auth));
    await open(app,'Screenshots');
    await app.locator('[data-default-target]').selectOption({label:'Google Drive · General Cloud'});
-   await wait(async()=>(await rules(app)).defaultTarget?.provider==='google','saved Google screenshot target');
+   await wait(async()=>{
+    const config=await rules(app),representative=config.rules.find(row=>row.ruleId===config.defaultRuleId);
+    return representative?.destinations[0]?.provider==='google'&&representative.destinations[0].location==='general-cloud';
+   },'saved Google screenshot target');
    await app.locator('header [data-view=remotes]').click();
    await app.locator('#login').click();
    await app.locator('#true-remote-welcome').waitFor();
