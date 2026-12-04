@@ -4,9 +4,10 @@ This lab is separate from the extension and the existing Busy Cursor Style selec
 
 ## Approved design
 
-- Paper Plane (factory default): upper-left, yellow #EBE501, orange #EC7D1A, blue #417FB1.
+- Paper Plane — Color (factory default): upper-left, yellow #EBE501, orange #EC7D1A, blue #417FB1.
+- Paper Plane — Black & White: identical geometry and hotspot, white body #FFFFFF, gray fold #B9B9B9, black outline #000000. Fixed classic palette.
 - System Cursor: native OS cursor, not a forced black-and-white image; preserve standard pointer, text, resize and busy semantics. The card's classic arrow illustration is only a visual example.
-- Switching to System Cursor retains the custom palette. Three color pickers are shown only for Paper Plane.
+- Switching to monochrome or System Cursor retains the custom palette. Three color pickers are shown only for the colorful Paper Plane.
 - Preview is draft-only. Save persists mode and palette together with readback. Reset to default restores the factory mode and colors in the draft; Save commits. Reload restores the last saved preferences. Invalid preference data falls back safely.
 - Demo storage is localStorage scoped to this origin, not extension settings. The live test area uses the draft cursor; glow is enlarged preview only and respects reduced motion. No real operation hooks.
 
