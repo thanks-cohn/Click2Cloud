@@ -399,9 +399,9 @@ try{
    const notice=await page.evaluate(()=>{
     const el=document.getElementById('footer-notice');el.hidden=false;
     document.getElementById('footer-notice-text').textContent='A long provider detail. '.repeat(12);
-    return {top:el.getBoundingClientRect().top,shell:document.getElementById('shell').getBoundingClientRect().top};
+    return {bottom:el.getBoundingClientRect().bottom,footer:document.getElementById('manage-slot').getBoundingClientRect().top};
    });
-   assert(notice.top>=notice.shell&&notice.top-notice.shell<32);
+   assert(notice.bottom<=notice.footer&&notice.footer-notice.bottom<=9);
    assert.deepEqual(await geometry(),before);
    await page.evaluate(()=>{document.getElementById('footer-notice').hidden=true;});
    assert.deepEqual(await geometry(),before);

@@ -158,3 +158,7 @@ Owner requests no ordinary feedback-driven card height changes and no footer/Man
 ### Provisional screenshot active-card budget (documentation only)
 
 Owner sets four active screenshot cards for initial release, subject to revision; preserve existing two-active-operation admission. Updated next Codex assignment and routing policy, added T24–T30, corrected baseline instruction to preserve successful Experiment 07 and later UI candidates. Explicitly distinguish card count, output count, global concurrency and time-window rate limits; no new cooldown or silent truncation. Complementary four-output/three-global-delivery limits are recommendations pending qualification, not implemented. No code, tests or Codex execution in this commit.
+
+### Experiment 09b — owner-corrected bottom notification placement
+
+Owner rejected top floating placement in Experiment 09. Corrected CSS only: floating bottom above existing controls, no layout displacement. Updated browser assertion and report. Modeled Chromium geometry 12/12 passed; full packaged and Windows acceptance pending. Earlier placement superseded, compact provider feedback preserved.
