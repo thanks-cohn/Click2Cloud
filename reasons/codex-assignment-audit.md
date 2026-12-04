@@ -42,3 +42,7 @@ A16: treating provisional experiments as untouchable or replacing them without c
 | A24 | Golden Graft upgrade and visual/performance test quality | Compare same actual revisions/test identities/viewports/themes and output evidence; keep real Windows/live gate. |
 
 Ready for Codex execution of unambiguous approved work and separately read-only investigations. The remaining narrow decisions A22/A23 must not be guessed; report them if qualification cannot resolve them. No runtime changes or tests performed by this specification audit.
+
+### Final source-derived edge checks
+
+A25 (high): `src/screenshot/rules.mjs` replace-manifest path currently returns early for identical serialized data (around lines 161–168 at Golden Graft); diagnostics also increment the configuration revision. Neither equality nor revision alone establishes virgin eligibility. Require T46, atomic intent persistence and a late-completion fence; no parallel writer. A26 (medium): location proof can remain pending after connection; require visible pending/unavailable state (T47) with no hidden delivery. These are requirements to qualify in the approved routing implementation, not a newly authorized runtime patch. Updated B01–B45 references. Remaining decisions: explicit Automatic, advanced multi-target quick edits if ambiguous, qualified numeric range and limit portability. Ready for independent Codex work, not a release or assertion of tested code.
