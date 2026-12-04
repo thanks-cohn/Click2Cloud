@@ -23,3 +23,9 @@ extension/replace-remotes.mjs adds narrow DOM update helper; extension/app.mjs c
 
 ## Verdict
 Mechanism reproduced and isolated fix passed 3/3 fixture pointer sequences. Real double-Connect owner acceptance pending; do not mark solved until one deliberate click per provider starts necessary consent or completes silent authorization, and successful folder saves remain functional. Baseline reference: 65356b6; no Codex run.
+
+## Owner field result — December 3, 2026
+
+Owner built 0828ed1 on Windows using the existing REDOWN-FOLDER-LAB checkout and reported “perfectit works” in response to the single-click Connect qualification. Record as owner-confirmed improvement/success for the reported double-Connect symptom, not exhaustive provider-by-provider acceptance: exact provider permutations, repeated runs, fresh profiles, cancellation, reconnect and long-term regressions were not independently documented. Codex should independently audit the source, reproduce the UI race and qualify the installed extension before elevating this result to a fully proven acceptance baseline. Preserve the owner-confirmed build as a rollback reference.
+
+#needs-codex-approval #no-further-issues-not-proven-yet

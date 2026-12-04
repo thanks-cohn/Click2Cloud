@@ -138,3 +138,7 @@ Owner confirms the next run on this current branch: sticky first-provider defaul
 ### Experiment 07 — preserve Basic provider controls during Remotes refresh
 
 Found a shared first-click loss mechanism: focus/startup/connection-triggered renderRemotes detaches the live provider stack, interrupting pointer sequences. Real Chromium minimal DOM reproduction with actual pointer input: modeled baseline 0/3 clicks delivered, 3 detachments; production helper candidate 3/3 delivered, 0 detachments. Both refreshed surrounding content. Narrow runtime change in extension/app.mjs and extension/replace-remotes.mjs; standalone browser reproduction script added. See [experiment-07-first-connect-click.md](experiment-07-first-connect-click.md) for before/after K01–K07, Q11 and Q12 boundaries, limitations and rollback. No auth or screenshot runtime modifications. Full repository build/suite not executed (git DNS unavailable), installed Windows and authorized live-provider acceptance pending. Do not claim final double-click repair until owner verification.
+
+### Experiment 07 — owner field success
+
+Owner reports double-Connect issue fixed on Windows build 0828ed1, December 3, 2026. Controlled race evidence and owner report now support provisional acceptance. Independent Codex review, full provider matrix, repeated/restart/cancellation qualification remain open. No additional runtime changes in this commit. #needs-codex-approval #no-further-issues-not-proven-yet
