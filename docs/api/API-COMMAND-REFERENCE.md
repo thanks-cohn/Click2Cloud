@@ -1408,7 +1408,7 @@ await invoke('getEngineHealth', {"view":"health"});
 
 ## Screenshot Manifest
 
-[Portable format, operations and errors](../../codex/redown-3.35/SCREENSHOT_MANIFEST_SCHEMA.md)
+[ReDown 1.0.5 manifest and routing contract](../../reasons/screenshot-1.0.5-logic.md) · [Golden-era format and fixtures](../../codex/redown-3.35/SCREENSHOT_MANIFEST_SCHEMA.md)
 
 ### exportScreenshotManifest
 
