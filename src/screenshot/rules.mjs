@@ -218,9 +218,15 @@ export function createScreenshotRules({storage,authorizeTarget}){
     const activeCardLimit=replacement.activeCardLimit??config.activeCardLimit;
     const incoming=activeCardLimit===undefined?replacement:{...replacement,activeCardLimit};
     checkBudget(incoming);
-    await params.approve(config,replacement);
-    if(config.configured&&screenshotManifestJson(config)===screenshotManifestJson(replacement,{bounded:true}))return config;
-    config={...incoming,configured:true,revision:config.revision};
+    await params.approve(config,incoming);
+    const comparable=value=>screenshotManifestJson({...value,activeCardLimit:screenshotCardBudget(value).limit});
+    if(comparable(config)===comparable(incoming)){
+     if(config.configured)return config;
+     config.configured=true;
+     delete config.pendingDefault;
+    }else{
+     config={...incoming,configured:true,revision:config.revision};
+    }
    }else if(method==='reserve-default'){
     if(!virgin(config)||config.pendingDefault)return config;
     config.pendingDefault={target:params.target};
