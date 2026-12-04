@@ -189,6 +189,33 @@ test('definitive stale folder rejection falls back once while an uncertain origi
  }
 });
 
+test('a rejected provider grant or temporary folder lookup cannot redirect bytes to root',async()=>{
+ for(const [provider,status] of [['dropbox',401],['dropbox',403],['dropbox',503],['google',403],['onedrive',403]]){
+  const fixture=setup();
+  const grant=fixture.grant(provider);
+  const readiness=await fixture.destinations().prepare(provider,grant);
+  const target=makeTarget(fixture,provider,redownFolder);
+  const {plan}=bindBasicScreenshotPlan(planFor([target]),[{target,readiness}]);
+  let rejectionCount=0;
+  const adapters=createAdapters({fetch:async(input,init)=>{
+   const {pathname}=new URL(input);
+   const blocked=provider==='dropbox'?pathname.endsWith('/get_metadata')&&JSON.parse(init.body).path==='/redown':
+    provider==='google'?pathname==='/upload/drive/v3/files'&&JSON.parse(init.body).parents[0]===readiness.folder.id:
+    pathname.includes(readiness.folder.id)&&pathname.endsWith('/createUploadSession');
+   if(!blocked)return fixture.fetch(input,init);
+   rejectionCount++;
+   return Response.json({error:'fixture provider rejection'},{status});
+  }});
+  const transport=createBasicScreenshotTransport({authorization:async()=>grant},adapters);
+  const result=await transfer(transport,plan,plan.outputs[0],{});
+  assert.equal(result.state,'failed',provider+' '+status);
+  assert.equal(result.httpStatus,status);
+  assert.equal(result.effectiveDestination.location,redownFolder);
+  assert.equal(fixture.rows[provider].files.length,0);
+  assert(rejectionCount>0);
+ }
+});
+
 test('two held saves on one Basic provider leave a healthy provider slot available',async()=>{
  const {openStore}=await import('../src/basic/lib/store.js');
  const {createCoordinator}=await import('../src/basic/lib/coordinator.js');

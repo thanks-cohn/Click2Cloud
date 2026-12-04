@@ -18,6 +18,18 @@ const fail = (code, message, uncertain = false, httpStatus) =>
       ? "Check the provider for this file before starting another save; this operation is not automatically replayed."
       : "Check permissions, quota and connectivity, then retry as a new save.",
   });
+const providerRejection=(status,uncertain=false)=>fail(
+        status === 401
+          ? "PROVIDER_AUTH_REVOKED"
+          : status === 403
+            ? "PROVIDER_PERMISSION"
+            : status === 429
+              ? "PROVIDER_RATE_LIMIT"
+              : "PROVIDER_HTTP",
+        `Provider rejected the request (HTTP ${status}).`,
+        uncertain || status >= 500,
+        status,
+      );
 const hex = (bytes) =>
   [...new Uint8Array(bytes)]
     .map((b) => b.toString(16).padStart(2, "0"))
@@ -210,18 +222,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
     if (r.status === 409 && dropboxUploadStages.has(dropboxStage))
       throw await dropboxConflict(r, dropboxStage, uncertain);
     if (!r.ok){
-      const original=fail(
-        r.status === 401
-          ? "PROVIDER_AUTH_REVOKED"
-          : r.status === 403
-            ? "PROVIDER_PERMISSION"
-            : r.status === 429
-              ? "PROVIDER_RATE_LIMIT"
-              : "PROVIDER_HTTP",
-        `Provider rejected the request (HTTP ${r.status}).`,
-        uncertain || r.status >= 500,
-        r.status,
-      );
+      const original=providerRejection(r.status,uncertain);
       const write=['POST','PUT','PATCH'].includes(options.method);
       const provider=write&&url.startsWith('https://www.googleapis.com/upload/drive/')?'google':
        write&&url.startsWith(GRAPH)&&url.endsWith('/createUploadSession')?'onedrive':null;
@@ -351,7 +352,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
       const {error} = await response.json();
       if (error?.['.tag'] === 'path' && error.path?.['.tag'] === 'not_found') return null;
     }
-    throw folderUnverified();
+    throw providerRejection(response.status);
   }
   async function createDropboxFolder({token,signal}) {
     const {metadata} = await createFolder(dropboxApi+'create_folder_v2',
@@ -538,7 +539,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
     if (!begin.ok) {
       const error = await classifyWriteFailure(begin,'google',fail("GOOGLE_SESSION_REJECTED",
         `Google could not start the upload (HTTP ${begin.status}).`,begin.status >= 500,begin.status));
-      throw error.code!==STORAGE_FULL && destination?.folderId && [403,404].includes(begin.status) ? folderRejected(error) : error;
+      throw destination?.folderId && begin.status===404 ? folderRejected(error) : error;
     }
     let endpoint;
     try {
@@ -671,7 +672,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
     if (parentId) {
       // Recheck the canonical path before dispatch, then write relative to the
       // verified ID so a replacement at /redown cannot receive these bytes.
-      const folder = await findDropboxFolder({token,signal}).catch(error => {throw folderRejected(error);});
+      const folder = await findDropboxFolder({token,signal});
       if (folder?.id !== parentId) throw folderRejected(folderUnverified());
     }
     const start = await call(
@@ -820,7 +821,7 @@ export function createAdapters({ fetch = globalThis.fetch } = {}) {
         }),
       },
     ).catch(error => {
-      throw destination?.folderId && [403,404].includes(error.httpStatus) ? folderRejected(error) : error;
+      throw destination?.folderId && error.httpStatus===404 ? folderRejected(error) : error;
     });
     const endpoint = microsoftUploadURL(session.uploadUrl);
     let offset = 0,
