@@ -754,3 +754,25 @@
  :root[data-aesthetic=onyx] #shell[data-view=queue] .queue-job{grid-template-columns:34px minmax(0,1fr) auto;column-gap:7px;padding-inline:10px}
  :root[data-aesthetic=onyx] #shell[data-view=queue] .onyx-queue-file{inline-size:34px;block-size:34px}
 }
+
+/* Keep the connected action on the actual caption line, even when the
+   provider name wraps. A focused/hovered reconnect action replaces the
+   caption visually; it must not paint a second status over it. */
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider[data-onyx-connected]:has(.remote-provider-actions>[data-connect]:is(:hover,:focus)) .onyx-free-caption{
+ visibility:hidden;
+}
+@supports (anchor-scope: --redown-connection-caption) and (top: anchor(top)){
+ :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider[data-onyx-connected]{
+  anchor-scope:--redown-connection-caption;
+  & .remote-provider-title .onyx-provider-meta{anchor-name:--redown-connection-caption}
+  & .remote-provider-actions>[data-connect],
+  &:has(.onyx-provider-meta[data-onyx-transfer]) .remote-provider-actions>[data-connect]:focus-visible{
+   position-anchor:--redown-connection-caption;
+   inset:auto;top:anchor(top);left:anchor(left);
+   inline-size:anchor-size(width);block-size:anchor-size(height);min-block-size:0;
+   padding:0;background:transparent;border:0;
+   font:400 11px/1.4 "Segoe UI",sans-serif;text-align:start;
+  }
+  &:has(.remote-provider-actions>[data-connect]:focus) .onyx-provider-transfer{visibility:hidden}
+ }
+}

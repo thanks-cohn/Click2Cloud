@@ -389,6 +389,28 @@ try{
    assert.equal(await logout.locator('span').evaluate(node=>getComputedStyle(node).visibility),width<=345?'hidden':'visible');
   }
   checks.push({gate:'Browse handler, accessible provider feedback and stationary logout geometry',state:'PASS'});
+  // The focused reconnect action is a single visual replacement for the
+  // real caption, including when a narrow heading wraps or transfer is active.
+  for(const width of [320,360,380,800]){
+   await page.setViewportSize({width,height:800});
+   await google.locator('[data-connect]').focus();
+   await page.waitForFunction(()=>![...document.querySelectorAll('.remote-provider')].some(card=>card.getAnimations({subtree:true}).some(animation=>Number.isFinite(animation.effect.getComputedTiming().endTime)&&animation.playState==='running')));
+   const caption=await google.evaluate(card=>{
+    const button=card.querySelector('[data-connect]'),meta=card.querySelector('.onyx-provider-meta'),name=card.querySelector('h2');
+    const a=button.getBoundingClientRect(),b=meta.getBoundingClientRect(),h=name.getBoundingClientRect();
+    return {caption:getComputedStyle(meta.querySelector('.onyx-free-caption')).visibility,
+     action:getComputedStyle(button).opacity,delta:Math.abs(a.x-b.x)+Math.abs(a.y-b.y),
+     nameOverlap:a.top<h.bottom&&a.bottom>h.top,
+     transfer:getComputedStyle(meta.querySelector('.onyx-provider-transfer')).visibility,
+     anchors:CSS.supports('anchor-scope: --redown-connection-caption')&&CSS.supports('top: anchor(top)')};
+   });
+   assert.equal(caption.caption,'hidden');assert.equal(caption.action,'1');
+   if(caption.anchors){assert(caption.delta<1);assert.equal(caption.nameOverlap,false);assert.equal(caption.transfer,'hidden');}
+   await logout.focus();
+   assert.equal(await google.locator('.onyx-provider-transfer').evaluate(node=>getComputedStyle(node).visibility),'visible');
+   checks.push({gate:'Onyx connected caption exclusive and aligned',width,anchorSupport:caption.anchors,state:'PASS'});
+  }
+
 
 
   await navigate('queue');
