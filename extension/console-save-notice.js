@@ -68,15 +68,26 @@
     const reward = document.createElement('div');
     reward.style.cssText = 'position:relative;box-sizing:border-box;padding:16px 16px 12px;background:#080808;border-radius:12px;perspective:650px;color:#eee;font:16px system-ui;';
     reward.style.pointerEvents = 'auto';
+    let atmosphere,paperDrift;
     if(cloud){
-      reward.style.background='radial-gradient(ellipse at 48% 105%,#eefbff 0%,#b2e6ff 13%,#65b9f5 30%,#417fce 48%,#243a83 68%,#101432 87%,#080d24 100%)';
+      reward.style.background='#42683b';
       reward.style.isolation='isolate';
-      const atmosphere=document.createElement('div');
+      reward.style.borderRadius='16px';
+      reward.style.border='3px solid #f8d273';
+      reward.style.boxShadow='0 0 0 1px #a66c26,0 0 8px #ffc65688,0 0 16px #e4b74840,inset 0 0 7px #f9e3a84d,0 6px 20px #0003';
+      atmosphere=document.createElement('div');
       atmosphere.setAttribute('aria-hidden','true');
-      atmosphere.style.cssText='position:absolute;inset:0;border-radius:10px;overflow:hidden;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 20% 86%,#f4fcff99 0%,transparent 32%),radial-gradient(ellipse at 69% 94%,#ffffff99 0%,transparent 35%),radial-gradient(ellipse at 50% 42%,#91c6ff44,transparent 62%),linear-gradient(90deg,#05091d88,transparent 24%,transparent 76%,#05091d88)';
-      reward.append(atmosphere);
-      reward.style.border='2px solid #14dfff';
-      reward.style.boxShadow='0 0 0 1px #0045ff,0 0 7px #38eaff,0 0 18px #0066ff88,inset 0 0 16px #060d4288,inset 0 1px 0 #dcfcff';
+      atmosphere.setAttribute('data-success-paper','');
+      atmosphere.style.cssText='position:absolute;inset:0;border-radius:13px;overflow:hidden;pointer-events:none;z-index:-1';
+      const paper="<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"840\" height=\"320\" viewBox=\"0 0 840 320\" preserveAspectRatio=\"xMidYMid slice\">\n<defs><pattern id=\"success-fibers\" width=\"13\" height=\"11\" patternUnits=\"userSpaceOnUse\"><path d=\"M1 2l2 .6M8 7l2 -.6M4 10l1 -.5\" stroke=\"#fff6df\" stroke-opacity=\".09\" stroke-width=\"1\" stroke-linecap=\"round\"/><path d=\"M10 2l1 1M2 6l2 .4\" stroke=\"#283815\" stroke-opacity=\".12\" stroke-width=\"1\" stroke-linecap=\"round\"/></pattern></defs>\n<path fill=\"#42683b\" d=\"M0 0h840v320H0z\"/>\n<path fill=\"#294f35\" d=\"M0 74Q72 24 145 55T287 60Q333 36 397 62T538 58Q616 20 690 56T840 38V320H0z\"/>\n<path fill=\"#527940\" d=\"M0 67Q72 17 145 48T287 53Q333 29 397 55T538 51Q616 13 690 49T840 31V320H0z\"/>\n<path fill=\"#294d37\" d=\"M0 170Q59 111 128 145Q185 92 260 145Q321 112 382 157Q464 115 531 152Q606 122 670 156Q756 111 840 144V320H0z\"/>\n<path fill=\"#3c683e\" d=\"M0 163Q59 104 128 138Q185 85 260 138Q321 105 382 150Q464 108 531 145Q606 115 670 149Q756 104 840 137V320H0z\"/>\n<path fill=\"#214332\" d=\"M0 258Q72 212 147 248Q217 202 297 248Q374 216 445 254Q528 219 602 250Q670 219 741 252Q792 226 840 242V320H0z\"/>\n<path fill=\"#31583a\" d=\"M0 251Q72 205 147 241Q217 195 297 241Q374 209 445 247Q528 212 602 243Q670 212 741 245Q792 219 840 235V320H0z\"/>\n<path fill=\"url(#success-fibers)\" d=\"M0 0h840v320H0z\"/>\n</svg>";
+      atmosphere.innerHTML=paper;
+      atmosphere.firstElementChild.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';
+      paperDrift=document.createElement('div');
+      paperDrift.setAttribute('data-success-paper-drift','');
+      paperDrift.style.cssText='position:absolute;inset:-12%;opacity:.24;transform-origin:center';
+      paperDrift.innerHTML=paper.replaceAll('success-fibers','success-fibers-drift');
+      paperDrift.firstElementChild.style.cssText='width:100%;height:100%;display:block';
+      atmosphere.append(paperDrift);
     }
     if(size==='small')reward.style.padding='10px 10px 7px';
     if(size==='standard')reward.style.padding='13px 13px 10px';
@@ -97,10 +108,10 @@
       const ns='http://www.w3.org/2000/svg';
       const stars=document.createElementNS(ns,'g');
       stars.setAttribute('aria-hidden','true');
-      // Faceted gold and icy-blue stars, placed away from the headline.
+      // Warm cut-paper stars, placed away from the headline.
       const positions=[[12,11,5,'gold'],[91,10,7,'ice'],[104,94,5,'gold'],[350,9,5,'ice'],[358,68,4,'gold'],[7,91,3,'ice'],[57,5,2,'ice'],[297,98,3,'gold'],[339,103,2,'ice']];
       const defs=document.createElementNS(ns,'defs');
-      defs.innerHTML='<linearGradient id="star-gold" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fffde3"/><stop offset=".45" stop-color="#ffe65b"/><stop offset="1" stop-color="#ff9b28"/></linearGradient><linearGradient id="star-ice" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#a5faff"/><stop offset="1" stop-color="#428aff"/></linearGradient><linearGradient id="success-face" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffddb"/><stop offset=".35" stop-color="#fff4a4"/><stop offset="1" stop-color="#ffd44a"/></linearGradient>';
+      defs.innerHTML='<linearGradient id="star-gold" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff5cf"/><stop offset="1" stop-color="#ffe696"/></linearGradient><linearGradient id="star-ice" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff5cf"/><stop offset="1" stop-color="#d0edaa"/></linearGradient>';
       svg.prepend(defs);
       for(const [x,y,r,tint] of positions){
         const group=document.createElementNS(ns,'g');
@@ -109,9 +120,9 @@
         const points=Array.from({length:10},(_,i)=>{const angle=-Math.PI/2+i*Math.PI/5;const radius=i%2?r*.46:r;return [Math.cos(angle)*radius,Math.sin(angle)*radius].map(n=>n.toFixed(2)).join(',');}).join(' ');
         star.setAttribute('d','M'+points.replaceAll(' ',' L')+' Z');
         star.setAttribute('fill','url(#star-'+tint+')');
-        star.setAttribute('stroke',tint==='gold'?'#fff5ba':'#dbffff');
-        star.setAttribute('stroke-width','.45');
-        star.style.filter='drop-shadow(0 0 '+(r>4?'2.5':'1.2')+'px '+(tint==='gold'?'#ffd557':'#7efaff')+')';
+        star.setAttribute('stroke','#936a28');
+        star.setAttribute('stroke-width','.7');
+        star.style.filter='drop-shadow(0 1px 1px #294d3755)';
         star.style.transformBox='fill-box';
         star.style.transformOrigin='center';
         group.append(star);stars.append(group);
@@ -125,25 +136,52 @@
       animatedTitle.setAttribute('data-cloud-title','');
       title.append(animatedTitle);
       animatedTitle.append(face);
-      face.setAttribute('fill','url(#success-face)');
-      face.setAttribute('stroke','#16ef48');
-      face.setAttribute('stroke-width','3.5');
+      face.setAttribute('font-family','Arial Black, Arial, sans-serif');
+      face.setAttribute('letter-spacing','-1.5');
+      face.setAttribute('text-anchor','middle');
+      face.setAttribute('x','117');
+      face.setAttribute('textLength','225');
+      face.setAttribute('fill','#ffe075');
+      face.setAttribute('stroke','#fff0a4');
+      face.setAttribute('stroke-width','1.3');
       face.setAttribute('paint-order','stroke');
       face.setAttribute('stroke-linejoin','round');
-      for(let depth=7;depth>=1;depth--){
+      for(let depth=3;depth>=1;depth--){
         const layer=face.cloneNode(true);
-        layer.setAttribute('x',String(depth*.65));
-        layer.setAttribute('y',String(42+depth*.65));
-        layer.setAttribute('fill','#0343ca');
-        layer.setAttribute('stroke',depth===7?'#071f70':'#075bfa');
-        layer.setAttribute('stroke-width','3.5');
+        layer.setAttribute('x',String(117+depth*1.65));
+        layer.setAttribute('y',String(42+depth*1.65));
+        layer.setAttribute('fill','#274c38');
+        layer.setAttribute('stroke','#274c38');
+        layer.setAttribute('stroke-width','4');
         animatedTitle.insertBefore(layer,face);
       }
       const rim=face.cloneNode(true);
-      rim.setAttribute('fill','#00b84b');
-      rim.setAttribute('stroke','#087bff');
-      rim.setAttribute('stroke-width','6');
+      rim.setAttribute('fill','#fff3b2');
+      rim.setAttribute('stroke','#b5782b');
+      rim.setAttribute('stroke-width','5');
       animatedTitle.insertBefore(rim,face);
+      // Retain the existing provider group and entrance animation, but give it
+      // the approved understated destination copy and small paper checkmark.
+      const providerRect=svg.querySelector('rect');
+      const providerText=providerRect.nextElementSibling;
+      const label=provider==='local'?'Saved locally':'Saved to '+name;
+      providerRect.setAttribute('width','235');
+      providerRect.setAttribute('fill','transparent');
+      providerText.textContent=label;
+      providerText.setAttribute('x','239');
+      providerText.setAttribute('y','91');
+      providerText.setAttribute('fill','#fff6df');
+      providerText.setAttribute('font-weight','600');
+      providerText.style.textShadow='0 1px 2px #173d2b99';
+      const checkX=239-label.length*3.35-11;
+      const check=document.createElementNS(ns,'circle');
+      check.setAttribute('cx',String(checkX));check.setAttribute('cy','86');
+      check.setAttribute('r','7');check.setAttribute('fill','#c5e9a3');
+      const tick=document.createElementNS(ns,'path');
+      tick.setAttribute('d','M'+(checkX-3)+' 86l2 2 4-5');
+      tick.setAttribute('fill','none');tick.setAttribute('stroke','#244b35');
+      tick.setAttribute('stroke-width','1.6');tick.setAttribute('stroke-linecap','round');tick.setAttribute('stroke-linejoin','round');
+      providerRect.parentElement.append(check,tick);
 
     }
     const logo = visual.querySelector('image');
@@ -156,8 +194,9 @@
     track.style.cssText = 'height:2px;background:#343434;margin-top:8px';
     timer.style.cssText = 'height:2px;background:#ffe097;transform-origin:left';
     track.append(timer);
-    if(cloud){visual.style.position='relative';track.style.position='relative';timer.style.background='linear-gradient(90deg,#00e54d,#39dfff,#fff1a3)';close.style.color='#e8faff';}
+    if(cloud){visual.style.position='relative';track.style.position='relative';track.style.background='#182d2355';track.style.borderRadius='2px';timer.style.background='linear-gradient(90deg,#c1e68c,#ffe08e)';timer.style.borderRadius='2px';close.style.color='#fff6dc';}
     reward.append(close,visual,track);
+    if(atmosphere)reward.append(atmosphere);
     shadow.append(reward);
     (isApp&&document.querySelector('dialog:modal')||document.documentElement).append(host);
 
@@ -198,6 +237,7 @@
     try {
       if (!reduced) {
         if(cloud){
+          play(paperDrift,[{transform:'none'},{transform:'translate(7%,4%) scale(1.12)'}],{duration:28000,iterations:Infinity,direction:'alternate',easing:'ease-in-out'});
           play(logo,[{opacity:0,transform:'translateY(14px) scale(.3) rotate(-12deg)'},{opacity:1,transform:'translateY(-10px) scale(1.12) rotate(5deg)',offset:.58},{opacity:1,transform:'translateY(3px) scale(.97)',offset:.8},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:900,fill:'both',easing:'cubic-bezier(.2,.75,.25,1)'});
           const stars=visual.querySelectorAll('g[aria-hidden=true] path');
           for(const [index,star] of [...stars].entries()){
