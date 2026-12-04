@@ -146,3 +146,7 @@ Owner reports double-Connect issue fixed on Windows build 0828ed1, December 3, 2
 ### Experiment 08 — Onyx Connected caption overlap
 
 Owner screenshot revealed duplicate Connected label superimposition. Source: fixed-offset alternate reconnect action paints over independently rendered status on focus/hover. CSS-only repair: hide caption during action display, scope/anchor action to actual caption geometry in supporting Chrome, restore transfer display after focus. Chromium 144 modeled layout: 12/12 baseline duplicate labels visible; candidate 12/12 exclusive aligned status, no heading intersection, click invoked and transfer visibility restored. Packaged browser test added, not run. See [experiment-08-connected-caption.md](experiment-08-connected-caption.md). No authorization, card grid or screenshot changes. Windows/packaged qualification pending; Experiment 07 success retained.
+
+### Owner distillation — independent Codex engineering audit
+
+Added binding end-result-over-implementation direction to thissucks.md: preserve effective implementations by default; permit demonstrably safer replacements only with documented justification, independent verification, regression qualification and rollback evidence. No runtime modifications.
