@@ -18,7 +18,7 @@ export const screenshotManifestCard=`<section class="card" id="screenshot-manife
  <fieldset hidden>
   <legend>Replace screenshot configuration</legend>
   <p data-review></p>
-  <p>This replaces all existing screenshot rules and settings. The active card limit stays on this device. Disconnected destinations stay configured and are unavailable until the original accounts reconnect.</p>
+  <p>This replaces all existing screenshot rules and settings. A limit in the file replaces this device’s limit. If the file omits the limit, this device keeps its current limit. Disconnected destinations stay configured and are unavailable until the original accounts reconnect.</p>
   <button type="button" data-apply>Replace Configuration</button>
   <button type="button" data-cancel>Cancel</button>
  </fieldset>
