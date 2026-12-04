@@ -584,7 +584,9 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
   chrome.storage?.onChanged?.addListener(updated);
   const refreshDefault=message=>{
    if(!page.isConnected)return;
-   if(['connection-changed','redown-basic-status'].includes(message?.channel))void refreshConnections();
+   if(['connection-changed','redown-basic-status'].includes(message?.channel)||
+      message?.channel==='screenshot-result'&&!message.local&&!message.transient&&message.state!=='uploading')
+    void refreshConnections();
   };
   chrome.runtime.onMessage.addListener(refreshDefault);
   mounted={refresh:shortcuts.refresh,stop(){
