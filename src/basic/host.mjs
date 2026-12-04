@@ -22,12 +22,13 @@ export function basicSourceFromClick(provider, {srcUrl, linkUrl, pageUrl}, tab) 
 const storageFailure = detail => fail('STORAGE_UNAVAILABLE', detail,
   'Retry when Basic storage is available. Check the provider before retrying any interrupted save.');
 
-export function createBasicHost({chrome, trustedStorage, indexedDB = globalThis.indexedDB, storageTimeoutMs = 8000, onVerified, observeAttempt, readScreenshotOutput}) {
+export function createBasicHost({chrome, trustedStorage, indexedDB = globalThis.indexedDB, storageTimeoutMs = 8000, onVerified, observeAttempt, readScreenshotOutput, onReady}) {
   const intents = createSaveIntents(chrome, trustedStorage);
   const adapters = createAdapters({});
   const destinations = createBasicDestinations({storage:chrome.storage?.local,adapters,trustedStorage});
   const auth = createAuth({chrome, trustedStorage, onStatus: status => {
     void chrome.runtime.sendMessage?.({channel: 'redown-basic-status', status}).catch(() => {});
+    if(status.ready&&onReady)void Promise.resolve().then(onReady).catch(()=>{});
   }});
   let ready, opening;
   function durable() {

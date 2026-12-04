@@ -1,4 +1,5 @@
-import {createScreenshotRules,screenshotTarget,screenshotCommands,screenshotError,captureUuid} from '../src/screenshot/rules.mjs';
+import {redownFolder} from '../src/basic/lib/destinations.js';
+import {createScreenshotRules,screenshotTarget,screenshotCommands,screenshotError,captureUuid,virginScreenshotDefaults} from '../src/screenshot/rules.mjs';
 import {createScreenshotCapture,screenshotAggregate} from '../src/screenshot/capture.mjs';
 import {screenshotStorageFailures} from '../src/screenshot/storage-notices.mjs';
 import {createScreenshotRetryCache} from '../src/screenshot/retry-cache.mjs';
@@ -166,55 +167,52 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
   }
   throw screenshotError('SCREENSHOT_REQUEST_INVALID');
  }
- // Reserve synchronously on a verified connection event. Location reads may
- // finish in any order and must never allow another provider to take ownership.
- let cloudflareProof;
+ // Proof runs outside the settings queue. Only acceptance is serialized,
+ // so a held bucket check cannot reserve the default or delay a user edit.
+ const cloudflareProofs=new Map();
  async function completeDefault(accountId){
-  const {pendingDefault}=await rules.read();
-  if(!pendingDefault)return;
-  let target=pendingDefault.target;
-  if(!target.accountId){
-   if(!accountId)return;
-   target=screenshotTarget({provider:'cloudflare',connectionId:'cloudflare:'+accountId,accountId,bucketName:'redown',prefix:'screenshots/'});
-  }
-  const binding=async()=>screenshotConnections.bind({outputs:[{target}]},await screenshotConnections.connected())[0];
-  const initial=await binding();
-  if(!initial)return;
-  if(target.provider!=='cloudflare'){
-   const ready=initial.readiness?.state==='ready'&&initial.readiness.folder?.id;
-   const code=ready?null:initial.readiness?.failureCode??(initial.readiness?.state==='unavailable'?initial.readiness.reason:undefined);
-   if(ready||code)await rules.change('prove-default',{target,code,current:async()=>{
-    const current=await binding();
-    return current&&current.readiness?.state===initial.readiness?.state&&
-     current.readiness?.checkedAt===initial.readiness?.checkedAt;
-   }});
-   return;
-  }
-  if(cloudflareProof){
-   await cloudflareProof;
-   if(accountId)await completeDefault(accountId);
-   return;
-  }
-  const proof=(async()=>{
-   let code;
-   try{
+  if(!virginScreenshotDefaults(await rules.read()))return;
+  const entries=await screenshotConnections.connected();
+  async function prove(entry){
+   if(entry.connected===false||!Number.isFinite(entry.connectedAt))return;
+   const cloudflare=entry.target.provider==='cloudflare';
+   const target=cloudflare?entry.target:screenshotTarget({...entry.target,location:redownFolder});
+   const binding=async()=>screenshotConnections.bind({outputs:[{target}]},await screenshotConnections.connected())[0];
+   if(!cloudflare){
+    const {readiness}=entry;
+    if(readiness?.state!=='ready'||!readiness.folder?.id||entry.isCurrent?.()===false)return;
+    await rules.change('prove-default',{target,current:async()=>{
+     const current=await binding();
+     if(current?.readiness?.state!=='ready'||current.readiness.folder?.id!==readiness.folder.id||
+        current.readiness.checkedAt!==readiness.checkedAt)return false;
+     return ()=>entry.isCurrent?.()!==false&&current.isCurrent?.()!==false;
+    }});
+    return;
+   }
+   if(accountId?target.accountId!==accountId:!entry.selectedForSetup)return;
+   const key=JSON.stringify([entry.sessionId,target.accountId]);
+   if(cloudflareProofs.has(key))return cloudflareProofs.get(key);
+   const proof=(async()=>{
     const auth=await oauth.authority();
-    if(auth.sessionId!==initial.sessionId)throw screenshotError('AUTH_SESSION_CHANGED');
-    if(auth.scopeEvidence==='provider-returned'&&!['workers-r2-bucket-item.read','workers-r2-bucket-item.write'].every(scope=>auth.scopes?.includes(scope)))
-     throw screenshotError('INSUFFICIENT_SCOPE');
+    if(auth.sessionId!==entry.sessionId||!auth.accounts.some(account=>account.id===target.accountId))return;
+    if(auth.scopeEvidence==='provider-returned'&&!['workers-r2-bucket-item.read','workers-r2-bucket-item.write'].every(scope=>auth.scopes?.includes(scope)))return;
     await r2.checkBucket(target,auth.sessionId);
-   }catch(error){code=/^[A-Z][A-Z0-9_]{1,79}$/.test(error?.code??'')?error.code:'SCREENSHOT_DESTINATION_UNAVAILABLE';}
-   await rules.change('prove-default',{target,code,current:async()=>(await binding())?.sessionId===initial.sessionId});
-  })();
-  cloudflareProof=proof;
-  try{await proof;}finally{cloudflareProof=undefined;}
- }
- async function observeDefault(target){
-  if(target)await rules.change('reserve-default',{target});
-  await completeDefault();
+    await rules.change('prove-default',{target, current:async()=>{
+     const current=await binding();
+     return current?.sessionId===entry.sessionId&&(accountId||current.selectedForSetup);
+    }});
+   })();
+   cloudflareProofs.set(key,proof);
+   try{await proof;}finally{cloudflareProofs.delete(key);}
+  }
+  // Basic ready records already carry a folder proof. Consider those first
+  // within this observation, before issuing any new R2 verification request.
+  await Promise.allSettled(entries.filter(entry=>entry.target.provider!=='cloudflare').map(prove));
+  if(virginScreenshotDefaults(await rules.read()))
+   await Promise.allSettled(entries.filter(entry=>entry.target.provider==='cloudflare').map(prove));
  }
  return {
-  request,settings:rules,observeDefault,completeDefault,
+  request,settings:rules,completeDefault,
   onCommand(command,tab){if(screenshotCommands.includes(command))void runner.start(command,tab).catch(()=>{});},
   prune:()=>retryCache.prune().catch(()=>{})
  };

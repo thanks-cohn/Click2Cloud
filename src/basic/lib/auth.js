@@ -814,7 +814,13 @@ export function createAuth({
       await secure();
       return basicScreenshotConnection(id,await load(id),slots[id]?.screenshotReason);
     },
-    screenshotConnection: (id, record) => basicScreenshotConnection(id, record, slots[id]?.screenshotReason),
+    screenshotConnection(id, record) {
+      const slot = slots[id], epoch = slot.epoch;
+      const connection = basicScreenshotConnection(id, record, slot.screenshotReason);
+      if (!connection) return null;
+      return {...connection,isCurrent:()=>slot.epoch===epoch&&!slot.login&&!slot.logout&&
+       !screenshotUnavailable.has(slot.screenshotReason)};
+    },
     screenshotAuthorization: (id, observe) => authorization(id,{reuseRecentGoogleGrant:id==='google',observe}),
     refresh: id => status(id, true)};
 }

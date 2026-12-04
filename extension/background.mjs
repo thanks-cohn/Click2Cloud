@@ -9,7 +9,7 @@ import {cf_default,redownRoot} from '../src/cloudflare/default.mjs';
 import {createHistoryStore,HISTORY_CLEANUP_ALARM,QUEUE_CLEANUP_ALARM} from '../src/queue/store.mjs';
 import {basicReceipt,currentReceipt,folderUploadReceipts,localDownloadReceipt,localSaveReceipt} from '../src/queue/receipts.mjs';
 import {BASIC_CHANNEL, basicMenuProvider, createBasicHost} from '../src/basic/host.mjs';
-import {createScreenshotConnections,firstScreenshotConnection,screenshotConnectionKeys} from '../src/screenshot/connections.mjs';
+import {createScreenshotConnections,screenshotConnectionKeys} from '../src/screenshot/connections.mjs';
 import {basicDestinationKeys} from '../src/basic/lib/destinations.js';
 import {createScreenshotBackground} from './screenshot-background.mjs';
 import {exportOptions,exportPreferenceKey} from '../src/explorer/export-preferences.mjs';
@@ -140,7 +140,7 @@ const localSaves=createLocalSaveDownloads({chrome,observe:row=>accountQueueRecei
    saveNotice.saved('local','local:'+row.id,{windowId:row.originWindowId,tabId:row.originTabId});
  }});
 void localSaves.reconcilePending().catch(()=>lifecycle('LOCAL_SAVE_DOWNLOADS_UNAVAILABLE'));
-const basic=createBasicHost({chrome,trustedStorage,
+const basic=createBasicHost({chrome,trustedStorage,onReady:()=>screenshotHost().completeDefault(),
  async readScreenshotOutput(operationId,outputId){
   return retainedScreenshotOutput(await current.readRemoteResult(operationId),{operationId,outputId});
  },onVerified:receipt=>{
@@ -1251,17 +1251,15 @@ async function nativeReady(){
 }
 for(const event of [chrome.runtime.onInstalled,chrome.runtime.onStartup])event?.addListener(details=>{
  scheduleNative('NATIVE_STARTUP');void dailyBadge.refresh();
- if(details?.reason==='update'&&details.previousVersion==='3.35.4')void (async()=>{
-  const saved=await chrome.storage.local.get(screenshotConnectionKeys);
-  if(screenshotConnectionKeys.some(key=>saved[key]?.connected||saved[key]?.signedOut||saved[key]?.accounts?.length))
-   await screenshotHost().settings.change('preserve-existing');
- })().catch(()=>{});
- if(details?.reason==='install'){void chrome.storage.local.set({[screenshotShortcutSetupKey]:true}).catch(()=>{});void chrome.storage.local.set({redownWelcomePendingV1:true}).catch(()=>{});}
+ if(details?.reason==='install'){
+  void screenshotHost().settings.initializeVirgin().then(()=>screenshotHost().completeDefault()).catch(()=>{});
+  void chrome.storage.local.set({[screenshotShortcutSetupKey]:true,redownWelcomePendingV1:true}).catch(()=>{});
+ }
 });
 chrome.storage.onChanged?.addListener((changes,area)=>{
  if(area!=='local')return;
  if([...screenshotConnectionKeys,...basicDestinationKeys].some(key=>changes[key]))
-  void Promise.resolve().then(()=>screenshotHost().observeDefault(firstScreenshotConnection(changes))).catch(()=>{});
+  void Promise.resolve().then(()=>screenshotHost().completeDefault()).catch(()=>{});
  const bindingChanged=basicProviders.some(provider=>{
   const change=changes[basicAuthKey(provider)];
   if(!change)return false;

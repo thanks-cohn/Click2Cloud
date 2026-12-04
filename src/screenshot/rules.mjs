@@ -108,9 +108,8 @@ function normalizeLegacyDefault(config, ruleId=legacyDefaultId){
  }
  return current;
 }
-const virgin=config=>!config.configured&&!config.defaultHandled&&!config.rules.length;
-const sameTarget=(first,second)=>first.provider===second.provider&&
- (first.provider==='cloudflare'&&!first.accountId||screenshotTargetKey(first)===screenshotTargetKey(second));
+export const virginScreenshotDefaults=config=>config.onboardingVirgin===true&&
+ !config.configured&&!config.defaultHandled&&!config.rules.length;
 export const screenshotManifestMaxBytes=2*1024*1024;
 const manifestFields=(value,allowed)=>{
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!allowed.includes(key)))
@@ -184,8 +183,8 @@ export function screenshotManifestJson(config,{bounded=false}={}){
 }
 
 export function createScreenshotRules({storage,authorizeTarget}){
- let writes=Promise.resolve();
- async function read(){
+ let writes=Promise.resolve(),initialization;
+ async function readStored(){
   const saved=(await storage.get(screenshotPreference))[screenshotPreference];
   if(saved===undefined)return defaults();
   if(saved?.schemaVersion!==1||!Number.isSafeInteger(saved.revision)||typeof saved.dedup!=='boolean'||!Array.isArray(saved.rules))
@@ -196,7 +195,13 @@ export function createScreenshotRules({storage,authorizeTarget}){
    throw screenshotError('SCREENSHOT_RULES_UNAVAILABLE');
   if(saved.defaultRuleId!==undefined&&(!rules.some(rule=>rule.ruleId===saved.defaultRuleId)||saved.defaultRuleId===saved.automaticRuleId))
    throw screenshotError('SCREENSHOT_RULES_UNAVAILABLE');
+  if(saved.onboardingVirgin!==undefined&&saved.onboardingVirgin!==true)
+   throw screenshotError('SCREENSHOT_RULES_UNAVAILABLE');
   return normalizeLegacyDefault({...saved,rules});
+ }
+ async function read(){
+  if(initialization)await initialization.catch(()=>{});
+  return readStored();
  }
  async function authorizeAssignment(target){
   const verified=await authorizeTarget(target);
@@ -219,7 +224,7 @@ export function createScreenshotRules({storage,authorizeTarget}){
    (Object.hasOwn(params,'expectedRepresentative')?Promise.resolve({value:params.expectedRepresentative}):
     read().then(config=>({value:screenshotRepresentative(config)}),error=>({error}))):null;
   const work=writes.catch(()=>{}).then(async()=>{
-   let config=await read();
+   let config=await readStored();
    const priorBudget=screenshotCardBudget(config);
    if(method==='replace-manifest'){
     if(config.revision!==params.expectedRevision)throw screenshotError('SCREENSHOT_CONFIGURATION_CHANGED');
@@ -234,28 +239,28 @@ export function createScreenshotRules({storage,authorizeTarget}){
      if(config.configured)return config;
      config.configured=true;
      delete config.pendingDefault;
+     delete config.onboardingVirgin;
     }else{
      config={...incoming,configured:true,revision:config.revision};
     }
-   }else if(method==='reserve-default'){
-    if(!virgin(config)||config.pendingDefault)return config;
-    config.pendingDefault={target:params.target};
+   }else if(method==='initialize-virgin'){
+    if(config.revision!==0||config.configured||config.rules.length)return config;
+    config.onboardingVirgin=true;
    }else if(method==='prove-default'){
-    const pending=config.pendingDefault;
-    if(!pending||!virgin(config)||!sameTarget(pending.target,params.target)||!await params.current())return config;
-    if(params.code){
-     if(pending.code===params.code)return config;
-     config.pendingDefault={target:pending.target,code:params.code};
-    }else{
-     const rule=defaultRule(screenshotTarget(params.target));
-     config.rules.unshift(rule);
-     config.defaultRuleId=rule.ruleId;
-     config.defaultOrigin='first-connection';
-     delete config.pendingDefault;
-    }
-   }else if(method==='preserve-existing'){
-    if(!virgin(config)||config.pendingDefault)return config;
+    if(!virginScreenshotDefaults(config))return config;
+    const target=screenshotTarget(params.target);
+    if(target.provider==='local'||(target.provider==='cloudflare'?
+     target.bucketName!=='redown'||target.prefix!=='screenshots/':target.location!==redownFolder))
+     throw screenshotError('SCREENSHOT_TARGET_INVALID');
+    const current=await params.current();
+    if(!current||typeof current==='function'&&!current())return config;
+    const rule=defaultRule(target);
+    config.rules.unshift(rule);
+    config.defaultRuleId=rule.ruleId;
+    config.defaultOrigin='first-connection';
     config.configured=true;
+    delete config.onboardingVirgin;
+    delete config.pendingDefault;
    }else if(method==='select-default'){
     if(params.target===null)throw screenshotError('SCREENSHOT_AUTOMATIC_REQUIRES_DECISION');
     const {value:expected,error}=await observed;
@@ -307,9 +312,10 @@ export function createScreenshotRules({storage,authorizeTarget}){
     }else throw screenshotError('SCREENSHOT_RULE_INVALID');
    }
    checkBudget(config,priorBudget);
-   if(['save','toggle','delete','select-default','dedup'].includes(method)){
+   if(['save','toggle','delete','select-default','dedup','set-card-limit'].includes(method)){
     config.configured=true;
     delete config.pendingDefault;
+    delete config.onboardingVirgin;
    }
    config.revision++;
    await storage.set({[screenshotPreference]:config});
@@ -353,7 +359,10 @@ export function createScreenshotRules({storage,authorizeTarget}){
   checkBudget(prospective);
   return {revision:config.revision,cardBudget:screenshotCardBudget(prospective)};
  }
- return {read,change,validateManifest,restoreLocalManifest};
+ function initializeVirgin(){
+  return initialization??=change('initialize-virgin');
+ }
+ return {read,change,validateManifest,restoreLocalManifest,initializeVirgin};
 }
 
 export function screenshotIds(commandId){
@@ -362,7 +371,8 @@ export function screenshotIds(commandId){
 }
 export function capturePlan({ids,config,context,oneOff,startedAt}){
  const claims=new Map(),matchedRules=[];
- const rules=oneOff?[{active:true,ruleId:null,websites:[],destinations:[oneOff]}]:visibleScreenshotRules(config);
+ const implicit=oneOff??(virginScreenshotDefaults(config)?localScreenshotTarget:null);
+ const rules=implicit?[{active:true,ruleId:null,websites:[],destinations:[implicit]}]:visibleScreenshotRules(config);
  const url=ordinaryPage(context.url);
  if(!url)throw screenshotError('SCREENSHOT_PAGE_UNSUPPORTED');
  for(const rule of rules){

@@ -183,7 +183,7 @@ test('confirmed identical virgin import closes onboarding, and the receiving sho
   assert.equal(result.diagnostic.cardBudget.commands.length,2);
  }
  assert.deepEqual(completed(await p.call(exportMethod)),virgin);
- const pending=await p.rules.change('reserve-default',{target});
+ const pending=await p.rules.initializeVirgin();
  const applied=completed(await p.call(applyMethod,{json:virgin.json,expectedRevision:pending.revision,confirmed:true}));
  assert.equal(applied.revision,pending.revision+1);
  assert.equal(applied.ruleCount,0);
@@ -192,10 +192,10 @@ test('confirmed identical virgin import closes onboarding, and the receiving sho
  const late=await p.rules.change('prove-default',{target,current:async()=>true});
  assert.equal(late.pendingDefault,undefined);
  assert.deepEqual(late.rules,[]);
- assert.equal((await p.rules.change('reserve-default',{target})).revision,applied.revision);
+ assert.equal((await p.rules.change('prove-default',{target,current:()=>true})).revision,applied.revision);
  const identical=profile();
  assert.equal(completed(await identical.call(applyMethod,{json:virgin.json,expectedRevision:0,confirmed:true})).revision,1);
- assert.equal((await identical.rules.change('reserve-default',{target})).pendingDefault,undefined);
+ assert.equal((await identical.rules.change('prove-default',{target,current:()=>true})).pendingDefault,undefined);
  await p.rules.change('set-card-limit',{limit:4});
  const preview=completed(await p.call(validateMethod,{json:invalid}));
  assert.equal(preview.cardBudget.limit,4);

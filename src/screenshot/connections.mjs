@@ -13,26 +13,6 @@ export const screenshotProviders=Object.freeze([
 export const screenshotProviderLabel=id=>screenshotProviders.find(provider=>provider.id===id)?.label;
 export const screenshotConnectionKeys=[...PROVIDERS.map(({id})=>basicAuthKey(id)),cloudflareOAuthKey];
 
-export function firstScreenshotConnection(changes){
- for(const {id} of PROVIDERS){
-  const change=changes[basicAuthKey(id)];
-  const next=change?.newValue,previous=change?.oldValue;
-  const verified=basicScreenshotConnection(id,next);
-  if(verified&&Number.isFinite(next.screenshotConnectedAt)&&
-    (!(previous?.connected||previous?.signedOut)||!identityMatches(id,previous.identity,verified.identity))){
-   const [accountId,rootId]=verified.identity;
-   return screenshotTarget({provider:id,accountId,rootId,location:redownFolder});
-  }
- }
- const change=changes[cloudflareOAuthKey];
- const next=change?.newValue;
- const known=change?.oldValue?.screenshotConnections??change?.oldValue?.accounts??[];
- const accounts=cloudflareScreenshotConnections(next).filter(account=>Number.isFinite(account.connectedAt));
- if(!accounts.some(account=>!known.some(prior=>prior.id===account.id)))return null;
- const selected=accounts.find(account=>account.id===next.setupConsent?.accountId)??(accounts.length===1?accounts[0]:null);
- return selected?screenshotTarget({...redownRoot(selected.id),prefix:'screenshots/'}):{provider:'cloudflare'};
-}
-
 export function createScreenshotConnections({chrome,trustedStorage,basicConnection=basicScreenshotConnection}){
  async function connected(){
   await trustedStorage();
@@ -43,11 +23,15 @@ export function createScreenshotConnections({chrome,trustedStorage,basicConnecti
    const connection=basicConnection(id,saved[basicAuthKey(id)]);
    return connection?[{target:screenshotTarget({provider:id,accountId:connection.identity[0],rootId:connection.identity[1]}),
     label,connected:connection.connected,connectedAt:connection.connectedAt,passiveRecovery:connection.passiveRecovery,
+    isCurrent:connection.isCurrent,
     readiness:basicDestinationRecord(id,connection.identity,saved)}]:[];
   });
-  const cloudflare=cloudflareScreenshotConnections(saved[cloudflareOAuthKey]).map(({id,name,connectedAt})=>({
+  const session=saved[cloudflareOAuthKey];
+  const accounts=cloudflareScreenshotConnections(session);
+  const selected=accounts.find(account=>account.id===session.setupConsent?.accountId)??(accounts.length===1?accounts[0]:null);
+  const cloudflare=accounts.map(({id,name,connectedAt})=>({
    target:screenshotTarget({...redownRoot(id),prefix:'screenshots/'}),
-   label:name||id,sessionId:saved[cloudflareOAuthKey].sessionId,connected:true,connectedAt
+   label:name||id,sessionId:session.sessionId,connected:true,connectedAt,selectedForSetup:selected?.id===id
   }));
   // Legacy accounts have unknown chronology. They precede new accounts, in
   // the fixed former Cloudflare-first order, then canonical account order.

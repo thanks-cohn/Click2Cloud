@@ -1,7 +1,7 @@
 import {openVisibleTabSource} from '../chrome/visible-tab-screenshot.mjs';
 import {directScreenshotMethod} from '../cloudflare/screenshot-direct-upload.mjs';
 import {SCREENSHOT_BYTES,screenshotDigest} from '../cloudflare/screenshot-wire.mjs';
-import {capturePlan,screenshotCardBudget,screenshotError,screenshotIds,screenshotTarget,visibleScreenshotRules} from './rules.mjs';
+import {capturePlan,screenshotCardBudget,screenshotError,screenshotIds,screenshotTarget,virginScreenshotDefaults,visibleScreenshotRules} from './rules.mjs';
 import {screenshotRetryLifetime} from './retry-cache.mjs';
 import {bindBasicScreenshotPlan} from './connections.mjs';
 
@@ -177,8 +177,8 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
    }catch(error){return admissionFailure(observedCode(error,'SCREENSHOT_RULES_UNAVAILABLE'),source?.context.windowId??tab?.windowId);}
    job.diagnosticsEnabled=config.diagnosticsEnabled!==false;
    const activeRules=visibleScreenshotRules(config).filter(rule=>rule.active);
-   job.localOnly=oneOff?.provider==='local'||!oneOff&&activeRules.length>0&&
-    activeRules.every(rule=>rule.destinations.every(target=>target.provider==='local'));
+   job.localOnly=oneOff?.provider==='local'||!oneOff&&(virginScreenshotDefaults(config)||activeRules.length>0&&
+    activeRules.every(rule=>rule.destinations.every(target=>target.provider==='local')));
    if(!job.diagnosticsEnabled)job.trace=[];
    try{
     if(!source)throw tabError;
@@ -192,9 +192,7 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
     const plan=capturePlan({ids,config,context:source.context,oneOff:oneOff?screenshotTarget(oneOff):null,startedAt});
     observe('RULES_MATCHED',plan?'ok':'no-match',{count:plan?.matchedRuleIds.length??0});
     if(!plan){
-     const pending=config.pendingDefault;
-     const code=pending?(pending.code??'SCREENSHOT_DEFAULT_LOCATION_PENDING'):'SCREENSHOT_NO_MATCHING_RULES';
-     throw Object.assign(screenshotError(code),{stage:pending?'destination-readiness':'rule-matching'});
+     throw Object.assign(screenshotError('SCREENSHOT_NO_MATCHING_RULES'),{stage:'rule-matching'});
     }
     let destinations=[],discoveryError;
     if(plan.outputs.some(output=>output.target.provider!=='local')){

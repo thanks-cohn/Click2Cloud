@@ -1,5 +1,5 @@
 import {createScreenshotBackground} from '/extension/screenshot-background.mjs';
-import {createScreenshotRules,screenshotCommands} from '/src/screenshot/rules.mjs';
+import {screenshotCommands} from '/src/screenshot/rules.mjs';
 import {createScreenshotConnections} from '/src/screenshot/connections.mjs';
 
 export async function screenshotJourney(bytes,{generated=false}={}){
@@ -43,7 +43,7 @@ export async function screenshotJourney(bytes,{generated=false}={}){
   }
  };
  const background=createScreenshotBackground({chrome,oauth,screenshotConnections:{
-  connected:async()=>{discovery++;return generated?[{target,sessionId:'fixture'}]:[];},
+  connected:async()=>{discovery++;return generated?[{target,sessionId:'fixture',connectedAt:1,selectedForSetup:true}]:[];},
   bind,...(resolveAutomaticDefault?{resolveAutomaticDefault:entries=>{automatic++;return resolveAutomaticDefault(entries);}}:{})
  },
  current:{async recordRemoteResult(row){remote.set(row.operationId,structuredClone(row));},async readRemoteResult(id){return remote.get(id);}},
@@ -53,8 +53,8 @@ export async function screenshotJourney(bytes,{generated=false}={}){
   return {state:'complete'};
  }}});
  if(generated){
-  if(background.observeDefault)await background.observeDefault(target);
-  else await createScreenshotRules({storage:local,discoverDefault:async()=>target}).change('initialize-default');
+  await background.settings.initializeVirgin();
+  await background.completeDefault();
  }else await background.request('select-default',{target:{provider:'local'}});
  function equalBytes(actual){return actual.length===bytes.length&&bytes.every((value,i)=>actual[i]===value);}
  return {

@@ -159,7 +159,7 @@ test('canonical rule and explicit default preserve both location intents on stor
  assert.equal(legacy.location,undefined);
  assert.notEqual(screenshotTargetKey(legacy),screenshotTargetKey(general));
  const first=createScreenshotRules({...options,storage:setup().storage});
- await first.change('reserve-default',{target:folder});
+ await first.initializeVirgin();
  const initialized=await first.change('prove-default',{target:folder,current:async()=>true});
  const plan=capturePlan({ids:screenshotIds(command),config:initialized,context,startedAt});
  assert.equal(plan.outputs[0].target.location,redownFolder);
@@ -336,7 +336,7 @@ test('ordinary Basic preference is identity-scoped and separate from explicit an
  identity=grant.identity;
  assert.equal((await read()).location,generalCloud);
  const isolated=createScreenshotRules({storage:setup().storage});
- await isolated.change('reserve-default',{target:explicit});
+ await isolated.initializeVirgin();
  const isolatedAutomatic=await isolated.change('prove-default',{target:explicit,current:async()=>true});
  assert.equal(capturePlan({ids:screenshotIds(command),config:isolatedAutomatic,context,startedAt}).outputs[0].target.location,redownFolder);
  assert.equal(compile().rows.find(item=>item.basicTarget).actionId,row.actionId);

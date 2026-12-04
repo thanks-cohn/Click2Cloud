@@ -154,7 +154,7 @@ test('packaged screenshot default validates, replaces old remote rules and fence
  const rules=createScreenshotRules({storage:{get:async()=>data,set:async patch=>Object.assign(data,patch)},
   authorizeTarget:()=>{providerCalls++;throw Error('Unexpected provider dependency');}});
  const target={provider:'google',accountId:'fixture',location:'redown-folder'};
- await rules.change('reserve-default',{target});
+ await rules.initializeVirgin();
  const signal=new AbortController().signal;
  const repaired=await rules.restoreLocalManifest(recoveryManifest.screenshot,signal);
  assert.equal(repaired.defaultRuleId,repaired.rules[0].ruleId);

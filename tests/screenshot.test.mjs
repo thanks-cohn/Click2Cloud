@@ -7,7 +7,7 @@ import {crc32,deflateSync} from 'node:zlib';
 import {AUTH_SCOPES} from '../src/basic/lib/auth.js';
 import {capturePlan,createScreenshotRules,screenshotCardBudget,screenshotDefaultCard,screenshotCommands,screenshotIds,screenshotTarget,websiteCondition} from '../src/screenshot/rules.mjs';
 import {createBasicScreenshotTransport} from '../src/basic/lib/screenshot.js';
-import {createScreenshotConnections,firstScreenshotConnection} from '../src/screenshot/connections.mjs';
+import {createScreenshotConnections} from '../src/screenshot/connections.mjs';
 import {createScreenshotCapture} from '../src/screenshot/capture.mjs';
 import {createChromeRegistrar} from '../src/chrome/registrar.mjs';
 import {compileMenuSpec} from '../src/core/menu-spec.mjs';
@@ -608,29 +608,33 @@ test('Chrome capture failures have distinct stage/code classifications and no R2
   assert.equal(fixture.calls.length,0);
  }
 });
-test('first verified identity reserves once, diagnostics preserve virgin state, deliberate edits retire it',async()=>{
+test('first ready proof wins once, explicit Local and known configuration loss fence late proof',async()=>{
  const persisted={};
  const storage={get:async key=>({[key]:structuredClone(persisted[key])}),set:async values=>Object.assign(persisted,structuredClone(values))};
  const target=screenshotTarget({provider:'google',accountId:'wanted',location:'redown-folder'});
  const other=screenshotTarget({provider:'onedrive',accountId:'other',rootId:'root',location:'redown-folder'});
  const local={provider:'local'};
- let rules=createScreenshotRules({storage,authorizeTarget:async()=>{}});
- await rules.change('diagnostics',{enabled:false});
- const [reserved,parallel]=await Promise.all([rules.change('reserve-default',{target}),rules.change('reserve-default',{target:other})]);
- assert.deepEqual(reserved,parallel);
- assert.equal(reserved.pendingDefault.target.accountId,'wanted');
- assert.equal(reserved.rules.length,0);
- assert.deepEqual(await rules.change('prove-default',{target:other,current:async()=>true}),reserved);
- const failed=await rules.change('prove-default',{target,code:'REDOWN_FOLDER_UNAVAILABLE',current:async()=>true});
- assert.equal(failed.pendingDefault.code,'REDOWN_FOLDER_UNAVAILABLE');
- rules=createScreenshotRules({storage,authorizeTarget:async()=>{}});
+ const open=()=>createScreenshotRules({storage,authorizeTarget:async()=>{}});
+ let rules=open();
+ await rules.initializeVirgin();
+ const initial=await rules.change('diagnostics',{enabled:false});
+ assert.equal(initial.onboardingVirgin,true);
+ assert.deepEqual(await rules.change('prove-default',{target,current:async()=>false}),initial);
+ rules=open();
+ const [winner,late]=await Promise.all([rules.change('prove-default',{target:other,current:async()=>true}),
+  rules.change('prove-default',{target,current:async()=>true})]);
+ assert.deepEqual(winner,late);
+ assert.deepEqual(screenshotDefaultCard(winner).destinations,[other]);
  const configured=await rules.change('select-default',{target:local});
  assert.deepEqual(await rules.change('prove-default',{target,current:async()=>true}),configured);
  const card=screenshotDefaultCard(configured);
  await rules.change('toggle',{ruleId:card.ruleId,active:false});
- assert.equal(screenshotDefaultCard(await rules.change('reserve-default',{target})).active,false);
+ assert.equal(screenshotDefaultCard(await rules.change('prove-default',{target,current:async()=>true})).active,false);
  await rules.change('delete',{ruleId:card.ruleId});
- assert.equal((await rules.change('reserve-default',{target})).rules.length,0);
+ assert.equal((await rules.change('prove-default',{target,current:async()=>true})).rules.length,0);
+ delete persisted.screenshotRulesV1;
+ rules=open();
+ assert.equal((await rules.change('prove-default',{target,current:async()=>true})).revision,0);
 });
 
 test('Screenshot W08 scoped RAW and SECURE ZIP receipts preserve IDs and redact sensitive URLs and targets',async()=>{
@@ -801,7 +805,8 @@ test('Basic screenshot routing and History do not wait for a failing Cloudflare 
  };
  const dropboxTarget=screenshotTarget({provider:'dropbox',accountId:'dropbox-account',rootId:'namespace',location:'redown-folder'});
  await local.set({'redownRemoteBasicV1:destination:dropbox':{'["dropbox-account","namespace"]':{version:1,state:'ready',folder:{id:'fixture-folder'}}}});
- await screenshot.observeDefault(dropboxTarget);
+ await screenshot.settings.initializeVirgin();
+ await screenshot.completeDefault();
  const first=await capture();
  assert.equal(first.state,'confirmed');
  const row=rows.get(first.operationId);
@@ -945,7 +950,8 @@ test('committed Local replaces the established R2 card through the existing comm
  const browser=browserFixture(),settings={},history=new Map(),downloads=new Map();
  const storage={get:async key=>({[key]:structuredClone(settings[key])}),
   set:async update=>Object.assign(settings,structuredClone(update))};
- const connection={target:fixtureTarget,sessionId:fixtureSession};
+ const connection={target:folder('screenshots/'),sessionId:fixtureSession,connectedAt:1,selectedForSetup:true};
+ connection.target={...connection.target,bucketName:'redown'};
  const authority=createScreenshotConnections({});
  let discovery=0,offline=false,terminal;
  const screenshotConnections={
@@ -959,7 +965,8 @@ test('committed Local replaces the established R2 card through the existing comm
   current:{recordRemoteResult:async job=>history.set(job.operationId,structuredClone(job)),readRemoteResult:async id=>history.get(id)},
   localSaves:{async screenshot(input){downloads.set(input.id,input);return {state:'complete'};}},
   fileApi:{noteRemoteWrite(){}}});
- await background.observeDefault(fixtureTarget);
+ await background.settings.initializeVirgin();
+ await background.completeDefault();
  const fresh=await background.request('read');
  assert.equal(fresh.defaultOrigin,'first-connection');
  const run=command=>new Promise(resolve=>{terminal=resolve;background.onCommand(command,browser.tab);});
@@ -1006,7 +1013,8 @@ test('representative defaults preserve selected providers, exact binding, fallba
  const authority=createScreenshotConnections({});
  let terminal,onCapture,connected=true,ready=true;
  const screenshotConnections={
-  connected:async()=>[{target:fixtureTarget,sessionId:fixtureSession},...basicTargets.map(target=>({
+  connected:async()=>[{target:{...fixtureTarget,bucketName:'redown',prefix:'screenshots/'},sessionId:fixtureSession,
+   connectedAt:1,selectedForSetup:true},...basicTargets.map(target=>({
    target,connected,readiness:ready?{state:'ready',folder:{id:'chosen-folder-'+target.provider}}:{state:'pending'}
   }))],
   bind:authority.bind
@@ -1028,7 +1036,8 @@ test('representative defaults preserve selected providers, exact binding, fallba
   current:{recordRemoteResult:async row=>history.set(row.operationId,structuredClone(row)),readRemoteResult:async id=>history.get(id)},
   localSaves:{async screenshot(input){downloads.set(input.id,input);return {state:'complete'};}},fileApi:{noteRemoteWrite(){}}});
  let background=open();
- await background.observeDefault(fixtureTarget);
+ await background.settings.initializeVirgin();
+ await background.completeDefault();
  const fresh=await background.request('read');
  const run=(command=screenshotCommands[0])=>new Promise(resolve=>{terminal=resolve;background.onCommand(command,browser.tab);});
  const cases=[];
@@ -1101,37 +1110,26 @@ test('committed cloud after remote authorization loss never invokes Local delive
 });
 
 
-test('first authorization observation reserves each exact Basic identity and Cloudflare redown prefix',async()=>{
- const transforms={
-  google:['google-account'],dropbox:['dropbox-account','home'],onedrive:['onedrive-account','drive']
- };
+test('first Basic cloud requires an exact verified folder and does not reserve while pending',async()=>{
+ const transforms={google:['google-account'],dropbox:['dropbox-account','home'],onedrive:['onedrive-account','drive']};
  for(const [provider,identity] of Object.entries(transforms)){
   const browser=browserFixture(),saved={},key='redownRemoteBasicV1:auth:'+provider,destinationKey='redownRemoteBasicV1:destination:'+provider;
   const local={get:async keys=>Object.fromEntries([keys].flat().map(key=>[key,structuredClone(saved[key])])),
    set:async values=>Object.assign(saved,structuredClone(values))};
   Object.assign(browser.chrome,{storage:{local}});
   const host=createScreenshotBackground({chrome:browser.chrome,oauth:{},screenshotConnections:createScreenshotConnections({chrome:browser.chrome,trustedStorage:async()=>{}})});
+  await host.settings.initializeVirgin();
   const newValue={connected:true,scopes:AUTH_SCOPES[provider],identity,refreshToken:'fixture',screenshotConnectedAt:1};
   await local.set({[key]:newValue});
-  const target=firstScreenshotConnection({[key]:{newValue}});
-  assert.equal(target?.provider,provider);
-  assert.equal(target.accountId,identity[0]);
-  assert.equal(target.rootId,identity[1]);
-  assert.equal(firstScreenshotConnection({[key]:{oldValue:newValue,newValue}}),null);
-  await host.observeDefault(target);
-  assert.equal((await host.request('read')).pendingDefault.target.accountId,identity[0]);
+  await host.completeDefault();
+  assert.equal((await host.request('read')).onboardingVirgin,true);
   await local.set({[destinationKey]:{[JSON.stringify(identity)]:{version:1,state:'ready',folder:{id:'exact-'+provider}}}});
-  await host.observeDefault(null);
+  await host.completeDefault();
   const committed=await host.request('read');
+  const target=screenshotTarget({provider,accountId:identity[0],rootId:identity[1],location:'redown-folder'});
   assert.deepEqual(screenshotDefaultCard(committed).destinations,[target]);
   assert.equal(committed.defaultOrigin,'first-connection');
  }
- const initial={accessToken:'fixture',expiresAt:Date.now()+60000,accounts:[{id:'account-r2'}],screenshotConnections:[{id:'account-r2',at:1}]};
- const target=firstScreenshotConnection({click2cloudOAuth:{newValue:initial}});
- assert.deepEqual(target,screenshotTarget({provider:'cloudflare',accountId:'account-r2',connectionId:'cloudflare:account-r2',bucketName:'redown',prefix:'screenshots/'}));
- const two={...initial,accounts:[...initial.accounts,{id:'other'}],screenshotConnections:[...initial.screenshotConnections,{id:'other',at:1}]};
- assert.deepEqual(firstScreenshotConnection({click2cloudOAuth:{newValue:two}}),{provider:'cloudflare'});
- assert.equal(firstScreenshotConnection({click2cloudOAuth:{newValue:{...two,setupConsent:{accountId:'other'}}}}).accountId,'other');
 });
 
 test('card budget uses stable scope, rejects concurrent overage and supports recovery from Golden Graft data',async()=>{
