@@ -218,7 +218,9 @@ test('ordinary admission retains remote intent and never invents Local fallback'
  assert.deepEqual(targets(unavailable),['dropbox']);
  assert.equal(unavailable.code,'SCREENSHOT_DESTINATION_UNAVAILABLE');
  discoveryFailure=Object.assign(Error(),{code:'TEST_DISCOVERY_FAILED'});
- assert.equal((await start()).code,'TEST_DISCOVERY_FAILED');
+ const failedDiscovery=await start();
+ assert.equal(failedDiscovery.code,'TEST_DISCOVERY_FAILED');
+ assert.deepEqual(targets(failedDiscovery),['dropbox']);
  config={...config,rules:[rule([local])]};
  const prior=reads;
  assert.deepEqual(targets(await start()),['local']);

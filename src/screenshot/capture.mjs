@@ -199,10 +199,7 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
     let destinations=[],discoveryError;
     if(plan.outputs.some(output=>output.target.provider!=='local')){
      try{destinations=await uploader.connections();}
-     catch(error){
-      if(!plan.outputs.some(output=>output.target.provider==='local'))throw error;
-      discoveryError=error;
-     }
+     catch(error){discoveryError=error;}
     }
     const bindings=plan.outputs.every(output=>output.target.provider==='local')?
      plan.outputs.map(({target})=>({target})):uploader.bind(plan,destinations);
