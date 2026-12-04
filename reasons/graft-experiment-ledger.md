@@ -118,3 +118,7 @@ This timing is consistent with the Experiment 05 RAW receipts: at 17:14:18.743, 
 ### Screenshot logic baseline (documentation only)
 
 Pinned the source-derived [Screenshot Routing and Logic Baseline](screenshot-routing-baseline.md) to successful runtime 65356b6, including stable row IDs for selection, rules, configuration, provider eligibility, fallback, authorization, delivery, recovery, records and qualification. Progress: explicit comparison reference for later grafts. No runtime change, no new regression or test execution. Known gaps and observed versus unverified behavior marked. Experiment 07 single-click Connect is still pending implementation.
+
+### Customer-intent contract (documentation only)
+
+Owner establishes intuitive explicit destination selection and no surprise overrides as design requirements for customer usability and Codex scripting journeys. Added principle to thissucks.md and a separate proposed policy table to screenshot-routing-policy.md. Baseline R04/R06/R10, A08/A09, C07 and L04/L05/L13 are comparison points; exact independently configured rule precedence remains to be decided. No runtime change, no test execution, no new regression assessment. Preserve Experiment 06 and treat single-click Connect as the next separate runtime experiment.
