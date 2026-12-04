@@ -1,0 +1,31 @@
+name: Package ReDown Alpha 1 demo
+on:
+  push:
+    branches: [packaging/alpha1-1.0.5]
+    paths: [.github/workflows/package-alpha1.yml]
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f4a10d2c25799dfea797a1ce94177b63d21fbf56
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build:extension
+      - name: Verify and archive unpacked extension
+        run: |
+          node -e 'const m=require("./dist/click2cloud/manifest.json"); if(m.version_name!=="1.0.5" || m.manifest_version!==3) process.exit(1); console.log(m.version_name,m.version)'
+          (cd dist/click2cloud && zip -qr "$RUNNER_TEMP/ReDown-Alpha-1-1.0.5.zip" .)
+          unzip -t "$RUNNER_TEMP/ReDown-Alpha-1-1.0.5.zip"
+          cd "$RUNNER_TEMP"
+          sha256sum ReDown-Alpha-1-1.0.5.zip > ReDown-Alpha-1-1.0.5.zip.sha256
+      - name: Publish demo pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create alpha1-demo-1.0.5 "$RUNNER_TEMP/ReDown-Alpha-1-1.0.5.zip" "$RUNNER_TEMP/ReDown-Alpha-1-1.0.5.zip.sha256" --target f4a10d2c25799dfea797a1ce94177b63d21fbf56 --prerelease --latest=false --title "ReDown Alpha 1 (1.0.5) – Demo" --notes "Experimental owner-requested demonstration, not an approved release. Some automated tests failed; physical Windows and live-provider qualification remain open. Download the ReDown-Alpha-1-1.0.5.zip asset (not Source code), extract it, open chrome://extensions, enable Developer mode, click Load unpacked, and select the extracted folder containing manifest.json. No npm or source build is required."
