@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "defaultHandled": true,
+  "automaticRule": 0,
+  "diagnosticsEnabled": false,
+  "rules": [
+    {
+      "name": "Default Screenshots",
+      "active": true,
+      "websites": [
+        {
+          "kind": "all"
+        }
+      ],
+      "destinations": [
+        {
+          "provider": "google",
+          "accountId": "isolated-account"
+        }
+      ]
+    }
+  ]
+}

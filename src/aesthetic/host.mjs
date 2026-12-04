@@ -1,8 +1,9 @@
-import {standard,minimal,palettes,themePackages} from './packages.mjs';
+import {standard,minimal,onyx,palettes,themePackages,busyCursorPackages} from './packages.mjs';
 
 export const AESTHETIC_API_VERSION='1.1';
 export const AESTHETIC_PREFERENCE_KEY='aestheticPreferenceV1';
 export const PALETTE_PREFERENCE_KEY='aestheticPalettePreferenceV1';
+export const BUSY_CURSOR_PREFERENCE_KEY='aestheticBusyCursorV1';
 const colorNames=['background','surface','raised','text','muted','border','accent','selection','focus'];
 const fontRoles=['heading','body','control'];
 const plain=value=>!!value&&Object.getPrototypeOf(value)===Object.prototype;
@@ -30,13 +31,27 @@ function hasStylesheet(root,id){
  return !view||view.getComputedStyle(root).getPropertyValue('--a-package').trim()===id;
 }
 
-export function createAestheticHost({root,storage,packages=themePackages}={}){
+export function createAestheticHost({root,storage,packages=themePackages,busyPackages=busyCursorPackages}={}){
  const themes=new Map([minimal,standard,...packages].map(theme=>[theme.id,theme]));
  const styles=themes.get('nostalgia')?.styles??[];
  const defaultStyle=styles[0]?.id;
  let nostalgiaStyle=defaultStyle;
+ const onyxFinishes=['onyx','platinum','gunmetal','obsidian','azure'];
+ let onyxFinish='onyx';
  const applied=new Set();
  let active=minimal.id,palette=palettes[0].id,lastError=null,sequence=0,writes=Promise.resolve();
+ const systemCursor=busyCursorPackages[0];
+ const cursors=new Map([systemCursor,...busyPackages.filter(item=>item?.id&&item.name&&item.enabled!==false&&item.id!==systemCursor.id)].map(item=>[item.id,item]));
+ let busyCursor=systemCursor.id,cursorRevision=0;
+ function setCursor(id){
+  busyCursor=cursors.has(id)?id:systemCursor.id;
+  if(root)root.dataset.busyCursor=busyCursor;
+ }
+ async function applyBusyCursor(id){
+  cursorRevision++;setCursor(id);
+  try{await persistPreference(BUSY_CURSOR_PREFERENCE_KEY,{schemaVersion:1,id:busyCursor});return {id:busyCursor,error:null};}
+  catch{return {id:busyCursor,error:'PREFERENCE_WRITE_FAILED'};}
+ }
  function paint(){
   if(!root)return;
   for(const name of applied)root.style.removeProperty(name);
@@ -44,7 +59,9 @@ export function createAestheticHost({root,storage,packages=themePackages}={}){
   root.dataset.aesthetic=active;
   if(active==='nostalgia')root.dataset.nostalgiaStyle=nostalgiaStyle;
   else delete root.dataset.nostalgiaStyle;
-  if(active!==minimal.id)return;
+  if(active===onyx.id)root.dataset.onyxFinish=onyxFinish;
+  else delete root.dataset.onyxFinish;
+  if(active!==minimal.id&&active!=='frames')return;
   const {colors,fonts}=schemes.get(palette);
   const set=(key,value)=>{root.style.setProperty(key,String(value));applied.add(key);};
   for(const [name,[light,dark]] of Object.entries(colors)){
@@ -62,17 +79,19 @@ export function createAestheticHost({root,storage,packages=themePackages}={}){
   return writes;
  }
  const getActive=()=>({apiVersion:AESTHETIC_API_VERSION,id:active,version:themes.get(active).version,error:lastError});
- async function apply({id=minimal.id,style=nostalgiaStyle,persist=true}={}){
+ async function apply({id=minimal.id,style=nostalgiaStyle,finish=onyxFinish,persist=true}={}){
   const ticket=++sequence;
   const theme=themes.get(id),variant=id==='nostalgia'?styles.find(item=>item.id===style):undefined;
   lastError=!theme||id==='nostalgia'&&!variant?'PACKAGE_UNAVAILABLE':null;
   active=lastError?minimal.id:id;
-  const previousStyle=nostalgiaStyle;
+  const previousStyle=nostalgiaStyle,previousFinish=onyxFinish;
+  if(id===onyx.id&&onyxFinishes.includes(finish))onyxFinish=finish;
   if(variant)nostalgiaStyle=variant.id;
   paint();
   const stylesheet=theme?.stylesheet??variant?.stylesheet;
   if(stylesheet&&!hasStylesheet(root,stylesheet)){
    nostalgiaStyle=previousStyle;
+   onyxFinish=previousFinish;
    active=minimal.id;
    lastError='PACKAGE_UNAVAILABLE';
    paint();
@@ -80,7 +99,7 @@ export function createAestheticHost({root,storage,packages=themePackages}={}){
   const result=getActive();
   if(persist&&!lastError)try{
    await persistPreference(AESTHETIC_PREFERENCE_KEY,{schemaVersion:1,id,
-    ...(nostalgiaStyle?{nostalgiaStyle}:{})});
+    ...(nostalgiaStyle?{nostalgiaStyle}:{}),...(onyxFinish!==onyx.id||id===onyx.id?{onyxFinish}:{})});
   }catch{
    if(sequence===ticket)lastError='PREFERENCE_WRITE_FAILED';
    return {...result,error:'PREFERENCE_WRITE_FAILED'};
@@ -96,18 +115,22 @@ export function createAestheticHost({root,storage,packages=themePackages}={}){
  }
  const isPreference=value=>plain(value)&&value.schemaVersion===1&&typeof value.id==='string';
  async function restore(){
-  const ticket=sequence;
+  const ticket=sequence,cursorTicket=cursorRevision;
   try{
-   const values=await storage?.get([AESTHETIC_PREFERENCE_KEY,PALETTE_PREFERENCE_KEY]);
+   const values=await storage?.get([AESTHETIC_PREFERENCE_KEY,PALETTE_PREFERENCE_KEY,BUSY_CURSOR_PREFERENCE_KEY]);
+   const cursor=values?.[BUSY_CURSOR_PREFERENCE_KEY];
+   if(cursorTicket===cursorRevision&&isPreference(cursor))setCursor(cursor.id);
    if(ticket!==sequence)return getActive();
    const saved=values?.[AESTHETIC_PREFERENCE_KEY],scheme=values?.[PALETTE_PREFERENCE_KEY];
    if(isPreference(scheme)&&schemes.has(scheme.id))palette=scheme.id;
    // Keep the durable IDs for Minimal and Remote V1 and read old Bit o' Polish
    // preferences as Minimal. The independently saved palette stays intact.
-   if(saved===undefined||isPreference(saved)&&saved.id==='high-polish')return apply({persist:false});
+   if(saved===undefined)return apply({id:themes.has(onyx.id)?onyx.id:minimal.id,persist:false});
+   if(isPreference(saved)&&saved.id==='high-polish')return apply({persist:false});
    if(isPreference(saved)){
     const style=saved.nostalgiaStyle===undefined?defaultStyle:saved.nostalgiaStyle;
     if(styles.some(item=>item.id===style))nostalgiaStyle=style;
+    if(onyxFinishes.includes(saved.onyxFinish))onyxFinish=saved.onyxFinish;
     if(themes.has(saved.id))return apply({id:saved.id,style,persist:false});
    }
    active=minimal.id;
@@ -116,11 +139,17 @@ export function createAestheticHost({root,storage,packages=themePackages}={}){
   if(ticket===sequence)paint();
   return getActive();
  }
- paint();
+ paint();setCursor(systemCursor.id);
  return Object.freeze({apply,getActive,list:()=>[...themes.values()].map(({id,name})=>({id,name})),
+  feedbackAccent:()=>root?.ownerDocument?.defaultView?.getComputedStyle(root).getPropertyValue('--accent').trim(),
   listPalettes:()=>palettes.map(({id,name,colors})=>({id,name,preview:{light:colors.accent[0],dark:colors.accent[1]}})),
   getPalette:()=>palette,applyPalette,restore,
   listNostalgiaStyles:()=>styles.map(({id,name})=>({id,name})),
   getNostalgiaStyle:()=>nostalgiaStyle,
-  applyNostalgiaStyle:style=>apply({id:'nostalgia',style})});
+  applyNostalgiaStyle:style=>apply({id:'nostalgia',style}),
+  listOnyxFinishes:()=>onyxFinishes.map(id=>({id,name:id[0].toUpperCase()+id.slice(1)})),
+  getOnyxFinish:()=>onyxFinish,
+  applyOnyxFinish:finish=>apply({id:onyx.id,finish}),
+  listBusyCursors:()=>[...cursors.values()].map(({id,name})=>({id,name})),
+  getBusyCursor:()=>busyCursor,applyBusyCursor});
 }

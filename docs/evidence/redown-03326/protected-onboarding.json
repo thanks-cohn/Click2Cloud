@@ -1,0 +1,42 @@
+{
+  "sourceRevision": "48698e882bf26041baf5bc2160994cb4bddb2b6e",
+  "runtimeSourceDirty": false,
+  "evidenceClass": "REAL_CHROMIUM_PRODUCTION_APP_AND_BACKGROUND_REAL_IDB_FIXTURE_CHROME_OAUTH_NETWORK_NOT_INSTALLED_MV3_OR_WINDOWS",
+  "packageBuild": {
+    "workerCodeDigest": "WII8-sbOYHDudzbYd5B6X64NzhFwTIYRPhaqJM4_TdI",
+    "extensionVersion": "0.3.32.6",
+    "revision": "f276e1996c3c66a13d9b89fd1543e7381289131e",
+    "sourceDigest": "1901e639b89b2f9d21d8d2de523bbdc5ab1bac09ffe6af3aaef6764a88f9174a",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "results": [
+    {
+      "gate": "first-login-welcome-and-readback",
+      "state": "PASS",
+      "operations": [
+        {
+          "scenario": "absent",
+          "status": "PASS",
+          "accounting": {
+            "historyCount": 1,
+            "operationId": "ba44bcca-a36a-4878-b31f-429f5e46718b",
+            "badge": "1"
+          },
+          "subdomainCreates": 0,
+          "key": "ordinary.txt",
+          "bytes": 37,
+          "sha256": "b8bef10ebb51fa52c5441091000a1f261c1e7739a7fa43a2a62e4067488ca441",
+          "operationId": "ba44bcca-a36a-4878-b31f-429f5e46718b",
+          "generation": 2,
+          "bucketCreates": 1,
+          "workerDeployments": 1,
+          "workerProbes": 1,
+          "publications": 1
+        }
+      ],
+      "evidenceClass": "REAL_APP_BACKGROUND_IDB_WORKERD_R2_DO; FIXTURE_CHROME_OAUTH_MANAGEMENT_SOURCE; NOT_LIVE_OR_INSTALLED"
+    }
+  ],
+  "errors": []
+}

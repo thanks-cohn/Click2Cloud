@@ -1,5 +1,5 @@
 {
-  "productionSourceRevision": "See docs/evidence/composition-remaining/gate-d/verification.json",
+  "productionSourceRevision": "11.25.2026/alpha-three-runs/02-universal-cloud-compatibility/HANDOFF_2B1.md",
   "generatedFrom": [
     "src/api/service.mjs:toolRegistry",
     "src/glaciaring/reliability.mjs",
@@ -8,7 +8,7 @@
   "description": {
     "version": 1,
     "build": {
-      "extensionVersion": "0.3.22",
+      "extensionVersion": "3.34.9",
       "apiVersion": "3+1.1"
     },
     "permissionPolicy": {
@@ -608,6 +608,12 @@
           "properties": {
             "includeMedia": {
               "type": "boolean"
+            },
+            "context": {
+              "enum": [
+                "gallery",
+                "history"
+              ]
             }
           },
           "required": [],
@@ -666,8 +672,15 @@
             "mode": {
               "enum": [
                 "math",
+                "harmonic",
                 "media",
                 "plain"
+              ]
+            },
+            "context": {
+              "enum": [
+                "gallery",
+                "history"
               ]
             },
             "removeMedia": {
@@ -758,6 +771,11 @@
           "properties": {
             "resume": {
               "type": "boolean"
+            },
+            "accountId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8192
             }
           },
           "required": [],
@@ -1605,6 +1623,9 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 8192
+            },
+            "expandScreenshotHostURL": {
+              "type": "boolean"
             }
           },
           "required": [
@@ -3509,6 +3530,22 @@
                 "key",
                 "folder"
               ],
+              "additionalProperties": false
+            },
+            "textPreview": {
+              "type": "object",
+              "properties": {
+                "etag": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 8192
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [],
               "additionalProperties": false
             }
           },
@@ -10223,6 +10260,14 @@
         ],
         "owner": "src/explorer/observed-api.mjs",
         "codes": [
+          "WORKER_PROTOCOL_INCOMPATIBLE",
+          "WORKER_BINDING_MISMATCH",
+          "WORKER_ENDPOINT_MISSING",
+          "WORKER_PLAN_RECORD_MISSING",
+          "WORKER_READY_REUSED",
+          "WORKER_PREPARATION_JOINED",
+          "WORKER_READINESS_CHECK",
+          "WORKER_PREPARATION_RECONCILING",
           "WORKER_RECOVERY_FAILED",
           "WORKER_SIGNING_RENEWAL_APPROVAL_REQUIRED",
           "PROVIDER_READ_FAILED",
@@ -10254,7 +10299,8 @@
           "PROVIDER_RATE_LIMITED",
           "PROVIDER_FAILURE_UNKNOWN",
           "PROVIDER_RESULT_UNCONFIRMED",
-          "WORKER_CONNECTION_FAILED"
+          "WORKER_CONNECTION_FAILED",
+          "WORKER_SOURCE_INTEGRITY_UPGRADE_REQUIRED"
         ],
         "coverage": "partial",
         "boundaryLimit": "Gateway evidence does not certify hidden service internals.",
@@ -10268,8 +10314,19 @@
         ],
         "owner": "src/explorer/observed-api.mjs",
         "codes": [
+          "WORKER_PROTOCOL_INCOMPATIBLE",
+          "WORKER_BINDING_MISMATCH",
+          "WORKER_ENDPOINT_MISSING",
+          "WORKER_PLAN_RECORD_MISSING",
+          "WORKER_READY_REUSED",
+          "WORKER_PREPARATION_JOINED",
+          "WORKER_READINESS_CHECK",
+          "WORKER_PREPARATION_RECONCILING",
           "WORKER_RECOVERY_FAILED",
           "WORKER_SIGNING_RENEWAL_APPROVAL_REQUIRED",
+          "FILE_SCOPE_MISMATCH",
+          "FILE_ACTION_VERIFIED",
+          "FILE_RENAME_UNCONFIRMED",
           "FILE_ACTION_PENDING",
           "FILE_ACTION_RESULT",
           "FILE_READ_FAILED",
@@ -10374,7 +10431,8 @@
           "BATCH_CONCURRENCY_INVALID",
           "PREFERENCES_INVALID",
           "PREFERENCE_UNSUPPORTED",
-          "FILE_SEARCH_UNAVAILABLE"
+          "FILE_SEARCH_UNAVAILABLE",
+          "WORKER_SOURCE_INTEGRITY_UPGRADE_REQUIRED"
         ],
         "coverage": "partial",
         "boundaryLimit": "Gateway evidence does not certify hidden service internals.",
@@ -10388,8 +10446,19 @@
         ],
         "owner": "src/explorer/observed-api.mjs",
         "codes": [
+          "WORKER_PROTOCOL_INCOMPATIBLE",
+          "WORKER_BINDING_MISMATCH",
+          "WORKER_ENDPOINT_MISSING",
+          "WORKER_PLAN_RECORD_MISSING",
+          "WORKER_READY_REUSED",
+          "WORKER_PREPARATION_JOINED",
+          "WORKER_READINESS_CHECK",
+          "WORKER_PREPARATION_RECONCILING",
           "WORKER_RECOVERY_FAILED",
           "WORKER_SIGNING_RENEWAL_APPROVAL_REQUIRED",
+          "FILE_SCOPE_MISMATCH",
+          "FILE_ACTION_VERIFIED",
+          "FILE_RENAME_UNCONFIRMED",
           "FILE_ACTION_PENDING",
           "FILE_ACTION_RESULT",
           "FILE_READ_FAILED",
@@ -10452,7 +10521,8 @@
           "PROVIDER_RESULT_UNCONFIRMED",
           "WORKER_CONNECTION_FAILED",
           "BATCH_CONCURRENCY_INVALID",
-          "FILE_SEARCH_UNAVAILABLE"
+          "FILE_SEARCH_UNAVAILABLE",
+          "WORKER_SOURCE_INTEGRITY_UPGRADE_REQUIRED"
         ],
         "coverage": "partial",
         "boundaryLimit": "Gateway evidence does not certify hidden service internals.",
@@ -10603,6 +10673,14 @@
         "owner": "src/modes/simple/index.mjs",
         "codes": [
           "DESTINATION_NOT_REGISTERED",
+          "WORKER_PROTOCOL_INCOMPATIBLE",
+          "WORKER_BINDING_MISMATCH",
+          "WORKER_ENDPOINT_MISSING",
+          "WORKER_PLAN_RECORD_MISSING",
+          "WORKER_READY_REUSED",
+          "WORKER_PREPARATION_JOINED",
+          "WORKER_READINESS_CHECK",
+          "WORKER_PREPARATION_RECONCILING",
           "WORKER_RECOVERY_FAILED",
           "WORKER_SIGNING_RENEWAL_APPROVAL_REQUIRED",
           "DEPTH_DISCOVERY_REQUIRED",
@@ -10666,7 +10744,9 @@
           "WORKER_AUTH_REJECTED",
           "WORKER_CAPABILITY_MISMATCH",
           "WORKER_CONNECTION_FAILED",
-          "FOLDER_DOWNLOAD_UNSUPPORTED"
+          "FOLDER_DOWNLOAD_UNSUPPORTED",
+          "DESTINATIONS_CHANGED_DURING_SETUP",
+          "WORKER_SOURCE_INTEGRITY_UPGRADE_REQUIRED"
         ],
         "coverage": "partial",
         "boundaryLimit": "Gateway evidence does not certify hidden service internals.",
@@ -10681,6 +10761,14 @@
         "owner": "src/modes/nested/index.mjs",
         "codes": [
           "DESTINATION_NOT_REGISTERED",
+          "WORKER_PROTOCOL_INCOMPATIBLE",
+          "WORKER_BINDING_MISMATCH",
+          "WORKER_ENDPOINT_MISSING",
+          "WORKER_PLAN_RECORD_MISSING",
+          "WORKER_READY_REUSED",
+          "WORKER_PREPARATION_JOINED",
+          "WORKER_READINESS_CHECK",
+          "WORKER_PREPARATION_RECONCILING",
           "WORKER_RECOVERY_FAILED",
           "WORKER_SIGNING_RENEWAL_APPROVAL_REQUIRED",
           "DEPTH_DISCOVERY_REQUIRED",
@@ -10744,7 +10832,9 @@
           "WORKER_AUTH_REJECTED",
           "WORKER_CAPABILITY_MISMATCH",
           "WORKER_CONNECTION_FAILED",
-          "FOLDER_DOWNLOAD_UNSUPPORTED"
+          "FOLDER_DOWNLOAD_UNSUPPORTED",
+          "DESTINATIONS_CHANGED_DURING_SETUP",
+          "WORKER_SOURCE_INTEGRITY_UPGRADE_REQUIRED"
         ],
         "coverage": "partial",
         "boundaryLimit": "Gateway evidence does not certify hidden service internals.",
@@ -10759,6 +10849,14 @@
         "owner": "src/modes/depth/index.mjs",
         "codes": [
           "DESTINATION_NOT_REGISTERED",
+          "WORKER_PROTOCOL_INCOMPATIBLE",
+          "WORKER_BINDING_MISMATCH",
+          "WORKER_ENDPOINT_MISSING",
+          "WORKER_PLAN_RECORD_MISSING",
+          "WORKER_READY_REUSED",
+          "WORKER_PREPARATION_JOINED",
+          "WORKER_READINESS_CHECK",
+          "WORKER_PREPARATION_RECONCILING",
           "WORKER_RECOVERY_FAILED",
           "WORKER_SIGNING_RENEWAL_APPROVAL_REQUIRED",
           "DEPTH_DISCOVERY_REQUIRED",
@@ -10822,7 +10920,9 @@
           "WORKER_AUTH_REJECTED",
           "WORKER_CAPABILITY_MISMATCH",
           "WORKER_CONNECTION_FAILED",
-          "FOLDER_DOWNLOAD_UNSUPPORTED"
+          "FOLDER_DOWNLOAD_UNSUPPORTED",
+          "DESTINATIONS_CHANGED_DURING_SETUP",
+          "WORKER_SOURCE_INTEGRITY_UPGRADE_REQUIRED"
         ],
         "coverage": "partial",
         "boundaryLimit": "Gateway evidence does not certify hidden service internals.",
@@ -10913,6 +11013,11 @@
         ],
         "owner": "src/chrome/registrar.mjs",
         "codes": [
+          "CUSTOM_NOTICE_OUTCOME_UNAVAILABLE",
+          "CUSTOM_NOTICE_RENDERED",
+          "CUSTOM_NOTICE_ACK_UNCONFIRMED",
+          "CUSTOM_NOTICE_SURFACE_UNAVAILABLE",
+          "CUSTOM_NOTICE_DELIVERY_FAILED",
           "NATIVE_RECONCILE_UNAVAILABLE",
           "GENERATION_REQUIRED",
           "INVALID_REQUEST",
@@ -11013,6 +11118,11 @@
         ],
         "owner": "src/chrome/registrar.mjs",
         "codes": [
+          "CUSTOM_NOTICE_OUTCOME_UNAVAILABLE",
+          "CUSTOM_NOTICE_RENDERED",
+          "CUSTOM_NOTICE_ACK_UNCONFIRMED",
+          "CUSTOM_NOTICE_SURFACE_UNAVAILABLE",
+          "CUSTOM_NOTICE_DELIVERY_FAILED",
           "NATIVE_RECONCILE_UNAVAILABLE",
           "GENERATION_REQUIRED",
           "INVALID_REQUEST",
@@ -11113,6 +11223,221 @@
         ],
         "owner": "src/chrome/registrar.mjs",
         "codes": [
+          "CUSTOM_NOTICE_OUTCOME_UNAVAILABLE",
+          "CUSTOM_NOTICE_RENDERED",
+          "CUSTOM_NOTICE_ACK_UNCONFIRMED",
+          "CUSTOM_NOTICE_SURFACE_UNAVAILABLE",
+          "CUSTOM_NOTICE_DELIVERY_FAILED",
+          "NATIVE_RECONCILE_UNAVAILABLE",
+          "GENERATION_REQUIRED",
+          "INVALID_REQUEST",
+          "NATIVE_ACK_UNAVAILABLE",
+          "OK",
+          "STARTED",
+          "UNKNOWN",
+          "UNKNOWN_REASON",
+          "INVALID_PARENT",
+          "INVALID_CONFIG",
+          "NATIVE_ACK_ERROR",
+          "NATIVE_ACK_UNKNOWN",
+          "NATIVE_ACK_OK",
+          "NATIVE_APPLY_OK",
+          "NATIVE_PLAN_READY",
+          "STALE_GENERATION",
+          "STALE_CONFIGURATION",
+          "APPLY_SUPERSEDED",
+          "APPLY_STARTED",
+          "APPLY_COMPLETE",
+          "PLAN_CREATED",
+          "INVALID_INPUT",
+          "STALE_INVENTORY",
+          "APPLY_PARTIAL",
+          "APPLY_FAILED",
+          "PLAN_GENERATED",
+          "INVALID_MENU_SPEC",
+          "DUPLICATE_OR_INVALID_ITEM",
+          "INVALID_MENU_PARENT",
+          "INVALID_NATIVE_PROPERTIES",
+          "INVALID_SEPARATOR",
+          "INVALID_MENU_LABEL",
+          "CHROME_ACK_TIMEOUT",
+          "CHROME_API_ERROR",
+          "CHROME_API_THROW",
+          "CHROME_ITEM_MISSING",
+          "CHROME_ITEM_EXISTS",
+          "REGISTRAR_STATE_READ_FAILED",
+          "NATIVE_ACTIVATION",
+          "NATIVE_STARTUP",
+          "NATIVE_LOGIN",
+          "NATIVE_DISCONNECT",
+          "NATIVE_CLICK",
+          "PARENT_NOT_ACKNOWLEDGED",
+          "ITEM_ACKNOWLEDGED",
+          "NATIVE_APPLY_INCOMPLETE",
+          "NATIVE_ACKNOWLEDGED",
+          "PERSISTENCE_FAILED",
+          "GENERATION_RECORD_MISSING",
+          "INVALID_EXPLORER_SOURCE",
+          "INVALID_FILENAME",
+          "NATIVE_GENERATION_WITH_ZERO_CURRENT",
+          "NATIVE_REGISTRATION_STALE",
+          "PREVIOUS_PROCESS_ACK_NOT_CURRENT",
+          "REGISTRAR_STATE_SAVED",
+          "REGISTRAR_STATE_WRITE_FAILED",
+          "INVALID_MODE",
+          "INVALID_TARGET",
+          "INVALID_PREFIX",
+          "INVALID_REVISION",
+          "INVALID_LABEL",
+          "INVALID_DEPTH",
+          "DUPLICATE_DESTINATION",
+          "DUPLICATE_SCOPE",
+          "DUPLICATE_ITEM",
+          "INVALID_GENERATION",
+          "ITEM_UNKNOWN",
+          "ITEM_DISABLED",
+          "STALE_REVISION",
+          "INVALID_ACTIVATION",
+          "REGISTRAR_CLOSED",
+          "GENERATION_CONFLICT",
+          "UNCHANGED_ACK_REUSED",
+          "NATIVE_GENERATION_UNACKNOWLEDGED",
+          "CHROME_ACK",
+          "STALE_CURSOR",
+          "CHROME_UNAVAILABLE",
+          "INVALID_ACK_TIMEOUT",
+          "INVALID_SIBLING_INDEX",
+          "INVALID_NATIVE_STATE",
+          "NATIVE_ITEM_OBSERVATION_MISSING",
+          "NATIVE_RENDERING_NOT_OBSERVED",
+          "INVALID_OBSERVED_EVIDENCE",
+          "STALE_EPOCH",
+          "REGISTRAR_ALREADY_OWNED",
+          "DEPENDENCY_BLOCKED",
+          "NATIVE_OBSERVATION_PARTIAL"
+        ],
+        "coverage": "partial",
+        "boundaryLimit": "Gateway evidence does not certify hidden service internals.",
+        "reproduction": "Run the source-owned test with a rejected, missing, stale and uncertain boundary result."
+      },
+      {
+        "stage": "chrome.local-upload",
+        "source": "src/chrome/local-upload-batch.mjs",
+        "tests": [
+          "tests/explorer-upload.test.mjs"
+        ],
+        "owner": "src/chrome/local-upload-batch.mjs",
+        "codes": [
+          "CUSTOM_NOTICE_OUTCOME_UNAVAILABLE",
+          "CUSTOM_NOTICE_RENDERED",
+          "CUSTOM_NOTICE_ACK_UNCONFIRMED",
+          "CUSTOM_NOTICE_SURFACE_UNAVAILABLE",
+          "CUSTOM_NOTICE_DELIVERY_FAILED",
+          "NATIVE_RECONCILE_UNAVAILABLE",
+          "GENERATION_REQUIRED",
+          "INVALID_REQUEST",
+          "NATIVE_ACK_UNAVAILABLE",
+          "OK",
+          "STARTED",
+          "UNKNOWN",
+          "UNKNOWN_REASON",
+          "INVALID_PARENT",
+          "INVALID_CONFIG",
+          "NATIVE_ACK_ERROR",
+          "NATIVE_ACK_UNKNOWN",
+          "NATIVE_ACK_OK",
+          "NATIVE_APPLY_OK",
+          "NATIVE_PLAN_READY",
+          "STALE_GENERATION",
+          "STALE_CONFIGURATION",
+          "APPLY_SUPERSEDED",
+          "APPLY_STARTED",
+          "APPLY_COMPLETE",
+          "PLAN_CREATED",
+          "INVALID_INPUT",
+          "STALE_INVENTORY",
+          "APPLY_PARTIAL",
+          "APPLY_FAILED",
+          "PLAN_GENERATED",
+          "INVALID_MENU_SPEC",
+          "DUPLICATE_OR_INVALID_ITEM",
+          "INVALID_MENU_PARENT",
+          "INVALID_NATIVE_PROPERTIES",
+          "INVALID_SEPARATOR",
+          "INVALID_MENU_LABEL",
+          "CHROME_ACK_TIMEOUT",
+          "CHROME_API_ERROR",
+          "CHROME_API_THROW",
+          "CHROME_ITEM_MISSING",
+          "CHROME_ITEM_EXISTS",
+          "REGISTRAR_STATE_READ_FAILED",
+          "NATIVE_ACTIVATION",
+          "NATIVE_STARTUP",
+          "NATIVE_LOGIN",
+          "NATIVE_DISCONNECT",
+          "NATIVE_CLICK",
+          "PARENT_NOT_ACKNOWLEDGED",
+          "ITEM_ACKNOWLEDGED",
+          "NATIVE_APPLY_INCOMPLETE",
+          "NATIVE_ACKNOWLEDGED",
+          "PERSISTENCE_FAILED",
+          "GENERATION_RECORD_MISSING",
+          "INVALID_EXPLORER_SOURCE",
+          "INVALID_FILENAME",
+          "NATIVE_GENERATION_WITH_ZERO_CURRENT",
+          "NATIVE_REGISTRATION_STALE",
+          "PREVIOUS_PROCESS_ACK_NOT_CURRENT",
+          "REGISTRAR_STATE_SAVED",
+          "REGISTRAR_STATE_WRITE_FAILED",
+          "INVALID_MODE",
+          "INVALID_TARGET",
+          "INVALID_PREFIX",
+          "INVALID_REVISION",
+          "INVALID_LABEL",
+          "INVALID_DEPTH",
+          "DUPLICATE_DESTINATION",
+          "DUPLICATE_SCOPE",
+          "DUPLICATE_ITEM",
+          "INVALID_GENERATION",
+          "ITEM_UNKNOWN",
+          "ITEM_DISABLED",
+          "STALE_REVISION",
+          "INVALID_ACTIVATION",
+          "REGISTRAR_CLOSED",
+          "GENERATION_CONFLICT",
+          "UNCHANGED_ACK_REUSED",
+          "NATIVE_GENERATION_UNACKNOWLEDGED",
+          "CHROME_ACK",
+          "STALE_CURSOR",
+          "CHROME_UNAVAILABLE",
+          "INVALID_ACK_TIMEOUT",
+          "INVALID_SIBLING_INDEX",
+          "INVALID_NATIVE_STATE",
+          "NATIVE_ITEM_OBSERVATION_MISSING",
+          "NATIVE_RENDERING_NOT_OBSERVED",
+          "INVALID_OBSERVED_EVIDENCE",
+          "STALE_EPOCH",
+          "REGISTRAR_ALREADY_OWNED",
+          "DEPENDENCY_BLOCKED",
+          "NATIVE_OBSERVATION_PARTIAL"
+        ],
+        "coverage": "partial",
+        "boundaryLimit": "Gateway evidence does not certify hidden service internals.",
+        "reproduction": "Run the source-owned test with a rejected, missing, stale and uncertain boundary result."
+      },
+      {
+        "stage": "chrome.save-notice",
+        "source": "src/chrome/save-notice.mjs",
+        "tests": [
+          "tests/release-0327.test.mjs"
+        ],
+        "owner": "src/chrome/save-notice.mjs",
+        "codes": [
+          "CUSTOM_NOTICE_OUTCOME_UNAVAILABLE",
+          "CUSTOM_NOTICE_RENDERED",
+          "CUSTOM_NOTICE_ACK_UNCONFIRMED",
+          "CUSTOM_NOTICE_SURFACE_UNAVAILABLE",
+          "CUSTOM_NOTICE_DELIVERY_FAILED",
           "NATIVE_RECONCILE_UNAVAILABLE",
           "GENERATION_REQUIRED",
           "INVALID_REQUEST",
@@ -11213,6 +11538,11 @@
         ],
         "owner": "src/chrome/registrar.mjs",
         "codes": [
+          "CUSTOM_NOTICE_OUTCOME_UNAVAILABLE",
+          "CUSTOM_NOTICE_RENDERED",
+          "CUSTOM_NOTICE_ACK_UNCONFIRMED",
+          "CUSTOM_NOTICE_SURFACE_UNAVAILABLE",
+          "CUSTOM_NOTICE_DELIVERY_FAILED",
           "NATIVE_RECONCILE_UNAVAILABLE",
           "GENERATION_REQUIRED",
           "INVALID_REQUEST",
@@ -11618,7 +11948,8 @@
           "INTENT_VALIDATE",
           "INTENT_VALID",
           "DESTINATION_HIDDEN",
-          "DEPENDENCY_BLOCKED"
+          "DEPENDENCY_BLOCKED",
+          "DESTINATIONS_CHANGED_DURING_SETUP"
         ],
         "coverage": "partial",
         "boundaryLimit": "Gateway evidence does not certify hidden service internals.",
@@ -11632,6 +11963,14 @@
         ],
         "owner": "src/core/save-dispatcher.mjs",
         "codes": [
+          "UPLOAD_RECEIPT_DOWNLOAD_FAILED",
+          "UPLOAD_RECEIPT_PREFERENCE_UNAVAILABLE",
+          "UPLOAD_HISTORY_PREFERENCE_UNAVAILABLE",
+          "UPLOAD_HISTORY_PROJECTION_PENDING",
+          "UPLOAD_BATCH_INVALID",
+          "UPLOAD_RESELECT_MISMATCH",
+          "UPLOAD_SELECTION_EMPTY",
+          "UPLOAD_FILE_UNAVAILABLE",
           "PROVIDER_READ_FAILED",
           "PROVIDER_NOT_IMPLEMENTED",
           "PROVIDER_ACTION",

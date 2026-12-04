@@ -87,7 +87,7 @@ export function createDirectScreenshotUpload(oauth,{backoff=wait}={}){
    try{
     const response=await oauth.request(path,{...options,requiredScopes:[readScope,writeScope],method:'PUT',
      headers:{'content-type':'image/png','if-none-match':'*'},body:image,
-     onSend(){sent=true;trace('R2_PUT_SENT','started');}});
+     onSend(){sent=true;trace('R2_PUT_SENT','started',{bytes:byteLength});}});
     const body=await json(response);
     if(!response.ok||body?.success===false)info=providerFailure(response,body);
     else if(body?.success!==true||!body.result)info={code:'R2_UPLOAD_RESPONSE_INVALID',httpStatus:response.status};
@@ -95,7 +95,8 @@ export function createDirectScreenshotUpload(oauth,{backoff=wait}={}){
      info={code:'R2_UPLOAD_METADATA_MISMATCH',httpStatus:response.status};
     else info={code:'R2_PUT_ACCEPTED',httpStatus:response.status};
    }catch(error){info=requestFailure(error);}
-   if(sent||info.httpStatus)trace('R2_RESPONSE',info.code==='R2_PUT_ACCEPTED'?'ok':'unconfirmed',info);
+   if(sent||info.httpStatus)trace('R2_RESPONSE',info.code==='R2_PUT_ACCEPTED'?'ok':'unconfirmed',
+    {...info,...(info.code==='R2_PUT_ACCEPTED'?{bytes:byteLength}:{})});
    return {...info,sent};
   }
   const checked=info=>info.code==='R2_BYTES_MATCH'?

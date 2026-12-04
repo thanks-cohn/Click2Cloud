@@ -1,0 +1,32 @@
+{
+  "exactRuntime": "9a7755305fe7b718d89eff92732512ad0d200a61",
+  "layer": "isolated MV3 Chrome/X11; direct-local platform experiment",
+  "checks": [
+    {
+      "trigger": "chord",
+      "status": "PASS",
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+    },
+    {
+      "trigger": "screenshot",
+      "status": "PASS",
+      "bytes": 4364,
+      "sha256": "a34b877f9d39132e2d74e828abfa3f2fc24c86547233e6d212655a785c117a07"
+    },
+    {
+      "trigger": "ordinary",
+      "status": "PASS",
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+    }
+  ],
+  "browser": "143.0.7499.4",
+  "noProviderOperations": true,
+  "screenshotUsesPackagedCapture": true,
+  "ownership": {
+    "ownedIntents": 3,
+    "profileLocal": 0
+  },
+  "status": "PASS"
+}

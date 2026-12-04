@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "name": "Independent Local and Dropbox",
+      "active": true,
+      "websites": [
+        {
+          "kind": "all"
+        }
+      ],
+      "destinations": [
+        {
+          "provider": "local"
+        },
+        {
+          "provider": "dropbox",
+          "accountId": "isolated-account",
+          "location": "general-cloud"
+        }
+      ],
+      "shortcut": "screenshot.capture.alt-q"
+    },
+    {
+      "name": "Unavailable second command stays paused",
+      "active": false,
+      "websites": [
+        {
+          "kind": "all"
+        }
+      ],
+      "destinations": [
+        {
+          "provider": "dropbox",
+          "accountId": "isolated-account",
+          "location": "general-cloud"
+        }
+      ],
+      "shortcut": "screenshot.capture.ctrl-shift-y"
+    }
+  ]
+}

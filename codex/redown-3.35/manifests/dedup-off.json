@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "dedup": false,
+  "rules": [
+    {
+      "name": "All websites",
+      "active": true,
+      "websites": [
+        {
+          "kind": "all"
+        }
+      ],
+      "destinations": [
+        {
+          "provider": "local"
+        }
+      ]
+    },
+    {
+      "name": "Fixture host also matches",
+      "active": true,
+      "websites": [
+        {
+          "kind": "host",
+          "value": "screenshot-fixture.example"
+        }
+      ],
+      "destinations": [
+        {
+          "provider": "local"
+        }
+      ]
+    }
+  ]
+}

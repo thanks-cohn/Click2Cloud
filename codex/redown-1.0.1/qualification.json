@@ -1,0 +1,1030 @@
+{
+  "schemaVersion": 1,
+  "branch": "1.0.1",
+  "start": "7de342e03a85cfb13780e2685999cc20903b517a",
+  "previousQualification": "4408b3caab1f19a7cb7d3f1712ff0140a0aa5e3b",
+  "previousPackageRuntime": "fea0bc7e3821b66cfcf197bd90853d422213f94c",
+  "status": "ENGINEERING_QUALIFIED_FOR_OWNER_ACCEPTANCE",
+  "ownerWindowsAcceptance": "PENDING",
+  "liveProviderAcceptance": "NOT_TESTED",
+  "remoteUpdated": false,
+  "stableTag": false,
+  "build": {
+    "extensionVersion": "3.35.2",
+    "productVersion": "1.0.1",
+    "releaseStage": "Alpha 1",
+    "revision": "a0f4f26d9882e67c217521df2f076d78a03dc4a9",
+    "sourceDigest": "c56242d01007ff8c5ba7edf1ae2614d92faad4a37385c175bc18d14579fecc9d",
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "package": {
+    "name": "ReDown-1.0.1-Chrome-3.35.2.zip",
+    "sha256": "06f5c7e76d629092bbac86e456b572b318e03455663470817b8bd7ce7b7b9bdb",
+    "bytes": 5906863,
+    "archiveTest": "PASS",
+    "pathInCloudWorkspace": "work/redown-1.0.1/ReDown-1.0.1-Chrome-3.35.2.zip",
+    "delivery": {
+      "service": "Google Drive",
+      "url": "https://drive.google.com/file/d/1uzBEPIW1Qqt7l35Ns240K25gEZM12pdN/view?usp=drivesdk",
+      "fileId": "1uzBEPIW1Qqt7l35Ns240K25gEZM12pdN",
+      "shared": false,
+      "readbackSHA256": "06f5c7e76d629092bbac86e456b572b318e03455663470817b8bd7ce7b7b9bdb",
+      "readbackBytes": 5906863,
+      "status": "VERIFIED"
+    }
+  },
+  "baseline": {
+    "build": "PASS",
+    "publicVersion": "1.0.0",
+    "extensionVersion": "3.35.1",
+    "suite": {
+      "tests": 982,
+      "pass": 980,
+      "fail": 2
+    },
+    "knownHistoricalFailures": [
+      "ratchet-owner-invariant-failure-map-is-exhaustive-and-source-owned",
+      "routing, OAuth, onboarding or Explorer source changes require a current workings update"
+    ],
+    "browserEvidence": "baseline-onyx.log",
+    "checkoutPackage": "baseline-package"
+  },
+  "checkpoints": [
+    {
+      "scope": "Remotes, header and Queue",
+      "commit": "770e3f24a8465f6216e6d5688cf7b1fafa16bf0a",
+      "archive": "checkpoint-1.zip",
+      "sha256": "77a9af7eb2317929b7b3748db59dafc155b4fa92a439cec11d118e2b58f20f38",
+      "build": "npm run build:extension",
+      "archiveCheck": "unzip -tq",
+      "checks": [
+        {
+          "command": "node --test tests/release-0327.test.mjs tests/queue-history-v2.test.mjs tests/cloudflare-continuity.test.mjs tests/cloudflare-setup-ui.test.mjs",
+          "status": "PASS",
+          "evidence": "01-focused.log",
+          "counts": {
+            "tests": 33,
+            "pass": 33,
+            "fail": 0
+          }
+        },
+        {
+          "command": "C2C_BASELINE_BUILD=work/redown-1.0.1/baseline-package node scripts/test-shelf-header-browser.mjs",
+          "status": "PASS",
+          "evidence": "01-header/results.json"
+        },
+        {
+          "command": "node scripts/test-alpha1-onyx-browser.mjs",
+          "status": "PASS",
+          "evidence": "01-browser/receipt.json"
+        }
+      ]
+    },
+    {
+      "scope": "Cloudy, preparation and transitions",
+      "commit": "6fcb400919e5fad50d3349ebda04af0a991b5891",
+      "archive": "checkpoint-2.zip",
+      "sha256": "0729eb692ca2b8c1768bf47d80278fb158d342015ad4a08ba8525f511d3ccb3f",
+      "build": "npm run build:extension",
+      "archiveCheck": "unzip -tq",
+      "checks": [
+        {
+          "command": "node --test tests/cloudflare-{onboarding,destination-recovery,continuity,setup-ui}.test.mjs tests/{release-0327,queue-history-v2,local-save-downloads}.test.mjs",
+          "status": "PASS",
+          "evidence": "02-focused.log",
+          "counts": {
+            "tests": 85,
+            "pass": 85,
+            "fail": 0
+          }
+        },
+        {
+          "command": "node --test tests/redown-loading.test.mjs",
+          "status": "PASS",
+          "evidence": "02-projection.log",
+          "counts": {
+            "tests": 2,
+            "pass": 2,
+            "fail": 0
+          }
+        },
+        {
+          "command": "node scripts/test-redown-loading-browser.mjs",
+          "status": "PASS",
+          "evidence": "02-loading/results.json"
+        },
+        {
+          "command": "node scripts/test-alpha1-onyx-browser.mjs",
+          "status": "PASS",
+          "evidence": "02-browser/receipt.json"
+        }
+      ]
+    },
+    {
+      "scope": "Storage Full",
+      "commit": "51b6df2a17653f365c8e27791e105f3aebeb2c1e",
+      "archive": "checkpoint-3.zip",
+      "sha256": "dd8247acd4908c04755bd1f8ecbb18c3906833fdb692689361c75a62a72ff9dc",
+      "build": "npm run build:extension",
+      "archiveCheck": "unzip -tq",
+      "checks": [
+        {
+          "command": "node --test tests/{storage-full,basic-providers,basic-core,local-save-downloads,release-0327}.test.mjs",
+          "status": "PASS",
+          "evidence": "03-focused-corrected.log",
+          "counts": {
+            "tests": 99,
+            "pass": 99,
+            "fail": 0
+          }
+        },
+        {
+          "command": "node scripts/test-console-save-notice-browser.mjs",
+          "status": "PASS",
+          "evidence": "03-console-final.log"
+        }
+      ]
+    },
+    {
+      "scope": "History downloads and GO TO",
+      "commit": "a283384c2cd18c962fb2e33125859c294b8f0fb8",
+      "archive": "checkpoint-4.zip",
+      "sha256": "e1f875151a53cebe5de4ea05a013ae1d129600275bdd83cf79b41b7df7c60e0c",
+      "build": "npm run build:extension",
+      "archiveCheck": "unzip -tq",
+      "checks": [
+        {
+          "command": "node --test tests/{basic-history-download,basic-providers,basic-core,queue-history-v2,cloudflare-continuity,media-singularity}.test.mjs",
+          "status": "PASS",
+          "evidence": "04-focused.log",
+          "counts": {
+            "tests": 98,
+            "pass": 98,
+            "fail": 0
+          }
+        },
+        {
+          "command": "node scripts/test-alpha1-onyx-browser.mjs",
+          "status": "PASS",
+          "evidence": "04-onyx/receipt.json"
+        }
+      ]
+    },
+    {
+      "scope": "Media and qualification",
+      "commit": "a0f4f26d9882e67c217521df2f076d78a03dc4a9",
+      "archive": "ReDown-1.0.1-Chrome-3.35.2.zip",
+      "sha256": "06f5c7e76d629092bbac86e456b572b318e03455663470817b8bd7ce7b7b9bdb",
+      "build": "npm run build:extension",
+      "archiveCheck": "unzip -tq",
+      "checks": [
+        {
+          "command": "node --test tests/{release-0327,cloudflare-onboarding,cloudflare-destination-recovery,basic-history-download,storage-full,redown-loading,media-singularity,alpha1-build}.test.mjs",
+          "status": "PASS",
+          "evidence": "final-targeted.log",
+          "counts": {
+            "tests": 68,
+            "pass": 68,
+            "fail": 0
+          }
+        },
+        {
+          "command": "npm test",
+          "status": "FAIL_BASELINE_ONLY",
+          "evidence": "final-full.log",
+          "counts": {
+            "tests": 989,
+            "pass": 987,
+            "fail": 2
+          }
+        },
+        {
+          "command": "npm run test:focused",
+          "status": "FAIL_BASELINE_ONLY",
+          "evidence": "05-focused.log",
+          "counts": {
+            "tests": 800,
+            "pass": 798,
+            "fail": 2
+          }
+        },
+        {
+          "command": "npm run check:api-docs",
+          "status": "PASS",
+          "evidence": "05-api-docs.log"
+        },
+        {
+          "command": "node scripts/test-alpha1-onyx-browser.mjs",
+          "status": "PASS",
+          "evidence": "final-onyx/receipt.json",
+          "checks": [
+            {
+              "gate": "delayed-preference-and-color-release",
+              "state": "PASS"
+            },
+            {
+              "gate": "Remotes, Queue and History width and screenshots",
+              "width": 320,
+              "color": "dark",
+              "state": "PASS"
+            },
+            {
+              "gate": "Remotes, Queue and History width and screenshots",
+              "width": 380,
+              "color": "dark",
+              "state": "PASS"
+            },
+            {
+              "gate": "Remotes, Queue and History width and screenshots",
+              "width": 800,
+              "color": "dark",
+              "state": "PASS"
+            },
+            {
+              "gate": "Remotes, Queue and History width and screenshots",
+              "width": 320,
+              "color": "light",
+              "state": "PASS"
+            },
+            {
+              "gate": "Remotes, Queue and History width and screenshots",
+              "width": 380,
+              "color": "light",
+              "state": "PASS"
+            },
+            {
+              "gate": "Remotes, Queue and History width and screenshots",
+              "width": 800,
+              "color": "light",
+              "state": "PASS"
+            },
+            {
+              "gate": "Browse handler, accessible provider feedback and stationary logout geometry",
+              "state": "PASS"
+            },
+            {
+              "gate": "Queue scroll, recent active row height and bounded virtualization",
+              "rowHeight": 115,
+              "state": "PASS"
+            },
+            {
+              "gate": "History single disclosure, two-line timestamp, native actions and original motion",
+              "remainingMs": 3769,
+              "state": "PASS"
+            },
+            {
+              "gate": "History image and Immersive View plus real WAV and WebM playback from provider fixtures",
+              "state": "PASS"
+            },
+            {
+              "gate": "MP3 playback for all Basic providers, native seek, neon progress and offscreen cleanup",
+              "state": "PASS"
+            },
+            {
+              "gate": "Basic GO TO fallback, original two-action animation, and exact completed download bytes",
+              "state": "PASS"
+            },
+            {
+              "gate": "History dwell, editable counter, pagination and current search",
+              "state": "PASS"
+            },
+            {
+              "gate": "Mixed Explorer navigation preserves immersion and releases the previous media element",
+              "moved": [
+                "fixture-video-2.mp4",
+                "fixture-image.png",
+                "fixture-audio.wav"
+              ],
+              "state": "PASS"
+            },
+            {
+              "gate": "Separate Settings cards, four previews and persistent theme/style choices in disposable profile",
+              "state": "PASS"
+            },
+            {
+              "gate": "Screenshots and Downloads remain reachable through overflow",
+              "state": "PASS"
+            }
+          ]
+        },
+        {
+          "command": "node scripts/test-redown-loading-browser.mjs",
+          "status": "PASS",
+          "evidence": "05-loading/results.json",
+          "checks": [
+            "All four appearances, embedded and floating, staged simple and full motion, pause and disposal under restrictive CSP",
+            "Worker receiver follows an active snapshot, deduplicates, yields to live feedback and clears on a terminal snapshot",
+            "Immediate full Worker scene, reduced motion, failed canvas mounts fall open without retries",
+            "Decoded image, alternating bounded strips, fade, immediate cancellation and instant"
+          ]
+        },
+        {
+          "command": "C2C_BASELINE_BUILD=work/redown-1.0.1/baseline-package node scripts/test-shelf-header-browser.mjs",
+          "status": "PASS",
+          "evidence": "05-header/results.json",
+          "cases": 14
+        },
+        {
+          "command": "node scripts/test-console-save-notice-browser.mjs",
+          "status": "PASS",
+          "evidence": "final-notices.log"
+        },
+        {
+          "command": "node scripts/test-screenshot-manifest-panel-browser.mjs",
+          "status": "PASS",
+          "evidence": "05-screenshot-manifest.log"
+        },
+        {
+          "command": "node scripts/test-aesthetic-browser.mjs",
+          "status": "FAIL_BASELINE_ONLY",
+          "evidence": "05-aesthetic.log",
+          "reason": "Existing startup fixture times out before productFixture."
+        },
+        {
+          "command": "npm run test:browser",
+          "status": "FAIL_BASELINE_ONLY",
+          "evidence": "05-product.log",
+          "reason": "Existing Remotes heading assertion times out during startup."
+        },
+        {
+          "command": "C2C_HEADLESS=1 npm run test:shelf:extension",
+          "status": "BLOCKED",
+          "evidence": "05-installed-receipt.json",
+          "reason": "UNPACKED_EXTENSION_DISABLED_BY_ADMINISTRATOR"
+        },
+        {
+          "command": "C2C_CHROME_EXECUTABLE=/usr/bin/chromium C2C_SCREENSHOT_MANIFEST_ONLY=1 node scripts/test-screenshot-basic-installed.mjs",
+          "status": "BLOCKED",
+          "evidence": "05-installed-screenshot.log",
+          "reason": "The headed runner requires a display. The genuine Shelf check separately confirmed the managed extension policy."
+        },
+        {
+          "command": "sha256sum -c codex/redown-3.35.1/notification-artwork.sha256",
+          "status": "PASS",
+          "evidence": "final-artwork.log",
+          "checks": [
+            "extension/icons/redown-console-r.png: OK",
+            "extension/icons/success-cloud-mascot.png: OK",
+            "extension/icons/storage-full-mascot.png: OK",
+            "extension/icons/welcome-mascot.png: OK",
+            "extension/icons/welcome-marble.svg: OK",
+            "extension/icons/redown-success-128.png: OK",
+            "extension/icons/redown-success-16.png: OK",
+            "extension/icons/redown-success-32.png: OK",
+            "extension/icons/redown-success-48.png: OK"
+          ]
+        }
+      ]
+    }
+  ],
+  "preserved": {
+    "workerDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "manifestKeys": [
+      "key",
+      "oauth2",
+      "permissions",
+      "host_permissions",
+      "commands",
+      "background"
+    ],
+    "mediaSingularity": "unchanged source bytes",
+    "archivedVisuals": "unchanged source bytes",
+    "previousQualification": "unchanged source bytes",
+    "artwork": [
+      "extension/icons/redown-console-r.png: OK",
+      "extension/icons/success-cloud-mascot.png: OK",
+      "extension/icons/storage-full-mascot.png: OK",
+      "extension/icons/welcome-mascot.png: OK",
+      "extension/icons/welcome-marble.svg: OK",
+      "extension/icons/redown-success-128.png: OK",
+      "extension/icons/redown-success-16.png: OK",
+      "extension/icons/redown-success-32.png: OK",
+      "extension/icons/redown-success-48.png: OK"
+    ]
+  },
+  "visualFidelity": [
+    {
+      "source": "codex/redown-1.0.1/visual-reference/redown-cloudy-loader-v4/cloudy-loader.mjs",
+      "pin": "b067dbefba02054ae380df73a5f1c305590421bc",
+      "sha256": "950c3ad7be5f39e6e6067eb1f055b69414abc8b2f302d8cfbbcb8945e67a58e9",
+      "production": "src/explorer/loading-visuals/cloudy-monochrome.mjs",
+      "productionSha256": "7d7ffd06a1fd56527460c77c855263690c6ef2e6eac2a15a7f33c0fdf09f13a6",
+      "adapter": "Original glyphs, sprite, motion and palette. Presentation host owns visibility and clock."
+    },
+    {
+      "source": "codex/redown-1.0.1/visual-reference/redown-cloudy-loader-v2-borderless/cloudy-loader.mjs",
+      "pin": "083763f4999eb226367562f47e5023d6904de0da",
+      "sha256": "484e3a83df98297ea4e0b1088654ed63d04536d63af023191ba59ff7fb85c1f1",
+      "production": "src/explorer/loading-visuals/cloudy-lcd.mjs",
+      "productionSha256": "48e4c84f36fb4a26ca00901e7a1e995c19f6b1cb33891db4763e4112b6bf21f1",
+      "adapter": "Original LCD palettes, bitmap and motion. Layers are drawn only at the active stage."
+    },
+    {
+      "source": "codex/redown-1.0.1/visual-reference/redown-cloudy-loader-v1-borderless/cloudy-loader.mjs",
+      "pin": "083763f4999eb226367562f47e5023d6904de0da",
+      "sha256": "bb53af456b9784ccb0b4be78406ebabf60dbd80367b8b4081d24f13339f93e26",
+      "production": "src/explorer/loading-visuals/cloudy-console.mjs",
+      "productionSha256": "f9366441d6bd70b8678996337b5e68e50a2105a3d82453ee7d2071b4dfad9060",
+      "adapter": "Original SVG pieces and stepped CSS transforms. The host assembles optional layers only when needed."
+    }
+  ],
+  "browserMetrics": {
+    "browser": "156.0.8078.79",
+    "measurements": [
+      {
+        "appearance": "mono",
+        "floating": false,
+        "full": false,
+        "fillRectCallsOver525ms": 536
+      },
+      {
+        "appearance": "mono",
+        "floating": false,
+        "full": true,
+        "fillRectCallsOver525ms": 775
+      },
+      {
+        "appearance": "mono",
+        "floating": true,
+        "full": false,
+        "fillRectCallsOver525ms": 536
+      },
+      {
+        "appearance": "mono",
+        "floating": true,
+        "full": true,
+        "fillRectCallsOver525ms": 775
+      },
+      {
+        "appearance": "gray",
+        "floating": false,
+        "full": false,
+        "fillRectCallsOver525ms": 600
+      },
+      {
+        "appearance": "gray",
+        "floating": false,
+        "full": true,
+        "fillRectCallsOver525ms": 915
+      },
+      {
+        "appearance": "gray",
+        "floating": true,
+        "full": false,
+        "fillRectCallsOver525ms": 600
+      },
+      {
+        "appearance": "gray",
+        "floating": true,
+        "full": true,
+        "fillRectCallsOver525ms": 915
+      },
+      {
+        "appearance": "green",
+        "floating": false,
+        "full": false,
+        "fillRectCallsOver525ms": 600
+      },
+      {
+        "appearance": "green",
+        "floating": false,
+        "full": true,
+        "fillRectCallsOver525ms": 915
+      },
+      {
+        "appearance": "green",
+        "floating": true,
+        "full": false,
+        "fillRectCallsOver525ms": 600
+      },
+      {
+        "appearance": "green",
+        "floating": true,
+        "full": true,
+        "fillRectCallsOver525ms": 915
+      },
+      {
+        "appearance": "console",
+        "floating": false,
+        "full": false,
+        "fillRectCallsOver525ms": 0
+      },
+      {
+        "appearance": "console",
+        "floating": false,
+        "full": true,
+        "fillRectCallsOver525ms": 0
+      },
+      {
+        "appearance": "console",
+        "floating": true,
+        "full": false,
+        "fillRectCallsOver525ms": 0
+      },
+      {
+        "appearance": "console",
+        "floating": true,
+        "full": true,
+        "fillRectCallsOver525ms": 0
+      }
+    ],
+    "comparison": [
+      {
+        "fixture": "v2-archive",
+        "intervalMs": 1000,
+        "fillRectCalls": 5690,
+        "rafCallbacks": 60,
+        "rendererTaskMs": 30,
+        "rendererScriptMs": 9
+      },
+      {
+        "fixture": "v3-archive",
+        "intervalMs": 1000,
+        "fillRectCalls": 2034,
+        "rafCallbacks": 0,
+        "rendererTaskMs": 14,
+        "rendererScriptMs": 5
+      },
+      {
+        "fixture": "v4-simple",
+        "intervalMs": 1000,
+        "fillRectCalls": 1088,
+        "rafCallbacks": 0,
+        "rendererTaskMs": 8,
+        "rendererScriptMs": 2
+      },
+      {
+        "fixture": "v4-full",
+        "intervalMs": 1000,
+        "fillRectCalls": 1630,
+        "rafCallbacks": 0,
+        "rendererTaskMs": 8,
+        "rendererScriptMs": 2
+      },
+      {
+        "fixture": "math",
+        "intervalMs": 1000,
+        "fillRectCalls": 0,
+        "rafCallbacks": 60,
+        "rendererTaskMs": 102,
+        "rendererScriptMs": 10
+      }
+    ],
+    "errors": [],
+    "cases": [
+      "All four appearances, embedded and floating, staged simple and full motion, pause and disposal under restrictive CSP",
+      "Worker receiver follows an active snapshot, deduplicates, yields to live feedback and clears on a terminal snapshot",
+      "Immediate full Worker scene, reduced motion, failed canvas mounts fall open without retries",
+      "Decoded image, alternating bounded strips, fade, immediate cancellation and instant"
+    ],
+    "result": "PASS"
+  },
+  "changedFiles": [
+    {
+      "path": "docs/api/API-COMMAND-REFERENCE.md",
+      "change": "M",
+      "checkpoints": [
+        "a0f4f26"
+      ]
+    },
+    {
+      "path": "extension/app.css",
+      "change": "M",
+      "checkpoints": [
+        "a0f4f26",
+        "6fcb400",
+        "770e3f2"
+      ]
+    },
+    {
+      "path": "extension/app.html",
+      "change": "M",
+      "checkpoints": [
+        "770e3f2"
+      ]
+    },
+    {
+      "path": "extension/app.mjs",
+      "change": "M",
+      "checkpoints": [
+        "a0f4f26",
+        "51b6df2",
+        "6fcb400",
+        "770e3f2"
+      ]
+    },
+    {
+      "path": "extension/background.mjs",
+      "change": "M",
+      "checkpoints": [
+        "51b6df2",
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "extension/basic-history-download.mjs",
+      "change": "A",
+      "checkpoints": [
+        "a0f4f26",
+        "a283384"
+      ]
+    },
+    {
+      "path": "extension/basic-provider-cards.mjs",
+      "change": "M",
+      "checkpoints": [
+        "770e3f2"
+      ]
+    },
+    {
+      "path": "extension/console-save-notice.js",
+      "change": "M",
+      "checkpoints": [
+        "51b6df2",
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "extension/history-v2-cards.mjs",
+      "change": "M",
+      "checkpoints": [
+        "a0f4f26",
+        "a283384",
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "extension/icons/loading-preview-sample.png",
+      "change": "A",
+      "checkpoints": [
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "extension/loading-preferences.mjs",
+      "change": "A",
+      "checkpoints": [
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "extension/loading-preview-settings.mjs",
+      "change": "A",
+      "checkpoints": [
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "extension/manifest.json",
+      "change": "M",
+      "checkpoints": [
+        "a0f4f26",
+        "51b6df2",
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "extension/media-progress.mjs",
+      "change": "A",
+      "checkpoints": [
+        "a0f4f26"
+      ]
+    },
+    {
+      "path": "extension/navigation.mjs",
+      "change": "M",
+      "checkpoints": [
+        "770e3f2"
+      ]
+    },
+    {
+      "path": "extension/notification-previews.mjs",
+      "change": "M",
+      "checkpoints": [
+        "51b6df2"
+      ]
+    },
+    {
+      "path": "extension/preparation-notice.mjs",
+      "change": "A",
+      "checkpoints": [
+        "a0f4f26",
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "extension/queue-page.mjs",
+      "change": "M",
+      "checkpoints": [
+        "770e3f2"
+      ]
+    },
+    {
+      "path": "extension/saved-media-player.mjs",
+      "change": "M",
+      "checkpoints": [
+        "a0f4f26"
+      ]
+    },
+    {
+      "path": "extension/shelf-notifications.mjs",
+      "change": "M",
+      "checkpoints": [
+        "a0f4f26"
+      ]
+    },
+    {
+      "path": "extension/storage-full-notification.mjs",
+      "change": "M",
+      "checkpoints": [
+        "51b6df2"
+      ]
+    },
+    {
+      "path": "extension/themes/onyx.css",
+      "change": "M",
+      "checkpoints": [
+        "a0f4f26",
+        "770e3f2"
+      ]
+    },
+    {
+      "path": "package-lock.json",
+      "change": "M",
+      "checkpoints": [
+        "a0f4f26"
+      ]
+    },
+    {
+      "path": "package.json",
+      "change": "M",
+      "checkpoints": [
+        "a0f4f26"
+      ]
+    },
+    {
+      "path": "scripts/test-alpha1-onyx-browser.mjs",
+      "change": "M",
+      "checkpoints": [
+        "a0f4f26",
+        "a283384",
+        "770e3f2"
+      ]
+    },
+    {
+      "path": "scripts/test-console-save-notice-browser.mjs",
+      "change": "M",
+      "checkpoints": [
+        "a0f4f26",
+        "a283384",
+        "51b6df2"
+      ]
+    },
+    {
+      "path": "scripts/test-redown-loading-browser.mjs",
+      "change": "A",
+      "checkpoints": [
+        "a0f4f26",
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "scripts/test-shelf-header-browser.mjs",
+      "change": "M",
+      "checkpoints": [
+        "770e3f2"
+      ]
+    },
+    {
+      "path": "src/api/service.d.ts",
+      "change": "M",
+      "checkpoints": [
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "src/api/service.mjs",
+      "change": "M",
+      "checkpoints": [
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "src/basic/lib/api.js",
+      "change": "M",
+      "checkpoints": [
+        "a0f4f26",
+        "a283384"
+      ]
+    },
+    {
+      "path": "src/basic/lib/coordinator.js",
+      "change": "M",
+      "checkpoints": [
+        "51b6df2"
+      ]
+    },
+    {
+      "path": "src/basic/lib/history-download.js",
+      "change": "A",
+      "checkpoints": [
+        "a283384"
+      ]
+    },
+    {
+      "path": "src/basic/providers/index.js",
+      "change": "M",
+      "checkpoints": [
+        "a283384",
+        "51b6df2"
+      ]
+    },
+    {
+      "path": "src/build-info.mjs",
+      "change": "M",
+      "checkpoints": [
+        "a0f4f26"
+      ]
+    },
+    {
+      "path": "src/chrome/local-save-downloads.mjs",
+      "change": "M",
+      "checkpoints": [
+        "51b6df2"
+      ]
+    },
+    {
+      "path": "src/chrome/preparation-notice.mjs",
+      "change": "A",
+      "checkpoints": [
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "src/chrome/save-notice.mjs",
+      "change": "M",
+      "checkpoints": [
+        "a0f4f26",
+        "51b6df2"
+      ]
+    },
+    {
+      "path": "src/chrome/storage-full.mjs",
+      "change": "A",
+      "checkpoints": [
+        "51b6df2"
+      ]
+    },
+    {
+      "path": "src/cloudflare/onboarding.mjs",
+      "change": "M",
+      "checkpoints": [
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "src/explorer/image-preview.mjs",
+      "change": "M",
+      "checkpoints": [
+        "a0f4f26"
+      ]
+    },
+    {
+      "path": "src/explorer/image-reveal.mjs",
+      "change": "A",
+      "checkpoints": [
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "src/explorer/loading-visual-config.mjs",
+      "change": "M",
+      "checkpoints": [
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "src/explorer/loading-visual.mjs",
+      "change": "M",
+      "checkpoints": [
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "src/explorer/loading-visuals/cloudy-console.mjs",
+      "change": "A",
+      "checkpoints": [
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "src/explorer/loading-visuals/cloudy-lcd.mjs",
+      "change": "A",
+      "checkpoints": [
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "src/explorer/loading-visuals/cloudy-monochrome.mjs",
+      "change": "A",
+      "checkpoints": [
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "src/explorer/loading-visuals/cloudy.mjs",
+      "change": "A",
+      "checkpoints": [
+        "a0f4f26",
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "src/explorer/loading-visuals/math.mjs",
+      "change": "M",
+      "checkpoints": [
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "src/queue/receipts.mjs",
+      "change": "M",
+      "checkpoints": [
+        "a283384"
+      ]
+    },
+    {
+      "path": "src/queue/zip.mjs",
+      "change": "M",
+      "checkpoints": [
+        "a0f4f26",
+        "a283384"
+      ]
+    },
+    {
+      "path": "tests/alpha1-build.test.mjs",
+      "change": "M",
+      "checkpoints": [
+        "a0f4f26"
+      ]
+    },
+    {
+      "path": "tests/basic-history-download.test.mjs",
+      "change": "A",
+      "checkpoints": [
+        "a283384"
+      ]
+    },
+    {
+      "path": "tests/queue-history-v2.test.mjs",
+      "change": "M",
+      "checkpoints": [
+        "770e3f2"
+      ]
+    },
+    {
+      "path": "tests/redown-loading.test.mjs",
+      "change": "A",
+      "checkpoints": [
+        "6fcb400"
+      ]
+    },
+    {
+      "path": "tests/release-0327.test.mjs",
+      "change": "M",
+      "checkpoints": [
+        "770e3f2"
+      ]
+    },
+    {
+      "path": "tests/storage-full.test.mjs",
+      "change": "A",
+      "checkpoints": [
+        "51b6df2"
+      ]
+    }
+  ],
+  "decisions": [
+    "Keep existing Alpha 1 release-stage label and increment public and Chrome numeric version independently.",
+    "Provider-scope GO TO when a verified Basic receipt lacks original saved byte proof. Playback only for eligible MP3 receipts.",
+    "Read-only setup projection follows the active eligible tab or Shelf and derives active state only inside the authorized setup operation.",
+    "Retain uncertain transfer and receipt states when explicit insufficient storage is reported after commit.",
+    "Use Cloudy on image and stable video preview surfaces. Provider status and ordinary non-image reads retain their existing feedback.",
+    "Only one active app viewport plays media. Existing image-only History gallery and provider browser locations are retained."
+  ],
+  "limitations": [
+    "The authorized controlled provider responses verify exact versions/content and access handling; real Chrome/Windows and provider service acceptance remain with the owner.",
+    "Cloudflare R2 can collapse an original provider exception to generic write uncertainty; there is no exhaustion notice without explicit authoritative storage evidence.",
+    "Metrics are renderer task/script counters and draw calls from a short Linux fixture run. No claims about Windows battery or combined live-save CPU use.",
+    "Genuine extension installation was blocked by managed Chromium. Historical startup assertions and repository evidence issues remain recorded.",
+    "No ordinary preview for non-eligible Basic media and no fake Download. Legacy Basic receipts without durable SHA-256 keep provider-site navigation."
+  ],
+  "report": "CHANGE_REPORT.md",
+  "evidenceArchive": "work/redown-1.0.1/ReDown-1.0.1-qualification-evidence.zip",
+  "reportCommitChanges": [
+    "codex/redown-1.0.1/CHANGE_REPORT.md",
+    "codex/redown-1.0.1/qualification.json"
+  ]
+}

@@ -1,0 +1,109 @@
+# Why this experimental branch exists
+
+December 3, 2026 — Owner statements (spelling, grammar and punctuation corrected for readability; meaning preserved).
+
+## Founding rationale
+
+> I think if we could get the code from REDOWN and successfully make the folder, a lot of these issues would cease! In fact, let's make a test branch. We won't submit anything to Codex; you and I will work on it! And then we'll fix it bit by bit! Once it's working, we'll simply have Codex ask, "Is this the most stable implementation for longevity and product success?" Its constraints will be regression testing and making sure it doesn't lose the behavior we worked so hard toward.
+
+## The graft branch: functionality first, longevity afterward
+
+> First off, we have a few things we'll fix. We'll have the project create the folder, then see if this fixes it. Then we'll tackle the rerouting after failure! It's interesting that it defaults to Local, but would it be better if it defaulted to Cloud? Or better yet, nothing at all? But most importantly, we need to see the rules and collisions.
+>
+> What I'm thinking is that this is sort of a graft branch. We'll try really hard, and if we produce success, we'll note WHY. ReDown will build around the successful implementation, its aim and its realization. If it finds a better way to do this, then that's fine. But our goal is a stable, longevity-oriented product. It has to last for a year!
+
+## Working order (interpretation of the owner's direction)
+
+1. Establish actual Google Drive folder creation and verified folder identity using the historical REDOWN implementation as a reference.
+2. Test whether that resolves the observed delivery problems; record successes and failures and their causes, rather than assuming causation.
+3. Only then investigate rerouting after failure, competing rules and configuration collisions. Local, same-provider Cloud and no fallback remain alternatives under evaluation; no new fallback policy has been selected.
+4. Document what makes the successful implementation work, including its purpose, dependencies, constraints, and reproducible evidence.
+5. After the experiment works, seek an independent Codex assessment of longevity, maintainability and product reliability. A better implementation is acceptable only if it preserves the established successful behavior and passes regression testing.
+
+This is an experimental graft, not a production release or a Codex assignment. The one-year service period is a reliability objective, not a guarantee already established by testing.
+
+## Experiment 01 — Google Drive folder preparation
+
+Owner's vision (December 3, spelling corrected): “A stable, consistent occurrence of this, no matter the user or whether they reinstall, etc. It should always be able to use the ReDown folder.” The next separate investigation is to extract and document all screenshot routing rules, decision tables and collisions.
+
+Historical reference: [REDOWN November 1, 2026 folder implementation](https://github.com/thanks-cohn/REDOWN/blob/723a0acddbe91e8656ee24b0d8a0168a486b8084/extension/google-drive-api.mjs), specifically `connectInner`, `auth`, `lookup` and `folderValid`. It obtains and verifies the Google grant, finds or creates an account-bound folder with a reserved ID, and verifies the folder using that same authorization. The current adapter already implements reserved IDs, root creation and verification with its own name/ownership marker. Copying the old OAuth client, folder marker, storage schema or upload engine would be unnecessary and could break existing installations.
+
+Observed difference: current `src/basic/host.mjs` afterAuth separately asks for authorization immediately before folder preparation and catches failures. Current auth already has a verified recent Google login grant with a five-second eligibility window and an epoch/account fence; pending native save continuation consumes it. Experiment 01 grafts the historical same-grant principle: allow folder preparation to borrow this existing grant without consuming the pending-save continuation, and use the existing authorization path if the grant is absent, expired, or superseded. Other providers, folder adapter, timeout, consent/scopes, persistence, screenshots, routing and UI remain unchanged. No new token cache or token lifetime extension. This is an experimental hypothesis, not a verified cause of the field failure. Reinstall reuse is a target to verify when the same app/account retains legitimate access to the folder; consent revocation or changed app identity must not be bypassed.
+
+Runtime edits: 8850aff (auth), 7344d2b (host). Focused regression cases added at 42fd0e7 for grant borrowing, existing one-shot continuation, expiry and logout fence. Local runner could not retrieve repository (network DNS unavailable), so no test execution or Windows/live-provider acceptance is claimed. Run tests/basic-auth.test.mjs and tests/basic-destinations.test.mjs before physical testing.
+
+Physical experiment: on a disposable profile, connect Google Drive once, check that the current lowercase redown folder actually exists, check folder readiness and ID, and save a screenshot and native image to that folder with verified parent and bytes. Repeat connection/reload and confirm same folder ID without duplicate creation. Compare current affected profile and fresh installation separately; test reinstall on a disposable profile with the same extension identity and account, without deleting customer data. Record any AUTH_REQUIRED and exact stage, do not infer successful delivery from folder creation. If successful, document why with receipts and negative controls. If unsuccessful, preserve the evidence and inspect direct-ID folder lookup (old REDOWN), authorization/host scheduling and existing folder preparation state before the next independent graft.
+
+No fallback, rules or destination precedence changes in this experiment. Next phase only after the folder result: inventory every screenshot policy reader/writer, selector/default/card, generated rule identity, matching/shortcut precedence, manifest import, account binding, folder/root fallback, Local fallback, authorization exclusion and notification. Produce a decision table and collision map before modifying any rule. No Codex assignment yet.
+
+## Separate experiment — historical authorization steady state
+
+Owner statement (December 3, spelling corrected):
+
+> Also, another thing we'll work on is extracting the long-lasting, steady state of login maintenance from the 3.34.9 version and previous versions. They did it perfectly; they could remain logged on.
+
+After Experiment 01, investigate the historically dependable authorization lifecycle in the exact 3.34.9 baseline and earlier owner-confirmed builds. Compare login completion, noninteractive token acquisition, session restoration, worker restarts, provider status checks, account identity and error transitions against the current candidate. Identify what actually preserved usable authorization and which changes or environmental differences explain any regression. The owner's experience is historical field evidence, not a verified guarantee that all earlier sessions were flawless.
+
+Extract only demonstrated useful behavior, one reversible change at a time. Keep existing consent, token expiry, revocation and explicit logout semantics intact; no new keep-alive or artificial session extension. Use diagnostic evidence to distinguish actual authorization loss from a temporary check failure or inaccurate status. Verify sustained ordinary saving, both native right-click and screenshots, after one legitimate login, including reload, worker suspension and reinstall where provider authorization permits. Preserve all previously qualified behavior. This experiment remains separate from screenshot routing inventory and folder preparation so causation is traceable.
+
+## API-oriented engineering and independent verification
+
+Owner statement (December 3, 2026; spelling, grammar and punctuation corrected, meaning preserved):
+
+> Now, a question: if our project were more API-oriented, could we simply tell Codex that we want users to stay logged in for as long as possible? After logging in, they may log out, and clicking the Connect button should allow them to open an authorization window. Could this work? Why hasn't it? Is the issue with screenshots and folder creation that Codex didn't have programmatic ways or enough entry points to accomplish these tasks and verify their success beyond perhaps a circular "you did it"?
+
+Engineering interpretation: investigate whether existing production API entry points allow independent execution and inspection of the entire customer journey, including Connect, authorization continuity, explicit logout, folder creation and verification, screenshot policy resolution and actual delivery. Distinguish the application's own success report from independently verified provider state. Prefer testing the same production operations used by the extension, without bypassing its authorization machinery. Preserve legitimate provider consent, expiry, revocation and explicit logout. Do not treat additional APIs or direct provider access alone as proof that the customer journey works.
+
+## Binding routing decision for the later routing experiment
+
+The owner rejects automatic Remote-to-Local rerouting. Local is a deliberate destination, never a silent failure escape route. The only allowed automatic destination fallback is ReDown Folder to General Cloud within the same authorized provider/account, and only when the failure is specific to folder readiness or access and delivery is safe. An ambiguous upload must not be replayed. A provider-wide failure must be reported truthfully. Inventory all routing paths before implementing this policy; Experiment 02 below does not modify routing. The field report indicates unexpected Local rerouting was not observed in the latest successful test, not that the existing reroute code was removed.
+
+## Every commit is a knowledge trail
+
+Owner statement (December 3, 2026; spelling corrected):
+
+> Every commit we make is a knowledge trail.
+
+Record each experiment's baseline, intention, exact changes, evidence, results, progress, regressions, drawbacks, shortcomings and conclusion. Preserve unsuccessful experiments and their context in history. Distinguish owner observations, automated fixture results and independently verified production behavior. A successful commit is a reproducible engineering result, not just a new version.
+
+Historical clarification: Click2Cloud's GitHub repository was created November 3, 2026 (12:16:56 UTC). No November 1 commits were returned on its default branch. Original REDOWN has the November 1 folder implementation. The owner clarifies that 3.34.9 and other later builds did not create the Google Drive folder in their experience; use those builds as authorization/rule references, not proven folder-creation baselines.
+
+## Customer intent, simplicity and scriptable journeys
+
+Owner statement (December 3, 2026; spelling and grammar corrected, meaning preserved):
+
+> We want the customer to understand it, and we want intuitiveness and simplicity. If they select Local, it becomes Local. If they select Google Drive, it becomes Google Drive. No surprises, no sudden changes. This is key. This also allows our Codex scripting journey engine to work.
+
+Binding design principle: deliberate destination selection must have predictable, observable consequences. The selected destination is not a suggestion that hidden rules or a failed authorization may silently replace. Preserve intentionally configured multi-destination and website-specific routing, but make its interaction with the default explicit; do not infer permission to override a deliberate selection. The exact precedence contract for separately configured website/shortcut rules must be settled and documented before altering runtime behavior. The existing no-Remote-to-Local fallback decision remains in force; safe same-account folder-to-General-Cloud fallback is a separately documented exception and must be observable. Automatic is a distinct mode, not an implicit override of an explicit selection. Do not change configuration because a provider is temporarily unavailable.
+
+For the Codex journey engine, use production entry points and assert the selected configuration, matched rules, requested targets, effective destinations, actual confirmed provider/account/folder or local download, and exact error outcomes. A receipt or UI label alone is not proof of delivery. Given the same relevant configuration, input and provider state, routing should be deterministic. A change in provider readiness can change availability, not silently rewrite explicit intent. Test contrasting Local/Google/Dropbox/OneDrive/R2 selection, rule overlap, failure, reload, and repeated captures; identify any legitimate exceptions as separate cases. Maintain traceability to the pinned baseline rather than rewriting the historical tables.
+
+## Distillation — the end result is the requirement, not the experimental implementation
+
+Owner direction, December 3, 2026 (distilled for clarity):
+
+> Our goal is to show Codex the end result we want. Codex may audit our ledger, the changes we made, their rationale, and the behavior we achieved. If our implementation is the best practical solution for stability and longevity, leave it alone. If Codex identifies a better, more dependable solution that reduces the likelihood of bugs and errors and improves the long-term stability of ReDown, it is authorized to implement that solution, test it, and retain it only if no regressions are found and the intended customer experience is preserved.
+
+### Binding independent-audit discipline
+
+- Treat the demonstrated customer-facing outcome and approved behavioral requirements as the contract. Experimental implementation details are evidence and candidates, not immutable requirements.
+- Read the graft ledger, individual reports, pinned revisions, logic and routing tables, and owner field observations. Distinguish proven outcomes, provisional findings, untested assumptions and failed experiments.
+- Preserve working implementations by default. Change them only for a concrete defect, documented reliability risk, unnecessary dependency, or demonstrably simpler and more dependable alternative. Avoid novelty, speculative refactoring and scope creep.
+- For a proposed replacement, explain the mechanism, why it is superior, dependencies and risk, compare behavior before/after, and preserve a rollback reference. Verify via actual production entry points, independent destination evidence and relevant negative controls; run regression tests and record exact results. Do not equate lack of a detected regression with proof that no regression is possible.
+- Preserve established successful outcomes, deliberate customer intent, consent boundaries, and existing supported features. If a replacement regresses or remains insufficiently qualified, revert it or keep it provisional, document the evidence, and request owner qualification where necessary. Physical Windows/live-provider acceptance remains the owner's final gate where applicable.
+
+The objective is a simple, predictable product with greater stability and longevity throughout its service period, not preservation of every line written during experimentation. The ledger is a knowledge trail for independent engineering judgment, not permission to reconstruct working software without evidence.
+
+## Mandatory independent comparative audit and Codex change ledger
+
+Owner clarification: the next Codex run must independently assess our accumulated experiments, not merely accept them or rewrite them. Read every graft experiment, including failed/reverted attempts, individual reports, pinned source, owner observations, logic tables, and later corrections. For each experiment determine whether its surviving implementation is the most viable solution for the desired outcome, considering stability, longevity, simplicity, dependency risk, resource use, and regression risk.
+
+Reproduce and test the existing implementation first. Where source/evidence justifies a better alternative, implement that alternative in an isolated, reversible candidate and execute both targeted behavioral tests and relevant regression tests against the original and candidate under comparable conditions. Compare results rather than assuming a newer implementation is superior. Retain the alternative only if the evidence demonstrates a meaningful improvement, preserves the intended outcome, and no new regression is detected by the required qualification. Otherwise keep the better existing implementation or roll back the alternative. Inconclusive comparisons are not approval to replace owner-confirmed working behavior. Do not restore known failed or superseded behavior simply because it is older. Preserve the current branch and established outcomes, subject to documented, evidence-based improvements.
+
+Create and maintain [ledger-codex-changed.md](ledger-codex-changed.md) as the mandatory independent audit and decision record. Record every experiment reviewed, every alternative attempted (including rejected/reverted ones), all retained implementations, rationale, source references, before/after behavior, test commands and actual results, regressions or gaps, risks, rollback commits and final disposition. Explicitly distinguish fixtures, packaged browser checks, real-provider/Windows owner confirmation and unexecuted tests. This is a new ledger, not a replacement or rewrite of the historical graft-experiment-ledger.md. An entry is required even when Codex decides no code change is warranted. Follow the ledger's completion gate before claiming the audit is complete.
+
+## Superseding owner clarification — visible cards and virgin establishment
+
+The binding contract in CODEX-deterministic-screenshot-default.md now resolves intentional additive behavior: every visible matching active logical card contributes, including the representative default, with existing dedup and safe fallback. The quick selector and default card are one authority, not an independent fallback. No match means no hidden output. First-cloud automatic establishment is virgin-only, visible on the first card; successful deliberate screenshot routing edit or confirmed screenshot manifest import ends eligibility, even when empty. Canceled/failed edits and unrelated settings do not. No late login/readiness event may overwrite intent or rearm onboarding. Menu-only manifest changes no screenshot state. Preserve existing authorization and immutable admitted plans. No new mode. Ambiguous multi-target quick edits and explicit Automatic selection require precise qualification, not guessed semantics. This supersedes earlier suggestions of an exclusive ordinary-default route, separate rule invocation, dynamic hidden fallback or broad legacy migration. Current-format manifest and actual Golden Graft development upgrade only; no customer-facing rollback or elaborate historical migration.
+
+Longevity/sudden-pop failure research and agent accessibility/customer journey surface inventory are separately read-only product investigations. Write ledger-longevity-audit.md and ledger-agent-surface-audit.md with evidence and recommendations. Prefer extending existing API families, validators, production paths and structured outcomes, not duplicating APIs or engines. Respect browser gestures and consent. No runtime or API changes based solely on research findings; approved screenshot and experiment implementation remains in scope. See binding assignment for full details.

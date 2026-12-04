@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "defaultHandled": true,
+  "rules": [
+    {
+      "name": "Exact site Alt+Q",
+      "active": true,
+      "websites": [
+        {
+          "kind": "host",
+          "value": "screenshot-fixture.example"
+        }
+      ],
+      "destinations": [
+        {
+          "provider": "local"
+        }
+      ],
+      "shortcut": "screenshot.capture.alt-q"
+    },
+    {
+      "name": "Second shortcut",
+      "active": true,
+      "websites": [
+        {
+          "kind": "all"
+        }
+      ],
+      "destinations": [
+        {
+          "provider": "local"
+        }
+      ],
+      "shortcut": "screenshot.capture.ctrl-shift-y"
+    },
+    {
+      "name": "Inactive matching control",
+      "active": false,
+      "websites": [
+        {
+          "kind": "host",
+          "value": "inactive.example"
+        }
+      ],
+      "destinations": [
+        {
+          "provider": "local"
+        }
+      ],
+      "shortcut": "screenshot.capture.alt-q"
+    }
+  ]
+}

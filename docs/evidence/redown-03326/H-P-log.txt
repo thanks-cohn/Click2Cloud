@@ -1,0 +1,351 @@
+f276e19 Record Windows acceptance checkpoint, remaining gates, and local capture roadmap
+7675db5 Stabilize hosted native browser checks and update Explorer selectors
+74a7e75 Fix right-click progress verdicts and release Workerd log listeners
+6d37b52 Retain interpreted readiness proof and late loopback errors
+3cf219c Record Case 52 qualification and assert the original warm save identity
+0c91e5b Reconcile interrupted readiness probes across preparation paths
+d990337 Record Case 65 Windows and Linux qualification evidence
+f73a078 Add logical sim-to-real and agent-maintainability objectives to permanent engineering vision
+4eeab1f Report independent case verdicts as the campaign runs
+549b712 Establish exceptional-outlier principle for product-wide reliability coverage
+490dd10 Reconcile interrupted setup probes in the original save
+eb4eb35 Document scenario-driven reliability engineering methodology and current Laboratory evidence
+c644643 Retain warm initialization failure controls and Windows evidence
+29f58c5 Verify and diagnose right-click warm fixture initialization
+c6b506e Pin the Depth replay and record Case 83 qualification receipts
+2f2ee40 Recover Case 83 after a transient final Worker health check
+3a7ab09 Record complete 555-file fault round-trip evidence
+c362585 Record checkpoint 2B.1 verification and Windows handoff
+4fd6704 Retry the exact native acknowledgement and widen readiness regressions
+907bc32 Recover Cloudflare readiness in the original menu save
+d22de45 Make script-first API qualification a permanent engineering requirement
+81b053b Make script-first API qualification a permanent engineering requirement
+4d7dcc5 Make script-first API qualification a permanent engineering requirement
+f9d85fe Make script-first API qualification a permanent engineering requirement
+238916a Make script-first API qualification a permanent engineering requirement
+1dfeb0a Make script-first API qualification a permanent engineering requirement
+8eaf0b4 Align agent instructions with concrete shortcut foundation and optional feedback
+3fa89b7 Remove obsolete shortcut scope/design wording and unify optional notification policy
+fdeccd8 Remove obsolete shortcut scope/design wording and unify optional notification policy
+6bd2164 Remove obsolete shortcut scope/design wording and unify optional notification policy
+5838b17 Remove obsolete shortcut scope/design wording and unify optional notification policy
+4042a1c Remove obsolete shortcut scope/design wording and unify optional notification policy
+de45897 Remove obsolete shortcut scope/design wording and unify optional notification policy
+4d84bd2 Remove obsolete shortcut scope/design wording and unify optional notification policy
+8dbad79 Remove obsolete shortcut scope/design wording and unify optional notification policy
+65dadd6 Remove obsolete shortcut scope/design wording and unify optional notification policy
+6839f56 Remove obsolete shortcut scope/design wording and unify optional notification policy
+5a9f382 Specify simple license restore, early release feasibility and shared shortcut occupancy knowledge
+6fb9095 Specify simple license restore, early release feasibility and shared shortcut occupancy knowledge
+32196c9 Specify simple license restore, early release feasibility and shared shortcut occupancy knowledge
+63f66bd Specify simple license restore, early release feasibility and shared shortcut occupancy knowledge
+e9a1930 Specify simple license restore, early release feasibility and shared shortcut occupancy knowledge
+9620db6 Specify simple license restore, early release feasibility and shared shortcut occupancy knowledge
+a8f4634 Specify simple license restore, early release feasibility and shared shortcut occupancy knowledge
+aad07b6 Align acceptance checklist with latest minimal scope and recovery decisions
+d385e3f Apply owner direction for minimal scope, fault segmentation, recovery and rolling retention
+9877b7e Apply owner direction for minimal scope, fault segmentation, recovery and rolling retention
+c6880fd Apply owner direction for minimal scope, fault segmentation, recovery and rolling retention
+d6d643e Apply owner direction for minimal scope, fault segmentation, recovery and rolling retention
+3697b72 Apply owner direction for minimal scope, fault segmentation, recovery and rolling retention
+4c61fc6 Apply owner direction for minimal scope, fault segmentation, recovery and rolling retention
+00a26b0 Apply owner direction for minimal scope, fault segmentation, recovery and rolling retention
+57e0a3c Apply owner direction for minimal scope, fault segmentation, recovery and rolling retention
+b97db1a Apply owner direction for minimal scope, fault segmentation, recovery and rolling retention
+613619d Require vision-first reading and complete contextual shortcut qualification
+d7e756a Require vision-first reading and complete contextual shortcut qualification
+2c69314 Require vision-first reading and complete contextual shortcut qualification
+7351929 Require vision-first reading and complete contextual shortcut qualification
+e29ad81 Require vision-first reading and complete contextual shortcut qualification
+1916d94 Require vision-first reading and complete contextual shortcut qualification
+6de4873 Close contextual shortcut implementation gaps with source-anchored end-to-end contract
+154b208 Align Alpha requests with contextual shortcuts and permanent customer reliability regression
+8dcee71 Align Alpha requests with contextual shortcuts and permanent customer reliability regression
+c6d0dd9 Align Alpha requests with contextual shortcuts and permanent customer reliability regression
+2854aa4 Align Alpha requests with contextual shortcuts and permanent customer reliability regression
+160ed8f Align Alpha requests with contextual shortcuts and permanent customer reliability regression
+124bc26 Align Alpha requests with contextual shortcuts and permanent customer reliability regression
+b40e597 Align Alpha requests with contextual shortcuts and permanent customer reliability regression
+1d3bef5 Align Alpha requests with contextual shortcuts and permanent customer reliability regression
+bf1d7ce Align Alpha requests with contextual shortcuts and permanent customer reliability regression
+f3c6b4c Approve contextual domain shortcuts using single scope-aware registry and optional site access
+ab1d2f5 Emphasize non-negotiable independent first-click Simple Narrow and Depth saving
+d47ef99 Preserve full owner-selected customer narrative alongside detailed mode selection journey
+7c4ebcb Link customer experience vision as standing behavioral target
+bd6f63f Link customer experience vision as standing behavioral target
+8fbdad5 Link customer experience vision as standing behavioral target
+d9831bb Define long-term customer experience including Simple Narrow and Depth selection
+d3055ee Make permanent engineering vision standing guidance for Codex
+dbe4d4f Link permanent vision beside existing engineering and verification philosophy
+7cb53e0 Establish permanent ReDown engineering vision and Silent/Normal feedback principle
+e68e03b Elevate existing background upload durability to critical P0: AGENTS.md
+12dfe57 Elevate existing background upload durability to critical P0: ALPHA_MASTER_EXECUTION_ROADMAP.md
+4b862b5 Elevate existing background upload durability to critical P0: PART_2B_P0_ALWAYS_READY_WORKER_DIRECTIVE.md
+1de1e83 Elevate existing background upload durability to critical P0: PART_2_EXECUTION_INDEX.md
+ac5397b Elevate existing background upload durability to critical P0: CODEX_REQUEST.md
+e4e6289 Require truthful Shelf lifecycle, source links and ordinary upload recovery: AGENTS.md
+d0a1188 Require truthful Shelf lifecycle, source links and ordinary upload recovery: ALPHA_MASTER_EXECUTION_ROADMAP.md
+69a49ce Require truthful Shelf lifecycle, source links and ordinary upload recovery: CODEX_REQUEST.md
+06e4d9e Require truthful Shelf lifecycle, source links and ordinary upload recovery: PART_2B_P0_ALWAYS_READY_WORKER_DIRECTIVE.md
+94552b3 Require truthful Shelf lifecycle, source links and ordinary upload recovery: PART_2_EXECUTION_INDEX.md
+0700eb9 Require truthful Shelf lifecycle, source links and ordinary upload recovery: CODEX_REQUEST.md
+f5015cd Require durable customer Queue retry and failed-item recovery: PART_2B_P0_ALWAYS_READY_WORKER_DIRECTIVE.md
+0158e58 Require durable customer Queue retry and failed-item recovery: PART_2_EXECUTION_INDEX.md
+29e9691 Require durable customer Queue retry and failed-item recovery: CODEX_REQUEST.md
+332af4e Replace obsolete root Codex instructions with current continuation authority
+07837ae Remove residual planning-branch wording and order fixture diagnostics with recovery checkpoint
+791e19f Add single active Part 2 execution index and next-session boundary
+e5a28ae Align active PART_2B_P0_ALWAYS_READY_WORKER_DIRECTIVE.md with post-audit continuation order
+9186d50 Align active ALPHA_SKILLS_AND_ACCEPTANCE_CHECKLIST.md with post-audit continuation order
+30128be Align active STAGE_CODEX_REQUEST.md with post-audit continuation order
+e721012 Align active CODEX_REQUEST.md with post-audit continuation order
+28acfcf Align active ALPHA_MASTER_EXECUTION_ROADMAP.md with post-audit continuation order
+175074c Consolidate Part 2 sequence and implement pre-Codex reliability audit corrections
+8b17ba3 Align master roadmap to revised Part 2 and Part 3 continuation
+ec70fbf Rewrite Part 3 integration and release sequence against accepted Part 2 contracts
+9e85ede Rewrite Part 2 continuation with dependency-ordered reliability and foundation gates
+79525bd Make first-use right-click save the primary Part 2B acceptance criterion
+fa24756 Document Part 2B P0 always-ready Worker and save-first reliability directive
+ea8e1d8 Record Part 2 checkpoint tests and owner acceptance handoff
+1627f59 Record final campaign outcomes separately from attempt counts
+56378aa Repair ReDown P0.0 transport reconciliation and resource evidence
+92dffe4 Pin frozen ReDown V1 specifications for Part 2
+ade3a1b Record Part 1 evidence and Windows acceptance handoff
+b18888c Preserve ZIP marker compatibility and verify large folder History
+309e484 Implement ReDown Part 1 bidirectional reliability foundation
+1bad400 Document Windows owner acceptance and measured fixture results
+d79b5cd Implement scoped REDOWN owner campaigns and durable uploads
+5f538b4 Specify ordinary batch concurrency, durable download observation and authorization preparation accounting
+a7b4535 Enforce 45-minute total Codex session and minute-35 handoff with measured-rate projections
+11722e1 Reconcile completion-oriented owner workflow with existing timed benchmark deadlines
+d2f3059 Prioritize single-command 600-file acceptance and automatic audit; simplify workflow and preserve durable shared architecture
+ed6e2fd Require accepted transfer jobs to continue independently of Shelf lifetime
+8e52412 Require durable lifecycle, configurable retention, indexed accounting and transparent external limits
+96038d1 Make upload and download concurrency explicitly configurable in Settings and manifest
+d8ac556 Add independent configurable size and count conditions for automatic large-upload receipts
+e6c7df2 Default automatic large-download receipts to OFF
+40b6431 Add configurable large-download automatic JSON receipts with distinct download schema
+5326898 Make ordinary 4000-file GUI transfers and optional automatic upload JSON receipts primary requirements
+1a7cd5c Require traceable coordinated timeouts, editable authorization, dedicated audit budgets and recovery age policy
+9d0f499 Specify configurable transfer timeouts, frame-safe listing, stable destinations and concurrency scaffold
+1e8e7f5 Make recovery scope retention configurable and preserve unresolved campaigns
+ea6c3c6 Keep existing toolbar behavior outside laboratory upgrade scope
+e9dc7c3 Exclude uploads and laboratory operations from Chrome toolbar badge counter
+423bf5d Consolidate final audit safeguards for one-command lab campaigns and recovery
+6e80281 Require transparent explicit Windows CMD examples and flag documentation
+5262c95 Make 900-file folder upload and independent location audit a release acceptance gate
+d7b613e Increase default completed Queue retention to 60 minutes without deleting campaign evidence
+8665d13 Make one-command upload and immediate receipts P0; replace artificial capacity ceilings
+295913d Target 2000 files now with extensible architecture toward 10000+
+de59996 Make laboratory benchmark duration configurable with 40-minute default
+a973994 Make upload-only, download-only and round-trip independent campaign modes
+d129440 Make authorized read-write campaign continuation the normal lab workflow
+9d7effb Mandate existing operation reuse for History button interfaces
+f785eb5 Keep folder redownload always visible outside History expandables
+bee184a Preserve existing folder Export buttons and Simple TXT mode
+3af744d Clarify individual asset URL reuse versus folder-only bulk URL actions
+83affe5 Specify optional Media URL Details upload History expandables and counted URL actions
+14c2dfc Add verified upstream QA fixtures and MVF45 Queue/History implementation brief
+3e8c242 Record Windows source verification on Python 3.14.7 and 3.14.10
+eefc0ca Verify Windows source observations on the owner Python version
+679bdb5 Run generated REDOWN inventory checks on Windows for the repair branch
+815e8f3 Record REDOWN 0.3.32.3 verification and Windows CMD acceptance
+ae4b80c Distinguish REDOWN storage probe failures and align release evidence
+f1124a4 Bound REDOWN 0.3.32.3 native startup and export safe diagnostics
+3298632 Repair Windows source identity checks in the REDOWN Python Laboratory
+9ad2ec9 Import verbatim historical REDOWN inventory implementation for repair reference
+c64d698 Record Windows timestamp regression and successful live transfer baseline
+86ce706 Document P0 Windows Python Laboratory live acceptance regressions and repair requirements
+b2be6f3 Record REDOWN 0.3.32.2 owner handoff and browser verification
+1909c32 Fence interrupted lab transfers and compare blocked preflight receipts
+71354f6 Ship REDOWN 0.3.32.2 scoped live Python laboratory
+1b7f046 Finalize first-time drop-folder laboratory acceptance and owner CMD handoff
+d145938 Add owner drop-folder corpus manifest generation and live receipt workflow
+c2975cd Audit live laboratory scope and prioritize scalable foundation within 45-minute handoff
+54c29b1 Make historical laboratory adaptation self-contained without original repository access
+bece368 Vendor exact historical Quick live baseline pairing and runner comparison source
+a6fd43f Preserve historical Chrome pairing wiring excerpts and live evidence locally
+97c2ed4 Copy historical Chrome integration and laboratory regression tests
+4839317 Copy historical engine schemas, capabilities and validation modules
+02eecfc Vendor historical canonical engine contracts and streaming validation dependencies
+e59cf2a Vendor historical Python CLI dependency modules and manifest contracts
+f9d8048 Require exclusively Windows CMD and CLI Python laboratory experience
+aea64e3 Require long-lived Python runner and comparable manifest-based regression evidence
+5be2696 Require versioned manifest-driven reproducible live laboratory workloads
+309e0ed Add streaming contracts, regression references and source provenance
+690697f Copy historical Python native pairing and streaming reference source
+31c2d77 Specify isolated live Python laboratory and 100 MB concurrency acceptance
+e4f0eac Publish REDOWN 0.3.32 Part 1 handoff and verification receipts
+a6e1291 Record upload receipt failures in the existing diagnostic trace
+f11fe34 Add seeded REDOWN upload verification and Windows CMD workflow
+c488a95 Use durable shared batches for local uploads and bound text previews
+4fa9f3e Set REDOWN Part 1 candidate version to 0.3.32
+28e67aa Clarify 45-minute delivery window permits earlier completion and prioritizes useful work
+e17aa18 Simplify session timing to minute-35 handoff preparation and minute-45 push and delivery
+3edb9ba Prioritize reusable local verification scripts; cap Codex session at 45 minutes with minute-35 handoff
+90cee35 Set current upload reliability branch release target to REDOWN 0.3.32
+3c6beb7 Specify batch progress and opt-in Debug Mode aggregate JSON upload receipts
+b05ca07 Require one verified whole-batch upload success notification; none on failure
+aee7382 Document agent-native engineering vision and Python-assisted upload verification
+430123b Import comprehensive historical R2 lab and mandate shared-engine API-first verification
+0dc4c8b Import historical Python lab and scaffold progressive Part 1 upload recovery tests
+ff8e208 Record REDOWN 0.3.31 Part 1 candidate evidence
+19d49c6 Refine Chrome surfaces, History links, previews and Settings
+f5bceb9 Make Cloudflare local file and folder uploads recoverable
+72db828 Restore custom Console Era verified-save delivery
+1a12244 docs: isolate Part 1 priority stability and UX repairs
+2f39f59 docs: make robust file and folder upload a P0 agent-native release gate
+84d151c docs: strengthen mandatory agent-native engineering and reproducible verification contract
+51e5029 docs: require fixed top-right preview close button in 0.3.31
+5475746 docs: restrict 0.3.31 audio playback to MP3 WAV and M4A
+583d2eb docs: add integrated MP3 and common audio playback to REDOWN 0.3.31
+400aa97 docs: consolidate REDOWN 0.3.31 repair scope and final owner decisions
+3fd22f7 Record REDOWN 0.3.30 verification and update the behavior map
+3f90da5 Recheck available notification surfaces after Shelf changes
+16c68c9 Build REDOWN 0.3.30 and cover first-use and visual regressions
+1434589 Add Chrome appearances and finish Remotes and Golden Age refinements
+96adb39 Apply success notification preferences to custom and native delivery
+203207b Restore authorized Dropbox previews and refine Queue and History rows
+4f7f8fd Verify cold Cloudflare destinations before automatic readiness
+3e3bf92 docs: update Chrome dual appearance mockup and contextual Basic Refresh
+25a68fa docs: align focused acceptance references with final UX scope
+d22528f docs: reconcile authoritative UX implementation order with final owner decisions
+02cfd6f docs: finalize Chrome dual appearances, provider controls, Golden Age fidelity and Remote V1 exception
+a94f222 docs: finalize universal notification placement and preserve native fallback
+a1ce4b0 docs: add persistent success notification hover dismissal preference
+9f74cdb docs: mark inherited matrix reference-only and resolve final acceptance precedence
+2c41645 docs: remove conflicting inherited lab assignments from UX README
+385ead3 docs: synchronize Liquid Black reference with final chrome and crimson direction
+decfe3b docs: cancel global font overhaul and lock Liquid Black dark appearance
+d54a3eb docs: finalize success notice eligibility, sizing and delivery safeguards
+71b75dc docs: require responsive middle ellipsis for Cloudflare History paths
+77b2c5b docs: align visual reference with final slogan capitalization
+8311b3c docs: finalize slogan capitalization and remove review Cloudflare setup control
+a889d3b docs: require effortless first-use Simple and Narrow right-click creation workflow
+eb9b9bb docs: separate UX repair and reliability lab Codex assignments
+7c348f9 docs: finalize Liquid Black chrome, crimson accents, Golden Age and Remote V1 protection
+3685be7 docs: finalize first-use release gate, Repair Me label and protected themes
+17e6428 docs: finalize first-use release gate, Repair Me label and protected themes
+b67dfc4 docs: extend matrix with automatic readiness and last-resort recovery acceptance
+9a70131 docs: require automatic first-use readiness and contextual Wake Me Up recovery
+70741c0 docs: add independent cold-start menu setup regression to test matrix
+8735d70 docs: approve compact Refresh and appearance controls; record P0 cold destination setup failure
+c3a67c5 docs: finalize owner-approved Remotes design and exact provider ordering
+1f8d41f docs: save explicitly approved Liquid Black Remotes HTML mockup
+8e09462 docs: preserve Remotes and Default Screenshots layout; approve Cloudflare orange styling
+ef51fae docs: lock approved sculpted Liquid Black bevels and flowing gradient background
+06bec33 docs: explicitly preserve Oceania typography unchanged in 0.3.30
+6a3f48d docs: refine compact Queue and Roboto direction; target 0.3.30
+0e044eb docs: refine compact Queue and Roboto direction; target 0.3.30
+da06962 docs: incorporate all owner acceptance feedback into Codex request
+6358ff9 docs: record Dropbox preview regression, row-based Queue and Liquid Black skin
+dcd6d63 docs: set bottom-right default and allow disabling success notifications
+5e2fa06 docs: specify configurable notification position and size
+0d27d37 docs: pin completed 0.3.29 baseline and remove superseded branch instructions
+48cd415 docs: migrate BEHAVIORAL-EXPLORATION.md to verified 0.3.29 baseline
+ef72b56 docs: migrate REPORTING.md to verified 0.3.29 baseline
+f096a59 docs: migrate TEST-MATRIX.md to verified 0.3.29 baseline
+9371d75 docs: migrate README.md to verified 0.3.29 baseline
+31cce66 Implement REDOWN 0.3.29 visual refinements and Explorer upload
+8126fc6 docs: remove Cloudflare ready status and setup results clutter from Remotes
+4a0fc31 docs: finalize 0.3.29 specification with exact search reproduction and approved artwork
+6556f59 docs: record History text search regression
+5d4abc9 Rename approved R artwork to redown-console-r.png
+ff962ef Add files via upload
+8e2c12d Create dedicated upload directory for approved console R artwork
+bfbe655 docs: record final approved Console Era R asset identity
+d7a8f53 docs: specify approved Console Era v2 success notification
+10e241b Preserve approved Console Era animation reference for next Codex run
+a7a37d4 docs: restore compact footer notification dismiss control
+69607e6 docs: prevent persistent reconnect footer messages across tabs
+c246c2f docs: enforce ten-second Shelf footer notification expiry
+563ac36 docs: simplify saved notification text
+a8c9d17 docs: remove generic review panel or History notification
+24038de docs: align verification status beneath timestamp
+33d9767 docs: anchor Cloudflare History timestamp upper right
+211e5cf docs: retain Cloudflare destination path inside Details
+62367ad docs: hide Cloudflare setup review button except in Remote V1
+4883f83 docs: prevent Immersive View button flicker during preview navigation
+d58d129 docs: refine Cloudflare History media actions and collapsed error section
+909003a docs: clarify Cloudflare Media expansion independent of Details
+c70d59f docs: default Cloudflare image preview to expand all images
+2a02a11 docs: enable Get URL right-click preference by default
+ee976ff docs: correct Remotes slogan capitalization in follow-up
+31fad44 docs: withdraw Screenshots card removal and retain Remotes cleanup only
+b748d77 docs: record follow-up first-run interface cleanup
+678c7d9 Record REDOWN 0.3.28 verification and provider limits
+2e23e98 Release REDOWN 0.3.28 History and Queue controls
+445d85c docs: consolidate REDOWN 0.3.28 Codex requirements and final corrections
+6f2ffef Release REDOWN 0.3.27 UX and visual feedback
+29b439e docs: require left-packed main tabs and fixed right-side controls in 0.3.27
+2391736 docs: add lightweight REDOWN 0.3.27 Codex starter
+2b58c9c docs: define REDOWN 0.3.27 UX and aesthetic repair work order
+2404b39 docs: enforce centered Queue and History V2 headings with search on separate left-aligned row
+6de1ce3 docs: enforce centered Queue and History V2 headings with search on separate left-aligned row
+f2443ec docs: enforce centered Queue and History V2 headings with search on separate left-aligned row
+cbb78dc docs: enforce centered Queue and History V2 headings with search on separate left-aligned row
+74077fd docs: center Queue and History V2 headings, place search below on its own left-aligned row
+fea0bf1 docs: include compact non-wrapping History V2 pager in final owner repair gates
+c15f1c4 docs: include compact non-wrapping History V2 pager in final owner repair gates
+c55d7d2 docs: include compact non-wrapping History V2 pager in final owner repair gates
+25c4bd7 docs: require clean compact History V2 pagination footer in narrow Shelf
+e0e76a9 docs: remove superseded Remotes card placement instructions
+7fff1e4 docs: remove superseded Remotes card placement instructions
+ea4bf2d docs: remove superseded Remotes card placement instructions
+05e1c28 docs: remove superseded Remotes card placement instructions
+839b47f docs: remove superseded Remotes card placement instructions
+b4191c8 docs: apply final 0.3.26 header/Remotes/Explorer owner override
+ef024a5 docs: apply final 0.3.26 header/Remotes/Explorer owner override
+09bd5dc docs: apply final 0.3.26 header/Remotes/Explorer owner override
+298dbc9 docs: apply final 0.3.26 header/Remotes/Explorer owner override
+67a4eb9 docs: apply final 0.3.26 header/Remotes/Explorer owner override
+0387145 docs: correct 0.3.26 More edge, bottom card actions, Cloudflare login width and Explorer parity
+ea7b74a Record REDOWN 0.3.26 browser and archive acceptance evidence
+ccc78b9 Clarify unsupported card downloads and verify named ZIP delivery
+a27d6b8 Preserve History download filenames in Chrome
+a7b63e6 Batch History clear exclusions and strengthen browser evidence
+74dcc8a Implement REDOWN 0.3.26 Queue and History V2 alpha
+7ef0921 docs: order Remotes bottom-left buttons GO TO then Refresh
+9593ce9 docs: order Remotes bottom-left buttons GO TO then Refresh
+d9d754a docs: order Remotes bottom-left buttons GO TO then Refresh
+b990bae docs: order Remotes bottom-left buttons GO TO then Refresh
+3868ab9 docs: order Remotes bottom-left buttons GO TO then Refresh
+8243f30 docs: correct Remotes Refresh and GO TO placement to bottom-left
+bfe8cff docs: correct Remotes Refresh and GO TO placement to bottom-left
+fe53cd4 docs: correct Remotes Refresh and GO TO placement to bottom-left
+cb4453b docs: correct Remotes Refresh and GO TO placement to bottom-left
+ac083c3 docs: correct Remotes Refresh and GO TO placement to bottom-left
+da92b1b docs: Settings never Gone; primary full ZIP in Queue card; agent-native philosophy
+6460405 docs: Settings never Gone; primary full ZIP in Queue card; agent-native philosophy
+3c860a0 docs: full ZIP in Queue Settings, Settings protected, agent-native test guidance
+253597c docs: protect Settings, anchor full History ZIP in Queue Settings, guide agent-native verification
+3a69667 docs: protect Settings, anchor full History ZIP in Queue Settings, guide agent-native verification
+0c5f6ec docs: protect Settings from Gone, specify three-dot More and default nav
+4f29e21 docs: finalize 3-way nav placement and Files Remotes Queue default
+7911c0c docs: finalize 3-way nav placement and Files Remotes Queue default
+edec348 docs: finalize 3-way nav placement and Files Remotes Queue default
+8e6e272 docs: finalize 3-way nav placement and Files Remotes Queue default
+ff77c79 docs: finalize 3-way nav placement and Files Remotes Queue default
+62efe9d docs: set 3-way Main tab, More menu, Gone placement; default Files Remotes Queue only
+7048086 docs: clarify navigation choice as Visible vs More menu, not On/Off
+a6a8996 docs: require REDOWN 0.3.26 and user-controlled Settings tab visibility
+555322f docs: require REDOWN 0.3.26 and user-controlled Settings tab visibility
+1b61a2b docs: require REDOWN 0.3.26 and user-controlled Settings tab visibility
+d4ab45f docs: require REDOWN 0.3.26 and user-controlled Settings tab visibility
+9319078 docs: require REDOWN 0.3.26 and user-controlled Settings tab visibility
+9a27a27 docs: owner-lock REDOWN 0.3.26 and user-controlled top-tab visibility
+ab89234 build: set REDOWN 0.3.26 release identity in src/build-info.mjs
+5c8ec3b build: set REDOWN 0.3.26 release identity in extension/manifest.json
+4661a89 build: set REDOWN 0.3.26 release identity in package-lock.json
+cea25f8 build: set REDOWN 0.3.26 release identity in package.json
+e82f7ae docs: integrate always-visible History V2 per-card Download acceptance
+c150ab4 docs: integrate always-visible History V2 per-card Download acceptance
+c67a756 docs: integrate always-visible History V2 per-card Download acceptance
+750577f docs: integrate always-visible History V2 per-card Download acceptance
+05db1f5 docs: integrate always-visible History V2 per-card Download acceptance
+2b5e283 docs: add owner-approved always-visible History V2 per-card Download request
+2142c53 docs: 0.3.24-locked Queue V2 reset — CODEX_START_0324.md
+5b654e3 docs: 0.3.24-locked Queue V2 reset — BASELINE_AND_ACCEPTANCE_0324.md
+e36ed3e docs: 0.3.24-locked Queue V2 reset — FINAL_CONSISTENCY_AUDIT.md
+a72e7b7 docs: 0.3.24-locked Queue V2 reset — queue-final.md
+3e5e959 docs: 0.3.24-locked Queue V2 reset — CODEX_REQUEST_QUEUE_AND_UX.md

@@ -19,12 +19,12 @@ import {createCloudflareOnboarding} from '../src/cloudflare/onboarding.mjs';
 import {signGrant,PROTOCOL,remoteDestination,digest} from '../src/cloudflare/wire.mjs';
 const target={provider:'cloudflare',connectionId:'cloudflare:a',accountId:'a',bucketName:'bucket',prefix:'exact/'};
 const configs={simple:{destinations:[]},nested:{destinations:[]},depth:{scopes:[]}};
-test('fresh canonical menu has four actionable siblings; custom configurations and Flat retain their meaning',()=>{
+test('fresh canonical menu has five actionable siblings; custom configurations and Flat retain their meaning',()=>{
  const rows=compileMenuSpec({mode:'composite',product:productState(),configs,inventory:{scopes:[]}}).rows;
- assert.deepEqual(rows.map(r=>r.label),['Google Drive','Dropbox','OneDrive','Cloudflare']);assert(rows.every(r=>r.parentId===null&&r.enabled&&r.role==='provider-action'&&r.kind==='action'));
+ assert.deepEqual(rows.map(r=>r.label),['Google Drive','Dropbox','OneDrive','Cloudflare','','Local']);assert.equal(rows.at(-2).role,'separator');assert(rows.filter(r=>r.role!=='separator').every(r=>r.parentId===null&&r.enabled&&r.role==='provider-action'&&r.kind==='action'));
  const saved=compileMenuSpec({mode:'composite',product:productState({defaultTarget:target,menuCustomized:true}),defaultTarget:target,configs,inventory:{scopes:[{target,authorized:true,workerReady:true,folders:['exact/']}]}});
- assert(saved.rows.some(r=>r.role==='save'&&r.target.prefix==='exact/'));assert.equal(saved.rows.filter(r=>r.parentId===null).length,4);
- const flat=compileMenuSpec({mode:'composite',product:productState({show:{simple:true,nested:true,depth:true,flat:true},defaultTarget:target}),configs,inventory:{scopes:[]}});assert.equal(flat.rows.filter(r=>r.parentId===null).length,4);
+ assert(saved.rows.some(r=>r.role==='save'&&r.target.prefix==='exact/'));assert.equal(saved.rows.filter(r=>r.parentId===null).length,6);
+ const flat=compileMenuSpec({mode:'composite',product:productState({show:{simple:true,nested:true,depth:true,flat:true},defaultTarget:target}),configs,inventory:{scopes:[]}});assert.equal(flat.rows.filter(r=>r.parentId===null).length,6);
 });
 test('Cloudflare remote path precedes browser capture and Explorer refuses byte staging',async()=>{
  let state={configs:{...configs,simple:{destinations:[{target}]}},product:productState({menuCustomized:true}),generation:{desired:0,applied:null}},captures=0,remote=0;
@@ -47,10 +47,31 @@ test('minimal trusted writer seam accepts a structural test writer without menu/
  const writer=destinationWriter(cap,{}, {'test-writer':()=>({kind:'test-writer',capabilities:{conditionalCreate:true},prepare:async()=>({key:'x'}),write:async args=>{input=args;assert(args.body instanceof ReadableStream);assert.equal(await new Response(args.body).text(),'abc');return {id:'proof'};},verify:async()=>({verified:true})})});
  await writer.write({prepared:await writer.prepare({}),body:new Blob(['abc']).stream(),operationId:'opaque'});assert(!('source' in input));assert.equal((await writer.verify({})).verified,true);assert.throws(()=>destinationWriter(cap));
 });
+test('a readiness response needs exact signed scope, original identity, byte proof and current authorization',async()=>{
+ const operationId=crypto.randomUUID(),destination={...remoteDestination(target),prefix:`exact/.click2cloud-readiness/${operationId}`};
+ const proof={state:'verified',code:'R2_READBACK_BYTES',proofKind:'independent-get-byte-comparison',operationId,destination,
+  receipt:{destination,operationId,key:destination.prefix+'/readiness.txt',size:57,etag:'fixture-etag',version:'fixture-version'}};
+ let response=()=>proof,authorized=true,calls=0;
+ const transport=createRemoteTransport({oauth:{authority:async()=>({sessionId:'s',accounts:[{id:'a'}]})},
+  lookup:async()=>({state:'ready',accountId:'a',bucketName:'bucket',protocol:PROTOCOL,url:'https://worker.fixture.workers.dev',secret:'fixture-signing-value'}),
+  verifyAuthority:async()=>authorized,fetch:async()=>{calls++;return Response.json(response());}});
+ assert.equal((await transport.probeStatus(target,operationId)).state,'verified');
+ for(const change of [value=>{value.receipt.operationId=crypto.randomUUID();},value=>{value.destination={...destination,prefix:'another/'};},
+  value=>{value.receipt.key='another/readiness.txt';},value=>{value.receipt.size=56;},value=>{value.proofKind='metadata-only';}]){
+  response=()=>{const altered=structuredClone(proof);change(altered);return altered;};
+  assert.equal((await transport.probeStatus(target,operationId)).code,'READINESS_PROOF_MISMATCH');
+ }
+ response=()=>{authorized=false;return proof;};
+ assert.equal((await transport.probeStatus(target,operationId)).code,'AUTHORIZATION_LOST');
+ const before=calls;
+ const denied=await transport.probe({target,operationId});
+ assert.equal(denied.code,'AUTHORIZATION_REVOKED');assert.equal(denied.preDispatch,true);assert.equal(calls,before);
+});
 test('real workerd runtime: R2 conditional writes, independent HEAD, durable claim replay and revocation',async()=>{
  const code=(await build({entryPoints:['src/cloudflare/worker.mjs'],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022',plugins:[{name:'explicit-source-fixture',setup(b){b.onResolve({filter:/public-egress\.mjs$/},()=>({path:fileURLToPath(new URL('./fixtures/public-egress.mjs',import.meta.url))}));}}]})).outputFiles[0].text;
  const mock=createFetchMock();mock.disableNetConnect();
  mock.get('https://raw.githubusercontent.com').intercept({path:'/approved.bin'}).reply(200,'abc', {headers:{'content-length':'3','content-type':'application/octet-stream'}}).persist();
+ mock.get('https://raw.githubusercontent.com').intercept({path:'/slow-cancel.bin'}).reply(200,'abc', {headers:{'content-length':'3'}}).delay(4000);
  const storage=await mkdtemp(join(tmpdir(),'c2c-claims-'));
  mock.get('https://raw.githubusercontent.com').intercept({path:'/metadata.bin'}).reply(200,'abc',{headers:{'content-length':'3','content-type':'application/octet-stream; source=https://private.source/path'}}).persist();
  mock.get('https://raw.githubusercontent.com').intercept({path:'/oversized.bin'}).reply(200,'too large',{headers:{'content-length':'123','content-type':'application/octet-stream'}}).persist();
@@ -69,7 +90,12 @@ test('real workerd runtime: R2 conditional writes, independent HEAD, durable cla
   const streamingEvidence=[];
   const operationId=crypto.randomUUID(),source={url:'https://raw.githubusercontent.com/approved.bin',filename:'雪.bin'};
   const selectedProvenance=menuProvenance({mode:'simple',entryId:'native-test-route',target,title:'Exact',menuPath:['Cloudflare','Exact'],presentationId:'selected-simple',destinationConfig:{label:'Exact'}});
-  const result=await transport.save({target,operationId,source,provenance:selectedProvenance});assert.equal(result.state,'verified',JSON.stringify(result));assert.equal(result.receipt.key,'exact/雪.bin');
+  const boundaries=[];
+  const result=await transport.save({target,operationId,source,provenance:selectedProvenance,
+    onAccepted:()=>{boundaries.push('accepted');throw Error('Optional animation failed');},
+    onObservation:event=>{if(event.stage==='provider.verification')boundaries.push('verified');}});
+  assert.deepEqual(boundaries,['accepted','verified']);
+  assert.equal(result.state,'verified',JSON.stringify(result));assert.equal(result.receipt.key,'exact/雪.bin');
   const bucket=await mf.getR2Bucket('STORAGE'),object=await bucket.get(result.receipt.key);assert.equal(await object.text(),'abc');const storedMetadata={...object.customMetadata};assert.equal(storedMetadata.operationId,operationId);assert.equal(storedMetadata.sourceUrl,undefined);const actualProvenance=JSON.parse(storedMetadata.click2cloud);assert.equal(actualProvenance.entryId,'native-test-route');assert.equal(actualProvenance.originalFilename,'雪.bin');assert.equal(actualProvenance.storedFilename,'雪.bin');assert.deepEqual(result.receipt.provenance,actualProvenance);
   {
   // One canonical API -> real workerd/R2/DO -> File API -> History/GO TO.
@@ -91,6 +117,13 @@ test('real workerd runtime: R2 conditional writes, independent HEAD, durable cla
   }
   const replay=await transport.save({target,operationId,source});assert.equal(replay.state,'uncertain');assert.equal(replay.code,'OPERATION_ALREADY_CLAIMED');assert.equal((await transport.inspectOperation(target,operationId)).state,'verified');await mf.dispose();mf=new Miniflare(options);await mf.ready;assert.equal((await transport.save({target,operationId,source})).code,'OPERATION_ALREADY_CLAIMED');
   const second=await transport.save({target,source});assert.equal(second.state,'verified');assert.match(second.receipt.key,/^exact\/雪-[a-f0-9-]+\.bin$/);
+  const admission=Promise.withResolvers(),cancelId=crypto.randomUUID();
+  const stopping=transport.save({target,operationId:cancelId,
+   source:{url:'https://raw.githubusercontent.com/slow-cancel.bin',filename:'slow-cancel.bin'},onAccepted:admission.resolve});
+  await Promise.race([admission.promise,stopping.then(value=>assert.fail('Stopped before acceptance '+JSON.stringify(value)))]);
+  assert.equal((await transport.cancel(target,cancelId)).state,'cancelling');
+  assert.equal((await stopping).state,'cancelled');
+  assert.equal(await (await mf.getR2Bucket('STORAGE')).head('exact/slow-cancel.bin'),null);
   const truncated=await transport.save({target,source:{url:'https://raw.githubusercontent.com/oversized.bin',filename:'oversized.bin'}});assert.notEqual(truncated.state,'verified');assert.equal(await (await mf.getR2Bucket('STORAGE')).head('exact/oversized.bin'),null);
   const raced=await Promise.all([0,1,2].map(()=>transport.save({target,source:{...source,filename:'collision.bin'}})));assert(raced.every(r=>r.state==='verified'||r.state==='failed'&&r.code==='CONFLICT'));assert(raced.some(r=>r.state==='verified'));assert.equal(new Set(raced.filter(r=>r.state==='verified').map(r=>r.receipt.key)).size,raced.filter(r=>r.state==='verified').length);
   const metadata=await transport.save({target,source:{url:'https://raw.githubusercontent.com/metadata.bin',filename:'metadata.bin'}});assert.equal(metadata.state,'verified');const metadataObject=await (await mf.getR2Bucket('STORAGE')).head(metadata.receipt.key);assert.equal(metadataObject.httpMetadata.contentType,'application/octet-stream');assert.equal(metadataObject.customMetadata.sourceUrl,undefined);assert(!JSON.stringify(metadataObject.customMetadata).includes('private.source'));

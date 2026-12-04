@@ -1,0 +1,12 @@
+{
+  "scope": "Packaged modules and real Chromium IndexedDB with mocked Chrome APIs and provider HTTP",
+  "chromium": "156.0.8078.79",
+  "measurements": {},
+  "checks": [
+    {
+      "gate": "interactive-authorization-five-minute-window-and-late-status",
+      "result": "PASS"
+    }
+  ],
+  "revision": "55df1287279cc376ae26e1408b4ab2100df3240f"
+}

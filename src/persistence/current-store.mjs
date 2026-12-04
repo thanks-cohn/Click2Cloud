@@ -7,7 +7,7 @@ import {safeRemoteDiagnostic} from '../../right2cloud-module/src/common.mjs';
 // Chrome and cloud operations stay outside CURRENT; config never carries authorization.
 import {modeModules,validateModeConfig,validateBundle,validateGeneration,integer,BACKUP_FORMAT,MAX_RECORDS} from './schema.mjs';
 import {encodeBackup,decodeBackup} from './backup.mjs';
-import {normalizeTarget} from '../core/menu-identity.mjs';
+import {normalizeTarget,targetKey} from '../core/menu-identity.mjs';
 import {operationIdentity} from '../core/boundary-observation.mjs';
 import {productState,validateProduct,normalizeDefaultQuick,fail} from '../api/config.mjs';
 const request=r=>new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
@@ -18,21 +18,21 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
   const signal=(stage,outcome,code,operationId,revision=0,context={})=>{
     try {const event={stage,outcome,code,operationId,revision,parentOperation:context.parentOperation??0,requires:context.requires??[]};if(typeof sink==='function')return sink(event);else return sink?.emit?.(event);}catch{/* Observations never participate in a state transaction. */}
   };
-  const open=()=>{if(opening)return opening;const pending=new Promise((resolve,reject)=>{
+  const open=()=>{if(opening)return opening;let abandoned=false;const forget=()=>{if(opening===pending)opening=null;};const pending=new Promise((resolve,reject)=>{
     if(!indexedDB){reject(error('STORAGE_UNAVAILABLE'));return;}
-    let abandoned=false,r;try{r=indexedDB.open(dbName,1);}catch{reject(error('STORAGE_UNAVAILABLE'));return;}
+    let r;try{r=indexedDB.open(dbName,1);}catch{reject(error('STORAGE_UNAVAILABLE'));return;}
     r.onupgradeneeded=()=>{
       if(abandoned){r.transaction.abort();return;}
       for(const name of ['state','journal','checkpoints'])r.result.createObjectStore(name,{keyPath:name==='journal'?'sequence':'id'});
     };
-    r.onsuccess=()=>{if(abandoned){r.result.close();return;}r.result.onversionchange=()=>{r.result.close();opening=null;};resolve(r.result);};
-    r.onerror=()=>{opening=null;reject(error('STORAGE_UNAVAILABLE'));};
-    r.onblocked=()=>{abandoned=true;opening=null;reject(error('STORAGE_UNAVAILABLE'));};
-  });opening=pending;pending.catch(()=>{if(opening===pending)opening=null;});return pending;};
+    r.onsuccess=()=>{const db=r.result;if(abandoned){db.close();forget();return;}db.onclose=forget;db.onversionchange=()=>{db.close();forget();};resolve(db);};
+    r.onerror=()=>{forget();reject(error('STORAGE_UNAVAILABLE'));};
+    r.onblocked=()=>{abandoned=true;reject(error('STORAGE_UNAVAILABLE'));};
+  });opening=pending;pending.catch(()=>{if(!abandoned)forget();});return pending;};
   async function transact(mode,fn,{recoverMissing=false}={}) {
     const establishment=await readEstablishment();
     if(!opening&&!recoverMissing&&(establishment.established||establishment.nativeGeneration>0)&&typeof indexedDB?.databases==='function'&&!(await indexedDB.databases()).some(d=>d.name===dbName))throw Object.assign(error('CONFIGURATION_RECORD_MISSING'),{origin:'CURRENT_STORE',subreason:'ESTABLISHED_BOUNDARY_MISSING'});
-    const db=await open();let tx;try{tx=db.transaction(['state','journal','checkpoints'],mode,mode==='readwrite'?{durability:'strict'}:undefined);}catch(e){if(e.name==='InvalidStateError')opening=null;throw e;}const finished=done(tx);
+    const pending=open(),db=await pending;let tx;try{tx=db.transaction(['state','journal','checkpoints'],mode,mode==='readwrite'?{durability:'strict'}:undefined);}catch(e){if(e.name==='InvalidStateError'){db.close();if(opening===pending)opening=null;}throw e;}const finished=done(tx);
     // Mark rejected completion handled immediately; the originating request still propagates.
     finished.catch(()=>{});
     try {
@@ -136,6 +136,7 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
       const result=await commitBoundary(async stores=>{
         const saved=await loadState(stores);boundary(stores,saved);const previous=saved.generation;
         if(acknowledge&&value!==previous.desired||!acknowledge&&(expectedGeneration!==previous.desired||value<=previous.desired))throw error('REVISION_CONFLICT');
+        if(acknowledge&&previous.applied===value)return previous;
         const current=acknowledge?{...previous,applied:value}:{desired:value,applied:previous.applied};
         validateGeneration(current);stores.state.put({id:'generation',value:current});
         await append(stores,{kind:'generation',mode:null,at:clock(),previous,current});return current;
@@ -195,7 +196,7 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
     } catch(e) {signal('persistence.restore',e?.code==='BACKUP_AUTH_REQUIRED'?'blocked':'failed',e?.code==='BACKUP_AUTH_REQUIRED'?'BACKUP_AUTH_REQUIRED':'MIGRATION_QUARANTINED',operationId);throw e;}
   }
   // All modes, preferences and replay record share one CURRENT transaction.
-  async function commitProduct({product,configs,expectedRevision,idempotencyKey,fingerprint,traceContext,destinationSelection}) {
+  async function commitProduct({product,configs,expectedRevision,idempotencyKey,fingerprint,traceContext,destinationSelection,cloudflareSetup}) {
     const normalized=productState(product);
     const normalizedConfigs={};
     for(const mode of Object.keys(modeModules))normalizedConfigs[mode]=validateModeConfig(mode,configs[mode]);
@@ -207,6 +208,16 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
       const previous=durable.product;
       for(const mode of Object.keys(modeModules))if(normalizedConfigs[mode].revision!==durable.configs[mode].revision)fail('REVISION_CONFLICT');
       if(previous.revision!==expectedRevision)fail('REVISION_CONFLICT');
+      if(cloudflareSetup){
+        const {accountId,idempotencyKey,sessionId,record}=cloudflareSetup;
+        const pointer=(await request(stores.state.get('setup:initialization:'+accountId)))?.value;
+        const id='setup:'+accountId+':'+idempotencyKey;
+        const prior=(await request(stores.state.get(id)))?.value;
+        if(pointer?.idempotencyKey!==idempotencyKey||!prior||prior.accountId!==accountId||
+           targetKey(prior.target)!==targetKey(record.target))fail('DESTINATIONS_CHANGED_DURING_SETUP');
+        if(prior.sessionId&&prior.sessionId!==sessionId)fail('AUTHORIZATION_REVOKED');
+        stores.state.put({id,value:{...record,sessionId}});
+      }
       const current=productState({...normalized,revision:expectedRevision+1});
       stores.state.put({id:'product',value:current});rememberRows(stores,durable.map,['product',...Object.keys(modeModules).map(m=>'mode:'+m)]);
       for(const [mode,config] of Object.entries(normalizedConfigs)) {
@@ -297,21 +308,155 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
     const items=best.slice(0,limit),last=items.at(-1);return {items,nextCursor:best.length>limit?'history:'+encodeURIComponent(JSON.stringify([last.at,last.operationId])):null};
   }
   return Object.freeze({
+    createReceiptDelivery:(scope,operationId,at)=>transact('readwrite',async ({state})=>{
+      const id='receipt-delivery:'+scope+':'+operationId;
+      if(await request(state.get(id)))return false;
+      state.add({id,value:{scope,operationId,state:'dispatching',updatedAt:at}});
+      state.add({id:'receipt-pending:'+scope+':'+operationId,value:{scope,operationId}});
+      return true;
+    }),
+    updateReceiptDelivery:(scope,operationId,patch)=>transact('readwrite',async ({state})=>{
+      const id='receipt-delivery:'+scope+':'+operationId;
+      const old=(await request(state.get(id)))?.value;
+      if(!old||!['dispatching','download-requested'].includes(old.state))return old;
+      const value={...old,...patch};
+      state.put({id,value});
+      if(value.state==='download-requested')state.put({id:'receipt-chrome-id:'+value.downloadId,value:{scope,operationId}});
+      else{
+        state.delete('receipt-pending:'+scope+':'+operationId);
+        if(value.downloadId!==undefined)state.delete('receipt-chrome-id:'+value.downloadId);
+      }
+      return value;
+    }),
+    readReceiptDelivery:(scope,operationId)=>transact('readonly',async ({state})=>
+      (await request(state.get('receipt-delivery:'+scope+':'+operationId)))?.value),
+    receiptDeliveryForDownload:id=>transact('readonly',async ({state})=>
+      (await request(state.get('receipt-chrome-id:'+id)))?.value),
+    pendingReceiptDeliveries:()=>transact('readonly',async ({state})=>{
+      const pending=await request(state.getAll(IDBKeyRange.bound('receipt-pending:','receipt-pending:\uffff')));
+      return Promise.all(pending.map(async ({value})=>
+        (await request(state.get('receipt-delivery:'+value.scope+':'+value.operationId)))?.value));
+    }),
+    // Structured-cloned destination handles live only while a download is
+    // pending. The intent and receipt remain readable without cloud access.
+    stageDownloadHandle:(id,handle)=>transact('readwrite',async ({state})=>{
+      const range=IDBKeyRange.bound('download-picker:','download-picker:\uffff');
+      await new Promise((resolve,reject)=>{
+        const scan=state.openCursor(range);
+        scan.onerror=()=>reject(scan.error);
+        scan.onsuccess=()=>{const cursor=scan.result;if(!cursor){resolve();return;}
+          if(cursor.value.value.expiresAt<=clock())cursor.delete();cursor.continue();};
+      });
+      state.add({id:'download-picker:'+id,value:{handle,expiresAt:clock()+120_000}});
+    }),
+    discardDownloadHandle:id=>transact('readwrite',({state})=>{state.delete('download-picker:'+id);}),
+    admitDownload:job=>transact('readwrite',async ({state})=>{
+      const pickerKey='download-picker:'+job.jobId;
+      const picker=(await request(state.get(pickerKey)))?.value;
+      if(!picker||picker.expiresAt<=clock())fail('DOWNLOAD_DESTINATION_PERMISSION_REQUIRED');
+      const active=(await request(state.get('download-active')))?.value??[];
+      if(active.length>=2)fail('DOWNLOAD_QUEUE_FULL');
+      state.add({id:'download-job:'+job.jobId,value:job});
+      state.add({id:'download-sink:'+job.jobId,value:picker.handle});
+      state.delete(pickerKey);
+      state.put({id:'download-active',value:[...active,job.jobId]});
+      return job;
+    }),
+    readDownload:jobId=>transact('readonly',async ({state})=>(await request(state.get('download-job:'+jobId)))?.value),
+    readDownloadSink:jobId=>transact('readonly',async ({state})=>(await request(state.get('download-sink:'+jobId)))?.value),
+    readDownloadDelivery:jobId=>transact('readonly',async ({state})=>(await request(state.get('download-delivery:'+jobId)))?.value),
+    readDownloadInventory:jobId=>transact('readonly',async ({state})=>(await request(state.get('download-inventory:'+jobId)))?.value),
+    activeDownloads:()=>transact('readonly',async ({state})=>{
+      const active=(await request(state.get('download-active')))?.value??[];
+      return Promise.all(active.map(async id=>(await request(state.get('download-job:'+id)))?.value));
+    }),
+    recentDownloads:(limit=40)=>transact('readonly',async ({state})=>{
+      const rows=[];
+      await new Promise((resolve,reject)=>{
+        const scan=state.openCursor(IDBKeyRange.bound('download-job:','download-job:\uffff'));
+        scan.onerror=()=>reject(scan.error);
+        scan.onsuccess=()=>{const cursor=scan.result;if(!cursor){resolve();return;}
+          rows.push(cursor.value.value);
+          rows.sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+          if(rows.length>limit)rows.pop();
+          cursor.continue();};
+      });
+      return rows;
+    }),
+    updateDownload:(jobId,expected,patch,{inventory,delivery,terminal=false}={})=>transact('readwrite',async ({state})=>{
+      const id='download-job:'+jobId;
+      const old=(await request(state.get(id)))?.value;
+      if(!old||!expected.includes(old.state))return null;
+      const job={...old,...patch,updatedAt:clock()};
+      state.put({id,value:job});
+      if(inventory)state.add({id:'download-inventory:'+jobId,value:inventory});
+      if(delivery)state.add({id:'download-delivery:'+jobId,value:delivery});
+      if(terminal){
+        const active=(await request(state.get('download-active')))?.value??[];
+        state.put({id:'download-active',value:active.filter(id=>id!==jobId)});
+        state.delete('download-sink:'+jobId);
+      }
+      return job;
+    }),
+    admitCloudflareSave:job=>commitBoundary(async s=>{
+      const saved=await loadState(s);boundary(s,saved);
+      const key='cloudflare-save:'+job.operationId;
+      const active=(await request(s.state.get('cloudflare-save-active')))?.value??[];
+      if(active.length>=32)fail('RESOURCE_BUSY');
+      if(await request(s.state.get(key)))fail('OPERATION_ID_REUSED');
+      s.state.add({id:key,value:{...job,stage:'preparing',attempt:0,at:clock()}});
+      s.state.put({id:'cloudflare-save-active',value:[...active,job.operationId]});
+    }),
+    readCloudflareSaves:()=>transact('readonly',async ({state})=>{
+      const active=(await request(state.get('cloudflare-save-active')))?.value??[];
+      return (await Promise.all(active.map(id=>request(state.get('cloudflare-save:'+id))))).filter(Boolean).map(row=>row.value);
+    }),
+    advanceCloudflareSave:(operationId,expected,patch)=>transact('readwrite',async ({state})=>{
+      const id='cloudflare-save:'+operationId,current=(await request(state.get(id)))?.value;
+      if(!current||!expected.includes(current.stage))return null;
+      if(patch){
+        const next={...current,...patch};
+        state.put({id,value:next});
+        return next;
+      }
+      const active=(await request(state.get('cloudflare-save-active')))?.value??[];
+      state.delete(id);
+      state.put({id:'cloudflare-save-active',value:active.filter(id=>id!==operationId)});
+      return current;
+    }),
     recordRemoteResult:async (value,{onVerified}={})=>{
       const {row,firstVerified}=await transact('readwrite',async s=>{
         if(typeof value.operationId!=='string'||!value.operationId)fail('OPERATION_INVALID');
-        const previous=(await request(s.state.get('remote-result:'+value.operationId)))?.value;
-        if(value.state==='pending'&&previous&&previous.state!=='pending')return {row:previous};
+        const stored=(await request(s.state.get('remote-result:'+value.operationId)))?.value;
+        const legacy=async()=>((await request(s.state.get('remoteResults')))?.value??[])
+          .find(receipt=>receipt.operationId===value.operationId);
+        const previous=stored??(await legacy());
+        if(previous?.localUpload&&value.localUpload){
+          const a=previous.localUpload,b=value.localUpload;
+          if(a.batchId!==b.batchId||a.index!==b.index||a.mode!==b.mode||a.size!==b.size||a.key!==b.key||
+             targetKey(a.source)!==targetKey(b.source)||a.sourceSha256&&a.sourceSha256!==b.sourceSha256)
+            fail('OPERATION_BINDING_MISMATCH');
+          if(previous.state==='verified')return {row:previous};
+          if(a.commitRequested===true&&b.commitRequested===false)fail('OPERATION_COMMIT_REGRESSION');
+        }
+        const retryPrecommit=value.localUpload?.retryPrecommit===true&&['cancelled','failed'].includes(previous?.state)&&
+          previous.localUpload?.commitRequested===false&&value.localUpload.batchId===previous.localUpload.batchId&&
+          value.localUpload.key===previous.localUpload.key&&targetKey(value.localUpload.source)===targetKey(previous.localUpload.source);
+        if(value.state==='pending'&&previous&&previous.state!=='pending'&&!retryPrecommit)return {row:previous};
         const updatedAt=clock();
         const row={...previous,kind:value.kind==='screenshot-to-cloud'?'screenshot-to-cloud':value.kind==='depth-click'?'depth-click':value.kind==='readiness'?'readiness':value.kind==='file-action'?'file-action':'save',
           operationId:value.operationId,state:value.state,code:value.code,cause:value.cause,
           ...(safeRemoteDiagnostic(value.diagnostic)?{diagnostic:safeRemoteDiagnostic(value.diagnostic)}:{}),
-          destination:value.destination,receipt:value.receipt,proofKind:value.proofKind,durationMs:value.durationMs,
+          destination:value.destination,receipt:value.receipt,proofKind:value.proofKind,durationMs:value.durationMs,remotePending:value.remotePending===true||undefined,
           timings:value.timings,stage:value.stage,bytes:value.bytes,historyContext:value.historyContext??previous?.historyContext,
           attemptedFilename:value.attemptedFilename??previous?.attemptedFilename,saveMode:value.saveMode??previous?.saveMode,
+          ...((value.localUpload??previous?.localUpload)?{localUpload:value.localUpload??previous.localUpload}:{}),
           ...(value.kind==='screenshot-to-cloud'?{screenshot:value.screenshot}:{}),at:previous?.at??updatedAt,updatedAt};
-        const priorTime=verifiedSaveTime(previous);
-        const firstVerified=priorTime===undefined&&hasVerifiedSave(row);
+        let priorTime=verifiedSaveTime(previous);
+        const verified=hasVerifiedSave(row);
+        // Old CURRENT builds stored these receipts in a single History entry.
+        if(priorTime===undefined&&stored&&verified)priorTime=verifiedSaveTime(await legacy());
+        const firstVerified=priorTime===undefined&&verified;
         if(firstVerified||priorTime!==undefined)row.badgeVerifiedAt=priorTime??updatedAt;
         s.state.put({id:'remote-result:'+value.operationId,value:row});
         return {row,firstVerified};
@@ -321,6 +466,31 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
       }
       return row;
     },
+    readQueueHistorySource: ({key,legacyOffset}={})=>transact('readonly',async s=>{
+      const prefix='remote-result:';
+      if(!key){
+        const legacy=(await request(s.state.get('remoteResults')))?.value??[];
+        const offset=legacyOffset??0;
+        if(offset<legacy.length){
+          const rows=[];
+          for(const row of legacy.slice(offset,offset+100)){
+            if(!await request(s.state.get(prefix+row.operationId)))rows.push(row);
+          }
+          return {rows,next:{legacyOffset:offset+100}};
+        }
+      }
+      return new Promise((resolve,reject)=>{
+        const rows=[];
+        const r=s.state.openCursor(IDBKeyRange.bound(key??prefix,prefix+'\uffff',!!key));
+        r.onerror=()=>reject(r.error);
+        r.onsuccess=()=>{
+          const item=r.result;
+          if(!item||rows.length===100)return resolve({rows,next:item?{key:prefix+rows.at(-1).operationId}:null});
+          rows.push(item.value.value);
+          item.continue();
+        };
+      });
+    }),
     readRemoteResult:operationId=>transact('readonly',async s=>(await request(s.state.get('remote-result:'+operationId)))?.value??((await request(s.state.get('remoteResults')))?.value??[]).find(r=>r.operationId===operationId)??null),
     readRemoteResultsById:ids=>transact('readonly',async s=>{
       const results=await Promise.all(ids.map(id=>request(s.state.get('remote-result:'+id))));
@@ -368,12 +538,68 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
       return receipts.sort((a,b)=>b.plan.startedAt.localeCompare(a.plan.startedAt));
     }),
     readRemoteResults:({cursor,limit,customer=false}={})=>transact('readonly',async s=>{if(customer&&typeof s.state.openCursor==='function'&&typeof IDBKeyRange==='function')return customerHistoryPage(s,{cursor,limit});const rows=await request(s.state.getAll()),legacy=rows.find(x=>x.id==='remoteResults')?.value??[],all=[...new Map([...legacy,...rows.filter(x=>x.id.startsWith('remote-result:')).map(x=>x.value)].map(x=>[x.operationId,x])).values()].sort((a,b)=>b.at-a.at||a.operationId.localeCompare(b.operationId));if(limit===undefined)return all;const visible=customer?all.filter(r=>r.kind!=='readiness'&&(r.kind!=='depth-click'||!r.cause||!all.some(s=>s.operationId===r.cause))):all;const start=cursor?visible.findIndex(x=>x.operationId===cursor)+1:0,items=visible.slice(start,start+limit);return {items,nextCursor:start+limit<visible.length?items.at(-1)?.operationId:null};}),
-    readHistoryPreferences:()=>transact('readonly',async s=>(await request(s.state.get('historyPreferences')))?.value??{...historyDefaults}),
-    setHistoryPreferences:value=>transact('readwrite',async s=>{const validated=validateHistoryPreferences(value);s.state.put({id:'historyPreferences',value:validated});return validated;}),
-    readGalleryLoadingVisual:async(includeMedia=false)=>{const value=await transact('readonly',async s=>(await request(s.state.get('galleryLoadingVisual')))?.value??{revision:0,mode:'math'});return loadingVisualWire(value,includeMedia);},
-    setGalleryLoadingVisual:async input=>{const media=input.media?loadingMedia(input.media):null;return transact('readwrite',async s=>{const old=(await request(s.state.get('galleryLoadingVisual')))?.value??{revision:0,mode:'math'};const summary=loadingVisualSummary(old);if(input.expectedRevision!==summary.revision)throw error('REVISION_CONFLICT');const value={revision:summary.revision+1,mode:input.mode,...(!input.removeMedia&&old.media?{media:old.media}:{}),...(media?{media}:{})};if(value.mode==='media'&&!loadingVisualSummary(value).media)throw error('LOADING_MEDIA_REQUIRED');s.state.put({id:'galleryLoadingVisual',value});return loadingVisualSummary((await request(s.state.get('galleryLoadingVisual'))).value);});},
+    readHistoryPreferences:()=>transact('readonly',async s=>{
+      const saved=(await request(s.state.get('historyPreferences')))?.value;
+      return saved?{...saved,expandScreenshotHostURL:saved.expandScreenshotHostURL===true}:{...historyDefaults};
+    }),
+    setHistoryPreferences:value=>transact('readwrite',async s=>{
+      const validated=validateHistoryPreferences(value);
+      if(value.expandScreenshotHostURL===undefined){
+        const saved=(await request(s.state.get('historyPreferences')))?.value;
+        validated.expandScreenshotHostURL=saved?.expandScreenshotHostURL===true;
+      }
+      s.state.put({id:'historyPreferences',value:validated});
+      return validated;
+    }),
+    readGalleryLoadingVisual:async(includeMedia=false,context='gallery')=>{
+      const id=context==='history'?'historyLoadingVisual':'galleryLoadingVisual';
+      const mode=context==='history'?'harmonic':'math';
+      const value=await transact('readonly',async s=>(await request(s.state.get(id)))?.value??{revision:0,mode});
+      return loadingVisualWire(value,includeMedia,mode);
+    },
+    setGalleryLoadingVisual:async input=>{
+      const id=input.context==='history'?'historyLoadingVisual':'galleryLoadingVisual';
+      const mode=input.context==='history'?'harmonic':'math';
+      const media=input.media?loadingMedia(input.media):null;
+      return transact('readwrite',async s=>{
+        const old=(await request(s.state.get(id)))?.value??{revision:0,mode};
+        const summary=loadingVisualSummary(old,mode);
+        if(input.expectedRevision!==summary.revision)throw error('REVISION_CONFLICT');
+        const value={revision:summary.revision+1,mode:input.mode,
+          ...(!input.removeMedia&&old.media?{media:old.media}:{}),...(media?{media}:{})};
+        const updated=loadingVisualSummary(value,mode);
+        if(value.mode==='media'&&!updated.media)throw error('LOADING_MEDIA_REQUIRED');
+        s.state.put({id,value});
+        return updated;
+      });
+    },
     readExplorerLocation:()=>transact('readonly',async s=>(await request(s.state.get('explorerLocation')))?.value??null),
     writeExplorerLocation:target=>transact('readwrite',async s=>{const value=normalizeTarget(target);s.state.put({id:'explorerLocation',value});return value;}),
+    admitCloudflareInitialization:input=>commitBoundary(async s=>{
+      const {accountId,target,idempotencyKey,sessionId,expectedRevision,expectedSetupId,reuseApprovalOnly}=input;
+      const saved=await loadState(s);boundary(s,saved);
+      if(saved.product.revision!==expectedRevision)fail('REVISION_CONFLICT');
+      const pointerId='setup:initialization:'+accountId;
+      const pointer=(await request(s.state.get(pointerId)))?.value;
+      const oldId=pointer&&'setup:'+accountId+':'+pointer.idempotencyKey;
+      const prior=oldId&&(await request(s.state.get(oldId)))?.value;
+      if(expectedSetupId&&pointer?.idempotencyKey!==expectedSetupId)fail('DESTINATIONS_CHANGED_DURING_SETUP');
+      const approvalId='setup:approval:'+accountId;
+      const approval=(await request(s.state.get(approvalId)))?.value;
+      if(reuseApprovalOnly&&(approval?.accountId!==accountId||approval.approved!==true))fail('SETUP_APPROVAL_RECORD_MISSING');
+      if(!reuseApprovalOnly&&(!approval?.privateRedown||approval.accountId!==accountId||approval.approved!==true))
+        s.state.put({id:approvalId,value:{accountId,approved:true,privateRedown:true}});
+      if(prior?.initialDefault&&!prior.result){
+        if(prior.accountId!==accountId||targetKey(prior.target)!==targetKey(target))fail('DESTINATIONS_CHANGED_DURING_SETUP');
+        if(reuseApprovalOnly&&prior.sessionId&&prior.sessionId!==sessionId)fail('AUTHORIZATION_REVOKED');
+        s.state.put({id:oldId,value:{...prior,sessionId}});
+        return pointer;
+      }
+      if(prior&&!prior.result)fail('DESTINATIONS_CHANGED_DURING_SETUP');
+      s.state.put({id:'setup:'+accountId+':'+idempotencyKey,value:{accountId,target,sessionId,stage:'approved',initialDefault:true}});
+      s.state.put({id:pointerId,value:{idempotencyKey}});
+      return {idempotencyKey};
+    }),
     readSetupOperation:id=>transact('readonly',async s=>(await request(s.state.get('setup:'+id)))?.value??null),
     writeSetupOperation:(id,value)=>commitBoundary(async s=>{const saved=await loadState(s);boundary(s,saved);s.state.put({id:'setup:'+id,value});return value;}),
     read,inspect,evidence,readRecoveryCandidate,recoverProduct,getModeConfig,saveModeConfig,commitProduct,
@@ -385,6 +611,6 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
     attachRecoveryRoot:handle=>transact('readwrite',async s=>{const old=(await request(s.state.get('backupRoot')))?.value;if(old)throw error('PREVIOUS_BACKUP_REQUIRES_REVIEW');s.state.put({id:'backupRoot',value:handle});return true;}),
     setBackupRoot:handle=>commitBoundary(async s=>{const saved=await loadState(s);boundary(s,saved);s.state.put({id:'backupRoot',value:handle});return true;}),
     setDesiredGeneration:(g,o)=>generationChange(g,o),acknowledgeGeneration:g=>generationChange(g,{acknowledge:true}),journal,exportEncrypted,restoreEncrypted,
-    async close(){if(opening){const db=await opening;db.close();opening=null;}}
+    async close(){const pending=opening;if(pending){(await pending).close();if(opening===pending)opening=null;}}
   });
 }

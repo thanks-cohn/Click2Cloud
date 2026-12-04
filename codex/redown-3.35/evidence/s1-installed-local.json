@@ -1,0 +1,234 @@
+{
+  "screenshots": [],
+  "configuration": [],
+  "installed": {
+    "id": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "version": "3.34.9",
+    "version_name": "3.34.9",
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.9",
+      "revision": "a5d82475a05c692575f0de76c163695e7ef23979",
+      "sourceDigest": "faeb540da6f46741f4293424606b3483b17a5873301cc79667312ee298a73c77",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    }
+  },
+  "nativeLocalOrder": [
+    {
+      "scenario": "virgin",
+      "actions": [
+        "Google Drive",
+        "Dropbox",
+        "OneDrive",
+        "Cloudflare",
+        "Local"
+      ],
+      "renderedDividers": 1
+    },
+    {
+      "scenario": "late-google",
+      "actions": [
+        "Dropbox",
+        "OneDrive",
+        "Cloudflare",
+        "Google Drive",
+        "Local"
+      ],
+      "renderedDividers": 1
+    },
+    {
+      "scenario": "connected",
+      "actions": [
+        "OneDrive",
+        "Cloudflare",
+        "Google Drive",
+        "Dropbox",
+        "Local"
+      ],
+      "renderedDividers": 1
+    },
+    {
+      "scenario": "reconnected",
+      "actions": [
+        "OneDrive",
+        "Cloudflare",
+        "Google Drive",
+        "Dropbox",
+        "Local"
+      ],
+      "renderedDividers": 1
+    },
+    {
+      "scenario": "signed-out",
+      "actions": [
+        "OneDrive",
+        "Cloudflare",
+        "Google Drive",
+        "Dropbox",
+        "Local"
+      ],
+      "renderedDividers": 1
+    },
+    {
+      "scenario": "restart",
+      "actions": [
+        "Google Drive",
+        "Dropbox",
+        "OneDrive",
+        "Cloudflare",
+        "Local"
+      ],
+      "renderedDividers": 1
+    },
+    {
+      "scenario": "reverse-connection-order",
+      "actions": [
+        "OneDrive",
+        "Cloudflare",
+        "Dropbox",
+        "Google Drive",
+        "Local"
+      ],
+      "renderedDividers": 1
+    },
+    {
+      "scenario": "local-only",
+      "actions": [
+        "Local"
+      ],
+      "renderedDividers": 0
+    }
+  ],
+  "localSourceFailure": {
+    "state": "failed",
+    "code": "SOURCE_HTTP_ERROR"
+  },
+  "local": {
+    "virginNative": {
+      "filename": "ordinary-local-virgin.png",
+      "source": "image",
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "bytes": 290
+    },
+    "virginScreens": [
+      {
+        "filename": "Screenshot-2e8e1493-ae9d-4b46-9a50-acf930e7fd9a-1.png",
+        "source": "screenshot",
+        "sha256": "e593053f15d6dc784c9461beb7da585ea46da95ec9ae886aec25f0534223c8f3",
+        "bytes": 7900,
+        "shortcut": "Alt+Q",
+        "operationId": "3a8eef83-f76b-4969-8ff4-8fd295ddc6c0"
+      },
+      {
+        "filename": "Screenshot-87bee538-33d7-4adc-a66f-f62a5d145738-1.png",
+        "source": "screenshot",
+        "sha256": "e593053f15d6dc784c9461beb7da585ea46da95ec9ae886aec25f0534223c8f3",
+        "bytes": 7900,
+        "shortcut": "Ctrl+Shift+Y",
+        "operationId": "6af1b409-409c-43aa-8055-b5688fde51e6"
+      }
+    ],
+    "virginRemoteRequests": 0,
+    "lateGoogleNative": {
+      "filename": "ordinary-local-late-google.png",
+      "source": "image",
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "bytes": 290
+    },
+    "googleAutomatic": {
+      "provider": "google",
+      "sha256": "e593053f15d6dc784c9461beb7da585ea46da95ec9ae886aec25f0534223c8f3",
+      "bytes": 7900,
+      "outputs": 1,
+      "state": "confirmed"
+    },
+    "connectedNative": {
+      "filename": "ordinary-local-connected.png",
+      "source": "image",
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "bytes": 290
+    },
+    "explicitLocal": {
+      "filename": "Screenshot-7f83006d-3a72-4f53-bfc9-8fcdd7e9402a-1.png",
+      "source": "screenshot",
+      "sha256": "32cdfb4a9e1475dafea8ee1c89986ceec86fee145d540bccd694f7608f075b44",
+      "bytes": 23670,
+      "shortcut": "Alt+Q",
+      "operationId": "15b15f94-c0ce-43e9-a508-306b89589ab8"
+    },
+    "unboundLocal": {
+      "filename": "Screenshot-aa94e354-c8de-46a8-8567-dba72f3e7da1-1.png",
+      "source": "screenshot",
+      "sha256": "97fbbd94e40c5f4a79d760d0b4414062e743b9ac0582a44910fde18e7e72b85b",
+      "bytes": 23354,
+      "shortcut": "Alt+Q",
+      "operationId": "4d2ec488-2fa8-4cff-a203-a2060f0c33c5"
+    },
+    "reconnectedNative": {
+      "filename": "ordinary-local-reconnected.png",
+      "source": "image",
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "bytes": 290
+    },
+    "siteRemote": {
+      "provider": "dropbox",
+      "sha256": "e593053f15d6dc784c9461beb7da585ea46da95ec9ae886aec25f0534223c8f3",
+      "bytes": 7900,
+      "outputs": 1,
+      "state": "confirmed"
+    },
+    "mixed": {
+      "filename": "Screenshot-e40e9187-3f6f-464f-9608-69f149776e79-1.png",
+      "source": "screenshot",
+      "sha256": "fb703a7845e4d4163e1e3a4140d61b0df48ed2612af7b146284e8235967f6bef",
+      "bytes": 22366,
+      "shortcut": "Alt+Q",
+      "operationId": "84671695-b16a-4074-9fda-c953b7f2d969"
+    },
+    "remoteWrites": 3,
+    "remoteVerifiedOperations": 3,
+    "signedOutNative": {
+      "filename": "ordinary-local-signed-out.png",
+      "source": "image",
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "bytes": 290
+    },
+    "recordsBeforeBrowserRestart": 11,
+    "restartNative": {
+      "filename": "ordinary-local-restart.png",
+      "source": "image",
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "bytes": 290
+    },
+    "reversedNative": {
+      "filename": "ordinary-local-reverse-connection-order.png",
+      "source": "image",
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "bytes": 290
+    },
+    "hiddenNative": {
+      "filename": "ordinary-local-local-only.png",
+      "source": "image",
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "bytes": 290
+    },
+    "recordsAfterBrowserRestart": 15,
+    "afterRestart": [
+      {
+        "filename": "Screenshot-42c7351e-db83-4b86-9281-e616a689df40-1.png",
+        "source": "screenshot",
+        "sha256": "e593053f15d6dc784c9461beb7da585ea46da95ec9ae886aec25f0534223c8f3",
+        "bytes": 7900,
+        "shortcut": "Ctrl+Shift+Y",
+        "operationId": "548c0068-61cf-4ee2-b19f-22ed4bd330a7"
+      }
+    ],
+    "pagesAt61": [
+      30,
+      30,
+      1
+    ],
+    "evidenceClass": "installed Chrome with disposable HTTPS providers and actual disk bytes"
+  }
+}

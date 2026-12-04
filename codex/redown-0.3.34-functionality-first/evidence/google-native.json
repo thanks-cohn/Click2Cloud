@@ -1,0 +1,97 @@
+{
+  "screenshots": [],
+  "configuration": [],
+  "googleNativeRegression": [
+    {
+      "version": "0.3.32.9",
+      "operationId": "6e115b8c-9a9d-4498-8bc2-3c73eda997e3",
+      "state": "failed",
+      "code": "AUTH_REQUIRED",
+      "menu": [
+        "Google Drive",
+        "Dropbox",
+        "OneDrive",
+        "Cloudflare"
+      ],
+      "publicationCount": 0,
+      "attention": 1,
+      "pageRequests": 1,
+      "openedAppTabs": 1,
+      "sequence": [
+        [
+          "passive",
+          "not granted or revoked"
+        ],
+        [
+          "interactive",
+          "not granted or revoked"
+        ]
+      ]
+    },
+    {
+      "version": "3.34.1",
+      "operationId": "4381af1a-08cc-469f-a0f3-e2dba2d6d9a9",
+      "state": "completed",
+      "code": "SAVED",
+      "menu": [
+        "Google Drive",
+        "Dropbox",
+        "OneDrive",
+        "Cloudflare"
+      ],
+      "publicationCount": 1,
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "verifiedHistory": true,
+      "deniedAttempts": [
+        {
+          "operationId": "06853912-3c47-450d-9987-4dac2dab68d6",
+          "state": "failed",
+          "code": "AUTH_CANCELLED",
+          "menu": [
+            "Google Drive",
+            "Dropbox",
+            "OneDrive",
+            "Cloudflare"
+          ],
+          "publicationCount": 0
+        },
+        {
+          "operationId": "0623bbb9-87c7-49a9-9408-c78d52a85ac5",
+          "state": "failed",
+          "code": "AUTH_CANCELLED",
+          "menu": [
+            "Google Drive",
+            "Dropbox",
+            "OneDrive",
+            "Cloudflare"
+          ],
+          "publicationCount": 0
+        }
+      ],
+      "deniedAttention": {
+        "attention": 2,
+        "pageRequests": 0,
+        "openedAppTabs": 0
+      },
+      "explicitNavigation": true,
+      "attention": 0,
+      "pageRequests": 0,
+      "openedAppTabs": 0,
+      "sequence": [
+        [
+          "passive",
+          "not granted or revoked"
+        ],
+        [
+          "interactive",
+          "not granted or revoked"
+        ],
+        [
+          "passive",
+          "token"
+        ]
+      ]
+    }
+  ]
+}
