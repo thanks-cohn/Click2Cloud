@@ -485,12 +485,17 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
    }catch(error){
     editingCloudflare=false;
     if(error.code==='SCREENSHOT_RULE_CHANGED'){
-     try{render(await screenshotRequest('read'));}catch{}
+     try{await refreshSettings();}catch{}
     }
     defaultStatus.textContent=error.details?screenshotBudgetMessage(error.details,bindings):screenshotMessage(error.code,'Could not save this destination.');
    }finally{savingDefault=false;paintSelection();}
   }
-  let refreshTicket=0;
+  let refreshTicket=0,settingsTicket=0;
+  async function refreshSettings(){
+   const ticket=++settingsTicket;
+   const next=await screenshotRequest('read');
+   if(ticket===settingsTicket)render(next,undefined,true);
+  }
   async function refreshConnections(){
    const ticket=++refreshTicket;
    try{
@@ -505,8 +510,9 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
   }
   void refreshConnections();
   const shortcut=shortcutField(form,screenshotCommands[0],bindings);
-  function render(next,focusId){
-   if(!page.isConnected||config&&next.revision<config.revision)return;
+  function render(next,focusId,refreshed=false){
+   if(!page.isConnected||!refreshed&&config&&next.revision<config.revision)return;
+   if(next!==config)settingsTicket++;
    config=next;
    paintSelection();
    const budget=screenshotCardBudget(next),commands=screenshotCommands.filter(id=>budget.usage[id]>budget.limit);
@@ -573,7 +579,7 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
    if(!page.isConnected||area!=='local')return;
    if(changes[screenshotShortcutSetupKey])shortcuts.setOffer(changes[screenshotShortcutSetupKey].newValue);
    if([...screenshotConnectionKeys,...basicDestinationKeys].some(key=>changes[key]))void refreshConnections();
-   if(changes[screenshotPreference])void screenshotRequest('read').then(next=>{if(!config||next.revision>config.revision)render(next);}).catch(()=>{});
+   if(changes[screenshotPreference])void refreshSettings().catch(()=>{});
   };
   chrome.storage?.onChanged?.addListener(updated);
   const refreshDefault=message=>{
@@ -585,7 +591,7 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
    chrome.storage?.onChanged?.removeListener?.(updated);
    chrome.runtime.onMessage.removeListener?.(refreshDefault);
   }};
-  try{render(await screenshotRequest('read'));}
+  try{await refreshSettings();}
   catch(error){feedback.textContent=screenshotMessage(error.code,'Could not read saved screenshot rules.');}
  }
  async function configureHere(target){

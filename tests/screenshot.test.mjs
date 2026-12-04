@@ -617,7 +617,7 @@ test('first ready proof wins once, explicit Local and known configuration loss f
  const open=()=>createScreenshotRules({storage,authorizeTarget:async()=>{}});
  let rules=open();
  await rules.initializeVirgin();
- const initial=await rules.change('diagnostics',{enabled:false});
+ const initial=await rules.read();
  assert.equal(initial.onboardingVirgin,true);
  assert.deepEqual(await rules.change('prove-default',{target,current:async()=>false}),initial);
  rules=open();

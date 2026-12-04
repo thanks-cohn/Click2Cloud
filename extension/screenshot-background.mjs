@@ -192,6 +192,8 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
    if(accountId?target.accountId!==accountId:!entry.selectedForSetup)return;
    const key=JSON.stringify([entry.sessionId,target.accountId]);
    if(cloudflareProofs.has(key))return cloudflareProofs.get(key);
+   const fence=oauth.sessionFence?.();
+   if(fence?.()===false)return;
    const proof=(async()=>{
     const auth=await oauth.authority();
     if(auth.sessionId!==entry.sessionId||!auth.accounts.some(account=>account.id===target.accountId))return;
@@ -199,7 +201,8 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
     await r2.checkBucket(target,auth.sessionId);
     await rules.change('prove-default',{target, current:async()=>{
      const current=await binding();
-     return current?.sessionId===entry.sessionId&&(accountId||current.selectedForSetup);
+     if(current?.sessionId!==entry.sessionId||!accountId&&!current.selectedForSetup)return false;
+     return ()=>fence?.()!==false;
     }});
    })();
    cloudflareProofs.set(key,proof);

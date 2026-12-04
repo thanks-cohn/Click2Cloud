@@ -312,7 +312,7 @@ export function createScreenshotRules({storage,authorizeTarget}){
     }else throw screenshotError('SCREENSHOT_RULE_INVALID');
    }
    checkBudget(config,priorBudget);
-   if(['save','toggle','delete','select-default','dedup','set-card-limit'].includes(method)){
+   if(['save','toggle','delete','select-default','dedup','set-card-limit','diagnostics'].includes(method)){
     config.configured=true;
     delete config.pendingDefault;
     delete config.onboardingVirgin;

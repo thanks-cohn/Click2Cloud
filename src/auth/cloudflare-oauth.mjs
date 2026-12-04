@@ -45,7 +45,7 @@ export function cloudflareScreenshotConnections(session,at=Date.now()){
 }
 /** Sole OAuth owner. Tokens/PKCE stay in trusted Chrome storage, never API results. */
 export function createCloudflareOAuth({chrome,fetch=globalThis.fetch,clock=Date.now,onConnected=async()=>{},onStatus=()=>{},resolveSetupAccount=async()=>null}={}){
- const key=cloudflareOAuthKey,attemptKey='click2cloudOAuthAttempt',fenceKey='click2cloudOAuthEpoch';let refreshing,login,browserFlow,generation=0,mutations=Promise.resolve();
+ const key=cloudflareOAuthKey,attemptKey='click2cloudOAuthAttempt',fenceKey='click2cloudOAuthEpoch';let refreshing,login,browserFlow,disconnecting,generation=0,mutations=Promise.resolve();
  const callbacks=new Map();
  const registeredScopes=CLOUDFLARE_SCOPES;
  const registeredRedirect='https://ajppphdiamdobknpamcheohmdbdbeoal.chromiumapp.org/cloudflare';
@@ -265,17 +265,22 @@ export function createCloudflareOAuth({chrome,fetch=globalThis.fetch,clock=Date.
   if(response.status===401){await critical(async()=>{const current=await read();if(current?.sessionId!==session.sessionId)throw failure('AUTH_SESSION_CHANGED');await store({...current,reconnectRequired:true,diagnostic:{code:'REAUTH_REQUIRED'}});});throw failure('REAUTH_REQUIRED',diagnostic);}return response;
  }
  async function retire({disconnect=false}={}){
-  generation++;
+  const epoch=++generation;
+  if(disconnect)disconnecting=epoch;
   login?.controller.abort(failure('OAUTH_CANCELLED'));
   const browser=browserFlow;
-  await critical(async()=>{
-   await chrome.storage.session.set({[fenceKey]:random(),[attemptKey]:{phase:'cancelled'}});
-   if(disconnect){
-    const task=mutations.then(()=>chrome.storage.local.remove(key));
-    mutations=task.catch(()=>{});
-    await task;
-   }
-  });
+  try{
+   await critical(async()=>{
+    await chrome.storage.session.set({[fenceKey]:random(),[attemptKey]:{phase:'cancelled'}});
+    if(disconnect){
+     const task=mutations.then(()=>chrome.storage.local.remove(key));
+     mutations=task.catch(()=>{});
+     await task;
+    }
+   });
+  }finally{
+   if(disconnecting===epoch)disconnecting=undefined;
+  }
   if(browser)void closeOwnedAuthPopup(chrome,browser.url,browser.settled);
   return status();
  }
@@ -297,5 +302,9 @@ export function createCloudflareOAuth({chrome,fetch=globalThis.fetch,clock=Date.
      !(s.expiresAt>clock()||s.refreshToken))return null;
   return {sessionId:s.sessionId,setupConsent:s.setupConsent};
  }
- return Object.freeze({connect,request,status,authority,preparationContext,cancel:()=>retire(),disconnect:()=>retire({disconnect:true})});
+ function sessionFence(){
+  const epoch=generation, available=disconnecting===undefined;
+  return ()=>available&&disconnecting===undefined&&epoch===generation;
+ }
+ return Object.freeze({connect,request,status,authority,preparationContext,sessionFence,cancel:()=>retire(),disconnect:()=>retire({disconnect:true})});
 }
