@@ -126,3 +126,7 @@ Owner establishes intuitive explicit destination selection and no surprise overr
 ### Legacy default authority audit (documentation only)
 
 Owner separates global sticky first-connected default from Cloudflare-specific redown/screenshots/ and requests controlled retirement of old generated rule authority, new GUI projection. Added legacy-default-authority-audit.md and refined screenshot-routing-policy.md. Affected baseline rows C01–C14, R01–R13, A01–A13, E04–E11, Q12/Q14; historical additive custom rules and unknown legacy chronology remain explicit qualification concerns. No runtime changes or tests executed.
+
+### Deterministic screenshot default Codex handoff (documentation only)
+
+Owner requires automatic representative card after first connected provider location is proven, sticky default changed only by deliberate selection, and Codex before/after logic, routing and truth tables plus manifest qualification. Added reasons/CODEX-deterministic-screenshot-default.md; 18 minimum truth-table scenarios, explicit race/verification qualification, compatibility and custom-rule decision boundaries. No runtime change, test execution or Codex dispatch.
