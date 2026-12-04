@@ -51,8 +51,8 @@ try{
     },options);
     assert.equal(initial.stage,'0');
     if(appearance==='mono'){
-     assert.equal(initial.pixelGlyphs,version==='1.0.4');
-     assert.equal(initial.captionHidden,version==='1.0.4');
+     assert.equal(initial.pixelGlyphs,['1.0.4','1.0.5'].includes(version));
+     assert.equal(initial.captionHidden,['1.0.4','1.0.5'].includes(version));
      evidence.firstFrames.push({...options,...initial});
     }
     await page.waitForFunction(()=>art.visual.element.dataset.stage==='1');

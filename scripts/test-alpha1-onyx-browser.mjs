@@ -10,7 +10,8 @@ const output=resolve(process.env.C2C_ALPHA_EVIDENCE??'work/alpha1-onyx');
 const reference=process.env.C2C_ALPHA_BEFORE==='1';
 const journey=process.env.C2C_ALPHA_JOURNEY;
 const manifest=JSON.parse(await readFile(join(packageRoot,'manifest.json')));
-const candidate=manifest.version_name==='1.0.4';
+const candidate=['1.0.4','1.0.5'].includes(manifest.version_name);
+const visibleDefault=manifest.version_name==='1.0.5';
 const assets=Object.fromEntries(await Promise.all(Object.entries({
  'fixture-image.png':'tests/fixtures/images/picture.png',
  'fixture-audio.wav':'tests/fixtures/saved-media/tone.wav',
@@ -174,7 +175,7 @@ try{
   await page.waitForTimeout(100);
   const redundant=await page.getByText('Screenshot saved to Downloads.',{exact:true}).count();
   assert.equal(Boolean(redundant),!candidate);
-  checks.push({gate:'Fresh Local screenshot terminal message and file boundary',state:'PASS',redundant,result});
+  checks.push({gate:'Explicit Local screenshot terminal message and file boundary',state:'PASS',redundant,result});
   await page.screenshot({path:join(output,'local-screenshot-message.png')});
   await page.evaluate(async bytes=>{
    const {screenshotJourney}=await import('/tests/fixtures/screenshot-ui-journey.mjs');
@@ -192,15 +193,23 @@ try{
    return {committed,result:after,discovery:after.discovery-before.discovery,automatic:after.automatic-before.automatic,
     readback:await window.screenshotJourney.request('read')};
   });
-  assert.deepEqual(compared.committed.defaultTarget,{provider:'local'});
+  if(visibleDefault){
+   const card=compared.committed.rules.find(rule=>rule.ruleId===compared.committed.defaultRuleId);
+   assert.deepEqual(card?.destinations,[{provider:'local'}]);
+   await page.locator('[data-rule-edit="'+card.ruleId+'"]').getByText('Local',{exact:true}).first().waitFor();
+   await page.locator('[data-rule-edit="'+card.ruleId+'"]').click();
+   await page.getByRole('heading',{name:'Edit Default Screenshots'}).waitFor();
+   await page.locator('#screenshot-editor [data-cancel]').click();
+   assert.deepEqual(await page.evaluate(()=>window.screenshotJourney.request('read')),compared.committed);
+  }else assert.deepEqual(compared.committed.defaultTarget,{provider:'local'});
   assert.deepEqual(compared.committed,compared.readback);
   assert.equal(compared.result.results[0].state,'confirmed');
   assert.equal(compared.result.results[0].local,candidate);
-  assert.equal(compared.automatic,candidate?0:1);
+  if(!visibleDefault)assert.equal(compared.automatic,candidate?0:1);
   assert.equal(compared.discovery,candidate?0:1);
   assert(candidate?compared.result.saved[0].matches:compared.result.r2Objects[0]);
   await page.screenshot({path:join(output,'generated-route-selector.png')});
-  checks.push({gate:'Existing selector to committed generated rule and PNG delivery',state:'PASS',
+  checks.push({gate:'Existing selector, committed default and independent PNG delivery',state:'PASS',
    requested:'local',actual:candidate?'local':'cloudflare',automatic:compared.automatic,discovery:compared.discovery,
    operation:compared.result.results[0],localOutputs:compared.result.saved,remoteOutputs:compared.result.remote});
  }else if(journey==='first-paint'){

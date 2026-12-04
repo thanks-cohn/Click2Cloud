@@ -44,7 +44,7 @@ export async function screenshotJourney(bytes,{generated=false}={}){
  };
  const background=createScreenshotBackground({chrome,oauth,screenshotConnections:{
   connected:async()=>{discovery++;return generated?[{target,sessionId:'fixture'}]:[];},
-  bind,resolveAutomaticDefault:entries=>{automatic++;return resolveAutomaticDefault(entries);}
+  bind,...(resolveAutomaticDefault?{resolveAutomaticDefault:entries=>{automatic++;return resolveAutomaticDefault(entries);}}:{})
  },
  current:{async recordRemoteResult(row){remote.set(row.operationId,structuredClone(row));},async readRemoteResult(id){return remote.get(id);}},
  fileApi:{noteRemoteWrite(){}},
@@ -52,7 +52,10 @@ export async function screenshotJourney(bytes,{generated=false}={}){
   saved.push({id:input.id,operationId:input.operationId,filename:input.filename,matches:equalBytes(input.bytes)});
   return {state:'complete'};
  }}});
- if(generated)await createScreenshotRules({storage:local,discoverDefault:async()=>target}).change('initialize-default');
+ if(generated){
+  if(background.observeDefault)await background.observeDefault(target);
+  else await createScreenshotRules({storage:local,discoverDefault:async()=>target}).change('initialize-default');
+ }else await background.request('select-default',{target:{provider:'local'}});
  function equalBytes(actual){return actual.length===bytes.length&&bytes.every((value,i)=>actual[i]===value);}
  return {
   request:background.request,

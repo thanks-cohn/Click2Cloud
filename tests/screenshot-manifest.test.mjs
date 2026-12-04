@@ -42,9 +42,9 @@ test('all delivered fixture files replace a populated profile through the produc
  const p=profile();
  const settings=await p.rules.change('save',{name:'Prior only',websites:[],destinations:[{provider:'local'}]});
  assert.equal(settings.revision,1);
- const expectedCounts={'empty-automatic.json':0,'explicit-local.json':1,'website-commands.json':3,
+ const expectedCounts={'empty-automatic.json':0,'explicit-local.json':2,'website-commands.json':3,
   'dedup-on.json':2,'dedup-off.json':2,'basic-destinations.json':1,'mixed-local-cloud.json':2,
-  'cloudflare.json':1,'generated-automatic.json':1};
+  'cloudflare.json':1,'generated-automatic.json':0};
  assert.deepEqual(Object.keys(files).sort(),Object.keys(expectedCounts).sort());
  for(const [name,json] of Object.entries(files)){
   const {revision,ruleCount}=completed(await p.call(validateMethod,{json}));
@@ -54,7 +54,13 @@ test('all delivered fixture files replace a populated profile through the produc
   const next=completed(await p.call(exportMethod));
   const file=JSON.parse(json);
   const portable=JSON.parse(next.json);
-  assert.deepEqual(portable,{dedup:true,diagnosticsEnabled:true,defaultHandled:false,...file},name);
+  const {defaultTarget,...rest}=file;
+  const expected={dedup:true,diagnosticsEnabled:true,defaultHandled:false,...rest};
+  if(defaultTarget){
+   expected.defaultRule=0;
+   expected.rules=[{name:'Default Screenshots',active:true,websites:[],destinations:[defaultTarget]},...expected.rules];
+  }
+  assert.deepEqual(portable,expected,name);
   assert.equal(next.revision,result.revision);
   assert.equal(next.ruleCount,ruleCount);
   p.restart();
@@ -155,11 +161,47 @@ test('the same serialized owner protects against simultaneous apply and normal e
  assert.equal(applied.revision,before.revision+1);
  assert.equal(edited.revision,applied.revision+1);
  assert.equal(edited.diagnosticsEnabled,false);
- assert.equal(edited.rules[0].name,'Local control');
+ assert(edited.rules.some(rule=>rule.name==='Local control'));
 });
 
 test('distributed manifest hashes match the actual API fixture bytes',async()=>{
  const expected=JSON.parse(await readFile(new URL('../codex/redown-3.35/manifests.sha256.json',import.meta.url)));
  const actual=Object.fromEntries(Object.entries(files).map(([name,json])=>[name,createHash('sha256').update(json).digest('hex')]));
  assert.deepEqual(actual,expected);
+});
+
+
+test('confirmed identical virgin import closes onboarding, and the receiving shortcut budget is atomic',async()=>{
+ const p=profile();
+ const virgin=completed(await p.call(exportMethod));
+ const local={provider:'local'};
+ const target={provider:'google',accountId:'fixture',location:'redown-folder'};
+ const invalid=JSON.stringify({schemaVersion:1,rules:Array.from({length:4},()=>({name:'Shared',active:true,websites:[],destinations:[local]}))});
+ for(const [method,params] of [[validateMethod,{json:invalid}],[applyMethod,{json:invalid,expectedRevision:virgin.revision,confirmed:true}]]){
+  const result=await p.call(method,params);
+  assert.equal(result.code,'SCREENSHOT_CARD_LIMIT_EXCEEDED');
+  assert.equal(result.diagnostic.cardBudget.commands.length,2);
+ }
+ assert.deepEqual(completed(await p.call(exportMethod)),virgin);
+ const pending=await p.rules.change('reserve-default',{target});
+ const applied=completed(await p.call(applyMethod,{json:virgin.json,expectedRevision:pending.revision,confirmed:true}));
+ assert.equal(applied.revision,pending.revision+1);
+ assert.equal(applied.ruleCount,0);
+ assert.equal(completed(await p.call(exportMethod)).json,virgin.json);
+ p.restart();
+ const late=await p.rules.change('prove-default',{target,current:async()=>true});
+ assert.equal(late.pendingDefault,undefined);
+ assert.deepEqual(late.rules,[]);
+ assert.equal((await p.rules.change('reserve-default',{target})).revision,applied.revision);
+ const identical=profile();
+ assert.equal(completed(await identical.call(applyMethod,{json:virgin.json,expectedRevision:0,confirmed:true})).revision,1);
+ assert.equal((await identical.rules.change('reserve-default',{target})).pendingDefault,undefined);
+ await p.rules.change('set-card-limit',{limit:4});
+ const preview=completed(await p.call(validateMethod,{json:invalid}));
+ assert.equal(preview.cardBudget.limit,4);
+ completed(await p.call(applyMethod,{json:invalid,expectedRevision:preview.revision,confirmed:true}));
+ const exported=completed(await p.call(exportMethod));
+ assert.equal(exported.cardBudget.limit,4);
+ assert.equal(Object.hasOwn(JSON.parse(exported.json),'activeCardLimit'),false);
+ assert.equal((await profile().call(validateMethod,{json:exported.json})).code,'SCREENSHOT_CARD_LIMIT_EXCEEDED');
 });
