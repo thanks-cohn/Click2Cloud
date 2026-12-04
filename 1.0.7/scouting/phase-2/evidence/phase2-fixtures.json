@@ -1,0 +1,122 @@
+{
+  "revision": "020857fc8c3eb6627cdd901ba608232dd3a224e9",
+  "results": [
+    {
+      "id": "E-PROVENANCE",
+      "status": "PASS",
+      "observation": {
+        "byteEqual": true,
+        "firstProofEstablishes": [
+          true,
+          true,
+          false
+        ],
+        "order": [
+          "virgin",
+          "pending",
+          "confirmed-empty"
+        ]
+      }
+    },
+    {
+      "id": "E-LEGACY-LIMIT",
+      "status": "PASS",
+      "observation": [
+        {
+          "limit": "implicit-3",
+          "churn": false
+        },
+        {
+          "limit": 1,
+          "churn": true
+        },
+        {
+          "limit": 2,
+          "churn": true
+        },
+        {
+          "limit": 3,
+          "churn": true
+        },
+        {
+          "limit": 4,
+          "churn": true
+        }
+      ]
+    },
+    {
+      "id": "E-EQUIVALENT-ORDER",
+      "status": "PASS",
+      "observation": {
+        "sameBooleanScope": true,
+        "sameRouteInTestedContexts": true,
+        "churn": true,
+        "ownerDecision": "Whether authored website order is part of effective Manifest equality"
+      }
+    },
+    {
+      "id": "E-STALE-WRITE",
+      "status": "PASS",
+      "observation": {
+        "advancedScopeRetained": true,
+        "olderSelectorChangedDestination": true,
+        "staleCardRejected": true
+      }
+    },
+    {
+      "id": "E-IMPORT-PROOF",
+      "status": "PASS",
+      "observation": {
+        "oldSnapshotVisibleBeforeCommit": true,
+        "confirmedEmptyWins": true
+      }
+    },
+    {
+      "id": "E-PREFERENCE-LOSS",
+      "status": "PASS",
+      "observation": {
+        "independentPreferenceMissingLooksVirgin": true,
+        "laterProofCanElect": true,
+        "corruptFailsClosed": true,
+        "scope": "settings owner with synthetic in-memory store; no actual recovery or eviction"
+      }
+    },
+    {
+      "id": "E-WRITER-RECOVERY",
+      "status": "PASS",
+      "observation": {
+        "rejectedWriteRetainedPending": true,
+        "laterWriteSucceeded": true,
+        "staleProofRefused": true
+      }
+    },
+    {
+      "id": "E-ORACLE-FINITE",
+      "status": "PASS",
+      "observation": {
+        "count": 21600,
+        "model": "two cards with a common Local destination; 30 modes per card, two roles for the second card, two dedup values, two commands, three URL classes"
+      }
+    },
+    {
+      "id": "E-ROOT-REPRESENTATION",
+      "status": "PASS",
+      "observation": {
+        "claims": 3,
+        "boundOutputs": 2,
+        "legacyRootSeparate": true,
+        "scope": "plan only; upload count unobserved"
+      }
+    },
+    {
+      "id": "E-ORIGINAL-PLAN",
+      "status": "PASS",
+      "observation": {
+        "admittedUnchanged": true,
+        "laterPlanUsesImport": true,
+        "oneOffIndependent": true,
+        "scope": "planner only; no capture or retry executed"
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "screenshots": [],
+  "configuration": []
+}
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+cdpSession.send: Protocol error (Extensions.loadUnpacked): Loading of unpacked extensions is disabled by the administrator.
+    at launch (/workspace/work/redown-fixture/scripts/test-screenshot-basic-installed.mjs:209:29)
+    at async mount (/workspace/work/redown-fixture/scripts/test-screenshot-basic-installed.mjs:1252:11)
+    at async installedScreenshotManifest (/workspace/work/redown-fixture/scripts/test-screenshot-basic-installed.mjs:1274:3)
+    at async file:///workspace/work/redown-fixture/scripts/test-screenshot-basic-installed.mjs:1498:57 {
+  name: 'Error'
+}
+
+Node.js v24.22.1
+
+exit=1

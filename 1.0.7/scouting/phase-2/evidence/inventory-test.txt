@@ -1,0 +1,57 @@
+✔ workings baseline remains immutable and current map covers source paths, rules and API operations (23.337204ms)
+✖ routing, OAuth, onboarding or Explorer source changes require a current workings update (4.328935ms)
+✔ restoration baseline remains immutable and distinct from repaired CURRENT (0.583338ms)
+✔ pre-permanence behavior/source snapshot is immutable (0.325561ms)
+✔ zero-stutter pre-change source snapshot stays immutable (0.282261ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 148.94957
+
+✖ failing tests:
+
+test at tests/workings.test.mjs:10:1
+✖ routing, OAuth, onboarding or Explorer source changes require a current workings update (4.328935ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+
+    [
+      'extension/aesthetic.css',
+      'extension/app.css',
+      'extension/app.html',
+      'extension/app.mjs',
+  ...
+      'extension/icons/storage-full-mascot.png',
+  -   'extension/icons/storage-full.png',
+      'extension/icons/success-cloud-mascot.png',
+  -   'extension/icons/true-remote-mascot.png',
+      'extension/icons/welcome-marble.svg',
+      'extension/icons/welcome-mascot.png',
+  -   'extension/icons/welcome-paper.svg',
+      'extension/immersive-view.mjs',
+      'extension/loading-preferences.mjs',
+      'extension/loading-preview-settings.mjs',
+      'extension/manifest-panel.mjs',
+      'extension/manifest.json',
+
+      at TestContext.<anonymous> (file:///workspace/work/redown-fixture/tests/workings.test.mjs:11:333)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+exit=1

@@ -1,0 +1,43 @@
+# ReDown 1.0.7 Reconnaissance II
+
+Pinned graft `020857fc8c3eb6627cdd901ba608232dd3a224e9` on `graft/1.0.6-welcome-paper`. This branch documents research against that revision. The founder’s [A Day in the Life](../../VISION.md) governs the product, with [binding owner routing decisions](../../../reasons/CODEX-deterministic-screenshot-default.md#binding-owner-clarification--visible-routing-virgin-onboarding-only) for rules and precedence.
+
+## Findings
+
+- A temporarily unavailable Google grant can become a continuing screenshot outage. On the current graft, one captured authorization failure published a worker-local exclusion. The healthy provider could then receive no new attempt until a successful status check or owner replacement. This occurred under each tested metadata ordering. The initial real-world authorization failure is still unexplained. [Authorization lifecycle](AUTHORIZATION-LIFECYCLE.md)
+- The current verified-grant reuse boundary is five seconds after Connect, within the same slot epoch. It bridges an immediate handoff and still verifies the Drive account. Ordinary passive Chrome availability is the longer-term path. A 38.266-second gap between operation starts does not establish token lifetime. [Authorization lifecycle](AUTHORIZATION-LIFECYCLE.md) · [Historical chronology](HISTORICAL-REGRESSIONS.md)
+- The selector and advanced representative share a writer, but they have different stale-write fences. A queued stale selector can change the target of a newer representative without replacing its newer site scope. Confirmed Manifest import separately checks a configuration revision. [Temporal ordering](TEMPORAL-STATE-MODEL.md)
+- Reapplying an older Manifest with an omitted limit churns revisions and rule IDs when the receiver stored any explicit limit, including the default value three. Re-exported canonical files remained stable. Virgin, pending and confirmed-empty can serialize identically and differ in future election. Independent screenshot preference loss can look virgin even if the installation was established. [Manifest](MANIFEST-CORRESPONDENCE.md) · [Configuration damage](COMPLETE-SCREENSHOT-MODEL.md#configuration-damage-and-recovery)
+- Folder preference, cached physical ID, effective root and verified remote parent are separate. The permitted fallback stays within the authorized account/root. The legacy absent-location representation survived coalescing separately from explicit General Cloud and fallback in a controlled plan. Its actual provider object count is open. [Operational model](COMPLETE-SCREENSHOT-MODEL.md#folder-and-object-identity)
+- Current build and API checks passed. Node passed 1,013 of 1,014, with an inventory mismatch for graft assets. The packaged Manifest panel passed. Current installed lifecycle, setup and Manifest runs were blocked before scenarios by managed Chromium’s unpacked-extension policy. Prior installed tests are cited at their older revision. Live Google/Windows, first-failure diagnosis and long-duration acceptance remain open. [Test audit](TEST-COVERAGE-AUDIT.md) · [Evidence](evidence/README.md)
+
+## The fifteen questions
+
+| Question | Evidence-backed answer |
+| --- | --- |
+| 1. Do we completely understand intended behavior? | Most ordinary and advanced routing is governed by approved, visible decisions. Untouched first Local, event ties, explicit Automatic and ambiguous multi-target quick edit need founder decisions. |
+| 2. Do we completely understand actual behavior? | The source model and bounded coverage explain the main path and important exceptions. Live OAuth, exact stale publications, real browser lifecycle, and physical storage remain open. |
+| 3. Where do they differ? | Recoverable exclusion suppresses future tries; stale selector lacks a writer precondition; old equivalent Manifest churns; missing preference presents as first-use; scope-label OR mismatch is source-supported. |
+| 4. Why has ReDown surprised the owner? | Similar-looking Connected, eligibility and delivery evidence can represent different stages. Older routing rules and current reports can imply a fallback/cause unsupported by the actual operation. Field cause remains unresolved. |
+| 5. Are there hidden or competing authorities? | The settings queue is canonical. Legacy read synthesis, virgin proof, explicit recovery and multiple separately cached readiness projections materially affect behavior. Retired generated rules are excluded from matching. |
+| 6. Can an ordinary operation produce an undocumented decision? | Yes in the published customer contract. Cached exclusion can block a later attempt before capture without a new live probe, and combined storage events use an implementation tie break. The new tables expose those choices and their authority. |
+| 7. Can equivalent configuration route differently under equivalent external conditions? | Equal explicitly modeled logical inputs yield the same requested groups in the finite oracle. If “equivalent” means same exported bytes or apparent root label, yes at the corresponding boundaries: byte-identical empty local provenance can elect differently after the same event, and legacy root keys can bind differently from explicit General Cloud. Full equivalent external and internal state remains a necessary condition. |
+| 8. Can temporary failures indefinitely suppress legitimate future operations? | Yes in the same worker under the reproduced eligible/excluded conditions, absent successful status/reconnect/new worker. Fixtures demonstrated the absence of a fresh probe after simulated recovery, and source has no age-based clearing in that path. |
+| 9. Can asynchronous results contradict newer intent? | Confirmed for stale selector input applied after a newer advanced commit. For auth projection, the missing post-await fence supports a race; no stale-epoch live publication or inconsistent provider write was observed. |
+| 10. Can providers interfere with unrelated providers? | Shared slots, browser capture, discovery, checkpointing and final aggregation can delay or block unrelated work. Controlled Cloudflare preparation and metadata did not invalidate Google credentials. The owner's live correlation remains unassigned. |
+| 11. Does the Manifest faithfully represent portable intent? | Partially. Exact route, inactive rules, canonical role and dedup are portable across tested cases. Old omitted-limit equality fails, and local provenance and live access remain out of scope of the format. |
+| 12. Are truth and logic tables sufficient to independently predict behavior? | For defined finite slices at the pin. They cannot predict the wider live-provider/browser states and unresolved product branches. Current 97 rows do not imply independent execution of each of the 219 historical IDs. |
+| 13. What is unnecessarily complicated? | A readiness exclusion can veto the only means of proving recovery. Two editors of one card use unequal revision checks. Equality compares before normalization is complete. The existing lifecycle and receipt owners can provide a joined stage record. |
+| 14. What is the smallest safe plan? | Add provider-local bounded recovery and publication fence, compare effective Manifest inside the existing writer, and fence stale selector changes. Gate storage provenance and owner precedence decisions separately. |
+| 15. What remains unknown? | Initial live failure, historical boundary, asynchronous readiness window, provider/setup timing, real browser/Windows recovery, legacy-root physical behavior and unresolved founder decisions. Each has a separate entry and required evidence. |
+
+## Collection
+
+| Reader question | Document |
+| --- | --- |
+| What happens from install to old-file access? | [Complete screenshot model](COMPLETE-SCREENSHOT-MODEL.md) |
+| Which layer owns each decision and diagnostic event? | [Authority map](AUTHORITY-MAP.md) · [Architectural simplicity and provider independence](ARCHITECTURAL-SIMPLICITY.md) |
+| Which input wins and what outcome follows? | [Precedence](PRECEDENCE-MODEL.md) · [Truth tables](TRUTH-TABLES.md) · [Logic tables](LOGIC-TABLES.md) · [Machine-readable decisions](decision-rows.tsv) |
+| What survives transfer or time? | [Manifest correspondence](MANIFEST-CORRESPONDENCE.md) · [Temporal model](TEMPORAL-STATE-MODEL.md) |
+| What changed, what was verified and what is missing? | [Authorization](AUTHORIZATION-LIFECYCLE.md) · [History](HISTORICAL-REGRESSIONS.md) · [Evidence bundle](evidence/README.md) · [Test audit](TEST-COVERAGE-AUDIT.md) |
+| What should a subsequent assignment do? | [Founder-vision audit](VISION-CORRESPONDENCE.md) · [Unknowns](UNKNOWNS-REGISTER.md) · [Repair risks](REPAIR-RISK-ASSESSMENT.md) · [Implementation readiness](IMPLEMENTATION-READINESS.md) |

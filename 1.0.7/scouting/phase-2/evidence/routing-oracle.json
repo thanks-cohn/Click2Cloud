@@ -1,0 +1,501 @@
+{
+  "independentCases": [
+    {
+      "id": "T41-no-cards",
+      "command": "screenshot.capture.alt-q",
+      "url": "https://mail.example.test/path?query=1#hash",
+      "visible": [],
+      "representative": null,
+      "requested": [],
+      "roundtrip": true
+    },
+    {
+      "id": "T42-both-shared",
+      "command": "screenshot.capture.alt-q",
+      "url": "https://mail.example.test/path?query=1#hash",
+      "visible": [
+        "default"
+      ],
+      "representative": "default",
+      "requested": [
+        [
+          "local",
+          [
+            "default"
+          ]
+        ]
+      ],
+      "roundtrip": true
+    },
+    {
+      "id": "T42-second-shared",
+      "command": "screenshot.capture.ctrl-shift-y",
+      "url": "https://mail.example.test/path?query=1#hash",
+      "visible": [
+        "default"
+      ],
+      "representative": "default",
+      "requested": [
+        [
+          "local",
+          [
+            "default"
+          ]
+        ]
+      ],
+      "roundtrip": true
+    },
+    {
+      "id": "T41-inactive-default",
+      "command": "screenshot.capture.alt-q",
+      "url": "https://mail.example.test/path?query=1#hash",
+      "visible": [
+        "default"
+      ],
+      "representative": "default",
+      "requested": [],
+      "roundtrip": true
+    },
+    {
+      "id": "T41-host-miss",
+      "command": "screenshot.capture.alt-q",
+      "url": "https://mail.example.test/path?query=1#hash",
+      "visible": [
+        "default"
+      ],
+      "representative": "default",
+      "requested": [],
+      "roundtrip": true
+    },
+    {
+      "id": "T22-host-hit",
+      "command": "screenshot.capture.alt-q",
+      "url": "https://mail.example.test/path?query=1#hash",
+      "visible": [
+        "default"
+      ],
+      "representative": "default",
+      "requested": [
+        [
+          "google:google-fixture:redown-folder",
+          [
+            "default"
+          ]
+        ]
+      ],
+      "roundtrip": true
+    },
+    {
+      "id": "W-host-exact",
+      "command": "screenshot.capture.alt-q",
+      "url": "https://sub.mail.example.test/path",
+      "visible": [
+        "host"
+      ],
+      "representative": null,
+      "requested": [],
+      "roundtrip": true
+    },
+    {
+      "id": "W-domain-hit",
+      "command": "screenshot.capture.alt-q",
+      "url": "https://mail.example.test/path?query=1#hash",
+      "visible": [
+        "domain"
+      ],
+      "representative": null,
+      "requested": [
+        [
+          "local",
+          [
+            "domain"
+          ]
+        ]
+      ],
+      "roundtrip": true
+    },
+    {
+      "id": "W-domain-boundary",
+      "command": "screenshot.capture.alt-q",
+      "url": "https://notexample.test",
+      "visible": [
+        "domain"
+      ],
+      "representative": null,
+      "requested": [],
+      "roundtrip": true
+    },
+    {
+      "id": "W-full-url",
+      "command": "screenshot.capture.ctrl-shift-y",
+      "url": "https://mail.example.test/path?query=1#hash",
+      "visible": [
+        "exact"
+      ],
+      "representative": null,
+      "requested": [
+        [
+          "local",
+          [
+            "exact"
+          ]
+        ]
+      ],
+      "roundtrip": true
+    },
+    {
+      "id": "W-fragment-miss",
+      "command": "screenshot.capture.ctrl-shift-y",
+      "url": "https://mail.example.test/path?query=1#hash2",
+      "visible": [
+        "exact"
+      ],
+      "representative": null,
+      "requested": [],
+      "roundtrip": true
+    },
+    {
+      "id": "W-or",
+      "command": "screenshot.capture.ctrl-shift-y",
+      "url": "https://mail.example.test/path?query=1#hash",
+      "visible": [
+        "or"
+      ],
+      "representative": null,
+      "requested": [
+        [
+          "local",
+          [
+            "or"
+          ]
+        ]
+      ],
+      "roundtrip": true
+    },
+    {
+      "id": "T42-dedicated",
+      "command": "screenshot.capture.alt-q",
+      "url": "https://mail.example.test/path?query=1#hash",
+      "visible": [
+        "google",
+        "alt"
+      ],
+      "representative": "google",
+      "requested": [
+        [
+          "google:google-fixture:redown-folder",
+          [
+            "google"
+          ]
+        ],
+        [
+          "local",
+          [
+            "alt"
+          ]
+        ]
+      ],
+      "roundtrip": true
+    },
+    {
+      "id": "T42-other-command",
+      "command": "screenshot.capture.ctrl-shift-y",
+      "url": "https://mail.example.test/path?query=1#hash",
+      "visible": [
+        "google",
+        "alt"
+      ],
+      "representative": "google",
+      "requested": [
+        [
+          "google:google-fixture:redown-folder",
+          [
+            "google"
+          ]
+        ]
+      ],
+      "roundtrip": true
+    },
+    {
+      "id": "T13-dedup-on",
+      "command": "screenshot.capture.alt-q",
+      "url": "https://mail.example.test/path?query=1#hash",
+      "visible": [
+        "one",
+        "two"
+      ],
+      "representative": null,
+      "requested": [
+        [
+          "google:google-fixture:redown-folder",
+          [
+            "one",
+            "two"
+          ]
+        ]
+      ],
+      "roundtrip": true
+    },
+    {
+      "id": "T29-dedup-off",
+      "command": "screenshot.capture.alt-q",
+      "url": "https://mail.example.test/path?query=1#hash",
+      "visible": [
+        "one",
+        "two"
+      ],
+      "representative": null,
+      "requested": [
+        [
+          "google:google-fixture:redown-folder",
+          [
+            "one"
+          ]
+        ],
+        [
+          "google:google-fixture:redown-folder",
+          [
+            "two"
+          ]
+        ]
+      ],
+      "roundtrip": true
+    },
+    {
+      "id": "T23-retired-legacy",
+      "command": "screenshot.capture.alt-q",
+      "url": "https://mail.example.test/path?query=1#hash",
+      "visible": [
+        "default"
+      ],
+      "representative": "default",
+      "requested": [
+        [
+          "local",
+          [
+            "default"
+          ]
+        ]
+      ],
+      "roundtrip": true
+    },
+    {
+      "id": "T18-name-alone",
+      "command": "screenshot.capture.alt-q",
+      "url": "https://mail.example.test/path?query=1#hash",
+      "visible": [
+        "Default Screenshots",
+        "default"
+      ],
+      "representative": "default",
+      "requested": [
+        [
+          "google:google-fixture:redown-folder",
+          [
+            "Default Screenshots"
+          ]
+        ],
+        [
+          "local",
+          [
+            "default"
+          ]
+        ]
+      ],
+      "roundtrip": true
+    },
+    {
+      "id": "T22-four-remote",
+      "command": "screenshot.capture.ctrl-shift-y",
+      "url": "https://mail.example.test/path?query=1#hash",
+      "visible": [
+        "advanced"
+      ],
+      "representative": null,
+      "requested": [
+        [
+          "google:google-fixture:redown-folder",
+          [
+            "advanced"
+          ]
+        ],
+        [
+          "cloudflare:r2-fixture:redown:screenshots/",
+          [
+            "advanced"
+          ]
+        ],
+        [
+          "dropbox:dropbox-fixture:namespace-fixture:general-cloud",
+          [
+            "advanced"
+          ]
+        ],
+        [
+          "onedrive:onedrive-fixture:drive-fixture:general-cloud",
+          [
+            "advanced"
+          ]
+        ]
+      ],
+      "roundtrip": true
+    },
+    {
+      "id": "T42-ordered-exact-prefix",
+      "command": "screenshot.capture.alt-q",
+      "url": "https://mail.example.test/path?query=1#hash",
+      "visible": [
+        "r2"
+      ],
+      "representative": null,
+      "requested": [
+        [
+          "cloudflare:r2-fixture:redown:Photos/",
+          [
+            "r2"
+          ]
+        ],
+        [
+          "cloudflare:r2-fixture:redown:photos/",
+          [
+            "r2"
+          ]
+        ],
+        [
+          "local",
+          [
+            "r2"
+          ]
+        ]
+      ],
+      "roundtrip": true
+    },
+    {
+      "id": "T18-old-explicit-plus-authored-card",
+      "command": "screenshot.capture.alt-q",
+      "url": "https://mail.example.test/path?query=1#hash",
+      "visible": [
+        "Default Screenshots",
+        "authored"
+      ],
+      "representative": "Default Screenshots",
+      "requested": [
+        [
+          "local",
+          [
+            "Default Screenshots"
+          ]
+        ],
+        [
+          "google:google-fixture:redown-folder",
+          [
+            "authored"
+          ]
+        ]
+      ],
+      "roundtrip": true
+    },
+    {
+      "id": "T18-old-null",
+      "command": "screenshot.capture.alt-q",
+      "url": "https://mail.example.test/path?query=1#hash",
+      "visible": [
+        "authored"
+      ],
+      "representative": null,
+      "requested": [
+        [
+          "google:google-fixture:redown-folder",
+          [
+            "authored"
+          ]
+        ]
+      ],
+      "roundtrip": true
+    },
+    {
+      "id": "T41-only-retired",
+      "command": "screenshot.capture.alt-q",
+      "url": "https://mail.example.test/path?query=1#hash",
+      "visible": [],
+      "representative": null,
+      "requested": [],
+      "roundtrip": true
+    }
+  ],
+  "reductions": [
+    {
+      "id": "T38/T46-virgin-empty-apply",
+      "result": "matches intentional asymmetry",
+      "sameExport": true,
+      "virginVersusDeliberateImport": "only confirmed import prevents election"
+    },
+    {
+      "id": "T47-pending-export",
+      "result": "live pending reservation excluded",
+      "sameExport": true
+    },
+    {
+      "id": "T14-no-op-cap",
+      "limit": 1,
+      "legacyInputRepeatedRevisions": [
+        2,
+        3,
+        4
+      ],
+      "exportedExplicitLimitStable": 4
+    },
+    {
+      "id": "T14-no-op-cap",
+      "limit": 2,
+      "legacyInputRepeatedRevisions": [
+        2,
+        3,
+        4
+      ],
+      "exportedExplicitLimitStable": 4
+    },
+    {
+      "id": "T14-no-op-cap",
+      "limit": 3,
+      "legacyInputRepeatedRevisions": [
+        2,
+        3,
+        4
+      ],
+      "exportedExplicitLimitStable": 4
+    },
+    {
+      "id": "T14-no-op-cap",
+      "limit": 4,
+      "legacyInputRepeatedRevisions": [
+        2,
+        3,
+        4
+      ],
+      "exportedExplicitLimitStable": 4
+    },
+    {
+      "id": "T10/T39",
+      "codes": [
+        "SCREENSHOT_MANIFEST_INVALID",
+        "INVALID_REQUEST",
+        "SCREENSHOT_MANIFEST_VERSION_UNSUPPORTED",
+        "SCREENSHOT_CONFIGURATION_CHANGED"
+      ],
+      "unchanged": true
+    },
+    {
+      "id": "T19/T21/T22-stale-selector",
+      "advancedStaleEditRejected": true,
+      "unversionedSelectorCanReplaceAdvancedTarget": true,
+      "retainsShortcutAndSite": true,
+      "automaticAndMultiTargetRejected": true
+    },
+    {
+      "id": "T24/T28-budget",
+      "disjointWebsitesStillCount": true,
+      "dedicated6": true
+    }
+  ]
+}

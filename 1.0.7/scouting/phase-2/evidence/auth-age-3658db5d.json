@@ -1,0 +1,240 @@
+{
+  "commit": "3658db5db5e6cbd25a1ba0d5dc95b6d3c43e6d80",
+  "png": {
+    "bytes": 290,
+    "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+  },
+  "outcomes": [
+    {
+      "type": "age",
+      "age": 0,
+      "mode": "ok",
+      "borrows": true,
+      "code": null,
+      "passiveCalls": 0,
+      "identityProbes": 1
+    },
+    {
+      "type": "age",
+      "age": 0,
+      "mode": "missing",
+      "borrows": true,
+      "code": null,
+      "passiveCalls": 0,
+      "identityProbes": 1
+    },
+    {
+      "type": "age",
+      "age": 4999,
+      "mode": "ok",
+      "borrows": true,
+      "code": null,
+      "passiveCalls": 0,
+      "identityProbes": 1
+    },
+    {
+      "type": "age",
+      "age": 4999,
+      "mode": "missing",
+      "borrows": true,
+      "code": null,
+      "passiveCalls": 0,
+      "identityProbes": 1
+    },
+    {
+      "type": "age",
+      "age": 5000,
+      "mode": "ok",
+      "borrows": false,
+      "code": null,
+      "passiveCalls": 1,
+      "identityProbes": 1
+    },
+    {
+      "type": "age",
+      "age": 5000,
+      "mode": "missing",
+      "borrows": false,
+      "code": "AUTH_REQUIRED",
+      "passiveCalls": 1,
+      "identityProbes": 0
+    },
+    {
+      "type": "age",
+      "age": 6000,
+      "mode": "ok",
+      "borrows": false,
+      "code": null,
+      "passiveCalls": 1,
+      "identityProbes": 1
+    },
+    {
+      "type": "age",
+      "age": 6000,
+      "mode": "missing",
+      "borrows": false,
+      "code": "AUTH_REQUIRED",
+      "passiveCalls": 1,
+      "identityProbes": 0
+    },
+    {
+      "type": "age",
+      "age": 31000,
+      "mode": "ok",
+      "borrows": false,
+      "code": null,
+      "passiveCalls": 1,
+      "identityProbes": 1
+    },
+    {
+      "type": "age",
+      "age": 31000,
+      "mode": "missing",
+      "borrows": false,
+      "code": "AUTH_REQUIRED",
+      "passiveCalls": 1,
+      "identityProbes": 0
+    },
+    {
+      "type": "age",
+      "age": 38266,
+      "mode": "ok",
+      "borrows": false,
+      "code": null,
+      "passiveCalls": 1,
+      "identityProbes": 1
+    },
+    {
+      "type": "age",
+      "age": 38266,
+      "mode": "missing",
+      "borrows": false,
+      "code": "AUTH_REQUIRED",
+      "passiveCalls": 1,
+      "identityProbes": 0
+    },
+    {
+      "type": "age",
+      "age": 75000,
+      "mode": "ok",
+      "borrows": false,
+      "code": null,
+      "passiveCalls": 1,
+      "identityProbes": 1
+    },
+    {
+      "type": "age",
+      "age": 75000,
+      "mode": "missing",
+      "borrows": false,
+      "code": "AUTH_REQUIRED",
+      "passiveCalls": 1,
+      "identityProbes": 0
+    },
+    {
+      "type": "age",
+      "age": 3600000,
+      "mode": "ok",
+      "borrows": false,
+      "code": null,
+      "passiveCalls": 1,
+      "identityProbes": 1
+    },
+    {
+      "type": "age",
+      "age": 3600000,
+      "mode": "missing",
+      "borrows": false,
+      "code": "AUTH_REQUIRED",
+      "passiveCalls": 1,
+      "identityProbes": 0
+    },
+    {
+      "type": "age",
+      "age": 86400000,
+      "mode": "ok",
+      "borrows": false,
+      "code": null,
+      "passiveCalls": 1,
+      "identityProbes": 1
+    },
+    {
+      "type": "age",
+      "age": 86400000,
+      "mode": "missing",
+      "borrows": false,
+      "code": "AUTH_REQUIRED",
+      "passiveCalls": 1,
+      "identityProbes": 0
+    },
+    {
+      "type": "age",
+      "age": 604800000,
+      "mode": "ok",
+      "borrows": false,
+      "code": null,
+      "passiveCalls": 1,
+      "identityProbes": 1
+    },
+    {
+      "type": "age",
+      "age": 604800000,
+      "mode": "missing",
+      "borrows": false,
+      "code": "AUTH_REQUIRED",
+      "passiveCalls": 1,
+      "identityProbes": 0
+    },
+    {
+      "type": "worker-replacement",
+      "age": 1000,
+      "mode": "ok",
+      "code": null,
+      "stats": {
+        "calls": 1,
+        "interactive": 1,
+        "probes": 2,
+        "captures": 0,
+        "restarted": 1,
+        "providerFiles": 0
+      }
+    },
+    {
+      "type": "worker-replacement",
+      "age": 1000,
+      "mode": "missing",
+      "code": "AUTH_REQUIRED",
+      "stats": {
+        "calls": 1,
+        "interactive": 1,
+        "probes": 1,
+        "captures": 0,
+        "restarted": 1,
+        "providerFiles": 0
+      }
+    },
+    {
+      "type": "sticky-projection",
+      "confirmed": true,
+      "stats": {
+        "calls": 2,
+        "interactive": 1,
+        "probes": 2,
+        "captures": 0,
+        "restarted": 0,
+        "providerFiles": 0
+      }
+    },
+    {
+      "type": "401-then-success",
+      "stats": {
+        "calls": 2,
+        "interactive": 1,
+        "probes": 3,
+        "captures": 0,
+        "restarted": 0,
+        "providerFiles": 0
+      }
+    }
+  ]
+}
