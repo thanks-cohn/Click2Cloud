@@ -21,6 +21,8 @@ execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-subj','/CN
  '-days','1','-keyout',key,'-out',cert],{stdio:'ignore'});
 const extension=resolve(process.env.C2C_INSTALLED_EXTENSION??'dist/click2cloud'),site='screenshot-fixture.example',account='isolated-account',root='2345678';
 const heldSetupOnly=process.env.C2C_HELD_CLOUDFLARE_SETUP_ONLY==='1';
+const virginOnly=process.env.C2C_VIRGIN_SCREENSHOTS_ONLY==='1';
+const virginBaseline=process.env.C2C_VIRGIN_BASELINE==='1';
 const upgradeBase=process.env.C2C_SCREENSHOT_UPGRADE_BASE&&resolve(process.env.C2C_SCREENSHOT_UPGRADE_BASE);
 const googleRegressionBase=process.env.C2C_GOOGLE_NATIVE_REGRESSION_BASE&&resolve(process.env.C2C_GOOGLE_NATIVE_REGRESSION_BASE);
 const candidateVersion=JSON.parse(await readFile(join(extension,'manifest.json'))).version;
@@ -898,6 +900,69 @@ async function installedLocalDownloads(){
   }),'virgin Local native ACK');
   await open(app,'Downloads');
   await app.getByText('No ReDown downloads yet.',{exact:true}).waitFor();
+  if(virginOnly){
+   await open(app,'Screenshots');
+   const selector=app.locator('[data-default-target]');
+   await selector.locator('option[value=local]').waitFor({state:'attached'});
+   if(virginBaseline){
+    assert.equal(await selector.inputValue(),'');
+    await press(sitePage,shortcuts[0][2]);
+    const negative=await wait(async()=>(await reviews(sw)).find(row=>row.code==='SCREENSHOT_NO_MATCHING_RULES'),'baseline virgin no-match');
+    assert.equal(negative.captured,undefined);
+    assert.equal((await list()).total,0);
+    await delay(650);
+    await selector.selectOption('local');
+    await app.locator('[data-default-status]').filter({hasText:'Default destination saved'}).waitFor();
+    const healthy=await screens(shortcuts.slice(0,1));
+    evidence.virgin={code:negative.code,explicitLocalControl:healthy,remoteRequests:fixture.remoteRequests};
+    return;
+   }
+   const virgin=await wait(async()=>{
+    const config=await rules(app);
+    return config.onboardingVirgin&&config;
+   },'onboarding initialized');
+   assert.equal(await selector.inputValue(),'local');
+   await app.getByRole('button',{name:'Save Local as default',exact:true}).waitFor();
+   const rightClick=await native('virgin',initial);
+   const count=Number(process.env.C2C_VIRGIN_CAPTURE_COUNT??100);
+   assert(Number.isSafeInteger(count)&&count>=2&&count%2===0);
+   const batch=Array.from({length:count/2},(_,index)=>shortcuts[index%shortcuts.length]);
+   const saves=await screens(batch);
+   assert.deepEqual(await rules(app),virgin);
+   await context.close();
+   context=await launch('local-downloads',extension,directory);
+   await mount();
+   assert.deepEqual(await rules(app),virgin);
+   saves.push(...await screens(batch));
+   assert.deepEqual(await rules(app),virgin);
+   assert.equal((await list()).total,count+1);
+   assert.equal(fixture.remoteRequests,0);
+   assert.deepEqual(await reviews(sw),[]);
+   evidence.virgin={nativeRightClick:rightClick,restart:true,verifiedPngs:saves,remoteRequests:fixture.remoteRequests};
+   fixture.destinations=basicDestinationFixture();
+   const shelf=await openRemotes();
+   const auth=await basicCall(shelf,'auth.connect',{provider:'google'});
+   assert.equal(auth.ready,true,JSON.stringify(auth));
+   const defaultCard=await wait(async()=>{
+    const config=await rules(app);
+    return config.defaultOrigin==='first-connection'&&config.rules.find(card=>card.ruleId===config.defaultRuleId);
+   },'verified Google folder established');
+   assert.equal(defaultCard.destinations[0].location,'redown-folder');
+   await shelf.close();await app.close();
+   await press(sitePage,shortcuts[0][2]);
+   const remote=await wait(async()=>(await reviews(sw)).find(row=>row.finishedAt&&row.state==='confirmed'),'Google delivery after 100 Local saves');
+   const [result]=remote.outputs;
+   const google=fixture.destinations.rows.google;
+   const object=google.files.find(file=>file.id===result.objectId);
+   assert(object);
+   assert.equal(object.parent,google.folders[0].id);
+   assert.equal(digest(object.body),remote.captured.sha256);
+   assert.equal(remote.plan.outputs[0].target.location,'redown-folder');
+   assert.equal(google.files.length,1);
+   evidence.virgin.firstCloud={provider:'google',requested:remote.plan.outputs[0].target.location,
+    parentVerified:true,sha256:digest(object.body),bytes:object.body.length,state:result.state};
+   return;
+  }
   const virginNative=await native('virgin',initial);
   await open(app,'Screenshots');
   const selection=app.locator('[data-default-target]');
@@ -1266,7 +1331,10 @@ async function installedScreenshotManifest(){
  };
  const snapshot=()=>call('exportScreenshotManifest');
  const validate=json=>call('validateScreenshotManifest',{json});
- const apply=(json,expectedRevision)=>call('applyScreenshotManifest',{json,expectedRevision,confirmed:true});
+ const apply=async(json,expectedRevision)=>{
+  const {snapshot}=await validate(json);
+  return call('applyScreenshotManifest',{json,expectedRevision,expectedSnapshot:snapshot,confirmed:true});
+ };
  const list=()=>app.evaluate(async()=>(await chrome.runtime.sendMessage({
   channel:'redown-local-downloads',method:'list',page:1
  })).data);
@@ -1274,7 +1342,8 @@ async function installedScreenshotManifest(){
   await mount();
   evidence.installed=await installed(sw);
   const virgin=await snapshot();
-  assert.deepEqual(virgin,{revision:0,ruleCount:0,json:virgin.json});
+  assert.equal(virgin.ruleCount,0);
+  assert.deepEqual(virgin.cardBudget,{limit:3,usage:Object.fromEntries(shortcuts.map(([command])=>[command,0]))});
   await app.locator('#header-more').click();
   await app.locator('#header-menu [data-view=settings]').click();
   const panel=app.locator('#screenshot-manifest');
@@ -1302,6 +1371,36 @@ async function installedScreenshotManifest(){
   await panel.getByRole('status').filter({hasText:'saved with 2 rules'}).waitFor();
   assert.deepEqual(JSON.parse((await snapshot()).json),{dedup:true,diagnosticsEnabled:true,defaultHandled:false,...JSON.parse(mixed.json)});
   evidence.manifestGui={debugMode:false,cancel:true,invalid:true,staleReplacementRejected:true,revalidatedReplacement:true};
+  const existing=await snapshot();
+  const scoped=JSON.stringify({schemaVersion:1,defaultRule:0,rules:[{name:'Observed representative',active:true,
+   websites:[{kind:'host',value:site},{kind:'all'}],destinations:[{provider:'google',accountId:account,location:'redown-folder'}]}]});
+  await apply(scoped,existing.revision);
+  await open(app,'Screenshots');
+  const config=await rules(app);
+  const card=config.rules.find(row=>row.ruleId===config.defaultRuleId);
+  const selector=app.locator('[data-default-target]');
+  await selector.locator('option').filter({hasText:'Google Drive'}).waitFor({state:'attached'});
+  await app.locator('[data-rule-edit="'+card.ruleId+'"]').getByText('All websites',{exact:true}).waitFor();
+  assert.equal(card.websites.length,2);
+  await app.evaluate(()=>{
+   const send=chrome.runtime.sendMessage.bind(chrome.runtime);
+   chrome.runtime.sendMessage=async (message,...rest)=>{
+    if(message?.channel==='screenshot'&&message.method==='select-default'){
+     window.quickObserved=message.params.expectedRepresentative;
+     await new Promise(resolve=>{window.releaseQuick=resolve;});
+    }
+    return send(message,...rest);
+   };
+  });
+  await selector.selectOption('local');
+  await app.waitForFunction(()=>typeof window.releaseQuick==='function');
+  assert.deepEqual(await app.evaluate(()=>window.quickObserved),{ruleId:card.ruleId,revision:card.revision});
+  const advanced=await screenshotCall(app,'save',{...card,expectedRevision:card.revision,websites:[{kind:'host',value:site}]});
+  await app.evaluate(()=>window.releaseQuick());
+  await app.locator('[data-default-status]').filter({hasText:'This rule changed'}).waitFor();
+  assert.deepEqual(await rules(app),advanced);
+  evidence.quickSelectorGui={staleRejected:true,advancedScopeRetained:true,allWebsiteSummaryMatchesOr:true};
+
   await screenshotCall(app,'save',{name:'Preexisting settings',websites:[],destinations:[{provider:'local'}]});
   evidence.manifestApi=[];
   for(const [name,{json,sha256}] of Object.entries(files)){
@@ -1355,7 +1454,7 @@ async function installedScreenshotManifest(){
 try{
  if(process.env.C2C_OPERATIONAL_RECOVERY_ONLY==='1')await installedOperationalRecovery();
  else if(process.env.C2C_SCREENSHOT_MANIFEST_ONLY==='1')await installedScreenshotManifest();
- else if(process.env.C2C_LOCAL_DOWNLOADS_ONLY==='1')await installedLocalDownloads();
+ else if(virginOnly||process.env.C2C_LOCAL_DOWNLOADS_ONLY==='1')await installedLocalDownloads();
  else if(process.env.C2C_AUTH_RETRY_ONLY==='1')await installedConnectRetries();
  else {
  if(heldSetupOnly){

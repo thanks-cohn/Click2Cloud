@@ -1239,3 +1239,95 @@ if(process.env.C2C_SCREENSHOT_CAPACITY==='1')test('large PNG capacity at 3 and 4
    peakRssBytes:rss,eventLoopTimerMaxMs:Math.round(maxEventLoopDelay),batchMs:latencies,receiptBytes,confirmedReceipts:rows.kept.size}));
  }
 });
+
+test('quick selector rejects a stale representative in the real background API and allows unrelated cards',async()=>{
+ const data={};
+ const storage={get:async key=>({[key]:structuredClone(data[key])}),set:async patch=>Object.assign(data,structuredClone(patch))};
+ const host=createScreenshotBackground({chrome:{storage:{local:storage}},oauth:{},screenshotConnections:{}});
+ const local={provider:'local'};
+ const choose=expectedRepresentative=>host.request('select-default',{target:local,expectedRepresentative});
+ const first=await choose(null);
+ const prior=screenshotDefaultCard(first);
+ const expected={ruleId:prior.ruleId,revision:prior.revision};
+ const unrelated=await host.request('save',{name:'Advanced',websites:[],destinations:[local]});
+ const selected=await choose(expected);
+ assert.deepEqual(selected.rules.find(rule=>rule.name==='Advanced'),unrelated.rules[0]);
+ const representative=screenshotDefaultCard(selected);
+ const view={ruleId:representative.ruleId,revision:representative.revision};
+ const writer=host.request('save',{...representative,expectedRevision:representative.revision,websites:[{kind:'host',value:'new.example'}]});
+ const stale=assert.rejects(choose(view),{code:'SCREENSHOT_RULE_CHANGED'});
+ const edited=await writer;
+ await stale;
+ assert.deepEqual(await host.request('read'),edited);
+ await host.request('delete',{ruleId:edited.defaultRuleId,expectedRevision:screenshotDefaultCard(edited).revision});
+ await assert.rejects(choose({ruleId:edited.defaultRuleId,revision:screenshotDefaultCard(edited).revision}),{code:'SCREENSHOT_RULE_CHANGED'});
+});
+
+test('all verified-connection orders accept the first ready provider and reject later proof',async()=>{
+ const targets=[
+  {provider:'google',accountId:'google',location:'redown-folder'},
+  {provider:'dropbox',accountId:'dropbox',rootId:'dropbox-root',location:'redown-folder'},
+  {provider:'onedrive',accountId:'onedrive',rootId:'onedrive-root',location:'redown-folder'},
+  {...fixtureTarget,bucketName:'redown',prefix:'screenshots/'}
+ ].map(screenshotTarget);
+ const orders=items=>items.length?items.flatMap((item,index)=>orders(items.filter((_,i)=>i!==index)).map(rest=>[item,...rest])):[[]];
+ let passed=0;
+ for(const order of orders(targets)){
+  for(const blocked of [false,true]){
+   const data={};
+   const storage={get:async key=>({[key]:structuredClone(data[key])}),set:async patch=>Object.assign(data,structuredClone(patch))};
+   const rules=createScreenshotRules({storage,authorizeTarget:async()=>{}});
+   const passive=await rules.initializeVirgin();
+   const accepted=blocked?order[1]:order[0];
+   for(const [index,target] of order.entries()){
+    await rules.change('prove-default',{target,current:async()=>!blocked||index!==0});
+   }
+   const winner=await rules.read();
+   assert.deepEqual(screenshotDefaultCard(winner).destinations,[accepted]);
+   assert.equal(winner.revision,passive.revision+1);
+   assert.equal(winner.onboardingVirgin,undefined);
+   passed++;
+  }
+ }
+ assert.equal(passed,48);
+});
+
+test('held Cloudflare proof does not block Basic readiness or supersede an explicit Local Save',async()=>{
+ for(const deliberate of [false,true]){
+  const data={};
+  const storage={get:async key=>({[key]:structuredClone(data[key])}),set:async patch=>Object.assign(data,structuredClone(patch))};
+  const pending=Promise.withResolvers(),started=Promise.withResolvers();
+  const cloud={target:screenshotTarget({...fixtureTarget,bucketName:'redown',prefix:'screenshots/'}),sessionId:fixtureSession,
+   connectedAt:1,selectedForSetup:true};
+  const google={target:screenshotTarget({provider:'google',accountId:'verified'}),connectedAt:2,
+   readiness:{state:'ready',folder:{id:'folder'},checkedAt:15}};
+  const entries=[cloud];
+  const host=createScreenshotBackground({chrome:{storage:{local:storage}},screenshotConnections:{
+   connected:async()=>[...entries],bind:createScreenshotConnections({}).bind
+  },oauth:{authority:async()=>({sessionId:fixtureSession,accounts:[{id:cloud.target.accountId}]}),
+   request:async()=>{started.resolve();await pending.promise;return Response.json({success:true,result:{name:'redown'}});}}});
+  await host.settings.initializeVirgin();
+  const slow=host.completeDefault();
+  await started.promise;
+  if(deliberate)await host.request('select-default',{target:{provider:'local'},expectedRepresentative:null});
+  else{entries.push(google);await host.completeDefault();}
+  const committed=await host.request('read');
+  assert.equal(screenshotDefaultCard(committed).destinations[0].provider,deliberate?'local':'google');
+  pending.resolve();
+  await slow;
+  assert.deepEqual(await host.request('read'),committed);
+ }
+});
+
+test('successful screenshot diagnostics and budget edits retire virgin eligibility',async()=>{
+ for(const [method,params] of [['diagnostics',{enabled:false}],['set-card-limit',{limit:3}]]){
+  const data={};
+  const storage={get:async key=>({[key]:structuredClone(data[key])}),set:async patch=>Object.assign(data,structuredClone(patch))};
+  const rules=createScreenshotRules({storage});
+  await rules.initializeVirgin();
+  const configured=await rules.change(method,params);
+  assert.equal(configured.onboardingVirgin,undefined);
+  assert.deepEqual(await rules.change('prove-default',{target:{provider:'google',accountId:'demo',location:'redown-folder'},
+   current:()=>true}),configured);
+ }
+});

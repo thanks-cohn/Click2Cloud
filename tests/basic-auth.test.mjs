@@ -667,3 +667,29 @@ test('Google screenshot cannot use a recent grant to bypass saved account identi
   f.store['redownRemoteBasicV1:auth:google'].identity=['different-account'];
   await assert.rejects(f.auth.screenshotAuthorization('google'),{code:'AUTH_ACCOUNT_CHANGED'});
 });
+
+test('late passive Google failure cannot quarantine a freshly reconnected identity',async()=>{
+  for(const missing of [true,false]){
+    const f=setup({id:'google'});
+    await f.auth.connect('google');
+    f.advance(5001);
+    const opened=Promise.withResolvers(), held=Promise.withResolvers();
+    const native=f.chrome.identity.getAuthToken;
+    f.chrome.identity.getAuthToken=async options=>{
+      if(options.interactive)return native(options);
+      opened.resolve();
+      await held.promise;
+      return missing?{}:{token:'old-passive-token',grantedScopes:AUTH_SCOPES.google};
+    };
+    const passive=f.auth.screenshotAuthorization('google');
+    const status=f.auth.status('google');
+    await opened.promise;
+    await f.auth.logout('google');
+    const fresh=await f.auth.connect('google');
+    held.resolve();
+    await assert.rejects(passive,{code:missing?'AUTH_REQUIRED':'AUTH_CHANGED'});
+    assert.equal(fresh.ready,true);
+    assert.equal((await status).ready,true);
+    assert.equal((await f.auth.storedConnection('google')).connected,true);
+  }
+});
