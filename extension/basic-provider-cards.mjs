@@ -17,15 +17,32 @@ const actionTimeout = {
 };
 const failure = (code, message) => Object.assign(Error(message), {code});
 
-export function createBasicProviderCards({runtime, document, permissions, pulseEnabled = () => true}) {
+export function createBasicProviderCards({runtime, document, permissions, pulseEnabled = () => true, notifyDetails}) {
   const stack = document.createElement('div');
   stack.className = 'remote-providers';
   const cards = new Map();
+  stack.toggleAttribute('data-compact-feedback',typeof notifyDetails==='function');
+  const compact = () => typeof notifyDetails==='function' && document.documentElement.dataset.aesthetic==='onyx';
   function paintActivity(card) {
     card.activity.textContent = card.timer ? 'Success!' : card.active ? 'Working…' :
       card.problem ? 'Needs attention' : '';
     card.activity.hidden = !card.activity.textContent;
     card.activity.toggleAttribute('data-success', !!card.timer);
+    // Presentation only: retain the original messages and action states.
+    const details=[card.feedback.textContent,card.navigation.textContent,card.availability.textContent].filter(Boolean);
+    const full=[...new Set(details)].join(' · ');
+    const short=full.length<=16?full:card.feedback.dataset.code==='AUTH_CANCELLED'?'Cancelled':'Needs attention';
+    const inline=card.timer?'Success!':card.active?'Working…':full?short:card.activity.textContent;
+    card.inline.textContent=inline;
+    card.inline.hidden=!inline;
+    card.inline.toggleAttribute('data-success',!!card.timer);
+    card.meta.title=full||inline||card.caption.textContent;
+    if(!full)card.lastDetailNotice=undefined;
+    if(compact()&&stack.isConnected&&!document.hidden&&!card.active&&full.length>16&&card.lastDetailNotice!==full){
+      // The existing dismissible notice surface owns lifetime; full details
+      // also remain in the card's accessible description and tooltip.
+      if(notifyDetails(card.label+' · '+full))card.lastDetailNotice=full;
+    }
   }
   function clearSuccess(card) {
     clearTimeout(card.timer);
@@ -42,7 +59,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     card.timer = setTimeout(() => clearSuccess(card), 920);
     paintActivity(card);
     if (!document.defaultView.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      card.animation = card.activity.animate([
+      card.animation = (compact()?card.inline:card.activity).animate([
         {opacity:.72,transform:'translateY(0)'},
         {opacity:1,transform:'translateY(-2px)',offset:.38},
         {opacity:.72,transform:'translateY(0)'}
@@ -106,7 +123,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     section.setAttribute('aria-labelledby', 'remote-provider-' + id);
     section.innerHTML = `<div class="remote-provider-heading">
         <img src="icons/${icon}" width="24" height="24" alt="">
-        <div class="remote-provider-title"><h2 id="remote-provider-${id}">${label}</h2><span class="onyx-provider-meta"><span class="onyx-free-caption">Checking connection…</span><span class="onyx-provider-transfer" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><span class="onyx-transfer-fill"></span></span></span></div>
+        <div class="remote-provider-title"><h2 id="remote-provider-${id}">${label}</h2><span class="onyx-provider-meta"><span class="onyx-free-caption">Checking connection…</span><span data-inline-feedback role="status" hidden></span><span class="onyx-provider-transfer" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><span class="onyx-transfer-fill"></span></span></span></div>
       </div>
       <p role="status" class="remote-provider-activity" data-activity hidden></p>
       <div class="remote-provider-info" id="remote-provider-info-${id}">
@@ -124,9 +141,10 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     const get = key => section.querySelector('[data-' + key + ']');
     const card = {
       label, connect: get('connect'), refresh: get('refresh'), logout: get('logout'), caption:section.querySelector('.onyx-free-caption'), feedback: get('feedback'),
-      availability: get('availability'), continueSave: get('continue'), activity: get('activity'),
+      availability: get('availability'), navigation:get('navigation'), inline:get('inline-feedback'), meta:section.querySelector('.onyx-provider-meta'), continueSave: get('continue'), activity: get('activity'),
       operation: 'auth.connect', revision: 0, request: 0, attemptRevision: 0, active: 0,
     };
+    for(const control of [card.connect,card.refresh,get('go'),card.continueSave])control.setAttribute('aria-describedby','remote-provider-info-'+id);
     cards.set(id, card);
     async function action(button, op, changesStatus = true) {
       if (button.getAttribute('aria-disabled') === 'true') return;
@@ -219,7 +237,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
   let loaded = false;
   function mount(placeholder) {
     placeholder.replaceWith(stack);
-    if (loaded) return;
+    if (loaded) { for(const card of cards.values())paintActivity(card); return; }
     loaded = true;
     for (const [id, card] of cards) {
       const revision = card.revision;

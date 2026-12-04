@@ -371,7 +371,7 @@ try{
   assert.deepEqual(await google.boundingBox(),before);
   await google.getByRole('button',{name:'GO TO Google Drive'}).click();
   assert.deepEqual(await page.evaluate(()=>window.fixtureGoTo),['google']);
-  await page.getByText('Sign in again to reach the original destination.').waitFor();
+  assert.match(await page.locator('[data-provider=dropbox] .remote-provider-info').textContent(),/Sign in again to reach the original destination\./);
   const logout=google.getByRole('button',{name:'Log out of Google Drive'});
   assert.equal(await logout.isVisible(),true);
   const providerDock=async()=>google.locator('[data-logout],[data-refresh],[data-go]').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().toJSON()));
@@ -389,6 +389,25 @@ try{
    assert.equal(await logout.locator('span').evaluate(node=>getComputedStyle(node).visibility),width<=345?'hidden':'visible');
   }
   checks.push({gate:'Browse handler, accessible provider feedback and stationary logout geometry',state:'PASS'});
+  // Geometry is invariant to notification visibility; all ordinary messages
+  // share the floating host, including debug-only status and old footer notices.
+  for(const width of [320,380,800]){
+   await page.setViewportSize({width,height:800});
+   const geometry=()=>page.evaluate(()=>Object.fromEntries(['#main','#manage-slot','.remote-provider[data-provider=google]','.remote-provider[data-provider=dropbox]'].map(selector=>[selector,document.querySelector(selector).getBoundingClientRect().toJSON()])));
+   await page.evaluate(()=>{for(const id of ['status','action-feedback','footer-notice'])document.getElementById(id).hidden=true;});
+   const before=await geometry();
+   const notice=await page.evaluate(()=>{
+    const el=document.getElementById('footer-notice');el.hidden=false;
+    document.getElementById('footer-notice-text').textContent='A long provider detail. '.repeat(12);
+    return {top:el.getBoundingClientRect().top,shell:document.getElementById('shell').getBoundingClientRect().top};
+   });
+   assert(notice.top>=notice.shell&&notice.top-notice.shell<32);
+   assert.deepEqual(await geometry(),before);
+   await page.evaluate(()=>{document.getElementById('footer-notice').hidden=true;});
+   assert.deepEqual(await geometry(),before);
+   checks.push({gate:'Floating feedback preserves Shelf and card geometry',width,state:'PASS'});
+  }
+
   // The focused reconnect action is a single visual replacement for the
   // real caption, including when a narrow heading wraps or transfer is active.
   for(const width of [320,360,380,800]){

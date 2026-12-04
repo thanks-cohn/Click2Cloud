@@ -150,3 +150,7 @@ Owner screenshot revealed duplicate Connected label superimposition. Source: fix
 ### Owner distillation — independent Codex engineering audit
 
 Added binding end-result-over-implementation direction to thissucks.md: preserve effective implementations by default; permit demonstrably safer replacements only with documented justification, independent verification, regression qualification and rollback evidence. No runtime modifications.
+
+### Experiment 09 — stable provider feedback and floating top notices
+
+Owner requests no ordinary feedback-driven card height changes and no footer/Manage Destinations movement; all ordinary notices float at top. Implemented compact Onyx status projection and reused existing detailed notice surface; relocated shared feedback stack into the top of Shelf out of layout flow. Before/after V09–V15, scope, limitations and rollback documented in [experiment-09-stable-feedback.md](experiment-09-stable-feedback.md). Packaged regression assertions added; not run here. No auth/routing/manifest changes. Windows visual and regression acceptance pending.
