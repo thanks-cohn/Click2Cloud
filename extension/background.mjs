@@ -331,7 +331,7 @@ async function resumeInitialization(){
 const cloudflare=createCloudflareOnboarding({current,oauth:setupOauth,inspectBucket:checkSelectedBucket,
  onDefaultSave:saveCloudflareDefault,onInitializationPending:armInitialization,onInitialDestination:(target,sessionId)=>{
   scheduleNative('NATIVE_LOGIN');
-  void screenshotHost().completeDefault(target.accountId).catch(()=>{});
+  void screenshotHost().completeDefault(target.accountId,sessionId).catch(()=>{});
   void chrome.runtime.sendMessage({channel:'cloudflare-initial-destination',accountId:target.accountId,sessionId}).catch(()=>{});
  },provisioner:{...provisioner,markVerified:async(t,sessionId)=>{await provisioner.markVerified(t,sessionId);snapshots.clear();}},transport:remote,readRequestedTarget:async()=>(await attention.read())?.target,openShelf:(provider,target,details)=>attention.attend(provider??'cloudflare',target,details),record:recordRemote,history:options=>current.readRemoteResults(options)});
 

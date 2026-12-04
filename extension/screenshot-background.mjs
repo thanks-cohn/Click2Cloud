@@ -170,7 +170,7 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
  // Proof runs outside the settings queue. Only acceptance is serialized,
  // so a held bucket check cannot reserve the default or delay a user edit.
  const cloudflareProofs=new Map();
- async function completeDefault(accountId){
+ async function completeDefault(accountId,expectedSession){
   if(!virginScreenshotDefaults(await rules.read()))return;
   const entries=await screenshotConnections.connected();
   async function prove(entry){
@@ -189,7 +189,7 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
     }});
     return;
    }
-   if(accountId?target.accountId!==accountId:!entry.selectedForSetup)return;
+   if(accountId?target.accountId!==accountId||entry.sessionId!==expectedSession:!entry.selectedForSetup)return;
    const key=JSON.stringify([entry.sessionId,target.accountId]);
    if(cloudflareProofs.has(key))return cloudflareProofs.get(key);
    const fence=oauth.sessionFence?.();
