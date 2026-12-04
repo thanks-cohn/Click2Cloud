@@ -1410,7 +1410,7 @@ async function installedScreenshotManifest(){
   const config=await rules(app);
   const card=config.rules.find(row=>row.ruleId===config.defaultRuleId);
   const selector=app.locator('[data-default-target]');
-  await selector.locator('option').filter({hasText:'Google Drive'}).waitFor({state:'attached'});
+  await selector.locator('option').filter({hasText:/^Google Drive · ReDown Folder · Unavailable$/}).waitFor({state:'attached'});
   await app.locator('[data-rule-edit="'+card.ruleId+'"]').getByText('All websites',{exact:true}).waitFor();
   assert.equal(card.websites.length,2);
   await app.evaluate(()=>{
@@ -1468,17 +1468,28 @@ async function installedScreenshotManifest(){
   const sitePage=await context.newPage();
   await sitePage.goto('https://'+site+'/manifest-api');
   await press(sitePage,shortcuts[0][2]);
+  const refused=await wait(async()=>(await reviews(sw)).find(row=>row.finishedAt&&row.code==='SCREENSHOT_DESTINATION_UNAVAILABLE'),
+   'six retained but unbound remote claims');
+  assert.equal(refused.outputs.length,6);
+  assert.equal(refused.captured,undefined);
+  assert.equal((await list()).total,0);
+  assert.equal(fixture.remoteRequests,0);
+  const local=JSON.stringify({schemaVersion:1,defaultRule:0,rules:[{name:'Local',active:true,websites:[],destinations:[{provider:'local'}]}]});
+  await apply(local,beforeRestart.revision);
+  const localCommit=await snapshot();
+  await press(sitePage,shortcuts[1][2]);
   const saved=await wait(async()=>{
    const rows=await list();
    return rows.total===1&&rows.rows.find(row=>row.state==='complete'&&row.sourceType==='screenshot');
-  },'native Local download after manifest restart');
+  },'native Local download after explicit manifest restore');
   const bytes=await readFile(saved.lastLocation),sha256=digest(bytes);
   assert.equal(sha256,await sw.evaluate(()=>globalThis.manifestCapture));
   assert.equal(fixture.remoteRequests,0);
-  assert.deepEqual(await reviews(sw),[]);
-  assert.deepEqual(await snapshot(),beforeRestart);
+  assert.deepEqual((await reviews(sw)).map(row=>row.plan.operationId),[refused.plan.operationId]);
+  assert.deepEqual(await snapshot(),localCommit);
   evidence.manifestRestart={file:'basic-destinations.json',manifestSha256:targetFile.sha256,
-   captureSha256:sha256,bytes:bytes.length,outputs:1,state:saved.state,remoteRequests:0,remoteReceipts:0};
+   unavailableClaims:refused.outputs.length,unavailableStage:refused.failureStage,
+   explicitLocalAfterFailedRemote:true,captureSha256:sha256,bytes:bytes.length,outputs:1,state:saved.state,remoteRequests:0};
  }finally{await context?.close();}
 }
 
