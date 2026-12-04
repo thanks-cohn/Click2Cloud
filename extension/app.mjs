@@ -456,8 +456,8 @@ function showTrueRemoteWelcome(accountId,sessionId){
  const welcome=document.createElement('dialog');
  welcome.id='true-remote-welcome';
  welcome.setAttribute('aria-labelledby','true-remote-welcome-title');
- welcome.innerHTML='<div class="dialog-head"><h2 id="true-remote-welcome-title">Welcome to True Remote.</h2><button type="button" aria-label="Close">×</button></div>'+
-  '<div class="dialog-body"><p>Right-click a file on a webpage and choose Cloudflare to save it directly to your cloud.</p></div>'+
+ welcome.innerHTML='<div class="dialog-head"><h2 id="true-remote-welcome-title"><span class="true-remote-title">Welcome</span> <span class="true-remote-subtitle">to True Remote.</span></h2><button type="button" aria-label="Close">×</button></div>'+
+  '<div class="dialog-body"><img class="true-remote-mascot" src="icons/true-remote-mascot.png" width="1536" height="1024" alt="" decoding="async"><p>Right-click a file on a webpage and choose Cloudflare to save it directly to your cloud.</p></div>'+
   '<div class="dialog-foot"><button type="button">Skip</button><button type="button" class="primary">Start Saving</button></div>';
  let dismissed=false;
  const dismiss=()=>{
