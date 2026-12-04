@@ -1,0 +1,61 @@
+{
+  "protocolVersion": "0.1-draft",
+  "journeyId": "CJL-0001",
+  "title": "Explicit Local selection survives first cloud connection",
+  "status": "illustrative-not-executed",
+  "baseline": {
+    "tag": "1.0.4-golden-graft-baseline",
+    "commit": "2085bd3a597d08a38c5fae5b47b76acb74de2b4a"
+  },
+  "targetContract": "1.0.5 intended behavior, pending qualification",
+  "fixture": {
+    "id": "F001",
+    "version": "draft"
+  },
+  "consistencies": [
+    "C001",
+    "C002",
+    "C005",
+    "C006"
+  ],
+  "seed": 1,
+  "actions": [
+    {
+      "action": "select_screenshot_default",
+      "target": "Local"
+    },
+    {
+      "action": "connect_provider",
+      "provider": "GoogleDrive"
+    },
+    {
+      "action": "capture_screenshot",
+      "command": "Alt+Q"
+    },
+    {
+      "action": "inspect_delivery"
+    },
+    {
+      "action": "restart_application"
+    },
+    {
+      "action": "inspect_configuration"
+    }
+  ],
+  "expected": {
+    "default": "Local",
+    "localOutputs": 1,
+    "cloudOutputs": 0,
+    "configurationPreserved": true
+  },
+  "evidence": [
+    "committed_configuration",
+    "visible_cards",
+    "receipt",
+    "independent_output"
+  ],
+  "execution": {
+    "status": "NOT_RUN",
+    "requiresApprovedFixtureAndAdapter": true
+  }
+}
