@@ -122,3 +122,7 @@ Pinned the source-derived [Screenshot Routing and Logic Baseline](screenshot-rou
 ### Customer-intent contract (documentation only)
 
 Owner establishes intuitive explicit destination selection and no surprise overrides as design requirements for customer usability and Codex scripting journeys. Added principle to thissucks.md and a separate proposed policy table to screenshot-routing-policy.md. Baseline R04/R06/R10, A08/A09, C07 and L04/L05/L13 are comparison points; exact independently configured rule precedence remains to be decided. No runtime change, no test execution, no new regression assessment. Preserve Experiment 06 and treat single-click Connect as the next separate runtime experiment.
+
+### Legacy default authority audit (documentation only)
+
+Owner separates global sticky first-connected default from Cloudflare-specific redown/screenshots/ and requests controlled retirement of old generated rule authority, new GUI projection. Added legacy-default-authority-audit.md and refined screenshot-routing-policy.md. Affected baseline rows C01–C14, R01–R13, A01–A13, E04–E11, Q12/Q14; historical additive custom rules and unknown legacy chronology remain explicit qualification concerns. No runtime changes or tests executed.
