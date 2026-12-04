@@ -4,7 +4,7 @@ Status: owner requirements / investigation proposal, not implementation or quali
 Date: December 4, 2026.
 
 ## Pinned starting point
-Use the owner-approved visual graft `cbbdfcfea525de8fcc21c09211066c28608db776` (graft/1.0.6-welcome-paper), including Experiments 12 and 13 and both owner-uploaded mascot assets. Do not revert its Welcome or green Cloud Celebration appearance, or alter Classic R, Storage Full, notification delivery or settings. Actual visual acceptance on Windows remains open. Runtime/product version remains 1.0.6 until Codex implementation and release qualification. Historical functional baseline: `26f73e4e22df0e5ab973439629ac0ff40f831f02`. Compare older releases that demonstrably maintained login before selecting repairs; do not transplant old code wholesale.
+Use the reverted visual graft `938fcaf2e20713efffd5b5851957f34ff86938a1` (graft/1.0.6-welcome-paper), including Experiment 12, both owner-uploaded mascot assets and the original blue Cloud Celebration renderer. Experiment 13 (green Success) was withdrawn by the owner after a reported runtime crash and remains isolated on `ani-lab` at `cbbdfcfea525de8fcc21c09211066c28608db776`. Preserve Welcome and restored Cloud Celebration; do not alter Classic R, Storage Full, notification delivery or settings. Actual visual acceptance on Windows remains open. Runtime/product version remains 1.0.6 until Codex implementation and release qualification. Historical functional baseline: `26f73e4e22df0e5ab973439629ac0ff40f831f02`. Compare older releases that demonstrably maintained login before selecting repairs; do not transplant old code wholesale.
 
 ## Owner field observations
 - Google cancellation followed by another successful consent reproduces remote unavailable.
