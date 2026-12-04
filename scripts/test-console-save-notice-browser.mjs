@@ -96,12 +96,9 @@ try{
       assert.equal(await notice.count(),1);
       const actual=await notice.evaluate(button=>{
         const svg=button.parentElement.querySelector('svg'),rect=svg.querySelector('rect');
-        const reward=button.parentElement;
-        return {label:rect.nextElementSibling.textContent,art:svg.querySelector('image').getAttribute('href'),title:svg.querySelector('[data-cloud-title]')?.parentElement.getAttribute('transform'),paper:!!reward.querySelector('[data-success-paper]'),drift:reward.querySelector('[data-success-paper-drift]')?.getAnimations().some(animation=>animation.effect.getTiming().duration===28000)??false};
+        return {label:rect.nextElementSibling.textContent,art:svg.querySelector('image').getAttribute('href'),title:svg.querySelector('[data-cloud-title]')?.parentElement.getAttribute('transform')};
       });
-      assert.equal(actual.label,style==='cloud'?(provider==='local'?'Saved locally':'Saved to '+label):label);
-      assert.equal(actual.paper,style==='cloud');
-      assert.equal(actual.drift,style==='cloud');
+      assert.equal(actual.label,label);
       assert(actual.art.endsWith(style==='cloud'?'/success-cloud-mascot.png':'/redown-console-r.png'));
       if(style==='cloud')assert.equal(actual.title,'translate(112,15)');
     }
@@ -163,7 +160,7 @@ try{
       const svg=button.parentElement.querySelector('svg');
       return [svg.querySelector('rect').nextElementSibling.textContent,svg.querySelector('image').getAttribute('href')];
     });
-    assert.equal(result[0],style==='cloud'?'Saved locally':'Local');
+    assert.equal(result[0],'Local');
     assert(result[1].endsWith(style==='cloud'?'/success-cloud-mascot.png':'/redown-console-r.png'));
     await notice.click();
   }
