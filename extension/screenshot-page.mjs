@@ -1,6 +1,6 @@
 import {basicDestinationKeys,basicLocationLabel,redownFolder} from '../src/basic/lib/destinations.js';
 import {screenshotConnectionKeys,screenshotProviderLabel,screenshotProviders} from '../src/screenshot/connections.mjs';
-import {localScreenshotTarget,screenshotCardBudget,screenshotCardLimit,screenshotCommands,screenshotDefaultCard,screenshotDefaultName,screenshotPreference,screenshotRulePageSize,screenshotTargetKey,visibleScreenshotRules,websiteCondition} from '../src/screenshot/rules.mjs';
+import {localScreenshotTarget,screenshotCardBudget,screenshotCardLimit,screenshotCommands,screenshotDefaultCard,screenshotDefaultName,screenshotPreference,screenshotRepresentative,screenshotRulePageSize,screenshotTargetKey,unrestrictedScreenshotScope,visibleScreenshotRules,websiteCondition} from '../src/screenshot/rules.mjs';
 import {chromeCommandBindings,openChromeShortcuts,screenshotShortcutSetupKey} from '../src/chrome/command-bindings.mjs';
 
 const scopes=[['all','All websites'],['domain','Entire domain + subdomains'],['host','Exact hostname'],['url','Specific full URL']];
@@ -426,14 +426,18 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
   const defaultFolder=page.querySelector('[data-default-folder]');
   const selectionStatus=element('p');selectionStatus.className='muted';
   defaultFolder.before(selectionStatus);
-  let selectedFolder;
+  let selectedFolder,folderRepresentative;
   const folders=cloudflareDirectories(defaultFolder,folder=>{
+   if(!editingCloudflare){
+    folderRepresentative=screenshotRepresentative(config);
+    editingCloudflare=true;
+   }
    selectedFolder=folder;
    folderStatus.textContent=describeTarget(folder);
    applyFolder.disabled=false;
    folders.sync();
   },folder=>selectedFolder&&screenshotTargetKey(folder)===screenshotTargetKey(selectedFolder));
-  const folderStatus=element('p'),applyFolder=button('Save default folder',()=>void saveDefault(selectedFolder));
+  const folderStatus=element('p'),applyFolder=button('Save default folder',()=>void saveDefault(selectedFolder,folderRepresentative));
   folders.field.append(folderStatus,applyFolder);
   function pendingStatus({target,code}){
    if(code)return screenshotMessage(code,'Destination unavailable. Check Remotes.');
@@ -452,7 +456,7 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
    selection.value=editingCloudflare||chosen?.provider==='cloudflare'?'cloudflare':chosen?screenshotTargetKey(chosen):'';
    selection.disabled=!config||savingDefault||Boolean(multiple);
    selectionStatus.textContent=multiple?screenshotMessages.SCREENSHOT_DEFAULT_MULTIPLE_TARGETS:
-    rule&&!rule.active?'The default card is inactive.':rule&&(rule.shortcut||rule.websites.some(site=>site.kind!=='all'))?
+    rule&&!rule.active?'The default card is inactive.':rule&&(rule.shortcut||!unrestrictedScreenshotScope(rule.websites))?
      'The default card is limited to its saved website and shortcut scope.':pending?
       `First connected cloud: ${screenshotProviderLabel(pending.target.provider)}. ${pendingStatus(pending)}`:'';
    selectionStatus.hidden=editingCloudflare||!selectionStatus.textContent;
@@ -460,25 +464,29 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
    selection.onchange=()=>{
     editingCloudflare=selection.value==='cloudflare';
     if(editingCloudflare){
+     folderRepresentative=screenshotRepresentative(config);
      selectedFolder=chosen?.provider==='cloudflare'?chosen:undefined;
      paintSelection();
      defaultStatus.textContent='Choose a directory and save to set it as the default.';
-    }else if(choices.has(selection.value))void saveDefault(choices.get(selection.value));
+    }else if(choices.has(selection.value))void saveDefault(choices.get(selection.value),screenshotRepresentative(config));
    };
    if(!editingCloudflare)selectedFolder=chosen?.provider==='cloudflare'?chosen:undefined;
    applyFolder.disabled=!selectedFolder||savingDefault;
    folderStatus.textContent=selectedFolder?describeTarget(selectedFolder):'No directory selected';
    folders.sync();
   }
-  async function saveDefault(target){
+  async function saveDefault(target,expectedRepresentative){
    savingDefault=true;selection.disabled=true;applyFolder.disabled=true;
    try{
-    const saved=await screenshotRequest('select-default',{target});
+    const saved=await screenshotRequest('select-default',{target,expectedRepresentative});
     editingCloudflare=false;
     render(saved);
     defaultStatus.textContent='Default destination saved.';
    }catch(error){
     editingCloudflare=false;
+    if(error.code==='SCREENSHOT_RULE_CHANGED'){
+     try{render(await screenshotRequest('read'));}catch{}
+    }
     defaultStatus.textContent=error.details?screenshotBudgetMessage(error.details,bindings):screenshotMessage(error.code,'Could not save this destination.');
    }finally{savingDefault=false;paintSelection();}
   }
@@ -514,7 +522,7 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
     edit.dataset.ruleEdit=rule.ruleId;
     edit.className='screenshot-card-body';
     edit.append(element('strong',rule.name),
-     element('span',rule.websites.length?rule.websites.map(describeSite).join(' or '):'All websites'),
+     element('span',unrestrictedScreenshotScope(rule.websites)?'All websites':rule.websites.map(describeSite).join(' or ')),
      element('span',rule.destinations.map(describeTarget).join(' · ')));
     if(rule.shortcut){
      const label=element('span',shortcutLabel(rule.shortcut,bindings));label.dataset.ruleShortcut=rule.shortcut;edit.append(label);

@@ -35,8 +35,9 @@ export function websiteCondition({kind,value}={}){
  if(!url?.hostname)throw screenshotError('SCREENSHOT_HOST_INVALID');
  return {kind,value:url.hostname};
 }
+export const unrestrictedScreenshotScope=websites=>!websites.length||websites.some(site=>site.kind==='all');
 export function matchesWebsite(websites,url){
- return !websites.length||websites.some(site=>site.kind==='all'||
+ return websites.length===0||websites.some(site=>site.kind==='all'||
   (site.kind==='url'?url.href===site.value:
    url.hostname===site.value||site.kind==='domain'&&url.hostname.endsWith('.'+site.value)));
 }
@@ -88,6 +89,10 @@ function checkBudget(config,prior){
  if(exceeded.length)throw Object.assign(screenshotError('SCREENSHOT_CARD_LIMIT_EXCEEDED'),{details:{limit,usage,commands:exceeded}});
 }
 export const screenshotDefaultCard=config=>config.rules.find(rule=>rule.ruleId===config.defaultRuleId);
+export function screenshotRepresentative(config){
+ const rule=screenshotDefaultCard(config);
+ return rule?{ruleId:rule.ruleId,revision:rule.revision}:null;
+}
 const defaultRule=(target,ruleId=crypto.randomUUID())=>({
  ruleId,revision:1,name:screenshotDefaultName,active:true,websites:[],destinations:[target]
 });
@@ -208,6 +213,11 @@ export function createScreenshotRules({storage,authorizeTarget}){
   return [...verified.values()];
  }
  function change(method,params={}){
+  // Older trusted callers give an immediate command. Take their observation
+  // at invocation, before any queued conflicting edit can commit.
+  const observed=method==='select-default'?
+   (Object.hasOwn(params,'expectedRepresentative')?Promise.resolve({value:params.expectedRepresentative}):
+    read().then(config=>({value:screenshotRepresentative(config)}),error=>({error}))):null;
   const work=writes.catch(()=>{}).then(async()=>{
    let config=await read();
    const priorBudget=screenshotCardBudget(config);
@@ -248,6 +258,11 @@ export function createScreenshotRules({storage,authorizeTarget}){
     config.configured=true;
    }else if(method==='select-default'){
     if(params.target===null)throw screenshotError('SCREENSHOT_AUTOMATIC_REQUIRES_DECISION');
+    const {value:expected,error}=await observed;
+    if(error)throw error;
+    const actual=screenshotRepresentative(config);
+    if(expected===undefined||expected?.ruleId!==actual?.ruleId||expected?.revision!==actual?.revision||
+       (expected===null)!==(actual===null))throw screenshotError('SCREENSHOT_RULE_CHANGED');
     const prior=screenshotDefaultCard(config);
     if(prior?.destinations.length>1)throw screenshotError('SCREENSHOT_DEFAULT_MULTIPLE_TARGETS');
     const target=screenshotTarget(params.target);
