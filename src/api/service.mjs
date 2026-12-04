@@ -19,7 +19,7 @@ import {productState,fail,validateProduct,CONFIG_CHANGE_FIELDS,applyConfigChange
 import {normalizeTarget,targetKey,stableId,ancestors,scopeKey} from '../core/menu-identity.mjs';
 import {validateModeConfig} from '../persistence/schema.mjs';
 import {diffMenuSpecs,inspectMenuTree} from '../core/menu-spec.mjs';
-import {parseScreenshotManifest,screenshotManifestJson,screenshotManifestMaxBytes} from '../screenshot/rules.mjs';
+import {parseScreenshotManifest,screenshotManifestJson,screenshotManifestMaxBytes,screenshotCardBudget,visibleScreenshotRules} from '../screenshot/rules.mjs';
 const str={type:'string',minLength:1,maxLength:8192},num={type:'integer',minimum:0},bool={type:'boolean'};
 const obj=(properties={},required=[])=>({type:'object',properties,required,additionalProperties:false});
 const target=obj({provider:str,connectionId:str,accountId:str,bucketName:str,prefix:{type:'string',maxLength:2048}},['provider','connectionId','accountId','bucketName','prefix']);
@@ -390,12 +390,14 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,readB
             const incoming=parseScreenshotManifest(params.json);
             await checkAccounts(incoming);
             screenshotManifestJson(incoming,{bounded:true});
-            config={revision:(await settings.read()).revision,rules:incoming.rules};
+            const preview=await settings.validateManifest(incoming);
+            config={...incoming,...preview};
           }else{
             config=await settings.read();
             await checkAccounts(config);
           }
-          data={revision:config.revision,ruleCount:config.rules.length,
+          data={revision:config.revision,ruleCount:visibleScreenshotRules(config).length,
+            cardBudget:config.cardBudget??screenshotCardBudget(config),
             ...(method==='exportScreenshotManifest'?{json:screenshotManifestJson(config,{bounded:true})}:{})};
           receipt={before:method==='applyScreenshotManifest'?params.expectedRevision:config.revision,after:config.revision};
         }
@@ -838,7 +840,7 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,readB
       // Auth must remain cancellable while a provider sign-in window is pending.
       if(scope==='inspect'||['applyScreenshotManifest','enableBucketPublicAccess','initializeCloudflare','loginBegin','loginCancel','disconnect','loginStatus','inspectCloudflare','checkCloudflareR2','inspectRemoteHistory','inspectRemoteReceipt','inspectCloudflareSetup','openRemoteResult','readFile','readFileChunk','refreshExplorer','navigateExplorer','fileAction','dispatchSave','dispatchExplorerSave','invokeProviderAction','cancelRemoteOperation'].includes(request.method))return await work();
       const task=queue.then(work,work);queue=task.catch(()=>{});return await task;
-    } catch(error){if(!inspectOnly)observe(diagnostics?.emit,'api.invoke','failed',REASON_CODES.includes(error?.code)?error.code:'API_INVOKE_FAILED',{operationId:traceId},startSignal?[startSignal]:[],traceMethodIndex);const code=/^[A-Z][A-Z0-9_]+$/.test(error?.code??error?.message)?error.code??error.message:'OPERATION_FAILED';return {version:'3+1.1',state:['PERMISSION_DENIED','AUTH_REQUIRED','HUMAN_INTERACTION_REQUIRED','EXTERNAL_RECOVERY_UNAVAILABLE'].includes(code)?'blocked':'failed',code,...(safeWorkerDiagnostic(error?.diagnostic)?{diagnostic:safeWorkerDiagnostic(error.diagnostic)}:error?.diagnostic?.stage==='current-read'?{diagnostic:error.diagnostic}:{}),receipt:{operationId,traceId,method:request?.method??null}};}
+    } catch(error){if(!inspectOnly)observe(diagnostics?.emit,'api.invoke','failed',REASON_CODES.includes(error?.code)?error.code:'API_INVOKE_FAILED',{operationId:traceId},startSignal?[startSignal]:[],traceMethodIndex);const code=/^[A-Z][A-Z0-9_]+$/.test(error?.code??error?.message)?error.code??error.message:'OPERATION_FAILED';return {version:'3+1.1',state:['PERMISSION_DENIED','AUTH_REQUIRED','HUMAN_INTERACTION_REQUIRED','EXTERNAL_RECOVERY_UNAVAILABLE'].includes(code)?'blocked':'failed',code,...(safeWorkerDiagnostic(error?.diagnostic)?{diagnostic:safeWorkerDiagnostic(error.diagnostic)}:error?.diagnostic?.stage==='current-read'?{diagnostic:error.diagnostic}:code==='SCREENSHOT_CARD_LIMIT_EXCEEDED'?{diagnostic:{cardBudget:error.details}}:{}),receipt:{operationId,traceId,method:request?.method??null}};}
   }
   return Object.freeze({invoke,tools:toolRegistry,reconcile,resumeCloudflare});
 }

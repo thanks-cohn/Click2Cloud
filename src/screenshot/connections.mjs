@@ -13,22 +13,27 @@ export const screenshotProviders=Object.freeze([
 export const screenshotProviderLabel=id=>screenshotProviders.find(provider=>provider.id===id)?.label;
 export const screenshotConnectionKeys=[...PROVIDERS.map(({id})=>basicAuthKey(id)),cloudflareOAuthKey];
 
-export async function resolveAutomaticScreenshotDefault(connections,readCloudflareDefault){
- const first=connections.find(entry=>entry.connected!==false&&entry.target.provider!=='local');
- if(!first)return {target:null,code:'SCREENSHOT_AUTOMATIC_DESTINATION_UNAVAILABLE'};
- const {target,readiness}=first;
- if(target.provider==='cloudflare'){
-  if(!readCloudflareDefault)return {target};
-  const destination=await readCloudflareDefault(target.accountId);
-  return {target:destination?screenshotTarget({...destination,prefix:target.prefix}):null};
+export function firstScreenshotConnection(changes){
+ for(const {id} of PROVIDERS){
+  const change=changes[basicAuthKey(id)];
+  const next=change?.newValue,previous=change?.oldValue;
+  const verified=basicScreenshotConnection(id,next);
+  if(verified&&Number.isFinite(next.screenshotConnectedAt)&&
+    (!(previous?.connected||previous?.signedOut)||!identityMatches(id,previous.identity,verified.identity))){
+   const [accountId,rootId]=verified.identity;
+   return screenshotTarget({provider:id,accountId,rootId,location:redownFolder});
+  }
  }
- const {provider,accountId,rootId}=target;
- const identity=[accountId,...(rootId?[rootId]:[])];
- return {target:screenshotTarget({...target,location:redownFolder}),
-  effectiveDestination:resolveBasicDestination(provider,identity,redownFolder,readiness)};
+ const change=changes[cloudflareOAuthKey];
+ const next=change?.newValue;
+ const known=change?.oldValue?.screenshotConnections??change?.oldValue?.accounts??[];
+ const accounts=cloudflareScreenshotConnections(next).filter(account=>Number.isFinite(account.connectedAt));
+ if(!accounts.some(account=>!known.some(prior=>prior.id===account.id)))return null;
+ const selected=accounts.find(account=>account.id===next.setupConsent?.accountId)??(accounts.length===1?accounts[0]:null);
+ return selected?screenshotTarget({...redownRoot(selected.id),prefix:'screenshots/'}):{provider:'cloudflare'};
 }
 
-export function createScreenshotConnections({chrome,trustedStorage,basicConnection=basicScreenshotConnection,readCloudflareDefault}){
+export function createScreenshotConnections({chrome,trustedStorage,basicConnection=basicScreenshotConnection}){
  async function connected(){
   await trustedStorage();
   // Read persisted connection metadata only. Live authorization and all R2
@@ -69,7 +74,7 @@ export function createScreenshotConnections({chrome,trustedStorage,basicConnecti
   });
   return [...remote,{target:localScreenshotTarget,label:'Local',connected:true}];
  }
- return {connected,bind,choices,resolveAutomaticDefault:entries=>resolveAutomaticScreenshotDefault(entries,readCloudflareDefault)};
+ return {connected,bind,choices};
 }
 
 // Both selectors survive configuration. Only an actual same-account root

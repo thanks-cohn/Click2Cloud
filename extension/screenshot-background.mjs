@@ -4,13 +4,12 @@ import {screenshotStorageFailures} from '../src/screenshot/storage-notices.mjs';
 import {createScreenshotRetryCache} from '../src/screenshot/retry-cache.mjs';
 import {captureHistoryContext,safeHistoryURL} from '../src/history/model.mjs';
 import {createDirectScreenshotUpload} from '../src/cloudflare/screenshot-direct-upload.mjs';
-import {resolveAutomaticScreenshotDefault,screenshotProviderLabel} from '../src/screenshot/connections.mjs';
+import {screenshotProviderLabel} from '../src/screenshot/connections.mjs';
 import {retainedScreenshotOutput,matchScreenshotObject} from '../src/history/screenshot-output.mjs';
 
 export function createScreenshotBackground({chrome,oauth,current,fileApi,screenshotConnections,basic,localSaves,historyUrls,onVerified,onConfirmed,onStorageFull,observeResult,retryCache=createScreenshotRetryCache()}){
  const storage=chrome.storage.local;
  const r2=createDirectScreenshotUpload(oauth);
- const resolveAutomaticDefault=screenshotConnections.resolveAutomaticDefault??resolveAutomaticScreenshotDefault;
  const send=message=>chrome.runtime.sendMessage(message).catch(()=>{});
  async function authorizeTarget(input){
   const target=screenshotTarget(input);
@@ -32,7 +31,6 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
  const uploader={
   connections:screenshotConnections.connected,
   bind:screenshotConnections.bind,
-  resolveAutomaticDefault,
   async deliver(input){
    const {output,binding,retry,trace,image,bytes}=input;
    const {target,outputId}=output;
@@ -156,11 +154,7 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
   if(method==='read')return rules.read();
   if(method==='destinations')return screenshotConnections.choices?await screenshotConnections.choices():
    (await screenshotConnections.connected()).map(({target,label,connected})=>({target,label,connected}));
-  if(method==='suggest-default'){
-   const suggestion=await resolveAutomaticDefault(await screenshotConnections.connected());
-   return params.details===true?suggestion:suggestion.target;
-  }
-  if(['save','toggle','delete','dedup','save-default','dismiss-default','select-default','diagnostics'].includes(method))return rules.change(method,params);
+  if(['save','toggle','delete','dedup','select-default','diagnostics','set-card-limit'].includes(method))return rules.change(method,params);
   if(['retry','reconcile'].includes(method)&&captureUuid(params.operationId))
    return runner.retry(params.operationId,{readOnly:method==='reconcile'});
   if(method==='history-output')return historyOutput(params);
@@ -172,8 +166,55 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
   }
   throw screenshotError('SCREENSHOT_REQUEST_INVALID');
  }
+ // Reserve synchronously on a verified connection event. Location reads may
+ // finish in any order and must never allow another provider to take ownership.
+ let cloudflareProof;
+ async function completeDefault(accountId){
+  const {pendingDefault}=await rules.read();
+  if(!pendingDefault)return;
+  let target=pendingDefault.target;
+  if(!target.accountId){
+   if(!accountId)return;
+   target=screenshotTarget({provider:'cloudflare',connectionId:'cloudflare:'+accountId,accountId,bucketName:'redown',prefix:'screenshots/'});
+  }
+  const binding=async()=>screenshotConnections.bind({outputs:[{target}]},await screenshotConnections.connected())[0];
+  const initial=await binding();
+  if(!initial)return;
+  if(target.provider!=='cloudflare'){
+   const ready=initial.readiness?.state==='ready'&&initial.readiness.folder?.id;
+   const code=ready?null:initial.readiness?.failureCode??(initial.readiness?.state==='unavailable'?initial.readiness.reason:undefined);
+   if(ready||code)await rules.change('prove-default',{target,code,current:async()=>{
+    const current=await binding();
+    return current&&current.readiness?.state===initial.readiness?.state&&
+     current.readiness?.checkedAt===initial.readiness?.checkedAt;
+   }});
+   return;
+  }
+  if(cloudflareProof){
+   await cloudflareProof;
+   if(accountId)await completeDefault(accountId);
+   return;
+  }
+  const proof=(async()=>{
+   let code;
+   try{
+    const auth=await oauth.authority();
+    if(auth.sessionId!==initial.sessionId)throw screenshotError('AUTH_SESSION_CHANGED');
+    if(auth.scopeEvidence==='provider-returned'&&!['workers-r2-bucket-item.read','workers-r2-bucket-item.write'].every(scope=>auth.scopes?.includes(scope)))
+     throw screenshotError('INSUFFICIENT_SCOPE');
+    await r2.checkBucket(target,auth.sessionId);
+   }catch(error){code=/^[A-Z][A-Z0-9_]{1,79}$/.test(error?.code??'')?error.code:'SCREENSHOT_DESTINATION_UNAVAILABLE';}
+   await rules.change('prove-default',{target,code,current:async()=>(await binding())?.sessionId===initial.sessionId});
+  })();
+  cloudflareProof=proof;
+  try{await proof;}finally{cloudflareProof=undefined;}
+ }
+ async function observeDefault(target){
+  if(target)await rules.change('reserve-default',{target});
+  await completeDefault();
+ }
  return {
-  request,settings:rules,
+  request,settings:rules,observeDefault,completeDefault,
   onCommand(command,tab){if(screenshotCommands.includes(command))void runner.start(command,tab).catch(()=>{});},
   prune:()=>retryCache.prune().catch(()=>{})
  };

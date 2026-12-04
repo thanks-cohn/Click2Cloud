@@ -1,9 +1,9 @@
 import {openVisibleTabSource} from '../chrome/visible-tab-screenshot.mjs';
 import {directScreenshotMethod} from '../cloudflare/screenshot-direct-upload.mjs';
 import {SCREENSHOT_BYTES,screenshotDigest} from '../cloudflare/screenshot-wire.mjs';
-import {capturePlan,permitsAutomaticDefault,screenshotError,screenshotIds,screenshotTarget} from './rules.mjs';
+import {capturePlan,screenshotCardBudget,screenshotError,screenshotIds,screenshotTarget,visibleScreenshotRules} from './rules.mjs';
 import {screenshotRetryLifetime} from './retry-cache.mjs';
-import {bindBasicScreenshotPlan,resolveAutomaticScreenshotDefault} from './connections.mjs';
+import {bindBasicScreenshotPlan} from './connections.mjs';
 
 const observedCode=(error,fallback)=>/^[A-Z][A-Z0-9_]{1,79}$/.test(error?.code??'')?error.code:fallback;
 const now=()=>new Date().toISOString();
@@ -176,42 +176,34 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
     config=oneOff?{dedup:true,rules:[]}:await rules.read();
    }catch(error){return admissionFailure(observedCode(error,'SCREENSHOT_RULES_UNAVAILABLE'),source?.context.windowId??tab?.windowId);}
    job.diagnosticsEnabled=config.diagnosticsEnabled!==false;
-   job.localOnly=oneOff?.provider==='local'||config.defaultTarget?.provider==='local'&&
-    !config.rules.some(rule=>rule.active&&rule.destinations.some(target=>target.provider!=='local'));
+   const activeRules=visibleScreenshotRules(config).filter(rule=>rule.active);
+   job.localOnly=oneOff?.provider==='local'||!oneOff&&activeRules.length>0&&
+    activeRules.every(rule=>rule.destinations.every(target=>target.provider==='local'));
    if(!job.diagnosticsEnabled)job.trace=[];
    try{
     if(!source)throw tabError;
     job.plan.context=source.context;
     if(expectedContext&&['tabId','windowId','url','documentId'].some(key=>source.context[key]!==expectedContext[key]))
      throw Object.assign(screenshotError('SCREENSHOT_PAGE_CHANGED'),{stage:'tab-observation'});
-    const params={ids,config,context:source.context,oneOff:oneOff?screenshotTarget(oneOff):null,
-     defaultTarget:config.defaultTarget,startedAt};
-    let plan=capturePlan(params),destinations=[],discoveryError,automaticUnavailable;
-    const generated=!config.defaultTarget&&!!config.automaticRuleId&&plan?.matchedRuleIds.includes(config.automaticRuleId);
-    const automatic=!plan&&!oneOff&&permitsAutomaticDefault(config,ids,source.context);
-    if(automatic||generated||plan?.outputs.some(output=>output.target.provider!=='local')){
+    if(!oneOff){
+     const {usage,limit}=screenshotCardBudget(config);
+     if(usage[commandId]>limit)return admissionFailure('SCREENSHOT_CARD_LIMIT_EXCEEDED',source.context.windowId);
+    }
+    const plan=capturePlan({ids,config,context:source.context,oneOff:oneOff?screenshotTarget(oneOff):null,startedAt});
+    observe('RULES_MATCHED',plan?'ok':'no-match',{count:plan?.matchedRuleIds.length??0});
+    if(!plan){
+     const pending=config.pendingDefault;
+     const code=pending?(pending.code??'SCREENSHOT_DEFAULT_LOCATION_PENDING'):'SCREENSHOT_NO_MATCHING_RULES';
+     throw Object.assign(screenshotError(code),{stage:pending?'destination-readiness':'rule-matching'});
+    }
+    let destinations=[],discoveryError;
+    if(plan.outputs.some(output=>output.target.provider!=='local')){
      try{destinations=await uploader.connections();}
      catch(error){
-      if(!plan?.outputs.some(output=>output.target.provider==='local'))throw error;
+      if(!plan.outputs.some(output=>output.target.provider==='local'))throw error;
       discoveryError=error;
      }
     }
-    if(!discoveryError&&(automatic||generated)){
-     const resolve=uploader.resolveAutomaticDefault??resolveAutomaticScreenshotDefault;
-     try{
-      const {target,code}=await resolve(destinations);
-       if(!target)automaticUnavailable=code;
-      plan=capturePlan(generated?{...params,defaultTarget:null,automaticRuleTarget:target}:
-       {...params,defaultTarget:target,automaticDefault:true});
-     }catch(error){
-      if(!generated)throw error;
-      discoveryError=error;
-      plan=capturePlan({...params,defaultTarget:null,automaticRuleTarget:null});
-      if(!plan)throw error;
-     }
-    }
-    observe('RULES_MATCHED',plan?'ok':'no-match',{count:plan?.matchedRuleIds.length??0});
-    if(!plan)throw Object.assign(screenshotError(automaticUnavailable??'SCREENSHOT_NO_MATCHING_RULES'),{stage:automaticUnavailable?'authorization':'rule-matching'});
     const bindings=plan.outputs.every(output=>output.target.provider==='local')?
      plan.outputs.map(({target})=>({target})):uploader.bind(plan,destinations);
     // Preserve admitted destination intent. No remote failure may invent a Local output.

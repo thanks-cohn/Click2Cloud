@@ -1,6 +1,6 @@
 import {basicDestinationKeys,basicLocationLabel,redownFolder} from '../src/basic/lib/destinations.js';
 import {screenshotConnectionKeys,screenshotProviderLabel,screenshotProviders} from '../src/screenshot/connections.mjs';
-import {localScreenshotTarget,screenshotCommands,screenshotDefaultName,screenshotPreference,screenshotRulePageSize,screenshotTargetKey,websiteCondition} from '../src/screenshot/rules.mjs';
+import {localScreenshotTarget,screenshotCardBudget,screenshotCardLimit,screenshotCommands,screenshotDefaultCard,screenshotDefaultName,screenshotPreference,screenshotRulePageSize,screenshotTargetKey,visibleScreenshotRules,websiteCondition} from '../src/screenshot/rules.mjs';
 import {chromeCommandBindings,openChromeShortcuts,screenshotShortcutSetupKey} from '../src/chrome/command-bindings.mjs';
 
 const scopes=[['all','All websites'],['domain','Entire domain + subdomains'],['host','Exact hostname'],['url','Specific full URL']];
@@ -23,6 +23,10 @@ const screenshotMessages={
  SCREENSHOT_WINDOW_UNAVAILABLE:'Focus a normal Chrome window and try again.',
  SCREENSHOT_PNG_INVALID:'Chrome returned an invalid screenshot image.',
  SCREENSHOT_NO_MATCHING_RULES:'Create or enable a matching rule in More → Screenshots.',
+ SCREENSHOT_DEFAULT_LOCATION_PENDING:'The first screenshot destination is still being prepared.',
+ SCREENSHOT_DEFAULT_MULTIPLE_TARGETS:'This default card has several destinations. Edit the card to choose which destination to change.',
+ SCREENSHOT_AUTOMATIC_REQUIRES_DECISION:'Choose an exact destination or deactivate the default card.',
+ REDOWN_FOLDER_UNAVAILABLE:'The ReDown Folder could not be verified. Check Remotes or choose another destination.',
  R2_BUCKET_ACCESS_DENIED:'Check your Cloudflare access to this bucket, then retry from History.',
  SELECTED_BUCKET_MISSING:'This bucket is no longer available to the connected Cloudflare account.',
  INSUFFICIENT_SCOPE:'Reconnect Cloudflare with permission to read and write R2 objects.',
@@ -35,6 +39,8 @@ const screenshotMessages={
  R2_UPLOAD_METADATA_MISMATCH:'R2 reported an unexpected object key or size. This file needs inspection.',
  SCREENSHOT_CAPTURE_RATE_LIMIT:'Chrome limited capture frequency. Wait before pressing a shortcut again.',
  SCREENSHOT_BUSY:'Two screenshots are in progress. Try the shortcut again when one finishes.',
+ SCREENSHOT_CARD_LIMIT_EXCEEDED:'This shortcut exceeds its active card limit. Deactivate a card or review the limit in Settings.',
+ SCREENSHOT_CARD_LIMIT_INVALID:'Enter a whole number within the supported range.',
  SCREENSHOT_WORKER_UPDATE_REQUIRED:'Update the existing Click2Cloud Worker to enable screenshots.',
  SCREENSHOT_CROSS_BUCKET_UNSUPPORTED:'This capture can write to one account and bucket. This directory is outside its Worker binding.',
  SCREENSHOT_ORIGINAL_UNAVAILABLE:'The original image is unavailable for retry.',
@@ -68,10 +74,16 @@ export function screenshotFeedback({state,confirmed,total,retryable,code,recorde
  if(transient)return screenshotMessage(code,'The screenshot could not start. Try again after checking the selected destination.');
  return screenshotMessage(code,retryable?'Screenshot captured. Upload delayed. Retry in History.':'Open History for the screenshot result.');
 }
+export function screenshotBudgetMessage(details,bindings){
+ if(!details?.commands?.length)return screenshotMessages.SCREENSHOT_CARD_LIMIT_EXCEEDED;
+ const names=details.commands.map(id=>`${bindings?.get(id)||
+  (id===screenshotCommands[0]?'Alt+Q':'Ctrl+Shift+Y')+' command'} (${details.usage[id]}/${details.limit})`);
+ return `Active card limit exceeded for ${names.join(' and ')}. Deactivate a card or review the limit in Settings.`;
+}
 export async function screenshotRequest(method,params={}){
  const result=await chrome.runtime.sendMessage({channel:'screenshot',method,params});
  if(result?.state==='completed')return result.data;
- throw Object.assign(Error(result?.code??'SCREENSHOT_REQUEST_FAILED'),{code:result?.code,httpStatus:result?.httpStatus,providerCodes:result?.providerCodes});
+ throw Object.assign(Error(result?.code??'SCREENSHOT_REQUEST_FAILED'),{code:result?.code,httpStatus:result?.httpStatus,providerCodes:result?.providerCodes,details:result?.details});
 }
 
 export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccounts=()=>[]}){
@@ -163,9 +175,9 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
   }
   view();
  }
- function providerChoices(select,connections,{automatic=false,retained}={}){
+ function providerChoices(select,connections,{placeholder='Choose a provider',retained}={}){
   const choices=new Map();
-  const options=automatic?[new Option('Automatic','')]:[new Option('Choose a provider','')];
+  const options=[Object.assign(new Option(placeholder,''),{disabled:true})];
   for(const {id,label} of screenshotProviders){
    if(id==='local'){
     choices.set('local',localScreenshotTarget);
@@ -310,21 +322,19 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
    return targets;
   }};
  }
- async function editor(initial,after){
+ async function editor(initial,after,representative=false){
   const [bindings,connections]=await Promise.all([chromeCommandBindings(chrome).catch(()=>new Map()),
    screenshotRequest('destinations').catch(()=>[])]);
-  const editingDefault=!initial.ruleId;
-  dialog(editingDefault?'Set up Default Screenshots':'Edit Screenshot Rule','<form id="screenshot-editor"><label>Name <input name="rule-name" required></label><fieldset><legend>Websites · Any Match</legend><div data-websites></div></fieldset><fieldset><legend>Destinations</legend><div data-directories></div></fieldset><button class="primary">Save</button> <button type="button" data-cancel>Cancel</button><p role="status"></p></form>');
+  dialog(representative?'Edit Default Screenshots':'Edit Screenshot Rule','<form id="screenshot-editor"><label>Name <input name="rule-name" required></label><fieldset><legend>Websites · Any Match</legend><div data-websites></div></fieldset><fieldset><legend>Destinations</legend><div data-directories></div></fieldset><button class="primary">Save</button> <button type="button" data-cancel>Cancel</button><p role="status"></p></form>');
   const form=document.querySelector('#screenshot-editor'),name=form.elements['rule-name'];
-  name.value=initial.name;name.readOnly=editingDefault;
+  name.value=initial.name;name.readOnly=representative;
   form.querySelector('[data-cancel]').onclick=closeDialog;
-  const readSites=sites(form.querySelector('[data-websites]'),initial.websites,!editingDefault);
-  if(editingDefault)form.querySelector('[data-websites] select').disabled=true;
+  const readSites=sites(form.querySelector('[data-websites]'),initial.websites,true);
   const draft=destinations(form.querySelector('[data-directories]'),initial.destinations,connections);
   const shortcut=shortcutField(form,initial.shortcut,bindings);
   wireSave(form,()=>({shortcut:shortcut.value,ruleId:initial.ruleId,expectedRevision:initial.revision,name:name.value,websites:readSites(),destinations:draft.read()}),config=>{
    closeDialog();after(config,initial.ruleId);
-  },editingDefault?'save-default':'save');
+  });
  }
  function wireSave(form,fields,after,method='save'){
   const save=[...form.querySelectorAll('button')].find(control=>control.type==='submit'),feedback=form.querySelector('[role=status]');
@@ -337,7 +347,8 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
     if(!params.destinations.length){feedback.textContent='Choose a screenshot destination.';return;}
     const config=await screenshotRequest(method,params);
     if(form.isConnected)after(config);
-   }catch(error){feedback.textContent=screenshotMessage(error.code,'Could not save this screenshot rule.');}
+   }catch(error){feedback.textContent=error.details?screenshotBudgetMessage(error.details,await chromeCommandBindings(chrome).catch(()=>null)):
+     screenshotMessage(error.code,'Could not save this screenshot rule.');}
    finally{save.disabled=false;}
   };
  }
@@ -403,18 +414,18 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
  async function mount(parent){
   stop();
   const page=element('section');page.className='page screenshot-page';
-  page.innerHTML='<h1>Screenshots</h1><div class="muted" data-keys></div><label>Default screenshot destination <select data-default-target size="6" disabled><option value="">Automatic</option><option value="local">Local</option></select></label><div data-default-folder></div><p data-default-status role="status"></p><h2>Add Screenshot Rule</h2><form id="screenshot-form"><fieldset><legend>Website</legend><div data-websites></div></fieldset><fieldset><legend>Destinations</legend><div data-directories></div></fieldset><button class="primary">Save</button><p role="status"></p></form><section><h2>Saved Screenshot Rules</h2><p class="muted">Matching active rules use their assigned destinations. The default applies when no active rule matches.</p><div data-cards></div><div class="screenshot-pagination" data-pages></div><p data-rule-status role="status"></p></section>';
+  page.innerHTML='<h1>Screenshots</h1><div class="muted" data-keys></div><label>Default screenshot destination <select data-default-target size="6" disabled><option value="">Choose a destination</option><option value="local">Local</option></select></label><div data-default-folder></div><p data-default-status role="status"></p><h2>Add Screenshot Rule</h2><form id="screenshot-form"><fieldset><legend>Website</legend><div data-websites></div></fieldset><fieldset><legend>Destinations</legend><div data-directories></div></fieldset><button class="primary">Save</button><p role="status"></p></form><section><h2>Saved Screenshot Rules</h2><p class="muted">All active cards that match the website and shortcut contribute their destinations.</p><div data-cards></div><div class="screenshot-pagination" data-pages></div><p data-rule-status role="status"></p></section>';
   parent.replaceChildren(page);
   const form=page.querySelector('form'),cards=page.querySelector('[data-cards]'),pager=page.querySelector('[data-pages]'),feedback=page.querySelector('[data-rule-status]');
+  const budgetStatus=element('p');budgetStatus.setAttribute('role','status');feedback.before(budgetStatus);
   const readSites=sites(form.querySelector('[data-websites]'),[{kind:'all'}]);
   const draft=destinations(form.querySelector('[data-directories]'),[],[]);
-  let config,pageIndex=0,bindings=null,connected=[],automatic,editingCloudflare=false,savingDefault=false;
+  let config,pageIndex=0,bindings=null,connected=[],editingCloudflare=false,savingDefault=false;
   const selection=page.querySelector('[data-default-target]');
   const defaultStatus=page.querySelector('[data-default-status]');
   const defaultFolder=page.querySelector('[data-default-folder]');
-  const automaticStatus=element('p'),restoreAutomatic=button('Use Automatic',()=>void saveDefault(null));
-  automaticStatus.className='muted';
-  defaultFolder.before(automaticStatus,restoreAutomatic);
+  const selectionStatus=element('p');selectionStatus.className='muted';
+  defaultFolder.before(selectionStatus);
   let selectedFolder;
   const folders=cloudflareDirectories(defaultFolder,folder=>{
    selectedFolder=folder;
@@ -424,19 +435,27 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
   },folder=>selectedFolder&&screenshotTargetKey(folder)===screenshotTargetKey(selectedFolder));
   const folderStatus=element('p'),applyFolder=button('Save default folder',()=>void saveDefault(selectedFolder));
   folders.field.append(folderStatus,applyFolder);
+  function pendingStatus({target,code}){
+   if(code)return screenshotMessage(code,'Destination unavailable. Check Remotes.');
+   if(!target.accountId)return 'Choose a Cloudflare account and directory.';
+   const connectedAccount=connected.find(entry=>entry.target.provider===target.provider&&entry.target.accountId===target.accountId&&
+    (!target.rootId||target.rootId===entry.target.rootId));
+   if(connectedAccount?.connected===false)return 'Account unavailable. Check Remotes.';
+   return 'Verifying the destination…';
+  }
   function paintSelection(){
-   const chosen=config?.defaultTarget;
-   const choices=providerChoices(selection,connected,{automatic:true,retained:chosen});
+   const rule=config&&screenshotDefaultCard(config);
+   const multiple=rule?.destinations.length>1;
+   const chosen=multiple?undefined:rule?.destinations[0];
+   const pending=config?.pendingDefault;
+   const choices=providerChoices(selection,connected,{retained:chosen,placeholder:multiple?'Multiple destinations':'Choose a destination'});
    selection.value=editingCloudflare||chosen?.provider==='cloudflare'?'cloudflare':chosen?screenshotTargetKey(chosen):'';
-   selection.disabled=!config||savingDefault;
-   const paused=config?.defaultHandled&&!Object.hasOwn(config,'defaultTarget');
-   const automaticName=automatic?.target&&screenshotProviderLabel(automatic.target.provider)+
-    (automatic.effectiveDestination?' · '+basicLocationLabel(automatic.effectiveDestination.location):'');
-   automaticStatus.hidden=Boolean(chosen)||editingCloudflare;
-   restoreAutomatic.hidden=!paused||editingCloudflare;
-   automaticStatus.textContent=paused?'Automatic is paused by your previous default configuration.':
-    automaticName?'Automatic uses '+automaticName+'.':automatic?'Automatic has no available default destination.':
-     automatic===null?'Automatic destination is unavailable.':'Checking Automatic destination…';
+   selection.disabled=!config||savingDefault||Boolean(multiple);
+   selectionStatus.textContent=multiple?screenshotMessages.SCREENSHOT_DEFAULT_MULTIPLE_TARGETS:
+    rule&&!rule.active?'The default card is inactive.':rule&&(rule.shortcut||rule.websites.some(site=>site.kind!=='all'))?
+     'The default card is limited to its saved website and shortcut scope.':pending?
+      `First connected cloud: ${screenshotProviderLabel(pending.target.provider)}. ${pendingStatus(pending)}`:'';
+   selectionStatus.hidden=editingCloudflare||!selectionStatus.textContent;
    folders.field.hidden=selection.value!=='cloudflare';
    selection.onchange=()=>{
     editingCloudflare=selection.value==='cloudflare';
@@ -444,7 +463,7 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
      selectedFolder=chosen?.provider==='cloudflare'?chosen:undefined;
      paintSelection();
      defaultStatus.textContent='Choose a directory and save to set it as the default.';
-    }else void saveDefault(choices.get(selection.value)??null);
+    }else if(choices.has(selection.value))void saveDefault(choices.get(selection.value));
    };
    if(!editingCloudflare)selectedFolder=chosen?.provider==='cloudflare'?chosen:undefined;
    applyFolder.disabled=!selectedFolder||savingDefault;
@@ -460,35 +479,38 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
     defaultStatus.textContent='Default destination saved.';
    }catch(error){
     editingCloudflare=false;
-    defaultStatus.textContent=screenshotMessage(error.code,'Could not save this destination.');
+    defaultStatus.textContent=error.details?screenshotBudgetMessage(error.details,bindings):screenshotMessage(error.code,'Could not save this destination.');
    }finally{savingDefault=false;paintSelection();}
   }
   let refreshTicket=0;
   async function refreshConnections(){
    const ticket=++refreshTicket;
-   const [choices,suggestion]=await Promise.allSettled([
-    screenshotRequest('destinations'),screenshotRequest('suggest-default',{details:true})
-   ]);
-   if(!page.isConnected||ticket!==refreshTicket)return;
-   if(choices.status==='fulfilled'){
-    connected=choices.value;
+   try{
+    const choices=await screenshotRequest('destinations');
+    if(!page.isConnected||ticket!==refreshTicket)return;
+    connected=choices;
     draft.refresh(connected);
-   }else defaultStatus.textContent='Provider connection status is unavailable. Check Remotes.';
-   automatic=suggestion.status==='fulfilled'?suggestion.value:null;
-   paintSelection();
+    if(config)render(config);
+   }catch{
+    if(page.isConnected&&ticket===refreshTicket)defaultStatus.textContent='Provider connection status is unavailable. Check Remotes.';
+   }
   }
   void refreshConnections();
   const shortcut=shortcutField(form,screenshotCommands[0],bindings);
   function render(next,focusId){
-   if(!page.isConnected)return;
+   if(!page.isConnected||config&&next.revision<config.revision)return;
    config=next;
    paintSelection();
-   const all=next.rules,last=Math.max(0,Math.ceil(all.length/screenshotRulePageSize)-1);
+   const budget=screenshotCardBudget(next),commands=screenshotCommands.filter(id=>budget.usage[id]>budget.limit);
+   budgetStatus.hidden=!commands.length;
+   budgetStatus.textContent=commands.length?screenshotBudgetMessage({...budget,commands},bindings):'';
+   const all=visibleScreenshotRules(next),last=Math.max(0,Math.ceil(all.length/screenshotRulePageSize)-1);
    pageIndex=Math.min(pageIndex,last);
    const start=pageIndex*screenshotRulePageSize;
    cards.replaceChildren(...all.slice(start,start+screenshotRulePageSize).map(rule=>{
     const card=element('article');card.className='screenshot-card';
-    const edit=button('',()=>void editor(rule,render));
+    const representative=rule.ruleId===next.defaultRuleId;
+    const edit=button('',()=>void editor(rule,render,representative));
     edit.dataset.ruleEdit=rule.ruleId;
     edit.className='screenshot-card-body';
     edit.append(element('strong',rule.name),
@@ -497,29 +519,35 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
     if(rule.shortcut){
      const label=element('span',shortcutLabel(rule.shortcut,bindings));label.dataset.ruleShortcut=rule.shortcut;edit.append(label);
     }
-    const active=button(rule.active?'Active':'Inactive',()=>void mutate('toggle',{ruleId:rule.ruleId,active:!rule.active},rule.ruleId));
+    if(representative){
+     const readiness=rule.destinations.map(target=>{
+      if(target.provider==='local')return 'Local';
+      const choice=connected.find(entry=>entry.connected!==false&&entry.target.provider===target.provider&&
+       entry.target.accountId===target.accountId&&(!target.rootId||target.rootId===entry.target.rootId)&&
+       (!target.location||target.location===entry.target.location));
+      if(!choice)return screenshotProviderLabel(target.provider)+' unavailable';
+      if(target.location===redownFolder&&choice.readiness!=='ready')return 'ReDown Folder '+choice.readiness;
+      return target.provider==='cloudflare'?(next.defaultOrigin?'Bucket verified at setup · Account connected':'Cloudflare account connected'):
+       target.location===redownFolder?'Folder verified':'Account connected';
+     });
+     edit.append(element('span',`${next.defaultOrigin?'From first cloud connection · ':''}${[...new Set(readiness)].join(' · ')}`));
+    }
+    const active=button(rule.active?'Active':'Inactive',()=>void mutate('toggle',{ruleId:rule.ruleId,expectedRevision:rule.revision,active:!rule.active},rule.ruleId));
     active.setAttribute('aria-pressed',String(rule.active));
     active.setAttribute('aria-label',(rule.active?'Active':'Inactive')+' · '+rule.name);
-    const remove=button('×',()=>void mutate('delete',{ruleId:rule.ruleId}));
+    const remove=button('×',()=>void mutate('delete',{ruleId:rule.ruleId,expectedRevision:rule.revision}));
     remove.setAttribute('aria-label','Delete '+rule.name);
     card.append(edit,active,remove);
     return card;
    }));
-   if(!next.defaultHandled){
-    const card=element('article');card.className='screenshot-card';card.dataset.defaultOffer='';
+   if(next.pendingDefault){
+    const card=element('article');card.className='screenshot-card';
     const text=element('div');text.className='screenshot-card-body';
-    text.append(element('strong',screenshotDefaultName),element('span','Set up an optional rule for all websites.'));
-    const choose=button('Set up',async()=>{
-     choose.disabled=true;
-     try{
-      const target=await screenshotRequest('suggest-default');
-      if(page.isConnected)await editor({name:screenshotDefaultName,websites:[{kind:'all'}],destinations:target?[target]:[]},render);
-     }catch{feedback.textContent='Could not open the default screenshot setup.';}
-     finally{choose.disabled=false;}
-    });
-    const dismiss=button('×',()=>void mutate('dismiss-default',{}));
-    dismiss.setAttribute('aria-label','Dismiss Default Screenshots');
-    card.append(text,choose,dismiss);cards.prepend(card);
+    const {target}=next.pendingDefault;
+    text.append(element('strong',screenshotDefaultName),element('span','From first cloud connection'),
+     element('span',target.accountId?describeTarget(target):screenshotProviderLabel(target.provider)),
+     element('span',pendingStatus(next.pendingDefault)));
+    card.append(text);cards.prepend(card);
    }
    const prev=button('Previous',()=>{pageIndex--;render(config);pager.querySelector('button:not([disabled])')?.focus();});
    const nextPage=button('Next',()=>{pageIndex++;render(config);pager.querySelector('button:not([disabled])')?.focus();});
@@ -530,7 +558,7 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
   }
   async function mutate(method,params,focusId){
    try{render(await screenshotRequest(method,params),focusId);feedback.textContent=method==='delete'?'Rule deleted.':'';}
-   catch(error){feedback.textContent=screenshotMessage(error.code,'Could not update this screenshot rule.');}
+   catch(error){feedback.textContent=error.details?screenshotBudgetMessage(error.details,bindings):screenshotMessage(error.code,'Could not update this screenshot rule.');}
   }
   wireSave(form,()=>{const websites=readSites();return {shortcut:shortcut.value,name:websites[0]?.value??'All websites',websites,destinations:draft.read()};},saved=>{
    pageIndex=0;render(saved);form.querySelector('[role=status]').textContent='Rule saved.';
@@ -563,11 +591,12 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
  }
  async function configureHere(target){
   const [config,connections]=await Promise.all([screenshotRequest('read'),screenshotRequest('destinations')]);
-  dialog('Screenshot2Here',`<form id="screenshot-here"><label>Rule <select name="card"><option value="">New rule</option>${config.rules.map(rule=>`<option value="${rule.ruleId}">${esc(rule.name)} · ${esc(describeTarget(rule.destinations[0]))}</option>`).join('')}</select></label>
+  const rules=visibleScreenshotRules(config);
+  dialog('Screenshot2Here',`<form id="screenshot-here"><label>Rule <select name="card"><option value="">New rule</option>${rules.map(rule=>`<option value="${rule.ruleId}">${esc(rule.name)} · ${esc(describeTarget(rule.destinations[0]))}</option>`).join('')}</select></label>
    <p class="wrap-text">${esc(describeTarget(target))}</p><div data-fields></div><button class="primary">Save</button><p role="status"></p></form>`);
   const form=document.querySelector('#screenshot-here'),fields=form.querySelector('[data-fields]');
   function redraw(){
-   const rule=config.rules.find(item=>item.ruleId===form.elements.card.value);
+   const rule=rules.find(item=>item.ruleId===form.elements.card.value);
    fields.innerHTML='<fieldset><legend>Websites · Any Match</legend><div data-websites></div></fieldset>';
    const readSites=sites(fields.querySelector('[data-websites]'),rule?rule.websites:[{kind:'all'}],!!rule);
    if(rule){
@@ -595,16 +624,33 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
  }
  async function settings(container){
   const control=element('section');control.className='card';
-  control.innerHTML='<h2>Screenshots</h2><label><input type="checkbox" disabled> Single file per screenshot per destination</label><label><input type="checkbox" data-screenshot-diagnostics disabled> Record screenshot diagnostics</label><p role="status"></p>';
+  control.innerHTML='<h2>Screenshots</h2><label><input type="checkbox" disabled> Single file per screenshot per destination</label><label><input type="checkbox" data-screenshot-diagnostics disabled> Record screenshot diagnostics</label><label class="settings-row"><span>Active cards per shortcut</span><input type="number" data-card-limit disabled step="1" aria-describedby="screenshot-card-limit-help"></label><p id="screenshot-card-limit-help" class="muted">Cards without a specific shortcut count toward both shortcuts.</p><p role="status"></p>';
   container.append(control);
   const input=control.querySelector('input'),feedback=control.querySelector('[role=status]');
   const diagnostics=control.querySelector('[data-screenshot-diagnostics]');
+  const limit=control.querySelector('[data-card-limit]');
+  limit.min=screenshotCardLimit.min;limit.max=screenshotCardLimit.max;
+  let committedLimit;
   try{
    const config=await screenshotRequest('read');
    input.checked=config.dedup;input.disabled=false;
    diagnostics.checked=config.diagnosticsEnabled!==false;diagnostics.disabled=false;
+   committedLimit=screenshotCardBudget(config).limit;
+   limit.value=committedLimit;limit.disabled=false;
   }
   catch{feedback.textContent='Screenshot settings are unavailable.';return;}
+  limit.onchange=async()=>{
+   const value=limit.valueAsNumber;
+   limit.disabled=true;
+   try{
+    const config=await screenshotRequest('set-card-limit',{limit:value});
+    committedLimit=screenshotCardBudget(config).limit;
+    feedback.textContent='';
+   }catch(error){
+    feedback.textContent=error.details?screenshotBudgetMessage(error.details,await chromeCommandBindings(chrome).catch(()=>null)):
+     screenshotMessage(error.code,'Could not save the active card limit.');
+   }finally{limit.value=committedLimit;limit.disabled=false;}
+  };
   diagnostics.onchange=async()=>{
    const enabled=diagnostics.checked;diagnostics.disabled=true;
    try{await screenshotRequest('diagnostics',{enabled});feedback.textContent='';}

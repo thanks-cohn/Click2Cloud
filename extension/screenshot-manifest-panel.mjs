@@ -1,3 +1,5 @@
+import {chromeCommandBindings} from '../src/chrome/command-bindings.mjs';
+import {screenshotBudgetMessage} from './screenshot-page.mjs';
 import {screenshotManifestMaxBytes} from '../src/screenshot/rules.mjs';
 
 const messages={
@@ -16,7 +18,7 @@ export const screenshotManifestCard=`<section class="card" id="screenshot-manife
  <fieldset hidden>
   <legend>Replace screenshot configuration</legend>
   <p data-review></p>
-  <p>This replaces all existing screenshot rules and settings. Disconnected destinations stay inactive until their original accounts are available.</p>
+  <p>This replaces all existing screenshot rules and settings. The active card limit stays on this device. Disconnected destinations stay configured and are unavailable until the original accounts reconnect.</p>
   <button type="button" data-apply>Replace Configuration</button>
   <button type="button" data-cancel>Cancel</button>
  </fieldset>
@@ -45,7 +47,9 @@ export function mountScreenshotManifestPanel(root,{api}){
   busy=true;
   render();
   try{await action();}
-  catch(error){status.textContent=messages[error.code]??errorMessage;}
+  catch(error){status.textContent=error.diagnostic?.cardBudget?
+   screenshotBudgetMessage(error.diagnostic.cardBudget,await chromeCommandBindings(chrome).catch(()=>null)):
+   messages[error.code]??errorMessage;}
   finally{busy=false;render();}
  }
 
@@ -72,10 +76,10 @@ export function mountScreenshotManifestPanel(root,{api}){
    status.textContent='Validating Screenshot Manifest…';
    if(file.size>screenshotManifestMaxBytes)throw Object.assign(Error(),{code:'SCREENSHOT_MANIFEST_TOO_LARGE'});
    const json=await file.text();
-   const {revision,ruleCount}=await api('validateScreenshotManifest',{json});
+   const {revision,ruleCount,cardBudget}=await api('validateScreenshotManifest',{json});
    if(!root.isConnected)return;
    draft={json,expectedRevision:revision};
-   review.querySelector('[data-review]').textContent=`${file.name} contains ${ruleCount} screenshot ${ruleCount===1?'rule':'rules'}.`;
+   review.querySelector('[data-review]').textContent=`${file.name} contains ${ruleCount} screenshot ${ruleCount===1?'rule':'rules'}.`+(cardBudget?` The local limit is ${cardBudget.limit} active cards per shortcut.`:'');
    status.textContent='Manifest validated. Confirm the replacement or cancel.';
   },'Could not validate the Screenshot Manifest. Choose a file and try again.');
   if(draft)cancel.focus();
@@ -95,7 +99,7 @@ export function mountScreenshotManifestPanel(root,{api}){
    draft=undefined;
    status.textContent='Applying Screenshot Manifest…';
    const {ruleCount}=await api('applyScreenshotManifest',{...validated,confirmed:true});
-   status.textContent=`Screenshot configuration saved with ${ruleCount} ${ruleCount===1?'rule':'rules'}.`;
+   status.textContent=`Screenshot configuration saved with ${ruleCount} ${ruleCount===1?'rule':'rules'}.`+(cardBudget?` The local limit is ${cardBudget.limit} active cards per shortcut.`:'');
   },'Could not confirm that the manifest was saved. Export the current configuration to check before retrying.');
   importButton.focus();
  };

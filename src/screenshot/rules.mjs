@@ -8,6 +8,7 @@ export const screenshotSignal='screenshot.capture';
 export const screenshotCommands=Object.freeze(['screenshot.capture.alt-q','screenshot.capture.ctrl-shift-y']);
 export const screenshotPreference='screenshotRulesV1';
 export const screenshotRulePageSize=25;
+export const screenshotCardLimit=Object.freeze({min:1,default:3,max:4});
 export const screenshotError=code=>Object.assign(Error(code),{code});
 export const localScreenshotTarget=Object.freeze({provider:'local'});
 export function ordinaryPage(value){
@@ -71,6 +72,38 @@ function validatedRule(value){
 }
 const defaults=()=>({schemaVersion:1,revision:0,dedup:true,rules:[]});
 export const screenshotDefaultName='Default Screenshots';
+const legacyDefaultId='b388c118-6e65-42a0-aa52-167423121555';
+export const visibleScreenshotRules=config=>config.rules.filter(rule=>rule.ruleId!==config.automaticRuleId);
+export function screenshotCardBudget(config){
+ const limit=config.activeCardLimit??screenshotCardLimit.default;
+ const active=visibleScreenshotRules(config).filter(rule=>rule.active);
+ const usage=Object.fromEntries(screenshotCommands.map(id=>[id,active.filter(rule=>!rule.shortcut||rule.shortcut===id).length]));
+ return {limit,usage};
+}
+function checkBudget(config,prior){
+ const {limit,usage}=screenshotCardBudget(config);
+ const exceeded=screenshotCommands.filter(id=>usage[id]>limit&&(!prior||usage[id]>prior.usage[id]));
+ if(exceeded.length)throw Object.assign(screenshotError('SCREENSHOT_CARD_LIMIT_EXCEEDED'),{details:{limit,usage,commands:exceeded}});
+}
+export const screenshotDefaultCard=config=>config.rules.find(rule=>rule.ruleId===config.defaultRuleId);
+const defaultRule=(target,ruleId=crypto.randomUUID())=>({
+ ruleId,revision:1,name:screenshotDefaultName,active:true,websites:[],destinations:[target]
+});
+function normalizeLegacyDefault(config, ruleId=legacyDefaultId){
+ const {defaultTarget,...current}=config;
+ if(Object.hasOwn(config,'defaultTarget')){
+  current.configured=true;
+  if(defaultTarget&&!current.defaultRuleId){
+   if(current.rules.some(rule=>rule.ruleId===ruleId))throw screenshotError('SCREENSHOT_RULES_UNAVAILABLE');
+   current.defaultRuleId=ruleId;
+   current.rules=[defaultRule(screenshotTarget(defaultTarget),ruleId),...current.rules];
+  }
+ }
+ return current;
+}
+const virgin=config=>!config.configured&&!config.defaultHandled&&!config.rules.length;
+const sameTarget=(first,second)=>first.provider===second.provider&&
+ (first.provider==='cloudflare'&&!first.accountId||screenshotTargetKey(first)===screenshotTargetKey(second));
 export const screenshotManifestMaxBytes=2*1024*1024;
 const manifestFields=(value,allowed)=>{
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!allowed.includes(key)))
@@ -96,10 +129,12 @@ export function parseScreenshotManifest(json){
  if(Number.isSafeInteger(manifest?.schemaVersion)&&manifest.schemaVersion!==1)
   throw screenshotError('SCREENSHOT_MANIFEST_VERSION_UNSUPPORTED');
  try{
-  manifestFields(manifest,['schemaVersion','rules','dedup','diagnosticsEnabled','defaultHandled','defaultTarget','automaticRule']);
-  const {schemaVersion,rules,dedup=true,diagnosticsEnabled=true,defaultHandled=false,defaultTarget,automaticRule}=manifest;
+  manifestFields(manifest,['schemaVersion','rules','dedup','diagnosticsEnabled','defaultHandled','defaultTarget','automaticRule','defaultRule','defaultOrigin']);
+  const {schemaVersion,rules,dedup=true,diagnosticsEnabled=true,defaultHandled=false,defaultTarget,automaticRule,defaultRule,defaultOrigin}=manifest;
   if(schemaVersion!==1||!Array.isArray(rules)||[dedup,diagnosticsEnabled,defaultHandled].some(value=>typeof value!=='boolean')||
-    automaticRule!==undefined&&(!Number.isSafeInteger(automaticRule)||automaticRule<0||automaticRule>=rules.length))
+    [automaticRule,defaultRule].some(index=>index!==undefined&&(!Number.isSafeInteger(index)||index<0||index>=rules.length))||
+    defaultRule!==undefined&&(defaultRule===automaticRule||Object.hasOwn(manifest,'defaultTarget'))||
+    defaultOrigin!==undefined&&(defaultOrigin!=='first-connection'||defaultRule===undefined))
    throw screenshotError('SCREENSHOT_MANIFEST_INVALID');
   const normalized=rules.map(rule=>{
    manifestFields(rule,['name','active','websites','destinations','shortcut']);
@@ -108,17 +143,28 @@ export function parseScreenshotManifest(json){
    for(const website of rule.websites)manifestFields(website,website?.kind==='all'?['kind']:['kind','value']);
    return validatedRule({...rule,destinations:rule.destinations.map(manifestTarget),ruleId:crypto.randomUUID(),revision:1});
   });
-  return {schemaVersion,dedup,diagnosticsEnabled,defaultHandled,rules:normalized,
+  if(defaultOrigin){
+   const destinations=normalized[defaultRule].destinations;
+   const target=destinations[0];
+   if(destinations.length!==1||target.provider==='local'||(target.provider==='cloudflare'?
+     target.bucketName!=='redown'||target.prefix!=='screenshots/':target.location!==redownFolder))
+    throw screenshotError('SCREENSHOT_MANIFEST_INVALID');
+  }
+  return normalizeLegacyDefault({schemaVersion,dedup,diagnosticsEnabled,defaultHandled,rules:normalized,
    ...(defaultTarget!==undefined?{defaultTarget:defaultTarget===null?null:manifestTarget(defaultTarget)}:{}),
-   ...(automaticRule!==undefined?{automaticRuleId:normalized[automaticRule].ruleId}:{})};
+   ...(automaticRule!==undefined?{automaticRuleId:normalized[automaticRule].ruleId}:{}),
+   ...(defaultRule!==undefined?{defaultRuleId:normalized[defaultRule].ruleId}:{}),
+   ...(defaultOrigin?{defaultOrigin}:{})},crypto.randomUUID());
  }catch{throw screenshotError('SCREENSHOT_MANIFEST_INVALID');}
 }
 export function screenshotManifestJson(config,{bounded=false}={}){
  const target=({connectionId,...portable})=>portable;
  const automaticRule=config.rules.findIndex(rule=>rule.ruleId===config.automaticRuleId);
+ const defaultRule=config.rules.findIndex(rule=>rule.ruleId===config.defaultRuleId);
  const manifest={schemaVersion:1,dedup:config.dedup,diagnosticsEnabled:config.diagnosticsEnabled!==false,
   defaultHandled:config.defaultHandled===true,
-  ...(Object.hasOwn(config,'defaultTarget')?{defaultTarget:config.defaultTarget?target(config.defaultTarget):null}:{}),
+  ...(defaultRule!==-1?{defaultRule}:{}),
+  ...(defaultRule!==-1&&config.defaultOrigin?{defaultOrigin:config.defaultOrigin}:{}),
   ...(automaticRule!==-1?{automaticRule}:{}),
   rules:config.rules.map(({name,active,websites,destinations,shortcut})=>({
    name,active,websites,destinations:destinations.map(target),...(shortcut?{shortcut}:{})
@@ -128,7 +174,7 @@ export function screenshotManifestJson(config,{bounded=false}={}){
  return json;
 }
 
-export function createScreenshotRules({storage,authorizeTarget,discoverDefault=async()=>null}){
+export function createScreenshotRules({storage,authorizeTarget}){
  let writes=Promise.resolve();
  async function read(){
   const saved=(await storage.get(screenshotPreference))[screenshotPreference];
@@ -137,8 +183,11 @@ export function createScreenshotRules({storage,authorizeTarget,discoverDefault=a
    throw screenshotError('SCREENSHOT_RULES_UNAVAILABLE');
   const rules=saved.rules.map(validatedRule);
   if(new Set(rules.map(rule=>rule.ruleId)).size!==rules.length)throw screenshotError('SCREENSHOT_RULES_UNAVAILABLE');
-  return {...saved,rules,
-   ...(saved.defaultTarget?{defaultTarget:screenshotTarget(saved.defaultTarget)}:{})};
+  if(saved.activeCardLimit!==undefined&&(!Number.isSafeInteger(saved.activeCardLimit)||saved.activeCardLimit<screenshotCardLimit.min||saved.activeCardLimit>screenshotCardLimit.max))
+   throw screenshotError('SCREENSHOT_RULES_UNAVAILABLE');
+  if(saved.defaultRuleId!==undefined&&(!rules.some(rule=>rule.ruleId===saved.defaultRuleId)||saved.defaultRuleId===saved.automaticRuleId))
+   throw screenshotError('SCREENSHOT_RULES_UNAVAILABLE');
+  return normalizeLegacyDefault({...saved,rules});
  }
  async function authorizeAssignment(target){
   const verified=await authorizeTarget(target);
@@ -157,60 +206,84 @@ export function createScreenshotRules({storage,authorizeTarget,discoverDefault=a
  function change(method,params={}){
   const work=writes.catch(()=>{}).then(async()=>{
    let config=await read();
+   const priorBudget=screenshotCardBudget(config);
    if(method==='replace-manifest'){
     if(config.revision!==params.expectedRevision)throw screenshotError('SCREENSHOT_CONFIGURATION_CHANGED');
     const replacement=parseScreenshotManifest(params.json);
-    // Account scope and confirmation are checked on the exact pair inside
-    // the same write queue that excludes concurrent rule edits.
+    // Account scope and confirmation are checked inside the same write queue.
+    const incoming=config.activeCardLimit===undefined?replacement:{...replacement,activeCardLimit:config.activeCardLimit};
+    checkBudget(incoming);
     await params.approve(config,replacement);
-    if(screenshotManifestJson(config)===screenshotManifestJson(replacement,{bounded:true}))return config;
-    config={...replacement,revision:config.revision};
-   }else if(method==='select-default'){
-    const target=params.target===null?null:screenshotTarget(params.target);
-    config.defaultTarget=target?await authorizeAssignment(target):null;
-   }else if(method==='diagnostics'){
-    if(typeof params.enabled!=='boolean')throw screenshotError('SCREENSHOT_RULE_INVALID');
-    config.diagnosticsEnabled=params.enabled;
-   }else if(['initialize-default','save-default','dismiss-default'].includes(method)){
-    if(config.defaultHandled)return config;
-    const existing=config.rules.some(rule=>rule.name===screenshotDefaultName&&
-     (!rule.websites.length||rule.websites.some(site=>site.kind==='all'))&&
-     rule.destinations.some(target=>target.bucketName==='redown'&&target.prefix==='screenshots/'));
-    if(!existing&&method==='initialize-default'&&(config.revision!==0||config.rules.length))return config;
-    if(!existing&&method!=='dismiss-default'){
-     const inputs=method==='initialize-default'?[await discoverDefault()]:params.destinations;
-     if(method==='initialize-default'&&!inputs[0])return config;
-     const rule=validatedRule({ruleId:crypto.randomUUID(),revision:1,name:screenshotDefaultName,
-      websites:[{kind:'all'}],destinations:inputs,shortcut:params.shortcut,active:true});
-     if(method==='save-default')rule.destinations=await authorizedDestinations(rule.destinations);
-     else config.automaticRuleId=rule.ruleId;
+    if(config.configured&&screenshotManifestJson(config)===screenshotManifestJson(replacement,{bounded:true}))return config;
+    config={...incoming,configured:true,revision:config.revision};
+   }else if(method==='reserve-default'){
+    if(!virgin(config)||config.pendingDefault)return config;
+    config.pendingDefault={target:params.target};
+   }else if(method==='prove-default'){
+    const pending=config.pendingDefault;
+    if(!pending||!virgin(config)||!sameTarget(pending.target,params.target)||!await params.current())return config;
+    if(params.code){
+     if(pending.code===params.code)return config;
+     config.pendingDefault={target:pending.target,code:params.code};
+    }else{
+     const rule=defaultRule(screenshotTarget(params.target));
      config.rules.unshift(rule);
+     config.defaultRuleId=rule.ruleId;
+     config.defaultOrigin='first-connection';
+     delete config.pendingDefault;
     }
-    config.defaultHandled=true;
-   }else if(method==='dedup'){
+   }else if(method==='preserve-existing'){
+    if(!virgin(config)||config.pendingDefault)return config;
+    config.configured=true;
+   }else if(method==='select-default'){
+    if(params.target===null)throw screenshotError('SCREENSHOT_AUTOMATIC_REQUIRES_DECISION');
+    const prior=screenshotDefaultCard(config);
+    if(prior?.destinations.length>1)throw screenshotError('SCREENSHOT_DEFAULT_MULTIPLE_TARGETS');
+    const target=screenshotTarget(params.target);
+    const destination=prior?.destinations.some(item=>screenshotTargetKey(item)===screenshotTargetKey(target))?
+     target:await authorizeAssignment(target);
+    if(prior){
+     config.rules[config.rules.indexOf(prior)]={...prior,revision:prior.revision+1,destinations:[destination]};
+    }else{
+     const rule=defaultRule(destination);
+     config.rules.unshift(rule);
+     config.defaultRuleId=rule.ruleId;
+    }
+    delete config.defaultOrigin;
+   }else if(method==='set-card-limit'){
+    const {limit}=params;
+    if(!Number.isSafeInteger(limit)||limit<screenshotCardLimit.min||limit>screenshotCardLimit.max)
+     throw screenshotError('SCREENSHOT_CARD_LIMIT_INVALID');
+    config.activeCardLimit=limit;
+    checkBudget(config);
+   }else if(method==='diagnostics'||method==='dedup'){
     if(typeof params.enabled!=='boolean')throw screenshotError('SCREENSHOT_RULE_INVALID');
-    config.dedup=params.enabled;
+    config[method==='diagnostics'?'diagnosticsEnabled':'dedup']=params.enabled;
    }else{
     const index=config.rules.findIndex(rule=>rule.ruleId===params.ruleId),prior=config.rules[index];
-    if(params.ruleId&&!prior)throw screenshotError('SCREENSHOT_RULE_NOT_FOUND');
+    if(params.ruleId&&(!prior||prior.ruleId===config.automaticRuleId))throw screenshotError('SCREENSHOT_RULE_NOT_FOUND');
+    if(prior&&(method==='save'||params.expectedRevision!==undefined)&&params.expectedRevision!==prior.revision)throw screenshotError('SCREENSHOT_RULE_CHANGED');
     if(method==='save'){
-     if(prior&&prior.revision!==params.expectedRevision)throw screenshotError('SCREENSHOT_RULE_CHANGED');
      const rule=validatedRule({ruleId:prior?.ruleId??crypto.randomUUID(),revision:(prior?.revision??0)+1,
       name:params.name,websites:params.websites,destinations:params.destinations,shortcut:Object.hasOwn(params,'shortcut')?params.shortcut:prior?.shortcut,active:prior?.active??true});
      const previous=new Set(prior?.destinations.map(screenshotTargetKey));
      rule.destinations=await authorizedDestinations(rule.destinations,previous);
      if(prior){
       config.rules[index]=rule;
-      if(config.automaticRuleId===prior.ruleId)delete config.automaticRuleId;
-     }
-     else config.rules.unshift(rule);
+      if(prior.ruleId===config.defaultRuleId&&rule.destinations.map(screenshotTargetKey).join('\n')!==prior.destinations.map(screenshotTargetKey).join('\n'))
+       delete config.defaultOrigin;
+     }else config.rules.unshift(rule);
     }else if(method==='toggle'&&prior&&typeof params.active==='boolean'){
      config.rules[index]={...prior,revision:prior.revision+1,active:params.active};
     }else if(method==='delete'&&prior){
      config.rules.splice(index,1);
-     if(config.automaticRuleId===prior.ruleId)delete config.automaticRuleId;
-    }
-    else throw screenshotError('SCREENSHOT_RULE_INVALID');
+     if(config.defaultRuleId===prior.ruleId){delete config.defaultRuleId;delete config.defaultOrigin;}
+    }else throw screenshotError('SCREENSHOT_RULE_INVALID');
+   }
+   checkBudget(config,priorBudget);
+   if(['save','toggle','delete','select-default','dedup'].includes(method)){
+    config.configured=true;
+    delete config.pendingDefault;
    }
    config.revision++;
    await storage.set({[screenshotPreference]:config});
@@ -219,36 +292,34 @@ export function createScreenshotRules({storage,authorizeTarget,discoverDefault=a
   writes=work;
   return work;
  }
- return {read,change};
+ async function validateManifest(incoming){
+  const config=await read();
+  const prospective={...incoming,activeCardLimit:config.activeCardLimit};
+  checkBudget(prospective);
+  return {revision:config.revision,cardBudget:screenshotCardBudget(prospective)};
+ }
+ return {read,change,validateManifest};
 }
 
 export function screenshotIds(commandId){
  const operationId=crypto.randomUUID();
  return {commandId,signal:screenshotSignal,signalId:crypto.randomUUID(),captureId:crypto.randomUUID(),operationId,jobId:operationId};
 }
-export function capturePlan({ids,config,context,oneOff,defaultTarget,automaticDefault=false,automaticRuleTarget,startedAt}){
+export function capturePlan({ids,config,context,oneOff,startedAt}){
  const claims=new Map(),matchedRules=[];
- const rules=oneOff?[{active:true,ruleId:null,websites:[],destinations:[oneOff]}]:config.rules;
+ const rules=oneOff?[{active:true,ruleId:null,websites:[],destinations:[oneOff]}]:visibleScreenshotRules(config);
  const url=ordinaryPage(context.url);
  if(!url)throw screenshotError('SCREENSHOT_PAGE_UNSUPPORTED');
  for(const rule of rules){
   if(!rule.active||rule.shortcut&&rule.shortcut!==ids.commandId||!matchesWebsite(rule.websites,url))continue;
   if(rule.ruleId)matchedRules.push({ruleId:rule.ruleId,name:rule.name});
-  const generated=rule.ruleId&&rule.ruleId===config.automaticRuleId;
-  const explicit=generated&&Boolean(defaultTarget);
-  const destinations=explicit?[defaultTarget]:
-   generated&&automaticRuleTarget!==undefined?(automaticRuleTarget?[automaticRuleTarget]:[]):rule.destinations;
-  for(const requested of destinations){
-   const automatic=generated&&!explicit&&PROVIDERS.some(item=>item.id===requested.provider);
-   const target=automatic&&!requested.location?screenshotTarget({...requested,location:redownFolder}):requested;
+  for(const target of rule.destinations){
    const identity=JSON.stringify([screenshotTargetKey(target),config.dedup?null:rule.ruleId]);
-   if(!claims.has(identity))claims.set(identity,{target,ruleIds:new Set(),...(automatic?{automatic:true}:{})});
+   if(!claims.has(identity))claims.set(identity,{target,ruleIds:new Set()});
    const contributors=claims.get(identity).ruleIds;
    if(rule.ruleId)contributors.add(rule.ruleId);
   }
  }
- if(!claims.size&&defaultTarget)claims.set(screenshotTargetKey(defaultTarget),{
-  target:defaultTarget,ruleIds:new Set(),...(automaticDefault&&PROVIDERS.some(item=>item.id===defaultTarget.provider)?{automatic:true}:{})});
  if(!claims.size)return null;
  const outputs=[...claims.values()].map((intent,index)=>{
   const outputId=ids.captureId+'-'+(index+1);
@@ -256,10 +327,4 @@ export function capturePlan({ids,config,context,oneOff,defaultTarget,automaticDe
  });
  return freeze({schemaVersion:1,...ids,startedAt,context,configurationVersion:oneOff?null:config.revision,
   dedup:config.dedup,matchedRuleIds:matchedRules.map(rule=>rule.ruleId),matchedRules,outputs});
-}
-
-export function permitsAutomaticDefault(config,ids,context){
- if(config.defaultHandled&&!Object.hasOwn(config,'defaultTarget'))return false;
- const url=ordinaryPage(context.url);
- return !config.rules.some(rule=>!rule.active&&(!rule.shortcut||rule.shortcut===ids.commandId)&&matchesWebsite(rule.websites,url));
 }

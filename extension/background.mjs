@@ -3,7 +3,8 @@ import {cf_default,redownRoot} from '../src/cloudflare/default.mjs';
 import {createHistoryStore,HISTORY_CLEANUP_ALARM,QUEUE_CLEANUP_ALARM} from '../src/queue/store.mjs';
 import {basicReceipt,currentReceipt,folderUploadReceipts,localDownloadReceipt,localSaveReceipt} from '../src/queue/receipts.mjs';
 import {BASIC_CHANNEL, basicMenuProvider, createBasicHost} from '../src/basic/host.mjs';
-import {createScreenshotConnections} from '../src/screenshot/connections.mjs';
+import {createScreenshotConnections,firstScreenshotConnection,screenshotConnectionKeys} from '../src/screenshot/connections.mjs';
+import {basicDestinationKeys} from '../src/basic/lib/destinations.js';
 import {createScreenshotBackground} from './screenshot-background.mjs';
 import {exportOptions,exportPreferenceKey} from '../src/explorer/export-preferences.mjs';
 import {showUploadsInHistoryKey} from '../src/history/upload-preference.mjs';
@@ -155,8 +156,7 @@ async function readBasicDestinations(){
   return [{provider,accountId,...(rootId?{rootId}:{})}];
  });
 }
-const screenshotConnections=createScreenshotConnections({chrome,trustedStorage,basicConnection:basic.screenshotConnection,
- readCloudflareDefault:async accountId=>cf_default((await readCurrent()).product,accountId)});
+const screenshotConnections=createScreenshotConnections({chrome,trustedStorage,basicConnection:basic.screenshotConnection});
 const attention=createShelfAttention({chrome,preference:()=>attentionPreference,
  onOpened:info=>{saveNotice.shelfOpened(info.windowId);const result=shelfHistory.opened(info);preparationNotice.repaint();return result;},notify:()=>{void dailyBadge.refresh();}});
 const oauth=createCloudflareOAuth({chrome,onStatus:s=>{connectionObservation=s;if(s.state==='DISCONNECTED')preparationNotice.clear();},
@@ -324,6 +324,7 @@ async function resumeInitialization(){
 const cloudflare=createCloudflareOnboarding({current,oauth:setupOauth,inspectBucket:checkSelectedBucket,
  onDefaultSave:saveCloudflareDefault,onInitializationPending:armInitialization,onInitialDestination:(target,sessionId)=>{
   scheduleNative('NATIVE_LOGIN');
+  void screenshotHost().completeDefault(target.accountId).catch(()=>{});
   void chrome.runtime.sendMessage({channel:'cloudflare-initial-destination',accountId:target.accountId,sessionId}).catch(()=>{});
  },provisioner:{...provisioner,markVerified:async(t,sessionId)=>{await provisioner.markVerified(t,sessionId);snapshots.clear();}},transport:remote,readRequestedTarget:async()=>(await attention.read())?.target,openShelf:(provider,target,details)=>attention.attend(provider??'cloudflare',target,details),record:recordRemote,history:options=>current.readRemoteResults(options)});
 
@@ -1102,7 +1103,8 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
     if(!appSenderDecision(chrome.runtime,sender).accepted){respond({state:'blocked',code:'UNTRUSTED_APP_SENDER'});return false;}
     Promise.resolve().then(()=>screenshotHost().request(message.method,message.params)).then(data=>respond({state:'completed',data}),error=>
      respond({state:'failed',code:/^[A-Z][A-Z0-9_]{1,79}$/.test(error?.code??'')?error.code:'SCREENSHOT_REQUEST_FAILED',
-      ...(Number.isSafeInteger(error?.httpStatus)?{httpStatus:error.httpStatus}:{}),...(error?.providerCodes?{providerCodes:error.providerCodes}:{})}));
+      ...(Number.isSafeInteger(error?.httpStatus)?{httpStatus:error.httpStatus}:{}),...(error?.providerCodes?{providerCodes:error.providerCodes}:{}),
+      ...(error?.code==='SCREENSHOT_CARD_LIMIT_EXCEEDED'?{details:error.details}:{})}));
     return true;
   }
   if(message?.channel===localDownloadsChannel){
@@ -1197,10 +1199,17 @@ async function nativeReady(){
 }
 for(const event of [chrome.runtime.onInstalled,chrome.runtime.onStartup])event?.addListener(details=>{
  scheduleNative('NATIVE_STARTUP');void dailyBadge.refresh();
+ if(details?.reason==='update'&&details.previousVersion==='3.35.4')void (async()=>{
+  const saved=await chrome.storage.local.get(screenshotConnectionKeys);
+  if(screenshotConnectionKeys.some(key=>saved[key]?.connected||saved[key]?.signedOut||saved[key]?.accounts?.length))
+   await screenshotHost().settings.change('preserve-existing');
+ })().catch(()=>{});
  if(details?.reason==='install'){void chrome.storage.local.set({[screenshotShortcutSetupKey]:true}).catch(()=>{});void chrome.storage.local.set({redownWelcomePendingV1:true}).catch(()=>{});}
 });
 chrome.storage.onChanged?.addListener((changes,area)=>{
  if(area!=='local')return;
+ if([...screenshotConnectionKeys,...basicDestinationKeys].some(key=>changes[key]))
+  void Promise.resolve().then(()=>screenshotHost().observeDefault(firstScreenshotConnection(changes))).catch(()=>{});
  const bindingChanged=basicProviders.some(provider=>{
   const change=changes[basicAuthKey(provider)];
   if(!change)return false;
@@ -1210,6 +1219,7 @@ chrome.storage.onChanged?.addListener((changes,area)=>{
  if(bindingChanged)void scheduleNative('NATIVE_BASIC_BINDING');
 });
 scheduleNative('NATIVE_ACTIVATION');
+void screenshotHost().completeDefault().catch(()=>{});
 void readCurrent().then(restoreInitializationAlarm).catch(()=>{});
 void cloudflareSaves.resume().catch(()=>{});
 void oauth.status().then(status=>status.state==='CONNECTED'&&cloudflare.primeConfigured(
