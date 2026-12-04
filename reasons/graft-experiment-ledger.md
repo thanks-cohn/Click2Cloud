@@ -166,3 +166,7 @@ Owner rejected top floating placement in Experiment 09. Corrected CSS only: floa
 ### Superseding active-card policy and next-assignment audit
 
 Owner replaces global four-card cap with default three applicable active cards per stable shortcut; shared count toward both, one numeric Settings row with qualified adjustable range. Added [screenshot-active-card-logic.md](screenshot-active-card-logic.md) B01–B40 and [codex-assignment-audit.md](codex-assignment-audit.md) A01–A15; updated T01–T35 and policy, preserved previous entries as historical record. Upper range, legacy/manifest policy, default-at-cap and additive precedence remain qualification decisions. Updated current baseline instruction to Experiment 09b bottom placement; no runtime changes or tests in this commit.
+
+### Experiment 10 — screenshot Storage Full and expandable History receipt
+
+Owner reports full Dropbox screenshot shows uncertain instead of mascot, and Check Receipt blinks. Corrected raw plan/output identity join, preserved HTTP status, reused terminal mascot dispatcher and explicit quota wording, added local expandable receipt and separate read-only verification with bounded render-surviving feedback. Existing postcommit uncertainty fence retained; 409 alone is not quota. See [experiment-10-screenshot-storage-receipt.md](experiment-10-screenshot-storage-receipt.md) S10-01–09. Regression tests authored, not executed; actual field receipt, Windows/live and full package qualification pending. No routing/auth/adapter/budget changes.

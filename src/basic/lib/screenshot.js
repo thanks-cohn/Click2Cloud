@@ -118,10 +118,13 @@ export function createBasicScreenshotTransport(auth,adapters,destinations){
    });
   }catch(error){
    const {code}=safeError(error);
+   // Keep the structured diagnosis even when publication remains uncertain.
+   // A provider response after dispatch is not permission to replay a write.
    const unknown=reconcile||commitStarted;
+   const httpStatus=Number.isInteger(error?.httpStatus)&&error.httpStatus>=100&&error.httpStatus<=599?error.httpStatus:undefined;
    const failureStage=reconcile||verificationStarted!==undefined?'verification':'upload';
-   trace('BASIC_UPLOAD_RESULT',unknown?'unknown':'failed',{code,elapsedMs:performance.now()-started});
-   return result(unknown?'unknown':'failed',code,{failureStage,commitStarted,
+   trace('BASIC_UPLOAD_RESULT',unknown?'unknown':'failed',{code,httpStatus,elapsedMs:performance.now()-started});
+   return result(unknown?'unknown':'failed',code,{failureStage,commitStarted,httpStatus,
     verifiedIdentity:prior?.verifiedIdentity??grant.identity,dropboxContentHash,
     ...(effectiveDestination?{effectiveDestination}:{}),
     ...(acknowledgement?{acknowledgement,providerAcknowledged:true}:{}),

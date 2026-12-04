@@ -530,13 +530,8 @@ function observeDeliveredClick(delivery){
 let screenshots;
 const screenshotHost=()=>screenshots??=createScreenshotBackground({chrome,oauth:setupOauth,current,fileApi,screenshotConnections,basic:basic.screenshot,localSaves,onVerified:onVerifiedCurrent,
  onConfirmed:(provider,id,origin)=>saveNotice.saved(provider,'screenshot:'+id,origin),
- observeResult:row=>{
-  if(row.screenshot?.finishedAt)for(const output of row.screenshot.outputs??[]){
-   if(output.state!=='confirmed'&&storageFull(output.provider,output.code))
-    void saveNotice.storageFull(output.provider,'screenshot:'+output.outputId);
-  }
-  return accountQueueReceipt(currentReceipt,row);
- },historyUrls:async(method,output,params)=>{
+ onStorageFull:(provider,id,origin)=>saveNotice.storageFull(provider,'screenshot:'+id,origin),
+ observeResult:row=>accountQueueReceipt(currentReceipt,row),historyUrls:async(method,output,params)=>{
  if(method==='history-connect-domain'){
   if(params.confirmed!==true)throw Object.assign(Error('CONFIRMATION_REQUIRED'),{code:'CONFIRMATION_REQUIRED'});
   if(typeof params.domain!=='string')throw Object.assign(Error('CUSTOM_DOMAIN_INVALID'),{code:'CUSTOM_DOMAIN_INVALID'});

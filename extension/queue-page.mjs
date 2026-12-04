@@ -260,7 +260,7 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
   const singlePage=root.querySelector('.queue-single-page');
   let page=state.page??1, pages=1, total=0, generation=0, cardScope, cards, lastSignature, debounce, reading, editingPage=false;
   const unsubscribe=metadataPreference?.subscribe(value=>cards?.setVisibility(value));
-  const groupState=new Map(), cardDisclosures=new Map();
+  const groupState=new Map(), cardDisclosures=new Map(), receiptFeedback=new Map();
   const main=parent.closest('#main');
   const inlinePager=document.createComment('History pagination');
   form.before(inlinePager);
@@ -309,7 +309,7 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
     cardScope=new AbortController();
     cards=createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia,loadingVisual,revealPreference,signal:cardScope.signal,
       selectFolderRepresentative:(id,operation)=>service.store.selectFolderRepresentative(id,operation),
-      preferences:prefs,isFirstPage:page===1,visibility:metadataPreference?.value,rename,renameError,onGalleryClosed:()=>void refresh({force:true})});
+      preferences:prefs,isFirstPage:page===1,visibility:metadataPreference?.value,rename,renameError,receiptFeedback,onGalleryClosed:()=>void refresh({force:true})});
     const groups=new Map(), contents=document.createDocumentFragment();
     let previousOrnament;
     for(const row of items){

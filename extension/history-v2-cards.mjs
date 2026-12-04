@@ -13,6 +13,7 @@ import {wireMediaSingularity} from './media-singularity.mjs';
 import {wireImmersiveView} from './immersive-view.mjs';
 import {authorizeDropboxHistoryPreview,basicImageMime,loadBasicHistoryImage} from './basic-history-preview.mjs';
 import {createScreenshotRetryCache} from '../src/screenshot/retry-cache.mjs';
+import {storageFull} from '../src/chrome/storage-full.mjs';
 import {hasHistoryV2Value,historyV2FieldLabels,historyV2FieldVisible,historyV2Providers,normalizeHistoryV2View} from './history-v2-preferences.mjs';
 
 export const historyPreset = Object.freeze({
@@ -134,7 +135,7 @@ function previewRetry(record,error,feedback,retry,isCurrent){
   return button;
 }
 
-export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia,signal,preferences,isFirstPage,visibility,rename,renameError,selectFolderRepresentative,onGalleryClosed,loadingVisual,revealPreference}) {
+export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia,signal,preferences,isFirstPage,visibility,rename,renameError,selectFolderRepresentative,onGalleryClosed,loadingVisual,revealPreference,receiptFeedback=new Map()}) {
   const rows = [], names = new Map(), thumbnails = new WeakMap(), previews = new Map(), visible = new Set(), pending = new Map(), metadata = [];
   const reader = createImageReader(read,{maxBytes:12*1024*1024,maxEntries:2});
   const retryCache=createScreenshotRetryCache();
@@ -621,7 +622,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     }else when.textContent='N/A';
     const basic=record.provider!=='cloudflare', compact=basic&&preferences.preset==='compact';
     summary.append(heading);
-    const label=node('span',queueStatus(record.status),'queue-badge');
+    const label=node('span',record.kind==='screenshot'&&storageFull(record.provider,record.code)?'Storage Full':queueStatus(record.status),'queue-badge');
     label.dataset.outcome=record.status;
     const location=node('p',null,'queue-location');
     if(!basic)summary.append(location);
@@ -682,17 +683,57 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       go.dataset.go='';
       actions.append(go);
     }
-    if(record.kind==='screenshot'&&record.deliveryId&&record.status!=='verified'){
-      const check=action('Check receipt',async()=>{
-        check.disabled=true;
-        try{
-          const result=await screenshotRequest('reconcile',{operationId:record.sourceRecordId});
-          feedback.textContent=result.state==='confirmed'?'Screenshot files verified.':
-           result.code==='SCREENSHOT_EVIDENCE_UNAVAILABLE'?'The original publication could not be proven.':'Some screenshot files remain unconfirmed.';
-        }catch(error){feedback.textContent=errorMessage(error,'Could not verify the screenshot. Check Remotes.');}
-        finally{check.disabled=false;}
-      });
-      actions.append(check);
+    let receipt;
+    if(record.kind==='screenshot'&&record.deliveryId){
+      receipt=node('details',null,'history-receipt');
+      receipt.append(node('summary','Receipt'));
+      const fields=node('dl',null,'queue-record-fields');
+      const field=(title,value)=>fields.append(node('dt',title),node('dd',value??'Not recorded'));
+      field('Capture',record.captureId?'Captured':'Not recorded');
+      field('Provider',providerName(record.provider));
+      field('Destination',savedLocation(record.destination)||'Not recorded');
+      field('Delivery',queueStatus(record.status));
+      if(record.httpStatus!=null)field('HTTP status',String(record.httpStatus));
+      if(record.code)field('Error',record.code);
+      if(record.failureStage)field('Stage',record.failureStage);
+      if(record.proofLevel)field('Verification',record.proofLevel);
+      receipt.append(fields);
+      if(storageFull(record.provider,record.code))receipt.append(node('p','Free up storage or choose another destination. Check an uncertain delivery before retrying.'));
+      const resultText=node('p',null,'queue-feedback');
+      resultText.setAttribute('role','status');
+      receipt.append(resultText);
+      // Shared by successive History renders, not persisted as a receipt.
+      // Opening the disclosure itself never calls the provider.
+      const state=receiptFeedback.get(record.recordId)??{busy:false,text:''};
+      let check;
+      const paint=()=>{
+        resultText.textContent=state.text;
+        if(check)check.disabled=state.busy;
+      };
+      state.paint=paint;
+      signal?.addEventListener('abort',()=>{if(state.paint===paint)delete state.paint;},{once:true});
+      if(record.status!=='verified'){
+        check=action('Verify with provider',async()=>{
+          if(state.busy)return;
+          state.busy=true;state.text='Checking the original publication…';
+          receiptFeedback.set(record.recordId,state);
+          while(receiptFeedback.size>200){
+            const oldest=[...receiptFeedback].find(([id,value])=>id!==record.recordId&&!value.busy);
+            if(!oldest)break;
+            receiptFeedback.delete(oldest[0]);
+          }
+          state.paint?.();
+          try{
+            const result=await screenshotRequest('reconcile',{operationId:record.sourceRecordId});
+            const output=result?.outputs?.find(item=>item.outputId===record.deliveryId);
+            state.text=output?.state==='confirmed'?'This screenshot was verified.':
+              'The original publication could not be proven. No new upload was requested.';
+          }catch(error){state.text=errorMessage(error,'Could not verify the screenshot. Check Remotes.');}
+          finally{state.busy=false;state.paint?.();}
+        });
+        receipt.append(check);
+      }
+      paint();
     }
     if(playMedia&&!basic&&record.kind!=='screenshot'&&record.status==='verified'&&record.etag&&
       savedMediaType({key:record.destination?.key})){
@@ -741,6 +782,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     }
     if(actions.childElementCount)article.append(actions);
     article.append(feedback);
+    if(receipt)article.append(receipt);
     if(basic){
       const imagePref=preferences.basicPreviews??'all';
       if(previewable){

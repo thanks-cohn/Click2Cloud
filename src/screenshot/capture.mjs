@@ -41,10 +41,10 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
   checkpoints.set(job,next);
   return next;
  }
- async function finish(job){
+ async function finish(job,{readOnly=false}={}){
   job.finishedAt=now();
   const recorded=await checkpoint(job);
-  try{await notify(job,{recorded});}catch{}
+  try{await notify(job,{recorded,readOnly});}catch{}
   return job;
  }
  async function deliver(job,image,{retry=false,bindings,readOnly=false}={}){
@@ -266,7 +266,7 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
    if(rules.read)job.diagnosticsEnabled=(await rules.read().catch(()=>({}))).diagnosticsEnabled??job.diagnosticsEnabled;
    await deliver(job,image,{retry:true,readOnly});
    if(job.state==='confirmed')delete job.code;
-   return await finish(job);
+   return await finish(job,{readOnly});
   }finally{active.delete(operationId);}
  }
  return {start,retry};

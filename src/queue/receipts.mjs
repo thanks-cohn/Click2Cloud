@@ -156,6 +156,7 @@ function screenshotReceipts(row, interrupted) {
       etag:text(output.etag),version:text(output.version),code:code(output.code),
       checksum:/^[0-9a-f]{64}$/.test(output.checksum??record.captured?.sha256??'')?output.checksum??record.captured.sha256:null,
       recoverable:output.recoverable===true,httpStatus:number(output.httpStatus),
+      failureStage:output.failureStage??null,providerAcknowledged:output.providerAcknowledged??null,
       rank:verified?3:terminal||interrupted?1:0
     });
   })];

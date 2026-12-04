@@ -50,7 +50,7 @@ const screenshotMessages={
  SCOPE_UNAUTHORIZED:'This Cloudflare account is unavailable or unauthorized.'
 };
 export const screenshotMessage=(code,fallback)=>screenshotMessages[code]??fallback;
-export function screenshotFeedback({state,confirmed,total,retryable,code,recorded,transient,destinations=[],local,hasLocal}){
+export function screenshotFeedback({state,confirmed,total,retryable,code,recorded,transient,destinations=[],storageFullDestinations=[],local,hasLocal}){
  if(local){
   if(state==='uploading')return 'Saving screenshot to Local…';
   if(confirmed===total&&confirmed>0)return 'Screenshot saved to Downloads.';
@@ -58,6 +58,10 @@ export function screenshotFeedback({state,confirmed,total,retryable,code,recorde
   return screenshotMessage(code,'The screenshot could not be saved. Check Downloads for any attempted files.');
  }
  if(state==='uploading')return `Screenshot captured. Uploading to ${total} ${total===1?'folder':'folders'}…`;
+ if(storageFullDestinations.length)return 'Storage Full: '+storageFullDestinations.join(', ')+'.'+
+  (confirmed?' Saved to '+confirmed+' of '+total+' destinations.':'')+
+  (recorded===false?' The result could not be added to History. Check the provider before retrying.':
+   ' Free up space. Check the receipt in History before retrying.');
  if(recorded===false)return 'The screenshot result could not be added to History.';
  if(confirmed)return `Saved to ${confirmed} of ${total} destinations.${hasLocal?' Check Downloads for Local status.':''}${retryable?` Retry remaining ${retryable} in History.`:''}`;
  if(code==='SCREENSHOT_DESTINATION_UNAVAILABLE'&&destinations.length)return destinations.join(', ')+' is unavailable. Check Remotes.';
