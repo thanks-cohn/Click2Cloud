@@ -23,3 +23,7 @@ Specification review against current branch runtime a66228c, screenshot engine b
 ## Disposition
 
 The per-command counting invariant is internally consistent. The assignment is ready for an independent engineering audit and narrow implementation of unambiguous requirements. It is not unconditional release approval: upper range, legacy/manifest migration, default-at-cap behavior, and advanced/additive precedence need explicit qualification or owner decision before any incompatible runtime behavior is enabled. No unrelated rewrite, unapproved limits or fabricated test results. If a replacement is demonstrably more dependable and preserves intended results, the owner distillation allows it after regression qualification. Retain rollback references and separately qualify Experiment 09b visual behavior.
+
+## Comparative experiment review requirement (owner clarification)
+
+A16: treating provisional experiments as untouchable or replacing them without comparative proof creates regression risk. The binding remedy is to inventory and independently test each surviving experiment, compare justified alternatives against equivalent baseline/targeted/regression cases, keep the better implementation, and record every decision (including retained originals and failed alternatives) in [ledger-codex-changed.md](ledger-codex-changed.md). Experiment 10 and its follow-up are included. Documentation only; no independent audit results yet.
