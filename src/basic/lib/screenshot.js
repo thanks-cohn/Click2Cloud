@@ -1,7 +1,7 @@
 import {identityMatches} from './auth.js';
 import {dropboxHash} from '../providers/index.js';
 import {fail,safeError} from './common.js';
-import {generalCloud,redownFolder,resolveBasicDestination} from './destinations.js';
+import {generalCloud,redownFolder,resolveBasicDestination,screenshotFolderAccessCode} from './destinations.js';
 import {captureUuid,screenshotFilename} from '../../cloudflare/screenshot-wire.mjs';
 
 export const basicScreenshotMethod='basic-provider-upload';
@@ -45,6 +45,15 @@ export function createBasicScreenshotTransport(auth,adapters,destinations){
     recoverable:!reconcile,safeRetry:!reconcile});
   }
   let effectiveDestination=prior?.effectiveDestination??output.effectiveDestination;
+  if(!reconcile&&output.folderAccessCode&&!effectiveDestination){
+   const readiness=await destinations?.prepare(target.provider,grant,{force:true}).catch(()=>null);
+   if(!grant.isCurrent()||readiness?.state!=='ready'||!readiness.folder?.id){
+    const code=!grant.isCurrent()?'AUTH_ACCOUNT_CHANGED':screenshotFolderAccessCode(readiness)??output.folderAccessCode;
+    trace('AUTHORIZATION','blocked',{code});
+    return result('blocked',code,{failureStage:'authorization',recoverable:true,safeRetry:true});
+   }
+   effectiveDestination=resolveBasicDestination(target.provider,grant.identity,target.location,readiness);
+  }
   if(effectiveDestination&&!identityMatches(target.provider,
      [effectiveDestination.accountId,...(effectiveDestination.rootId?[effectiveDestination.rootId]:[])],grant.identity))
    return result(reconcile?'unknown':'blocked','AUTH_ACCOUNT_CHANGED',{failureStage:'authorization'});

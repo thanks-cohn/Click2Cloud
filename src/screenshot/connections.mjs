@@ -4,7 +4,7 @@ import {cloudflareOAuthKey,cloudflareScreenshotConnections} from '../auth/cloudf
 import {redownRoot} from '../cloudflare/default.mjs';
 import {compare} from '../core/menu-identity.mjs';
 import {localScreenshotTarget,screenshotTarget,screenshotTargetKey} from './rules.mjs';
-import {basicDestinationKeys,basicDestinationRecord,basicLocations,generalCloud,redownFolder,resolveBasicDestination}
+import {basicDestinationKeys,basicDestinationRecord,basicLocations,generalCloud,redownFolder,resolveBasicDestination,screenshotFolderAccessCode}
  from '../basic/lib/destinations.js';
 
 export const screenshotProviders=Object.freeze([
@@ -54,7 +54,8 @@ export function createScreenshotConnections({chrome,trustedStorage,basicConnecti
    const identity=[accountId,...(rootId?[rootId]:[])];
    return basicLocations.map(location=>({target:screenshotTarget({...target,location}),label,connected,
     readiness:location===redownFolder?readiness?.state??'pending':'authorized-location',
-    effectiveDestination:connected?resolveBasicDestination(provider,identity,location,readiness):null}));
+    effectiveDestination:connected&&!(location===redownFolder&&screenshotFolderAccessCode(readiness))?
+     resolveBasicDestination(provider,identity,location,readiness):null}));
   });
   return [...remote,{target:localScreenshotTarget,label:'Local',connected:true}];
  }
@@ -71,6 +72,8 @@ export function bindBasicScreenshotPlan(plan, bindings) {
   const {target}=output;
   if(!bound||!target.location)return output;
   const {accountId,rootId}=bound.target;
+  const folderAccessCode=target.location===redownFolder&&screenshotFolderAccessCode(bound.readiness);
+  if(folderAccessCode)return {...output,folderAccessCode};
   const effectiveDestination=resolveBasicDestination(target.provider,
    [accountId,...(rootId?[rootId]:[])],target.location,bound.readiness);
   if(effectiveDestination.location===generalCloud){

@@ -29,6 +29,14 @@ export function basicDestinationRecord(provider, identity, values) {
   return saved?.version === 1 ? saved : undefined;
 }
 
+const folderAccessCodes=new Set(['PROVIDER_AUTH_REVOKED','PROVIDER_PERMISSION','REAUTH_REQUIRED',
+  'INSUFFICIENT_SCOPE','SCOPE_UNAUTHORIZED']);
+export function screenshotFolderAccessCode(readiness) {
+  if(readiness?.state==='ready')return;
+  return [readiness?.accessFailure,readiness?.failureCode,readiness?.reason]
+    .find(code=>typeof code==='string'&&(code.startsWith('AUTH_')||folderAccessCodes.has(code)));
+}
+
 export function resolveBasicDestination(provider, identity, requestedLocation, readiness) {
   const [accountId, rootId] = identity;
   const root = {provider, accountId, ...(rootId ? {rootId} : {})};
@@ -121,6 +129,7 @@ export function createBasicDestinations({storage, adapters, trustedStorage, now 
       const retain = attempt && (prior?.attempt || dispatched && !error.folderCreateRejected);
       const value = {state:retain ? 'pending' : 'unavailable',
         reason:retain ? 'REDOWN_FOLDER_CREATION_UNCERTAIN' : error.code ?? 'REDOWN_FOLDER_UNAVAILABLE',
+        ...(screenshotFolderAccessCode({reason:error.code})?{accessFailure:error.code}:{}),
         ...(retain ? {attempt} : {}), ...(prior?.folder ? {folder:prior.folder} : {}),...diagnostic(stage,error)};
       await store(value);
       return value;

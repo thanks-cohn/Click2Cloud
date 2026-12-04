@@ -416,3 +416,26 @@ test('Google create readback accepts reserved ID despite delayed listing only wi
  assert.equal(moved.failureCode,'REDOWN_FOLDER_UNVERIFIED');
  assert.equal(fixture.rows.google.createCount,1);
 });
+
+test('cached folder authentication failures cannot coalesce into an independent General Cloud claim',async()=>{
+ const fixture=setup(),provider='dropbox',grant=fixture.grant(provider);
+ const folder=makeTarget(fixture,provider,redownFolder);
+ const root=makeTarget(fixture,provider,generalCloud);
+ const bound=bindBasicScreenshotPlan(planFor([folder,root]),[
+  {target:folder,readiness:{state:'unavailable',reason:'PROVIDER_AUTH_REVOKED'}},{target:root}
+ ]).plan;
+ assert.equal(bound.outputs.length,2);
+ assert.equal(bound.outputs[0].effectiveDestination,undefined);
+ const blocked=await transfer(fixture.transport(),bound,bound.outputs[0],{});
+ assert.equal(blocked.state,'blocked');
+ assert.equal(blocked.code,'PROVIDER_AUTH_REVOKED');
+ assert.equal(fixture.rows[provider].files.length,0);
+ const separate=await transfer(fixture.transport(),bound,bound.outputs[1],{});
+ assert.equal(separate.state,'confirmed');
+ assert.equal(fixture.rows[provider].files[0].parent,'root');
+ const service=fixture.destinations();
+ const repaired=createBasicScreenshotTransport({authorization:async()=>grant},fixture.adapters,service);
+ const verified=await transfer(repaired,bound,bound.outputs[0],{},{retry:false});
+ assert.equal(verified.state,'confirmed');
+ assert.equal(fixture.rows[provider].files[1].parent,fixture.rows[provider].folders[0].id);
+});
