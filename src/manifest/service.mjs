@@ -9,7 +9,7 @@ const fail=manifestError;
 export function createManifestStore({load=async()=>(await chrome.storage.local.get('menuManifestState')).menuManifestState,save=value=>chrome.storage.local.set({menuManifestState:value})}={}){
  return {read:async()=>copy(await load()??{draft:null,undo:null}),write:async value=>save(copy(value))};
 }
-export function createManifestService({current,readCurrent,store,locations,oauth,authorize,confirm,applyCurrent,version}){
+export function createManifestService({current,readCurrent,store,locations,oauth,authorize,confirm,applyCurrent,version,preferences}){
  const read=readCurrent??(()=>current.read());
  const get=async(id)=>{const saved=await store.read();if(!saved.draft||saved.draft.id!==id)fail('MANIFEST_DRAFT_CHANGED');return saved;};
  const allTargets=w=>[...new Map([...w.simple,...w.nested,...w.depth,...(w.defaultTarget?[{target:w.defaultTarget}]:[])].map(r=>[targetKey(r.target),r.target])).values()];
@@ -20,7 +20,7 @@ export function createManifestService({current,readCurrent,store,locations,oauth
   if(mapping){const slots=new Set(m.bindings.map(b=>b.slot));if(Object.keys(mapping).some(k=>!slots.has(k)))fail('MANIFEST_MAPPING_INVALID');d.mapping=copy(mapping);}
   if(options)d.options=copy(options);
   const wanted=manifestTargets(m,d.mapping),targets=allTargets(wanted);
-  await authorized(actor,'inspectManifestBindings',{},targets);
+  await authorized(actor,'inspectManifestBindings',{},{targets,preferences:m.preferences.localPreferences});
   const results=await locations.inspect(targets),ancestorsWanted=[...new Map(wanted.nested.filter(r=>!r.hidden).flatMap(r=>['',...ancestors(r.target.prefix)].map(prefix=>({...r.target,prefix}))).map(t=>[targetKey(t),t])).values()].filter(t=>!targets.some(x=>targetKey(x)===targetKey(t)));
   const ancestorResults=await locations.inspect(ancestorsWanted);
   const plan=await locations.plan(targets,results,d.preview?.creationPlan??d.approvedPlan??[]);
@@ -30,34 +30,64 @@ export function createManifestService({current,readCurrent,store,locations,oauth
   await store.write(saved);return publicDraft(d);
  }
  async function invoke(method,params,actor){
-  if(method==='exportMenuManifest'){const state=await read();await authorized(actor,method,params,state);return {manifest:exportMenuManifest(state,version)};}
-  if(method==='getMenuManifestDraft'){const s=await store.read();await authorized(actor,method,params,{draft:s.draft?allTargets(manifestTargets(s.draft.manifest,s.draft.mapping)):null,undo:s.undo?.configuration});return {draft:publicDraft(s.draft),undoAvailable:!!s.undo};}
+  if(method==='exportMenuManifest'){
+   const state=await read();
+   await authorized(actor,method,params,state);
+   const local=await preferences?.read();
+   await authorized(actor,method,params,local);
+   return {manifest:exportMenuManifest(state,version,local),
+    ...(local?{omittedPreferences:preferences.fields.filter(key=>!Object.hasOwn(local,key))}:{})};
+  }
+  if(method==='getMenuManifestDraft'){const s=await store.read();await authorized(actor,method,params,{draft:s.draft?allTargets(manifestTargets(s.draft.manifest,s.draft.mapping)):null,draftPreferences:s.draft?.manifest.preferences.localPreferences,undo:s.undo});return {draft:publicDraft(s.draft),undoAvailable:!!s.undo};}
   if(method==='previewMenuManifest'){
-   const manifest=parseManifest(params.json),saved=await store.read();await authorized(actor,method,params,allTargets(manifestTargets(manifest)));
+   const manifest=parseManifest(params.json),saved=await store.read();await authorized(actor,method,params,{targets:allTargets(manifestTargets(manifest)),preferences:manifest.preferences.localPreferences});
    if(saved.draft)fail('MANIFEST_DRAFT_EXISTS');
    saved.draft={id:crypto.randomUUID(),manifest,mapping:{},options:{policy:'skip-identical',replaceIds:[],applyPreferences:false},preview:null};await store.write(saved);
    return publicDraft(saved.draft);
   }
   if(method==='discardMenuManifest'){
-   const s=await get(params.draftId);await authorized(actor,method,params,allTargets(manifestTargets(s.draft.manifest,s.draft.mapping)));s.draft=null;await store.write(s);return {discarded:true};
+   const s=await get(params.draftId);await authorized(actor,method,params,{targets:allTargets(manifestTargets(s.draft.manifest,s.draft.mapping)),preferences:s.draft.manifest.preferences.localPreferences});s.draft=null;await store.write(s);return {discarded:true};
   }
   if(method==='inspectManifestBindings')return inspect(await get(params.draftId),params,actor);
   if(method==='undoMenuManifest'){
    const s=await store.read(),u=s.undo;if(!u)fail('MANIFEST_UNDO_UNAVAILABLE');
    const state=await read();if(!await current.findRetry(u.idempotencyKey)||params.expectedRevision!==state.product.revision||state.product.revision!==u.after)fail('REVISION_CONFLICT');
-   await authorized(actor,method,params,{prior:state,restored:u.configuration});
+   await authorized(actor,method,params,{prior:state,restored:u.configuration,preferences:u.preferences,currentPreferences:u.preferences?await preferences?.read():undefined});
    if(await confirm({actor,method,params})!==true)fail('CONFIRMATION_REQUIRED');
    const configs=Object.fromEntries(Object.entries(u.configuration.configs).map(([k,v])=>[k,{...v,revision:state.configs[k].revision}]));
    const receipt=await current.commitProduct({product:{...u.configuration.product,revision:state.product.revision},configs,expectedRevision:state.product.revision,idempotencyKey:actor+':manifest-undo:'+params.idempotencyKey,fingerprint:JSON.stringify(params)});
-   s.undo=null;await store.write(s);return {configuration:await read(),receipt,native:await applyCurrent({refreshDepth:true,refreshDepthReadiness:true,depthBudget:{maxRequests:256,maxFolders:4096}})};
+   let preferencesRestored=true;
+   if(u.preferences)try{preferencesRestored=await preferences?.write(u.preferences)===true;}catch{preferencesRestored=false;}
+   s.undo=null;await store.write(s);return {configuration:await read(),receipt,preferencesRestored,native:await applyCurrent({refreshDepth:true,refreshDepthReadiness:true,depthBudget:{maxRequests:256,maxFolders:4096}})};
   }
-  if(method==='commitMenuManifest'){const replay=await current.findRetry(actor+':manifest:'+params.idempotencyKey);if(replay){if(replay.fingerprint!==await digest(params))fail('IDEMPOTENCY_CONFLICT');const configuration=await read();await authorized(actor,method,params,configuration);return {configuration,receipt:{...replay,replayed:true},native:{state:'partial',code:'RECONCILE_NATIVE_MENU'}};}}
+  if(method==='commitMenuManifest'){
+   const id=actor+':manifest:'+params.idempotencyKey;
+   const replay=await current.findRetry(id);
+   if(replay){
+    if(replay.fingerprint!==await digest(params))fail('IDEMPOTENCY_CONFLICT');
+    const configuration=await read();
+    await authorized(actor,method,params,configuration);
+    const saved=await store.read().catch(()=>null),undo=saved?.undo;
+    if(undo?.idempotencyKey!==id||!undo.pendingPreferences)
+     return {configuration,receipt:{...replay,replayed:true},native:{state:'partial',code:'RECONCILE_NATIVE_MENU'}};
+    await authorized(actor,method,params,{incoming:undo.pendingPreferences,prior:await preferences?.read()});
+    if(undo.after!==configuration.product.revision)fail('REVISION_CONFLICT');
+    let preferencesRestored=false;
+    try{preferencesRestored=await preferences?.write(undo.pendingPreferences)===true;}catch{}
+    if(preferencesRestored){
+     delete undo.pendingPreferences;
+     await store.write(saved).catch(()=>{});
+    }
+    return {configuration,receipt:{...replay,replayed:true},preferencesRestored,pending:[],
+     native:await applyCurrent(),...(!preferencesRestored?{state:'partial',code:'MANIFEST_PREFERENCES_INCOMPLETE'}:{})};
+   }
+  }
   const saved=await get(params.draftId),d=saved.draft,p=d.preview;
   if(!p||params.previewToken!==p.token)fail('MANIFEST_PREVIEW_CHANGED');
   if(p.currentError)fail(p.currentError);
   const state=await read();if(params.expectedRevision!==state.product.revision||p.expectedRevision!==state.product.revision)fail('REVISION_CONFLICT');
   const wanted=manifestTargets(d.manifest,d.mapping),targets=allTargets(wanted);
-  await authorized(actor,method,params,{targets,prior:state,original:allTargets(manifestTargets(d.manifest))});
+  await authorized(actor,method,params,{targets,prior:state,original:allTargets(manifestTargets(d.manifest)),preferences:d.manifest.preferences.localPreferences});
   if(method==='provisionMenuManifest'){
    let plan=p.creationPlan;if(!plan.length)fail('MANIFEST_NO_FEASIBLE_CREATIONS');
    // The single informed GUI Yes (or host-owned agent approval) consumes this
@@ -80,22 +110,32 @@ export function createManifestService({current,readCurrent,store,locations,oauth
   const retry=await current.findRetry(actor+':manifest:'+params.idempotencyKey);
   if(retry){if(retry.fingerprint!==fingerprint)fail('IDEMPOTENCY_CONFLICT');return {configuration:state,receipt:{...retry,replayed:true},native:{state:'partial',code:'RECONCILE_NATIVE_MENU'}};}
   // Fresh identity, bucket access and exact scoped capability for each route.
+  const replaceAll=d.options.policy==='replace-all';
   const fresh=await locations.inspect(targets),ready=new Set(fresh.filter(r=>r.ready).map(r=>targetKey(r.target)));
-  if(!params.partial&&ready.size!==targets.length)fail('MANIFEST_LOCATIONS_NOT_READY');
-  if(params.partial&&ready.size===0)fail('MANIFEST_NO_READY_LOCATIONS');
+  if(!replaceAll&&!params.partial&&ready.size!==targets.length)fail('MANIFEST_LOCATIONS_NOT_READY');
+  if(!replaceAll&&params.partial&&ready.size===0)fail('MANIFEST_NO_READY_LOCATIONS');
   const candidate=buildImportCandidate(state,d.manifest,d.mapping,ready,d.options);
   await authorized(actor,method,params,{...candidate.configuration,prior:state});
-  if((candidate.changes.replaced||d.options.applyPreferences)&&await confirm({actor,method,params,bindings:candidate.changes})!==true)fail('CONFIRMATION_REQUIRED');
+  if((replaceAll||candidate.changes.replaced||d.options.applyPreferences)&&await confirm({actor,method,params,bindings:candidate.changes})!==true)fail('CONFIRMATION_REQUIRED');
   // Write a private preimage before Apply. A failed commit leaves an inert
   // checkpoint; its after revision and durable retry receipt fence Undo.
-  saved.undo={configuration:{product:state.product,configs:state.configs},after:state.product.revision+1,idempotencyKey:actor+':manifest:'+params.idempotencyKey,fingerprint};await store.write(saved);
+  const pendingPreferences=replaceAll?d.manifest.preferences.localPreferences:undefined;
+  const priorPreferences=pendingPreferences?await preferences?.read():undefined;
+  if(priorPreferences)await authorized(actor,method,params,priorPreferences);
+  saved.undo={...(priorPreferences?{preferences:priorPreferences,pendingPreferences}:{}),configuration:{product:state.product,configs:state.configs},after:state.product.revision+1,idempotencyKey:actor+':manifest:'+params.idempotencyKey,fingerprint};await store.write(saved);
   const receipt=await current.commitProduct({...candidate.configuration,expectedRevision:params.expectedRevision,idempotencyKey:actor+':manifest:'+params.idempotencyKey,fingerprint});
+  let preferencesRestored=true;
+  if(pendingPreferences){
+   try{preferencesRestored=await preferences?.write(pendingPreferences)===true;}catch{preferencesRestored=false;}
+   if(preferencesRestored)delete saved.undo.pendingPreferences;
+  }
   // CURRENT and the receipt win if the following optional draft write is lost.
-  d.pending=fresh.filter(r=>!r.ready).map(r=>r.target);d.lastReceipt=receipt;d.preview.token=null;
+  const offline=fresh.filter(r=>!r.ready).map(r=>r.target);
+  d.pending=replaceAll?[]:offline;d.lastReceipt=receipt;d.preview.token=null;
   if(!d.pending.length)saved.draft=null;
   let draftSaved=true;try{await store.write(saved);}catch{draftSaved=false;}
   const native=await applyCurrent({refreshTargets:candidate.activated,refreshDepth:true,refreshDepthReadiness:true,depthBudget:{maxRequests:256,maxFolders:4096}});
-  return {configuration:await read(),receipt,native,changes:candidate.changes,pending:d.pending,draftSaved,remoteSave:'NOT_VERIFIED'};
+  return {configuration:await read(),receipt,native,changes:candidate.changes,pending:d.pending,...(replaceAll?{offline,preferencesRestored}:{}),...(!preferencesRestored?{state:'partial',code:'MANIFEST_PREFERENCES_INCOMPLETE'}:{}),draftSaved,remoteSave:'NOT_VERIFIED'};
  }
  return Object.freeze({invoke});
 }

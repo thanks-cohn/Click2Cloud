@@ -115,21 +115,27 @@ export function createHistoryStore({indexedDB = globalThis.indexedDB, locks = gl
     void pending.catch(() => { if (!blocked) forget(); });
     return pending;
   }
-  async function run(names, mode, work) {
+  async function run(names, mode, work, signal) {
+    signal?.throwIfAborted();
     const pending = open();
     const db = await pending;
+    signal?.throwIfAborted();
     let tx;
     try { tx = db.transaction(names, mode); }
     catch (error) {
       if (error.name !== "InvalidStateError") throw error;
       db.close();
       if (opening === pending) opening = undefined;
-      tx = (await open()).transaction(names, mode);
+      const reopened=await open();
+      signal?.throwIfAborted();
+      tx=reopened.transaction(names,mode);
     }
     const done = new Promise((resolve, reject) => {
       tx.oncomplete = resolve;
       tx.onabort = () => reject(tx.error ?? Error('HISTORY_TRANSACTION_ABORTED'));
     });
+    const abort=()=>{try{tx.abort();}catch{}};
+    signal?.addEventListener('abort',abort,{once:true});
     try {
       const result = await work(Object.fromEntries(names.map(name => [name, tx.objectStore(name)])));
       await done;
@@ -138,7 +144,7 @@ export function createHistoryStore({indexedDB = globalThis.indexedDB, locks = gl
       try { tx.abort(); } catch {}
       await done.catch(() => {});
       throw error;
-    }
+    }finally{signal?.removeEventListener('abort',abort);}
   }
   function selection({from = 0, end = Number.MAX_SAFE_INTEGER, before, kind} = {}) {
     const prefix=kind?[kind]:[];
@@ -204,6 +210,26 @@ export function createHistoryStore({indexedDB = globalThis.indexedDB, locks = gl
         await request(s.records.put({...value,searchKeys:searchKeys(value)}));
       }
     })),
+    async verifyOperational(signal) {
+      const keys=['policy','queue-policy'];
+      const values=await run(['records','jobs','state'],'readwrite',async s=>{
+        await request(s.records.index('chronology').count());
+        await request(s.jobs.index('order').count());
+        return Promise.all(keys.map(async(key,index)=>{
+          const prior=await request(s.state.get(key));
+          const value=index===0?
+           {...(capValid(prior?.cap)||prior?.cap===null?{cap:prior.cap}:{}),
+            ...(capValid(prior?.deleteSince)||prior?.deleteSince===null?{deleteSince:prior.deleteSince}:{})}:
+           {normalMinutes:prior?.normalMinutes===null||capValid(prior?.normalMinutes)?prior.normalMinutes:queueRetentionDefaults.normalMinutes,
+            errorMinutes:capValid(prior?.errorMinutes)?prior.errorMinutes:queueRetentionDefaults.errorMinutes,
+            keepErrors:typeof prior?.keepErrors==='boolean'?prior.keepErrors:queueRetentionDefaults.keepErrors};
+          await request(s.state.put(value,key));
+          return value;
+        }));
+      },signal);
+      const readback=await run(['state'],'readonly',s=>Promise.all(keys.map(key=>request(s.state.get(key)))),signal);
+      if(JSON.stringify(values)!==JSON.stringify(readback))throw Error('QUEUE_STORAGE_UNAVAILABLE');
+    },
     queuePolicy: ()=>run(['state'],'readonly',queuePolicy),
     setQueuePolicy: patch=>lock(()=>run(['jobs','state'],'readwrite',async s=>{
       const policy={...await queuePolicy(s),...patch};

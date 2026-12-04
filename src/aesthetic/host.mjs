@@ -4,6 +4,8 @@ export const AESTHETIC_API_VERSION='1.1';
 export const AESTHETIC_PREFERENCE_KEY='aestheticPreferenceV1';
 export const PALETTE_PREFERENCE_KEY='aestheticPalettePreferenceV1';
 export const BUSY_CURSOR_PREFERENCE_KEY='aestheticBusyCursorV1';
+const onyxFinishes=['onyx','platinum','gunmetal','obsidian','azure'];
+export const onyxPreference=finish=>({schemaVersion:1,id:onyx.id,onyxFinish:onyxFinishes.includes(finish)?finish:onyx.id});
 const colorNames=['background','surface','raised','text','muted','border','accent','selection','focus'];
 const fontRoles=['heading','body','control'];
 const plain=value=>!!value&&Object.getPrototypeOf(value)===Object.prototype;
@@ -36,7 +38,6 @@ export function createAestheticHost({root,storage,packages=themePackages,busyPac
  const styles=themes.get('nostalgia')?.styles??[];
  const defaultStyle=styles[0]?.id;
  let nostalgiaStyle=defaultStyle;
- const onyxFinishes=['onyx','platinum','gunmetal','obsidian','azure'];
  let onyxFinish='onyx';
  const applied=new Set();
  let active=minimal.id,palette=palettes[0].id,lastError=null,sequence=0,writes=Promise.resolve();

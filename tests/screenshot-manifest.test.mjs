@@ -202,6 +202,6 @@ test('confirmed identical virgin import closes onboarding, and the receiving sho
  completed(await p.call(applyMethod,{json:invalid,expectedRevision:preview.revision,confirmed:true}));
  const exported=completed(await p.call(exportMethod));
  assert.equal(exported.cardBudget.limit,4);
- assert.equal(Object.hasOwn(JSON.parse(exported.json),'activeCardLimit'),false);
- assert.equal((await profile().call(validateMethod,{json:exported.json})).code,'SCREENSHOT_CARD_LIMIT_EXCEEDED');
+ assert.equal(JSON.parse(exported.json).activeCardLimit,4);
+ assert.equal(completed(await profile().call(validateMethod,{json:exported.json})).cardBudget.limit,4);
 });

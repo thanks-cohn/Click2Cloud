@@ -7,7 +7,7 @@ export function productState(raw={}) {
   if(raw?.configs)return migrateLegacyProduct(raw).product;
   const defaults={schemaVersion:1,revision:0,theme:'dark',show:{simple:true,nested:true,depth:false,flat:false},defaultTarget:null,
     autoOpenAttention:true,menuCustomized:raw?.menuCustomized??(Number(raw?.revision)>0),providerVisibility:{...DEFAULT_PROVIDER_VISIBILITY},cloudflare:{initialized:[],pending:[],selectedAccountId:null,removed:[]},favorites:[],placement:{},suggestionDismissed:null,view:'grid',explorerLayout:{split:50,toolbarRows:1},recovery:{cadence:'weekly',simple:true,nested:true,buckets:[],location:'automatic'},wholeCloud:{connections:[],enabled:false}};
-  if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).some(k=>!Object.hasOwn(defaults,k)))fail('INVALID_STATE');
+  if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).some(k=>k!=='localRouting'&&!Object.hasOwn(defaults,k)))fail('INVALID_STATE');
   const s={...defaults,...structuredClone(raw)};s.cloudflare={removed:[],defaultAccounts:[],...s.cloudflare};
   if(!s.providerVisibility||typeof s.providerVisibility!=='object'||Array.isArray(s.providerVisibility)||Object.keys(s.providerVisibility).some(k=>!Object.hasOwn(DEFAULT_PROVIDER_VISIBILITY,k))||Object.values(s.providerVisibility).some(v=>typeof v!=='boolean'))fail('INVALID_STATE');
   s.providerVisibility={...DEFAULT_PROVIDER_VISIBILITY,...s.providerVisibility};
@@ -15,6 +15,7 @@ export function productState(raw={}) {
   if(!s.show||Object.keys(s.show).sort().join()!=='depth,flat,nested,simple'||Object.values(s.show).some(v=>typeof v!=='boolean'))fail('INVALID_STATE');
   if(!s.explorerLayout||Object.keys(s.explorerLayout).sort().join()!=='split,toolbarRows'||!Number.isFinite(s.explorerLayout.split)||s.explorerLayout.split<0||s.explorerLayout.split>100||!Number.isInteger(s.explorerLayout.toolbarRows)||s.explorerLayout.toolbarRows<1||s.explorerLayout.toolbarRows>7)fail('INVALID_STATE');
   if(typeof s.autoOpenAttention!=='boolean')fail('INVALID_STATE');
+  if(s.localRouting!==undefined&&typeof s.localRouting!=='boolean')fail('INVALID_STATE');
   if(typeof s.menuCustomized!=='boolean'||!s.cloudflare||Object.keys(s.cloudflare).sort().join()!=='defaultAccounts,initialized,pending,removed,selectedAccountId'||!['defaultAccounts','initialized','pending','removed'].every(k=>Array.isArray(s.cloudflare[k])&&s.cloudflare[k].every(a=>typeof a==='string'&&a))||s.cloudflare.selectedAccountId!==null&&typeof s.cloudflare.selectedAccountId!=='string')fail('INVALID_STATE');
   if(s.defaultTarget)s.defaultTarget=validateModeConfig('simple',{destinations:[{target:s.defaultTarget}]}).destinations[0].target;
   if(!Array.isArray(s.favorites)||s.favorites.some(x=>typeof x!=='string'||x.length>256))fail('INVALID_STATE');
@@ -96,6 +97,7 @@ export function applyConfigChanges(state,changes) {
         rows.push({id:stableId('destination','simple'+targetKey(target)),target,order:rows.length});
       }
       p.defaultTarget=target;
+      delete p.localRouting;
     }
     else if(c.type==='clearDefault')p.defaultTarget=null;
     else if(c.type==='setAutoOpenAttention')p.autoOpenAttention=c.visible;

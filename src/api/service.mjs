@@ -22,6 +22,8 @@ import {diffMenuSpecs,inspectMenuTree} from '../core/menu-spec.mjs';
 import {parseScreenshotManifest,screenshotManifestJson,screenshotManifestMaxBytes,screenshotCardBudget,visibleScreenshotRules} from '../screenshot/rules.mjs';
 const str={type:'string',minLength:1,maxLength:8192},num={type:'integer',minimum:0},bool={type:'boolean'};
 const obj=(properties={},required=[])=>({type:'object',properties,required,additionalProperties:false});
+const recoveryReceiptId={type:'string',minLength:36,maxLength:36};
+const recoveryParams=obj({previewToken:{type:'string',minLength:1,maxLength:128},idempotencyKey:{type:'string',minLength:1,maxLength:128},replace:{enum:[true]}},['previewToken','idempotencyKey']);
 const target=obj({provider:str,connectionId:str,accountId:str,bucketName:str,prefix:{type:'string',maxLength:2048}},['provider','connectionId','accountId','bucketName','prefix']);
 const arr=items=>({type:'array',items,maxItems:Number.MAX_SAFE_INTEGER});
 const show=obj({simple:bool,nested:bool,depth:bool,flat:bool},['simple','nested','depth','flat']);
@@ -33,7 +35,7 @@ const change=obj({type:str,mode:{enum:['simple','nested','narrow']},id:str,targe
 const changeFields=CONFIG_CHANGE_FIELDS;
 change.oneOf=Object.entries(changeFields).map(([type,fields])=>({...obj({type:{enum:[type]},...Object.fromEntries(fields.map(k=>[k,change.properties[k]]))},['type',...(type==='createDestination'?['mode','target']:type==='updateDestination'?['mode','id']:type==='makeDefault'?['target']:fields)]),...(type==='updateDestination'?{minProperties:4}:{})}));
 const rebuild=obj({accountId:str,changes:arr(change),acknowledgeUnknown:{enum:[true]}},['accountId','changes','acknowledgeUnknown']);
-const manifestOptions=obj({policy:{enum:['skip-identical','add-alongside','replace-selected']},replaceIds:{type:'array',items:str,maxItems:4096},applyPreferences:bool},['policy','replaceIds','applyPreferences']);
+const manifestOptions=obj({policy:{enum:['skip-identical','add-alongside','replace-selected','replace-all']},replaceIds:{type:'array',items:str,maxItems:4096},applyPreferences:bool},['policy','replaceIds','applyPreferences']);
 const draftParams={draftId:str,previewToken:str,expectedRevision:num,idempotencyKey:str};
 const manifestDefinitions={
  exportMenuManifest:['inspect',obj()],getMenuManifestDraft:['inspect',obj()],
@@ -61,7 +63,7 @@ const definitions={
   invokeProviderAction:['execute',obj({provider:{enum:['cloudflare','google-drive','dropbox','onedrive']},generation:num,source:obj({url:str,filename:str,responseFilename:bool},['url','filename']),idempotencyKey:str},['provider','idempotencyKey'])],
   getHistoryPreferences:['inspect',obj()],setHistoryPreferences:['configure',obj({range:{enum:['all','daily','weekly']},previews:{enum:['all','first','closed']},timezone:str,expandScreenshotHostURL:bool},['range','previews','timezone'])],
   inspectRemoteHistory:['inspect',obj({operationIds:{...arr(str),minItems:1,maxItems:64},customer:bool,cursor:str,limit:{type:'integer',minimum:1,maximum:100}})],inspectRemoteReceipt:['inspect',obj({operationId:str,target},['operationId'])],inspectCloudflareSetup:['inspect',obj({accountId:str,idempotencyKey:str},['accountId','idempotencyKey'])],cancelRemoteOperation:['execute',obj({target,operationId:str},['target','operationId'])],openRemoteResult:['inspect',obj({operationId:str},['operationId'])],refreshExplorer:['inspect',obj({source:target,cursor:str},['source'])],enterExplorer:['inspect',obj()],navigateExplorer:['inspect',obj({target},['target'])],readFileChunk:['inspect',obj({source:target,key:str,offset:num,etag:str,length:{type:'integer',minimum:1,maximum:65536}},['source','key','offset'])],
-  inspectExplorerContextMenu:['inspect',obj({target,entry:obj({key:str,folder:bool,displayName:str},['key','folder']),hasClipboard:bool},['target'])],previewContextMenu:['inspect',obj({context:{enum:['image','link','page','selection','video','audio']}})],describeCapabilities:['inspect',obj({section:{enum:['reliability']}})],getConfiguration:['inspect',obj()],getEngineHealth:['inspect',obj({view:{enum:['health','trace','support']},operationId:num,cursor:str,limit:{type:'integer',minimum:1,maximum:128}})],getProviderConnections:['inspect',obj()],
+  inspectExplorerContextMenu:['inspect',obj({target,entry:obj({key:str,folder:bool,displayName:str},['key','folder']),hasClipboard:bool},['target'])],previewContextMenu:['inspect',obj({context:{enum:['image','link','page','selection','video','audio']}})],describeCapabilities:['inspect',obj({section:{enum:['reliability']}})],getConfiguration:['inspect',obj()],getEngineHealth:['inspect',obj({view:{enum:['health','trace','support','recovery']},receiptId:recoveryReceiptId,operationId:num,cursor:str,limit:{type:'integer',minimum:1,maximum:128}})],getProviderConnections:['inspect',obj()],
   loginBegin:['auth',obj({verifyOnly:bool})],loginStatus:['inspect',obj()],loginCancel:['auth',obj()],disconnect:['auth',obj()],
   fileAction:['execute',obj({action:{enum:['mkdir','copy','move','rename','delete','createBucket']},authorizeSetup:bool,source:target,destination:target,entry:obj({key:str,folder:bool,displayName:str},['key','folder']),name:str,conflict:{enum:['keep','skip','replace']},idempotencyKey:str},['action','source','idempotencyKey'])],
   listAccounts:['inspect',obj()],listAuthorizedBuckets:['inspect',obj({accountId:str,cursor:str},['accountId'])],
@@ -73,6 +75,7 @@ const definitions={
   commitConfigChange:['configure',obj({changes:arr(change),expectedRevision:num,idempotencyKey:str,prepareModes:{type:'array',items:{enum:['simple','nested','depth']},maxItems:3}},['changes','expectedRevision','idempotencyKey'])],
   reconcileNativeMenu:['configure',obj({expectedGeneration:num},['expectedGeneration'])],
   chooseBackupLocation:['restore',obj({purpose:{enum:['rebuild']}})],inspectRecoveryCoverage:['inspect',obj({target},['target'])],runRecoveryPage:['restore',obj({target},['target'])],inspectBackupRoots:['inspect',obj()],listRecoveryPolicies:['inspect',obj()],writeRecovery:['restore',obj()],
+  recoverOperations:['restore',recoveryParams],
   requestRestorePreview:['restore',obj({rebuild})],restoreRightClickMenu:['restore',obj({expectedRevision:num,previewToken:str,idempotencyKey:str,rebuild},['previewToken','idempotencyKey'])],
   inspectWholeCloudJobs:['inspect',obj()],enableWholeCloudJob:['configure',obj({identity:obj({provider:str,connectionId:str,accountId:str},['provider','connectionId','accountId']),cadence:{enum:['weekly','daily']}},['identity'])],
   disableWholeCloudJob:['configure',obj({identity:obj({provider:str,connectionId:str,accountId:str},['provider','connectionId','accountId'])},['identity'])],
@@ -110,7 +113,7 @@ export function organizationSuggestion(spec,product) {
   return {count,eligible:count>=7&&product.suggestionDismissed!==signature,signature};
 }
 /** Same source-owned API for GUI and separately granted local agents. No network listener. */
-export function createEngineApi({engine,current,fileApi,oauth,getInventory,readBasicDestinations=async()=>[],authorize,confirm=async()=>false,navigate=async()=>{},recovery,wholeCloud,recoveryCrawl,cloudflare,attention,diagnostics,breadcrumbs,readNative=async()=>null,scheduleNative,startCloudflareInitialization,onCloudflareLoginCommitted,cancelCloudflareSave,readStorageHealth=async()=>({state:'UNOBSERVED'}),readState=context=>current.read(context),prepareFileWorker,manifestStore=createManifestStore(),manifestLocations,screenshotSettings,shortcutStore,onHistoryPreferenceChange,readCustomDomains,readManagedDomain,enableManagedDomain,readExportOptions}={}) {
+export function createEngineApi({engine,current,fileApi,oauth,getInventory,readBasicDestinations=async()=>[],authorize,confirm=async()=>false,navigate=async()=>{},recovery,wholeCloud,recoveryCrawl,cloudflare,attention,diagnostics,breadcrumbs,readNative=async()=>null,scheduleNative,startCloudflareInitialization,onCloudflareLoginCommitted,cancelCloudflareSave,readStorageHealth=async()=>({state:'UNOBSERVED'}),readState=context=>current.read(context),prepareFileWorker,manifestStore=createManifestStore(),manifestLocations,screenshotSettings,shortcutStore,onHistoryPreferenceChange,readCustomDomains,readManagedDomain,enableManagedDomain,readExportOptions,operationalRecovery,manifestPreferences}={}) {
   if(!engine||!current||typeof authorize!=='function')throw TypeError('Trusted owners required');
   let queue=Promise.resolve(),nativeQueue=Promise.resolve(),traceInspector;
   async function bucketPublicDomains(source, confirmed) {
@@ -147,9 +150,11 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,readB
       ]);
     }finally{clearTimeout(timer);}
   }
-  async function buildAndApply({refreshTargets=[],refreshDepth=false,refreshDepthReadiness=false,depthTarget,depthBudget,preparedTargets=[],saveSelection,lifecycle=false,primeBasic=false}={}){
+  async function buildAndApply({refreshTargets=[],refreshDepth=false,refreshDepthReadiness=false,depthTarget,depthBudget,preparedTargets=[],saveSelection,lifecycle=false,primeBasic=false,signal}={}){
     try{
-      const state=await loadCurrent();
+      signal?.throwIfAborted();
+      const state=await loadCurrent(signal?{signal}:undefined);
+      signal?.throwIfAborted();
       const generation=state.generation?.desired;
       const selectedDepthKeys=saveSelection&&new Set(saveSelection.filter(s=>s.mode==='depth').map(s=>scopeKey(s.target)));
       const hasCloudflareRoutes=state.product.providerVisibility.cloudflare&&
@@ -165,9 +170,11 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,readB
         ?evidence.lastOutcome:null;
       const pending=error=>({state:'pending',code:/^[A-Z][A-Z0-9_]+$/.test(error?.code??'')?error.code:'CLOUDFLARE_INVENTORY_UNAVAILABLE'});
       const applyInventory=(inventory,generation)=>serializeNative(async()=>{
-        const latest=await loadCurrent();
+        signal?.throwIfAborted();
+        const latest=await loadCurrent(signal?{signal}:undefined);
+        signal?.throwIfAborted();
         if(latest.product.revision!==state.product.revision)return {state:'blocked',code:'STALE_CONFIGURATION'};
-        const options={mode:'composite',configs:state.configs,product:state.product,defaultTarget:state.product.defaultTarget,inventory,basicDestinations:await readBasicDestinations()};
+        const options={mode:'composite',configs:state.configs,product:state.product,defaultTarget:state.product.defaultTarget,inventory,basicDestinations:state.product.localRouting?[]:await readBasicDestinations(),...(signal?{signal}:{})};
         let spec;
         if(generation>0){
           const retained=engine.getMenu?.(generation);
@@ -180,7 +187,9 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,readB
             if(signature(candidate)===signature(cached))spec=retained??candidate;
           }
         }
-        return engine.apply(spec??await engine.compile(options));
+        const next=spec??await engine.compile(options);
+        signal?.throwIfAborted();
+        return engine.apply(next,signal?{signal}:undefined);
       });
       let inventory,localNative,cloudflareInventory;
       if(!live||primeBasic&&!currentAck){
@@ -228,8 +237,8 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,readB
     return task;
   }
   const applyCurrent=options=>buildAndApply(options);
-  const reconcile=({refreshDepthReadiness=true,lifecycle=false}={})=>applyCurrent({refreshDepthReadiness,lifecycle,primeBasic:true});
-  const manifests=createManifestService({current,readCurrent:loadCurrent,store:manifestStore,locations:manifestLocations,oauth,authorize,confirm,applyCurrent,version:BUILD_INFO.extensionVersion});
+  const reconcile=({refreshDepthReadiness=true,lifecycle=false,signal}={})=>applyCurrent({refreshDepthReadiness,lifecycle,primeBasic:true,signal});
+  const manifests=createManifestService({current,readCurrent:loadCurrent,store:manifestStore,locations:manifestLocations,oauth,authorize,confirm,applyCurrent,preferences:manifestPreferences,version:BUILD_INFO.extensionVersion});
   // Save selects current visible routes. No cloud action is derived from rows
   // merely observed in Explorer, hidden entries or a previous menu generation.
   function saveTargets(state,params,prior){
@@ -349,7 +358,7 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,readB
       const work=async()=>{
         // Authentication and introspection do not depend on menu/configuration storage.
         const screenshotManifestMethod=Object.hasOwn(screenshotManifestDefinitions,method);
-        const independent=screenshotManifestMethod||['readFile','listDirectoryObjects','getPublicUrls','enableBucketPublicAccess','getExportObjectMetadata','listCommands','getShortcutBindings','setShortcutBinding','resetShortcutBindings','fileAction','getHistoryPreferences','setHistoryPreferences','inspectRemoteHistory','getGalleryLoadingVisual','setGalleryLoadingVisual','loginBegin','loginStatus','loginCancel','disconnect','getProviderConnections','describeCapabilities','inspectShelfAttention','getEngineHealth','requestRestorePreview','restoreRightClickMenu','inspectBackupRoots','chooseBackupLocation',...Object.keys(manifestDefinitions).filter(m=>m!=='exportMenuManifest')].includes(method);
+        const independent=screenshotManifestMethod||['readFile','listDirectoryObjects','getPublicUrls','enableBucketPublicAccess','getExportObjectMetadata','listCommands','getShortcutBindings','setShortcutBinding','resetShortcutBindings','fileAction','getHistoryPreferences','setHistoryPreferences','inspectRemoteHistory','getGalleryLoadingVisual','setGalleryLoadingVisual','loginBegin','loginStatus','loginCancel','disconnect','getProviderConnections','describeCapabilities','inspectShelfAttention','getEngineHealth','requestRestorePreview','restoreRightClickMenu','recoverOperations','inspectBackupRoots','chooseBackupLocation',...Object.keys(manifestDefinitions).filter(m=>m!=='exportMenuManifest')].includes(method);
         let state=independent?null:await loadCurrent({operationId:traceId,requires:startSignal?[startSignal]:[]}),data,receipt;
         // Resolve IDs against the current authoritative state before account scoping.
         const bindings=[];
@@ -497,6 +506,18 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,readB
         else if(method==='describeCapabilities'&&params.section==='reliability')data=describeReliability(toolRegistry,diagnostics?.manifest?.()??[],BUILD_INFO);
         else if(method==='describeCapabilities')data={version:'3+1.1',build:BUILD_INFO,tools:toolRegistry,publicEndpoint:false,destructiveRemoteOperations:fileApi?.capabilities?.includes('delete')===true,remoteInfrastructureChanges:'explicit-provision-scope-and-confirmation',cloudflareTransfer:'true-remote-only',sourceCaptureMaxBytes:null,browserTransfer:'streaming-adapter-or-resident-bytes',explorer:{operations:fileApi?.capabilities??[],mutations:fileApi?.capabilities?.includes('mkdir')===true},providers:{cloudflare:{implemented:true,transfer:'true-remote-only',explorerSource:false,localFile:false},'google-drive':{implemented:false},dropbox:{implemented:false},onedrive:{implemented:false}},idempotencyRetention:256};
         else if(method==='getConfiguration')data=state;
+        else if(method==='recoverOperations'){
+          if(!operationalRecovery)fail('RECOVERY_UNAVAILABLE');
+          data=await operationalRecovery.execute(params,{actor,
+            confirm:()=>confirm({actor,method,params}),
+            authorize:async evidence=>await authorize({actor,scope,method,params,
+              bindings:evidence?{evidence,priorAccounts:(await readNative())?.desired?.rows?.flatMap(row=>[row.target,row.basicTarget].filter(Boolean))}:undefined})===true
+          });
+        }
+        else if(method==='getEngineHealth'&&params.view==='recovery'){
+          if(!operationalRecovery)fail('RECOVERY_UNAVAILABLE');
+          data=await operationalRecovery.status(params.receiptId);
+        }
         else if(method==='getEngineHealth'){
           let configuration;try{configuration=await current.inspect?.();}catch{configuration={state:'UNKNOWN',code:'STORAGE_UNAVAILABLE'};}
           let storage;if(configuration?.database?.present===false)storage={state:configuration.state==='FRESH_VERIFIED'?'available':'blocked',...(configuration.state==='FRESH_VERIFIED'?{}:{code:'CONFIGURATION_RECORD_MISSING'})};
@@ -838,7 +859,7 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,readB
         return {version:'3+1.1',state:['failed','blocked','partial','uncertain','cancelled'].includes(status)?status:'completed',code:inspection?'OK':status==='partial'&&data?.native?data.native.code??'NATIVE_APPLY_INCOMPLETE':data?.code??'OK',data,...(safeWorkerDiagnostic(data?.diagnostic)?{diagnostic:safeWorkerDiagnostic(data.diagnostic)}:{}),receipt:{operationId,traceId,durationMs:Math.round(performance.now()-requestStarted),method,before:receipt?.before??state?.product.revision??null,after:receipt?.after??state?.product.revision??null,replayed:receipt?.replayed??false}};
       };
       // Auth must remain cancellable while a provider sign-in window is pending.
-      if(scope==='inspect'||['applyScreenshotManifest','enableBucketPublicAccess','initializeCloudflare','loginBegin','loginCancel','disconnect','loginStatus','inspectCloudflare','checkCloudflareR2','inspectRemoteHistory','inspectRemoteReceipt','inspectCloudflareSetup','openRemoteResult','readFile','readFileChunk','refreshExplorer','navigateExplorer','fileAction','dispatchSave','dispatchExplorerSave','invokeProviderAction','cancelRemoteOperation'].includes(request.method))return await work();
+      if(scope==='inspect'||['recoverOperations','applyScreenshotManifest','enableBucketPublicAccess','initializeCloudflare','loginBegin','loginCancel','disconnect','loginStatus','inspectCloudflare','checkCloudflareR2','inspectRemoteHistory','inspectRemoteReceipt','inspectCloudflareSetup','openRemoteResult','readFile','readFileChunk','refreshExplorer','navigateExplorer','fileAction','dispatchSave','dispatchExplorerSave','invokeProviderAction','cancelRemoteOperation'].includes(request.method))return await work();
       const task=queue.then(work,work);queue=task.catch(()=>{});return await task;
     } catch(error){if(!inspectOnly)observe(diagnostics?.emit,'api.invoke','failed',REASON_CODES.includes(error?.code)?error.code:'API_INVOKE_FAILED',{operationId:traceId},startSignal?[startSignal]:[],traceMethodIndex);const code=/^[A-Z][A-Z0-9_]+$/.test(error?.code??error?.message)?error.code??error.message:'OPERATION_FAILED';return {version:'3+1.1',state:['PERMISSION_DENIED','AUTH_REQUIRED','HUMAN_INTERACTION_REQUIRED','EXTERNAL_RECOVERY_UNAVAILABLE'].includes(code)?'blocked':'failed',code,...(safeWorkerDiagnostic(error?.diagnostic)?{diagnostic:safeWorkerDiagnostic(error.diagnostic)}:error?.diagnostic?.stage==='current-read'?{diagnostic:error.diagnostic}:code==='SCREENSHOT_CARD_LIMIT_EXCEEDED'?{diagnostic:{cardBudget:error.details}}:{}),receipt:{operationId,traceId,method:request?.method??null}};}
   }

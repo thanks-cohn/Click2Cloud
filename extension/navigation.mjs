@@ -9,7 +9,8 @@ const defaultEquivalent=(value,defaults)=>{
   return Object.keys(value).filter(id=>Object.hasOwn(navigationDefaults,id)).length===order.length &&
     savedOrder.length===order.length && order.every((id,index)=>value[id]===defaults[id]&&savedOrder[index]===id);
 };
-const preference = 'shelfNavigationPlacementV1';
+export const navigationPreferenceKey = 'shelfNavigationPlacementV1';
+const preference = navigationPreferenceKey;
 const knownTabs = Object.keys(navigationDefaults);
 const mainTabs = value => value.order.filter(id => value[id] === 'main');
 export function normalizeNavigation(value) {
@@ -24,7 +25,7 @@ export function normalizeNavigation(value) {
       ? placement : navigationDefaults[id]];
   }));
 }
-function normalizePreference(value) {
+export function normalizeNavigationPreference(value) {
   const placements = normalizeNavigation(value);
   return {...placements,order:Object.keys(placements)};
 }
@@ -32,7 +33,7 @@ function normalizePreference(value) {
 export function installNavigation({header, menu, more, open, storage = chrome.storage}) {
   const buttons = new Map([...header.querySelectorAll('[data-view]'),...menu.querySelectorAll('[data-view]')].filter(button =>
     Object.hasOwn(navigationDefaults,button.dataset.view)).map(button=>[button.dataset.view,button]));
-  let placements = normalizePreference(), editor, writes = Promise.resolve();
+  let placements = normalizeNavigationPreference(), editor, writes = Promise.resolve();
   let measuredWidth=-1;
   function putInOrder(parent,items) {
     items.forEach((button,index)=>{
@@ -72,7 +73,7 @@ export function installNavigation({header, menu, more, open, storage = chrome.st
     }
   }
   function paint(value) {
-    placements = normalizePreference(value);
+    placements = normalizeNavigationPreference(value);
     fit();
     editor?.(placements);
   }
@@ -112,7 +113,7 @@ export function installNavigation({header, menu, more, open, storage = chrome.st
       await ready;
       await locked(async () => {
         const saved = await storage.local.get(preference);
-        const value = normalizePreference(fn(normalizePreference(saved[preference])));
+        const value = normalizeNavigationPreference(fn(normalizeNavigationPreference(saved[preference])));
         await storage.local.set({[preference]:value});
         paint(value);
       });

@@ -1,3 +1,9 @@
+import {corruptScreenshotRules} from '../src/screenshot/rules.mjs';
+import {sameJSON} from '../src/core/json-value.mjs';
+import {createManifestPreferences} from '../src/manifest/local-preferences.mjs';
+import {createOperationalRecovery} from '../src/persistence/operational-recovery.mjs';
+import {recoveryManifest} from '../src/persistence/recovery-manifest.mjs';
+import {AESTHETIC_PREFERENCE_KEY} from '../src/aesthetic/host.mjs';
 import {basicAuthKey,basicScreenshotConnection} from '../src/basic/lib/auth.js';
 import {cf_default,redownRoot} from '../src/cloudflare/default.mjs';
 import {createHistoryStore,HISTORY_CLEANUP_ALARM,QUEUE_CLEANUP_ALARM} from '../src/queue/store.mjs';
@@ -74,7 +80,8 @@ const breadcrumbs=createBreadcrumbs({epoch:workerEpoch,build:BUILD_INFO.revision
 const lifecycle=(code,outcome='failed')=>breadcrumbs.enqueue({stage:'lifecycle',code,outcome});
 lifecycle('OBSERVATION_WORKER_STARTED','ok');
 for(const event of ['error','unhandledrejection'])globalThis.addEventListener?.(event,()=>lifecycle('OBSERVATION_WORKER_EXCEPTION'));
-const diagnostics=createDiagnostics({epoch:workerEpoch,build:BUILD_INFO.revision,onCritical:breadcrumbs.enqueue}),current=createCurrentStore({sink:diagnostics,readEstablishment:async()=>{await trustedStorage();const p=await chrome.storage.local.get(['nativeRegistration','currentProvenance']);return {established:!!p.currentProvenance||!!p.nativeRegistration,uncertain:!!p.currentProvenance&&(p.currentProvenance.version!==1||p.currentProvenance.established!==true),nativeGeneration:p.nativeRegistration?.desired?.generation??0,native:{present:!!p.nativeRegistration,desiredGeneration:p.nativeRegistration?.desired?.generation??null,appliedGeneration:p.nativeRegistration?.appliedGeneration??null,state:['applying','acknowledged','applied','failed','partial'].includes(p.nativeRegistration?.state)?p.nativeRegistration.state:'unknown',rowCount:p.nativeRegistration?.desired?.rows?.length??0,roles:Object.fromEntries(['save','branch','provider-action','separator','navigation'].map(role=>[role,(p.nativeRegistration?.desired?.rows??[]).filter(r=>r.role===role).length]))}};},retainEstablishment:async proof=>{await chrome.storage.local.set({currentProvenance:proof});}});
+let observedNativeGeneration=0,observedNativeRevision=0;
+const diagnostics=createDiagnostics({epoch:workerEpoch,build:BUILD_INFO.revision,onCritical:breadcrumbs.enqueue}),current=createCurrentStore({sink:diagnostics,readEstablishment:async()=>{await trustedStorage();const p=await chrome.storage.local.get(['nativeRegistration','currentProvenance']);return {established:!!p.currentProvenance||!!p.nativeRegistration||observedNativeGeneration>0,uncertain:!!p.currentProvenance&&(p.currentProvenance.version!==1||p.currentProvenance.established!==true),nativeGeneration:Math.max(observedNativeGeneration,p.nativeRegistration?.desired?.generation??0),nativeRevision:Math.max(observedNativeRevision,p.nativeRegistration?.desired?.modeRevision??0),native:{present:!!p.nativeRegistration,desiredGeneration:p.nativeRegistration?.desired?.generation??null,appliedGeneration:p.nativeRegistration?.appliedGeneration??null,state:['applying','acknowledged','applied','failed','partial'].includes(p.nativeRegistration?.state)?p.nativeRegistration.state:'unknown',rowCount:p.nativeRegistration?.desired?.rows?.length??0,roles:Object.fromEntries(['save','branch','provider-action','separator','navigation'].map(role=>[role,(p.nativeRegistration?.desired?.rows??[]).filter(r=>r.role===role).length]))}};},retainEstablishment:async proof=>{await chrome.storage.local.set({currentProvenance:proof});}});
 let connectionObservation=null,attentionPreference=null;
 const visualFeedback=createVisualFeedbackPreference(chrome.storage);
 const projectile=createProjectileFeedback({chrome,preferences:visualFeedback});
@@ -579,7 +586,7 @@ const registrar=createChromeRegistrar({chrome,epoch:workerEpoch,readRegistration
     const next=registrar.inspect().desired?.rows.find(r=>r.id===itemId);
     if(!prior||!next||prior.role!==next.role||prior.actionId!==next.actionId)
       throw Object.assign(Error(),{code:'STALE_GENERATION'});
-  },sink:diagnostics,persist:state=>chrome.storage.local.set({nativeRegistration:state}),getAuthorization,dispatchOwnsAuthorization:true,isIndependentProvider:independentMenuProvider,
+  },sink:diagnostics,persist:async state=>{await chrome.storage.local.set({nativeRegistration:state});observedNativeGeneration=state.desired.generation;observedNativeRevision=state.desired.modeRevision;},getAuthorization,dispatchOwnsAuthorization:true,isIndependentProvider:independentMenuProvider,
   dispatchAttention:(provider,info)=>invokeProviderAction({provider,attentionContext:attention.context(info)}),
   dispatch:async(action,{info,tab,generation,depthAuthorization,observation})=>{
     const onAccepted=projectile.forClick(info);
@@ -723,7 +730,50 @@ const manifestLocations=createManifestLocations({oauth,current,provisioner,trans
 const readExportOptions=async()=>exportOptions((await chrome.storage.local.get(exportPreferenceKey).catch(()=>({})))[exportPreferenceKey]);
 const publicDomains=createR2PublicDomains({oauth,assertConnected});
 const shortcutStore=createShortcutStore(chrome.storage.local,listCommands(toolRegistry));
-const api=createEngineApi({engine,current,shortcutStore,onHistoryPreferenceChange:dailyBadge.refresh,readExportOptions,...publicDomains,manifestLocations,diagnostics,breadcrumbs,readStorageHealth:async()=>{const storage=globalThis.navigator?.storage;if(!storage?.estimate||!storage?.persisted)return {state:'UNOBSERVED'};const [persistent,usage]=await Promise.all([storage.persisted(),storage.estimate()]);return {state:'OBSERVED_READ_ONLY',persistent,usageBytes:Number.isFinite(usage.usage)?usage.usage:null,quotaBytes:Number.isFinite(usage.quota)?usage.quota:null,pastDeletionCause:'UNKNOWN'};},readNative:readNativeRegistration,scheduleNative,startCloudflareInitialization:result=>void (result.restoreWake?restoreInitializationAlarm():startPreparedInitialization(result)).catch(()=>{}),onCloudflareLoginCommitted:()=>void chrome.runtime.sendMessage({channel:'connection-changed'}).catch(()=>{}),cancelCloudflareSave:cloudflareSaves.cancel,readState:readCurrent,fileApi,cloudflare,prepareFileWorker:cloudflare.ensureFileWorker,oauth:oauthForApi,recovery,wholeCloud,recoveryCrawl,getInventory,readBasicDestinations,attention,navigate:async(target,actor)=>{await chrome.storage.session.set({explorerLocation:target});if(actor!=='gui')try{await chrome.runtime.sendMessage({channel:'engine-navigation',target});}catch{}},
+const operationalRecovery=createOperationalRecovery({current,recorder:breadcrumbs,
+ reconcile:async({signal})=>{
+  const native=await api.reconcile({refreshDepthReadiness:false,lifecycle:true,signal});
+  if(native.state!=='completed')return native;
+  const saved=await current.read({signal});
+  const registration=await readNativeRegistration();
+  if(saved.generation.applied!==native.appliedGeneration||registration?.appliedGeneration!==native.appliedGeneration||
+   !registration.desired.rows.some(row=>row.providerAction==='local'&&row.enabled&&row.visible)||
+   saved.product.localRouting&&registration.desired.rows.some(row=>row.target&&row.target.provider!=='local'||row.providerAction&&row.providerAction!=='local'))
+   return {state:'partial',code:'RECOVERY_NATIVE_UNCONFIRMED'};
+  return native;
+ },
+ services:{
+  async screenshot({signal,mode}){
+   const settings=screenshotHost().settings;
+   if(mode==='PACKAGED_LOCAL_RECOVERY')await settings.restoreLocalManifest(recoveryManifest.screenshot,signal);
+   else {
+    let saved;
+    try{saved=await settings.read();}catch(error){if(!corruptScreenshotRules(error))throw error;}
+    if(!saved||!saved.configured&&!saved.rules.length&&!saved.pendingDefault)
+     await settings.restoreLocalManifest(recoveryManifest.screenshot,signal);
+   }
+  },
+  async appearance({signal,mode}){
+   const expected=recoveryManifest.appearance;
+   const saved=(await chrome.storage.local.get(AESTHETIC_PREFERENCE_KEY))[AESTHETIC_PREFERENCE_KEY];
+   if(mode!=='PACKAGED_LOCAL_RECOVERY'&&saved)return;
+   signal.throwIfAborted();
+   if(!sameJSON(saved,expected))await chrome.storage.local.set({[AESTHETIC_PREFERENCE_KEY]:expected});
+   const verified=(await chrome.storage.local.get(AESTHETIC_PREFERENCE_KEY))[AESTHETIC_PREFERENCE_KEY];
+   if(!sameJSON(verified,expected))throw Error('RECOVERY_APPEARANCE_UNCONFIRMED');
+  },
+  history:({signal})=>current.verifyRecoveryHistory(signal),
+  queue:({signal})=>queueHistory.verifyOperational(signal),
+  downloads:()=>localSaves.list(1)
+ }});
+const manifestPreferences=createManifestPreferences({
+ storage:chrome.storage.local,current,queue:queueHistory,shortcuts:shortcutStore,afterWrite:async()=>{
+  await scheduleQueueCleanup();
+  const policy=await queueHistory.policy();
+  if(policy.deleteSince)await chrome.alarms.create(HISTORY_CLEANUP_ALARM,{periodInMinutes:1});
+  else await chrome.alarms.clear(HISTORY_CLEANUP_ALARM);
+ }});
+const api=createEngineApi({engine,current,operationalRecovery,manifestPreferences,shortcutStore,onHistoryPreferenceChange:dailyBadge.refresh,readExportOptions,...publicDomains,manifestLocations,diagnostics,breadcrumbs,readStorageHealth:async()=>{const storage=globalThis.navigator?.storage;if(!storage?.estimate||!storage?.persisted)return {state:'UNOBSERVED'};const [persistent,usage]=await Promise.all([storage.persisted(),storage.estimate()]);return {state:'OBSERVED_READ_ONLY',persistent,usageBytes:Number.isFinite(usage.usage)?usage.usage:null,quotaBytes:Number.isFinite(usage.quota)?usage.quota:null,pastDeletionCause:'UNKNOWN'};},readNative:readNativeRegistration,scheduleNative,startCloudflareInitialization:result=>void (result.restoreWake?restoreInitializationAlarm():startPreparedInitialization(result)).catch(()=>{}),onCloudflareLoginCommitted:()=>void chrome.runtime.sendMessage({channel:'connection-changed'}).catch(()=>{}),cancelCloudflareSave:cloudflareSaves.cancel,readState:readCurrent,fileApi,cloudflare,prepareFileWorker:cloudflare.ensureFileWorker,oauth:oauthForApi,recovery,wholeCloud,recoveryCrawl,getInventory,readBasicDestinations,attention,navigate:async(target,actor)=>{await chrome.storage.session.set({explorerLocation:target});if(actor!=='gui')try{await chrome.runtime.sendMessage({channel:'engine-navigation',target});}catch{}},
   screenshotSettings:()=>screenshotHost().settings,
   authorize:r=>r.actor==='gui'||permissions.authorize(r),confirm:r=>r.actor==='gui'||permissions.confirm(r)});
 const gateway=createAgentGateway({api});
@@ -1142,7 +1192,9 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
   const failed=(code,stage,error)=>{const cause=error?.code??error?.message;return {version:'3+1.1',state:'failed',code,diagnostic:{stage,...(/^[A-Z][A-Z0-9_]{2,79}$/.test(cause??'')?{causeCode:cause}:{}),...(['AbortError','InvalidStateError','QuotaExceededError','SecurityError','VersionError','UnknownError'].includes(error?.name)?{causeName:error.name}:{})}};};
   // The API owns each operation's dependencies. Auth needs only trusted Chrome
   // credential storage; data operations still validate CURRENT through readCurrent.
-  trustedStorage().then(async()=>{
+  const recoveryRequest=message.method==='recoverOperations'||message.method==='getEngineHealth'&&message.params?.view==='recovery';
+  const storageAccess=recoveryRequest?Promise.resolve():trustedStorage();
+  storageAccess.then(async()=>{
     try{const result=await api.invoke({version:message.version,method:message.method,params:message.params},'gui',{signal:readController?.signal,windowId:sender.tab?.windowId??(Number.isInteger(message.windowId)?message.windowId:undefined)});return result&&typeof result==='object'&&typeof result.state==='string'?result:failed('ENGINE_RESPONSE_INVALID','invoke');}
     catch(error){return failed('ENGINE_INVOCATION_FAILED','invoke',error);}
   },error=>failed('STORAGE_ACCESS_UNAVAILABLE','credential-storage',error)).then(respond).finally(()=>{if(readKey)activeTextReads.delete(readKey);});return true;

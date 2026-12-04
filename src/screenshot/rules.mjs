@@ -9,6 +9,8 @@ export const screenshotCommands=Object.freeze(['screenshot.capture.alt-q','scree
 export const screenshotPreference='screenshotRulesV1';
 export const screenshotRulePageSize=25;
 export const screenshotCardLimit=Object.freeze({min:1,default:3,max:4});
+export const corruptScreenshotRules=error=>['SCREENSHOT_RULES_UNAVAILABLE','SCREENSHOT_RULE_INVALID',
+ 'SCREENSHOT_DESTINATION_INVALID','SCREENSHOT_WEBSITE_INVALID'].includes(error?.code);
 export const screenshotError=code=>Object.assign(Error(code),{code});
 export const localScreenshotTarget=Object.freeze({provider:'local'});
 export function ordinaryPage(value){
@@ -129,8 +131,9 @@ export function parseScreenshotManifest(json){
  if(Number.isSafeInteger(manifest?.schemaVersion)&&manifest.schemaVersion!==1)
   throw screenshotError('SCREENSHOT_MANIFEST_VERSION_UNSUPPORTED');
  try{
-  manifestFields(manifest,['schemaVersion','rules','dedup','diagnosticsEnabled','defaultHandled','defaultTarget','automaticRule','defaultRule','defaultOrigin']);
-  const {schemaVersion,rules,dedup=true,diagnosticsEnabled=true,defaultHandled=false,defaultTarget,automaticRule,defaultRule,defaultOrigin}=manifest;
+  manifestFields(manifest,['schemaVersion','rules','dedup','diagnosticsEnabled','defaultHandled','defaultTarget','automaticRule','defaultRule','defaultOrigin','activeCardLimit']);
+  const {schemaVersion,rules,dedup=true,diagnosticsEnabled=true,defaultHandled=false,defaultTarget,automaticRule,defaultRule,defaultOrigin,activeCardLimit}=manifest;
+  if(activeCardLimit!==undefined&&(!Number.isSafeInteger(activeCardLimit)||activeCardLimit<screenshotCardLimit.min||activeCardLimit>screenshotCardLimit.max))throw screenshotError('SCREENSHOT_MANIFEST_INVALID');
   if(schemaVersion!==1||!Array.isArray(rules)||[dedup,diagnosticsEnabled,defaultHandled].some(value=>typeof value!=='boolean')||
     [automaticRule,defaultRule].some(index=>index!==undefined&&(!Number.isSafeInteger(index)||index<0||index>=rules.length))||
     defaultRule!==undefined&&(defaultRule===automaticRule||Object.hasOwn(manifest,'defaultTarget'))||
@@ -154,7 +157,7 @@ export function parseScreenshotManifest(json){
    ...(defaultTarget!==undefined?{defaultTarget:defaultTarget===null?null:manifestTarget(defaultTarget)}:{}),
    ...(automaticRule!==undefined?{automaticRuleId:normalized[automaticRule].ruleId}:{}),
    ...(defaultRule!==undefined?{defaultRuleId:normalized[defaultRule].ruleId}:{}),
-   ...(defaultOrigin?{defaultOrigin}:{})},crypto.randomUUID());
+   ...(defaultOrigin?{defaultOrigin}:{}),...(activeCardLimit===undefined?{}:{activeCardLimit})},crypto.randomUUID());
  }catch{throw screenshotError('SCREENSHOT_MANIFEST_INVALID');}
 }
 export function screenshotManifestJson(config,{bounded=false}={}){
@@ -163,6 +166,7 @@ export function screenshotManifestJson(config,{bounded=false}={}){
  const defaultRule=config.rules.findIndex(rule=>rule.ruleId===config.defaultRuleId);
  const manifest={schemaVersion:1,dedup:config.dedup,diagnosticsEnabled:config.diagnosticsEnabled!==false,
   defaultHandled:config.defaultHandled===true,
+  ...(config.activeCardLimit===undefined?{}:{activeCardLimit:config.activeCardLimit}),
   ...(defaultRule!==-1?{defaultRule}:{}),
   ...(defaultRule!==-1&&config.defaultOrigin?{defaultOrigin:config.defaultOrigin}:{}),
   ...(automaticRule!==-1?{automaticRule}:{}),
@@ -211,7 +215,8 @@ export function createScreenshotRules({storage,authorizeTarget}){
     if(config.revision!==params.expectedRevision)throw screenshotError('SCREENSHOT_CONFIGURATION_CHANGED');
     const replacement=parseScreenshotManifest(params.json);
     // Account scope and confirmation are checked inside the same write queue.
-    const incoming=config.activeCardLimit===undefined?replacement:{...replacement,activeCardLimit:config.activeCardLimit};
+    const activeCardLimit=replacement.activeCardLimit??config.activeCardLimit;
+    const incoming=activeCardLimit===undefined?replacement:{...replacement,activeCardLimit};
     checkBudget(incoming);
     await params.approve(config,replacement);
     if(config.configured&&screenshotManifestJson(config)===screenshotManifestJson(replacement,{bounded:true}))return config;
@@ -292,13 +297,42 @@ export function createScreenshotRules({storage,authorizeTarget}){
   writes=work;
   return work;
  }
+ // Serialize with normal rules writes. An expired attempt never initiates
+ // a delayed Chrome Storage write, even if queued behind an authorization.
+ function restoreLocalManifest(json,signal){
+  const work=writes.catch(()=>{}).then(async()=>{
+   signal.throwIfAborted();
+   const baseline={...parseScreenshotManifest(json),configured:true};
+   let existing;
+   try{existing=await read();}catch(error){
+    if(!corruptScreenshotRules(error))throw error;
+   }
+   signal.throwIfAborted();
+   const existingDefault=existing&&screenshotDefaultCard(existing);
+   if(existing?.configured&&!existing.pendingDefault&&existingDefault?.active&&!existingDefault.shortcut&&
+    (!existingDefault.websites.length||existingDefault.websites.some(site=>site.kind==='all'))&&
+    existing.rules.every(rule=>rule.destinations.every(target=>target.provider==='local')))return existing;
+   const next={...baseline,revision:(existing?.revision??0)+1,
+    ...(existing?{dedup:existing.dedup,diagnosticsEnabled:existing.diagnosticsEnabled??true}:{}),
+    ...(existing?.activeCardLimit!==undefined?{activeCardLimit:existing.activeCardLimit}:{})};
+   checkBudget(next);
+   await storage.set({[screenshotPreference]:next});
+   signal.throwIfAborted();
+   const actual=await read();
+   if(actual.revision!==next.revision||screenshotManifestJson(actual)!==screenshotManifestJson(next))
+    throw screenshotError('SCREENSHOT_RULES_UNAVAILABLE');
+   return actual;
+  });
+  writes=work;
+  return work;
+ }
  async function validateManifest(incoming){
   const config=await read();
-  const prospective={...incoming,activeCardLimit:config.activeCardLimit};
+  const prospective={...incoming,activeCardLimit:incoming.activeCardLimit??config.activeCardLimit};
   checkBudget(prospective);
   return {revision:config.revision,cardBudget:screenshotCardBudget(prospective)};
  }
- return {read,change,validateManifest};
+ return {read,change,validateManifest,restoreLocalManifest};
 }
 
 export function screenshotIds(commandId){

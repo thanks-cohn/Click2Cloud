@@ -22,34 +22,39 @@ export function createEngine({current,registrar,providers,getAuthorization,autho
     menus.set(spec.generation,spec);
     while(menus.size>maxSnapshots){menus.delete(menus.keys().next().value);evictedGenerations++;}
   }
-  async function compile({mode,inventory,defaultTarget,flatProviders=[],basicDestinations,generation,product,configs}={}) {
-    const state=await current.read();
+  async function compile({mode,inventory,defaultTarget,flatProviders=[],basicDestinations,generation,product,configs,signal}={}) {
+    const state=await current.read(signal?{signal}:undefined);
+    signal?.throwIfAborted();
     const spec=compileMenuSpec({mode,inventory,defaultTarget,flatProviders,basicDestinations,providerSetupActions,product:product??state.product,configs:configs??state.configs,
       generation:generation??state.generation.desired+1,sink,operationId:operationIdentity()});
     compiledIntent.set(spec,menuIntent({configs:configs??state.configs,product:product??state.product}));return spec;
   }
-  function apply(spec) {
-    const task=applyNative(spec).finally(()=>{if(applying.get(spec)===task)applying.delete(spec);});
+  function apply(spec,{signal}={}) {
+    const task=applyNative(spec,signal).finally(()=>{if(applying.get(spec)===task)applying.delete(spec);});
     applying.set(spec,task);
     return task;
   }
-  async function applyNative(spec) {
+  async function applyNative(spec,signal) {
     if(spec.coverage?.rowsComplete===false)return {state:'blocked',code:'MENU_BUDGET_EXCEEDED'};
-    const state=await current.read();
+    const state=await current.read(signal?{signal}:undefined);
+    signal?.throwIfAborted();
     if(compiledIntent.has(spec)&&compiledIntent.get(spec)!==menuIntent(state))return {state:'blocked',code:'STALE_CONFIGURATION'};
     if(spec.generation<state.generation.desired)return {state:'blocked',code:'STALE_GENERATION'};
-    if(spec.generation>state.generation.desired)await current.setDesiredGeneration(spec.generation,{expectedGeneration:state.generation.desired});
+    if(spec.generation>state.generation.desired)await current.setDesiredGeneration(spec.generation,{expectedGeneration:state.generation.desired,...(signal?{signal}:{})});
+    signal?.throwIfAborted();
     retain(spec);
-    const result=await registrar.apply(spec);
+    const result=await registrar.apply(spec,signal?{signal}:undefined);
+    signal?.throwIfAborted();
     if(result.state==='completed'&&result.appliedGeneration===spec.generation&&state.generation.applied!==spec.generation) {
-      try{await current.acknowledgeGeneration(spec.generation);}
+      try{await current.acknowledgeGeneration(spec.generation,signal?{signal}:undefined);}
       catch(error){
         // A late acknowledgement races the authoritative generation. Verify
         // the durable record and retry only if this exact generation still owns it.
         try{
-          const latest=await current.read();
+          const latest=await current.read(signal?{signal}:undefined);
+          signal?.throwIfAborted();
           if(latest.generation.desired!==spec.generation)return {...result,state:'blocked',code:'STALE_GENERATION'};
-          if(latest.generation.applied!==spec.generation)await current.acknowledgeGeneration(spec.generation);
+          if(latest.generation.applied!==spec.generation)await current.acknowledgeGeneration(spec.generation,signal?{signal}:undefined);
         }catch(retryError){
           const cause=retryError?.code??error?.code;
           return {...result,state:'partial',code:'PERSISTENCE_FAILED',persistenceBoundary:'current-generation',

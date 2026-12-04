@@ -1,3 +1,5 @@
+import {productState} from '../api/config.mjs';
+import {validateLocalPreferences} from './local-preferences.mjs';
 import {validateModeConfig} from '../persistence/schema.mjs';
 import {normalizeTarget} from '../core/menu-identity.mjs';
 export const MAX_MANIFEST_BYTES=2*1024*1024,MAX_MANIFEST_ROUTES=4096;
@@ -21,14 +23,27 @@ export function validateManifest(m){
  const ids=new Set(),depthScopes=new Set();let count=0;
  for(const [mode,key] of [['simple','simple'],['nested','narrow'],['depth','depth']]){
   if(!Array.isArray(m[key])||(count+=m[key].length)>MAX_MANIFEST_ROUTES)bad();
-  const values=m[key].map(r=>{closed(r,mode==='depth'?['target','maxDepth','hidden']:['id','target','label','hidden','quick','order','levels','visibilityMode'],mode==='depth'?['target','maxDepth']:['id','target']);
+  const presentations=new Set();
+  const values=m[key].map(r=>{closed(r,mode==='depth'?['target','maxDepth','hidden']:['id','target','label','hidden','quick','order','levels','visibilityMode','presentationId'],mode==='depth'?['target','maxDepth']:['id','target']);
    if(mode==='simple'&&r.visibilityMode!==undefined)bad();
    if(mode==='depth'){if(r.target.prefix!==''||!Number.isSafeInteger(r.maxDepth)||r.maxDepth<1||depthScopes.has(r.target.slot))bad();depthScopes.add(r.target.slot);}
    else {text(r.id,128);if(ids.has(r.id))bad();ids.add(r.id);if(r.levels){closed(r.levels,Object.keys(r.levels),[]);if(Object.keys(r.levels).length>256)bad();for(const v of Object.values(r.levels)){closed(v,['label','hidden'],[]);if(v.label!==undefined)text(v.label,256);}}}
-   return {...r,target:target(r.target)};
+   const {presentationId,...fields}=r;
+   if(presentationId!==undefined){text(presentationId,128);if(presentations.has(presentationId))bad();presentations.add(presentationId);}
+   return {...fields,target:target(r.target)};
   });validateModeConfig(mode,{[mode==='depth'?'scopes':'destinations']:values});
  }
- const p=m.preferences;closed(p,['show','providerVisibility','placement','defaultTarget']);
+ const p=m.preferences, corePreferences=['show','providerVisibility','placement','defaultTarget'],
+  extras=['theme','view','explorerLayout','autoOpenAttention','menuCustomized','favorites','localRouting'];
+ closed(p,[...corePreferences,...extras,'localPreferences','recovery'],corePreferences);
+ try{
+  productState(Object.fromEntries(extras.filter(key=>Object.hasOwn(p,key)).map(key=>[key,p[key]])));
+  if(p.recovery!==undefined){
+   closed(p.recovery,['cadence','simple','nested','location']);
+   productState({recovery:{...p.recovery,buckets:[]}});
+  }
+  if(p.localPreferences!==undefined)validateLocalPreferences(p.localPreferences);
+ }catch{bad();}
  closed(p.show,['simple','nested','depth','flat']);if(Object.values(p.show).some(v=>typeof v!=='boolean'))bad();
  closed(p.providerVisibility,['cloudflare','google-drive','dropbox','onedrive']);if(Object.values(p.providerVisibility).some(v=>typeof v!=='boolean'))bad();
  closed(p.placement,Object.keys(p.placement),[]);for(const key of Object.keys(p.placement))text(key,256);if(Object.values(p.placement).some(v=>!['direct','other'].includes(v)))bad();

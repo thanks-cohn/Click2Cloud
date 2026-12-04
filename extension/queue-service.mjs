@@ -1,13 +1,14 @@
 import {createHistoryStore} from '../src/queue/store.mjs';
 import {historyDefaults} from '../src/history/model.mjs';
 
-const key = 'queueHistoryViewV1';
+export const queueViewKey = 'queueHistoryViewV1';
+const key = queueViewKey;
 export const queueDefaults = Object.freeze({
   timer:'off', preset:'full', range:'all', previews:'all', timezone:historyDefaults.timezone,
   expandScreenshotHostURL:false,basicPreviews:'all',expandBasicURL:false,
   hostUrlDefault:'collapsed',sourceUrlDefault:'collapsed'
 });
-function normalize(value) {
+export function normalizeQueueView(value) {
   const next = {...queueDefaults};
   for (const [field,values] of Object.entries({
     timer:['hide','off','delete'],preset:['full','compact'],range:['all','daily','weekly'],
@@ -37,13 +38,13 @@ export function createQueueService({readLegacy,writeLegacy} = {}) {
   const ready = chrome.storage.local.get(key).then(async saved=>{
     const legacy=saved[key]?null:await readLegacy?.().catch(()=>null);
     const policy=await store.policy().catch(()=>({}));
-    preferences=normalize({...legacy,...(legacy?.previews==='first'?{basicPreviews:'first'}:{}),...saved[key],...(policy.deleteSince?{timer:'delete'}:{})});
+    preferences=normalizeQueueView({...legacy,...(legacy?.previews==='first'?{basicPreviews:'first'}:{}),...saved[key],...(policy.deleteSince?{timer:'delete'}:{})});
   }).catch(()=>{});
   async function update(patch) {
     await ready;
     return navigator.locks.request(key,async()=>{
       const saved = await chrome.storage.local.get(key);
-      const next = normalize({...(saved[key]?normalize(saved[key]):preferences),...patch});
+      const next = normalizeQueueView({...(saved[key]?normalizeQueueView(saved[key]):preferences),...patch});
       const {range,previews,timezone,expandScreenshotHostURL}=next;
       if(writeLegacy&&['range','previews','timezone','expandScreenshotHostURL'].some(field=>Object.hasOwn(patch,field)))
         await writeLegacy({range,previews,timezone,expandScreenshotHostURL});
@@ -85,7 +86,7 @@ export function createQueueService({readLegacy,writeLegacy} = {}) {
     return sync;
   }
   void chrome.storage.onChanged?.addListener((changes,area)=>{
-    if (area==='local'&&changes[key]) preferences = normalize(changes[key].newValue);
+    if (area==='local'&&changes[key]) preferences = normalizeQueueView(changes[key].newValue);
   });
   chrome.runtime.onMessage.addListener((message,sender)=>{
     if (sender?.id!==chrome.runtime.id) return;

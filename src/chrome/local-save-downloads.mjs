@@ -19,17 +19,27 @@ function createStore(indexedDB) {
  function open() {
   if (opening) return opening;
   const request = indexedDB.open(database,1);
+  let blocked=false;
   request.onupgradeneeded = () => {
+   if(blocked){request.transaction.abort();return;}
    const store = request.result.createObjectStore('outputs',{keyPath:'id'});
    store.createIndex('chronology',['createdAt','id']);
    store.createIndex('downloadId','downloadId',{unique:true});
    store.createIndex('state','state');
   };
-  opening = readRequest(request).then(db => {
-   db.onclose = () => { opening = undefined; };
-   db.onversionchange = () => { db.close(); opening = undefined; };
-   return db;
-  }).catch(error => { opening = undefined; throw error; });
+  const forget=()=>{if(opening===pending)opening=undefined;};
+  const pending=new Promise((resolve,reject)=>{
+   request.onblocked=()=>{blocked=true;reject(Error('LOCAL_DOWNLOAD_STORAGE_UNAVAILABLE'));};
+   request.onerror=()=>{forget();reject(request.error);};
+   request.onsuccess=()=>{
+    const db=request.result;
+    if(blocked){db.close();forget();return;}
+    db.onclose=forget;
+    db.onversionchange=()=>{db.close();forget();};
+    resolve(db);
+   };
+  });
+  opening=pending;
   return opening;
  }
  async function run(mode,work) {

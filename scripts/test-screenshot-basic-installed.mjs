@@ -19,7 +19,7 @@ const profile=await mkdtemp(join(tmpdir(),'redown-basic-screenshot-'));
 const key=join(profile,'key.pem'),cert=join(profile,'cert.pem');
 execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-subj','/CN=screenshot-fixture.example',
  '-days','1','-keyout',key,'-out',cert],{stdio:'ignore'});
-const extension=resolve('dist/click2cloud'),site='screenshot-fixture.example',account='isolated-account',root='2345678';
+const extension=resolve(process.env.C2C_INSTALLED_EXTENSION??'dist/click2cloud'),site='screenshot-fixture.example',account='isolated-account',root='2345678';
 const heldSetupOnly=process.env.C2C_HELD_CLOUDFLARE_SETUP_ONLY==='1';
 const upgradeBase=process.env.C2C_SCREENSHOT_UPGRADE_BASE&&resolve(process.env.C2C_SCREENSHOT_UPGRADE_BASE);
 const googleRegressionBase=process.env.C2C_GOOGLE_NATIVE_REGRESSION_BASE&&resolve(process.env.C2C_GOOGLE_NATIVE_REGRESSION_BASE);
@@ -1005,6 +1005,237 @@ async function installedLocalDownloads(){
  }finally{await context.close();}
 }
 
+async function installedOperationalRecovery(){
+ const baseline=process.env.C2C_OPERATIONAL_BASELINE==='1';
+ fixture={provider:'recovery',cloudflare:0,providers:fixtureRows(),remoteRequests:0};
+ const directory=join(profile,'recovery-downloads');
+ await mkdir(directory);
+ const context=await launch('operational-recovery',extension,directory);
+ try{
+  const sw=await worker(context);
+  const browser=await context.browser().newBrowserCDPSession();
+  await browser.send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:directory});
+  await browser.detach();
+  const app=await context.newPage();
+  await app.goto(appUrl);
+  const call=(method,params={})=>app.evaluate(({method,params})=>chrome.runtime.sendMessage({
+   channel:'engine',version:'3+1.1',method,params}),{method,params});
+  const initial=await wait(async()=>{const reply=await call('getConfiguration');return reply.data?.generation.applied?reply.data:null;},'virgin ACK');
+  assert.equal(await app.locator('#operational-recovery').count(),0);
+  const currentNative=()=>sw.evaluate(()=>click2cloud.registrar.inspect().desired.rows.filter(row=>row.parentId===null&&row.role!=='separator').map(row=>row.label));
+  assert.deepEqual(new Set(await currentNative()),new Set(['Google Drive','OneDrive','Dropbox','Cloudflare','Local']));
+  const list=()=>app.evaluate(async()=>(await chrome.runtime.sendMessage({channel:'redown-local-downloads',method:'list',page:1})).data);
+  const verifyLocal=(suffix,onlyLocal)=>nativeBasicSave(context,'local',suffix,{
+   ...(onlyLocal?{expectedMenu:['Local']}:{}),
+   outcome:async({filename})=>{
+    const row=await wait(async()=>(await list()).rows.find(item=>item.filename===filename&&item.state==='complete'),'Local file completion');
+    const bytes=await readFile(row.lastLocation);
+    assert.equal(digest(bytes),digest(ordinaryImage));
+    return {bytes:bytes.length,sha256:digest(bytes)};
+   }
+  });
+  evidence.healthyLocal=await verifyLocal('before-recovery');
+  await screenshotCall(app,'select-default',{target:{provider:'local'}});
+  const screenshotPage=await context.newPage();
+  await screenshotPage.goto('https://'+site+'/healthy-screenshot');
+  await press(screenshotPage,shortcuts[0][2]);
+  const originalScreenshot=await wait(async()=> (await list()).rows.find(row=>row.sourceType==='screenshot'&&row.state==='complete'),
+   'healthy explicit Local screenshot');
+  const originalPng=await readFile(originalScreenshot.lastLocation);
+  assert.equal(originalPng.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+  evidence.healthyScreenshot={bytes:originalPng.length,sha256:digest(originalPng)};
+  await screenshotPage.close();
+  await app.bringToFront();
+  const connected=process.env.C2C_RECOVERY_CONNECTED==='1';
+  if(!baseline&&connected){
+   for(const provider of ['google','dropbox']){
+    const result=await basicCall(app,'auth.connect',{provider});
+    assert.equal(result.ready,true,JSON.stringify({provider,reason:result.reason,message:result.message,
+     state:result.phase,fixtureRequests:fixture.remoteRequests}));
+   }
+   const {provider,accountId,rootId}=await basicCall(app,'settings.getMenuDestination',{provider:'google'});
+   await basicCall(app,'settings.setMenuDestination',{provider,accountId,rootId,location:'general-cloud'});
+   await screenshotCall(app,'select-default',{target:{provider:'google',accountId,location:'general-cloud'}});
+  }
+  const epoch=await sw.evaluate(()=>{globalThis.recoveryFixtureEpoch=crypto.randomUUID();return recoveryFixtureEpoch;});
+  const httpStarted=fixture.remoteRequests;
+  const original=await call('getConfiguration');
+  const databaseLost=process.env.C2C_RECOVERY_DELETE_DATABASE==='1';
+  const retainUncertain=process.env.C2C_RECOVERY_FORCE_PARTIAL==='1'&&!databaseLost;
+  await sw.evaluate(async ({databaseLost,retainUncertain})=>{
+   if(databaseLost){
+    const request=indexedDB.deleteDatabase('click2cloud-current-v1');
+    await new Promise((resolve,reject)=>{request.onsuccess=resolve;request.onerror=()=>reject(request.error);});
+    return;
+   }
+   const opened=indexedDB.open('click2cloud-current-v1',1);
+   const db=await new Promise((resolve,reject)=>{opened.onsuccess=()=>resolve(opened.result);opened.onerror=()=>reject(opened.error);});
+   try{
+    const tx=db.transaction(['state','journal','checkpoints'],'readwrite');
+    const state=tx.objectStore('state');
+    for(const key of ['product','mode:simple','mode:nested','mode:depth','generation','configurationIntegrity','configurationProvenance','journalMeta'])state.delete(key);
+    if(retainUncertain)state.put({id:'remote-result:qualification-uncertain',value:{operationId:'qualification-uncertain',kind:'save',
+     state:'uncertain',code:'WRITE_UNCONFIRMED',at:Date.now()}});
+    tx.objectStore('journal').clear();
+    tx.objectStore('checkpoints').clear();
+    await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);});
+   }finally{db.close();}
+  },{databaseLost,retainUncertain});
+  const lost=await call('getConfiguration');
+  assert.equal(lost.code,'CONFIGURATION_RECORD_MISSING');
+  await open(app,'Settings');
+  await app.locator('header [data-view="remotes"]').click();
+  if(baseline){
+   await app.goto(appUrl);
+   await app.getByRole('heading',{name:'Local Configuration Needs Recovery'}).waitFor();
+   assert.equal(await app.locator('#reset-recover').count(),0);
+   assert.equal((await call('requestRestorePreview')).data.available,false);
+   evidence.recovery={baseline:true,condition:lost.code,resetAvailable:false,initialGeneration:initial.generation.applied};
+   return;
+  }
+  const recovery=app.getByRole('button',{name:'Reset & Recover',exact:true});
+  await recovery.waitFor();
+  assert.equal(await app.locator('#operational-recovery').evaluate(card=>!!(card.compareDocumentPosition(document.querySelector('.remote-cloudflare'))&Node.DOCUMENT_POSITION_PRECEDING)),true);
+  assert.equal(await app.locator('#operational-recovery details').evaluate(details=>details.open),false);
+  await open(app,'Settings');
+  await recovery.waitFor();
+  await app.locator('header [data-view="explorer"]').click();
+  await recovery.waitFor();
+  await app.locator('header [data-view="remotes"]').click();
+  if(process.env.C2C_RECOVERY_FORCE_PARTIAL==='1'){
+   await sw.evaluate(()=>{
+    globalThis.fixtureDatabases=indexedDB.databases.bind(indexedDB);
+    indexedDB.databases=()=>Promise.reject(new DOMException('fixture storage I/O','UnknownError'));
+   });
+   assert.equal((await call('getEngineHealth',{view:'recovery'})).data.eligibility,'blocked');
+   await sw.evaluate(()=>{indexedDB.databases=fixtureDatabases;});
+  }
+  const preview=(await call('getEngineHealth',{view:'recovery'})).data;
+  assert.equal(preview.eligibility,'confirmation-required');
+  const denied=await sw.evaluate(async previewToken=>click2cloud.api.invoke({
+   version:'3+1.1',method:'recoverOperations',params:{previewToken,idempotencyKey:'ungranted',replace:true}},'ungranted'),preview.previewToken);
+  assert.equal(denied.code,'PERMISSION_DENIED');
+  if(process.env.C2C_RECOVERY_FORCE_PARTIAL==='1'){
+   await sw.evaluate(()=>{
+    globalThis.recoveryNativeRemove=chrome.contextMenus.remove;
+    chrome.contextMenus.remove=()=>{throw Error('fixture native acknowledgement failure');};
+   });
+  }
+  app.once('dialog',dialog=>dialog.accept());
+  await recovery.focus();
+  await app.keyboard.press('Enter');
+  const partial=process.env.C2C_RECOVERY_FORCE_PARTIAL==='1';
+  let receipt;
+  if(partial){
+   await app.locator('#recovery-progress').getByText(/Recovery is incomplete/).waitFor();
+   const status=(await call('getEngineHealth',{view:'recovery'})).data;
+   receipt=status.receipt;
+   assert.equal(status.retryPending,true);
+   assert.equal(receipt.configurationCommit,'confirmed');
+   assert.equal(receipt.components.native.state,'blocked');
+   await sw.evaluate(()=>{chrome.contextMenus.remove=recoveryNativeRemove;});
+   const revised=(await call('getConfiguration')).data.product.revision;
+   await recovery.focus();
+   await app.keyboard.press('Enter');
+   await recovery.waitFor({state:'hidden'});
+   assert.equal((await call('getConfiguration')).data.product.revision,revised);
+  }else try{await recovery.waitFor({state:'hidden',timeout:23000});}
+  catch(error){
+   const diagnostic=await call('getEngineHealth',{view:'recovery'});
+   throw Error(JSON.stringify({message:await app.locator('#recovery-progress').textContent(),diagnostic}),{cause:error});
+  }
+  const restored=(await call('getConfiguration')).data;
+  const outcome=(await call('getEngineHealth',{view:'recovery'})).data.receipt;
+  assert.equal(outcome.state,'completed',JSON.stringify(outcome));
+  assert.equal(outcome.providerCalls,0);
+  if(retainUncertain)assert.equal((await sw.evaluate(()=>click2cloud.current.readRemoteResult('qualification-uncertain'))).state,'uncertain');
+  assert.equal(restored.product.localRouting,true);
+  assert.equal(restored.configurationOrigin,'PACKAGED_LOCAL_RECOVERY');
+  assert(restored.generation.applied>original.data.generation.applied);
+  assert.equal(restored.generation.applied,restored.generation.desired);
+  assert.equal(await app.locator('html').getAttribute('data-aesthetic'),'onyx');
+  assert.equal(await sw.evaluate(()=>globalThis.recoveryFixtureEpoch),epoch);
+  assert.deepEqual(await currentNative(),['Local']);
+  const native=await verifyLocal('after-recovery',true);
+  const page=await context.newPage();
+  await page.goto('https://'+site+'/recovered-screenshot');
+  const seen=(await list()).total;
+  await press(page,shortcuts[0][2]);
+  const local=await wait(async()=>{const data=await list();return data.total===seen+1&&data.rows.find(item=>item.sourceType==='screenshot'&&item.state==='complete'&&item.id!==originalScreenshot.id);},'post-recovery keyboard screenshot');
+  const screenshot=await readFile(local.lastLocation);
+  assert.equal(screenshot.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+  assert.equal(screenshot.length,local.bytes);
+  assert.equal(await sw.evaluate(()=>click2cloud.current.countRemoteResults(row=>Number.isFinite(row.badgeVerifiedAt))),0);
+  await app.bringToFront();
+  await open(app,'Queue');
+  await app.getByText(local.filename,{exact:true}).first().waitFor();
+  await open(app,'History');
+  if(!retainUncertain)await app.getByText(/No saves in this display range/).waitFor();
+  else await app.locator('#main [role="status"]').first().waitFor();
+  const recoveryRemoteRequests=fixture.remoteRequests-httpStarted;
+  if(process.env.C2C_RECOVERY_CONNECTED!=='1')assert.equal(recoveryRemoteRequests,0);
+  evidence.recovery={baseline:false,condition:lost.code,initialGeneration:initial.generation.applied,
+   databaseLost,finalGeneration:restored.generation.applied,actualLocalFile:native,screenshot:{bytes:screenshot.length,sha256:digest(screenshot)},
+   sameInstalledWorker:true,remoteHistoryCount:0,newLocalQueueEntry:true,fixtureRemoteRequests:recoveryRemoteRequests,
+   retainedConnections:connected,retainedUncertainReceipt:retainUncertain,...(receipt?{partial:receipt}:{}),outcome};
+  const jobDismiss=await app.evaluate(async sourceRecordId=>{
+   const {createHistoryStore}=await import(chrome.runtime.getURL('src/queue/store.mjs'));
+   const history=createHistoryStore();
+   try{
+    const {items}=await history.jobs({limit:20});
+    const row=items.find(item=>item.sourceRecordId===sourceRecordId);
+    if(!row)return false;
+    const result=await chrome.runtime.sendMessage({channel:'queue-control',action:'dismiss',recordId:row.recordId});
+    return result.ok&&(await history.job(row.recordId))?.acknowledged===true;
+   }finally{await history.close();}
+  },local.id);
+  assert.equal(jobDismiss,true);
+  evidence.recovery.queueDismissed=true;
+
+  const originalMenu=(await call('exportMenuManifest')).data.manifest;
+  if(connected)assert(originalMenu.preferences.localPreferences.basicDestinations.some(row=>row.provider==='google'&&row.location==='general-cloud'));
+  assert.equal(originalMenu.preferences.localPreferences.appearance.id,'onyx');
+  const manifest=structuredClone(originalMenu);
+  manifest.preferences.theme='light';
+  manifest.preferences.localPreferences.appearance.onyxFinish='platinum';
+  manifest.preferences.localPreferences.history.timezone='Etc/UTC';
+  manifest.preferences.localPreferences.queue.normalMinutes=15;
+  const draft=(await call('previewMenuManifest',{json:JSON.stringify(manifest)})).data;
+  const check=(await call('inspectManifestBindings',{draftId:draft.id,options:{policy:'replace-all',replaceIds:[],applyPreferences:true}})).data;
+  const applied=await call('commitMenuManifest',{draftId:draft.id,previewToken:check.preview.token,
+   expectedRevision:check.preview.expectedRevision,idempotencyKey:crypto.randomUUID(),partial:false});
+  assert.equal(applied.data?.preferencesRestored,true,JSON.stringify(applied));
+  const reexported=(await call('exportMenuManifest')).data.manifest;
+  assert.deepEqual(reexported,manifest);
+  evidence.recovery.menuAndPreferenceRoundTrip=Object.keys(reexported.preferences.localPreferences);
+
+  if(process.env.C2C_RECOVERY_REMOTE_FIXTURE==='1'){
+   await app.locator('header [data-view="remotes"]').click();
+   if(!connected){
+    const auth=await basicCall(app,'auth.connect',{provider:'google'});
+    assert.equal(auth.ready,true,JSON.stringify({reason:auth.reason,message:auth.message,fixtureRequests:fixture.remoteRequests}));
+   }
+   assert.equal((await rules(app)).rules[0].destinations[0].provider,'local');
+   const saved=(await call('exportScreenshotManifest')).data;
+   const manifest=JSON.parse(saved.json);
+   manifest.rules[0].destinations=[{provider:'google',accountId:account,location:'general-cloud'}];
+   const imported=await call('applyScreenshotManifest',{json:JSON.stringify(manifest),expectedRevision:saved.revision,confirmed:true});
+   assert.equal(imported.state,'completed',JSON.stringify(imported));
+   await delay(600);
+   await press(page,shortcuts[1][2]);
+   const job=await wait(async()=> (await reviews(sw)).find(row=>row.finishedAt&&row.state==='confirmed'),'remote screenshot verified after reconnection');
+   const output=job.outputs[0],stored=providerBytes(job,output);
+   assert.equal(digest(stored),job.captured.sha256);
+   assert.equal(output.state,'confirmed');
+   await app.bringToFront();
+   await open(app,'History');
+   const filename=job.plan.outputs[0].key;
+   await app.getByText(filename,{exact:true}).first().waitFor();
+   evidence.recovery.reconnectedFixture={provider:'google',sha256:digest(stored),bytes:stored.length,newHistory:true};
+  }
+ }finally{await context.close();}
+}
+
 async function installedScreenshotManifest(){
  fixture={provider:'manifest',cloudflare:0,providers:fixtureRows(),remoteRequests:0};
  const directory=join(profile,'manifest-downloads');
@@ -1122,7 +1353,8 @@ async function installedScreenshotManifest(){
 }
 
 try{
- if(process.env.C2C_SCREENSHOT_MANIFEST_ONLY==='1')await installedScreenshotManifest();
+ if(process.env.C2C_OPERATIONAL_RECOVERY_ONLY==='1')await installedOperationalRecovery();
+ else if(process.env.C2C_SCREENSHOT_MANIFEST_ONLY==='1')await installedScreenshotManifest();
  else if(process.env.C2C_LOCAL_DOWNLOADS_ONLY==='1')await installedLocalDownloads();
  else if(process.env.C2C_AUTH_RETRY_ONLY==='1')await installedConnectRetries();
  else {

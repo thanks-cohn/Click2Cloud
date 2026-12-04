@@ -12,6 +12,11 @@ import {operationIdentity} from '../core/boundary-observation.mjs';
 import {productState,validateProduct,normalizeDefaultQuick,fail} from '../api/config.mjs';
 const request=r=>new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
 const done=tx=>new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error??Error('CURRENT transaction aborted.'));});
+const configurationFailures=new Set(['CONFIGURATION_RECORD_MISSING','CONFIGURATION_CORRUPT','CONFIGURATION_CONFLICT']);
+const recoveryKinds=['OWNER_CONFIRMED_REBUILD','VERIFIED_RECOVERY','PACKAGED_LOCAL_RECOVERY'];
+const recoveryMarker=value=>value&&['VERIFIED_RECOVERY','PACKAGED_LOCAL_RECOVERY'].includes(value.kind)&&
+  typeof value.operationId==='string'&&/^[a-f0-9-]{36}$/.test(value.operationId)?value:null;
+const configurationKeys=['product','mode:simple','mode:nested','mode:depth','generation','configurationIntegrity','configurationProvenance','operationalRecoveryPending','journalMeta'];
 const error=code=>Object.assign(Error(code==='REVISION_CONFLICT'?'Local state changed; reload before saving.':'Local state operation was not confirmed.'),{code});
 export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click2cloud-current-v1',sink,clock=()=>Date.now(),fault=()=>{},readEstablishment=async()=>{if(typeof globalThis.chrome?.storage?.local?.get!=='function')return {};const p=await chrome.storage.local.get(['nativeRegistration','currentProvenance']);return {established:!!p.currentProvenance||!!p.nativeRegistration,nativeGeneration:p.nativeRegistration?.desired?.generation??0};},retainEstablishment=async proof=>{if(typeof globalThis.chrome?.storage?.local?.set==='function')await chrome.storage.local.set({currentProvenance:proof});}}={}) {
   let opening;
@@ -29,18 +34,23 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
     r.onerror=()=>{forget();reject(error('STORAGE_UNAVAILABLE'));};
     r.onblocked=()=>{abandoned=true;reject(error('STORAGE_UNAVAILABLE'));};
   });opening=pending;pending.catch(()=>{if(!abandoned)forget();});return pending;};
-  async function transact(mode,fn,{recoverMissing=false}={}) {
+  async function transact(mode,fn,{recoverMissing=false,signal}={}) {
+    signal?.throwIfAborted();
     const establishment=await readEstablishment();
+    signal?.throwIfAborted();
     if(!opening&&!recoverMissing&&(establishment.established||establishment.nativeGeneration>0)&&typeof indexedDB?.databases==='function'&&!(await indexedDB.databases()).some(d=>d.name===dbName))throw Object.assign(error('CONFIGURATION_RECORD_MISSING'),{origin:'CURRENT_STORE',subreason:'ESTABLISHED_BOUNDARY_MISSING'});
-    const pending=open(),db=await pending;let tx;try{tx=db.transaction(['state','journal','checkpoints'],mode,mode==='readwrite'?{durability:'strict'}:undefined);}catch(e){if(e.name==='InvalidStateError'){db.close();if(opening===pending)opening=null;}throw e;}const finished=done(tx);
+    signal?.throwIfAborted();
+    const pending=open(),db=await pending;signal?.throwIfAborted();let tx;try{tx=db.transaction(['state','journal','checkpoints'],mode,mode==='readwrite'?{durability:'strict'}:undefined);}catch(e){if(e.name==='InvalidStateError'){db.close();if(opening===pending)opening=null;}throw e;}const finished=done(tx);
     // Mark rejected completion handled immediately; the originating request still propagates.
     finished.catch(()=>{});
+    const abort=()=>{try{tx.abort();}catch{}};
+    signal?.addEventListener('abort',abort,{once:true});
     try {
       const stores=Object.assign(Object.fromEntries(['state','journal','checkpoints'].map(name=>[name,tx.objectStore(name)])),{establishment});
       if(mode==='readwrite')for(const name of ['state','journal','checkpoints']){const store=stores[name];stores[name]=new Proxy(store,{get(o,k){if(['put','add','delete'].includes(k))return (...args)=>{const r=o[k](...args);fault(name+':'+k+':'+String(args[0]?.id??args[0]?.kind??'record'),tx);return r;};const v=Reflect.get(o,k,o);return typeof v==='function'?v.bind(o):v;}});}
-      const result=await fn(stores,tx);if(mode==='readwrite')fault('beforeCommit',tx);
+      const result=await fn(stores,tx);signal?.throwIfAborted();if(mode==='readwrite')fault('beforeCommit',tx);
       await finished;return result;
-    } catch(e) {try{tx.abort();}catch{}await finished.catch(()=>{});throw e;}
+    } catch(e) {try{tx.abort();}catch{}await finished.catch(()=>{});throw e;}finally{signal?.removeEventListener('abort',abort);}
   }
   const defaultGeneration=()=>({desired:0,applied:null});
   async function append(stores,entry) {
@@ -58,7 +68,7 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
     // Preserve every existing integrity/establishment guard: exact configuration
     // keys plus all setup evidence, including completed setup and backupRoot.
     // No schema upgrade or migration; historical data remains untouched.
-    const ids=['product','mode:simple','mode:nested','mode:depth','generation','configurationIntegrity','configurationProvenance','backupRoot'];
+    const ids=['product','mode:simple','mode:nested','mode:depth','generation','configurationIntegrity','configurationProvenance','operationalRecoveryPending','backupRoot'];
     const exact=await Promise.all(ids.map(id=>request(stores.state.get(id))));
     const setup=typeof IDBKeyRange==='function'
       ?await request(stores.state.getAll(IDBKeyRange.bound('setup:','setup:\uffff')))
@@ -95,13 +105,14 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
   function boundary(stores,saved){
     for(const [id,value] of [['product',saved.product],...Object.entries(saved.configs).map(([m,c])=>['mode:'+m,c]),['generation',saved.generation]])
       if(!Object.hasOwn(saved.map,id))stores.state.put({id,value});
-    stores.state.put({id:'configurationProvenance',value:{version:1,established:true,...(['OWNER_CONFIRMED_REBUILD','VERIFIED_RECOVERY'].includes(saved.map.configurationProvenance?.kind)?{kind:saved.map.configurationProvenance.kind}:{})}});
+    stores.state.put({id:'configurationProvenance',value:{version:1,established:true,...(recoveryKinds.includes(saved.map.configurationProvenance?.kind)?{kind:saved.map.configurationProvenance.kind}:{})}});
     rememberRows(stores,saved.map,['product','mode:simple','mode:nested','mode:depth']);
   }
   async function commitBoundary(fn,options){
     const operationId=operationIdentity(options?.context),started=signal('persistence.commit','started','PERSIST_STARTED',operationId,0,options?.context);
     try{const result=await transact('readwrite',fn,options);
-      fault('afterCommit');await read({parentOperation:operationId,requires:started?[started]:[]});
+      fault('afterCommit');options?.signal?.throwIfAborted();await read({signal:options?.signal,parentOperation:operationId,requires:started?[started]:[]});
+      options?.signal?.throwIfAborted();
       await retainEstablishment({version:1,established:true});signal('persistence.commit','ok','PERSIST_COMMITTED',operationId,result?.after??0,{requires:started?[started]:[]});return result;
     }catch(e){signal('persistence.commit','failed',['CONFIGURATION_RECORD_MISSING','CONFIGURATION_CONFLICT','CONFIGURATION_CORRUPT','REVISION_CONFLICT'].includes(e.code)?e.code:'STORAGE_COMMIT_FAILED',operationId);throw e;}
   }
@@ -129,7 +140,7 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
       signal('persistence.commit','ok','PERSIST_COMMITTED',operationId,result.revision);return result;
     } catch(e) {signal('persistence.commit','failed',e?.code==='REVISION_CONFLICT'?'REVISION_CONFLICT':e?.code==='STORAGE_UNAVAILABLE'?'STORAGE_UNAVAILABLE':'STORAGE_COMMIT_FAILED',operationId);throw e;}
   }
-  async function generationChange(value,{expectedGeneration,acknowledge=false}={}) {
+  async function generationChange(value,{expectedGeneration,acknowledge=false,signal:abortSignal}={}) {
     const operationId=operationIdentity();signal('persistence.commit','started','PERSIST_STARTED',operationId);
     try {
       integer(value);if(!acknowledge)integer(expectedGeneration);
@@ -146,7 +157,7 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
   }
   async function read(context={}) {
     const operationId=operationIdentity(context),started=context.observe===false?0:signal('persistence.read','started','CURRENT_READ_STARTED',operationId,0,context);
-    try{const result=await transact('readonly',async stores=>{const {map,configs,product,generation}=await loadState(stores);return {schemaVersion:1,configurationOrigin:['OWNER_CONFIRMED_REBUILD','VERIFIED_RECOVERY'].includes(map.configurationProvenance?.kind)?map.configurationProvenance.kind:'UNKNOWN_OR_LEGACY',configurationState:Object.hasOwn(map,'product')||Object.keys(map).some(k=>k.startsWith('mode:'))?'ESTABLISHED_VALID':'FRESH_VERIFIED',configs,product,generation,requiresReconnect:true,journalEvicted:map.journalMeta?.evicted??0};});if(context.observe!==false)signal('persistence.read','ok','CURRENT_READ_VALID',operationId,result.product.revision,{...context,requires:started?[started]:[]});return result;}
+    try{const result=await transact('readonly',async stores=>{const {map,configs,product,generation}=await loadState(stores);return {schemaVersion:1,...(recoveryMarker(map.operationalRecoveryPending)?{operationalRecoveryPending:true}:{}),configurationOrigin:recoveryKinds.includes(map.configurationProvenance?.kind)?map.configurationProvenance.kind:'UNKNOWN_OR_LEGACY',configurationState:Object.hasOwn(map,'product')||Object.keys(map).some(k=>k.startsWith('mode:'))?'ESTABLISHED_VALID':'FRESH_VERIFIED',configs,product,generation,requiresReconnect:true,journalEvicted:map.journalMeta?.evicted??0};},{signal:context.signal});if(context.observe!==false)signal('persistence.read','ok','CURRENT_READ_VALID',operationId,result.product.revision,{...context,requires:started?[started]:[]});return result;}
     catch(e){if(context.observe!==false)signal('persistence.read','failed',['CONFIGURATION_RECORD_MISSING','CONFIGURATION_CORRUPT','CONFIGURATION_CONFLICT'].includes(e.code)?e.code:'STORAGE_UNAVAILABLE',operationId);throw e;}
   }
   async function journal({after=0,limit=100}={}) {
@@ -246,18 +257,126 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
       const rows=await request(stores.state.getAll()),journal=await request(stores.journal.getAll()),checkpoints=await request(stores.checkpoints.getAll()),map=Object.fromEntries(rows.map(r=>[r.id,r.value]));
       let state='ESTABLISHED_VALID',code,subreason;
       try{await loadState(stores);if(!rows.some(r=>['product','generation','configurationIntegrity','configurationProvenance'].includes(r.id)||r.id.startsWith('mode:')))state='FRESH_VERIFIED';}
-      catch(e){code=e.code??'CONFIGURATION_CORRUPT';subreason=e.subreason;state=code==='CONFIGURATION_RECORD_MISSING'?'ESTABLISHED_MISSING':code==='CONFIGURATION_CONFLICT'?'RECOVERY_CONFLICT':'ESTABLISHED_CORRUPT';}
+      catch(e){if(!configurationFailures.has(e.code))throw e;code=e.code;subreason=e.subreason;state=code==='CONFIGURATION_RECORD_MISSING'?'ESTABLISHED_MISSING':code==='CONFIGURATION_CONFLICT'?'RECOVERY_CONFLICT':'ESTABLISHED_CORRUPT';}
       const gen=map.generation;
-      return {state,configurationOrigin:['OWNER_CONFIRMED_REBUILD','VERIFIED_RECOVERY'].includes(map.configurationProvenance?.kind)?map.configurationProvenance.kind:'UNKNOWN_OR_LEGACY',...(code?{code}:{}),...(subreason?{subreason}:{}),database:{name:dbName,present:true,version:1,stores:['state','journal','checkpoints'],sameOriginDatabaseCount:databases?.length??null},records:Object.fromEntries(['product','mode:simple','mode:nested','mode:depth','generation','configurationIntegrity','configurationProvenance'].map(k=>[k,Object.hasOwn(map,k)])),remainingRecords:rows.length,generation:gen&&Number.isSafeInteger(gen.desired)?{desired:gen.desired,applied:Number.isSafeInteger(gen.applied)?gen.applied:null}:null,journal:{count:journal.length,firstSequence:Number.isSafeInteger(journal[0]?.sequence)?journal[0].sequence:null,lastSequence:Number.isSafeInteger(journal.at(-1)?.sequence)?journal.at(-1).sequence:null},checkpoints:{count:checkpoints.length},establishment:{external:stores.establishment.established===true,nativeGeneration:Number.isSafeInteger(stores.establishment.nativeGeneration)?stores.establishment.nativeGeneration:null},native:stores.establishment.native??null,nativeRelation:Number.isSafeInteger(gen?.desired)&&stores.establishment.nativeGeneration>0&&stores.establishment.nativeGeneration!==gen.desired?'NATIVE_REGISTRATION_STALE':null,internalRecovery:{journalPresent:journal.length>0,checkpointsPresent:checkpoints.length>0,completeness:'NOT_PROVEN'}};
+      return {state,configurationOrigin:recoveryKinds.includes(map.configurationProvenance?.kind)?map.configurationProvenance.kind:'UNKNOWN_OR_LEGACY',...(code?{code}:{}),...(subreason?{subreason}:{}),database:{name:dbName,present:true,version:1,stores:['state','journal','checkpoints'],sameOriginDatabaseCount:databases?.length??null},records:Object.fromEntries(['product','mode:simple','mode:nested','mode:depth','generation','configurationIntegrity','configurationProvenance'].map(k=>[k,Object.hasOwn(map,k)])),remainingRecords:rows.length,generation:gen&&Number.isSafeInteger(gen.desired)?{desired:gen.desired,applied:Number.isSafeInteger(gen.applied)?gen.applied:null}:null,journal:{count:journal.length,firstSequence:Number.isSafeInteger(journal[0]?.sequence)?journal[0].sequence:null,lastSequence:Number.isSafeInteger(journal.at(-1)?.sequence)?journal.at(-1).sequence:null},checkpoints:{count:checkpoints.length},establishment:{external:stores.establishment.established===true,nativeGeneration:Number.isSafeInteger(stores.establishment.nativeGeneration)?stores.establishment.nativeGeneration:null},native:stores.establishment.native??null,nativeRelation:Number.isSafeInteger(gen?.desired)&&stores.establishment.nativeGeneration>0&&stores.establishment.nativeGeneration!==gen.desired?'NATIVE_REGISTRATION_STALE':null,internalRecovery:{journalPresent:journal.length>0,checkpointsPresent:checkpoints.length>0,completeness:'NOT_PROVEN'}};
     });
   }
   // Private owner evidence: never returned by diagnostics/API. Retained only in a
   // user-authorized external directory before an explicit recovery apply.
   async function evidence(){if(typeof indexedDB?.databases==='function'&&!(await indexedDB.databases()).some(d=>d.name===dbName))return {schemaVersion:1,database:dbName,establishment:await readEstablishment(),state:[],journal:[],checkpoints:[],preservationCoverage:'JSON_RECORDS_EXACT_OPAQUE_HANDLES_UNCHANGED_IN_ORIGINAL_DATABASE'};return transact('readonly',snapshotEvidence);}
   async function snapshotEvidence(s){const state=await request(s.state.getAll());return {schemaVersion:1,database:dbName,establishment:s.establishment,state:state.map(r=>['directory','file'].includes(r.value?.kind)&&typeof r.value?.isSameEntry==='function'?{id:r.id,value:{opaqueFilesystemHandle:true,kind:r.value.kind}}:r),journal:await request(s.journal.getAll()),checkpoints:await request(s.checkpoints.getAll()),preservationCoverage:'JSON_RECORDS_EXACT_OPAQUE_HANDLES_UNCHANGED_IN_ORIGINAL_DATABASE'};}
+  // A small evidence boundary for operational recovery. Independent History,
+  // transfer receipts, credentials and setup records are outside the reset.
+  async function recoveryEvidence(stores){
+    const rows=(await Promise.all(configurationKeys.map(key=>request(stores.state.get(key))))).filter(Boolean);
+    return {rows,establishment:stores.establishment,journal:await request(stores.journal.getAll()),
+      checkpoints:await request(stores.checkpoints.getAll())};
+  }
+  async function inspectOperational(signal){
+    const databases=typeof indexedDB?.databases==='function'?await indexedDB.databases():null;
+    signal?.throwIfAborted();
+    if(databases&&!databases.some(entry=>entry.name===dbName)){
+      const establishment=await readEstablishment();
+      return {condition:establishment.established?'CONFIGURATION_RECORD_MISSING':'FRESH_VERIFIED',
+        evidence:{rows:[],establishment,journal:[],checkpoints:[]}};
+    }
+    return transact('readonly',async stores=>{
+      const evidence=await recoveryEvidence(stores);
+      const marker=recoveryMarker(evidence.rows.find(row=>row.id==='operationalRecoveryPending')?.value);
+      try{
+        const {product,configs,generation}=await loadState(stores);
+        return {condition:'READABLE',evidence,marker,configuration:{product,configs,generation}};
+      }catch(cause){
+        if(!configurationFailures.has(cause.code))throw cause;
+        return {condition:cause.code,evidence,marker};
+      }
+    },{signal});
+  }
+  function verifiedOperationalCandidate({rows,journal,checkpoints}){
+    try{
+      const map=Object.fromEntries(rows.map(({id,value})=>[id,value]));
+      const latest={configs:{}};
+      let generation;
+      for(const row of journal){
+        if(row.kind==='operational-reset'){
+          Object.assign(latest,structuredClone(row.current.configuration));
+          generation=row.current.generation;
+        }else if(row.kind==='product')latest.product=row.current;
+        else if(row.kind==='config')latest.configs[row.mode]=row.current;
+        else if(row.kind==='generation')generation=row.current;
+      }
+      if(!latest.product||!generation||Object.keys(latest.configs).length!==3)return null;
+      const candidate=validateProduct(latest);
+      validateBundle({format:BACKUP_FORMAT,schemaVersion:1,requiresReconnect:true,exportedAt:clock(),
+        ...candidate,generation,journal,journalEvicted:map.journalMeta?.evicted??0,checkpoints});
+      const entries=[['product',candidate.product],...Object.entries(candidate.configs).map(([mode,config])=>['mode:'+mode,config])];
+      if(entries.some(([key,value])=>Object.hasOwn(map,key)&&JSON.stringify(map[key])!==JSON.stringify(value)))return null;
+      if(checkpoints.some(({mode,config})=>config?.revision>candidate.configs[mode]?.revision))return null;
+      return candidate;
+    }catch{return null;}
+  }
+  async function commitOperational({candidate,evidence,kind,operationId,manifestVersion,signal,traceContext}){
+    const baseline=validateProduct(candidate);
+    const receipt=await commitBoundary(async stores=>{
+      const actual=await recoveryEvidence(stores);
+      if(JSON.stringify(actual)!==JSON.stringify(evidence))fail('RECOVERY_EVIDENCE_CHANGED');
+      const map=Object.fromEntries(actual.rows.map(({id,value})=>[id,value]));
+      const floors=(key,values)=>Math.max(0,...values.map(value=>value?.[key]).filter(value=>Number.isSafeInteger(value)&&value>=0));
+      const reset=kind==='PACKAGED_LOCAL_RECOVERY';
+      const configurations=actual.journal.flatMap(row=>row.kind==='operational-reset'?[row.current.configuration]:[]);
+      const productFloor=floors('revision',[map.product,...configurations.map(row=>row.product),
+        ...actual.journal.filter(row=>row.kind==='product').map(row=>row.current)]);
+      let survivingProduct;
+      if(reset&&map.product?.schemaVersion===1)try{survivingProduct=productState(map.product);}catch{}
+      const preserved=survivingProduct?{
+        view:survivingProduct.view,explorerLayout:survivingProduct.explorerLayout,
+        favorites:survivingProduct.favorites,autoOpenAttention:survivingProduct.autoOpenAttention,
+        recovery:{...survivingProduct.recovery,buckets:[]}
+      }:{};
+      const product={...baseline.product,...preserved,
+        revision:Math.max(productFloor,baseline.product.revision,actual.establishment.nativeRevision??0)+1};
+      const configs=Object.fromEntries(Object.entries(baseline.configs).map(([mode,config])=>['mode:'+mode,
+        {...config,revision:floors('revision',[config,map['mode:'+mode],...configurations.map(row=>row.configs[mode]),
+          ...actual.journal.filter(row=>row.kind==='config'&&row.mode===mode).map(row=>row.current),
+          ...actual.checkpoints.filter(row=>row.mode===mode).map(row=>row.config)])+1}]));
+      const restored=validateProduct({product,configs:Object.fromEntries(Object.entries(configs).map(([key,value])=>[key.slice(5),value]))});
+      const generation={desired:Math.max(actual.establishment.nativeGeneration??0,floors('desired',[
+        map.generation,...actual.journal.filter(row=>row.kind==='generation').map(row=>row.current),
+        ...actual.journal.filter(row=>row.kind==='operational-reset').map(row=>row.current.generation)]))+1,applied:null};
+      validateGeneration(generation);
+      for(const [id,value] of [['product',restored.product],...Object.entries(restored.configs).map(([mode,config])=>['mode:'+mode,config]),['generation',generation]])
+        stores.state.put({id,value});
+      stores.state.put({id:'configurationProvenance',value:{version:1,established:true,kind}});
+      stores.state.put({id:'operationalRecoveryPending',value:{kind,operationId,manifestVersion}});
+      rememberRows(stores,{},['product','mode:simple','mode:nested','mode:depth']);
+      await append(stores,{kind:'operational-reset',mode:null,at:clock(),previous:null,current:{configuration:restored,generation}});
+      return {after:restored.product.revision,generation:generation.desired};
+    },{recoverMissing:true,signal,context:traceContext});
+    return receipt;
+  }
+  async function verifyRecoveryHistory(signal){
+    const key='historyPreferences';
+    const expected=await transact('readwrite',async stores=>{
+      const existing=(await request(stores.state.get(key)))?.value;
+      let preferences;
+      try{preferences=validateHistoryPreferences(existing??historyDefaults);}
+      catch{preferences={...historyDefaults};}
+      stores.state.put({id:key,value:preferences});
+      return preferences;
+    },{signal});
+    const readback=await transact('readonly',stores=>request(stores.state.get(key)),{signal});
+    if(JSON.stringify(readback?.value)!==JSON.stringify(expected))fail('HISTORY_STORAGE_UNAVAILABLE');
+  }
+  async function finishOperational(operationId,signal){
+    return transact('readwrite',async stores=>{
+      const row=await request(stores.state.get('operationalRecoveryPending'));
+      if(row?.value?.operationId===operationId)stores.state.delete(row.id);
+    },{signal});
+  }
   async function readRecoveryCandidate(){
     const e=await evidence(),latest={configs:{}};let generation;
-    for(const row of e.journal){if(row.kind==='product')latest.product=row.current;else if(row.kind==='config')latest.configs[row.mode]=row.current;else if(row.kind==='generation')generation=row.current;}
+    for(const row of e.journal){if(row.kind==='operational-reset'){Object.assign(latest,structuredClone(row.current.configuration));generation=row.current.generation;}else if(row.kind==='product')latest.product=row.current;else if(row.kind==='config')latest.configs[row.mode]=row.current;else if(row.kind==='generation')generation=row.current;}
     if(!latest.product||!generation||Object.keys(latest.configs).sort().join()!=='depth,nested,simple')return null;
     const normalized=validateProduct(latest);
     validateBundle({format:BACKUP_FORMAT,schemaVersion:1,requiresReconnect:true,exportedAt:clock(),...normalized,generation,journal:e.journal,journalEvicted:e.state.find(r=>r.id==='journalMeta')?.value.evicted??0,checkpoints:e.checkpoints});
@@ -602,7 +721,7 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
     }),
     readSetupOperation:id=>transact('readonly',async s=>(await request(s.state.get('setup:'+id)))?.value??null),
     writeSetupOperation:(id,value)=>commitBoundary(async s=>{const saved=await loadState(s);boundary(s,saved);s.state.put({id:'setup:'+id,value});return value;}),
-    read,inspect,evidence,readRecoveryCandidate,recoverProduct,getModeConfig,saveModeConfig,commitProduct,
+    read,inspect,evidence,readRecoveryCandidate,recoverProduct,inspectOperational,verifiedOperationalCandidate,commitOperational,finishOperational,verifyRecoveryHistory,getModeConfig,saveModeConfig,commitProduct,
     findRetry:async id=>{if(typeof indexedDB?.databases==='function'&&!(await indexedDB.databases()).some(d=>d.name===dbName))return null;return transact('readonly',async s=>(await request(s.state.get('retry:'+id)))?.value??null);},
     reserveOperation:(id,fingerprint)=>transact('readwrite',async s=>{const key='operation:'+id;if(await request(s.state.get(key)))return false;s.state.put({id:key,value:{fingerprint,at:clock(),state:'RESERVED_INSPECT_BEFORE_RETRY'}});return true;}),
     stageBackupRoot:handle=>transact('readwrite',async s=>{s.state.put({id:'backupRootCandidate',value:handle});return true;}),
@@ -610,7 +729,7 @@ export function createCurrentStore({indexedDB=globalThis.indexedDB,dbName='click
     readBackupRoot:async()=>{if(typeof indexedDB?.databases==='function'&&!(await indexedDB.databases()).some(d=>d.name===dbName))return null;return transact('readonly',async s=>(await request(s.state.get('backupRoot')))?.value??null);},
     attachRecoveryRoot:handle=>transact('readwrite',async s=>{const old=(await request(s.state.get('backupRoot')))?.value;if(old)throw error('PREVIOUS_BACKUP_REQUIRES_REVIEW');s.state.put({id:'backupRoot',value:handle});return true;}),
     setBackupRoot:handle=>commitBoundary(async s=>{const saved=await loadState(s);boundary(s,saved);s.state.put({id:'backupRoot',value:handle});return true;}),
-    setDesiredGeneration:(g,o)=>generationChange(g,o),acknowledgeGeneration:g=>generationChange(g,{acknowledge:true}),journal,exportEncrypted,restoreEncrypted,
+    setDesiredGeneration:(g,o)=>generationChange(g,o),acknowledgeGeneration:(g,options)=>generationChange(g,{...options,acknowledge:true}),journal,exportEncrypted,restoreEncrypted,
     async close(){const pending=opening;if(pending){(await pending).close();if(opening===pending)opening=null;}}
   });
 }

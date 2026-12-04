@@ -16,7 +16,7 @@ export function rememberCloudflareDefault(product,accountId) {
 
 export function needsCloudflareDefaultRoute(state,target) {
   const {product,configs}=state;
-  return product.show.simple&&product.providerVisibility.cloudflare&&
+  return !product.localRouting&&product.show.simple&&product.providerVisibility.cloudflare&&
     !product.cloudflare.removed.includes(target.accountId)&&
     !Object.values(configs).some(config=>(config.destinations??config.scopes).some(row=>targetKey(row.target)===targetKey(target)));
 }

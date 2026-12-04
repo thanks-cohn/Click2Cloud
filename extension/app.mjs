@@ -24,6 +24,10 @@ const shelfRoot=document.documentElement;
 const {aesthetic:initialAppearance='onyx',onyxFinish:initialFinish,nostalgiaStyle:initialStyle}=shelfRoot.dataset;
 const aesthetic=createAestheticHost({root:shelfRoot,storage:chrome.storage?.local});
 void aesthetic.apply({id:initialAppearance,finish:initialFinish,style:initialStyle,persist:false});
+chrome.storage.onChanged?.addListener((changes,area)=>{
+ if(area==='local'&&(changes[AESTHETIC_PREFERENCE_KEY]||changes[PALETTE_PREFERENCE_KEY]))
+  void aesthetic.restore().then(()=>{rememberFeedbackAccent();void rememberShelfPaint();});
+});
 const aestheticReady=aesthetic.restore().finally(()=>document.dispatchEvent(new Event('redown-aesthetic-ready')));
 // Keep a paint hint only when the current presentation agrees with durable preferences.
 async function rememberShelfPaint(){
@@ -239,7 +243,7 @@ async function api(method,params={}, {quiet=false,readTimeout=0,signal,reconnect
   signal?.throwIfAborted();
   if(result==null)throw Object.assign(Error('ENGINE_NO_RESPONSE'),{code:'ENGINE_NO_RESPONSE',method,stage:'transport'});
   if(typeof result!=='object'||!['completed','partial','failed','blocked','uncertain','cancelled'].includes(result.state))throw Object.assign(Error('ENGINE_RESPONSE_INVALID'),{code:'ENGINE_RESPONSE_INVALID',method,stage:'transport'});
-  if(result.state!=='completed'&&!(result.state==='partial'&&result.data?.configuration)){const code=result.code??'ENGINE_REQUEST_FAILED';if(reconnect)reconnectAfter(code);const err=Object.assign(Error(names[code]??code),{code,outcome:result.state,method,stage:result.diagnostic?.stage??'api',diagnostic:result.diagnostic});if(!quiet)status(err.message,{attention:true});throw err;}
+  if(result.state!=='completed'&&!(result.state==='partial'&&result.data?.configuration)&&!(method==='recoverOperations'&&result.data)){const code=result.code??'ENGINE_REQUEST_FAILED';if(reconnect)reconnectAfter(code);const err=Object.assign(Error(names[code]??code),{code,outcome:result.state,method,stage:result.diagnostic?.stage??'api',diagnostic:result.diagnostic});if(!quiet)status(err.message,{attention:true});throw err;}
   return result.data;
 }
 const explorerExports=createExplorerExports({api,esc,dialog,closeDialog,onPreferencesChange:hideContext});
@@ -258,8 +262,72 @@ const shortcuts=installShortcuts({
  },
  updateReferences:bindings=>explorerLayoutUI?.setShortcuts(bindings)
 });
-function recoveryCard(){return '<div class="card" role="status"><h2>Local Configuration Needs Recovery</h2><p>'+esc(names[configurationIssue?.code]??configurationIssue?.code??'Saved configuration is unavailable.')+'</p><details><summary>Local Service Diagnostics</summary><pre id="local-diagnostics">'+esc(JSON.stringify(configurationIssue,null,2))+'</pre></details><p>Saved configuration cannot be trusted. Existing records and native menus are preserved. Login remains independent. Do not clear extension storage or uninstall.</p><button id="inspect-recovery">Inspect recovery</button><button id="attach-private-copy">Verify private profile copy</button><button id="rebuild-config">Rebuild with my choices</button><button id="read-local-state">Read saved configuration again</button><pre id="recovery-summary"></pre></div>';}
-function bindRecovery(){listen('#attach-private-copy','click',attachPrivateCopy);listen('#rebuild-config','click',rebuildConfiguration);listen('#inspect-recovery','click',inspectRecovery);listen('#read-local-state','click',async()=>{await refreshState();await show(view);});}
+let recoveryActive=false,recoveryReceipt=null;
+function recoveryCard(){
+ return `<div class="card" id="operational-recovery"><h2>Reset &amp; Recover</h2>
+ <p>Make ReDown usable again. If saved configuration is unusable, you can replace it with stable Local defaults. You can reconnect providers and import your Manifest afterward.</p>
+ <button type="button" class="primary" id="reset-recover" ${recoveryActive?'disabled':''}>Reset &amp; Recover</button>
+ <p id="recovery-progress" role="status" aria-live="polite">${esc(recoveryActive?'Checking local storage…':recoveryReceipt?recoveryMessage(recoveryReceipt):'')}</p>
+ <details><summary>Diagnostics</summary><pre id="recovery-summary">${esc(JSON.stringify(recoveryReceipt??configurationIssue,null,2))}</pre>
+ <button type="button" id="inspect-recovery">Inspect local storage</button>
+ <button type="button" id="verified-recovery">Review verified backup options</button></details></div>`;
+}
+function recoveryMessage(receipt){
+ if(receipt.state==='completed')return receipt.mode==='PACKAGED_LOCAL_RECOVERY'?
+  'ReDown is ready with Local defaults. You can reconnect or import your Manifest.':'ReDown is ready. Review your saved destinations before using them.';
+ if(receipt.code==='RECOVERY_IN_PROGRESS')return 'Recovery is running in another ReDown window.';
+ if(receipt.code==='RECOVERY_EVIDENCE_CHANGED')return 'Saved settings changed. Press Reset & Recover to check again.';
+ if(receipt.code==='RECOVERY_STORAGE_UNAVAILABLE')return 'Local storage is unavailable. Free space if needed, then try again.';
+ if(receipt.state==='partial'){
+  const issues=Object.entries(receipt.components??{}).filter(([,part])=>part.state!=='ready').map(([name])=>name==='native'?'Chrome menu':name);
+  return 'Recovery is incomplete'+(issues.length?' ('+issues.join(', ')+')':'')+'. Press Reset & Recover to continue.';
+ }
+ return 'Recovery could not finish. Review Diagnostics and try again.';
+}
+function bindRecovery(){
+ listen('#reset-recover','click',resetAndRecover);
+ listen('#verified-recovery','click',inspectRecovery);
+ listen('#inspect-recovery','click',async()=>{
+  const health=await api('getEngineHealth',{view:'recovery'},{quiet:true,readTimeout:5000,reconnect:false});
+  if($('#recovery-summary'))$('#recovery-summary').textContent=JSON.stringify(health,null,2);
+ });
+}
+async function resetAndRecover(){
+ if(recoveryActive)return;
+ const update=text=>{const node=$('#recovery-progress');if(node)node.textContent=text;};
+ recoveryActive=true;
+ $('#reset-recover').disabled=true;
+ update('Checking local storage…');
+ try{
+  const preview=await api('getEngineHealth',{view:'recovery'},{quiet:true,readTimeout:5000,reconnect:false});
+  if(!preview.previewToken||preview.eligibility==='busy'){
+   update(recoveryMessage({code:preview.eligibility==='busy'?'RECOVERY_IN_PROGRESS':'RECOVERY_STORAGE_UNAVAILABLE'}));
+   return;
+  }
+  const replace=preview.eligibility==='confirmation-required';
+  if(replace&&!confirm('Replace unusable configuration with Onyx and Local defaults? Saved menu destinations and screenshot rules will be replaced. You can import your Manifest afterward.')){
+   update('Recovery cancelled.');
+   return;
+  }
+  update('Recovering local services and checking the Chrome menu…');
+  recoveryReceipt=await api('recoverOperations',{previewToken:preview.previewToken,idempotencyKey:crypto.randomUUID(),...(replace?{replace:true}:{})},
+   {quiet:true,readTimeout:26000,reconnect:false});
+  const message=recoveryMessage(recoveryReceipt);
+  update(message);
+  if($('#recovery-summary'))$('#recovery-summary').textContent=JSON.stringify(recoveryReceipt,null,2);
+  if(recoveryReceipt.state!=='completed')return;
+  await aesthetic.restore();
+  await refreshState({quiet:true,readTimeout:5000,force:true});
+  await show(view);
+  status(message);
+ }catch(error){
+  update(recoveryMessage({code:error.code??'RECOVERY_STORAGE_UNAVAILABLE'}));
+ }finally{
+  recoveryActive=false;
+  const button=$('#reset-recover');
+  if(button)button.disabled=false;
+ }
+}
 async function inspectRecovery(){
  const health=await api('getEngineHealth');const preview=await api('requestRestorePreview');
  const summary={configuration:health.configuration,storage:health.storage,origin:health.origin,externalRecovery:health.externalRecovery,recovery:{available:preview.available,reason:preview.reason,provenance:preview.provenance,nativeSalvage:preview.nativeSalvage}};
@@ -267,28 +335,6 @@ async function inspectRecovery(){
  if(!preview.available){status('Recovery blocked · '+(preview.reason??'NO_VALID_RECOVERY_POINT')+'. Preserve the original Chrome profile. Native menus are only a partial projection.');return;}
  dialog('Inspect verified recovery',`<p>Verified source: ${esc(preview.provenance)}.</p><p>${preview.configs.simple.destinations.length} Simple · ${preview.configs.nested.destinations.length} Narrow · ${preview.configs.depth.scopes.length} Depth scopes.</p><p>Restoring first retains a verified local evidence file in your previously authorized private backup folder. It preserves surviving records and does not change cloud files. Review the candidate locally before approving.</p><details><summary>Candidate Configuration (Private)</summary><pre>${esc(JSON.stringify({product:preview.product,configs:preview.configs},null,2))}</pre></details>`,`<div class="dialog-foot"><button id="cancel">Cancel</button><button id="restore-confirm">Preserve evidence and restore</button></div>`);
  listen('#cancel','click',closeDialog);listen('#restore-confirm','click',async()=>{const button=$('#restore-confirm');button.disabled=true;try{const result=await api('restoreRightClickMenu',{previewToken:preview.previewToken,...(state?{expectedRevision:state.product.revision}:{}),idempotencyKey:crypto.randomUUID()});await refreshState();closeDialog();await show(view);status(result.native?.state==='completed'?'Configuration restored · Chrome acknowledged. Reconnect the original account before saving.':'Configuration restored · native acknowledgement remains pending.');}catch(e){status(e.message);button.disabled=false;}});
-}
-async function attachPrivateCopy(){
- if(!window.showDirectoryPicker)throw Error('This browser cannot attach a private copy. Use the trusted local owner workflow.');
- status('Select the private copy produced with Chrome closed. Verifying every copied file; large profiles can take time.');
- const handle=await window.showDirectoryPicker({mode:'readwrite',id:'click2cloud-preserved-profile'}),{verifyProfileCopy}=await import('../src/persistence/profile-preservation.mjs'),{directoryFiles}=await import('../src/persistence/external-recovery.mjs');
- await verifyProfileCopy(directoryFiles(handle),chrome.runtime.id);
- const {createCurrentStore}=await import('../src/persistence/current-store.mjs'),local=createCurrentStore();try{await local.stageBackupRoot(handle);await api('chooseBackupLocation',{purpose:'rebuild'});}finally{await local.close();}
- status('Private copy readback verified and attached. Original configuration is still missing.');
-}
-async function rebuildConfiguration(){
- const identity=await api('getProviderConnections');if(identity.state!=='CONNECTED')throw Error('Log in before choosing the account for a new configuration.');
- dialog('Rebuild configuration · new owner choices',`<p>This does not restore your original settings. First close Chrome and make a verified private profile copy using the local preservation tool. Reopen this same profile, then use Verify private profile copy. No cloud resources will be created.</p><label>Account <select id="rebuild-account">${identity.accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(accountLabel(a))+'</option>').join('')}</select></label><p>Review partial native evidence locally; modes, hidden destinations, Quick, Default and approval are unknown.</p><button id="native-clues">Review historical locations</button><pre id="native-clues-output"></pre><div id="rebuild-locations"></div><button id="add-rebuild-location">Add location</button><label><input type="checkbox" id="ack-rebuild"> I am choosing a new configuration and understand the original state has not been recovered.</label>`,`<div class="dialog-foot"><button id="rebuild-preview">Review exact new configuration</button></div>`);
- const add=()=>{const row=document.createElement('div');row.className='card';row.innerHTML='<label>Bucket <input data-bucket></label><label>Folder prefix (exact, empty for root) <input data-prefix></label><label>Label <input data-label></label><label>Mode <select data-mode><option value="simple">Simple</option><option value="nested">Narrow</option><option value="depth">Depth</option></select></label><label>Depth <input data-depth type="number" min="1" value="8"></label><label><input type="checkbox" data-quick>Quick</label><label><input type="checkbox" data-hidden>Hidden</label><label><input type="radio" name="rebuild-default" data-default>Default</label><button data-remove>Remove this draft row</button>';row.querySelector('[data-remove]').onclick=()=>row.remove();$('#rebuild-locations').append(row);};add();listen('#add-rebuild-location','click',add);
- listen('#native-clues','click',async()=>{const r=await api('requestRestorePreview',{rebuild:{accountId:$('#rebuild-account').value,changes:[],acknowledgeUnknown:true}});$('#native-clues-output').textContent=JSON.stringify({partial:r.nativePartial,unknown:r.unknown},null,2);});
- listen('#rebuild-preview','click',async()=>{
-  if(!$('#ack-rebuild').checked)throw Error('Review and acknowledge reconstruction first.');const accountId=$('#rebuild-account').value,changes=[],scopes=[];
-  for(const row of $$('#rebuild-locations > div')){const value=s=>row.querySelector(s),mode=value('[data-mode]').value,target={provider:'cloudflare',accountId,connectionId:'cloudflare:'+accountId,bucketName:value('[data-bucket]').value,prefix:value('[data-prefix]').value};if(mode==='depth')scopes.push({target,maxDepth:Number(value('[data-depth]').value)});else{changes.push({type:'createDestination',mode,target,quick:value('[data-quick]').checked,hidden:value('[data-hidden]').checked,...(value('[data-label]').value?{label:value('[data-label]').value}:{})});}if(value('[data-default]').checked)changes.push({type:'makeDefault',target});}
-  if(scopes.length)changes.push({type:'setDepthDisplayBuckets',scopes});changes.push({type:'setShowInChrome',show:{simple:true,nested:true,depth:scopes.length>0,flat:false}});
-  const rebuild={accountId,changes,acknowledgeUnknown:true},preview=await api('requestRestorePreview',{rebuild});if(!preview.available)throw Error(preview.reason);
-  dialog('Confirm NEW configuration',`<p>REBUILT_WITH_OWNER_CONFIRMATION. Original hidden/mode/default/approval history is not recovered. These exact new values will be committed after verified private preservation. Provider readiness is separate.</p><pre>${esc(JSON.stringify({product:preview.product,configs:preview.configs},null,2))}</pre>`,`<div class="dialog-foot"><button id="apply-rebuild">Preserve preimage and commit my new configuration</button></div>`);
-  const idempotencyKey=crypto.randomUUID();listen('#apply-rebuild','click',async()=>{const b=$('#apply-rebuild');b.disabled=true;try{const result=await api('restoreRightClickMenu',{rebuild,previewToken:preview.previewToken,idempotencyKey});await refreshState();closeDialog();await show('settings');status('New configuration rebuilt with your confirmation. Original state is not restored; remote saving is not verified. '+(result.native?.state==='completed'?'Chrome acknowledged.':'Chrome acknowledgement pending.'));}catch(e){b.disabled=false;throw e;}});
- });
 }
 listen('#help-diagnose','click',async()=>{
  if(!debugMode)return;
@@ -304,7 +350,7 @@ function applyColorMode(theme){
  try{localStorage.setItem('redownShelfColorModeV1',theme);}catch{}
  void aestheticReady.then(()=>{rememberFeedbackAccent();void rememberShelfPaint();});
 }
-async function refreshState(options){const next=await api('getConfiguration',{},options);if(!state||next.product.revision>=state.product.revision)state=next;configurationIssue=null;applyColorMode(state.product.theme);$('#theme').disabled=false;return state;}
+async function refreshState(options){const next=await api('getConfiguration',{},options);if(options?.force||!state||next.product.revision>=state.product.revision)state=next;configurationIssue=next.operationalRecoveryPending?{code:'RECOVERY_PARTIAL'}:null;applyColorMode(state.product.theme);$('#theme').disabled=false;return state;}
 const transientBootCodes=new Set(['STORAGE_UNAVAILABLE','CURRENT_READ_UNAVAILABLE','STORAGE_ACCESS_UNAVAILABLE','ENGINE_RECEIVER_MISSING','ENGINE_RESPONSE_CHANNEL_CLOSED','ENGINE_MESSAGE_SEND_FAILED','ENGINE_READ_TIMEOUT']);
 async function readWithRetry(fn){try{return await fn();}catch(error){if(!transientBootCodes.has(error.code)&&!transientBootCodes.has(error.diagnostic?.causeCode))throw error;await new Promise(ok=>setTimeout(ok,100));return fn();}}
 async function change(changes,{confirmed=false,expectedRevision=state.product.revision,idempotencyKey=crypto.randomUUID(),prepareModes}={}) {
@@ -761,7 +807,13 @@ async function show(next){if(next==='download-jobs'&&!debugMode)return;if(view==
  const active=button.dataset.view===next;
  button.classList.toggle('active',active);
  if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
-});if(next==='remotes'){renderRemotes();return;}renderConnection();if(next==='history'){historyUI.mount($('#main'));return;}if(next==='queue'){queuePage.mount($('#main'));return;}if(next==='screenshot'){await screenshotUI.mount($('#main'));return;}if(next==='downloads'){downloadsPage.mount($('#main'));return;}if(next==='download-jobs'){explorerExports.mountJobs($('#main'));return;}if(!state||configurationIssue){$('#main').innerHTML='<section class="page"><h1>'+ (next==='explorer'?'File Explorer':'Settings')+'</h1><p role="status">Reading saved configuration…</p></section>';try{await refreshState({quiet:true,readTimeout:5000});}catch(error){configurationIssue={code:error.code??'CURRENT_READ_UNAVAILABLE',method:error.method,stage:error.stage,diagnostic:error.diagnostic};if(ticket===viewEpoch){$('#main').innerHTML='<section class="page"><h1>'+ (next==='explorer'?'File Explorer':'Settings')+'</h1>'+recoveryCard()+'<p>Navigation and configuration changes are blocked until validated recovery. Remotes and sign-in remain available.</p></section>';bindRecovery();if(next==='settings'){navigationPlacement.mount($('#main .page'));mountQueueSettings($('#main .page'),queueService);mountHistoryV2Settings($('#main .page'),historyV2Preference);mountPythonLabSettings($('#main .page'));}}return;}}if(ticket!==viewEpoch)return;if(next==='explorer'){renderExplorer();if(!source||!$('#tree').childElementCount)await enterExplorer();else if(browseNeedsRefresh&&!filenameSearch)await loadListing();}else await renderSettings();}
+});if(next==='remotes'){
+ renderRemotes();
+ if(!recoveryActive&&!configurationIssue)void refreshState({quiet:true,readTimeout:5000}).catch(error=>{
+  configurationIssue={code:error.code??'CURRENT_READ_UNAVAILABLE'};
+ }).finally(()=>{if(ticket===viewEpoch&&configurationIssue)renderRemotes();});
+ return;
+}renderConnection();if(next==='history'){historyUI.mount($('#main'));return;}if(next==='queue'){queuePage.mount($('#main'));return;}if(next==='screenshot'){await screenshotUI.mount($('#main'));return;}if(next==='downloads'){downloadsPage.mount($('#main'));return;}if(next==='download-jobs'){explorerExports.mountJobs($('#main'));return;}if(!state||configurationIssue){$('#main').innerHTML='<section class="page"><h1>'+ (next==='explorer'?'File Explorer':'Settings')+'</h1><p role="status">Reading saved configuration…</p></section>';try{if(configurationIssue?.code==='RECOVERY_PARTIAL')throw Object.assign(Error(),{code:'RECOVERY_PARTIAL'});await refreshState({quiet:true,readTimeout:5000});if(configurationIssue)throw Object.assign(Error(),{code:configurationIssue.code});}catch(error){configurationIssue={code:error.code??'CURRENT_READ_UNAVAILABLE',method:error.method,stage:error.stage,diagnostic:error.diagnostic};if(ticket===viewEpoch){$('#main').innerHTML='<section class="page"><h1>'+ (next==='explorer'?'File Explorer':'Settings')+'</h1>'+recoveryCard()+'</section>';bindRecovery();if(next==='settings'){navigationPlacement.mount($('#main .page'));mountQueueSettings($('#main .page'),queueService);mountHistoryV2Settings($('#main .page'),historyV2Preference);mountPythonLabSettings($('#main .page'));}}return;}}if(ticket!==viewEpoch)return;if(next==='explorer'){renderExplorer();if(!source||!$('#tree').childElementCount)await enterExplorer();else if(browseNeedsRefresh&&!filenameSearch)await loadListing();}else await renderSettings();}
 /** Stable presentation of enterExplorer/navigateExplorer and setView. Local
  * feedback precedes IPC; all persisted changes remain commitConfigChange. */
 function saveExplorerLayout(value){
@@ -2022,7 +2074,7 @@ async function renderSettings(){
   basicCards.mountMenuSettings($('#right-click-settings'));
   mountQueueSettings($('#main .page'),queueService);
   mountHistorySettings($('#main .page'),queueService,historyV2Preference);
-  mountManifestPanel($('#portable-menu-manifests'),{api:(method,params)=>api(method,params,{quiet:true}),accounts:()=>connection?.accounts??[],getRevision:()=>state.product.revision,onApplied:async()=>{await refreshState();}});
+  mountManifestPanel($('#portable-menu-manifests'),{api:(method,params)=>api(method,params,{quiet:true}),accounts:()=>connection?.accounts??[],getRevision:()=>state.product.revision,onApplied:async()=>{await aesthetic.restore();await refreshState();}});
   mountScreenshotManifestPanel($('#screenshot-manifest'),{api:(method,params)=>api(method,params,{quiet:true,reconnect:false})});
   const debugCard=document.createElement('div');debugCard.className='card';debugCard.innerHTML='<h2>Debug</h2><label><input id="debug-mode" type="checkbox"> Debug Mode</label><p class="muted">Show diagnostic status and inspect safe local details. This does not grant additional access or change saving.</p><div id="basic-diagnostics"></div><div id="debug-details" data-debug-only hidden><label><input id="automatic-upload-receipts" type="checkbox"> Produce and download receipts after uploads automatically</label><button id="show-save-results">Review save results</button><button id="show-download-jobs">Explorer download jobs</button><button id="debug-health">Inspect safe diagnostics</button><pre id="debug-health-output"></pre><div id="recorder-panel"></div></div><p id="debug-preference-result" role="status"></p>';$('#main .page').append(debugCard);basicDiagnostics.mount($('#basic-diagnostics'));applyDebugMode(debugMode);
   void import('./recorder-panel.mjs').then(m=>m.mountRecorderPanel(document.querySelector('#recorder-panel'))).catch(()=>{});
@@ -2180,10 +2232,19 @@ $('#dialog').addEventListener('cancel',event=>{
  event.preventDefault();
  if(!gallery||!document.activeElement?.closest(previewInput))dismissPreview();
 });
+async function warnAboutStoragePressure(){
+ try{
+  const {usage,quota}=await navigator.storage.estimate();
+  if(Number.isFinite(usage)&&Number.isFinite(quota)&&quota>0&&usage/quota>=0.9)
+   status('Browser storage is nearly full. Export your Menu and Screenshot Manifests in Settings.');
+ }catch{}
+}
 async function bootstrap(){
  // Remotes and its independent controls precede every optional read. No fake config.
  view='remotes';$('#shell').dataset.view='remotes';renderRemotes();$$('header [data-view], #manage').forEach(b=>b.disabled=false);$('header [data-view="remotes"]').classList.add('active');
- const configuration=readWithRetry(()=>refreshState({quiet:true,readTimeout:5000})).catch(error=>{configurationIssue={code:error.code??'CURRENT_READ_UNAVAILABLE',method:error.method,stage:error.stage,diagnostic:error.diagnostic};}).finally(()=>{document.dispatchEvent(new Event('redown-color-mode-ready'));if(view==='remotes'&&$('#remotes-connection'))renderRemotes();});
+ const configuration=readWithRetry(()=>refreshState({quiet:true,readTimeout:5000})).then(async()=>{
+  void warnAboutStoragePressure();
+ }).catch(error=>{configurationIssue={code:error.code??'CURRENT_READ_UNAVAILABLE',method:error.method,stage:error.stage,diagnostic:error.diagnostic};}).finally(()=>{document.dispatchEvent(new Event('redown-color-mode-ready'));if(view==='remotes'&&$('#remotes-connection'))renderRemotes();});
  const session=connections().finally(()=>{if(view==='remotes'&&$('#remotes-connection'))renderRemotes();});
  const description=readWithRetry(()=>api('describeCapabilities',{}, {quiet:true,readTimeout:5000})).then(value=>{capabilities=value;}).catch(()=>{});
  const startingView=viewEpoch;

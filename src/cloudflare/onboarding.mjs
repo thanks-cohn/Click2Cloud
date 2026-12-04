@@ -167,6 +167,7 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
   const accountId=selectedAccount(auth,state,requestedAccountId);
   if(!accountId)return {state:'blocked',code:'ACCOUNT_AMBIGUOUS'};
   if(!auth.accounts.some(a=>a.id===accountId))return {state:'blocked',code:'WRONG_ACCOUNT'};
+  if(state.product.localRouting)return {state:'blocked',code:'CHOOSE_DESTINATION',accountId};
   if(relay&&requestedAccountId&&accountId!==selectedAccount(auth,state))
    return {state:'blocked',code:'WRONG_ACCOUNT',accountId};
   // Preserve the editable row of a legacy routing default-only profile.
@@ -224,6 +225,7 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
  }
  async function initialize(options={}){
   const auth=await oauth.authority(),s=await current.read(),accountId=selectedAccount(auth,s,options.accountId);
+  if(s.product.localRouting)return {state:'blocked',code:'CHOOSE_DESTINATION'};
   if(!accountId)return {state:'blocked',code:'ACCOUNT_AMBIGUOUS'};
   if(!auth.accounts.some(a=>a.id===accountId))return {state:'blocked',code:'WRONG_ACCOUNT'};
   if(options.expectedSession&&options.expectedSession!==auth.sessionId)return {state:'blocked',code:'AUTHORIZATION_REVOKED'};
@@ -324,6 +326,7 @@ export function createCloudflareOnboarding({current,oauth,provisioner,transport,
    const checkpoint=await current.readSetupOperation?.(setupId);
    if(checkpoint?.sessionId&&checkpoint.sessionId!==auth.sessionId)fail('AUTHORIZATION_REVOKED');
    const now=await current.read();
+   if(providerDefault&&now.product.localRouting)fail('DESTINATIONS_CHANGED_DURING_SETUP');
    if(!providerDefault&&!savedTargets(now).some(t=>targetKey(t)===targetKey(target)))
     fail('DESTINATIONS_CHANGED_DURING_SETUP');
    return now;

@@ -35,11 +35,23 @@ export interface ManifestDraftAction {draftId:string;previewToken:string;expecte
 export interface HistoryPreferences {range:'all'|'daily'|'weekly';previews:'all'|'first'|'closed';timezone:string;expandScreenshotHostURL:boolean}
 export interface ExportObject {key:string;bucket:string;provider:string;size:number|null;contentType:string|null;etag:string|null;version:string|null;lastModified:string|null;missing:string[];redacted:string[]}
 export interface ExportUrl {url:string;domain:string;status:'verified-domain';provenance:'cloudflare-r2-active-custom-domain'|'cloudflare-r2-enabled-managed-domain'}
+export interface OperationalRecoveryReceipt {
+ operationId:string;traceId:number;trigger:'gui'|'trusted-local';state:'completed'|'partial'|'blocked'|'failed';code:string;
+ retryable:boolean;condition?:string;mode?:'RESUME_INTACT'|'VERIFIED_RECOVERY'|'PACKAGED_LOCAL_RECOVERY';manifestVersion?:number|null;
+ revision?:number;configurationCommit:'not-attempted'|'unconfirmed'|'confirmed'|'intact';nativeAcknowledgement:number|null;
+ components:Record<string,{state:'ready'|'blocked';code?:string}>;providerCalls:0;saveVerification:'not-run';
+ receiptEvidence:'response-only'|'recorder';durationMs:number;replayed?:true;
+}
+export interface OperationalRecoveryStatus {
+ eligibility:'busy'|'blocked'|'ready'|'confirmation-required';condition:string;previewToken:string|null;
+ retryPending:boolean;activeOperationId:string|null;mode:OperationalRecoveryReceipt['mode']|null;manifestVersion:number|null;
+ receipt:OperationalRecoveryReceipt|null;
+}
 export interface Methods {
  exportScreenshotManifest:{};validateScreenshotManifest:{json:string};
  applyScreenshotManifest:{json:string;expectedRevision:number;confirmed:true};
  exportMenuManifest:{};getMenuManifestDraft:{};previewMenuManifest:{json:string};discardMenuManifest:{draftId:string};
- inspectManifestBindings:{draftId:string;mapping?:Record<string,{accountId:string;connectionId:string}>;options?:{policy:'skip-identical'|'add-alongside'|'replace-selected';replaceIds?:string[];applyPreferences?:boolean}};
+ inspectManifestBindings:{draftId:string;mapping?:Record<string,{accountId:string;connectionId:string}>;options?:{policy:'skip-identical'|'add-alongside'|'replace-selected'|'replace-all';replaceIds?:string[];applyPreferences?:boolean}};
  commitMenuManifest:ManifestDraftAction&{partial:boolean};provisionMenuManifest:ManifestDraftAction;undoMenuManifest:{expectedRevision:number;idempotencyKey:string};
  getHistoryPreferences:{};setHistoryPreferences:Omit<HistoryPreferences,'expandScreenshotHostURL'>&{expandScreenshotHostURL?:boolean};
  recoverCloudflareDestination:{target:Target;expectedRevision?:number;idempotencyKey?:string;authorizeSetup?:boolean;screenshotUpgrade?:boolean};
@@ -49,7 +61,7 @@ export interface Methods {
  initializeCloudflare:{resume?:boolean;accountId?:string};inspectShelfAttention:{};openCloudflareDestinations:{};inspectCloudflare:{};checkCloudflareR2:{accountId?:string;target?:Target};selectCloudflareAccount:{accountId:string};openCloudflareActivation:{accountId:string};
  approveCloudflareSetup:{accountId:string;expectedRevision:number;idempotencyKey:string};repairCloudflareDestination:{accountId:string;target?:Target;expectedRevision:number;idempotencyKey:string};
  invokeProviderAction:{provider:'cloudflare'|'google-drive'|'dropbox'|'onedrive';generation?:number;source?:{url:string;filename:string;responseFilename?:boolean};idempotencyKey:string};inspectRemoteHistory:{operationIds?:string[];customer?:boolean;cursor?:string;limit?:number};inspectRemoteReceipt:{operationId:string;target?:Target};inspectCloudflareSetup:{accountId:string;idempotencyKey:string};cancelRemoteOperation:{target:Target;operationId:string};openRemoteResult:{operationId:string};refreshExplorer:{source:Target;cursor?:string};enterExplorer:{};navigateExplorer:{target:Target};readFileChunk:{source:Target;key:string;offset:number;etag?:string;length?:number};
- inspectExplorerContextMenu:{target:Target;entry?:{key:string;folder:boolean;displayName?:string};hasClipboard?:boolean};previewContextMenu:{context?:'image'|'link'|'video'|'audio'|'page'|'selection'};describeCapabilities:{section?:'reliability'};getConfiguration:{};getEngineHealth:{view?:'health'|'trace'|'support';operationId?:number;cursor?:string;limit?:number};getProviderConnections:{};
+ inspectExplorerContextMenu:{target:Target;entry?:{key:string;folder:boolean;displayName?:string};hasClipboard?:boolean};previewContextMenu:{context?:'image'|'link'|'video'|'audio'|'page'|'selection'};describeCapabilities:{section?:'reliability'};getConfiguration:{};getEngineHealth:{view?:'health'|'trace'|'support'|'recovery';receiptId?:string;operationId?:number;cursor?:string;limit?:number};getProviderConnections:{};
  getGalleryLoadingVisual:{includeMedia?:boolean;context?:'gallery'|'history'};setGalleryLoadingVisual:{context?:'gallery'|'history';expectedRevision:number;mode:'math'|'harmonic'|'media'|'plain'|'cloudy';removeMedia?:boolean;media?:{name:string;type:'image/png'|'image/jpeg'|'image/webp'|'image/gif'|'video/mp4';base64:string}};
  loginBegin:{verifyOnly?:boolean};loginStatus:{};loginCancel:{};disconnect:{};
  listAccounts:{};listAuthorizedBuckets:{accountId:string;cursor?:string};listFolders:{source:Target;cursor?:string};
@@ -59,6 +71,7 @@ export interface Methods {
  previewConfigChange:{changes:Change[];expectedRevision:number};
  commitConfigChange:{changes:Change[];expectedRevision:number;idempotencyKey:string;prepareModes?:('simple'|'nested'|'depth')[]};
  reconcileNativeMenu:{expectedGeneration:number};inspectRecoveryCoverage:{target:Target};runRecoveryPage:{target:Target};inspectBackupRoots:{};chooseBackupLocation:{purpose?:'rebuild'};listRecoveryPolicies:{};writeRecovery:{};
+ recoverOperations:{previewToken:string;idempotencyKey:string;replace?:true};
  requestRestorePreview:{rebuild?:RebuildIntent};restoreRightClickMenu:{expectedRevision?:number;previewToken:string;idempotencyKey:string;rebuild?:RebuildIntent};
  inspectWholeCloudJobs:{};enableWholeCloudJob:{identity:Identity;cadence?:'weekly'|'daily'};disableWholeCloudJob:{identity:Identity};
  dispatchExplorerSave:{itemId:string;generation:number;context?:'image'|'link'|'video'|'audio'|'page';source:Target;entry:{key:string;folder:false;displayName?:string;contentType?:string};idempotencyKey:string};
@@ -89,9 +102,10 @@ export interface Results {
  getExportObjectMetadata:ExportObject&{customMetadata:Record<string,string>|null;httpMetadata:Record<string,string>|null;tags:string[];availability:'observed'|'unobserved';tagBudget?:{used:number;limit:number;remaining:number;reserved:number;fits:boolean}};
  listCommands:{commands:ShortcutCommand[]};getShortcutBindings:{bindings:Record<string,string|null>};setShortcutBinding:Results['getShortcutBindings'];resetShortcutBindings:Results['getShortcutBindings'];
  getGalleryLoadingVisual:GalleryLoadingVisual;setGalleryLoadingVisual:GalleryLoadingVisual;
+ recoverOperations:OperationalRecoveryReceipt|{state:'blocked';code:string;retryable:boolean};
  requestRestorePreview:RestorePreview;restoreRightClickMenu:{configuration:unknown;native:{state:string;code?:string};preservation?:{state:'VERIFIED';checksum:string;filename:string;evidenceClass:'external-filesystem-readback'};requiresReconnect:true;outcome?:'REBUILT_WITH_OWNER_CONFIRMATION';originalStateRestored?:false;remoteSave?:'NOT_VERIFIED'};
  describeCapabilities:ReliabilityDescription|{version:Version;build:unknown;tools:Tool[];publicEndpoint:false};
- getEngineHealth:EngineTrace|SafeSupportReport|{revision:number|null;generation:{desired:number;applied:number|null}|null;storage:{state:'available'|'blocked';code?:string};configuration?:ConfigurationHealth;storagePolicy?:{state:'OBSERVED_READ_ONLY'|'UNOBSERVED';persistent?:boolean;usageBytes?:number|null;quotaBytes?:number|null;pastDeletionCause?:'UNKNOWN'};origin:{extensionId:string|null;schemaVersion:1};native:unknown;externalRecovery:unknown};
+ getEngineHealth:OperationalRecoveryStatus|EngineTrace|SafeSupportReport|{revision:number|null;generation:{desired:number;applied:number|null}|null;storage:{state:'available'|'blocked';code?:string};configuration?:ConfigurationHealth;storagePolicy?:{state:'OBSERVED_READ_ONLY'|'UNOBSERVED';persistent?:boolean;usageBytes?:number|null;quotaBytes?:number|null;pastDeletionCause?:'UNKNOWN'};origin:{extensionId:string|null;schemaVersion:1};native:unknown;externalRecovery:unknown};
  commitConfigChange:{configuration:unknown;native:{state:string;code?:string};backup:unknown;destinationReadiness?:{mode?:'simple'|'nested'|'depth';target:Target;state:'READY'|'blocked';code:string}[]};
  previewNativeMenu:MenuSpec;
  listDestinations:{items:(Destination|{target:Target;maxDepth:number;hidden?:boolean})[];total:number;nextCursor:string|null};

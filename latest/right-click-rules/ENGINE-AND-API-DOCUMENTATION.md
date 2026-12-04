@@ -1271,3 +1271,25 @@ replacement apply, the engine waits up to five seconds for the existing apply
 only when its compiled intent and exact action still match. It then rereads
 CURRENT, native ACK and OAuth before publication. There is no synthetic ACK or
 retry of the publication.
+
+## ReDown 1.0.6 operational recovery
+
+The Shelf Reset & Recover action uses `getEngineHealth({view:"recovery"})` and
+`recoverOperations` through the existing trusted-local 3+1.1 dispatcher. The
+preview binds the CURRENT records and native establishment observation. The host
+grants full configuration access and authorizes the affected accounts. A
+replacement requires explicit confirmation. A complete local journal can restore
+its matching surviving configuration. An explicitly approved packaged rebuild
+commits Onyx and a Local-only baseline through CURRENT and keeps independent
+stored data. Revisions and desired generation advance past retained evidence.
+Chrome Registrar acknowledgement and durable applied-generation readback
+complete the existing native boundary. A component-level partial result
+permits reconciliation against committed settings.
+
+The packaged baseline projects the built-in native Local action and installs an
+explicit Local screenshot rule. Cloudflare automatic default setup respects
+the saved Local routing choice. Deliberate provider selection and Manifest
+restore can change that choice. Recovery performs no provider operation and
+does not re-submit transfer receipts. The Cloudflare Worker repair path retains
+its existing authorization. See the [1.0.6 engineering report](../../1.0.6/ENGINEERING_REPORT.md)
+for test classes, deadlines, receipt semantics and programmatic coverage.

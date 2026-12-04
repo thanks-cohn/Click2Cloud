@@ -111,7 +111,7 @@ Run the fixture harness repeatedly without production credentials using `npm run
 
 ## Method index
 
-The source snapshot contains **81 callable methods** under API version **3+1.1**. The schema fingerprints below come from the canonical registry. The exact registry and examples are checked by `npm run check:api-docs`.
+The source snapshot contains **82 callable methods** under API version **3+1.1**. The schema fingerprints below come from the canonical registry. The exact registry and examples are checked by `npm run check:api-docs`.
 
 | Scope | Methods |
 | --- | --- |
@@ -120,7 +120,7 @@ The source snapshot contains **81 callable methods** under API version **3+1.1**
 | execute | 5 |
 | inspect | 44 |
 | provision | 6 |
-| restore | 5 |
+| restore | 6 |
 
 - [Portable menu manifests](#portable-menu-manifests)
 - [Connection and Cloudflare setup](#connection-and-cloudflare-setup)
@@ -186,7 +186,7 @@ await invoke('previewMenuManifest', {"json":"{\"kind\":\"click2cloud.menu-manife
 
 ### inspectManifestBindings
 
-<!-- method-contract {"name":"inspectManifestBindings","scope":"configure","effectful":true,"status":"implemented","input":"1e55597ae9d5ddae9e9f60b5ae50ba4fc52cb86187b758871251dddab48263a5","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+<!-- method-contract {"name":"inspectManifestBindings","scope":"configure","effectful":true,"status":"implemented","input":"22abe835c73c7457b9730b24d615a1f26e12c5a8a44256d344e3863f564e83bb","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
 
 Evaluates an import draft against destination account mappings and the chosen conflict policy. Reinspect after changing a mapping, the policy or the configuration revision.
 
@@ -1392,18 +1392,32 @@ await invoke('describeCapabilities', {});
 
 ### getEngineHealth
 
-<!-- method-contract {"name":"getEngineHealth","scope":"inspect","effectful":false,"status":"implemented","input":"df623feaeeab5d47a2f65aa99519c7fdb477aca7df50cd82e359ac08869263e9","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+<!-- method-contract {"name":"getEngineHealth","scope":"inspect","effectful":false,"status":"implemented","input":"2addc7a0a8ba2bd520b0642ff26bee2c78311241fc3a12fba9be1267e347a692","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
 
 Inspects CURRENT, recovery and Chrome registration readiness. Choose the trace view for bounded operation diagnostics or support for a safe minimized report.
 
-Returns health, paginated traces or a support report. Its evidence is bounded and cannot invent an unobserved provider or filesystem result.
+Returns health, paginated traces or a support report. The recovery view returns a bound preview, retry eligibility and a sanitized recent receipt even when CURRENT is unreadable. Its evidence is bounded and cannot invent an unobserved provider or filesystem result.
 
 **Access and status** · `inspect` · registry effectful `false` · implemented.
 
-**Input** · `view?` ("health" or "trace" or "support"), `operationId?` (integer), `cursor?` (string), `limit?` (integer). A trailing `?` marks an optional field.
+**Input** · `view?` ("health" or "trace" or "support" or "recovery"), `receiptId?` (recovery operation UUID), `operationId?` (integer), `cursor?` (string), `limit?` (integer). A trailing `?` marks an optional field.
 
 ```js
 await invoke('getEngineHealth', {"view":"health"});
+```
+
+### recoverOperations
+
+<!-- method-contract {"name":"recoverOperations","scope":"restore","effectful":true,"status":"implemented","input":"221534de2e63a1ed626540444e8c605d01fb128c4063a1b03466c1a180ed569d","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+
+Resumes usable local services or reconstructs missing configuration from validated evidence. When no verified local recovery point matches the surviving records, the host can explicitly approve replacing unusable configuration with the packaged Local-only Manifest. The response identifies durable configuration, component readiness, native Chrome acknowledgement and any reconciliation still required.
+
+**Access and status** · `restore` · registry effectful `true` · implemented.
+
+**Input** · `previewToken` from the recovery health view, `idempotencyKey` for this attempt and `replace?` (true) when approving packaged defaults.
+
+```js
+await invoke('recoverOperations', {"previewToken":"preview-from-getEngineHealth","idempotencyKey":"owner-approved-recovery","replace":true});
 ```
 
 ## Screenshot Manifest

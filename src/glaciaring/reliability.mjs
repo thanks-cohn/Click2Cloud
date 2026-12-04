@@ -28,6 +28,7 @@ const families=[
  ['shortcuts','src/api/shortcuts.mjs','tests/release-0320.test.mjs',['C2C-AGENT-1'],['listCommands','getShortcutBindings','setShortcutBinding','resetShortcutBindings']],
  ['history-preferences','src/persistence/current-store.mjs','tests/history.test.mjs',['C2C-AGENT-1','C2C-PERSIST-2'],['getHistoryPreferences','setHistoryPreferences']],
  ['manifest','src/manifest/service.mjs','tests/portable-menu-manifest.test.mjs',['C2C-PERSIST-1','C2C-PERSIST-2','C2C-AGENT-1','C2C-PROOF-1'],['exportMenuManifest','getMenuManifestDraft','previewMenuManifest','inspectManifestBindings','discardMenuManifest','commitMenuManifest','provisionMenuManifest','undoMenuManifest']],
+ ['screenshot-manifest','src/screenshot/rules.mjs','tests/screenshot-manifest.test.mjs',['C2C-AGENT-1','C2C-PERSIST-2'],['exportScreenshotManifest','validateScreenshotManifest','applyScreenshotManifest']],
  ['authentication','src/auth/cloudflare-oauth.mjs','tests/boot-login.test.mjs',['C2C-PERSIST-5'],['loginBegin','loginStatus','loginCancel','disconnect','getProviderConnections']],
  ['configuration','src/api/config.mjs','tests/final-v3p1.test.mjs',['C2C-PERSIST-1','C2C-PERSIST-2'],['getGalleryLoadingVisual','setGalleryLoadingVisual','getConfiguration','listDestinations','previewConfigChange','commitConfigChange','getOrganizationSuggestion','selectCloudflareAccount','openCloudflareDestinations','openCloudflareActivation']],
  ['native','src/core/engine.mjs','tests/nov06-native-menu.test.mjs',['C2C-PERSIST-3'],['previewContextMenu','inspectMenuTree','previewNativeMenu','inspectNativeACK','reconcileNativeMenu','inspectShelfAttention']],
@@ -37,6 +38,7 @@ const families=[
  ['explorer','src/explorer/file-api.mjs','tests/nov06-explorer.test.mjs',['C2C-PROOF-1','C2C-AGENT-1'],['refreshExplorer','enterExplorer','navigateExplorer','readFileChunk','inspectExplorerContextMenu','fileAction','listAccounts','listAuthorizedBuckets','listFolders','fileMetadata','readFile']],
  ['filename-search','src/explorer/directory-search.mjs','scripts/test-filename-search-browser.mjs',['C2C-AGENT-1'],['searchDirectoryNames']],
  ['recovery','src/persistence/current-store.mjs','tests/current-recovery-browser.mjs',['C2C-PERSIST-6','C2C-REBUILD-1'],['chooseBackupLocation','inspectRecoveryCoverage','runRecoveryPage','inspectBackupRoots','listRecoveryPolicies','writeRecovery','requestRestorePreview','restoreRightClickMenu']],
+ ['operational-recovery','src/persistence/operational-recovery.mjs','tests/operational-recovery.test.mjs',['C2C-PERSIST-4','C2C-PERSIST-6','C2C-AGENT-1'],['recoverOperations']],
  ['outline','src/api/whole-cloud.mjs','tests/external-recovery-v3p1.test.mjs',['C2C-PROOF-1'],['inspectWholeCloudJobs','enableWholeCloudJob','disableWholeCloudJob']],
  ['diagnostics','src/glaciaring/index.mjs','tests/reliability-ratchet.test.mjs',['C2C-AGENT-1','C2C-OBSERVE-1'],['describeCapabilities','getEngineHealth']]
 ];
@@ -48,6 +50,14 @@ export function describeReliability(tools,boundaries,build){
    precondition:tool.effectful?'HOST_PROVISION_GRANT_AND_BUCKET_WIDE_CONSENT':'HOST_INSPECT_GRANT_AND_AUTHORIZED_BUCKET',
    postcondition:tool.effectful?'PROVIDER_CONFIRMED_CONFIGURATION_OR_EXPLICIT_FAILURE':'READ_ONLY_OBSERVATION',
    retry:'READ_CURRENT_BUCKET_DOMAINS_BEFORE_RETRY',tests:[test,'scripts/test-get-url-browser.mjs']
+ }: family==='operational-recovery'?{
+   authority:'RECOVERY_EVIDENCE',storageOwner:'CURRENT, screenshot rules, History and Queue, Chrome native registration',
+   dependencies:['trusted-local-grant','host-confirmation','local-storage','native-chrome'],
+   completionEvidence:'CURRENT_READBACK_AND_COMPONENT_READINESS_AND_NATIVE_ACK',
+   precondition:'EVIDENCE_BOUND_PREVIEW_AND_CONFIRMED_LOCAL_RECOVERY',
+   postcondition:'RECOVERED_OPERATIONS_OR_COMPONENT_LEVEL_PARTIAL_RESULT',
+   retry:'INSPECT_DURABLE_CURRENT_AND_RECONCILE_WITHOUT_REPLAY',
+   tests:[test,'scripts/test-screenshot-basic-installed.mjs']
  }: {})};});
  return {version:1,build,permissionPolicy,operations,invariants,failures,boundaries,coverage:'PARTIAL',gaps:['ORIGINAL_PHYSICAL_DELETION_UNKNOWN','OWNER_PROFILE_UNAVAILABLE','INSTALLED_WINDOWS_NOT_VERIFIED','NOT_ALL_BOUNDARIES_HAVE_EXPLICIT_CAUSAL_EDGES','FAMILY_DEPENDENCIES_ARE_NOT_A_COMPLETE_DYNAMIC_CALL_GRAPH','STATIC_GUI_ANALYSIS_DOES_NOT_PROVE_DYNAMIC_CALL_COVERAGE'],executionAuthority:'CANONICAL_API_WITH_HOST_GRANTS_ONLY'};
 }

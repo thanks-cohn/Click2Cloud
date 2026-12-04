@@ -3,7 +3,8 @@ import {revealDuration} from '../src/explorer/image-reveal.mjs';
 export const cloudyAppearances=Object.freeze({
  mono:'Borderless Monochrome',gray:'LCD Gray',green:'LCD Green',console:'Black Console'
 });
-const key='redownLoadingPresentationV1';
+export const loadingPreferenceKey='redownLoadingPresentationV1';
+const key=loadingPreferenceKey;
 const speed=(value,fallback)=>Number.isFinite(value)&&value>=.25&&value<=2?Math.round(value*20)/20:fallback;
 export function normalizeLoadingPreferences(value){
  return {

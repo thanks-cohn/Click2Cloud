@@ -1,5 +1,5 @@
 {
-  "productionSourceRevision": "11.25.2026/alpha-three-runs/02-universal-cloud-compatibility/HANDOFF_2B1.md",
+  "productionSourceRevision": "1.0.6 candidate",
   "generatedFrom": [
     "src/api/service.mjs:toolRegistry",
     "src/glaciaring/reliability.mjs",
@@ -8,12 +8,14 @@
   "description": {
     "version": 1,
     "build": {
-      "extensionVersion": "3.34.9",
+      "extensionVersion": "3.35.6",
       "apiVersion": "3+1.1"
     },
     "permissionPolicy": {
       "maxGrantTtlMs": 3600000,
       "fullConfigurationMethods": [
+        "exportScreenshotManifest",
+        "applyScreenshotManifest",
         "exportMenuManifest",
         "getMenuManifestDraft",
         "previewMenuManifest",
@@ -35,6 +37,7 @@
         "getEngineHealth",
         "requestRestorePreview",
         "restoreRightClickMenu",
+        "recoverOperations",
         "chooseBackupLocation"
       ],
       "interactiveAuthMethods": [
@@ -250,7 +253,8 @@
                   "enum": [
                     "skip-identical",
                     "add-alongside",
-                    "replace-selected"
+                    "replace-selected",
+                    "replace-all"
                   ]
                 },
                 "replaceIds": {
@@ -600,8 +604,184 @@
         ]
       },
       {
-        "method": "getGalleryLoadingVisual",
+        "method": "exportScreenshotManifest",
         "traceMethodIndex": 9,
+        "version": "3+1.1",
+        "schema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "permission": "inspect",
+        "effectful": false,
+        "domainOwner": "src/api/service.mjs",
+        "mechanismOwner": "src/screenshot/rules.mjs",
+        "entryOwner": "src/api/service.mjs",
+        "adapters": [
+          "trusted-agent",
+          "Shelf"
+        ],
+        "storageOwner": "CurrentStore",
+        "errorTaxonomy": [
+          "AUTHORIZATION",
+          "SCHEMA",
+          "STATE_INTEGRITY",
+          "REVISION_OR_GENERATION_CONFLICT",
+          "UNCONFIRMED_EXTERNAL_EFFECT",
+          "UNKNOWN_OR_UNOBSERVED"
+        ],
+        "completionEvidence": "READ_ONLY_RESULT",
+        "authority": "CURRENT",
+        "dependencies": [
+          "CURRENT",
+          "account-authorization"
+        ],
+        "invariants": [
+          "C2C-AGENT-1",
+          "C2C-PERSIST-2"
+        ],
+        "tests": [
+          "tests/screenshot-manifest.test.mjs"
+        ],
+        "precondition": "HOST_GRANT_AND_DOMAIN_VALIDATION",
+        "postcondition": "READ_ONLY_OBSERVATION",
+        "retry": "EXPECTED_REVISION_GENERATION_AND_IDEMPOTENCY_WHERE_APPLICABLE",
+        "evidenceClass": "PARTIAL",
+        "gaps": [
+          "METHOD_LEVEL_LIVE_ACCEPTANCE_NOT_PROVEN"
+        ]
+      },
+      {
+        "method": "validateScreenshotManifest",
+        "traceMethodIndex": 10,
+        "version": "3+1.1",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "json": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2097152,
+              "multiline": true
+            }
+          },
+          "required": [
+            "json"
+          ],
+          "additionalProperties": false
+        },
+        "permission": "inspect",
+        "effectful": false,
+        "domainOwner": "src/api/service.mjs",
+        "mechanismOwner": "src/screenshot/rules.mjs",
+        "entryOwner": "src/api/service.mjs",
+        "adapters": [
+          "trusted-agent",
+          "Shelf"
+        ],
+        "storageOwner": "CurrentStore",
+        "errorTaxonomy": [
+          "AUTHORIZATION",
+          "SCHEMA",
+          "STATE_INTEGRITY",
+          "REVISION_OR_GENERATION_CONFLICT",
+          "UNCONFIRMED_EXTERNAL_EFFECT",
+          "UNKNOWN_OR_UNOBSERVED"
+        ],
+        "completionEvidence": "READ_ONLY_RESULT",
+        "authority": "CURRENT",
+        "dependencies": [
+          "CURRENT",
+          "account-authorization"
+        ],
+        "invariants": [
+          "C2C-AGENT-1",
+          "C2C-PERSIST-2"
+        ],
+        "tests": [
+          "tests/screenshot-manifest.test.mjs"
+        ],
+        "precondition": "HOST_GRANT_AND_DOMAIN_VALIDATION",
+        "postcondition": "READ_ONLY_OBSERVATION",
+        "retry": "EXPECTED_REVISION_GENERATION_AND_IDEMPOTENCY_WHERE_APPLICABLE",
+        "evidenceClass": "PARTIAL",
+        "gaps": [
+          "METHOD_LEVEL_LIVE_ACCEPTANCE_NOT_PROVEN"
+        ]
+      },
+      {
+        "method": "applyScreenshotManifest",
+        "traceMethodIndex": 11,
+        "version": "3+1.1",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "json": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2097152,
+              "multiline": true
+            },
+            "expectedRevision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "confirmed": {
+              "enum": [
+                true
+              ]
+            }
+          },
+          "required": [
+            "json",
+            "expectedRevision",
+            "confirmed"
+          ],
+          "additionalProperties": false
+        },
+        "permission": "configure",
+        "effectful": true,
+        "domainOwner": "src/api/service.mjs",
+        "mechanismOwner": "src/screenshot/rules.mjs",
+        "entryOwner": "src/api/service.mjs",
+        "adapters": [
+          "trusted-agent",
+          "Shelf"
+        ],
+        "storageOwner": "CurrentStore",
+        "errorTaxonomy": [
+          "AUTHORIZATION",
+          "SCHEMA",
+          "STATE_INTEGRITY",
+          "REVISION_OR_GENERATION_CONFLICT",
+          "UNCONFIRMED_EXTERNAL_EFFECT",
+          "UNKNOWN_OR_UNOBSERVED"
+        ],
+        "completionEvidence": "DURABLE_READBACK_OR_EXPLICIT_PARTIAL_FAILURE",
+        "authority": "CURRENT",
+        "dependencies": [
+          "CURRENT",
+          "account-authorization"
+        ],
+        "invariants": [
+          "C2C-AGENT-1",
+          "C2C-PERSIST-2"
+        ],
+        "tests": [
+          "tests/screenshot-manifest.test.mjs"
+        ],
+        "precondition": "HOST_GRANT_AND_DOMAIN_VALIDATION",
+        "postcondition": "DURABLE_READBACK_AND_REQUIRED_ACK_OR_EXPLICIT_FAILURE",
+        "retry": "EXPECTED_REVISION_GENERATION_AND_IDEMPOTENCY_WHERE_APPLICABLE",
+        "evidenceClass": "PARTIAL",
+        "gaps": [
+          "METHOD_LEVEL_LIVE_ACCEPTANCE_NOT_PROVEN"
+        ]
+      },
+      {
+        "method": "getGalleryLoadingVisual",
+        "traceMethodIndex": 12,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -660,7 +840,7 @@
       },
       {
         "method": "setGalleryLoadingVisual",
-        "traceMethodIndex": 10,
+        "traceMethodIndex": 13,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -674,7 +854,8 @@
                 "math",
                 "harmonic",
                 "media",
-                "plain"
+                "plain",
+                "cloudy"
               ]
             },
             "context": {
@@ -764,7 +945,7 @@
       },
       {
         "method": "initializeCloudflare",
-        "traceMethodIndex": 11,
+        "traceMethodIndex": 14,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -822,7 +1003,7 @@
       },
       {
         "method": "inspectShelfAttention",
-        "traceMethodIndex": 12,
+        "traceMethodIndex": 15,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -871,7 +1052,7 @@
       },
       {
         "method": "openCloudflareDestinations",
-        "traceMethodIndex": 13,
+        "traceMethodIndex": 16,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -920,7 +1101,7 @@
       },
       {
         "method": "inspectCloudflare",
-        "traceMethodIndex": 14,
+        "traceMethodIndex": 17,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -969,7 +1150,7 @@
       },
       {
         "method": "checkCloudflareR2",
-        "traceMethodIndex": 15,
+        "traceMethodIndex": 18,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -1061,7 +1242,7 @@
       },
       {
         "method": "selectCloudflareAccount",
-        "traceMethodIndex": 16,
+        "traceMethodIndex": 19,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -1118,7 +1299,7 @@
       },
       {
         "method": "openCloudflareActivation",
-        "traceMethodIndex": 17,
+        "traceMethodIndex": 20,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -1175,7 +1356,7 @@
       },
       {
         "method": "approveCloudflareSetup",
-        "traceMethodIndex": 18,
+        "traceMethodIndex": 21,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -1243,7 +1424,7 @@
       },
       {
         "method": "repairCloudflareDestination",
-        "traceMethodIndex": 19,
+        "traceMethodIndex": 22,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -1348,7 +1529,7 @@
       },
       {
         "method": "recoverCloudflareDestination",
-        "traceMethodIndex": 20,
+        "traceMethodIndex": 23,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -1457,7 +1638,7 @@
       },
       {
         "method": "invokeProviderAction",
-        "traceMethodIndex": 21,
+        "traceMethodIndex": 24,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -1551,7 +1732,7 @@
       },
       {
         "method": "getHistoryPreferences",
-        "traceMethodIndex": 22,
+        "traceMethodIndex": 25,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -1600,7 +1781,7 @@
       },
       {
         "method": "setHistoryPreferences",
-        "traceMethodIndex": 23,
+        "traceMethodIndex": 26,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -1676,7 +1857,7 @@
       },
       {
         "method": "inspectRemoteHistory",
-        "traceMethodIndex": 24,
+        "traceMethodIndex": 27,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -1750,7 +1931,7 @@
       },
       {
         "method": "inspectRemoteReceipt",
-        "traceMethodIndex": 25,
+        "traceMethodIndex": 28,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -1845,7 +2026,7 @@
       },
       {
         "method": "inspectCloudflareSetup",
-        "traceMethodIndex": 26,
+        "traceMethodIndex": 29,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -1908,7 +2089,7 @@
       },
       {
         "method": "cancelRemoteOperation",
-        "traceMethodIndex": 27,
+        "traceMethodIndex": 30,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -2004,7 +2185,7 @@
       },
       {
         "method": "openRemoteResult",
-        "traceMethodIndex": 28,
+        "traceMethodIndex": 31,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -2062,7 +2243,7 @@
       },
       {
         "method": "refreshExplorer",
-        "traceMethodIndex": 29,
+        "traceMethodIndex": 32,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -2156,7 +2337,7 @@
       },
       {
         "method": "enterExplorer",
-        "traceMethodIndex": 30,
+        "traceMethodIndex": 33,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -2205,7 +2386,7 @@
       },
       {
         "method": "navigateExplorer",
-        "traceMethodIndex": 31,
+        "traceMethodIndex": 34,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -2294,7 +2475,7 @@
       },
       {
         "method": "readFileChunk",
-        "traceMethodIndex": 32,
+        "traceMethodIndex": 35,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -2404,7 +2585,7 @@
       },
       {
         "method": "inspectExplorerContextMenu",
-        "traceMethodIndex": 33,
+        "traceMethodIndex": 36,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -2519,7 +2700,7 @@
       },
       {
         "method": "previewContextMenu",
-        "traceMethodIndex": 34,
+        "traceMethodIndex": 37,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -2579,7 +2760,7 @@
       },
       {
         "method": "describeCapabilities",
-        "traceMethodIndex": 35,
+        "traceMethodIndex": 38,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -2633,7 +2814,7 @@
       },
       {
         "method": "getConfiguration",
-        "traceMethodIndex": 36,
+        "traceMethodIndex": 39,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -2682,7 +2863,7 @@
       },
       {
         "method": "getEngineHealth",
-        "traceMethodIndex": 37,
+        "traceMethodIndex": 40,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -2691,8 +2872,14 @@
               "enum": [
                 "health",
                 "trace",
-                "support"
+                "support",
+                "recovery"
               ]
+            },
+            "receiptId": {
+              "type": "string",
+              "minLength": 36,
+              "maxLength": 36
             },
             "operationId": {
               "type": "integer",
@@ -2752,7 +2939,7 @@
       },
       {
         "method": "getProviderConnections",
-        "traceMethodIndex": 38,
+        "traceMethodIndex": 41,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -2799,7 +2986,7 @@
       },
       {
         "method": "loginBegin",
-        "traceMethodIndex": 39,
+        "traceMethodIndex": 42,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -2850,7 +3037,7 @@
       },
       {
         "method": "loginStatus",
-        "traceMethodIndex": 40,
+        "traceMethodIndex": 43,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -2897,7 +3084,7 @@
       },
       {
         "method": "loginCancel",
-        "traceMethodIndex": 41,
+        "traceMethodIndex": 44,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -2944,7 +3131,7 @@
       },
       {
         "method": "disconnect",
-        "traceMethodIndex": 42,
+        "traceMethodIndex": 45,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -2991,7 +3178,7 @@
       },
       {
         "method": "fileAction",
-        "traceMethodIndex": 43,
+        "traceMethodIndex": 46,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -3172,7 +3359,7 @@
       },
       {
         "method": "listAccounts",
-        "traceMethodIndex": 44,
+        "traceMethodIndex": 47,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -3221,7 +3408,7 @@
       },
       {
         "method": "listAuthorizedBuckets",
-        "traceMethodIndex": 45,
+        "traceMethodIndex": 48,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -3283,7 +3470,7 @@
       },
       {
         "method": "listFolders",
-        "traceMethodIndex": 46,
+        "traceMethodIndex": 49,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -3377,7 +3564,7 @@
       },
       {
         "method": "fileMetadata",
-        "traceMethodIndex": 47,
+        "traceMethodIndex": 50,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -3472,7 +3659,7 @@
       },
       {
         "method": "readFile",
-        "traceMethodIndex": 48,
+        "traceMethodIndex": 51,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -3596,7 +3783,7 @@
       },
       {
         "method": "listDestinations",
-        "traceMethodIndex": 49,
+        "traceMethodIndex": 52,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -3664,7 +3851,7 @@
       },
       {
         "method": "inspectMenuTree",
-        "traceMethodIndex": 50,
+        "traceMethodIndex": 53,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -3741,7 +3928,7 @@
       },
       {
         "method": "previewNativeMenu",
-        "traceMethodIndex": 51,
+        "traceMethodIndex": 54,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -3790,7 +3977,7 @@
       },
       {
         "method": "inspectNativeACK",
-        "traceMethodIndex": 52,
+        "traceMethodIndex": 55,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -3839,7 +4026,7 @@
       },
       {
         "method": "getOrganizationSuggestion",
-        "traceMethodIndex": 53,
+        "traceMethodIndex": 56,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -3888,7 +4075,7 @@
       },
       {
         "method": "previewConfigChange",
-        "traceMethodIndex": 54,
+        "traceMethodIndex": 57,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -4956,7 +5143,7 @@
       },
       {
         "method": "commitConfigChange",
-        "traceMethodIndex": 55,
+        "traceMethodIndex": 58,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -6041,7 +6228,7 @@
       },
       {
         "method": "reconcileNativeMenu",
-        "traceMethodIndex": 56,
+        "traceMethodIndex": 59,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -6097,7 +6284,7 @@
       },
       {
         "method": "chooseBackupLocation",
-        "traceMethodIndex": 57,
+        "traceMethodIndex": 60,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -6152,7 +6339,7 @@
       },
       {
         "method": "inspectRecoveryCoverage",
-        "traceMethodIndex": 58,
+        "traceMethodIndex": 61,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -6241,7 +6428,7 @@
       },
       {
         "method": "runRecoveryPage",
-        "traceMethodIndex": 59,
+        "traceMethodIndex": 62,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -6330,7 +6517,7 @@
       },
       {
         "method": "inspectBackupRoots",
-        "traceMethodIndex": 60,
+        "traceMethodIndex": 63,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -6379,7 +6566,7 @@
       },
       {
         "method": "listRecoveryPolicies",
-        "traceMethodIndex": 61,
+        "traceMethodIndex": 64,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -6428,7 +6615,7 @@
       },
       {
         "method": "writeRecovery",
-        "traceMethodIndex": 62,
+        "traceMethodIndex": 65,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -6476,8 +6663,80 @@
         ]
       },
       {
+        "method": "recoverOperations",
+        "traceMethodIndex": 66,
+        "version": "3+1.1",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "previewToken": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "idempotencyKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "replace": {
+              "enum": [
+                true
+              ]
+            }
+          },
+          "required": [
+            "previewToken",
+            "idempotencyKey"
+          ],
+          "additionalProperties": false
+        },
+        "permission": "restore",
+        "effectful": true,
+        "domainOwner": "src/api/service.mjs",
+        "mechanismOwner": "src/persistence/operational-recovery.mjs",
+        "entryOwner": "src/api/service.mjs",
+        "adapters": [
+          "trusted-agent",
+          "Shelf"
+        ],
+        "storageOwner": "CURRENT, screenshot rules, History and Queue, Chrome native registration",
+        "errorTaxonomy": [
+          "AUTHORIZATION",
+          "SCHEMA",
+          "STATE_INTEGRITY",
+          "REVISION_OR_GENERATION_CONFLICT",
+          "UNCONFIRMED_EXTERNAL_EFFECT",
+          "UNKNOWN_OR_UNOBSERVED"
+        ],
+        "completionEvidence": "CURRENT_READBACK_AND_COMPONENT_READINESS_AND_NATIVE_ACK",
+        "authority": "RECOVERY_EVIDENCE",
+        "dependencies": [
+          "trusted-local-grant",
+          "host-confirmation",
+          "local-storage",
+          "native-chrome"
+        ],
+        "invariants": [
+          "C2C-PERSIST-4",
+          "C2C-PERSIST-6",
+          "C2C-AGENT-1"
+        ],
+        "tests": [
+          "tests/operational-recovery.test.mjs",
+          "scripts/test-screenshot-basic-installed.mjs"
+        ],
+        "precondition": "EVIDENCE_BOUND_PREVIEW_AND_CONFIRMED_LOCAL_RECOVERY",
+        "postcondition": "RECOVERED_OPERATIONS_OR_COMPONENT_LEVEL_PARTIAL_RESULT",
+        "retry": "INSPECT_DURABLE_CURRENT_AND_RECONCILE_WITHOUT_REPLAY",
+        "evidenceClass": "PARTIAL",
+        "gaps": [
+          "METHOD_LEVEL_LIVE_ACCEPTANCE_NOT_PROVEN"
+        ]
+      },
+      {
         "method": "requestRestorePreview",
-        "traceMethodIndex": 63,
+        "traceMethodIndex": 67,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -7559,7 +7818,7 @@
       },
       {
         "method": "restoreRightClickMenu",
-        "traceMethodIndex": 64,
+        "traceMethodIndex": 68,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -8658,7 +8917,7 @@
       },
       {
         "method": "inspectWholeCloudJobs",
-        "traceMethodIndex": 65,
+        "traceMethodIndex": 69,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -8706,7 +8965,7 @@
       },
       {
         "method": "enableWholeCloudJob",
-        "traceMethodIndex": 66,
+        "traceMethodIndex": 70,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -8789,7 +9048,7 @@
       },
       {
         "method": "disableWholeCloudJob",
-        "traceMethodIndex": 67,
+        "traceMethodIndex": 71,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -8866,7 +9125,7 @@
       },
       {
         "method": "dispatchExplorerSave",
-        "traceMethodIndex": 68,
+        "traceMethodIndex": 72,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -9011,7 +9270,7 @@
       },
       {
         "method": "dispatchSave",
-        "traceMethodIndex": 69,
+        "traceMethodIndex": 73,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -9126,7 +9385,7 @@
       },
       {
         "method": "searchDirectoryNames",
-        "traceMethodIndex": 70,
+        "traceMethodIndex": 74,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -9232,7 +9491,7 @@
       },
       {
         "method": "listCommands",
-        "traceMethodIndex": 71,
+        "traceMethodIndex": 75,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -9280,7 +9539,7 @@
       },
       {
         "method": "getShortcutBindings",
-        "traceMethodIndex": 72,
+        "traceMethodIndex": 76,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -9328,7 +9587,7 @@
       },
       {
         "method": "setShortcutBinding",
-        "traceMethodIndex": 73,
+        "traceMethodIndex": 77,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -9399,7 +9658,7 @@
       },
       {
         "method": "resetShortcutBindings",
-        "traceMethodIndex": 74,
+        "traceMethodIndex": 78,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -9447,7 +9706,7 @@
       },
       {
         "method": "listDirectoryObjects",
-        "traceMethodIndex": 75,
+        "traceMethodIndex": 79,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -9543,7 +9802,7 @@
       },
       {
         "method": "getPublicUrls",
-        "traceMethodIndex": 76,
+        "traceMethodIndex": 80,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -9648,7 +9907,7 @@
       },
       {
         "method": "enableBucketPublicAccess",
-        "traceMethodIndex": 77,
+        "traceMethodIndex": 81,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -9751,7 +10010,7 @@
       },
       {
         "method": "getExportObjectMetadata",
-        "traceMethodIndex": 78,
+        "traceMethodIndex": 82,
         "version": "3+1.1",
         "schema": {
           "type": "object",
@@ -10063,6 +10322,7 @@
         ],
         "owner": "src/persistence/current-store.mjs",
         "codes": [
+          "HISTORY_STORAGE_UNAVAILABLE",
           "OBSERVATION_SHELF_STARTED",
           "OBSERVATION_SHELF_EXCEPTION",
           "OBSERVATION_WORKER_STARTED",
@@ -11780,6 +12040,7 @@
         ],
         "owner": "src/persistence/current-store.mjs",
         "codes": [
+          "HISTORY_STORAGE_UNAVAILABLE",
           "OBSERVATION_SHELF_STARTED",
           "OBSERVATION_SHELF_EXCEPTION",
           "OBSERVATION_WORKER_STARTED",
@@ -11832,6 +12093,7 @@
         ],
         "owner": "src/persistence/current-store.mjs",
         "codes": [
+          "HISTORY_STORAGE_UNAVAILABLE",
           "OBSERVATION_SHELF_STARTED",
           "OBSERVATION_SHELF_EXCEPTION",
           "OBSERVATION_WORKER_STARTED",
@@ -11884,6 +12146,7 @@
         ],
         "owner": "src/persistence/current-store.mjs",
         "codes": [
+          "HISTORY_STORAGE_UNAVAILABLE",
           "OBSERVATION_SHELF_STARTED",
           "OBSERVATION_SHELF_EXCEPTION",
           "OBSERVATION_WORKER_STARTED",
@@ -12044,6 +12307,7 @@
         ],
         "owner": "src/core/save-dispatcher.mjs",
         "codes": [
+          "HISTORY_STORAGE_UNAVAILABLE",
           "OK",
           "STARTED",
           "UNKNOWN",

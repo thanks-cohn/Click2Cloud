@@ -6,7 +6,8 @@ export const basicDestinationKey = ({provider,accountId,rootId,location}) =>
   JSON.stringify([provider,accountId,rootId??null,...(location?[location]:[])]);
 export const basicLocations = Object.freeze([generalCloud, redownFolder]);
 export const basicLocationLabel = location => location === redownFolder ? 'ReDown Folder' : 'General Cloud';
-const menuPreferenceKey = target => 'redownRemoteBasicV1:menuDestination:' + basicDestinationKey(target);
+const menuPreferencePrefix='redownRemoteBasicV1:menuDestination:';
+const menuPreferenceKey = ({provider,accountId,rootId}) => menuPreferencePrefix+basicDestinationKey({provider,accountId,rootId});
 
 export async function readBasicMenuLocation(storage, target) {
   if (!target) return redownFolder;
@@ -144,4 +145,36 @@ export function createBasicDestinations({storage, adapters, trustedStorage, now 
   }
 
   return {read, prepare, invalidate};
+}
+
+// Read only the saved menu-selection namespace. Account tokens and the
+// provider readiness cache have separate owners and do not enter a Manifest.
+export function validBasicMenuLocation({provider,accountId,rootId,location}={}){
+ return ['google','dropbox','onedrive'].includes(provider)&&typeof accountId==='string'&&
+  accountId.length>0&&accountId.length<=256&&!/[\x00-\x1f\x7f]/.test(accountId)&&
+  (rootId===undefined||typeof rootId==='string'&&rootId.length>0&&rootId.length<=256&&!/[\x00-\x1f\x7f]/.test(rootId))&&
+  basicLocations.includes(location);
+}
+async function basicMenuLocationKeys(storage){
+ const keys=(await storage.getKeys()).filter(key=>key.startsWith(menuPreferencePrefix)).sort();
+ if(keys.length>256)throw Error('MANIFEST_BASIC_DESTINATION_LIMIT');
+ return keys;
+}
+export async function readBasicMenuLocations(storage){
+ const keys=await basicMenuLocationKeys(storage),values=await storage.get(keys),routes=[];
+ for(const key of keys){
+  try{
+   const [provider,accountId,rootId]=JSON.parse(key.slice(menuPreferencePrefix.length));
+   const route={provider,accountId,...(rootId==null?{}:{rootId}),location:values[key]};
+   if(validBasicMenuLocation(route)&&menuPreferenceKey(route)===key)routes.push(route);
+  }catch{}
+ }
+ return routes;
+}
+export async function replaceBasicMenuLocations(storage,routes){
+ const keys=await basicMenuLocationKeys(storage);
+ const entries=Object.fromEntries(routes.map(route=>[menuPreferenceKey(route),route.location]));
+ if(Object.keys(entries).length)await storage.set(entries);
+ const obsolete=keys.filter(key=>!Object.hasOwn(entries,key));
+ if(obsolete.length)await storage.remove(obsolete);
 }

@@ -87,7 +87,7 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,
       catch { if (!settled) { settled = true; clearTimeout(timer); reject(issue('CHROME_API_THROW')); } }
     });
   }
-  async function upsert(properties, beforeCreate) {
+  async function upsert(properties, beforeCreate,abortSignal) {
     const { id, ...changes } = properties;
     const update = async () => { await native('update', [id, changes]); return 'update'; };
     const create = async () => {
@@ -101,6 +101,7 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,
     catch (error) {
       // Chrome may have created the row even though its callback never arrived.
       if (!['CHROME_ITEM_EXISTS', 'CHROME_ACK_TIMEOUT'].includes(error.code)) throw error;
+      abortSignal?.throwIfAborted();
       try { return await update(); }
       catch (probe) { if (probe.code === 'CHROME_ITEM_MISSING') throw error; throw probe; }
     }
@@ -126,7 +127,8 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,
   }
   const nativePropertiesEqual = (a, b) => a && JSON.stringify(a) === JSON.stringify(b);
   const currentFailure = error => ['CONFIGURATION_RECORD_MISSING','CONFIGURATION_CORRUPT','CONFIGURATION_CONFLICT','STALE_GENERATION'].includes(error?.code) ? error.code : 'CURRENT_READ_UNAVAILABLE';
-  function apply(spec) {
+  function apply(spec,{signal:abortSignal}={}) {
+    abortSignal?.throwIfAborted();
     if (closed) { emit('chrome.apply', 'blocked', 'REGISTRAR_CLOSED', nextId(), spec?.generation); return Promise.resolve(freeze({ state: 'blocked', code: 'REGISTRAR_CLOSED' })); }
     const id = nextId();
     let plan;
@@ -151,10 +153,10 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,
     const planSignal = emit('chrome.plan', 'ok', 'PLAN_GENERATED', id, spec.generation, [], spec.rows.length);
     const work = async () => {
       const blocked = code => lastOutcome = freeze({ state: 'blocked', code, generation: spec.generation, appliedGeneration: null });
-      try { await beforeApply(spec); }
+      try { abortSignal?.throwIfAborted();await beforeApply(spec);abortSignal?.throwIfAborted(); }
       catch (error) { return blocked(currentFailure(error)); }
       if (!registrationLoaded) {
-        try { registration = await readRegistration?.(); registrationLoaded = true; }
+        try { registration = await readRegistration?.(); abortSignal?.throwIfAborted(); registrationLoaded = true; }
         catch { emit('persistence.read','failed','REGISTRAR_STATE_READ_FAILED',id,spec.generation); }
         // The saved list is a mutation journal, never a fresh Chrome ACK.
         for (const rows of [registration?.desired?.rows, registration?.nativeRows]) {
@@ -183,15 +185,17 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,
         ...(hasLocal&&state==='acknowledged'?{localTailVersion:1}:{}) });
       let journalStarted=false;
       async function startJournal(){
+        abortSignal?.throwIfAborted();
         if(journalStarted)return;
         const receipt=record('applying',possible,null);
         if(!await save(receipt,id,spec.generation))throw issue('REGISTRAR_STATE_WRITE_FAILED');
         registration=receipt;
         journalStarted=true;
+        abortSignal?.throwIfAborted();
       }
       if(!stableRegistration)try{await startJournal();}
       catch(error){return blocked(error.code);}
-      try { await beforeApply(spec); }
+      try { abortSignal?.throwIfAborted();await beforeApply(spec);abortSignal?.throwIfAborted(); }
       catch (error) { return blocked(currentFailure(error)); }
       for (const [itemId, parent] of possible) known.set(itemId, parent);
       const applySignal = emit('chrome.apply', 'started', 'APPLY_STARTED', id, spec.generation, planSignal ? [planSignal] : []);
@@ -200,6 +204,7 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,
       let acknowledgedCount = 0;
       acknowledged = null; observed = null;
       for (let rowIndex = 0; rowIndex < plan.rows.length; rowIndex++) {
+        abortSignal?.throwIfAborted();
         const row = plan.rows[rowIndex];
         const prerequisites = [applySignal, rowSignals.get(row.parentId)].filter(Boolean);
         if (row.parentId && failed.has(row.parentId)) {
@@ -224,13 +229,16 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,
           if(moveLocalTail&&row.itemId===(hasDivider?localDividerId:localItemId)&&!failed.size){
             await startJournal();
             await beforeApply(spec);
+            abortSignal?.throwIfAborted();
             if(hasDivider)await remove(localDividerId);
+            abortSignal?.throwIfAborted();
             await remove(localItemId);
           }
           // Chrome update cannot detach a child to the top level. Canonical
           // generated IDs bind their parent, so this only affects supplied IDs.
           if (!row.parentId && (installed.get(row.itemId)?.parentId ?? priorParent)) await remove(row.itemId);
-          const method = nativePropertiesEqual(installed.get(row.itemId), row.properties) ? 'retain' : await upsert(row.properties,siblingAppended);
+          abortSignal?.throwIfAborted();
+          const method = nativePropertiesEqual(installed.get(row.itemId), row.properties) ? 'retain' : await upsert(row.properties,async()=>{await siblingAppended?.();abortSignal?.throwIfAborted();},abortSignal);
           installed.set(row.itemId, row.properties);
           acks.push(freeze({ method, itemId: row.itemId, state: 'acknowledged', code: 'CHROME_ACK' }));
           acknowledgedCount++;
@@ -246,6 +254,7 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,
       // Remove only known obsolete IDs after applying replacements. Descendant
       // removal first avoids cascading through a surviving or moved child.
       if (!failed.size) for (const [itemId] of obsolete.reverse()) {
+        abortSignal?.throwIfAborted();
         try {
           await remove(itemId);
           known.delete(itemId);
@@ -257,6 +266,7 @@ export function createChromeRegistrar({ chrome, timeoutMs = 3000, sink, persist,
           if (rowSignal) failureSignals.push(rowSignal);
         }
       }
+      abortSignal?.throwIfAborted();
       acknowledgements = freeze(acks);
       if (!failed.size) acknowledged = lastAcknowledged = spec;
       const receipt = record(failed.size ? 'partial' : 'acknowledged', known, acknowledged?.generation ?? null);
