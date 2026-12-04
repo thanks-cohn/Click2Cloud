@@ -1,0 +1,12 @@
+{
+  "protocolVersion": "0.1",
+  "revision": "d2968ccfb8313d77df7d2915e13d4a11f26f1aef",
+  "seed": 1,
+  "repeat": 1,
+  "timeoutSeconds": 120,
+  "cases": [
+    "screenshot-routing",
+    "basic-history",
+    "storage-full"
+  ]
+}
