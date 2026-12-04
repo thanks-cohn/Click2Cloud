@@ -55,3 +55,8 @@ test('screenshot quota evidence survives post-commit uncertainty and joins by ou
  assert.match(screenshotFeedback({state:'partial',recorded:true,confirmed:1,total:2,storageFullDestinations:['Dropbox']}),/Saved to 1 of 2/);
  assert.match(screenshotFeedback({state:'unknown',recorded:false,storageFullDestinations:['Dropbox']}),/could not be added to History/);
 });
+
+test('Local disk-full notices remain owned by the download handler',()=>{
+ const outputId='local-output';
+ assert.deepEqual(screenshotStorageFailures({plan:{outputs:[{outputId,target:{provider:'local'}}]},outputs:[{outputId,state:'failed',code:'FILE_NO_SPACE'}]}),[]);
+});

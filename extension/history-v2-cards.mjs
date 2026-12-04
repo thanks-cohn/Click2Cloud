@@ -689,7 +689,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       receipt.append(node('summary','Receipt'));
       const fields=node('dl',null,'queue-record-fields');
       const field=(title,value)=>fields.append(node('dt',title),node('dd',value??'Not recorded'));
-      field('Capture',record.captureId?'Captured':'Not recorded');
+      field('Capture',record.bytes>0?'Captured':'Not recorded');
       field('Provider',providerName(record.provider));
       field('Destination',savedLocation(record.destination)||'Not recorded');
       field('Delivery',queueStatus(record.status));

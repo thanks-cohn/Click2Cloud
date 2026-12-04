@@ -118,7 +118,9 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
   },
   async notify(job,{recorded,readOnly}){
    const full=screenshotStorageFailures(job);
+   const attempted=new Set(job.attempts.at(-1)?.outputIds??[]);
    if(!readOnly)for(const {provider,outputId} of full){
+    if(!attempted.has(outputId))continue;
     try{void Promise.resolve(onStorageFull?.(provider,outputId,job.plan.context)).catch(()=>{});}catch{}
    }
    const storageFullDestinations=[...new Set(full.map(item=>screenshotProviderLabel(item.provider)))];

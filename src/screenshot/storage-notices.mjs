@@ -6,7 +6,8 @@ export function screenshotStorageFailures(job) {
  const targets=new Map((job?.plan?.outputs??[]).map(output=>[output.outputId,output.target?.provider]));
  return (job?.outputs??[]).flatMap(output=>{
   const provider=targets.get(output.outputId);
-  return output.state!=='confirmed'&&output.state!=='coalesced'&&storageFull(provider,output.code)
+  // Local download completion already owns local disk-full notices.
+  return provider!=='local'&&output.state!=='confirmed'&&output.state!=='coalesced'&&storageFull(provider,output.code)
    ?[{provider,outputId:output.outputId}]:[];
  });
 }

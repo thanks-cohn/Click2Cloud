@@ -170,3 +170,5 @@ Owner replaces global four-card cap with default three applicable active cards p
 ### Experiment 10 — screenshot Storage Full and expandable History receipt
 
 Owner reports full Dropbox screenshot shows uncertain instead of mascot, and Check Receipt blinks. Corrected raw plan/output identity join, preserved HTTP status, reused terminal mascot dispatcher and explicit quota wording, added local expandable receipt and separate read-only verification with bounded render-surviving feedback. Existing postcommit uncertainty fence retained; 409 alone is not quota. See [experiment-10-screenshot-storage-receipt.md](experiment-10-screenshot-storage-receipt.md) S10-01–09. Regression tests authored, not executed; actual field receipt, Windows/live and full package qualification pending. No routing/auth/adapter/budget changes.
+
+Experiment 10 source-review follow-up: exclude Local to preserve native notice ownership, restrict mascot dispatch to latest attempt output IDs, and require recorded bytes before claiming capture. Added negative-control assertion. No test execution claimed.
