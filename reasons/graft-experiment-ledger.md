@@ -130,3 +130,7 @@ Owner separates global sticky first-connected default from Cloudflare-specific r
 ### Deterministic screenshot default Codex handoff (documentation only)
 
 Owner requires automatic representative card after first connected provider location is proven, sticky default changed only by deliberate selection, and Codex before/after logic, routing and truth tables plus manifest qualification. Added reasons/CODEX-deterministic-screenshot-default.md; 18 minimum truth-table scenarios, explicit race/verification qualification, compatibility and custom-rule decision boundaries. No runtime change, test execution or Codex dispatch.
+
+### Next Codex assignment finalized (documentation only)
+
+Owner confirms the next run on this current branch: sticky first-provider default after verified location; immediate top switch; representative card opens for advanced edits through the same authoritative writer; controlled legacy authority retirement. Expanded the assignment to 23 minimum truth-table scenarios, including editor commits/cancellation, stale writes, advanced representation and legacy restore. Preserve the prior runtime and successful Google folder delivery. No execution, tests or runtime modifications; custom-rule overlap and legacy migration remain explicit qualification boundaries.
