@@ -19,3 +19,11 @@ Baseline: [127-entry source-derived logic baseline](screenshot-routing-baseline.
 ## Qualification
 
 Use actual production selection APIs, commands and receipts; verify remote parent/object/bytes or local Downloads and absence of unintended outputs. Cover every provider, overlapping rules, authorization loss, folder fallback, duplicate claims, retries and restarts. Compare row IDs before and after each future change. A verified folder delivery does not establish full routing correctness. Do not implement an unapproved global default override that destroys intentionally configured independent rules. No runtime change in this commit.
+
+## Owner clarification — explicit selection is authoritative
+
+December 3, 2026: the owner reiterates that if the customer selects something, that is the destination, and the initial automatic routing is to the first cloud they connect. Explicit intent must win over generated defaults, cached readiness, stale rules and connection chronology. Interpret “first reroute” as initial Automatic selection, not authorization-failure substitution. Do not invent an implicit Local fallback. Preserve the already approved same-account ReDown Folder to General Cloud exception with observable evidence.
+
+Proposed implementation boundary: for ordinary captures under an explicit top selection, resolve that selection first, and do not let an ordinary rule silently substitute or append another destination. Keep saved website/shortcut/multi-target rules intact; a separately intentional rule invocation or clearly indicated rule-routing mode may use them. The exact UI for that mode is not yet implemented or approved. First-connected-cloud chronology applies to Automatic, not explicit selection. A temporary failure must not silently change the selected provider. Distinguish an explicit user disconnect/removal from temporary authorization failure in the eventual Automatic recovery specification.
+
+This is a target contract and a proposed narrow authority change, not a runtime implementation. Preserve successful graft 06 and compare against R01–R13, A01–A13 and L01–L14 before/after. Qualify explicit selection against conflicting active rules, failed authorization, reload, reconnect, both commands and actual saved outputs. Do not delete customer rules or change provider adapters to achieve routing precedence.
