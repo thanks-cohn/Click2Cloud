@@ -961,6 +961,37 @@ async function installedLocalDownloads(){
    assert.equal(google.files.length,1);
    evidence.virgin.firstCloud={provider:'google',requested:remote.plan.outputs[0].target.location,
     parentVerified:true,sha256:digest(object.body),bytes:object.body.length,state:result.state};
+   await delay(5200);
+   await sw.evaluate(()=>{
+    const healthy=chrome.identity.getAuthToken;
+    globalThis.mockPassive={calls:0,missing:true};
+    chrome.identity.getAuthToken=async params=>{
+     if(params.interactive)throw Error('Unexpected interactive request');
+     globalThis.mockPassive.calls++;
+     return globalThis.mockPassive.missing?undefined:healthy(params);
+    };
+   });
+   async function nextReceipt(){
+    const seen=new Set((await reviews(sw)).map(row=>row.plan.operationId));
+    await press(sitePage,shortcuts[0][2]);
+    return wait(async()=>(await reviews(sw)).find(row=>row.finishedAt&&!seen.has(row.plan.operationId)),'passive Google receipt');
+   }
+   const blocked=await nextReceipt();
+   assert.equal(blocked.outputs[0].code,'AUTH_REQUIRED');
+   assert.equal(google.files.length,1);
+   await sw.evaluate(()=>{globalThis.mockPassive.missing=false;});
+   await delay(650);
+   const recovered=await nextReceipt();
+   const saved=google.files.find(file=>file.id===recovered.outputs[0].objectId);
+   assert.deepEqual(recovered.plan.outputs[0].target,blocked.plan.outputs[0].target);
+   assert.equal(recovered.plan.configurationVersion,blocked.plan.configurationVersion);
+   assert.equal(recovered.state,'confirmed');
+   assert.equal(saved.parent,google.folders[0].id);
+   assert.equal(digest(saved.body),recovered.captured.sha256);
+   assert.equal(google.files.length,2);
+   evidence.virgin.passiveRecovery={shelfClosed:true,code:blocked.outputs[0].code,confirmed:recovered.state,
+    sha256:digest(saved.body),parentVerified:true,passiveCalls:await sw.evaluate(()=>globalThis.mockPassive.calls)};
+   assert.equal(evidence.virgin.passiveRecovery.passiveCalls,2);
    return;
   }
   const virginNative=await native('virgin',initial);
