@@ -180,3 +180,7 @@ Owner clarified that each experiment must be independently evaluated for viabili
 ### Experiment 10 — owner field success
 
 Owner reports “works!” after Experiment 10 handoff on December 3, 2026. Reference candidate dc2b6cc. General field success recorded; individual acceptance cases and full regression suite not separately proven. #needs-codex-approval #no-further-issues-not-proven-yet
+
+### Experiment 11 — bare notification close glyphs
+
+Owner requests no circle around the Welcome and debug-notice ×. Removed background/border/button chrome from the animated Welcome and dismissible Shelf footer/detail notice; scoped the True Remote Welcome header close similarly. Preserved hit targets and focus/dismissal behavior; Storage Full and Success artwork untouched. See [experiment-11-bare-notification-close.md](experiment-11-bare-notification-close.md). Source replacements verified; packaged/Windows tests not run. No functional changes.

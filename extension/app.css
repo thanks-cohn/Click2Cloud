@@ -91,8 +91,11 @@ body.resizing{user-select:none}
 /* Default-off before JS or storage resolves. */
 html:not([data-debug-mode="on"]) #status{display:none!important}
 #action-feedback,#footer-notice{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;font-size:12px;line-height:1.35}
-#footer-notice button{min-inline-size:28px;min-block-size:28px;padding:0 4px;background:transparent;color:var(--muted)}
-#footer-notice button:hover{background:var(--raised);color:var(--text)}
+/* Bare close glyphs, without changing dismissal or keyboard focus. */
+#footer-notice button{min-inline-size:28px;min-block-size:28px;padding:0 4px;color:var(--muted)}
+#true-remote-welcome .dialog-head>button{min-inline-size:28px;min-block-size:28px}
+#footer-notice button,#true-remote-welcome .dialog-head>button{border:0;border-radius:0;background:transparent;box-shadow:none}
+#footer-notice button:hover,#footer-notice button:active,#true-remote-welcome .dialog-head>button:hover,#true-remote-welcome .dialog-head>button:active{background:transparent;color:var(--text);box-shadow:none}
 #action-feedback.notice-error{border-inline-start:3px solid var(--error,var(--accent))}
 #oauth-redirect-uri,.wrap-text,#dest-list .dest-row{min-width:0;overflow-wrap:anywhere}
 .dialog-body .between:has(#hierarchy-toggle),.dialog-body .tabs:has(#select-all){flex-wrap:wrap}
