@@ -42,6 +42,10 @@ backup and Save Whole Cloud jobs.
 - Browser or platform shortcuts outside the Shelf chord owner require manual
   assignment. The screenshot Manifest restores the logical association to an
   existing command. It does not change Chrome's physical key binding.
+- Explorer's optional delete confirmation, export-format preferences, divider
+  cycling and file-list column presentation are outside the current portable
+  allowlist. The canonical Explorer view and layout fields do round-trip. No
+  round-trip evidence exists in this build for the remaining preferences.
 - Settings dependent on diagnostics sessions, pending drafts, derived
   caches and browser per-tab state are excluded by design.
 

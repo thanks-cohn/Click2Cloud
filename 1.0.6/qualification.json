@@ -1,0 +1,629 @@
+{
+  "build": {
+    "revision": "26f73e4e22df0e5ab973439629ac0ff40f831f02",
+    "version": "1.0.6",
+    "chromeVersion": "3.35.6",
+    "archiveSha256": "76a830c0a41321aaa4a3a2542d8e5149a327dc179f76dbba100dfc74379c0d1c"
+  },
+  "accepted": false,
+  "baseline": "d2968ccfb8313d77df7d2915e13d4a11f26f1aef",
+  "approvedRequest": "492bb5670d0214fafb5243c0804c6de54cd180a7",
+  "installed": {
+    "browser": "Chromium 143.0.7499.4",
+    "platform": "Linux",
+    "baseline": {
+      "screenshots": [],
+      "configuration": [],
+      "healthyLocal": {
+        "bytes": 290,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+      },
+      "healthyScreenshot": {
+        "bytes": 7700,
+        "sha256": "dd4b55698ee656d7b8567705fae3935fd592a86f385a2edfe529277f779e9a6b"
+      },
+      "recovery": {
+        "baseline": true,
+        "condition": "CONFIGURATION_RECORD_MISSING",
+        "resetAvailable": false,
+        "initialGeneration": 1
+      }
+    },
+    "databaseLossAndReconnect": {
+      "screenshots": [],
+      "configuration": [],
+      "healthyLocal": {
+        "bytes": 290,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+      },
+      "healthyScreenshot": {
+        "bytes": 7700,
+        "sha256": "dd4b55698ee656d7b8567705fae3935fd592a86f385a2edfe529277f779e9a6b"
+      },
+      "nativeLocalOrder": [
+        {
+          "scenario": "after-recovery",
+          "actions": [
+            "Local"
+          ],
+          "renderedDividers": 0
+        }
+      ],
+      "recovery": {
+        "baseline": false,
+        "condition": "CONFIGURATION_RECORD_MISSING",
+        "initialGeneration": 1,
+        "databaseLost": true,
+        "finalGeneration": 3,
+        "actualLocalFile": {
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+        },
+        "screenshot": {
+          "bytes": 7568,
+          "sha256": "02c54e2778fe274a377f5a9100735787aa136a96c667ec24354d3ad07c64d3c3"
+        },
+        "sameInstalledWorker": true,
+        "remoteHistoryCount": 0,
+        "newLocalQueueEntry": true,
+        "fixtureRemoteRequests": 0,
+        "retainedConnections": false,
+        "retainedUncertainReceipt": false,
+        "outcome": {
+          "operationId": "39436199-317b-4257-928e-2ca37df89430",
+          "traceId": 44,
+          "trigger": "gui",
+          "state": "completed",
+          "code": "RECOVERY_COMPLETED",
+          "retryable": false,
+          "components": {
+            "current": {
+              "state": "ready"
+            },
+            "screenshot": {
+              "state": "ready"
+            },
+            "downloads": {
+              "state": "ready"
+            },
+            "appearance": {
+              "state": "ready"
+            },
+            "queue": {
+              "state": "ready"
+            },
+            "history": {
+              "state": "ready"
+            },
+            "native": {
+              "state": "ready"
+            }
+          },
+          "configurationCommit": "confirmed",
+          "nativeAcknowledgement": 3,
+          "providerCalls": 0,
+          "saveVerification": "not-run",
+          "receiptEvidence": "recorder",
+          "condition": "CONFIGURATION_RECORD_MISSING",
+          "mode": "PACKAGED_LOCAL_RECOVERY",
+          "manifestVersion": 1,
+          "revision": 1,
+          "durationMs": 237
+        },
+        "queueDismissed": true,
+        "menuAndPreferenceRoundTrip": [
+          "basicDestinations",
+          "history",
+          "queue",
+          "shortcuts",
+          "historyRetention",
+          "appearance",
+          "palette",
+          "cursor",
+          "visualFeedback",
+          "downloadReceipts",
+          "uploadReceipts",
+          "showUploads",
+          "historyFields",
+          "historyView",
+          "navigation",
+          "loading"
+        ],
+        "reconnectedFixture": {
+          "provider": "google",
+          "sha256": "b4c47f80f5fad412498cc61ab33b74184c92b1b3ff2eb8be157c822516214450",
+          "bytes": 99697,
+          "newHistory": true
+        }
+      }
+    },
+    "connectedAndPartial": {
+      "screenshots": [],
+      "configuration": [],
+      "healthyLocal": {
+        "bytes": 290,
+        "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+      },
+      "healthyScreenshot": {
+        "bytes": 7700,
+        "sha256": "dd4b55698ee656d7b8567705fae3935fd592a86f385a2edfe529277f779e9a6b"
+      },
+      "nativeLocalOrder": [
+        {
+          "scenario": "after-recovery",
+          "actions": [
+            "Local"
+          ],
+          "renderedDividers": 0
+        }
+      ],
+      "recovery": {
+        "baseline": false,
+        "condition": "CONFIGURATION_RECORD_MISSING",
+        "initialGeneration": 1,
+        "databaseLost": false,
+        "finalGeneration": 4,
+        "actualLocalFile": {
+          "bytes": 290,
+          "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+        },
+        "screenshot": {
+          "bytes": 7568,
+          "sha256": "02c54e2778fe274a377f5a9100735787aa136a96c667ec24354d3ad07c64d3c3"
+        },
+        "sameInstalledWorker": true,
+        "remoteHistoryCount": 0,
+        "newLocalQueueEntry": true,
+        "fixtureRemoteRequests": 0,
+        "retainedConnections": true,
+        "retainedUncertainReceipt": true,
+        "partial": {
+          "operationId": "50c94222-22cf-44ee-b398-d97d1715d3d2",
+          "traceId": 66,
+          "trigger": "gui",
+          "state": "partial",
+          "code": "RECOVERY_PARTIAL",
+          "retryable": true,
+          "components": {
+            "current": {
+              "state": "ready"
+            },
+            "downloads": {
+              "state": "ready"
+            },
+            "queue": {
+              "state": "ready"
+            },
+            "appearance": {
+              "state": "ready"
+            },
+            "screenshot": {
+              "state": "ready"
+            },
+            "history": {
+              "state": "ready"
+            },
+            "native": {
+              "state": "blocked",
+              "code": "RECOVERY_NATIVE_UNCONFIRMED"
+            }
+          },
+          "configurationCommit": "confirmed",
+          "nativeAcknowledgement": null,
+          "providerCalls": 0,
+          "saveVerification": "not-run",
+          "receiptEvidence": "recorder",
+          "condition": "CONFIGURATION_RECORD_MISSING",
+          "mode": "PACKAGED_LOCAL_RECOVERY",
+          "manifestVersion": 1,
+          "revision": 1,
+          "durationMs": 359
+        },
+        "outcome": {
+          "operationId": "c6afb023-400d-4f2c-82e3-65ef69e57efe",
+          "traceId": 83,
+          "trigger": "gui",
+          "state": "completed",
+          "code": "RECOVERY_COMPLETED",
+          "retryable": false,
+          "components": {
+            "current": {
+              "state": "ready"
+            },
+            "screenshot": {
+              "state": "ready"
+            },
+            "appearance": {
+              "state": "ready"
+            },
+            "history": {
+              "state": "ready"
+            },
+            "downloads": {
+              "state": "ready"
+            },
+            "queue": {
+              "state": "ready"
+            },
+            "native": {
+              "state": "ready"
+            }
+          },
+          "configurationCommit": "confirmed",
+          "nativeAcknowledgement": 4,
+          "providerCalls": 0,
+          "saveVerification": "not-run",
+          "receiptEvidence": "recorder",
+          "condition": "READABLE",
+          "mode": "PACKAGED_LOCAL_RECOVERY",
+          "manifestVersion": 1,
+          "revision": 1,
+          "durationMs": 168
+        },
+        "queueDismissed": true,
+        "menuAndPreferenceRoundTrip": [
+          "basicDestinations",
+          "history",
+          "queue",
+          "shortcuts",
+          "historyRetention",
+          "appearance",
+          "palette",
+          "cursor",
+          "visualFeedback",
+          "downloadReceipts",
+          "uploadReceipts",
+          "showUploads",
+          "historyFields",
+          "historyView",
+          "navigation",
+          "loading"
+        ]
+      }
+    },
+    "genuineSidePanel": {
+      "revision": "26f73e4e22df0e5ab973439629ac0ff40f831f02",
+      "context": "SIDE_PANEL",
+      "placement": {
+        "width": 30,
+        "belowCloudflare": true,
+        "collapsed": true,
+        "buttonName": "Reset & Recover"
+      },
+      "sameDocument": true,
+      "result": {
+        "operationId": "c57a7cee-5442-425f-bebd-8eceadd71d61",
+        "traceId": 34,
+        "trigger": "gui",
+        "state": "completed",
+        "code": "RECOVERY_COMPLETED",
+        "retryable": false,
+        "components": {
+          "current": {
+            "state": "ready"
+          },
+          "downloads": {
+            "state": "ready"
+          },
+          "appearance": {
+            "state": "ready"
+          },
+          "screenshot": {
+            "state": "ready"
+          },
+          "queue": {
+            "state": "ready"
+          },
+          "history": {
+            "state": "ready"
+          },
+          "native": {
+            "state": "ready"
+          }
+        },
+        "configurationCommit": "confirmed",
+        "nativeAcknowledgement": 3,
+        "providerCalls": 0,
+        "saveVerification": "not-run",
+        "receiptEvidence": "recorder",
+        "condition": "CONFIGURATION_RECORD_MISSING",
+        "mode": "PACKAGED_LOCAL_RECOVERY",
+        "manifestVersion": 1,
+        "revision": 1,
+        "durationMs": 63
+      }
+    }
+  },
+  "chromiumIdb": {
+    "baseline": {
+      "revision": "492bb5670d0214fafb5243c0804c6de54cd180a7",
+      "evidenceClass": "REAL_CHROMIUM_INDEXEDDB_PRODUCTION_MODULES_FIXTURE_CHROME_NOT_OWNER_WINDOWS",
+      "results": [
+        {
+          "gate": "baseline-six-config-rows-absent-native-583",
+          "state": "REPRODUCED"
+        },
+        {
+          "gate": "C2C-PERSIST-1-fresh-versus-established-absence-direct-read-and-write",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-1-six-rows-absent-native-583-remaining-approval-history-preserved",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-2-complete-atomic-boundary-and-restart-proof",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-3-missing-generation-intact-native-stale-and-corruption",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-4-journal-only-checkpoint-only-no-fake-defaults",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-4-every-put-and-precommit-aborts-leave-old-state",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-4-after-commit-response-loss-idempotent-retry-and-concurrency",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-4-open-faults-versionchange-no-silent-reinitialization",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-5-50-store-reopens-no-state-or-approval-change",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-6-preview-complete-external-backup-preserve-apply-ACK-idempotency",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-6-native-partial-no-source-conflicts-stale-preview-preservation-failure",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-7-bounded-corruption-properties-no-mutation",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-4-real-browser-Worker-termination-during-and-after-transaction",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-4-first-commit-and-checkpoint-fault-coverage",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-6-complete-local-journal-recovery-and-surviving-conflicts",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-6-interrupted-external-boundary-rejects-mixed-Depth-policy",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-3-native-clear-and-save-block-after-authority-loss",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-performance-direct-read-before-after",
+          "state": "FAIL"
+        },
+        {
+          "gate": "C2C-PERSIST-4-0.3.12-to-0.3.13-to-fixed-same-origin-upgrade",
+          "state": "FAIL"
+        },
+        {
+          "gate": "C2C-PERSIST-3-concurrent-config-change-invalidates-compiled-menu-before-generation-advance",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-6-partial-journal-same-revision-disagreement-is-conflict",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-6-opaque-filesystem-handle-preserved-in-original-IDB",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-5-health-backup-status-does-not-create-absent-database",
+          "state": "PASS"
+        },
+        {
+          "gate": "composition-and-local-MP4-survive-50-reopens-before-real-browser-crash",
+          "state": "PASS"
+        },
+        {
+          "gate": "ratchet-baseline-post-commit-reconcile-hides-durable-restoration",
+          "state": "FAIL"
+        },
+        {
+          "gate": "ratchet-owner-confirmed-rebuild",
+          "state": "PASS"
+        },
+        {
+          "gate": "ratchet-rebuild-blocks-missing-copy-revoked-authority-and-changed-native-proof",
+          "state": "PASS"
+        },
+        {
+          "gate": "ratchet-committed-rebuild-retains-visible-result-when-native-reconcile-unavailable",
+          "state": "PASS"
+        },
+        {
+          "gate": "ratchet-baseline-rebuild-replaces-out-of-grant-native-account",
+          "state": "REPRODUCED"
+        },
+        {
+          "gate": "ratchet-rebuild-account-scope-includes-replaced-native-history",
+          "state": "PASS"
+        },
+        {
+          "gate": "ratchet-health-discovery-trace-support-zero-durable-mutation",
+          "state": "FAIL"
+        }
+      ]
+    },
+    "candidate": {
+      "revision": "26f73e4e22df0e5ab973439629ac0ff40f831f02",
+      "evidenceClass": "REAL_CHROMIUM_INDEXEDDB_PRODUCTION_MODULES_FIXTURE_CHROME_NOT_OWNER_WINDOWS",
+      "results": [
+        {
+          "gate": "baseline-six-config-rows-absent-native-583",
+          "state": "REPRODUCED"
+        },
+        {
+          "gate": "C2C-PERSIST-1-fresh-versus-established-absence-direct-read-and-write",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-1-six-rows-absent-native-583-remaining-approval-history-preserved",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-2-complete-atomic-boundary-and-restart-proof",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-3-missing-generation-intact-native-stale-and-corruption",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-4-journal-only-checkpoint-only-no-fake-defaults",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-4-every-put-and-precommit-aborts-leave-old-state",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-4-after-commit-response-loss-idempotent-retry-and-concurrency",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-4-open-faults-versionchange-no-silent-reinitialization",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-5-50-store-reopens-no-state-or-approval-change",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-6-preview-complete-external-backup-preserve-apply-ACK-idempotency",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-6-native-partial-no-source-conflicts-stale-preview-preservation-failure",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-7-bounded-corruption-properties-no-mutation",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-4-real-browser-Worker-termination-during-and-after-transaction",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-4-first-commit-and-checkpoint-fault-coverage",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-6-complete-local-journal-recovery-and-surviving-conflicts",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-6-interrupted-external-boundary-rejects-mixed-Depth-policy",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-3-native-clear-and-save-block-after-authority-loss",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-performance-direct-read-before-after",
+          "state": "FAIL"
+        },
+        {
+          "gate": "C2C-PERSIST-4-0.3.12-to-0.3.13-to-fixed-same-origin-upgrade",
+          "state": "FAIL"
+        },
+        {
+          "gate": "C2C-PERSIST-3-concurrent-config-change-invalidates-compiled-menu-before-generation-advance",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-6-partial-journal-same-revision-disagreement-is-conflict",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-6-opaque-filesystem-handle-preserved-in-original-IDB",
+          "state": "PASS"
+        },
+        {
+          "gate": "C2C-PERSIST-5-health-backup-status-does-not-create-absent-database",
+          "state": "PASS"
+        },
+        {
+          "gate": "composition-and-local-MP4-survive-50-reopens-before-real-browser-crash",
+          "state": "PASS"
+        },
+        {
+          "gate": "ratchet-baseline-post-commit-reconcile-hides-durable-restoration",
+          "state": "FAIL"
+        },
+        {
+          "gate": "ratchet-owner-confirmed-rebuild",
+          "state": "PASS"
+        },
+        {
+          "gate": "ratchet-rebuild-blocks-missing-copy-revoked-authority-and-changed-native-proof",
+          "state": "PASS"
+        },
+        {
+          "gate": "ratchet-committed-rebuild-retains-visible-result-when-native-reconcile-unavailable",
+          "state": "PASS"
+        },
+        {
+          "gate": "ratchet-baseline-rebuild-replaces-out-of-grant-native-account",
+          "state": "REPRODUCED"
+        },
+        {
+          "gate": "ratchet-rebuild-account-scope-includes-replaced-native-history",
+          "state": "PASS"
+        },
+        {
+          "gate": "ratchet-health-discovery-trace-support-zero-durable-mutation",
+          "state": "PASS"
+        }
+      ]
+    }
+  },
+  "external": {
+    "driveConnectorAuthenticated": true,
+    "cloudflareConnectorAuthenticated": true,
+    "installedOwnerProviderOAuth": "BLOCKED",
+    "physicalWindows": "NOT_RUN"
+  },
+  "nodeSuite": {
+    "baseline": {
+      "tests": 1006,
+      "pass": 1004,
+      "fail": 2,
+      "preexistingFailures": [
+        "reliability ownership map",
+        "CURRENT workings hash drift"
+      ]
+    },
+    "candidate": {
+      "tests": 1013,
+      "pass": 1013,
+      "fail": 0
+    }
+  }
+}
