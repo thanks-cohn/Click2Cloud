@@ -27,3 +27,18 @@ The per-command counting invariant is internally consistent. The assignment is r
 ## Comparative experiment review requirement (owner clarification)
 
 A16: treating provisional experiments as untouchable or replacing them without comparative proof creates regression risk. The binding remedy is to inventory and independently test each surviving experiment, compare justified alternatives against equivalent baseline/targeted/regression cases, keep the better implementation, and record every decision (including retained originals and failed alternatives) in [ledger-codex-changed.md](ledger-codex-changed.md). Experiment 10 and its follow-up are included. Documentation only; no independent audit results yet.
+
+## Mirror reassessment after owner clarification (superseding earlier unresolved recommendations)
+
+| ID | Finding | Revised disposition |
+|---|---|---|
+| A17 | Additive/default precedence ambiguity | Resolved: visible matching active cards union, one logical default, dedup, no hidden fallback. T13/T22/T41/T42. |
+| A18 | Full-budget automatic default | Removed as normal scenario by virgin eligibility invariant; race tests T37–T40; no special migration state machine. |
+| A19 | Historical compatibility | Narrow to current manifest and actual Golden Graft development upgrade, reject invalid inputs atomically; no customer downgrade or abandoned format support. |
+| A20 | Latent sudden-pop risks | Separate read-only source/evidence report with recovery and blast radius; no unauthorized fixes. |
+| A21 | Agent journey gap | Separate read-only GUI-to-existing-API coverage report; minimal extensions recommended, no parallel API or unauthorized runtime implementation. |
+| A22 | Explicit Automatic and multi-target quick edit semantics | Remaining narrow product decision if existing UI cannot represent them without hidden state or lost intent. |
+| A23 | Card limit not output limit; supported upper range and portability | Still qualify actual workloads and manifest/device policy; no arbitrary cap, truncation or silent increase. |
+| A24 | Golden Graft upgrade and visual/performance test quality | Compare same actual revisions/test identities/viewports/themes and output evidence; keep real Windows/live gate. |
+
+Ready for Codex execution of unambiguous approved work and separately read-only investigations. The remaining narrow decisions A22/A23 must not be guessed; report them if qualification cannot resolve them. No runtime changes or tests performed by this specification audit.

@@ -66,3 +66,7 @@ December 3, 2026: owner reports “works!” following Experiment 10 candidate d
 ## Owner baseline freeze and mirror handoff
 
 December 3, 2026: owner reports current branch is beautiful, responsive and has resolved many issues. Full regression baseline frozen at 2085bd3a597d08a38c5fae5b47b76acb74de2b4a; mirror created from that exact SHA. This is overall owner feedback, not individual test execution or independent release acceptance. Compare full baseline against 1.0.5 candidate, log all actual results and preserve original branch. Owner may manually push annotated tag 1.0.4-golden-graft-baseline. No runtime/version changes or test execution in this handoff commit.
+
+## Owner contract clarification — pending independent execution
+
+Visible matching active cards are the sole normal capture authority; representative default is one logical card, intentional additive claims preserved. Virgin first-cloud establishment ends after successful deliberate screenshot routing edit or confirmed screenshot manifest import; no hidden rearm. Current format and actual Golden Graft upgrade only, no broad historical migration. Separate read-only longevity and agent surface reports required; no unrelated API or runtime implementation. Record revised T01–T45/B01–B45 test results, baseline failures, visual/performance comparisons and open decisions here. This entry records assignment changes, not test results.

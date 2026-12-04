@@ -13,7 +13,7 @@ Use one numeric input (integer), with concise help: “Cards without a specific 
 
 ## Invariants
 
-Let L = committed positive integer limit (factory default 3), S = active cards without a specific command, A = active cards assigned only to screenshot.capture.alt-q, B = active cards assigned only to screenshot.capture.ctrl-shift-y. Valid iff S+A<=L AND S+B<=L. Free slots in a valid state: L-S-A and L-S-B; maximum total active cards at fixed S = 2L-S. Count logical routing cards, not individual destination claims, website conditions, DOM projections or deduplicated files. A shared card needs a free slot in both groups. Count conservatively regardless of website restrictions, provider availability and physical key assignment. Count a representative default exactly once in each command scope where it can participate, even if its contribution is conditional; if shared, reserve one slot in both. Retired generated records contribute zero. The budget must not create routing authority or settle the separate advanced/default precedence question.
+Let L = committed positive integer limit (factory default 3), S = active cards without a specific command, A = active cards assigned only to screenshot.capture.alt-q, B = active cards assigned only to screenshot.capture.ctrl-shift-y. Valid iff S+A<=L AND S+B<=L. Free slots in a valid state: L-S-A and L-S-B; maximum total active cards at fixed S = 2L-S. Count logical routing cards, not individual destination claims, website conditions, DOM projections or deduplicated files. A shared card needs a free slot in both groups. Count conservatively regardless of website restrictions, provider availability and physical key assignment. Count a representative default exactly once in each command scope where it can participate, even if its contribution is conditional; if shared, reserve one slot in both. Retired generated records contribute zero. The budget counts visible logical active cards only; routing is the union of visible matching active claims under the binding owner clarification. It does not itself create routing authority.
 
 | ID | Card state or scope | First command contribution | Second command contribution |
 |---|---|---:|---:|
@@ -54,20 +54,28 @@ Let L = committed positive integer limit (factory default 3), S = active cards w
 | B27 | Increase L | One committed change, preserve all cards and intent; qualified integer only |
 | B28 | Lower L below either usage | Reject; preserve old L and all cards; report group needing slots |
 | B29 | Competing writes | Serialize against latest revision; only valid writes commit |
-| B30 | Missing setting | Factory default 3; qualify over-budget legacy state |
+| B30 | Missing setting | Factory default 3; qualify actual development profile if over budget |
 | B31 | Invalid/fractional/out-of-range input | Reject; never unlimited |
 | B32 | Import | Preview restored intent and limit policy; atomic validation; no silent deactivation |
-| B33 | Default establishment or scope edit | Count logical default once in prospective state; preserve ownership and exact target, resolve collision explicitly |
+| B33 | Default establishment or scope edit | Virgin-only establishment; deliberate configuration ends eligibility. Manual edit validates prospective count; no hidden extra claim |
 | B34 | One-off direct capture | No card created; shares existing operation gate |
 | B35 | In-flight capture/retry after configuration changes | Keep original immutable admitted plan, no dropped destinations |
 | B36 | Remap/unassign physical keys | Counts unchanged; stable IDs |
-| B37 | Existing legacy state over budget | Preserve data; permit repair actions and unaffected valid flows; qualify migration and notify customer |
+| B37 | Golden Graft development state over budget | Preserve data; permit export, corrective actions and unaffected valid flows; report affected group; no broad migration |
 | B38 | Disjoint website patterns | Count conservatively by scope |
 | B39 | Duplicate destinations or dedup disabled | Count cards by scope, separately measure actual output count |
 | B40 | Restart, stale editor, persistence failure | Committed state authoritative; rejected writes do not change routing or limit |
 
-Suggested notice: “This shortcut has reached its active card limit. Deactivate another card or increase the limit in Settings.” For shared card or limit lowering identify the affected group(s) and actual usage. Apply the same invariant across create/edit/toggle/import/default establishment/Settings writes, under existing serialized config and revision boundaries; not only in GUI. Admission should defend against invalid prospective plans without arbitrary winner selection. Existing over-budget configurations require a migration decision, not a global configuration read failure or silent automatic deactivation. Allow data export, edits reducing usage, and unaffected valid commands/one-offs. Explicitly define what happens if first default establishment would exceed a full budget; preserve first-provider ownership and pending intent, no hidden fourth claim. For manifest portability explicitly choose device-local or portable performance setting after compatibility qualification; preview any conflict, never silently increase a limit or discard authored cards.
+Suggested notice: “This shortcut has reached its active card limit. Deactivate another card or increase the limit in Settings.” For shared card or limit lowering identify the affected group(s) and actual usage. Apply the same invariant across create/edit/toggle/import/default establishment/Settings writes, under existing serialized config and revision boundaries; not only in GUI. Admission should defend against invalid prospective plans without arbitrary winner selection. A successful deliberate routing edit or confirmed screenshot manifest import ends virgin eligibility. A genuinely virgin config cannot have a full deliberate card budget. Reject over-budget prospective writes/imports atomically; preserve prior configuration. If the actual development profile is over budget, permit export and edits reducing usage and unaffected valid flows without global read failure. No broad migration or auto-deactivation. For current manifest portability qualify device-local (recommended) versus portable limit; preview conflicts, never silently increase the limit or discard cards.
 
 ## Resource protections
 
 Retain two active screenshot operations globally (new captures and retries), existing PNG byte limit, retry-cache bounds and delivery verification fences. This is concurrency, not a timed cooldown. Three cards per command imply at most three outputs only for one destination per card with no other output authority; two overlapping such captures could deliver six. Multi-target cards and dedup-disabled rules may exceed this output count. Direct Cloudflare screenshot delivery uses R2 PUT/readback, not assumed remote fan-out. Qualify peak delivery concurrency, memory, CPU, bandwidth, responsiveness, cache/receipt growth, provider throttling, repeated bursts, slow/error recovery and worker restart. Additional output caps/global delivery scheduling are assessment items, not authorization to truncate or redesign. Report safe supported range; do not claim crash-free performance from the counting invariant. Execute B01–B40 and relevant production-path/negative-control tests.
+
+| ID | Event | Required behavior |
+|---|---|---|
+| B41 | Successful deliberate card edit or confirmed screenshot manifest import | Ends virgin automatic establishment, even empty import |
+| B42 | Cancel/fail edit/import or change unrelated diagnostic setting | No eligibility mutation |
+| B43 | Pending first-cloud completion races successful deliberate edit | Committed intent wins, no added card |
+| B44 | Visible default + matching independent active card | Both counted by stable scope; both contribute claims subject to dedup |
+| B45 | Previously configured last card removed | No automatic rearm or hidden fallback |
