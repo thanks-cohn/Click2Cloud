@@ -1,0 +1,76 @@
+{
+  "screenshots": [],
+  "configuration": [],
+  "installed": {
+    "id": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "version": "3.35.8",
+    "version_name": "1.0.8",
+    "build": {
+      "extensionVersion": "3.35.8",
+      "productVersion": "1.0.8",
+      "releaseStage": "Alpha 1",
+      "revision": "d25f3e049cda2299f745c98bd78fac739f0f87b6",
+      "sourceDigest": "1a71b0eae7b692a2fecacffa288f8a2b9084324259920163e5565049f6f247b1",
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    }
+  },
+  "nativeLocalOrder": [
+    {
+      "scenario": "virgin",
+      "actions": [
+        "Google Drive",
+        "Dropbox",
+        "OneDrive",
+        "Cloudflare",
+        "Local"
+      ],
+      "renderedDividers": 1
+    }
+  ],
+  "virgin": {
+    "nativeRightClick": {
+      "filename": "ordinary-local-virgin.png",
+      "source": "image",
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "bytes": 290
+    },
+    "restart": true,
+    "verifiedPngs": [
+      {
+        "filename": "Screenshot-95ebe842-859a-41d8-8089-f3dd9d7ef28d-1.png",
+        "source": "screenshot",
+        "sha256": "83f4b0a1e5a0465ea5c2249bca2c720a639f1b6e6f789f52f61a6f07495bffa0",
+        "bytes": 7894,
+        "shortcut": "Alt+Q",
+        "operationId": "03510e88-774b-48ab-970f-36b20a264ce4"
+      },
+      {
+        "filename": "Screenshot-49101407-8fd4-4de1-86c6-24691b0d0641-1.png",
+        "source": "screenshot",
+        "sha256": "83f4b0a1e5a0465ea5c2249bca2c720a639f1b6e6f789f52f61a6f07495bffa0",
+        "bytes": 7894,
+        "shortcut": "Alt+Q",
+        "operationId": "8005bbb8-ca81-4896-b70f-eec49e740fab"
+      }
+    ],
+    "remoteRequests": 0,
+    "firstCloud": {
+      "provider": "google",
+      "requested": "redown-folder",
+      "parentVerified": true,
+      "sha256": "314998fd1b0276bec10a7729dd0a5768c9833d39c89ea8739e531e43b454f78d",
+      "bytes": 100529,
+      "state": "confirmed"
+    },
+    "passiveRecovery": {
+      "shelfClosed": true,
+      "code": "AUTH_REQUIRED",
+      "confirmed": "confirmed",
+      "sha256": "7fdf6bf1c28e704da2082f5ddda7e1e4680e894616b2f94c046bde1977b597fe",
+      "parentVerified": true,
+      "passiveCalls": 2
+    }
+  }
+}

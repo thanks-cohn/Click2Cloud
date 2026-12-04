@@ -1,0 +1,108 @@
+{
+  "screenshots": [],
+  "configuration": [],
+  "healthyLocal": {
+    "bytes": 290,
+    "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+  },
+  "healthyScreenshot": {
+    "bytes": 7700,
+    "sha256": "dd4b55698ee656d7b8567705fae3935fd592a86f385a2edfe529277f779e9a6b"
+  },
+  "nativeLocalOrder": [
+    {
+      "scenario": "after-recovery",
+      "actions": [
+        "Local"
+      ],
+      "renderedDividers": 0
+    }
+  ],
+  "recovery": {
+    "baseline": false,
+    "condition": "CONFIGURATION_RECORD_MISSING",
+    "initialGeneration": 1,
+    "databaseLost": true,
+    "finalGeneration": 3,
+    "actualLocalFile": {
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+    },
+    "screenshot": {
+      "bytes": 7568,
+      "sha256": "02c54e2778fe274a377f5a9100735787aa136a96c667ec24354d3ad07c64d3c3"
+    },
+    "sameInstalledWorker": true,
+    "remoteHistoryCount": 0,
+    "newLocalQueueEntry": true,
+    "fixtureRemoteRequests": 0,
+    "retainedConnections": false,
+    "retainedUncertainReceipt": false,
+    "outcome": {
+      "operationId": "525ffc9a-a4cb-4206-9833-2e7591d1a911",
+      "traceId": 44,
+      "trigger": "gui",
+      "state": "completed",
+      "code": "RECOVERY_COMPLETED",
+      "retryable": false,
+      "components": {
+        "current": {
+          "state": "ready"
+        },
+        "screenshot": {
+          "state": "ready"
+        },
+        "appearance": {
+          "state": "ready"
+        },
+        "downloads": {
+          "state": "ready"
+        },
+        "queue": {
+          "state": "ready"
+        },
+        "history": {
+          "state": "ready"
+        },
+        "native": {
+          "state": "ready"
+        }
+      },
+      "configurationCommit": "confirmed",
+      "nativeAcknowledgement": 3,
+      "providerCalls": 0,
+      "saveVerification": "not-run",
+      "receiptEvidence": "recorder",
+      "condition": "CONFIGURATION_RECORD_MISSING",
+      "mode": "PACKAGED_LOCAL_RECOVERY",
+      "manifestVersion": 1,
+      "revision": 1,
+      "durationMs": 318
+    },
+    "queueDismissed": true,
+    "menuAndPreferenceRoundTrip": [
+      "basicDestinations",
+      "history",
+      "queue",
+      "shortcuts",
+      "historyRetention",
+      "appearance",
+      "palette",
+      "cursor",
+      "visualFeedback",
+      "downloadReceipts",
+      "uploadReceipts",
+      "showUploads",
+      "historyFields",
+      "historyView",
+      "navigation",
+      "loading"
+    ],
+    "reconnectedFixture": {
+      "provider": "google",
+      "sha256": "47f05b647b4874a3fcf4c437bc4a83b6f4010c02950a8b44daabeb055f62d46e",
+      "bytes": 100237,
+      "newHistory": true
+    }
+  }
+}

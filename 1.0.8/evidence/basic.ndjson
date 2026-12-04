@@ -1,0 +1,4 @@
+{"tree":"baseline","mode":"failure","result":"AUTH_REQUIRED","oldStatus":"READY","reconnect":"READY","connected":false,"passive":1,"interactive":1}
+{"tree":"baseline","mode":"success","result":"AUTH_CHANGED","oldStatus":"READY","reconnect":"READY","connected":true,"passive":1,"interactive":1}
+{"tree":"candidate","mode":"failure","result":"AUTH_REQUIRED","oldStatus":"READY","reconnect":"READY","connected":true,"passive":1,"interactive":1}
+{"tree":"candidate","mode":"success","result":"AUTH_CHANGED","oldStatus":"READY","reconnect":"READY","connected":true,"passive":1,"interactive":1}

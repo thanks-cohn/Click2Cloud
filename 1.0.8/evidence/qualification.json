@@ -1,0 +1,80 @@
+{
+  "baseline": {
+    "revision": "64ccc0bdcc206e2bc33c35bd6c486d43320eec28",
+    "suite": {
+      "tests": 1014,
+      "pass": 1013,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "inheritedFailure": "Stale current source inventory for approved graft assets"
+  },
+  "candidate": {
+    "runtimeSourceDigest": "1a71b0eae7b692a2fecacffa288f8a2b9084324259920163e5565049f6f247b1",
+    "fullSuite": {
+      "tests": 1023,
+      "pass": 1023,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "focusedSuite": {
+      "tests": 197,
+      "pass": 197,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "api": {
+      "tests": 16,
+      "pass": 16
+    },
+    "apiDocs": {
+      "methods": 82,
+      "commands": 3
+    },
+    "sourceInventory": {
+      "tests": 5,
+      "pass": 5
+    },
+    "updatedProviderTraceAndRatchet": {
+      "tests": 4,
+      "pass": 4
+    },
+    "independentProviderOrderCases": 120,
+    "authChronologyCasesPerRuntime": 27,
+    "installedChromium": "143.0.7499.4",
+    "installedVirgin": {
+      "verifiedCaptures": 100,
+      "nativeRightClick": 1,
+      "restarts": 1,
+      "remoteRequestsDuringLocal": 0,
+      "verifiedGoogleFolderWrites": 1
+    },
+    "installedManifest": {
+      "deliveredFixtures": 9,
+      "unboundRemoteClaims": 6,
+      "verifiedExplicitLocalFiles": 1
+    },
+    "installedHeldCloudflareSetup": {
+      "verifiedNativeGoogleHistory": true,
+      "screenshots": 2
+    },
+    "installedRecovery": {
+      "databaseLoss": true,
+      "partialNativeAcknowledgement": true
+    }
+  },
+  "fullSuiteCommand": "node --test --test-isolation=none --test-timeout=100000 tests/run.mjs",
+  "externalGates": [
+    "Windows Chrome",
+    "genuine OAuth and independent live parent/byte readback",
+    "genuine MV3 termination",
+    "physical low disk",
+    "elapsed minutes, hours and days"
+  ]
+}

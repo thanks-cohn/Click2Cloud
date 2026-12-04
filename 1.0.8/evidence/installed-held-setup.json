@@ -1,0 +1,54 @@
+{
+  "screenshots": [],
+  "configuration": [],
+  "nativeBasic": [
+    {
+      "provider": "google",
+      "suffix": "workers-setup-held",
+      "menu": [
+        "Google Drive",
+        "Dropbox",
+        "OneDrive",
+        "REDOWN",
+        "Local"
+      ],
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "verifiedHistory": true
+    }
+  ],
+  "installed": {
+    "id": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "version": "3.35.8",
+    "version_name": "1.0.8",
+    "build": {
+      "extensionVersion": "3.35.8",
+      "productVersion": "1.0.8",
+      "releaseStage": "Alpha 1",
+      "revision": "d25f3e049cda2299f745c98bd78fac739f0f87b6",
+      "sourceDigest": "1a71b0eae7b692a2fecacffa288f8a2b9084324259920163e5565049f6f247b1",
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    }
+  },
+  "heldCloudflareSetup": {
+    "provider": "google",
+    "welcomeUntouched": true,
+    "healthyFinishedBeforeRelease": true,
+    "boundary": "Cloudflare Workers HTTP request",
+    "verifiedNativeHistory": true,
+    "screenshots": [
+      {
+        "shortcut": "Alt+Q",
+        "bytes": 8340,
+        "sha256": "29f20cf1787247dbdfe19907c5c9800278fae8b7c291d8b8d03956ae480a5542"
+      },
+      {
+        "shortcut": "Ctrl+Shift+Y",
+        "bytes": 93796,
+        "sha256": "d5dc9a4aa55beb4a12103b59c3d2d32f0f7782ef9dd583d72f1f83354a0c7e5d"
+      }
+    ]
+  }
+}
