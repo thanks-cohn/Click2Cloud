@@ -227,7 +227,9 @@ export function createScreenshotRules({storage,authorizeTarget}){
    let config=await readStored();
    const priorBudget=screenshotCardBudget(config);
    if(method==='replace-manifest'){
-    if(config.revision!==params.expectedRevision)throw screenshotError('SCREENSHOT_CONFIGURATION_CHANGED');
+    if(config.revision!==params.expectedRevision||
+       params.expectedSnapshot!==undefined&&params.expectedSnapshot!==(config.snapshot??'legacy'))
+     throw screenshotError('SCREENSHOT_CONFIGURATION_CHANGED');
     const replacement=parseScreenshotManifest(params.json);
     // Account scope and confirmation are checked inside the same write queue.
     const activeCardLimit=replacement.activeCardLimit??config.activeCardLimit;
@@ -318,6 +320,7 @@ export function createScreenshotRules({storage,authorizeTarget}){
     delete config.onboardingVirgin;
    }
    config.revision++;
+   config.snapshot=crypto.randomUUID();
    await storage.set({[screenshotPreference]:config});
    return config;
   });
@@ -339,7 +342,7 @@ export function createScreenshotRules({storage,authorizeTarget}){
    if(existing?.configured&&!existing.pendingDefault&&existingDefault?.active&&!existingDefault.shortcut&&
     (!existingDefault.websites.length||existingDefault.websites.some(site=>site.kind==='all'))&&
     existing.rules.every(rule=>rule.destinations.every(target=>target.provider==='local')))return existing;
-   const next={...baseline,revision:(existing?.revision??0)+1,
+   const next={...baseline,revision:(existing?.revision??0)+1,snapshot:crypto.randomUUID(),
     ...(existing?{dedup:existing.dedup,diagnosticsEnabled:existing.diagnosticsEnabled??true}:{}),
     ...(existing?.activeCardLimit!==undefined?{activeCardLimit:existing.activeCardLimit}:{})};
    checkBudget(next);
@@ -357,7 +360,7 @@ export function createScreenshotRules({storage,authorizeTarget}){
   const config=await read();
   const prospective={...incoming,activeCardLimit:incoming.activeCardLimit??config.activeCardLimit};
   checkBudget(prospective);
-  return {revision:config.revision,cardBudget:screenshotCardBudget(prospective)};
+  return {revision:config.revision,snapshot:config.snapshot??'legacy',cardBudget:screenshotCardBudget(prospective)};
  }
  function initializeVirgin(){
   return initialization??=change('initialize-virgin');

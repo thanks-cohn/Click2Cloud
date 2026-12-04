@@ -205,3 +205,40 @@ test('confirmed identical virgin import closes onboarding, and the receiving sho
  assert.equal(JSON.parse(exported.json).activeCardLimit,4);
  assert.equal(completed(await profile().call(validateMethod,{json:exported.json})).cardBudget.limit,4);
 });
+
+test('legacy and explicit default limits compare after inheritance without reminting authored cards',async()=>{
+ const local={provider:'local'};
+ const rules=[{name:'Ordered',active:false,websites:[{kind:'host',value:'a.example'},{kind:'all'}],destinations:[local]}];
+ for(const limit of [undefined,1,2,3,4]){
+  const p=profile();
+  if(limit!==undefined)await p.rules.change('set-card-limit',{limit});
+  const apply=async json=>completed(await p.call(applyMethod,{json,expectedRevision:(await p.rules.read()).revision,confirmed:true}));
+  const legacy=JSON.stringify({schemaVersion:1,rules});
+  await apply(legacy);
+  const before=await p.rules.read();
+  assert.equal((await apply(legacy)).revision,before.revision);
+  assert.deepEqual(await p.rules.read(),before);
+  const canonical=completed(await p.call(exportMethod));
+  assert.equal((await apply(canonical.json)).revision,before.revision);
+  assert.equal((await apply(JSON.stringify({schemaVersion:1,rules,activeCardLimit:limit??3}))).revision,before.revision);
+  const reordered=[{...rules[0],websites:[...rules[0].websites].reverse()}];
+  assert.equal((await apply(JSON.stringify({schemaVersion:1,rules:reordered}))).revision,before.revision+1);
+  assert.deepEqual((await p.rules.read()).rules[0].websites,reordered[0].websites);
+ }
+});
+
+test('a stale API preview cannot overwrite a recovered configuration at the same revision',async()=>{
+ const p=profile();
+ await p.rules.initializeVirgin();
+ const google=JSON.stringify({schemaVersion:1,defaultRule:0,rules:[{name:'Cloud',active:true,websites:[],
+  destinations:[{provider:'google',accountId:'fixture',location:'redown-folder'}]}]});
+ const preview=completed(await p.call(validateMethod,{json:google}));
+ delete p.stored[screenshotPreference];
+ const local=JSON.stringify({schemaVersion:1,defaultRule:0,rules:[{name:'Local',active:true,websites:[],
+  destinations:[{provider:'local'}]}]});
+ const recovered=await p.rules.restoreLocalManifest(local,new AbortController().signal);
+ assert.equal(recovered.revision,preview.revision);
+ const stale=await p.call(applyMethod,{json:google,expectedRevision:preview.revision,expectedSnapshot:preview.snapshot,confirmed:true});
+ assert.equal(stale.code,'SCREENSHOT_CONFIGURATION_CHANGED');
+ assert.deepEqual(await p.rules.read(),recovered);
+});

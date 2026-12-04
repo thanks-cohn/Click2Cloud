@@ -1444,13 +1444,13 @@ await invoke('exportScreenshotManifest', {});
 
 <!-- method-contract {"name":"validateScreenshotManifest","scope":"inspect","effectful":false,"status":"implemented","input":"6e8919ba2f9500523340d789aac018f27ad21de047469c4955f3a5af62b64c79","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
 
-Parses a bounded portable Screenshot Manifest with production rule and destination validation. Returns the current screenshot configuration revision and the incoming rule count. Validation leaves settings untouched and reads no provider authorization or readiness.
+Parses a bounded portable Screenshot Manifest with production rule and destination validation. Returns the current screenshot configuration revision, opaque snapshot, and the incoming rule count. Validation leaves settings untouched and reads no provider authorization or readiness.
 
 **Access and status** · `inspect` · registry effectful `false` · implemented.
 
 **Input** · `json` string containing the UTF-8 document, up to 2 MiB.
 
-**Result** · `data = {revision: number, ruleCount: number}`. Agents require the registered method grant and scope for the incoming account references.
+**Result** · `data = {revision: number, snapshot: string, ruleCount: number, cardBudget}`. Agents require the registered method grant and scope for the incoming account references.
 
 ```js
 await invoke('validateScreenshotManifest', {"json":"{\"schemaVersion\":1,\"rules\":[]}"});
@@ -1458,15 +1458,15 @@ await invoke('validateScreenshotManifest', {"json":"{\"schemaVersion\":1,\"rules
 
 ### applyScreenshotManifest
 
-<!-- method-contract {"name":"applyScreenshotManifest","scope":"configure","effectful":true,"status":"implemented","input":"1405353ef000114d2b485e67b2ec0fea1659d00aa7a917cf4e75a59ecb492f01","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+<!-- method-contract {"name":"applyScreenshotManifest","scope":"configure","effectful":true,"status":"implemented","input":"c9491cfdb81b8cfa599b97008655e4a8fdcb4f623655445d27cdb605cbefac1d","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
 
 Replaces the screenshot settings and all saved rules in one serialized write. The revision must still match the one observed at validation, and the trusted caller must confirm the exact request. An equivalent file applied at the current revision leaves the existing IDs and revision in place. Remote references stay saved even when currently unavailable.
 
 **Access and status** · `configure` · registry effectful `true` · implemented.
 
-**Input** · `json` string as for validation, `expectedRevision` nonnegative integer, and `confirmed` literal true.
+**Input** · `json` string as for validation, `expectedRevision` nonnegative integer, `expectedSnapshot?` opaque value from validation, and `confirmed` literal true.
 
-**Result** · `data = {revision: number, ruleCount: number}`. Agents require a full-configuration grant and scope for the imported and replaced accounts. The host must approve the exact request. On a revision conflict, validate again and obtain a new approval.
+**Result** · `data = {revision: number, ruleCount: number}`. Agents require a full-configuration grant and scope for the imported and replaced accounts. The host must approve the exact request. Pass the validation snapshot to fence replacement even if data loss and recovery reuse a revision number. Older callers can still supply a revision alone. On a conflict, validate again and obtain a new approval.
 
 ```js
 await invoke('applyScreenshotManifest', {"json":"{\"schemaVersion\":1,\"rules\":[]}","expectedRevision":0,"confirmed":true});

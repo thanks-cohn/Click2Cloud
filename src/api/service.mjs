@@ -50,7 +50,7 @@ const screenshotJson={type:'string',minLength:1,maxLength:screenshotManifestMaxB
 const screenshotManifestDefinitions={
  exportScreenshotManifest:['inspect',obj()],
  validateScreenshotManifest:['inspect',obj({json:screenshotJson},['json'])],
- applyScreenshotManifest:['configure',obj({json:screenshotJson,expectedRevision:num,confirmed:{enum:[true]}},
+ applyScreenshotManifest:['configure',obj({json:screenshotJson,expectedRevision:num,expectedSnapshot:{type:'string',minLength:6,maxLength:36},confirmed:{enum:[true]}},
   ['json','expectedRevision','confirmed'])]
 };
 const definitions={
@@ -407,7 +407,8 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,readB
           }
           data={revision:config.revision,ruleCount:visibleScreenshotRules(config).length,
             cardBudget:config.cardBudget??screenshotCardBudget(config),
-            ...(method==='exportScreenshotManifest'?{json:screenshotManifestJson(config,{bounded:true})}:{})};
+            ...(method==='exportScreenshotManifest'?{json:screenshotManifestJson(config,{bounded:true})}:
+             method==='validateScreenshotManifest'?{snapshot:config.snapshot}:{})};
           receipt={before:method==='applyScreenshotManifest'?params.expectedRevision:config.revision,after:config.revision};
         }
         else if(method==='listCommands')data={commands:listCommands(toolRegistry)};

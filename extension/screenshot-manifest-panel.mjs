@@ -76,9 +76,9 @@ export function mountScreenshotManifestPanel(root,{api}){
    status.textContent='Validating Screenshot Manifest…';
    if(file.size>screenshotManifestMaxBytes)throw Object.assign(Error(),{code:'SCREENSHOT_MANIFEST_TOO_LARGE'});
    const json=await file.text();
-   const {revision,ruleCount,cardBudget}=await api('validateScreenshotManifest',{json});
+   const {revision,snapshot,ruleCount,cardBudget}=await api('validateScreenshotManifest',{json});
    if(!root.isConnected)return;
-   draft={json,expectedRevision:revision};
+   draft={json,expectedRevision:revision,...(snapshot?{expectedSnapshot:snapshot}:{})};
    review.querySelector('[data-review]').textContent=`${file.name} contains ${ruleCount} screenshot ${ruleCount===1?'rule':'rules'}.`+(cardBudget?` The local limit is ${cardBudget.limit} active cards per shortcut.`:'');
    status.textContent='Manifest validated. Confirm the replacement or cancel.';
   },'Could not validate the Screenshot Manifest. Choose a file and try again.');
