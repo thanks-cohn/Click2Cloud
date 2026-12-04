@@ -1442,7 +1442,13 @@ async function installedScreenshotManifest(){
    const applied=await apply(json,revision);
    const readback=await snapshot();
    assert.equal(applied.ruleCount,ruleCount);
-   assert.deepEqual(JSON.parse(readback.json),{dedup:true,diagnosticsEnabled:true,defaultHandled:false,...JSON.parse(json)});
+   const {defaultTarget,...input}=JSON.parse(json);
+   const expected={dedup:true,diagnosticsEnabled:true,defaultHandled:false,...input};
+   if(defaultTarget){
+    expected.defaultRule=0;
+    expected.rules=[{name:'Default Screenshots',active:true,websites:[],destinations:[defaultTarget]},...expected.rules];
+   }
+   assert.deepEqual(JSON.parse(readback.json),expected,name);
    assert.equal((await apply(json,readback.revision)).revision,readback.revision);
    evidence.manifestApi.push({file:name,sha256,rules:ruleCount,state:'passed'});
   }
