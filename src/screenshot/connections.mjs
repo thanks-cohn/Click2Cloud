@@ -42,7 +42,7 @@ export function createScreenshotConnections({chrome,trustedStorage,basicConnecti
   const basic=PROVIDERS.flatMap(({id,label})=>{
    const connection=basicConnection(id,saved[basicAuthKey(id)]);
    return connection?[{target:screenshotTarget({provider:id,accountId:connection.identity[0],rootId:connection.identity[1]}),
-    label,connected:connection.connected,connectedAt:connection.connectedAt,
+    label,connected:connection.connected,connectedAt:connection.connectedAt,passiveRecovery:connection.passiveRecovery,
     readiness:basicDestinationRecord(id,connection.identity,saved)}]:[];
   });
   const cloudflare=cloudflareScreenshotConnections(saved[cloudflareOAuthKey]).map(({id,name,connectedAt})=>({
@@ -56,8 +56,8 @@ export function createScreenshotConnections({chrome,trustedStorage,basicConnecti
    order.indexOf(a.target.provider)-order.indexOf(b.target.provider)||
    compare(screenshotTargetKey(a.target),screenshotTargetKey(b.target)));
  }
- function bind(plan,connections){
-  return plan.outputs.map(({target})=>target.provider==='local'?{target}:connections.find(entry=>entry.connected!==false&&(target.provider==='cloudflare'?
+ function bind(plan,connections,{passiveRecovery=false}={}){
+  return plan.outputs.map(({target})=>target.provider==='local'?{target}:connections.find(entry=>(entry.connected!==false||passiveRecovery&&entry.passiveRecovery)&&(target.provider==='cloudflare'?
    entry.target.provider===target.provider&&entry.target.accountId===target.accountId:
    entry.target.provider===target.provider&&identityMatches(target.provider,
     [target.accountId,...(target.rootId?[target.rootId]:[])],

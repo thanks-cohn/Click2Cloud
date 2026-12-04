@@ -8,8 +8,8 @@ export const basicScreenshotMethod='basic-provider-upload';
 const uncertain=()=>fail('SCREENSHOT_PUBLICATION_UNCERTAIN','The original provider publication is unconfirmed.');
 
 export function createBasicScreenshotTransport(auth,adapters,destinations){
- async function authorize({provider,accountId,rootId}){
-  const grant=await (auth.screenshotAuthorization??auth.authorization)(provider);
+ async function authorize({provider,accountId,rootId},trace){
+  const grant=auth.screenshotAuthorization?await auth.screenshotAuthorization(provider,trace):await auth.authorization(provider);
   if(!identityMatches(provider,[accountId,...(rootId?[rootId]:[])],grant.identity))
    throw fail('AUTH_ACCOUNT_CHANGED','The screenshot belongs to the original account and upload root.');
   return grant;
@@ -36,7 +36,7 @@ export function createBasicScreenshotTransport(auth,adapters,destinations){
   const authStarted=performance.now();
   let grant;
   try{
-   grant=await authorize(target);
+   grant=await authorize(target,trace);
    trace('AUTHORIZATION','ok',{elapsedMs:performance.now()-authStarted});
   }catch(error){
    const {code}=safeError(error);
@@ -75,6 +75,7 @@ export function createBasicScreenshotTransport(auth,adapters,destinations){
      onCommitting(){
       if(!grant.isCurrent())throw fail('AUTH_ACCOUNT_CHANGED','The screenshot authorization changed before upload.');
       commitStarted=true;
+      trace('BASIC_UPLOAD_SENT','started');
      },
      onConfirming(){
       verificationStarted=performance.now();

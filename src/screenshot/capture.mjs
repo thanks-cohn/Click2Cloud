@@ -202,13 +202,19 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
      catch(error){discoveryError=error;}
     }
     const bindings=plan.outputs.every(output=>output.target.provider==='local')?
-     plan.outputs.map(({target})=>({target})):uploader.bind(plan,destinations);
+     plan.outputs.map(({target})=>({target})):uploader.bind(plan,destinations,{passiveRecovery:true});
     // Preserve admitted destination intent. No remote failure may invent a Local output.
     const bound=bindBasicScreenshotPlan(plan,bindings);
     job.plan=bound.plan;
     job.localOnly=job.plan.outputs.every(output=>output.target.provider==='local');
     job.outputs=job.plan.outputs.map(({outputId,effectiveDestination})=>({outputId,state:'pending',comparison:'not_checked',
      ...(effectiveDestination?{effectiveDestination,safeRetry:true}:{})}));
+    bound.bindings.forEach((binding,index)=>{
+     const {target,outputId}=job.plan.outputs[index];
+     if(target.provider==='local')return;
+     observe('AUTH_METADATA_ADMISSION',binding?'ok':'blocked',{outputId,
+      code:binding?.passiveRecovery?'AUTH_REQUIRED':binding?undefined:'SCREENSHOT_DESTINATION_UNAVAILABLE'});
+    });
     await checkpoint(job);
     if(bindings.every(binding=>!binding))throw discoveryError??
      Object.assign(screenshotError('SCREENSHOT_DESTINATION_UNAVAILABLE'),{stage:'authorization'});

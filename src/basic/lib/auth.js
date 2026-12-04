@@ -93,7 +93,7 @@ export function basicScreenshotConnection(id, record, reason) {
       (id !== "google" && !record.refreshToken) || !record.identity?.[0] ||
       (id === "onedrive" && !record.identity[1])) return null;
   return {identity:record.identity, connectedAt:record.screenshotConnectedAt,
-    connected:!screenshotUnavailable.has(reason)};
+    connected:!screenshotUnavailable.has(reason), ...(reason === "AUTH_REQUIRED" ? {passiveRecovery:true} : {})};
 }
 
 export function createAuth({
@@ -405,7 +405,7 @@ export function createAuth({
     return wait(native,signal);
   }
 
-  async function googleToken(prompt, expected, ticket, signal, recentGrant) {
+  async function googleToken(prompt, expected, ticket, signal, recentGrant, observe) {
     async function read(allowPrompt) {
       signal.throwIfAborted();
       const request = () => browserCall("getAuthToken", {
@@ -413,10 +413,12 @@ export function createAuth({
         scopes: AUTH_SCOPES.google,
         enableGranularPermissions: true,
       });
+      if (!allowPrompt) observe?.("AUTH_PASSIVE_LOOKUP", "started");
       const result = allowPrompt ? await googleInteractive(signal,request) : await request();
       const accessToken = typeof result === "string" ? result : result?.token;
       const scopes = typeof result === "string" ? AUTH_SCOPES.google : result?.grantedScopes;
       if (!accessToken) throw fail("AUTH_REQUIRED", "Google did not supply an extension access token.");
+      observe?.("AUTH_PASSIVE_LOOKUP", "ok");
       if (!granted("google", scopes))
         throw fail("AUTH_SCOPE_REQUIRED", "Google Drive upload permission was not granted.");
       return {accessToken, scopes};
@@ -425,6 +427,7 @@ export function createAuth({
     try {
       // November 1 REDOWN reused its just-authorized token for the next operation.
       // Reuse only an existing, bounded continuation; still verify it with Drive.
+      if (recentGrant) observe?.("AUTH_RECENT_GRANT", "ok");
       token = recentGrant ?? await read(prompt);
     } catch (error) {
       signal.throwIfAborted();
@@ -443,6 +446,7 @@ export function createAuth({
       }
       if (!token) throw error;
     }
+    observe?.("AUTH_PROVIDER_VERIFY", "started");
     try {
       identity = await probe("google", token.accessToken, expected, signal);
     } catch (error) {
@@ -456,12 +460,14 @@ export function createAuth({
       token = await read(false);
       identity = await probe("google", token.accessToken, expected, signal);
     }
+    observe?.("AUTH_PROVIDER_VERIFY", "ok");
     return {...token, identity};
   }
 
-  async function oauthToken(id, record, ticket, signal) {
+  async function oauthToken(id, record, ticket, signal, observe) {
     let renewed = false;
     async function renew() {
+      observe?.("AUTH_PASSIVE_LOOKUP", "started");
       const token = await exchange(id, {
         grant_type: "refresh_token",
         refresh_token: record.refreshToken,
@@ -472,10 +478,12 @@ export function createAuth({
       // possibly rotated grant before any follow-up probe or worker suspension.
       await save(id, record, ticket, signal);
       renewed = true;
+      observe?.("AUTH_PASSIVE_LOOKUP", "ok");
     }
     if (!record.accessToken || !Number.isFinite(record.expiresAt) || record.expiresAt <= now() + 60000)
       await renew();
     let identity;
+    observe?.("AUTH_PROVIDER_VERIFY", "started");
     try {
       identity = await probe(id, record.accessToken, record.identity, signal);
     } catch (error) {
@@ -485,6 +493,7 @@ export function createAuth({
     }
     if (identity.length !== record.identity.length)
       await save(id, {...record, identity}, ticket, signal);
+    observe?.("AUTH_PROVIDER_VERIFY", "ok");
     return {accessToken:record.accessToken, identity, scopes:record.scopes};
   }
 
@@ -572,14 +581,18 @@ export function createAuth({
       if (slot.logout === pending) slot.logout = undefined;
     }
   }
-  function authorization(id, {reuseRecentGoogleGrant=false}={}) {
+  function authorization(id, {reuseRecentGoogleGrant=false, observe}={}) {
     valid(id);
     const slot = slots[id];
     if (slot.logout) return slot.logout.then(()=>{throw signedOut();});
     if (slot.login && !slot.signedOut) return Promise.reject(connecting());
     if (slot.check && slot.check.ticket !== slot.epoch) return Promise.reject(changed());
     slot.checked = undefined;
-    return flight(slot, "check", checkTimeoutMs, () => fail(
+    if (slot.check) {
+      observe?.("AUTH_SHARED_CHECK", "started");
+      return slot.check.result;
+    }
+    const result = flight(slot, "check", checkTimeoutMs, () => fail(
       "AUTH_CHECK_TIMEOUT", "Authorization could not be checked in time.",
       "Check browser storage and connectivity, then Refresh.",
     ), async (ticket, signal) => {
@@ -603,19 +616,30 @@ export function createAuth({
         recent.ticket===ticket&&recent.expires>now()&&!slot.login&&
         identityMatches(id,record.identity,recent.grant.identity)&&granted(id,recent.grant.scopes);
       const {accessToken, identity, scopes} = id === "google"
-        ? await googleToken(false, record.identity, ticket, signal,reusable?recent.grant:undefined)
-        : await oauthToken(id, record, ticket, signal);
+        ? await googleToken(false, record.identity, ticket, signal,reusable?recent.grant:undefined,observe)
+        : await oauthToken(id, record, ticket, signal,observe);
       signal.throwIfAborted();
       if (slot.epoch !== ticket || slot.login) throw changed();
       return {accessToken, identity, scopes, isCurrent:()=>slot.epoch===ticket&&!slot.login};
     });
+    // A single observer publishes readiness for a flight. A newer check,
+    // Connect or logout can retire that publication before callers resume.
+    const check = slot.observedCheck = slot.check;
+    const publishReason = reason => {
+      if (slot.observedCheck !== check || slot.epoch !== check.ticket || slot.login || slot.logout) return;
+      if (!reason || screenshotUnavailable.has(reason)) slot.screenshotReason = reason;
+    };
+    void result.then(() => publishReason(), error => publishReason(error.code));
+    return result;
   }
   async function status(id, broadcast = false) {
     valid(id);
     const slot = slots[id], ticket = slot.epoch;
+    const pending = authorization(id);
+    const check = slot.observedCheck;
     let result;
     try {
-      await authorization(id);
+      await pending;
       result = ready(id);
     } catch (error) {
       const browser = slot.googleBrowser;
@@ -623,10 +647,9 @@ export function createAuth({
         error = googleBrowserPending();
       result = unavailable(id, error);
     }
-    if (slot.epoch !== ticket) return slot.checked?.result ?? unavailable(id, changed());
+    if (slot.epoch !== ticket || slot.observedCheck !== check) return slot.checked?.result ?? unavailable(id, changed());
     if (!slot.login) {
       slot.checked = {result, at: now()};
-      if (result.ready || screenshotUnavailable.has(result.reason)) slot.screenshotReason=result.reason;
       if (broadcast) publish(result);
     }
     return result;
@@ -707,6 +730,7 @@ export function createAuth({
     }
     const browser = slot.browser;
     if (browser && !replacement && !slot.login) throw restartBlocked();
+    if (!slot.login) slot.observedCheck = undefined;
     const login = flight(slot, "login", id === 'google' ? googleLoginTimeoutMs : OAUTH_WINDOW_MS, () => id === 'google'
       ? fail('AUTH_WINDOW_TIMEOUT','Google Drive sign-in timed out in ReDown.',
         'Finish or dismiss any Chrome sign-in prompt and press Connect again.')
@@ -791,15 +815,6 @@ export function createAuth({
       return basicScreenshotConnection(id,await load(id),slots[id]?.screenshotReason);
     },
     screenshotConnection: (id, record) => basicScreenshotConnection(id, record, slots[id]?.screenshotReason),
-    async screenshotAuthorization(id) {
-      try {
-        const grant=await authorization(id,{reuseRecentGoogleGrant:id==='google'});
-        slots[id].screenshotReason=undefined;
-        return grant;
-      } catch (error) {
-        if(screenshotUnavailable.has(error.code))slots[id].screenshotReason=error.code;
-        throw error;
-      }
-    },
+    screenshotAuthorization: (id, observe) => authorization(id,{reuseRecentGoogleGrant:id==='google',observe}),
     refresh: id => status(id, true)};
 }

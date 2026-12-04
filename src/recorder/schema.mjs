@@ -38,7 +38,7 @@ const uuid=v=>/^[a-f0-9-]{36}$/i.test(v??'')?v:null;
 const instant=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(v)?v:null;
 const screenshotStages=['COMMAND_RECEIVED','TAB_RESOLVED','PAGE_ELIGIBLE','RULES_MATCHED','CAPTURE_REQUESTED',
  'PNG_CAPTURED','R2_PUT_SENT','R2_RESPONSE','R2_READBACK','AUTHORIZATION',
- 'PROVIDER_ACKNOWLEDGED','BYTE_VERIFICATION','BASIC_UPLOAD_RESULT','VERIFIED','PENDING','FAILED'];
+ 'PROVIDER_ACKNOWLEDGED','BYTE_VERIFICATION','AUTH_METADATA_ADMISSION','AUTH_PASSIVE_LOOKUP','AUTH_RECENT_GRANT','AUTH_PROVIDER_VERIFY','AUTH_SHARED_CHECK','BASIC_UPLOAD_SENT','BASIC_UPLOAD_RESULT','VERIFIED','PENDING','FAILED'];
 const captureStages=['window-observation','tab-observation','page-eligibility','rule-matching','capture-preparation',
  'capture-api','png-validation','r2-upload','authorization','upload','verification'];
 const browserErrors=['chrome-window-error','chrome-tabs-query-error','chrome-frame-error','chrome-rate-limit',
