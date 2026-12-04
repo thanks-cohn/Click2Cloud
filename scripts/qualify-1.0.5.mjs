@@ -13,6 +13,7 @@ if(!Number.isSafeInteger(repeat)||repeat<1||repeat>10)throw Error('Choose 1–10
 const cases=[
  ['screenshot','fixture',node,['--test','tests/screenshot.test.mjs','tests/screenshot-manifest.test.mjs']],
  ['screenshots-ui','packaged-browser',node,['scripts/test-alpha1-onyx-browser.mjs'],{C2C_ALPHA_JOURNEY:'1'}],
+ ['graft-surfaces','packaged-browser',node,['scripts/test-alpha1-onyx-browser.mjs'],{C2C_ALPHA_JOURNEY:'graft-surfaces'}],
  ['first-paint','packaged-browser',node,['scripts/test-alpha1-onyx-browser.mjs'],{C2C_ALPHA_JOURNEY:'first-paint'}],
  ['shelf-workflows','packaged-browser',node,['scripts/test-alpha1-onyx-browser.mjs']],
  ['loading','packaged-browser',node,['scripts/test-redown-loading-browser.mjs']],

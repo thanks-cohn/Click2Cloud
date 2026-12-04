@@ -212,6 +212,72 @@ try{
   checks.push({gate:'Existing selector, committed default and independent PNG delivery',state:'PASS',
    requested:'local',actual:candidate?'local':'cloudflare',automatic:compared.automatic,discovery:compared.discovery,
    operation:compared.result.results[0],localOutputs:compared.result.saved,remoteOutputs:compared.result.remote});
+ }else if(journey==='graft-surfaces'){
+  const inspect=element=>{
+   const style=getComputedStyle(element),rect=element.getBoundingClientRect();
+   return {background:style.backgroundColor,border:style.borderTopWidth,rounding:style.borderTopLeftRadius,
+    shadow:style.boxShadow,width:rect.width,height:rect.height,glyph:element.textContent};
+  };
+  const bare=style=>{
+   assert.deepEqual([style.background,style.border,style.rounding,style.shadow,style.glyph],['rgba(0, 0, 0, 0)','0px','0px','none','×']);
+   assert(style.width>=28&&style.height>=28);
+  };
+  for(const width of [320,800]){
+   await page.setViewportSize({width,height:800});
+   await page.evaluate(async()=>{
+    const {renderWelcome}=await import('/extension/welcome-notification.mjs');
+    const attach=Element.prototype.attachShadow;
+    let root;
+    Element.prototype.attachShadow=function(options){root=attach.call(this,options);return root;};
+    try{window.welcomeFixture=renderWelcome({onDismiss:()=>{window.welcomeDismissed=true;}});}
+    finally{Element.prototype.attachShadow=attach;}
+    window.welcomeClose=root.querySelector('button');
+    window.welcomeDismissed=false;
+    const {createShelfNotifications}=await import('/extension/shelf-notifications.mjs');
+    createShelfNotifications(document).showFooter('Provider detail fixture');
+   });
+   const welcome=(await page.evaluateHandle(()=>window.welcomeClose)).asElement();
+   bare(await welcome.evaluate(inspect));
+   await welcome.focus();
+   await page.keyboard.press('Enter');
+   assert(await page.evaluate(()=>window.welcomeDismissed&&!window.welcomeFixture.isConnected));
+   const dismiss=page.getByRole('button',{name:'Dismiss footer notification'});
+   bare(await dismiss.evaluate(inspect));
+   await dismiss.hover();
+   bare(await dismiss.evaluate(inspect));
+   await dismiss.focus();
+   await page.keyboard.press('Enter');
+   await page.locator('#footer-notice').waitFor({state:'hidden'});
+   checks.push({gate:'Bare Welcome and detail glyphs with existing keyboard dismissal',width,state:'PASS'});
+  }
+  await page.evaluate(async()=>{
+   const {createHistoryCards}=await import('/extension/history-v2-cards.mjs');
+   const record={recordId:'isolated-screen',kind:'screenshot',deliveryId:'output-a',sourceRecordId:'original-operation',
+    filename:'fixture.png',provider:'dropbox',status:'uncertain',code:'STORAGE_FULL',bytes:147,terminalAt:Date.now(),
+    httpStatus:409,failureStage:'upload',destination:{location:'redown-folder',account:'fixture'}};
+   const host=document.createElement('div');host.id='receipt-fixture';
+   const requests=[];
+   const result=new Promise(resolve=>{window.releaseReceipt=resolve;});
+   const cards=createHistoryCards({api:async()=>{throw Error('The disclosure must not request a file.');},
+    screenshotRequest:(method,params)=>{requests.push({method,params});return result;},
+    canRead:()=>false,signal:new AbortController().signal,preferences:{timezone:'UTC',preset:'full'}});
+   window.receiptFixture={host,requests,replace(){host.replaceChildren(cards.render(record));}};
+   window.receiptFixture.replace();
+   document.querySelector('#main').append(host);
+  });
+  const receipt=page.locator('#receipt-fixture .history-receipt');
+  await receipt.locator('summary').click();
+  await receipt.getByText('409',{exact:true}).waitFor();
+  assert.deepEqual(await page.evaluate(()=>window.receiptFixture.requests),[]);
+  await receipt.getByRole('button',{name:'Verify with provider'}).click();
+  assert.deepEqual(await page.evaluate(()=>window.receiptFixture.requests),[{method:'reconcile',params:{operationId:'original-operation'}}]);
+  await page.evaluate(()=>{
+   window.receiptFixture.replace();
+   document.querySelector('#receipt-fixture .history-receipt').open=true;
+   window.releaseReceipt({outputs:[{outputId:'other-output',state:'confirmed'},{outputId:'output-a',state:'unknown'}]});
+  });
+  await receipt.getByText('The original publication could not be proven. No new upload was requested.',{exact:true}).waitFor();
+  checks.push({gate:'Stored Storage Full detail and output-scoped read-only verification survive render',state:'PASS'});
  }else if(journey==='first-paint'){
   evidence.firstPaint=[];
   const cdp=await context.newCDPSession(page);
