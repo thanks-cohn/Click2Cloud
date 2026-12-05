@@ -3,26 +3,26 @@
  --a-package:onyx-arcade;
  --arcade-outer:#249eff;
  --arcade-inner:#bdadff;
- --arcade-glow:#005dff55;
  --arcade-title-fill:#fff0ac;
  --arcade-title-stroke:#6141bd;
  --arcade-title-depth:#1744a8;
- --arcade-frame:inset 0 0 0 1px var(--arcade-outer),inset 0 0 0 3px var(--arcade-inner),0 2px 8px var(--arcade-glow);
 }
 :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-onyx-finish=azure]{--arcade-inner:#74f2de}
 :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-onyx-finish=obsidian]{--arcade-inner:#f5c66d}
 :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-onyx-finish=gunmetal]{--arcade-inner:#e6b3ed}
 :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade]:is([data-theme=light],[data-onyx-finish=platinum]){
- --arcade-outer:#0078e7;--arcade-inner:#9865d9;--arcade-glow:#126de32b;
+ --arcade-outer:#0078e7;--arcade-inner:#9865d9;
  --arcade-title-fill:#fff3ba;--arcade-title-stroke:#45308b;--arcade-title-depth:#0054ba;
 }
-/* Inset keylines do not change sizing, hit areas or scroll geometry. */
-:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade] :is(.app-header,#shell:not([data-view=explorer])>#manage-slot,.card,.remote-provider,.remote-cloudflare,.dialog-head,.dialog-foot){
- box-shadow:var(--arcade-frame);
+/* Only the horizontal shell boundaries: blue outside, contrasting line toward the body.
+   Inset shadows preserve the original dimensions and all card styling. */
+:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade] .app-header{
+ border-block-end-color:var(--arcade-inner);
+ box-shadow:inset 0 -1px 0 var(--arcade-outer);
 }
-/* More specific than Onyx's nested provider rules. Preserve semantic focus outlines. */
-:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade] #shell[data-view=remotes] :is(.remote-provider,.remote-cloudflare){
- box-shadow:var(--arcade-frame);
+:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade] #shell:not([data-view=explorer])>#manage-slot{
+ border-block-start-color:var(--arcade-inner);
+ box-shadow:inset 0 1px 0 var(--arcade-outer);
 }
 :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade] #shell[data-view=remotes] :is(.remotes-intro .remotes-headline>span,.remote-interlude>span,.remote-interlude .onyx-slogan){
  font-family:"Arial Black","Arial Rounded MT Bold","Segoe UI",sans-serif;

@@ -1,3 +1,6 @@
 # Graft-2: Onyx Arcade
 
 Owner requested a separate theme derived from Onyx, not a replacement. Onyx Arcade reuses the Onyx base layout and all five existing finishes, with opt-in double inset outlines (electric blue outer, finish-sensitive contrasting inner) on header, footer and cards. Outlined SNES-inspired lettering is limited to promotional slogans. No changes to ordinary interface typography, authentication, storage, transfer or notification behavior in this commit. Existing theme defaults remain unchanged. A host unit regression is included; packaged browser and physical Windows visual acceptance remain open. Notification master switch repair is separate.
+
+## Owner visual acceptance refinement
+Owner approved the slogan lettering and rejected the outlines on cards and around entire bars. Retain the approved slogan rules byte-for-byte. Restore unmodified Onyx cards, dialogs and controls; use only two adjacent one-pixel horizontal rules at the header/body and body/footer boundaries (no perimeter or vertical outlines). The existing footer selector applies where the shell has its ordinary footer, not the floating Explorer manage control. All other themes and notification behavior remain unchanged. Browser visual acceptance pending.
