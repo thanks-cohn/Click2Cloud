@@ -21,3 +21,7 @@ Graft from Ani-Lab `6519471`. Four bundled static SVG scenes plus four motion va
 ### Scroll-settle and replaceable still art
 
 Every scroll event immediately removes the motion overlays, leaving the already-mounted static artwork visible. A single trailing 250 ms timeout per History view allows the existing three-scene budget to resume only after scrolling settles; the timeout is cancelled on view teardown. No periodic timer, worker, authentication change or transfer logic change. Static images stay mounted under motion, which is hidden until its load event. Custom bundled PNG paths can be set in the static override map independently of the motion assets. The map remains empty pending owner-supplied PNGs; existing static SVGs remain valid. Actual paint timing and browser memory reclamation require browser acceptance.
+
+### Owner-provided reconnect still artwork
+
+The uploaded `extension/artwork/reconect.png` is preserved unchanged (1254×1254 RGBA). A single 320×320 alpha-preserving downsample `reconect-static.png` is shared by all four provider static fallback states. No recoloring; no changes to motion artwork or the scroll budget. Static source remains mounted beneath the animated overlay, so rapid scrolling restores the mascot without waiting on a new image load. Optimized PNG is approximately 400 KiB, decoded RGBA pixels approximately 400 KiB rather than 6 MiB for the original. Browser caching and actual paint timing require acceptance testing.

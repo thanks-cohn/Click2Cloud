@@ -15,7 +15,7 @@ function legacyUnavailableImageArtwork() {
 
 const providers = new Set(['onedrive','google','cloudflare','dropbox']);
 // Optional packaged PNG overrides; keep the bundled SVG if no custom PNG is supplied.
-const staticOverrides = Object.freeze({});
+const staticOverrides = Object.freeze(Object.fromEntries([...providers].map(provider=>[provider,'./artwork/reconect-static.png'])));
 const sceneUrl = (provider, active) => new URL(active?'./artwork/places-between-'+provider+'-motion.svg':
   staticOverrides[provider]??'./artwork/places-between-'+provider+'.svg', import.meta.url).href;
 function paintScene(wrapper, active) {
