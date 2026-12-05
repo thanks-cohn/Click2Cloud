@@ -22,6 +22,8 @@ const ENDPOINTS = {
 const OAUTH_WINDOW_MS = 10 * 60000;
 const GOOGLE_WINDOW_MS = 115000;
 const STATUS_FRESH_MS = 30000;
+// Experimental screenshot-only window; ordinary continuation remains 5 seconds.
+const GOOGLE_SCREENSHOT_GRANT_MS = 5 * 60000;
 const googleTokenRetryDelays = [100,350,800];
 const googleTokenMaySettle = new Set([
   'AUTH_REQUIRED','AUTH_NETWORK','AUTH_GESTURE_REQUIRED','AUTH_CONNECTING',
@@ -406,24 +408,20 @@ export function createAuth({
   }
 
   async function googleToken(prompt, expected, ticket, signal, recentGrant, observe) {
-    async function read(allowPrompt, manifestDefault=false) {
+    async function read(allowPrompt) {
       signal.throwIfAborted();
-      const request = () => browserCall("getAuthToken", manifestDefault
-        ? {interactive:false}
-        : {interactive:allowPrompt,scopes:AUTH_SCOPES.google,enableGranularPermissions:true});
-      const stage=manifestDefault?"AUTH_MANIFEST_LOOKUP":"AUTH_PASSIVE_LOOKUP";
-      if (!allowPrompt) observe?.(stage, "started");
-      let result;
-      try {result=allowPrompt ? await googleInteractive(signal,request) : await request();}
-      catch(error){if(!allowPrompt)observe?.(stage,"blocked",{code:error.code});throw error;}
+      const request = () => browserCall("getAuthToken", {
+        interactive: allowPrompt,
+        scopes: AUTH_SCOPES.google,
+        enableGranularPermissions: true,
+      });
+      if (!allowPrompt) observe?.("AUTH_PASSIVE_LOOKUP", "started");
+      const result = allowPrompt ? await googleInteractive(signal,request) : await request();
       const accessToken = typeof result === "string" ? result : result?.token;
       const scopes = typeof result === "string" ? AUTH_SCOPES.google : result?.grantedScopes;
-      if (!accessToken) {
-        if(!allowPrompt)observe?.(stage,"blocked",{code:"AUTH_REQUIRED",browserError:"empty-token"});
-        throw fail("AUTH_REQUIRED", "Google did not supply an extension access token.");
-      }
-      observe?.(stage, "ok");
-      if (manifestDefault && typeof result==="string" || !granted("google", scopes))
+      if (!accessToken) throw fail("AUTH_REQUIRED", "Google did not supply an extension access token.");
+      observe?.("AUTH_PASSIVE_LOOKUP", "ok");
+      if (!granted("google", scopes))
         throw fail("AUTH_SCOPE_REQUIRED", "Google Drive upload permission was not granted.");
       return {accessToken, scopes};
     }
@@ -440,16 +438,11 @@ export function createAuth({
       // A previously connected account can also encounter a temporarily
       // unavailable Chrome token. Reuse the existing bounded passive retries.
       // No interactive prompt, token persistence or account-check bypass.
-      const manifestScopes=chrome.runtime.getManifest().oauth2?.scopes;
-      const sameScopes=Array.isArray(manifestScopes)&&manifestScopes.length===AUTH_SCOPES.google.length&&
-        AUTH_SCOPES.google.every(scope=>manifestScopes.includes(scope));
-      for (const [index,delay] of googleTokenRetryDelays.entries()) {
+      for (const delay of googleTokenRetryDelays) {
         await wait(new Promise(resolve => setTimeout(resolve, delay)), signal);
         if (slots.google.epoch !== ticket) throw changed();
         try {
-          // Experiment: same client and exact scopes, but omit redundant
-          // overrides on the final silent attempt. Never request wider access.
-          token = await read(false,!prompt&&sameScopes&&index===googleTokenRetryDelays.length-1);
+          token = await read(false);
           break;
         } catch (retryError) {
           if (prompt ? !googleTokenMaySettle.has(retryError.code) : retryError.code !== "AUTH_REQUIRED") throw retryError;
@@ -461,11 +454,12 @@ export function createAuth({
     try {
       identity = await probe("google", token.accessToken, expected, signal);
     } catch (error) {
-      if (error.httpStatus !== 401) throw error;
+      if (error.httpStatus !== 401 && error.httpStatus !== 403) throw error;
       signal.throwIfAborted();
       if (slots.google.epoch !== ticket) throw changed();
       if(slots.google.recentLoginGrant?.grant.accessToken===token.accessToken)
         slots.google.recentLoginGrant=undefined;
+      if(error.httpStatus===403)throw error;
       await browserCall("removeCachedAuthToken", {token: token.accessToken});
       // One passive retry of an expired cached token. Never open a second popup.
       token = await read(false);
@@ -625,7 +619,7 @@ export function createAuth({
         throw fail("AUTH_REQUIRED", "Reconnect to verify the saved account.");
       const recent=slot.recentLoginGrant;
       const reusable=id==='google'&&reuseRecentGoogleGrant&&recent&&
-        recent.ticket===ticket&&recent.expires>now()&&!slot.login&&
+        recent.ticket===ticket&&recent.screenshotExpires>now()&&!slot.login&&
         identityMatches(id,record.identity,recent.grant.identity)&&granted(id,recent.grant.scopes);
       const {accessToken, identity, scopes} = id === "google"
         ? await googleToken(false, record.identity, ticket, signal,reusable?recent.grant:undefined,observe)
@@ -798,7 +792,11 @@ export function createAuth({
       signal.throwIfAborted();
       if (slot.epoch !== ticket + 1) throw changed();
       rememberRecord(id, record);
-      if (googleGrant) slot.recentLoginGrant = {grant:googleGrant,ticket:slot.epoch,expires:now()+5000};
+      if (googleGrant) {
+        const grantedAt=now();
+        slot.recentLoginGrant = {grant:googleGrant,ticket:slot.epoch,expires:grantedAt+5000,
+          screenshotExpires:grantedAt+GOOGLE_SCREENSHOT_GRANT_MS};
+      }
       const result = ready(id);
       slot.screenshotReason=undefined;
       slot.checked = {result, at: now()};

@@ -654,10 +654,10 @@ test('Google screenshot borrows only the existing recent login grant and probes 
   assert.equal(grant.isCurrent(),false);
   await assert.rejects(f.auth.screenshotAuthorization('google'),{code:'AUTH_SIGNED_OUT'});
 });
-test('Google screenshot after existing five-second continuation expires still requires normal Chrome authorization',async()=>{
+test('Google screenshot after experimental five-minute continuation expires still requires normal Chrome authorization',async()=>{
   const f=setup({id:'google'});
   await f.auth.connect('google');
-  f.advance(5001);
+  f.advance(300001);
   f.chrome.identity.getAuthToken=async()=>{throw Error('User interaction required.');};
   await assert.rejects(f.auth.screenshotAuthorization('google'),{code:'AUTH_REQUIRED'});
 });
@@ -672,7 +672,7 @@ test('late passive Google failure cannot quarantine a freshly reconnected identi
   for(const missing of [true,false]){
     const f=setup({id:'google'});
     await f.auth.connect('google');
-    f.advance(5001);
+    f.advance(300001);
     const opened=Promise.withResolvers(), held=Promise.withResolvers();
     const native=f.chrome.identity.getAuthToken;
     f.chrome.identity.getAuthToken=async options=>{
@@ -742,35 +742,30 @@ test('Google passive missing scopes or changed identity never become retryable c
   }
 });
 
-test('Google passive final attempt uses exact manifest scopes without redundant overrides',async()=>{
- const f=setup({id:'google',initial:true});
- const manifest=f.chrome.runtime.getManifest;
- f.chrome.runtime.getManifest=()=>({...manifest(),oauth2:{...manifest().oauth2,scopes:AUTH_SCOPES.google}});
- const options=[],trace=[];
- f.chrome.identity.getAuthToken=async input=>{
-  options.push(input);assert.equal(input.interactive,false);
-  if(input.scopes)throw Error('User interaction required.');
-  return {token:'google-access',grantedScopes:AUTH_SCOPES.google};
- };
- const grant=await f.auth.screenshotAuthorization('google',(...args)=>trace.push(args));
- assert.deepEqual(grant.identity,['account']);
- assert.equal(options.length,4);
- assert.deepEqual(options[3],{interactive:false});
- assert.ok(trace.some(([stage,outcome])=>stage==='AUTH_MANIFEST_LOOKUP'&&outcome==='ok'));
-});
-test('manifest experiment never requests other scopes or accepts an unverified grant',async()=>{
- for(const mode of ['different-manifest','missing-scope','wrong-account','bare-token']){
-  const f=setup({id:'google',initial:true,accountChanged:mode==='wrong-account'});
-  const manifest=f.chrome.runtime.getManifest;
-  f.chrome.runtime.getManifest=()=>({...manifest(),oauth2:{...manifest().oauth2,scopes:mode==='different-manifest'?['other-scope']:AUTH_SCOPES.google}});
-  let calls=0;
-  f.chrome.identity.getAuthToken=async input=>{
-   calls++;assert.equal(input.interactive,false);
-   if(input.scopes)throw Error('User interaction required.');
-   assert.notEqual(mode,'different-manifest');
-   return mode==='bare-token'?'google-access':{token:'google-access',grantedScopes:mode==='missing-scope'?[]:AUTH_SCOPES.google};
-  };
-  await assert.rejects(f.auth.screenshotAuthorization('google'),{code:mode==='different-manifest'?'AUTH_REQUIRED':mode==='wrong-account'?'AUTH_ACCOUNT_CHANGED':'AUTH_SCOPE_REQUIRED'});
-  assert.equal(calls,4);
+test('Google screenshot grant survives repeated saves inside five minutes but does not extend itself',async()=>{
+ const f=setup({id:'google'});
+ await f.auth.connect('google');
+ const before=f.native.length;
+ const probes=f.calls.filter(c=>c.url?.includes('/drive/v3/about')).length;
+ f.chrome.identity.getAuthToken=async options=>{assert.equal(options.interactive,false);throw Error('User interaction required.');};
+ f.advance(6000);
+ for(const delay of [0,54000,239999]){
+  f.advance(delay);
+  const grant=await f.auth.screenshotAuthorization('google');
+  assert.deepEqual(grant.identity,['account']);
+  assert.equal(grant.isCurrent(),true);
  }
+ assert.equal(f.native.length,before);
+ assert.equal(f.calls.filter(c=>c.url?.includes('/drive/v3/about')).length,probes+3);
+ f.advance(1);
+ await assert.rejects(f.auth.screenshotAuthorization('google'),{code:'AUTH_REQUIRED'});
+});
+test('five-minute screenshot grant is not persisted across a new auth owner',async()=>{
+ const f=setup({id:'google'});
+ await f.auth.connect('google');
+ f.advance(6000);
+ f.chrome.identity.getAuthToken=async()=>{throw Error('User interaction required.');};
+ assert.ok(await f.auth.screenshotAuthorization('google'));
+ await assert.rejects(f.restart().screenshotAuthorization('google'),{code:'AUTH_REQUIRED'});
+ assert.equal(f.store['redownRemoteBasicV1:auth:google'].accessToken,undefined);
 });
