@@ -659,31 +659,3 @@ body>.loading-visual:has(.cloudy-loader[data-floating]){position:fixed;inset:aut
    Only the Success host consumes this variable, not storage/error notices. */
 :root:has(#feedback-stack>#action-feedback.capture-notice:not([hidden])){--redown-success-layer:2147483646}
 #feedback-stack:has(>#action-feedback.capture-notice:not([hidden])){z-index:2147483647}
-
-/* Shared Shelf footprint: same committed position, size and border-box for both
-   presenters. Keep mascot/subtitle animation, not the card's entrance transform. */
-:root{
- --redown-notice-max-width:422px;
- --redown-notice-width:min(var(--redown-notice-max-width),calc(100vw - 16px));
- --redown-notice-height:min(max(132px,calc(var(--redown-notice-width) * .307 + 40px)),calc(100dvh - 24px));
- --redown-notice-inset:auto 8px 12px auto;
- --redown-notice-margin:0;
- --redown-notice-transform:none;
-}
-:root[data-redown-notice-size=small]{--redown-notice-max-width:253px}
-:root[data-redown-notice-size=standard]{--redown-notice-max-width:338px}
-:root[data-redown-notice-position=center]{--redown-notice-inset:50% 0 auto;--redown-notice-margin:0 auto;--redown-notice-transform:translateY(-50%)}
-#feedback-stack>#action-feedback.attention-notice.capture-notice:not([hidden]){
- position:fixed;inset:var(--redown-notice-inset);margin:var(--redown-notice-margin);
- transform:var(--redown-notice-transform);animation:none;
- width:var(--redown-notice-width);height:var(--redown-notice-height);
- min-block-size:0;max-block-size:none;box-sizing:border-box;align-content:center;
-}
-:root[data-redown-notice-size=small] .capture-notice .attention-content{grid-template-columns:65px minmax(0,1fr)}
-:root[data-redown-notice-size=small] .capture-notice .attention-mascot{width:65px;height:72px}
-:root[data-redown-notice-size=small] .capture-notice .attention-art{transform:scale(.75);transform-origin:left center}
-:root[data-redown-notice-size=small] .capture-notice .attention-title{font-size:15px}
-:root[data-redown-notice-size=small] .capture-notice .attention-body{font-size:12px}
- /* Hide only the covered Success host's pixels (including its glow), not its
-    lifetime or animations. It can reappear for its remaining lifetime. */
-:root:not(:has(dialog:modal)):has(#feedback-stack>#action-feedback.capture-notice:not([hidden])){--redown-success-visibility:hidden}

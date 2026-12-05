@@ -64,21 +64,10 @@
     const host = document.createElement('div');
     host.style.cssText = 'all:initial!important;position:fixed!important;'+placement+
       'width:min('+noticeWidth+'px,calc(100vw - 16px))!important;z-index:'+(isApp?'var(--redown-success-layer,2147483647)':'2147483647')+'!important;pointer-events:none!important;';
-    if(isApp){
-      host.setAttribute('data-redown-success-host','');
-      // Both Shelf presenters read the same committed position and size.
-      host.style.setProperty('inset','var(--redown-notice-inset,auto 8px 12px auto)','important');
-      host.style.setProperty('margin','var(--redown-notice-margin,0)','important');
-      host.style.setProperty('transform','var(--redown-notice-transform,none)','important');
-      host.style.setProperty('width','var(--redown-notice-width,min(422px,calc(100vw - 16px)))','important');
-      host.style.setProperty('height','var(--redown-notice-height,169px)','important');
-      host.style.setProperty('visibility','var(--redown-success-visibility,visible)','important');
-    }
     const shadow = host.attachShadow({mode:'closed'});
     const reward = document.createElement('div');
     reward.style.cssText = 'position:relative;box-sizing:border-box;padding:16px 16px 12px;background:#080808;border-radius:12px;perspective:650px;color:#eee;font:16px system-ui;';
     reward.style.pointerEvents = 'auto';
-    if(isApp){reward.style.height='100%';reward.style.display='flex';reward.style.flexDirection='column';reward.style.justifyContent='center';reward.style.overflow='hidden';}
     if(cloud){
       reward.style.background='radial-gradient(ellipse at 48% 105%,#eefbff 0%,#b2e6ff 13%,#65b9f5 30%,#417fce 48%,#243a83 68%,#101432 87%,#080d24 100%)';
       reward.style.isolation='isolate';
@@ -167,7 +156,6 @@
     track.style.cssText = 'height:2px;background:#343434;margin-top:8px';
     timer.style.cssText = 'height:2px;background:#ffe097;transform-origin:left';
     track.append(timer);
-    if(isApp)track.style.flexShrink='0';
     if(cloud){visual.style.position='relative';track.style.position='relative';timer.style.background='linear-gradient(90deg,#00e54d,#39dfff,#fff1a3)';close.style.color='#e8faff';}
     reward.append(close,visual,track);
     shadow.append(reward);

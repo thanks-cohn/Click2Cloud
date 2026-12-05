@@ -46,12 +46,6 @@ async function rememberShelfPaint(){
  }catch{}
 }
 const visualFeedback=createVisualFeedbackPreference(chrome.storage);
-function syncNoticeGeometry(value){
- shelfRoot.dataset.redownNoticePosition=value.notificationPosition;
- shelfRoot.dataset.redownNoticeSize=value.notificationSize;
-}
-syncNoticeGeometry(visualFeedback.value);
-visualFeedback.subscribe(syncNoticeGeometry);
 let feedbackAccent;
 function rememberFeedbackAccent(){
  const color=aesthetic.feedbackAccent();
