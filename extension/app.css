@@ -583,3 +583,34 @@ dialog[data-file-preview]:not([data-immersive]) .dialog-head button {flex:none;m
 .loading-sample img{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:contain}
 .loading-preview-controls{display:flex;flex-wrap:wrap;gap:6px}
 body>.loading-visual:has(.cloudy-loader[data-floating]){position:fixed;inset:auto;overflow:visible;z-index:61}
+
+/* AniLab attention graft: only the existing Shelf notice element changes presentation. */
+#feedback-stack>#action-feedback.attention-notice,#feedback-stack>#footer-notice.attention-notice{
+ --attention-style-ready:1;--attention-title-fill:#ff785c;--attention-title-outline:#30214f;--attention-text:#302748;
+ position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:0;isolation:isolate;
+ padding:12px 24px 12px 9px;min-block-size:min(132px,42dvh);max-block-size:42dvh;
+ border:2px solid #14dfff;border-radius:12px;color:var(--attention-text);
+ background:#f9d854 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20840%20320%22%3E%3Crect%20width%3D%22840%22%20height%3D%22320%22%20fill%3D%22%23f9d854%22%2F%3E%3Cg%20opacity%3D%22.65%22%20fill%3D%22%23fff7ce%22%3E%3Cpath%20d%3D%22M12%2052h16V36h32V20h48v16h32v16h28v16H12zM622%2044h24V28h34V12h48v16h34v16h24v16H622z%22%2F%3E%3Cpath%20d%3D%22M308%2022h16v-8h16v8h8v16h-8v8h-16v-8h-16z%22%20opacity%3D%22.65%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M0%20256V198H28V168H58V138H88V108H130V138H160V168H190V198H220V256H280V232H312V208H344V184H376V160H414V184H446V208H478V232H510V256H840V320H0Z%22%20fill%3D%22%23f6c547%22%20opacity%3D%22.5%22%2F%3E%3Cpath%20d%3D%22M0%20320V277H110V261H142V245H174V229H222V245H254V261H286V277H540V251H570V225H600V199H630V173H672V199H702V225H732V251H762V277H840V320Z%22%20fill%3D%22%23eebc39%22%20opacity%3D%22.58%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff2a3%22%20stroke-width%3D%224%22%20opacity%3D%22.55%22%3E%3Cpath%20d%3D%22M20%20301H820M15%20309H825%22%2F%3E%3Cpath%20d%3D%22M174%2085h16m-8-8v16M570%2062h12m-6-6v12%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/cover;
+ box-shadow:0 0 0 1px #005bff,0 0 8px #00bfff77,inset 0 0 8px #83f5ff55,0 6px 18px #0005;
+ animation:redown-attention-arrive .42s cubic-bezier(.18,.82,.3,1) both
+}
+:root[data-aesthetic=onyx] #feedback-stack>#action-feedback.attention-notice,:root[data-aesthetic=onyx] #feedback-stack>#footer-notice.attention-notice{
+ --attention-title-fill:#ffe474;--attention-title-outline:#241640;--attention-text:#fffdf6;
+ background:#392461 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20840%20320%22%3E%3Crect%20width%3D%22840%22%20height%3D%22320%22%20fill%3D%22%23392461%22%2F%3E%3Cg%20opacity%3D%22.65%22%20fill%3D%22%23b4a1db%22%3E%3Cpath%20d%3D%22M12%2052h16V36h32V20h48v16h32v16h28v16H12zM622%2044h24V28h34V12h48v16h34v16h24v16H622z%22%2F%3E%3Cpath%20d%3D%22M308%2022h16v-8h16v8h8v16h-8v8h-16v-8h-16z%22%20opacity%3D%22.65%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M0%20256V198H28V168H58V138H88V108H130V138H160V168H190V198H220V256H280V232H312V208H344V184H376V160H414V184H446V208H478V232H510V256H840V320H0Z%22%20fill%3D%22%234c337b%22%20opacity%3D%22.5%22%2F%3E%3Cpath%20d%3D%22M0%20320V277H110V261H142V245H174V229H222V245H254V261H286V277H540V251H570V225H600V199H630V173H672V199H702V225H732V251H762V277H840V320Z%22%20fill%3D%22%2361418a%22%20opacity%3D%22.58%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23a78bd2%22%20stroke-width%3D%224%22%20opacity%3D%22.55%22%3E%3Cpath%20d%3D%22M20%20301H820M15%20309H825%22%2F%3E%3Cpath%20d%3D%22M174%2085h16m-8-8v16M570%2062h12m-6-6v12%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/cover
+}
+.attention-notice .attention-content{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:10px;min-width:0}
+.attention-notice .attention-mascot{width:76px;height:80px;display:grid;place-items:center;position:relative;overflow:visible}
+.attention-notice .attention-art{position:relative;width:100%;aspect-ratio:3/2;transform-origin:50% 78%;animation:redown-cluddy-double-take .95s .12s both}
+.attention-notice .attention-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.attention-notice .attention-cloud-body{clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,71.1% 10%,86.6% 10%,86.6% 45%,69.8% 45%,69.2% 24%,71.1% 10%,0 0)}
+.attention-notice .attention-question-mark{clip-path:polygon(71.1% 10%,86.6% 10%,86.6% 45%,69.8% 45%,69.2% 24%);transform-origin:78% 28%;pointer-events:none;animation:redown-question-stumble .85s .52s both}
+.attention-notice .attention-copy{min-width:0;text-align:left}
+.attention-notice .attention-title{margin:0 0 4px;font:900 17px/1.3 "Arial Black",Arial,sans-serif;letter-spacing:-.025em;color:var(--attention-title-fill);paint-order:stroke fill;-webkit-text-stroke:2px var(--attention-title-outline);text-shadow:0 2px var(--attention-title-outline)}
+.attention-notice .attention-body{margin:0;min-block-size:74px;font:550 13px/1.42 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;color:var(--attention-text);overflow-wrap:anywhere;text-shadow:0 1px 1px #fff6bc88}
+:root[data-aesthetic=onyx] .attention-notice .attention-body{text-shadow:0 1px 2px #251948}
+#action-feedback.attention-notice>.attention-close,#footer-notice.attention-notice>button{position:absolute;top:2px;right:3px;width:25px;height:25px;min-width:25px;min-height:25px;border:0;padding:0;background:transparent;color:var(--attention-text);font:20px Arial;box-shadow:none}
+@media(max-width:330px){.attention-notice .attention-content{grid-template-columns:60px minmax(0,1fr);gap:7px}.attention-notice .attention-mascot{width:60px;height:70px}}
+@keyframes redown-attention-arrive{0%{transform:translateY(16px) scale(.94)}65%{transform:translateY(-3px) scale(1.015)}100%{transform:none}}
+@keyframes redown-cluddy-double-take{0%{transform:scale(.75,1.18) rotate(-11deg)}24%{transform:scale(1.16,.83) rotate(8deg)}45%{transform:scale(.94,1.06) rotate(-7deg)}65%{transform:rotate(4deg)}82%{transform:rotate(-2deg)}100%{transform:none}}
+@keyframes redown-question-stumble{0%{transform:scale(1)}20%{transform:translateY(-7px) rotate(-19deg) scale(1.23)}43%{transform:translateY(2px) rotate(17deg) scale(.92)}63%{transform:translateY(-3px) rotate(-9deg)}82%{transform:rotate(4deg)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.attention-notice,.attention-notice .attention-art,.attention-notice .attention-question-mark{animation:none!important}}

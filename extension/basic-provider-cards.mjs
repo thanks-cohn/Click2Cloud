@@ -1,3 +1,4 @@
+import {authorizationDetails} from './attention-notification.mjs';
 import {WAITING, WEB_SOURCE_PERMISSIONS} from '../src/basic/save-protocol.mjs';
 import {basicLocations,basicLocationLabel} from '../src/basic/lib/destinations.js';
 
@@ -38,10 +39,12 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     card.inline.toggleAttribute('data-success',!!card.timer);
     card.meta.title=full||inline||card.caption.textContent;
     if(!full)card.lastDetailNotice=undefined;
-    if(compact()&&stack.isConnected&&!document.hidden&&!card.active&&full.length>16&&card.lastDetailNotice!==full){
+    const authorization={provider:card.label,code:card.feedback.dataset.code};
+    const branded=!!authorizationDetails(authorization,full);
+    if((compact()||branded)&&stack.isConnected&&!document.hidden&&!card.active&&full.length>16&&card.lastDetailNotice!==full){
       // The existing dismissible notice surface owns lifetime; full details
       // also remain in the card's accessible description and tooltip.
-      if(notifyDetails(card.label+' · '+full))card.lastDetailNotice=full;
+      if(notifyDetails?.(card.label+' · '+full,branded?{authorization,onlyIfBranded:!compact()}:undefined))card.lastDetailNotice=full;
     }
   }
   function clearSuccess(card) {

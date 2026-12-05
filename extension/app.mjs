@@ -1,3 +1,4 @@
+import {screenshotAuthorization,cloudflareAuthorization,cloudflareMessageAuthorization} from './attention-notification.mjs';
 import {storageFull} from '../src/chrome/storage-full.mjs';
 import {BUILD_INFO} from '../src/build-info.mjs';
 import {createDownloadsPage} from './downloads-page.mjs';
@@ -146,7 +147,7 @@ function saveNoticeKey(operationId,state){
  if(!operationId)return null;
  return 'save:'+operationId+':'+({completed:'verified',SAVED:'verified',FAILED:'failed',UNCERTAIN:'uncertain',partial:'uncertain'}[state]??state);
 }
-function quietFeedback(value,attention,noticeKey){
+function quietFeedback(value,attention,noticeKey,authorization){
  const required=attention??(/^[A-Z][A-Z0-9_]+$/.test(value)&&!['READY','CLOUDFLARE_READY'].includes(value)||/could not|cannot|failed|not confirmed|not ready|not saved|uncertain|blocked|unavailable|required|denied|reconnect|needs attention|incomplete|conflict|missing|corrupt|not authorized|not prepared/i.test(value));
  if(required){
   const code=/^([A-Z][A-Z0-9_]+)(?: ·|$)/.exec(value)?.[1];
@@ -154,20 +155,20 @@ function quietFeedback(value,attention,noticeKey){
     /auth|token|reconnect|log in|sign.in|permission|scope/i.test(value)?'Reconnect Cloudflare or review access in Remotes.':
     /worker|setup|prepare|not ready/i.test(value)?'Prepare this destination in Remotes before saving.':
     /configuration|revision|generation|storage|current_/i.test(value)?'Configuration needs attention. Review the current panel before retrying.':null);
-  notifications.show(actionable??names[code]??(attention===true&&!code?value:null),{error:true,key:noticeKey});
+  notifications.show(actionable??names[code]??(attention===true&&!code?value:null),{error:true,key:noticeKey,authorization:authorization??cloudflareMessageAuthorization(value)});
  }
  else if(/^Saving remotely/i.test(value))notifications.show('Saving remotely…',{key:noticeKey});
 }
 const reconnectBrowseNotice='Reconnect to browse. Saved locations are preserved.';
 let explorerReconnectNotified=false;
-const status=(s,{attention,noticeKey}={})=>{const el=$('#status');
+const status=(s,{attention,noticeKey,authorization}={})=>{const el=$('#status');
  const value=shelfNoticeText(s);
  const saved=/^Saved · (?:Chrome menu acknowledged|Ready for right-click)(?: · External backup unavailable)?$/.test(value);
  if(saved||value===reconnectBrowseNotice){
   if(saved)notifications.showFooter(value.replace(' · External backup unavailable',''),noticeKey);
   else if(view==='explorer'&&!explorerReconnectNotified){explorerReconnectNotified=true;notifications.showFooter(value);}
   return;
- }el.dataset.diagnostic='';el.dataset.code='';if(/^\d+ items|^Ready ·|^Saved \d+/.test(value)){el.hidden=true;el.textContent='';return;}const raw=/^[A-Z][A-Z0-9_]+$/.test(value);if(raw){el.dataset.code=value;el.dataset.diagnostic=value;}if(value.startsWith('Click2Cloud could not start'))el.dataset.diagnostic=value;el.textContent=raw?(names[value]??'The operation could not be completed. Inspect the relevant panel for details.'):value.startsWith('Click2Cloud could not start')?'Click2Cloud could not start. Your saved data was kept. Use Retry or inspect engine diagnostics.':value==='OK'?'The operation could not be confirmed.':value;el.hidden=!debugMode||!value;quietFeedback(value,attention,noticeKey);};
+ }el.dataset.diagnostic='';el.dataset.code='';if(/^\d+ items|^Ready ·|^Saved \d+/.test(value)){el.hidden=true;el.textContent='';return;}const raw=/^[A-Z][A-Z0-9_]+$/.test(value);if(raw){el.dataset.code=value;el.dataset.diagnostic=value;}if(value.startsWith('Click2Cloud could not start'))el.dataset.diagnostic=value;el.textContent=raw?(names[value]??'The operation could not be completed. Inspect the relevant panel for details.'):value.startsWith('Click2Cloud could not start')?'Click2Cloud could not start. Your saved data was kept. Use Retry or inspect engine diagnostics.':value==='OK'?'The operation could not be confirmed.':value;el.hidden=!debugMode||!value;quietFeedback(value,attention,noticeKey,authorization);};
 const cloudflareContinuityMessages={
  CLOUDFLARE_PREPARING:'Cloudflare is preparing saves in the background.',
  STORAGE_FULL:'Storage is full. Free space or choose another destination. Check an uncertain save before retrying.',
@@ -243,7 +244,7 @@ async function api(method,params={}, {quiet=false,readTimeout=0,signal,reconnect
   signal?.throwIfAborted();
   if(result==null)throw Object.assign(Error('ENGINE_NO_RESPONSE'),{code:'ENGINE_NO_RESPONSE',method,stage:'transport'});
   if(typeof result!=='object'||!['completed','partial','failed','blocked','uncertain','cancelled'].includes(result.state))throw Object.assign(Error('ENGINE_RESPONSE_INVALID'),{code:'ENGINE_RESPONSE_INVALID',method,stage:'transport'});
-  if(result.state!=='completed'&&!(result.state==='partial'&&result.data?.configuration)&&!(method==='recoverOperations'&&result.data)){const code=result.code??'ENGINE_REQUEST_FAILED';if(reconnect)reconnectAfter(code);const err=Object.assign(Error(names[code]??code),{code,outcome:result.state,method,stage:result.diagnostic?.stage??'api',diagnostic:result.diagnostic});if(!quiet)status(err.message,{attention:true});throw err;}
+  if(result.state!=='completed'&&!(result.state==='partial'&&result.data?.configuration)&&!(method==='recoverOperations'&&result.data)){const code=result.code??'ENGINE_REQUEST_FAILED';if(reconnect)reconnectAfter(code);const err=Object.assign(Error(names[code]??code),{code,outcome:result.state,method,stage:result.diagnostic?.stage??'api',diagnostic:result.diagnostic});if(!quiet)status(err.message,{attention:true,authorization:method==='loginBegin'?cloudflareAuthorization(code,result.state):undefined});throw err;}
   return result.data;
 }
 const explorerExports=createExplorerExports({api,esc,dialog,closeDialog,onPreferencesChange:hideContext});
@@ -486,7 +487,7 @@ async function login(selector='#login',params={}) {
     if(intent!==cloudflareLoginIntent)return;
     cloudflareState=result.initialization??null;
     status(result.state==='CONNECTED'?(cloudflareState?.state==='blocked'?'Cloudflare connected · '+(names[cloudflareState.code]??cloudflareState.code):'Cloudflare connected.'):result.state==='VERIFYING'?'Authorization received; account verification pending.':'Cloudflare sign-in is still in progress.');
-  }catch(error){if(intent===cloudflareLoginIntent)status(error.message);}
+  }catch(error){if(intent===cloudflareLoginIntent)status(error.message,{authorization:cloudflareAuthorization(error.code,error.outcome)});}
   finally{
     clearTimeout(refresh);
     if(intent===cloudflareLoginIntent){
@@ -593,7 +594,7 @@ async function repairDestinations(){
 }
 listen('#repair-me','click',repairDestinations);
 const basicCards=createBasicProviderCards({runtime:chrome.runtime,document,permissions:chrome.permissions,
- pulseEnabled:()=>visualFeedback.value.cardPulse,notifyDetails:text=>notifications.showFooter(text)});
+ pulseEnabled:()=>visualFeedback.value.cardPulse,notifyDetails:(text,options)=>notifications.showFooter(text,null,options)});
 visualFeedback.subscribe(value=>{if(!value.cardPulse)basicCards.clearSuccesses();});
 const basicDiagnostics=createBasicDiagnosticsExport({runtime:chrome.runtime,confirm:message=>window.confirm(message)});
 let progressRevision=0;
@@ -2132,7 +2133,7 @@ async function renderSettings(){
    busyCursor.value=result.id;
    appearanceStatus.textContent=result.error?'Busy cursor changed for this session. The preference could not be saved.':'';
   };
-  stopVisualFeedbackSettings=mountVisualFeedbackSettings(appearance.closest('.card'),visualFeedback);
+  stopVisualFeedbackSettings=mountVisualFeedbackSettings(appearance.closest('.card'),visualFeedback,notifications);
   const nostalgiaStyle=$('#nostalgia-style'),onyxFinish=$('#onyx-finish');
   function syncAppearance(){
    appearance.value=aesthetic.getActive().id;
@@ -2336,6 +2337,7 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
    }
    notifications.show(screenshotFeedback(message),{
     error:message.state!=='uploading'&&(!message.confirmed||message.retryable>0||message.recorded===false),
+    authorization:screenshotAuthorization(message),
     key:message.operationId?`screenshot:${message.operationId}:${message.state}:${message.confirmed}`:undefined
    });
   }).catch(()=>{});
@@ -2362,7 +2364,7 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
   const attempt=message.attempt;
   basicCards.onAttempt(attempt);
   if(['FAILED','UNCERTAIN'].includes(attempt?.state)&&attempt.code!=='STORAGE_FULL')
-   notifications.show([attempt.message,attempt.nextAction].filter(Boolean).join(' ')||'Provider save did not complete.',{key:saveNoticeKey(attempt.id,attempt.state),error:true});
+   notifications.show([attempt.message,attempt.nextAction].filter(Boolean).join(' ')||'Provider save did not complete.',{key:saveNoticeKey(attempt.id,attempt.state),error:true,authorization:attempt.state==='FAILED'?{provider:attempt.provider,code:attempt.code}:undefined});
   return;
  }
  if(message?.channel==='cloudflare-initialization-result'&&message.result?.code!=='NO_PENDING_SETUP'){
@@ -2405,7 +2407,7 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
    notifications.clearMatching(saveNoticeKey(result.operationId,'pending'));
    status(names.STORAGE_FULL);
   }else if(view==='remotes'&&result.code==='SOURCE_UNAVAILABLE')status('Save source unavailable. See History for details.',{attention:true,noticeKey});
-  else status(result.state==='pending'?'Saving remotely · '+(result.stage??'accepted'):names[result.code]??result.code??result.state,{attention:result.state!=='pending',noticeKey});
+  else status(result.state==='pending'?'Saving remotely · '+(result.stage??'accepted'):names[result.code]??result.code??result.state,{attention:result.state!=='pending',noticeKey,authorization:cloudflareAuthorization(result.code,result.state)});
  })().catch(e=>status(e.message));
 });
 window.addEventListener('focus',()=>{focusPendingSearch();if(view==='screenshot')void screenshotUI.refreshShortcuts();void connections().then(()=>{if(view==='remotes'&&$('#remotes-connection'))renderRemotes();}).catch(e=>status(e.message));});

@@ -1,7 +1,7 @@
 import {mountNotificationPreviews} from './notification-previews.mjs';
 import {feedbackSwitches,normalizeVisualFeedback,visualFeedbackKey} from '../src/aesthetic/visual-feedback.mjs';
 
-export function mountVisualFeedbackSettings(parent, preference) {
+export function mountVisualFeedbackSettings(parent, preference, notifications) {
   const section = document.createElement('section');
   section.className = 'visual-feedback-settings';
   section.innerHTML = `<h3>Visual Feedback</h3>
@@ -57,7 +57,7 @@ export function mountVisualFeedbackSettings(parent, preference) {
     finally{saving=false;paint();}
   };
   parent.append(section);
-  const stopPreviews=mountNotificationPreviews(parent,{get value(){return preview();}},section.querySelector('[data-success-settings]'),feedback);
+  const stopPreviews=mountNotificationPreviews(parent,{get value(){return preview();}},section.querySelector('[data-success-settings]'),feedback,notifications);
   const unsubscribe=preference.subscribe(paint);
   paint();
   return ()=>{unsubscribe();stopPreviews();};

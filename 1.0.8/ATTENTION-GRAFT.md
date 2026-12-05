@@ -1,0 +1,7 @@
+# Puzzled Cluddy authorization graft — candidate
+
+Original qualified baseline: 2b6f50427a66bd9dbd333a285c9634646914f05f. Approved AniLab source: 098d1a5c97455c467da83d03ed3698fdf72ccffb, with decorative squares removed as requested. Exact uploaded PNG is reused by Git blob c1cf59e58ff37debccdd19975ee70d7a8d4e3d90.
+
+Existing Shelf banner/footer owners retain event keys, expiry, ordinary copy and diagnostic records. The adapter uses the same DOM surface; missing asset or CSS, disabled adapter, or render failure leaves original text. No provider code, manifest, authentication, routing, storage, background worker, existing Welcome/Success/Storage Full renderer, or extension identity changed. Standard and Onyx share geometry and one-shot motion. Settings > Aesthetic > Notifications includes four samples. Only recognized authorization outcomes with exact provider identity qualify; mixed/partial/uncertain captures and capacity failures retain ordinary feedback. Existing inline provider state and intentional debug mode remain available. The basic card's explicit auth error may use the existing footer in non-Onyx themes when the branded asset is ready.
+
+Rollback: revert this isolated graft commit (not prior assignment documentation). No new preferences or credential stores. Existing 1.0.8 qualification is not evidence for this graft. Focused tests are included; full regression, installed browser/provider acceptance, the separate long-lived authorization regression and Storage Full duplicate arbitration remain open until qualified. Do not merge or publish.

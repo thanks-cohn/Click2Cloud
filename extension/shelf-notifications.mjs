@@ -1,3 +1,4 @@
+import {createAttentionPresentation,authorizationDetails} from './attention-notification.mjs';
 const LIMIT = 128;
 const SESSION_KEY = 'redownShelfNoticeIdsV1';
 export const shelfNoticeText = text => String(text??'').replace(/(?:\s*·\s*)?Review the current panel or History for details\./g,'').trim();
@@ -10,7 +11,7 @@ export function createTransientNotice({paint, seen = new Set(), remember = () =>
     current = null;
     paint(null);
   }
-  function show(text, {error = false, key = null, explorer = false, duration = error ? 9000 : 5000} = {}) {
+  function show(text, {error = false, key = null, explorer = false, authorization, duration = error ? 9000 : 5000} = {}) {
     if (!text || (key !== null && seen.has(key))) return;
     if (key !== null) {
       seen.add(key);
@@ -18,7 +19,7 @@ export function createTransientNotice({paint, seen = new Set(), remember = () =>
       remember(seen);
     }
     clearTimeout(current?.timer);
-    const notice = {text, error, explorer, key, expiresAt:clock()+duration};
+    const notice = {text, error, explorer, key, expiresAt:clock()+duration,...(authorization?{authorization}:{})};
     current = notice;
     const dismiss = () => { if (current === notice) clear(); };
     notice.timer = setTimeout(dismiss,duration);
@@ -37,7 +38,8 @@ function noticeId(key) {
   return (hash >>> 0).toString(36);
 }
 
-export function createShelfNotifications(document) {
+export function createShelfNotifications(document,{attentionEnabled=true}={}) {
+  const presenter=createAttentionPresentation(document,{enabled:attentionEnabled});
   const banner = document.getElementById('action-feedback');
   const message = document.getElementById('action-feedback-text');
   const live = document.getElementById('action-feedback-live');
@@ -65,6 +67,7 @@ export function createShelfNotifications(document) {
           document.dispatchEvent(new window.CustomEvent('redown-priority-notice',{detail:{source:'shelf-error',active:error}}));
       }
       message.textContent = live.textContent = notice?.text ?? '';
+      presenter.paint(banner,message,notice,notices.clear);
     },
   });
   const footerNotices = createTransientNotice({seen,remember,paint(notice){
@@ -72,6 +75,7 @@ export function createShelfNotifications(document) {
     footer.hidden=!notice;
     footerText.textContent=notice?.text??'';
     if(notice)live.textContent=notice.text;
+    presenter.paint(footer,footerText,notice,footerNotices.clear);
   }});
   footer.querySelector('button').onclick=footerNotices.clear;
   banner.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') notices.clear(); });
@@ -87,8 +91,9 @@ export function createShelfNotifications(document) {
       const visible=shelfNoticeText(text);
       if (visible && !document.hidden) return notices.show(visible, {...options, key: key === null ? null : noticeId(key)});
     },
-    showFooter(text,key=null){
-      if(!document.hidden)return footerNotices.show(text,{duration:10000,key:key===null?null:noticeId('footer:'+key)});
+    showFooter(text,key=null,{authorization,onlyIfBranded=false}={}){
+      if(onlyIfBranded&&(!presenter.ready()||!authorizationDetails(authorization,text)))return;
+      if(!document.hidden)return footerNotices.show(text,{duration:10000,authorization,key:key===null?null:noticeId('footer:'+key)});
     },
     clearMatching(key){if(key)notices.clearMatching(noticeId(key));},
     clear(){notices.clear();footerNotices.clear();},
