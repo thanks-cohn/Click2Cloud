@@ -113,3 +113,8 @@ Owner report: 10:46:29 PM screenshot PNG captured, Google Drive ReDown Folder de
 
 ## Google Drive — Experiment 16 owner acceptance failed
 The second RAW diagnostic archive proves four passive attempts still yielded AUTH_REQUIRED twice; two independent capture-api failures and two verified OneDrive saves also occurred. Experiment 17 is a separate, unqualified manifest-default request-shape probe on an isolated branch. Do not treat successful fixture responses as evidence that Chrome grants access live. See graft-experiment-ledger.md and ledger-google-drive-screenshot-reliability.md.
+
+
+### Experiment 17 — Owner live acceptance: FAILED (December 4, 2026, local time)
+
+Owner reports that the experimental build required an explicit Google Drive reconnect. One image saved successfully, then saving stopped working again. The initial success is superseded by the subsequent failure; this is not sustained recovery. No new receipt or trace accompanies the second failure, so its exact error code and whether AUTH_MANIFEST_LOOKUP executed are unconfirmed. The existing five-second recentLoginGrant window is a concrete hypothesis to test, not an established cause. Reproduce immediate post-connect success versus the next save both inside and outside five seconds; trace grant source, worker lifecycle, shared authorization flight, and account verification, without recording credentials. Compare baseline and experiment under identical conditions. Experiment 17 fails owner acceptance; do not merge or add more retries as the primary repair. Google-only P0 remains open. Preserve source and failed evidence for the independent Codex investigation.
