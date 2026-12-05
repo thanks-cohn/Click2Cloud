@@ -108,7 +108,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     card.connect.textContent = authenticated ? 'Connected' : reconnect ? 'Reconnect' :
       status.phase === 'connecting' ? 'Connecting…' : status.connected ? 'Reconnect' : 'Connect';
     card.logout.hidden = !status.connected;
-    card.caption.textContent=authenticated?'Connected':status.phase==='connecting'?'Connecting…':'Not connected';
+    card.caption.textContent=authenticated?'Connected':status.phase==='connecting'?'Connecting…':'';
     card.connect.closest('.remote-provider').toggleAttribute('data-onyx-connected',authenticated);
     card.connect.toggleAttribute('data-authenticated',authenticated);
     card.connect.title = authenticated ? 'Reconnect ' + card.label : '';

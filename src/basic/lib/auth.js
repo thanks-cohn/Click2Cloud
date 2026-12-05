@@ -22,8 +22,6 @@ const ENDPOINTS = {
 const OAUTH_WINDOW_MS = 10 * 60000;
 const GOOGLE_WINDOW_MS = 115000;
 const STATUS_FRESH_MS = 30000;
-// Experimental screenshot-only window; ordinary continuation remains 5 seconds.
-const GOOGLE_SCREENSHOT_GRANT_MS = 5 * 60000;
 const googleTokenRetryDelays = [100,350,800];
 const googleTokenMaySettle = new Set([
   'AUTH_REQUIRED','AUTH_NETWORK','AUTH_GESTURE_REQUIRED','AUTH_CONNECTING',
@@ -428,7 +426,7 @@ export function createAuth({
     let token, identity;
     try {
       // November 1 REDOWN reused its just-authorized token for the next operation.
-      // Reuse only an existing, bounded continuation; still verify it with Drive.
+      // Reuse the connection-owned in-memory grant; still verify it with Drive.
       if (recentGrant) observe?.("AUTH_RECENT_GRANT", "ok");
       token = recentGrant ?? await read(prompt);
     } catch (error) {
@@ -454,7 +452,10 @@ export function createAuth({
     try {
       identity = await probe("google", token.accessToken, expected, signal);
     } catch (error) {
-      if (error.httpStatus !== 401 && error.httpStatus !== 403) throw error;
+      if (error.httpStatus !== 401 && error.httpStatus !== 403) {
+        if(error.code==="AUTH_ACCOUNT_CHANGED"&&slots.google.epoch===ticket)slots.google.recentLoginGrant=undefined;
+        throw error;
+      }
       signal.throwIfAborted();
       if (slots.google.epoch !== ticket) throw changed();
       if(slots.google.recentLoginGrant?.grant.accessToken===token.accessToken)
@@ -618,15 +619,24 @@ export function createAuth({
       if (!Array.isArray(record.identity) || !record.identity.length)
         throw fail("AUTH_REQUIRED", "Reconnect to verify the saved account.");
       const recent=slot.recentLoginGrant;
-      const reusable=id==='google'&&reuseRecentGoogleGrant&&recent&&
-        recent.ticket===ticket&&recent.screenshotExpires>now()&&!slot.login&&
+      const reusable=id==='google'&&recent&&
+        recent.ticket===ticket&&!slot.login&&
         identityMatches(id,record.identity,recent.grant.identity)&&granted(id,recent.grant.scopes);
+      if(id==='google'&&recent&&!reusable)slot.recentLoginGrant=undefined;
       const {accessToken, identity, scopes} = id === "google"
         ? await googleToken(false, record.identity, ticket, signal,reusable?recent.grant:undefined,observe)
         : await oauthToken(id, record, ticket, signal,observe);
       signal.throwIfAborted();
       if (slot.epoch !== ticket || slot.login) throw changed();
-      return {accessToken, identity, scopes, isCurrent:()=>slot.epoch===ticket&&!slot.login};
+      if(id==='google'){
+        const previous=slot.recentLoginGrant;
+        // The one-shot post-connect shortcut remains bounded. The verified
+        // connection grant itself has no application timer and is never stored.
+        slot.recentLoginGrant={grant:{accessToken,identity,scopes},ticket,
+          expires:previous?.ticket===ticket?previous.expires:0};
+      }
+      return {accessToken, identity, scopes, isCurrent:()=>slot.epoch===ticket&&!slot.login&&
+        (id!=='google'||slot.recentLoginGrant?.grant.accessToken===accessToken)};
     });
     // A single observer publishes readiness for a flight. A newer check,
     // Connect or logout can retire that publication before callers resume.
@@ -635,6 +645,7 @@ export function createAuth({
     const publishReason = error => {
       if (slot.observedCheck !== check || slot.epoch !== check.ticket || slot.login || slot.logout) return;
       const reason=error?.code, previous=slot.screenshotReason;
+      if(id==='google'&&screenshotUnavailable.has(reason))slot.recentLoginGrant=undefined;
       if (!reason || screenshotUnavailable.has(reason)) slot.screenshotReason = reason;
       // Screenshot authorization shares the real auth flight. Publish its
       // definitive failure/recovery so a stale Connected card cannot survive it.
@@ -794,8 +805,7 @@ export function createAuth({
       rememberRecord(id, record);
       if (googleGrant) {
         const grantedAt=now();
-        slot.recentLoginGrant = {grant:googleGrant,ticket:slot.epoch,expires:grantedAt+5000,
-          screenshotExpires:grantedAt+GOOGLE_SCREENSHOT_GRANT_MS};
+        slot.recentLoginGrant = {grant:googleGrant,ticket:slot.epoch,expires:grantedAt+5000};
       }
       const result = ready(id);
       slot.screenshotReason=undefined;
@@ -820,12 +830,22 @@ export function createAuth({
     const slot = slots.google, recent = slot.recentLoginGrant;
     // Folder preparation may borrow the freshly verified grant without
     // consuming the existing one-shot continuation reserved for a pending save.
-    if (consume) slot.recentLoginGrant = undefined;
     if (!recent || recent.expires <= now() || recent.ticket !== slot.epoch || slot.login)
       return authorization(id);
-    return {...recent.grant,isCurrent:()=>slot.epoch===recent.ticket&&!slot.login};
+    if(consume)recent.expires=0;
+    return {...recent.grant,isCurrent:()=>slot.epoch===recent.ticket&&!slot.login&&
+      slot.recentLoginGrant?.grant.accessToken===recent.grant.accessToken};
   }
-  return {status, snapshot, connect, reconnect: connect, logout, authorization, authorizationAfterConnect,
+  async function rejectGoogleGrant(grant,error){
+    const slot=slots.google,recent=slot.recentLoginGrant;
+    if(error?.httpStatus!==401||!grant?.isCurrent?.()||!recent||recent.grant.accessToken!==grant.accessToken)return;
+    slot.recentLoginGrant=undefined;
+    slot.checked=undefined;
+    slot.screenshotReason="AUTH_REVOKED";
+    publish(unavailable("google",fail("AUTH_REVOKED","Google Drive rejected the current authorization.")));
+    try{await browserCall("removeCachedAuthToken",{token:grant.accessToken});}catch{}
+  }
+  return {status, snapshot, connect, reconnect: connect, logout, authorization, authorizationAfterConnect,rejectGoogleGrant,
     token: async id => (await authorization(id)).accessToken,
     binding: id => slots[id]?.binding ?? null,
     async storedConnection(id) {

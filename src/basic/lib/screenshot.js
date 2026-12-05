@@ -128,6 +128,9 @@ export function createBasicScreenshotTransport(auth,adapters,destinations){
    });
   }catch(error){
    const {code}=safeError(error);
+   if(target.provider==='google'&&error?.httpStatus===401){
+    try{await auth.rejectGoogleGrant?.(grant,error);}catch{}
+   }
    // Keep the structured diagnosis even when publication remains uncertain.
    // A provider response after dispatch is not permission to replay a write.
    const unknown=reconcile||commitStarted;

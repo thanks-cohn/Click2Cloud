@@ -617,7 +617,7 @@ test('Google folder preparation borrows the current login grant without consumin
   assert.equal(continuation.accessToken,folder.accessToken);
   assert.equal(f.native.length,before);
   await f.auth.authorizationAfterConnect('google');
-  assert.ok(f.native.length>before,'the consumed grant must not become a permanent token cache');
+  assert.equal(f.native.length,before,'consuming the one-shot shortcut must not discard the verified connection grant');
   await f.auth.logout('google');
   assert.equal(folder.isCurrent(),false);
   assert.equal(continuation.isCurrent(),false);
@@ -630,7 +630,7 @@ test('Google folder preparation cannot borrow an expired login grant', async () 
   f.advance(5001);
   const grant=await f.auth.authorizationAfterConnect('google',{consume:false});
   assert.equal(grant.isCurrent(),true);
-  assert.ok(f.native.length>before,'expired login grant must use existing authorization checks');
+  assert.equal(f.native.length,before,'expired shortcut still uses the provider-verified connection grant');
 });
 
 test('Google screenshot borrows only the existing recent login grant and probes Drive without reminting',async()=>{
@@ -654,12 +654,12 @@ test('Google screenshot borrows only the existing recent login grant and probes 
   assert.equal(grant.isCurrent(),false);
   await assert.rejects(f.auth.screenshotAuthorization('google'),{code:'AUTH_SIGNED_OUT'});
 });
-test('Google screenshot after experimental five-minute continuation expires still requires normal Chrome authorization',async()=>{
+test('Google screenshot after five minutes continues using the verified connection grant',async()=>{
   const f=setup({id:'google'});
   await f.auth.connect('google');
   f.advance(300001);
   f.chrome.identity.getAuthToken=async()=>{throw Error('User interaction required.');};
-  await assert.rejects(f.auth.screenshotAuthorization('google'),{code:'AUTH_REQUIRED'});
+  assert.ok(await f.auth.screenshotAuthorization('google'));
 });
 test('Google screenshot cannot use a recent grant to bypass saved account identity',async()=>{
   const f=setup({id:'google'});
@@ -672,6 +672,7 @@ test('late passive Google failure cannot quarantine a freshly reconnected identi
   for(const missing of [true,false]){
     const f=setup({id:'google'});
     await f.auth.connect('google');
+    f.auth=f.restart(); // A new worker has no in-memory grant.
     f.advance(300001);
     const opened=Promise.withResolvers(), held=Promise.withResolvers();
     const native=f.chrome.identity.getAuthToken;
@@ -742,7 +743,7 @@ test('Google passive missing scopes or changed identity never become retryable c
   }
 });
 
-test('Google screenshot grant survives repeated saves inside five minutes but does not extend itself',async()=>{
+test('Google connection grant survives repeated verified saves beyond five minutes',async()=>{
  const f=setup({id:'google'});
  await f.auth.connect('google');
  const before=f.native.length;
@@ -757,10 +758,10 @@ test('Google screenshot grant survives repeated saves inside five minutes but do
  }
  assert.equal(f.native.length,before);
  assert.equal(f.calls.filter(c=>c.url?.includes('/drive/v3/about')).length,probes+3);
- f.advance(1);
- await assert.rejects(f.auth.screenshotAuthorization('google'),{code:'AUTH_REQUIRED'});
+ f.advance(3600001);
+ assert.ok(await f.auth.screenshotAuthorization('google'));
 });
-test('five-minute screenshot grant is not persisted across a new auth owner',async()=>{
+test('connection grant is not persisted across a new auth owner',async()=>{
  const f=setup({id:'google'});
  await f.auth.connect('google');
  f.advance(6000);
@@ -768,4 +769,14 @@ test('five-minute screenshot grant is not persisted across a new auth owner',asy
  assert.ok(await f.auth.screenshotAuthorization('google'));
  await assert.rejects(f.restart().screenshotAuthorization('google'),{code:'AUTH_REQUIRED'});
  assert.equal(f.store['redownRemoteBasicV1:auth:google'].accessToken,undefined);
+});
+
+test('Google screenshot upload rejection invalidates the current grant without replaying a write',async()=>{
+ const f=setup({id:'google'});
+ await f.auth.connect('google');
+ const grant=await f.auth.screenshotAuthorization('google');
+ await f.auth.rejectGoogleGrant(grant,{httpStatus:401});
+ assert.equal(grant.isCurrent(),false);
+ f.chrome.identity.getAuthToken=async()=>{throw Error('User interaction required.');};
+ await assert.rejects(f.auth.screenshotAuthorization('google'),{code:'AUTH_REQUIRED'});
 });
