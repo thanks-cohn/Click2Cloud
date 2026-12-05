@@ -693,3 +693,51 @@ test('late passive Google failure cannot quarantine a freshly reconnected identi
     assert.equal((await f.auth.storedConnection('google')).connected,true);
   }
 });
+
+test('Google screenshot silently recovers a temporary missing Chrome grant and verifies original account',async()=>{
+  const f=setup({id:'google',initial:true});
+  const original=f.chrome.identity.getAuthToken;
+  let lookups=0;
+  f.chrome.identity.getAuthToken=async options=>{
+    assert.equal(options.interactive,false);
+    if(++lookups===1)throw Error('User interaction required.');
+    return original(options);
+  };
+  const grant=await f.auth.screenshotAuthorization('google');
+  assert.equal(lookups,2);
+  assert.deepEqual(grant.identity,['account']);
+  assert.equal(grant.isCurrent(),true);
+  assert.ok(f.calls.some(c=>c.url?.includes('/drive/v3/about')));
+  assert.equal(f.popups.length,0);
+});
+test('Google screenshot permanent denial publishes reconnect-needed then later verified recovery',async()=>{
+  const f=setup({id:'google',initial:true});
+  const original=f.chrome.identity.getAuthToken;
+  let lookups=0;
+  f.chrome.identity.getAuthToken=async options=>{
+    assert.equal(options.interactive,false);lookups++;
+    throw Error('User interaction required.');
+  };
+  await assert.rejects(f.auth.screenshotAuthorization('google'),{code:'AUTH_REQUIRED'});
+  assert.equal(lookups,4);
+  assert.equal(f.statusEvents.at(-1).ready,false);
+  assert.equal(f.statusEvents.at(-1).reason,'AUTH_REQUIRED');
+  assert.equal(f.statusEvents.at(-1).phase,'reconnect-needed');
+  assert.equal((await f.auth.snapshot('google')).ready,false);
+  assert.equal(f.store['redownRemoteBasicV1:auth:google'].connected,true);
+  f.chrome.identity.getAuthToken=original;
+  await f.auth.screenshotAuthorization('google');
+  assert.equal(f.statusEvents.at(-1).ready,true);
+  assert.equal((await f.auth.snapshot('google')).ready,true);
+  assert.equal(f.popups.length,0);
+});
+test('Google passive missing scopes or changed identity never become retryable consent gaps',async()=>{
+  for(const options of [{missingScope:true},{accountChanged:true}]){
+    const f=setup({id:'google',initial:true,...options});
+    // Keep the persisted scope valid so the scope test reaches the browser.
+    f.store['redownRemoteBasicV1:auth:google'].scopes=AUTH_SCOPES.google;
+    await assert.rejects(f.auth.screenshotAuthorization('google'),{code:options.missingScope?'AUTH_SCOPE_REQUIRED':'AUTH_ACCOUNT_CHANGED'});
+    assert.equal(f.native.length,1);
+    assert.equal(f.statusEvents.at(-1).ready,false);
+  }
+});

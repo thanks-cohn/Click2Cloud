@@ -431,9 +431,11 @@ export function createAuth({
       token = recentGrant ?? await read(prompt);
     } catch (error) {
       signal.throwIfAborted();
-      if (!prompt || error.code === "AUTH_CONNECTING" || !googleTokenMaySettle.has(error.code)) throw error;
-      // Chrome can finish consent before the extension token is available.
-      // Only passive requests follow the original interactive attempt.
+      if (slots.google.epoch !== ticket || error.code === "AUTH_CONNECTING" ||
+          (prompt ? !googleTokenMaySettle.has(error.code) : error.code !== "AUTH_REQUIRED")) throw error;
+      // A previously connected account can also encounter a temporarily
+      // unavailable Chrome token. Reuse the existing bounded passive retries.
+      // No interactive prompt, token persistence or account-check bypass.
       for (const delay of googleTokenRetryDelays) {
         await wait(new Promise(resolve => setTimeout(resolve, delay)), signal);
         if (slots.google.epoch !== ticket) throw changed();
@@ -441,7 +443,7 @@ export function createAuth({
           token = await read(false);
           break;
         } catch (retryError) {
-          if (!googleTokenMaySettle.has(retryError.code)) throw retryError;
+          if (prompt ? !googleTokenMaySettle.has(retryError.code) : retryError.code !== "AUTH_REQUIRED") throw retryError;
         }
       }
       if (!token) throw error;
@@ -589,6 +591,7 @@ export function createAuth({
     if (slot.check && slot.check.ticket !== slot.epoch) return Promise.reject(changed());
     slot.checked = undefined;
     if (slot.check) {
+      if(id==='google'&&reuseRecentGoogleGrant)slot.check.publishScreenshotStatus=true;
       observe?.("AUTH_SHARED_CHECK", "started");
       return slot.check.result;
     }
@@ -625,11 +628,20 @@ export function createAuth({
     // A single observer publishes readiness for a flight. A newer check,
     // Connect or logout can retire that publication before callers resume.
     const check = slot.observedCheck = slot.check;
-    const publishReason = reason => {
+    if(id==='google'&&reuseRecentGoogleGrant)check.publishScreenshotStatus=true;
+    const publishReason = error => {
       if (slot.observedCheck !== check || slot.epoch !== check.ticket || slot.login || slot.logout) return;
+      const reason=error?.code, previous=slot.screenshotReason;
       if (!reason || screenshotUnavailable.has(reason)) slot.screenshotReason = reason;
+      // Screenshot authorization shares the real auth flight. Publish its
+      // definitive failure/recovery so a stale Connected card cannot survive it.
+      if(check.publishScreenshotStatus&&(screenshotUnavailable.has(reason)||!error&&previous)){
+        const status=error?unavailable(id,error):ready(id);
+        slot.checked={result:status,at:now()};
+        publish(status);
+      }
     };
-    void result.then(() => publishReason(), error => publishReason(error.code));
+    void result.then(() => publishReason(), error => publishReason(error));
     return result;
   }
   async function status(id, broadcast = false) {
