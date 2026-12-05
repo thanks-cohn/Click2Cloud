@@ -406,20 +406,24 @@ export function createAuth({
   }
 
   async function googleToken(prompt, expected, ticket, signal, recentGrant, observe) {
-    async function read(allowPrompt) {
+    async function read(allowPrompt, manifestDefault=false) {
       signal.throwIfAborted();
-      const request = () => browserCall("getAuthToken", {
-        interactive: allowPrompt,
-        scopes: AUTH_SCOPES.google,
-        enableGranularPermissions: true,
-      });
-      if (!allowPrompt) observe?.("AUTH_PASSIVE_LOOKUP", "started");
-      const result = allowPrompt ? await googleInteractive(signal,request) : await request();
+      const request = () => browserCall("getAuthToken", manifestDefault
+        ? {interactive:false}
+        : {interactive:allowPrompt,scopes:AUTH_SCOPES.google,enableGranularPermissions:true});
+      const stage=manifestDefault?"AUTH_MANIFEST_LOOKUP":"AUTH_PASSIVE_LOOKUP";
+      if (!allowPrompt) observe?.(stage, "started");
+      let result;
+      try {result=allowPrompt ? await googleInteractive(signal,request) : await request();}
+      catch(error){if(!allowPrompt)observe?.(stage,"blocked",{code:error.code});throw error;}
       const accessToken = typeof result === "string" ? result : result?.token;
       const scopes = typeof result === "string" ? AUTH_SCOPES.google : result?.grantedScopes;
-      if (!accessToken) throw fail("AUTH_REQUIRED", "Google did not supply an extension access token.");
-      observe?.("AUTH_PASSIVE_LOOKUP", "ok");
-      if (!granted("google", scopes))
+      if (!accessToken) {
+        if(!allowPrompt)observe?.(stage,"blocked",{code:"AUTH_REQUIRED",browserError:"empty-token"});
+        throw fail("AUTH_REQUIRED", "Google did not supply an extension access token.");
+      }
+      observe?.(stage, "ok");
+      if (manifestDefault && typeof result==="string" || !granted("google", scopes))
         throw fail("AUTH_SCOPE_REQUIRED", "Google Drive upload permission was not granted.");
       return {accessToken, scopes};
     }
@@ -436,11 +440,16 @@ export function createAuth({
       // A previously connected account can also encounter a temporarily
       // unavailable Chrome token. Reuse the existing bounded passive retries.
       // No interactive prompt, token persistence or account-check bypass.
-      for (const delay of googleTokenRetryDelays) {
+      const manifestScopes=chrome.runtime.getManifest().oauth2?.scopes;
+      const sameScopes=Array.isArray(manifestScopes)&&manifestScopes.length===AUTH_SCOPES.google.length&&
+        AUTH_SCOPES.google.every(scope=>manifestScopes.includes(scope));
+      for (const [index,delay] of googleTokenRetryDelays.entries()) {
         await wait(new Promise(resolve => setTimeout(resolve, delay)), signal);
         if (slots.google.epoch !== ticket) throw changed();
         try {
-          token = await read(false);
+          // Experiment: same client and exact scopes, but omit redundant
+          // overrides on the final silent attempt. Never request wider access.
+          token = await read(false,!prompt&&sameScopes&&index===googleTokenRetryDelays.length-1);
           break;
         } catch (retryError) {
           if (prompt ? !googleTokenMaySettle.has(retryError.code) : retryError.code !== "AUTH_REQUIRED") throw retryError;

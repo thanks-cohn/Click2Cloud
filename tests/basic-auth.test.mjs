@@ -741,3 +741,36 @@ test('Google passive missing scopes or changed identity never become retryable c
     assert.equal(f.statusEvents.at(-1).ready,false);
   }
 });
+
+test('Google passive final attempt uses exact manifest scopes without redundant overrides',async()=>{
+ const f=setup({id:'google',initial:true});
+ const manifest=f.chrome.runtime.getManifest;
+ f.chrome.runtime.getManifest=()=>({...manifest(),oauth2:{...manifest().oauth2,scopes:AUTH_SCOPES.google}});
+ const options=[],trace=[];
+ f.chrome.identity.getAuthToken=async input=>{
+  options.push(input);assert.equal(input.interactive,false);
+  if(input.scopes)throw Error('User interaction required.');
+  return {token:'google-access',grantedScopes:AUTH_SCOPES.google};
+ };
+ const grant=await f.auth.screenshotAuthorization('google',(...args)=>trace.push(args));
+ assert.deepEqual(grant.identity,['account']);
+ assert.equal(options.length,4);
+ assert.deepEqual(options[3],{interactive:false});
+ assert.ok(trace.some(([stage,outcome])=>stage==='AUTH_MANIFEST_LOOKUP'&&outcome==='ok'));
+});
+test('manifest experiment never requests other scopes or accepts an unverified grant',async()=>{
+ for(const mode of ['different-manifest','missing-scope','wrong-account','bare-token']){
+  const f=setup({id:'google',initial:true,accountChanged:mode==='wrong-account'});
+  const manifest=f.chrome.runtime.getManifest;
+  f.chrome.runtime.getManifest=()=>({...manifest(),oauth2:{...manifest().oauth2,scopes:mode==='different-manifest'?['other-scope']:AUTH_SCOPES.google}});
+  let calls=0;
+  f.chrome.identity.getAuthToken=async input=>{
+   calls++;assert.equal(input.interactive,false);
+   if(input.scopes)throw Error('User interaction required.');
+   assert.notEqual(mode,'different-manifest');
+   return mode==='bare-token'?'google-access':{token:'google-access',grantedScopes:mode==='missing-scope'?[]:AUTH_SCOPES.google};
+  };
+  await assert.rejects(f.auth.screenshotAuthorization('google'),{code:mode==='different-manifest'?'AUTH_REQUIRED':mode==='wrong-account'?'AUTH_ACCOUNT_CHANGED':'AUTH_SCOPE_REQUIRED'});
+  assert.equal(calls,4);
+ }
+});
