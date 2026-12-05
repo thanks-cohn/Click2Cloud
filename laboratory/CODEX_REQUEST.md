@@ -18,3 +18,6 @@ Use Python orchestration with canonical APIs and optional genuine installed-brow
 3. Running SDK/CLI and discoverable JSON contract, example scripts, safe installation/authorization instructions, real API contract tests.
 4. Reusable journey manifest schema, runner, deterministic scenario/fault library, replay/report commands, example smoke/soak/recovery manifests, documented command examples that actually execute on Windows. Existing CLI compatibility preserved.
 5. Full suite comparison to baseline; packaged browser test + independent owner live acceptance. Each commit record in laboratory/LEDGER.md and reasons/thissucks.md, exact success/regression, scope and complexity; no main merge, no release, no unrelated changes. Never say all operations are supported unless crosswalk proves it. If blocked, return exact command, evidence, and remaining gap. No redesign of notifications or visual effects in this work order.
+
+## Binding owner supplement
+Implement the standalone agent-independent, programmatic customer-parity and cross-graft chaos requirements in [PROGRAMMATIC_PARITY_AND_CHAOS.md](PROGRAMMATIC_PARITY_AND_CHAOS.md). Its evidence, fault injection, security, resource and comparison gates are mandatory, not optional. P0 remains upload/download.
