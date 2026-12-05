@@ -19,3 +19,6 @@ Follow-up: inline `all:initial!important` requires the covered Success visibilit
 
 ## Owner-reported visibility regression — rollback
 Owner reports notifications no longer appear after the shared-footprint candidate f7b76c3. Restore app.css, app.mjs and console-save-notice.js byte-for-byte from pre-footprint revision 529e693. Retain the earlier capture/Success ordering policy, artwork and caption. Suspected failure: moving the capture out of normal feedback flow into a fixed position while hiding Success can leave no visible foreground card; exact browser cause not yet reproduced. Earlier geometry-test claim is not proof of packaged behavior and should not be treated as verified acceptance. Owner retest required. Do not reintroduce shared footprint without a real packaged rendering regression test.
+
+## Owner-requested restoration
+Owner clarified that Screenshot Captured is a Shelf notification and requested restoration of the shared footprint. Restore the three runtime files byte-for-byte from f7b76c3, retaining the rollback history. No new presentation or delivery logic. This does not independently resolve or reproduce the earlier reported visibility issue. Packaged Shelf acceptance remains open; capture is not a new closed-Shelf/web-page notification.
