@@ -39,3 +39,49 @@
   color:CanvasText;-webkit-text-stroke:0;text-shadow:none;
  }
 }
+
+/* Deep Space Sapphire — default dark Arcade finish only.
+   Recolor existing Onyx surfaces, without changing layout or behavior.
+   Named finishes and light mode retain their original palettes. */
+@media (forced-colors: none){
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])){
+  --arcade-outer:#249eff;
+  --arcade-inner:#9bdcff;
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) :is(#shell[data-view=remotes],#shell[data-view=queue],#shell[data-view=history],.app-header,#shell:not([data-view=explorer])>#manage-slot){
+  --bg:#050608;
+  --panel:#101b2b;
+  --raised:#1b2d45;
+  --text:#edf5ff;
+  --muted:#a5b9d0;
+  --line:#304760;
+  --accent:#75c4ff;
+  --primary-text:#071422;
+  --selected:#1c3550;
+  --focus:#9bdcff;
+  --onyx-heading:#a6cfff;
+  --onyx-blue:#68bcff;
+  --onyx-nav:#0d1725;
+  --onyx-highlight:#a8d6ff0c;
+  --onyx-icon:#213650;
+  --onyx-subtitle:#b0c7e0;
+ }
+ /* The shell rails frame the nearly black canvas; existing two-line
+    boundaries stay intact, with no vertical or perimeter keylines. */
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #shell:not([data-view=explorer])>#manage-slot{
+  background:linear-gradient(0deg,var(--onyx-highlight),transparent),var(--onyx-nav);
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) .app-header #theme{
+  color:var(--onyx-subtitle);
+ }
+ /* Ship-like card surfaces using the existing panel and gradient rules.
+    Only authenticated cards receive the luminous existing side marker.
+    No new pseudo-elements, motion, filters or full-card glow. */
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #shell[data-view=remotes] :is(.remote-provider[data-onyx-connected],.remote-cloudflare:has(#browse[data-authenticated]))::before{
+  background:#65c5ff;
+  box-shadow:0 0 5px #248fff99;
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #shell[data-view=remotes] .remote-provider[data-onyx-connected]{
+  --onyx-action-outline:#629fce;
+ }
+}
