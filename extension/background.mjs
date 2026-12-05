@@ -10,6 +10,7 @@ import {createHistoryStore,HISTORY_CLEANUP_ALARM,QUEUE_CLEANUP_ALARM} from '../s
 import {basicReceipt,currentReceipt,folderUploadReceipts,localDownloadReceipt,localSaveReceipt} from '../src/queue/receipts.mjs';
 import {BASIC_CHANNEL, basicMenuProvider, createBasicHost} from '../src/basic/host.mjs';
 import {createScreenshotConnections,screenshotConnectionKeys} from '../src/screenshot/connections.mjs';
+import {createFirstCloudTracker} from './first-cloud-state.mjs';
 import {basicDestinationKeys} from '../src/basic/lib/destinations.js';
 import {createScreenshotBackground} from './screenshot-background.mjs';
 import {exportOptions,exportPreferenceKey} from '../src/explorer/export-preferences.mjs';
@@ -140,7 +141,7 @@ const localSaves=createLocalSaveDownloads({chrome,observe:row=>accountQueueRecei
    saveNotice.saved('local','local:'+row.id,{windowId:row.originWindowId,tabId:row.originTabId});
  }});
 void localSaves.reconcilePending().catch(()=>lifecycle('LOCAL_SAVE_DOWNLOADS_UNAVAILABLE'));
-const basic=createBasicHost({chrome,trustedStorage,onReady:()=>screenshotHost().completeDefault(),
+const basic=createBasicHost({chrome,trustedStorage,onReady:()=>{void firstCloud.observe().catch(()=>{});return screenshotHost().completeDefault();},
  async readScreenshotOutput(operationId,outputId){
   return retainedScreenshotOutput(await current.readRemoteResult(operationId),{operationId,outputId});
  },onVerified:receipt=>{
@@ -164,11 +165,13 @@ async function readBasicDestinations(){
  });
 }
 const screenshotConnections=createScreenshotConnections({chrome,trustedStorage,basicConnection:basic.screenshotConnection});
+const firstCloud=createFirstCloudTracker({storage:chrome.storage.local,connections:screenshotConnections.connected});
 const attention=createShelfAttention({chrome,preference:()=>attentionPreference,
  onOpened:info=>{saveNotice.shelfOpened(info.windowId);const result=shelfHistory.opened(info);preparationNotice.repaint();return result;},notify:()=>{void dailyBadge.refresh();}});
 const oauth=createCloudflareOAuth({chrome,onStatus:s=>{connectionObservation=s;if(s.state==='DISCONNECTED')preparationNotice.clear();},
  resolveSetupAccount:accounts=>cloudflare.initializationAccount(accounts),
  onConnected:({sessionId})=>{
+  void firstCloud.observe().catch(()=>{});
   snapshots.clear();
   void oauth.preparationContext().then(context=>{
    if(context?.sessionId===sessionId&&context.setupConsent?.accountId)
@@ -1252,12 +1255,14 @@ async function nativeReady(){
 for(const event of [chrome.runtime.onInstalled,chrome.runtime.onStartup])event?.addListener(details=>{
  scheduleNative('NATIVE_STARTUP');void dailyBadge.refresh();
  if(details?.reason==='install'){
+  void firstCloud.arm().catch(()=>{});
   void screenshotHost().settings.initializeVirgin().then(()=>screenshotHost().completeDefault()).catch(()=>{});
   void chrome.storage.local.set({[screenshotShortcutSetupKey]:true,redownWelcomePendingV1:true}).catch(()=>{});
  }
 });
 chrome.storage.onChanged?.addListener((changes,area)=>{
  if(area!=='local')return;
+ if(screenshotConnectionKeys.some(key=>changes[key]))void firstCloud.observe().catch(()=>{});
  if([...screenshotConnectionKeys,...basicDestinationKeys].some(key=>changes[key]))
   void Promise.resolve().then(()=>screenshotHost().completeDefault()).catch(()=>{});
  const bindingChanged=basicProviders.some(provider=>{
@@ -1269,6 +1274,7 @@ chrome.storage.onChanged?.addListener((changes,area)=>{
  if(bindingChanged)void scheduleNative('NATIVE_BASIC_BINDING');
 });
 scheduleNative('NATIVE_ACTIVATION');
+void firstCloud.observe().catch(()=>{});
 void screenshotHost().completeDefault().catch(()=>{});
 void readCurrent().then(restoreInitializationAlarm).catch(()=>{});
 void cloudflareSaves.resume().catch(()=>{});

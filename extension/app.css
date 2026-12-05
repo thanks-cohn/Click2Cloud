@@ -585,7 +585,7 @@ dialog[data-file-preview]:not([data-immersive]) .dialog-head button {flex:none;m
 body>.loading-visual:has(.cloudy-loader[data-floating]){position:fixed;inset:auto;overflow:visible;z-index:61}
 
 /* AniLab attention graft: only the existing Shelf notice element changes presentation. */
-#feedback-stack>#action-feedback.attention-notice,#feedback-stack>#footer-notice.attention-notice{
+#feedback-stack>#action-feedback.attention-notice,#feedback-stack>#footer-notice.attention-notice,#feedback-stack>.first-cloud-notice{
  --attention-style-ready:1;--attention-title-fill:#ff785c;--attention-title-outline:#30214f;--attention-text:#302748;
  position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:0;isolation:isolate;
  padding:12px 24px 12px 9px;min-block-size:min(132px,42dvh);max-block-size:42dvh;
@@ -594,7 +594,7 @@ body>.loading-visual:has(.cloudy-loader[data-floating]){position:fixed;inset:aut
  box-shadow:0 0 0 1px #005bff,0 0 8px #00bfff77,inset 0 0 8px #83f5ff55,0 6px 18px #0005;
  animation:redown-attention-arrive .42s cubic-bezier(.18,.82,.3,1) both
 }
-:root[data-aesthetic=onyx] #feedback-stack>#action-feedback.attention-notice,:root[data-aesthetic=onyx] #feedback-stack>#footer-notice.attention-notice{
+:root[data-aesthetic=onyx] #feedback-stack>#action-feedback.attention-notice,:root[data-aesthetic=onyx] #feedback-stack>#footer-notice.attention-notice,:root[data-aesthetic=onyx] #feedback-stack>.first-cloud-notice{
  --attention-title-fill:#ffe474;--attention-title-outline:#241640;--attention-text:#fffdf6;
  background:#392461 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20840%20320%22%3E%3Crect%20width%3D%22840%22%20height%3D%22320%22%20fill%3D%22%23392461%22%2F%3E%3Cg%20opacity%3D%22.65%22%20fill%3D%22%23b4a1db%22%3E%3Cpath%20d%3D%22M12%2052h16V36h32V20h48v16h32v16h28v16H12zM622%2044h24V28h34V12h48v16h34v16h24v16H622z%22%2F%3E%3Cpath%20d%3D%22M308%2022h16v-8h16v8h8v16h-8v8h-16v-8h-16z%22%20opacity%3D%22.65%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M0%20256V198H28V168H58V138H88V108H130V138H160V168H190V198H220V256H280V232H312V208H344V184H376V160H414V184H446V208H478V232H510V256H840V320H0Z%22%20fill%3D%22%234c337b%22%20opacity%3D%22.5%22%2F%3E%3Cpath%20d%3D%22M0%20320V277H110V261H142V245H174V229H222V245H254V261H286V277H540V251H570V225H600V199H630V173H672V199H702V225H732V251H762V277H840V320Z%22%20fill%3D%22%2361418a%22%20opacity%3D%22.58%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23a78bd2%22%20stroke-width%3D%224%22%20opacity%3D%22.55%22%3E%3Cpath%20d%3D%22M20%20301H820M15%20309H825%22%2F%3E%3Cpath%20d%3D%22M174%2085h16m-8-8v16M570%2062h12m-6-6v12%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/cover
 }
@@ -687,3 +687,21 @@ body>.loading-visual:has(.cloudy-loader[data-floating]){position:fixed;inset:aut
  /* Hide only the covered Success host's pixels (including its glow), not its
     lifetime or animations. It can reappear for its remaining lifetime. */
 :root:not(:has(dialog:modal)):has(#feedback-stack>#action-feedback.capture-notice:not([hidden])){--redown-success-visibility:hidden}
+
+/* First Cloud tutorial: persistent Shelf notice, approved one-shot keycap press. */
+#feedback-stack>.first-cloud-notice{min-block-size:min(174px,45dvh);max-block-size:45dvh}
+.first-cloud-notice .attention-content{grid-template-columns:88px minmax(0,1fr)}
+.first-cloud-notice .attention-body{min-block-size:0}
+.first-cloud-art{width:88px;height:88px;display:grid;place-items:center;animation:redown-still-hop .95s .12s both}
+.first-cloud-mascot{width:100%;height:100%;object-fit:contain}
+.first-cloud-keys{display:flex;align-items:center;gap:5px;margin:8px 0 5px;font-weight:900}
+.first-cloud-keys kbd{font:900 17px/1.15 "Arial Black",Arial,sans-serif;background:#fff9e8;color:#30214f;border:2px solid #30214f;border-radius:7px;box-shadow:0 4px 0 #30214f;padding:5px 9px;display:inline-block}
+.first-cloud-keys kbd:first-child{animation:redown-first-key-demo 1.35s .25s both}
+.first-cloud-keys kbd:last-child{animation:redown-first-key-demo 1.35s .42s both}
+.first-cloud-plus{font-size:14px}
+.first-cloud-close{position:absolute;top:2px;right:3px;width:25px;height:25px;padding:0;border:0;background:transparent;color:var(--attention-text);font:20px Arial;box-shadow:none}
+.first-cloud-close:focus-visible{outline:2px solid currentColor}
+.first-cloud-error{font-size:12px;margin:4px 0 0}
+@keyframes redown-first-key-demo{0%,12%{transform:translateY(-5px) scale(.85);opacity:0}28%{transform:translateY(0) scale(1.08);opacity:1}46%{transform:translateY(3px);box-shadow:0 1px 0 #30214f;background:#ffe274}73%,100%{transform:none;opacity:1}}
+@media(max-width:330px){.first-cloud-notice .attention-content{grid-template-columns:65px minmax(0,1fr)}.first-cloud-art{width:65px;height:72px}}
+@media(prefers-reduced-motion:reduce){.first-cloud-art,.first-cloud-keys kbd{animation:none!important}}
