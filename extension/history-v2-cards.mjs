@@ -5,7 +5,7 @@ import {historyMediaObject,mediaPreviewLimit,savedMediaType} from '../src/explor
 import {hashBlob,incrementalSHA256} from '../src/recorder/archive-stream.mjs';
 import {createImageReader,isImage,readPreviewBytes} from '../src/explorer/image-preview.mjs';
 import {mountLoadingVisual} from '../src/explorer/loading-visual.mjs';
-import {unavailableImageArtwork} from './history-preview-unavailable.mjs';
+import {unavailableImageArtwork,createUnavailableSceneBudget} from './history-preview-unavailable.mjs';
 import {withHistoryDownload} from '../src/queue/zip.mjs';
 import {safeHistoryURL} from '../src/history/model.mjs';
 import {wireHistoryDestinationUrls} from './history-destination-urls.mjs';
@@ -144,6 +144,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
   const deniedProviders=new Set();
   const reveals=new WeakMap();
   let previewDialog, previewAbort, previewUrl, immersive, imageIndex, originalFocus;
+  const unavailableScenes=createUnavailableSceneBudget({signal,visible,blocked:()=>!!previewDialog});
   async function read(params,signal) {
     return api('readFileChunk',params,{quiet:true,reconnect:false,readTimeout:25000,signal});
   }
@@ -349,6 +350,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       '<div class="immersive-controls"><label>Zoom <input type="range" min="100" max="400" value="100" disabled></label><output>100%</output><button type="button" disabled>Fit</button></div>';
     document.body.append(dialog);
     previewDialog=dialog;
+    unavailableScenes.sync();
     immersive=wireImmersiveView(dialog);
     dialog.querySelector('[data-close]').onclick=closeGallery;
     dialog.querySelector('[data-prev]').onclick=()=>void showImage(imageIndex-1);
@@ -366,6 +368,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     void showImage(rows.indexOf(record),thumbnails.get(record));
   }
   function releasePreview(slot) {
+    unavailableScenes.releaseSlot(slot);
     pending.get(slot)?.abort();
     reveals.get(slot)?.();reveals.delete(slot);
     const image = slot.querySelector('[data-history-preview-image]');
@@ -411,7 +414,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     group.setAttribute('role','status');
     if(previewAccessDenied.has(code)){
       group.classList.add('history-preview-unavailable');
-      group.append(unavailableImageArtwork());
+      group.append(unavailableImageArtwork(record?.provider));
       slot.dataset.accessUnavailable='';
     }
     group.append(feedback);
@@ -424,6 +427,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     if(retry)group.append(retry);
     slot.replaceChildren(group);
     slot.dataset.failed='true';
+    unavailableScenes.sync();
   }
   function cloudflareAccessMissing(record){
     return record.provider==='cloudflare'&&!retainedScreenshot(record)&&canRead(record)===false;
@@ -488,6 +492,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     return null;
   }
   function pump() {
+    unavailableScenes.sync();
     if (signal.aborted || previewDialog) return;
     for(const slot of visible){
       if(pending.size>=2)break;
@@ -594,7 +599,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       observer.observe(slot);
       media.addEventListener('toggle',()=>{
         if(media.open){if(!slot.hasAttribute('data-access-unavailable'))delete slot.dataset.failed;pump();}
-        else releasePreview(slot);
+        else {releasePreview(slot);unavailableScenes.sync();}
       });
     }else{
       const fallback=node('span','Folder','muted');media.append(fallback);
@@ -772,7 +777,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       container.append(slot);observer.observe(slot);
       container.addEventListener('toggle',()=>{
         if(container.open){if(!slot.hasAttribute('data-access-unavailable'))delete slot.dataset.failed;pump();}
-        else releasePreview(slot);
+        else {releasePreview(slot);unavailableScenes.sync();}
       });
     }
     if(!basic&&previewable){
