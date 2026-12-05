@@ -130,8 +130,10 @@ dialog:has([data-gallery]) #download-stream{flex:none;align-self:flex-start}
 .history-preview-frame:has(.loading-visual:not([data-kind="plain"])) .history-preview-status[data-preview-loading]{align-content:end}
 .history-preview-unavailable{display:grid;justify-items:center;gap:4px}
 .history-preview-unavailable svg{inline-size:min(68px,40vw);block-size:46px}
-.history-unavailable-scene{display:block;inline-size:min(100%,176px);max-inline-size:100%;aspect-ratio:16 / 9;overflow:hidden;border-radius:3px}
+.history-unavailable-scene{position:relative;display:block;inline-size:min(100%,176px);max-inline-size:100%;aspect-ratio:16 / 9;overflow:hidden;border-radius:3px}
 .history-unavailable-scene img{display:block;inline-size:100%;block-size:100%;object-fit:contain;image-rendering:pixelated}
+.history-unavailable-scene [data-motion-scene]{position:absolute;inset:0}
+.history-unavailable-scene img[hidden]{display:none}
 .image-frame:has(.loading-visual) #preview-state{align-items:flex-end;font-size:12px}
 
 .gallery-controls .gallery-arrow{

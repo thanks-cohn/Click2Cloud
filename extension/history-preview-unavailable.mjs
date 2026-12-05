@@ -14,13 +14,24 @@ function legacyUnavailableImageArtwork() {
 }
 
 const providers = new Set(['onedrive','google','cloudflare','dropbox']);
-const sceneUrl = (provider, active) => new URL('./artwork/places-between-'+provider+(active?'-motion':'')+'.svg', import.meta.url).href;
+// Optional packaged PNG overrides; keep the bundled SVG if no custom PNG is supplied.
+const staticOverrides = Object.freeze({});
+const sceneUrl = (provider, active) => new URL(active?'./artwork/places-between-'+provider+'-motion.svg':
+  staticOverrides[provider]??'./artwork/places-between-'+provider+'.svg', import.meta.url).href;
 function paintScene(wrapper, active) {
+  wrapper.querySelector('[data-motion-scene]')?.remove();
+  if (!active && wrapper.querySelector('[data-static-scene]')) return;
   const image = document.createElement('img');
   image.alt = '';
   image.decoding = 'async';
+  if(active){
+    image.dataset.motionScene='';
+    image.hidden=true;
+    image.addEventListener('load',()=>{image.hidden=false;},{once:true});
+    image.addEventListener('error',()=>image.remove(),{once:true});
+  }else image.dataset.staticScene='';
   image.src = sceneUrl(wrapper.dataset.placesBetween, active);
-  wrapper.replaceChildren(image);
+  wrapper.append(image);
 }
 export function unavailableImageArtwork(provider) {
   if (!providers.has(provider)) return legacyUnavailableImageArtwork();
@@ -39,8 +50,27 @@ export function selectUnavailableSceneWindow(entries, center) {
     if(Math.abs(ordered[i].center-center)<Math.abs(ordered[nearest].center-center))nearest=i;
   return ordered.slice(Math.max(0,nearest-1),nearest+2).map(entry=>entry.art);
 }
+// A single cancellable trailing timeout per History view, never per card.
+export function createScrollSettleGate({onChange,schedule=setTimeout,cancel=clearTimeout,delay=250}) {
+  let timer=null, scrolling=false;
+  return {
+    get scrolling(){return scrolling;},
+    move(){
+      if(timer!==null)cancel(timer);
+      scrolling=true;
+      onChange();
+      timer=schedule(()=>{timer=null;scrolling=false;onChange();},delay);
+    },
+    dispose(){
+      if(timer!==null)cancel(timer);
+      timer=null;
+      scrolling=false;
+    }
+  };
+}
 export function createUnavailableSceneBudget({signal, visible, blocked}) {
   const active = new Set();
+  const settle=createScrollSettleGate({onChange:sync});
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   function release(art) {
     if(!active.delete(art))return;
@@ -53,7 +83,7 @@ export function createUnavailableSceneBudget({signal, visible, blocked}) {
   }
   function sync() {
     const entries=[];
-    if(!signal.aborted&&!document.hidden&&!reduced.matches&&!blocked()){
+    if(!signal.aborted&&!settle.scrolling&&!document.hidden&&!reduced.matches&&!blocked()){
       for(const slot of visible){
         if(!slot.isConnected||!slot.parentElement?.open)continue;
         const art=slot.querySelector('[data-places-between]');
@@ -68,10 +98,10 @@ export function createUnavailableSceneBudget({signal, visible, blocked}) {
     for(const art of next)if(!active.has(art)){paintScene(art,true);active.add(art);}
   }
   const opts={signal,passive:true};
-  window.addEventListener('scroll',sync,{...opts,capture:true});
+  window.addEventListener('scroll',()=>settle.move(),{...opts,capture:true});
   window.addEventListener('resize',sync,opts);
   document.addEventListener('visibilitychange',sync,{signal});
   reduced.addEventListener('change',sync,{signal});
-  signal.addEventListener('abort',()=>{for(const art of active)release(art);},{once:true});
+  signal.addEventListener('abort',()=>{settle.dispose();for(const art of active)release(art);},{once:true});
   return {sync,releaseSlot};
 }
