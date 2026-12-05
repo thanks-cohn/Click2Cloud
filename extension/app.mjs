@@ -24,7 +24,7 @@ import {AESTHETIC_PREFERENCE_KEY,PALETTE_PREFERENCE_KEY,createAestheticHost} fro
 const shelfRoot=document.documentElement;
 const {aesthetic:initialAppearance='onyx',onyxFinish:initialFinish,nostalgiaStyle:initialStyle}=shelfRoot.dataset;
 const aesthetic=createAestheticHost({root:shelfRoot,storage:chrome.storage?.local});
-void aesthetic.apply({id:initialAppearance,finish:initialFinish,style:initialStyle,persist:false});
+void aesthetic.apply({id:shelfRoot.dataset.aestheticVariant??initialAppearance,finish:initialFinish,style:initialStyle,persist:false});
 chrome.storage.onChanged?.addListener((changes,area)=>{
  if(area==='local'&&(changes[AESTHETIC_PREFERENCE_KEY]||changes[PALETTE_PREFERENCE_KEY]))
   void aesthetic.restore().then(()=>{rememberFeedbackAccent();void rememberShelfPaint();});
@@ -35,13 +35,14 @@ async function rememberShelfPaint(){
  try{
   const saved=await chrome.storage.local.get([AESTHETIC_PREFERENCE_KEY,PALETTE_PREFERENCE_KEY]);
   const appearance=saved[AESTHETIC_PREFERENCE_KEY],palette=saved[PALETTE_PREFERENCE_KEY];
-  const {aesthetic:id,onyxFinish:finish,nostalgiaStyle:style,theme}=shelfRoot.dataset;
+  const {onyxFinish:finish,nostalgiaStyle:style,theme}=shelfRoot.dataset;
+  const id=aesthetic.getActive().id;
   const savedId=appearance?.id==='high-polish'?'minimal':appearance?.id??'onyx';
   if(!state||aesthetic.getActive().error||state.product.theme!==theme||savedId!==id||
-   id==='onyx'&&finish!==(appearance?.onyxFinish??'onyx')||
+   shelfRoot.dataset.aesthetic==='onyx'&&finish!==(appearance?.onyxFinish??'onyx')||
    id==='nostalgia'&&appearance?.nostalgiaStyle&&style!==appearance.nostalgiaStyle||
    ['minimal','frames'].includes(id)&&palette&&palette.id!==aesthetic.getPalette())return;
-  const background=getComputedStyle(id==='onyx'?document.querySelector('.app-header'):shelfRoot).getPropertyValue('--bg').trim();
+  const background=getComputedStyle(shelfRoot.dataset.aesthetic==='onyx'?document.querySelector('.app-header'):shelfRoot).getPropertyValue('--bg').trim();
   if(/^#[\da-f]{6}$/i.test(background))localStorage.setItem('redownShelfPaintV1',JSON.stringify({id,finish,style,theme,background}));
  }catch{}
 }
@@ -605,12 +606,12 @@ visualFeedback.subscribe(value=>{if(!value.cardPulse)basicCards.clearSuccesses()
 const basicDiagnostics=createBasicDiagnosticsExport({runtime:chrome.runtime,confirm:message=>window.confirm(message)});
 let progressRevision=0;
 function refreshProviderUploadProgress(){
- if(view!=='remotes'||aesthetic.getActive().id!=='onyx')return;
+ if(view!=='remotes'||shelfRoot.dataset.aesthetic!=='onyx')return;
  const revision=++progressRevision;
  void (async()=>{
   const first=await queueService.store.jobs({limit:20});
   const rows=first.working>first.items.length?(await queueService.store.jobs({limit:first.working})).items:first.items;
-  if(revision===progressRevision&&view==='remotes'&&aesthetic.getActive().id==='onyx')
+  if(revision===progressRevision&&view==='remotes'&&shelfRoot.dataset.aesthetic==='onyx')
    paintProviderUploadProgress($('#main'),rows);
  })().catch(()=>{
   if(revision===progressRevision&&view==='remotes')paintProviderUploadProgress($('#main'),[]);
@@ -2146,7 +2147,7 @@ async function renderSettings(){
    palettes.hidden=!['minimal','frames'].includes(appearance.value);
    $('#nostalgia-style-row').hidden=appearance.value!=='nostalgia';
    nostalgiaStyle.value=aesthetic.getNostalgiaStyle()??'';
-   $('#onyx-finish-row').hidden=appearance.value!=='onyx';
+   $('#onyx-finish-row').hidden=!['onyx','onyx-arcade'].includes(appearance.value);
    onyxFinish.value=aesthetic.getOnyxFinish();
    $('#palette-preview-name').textContent=aesthetic.listPalettes().find(palette=>palette.id===aesthetic.getPalette())?.name??'';
    for(const option of palettes.querySelectorAll('input'))option.checked=option.value===aesthetic.getPalette();

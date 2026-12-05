@@ -9,7 +9,8 @@
   const hint=JSON.parse(localStorage.getItem('redownShelfPaintV1'));
   const token=value=>typeof value==='string'&&/^[a-z][a-z0-9-]{0,47}$/.test(value);
   if(hint?.theme===root.dataset.theme&&token(hint.id)&&/^#[\da-f]{6}$/i.test(hint.background)){
-   root.dataset.aesthetic=hint.id;
+   root.dataset.aesthetic=hint.id==='onyx-arcade'?'onyx':hint.id;
+   if(hint.id==='onyx-arcade')root.dataset.aestheticVariant=hint.id;
    if(token(hint.finish))root.dataset.onyxFinish=hint.finish;
    if(token(hint.style))root.dataset.nostalgiaStyle=hint.style;
    root.style.setProperty('--shelf-first-paint',hint.background);

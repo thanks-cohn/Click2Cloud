@@ -22,7 +22,7 @@ test('Onyx is the default, old choices restore deterministically and unrelated p
   const values={[AESTHETIC_PREFERENCE_KEY]:saved,[PALETTE_PREFERENCE_KEY]:pref('emerald-forest'),fontPreference:'ignored',screenshotRules:{fixtures:true}};
   const {host,writes,root}=fixture(values);
   await host.restore();
-  assert.deepEqual(host.list().map(theme=>theme.name),['Minimal','Remote V1','Golden Age','Oceania','Nostalgia','Frames','Chrome','Onyx']);
+  assert.deepEqual(host.list().map(theme=>theme.name),['Minimal','Remote V1','Golden Age','Oceania','Nostalgia','Frames','Chrome','Onyx','Onyx Arcade']);
   assert.equal(root.dataset.aesthetic,expected);
   assert.equal(root.dataset.aestheticHide,undefined);
   assert.equal(host.getPalette(),'emerald-forest');
@@ -175,3 +175,21 @@ test('Golden Age uses varied image heights and a bounded, ordered window at each
  assert.equal(narrow.columns,1);
  assert(narrow.tiles.every((tile,index)=>index===0||tile.top>narrow.tiles[index-1].bottom));
 });
+
+ test('Onyx Arcade is independently persisted, shares Onyx behavior, retains finishes and removes its overlay on exit',async()=>{
+ const values={}, {host,root}=fixture(values);
+ await host.apply({id:'onyx-arcade',finish:'azure'});
+ assert.equal(host.getActive().id,'onyx-arcade');
+ assert.equal(root.dataset.aesthetic,'onyx');
+ assert.equal(root.dataset.aestheticVariant,'onyx-arcade');
+ assert.equal(root.dataset.onyxFinish,'azure');
+ await host.applyOnyxFinish('gunmetal');
+ assert.equal(host.getActive().id,'onyx-arcade');
+ assert.equal(values[AESTHETIC_PREFERENCE_KEY].id,'onyx-arcade');
+ assert.equal(values[AESTHETIC_PREFERENCE_KEY].onyxFinish,'gunmetal');
+ const next=fixture(values);await next.host.restore();
+ assert.equal(next.root.dataset.aestheticVariant,'onyx-arcade');
+ assert.equal(next.root.dataset.onyxFinish,'gunmetal');
+ await next.host.apply({id:'onyx'});assert.equal(next.root.dataset.aestheticVariant,undefined);
+ await next.host.apply({id:'minimal'});assert.equal(next.root.dataset.onyxFinish,undefined);
+ });

@@ -1,0 +1,41 @@
+/* Onyx Arcade: opt-in visual overlay. No layout, gesture, animation, or engine changes. */
+:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade]{
+ --a-package:onyx-arcade;
+ --arcade-outer:#249eff;
+ --arcade-inner:#bdadff;
+ --arcade-glow:#005dff55;
+ --arcade-title-fill:#fff0ac;
+ --arcade-title-stroke:#6141bd;
+ --arcade-title-depth:#1744a8;
+ --arcade-frame:inset 0 0 0 1px var(--arcade-outer),inset 0 0 0 3px var(--arcade-inner),0 2px 8px var(--arcade-glow);
+}
+:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-onyx-finish=azure]{--arcade-inner:#74f2de}
+:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-onyx-finish=obsidian]{--arcade-inner:#f5c66d}
+:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-onyx-finish=gunmetal]{--arcade-inner:#e6b3ed}
+:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade]:is([data-theme=light],[data-onyx-finish=platinum]){
+ --arcade-outer:#0078e7;--arcade-inner:#9865d9;--arcade-glow:#126de32b;
+ --arcade-title-fill:#fff3ba;--arcade-title-stroke:#45308b;--arcade-title-depth:#0054ba;
+}
+/* Inset keylines do not change sizing, hit areas or scroll geometry. */
+:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade] :is(.app-header,#shell:not([data-view=explorer])>#manage-slot,.card,.remote-provider,.remote-cloudflare,.dialog-head,.dialog-foot){
+ box-shadow:var(--arcade-frame);
+}
+/* More specific than Onyx's nested provider rules. Preserve semantic focus outlines. */
+:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade] #shell[data-view=remotes] :is(.remote-provider,.remote-cloudflare){
+ box-shadow:var(--arcade-frame);
+}
+:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade] #shell[data-view=remotes] :is(.remotes-intro .remotes-headline>span,.remote-interlude>span,.remote-interlude .onyx-slogan){
+ font-family:"Arial Black","Arial Rounded MT Bold","Segoe UI",sans-serif;
+ font-weight:900;
+ color:var(--arcade-title-fill);
+ -webkit-text-stroke:1.4px var(--arcade-title-stroke);
+ paint-order:stroke fill;
+ text-shadow:0 1px var(--arcade-title-stroke),1px 2px var(--arcade-title-depth),2px 3px var(--arcade-title-depth);
+ letter-spacing:-.025em;
+ overflow-wrap:anywhere;
+}
+@media(forced-colors:active){
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade] #shell[data-view=remotes] :is(.remotes-intro .remotes-headline>span,.remote-interlude>span,.remote-interlude .onyx-slogan){
+  color:CanvasText;-webkit-text-stroke:0;text-shadow:none;
+ }
+}

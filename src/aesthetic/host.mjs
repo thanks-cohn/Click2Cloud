@@ -1,9 +1,10 @@
-import {standard,minimal,onyx,palettes,themePackages,busyCursorPackages} from './packages.mjs';
+import {standard,minimal,onyx,onyxArcade,palettes,themePackages,busyCursorPackages} from './packages.mjs';
 
 export const AESTHETIC_API_VERSION='1.1';
 export const AESTHETIC_PREFERENCE_KEY='aestheticPreferenceV1';
 export const PALETTE_PREFERENCE_KEY='aestheticPalettePreferenceV1';
 export const BUSY_CURSOR_PREFERENCE_KEY='aestheticBusyCursorV1';
+const isOnyx=id=>id===onyx.id||id===onyxArcade.id;
 const onyxFinishes=['onyx','platinum','gunmetal','obsidian','azure'];
 export const onyxPreference=finish=>({schemaVersion:1,id:onyx.id,onyxFinish:onyxFinishes.includes(finish)?finish:onyx.id});
 const colorNames=['background','surface','raised','text','muted','border','accent','selection','focus'];
@@ -57,10 +58,13 @@ export function createAestheticHost({root,storage,packages=themePackages,busyPac
   if(!root)return;
   for(const name of applied)root.style.removeProperty(name);
   applied.clear();
-  root.dataset.aesthetic=active;
+  // A derived theme shares the existing Onyx layout and behavior selectors.
+  root.dataset.aesthetic=isOnyx(active)?onyx.id:active;
+  if(active===onyxArcade.id)root.dataset.aestheticVariant=onyxArcade.id;
+  else delete root.dataset.aestheticVariant;
   if(active==='nostalgia')root.dataset.nostalgiaStyle=nostalgiaStyle;
   else delete root.dataset.nostalgiaStyle;
-  if(active===onyx.id)root.dataset.onyxFinish=onyxFinish;
+  if(isOnyx(active))root.dataset.onyxFinish=onyxFinish;
   else delete root.dataset.onyxFinish;
   if(active!==minimal.id&&active!=='frames')return;
   const {colors,fonts}=schemes.get(palette);
@@ -86,7 +90,7 @@ export function createAestheticHost({root,storage,packages=themePackages,busyPac
   lastError=!theme||id==='nostalgia'&&!variant?'PACKAGE_UNAVAILABLE':null;
   active=lastError?minimal.id:id;
   const previousStyle=nostalgiaStyle,previousFinish=onyxFinish;
-  if(id===onyx.id&&onyxFinishes.includes(finish))onyxFinish=finish;
+  if(isOnyx(id)&&onyxFinishes.includes(finish))onyxFinish=finish;
   if(variant)nostalgiaStyle=variant.id;
   paint();
   const stylesheet=theme?.stylesheet??variant?.stylesheet;
@@ -100,7 +104,7 @@ export function createAestheticHost({root,storage,packages=themePackages,busyPac
   const result=getActive();
   if(persist&&!lastError)try{
    await persistPreference(AESTHETIC_PREFERENCE_KEY,{schemaVersion:1,id,
-    ...(nostalgiaStyle?{nostalgiaStyle}:{}),...(onyxFinish!==onyx.id||id===onyx.id?{onyxFinish}:{})});
+    ...(nostalgiaStyle?{nostalgiaStyle}:{}),...(onyxFinish!==onyx.id||isOnyx(id)?{onyxFinish}:{})});
   }catch{
    if(sequence===ticket)lastError='PREFERENCE_WRITE_FAILED';
    return {...result,error:'PREFERENCE_WRITE_FAILED'};
@@ -150,7 +154,7 @@ export function createAestheticHost({root,storage,packages=themePackages,busyPac
   applyNostalgiaStyle:style=>apply({id:'nostalgia',style}),
   listOnyxFinishes:()=>onyxFinishes.map(id=>({id,name:id[0].toUpperCase()+id.slice(1)})),
   getOnyxFinish:()=>onyxFinish,
-  applyOnyxFinish:finish=>apply({id:onyx.id,finish}),
+  applyOnyxFinish:finish=>apply({id:isOnyx(active)?active:onyx.id,finish}),
   listBusyCursors:()=>[...cursors.values()].map(({id,name})=>({id,name})),
   getBusyCursor:()=>busyCursor,applyBusyCursor});
 }
