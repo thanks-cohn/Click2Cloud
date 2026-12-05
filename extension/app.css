@@ -631,3 +631,16 @@ body>.loading-visual:has(.cloudy-loader[data-floating]){position:fixed;inset:aut
 @keyframes redown-still-provider{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
 @media(max-width:330px){.still-open-notice .attention-content{grid-template-columns:65px minmax(0,1fr)}.still-open-notice .attention-mascot{width:65px;height:72px}.still-open-notice .attention-art{transform:scale(.75);transform-origin:left center}.still-open-notice .attention-title{font-size:25px}}
 @media(prefers-reduced-motion:reduce){.still-open-notice .still-open-cloud,.still-open-notice .still-window,.still-open-provider{animation:none!important}}
+
+/* Screenshot Captured! — presentation only, reuses existing feedback lifetime. */
+#feedback-stack>.attention-notice.capture-notice{--capture-style-ready:1;min-block-size:min(132px,42dvh)}
+.capture-notice .attention-content{grid-template-columns:88px minmax(0,1fr);gap:9px}
+.capture-notice .attention-mascot{width:88px;height:96px}
+.capture-notice .attention-art{width:88px;height:96px;aspect-ratio:auto;animation:none;isolation:isolate}
+.capture-notice .attention-art .capture-cloud{width:76px;height:76px;inset:auto auto 1px 0;object-fit:contain;transform-origin:50% 80%;animation:redown-still-hop .85s .1s both;z-index:1}
+.capture-flash{position:absolute;inset:0;pointer-events:none;z-index:0}.capture-flash svg{width:100%;height:100%;overflow:visible}
+.capture-spark{opacity:0;transform-origin:78% 21%;animation:redown-capture-spark .55s .28s both}
+.capture-notice .attention-body{min-block-size:0}
+@keyframes redown-capture-spark{0%{opacity:0;transform:scale(.2)}40%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.4)}}
+@media(max-width:330px){.capture-notice .attention-content{grid-template-columns:65px minmax(0,1fr)}.capture-notice .attention-mascot{width:65px;height:72px}.capture-notice .attention-art{transform:scale(.75);transform-origin:left center}}
+@media(prefers-reduced-motion:reduce){.capture-notice .capture-cloud,.capture-notice .capture-spark{animation:none!important}}

@@ -21,6 +21,23 @@ export function authorizationDetails(info,text){
  if(!body.startsWith(label)&&!(label==='Cloudflare R2'&&/^Cloudflare\b/.test(body)))body=label+' '+body;
  return {title:'Authorize to Save!',body};
 }
+// Match the existing structured screenshot progress identity before its digest.
+function captureBody(text){
+ if(typeof text!=='string')return null;
+ if(text==='Saving screenshot to Local…')return text;
+ if(/^Screenshot captured\. Uploading to [1-9]\d* folders?…$/.test(text))return text.slice('Screenshot captured. '.length);
+ return null;
+}
+export function screenshotCaptureNotice(key,text,options={}){
+ return typeof key==='string'&&/^screenshot:[^:]+:uploading:undefined$/.test(key)&&!options.error&&!options.authorization&&captureBody(text)!==null;
+}
+function presentationDetails(notice){
+ if(notice?.capture===true&&!notice.error&&!notice.authorization){
+  const body=captureBody(notice.text);
+  if(body!==null)return {kind:'capture',title:'Screenshot Captured!',body};
+ }
+ return authorizationDetails(notice?.authorization,notice?.text);
+}
 export function screenshotAuthorization(message){
  if(!message||message.local||message.hasLocal||message.confirmed||message.recorded===false||message.storageFullDestinations?.length||!['failed','blocked','cancelled'].includes(message.state))return undefined;
  const destinations=[...new Set(message.destinations??[])];
@@ -37,7 +54,7 @@ export function cloudflareMessageAuthorization(value){
 export function createAttentionPresentation(document,{enabled=true}={}){
  const mounted=new WeakMap();
  const assets={};
- for(const [kind,file] of [['attention','cluddy-attention.png'],['still-open','cluddy-still-open.png']]){
+ for(const [kind,file] of [['attention','cluddy-attention.png'],['still-open','cluddy-still-open.png'],['capture','cluddy-screenshot.png']]){
   try{if(enabled){const image=document.createElement('img');image.src=new URL('./icons/'+file,import.meta.url).href;assets[kind]=image;}}catch{}
  }
  const ready=(info,text)=>{const detail=info?authorizationDetails(info,text):null;const asset=assets[detail?.kind??'attention'];return !!(enabled&&(!info||detail)&&asset?.complete&&asset.naturalWidth>0);};
@@ -47,16 +64,17 @@ export function createAttentionPresentation(document,{enabled=true}={}){
   mounted.delete(surface);
   previous.content.remove();
   previous.close?.remove();
-  surface.classList.remove('attention-notice');surface.classList.remove('still-open-notice');
+  surface.classList.remove('attention-notice');surface.classList.remove('still-open-notice');surface.classList.remove('capture-notice');
   text.hidden=false;
  }
  function paint(surface,text,notice,dismiss){
-  const detail=authorizationDetails(notice?.authorization,notice?.text);
+  const detail=presentationDetails(notice);
+  const available=()=>{const asset=assets[detail?.kind??'attention'];return !!(enabled&&detail&&asset?.complete&&asset.naturalWidth>0);};
   const previous=mounted.get(surface);
-  if(previous&&detail&&previous.body===detail.body&&previous.kind===detail.kind&&previous.provider===detail.provider&&previous.key===notice.key&&ready(notice.authorization,notice.text))return true;
+  if(previous&&detail&&previous.body===detail.body&&previous.kind===detail.kind&&previous.provider===detail.provider&&previous.key===notice.key&&available())return true;
   restore(surface,text);
-  if(!detail||!ready(notice.authorization,notice.text))return false;
-  const stillOpen=detail.kind==='still-open',asset=assets[detail.kind??'attention'];
+  if(!detail||!available())return false;
+  const stillOpen=detail.kind==='still-open',capture=detail.kind==='capture',asset=assets[detail.kind??'attention'];
   let content,close;
   try{
    const node=(tag,cls,value)=>{const el=document.createElement(tag);el.className=cls;if(value!==undefined)el.textContent=value;return el;};
@@ -68,7 +86,12 @@ export function createAttentionPresentation(document,{enabled=true}={}){
     windows.innerHTML="<svg aria-hidden=\"true\" viewBox=\"0 0 100 100\" fill=\"none\"><g class=\"still-window back\" stroke=\"#2d2448\" stroke-width=\"2.6\" stroke-linejoin=\"round\"><rect x=\"48\" y=\"3\" width=\"43\" height=\"33\" rx=\"4\" fill=\"#a6c4fa\"/><path d=\"M48 12H91\"/><circle cx=\"54\" cy=\"8\" r=\"1\" fill=\"#fff\"/><path d=\"M81 6l4 3m0-3l-4 3\" stroke-width=\"1.2\"/></g><g class=\"still-window front\" stroke=\"#30254c\" stroke-width=\"2.6\" stroke-linejoin=\"round\"><rect x=\"64\" y=\"17\" width=\"32\" height=\"26\" rx=\"3.5\" fill=\"#fff0c1\"/><path d=\"M64 25H96\"/><circle cx=\"69\" cy=\"21\" r=\"1\" fill=\"#fff\"/><path d=\"M87 20l4 3m0-3l-4 3\" stroke-width=\"1.2\"/></g></svg>";
     art.append(windows);
    }
-   for(const cls of stillOpen?['still-open-cloud']:['attention-cloud-body','attention-question-mark']){
+   if(capture){
+    const flash=node('div','capture-flash');
+    flash.innerHTML="<svg aria-hidden=\"true\" viewBox=\"0 0 100 100\" fill=\"none\"><g class=\"capture-spark\" fill=\"#fff8d3\" stroke=\"#e8a83a\" stroke-width=\"1.3\"><path d=\"M77 0l3 12 12 3-12 3-3 12-3-12-12-3 12-3z\"/></g></svg>";
+    art.append(flash);
+   }
+   for(const cls of capture?['capture-cloud']:stillOpen?['still-open-cloud']:['attention-cloud-body','attention-question-mark']){
     const img=node('img',cls);img.alt='';img.width=76;img.height=80;
     img.addEventListener('error',()=>{if(mounted.get(surface)?.content===content)restore(surface,text);},{once:true});
     img.src=asset.src;art.append(img);
@@ -82,16 +105,16 @@ export function createAttentionPresentation(document,{enabled=true}={}){
    }
    content.append(mascot,copy);
    if(surface.id==='action-feedback'){
-    close=node('button','attention-close','×');close.type='button';close.setAttribute('aria-label','Dismiss authorization notification');close.onclick=dismiss;
+    close=node('button','attention-close','×');close.type='button';close.setAttribute('aria-label',capture?'Dismiss screenshot notification':'Dismiss authorization notification');close.onclick=dismiss;
    }
-   surface.classList.add('attention-notice');if(stillOpen)surface.classList.add('still-open-notice');
+   surface.classList.add('attention-notice');if(stillOpen)surface.classList.add('still-open-notice');if(capture)surface.classList.add('capture-notice');
    const style=document.defaultView.getComputedStyle(surface);
-   if(style.getPropertyValue('--attention-style-ready').trim()!=='1'||stillOpen&&style.getPropertyValue('--still-open-style-ready').trim()!=='1')throw Error('ATTENTION_STYLES_UNAVAILABLE');
+   if(style.getPropertyValue('--attention-style-ready').trim()!=='1'||stillOpen&&style.getPropertyValue('--still-open-style-ready').trim()!=='1'||capture&&style.getPropertyValue('--capture-style-ready').trim()!=='1')throw Error('ATTENTION_STYLES_UNAVAILABLE');
    surface.prepend(content);if(close)surface.append(close);
    mounted.set(surface,{content,close,body:detail.body,kind:detail.kind,provider:detail.provider,key:notice.key});
    text.hidden=true;
    return true;
-  }catch{content?.remove();close?.remove();mounted.delete(surface);surface.classList.remove('attention-notice');surface.classList.remove('still-open-notice');text.hidden=false;return false;}
+  }catch{content?.remove();close?.remove();mounted.delete(surface);surface.classList.remove('attention-notice');surface.classList.remove('still-open-notice');surface.classList.remove('capture-notice');text.hidden=false;return false;}
  }
  return {ready,paint,restore};
 }

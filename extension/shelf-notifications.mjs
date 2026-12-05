@@ -1,4 +1,4 @@
-import {createAttentionPresentation,authorizationDetails} from './attention-notification.mjs';
+import {createAttentionPresentation,authorizationDetails,screenshotCaptureNotice} from './attention-notification.mjs';
 const LIMIT = 128;
 const SESSION_KEY = 'redownShelfNoticeIdsV1';
 export const shelfNoticeText = text => String(text??'').replace(/(?:\s*·\s*)?Review the current panel or History for details\./g,'').trim();
@@ -11,7 +11,7 @@ export function createTransientNotice({paint, seen = new Set(), remember = () =>
     current = null;
     paint(null);
   }
-  function show(text, {error = false, key = null, explorer = false, authorization, duration = error ? 9000 : 5000} = {}) {
+  function show(text, {error = false, key = null, explorer = false, authorization, capture=false, duration = error ? 9000 : 5000} = {}) {
     if (!text || (key !== null && seen.has(key))) return;
     if (key !== null) {
       seen.add(key);
@@ -19,7 +19,7 @@ export function createTransientNotice({paint, seen = new Set(), remember = () =>
       remember(seen);
     }
     clearTimeout(current?.timer);
-    const notice = {text, error, explorer, key, expiresAt:clock()+duration,...(authorization?{authorization}:{})};
+    const notice = {text, error, explorer, key, expiresAt:clock()+duration,...(authorization?{authorization}:{}),...(capture?{capture:true}:{})};
     current = notice;
     const dismiss = () => { if (current === notice) clear(); };
     notice.timer = setTimeout(dismiss,duration);
@@ -89,7 +89,7 @@ export function createShelfNotifications(document,{attentionEnabled=true}={}) {
   return {
     show(text, {key = null, ...options} = {}) {
       const visible=shelfNoticeText(text);
-      if (visible && !document.hidden) return notices.show(visible, {...options, key: key === null ? null : noticeId(key)});
+      if (visible && !document.hidden) return notices.show(visible, {...options, capture:options.capture===true||screenshotCaptureNotice(key,visible,options), key: key === null ? null : noticeId(key)});
     },
     showFooter(text,key=null,{authorization,onlyIfBranded=false}={}){
       if(onlyIfBranded&&(!presenter.ready(authorization,text)||!authorizationDetails(authorization,text)))return;

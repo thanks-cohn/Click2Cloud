@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {authorizationDetails,screenshotAuthorization,cloudflareAuthorization,cloudflareMessageAuthorization,createAttentionPresentation} from '../extension/attention-notification.mjs';
+import {authorizationDetails,screenshotCaptureNotice,screenshotAuthorization,cloudflareAuthorization,cloudflareMessageAuthorization,createAttentionPresentation} from '../extension/attention-notification.mjs';
 
 test('one authorization template covers all providers and preserves actionable details',()=>{
  for(const [provider,label] of Object.entries({google:'Google Drive',onedrive:'OneDrive',dropbox:'Dropbox',cloudflare:'Cloudflare R2'})){
@@ -64,4 +64,32 @@ test('Still Open replaces same surface, keeps provider identity and restores ord
  assert.equal(p.paint(surface,text,n,()=>{}),true);assert.equal(surface.children[0],content);
  content.children[0].children[0].children[1].error();
  assert.equal(text.hidden,false);assert.equal(surface.classes.has('still-open-notice'),false);assert.equal(surface.children.length,1);
+});
+
+test('Capture requires existing screenshot progress identity and exact supported progress copy',()=>{
+ const key='screenshot:capture-1:uploading:undefined',msg='Screenshot captured. Uploading to 1 folder…';
+ assert.equal(screenshotCaptureNotice(key,msg),true);
+ assert.equal(screenshotCaptureNotice(key,'Screenshot captured. Uploading to 3 folders…'),true);
+ assert.equal(screenshotCaptureNotice(key,'Saving screenshot to Local…'),true);
+ for(const bad of [null,'unrelated','screenshot:capture-1:confirmed:1','screenshot:capture-1:failed:0','screenshot::uploading:undefined'])assert.equal(screenshotCaptureNotice(bad,msg),false);
+ for(const bad of ['Screenshot saved to Downloads.','Storage Full: Dropbox.','Screenshot captured. Upload delayed. Retry in History.','Screenshot captured. Uploading to 0 folders…'])assert.equal(screenshotCaptureNotice(key,bad),false);
+ assert.equal(screenshotCaptureNotice(key,msg,{error:true}),false);
+ assert.equal(screenshotCaptureNotice(key,msg,{authorization:{provider:'dropbox',code:'AUTH_REQUIRED'}}),false);
+});
+test('Capture replaces existing progress notice and restores original fallback',()=>{
+ const n={text:'Screenshot captured. Uploading to 1 folder…',capture:true,key:'capture-1'};
+ for(const opts of [{loaded:false},{style:false}]){
+  const {document,surface,text}=fixture(opts),p=createAttentionPresentation(document);
+  assert.equal(p.paint(surface,text,n,()=>{}),false);assert.equal(text.hidden,false);
+ }
+ const {document,surface,text}=fixture(),p=createAttentionPresentation(document);let closed=false;
+ assert.equal(p.paint(surface,text,n,()=>closed=true),true);assert.equal(text.hidden,true);assert.equal(surface.classes.has('capture-notice'),true);
+ const content=surface.children[0];assert.equal(content.children[1].children[0].textContent,'Screenshot Captured!');assert.equal(content.children[1].children[1].textContent,'Uploading to 1 folder…');
+ assert.match(content.children[0].children[0].children[1].src,/cluddy-screenshot\.png$/);
+ assert.equal(p.paint(surface,text,n,()=>closed=true),true);assert.equal(surface.children[0],content);
+ content.children[0].children[0].children[1].error();
+ assert.equal(text.hidden,false);assert.equal(surface.classes.has('capture-notice'),false);assert.equal(surface.children.length,1);
+ for(const patch of [{capture:false},{error:true},{text:'Screenshot saved to Downloads.'},{text:'Storage Full: Dropbox.'}])assert.equal(p.paint(surface,text,{...n,...patch},()=>{}),false);
+ assert.equal(p.paint(surface,text,{...n,text:'Saving screenshot to Local…'},()=>closed=true),true);surface.children.at(-1).onclick();assert.equal(closed,true);
+ p.paint(surface,text,null,()=>{});assert.equal(text.hidden,false);
 });
