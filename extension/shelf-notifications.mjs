@@ -26,7 +26,7 @@ export function createTransientNotice({paint, seen = new Set(), remember = () =>
     paint(notice);
     return dismiss;
   }
-  return {show, clear, clearMatching(key){if(key!==null&&current?.key===key)clear();},
+  return {show, clear, clearCapture(){if(current?.capture===true&&!current.error)clear();}, clearMatching(key){if(key!==null&&current?.key===key)clear();},
     expire(){if(current&&clock()>=current.expiresAt)clear();}};
 }
 
@@ -77,6 +77,8 @@ export function createShelfNotifications(document,{attentionEnabled=true}={}) {
     if(notice)live.textContent=notice.text;
     presenter.paint(footer,footerText,notice,footerNotices.clear);
   }});
+  // Keep error and unrelated feedback intact; only retire the capture progress.
+  document.addEventListener('redown-success-presented',notices.clearCapture);
   footer.querySelector('button').onclick=footerNotices.clear;
   banner.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') notices.clear(); });
   window.addEventListener('pagehide', notices.clear);

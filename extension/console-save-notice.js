@@ -63,7 +63,7 @@
       : 'inset:auto 8px 12px auto!important;';
     const host = document.createElement('div');
     host.style.cssText = 'all:initial!important;position:fixed!important;'+placement+
-      'width:min('+noticeWidth+'px,calc(100vw - 16px))!important;z-index:2147483647!important;pointer-events:none!important;';
+      'width:min('+noticeWidth+'px,calc(100vw - 16px))!important;z-index:'+(isApp?'var(--redown-success-layer,2147483647)':'2147483647')+'!important;pointer-events:none!important;';
     const shadow = host.attachShadow({mode:'closed'});
     const reward = document.createElement('div');
     reward.style.cssText = 'position:relative;box-sizing:border-box;padding:16px 16px 12px;background:#080808;border-radius:12px;perspective:650px;color:#eee;font:16px system-ui;';
@@ -226,6 +226,8 @@
     if(preview)return dispose;
     seen.add(id);
     if (seen.size>128) seen.delete(seen.values().next().value);
+    // A genuinely presented newer Success retires only the preceding capture.
+    if(isApp)document.dispatchEvent(new Event('redown-success-presented'));
     return true;
   }
 

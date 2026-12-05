@@ -8,3 +8,6 @@ Existing runner emits progress after PNG capture, size validation and digest. Ex
 
 ## Subtitle refinement
 Owner-approved headline `Screenshot Captured.` and joke `This one's going into the cringe collection.`; after a 1.6-second hold, a 280 ms fade-out is followed by a 280 ms fade-in to `Uploading…` (remote) or `Saving…` (Local). CSS-only; reduced-motion uses a discrete switch. Original progress stays in the existing live region and ordinary fallback. Confirmed success/failure supersedes the animation immediately; no artificial delay or new timer. No other notice changes.
+
+## Recency layering
+A newer branded capture temporarily raises the existing Shelf feedback stack over the existing Success overlay, without dismissing Success or extending either lifetime. A newly and successfully presented live Success retires the older capture via its existing notice owner, so it cannot reappear underneath. A fresh capture remains eligible after that Success. Scope is overlapping notifications in the same ordinary Shelf/app document; existing modal top-layer semantics, page delivery, unrelated errors and Storage Full remain unchanged. No changes to save execution, receipt verification, token ownership or delivery ACKs. Browser visual verification is still required.

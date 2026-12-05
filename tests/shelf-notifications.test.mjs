@@ -71,3 +71,21 @@ test('footer notices use an absolute ten-second lifetime and dedupe after dismis
   t.mock.timers.tick(1);
   assert.equal(displayed,undefined);
 });
+
+test('a newly presented Success retires capture only; newer captures and unrelated errors stay eligible',()=>{
+ const seen=new Set();let displayed;
+ const notices=createTransientNotice({seen,paint:notice=>{displayed=notice;}});
+ try{
+  const first=notices.show('Screenshot captured. Uploading to 1 folder…',{capture:true,key:'first'});
+  assert.equal(displayed.key,'first');
+  notices.clearCapture();
+  assert.equal(displayed,null);
+  assert.equal(notices.show('Replay',{capture:true,key:'first'}),undefined);
+  notices.show('Screenshot captured. Uploading to 1 folder…',{capture:true,key:'second'});
+  first();assert.equal(displayed.key,'second');
+  notices.show('Storage Full',{error:true,key:'error'});
+  notices.clearCapture();assert.equal(displayed.key,'error');
+  notices.show('Saving screenshot to Local…',{capture:true,key:'third'});
+  assert.equal(displayed.key,'third');notices.clearCapture();assert.equal(displayed,null);
+ }finally{notices.clear();}
+});

@@ -653,3 +653,9 @@ body>.loading-visual:has(.cloudy-loader[data-floating]){position:fixed;inset:aut
 @keyframes redown-capture-quote-out{from{opacity:1;visibility:visible}to{opacity:0;visibility:hidden}}
 @keyframes redown-capture-progress-in{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
 @media(prefers-reduced-motion:reduce){.capture-notice .capture-quote{animation:redown-capture-quote-out 1ms steps(1,end) 1.6s both}.capture-notice .capture-progress{animation:redown-capture-progress-in 1ms steps(1,end) 1.601s both}}
+
+/* Latest capture is in front of an existing Success, without dismissing it.
+   A newly presented Success clears the capture via the existing notice owner.
+   Only the Success host consumes this variable, not storage/error notices. */
+:root:has(#feedback-stack>#action-feedback.capture-notice:not([hidden])){--redown-success-layer:2147483646}
+#feedback-stack:has(>#action-feedback.capture-notice:not([hidden])){z-index:2147483647}
