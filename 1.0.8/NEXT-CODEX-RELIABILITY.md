@@ -18,3 +18,20 @@ Current source leads, not confirmed causal findings: extension/app.mjs at the pi
 
 ## Aesthetic graft pending (separate)
 The founder approved the unified puzzled Cluddy authorization notice for four providers in AniLab, with platformer-inspired scenery minus decorative squares, Golden Yellow standard and Moonlit Violet Onyx. Preview source: `mockups/attention-notification.html` on `ani-lab`; uploaded original asset `mockups/cluddy-attention.png`, blob `c1cf59e58ff37debccdd19975ee70d7a8d4e3d90`. Use a single existing notice owner and exact provider identity, preserve semantics, dedup and lifetime; no broad text-based suppression or replacing unrelated failure notices. Grafting is not evidence of auth repair. Confirm actual current branch state before implementation; don't assume the mockup is already shipped.
+
+## Founder rule — branded notice is a reversible presentation override
+**If the branded notification successfully appears for an event, the old ordinary customer-facing notification for that same event must not appear. If the branded notification is absent, disabled, removed, or fails to render/deliver, the existing ordinary notice remains the fallback.**
+
+Apply this to the new authorization attention notice, Storage Full, and future branded replacements; do not globally hide the legacy notice surfaces. Maintain the existing producer, structured event identity, error/result semantics, diagnostic records, and lifecycle owner. A presentation claim must be tied to the same operation/event and applicable outcome; selection, attempted dispatch, or an assumed animation is not proof of successful delivery. Deduplicate before visible rendering where practical, avoid flashes of the old notice, bound any pending delivery arbitration, and ensure failure cannot leave the customer without meaningful feedback. Distinguish an intentionally disabled notification preference from unavailable branded presentation; honor explicit user preferences. Independent events and distinct actionable information are not duplicates. Retain the raw diagnostics in debug mode even when branded presentation succeeds. Where a single event has additional important facts (partial success, uncertain write, recovery instruction), preserve them in the chosen presentation or appropriate accessible detail.
+
+Rollback contract: removing or disabling the aesthetic adapter must restore the original supported notice path without touching save/auth/routing/storage logic, changing producer contracts, or needing to reconstruct deleted legacy UI. Reuse the existing notice owner and preference mechanisms rather than adding a competing notification engine or new persistence authority. Keep the adapter and its integration independently revertible.
+
+Acceptance truth table (assuming existing ordinary feedback is eligible):
+| Branded presentation | Ordinary notice for same event | Diagnostics |
+| --- | --- | --- |
+| Successfully displayed | Suppressed | Preserved |
+| Not applicable / adapter removed | Existing path | Preserved |
+| Delivery rejected, unavailable, or failed | Existing fallback | Preserved |
+| Independent event or different actionable outcome | Existing applicable path | Preserved |
+
+Verify same-event deduplication, fallback after failure and adapter removal, concurrent unrelated failures, no double animation, no duplicate announcement, expiry/dismissal, hidden Shelf, reduced motion, and unchanged ordinary presentation with the graft reverted. Do not treat customer dismissal after successful display as delivery failure that would replay the old notice.
