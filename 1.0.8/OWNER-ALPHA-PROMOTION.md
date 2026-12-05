@@ -11,3 +11,8 @@ The Package ready-to-install ReDown workflow builds the actual extension and upl
 Source-code ZIP from GitHub's Code menu is not the installable ZIP. A GitHub Actions artifact normally requires a signed-in GitHub account and expires. Distribute a verified downloaded artifact separately if needed. The workflow checks manifest identity and key entrypoints; it does not perform live OAuth acceptance. Build and artifact availability must be verified in the actual run.
 
 Rollback: restore the old main tree via a reviewed revert commit; avoid force-push. For testing, checkout the backup branch or pinned candidate.
+
+
+## Public pre-release packaging
+
+The exact promotion commit cbf13062 succeeded in packaging run 47485312826 (artifact 15917882929, 17,769,155 bytes). The separate Deterministic engine tests run 47483997922 failed; Windows case 83 passed, unit and screenshot-browser jobs failed. Owner requested a public release. The one-shot publish workflow reuses the pinned successful artifact, validates its manifest and build revision, attaches a checksum, and publishes v1.0.8-alpha.1 only if absent. It does not rebuild or modify runtime. Release publication requires a successful workflow and must be verified separately.

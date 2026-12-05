@@ -1,0 +1,85 @@
+name: Publish ReDown 1.0.8 Alpha
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-1.0.8-alpha.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: redown-1.0.8-alpha-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE_SHA: cbf13062a34cdfd45d7cfd949739359419ebca15
+      BUILD_RUN: '47485312826'
+      BUILD_ARTIFACT: '15917882929'
+      RELEASE_TAG: v1.0.8-alpha.1
+      ZIP_NAME: ReDown-1.0.8-ready.zip
+    steps:
+      - name: Verify exact successful packaging run and artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN" |
+            jq -e --arg sha "$SOURCE_SHA" '.head_sha == $sha and .status == "completed" and .conclusion == "success" and .name == "Package ready-to-install ReDown"' >/dev/null
+          gh api "repos/$GH_REPO/actions/artifacts/$BUILD_ARTIFACT" |
+            jq -e --argjson run "$BUILD_RUN" '.name == "ReDown-ready-to-install" and .expired == false and .workflow_run.id == $run' >/dev/null
+      - name: Download and validate prebuilt extension
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run download "$BUILD_RUN" --name ReDown-ready-to-install --dir unpacked
+          python3 - <<'PY'
+          import base64, hashlib, json, os, pathlib
+          root = pathlib.Path('unpacked')
+          manifest = json.loads((root/'manifest.json').read_text())
+          assert manifest['manifest_version'] == 3
+          assert manifest['version_name'] == '1.0.8'
+          assert manifest['version'] == '3.35.8'
+          key = base64.b64decode(manifest['key'])
+          extid = ''.join(chr(ord('a')+int(x,16)) for x in hashlib.sha256(key).hexdigest()[:32])
+          assert extid == 'ajppphdiamdobknpamcheohmdbdbeoal'
+          for name in [manifest['background']['service_worker'],manifest['side_panel']['default_path'],*manifest['icons'].values(),'INSTALL.txt','src/build-info.mjs']:
+              assert (root/name).is_file(), name
+          info = (root/'src/build-info.mjs').read_text()
+          assert os.environ['SOURCE_SHA'] in info
+          assert not any(p.is_symlink() for p in root.rglob('*'))
+          PY
+          (cd unpacked && zip -qr "../$ZIP_NAME" .)
+          unzip -tq "$ZIP_NAME"
+          sha256sum "$ZIP_NAME" > "$ZIP_NAME.sha256"
+      - name: Publish public alpha pre-release
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Release already exists; not overwriting."
+            exit 0
+          fi
+          cat > release-notes.md <<'EOF'
+          ## ReDown 1.0.8 Alpha (Chrome 3.35.8)
+
+          **Download ReDown-1.0.8-ready.zip**, not the automatically generated Source code archives.
+
+          1. Extract the ZIP into a permanent folder.
+          2. Open chrome://extensions in Chrome and enable Developer mode.
+          3. Click Load unpacked and select the folder containing manifest.json.
+          4. Open the ReDown side panel and connect your own cloud accounts.
+
+          No Git, Node.js or npm required. This is an unpacked extension, not a Chrome Web Store listing.
+
+          Includes the owner-tested connection-lifetime Google authorization experiment, cleaner provider captions and existing visual notifications. The packaging workflow succeeded. The broader regression workflow reported failures; sustained Google authorization, fresh-profile and cross-machine acceptance remain open. Welcome and First Cloud notifications can overlap. This is a provisional alpha, not a production qualification. Cloud authorization still depends on provider account and consent policies.
+
+          Pinned source: cbf13062a34cdfd45d7cfd949739359419ebca15. Packaging run: 47485312826. SHA-256 checksum attached.
+          EOF
+          gh release create "$RELEASE_TAG" "$ZIP_NAME" "$ZIP_NAME.sha256" \
+            --target "$SOURCE_SHA" --prerelease --title "ReDown 1.0.8 Alpha" --notes-file release-notes.md
