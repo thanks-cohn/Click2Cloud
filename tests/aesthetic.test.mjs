@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createAestheticHost,validatePalette,AESTHETIC_PREFERENCE_KEY,PALETTE_PREFERENCE_KEY} from '../src/aesthetic/host.mjs';
-import {palettes,themePackages} from '../src/aesthetic/packages.mjs';
+import {createAestheticHost,validatePalette,AESTHETIC_PREFERENCE_KEY,PALETTE_PREFERENCE_KEY,BUSY_CURSOR_PREFERENCE_KEY} from '../src/aesthetic/host.mjs';
+import {palettes,themePackages,busyCursorPackages} from '../src/aesthetic/packages.mjs';
+import {masonryLayout} from '../src/explorer/listing-view.mjs';
 
 const pref=id=>({schemaVersion:1,id});
 function fixture(values={},options={}){
@@ -16,12 +17,12 @@ test('Built-in palettes are complete and reject geometry, visibility, remote fon
  for(const patch of [{geometry:{radius:20}},{visibility:{hide:['connection']}},{script:'fetch()'},{colors:{...original.colors,background:['url(https://example.org)','#000000']}},
   {fonts:{...original.fonts,heading:['url(https://example.org)',700]}},{fonts:{...original.fonts,heading:['Georgia',1000]}}])assert.equal(validatePalette({...original,...patch}),false);
 });
-test('Minimal is the default, old choices restore deterministically and unrelated preferences survive',async()=>{
- for(const [saved,expected] of [[undefined,'minimal'],[pref('high-polish'),'minimal'],[pref('minimal'),'minimal'],[pref('standard'),'standard'],[pref('missing'),'minimal'],[{schemaVersion:2,id:'standard'},'minimal']]){
+test('Onyx is the default, old choices restore deterministically and unrelated preferences survive',async()=>{
+ for(const [saved,expected] of [[undefined,'onyx'],[pref('high-polish'),'minimal'],[pref('minimal'),'minimal'],[pref('standard'),'standard'],[pref('chrome'),'chrome'],[pref('missing'),'minimal'],[{schemaVersion:2,id:'standard'},'minimal']]){
   const values={[AESTHETIC_PREFERENCE_KEY]:saved,[PALETTE_PREFERENCE_KEY]:pref('emerald-forest'),fontPreference:'ignored',screenshotRules:{fixtures:true}};
   const {host,writes,root}=fixture(values);
   await host.restore();
-  assert.deepEqual(host.list().map(theme=>theme.name),['Minimal','Remote V1','Golden Age','Oceania','Nostalgia']);
+  assert.deepEqual(host.list().map(theme=>theme.name),['Minimal','Remote V1','Golden Age','Oceania','Nostalgia','Frames','Chrome','Onyx']);
   assert.equal(root.dataset.aesthetic,expected);
   assert.equal(root.dataset.aestheticHide,undefined);
   assert.equal(host.getPalette(),'emerald-forest');
@@ -31,7 +32,8 @@ test('Minimal is the default, old choices restore deterministically and unrelate
  }
 });
 test('Each palette is one stored choice that applies all colors, type stacks and weights',async()=>{
- const values={};const {host,vars,writes,root}=fixture(values);
+ const values={[AESTHETIC_PREFERENCE_KEY]:pref('minimal')};
+ const {host,vars,writes,root}=fixture(values);
  const baseline=Object.keys(root.dataset);
  for(const scheme of palettes){
   assert.equal((await host.applyPalette(scheme.id)).error,null);
@@ -60,6 +62,23 @@ test('Late preference reads and failed writes preserve a newer session choice',a
  release({[AESTHETIC_PREFERENCE_KEY]:pref('high-polish')});
  await restoring;
  assert.equal(host.getActive().id,'standard');
+});
+test('Busy cursors persist independently and removed or disabled packages fall back to System Default',async()=>{
+ const values={[AESTHETIC_PREFERENCE_KEY]:pref('standard'),[PALETTE_PREFERENCE_KEY]:pref('emerald-forest')};
+ const {host}=fixture(values);
+ await host.restore();
+ for(const {id} of busyCursorPackages){
+  assert.deepEqual(await host.applyBusyCursor(id),{id,error:null});
+  const restored=fixture(values);
+  await restored.host.restore();
+  assert.equal(restored.root.dataset.busyCursor,id);
+  assert.equal(restored.host.getActive().id,'standard');
+  assert.equal(restored.host.getPalette(),'emerald-forest');
+ }
+ const reduced=fixture(values,{busyPackages:busyCursorPackages.map(item=>({...item,enabled:item.id!=='redown-pulse'}))});
+ await reduced.host.restore();
+ assert.equal(reduced.host.getBusyCursor(),'system');
+ assert.deepEqual(values[BUSY_CURSOR_PREFERENCE_KEY],pref('redown-pulse'));
 });
 const luminance=hex=>{const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return c[0]*.2126+c[1]*.7152+c[2]*.0722;};
 const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
@@ -118,4 +137,41 @@ test('Removed themes and removed or corrupt Nostalgia variants restore Minimal w
    {...theme,styles:theme.styles.filter(style=>style.id!==id)}:theme));
  }
  await check('nostalgia',{id:'heroine'},themePackages);
+});
+
+test('Frames persists the selected palette and falls back when the stylesheet is absent', async () => {
+ const values={};const {host,vars}=fixture(values);
+ for(const palette of palettes){
+  await host.applyPalette(palette.id);
+  await host.apply({id:'frames'});
+  const restored=fixture(values);
+  await restored.host.restore();
+  assert.equal(restored.host.getActive().id,'frames');
+  assert.deepEqual(restored.vars,vars);
+  assert.equal(vars.get('--a-color-accent-light'),palette.colors.accent[0]);
+  assert.equal(vars.get('--a-color-accent-dark'),palette.colors.accent[1]);
+ }
+ const unavailable=fixture(values);
+ unavailable.root.ownerDocument={defaultView:{getComputedStyle:()=>({getPropertyValue:()=>''})}};
+ assert.equal((await unavailable.host.restore()).error,'PACKAGE_UNAVAILABLE');
+ assert.equal(unavailable.host.getActive().id,'minimal');
+ assert.equal(values[AESTHETIC_PREFERENCE_KEY].id,'frames');
+});
+
+test('Golden Age uses varied image heights and a bounded, ordered window at each width',()=>{
+ const aspectAt=index=>[1.5,.55,1,.75][index%4];
+ const wide=masonryLayout(10000,600,aspectAt);
+ assert(wide.columns>1);
+ const [portrait,landscape,square]=wide.tiles;
+ assert(portrait.height>square.height&&square.height>landscape.height);
+ assert.equal(portrait.width,landscape.width);
+ assert(wide.tiles[wide.columns].top<portrait.bottom,'the shorter column accepts the next tile');
+ const indices=wide.visible(1600,2350);
+ assert(indices.length>0&&indices.length<40);
+ assert.deepEqual(indices,[...indices].sort((a,b)=>a-b));
+ assert(indices.every(index=>wide.tiles[index].bottom>1600&&wide.tiles[index].top<2350));
+ assert.deepEqual(wide.visible(portrait.top,portrait.top+20,portrait.left+1,portrait.left+2),[0]);
+ const narrow=masonryLayout(15,225,aspectAt);
+ assert.equal(narrow.columns,1);
+ assert(narrow.tiles.every((tile,index)=>index===0||tile.top>narrow.tiles[index-1].bottom));
 });

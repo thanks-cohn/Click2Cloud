@@ -1,0 +1,45 @@
+{
+  "stage": "S0",
+  "runtimeCommit": "6ceba9dc6c6e31545028398dac43345afb4c82b2",
+  "assignmentCommit": "1f4558bcd4e44a83c9f9965b24722712f64f31a5",
+  "archiveEvidenceCommit": "80dbd1b72186cc4254795aabf3dd660812d67750",
+  "platform": "Linux x86_64",
+  "node": "24.22.1",
+  "npm": "11.9.0",
+  "commands": {
+    "npm ci": {
+      "result": "PASS"
+    },
+    "npm test": {
+      "result": "PASS",
+      "tests": 967,
+      "pass": 967,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "npm run check:api-docs": {
+      "result": "PASS",
+      "methods": 78,
+      "applicationShortcutControls": 3
+    }
+  },
+  "package": {
+    "result": "PASS",
+    "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "sha256": "a6d201db98045935bb993b09fdb523e8cef0c40ff3f605994b800374a8a1f6c0",
+    "bytes": 837959,
+    "entries": 250,
+    "exactArchiveMatch": true,
+    "entryInventoryMatch": true,
+    "build": {
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "extensionVersion": "3.34.9",
+      "revision": "6ceba9dc6c6e31545028398dac43345afb4c82b2",
+      "sourceDigest": "c87161b97af4429219d214c42fa477425f471e89733dfab515539bc48f1e786a",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+Pinned graft: 020857fc8c3eb6627cdd901ba608232dd3a224e9
+Runtime tree identities at pin
+9c1c6b104843864c1d4da262d15b431ba6dfdbc4
+e861d9cf860447d30ee47f9b6268a44d7185df61
+666877d98b9c0fb522a0f10e633b9e5c6e48e0b1
+3441e2cdc19d116699d31080dd30fd6369436571
+Runtime changes since phase I
+A	extension/icons/storage-full.png
+M	extension/storage-full-notification.mjs
+Original checkout clean branch and HEAD
+## work
+393a429771fec9813c2151d5507b8ec29b65c1b0
+Detached test worktree tracked change (test harness only)
+ M scripts/test-screenshot-basic-installed.mjs
+Package output file hashes
+8ac6fc365295b4174188a8333a34bfccb8c1c909e0443637e16c9996feabe0a7  dist/click2cloud/manifest.json
+07a5a56c2d3f6b32f7b5d8730b9208d7a546ef3e81e966463944483b8c79f473  dist/click2cloud/extension/icons/storage-full.png
+Prior dossier report and ZIP hashes at the pin
+ca215f2946b33b038997298cc3882f93ca9b8ea1e5162821ab5d1db503cb533d  1.0.7/scouting/RECONNAISSANCE.md
+479067f086e5aa300914c8815f2fff135d251c8db04945d6d5319cda2cf6c8ed  1.0.7/scouting/re-down-1.0.7-scouting-dossier.zip
+Archive Markdown equals tracked predecessor
+OK

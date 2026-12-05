@@ -1,0 +1,98 @@
+historical_id	current_rows	disposition	historical_reference
+T01	V01-V12	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+T02	V01,V02	superseded in part	../1.0.7/scouting/phase-2/decision-rows.tsv
+T03	V01-V12	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+T04	V01-V12	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+T05	V01-V12	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+T06	V01-V12	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+T07	V01-V12	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+T08	V01-V12	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+T09	V01-V12	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+T10	V01-V12	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+T11	V01-V12	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+T12	V01-V12	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+T13	V01-V12	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+T14	V01-V12	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+C01	V01,V10	superseded in part	../1.0.7/scouting/phase-2/decision-rows.tsv
+C02	V03-V11,L11	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+C03	V01,V06	superseded in part	../1.0.7/scouting/phase-2/decision-rows.tsv
+C04	V06,L10	superseded in part	../1.0.7/scouting/phase-2/decision-rows.tsv
+C05	L10	superseded in part	../1.0.7/scouting/phase-2/decision-rows.tsv
+C06	V03-V11,L11	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+C07	V03-V11,L11	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+C08	V03-V11,L11	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+C09	V03-V11,L11	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+C10	V03-V11,L11	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+C11	V03	superseded in part	../1.0.7/scouting/phase-2/decision-rows.tsv
+C12	V03-V11,L11	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+C13	V03-V11,L11	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+M01	L02-L05,V08-V11	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+M02	L02-L05,V08-V11	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+M03	L02-L05,V08-V11	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+M04	L02-L05,V08-V11	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+M05	L02-L05,V08-V11	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+M06	L03	superseded in part	../1.0.7/scouting/phase-2/decision-rows.tsv
+M07	L02-L05,V08-V11	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+M08	L02-L05,V08-V11	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+M09	L02-L05,V08-V11	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+M10	L02-L05,V08-V11	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+M11	L02-L05,V08-V11	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+K01	L01-L04	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+K02	L01-L04	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+K03	L01-L04	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+K04	L01-L04	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+K05	L01-L04	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+K06	L01-L04	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+K07	L01-L04	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+K08	L01-L04	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+D01	L05-L10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+D02	L05-L10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+D03	L05-L10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+D04	L05-L10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+D05	L05-L10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+D06	L09,O06	superseded in part	../1.0.7/scouting/phase-2/decision-rows.tsv
+D07	L09,O06	superseded in part	../1.0.7/scouting/phase-2/decision-rows.tsv
+D08	L09,O05,O07	superseded in part	../1.0.7/scouting/phase-2/decision-rows.tsv
+D09	L05-L10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+D10	L05-L10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+D11	L05-L10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+D12	L05-L10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+D13	L05-L10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+A01	L07-L10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+A02	L07-L10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+A03	L07-L10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+A04	L07-L10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+A05	L07-L10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+A06	L07	superseded in part	../1.0.7/scouting/phase-2/decision-rows.tsv
+A07	L07,L08	superseded in part	../1.0.7/scouting/phase-2/decision-rows.tsv
+A08	L07-L10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+A09	L07-L10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+A10	L07-L10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+A11	L08	superseded in part	../1.0.7/scouting/phase-2/decision-rows.tsv
+A12	L07-L10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+A13	L07-L10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+I01	P01-P08	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+I02	P01-P08	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+I03	L11,P06	superseded in part	../1.0.7/scouting/phase-2/decision-rows.tsv
+I04	V03,P05	superseded in part	../1.0.7/scouting/phase-2/decision-rows.tsv
+I05	P04,P05	superseded in part	../1.0.7/scouting/phase-2/decision-rows.tsv
+I06	P01-P08	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+I07	P01-P08	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+I08	P01-P08	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+I09	P01-P08	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+R01	L12-L14,O01-O10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+R02	L12-L14,O01-O10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+R03	V10,L13	superseded in part	../1.0.7/scouting/phase-2/decision-rows.tsv
+R04	L12-L14,O01-O10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+R05	L12-L14,O01-O10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+R06	L12-L14,O01-O10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+R07	L12-L14,O01-O10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+R08	L12-L14,O01-O10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+R09	L12-L14,O01-O10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+R10	L12-L14,O01-O10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+R11	L12-L14,O01-O10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+R12	L12-L14,O01-O10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+R13	L12-L14,O01-O10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+R14	L12-L14,O01-O10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+R15	L12-L14,O01-O10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv
+R16	L12-L14,O01-O10	historical cross-reference	../1.0.7/scouting/phase-2/decision-rows.tsv

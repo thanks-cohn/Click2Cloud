@@ -1,0 +1,25 @@
+--- auth-chronology.mjs
++++ auth-chronology.mjs
+@@ -159,17 +159,17 @@
+     assert.equal((await saved('capture-then-auth-error')).code,'AUTH_REQUIRED');
+     f.setPassive('ok');f.jump(31000);
+     const before=await saved('provider-recovered-without-recheck');
+-    assert.equal(before.code,'SCREENSHOT_DESTINATION_UNAVAILABLE');
+-    assert.equal(before.passiveCalls,0);assert.equal(before.captures,0);
++    assert.equal(before.state,'confirmed');
++    assert.equal(before.passiveCalls,1);assert.equal(before.captures,1);
+     f.jump(38266);
+     if(intervention==='passive-status')assert.equal((await f.auth.status('google')).ready,true);
+     if(intervention==='worker-replacement')f.restart();
+     const after=await saved('after-intervention');
+-    assert.equal(after.state,intervention==='none'?'failed':'confirmed');
+-    assert.equal(after.passiveCalls,intervention==='none'?0:1);
++    assert.equal(after.state,'confirmed');
++    assert.equal(after.passiveCalls,1);
+     if(after.providerFiles)assert.equal(after.sha256,sha(image));
+     f.jump(75000);f.setPassive('missing');
+-    if(intervention!=='none')assert.equal((await saved('failure-reintroduced')).code,'AUTH_REQUIRED');
++    assert.equal((await saved('failure-reintroduced')).code,'AUTH_REQUIRED');
+     assert.deepEqual(f.store[basicAuthKey('google')],storedAuth);
+     assert.deepEqual(f.store[screenshotPreference],config);
+     outcomes.push({type:'causal',order,intervention,repeat,rows,stats:f.stats()});

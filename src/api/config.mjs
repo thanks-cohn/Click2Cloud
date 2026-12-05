@@ -1,3 +1,4 @@
+import {redownRoot} from '../cloudflare/default.mjs';
 import {validateModeConfig} from '../persistence/schema.mjs';
 import {normalizeTarget,targetKey,scopeKey,stableId} from '../core/menu-identity.mjs';
 export const fail=code=>{throw Object.assign(Error(code),{code});};
@@ -6,15 +7,16 @@ export function productState(raw={}) {
   if(raw?.configs)return migrateLegacyProduct(raw).product;
   const defaults={schemaVersion:1,revision:0,theme:'dark',show:{simple:true,nested:true,depth:false,flat:false},defaultTarget:null,
     autoOpenAttention:true,menuCustomized:raw?.menuCustomized??(Number(raw?.revision)>0),providerVisibility:{...DEFAULT_PROVIDER_VISIBILITY},cloudflare:{initialized:[],pending:[],selectedAccountId:null,removed:[]},favorites:[],placement:{},suggestionDismissed:null,view:'grid',explorerLayout:{split:50,toolbarRows:1},recovery:{cadence:'weekly',simple:true,nested:true,buckets:[],location:'automatic'},wholeCloud:{connections:[],enabled:false}};
-  if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).some(k=>!Object.hasOwn(defaults,k)))fail('INVALID_STATE');
-  const s={...defaults,...structuredClone(raw)};s.cloudflare={removed:[],...s.cloudflare};
+  if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).some(k=>k!=='localRouting'&&!Object.hasOwn(defaults,k)))fail('INVALID_STATE');
+  const s={...defaults,...structuredClone(raw)};s.cloudflare={removed:[],defaultAccounts:[],...s.cloudflare};
   if(!s.providerVisibility||typeof s.providerVisibility!=='object'||Array.isArray(s.providerVisibility)||Object.keys(s.providerVisibility).some(k=>!Object.hasOwn(DEFAULT_PROVIDER_VISIBILITY,k))||Object.values(s.providerVisibility).some(v=>typeof v!=='boolean'))fail('INVALID_STATE');
   s.providerVisibility={...DEFAULT_PROVIDER_VISIBILITY,...s.providerVisibility};
   if(s.schemaVersion!==1||!Number.isSafeInteger(s.revision)||s.revision<0||!['dark','light'].includes(s.theme)||!['details','list','grid'].includes(s.view))fail('INVALID_STATE');
   if(!s.show||Object.keys(s.show).sort().join()!=='depth,flat,nested,simple'||Object.values(s.show).some(v=>typeof v!=='boolean'))fail('INVALID_STATE');
   if(!s.explorerLayout||Object.keys(s.explorerLayout).sort().join()!=='split,toolbarRows'||!Number.isFinite(s.explorerLayout.split)||s.explorerLayout.split<0||s.explorerLayout.split>100||!Number.isInteger(s.explorerLayout.toolbarRows)||s.explorerLayout.toolbarRows<1||s.explorerLayout.toolbarRows>7)fail('INVALID_STATE');
   if(typeof s.autoOpenAttention!=='boolean')fail('INVALID_STATE');
-  if(typeof s.menuCustomized!=='boolean'||!s.cloudflare||Object.keys(s.cloudflare).sort().join()!=='initialized,pending,removed,selectedAccountId'||!['initialized','pending','removed'].every(k=>Array.isArray(s.cloudflare[k])&&s.cloudflare[k].every(a=>typeof a==='string'&&a))||s.cloudflare.selectedAccountId!==null&&typeof s.cloudflare.selectedAccountId!=='string')fail('INVALID_STATE');
+  if(s.localRouting!==undefined&&typeof s.localRouting!=='boolean')fail('INVALID_STATE');
+  if(typeof s.menuCustomized!=='boolean'||!s.cloudflare||Object.keys(s.cloudflare).sort().join()!=='defaultAccounts,initialized,pending,removed,selectedAccountId'||!['defaultAccounts','initialized','pending','removed'].every(k=>Array.isArray(s.cloudflare[k])&&s.cloudflare[k].every(a=>typeof a==='string'&&a))||s.cloudflare.selectedAccountId!==null&&typeof s.cloudflare.selectedAccountId!=='string')fail('INVALID_STATE');
   if(s.defaultTarget)s.defaultTarget=validateModeConfig('simple',{destinations:[{target:s.defaultTarget}]}).destinations[0].target;
   if(!Array.isArray(s.favorites)||s.favorites.some(x=>typeof x!=='string'||x.length>256))fail('INVALID_STATE');
   if(!s.placement||typeof s.placement!=='object'||Array.isArray(s.placement)||Object.entries(s.placement).some(([k,v])=>!k||!['direct','other'].includes(v)))fail('INVALID_STATE');
@@ -75,12 +77,16 @@ export function applyConfigChanges(state,changes) {
         all.push({id,target:t,order:all.length,...(c.hidden!==undefined?{hidden:c.hidden}:{}),...(c.quick!==undefined?{quick:c.quick}:{}),...(c.label?{label:c.label}:{}),...(c.levels?{levels:c.levels}:{}),...(c.visibilityMode?{visibilityMode:c.visibilityMode}:{})});
       } else {
         const i=all.findIndex(d=>d.id===c.id);if(i<0)fail('DESTINATION_NOT_FOUND');
-        if(c.type==='deleteDestinationConfig'){const removed=all.splice(i,1)[0];
-          if(p.defaultTarget&&targetKey(p.defaultTarget)===targetKey(removed.target)&&!Object.values(next.configs).some(cfg=>(cfg.destinations??cfg.scopes??[]).some(d=>targetKey(d.target)===targetKey(removed.target)))){
+        if(c.type==='deleteDestinationConfig'){
+          const [removed]=all.splice(i,1),removedKey=targetKey(removed.target);
+          const hasExactTarget=Object.values(next.configs).some(cfg=>(cfg.destinations??cfg.scopes??[]).some(d=>targetKey(d.target)===removedKey));
+          if(p.defaultTarget&&targetKey(p.defaultTarget)===removedKey&&!hasExactTarget){
             const survivors=[...new Map(Object.entries(next.configs).filter(([mode])=>p.show[mode]).flatMap(([,cfg])=>(cfg.destinations??cfg.scopes??[]).filter(d=>!d.hidden&&d.target.provider==='cloudflare').map(d=>[targetKey(d.target),d.target]))).values()];
-            p.defaultTarget=survivors.length===1?survivors[0]:null;p.cloudflare.removed=[...new Set([...p.cloudflare.removed,removed.target.accountId])];
+            p.defaultTarget=survivors.length===1?survivors[0]:null;
           }
-if(removed.target.provider==='cloudflare'&&!next.product.defaultTarget&&!Object.values(next.configs).some(c=>(c.destinations??c.scopes??[]).some(d=>d.target.provider==='cloudflare'&&d.target.accountId===removed.target.accountId)))p.cloudflare.removed=[...new Set([...p.cloudflare.removed,removed.target.accountId])];}
+          if(removed.target.provider==='cloudflare'&&removedKey===targetKey(redownRoot(removed.target.accountId))&&!hasExactTarget)
+            p.cloudflare.removed=[...new Set([...p.cloudflare.removed,removed.target.accountId])];
+        }
         else {for(const k of ['label','levels','hidden','quick','order','visibilityMode'])if(Object.hasOwn(c,k)){if(k==='label'&&!c[k])delete all[i].label;else all[i][k]=c[k];}if(c.quick===true&&p.defaultTarget&&targetKey(p.defaultTarget)===targetKey(all[i].target))p.defaultTarget=null;}
       }
     } else if(c.type==='setShowInChrome')p.show=c.show;
@@ -90,9 +96,10 @@ if(removed.target.provider==='cloudflare'&&!next.product.defaultTarget&&!Object.
       if(c.ensureSimple&&!rows.some(row=>targetKey(row.target)===targetKey(target))){
         rows.push({id:stableId('destination','simple'+targetKey(target)),target,order:rows.length});
       }
-      p.defaultTarget=target;p.cloudflare.removed=p.cloudflare.removed.filter(a=>a!==target.accountId);
+      p.defaultTarget=target;
+      delete p.localRouting;
     }
-    else if(c.type==='clearDefault'){if(p.defaultTarget?.provider==='cloudflare')p.cloudflare.removed=[...new Set([...p.cloudflare.removed,p.defaultTarget.accountId])];p.defaultTarget=null;}
+    else if(c.type==='clearDefault')p.defaultTarget=null;
     else if(c.type==='setAutoOpenAttention')p.autoOpenAttention=c.visible;
     else if(c.type==='setTheme')p.theme=c.theme;
     else if(c.type==='setView')p.view=c.view;

@@ -1,0 +1,57 @@
+{
+  "stage": "S1",
+  "runtimeCommit": "a5d82475a05c692575f0de76c163695e7ef23979",
+  "platform": "Linux x86_64",
+  "node": "24.22.1",
+  "npm": "11.9.0",
+  "npmTest": {
+    "tests": 971,
+    "pass": 971,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "apiDocs": {
+    "methods": 78,
+    "shortcutControls": 3
+  },
+  "attempts": [
+    {
+      "command": "focused routing, menu and download unit tests",
+      "tests": 78,
+      "pass": 76,
+      "fail": 2,
+      "cause": "Old AUTH_REQUIRED result and action+separator row count"
+    },
+    {
+      "command": "npm test",
+      "tests": 970,
+      "pass": 964,
+      "fail": 6,
+      "cause": "Prior menu layout/labels, diagnostic vocabulary and stale source file hashes"
+    },
+    {
+      "command": "npm test",
+      "tests": 970,
+      "pass": 970,
+      "fail": 0
+    },
+    {
+      "mode": "native installed Local",
+      "cause": "Initial divider detector expected a gray line. Chrome rendered a light-blue divider."
+    },
+    {
+      "mode": "native installed Local",
+      "cause": "Fixture expected reconnect order to override the original Automatic account chronology."
+    },
+    {
+      "mode": "native installed Cloudflare and mixed",
+      "cause": "Old disconnected explicit-route fixture expected a remote failure receipt. The capture took the new Local path."
+    },
+    {
+      "mode": "native installed Local",
+      "cause": "Whole-screen OCR failed to isolate the direct Local action from its Chrome extension icon. The rendered native single action was observed."
+    }
+  ]
+}

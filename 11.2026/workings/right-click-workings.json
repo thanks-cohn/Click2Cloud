@@ -9,6 +9,43 @@
   "generatedBy": "Codex source audit; no private runtime data",
   "generatedAt": "2026-11-07T20:06:30.059876+00:00",
   "sourceRevisionPolicy": "Exact source hashes; documentation-only commits do not invalidate unchanged source. Runtime certification remains separate.",
+  "redown03326Candidate": {
+    "foundation": "f276e1996c3c66a13d9b89fd1543e7381289131e",
+    "evidence": "docs/evidence/redown-03326/AUDIT.md",
+    "observations": [
+      {
+        "id": "C01-C02",
+        "owners": [
+          "src/cloudflare/onboarding.mjs#initializeAccount",
+          "extension/background.mjs#wakeInitialization",
+          "src/cloudflare/deployment.mjs#accountSubdomain"
+        ],
+        "when": "Confirmed authorized virgin setup with durable empty assignments and no removed or ambiguous default",
+        "effect": "A confirmed private root is durably assigned and registered before Worker readiness. A bounded alarm resumes the original approved setup.",
+        "runtimeEvidence": "FIXTURE"
+      },
+      {
+        "id": "C04",
+        "owners": [
+          "src/chrome/registrar.mjs#cloudflareRouteAcknowledged",
+          "extension/background.mjs#beforeClick",
+          "src/core/engine.mjs#save"
+        ],
+        "when": "Current persisted partial registration with failures limited to independent Basic roots and a current exact Cloudflare row plus ancestor ACKs",
+        "effect": "Eligible exact route may enter existing dispatch. Global ACK stays partial and current authority and route identity constrain publication.",
+        "runtimeEvidence": "FIXTURE"
+      },
+      {
+        "id": "C05",
+        "owners": [
+          "right2cloud-module/src/source-fetch.mjs#sourceFetch"
+        ],
+        "when": "An origin returns HTTP 206",
+        "effect": "Require identity encoding, a complete byte range and consistent length before publication.",
+        "runtimeEvidence": "FIXTURE"
+      }
+    ]
+  },
   "bootstrapPriorToAudit": {
     "schemaVersion": "1.0.0",
     "project": "Click2Cloud",
@@ -9198,98 +9235,204 @@
   },
   "currentImplementation": {
     "auditStatus": "SOURCE_VERIFIED",
-    "sourceCommit": "fbb0a2514b1ccbe45ed49abecb4b5e541fb7ae09",
+    "sourceCommit": "Tracked hashes for ReDown 3.34.9 on owner-tested 0a494b7dbbe7d83e0ebe7e4829c9867d40009ada",
     "sourceFiles": {
-      "extension/aesthetic.css": "41d302efffae1f4b1ca0cb7bef391f5a0e8956ee1cf7070cb6fd1b2fddbfac63",
-      "extension/app.css": "cbb3f26c642f2a1fbdc51f0954b4f38269be5059d71ded87df7cd1b76553c9b8",
-      "extension/app.html": "fef43b3d4ce5579e1ebc85f6db7ef05e88fba8dc0d9baa0e60ba5887f11298c7",
-      "extension/app.mjs": "df07fbd9a16603ed8e087fbc912c7cb8d72f2c64b03d4cfe99acd8e857ea3808",
-      "extension/background.mjs": "4c39ba6d02273d0ed4d6fad069586b25cef1e82716a29092c1bedea7589e2ada",
+      "extension/aesthetic.css": "2af7095700f6fbfc326e58a8c197087bc3aa3f42e075826e3fdbdb7a2bb4e4cb",
+      "extension/app.css": "f7f3277596af270eb867e167c59ea443400559f48e5beba65fef44aac41851e9",
+      "extension/app.html": "11b386ad47837fdc0b9b45aab73a48708181a49d38c1d37e879c533e478327a0",
+      "extension/app.mjs": "8f25387a3c25f6079373e847074bc35988e7e2fca04b44587be92ebfc7e3854b",
+      "extension/attention-notification.mjs": "a4e0999760f9b27db41a733bb987c101d618a69cb304d1479b1cfeb6e7858112",
+      "extension/background.mjs": "5bc677a5bfa9467700931a7fe520dbe369dfbb4ace98c9af7b94183eaa8d369d",
+      "extension/basic-diagnostics-export.mjs": "6fed1977d469fac859d47b8437015d9c54da3be473f089ad363b18ba63f6e2fe",
+      "extension/basic-history-download.mjs": "83df5720f5445f105c95199d874440fd20052774a117a5b185f2e08ba0c88407",
+      "extension/basic-history-preview.mjs": "acb127c153deee95c2fd2c7099c58b249e6c47cb6bf11a2dc9164745a0f84555",
+      "extension/basic-provider-cards.mjs": "7e26e8828175951eb95f305c562830290a3a15b38088b51aebc815b56019bf23",
       "extension/cloudflare-labels.mjs": "d8150c3c6da73c9c74acf993c9980795a0d0243039c442377aa5100c47f7f257",
       "extension/cloudflare-setup-view.mjs": "aa8386ccc6c8cb4e13d34b3598c0d7c301dfaa2f16eb2f83e2c469ee7a8bae71",
+      "extension/console-save-notice.js": "3e157c9b669768d6bd95f54a7132b6d36f841e474cc1cb8a52f41e4ea84237c0",
       "extension/depth-destinations.css": "e3914876aa3057657aebfead4690ed599f69b835feccf73d6bcf11f19d8aed97",
-      "extension/explorer-exports.mjs": "a36be11eb4d9cc915f8a7861352715e541a69e0c88ec7ece5f5fe70310403f0e",
-      "extension/explorer-layout.mjs": "e6431f89e37aac9e48c7b56d51cad8445ca27d6b811391bef49b3384643df4e2",
-      "extension/history-destination-urls.mjs": "c8cab337805a2baafa44c62ce6950b3d5a39da16ac81681cb677bd87e3df397c",
-      "extension/history-page.mjs": "a880db29c41a39295f8e814eec05dae14ef330ec73d759114601013e320f9be2",
+      "extension/downloads-page.mjs": "e0e5f5b19837e1b69c13df73c1df1d43c2531f1af28fe92b9ef103d1c7a82873",
+      "extension/explorer-details-columns.mjs": "b4a0a3a6cf8c7cd73558ca5454bd4deaa34165fd6a8c6a4d0da04329ee81b7b5",
+      "extension/explorer-exports.mjs": "fbd091e41beedd975d46da5004b86dfe73f7cd6abf9cc3f7d80c6adfe8f6feb1",
+      "extension/explorer-image-clipboard.mjs": "2497a264d874ac9f23b4073fd397ed03af7e316e006c3d068af60cee450d6d7c",
+      "extension/explorer-layout.mjs": "dda59b77a0171991f3a38233795816a44b3751963dec492ec254b718e0b05e80",
+      "extension/explorer-marquee.mjs": "07a317d925a4afd91abfbf0629c75fed6f41b143d76c7e6cbe124655b73d8329",
+      "extension/explorer-operation-feedback.mjs": "3feacf3eb555e53fc340ed62d1b05bb628aba1b9499548cedaf6878ff2b72253",
+      "extension/explorer-upload.mjs": "9426625b087ab2ba918d1ad988d2f728463d2bdf165fb049c62bed1238788273",
+      "extension/history-card-ornament.mjs": "2ed61519c88738c4d6415bbb87a57e522a790cf5ef912b685a7d46ad52f9a7ff",
+      "extension/history-destination-urls.mjs": "e99cc333079275f1569b66c25e308ba4337f016b80acbbaa2dfc1e2e50a0d0c8",
+      "extension/history-preview-unavailable.mjs": "b3eb59bbd742628fbfc07b573f2152a0e8565b2c0e0c74d00e6bab41f6edd0a2",
+      "extension/history-v2-cards.mjs": "149a7b2eb102c8d1ea6f3bd1b5e0fb946e0598fed823fce1ece2dba55d4af05e",
+      "extension/history-v2-preferences.mjs": "a77564a8c17a912f7ef5b5c13834d51f3cd299637f23e1f7199d070a04c482a2",
       "extension/icon.png": "6f3f12fed7a5fd2033677fde36f7ba386f1a635c876f33449d544b73643f7740",
+      "extension/icons/chrome-moon-dark.svg": "2bea00751eb05ff9bfcacfd1cb652dd777d815713eb241baa9edfbb7829ed5d6",
+      "extension/icons/chrome-moon-light.svg": "972754d07efe6e91a3866a6e9dabe80048a784055d9367f7be66b0b60be56fcb",
+      "extension/icons/chrome-sun.svg": "4c4ec746e9122d1bdb5b901f7024c81851f480a7571bd6e3e4ca8c95cc91b2a0",
+      "extension/icons/cluddy-attention.png": "4b09b8f40e76f7b026376c060499ce640d43ca7ef23176826ba1f826faa77871",
+      "extension/icons/dropbox.png": "bcd4086d0ab87a9e7cec659bd4e2cf540eec842ad86c02960345d6cfcca41044",
+      "extension/icons/google-drive.png": "ed05c9e6ac1ccd9356b9684247009913d4d9bb6a77d18282ddc4feef729cdc89",
+      "extension/icons/loading-preview-sample.png": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "extension/icons/onedrive.png": "91cc763a5080b0d097378a6e5a3de9dc5275f950562a708bf6945354e9f7b00c",
       "extension/icons/redown-128.png": "4e7e2a436979c76f2122326a906c6047886bf1c4912dc431a9207afb2127997b",
       "extension/icons/redown-16.png": "4cb27e124297d4389aeef27b0b03b6349bb6733f33257fcc60b27dcb69fdd451",
       "extension/icons/redown-32.png": "dcd006e3cbac98a1486e355e98d77377438e1396ea67d2a4ff288b5e4a819598",
       "extension/icons/redown-48.png": "571394fbc0b7be4b1e72b5e25dd94e8d03007cec1932493687205ffd33c50a92",
-      "extension/immersive-view.mjs": "54118740edba65eed8426c492586c8b4282e71ead46394fa73d2cc1d657d5e23",
-      "extension/manifest-panel.mjs": "f07e728e4a26e8945b914bf56f1c26ef8897d59a11e303614eb9c1699c107adf",
-      "extension/manifest.json": "1c7967683795978c484b98dbb061411241c17d6184797b224bc6ed564431e1ca",
+      "extension/icons/redown-console-r.png": "409cf9242887d1c132a9790b84942111f9f46d8a669dfc2e109456ef687fbe52",
+      "extension/icons/redown-success-128.png": "234c4c05e19a808d4767a60faec0e444c625348a95c06c5852b2f8a39050753d",
+      "extension/icons/redown-success-16.png": "798a02de050164b0a8be5ccf59ae03bada0de9feebc7717935e77851e708231c",
+      "extension/icons/redown-success-32.png": "b0c013e341bf7699e07a3e3267b8e4389f450dd102958658403b83dabdcffb5d",
+      "extension/icons/redown-success-48.png": "c4f2c6aeae721a6b3323d428d07e6dd91f1d72f22b2810a9772f45fc34ce7f28",
+      "extension/icons/storage-full-mascot.png": "cc45b68eb35cceed6d1cf9364dd75ef6e98e2d475366fabebc41e4429c92dfe1",
+      "extension/icons/storage-full.png": "07a5a56c2d3f6b32f7b5d8730b9208d7a546ef3e81e966463944483b8c79f473",
+      "extension/icons/success-cloud-mascot.png": "c1f3fe49bf9abd0f9d918b33add3868c46204cf434b52692569e30501f58db26",
+      "extension/icons/true-remote-mascot.png": "1db8027ac4b5095aa97b71d544034f6a7d294fcd258acb8218c7987923f3f128",
+      "extension/icons/welcome-marble.svg": "a19b1258ec9fd909a462de1f8f816dbe4333c18423ea5652b2befea6ec2ccc30",
+      "extension/icons/welcome-mascot.png": "69c8939edbec385f832f736b86a5758705a7d7af5fdbaccef817861d66796518",
+      "extension/icons/welcome-paper.svg": "3ea17667261c552ce7d8ad309d301ffa58b6e2fbe1cd371c72313ca71697c4a8",
+      "extension/immersive-view.mjs": "761fec575f44bd244605a31cb96e70102dad2032820e8383c29c9abf4fbd98f6",
+      "extension/loading-preferences.mjs": "927327a5b0555d3f59b9ee69944f8d136d7a574c3bc3b1c4102a2c625864aee0",
+      "extension/loading-preview-settings.mjs": "efac08c11a3a82563685b3b4c230a99d1720a7b1a94bddca8d139f7403f8db60",
+      "extension/manifest-panel.mjs": "0aaf61381d276d1eedb021485aa29178027a7d674b3d6d03a3b65a0a244d2cf2",
+      "extension/manifest.json": "079657f8d21b4f01a89ad956837d3449dfbb6078c68019ba6fc6620b7e57171b",
+      "extension/media-progress.mjs": "69084cb61079d7e055ead4caff659c98f3c0858b518bca5ab1784eb7a875af45",
+      "extension/media-singularity.mjs": "3e086c3277fe1c71ee610ae78278a14617b35b9986a18f2e783d4304ef8304cb",
       "extension/mirror.css": "b73a14eacd71cf4d690928aeae813f3d3ae27ff75aecf1aab6a061f61716e907",
       "extension/mirror.html": "6fcd9440e4b07060a03ffaf831adfebb21c264a81a5e94d4d205d6fa9f9db5ce",
       "extension/mirror.mjs": "009aa2782f3ecaa70face9575c45cbde3de98ee649ab8fed5e9ab99310ae75e9",
+      "extension/navigation.mjs": "898a1cd361e77310795c4343138106dea0e29053a66a5357ae07b68b0dbe27ea",
+      "extension/notification-previews.mjs": "e32c4b2f09ef90146688ae4fae5590571127ab6761449e72f0de39dd245350d8",
+      "extension/onyx-provider-progress.mjs": "7c3436a403824a486df4460694a5a8d217e69a001522479f2188d4f999f78555",
+      "extension/preparation-notice.mjs": "1303102e7e5e30a37f1514d03656642f2f3a05b56a3845c6e94819b6e2475b10",
+      "extension/projectile.js": "0f45e6b34682c4b4dd316e3f62b7b613bb5609692e4bc81a0da495b05834dccd",
+      "extension/python-lab-settings.mjs": "5442e1441e390bedd8a18c36f9536266bb3c085c0450ff0b81c3abb6ba964f14",
+      "extension/queue-page.mjs": "4c0a1b7ad97a6a741762e34b573bd397b83fda3cfcaf967ccb73d4a78e399721",
+      "extension/queue-service.mjs": "07c076481529223100c53118412b80266b6ce0e8403ff45c78190477d6a4fe8a",
+      "extension/queue-settings.mjs": "59b3528440310897fe332c7944d9e815644b7f61c4b25596c520eafa894f803a",
       "extension/recorder-panel.css": "88f0585dca6657875ecc8c1aab19ae9bb17bafee76d8151afbfbc05e0d60a1d3",
-      "extension/recorder-panel.mjs": "a55ca4fe9f8e3b740166460899459a374c63e4620bb20231c687345360980eb0",
-      "extension/screenshot-background.mjs": "2ab9a3d5bd0fd79b2664917d6af4a589f4a7daa7f0a222ca608056ea7a07282b",
-      "extension/screenshot-page.mjs": "f14e77b06f4ee1423400fb35e14153e2ab8a7c4680ef9b8435569f3be658fcb3",
-      "extension/shortcut-settings.mjs": "ca316a2a7ea2b2bc8380a697da1640d9e9c9626b98057f702aeb0a15aab910d0",
-      "extension/themes/components.css": "2e5b2dd0720209446828326ab52c58b26340430daffee09cfc51ae71cdb9f10b",
-      "extension/themes/dungeon-master.css": "3078eff37bfb90b10d7df4306deb80bb80e93fe318e04d2c3b8867d6cf006f88",
-      "extension/themes/golden-age.css": "09626ab019683f53a603ed63dd419f390d1c7ac8401bb46becd38484ab0858ee",
-      "extension/themes/heroine.css": "a35d769366474777027627c7486a2bdedd2505202082af67a3973a8a53089e29",
-      "extension/themes/kawaii.css": "c308e3aed64aea7412770a431b312f5db9d9ae01789d3e7ea0eecbc50eecf84d",
-      "extension/themes/oceania.css": "f0546a3e95e950fd27c8a013521e0b7d5d8ead255731fe061fb570dc2273d9c9",
+      "extension/recorder-panel.mjs": "281dcb09d54d00bdae0f3f9c9f3f0ea12e13c3067d7e13f940bae5f817798302",
+      "extension/replace-remotes.mjs": "37b4f141192dc5497407af55883e2acc64171d7ac29990943a488df4f8011431",
+      "extension/saved-media-player.mjs": "27984cb45a150411c71e0bebda37c709f1be4a36e9122cc2f0a38b24116942a4",
+      "extension/screenshot-background.mjs": "92d0656cc2039874e48ba7fe8ee1e145ce695bbc838d7bbd378d7b9afbc97606",
+      "extension/screenshot-manifest-panel.mjs": "4ec0f60443232229622a2c75d6cf495a5681e46f3495b90312e992efb4ae9e90",
+      "extension/screenshot-page.mjs": "3e76a197237079eeb08256d01a8c2a401e00d85c90025c2020fdf34b3a0c082b",
+      "extension/shelf-notifications.mjs": "c55b9ce60365fd1694d5bd9f80f40bdb8f4dc5bdbd785383ed0178ed2a8527fb",
+      "extension/shortcut-settings.mjs": "8d62a9aabb33a0d12141e95d29d4be12c9daac4a55838f563912ee90f27d1838",
+      "extension/storage-full-notification.mjs": "8b8836396f33b86ae32e40bf87a8a181f870f96277bd284fc6e196db0c4d8d2c",
+      "extension/theme-first-paint.js": "d229ab874d44a11f76469b02b3ff12c96e7e2435e57f08d15bff7e1893f2ddf2",
+      "extension/themes/chrome.css": "7d1830d3f625b9afab7589af7853227b3880709aa09f21d0dd11bac70882738e",
+      "extension/themes/components.css": "8fbede64fe54cbb27ce450263208654e4024c702ab479cfbba8da44f3dda4e84",
+      "extension/themes/dungeon-master.css": "af29df2131b680b860b44ee486f18e53019985b56ea74eae92d17a053f93284b",
+      "extension/themes/frames.css": "180eb6eb4131df645b71cc498b87377d7ba237b01866a7903bc2d234ca1c6a53",
+      "extension/themes/golden-age.css": "db13025ec911d5429603fde089dfc49cdc047b6c8b50a081431497f87212a665",
+      "extension/themes/heroine.css": "d87ffb9cf5a1507e234999b4c186ba71e4f9a6e3800d76932d12b1be0dcabda3",
+      "extension/themes/kawaii.css": "94cc7714c35063477609e8286f75cfc02fd810dc35675c0be3990bc46f055d8f",
+      "extension/themes/oceania.css": "8aab28c7e58e9a3d74f215e02d7131d1297eb56e33bb51b7f7c462da56896e38",
+      "extension/themes/onyx.css": "2b3e931608e0a0bd9e67deecf6f40dcfcda1e466dc4c5ef8ea0d00c431825c6b",
+      "extension/themes/scrollbars.css": "fbbf0ea526af4577efe2e0fbca541223a040d38b4fcfd0a439ce2e9ed85d176e",
+      "extension/themes/selects.css": "9c1f6e2f3a67af4fbea18a078a9d7262fa913a7163be8f1704c72843517f0133",
+      "extension/upload-receipt-settings.mjs": "7dfe7f046b8163b54a933950b30ef5369265ac52ca384f052f66d2fbc93cccc2",
+      "extension/visual-feedback-settings.mjs": "7b81e3124672e7eae9a3e72f039e3d9f51b9b70fa1319e0923add395528761e5",
+      "extension/welcome-notification.mjs": "6f9b956f45218a6f94c1515e6ac87f5c1e8509feb82b0899f6fdabdd7ea20242",
       "right2cloud-module/src/cloudflare-r2-writer.mjs": "783c946420cec6cc77dd1d42058c5c1892e17a515ed919e79791c6624c5fb8a2",
       "right2cloud-module/src/cloudflare-worker.mjs": "37911044110cad6b4249e525f608550d51b5c42e6c6acc08193e7c890d263566",
       "right2cloud-module/src/common.mjs": "36c438bf7ad78d3f93d98f86cd65f143d5f285817ba1ed1b38cf863d5028e4e9",
       "right2cloud-module/src/index.mjs": "ee762ad1323b06ad0a91ed766804381578a7c3d254afe75d3a1c72e9e7fc6e82",
       "right2cloud-module/src/provenance.mjs": "ad605964b193fdb5ceb18938200a8a500ab7d54628302151b6e64063d1bf5500",
       "right2cloud-module/src/public-address.mjs": "927b75ba63d0e555eeee045ac2ecb46e104e4a31ee8a47bab97fe620b5d34e51",
-      "right2cloud-module/src/source-fetch.mjs": "184a954c82c70a07fa7e082b72ea05a37b97489efe2d4ecdb9b6e242208c6330",
+      "right2cloud-module/src/source-fetch.mjs": "c3ac3aaee7d538982b83b7fb97a5a56ffd3e84a13d7ae2dc57f22a86f6906520",
       "right2cloud-module/src/verification.mjs": "14d70fa60497b44869d218e0b7eb5c5c7d6a0fcee4f62dcb5fe9e7ee1cf62f7e",
-      "src/aesthetic/host.mjs": "ae96ab78d1bf56b304cc805e8d40df3eb88017e70da90e6115e43dd4d5212265",
-      "src/aesthetic/packages.mjs": "afdb86fb8da6b0c8a45ba169489143ee7dec06142049ede1a6c0f079e9f97c80",
+      "src/aesthetic/host.mjs": "7b2f85663d7923d84c87bf1dfc1bb8c79a06e14b86f39c0de5c87a4d8f5ae685",
+      "src/aesthetic/packages.mjs": "b21c5e35267b676628cac1c6ec1cf1fe30918b5ee7bbc89e7a907aae8574974e",
+      "src/aesthetic/projectile.mjs": "280c43204e22f5763cc38822e649ef394758cdffab43a438198c89ff186984d9",
+      "src/aesthetic/visual-feedback.mjs": "dccc0709fb37a6f0dfb7d57f0daaccfb62b811a2ef6fe92d145a9cf5835da26b",
       "src/api/client.mjs": "2bd30643c09bed5bb58d974106addd32ffcde6a9d15919dcb435be6f26788403",
-      "src/api/config.mjs": "67741e4ca8a42073378b5fa56156ef40471c0a6587a667731ebce26c082a303c",
-      "src/api/explorer-context-menu.mjs": "01a697a5706240b6e116c0d55d2277e61bda961e32c86287d8ae452059bc516c",
+      "src/api/config.mjs": "3459cd9355fdbba0c388368f6b76726ecbbd2ac54e697dc625d4c699c07d9a82",
+      "src/api/explorer-context-menu.mjs": "95c4a0a58757ac43d204b531dd07aa67c99de08c29f4f8e4eb359b21ce7738f5",
       "src/api/gateway.mjs": "c5b2c7a7c8450026e21ed817719f8c703e4eff8ceae8797c6acf4c7292eeca1b",
       "src/api/menu-view.mjs": "0e2fd6ede812b94d280f223fdc2cf08f591f9133b17cdb6d79f0bf448301ceba",
-      "src/api/permissions.mjs": "46937906b8c1587f771e14b759a0aa152acd274cbf45962a0e26347dfaad759c",
-      "src/api/service.mjs": "1ec51f7d107b5b36ceedfd0522dfec0eca765dee614d88d0fbb2b5dfac974074",
-      "src/api/shortcuts.mjs": "e294d5fabcd88fbd8090506cf5617de0d9bd6685d4566619feb1c54ef34f7db7",
+      "src/api/permissions.mjs": "77fa47bb25773df2cd7c9db479781acb686400faf99d7e70e7f2fcb1b60987c0",
+      "src/api/service.mjs": "e2d088f9d1c6b1a8ec6437bbf280679a3515603f6e3d5cc427ab38106f15dadb",
+      "src/api/shortcuts.mjs": "2ef63e9c52e7c342f02c55f3a00b7846f9a12cc4cfd07e3ef50f529858e2fed0",
       "src/api/whole-cloud.mjs": "9e74238b00704b2e7978c3af7786752ce29729015d706230e930701ab472c5d7",
-      "src/auth/cloudflare-oauth.mjs": "92e44670b1a591c5ebe75e61476fb3a53badd1555260f7db1b6bee3521ef85f8",
-      "src/build-info.mjs": "56b252ffc0e9e77f33d8ecec09fb88690b5c4845370fa051fe4aa00f038f0ed8",
-      "src/chrome/command-bindings.mjs": "e699a5b21c59b27da3fae72aa4df66232f7196c23d0d4e66f9db0dff927fdf14",
-      "src/chrome/daily-badge.mjs": "f0eb165c7935527c57ee3e1157d5dbbf7c81cfd98c4d9a403f60200a1d51f92e",
+      "src/auth/chrome-auth-popup.mjs": "05d81526e78ae84700a7d98bf0e0861ddb4e0898544d576670811793646af3ef",
+      "src/auth/cloudflare-oauth.mjs": "15eecc63730d19234978a73e317b17b96576202255a9647b5496bbe045df878b",
+      "src/basic/config.js": "11e72ea53d8f266ad7450eb299aec69e14d32366545dad5a050c0c8fab251640",
+      "src/basic/host.mjs": "0cab7910b189b74b122a28d17662dcfaac1b8c33ca3966686fc6b3bb906f6024",
+      "src/basic/lib/api.js": "e6bdb29c8f6c1e282f345408385e99061a079de838d664882fb1e297a6dc3d7a",
+      "src/basic/lib/auth.js": "ecfaab82ae4c15da4585e8449ef9fb8814da296f54ae56a7bd96d8d86a82c516",
+      "src/basic/lib/common.js": "cbfed2ae7229e65a2445c429057e90da2f698d3c137a22972d1988d94ea56b3c",
+      "src/basic/lib/coordinator.js": "1056966caa3428605826c86e1b3a628698ac5519a6f148aeff12060d7970e1ca",
+      "src/basic/lib/destinations.js": "5739e4423fbb15b7c94969ce802194edf4f42e60e0bf19ea55ad7edf31ba37f8",
+      "src/basic/lib/history-download.js": "a1e0e8f9b3d724fa302dd290c7a190814a72c78d133c4f5ec090919feda28e9f",
+      "src/basic/lib/history-preview.js": "f410406937a3a4ef4475ca93285c3dc9460e97ce003d23de1c799868fd4168c8",
+      "src/basic/lib/intent.js": "b68bbaad6f1e9fdf9e3c4b0e1f2eede50777bc0fe9d508f734646186ccb2ad5a",
+      "src/basic/lib/preview.mjs": "e9b0c10f7e6319c947ebf2c2a74166471a49227e544bf9f141ea3369ddc54873",
+      "src/basic/lib/screenshot.js": "68c2c470ac54c99bb1903db2a48a041f2e30de7dfd2c27a5eb5b776df98a256c",
+      "src/basic/lib/source.js": "084b3365fe34a736ce9f90764cc8ed3ab93744a4378033c063f85431416720e1",
+      "src/basic/lib/store.js": "47afc409cb383d5e33d1de0e02d4b258e93f904e6b2d656e18fa9e8fc2fd2bb7",
+      "src/basic/lib/zip.js": "28a7f7dbbbaec51a56e372a67b4b9d743db91d8817f9957fddbfbf8b31de8e5b",
+      "src/basic/providers/index.js": "dc7642c11536377bd3af4e6a1ef2c0893496d67c5a0110b89f5e28ff284d2943",
+      "src/basic/save-protocol.mjs": "c8e606dbcbef5462a786b4dbedd5d9d8d69674cda8083ab9f6face5862e5587a",
+      "src/basic/vendor/fflate.js": "8cc1f687e0159e977addb6b85e274dbd11e622cf151f4fcb7b85d49622ea43e7",
+      "src/build-info.mjs": "23aa91f98eab2e711bde0d051ad2d431d2411c59738d2503063cb7f704c5d340",
+      "src/chrome/cloudflare-save-continuity.mjs": "0a2ca33d5aa2dd877b3869cb6e1197b5ba2f23ce4d20b4f09d7201d2e865b69b",
+      "src/chrome/command-bindings.mjs": "aa19442d7508b30e27c3363ca0affaefbf6890e99192fcdcc114736d87f7dfa5",
+      "src/chrome/daily-badge.mjs": "936580d6b71a714c20f7517fc80bee12d3c29ed459774a8908ca984577895b36",
       "src/chrome/debug-host.mjs": "866ef7433b6447805c280b10d00e2768b38c3eb12762f27e8ab2e1e4859200dd",
-      "src/chrome/debug-preference.mjs": "06a0137bdb32692495182a25580188e6bb3fe8d2c025b9eaf542c9acc5bf3990",
+      "src/chrome/debug-preference.mjs": "abcc65ab3946999b1b970bd13162cce702a159497790718f476c5e8986213de5",
+      "src/chrome/local-download-service.mjs": "680a8c497003326681ef697461b65633ab20eafc5c2f94faf727504d79756697",
+      "src/chrome/local-preference.mjs": "e8013683e101662556b0a87138585084fe80f9ae35389c9eeaad6c54a5c3a944",
+      "src/chrome/local-save-downloads.mjs": "ef783bc9da10c18c434e33b9433bbbbd889a4098dedcb699b8738df97c2d0743",
+      "src/chrome/local-upload-batch.mjs": "6624b79c22deac7570ef84464707e42650fb38d1abdbd0e4b33d2112c1c7f6e9",
+      "src/chrome/local-upload-files.mjs": "6e26b561647812eaf1a6ce506d1f7fcf5723b2c8feef4029288946b604844a5a",
+      "src/chrome/local-upload-plan.mjs": "c0f92da5446664b031eace10acbd431990585220fa35f533d6933c530ccfe667",
+      "src/chrome/local-upload-receipt-download.mjs": "125952ee528ed1a7f6cdecb28656adae611a9a45efbe629f9d3d56b9b13f0549",
+      "src/chrome/local-upload-service.mjs": "07760a980d8095f9643d4b44ed14dcefaf20253cec6dd5ffc1eff82db7a8f736",
       "src/chrome/mirror.mjs": "39718d94a1ef8c7e8571ab1a8c1c1c94b0a8792dd7f8d1bc74fe39c0c02aad4d",
-      "src/chrome/provider-panel.mjs": "f8dee4664dc9eda087802fbb7d0f8e5e0eccda228fe410461a31bc32a97c8d1a",
-      "src/chrome/registrar.mjs": "2eb2a31418ad0f1dfea9871e7ef49fb1a915504fff565ee186e4dfcb5747d598",
+      "src/chrome/preparation-notice.mjs": "83688876de67d1a567a54ee53e89bba6a233929ccc0780a2544ff1fbfa9c5111",
+      "src/chrome/provider-panel.mjs": "a4913f9f472ca8331f564968d5c517ea8bc882c1be171591e5c7e11588c7d32c",
+      "src/chrome/python-lab/campaign-policy.mjs": "fceedb79cde3c46bc167fc761ad7a435519f51290fe15fe6fafa7183c2076f7e",
+      "src/chrome/python-lab/diagnostics.mjs": "c1be0ffd8bfd25cbcfb340ed548ab0a277ef299465cad36d359d4067cd7169b3",
+      "src/chrome/python-lab/right-click.mjs": "648fef7eac4a9d53ae05d2bb0c4d9b9c8715d0f19281912d03dd8af4e670966f",
+      "src/chrome/python-lab/session.mjs": "915c6ae7384775515fc756e1503f06bd29138ccfc70d8f249aaf48aee1778e66",
+      "src/chrome/python-lab/spool.mjs": "093687d8ca1f1cd2a52c5afc98ee818ed886db9b3f7f6d45cd15d1fe18629516",
+      "src/chrome/python-lab/vendor/sha256.mjs": "d1cc9098f317cf4c5c1652090f680cd4303a9854e345845199ccdae64269c79e",
+      "src/chrome/receipt-delivery.mjs": "01805e2eba62c34930c92fef123940d2e57ac6954ac8be51f9a73c3086539e57",
+      "src/chrome/registrar.mjs": "f46964a7a1b771f1b476a96cc5d5395e06a30b2c4501552a925deeb949477805",
+      "src/chrome/save-notice.mjs": "9e339a3182349952e9957a3475bc835f4dde288bff47c2e10c12de0af6675556",
       "src/chrome/screenshot-menu.mjs": "a0a7a5b749721def90387ddc52ef6cbd3f2e30fa9cf41a98cc6eb4048026ee21",
+      "src/chrome/storage-full.mjs": "27a1a1a2e9362063cd4363a8eef7bee22321e2522de39b2fcb5f0aafaa02c095",
+      "src/chrome/transfer-outcome.mjs": "49ac3e8f7669e1b9c3ed78f8aa13c23cafbfdd8722c0a9d3c2b13bce7d3c02ac",
       "src/chrome/trusted-sender.mjs": "77f25fc9f459abd3f55a37200436c02a32a3c1bda214d5e3a4b0f1d974b9ec32",
+      "src/chrome/upload-receipt-policy.mjs": "876d789235451953a118c4a09a7fe19fd12bae95b539910ef43702b001c825ec",
       "src/chrome/visible-tab-screenshot.mjs": "e991f22723f02fd367e5669d33cc50e742c2dde2c155675872e45750a20c1ecb",
-      "src/cloudflare/deployment.mjs": "c29bfc8bab9e1f0e3c5cde7d82deafc7f7deb86b0519b6fe771a79f81260c942",
-      "src/cloudflare/file-transport.mjs": "69922c6f6ea8098ab9cfa6dcd03326fe774d2cfb3d37c463f55de98ea588c1e6",
+      "src/cloudflare/default.mjs": "85ced35d1f1a6c31fcb8b6e517d3cd5b291d3fe185f998a19b05e915ecdde11c",
+      "src/cloudflare/deployment.mjs": "d444ed4bb430646af800614ea88006869f1672d487594ea56be274663fa0b12b",
+      "src/cloudflare/file-transport.mjs": "db292cf710ec9da580888594e68e3db5059eb6ff11dd510f81302cac11268518",
       "src/cloudflare/files.mjs": "c4ae42b72be96a04c89f6c7d57cfb17e28a19fd8347b2d92ceefc6ce040122b2",
       "src/cloudflare/inventory.mjs": "6c503961e9e7738d1c96eb45eacb94d0c62060bc941d74f524eea458fce9c151",
-      "src/cloudflare/manifest-locations.mjs": "0ebd97a59c23a4dac5ace564d9a136d35f242ed65ab533cf083be0f6a86f1c88",
-      "src/cloudflare/onboarding.mjs": "7da25105e8e49579d84ef608678b6ac92c69a784ac02949b5253b7baf7f700c3",
+      "src/cloudflare/manifest-locations.mjs": "6d08e7bf2579810b8228ae87ebc1786e0e2a03113adaff5bb69ff8419ba2b768",
+      "src/cloudflare/onboarding.mjs": "ff53958dcc6c639219589871da0e80fe52a5168741b5db3592e1e3824b0ab3a2",
       "src/cloudflare/public-address.mjs": "f0d153e901707c88997e486d5f5c5caaeb10f22b33e62cd61234a3fdf069eb20",
       "src/cloudflare/public-egress.mjs": "f94ceab1436917373906b825f6970a7a808b5bba97ce4d255bd5dafa029ec68c",
       "src/cloudflare/r2-public-domains.mjs": "d774e02b55cf0e65e7d749bb0222d1f6490b44e434308fb9be5dba0d7f10dcec",
       "src/cloudflare/resources.mjs": "20fc79c7d389edd667e5afb7e9ae9efccabcb25a9a19103718001b0a2635a5b5",
-      "src/cloudflare/screenshot-direct-upload.mjs": "19c477f270be1b1b1de2afbfbc4b5113044f00ccc177611596dab929545a5ddd",
+      "src/cloudflare/screenshot-direct-upload.mjs": "777e09ed46e6b494dd97d201f02ea55125c60ce3369d0ddad7f8decf7fae09cd",
       "src/cloudflare/screenshot-wire.mjs": "0026483e1eec5b72daecdff5f8d28c08ffa16806ad4a56e64085f6816e1d90d0",
       "src/cloudflare/screenshot-worker.mjs": "f1ab47d33036675eb1c878aa9ee297c11ec93fd0812b1f0628df3c71310e57f3",
-      "src/cloudflare/transport.mjs": "3be114eff67311360e113401614cb204891f365dacb673fa8e5ab14860c34cf5",
+      "src/cloudflare/transport.mjs": "835c616fbbc31daf87a5b55f7df0fa94a778dbb9d0a2be3364b7154674e5ee38",
       "src/cloudflare/wire.mjs": "12a5a32d2846d215d97dc33d1ab1e88929f527c1a2d3d73de80ced903d128dd0",
       "src/cloudflare/worker.mjs": "5a1ea1ea1bad2f79845a6f80d83b4d2ffc7f5a3b4fd1e7e460df75e13d0fc57d",
       "src/cloudflare/writer-registry.mjs": "140cac665a60a952dbb730a88c3f31a0f0067b727be91adc1a307a98b077c401",
-      "src/core/action-resolver.mjs": "c4b4710bec835196ddfb4c7079cf682b775a01b83e8dc1b19d47a4a6ce2acbfa",
+      "src/core/action-resolver.mjs": "fdc5f65db0f10405b30b2b53d0c0f31d112cd0bb0f68de6f6b3974c6a69d7180",
       "src/core/boundary-observation.mjs": "9d064e09b515f687c3d8bddeea1e919b7b17973c324516859e8ec495df075c0d",
       "src/core/composite-menu.mjs": "d7ef5963f9fd4474ae7c03c3f3c5a4b9b7e393bcaf6a2b44d3f7a54e80bfb3e0",
-      "src/core/engine.mjs": "fb688dcf9d9b1c1e3e8ea1336eb469ce81b0626fcc02742deb4552dae8448c6a",
+      "src/core/engine.mjs": "cf62050191d8f16db1950463828dd179485452a605dfbe59a6419651bc1c9862",
+      "src/core/json-value.mjs": "0bc59e3ef04060ced4730054a7a414a1ae282fdb5629e55e25b6c21d32d052de",
       "src/core/menu-compiler.mjs": "a20da101804200abaa25577c5113770e57aa7359d4618ed4170b2a2015a876b2",
-      "src/core/menu-identity.mjs": "e5ebf6059cfc57b373c33a2eb84a6b3d6f482b3152bfe2bccbaf999fc497143d",
+      "src/core/menu-identity.mjs": "9a5450a7d2e18d638569ba97119a5a0038d44fa26aae35916ebc76583df44700",
       "src/core/menu-provenance.mjs": "1b0044640d068729d5d260ac3be558dcedae5c5e4322c0039726ead80eb3c987",
-      "src/core/menu-spec.mjs": "061f29e9774dc90299f388009777461edec28ed0390dabad7d6e9da9666fc2b6",
+      "src/core/menu-spec.mjs": "a1f242333af1ab819e6312e4062cab969ebc4dffe37f76ad32c7860b3d5593bf",
       "src/core/save-dispatcher.mjs": "2542bf157025975f5e469128bd09e071d3ce6b8794beb476e3cbc5e57351d429",
       "src/core/source-capture.mjs": "249c21765f5eb2d9b74c04f49984f5dcd230e537e533e907eb7b55615ce57ff6",
       "src/dashboard/controls.mjs": "7d723ebacf860bfa8e05edf6afcfc643108f19fa2ff545ac80ef62e0c12c48aa",
@@ -9299,64 +9442,82 @@
       "src/explorer/depth-inventory.mjs": "6b0f897bf6be5fd23f533fe6a00cbca4c1c2151b63f1f243c968e640c1d8c563",
       "src/explorer/directory-inventory-store.mjs": "e42cac6d8a43a2f922f8ac257b257aa5b0cae3c2ceff27f1a7277b3956c52893",
       "src/explorer/directory-search.mjs": "7130d5060dc7d98f71146258222c6bf22b351544ae3bec17589692a3e05c29b5",
-      "src/explorer/download-archive.mjs": "02f1bb6c9eeac8375a45ce2fc4ea2c5ce024e6967b7df0507549e2c9af9b535a",
-      "src/explorer/export-preferences.mjs": "52f99b3f61e36f65c4590152985192ca6b8995b7ccdd04c6ea5211ef5900f9d6",
+      "src/explorer/download-archive.mjs": "7ee910d2f527bec4dfea78ba7b0514fd65bcdded681831d6395e1fd4fabef654",
+      "src/explorer/export-preferences.mjs": "6018e225359bae5b423b81750573f4169d6c890ac6c8474c910f4ff66f1ba726",
       "src/explorer/failure-classification.mjs": "709d858de604d0d20281eb8c433001c25c62f882d3e09f27c891c16aff51671b",
-      "src/explorer/file-api.mjs": "4f213c2efcdb81ae37943a54b0de8a581e061b9a13d035e57c3630c58c30b3b7",
-      "src/explorer/image-preview.mjs": "7421e2a8b03289b712b9a01255b24f18961c669b38d07aa7ee5f80289de6247c",
+      "src/explorer/file-api.mjs": "dee757ac9dded4895e96c1936634efd420a73f09160f1eb17d09ea5e22c4e4d1",
+      "src/explorer/image-preview.mjs": "61540ee9f09aa986e2ddbb32bf370c1d08e13ee55f54e8f177fb01b0661df16b",
+      "src/explorer/image-reveal.mjs": "6666a58d7c9fb7b509bb71122250a3ad39d3a3d4d675071ea132f3e8f30cbae2",
       "src/explorer/index.mjs": "bd20dfee3353476fd2c815fae25d94c21d87e866a7f24085f4e4b8014a4b3fd0",
       "src/explorer/layout.mjs": "5d143323eb8ef11cc790bb03a867518aea15357e21f0afee910f38ac652fc3e7",
-      "src/explorer/listing-view.mjs": "8fe138877c7e4064b273c22376b83931f1943ddeabd47ce660291a9a53815e37",
-      "src/explorer/loading-visual-config.mjs": "d868079c819ae7ed3de94deb1cc3f86ad769d5777d39b7ce16aa521a13ccdaf5",
-      "src/explorer/loading-visual.mjs": "ac5e4edfd4582af044dd17d53d990edf3471e1e4ed0971cc7a919ed47c24ca8b",
-      "src/explorer/loading-visuals/math.mjs": "1316a6ca8e537b0176ff93372fc073c19a42e0e6519abc64d929e989e3d66ae4",
+      "src/explorer/listing-view.mjs": "42d79775715c5ebbd1a418b03faa9564191b149c58f932501abf64ed47129d48",
+      "src/explorer/loading-visual-config.mjs": "faa3bae50416f96088066258ec95c6cbad3e6a1c23d292fab49f52b157633acc",
+      "src/explorer/loading-visual.mjs": "723e824de87e67947e3d09d3a3fbd2330bbd28fea3920429264d0fdde1244c7f",
+      "src/explorer/loading-visuals/cloudy-console.mjs": "f9366441d6bd70b8678996337b5e68e50a2105a3d82453ee7d2071b4dfad9060",
+      "src/explorer/loading-visuals/cloudy-lcd.mjs": "48e4c84f36fb4a26ca00901e7a1e995c19f6b1cb33891db4763e4112b6bf21f1",
+      "src/explorer/loading-visuals/cloudy-monochrome.mjs": "7d7ffd06a1fd56527460c77c855263690c6ef2e6eac2a15a7f33c0fdf09f13a6",
+      "src/explorer/loading-visuals/cloudy.mjs": "f0ee3b6d56bcffa001020a753fbcfc5348b479d80b07a1e320796c9f6989c3d0",
+      "src/explorer/loading-visuals/harmonic.mjs": "4b598d141b05991ee90df4ac583cc88450bd70e8c3acd5d371e0513d0695e62a",
+      "src/explorer/loading-visuals/math.mjs": "ec41a67d48c02219bed009dccd4bae6c4a0f903345a1633dd63e72aec97ee8f5",
       "src/explorer/loading-visuals/media.mjs": "28fa9cae4ae6a3a57b535c72c3eda68d03687dec179015cacfc5f2ae651f2e23",
       "src/explorer/location-view.mjs": "33b0e2451d2af5f382413565a321f6f95f8a3586b52e831385644ef0e9f1855a",
       "src/explorer/object-exports.mjs": "3aae075968b96db78e60839db7641e243d8deda28a3f5715f56b8e51cfa8182a",
       "src/explorer/observed-api.mjs": "b125c9fbe3c643b4240baaab67ca0ff76fba2fcc984ce63abae7df3ee9f92acf",
       "src/explorer/performance.mjs": "b8700610c58a69cbade1378c22a156e869301be6dc457172137b0122a820bb6e",
-      "src/explorer/r2-adapter.mjs": "2b5c22a4c970edf0e056f77c199224e302e9209c43c311938d99f64759fdbea3",
+      "src/explorer/r2-adapter.mjs": "71479d32b611583baae47300dc5e40dfc090ab6859dcb26508cb1b0a24bf32d9",
       "src/explorer/read-coalescer.mjs": "a6a4906fc54e0a0e61234756bf7a262ffdd801ae258b67a8afae72b3bfae8e5f",
       "src/explorer/save-provider.mjs": "20d846a78bee30ee774b7a35181fffd8db450805f97482f86f64f4394efc758d",
+      "src/explorer/saved-media.mjs": "810904ab0ec500882f03cf8585f3133758bd547ae4e3ecf3d675d2522fcda744",
       "src/explorer/search-file-api.mjs": "9059f90323a7c6df761083af0817bbee7e08347f9fee50023e41478e222180bc",
       "src/glaciaring/agent-api.mjs": "ff4d6c360799c5010d87acbd0cf09bf3b266b3ff27c67121f7d3c6fa4046f01e",
-      "src/glaciaring/breadcrumbs.mjs": "8bc0402ab039f1f4dbc202a32f6d9c2be1612b746220ba42cdfee358ab083f4b",
-      "src/glaciaring/catalog.mjs": "c49229a280084bbb05ac8ade1f6db03c5ca761fdf4553d1f47a76fc175be9670",
+      "src/glaciaring/breadcrumbs.mjs": "adde129335fd7807c1a009f6fccf9ac2d3470b26b72cc803b39360e98c28fe07",
+      "src/glaciaring/catalog.mjs": "0b0cb1ad4ab33487323bcad73f3e98400351e7bd58ef326039955587d7e4a9ee",
       "src/glaciaring/index.mjs": "1d0762320b0ffff2dc768a1ff494f19171b819ad03b23020de80cb77134e90c0",
-      "src/glaciaring/reliability.mjs": "4cb85bec8ea3b1ce664c436648756f868a179d3fd2709f78e801dcfba784e032",
-      "src/glaciaring/support-report.mjs": "89ddf6b76469492630b2978dbdd4ea590fbb47b43bdfb3a4d9e5d6ccbc207443",
-      "src/history/model.mjs": "04340a8d50ec7319304c4b92b43d3a551025ee60342a81414a77005a59a2fb1e",
+      "src/glaciaring/reliability.mjs": "fb9d5194dc2a5e3c53511a15932ec6fac1419d116e40c2ddbeaebe2b7e96bd67",
+      "src/glaciaring/support-report.mjs": "c7926f1ac14d7fe229558f6405a22431730b21f4bc057656eb84373fe8aeb3d9",
+      "src/history/model.mjs": "1f7d5390fcb8459cc145731c96f46ed5eb9756560065df4d7a7171a6999a91ac",
       "src/history/navigation.mjs": "26012ae774c3c0c53c5899822b2f4dd1472b82e3aa32b67ca2a0fc7d50c76104",
-      "src/history/screenshot-output.mjs": "a91e3b60e3e1e506728f98d356c93c38a0dc7c099142fc31c3c63ebf09c7ba24",
-      "src/history/verified-save.mjs": "527831725c4c8abf737d1873a569f6b4e5316879ae7d0fce5e0540406b679a89",
+      "src/history/screenshot-output.mjs": "0a5f0c4bc4280eedc8d11e09e94730e35724e30e46eeaeeae6be32d45372e992",
+      "src/history/upload-preference.mjs": "d3219c54585509b71c544f27eda22deb382f1f10bb6d067dabc4ef1655b25cb8",
+      "src/history/verified-save.mjs": "fb1aea852a88693a51ab15f7a92a21812750f4eaddc17e5c4d1356825b2e3e44",
       "src/inventory/discovery.mjs": "aac3ecefeeee7f59b94cf6e8717b5da2c9a64da3d63c48b4b07a0bd04745f89e",
       "src/lab-worker.mjs": "290e671d490ccbbedafb96455104969da8ad498468b8c3fca46ba1013e83783b",
-      "src/manifest/export.mjs": "50f95c8c9f177177989c6cc6c93b6cee814fa09a623a9111b2f94694a9af845d",
-      "src/manifest/import-plan.mjs": "597044b5f35f77e13a497e82b9b6495cebd8f71e989a83c9acd169532f5eeabc",
-      "src/manifest/schema.mjs": "cba93d4eb18b8ea9a7e5cdf08b7e84b742f897ffd567e5338c2de6cb2ad173af",
-      "src/manifest/service.mjs": "794c990f587a9c1189dd439f19fd4ca63bf022fe7d93ad60f101fed5a9b36ece",
+      "src/manifest/export.mjs": "de4f6ca5ba4b9ee7c71125bbdc9b29ef4bedc18f102c7bb6a46d5bbfb71ee487",
+      "src/manifest/import-plan.mjs": "2886e9aeb765896849029bcbe96ef8868cdb6409f515ea8a80724566ccf5439c",
+      "src/manifest/local-preferences.mjs": "6dd3b16c24fd9b91ff63655f5f2a8f50a431cb3366518bdd2d74696d671af435",
+      "src/manifest/schema.mjs": "6dde05c5cffe3c14d273d51a9974298d4881366f8e2be6ebff63c7dc1a8b77e2",
+      "src/manifest/service.mjs": "9051bde2ce1e44fc06e4eb17a779048c06e34b39fcf4aca65609378f415b8948",
       "src/modes/depth/index.mjs": "fe368fed7b0d97af61770ee967ae93074614f57afc6f503e1b8c28a2718fe195",
-      "src/modes/depth/native-click.mjs": "9463381125e3c015227f8d428017bd2b3977bee6867cd6bbd1cf5c9d165b5e67",
-      "src/modes/nested/index.mjs": "c14c5460d85d981d32d2f1dfacdaf958e601ed99b000f30fd245db8c9314c4ad",
+      "src/modes/depth/native-click.mjs": "075707804bd5bac465c0f6dabe286d2cf7294169f4b532c5409faf48136492b6",
+      "src/modes/nested/index.mjs": "3cdda1eccd6fccc15d971b2a25ab44534ddc34687111723345878648f2dbd77b",
       "src/modes/simple/index.mjs": "bb545006f78605134494fe9914d3e4da71c0e0e81658503217fe98f0b7a611e5",
       "src/persistence/backup.mjs": "4859e595415478098fd097bd22a7622e80ec4715926ddd528cc829f6aaf9bbcf",
-      "src/persistence/current-store.mjs": "172363bf4dfec4b236ca07ea42d5ac636eb70874537d459476bd4c892c33b242",
+      "src/persistence/current-store.mjs": "b4b414894b98af394a0e2c6e85c1f32fedcc38e2f2322a2eee5f332aa5393980",
       "src/persistence/external-recovery.mjs": "b504a73b76dc53864de870056b7636a74b11259f58db1e10a5be73a4eb8cd336",
       "src/persistence/node-files.mjs": "81f8b801bbb75769e16afd7608cb54e01538f7c43bc241af376cb1c30071249e",
+      "src/persistence/operational-recovery.mjs": "cecc448ff75b5ef97b5d0a9c78cd369837a170082539921223cde6178894dae9",
       "src/persistence/profile-preservation.mjs": "38482da515ec9214119dccdc186f9ac21bb0fc9139db88b23b44fefb2a345f32",
       "src/persistence/recovery-crawl.mjs": "2ad891b938025149c1c19b19b22a72203d68ab6f50e6c1c565acd5f06453afdb",
-      "src/persistence/schema.mjs": "b15bfb031f909fa8fa94160050bdab79b0c0488aca1f41b8f08905963936a4ed",
+      "src/persistence/recovery-manifest.mjs": "b33136b690e692080633691c46d2a1bff43f6f62eaf123b21661cf5ae8c742a4",
+      "src/persistence/schema.mjs": "dafcbd3d45c0e8f585919a197f0b80d8f163d79b8f51cf63809c38dbb30af82b",
+      "src/queue/calendar.mjs": "cf3180e9fecc654094098d4a207bc2d6dfc5fa22432b3ba25eb6dcdd968c054c",
+      "src/queue/export.mjs": "c53e3995e29e5f02ab1f34d194d5f084514504dd06316a287570dbe109ebf4bd",
+      "src/queue/receipts.mjs": "1caa2ab95bc0864aa445dddb2094f6b3482768a5a43f91ba57bdfdde7f719e9c",
+      "src/queue/store.mjs": "b931cce0f007ce7f7bfd0cc5771bbbcef0fcd86c0f71a731fcb8601a5ac70ba5",
+      "src/queue/zip.mjs": "a29724b0f8cace8e6a5b00fd0bbff05cbfeb1a2778495a2cf5a2f7c3cacb89c8",
       "src/recorder/archive-stream.mjs": "4dd534f0563cfb5b6f6e06713ae723fe1b493ba8d1e87a276dc4315797d7f739",
       "src/recorder/export.mjs": "3f4d178e7476294674e3f3b97734494c2b09f67df46c98486ef30a82f652f327",
       "src/recorder/host.mjs": "321734f82439f1f4cd40adbc7036f03ad8e075e983b9d51ac5264b83a08af8a2",
       "src/recorder/provider-observation.mjs": "6742a3baa498377baa0c05723510970a0145c261371ad128223219a119162f4a",
       "src/recorder/recorder.mjs": "912cc977a2065bd8823cd350c582d84f30ca2179549a50e0959f24d867b4c4bb",
-      "src/recorder/schema.mjs": "f18a9e9c9a114fae1772fd876f71d35d43732bcb1fb1c45657c7e715e652fbce",
+      "src/recorder/schema.mjs": "01b4a0ff721165699574bd262ead855ee497e774640ffb2832722d4d2cf49e0b",
       "src/recorder/storage.mjs": "a61d9e6217cafcffa85727918dc6f921ac1fa1125b06b1e60cd9413727598a31",
       "src/recorder/writer.mjs": "d5c2783cb953a6be4b9f032121fa0e042356d1cef8d7150bf478030bcef37303",
-      "src/screenshot/capture.mjs": "03002bd218022d22ae0d45c474658ed3237579014dad3ae36bd6711685466eac",
-      "src/screenshot/retry-cache.mjs": "7e7f2fdfd7321039e6c6f0c734c4e9ce1d8a02c8e5c1567aeab252a2f0402ee6",
-      "src/screenshot/rules.mjs": "c30da758a2b2dd635d0ff507ef03cd1101cb0e4a4a073e0b16f748c63931e9c9"
+      "src/screenshot/capture.mjs": "8cd4dd17804b1bf4a2d442faac05a4debb9fa512e35c397a6627fac89580154f",
+      "src/screenshot/connections.mjs": "f418590ab6ca636a5cba4b1017a5b97ff0af3e912a09505bd7fefc0466696657",
+      "src/screenshot/retry-cache.mjs": "8e0d83dd44edf73621d75f2ccb332939ed86386099452debfcd91571451b27e0",
+      "src/screenshot/rules.mjs": "f89a6a29d266f039b384ffe89a9891501fa4825cdf05fcb1ae52537ddcc590c2",
+      "src/screenshot/storage-notices.mjs": "96110b34586eb7a7a490b91c07f3396b6367b0b9260fecb4e69cf14172da0322"
     },
     "entrypoints": [
       "ENTRY_REGISTER",
@@ -9375,8 +9536,8 @@
         "id": "ENTRY_REGISTER",
         "preconditions": "Worker starts",
         "trigger": "MV3 worker evaluation, installation, Chrome startup, successful Login/reconnect, or validated menu edits",
-        "guard": "Validated CURRENT and one serialized API reconcile; zero-assignment bootstrap does not inspect cloud inventory",
-        "actual": "Reuse stable IDs; cold workers establish a fresh Chrome ACK by update or create. Only known obsolete IDs are removed after replacement rows acknowledge. Login schedules local reconciliation independently of provisioning.",
+        "guard": "Validate CURRENT before native work. Hidden or unassigned Cloudflare needs no provider inventory. Local observations have a deadline; any explicit live Cloudflare refresh runs after Basic can obtain native ACKs.",
+        "actual": "Reuse stable IDs and acknowledge via Chrome update or create. Only known obsolete IDs are removed after replacement rows acknowledge. A pending Cloudflare refresh preserves the local plan. An individually acknowledged Basic row may dispatch after CURRENT and context validation during a partial apply.",
         "apiMethods": [
           "reconcileNativeMenu",
           "inspectNativeACK"
@@ -9396,11 +9557,13 @@
         "sourceRefs": [
           {
             "path": "extension/background.mjs",
-            "symbol": "function scheduleNative"
+            "symbol": "function scheduleNative",
+            "line": 618
           },
           {
             "path": "src/chrome/registrar.mjs",
-            "symbol": "async function upsert"
+            "symbol": "async function upsert",
+            "line": 87
           }
         ],
         "verification": {
@@ -9433,7 +9596,7 @@
           {
             "path": "extension/background.mjs",
             "symbol": "dispatch:async",
-            "line": 110
+            "line": 378
           }
         ],
         "verification": {
@@ -9465,7 +9628,7 @@
           {
             "path": "extension/background.mjs",
             "symbol": "chrome.action.onClicked",
-            "line": 167
+            "line": 580
           }
         ],
         "verification": {
@@ -9500,7 +9663,7 @@
           {
             "path": "src/chrome/provider-panel.mjs",
             "symbol": "createShelfAttention",
-            "line": 2
+            "line": 5
           }
         ],
         "verification": {
@@ -9532,7 +9695,7 @@
           {
             "path": "extension/manifest.json",
             "symbol": "side_panel",
-            "line": 36
+            "line": 70
           }
         ],
         "verification": {
@@ -9562,7 +9725,7 @@
           {
             "path": "src/api/service.mjs",
             "symbol": "async function invoke",
-            "line": 134
+            "line": 317
           }
         ],
         "verification": {
@@ -9596,7 +9759,7 @@
           {
             "path": "src/core/menu-spec.mjs",
             "symbol": "const promoted=",
-            "line": 123
+            "line": 125
           }
         ],
         "verification": {
@@ -9630,7 +9793,7 @@
           {
             "path": "src/core/menu-spec.mjs",
             "symbol": "if(active.length===1&&!hierarchy)",
-            "line": 135
+            "line": 144
           }
         ],
         "verification": {
@@ -9664,7 +9827,7 @@
           {
             "path": "src/core/menu-spec.mjs",
             "symbol": "const parent=add({id,label,origin,placement:'provider:cloudflare'})",
-            "line": 137
+            "line": 146
           }
         ],
         "verification": {
@@ -9698,7 +9861,7 @@
           {
             "path": "src/core/menu-spec.mjs",
             "symbol": "providerVisibility",
-            "line": 76
+            "line": 78
           }
         ],
         "verification": {
@@ -9732,7 +9895,7 @@
           {
             "path": "src/core/menu-spec.mjs",
             "symbol": "const defaultAssigned=",
-            "line": 114
+            "line": 116
           }
         ],
         "verification": {
@@ -9800,7 +9963,7 @@
           {
             "path": "src/core/menu-spec.mjs",
             "symbol": "const candidates=",
-            "line": 112
+            "line": 114
           }
         ],
         "verification": {
@@ -9834,7 +9997,7 @@
           {
             "path": "src/core/menu-spec.mjs",
             "symbol": "const root=",
-            "line": 160
+            "line": 180
           }
         ],
         "verification": {
@@ -9905,12 +10068,12 @@
           {
             "path": "src/persistence/current-store.mjs",
             "symbol": "async function loadState",
-            "line": 54
+            "line": 56
           },
           {
             "path": "src/persistence/current-store.mjs",
             "symbol": "async function commitProduct",
-            "line": 187
+            "line": 198
           }
         ],
         "verification": {
@@ -9926,15 +10089,15 @@
         "preconditions": "Explicit Log in",
         "trigger": "auth",
         "guard": "Exact registered redirect/scopes, PKCE, persisted unexpired attempt and same-owner connecting guard; explicit user gesture",
-        "actual": "Normal explicit Login authenticates first independently of CURRENT, then validates durable state and existing provisioning/account authority, authorizes/reuses setup through canonical initialization, verifies readiness and native ACK. OAuth stays CONNECTED if setup is blocked; initialization has a separate operation ID/stage. verifyOnly/status/startup do not provision.",
+        "actual": "Explicit Login verifies OAuth independently of CURRENT. The verified session carries account-scoped setup consent. Login, Welcome dismissal, actual Shelf closure and startup recovery enter the same durable preparation path. Status and verifyOnly are read-only.",
         "apiMethods": [
           "loginBegin"
         ],
         "identity": "symbolic SELECTED_PROVIDER / AUTHORIZED_CONNECTION / SELECTED_ACCOUNT / CHOSEN_BUCKET / EXACT_PREFIX; never inferred from website context",
         "nextState": "CONNECTED plus separately completed/blocked/partial initialization; never claim READY without native ACK and verified R2 readiness.",
         "uiEffect": "Remotes Login disclosure includes optional billable setup; no second setup approval for normal Login. Direct Sign out remains usable without Settings.",
-        "externalResourceEffect": "After verified OAuth and authorization: create/reuse redown only for truly empty durable configuration; reuse/prepare Worker; retained readback probe. No provisioning from passive boot/status.",
-        "persistence": "Session PKCE attempt; tokens local trusted storage",
+        "externalResourceEffect": "Authorized preparation reuses compatible infrastructure and the recorded setup operation. Ready accounts require at most native acknowledgement reconciliation. Terminal or exhausted wakes keep their existing retry state.",
+        "persistence": "Trusted PKCE attempt and OAuth session retain the explicit consent boundary. CURRENT retains the account approval, exact operation and staged setup. The existing Chrome alarm owns bounded retries.",
         "errors": [
           "LOGIN_IN_PROGRESS",
           "OAUTH_CALLBACK_REJECTED",
@@ -9945,17 +10108,32 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function connect",
-            "line": 70
+            "line": 166
           },
           {
             "path": "src/api/service.mjs",
             "symbol": "if(method==='loginBegin'&&!params.verifyOnly",
-            "line": 215
+            "line": 440
           },
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function initializeAccount",
-            "line": 54
+            "line": 65
+          },
+          {
+            "path": "extension/background.mjs",
+            "symbol": "async function restoreInitializationAlarm",
+            "line": 186
+          },
+          {
+            "path": "src/chrome/provider-panel.mjs",
+            "symbol": "panel?.onClosed?.addListener",
+            "line": 136
+          },
+          {
+            "path": "src/cloudflare/onboarding.mjs",
+            "symbol": "function prepareInitialization",
+            "line": 215
           }
         ],
         "verification": {
@@ -9990,7 +10168,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function completeCallback",
-            "line": 56
+            "line": 108
           }
         ],
         "verification": {
@@ -10024,7 +10202,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "chrome.webNavigation",
-            "line": 106
+            "line": 293
           }
         ],
         "verification": {
@@ -10059,7 +10237,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function verifyIdentity",
-            "line": 47
+            "line": 78
           }
         ],
         "verification": {
@@ -10094,7 +10272,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function status",
-            "line": 102
+            "line": 282
           }
         ],
         "verification": {
@@ -10128,7 +10306,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function access",
-            "line": 80
+            "line": 233
           }
         ],
         "verification": {
@@ -10160,7 +10338,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function token",
-            "line": 41
+            "line": 55
           }
         ],
         "verification": {
@@ -10192,7 +10370,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "async function request",
-            "line": 90
+            "line": 243
           }
         ],
         "verification": {
@@ -10224,7 +10402,7 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "diagnoseCloudflare",
-            "line": 11
+            "line": 14
           }
         ],
         "verification": {
@@ -10254,8 +10432,8 @@
         "sourceRefs": [
           {
             "path": "src/auth/cloudflare-oauth.mjs",
-            "symbol": "async function cancel",
-            "line": 101
+            "symbol": "async function retire",
+            "line": 267
           }
         ],
         "verification": {
@@ -10286,7 +10464,7 @@
           {
             "path": "src/cloudflare/inventory.mjs",
             "symbol": "readBuckets",
-            "line": 2
+            "line": 3
           }
         ],
         "verification": {
@@ -10320,7 +10498,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "const diagnostic=",
-            "line": 23
+            "line": 34
           }
         ],
         "verification": {
@@ -10355,7 +10533,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async activation",
-            "line": 166
+            "line": 369
           }
         ],
         "verification": {
@@ -10389,7 +10567,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function r2",
-            "line": 19
+            "line": 30
           }
         ],
         "verification": {
@@ -10422,7 +10600,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function checkFresh",
-            "line": 31
+            "line": 42
           }
         ],
         "verification": {
@@ -10455,7 +10633,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function initializeAccount",
-            "line": 54
+            "line": 65
           }
         ],
         "verification": {
@@ -10491,12 +10669,12 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "const exists=",
-            "line": 104
+            "line": 115
           },
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function initializeAccount",
-            "line": 54
+            "line": 65
           }
         ],
         "verification": {
@@ -10513,14 +10691,14 @@
         "preconditions": "Approved first setup; confirmed active and redown absent",
         "trigger": "setup",
         "guard": "Explicit provision approval and exact CURRENT/session/target guards",
-        "actual": "Only globally empty valid durable configuration with no Default, authorized account, active R2 and saved/new explicit account approval may initialize redown on next user login. Passive status/deletion/restart never creates resources. Recheck global saved state during setup; concurrent foreign-account assignments abort fallback.",
+        "actual": "An approved, authenticated account can enter the canonical preparation path after Login or recover its missed admission or wake. The existing CURRENT and provider guards preserve the selected destination, account binding, deliberate removal, and verified setup.",
         "apiMethods": [
           "approveCloudflareSetup",
           "repairCloudflareDestination",
           "inspectCloudflareSetup"
         ],
         "identity": "symbolic SELECTED_PROVIDER / AUTHORIZED_CONNECTION / SELECTED_ACCOUNT / CHOSEN_BUCKET / EXACT_PREFIX; never inferred from website context",
-        "nextState": "Only globally empty valid durable configuration with no Default, authorized account, active R2 and saved/new explicit account approval may initialize redown on next user login. Passive status/deletion/restart never creates resources. Recheck global saved state during setup; concurrent foreign-account assignments abort fallback.",
+        "nextState": "If preparation is eligible, recover the same operation or admit once. Existing ready state proceeds only to native acknowledgement reconciliation when needed. A stopped or exhausted wake remains stopped.",
         "uiEffect": "Only an approved demonstrably-active selected account with required grants and empty configuration creates redown once. Dispatch ledger + read-only rediscovery handles lost create responses.",
         "externalResourceEffect": "Bucket create plus necessary approved Worker/DO/probe",
         "persistence": "Staged setup operation and CURRENT revision",
@@ -10530,7 +10708,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "bucket-create-dispatched",
-            "line": 121
+            "line": 132
           }
         ],
         "verification": {
@@ -10563,7 +10741,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function setupLocked",
-            "line": 85
+            "line": 96
           }
         ],
         "verification": {
@@ -10600,7 +10778,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "const recovered=",
-            "line": 117
+            "line": 128
           },
           {
             "path": "src/cloudflare/onboarding.mjs",
@@ -10610,7 +10788,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function checkFresh",
-            "line": 31
+            "line": 42
           }
         ],
         "verification": {
@@ -10643,7 +10821,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "await provisioner.markVerified",
-            "line": 141
+            "line": 152
           }
         ],
         "verification": {
@@ -10676,7 +10854,7 @@
           {
             "path": "src/cloudflare/deployment.mjs",
             "symbol": "async prepare",
-            "line": 33
+            "line": 35
           }
         ],
         "verification": {
@@ -10708,7 +10886,7 @@
           {
             "path": "src/cloudflare/worker.mjs",
             "symbol": "path==='/probe'",
-            "line": 95
+            "line": 127
           }
         ],
         "verification": {
@@ -10746,12 +10924,12 @@
           {
             "path": "src/cloudflare/transport.mjs",
             "symbol": "async save({target",
-            "line": 64
+            "line": 156
           },
           {
             "path": "src/chrome/registrar.mjs",
             "symbol": "if(dispatchOwnsAuthorization)",
-            "line": 197
+            "line": 283
           }
         ],
         "verification": {
@@ -10817,7 +10995,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function invoke",
-            "line": 151
+            "line": 354
           }
         ],
         "verification": {
@@ -10848,7 +11026,7 @@
           {
             "path": "src/cloudflare/worker.mjs",
             "symbol": "path==='/remote-save'",
-            "line": 44
+            "line": 51
           }
         ],
         "verification": {
@@ -10970,7 +11148,7 @@
           {
             "path": "src/cloudflare/worker.mjs",
             "symbol": "path==='/lease'",
-            "line": 84
+            "line": 116
           }
         ],
         "verification": {
@@ -11002,7 +11180,7 @@
           {
             "path": "src/cloudflare/worker.mjs",
             "symbol": "async operation",
-            "line": 22
+            "line": 24
           }
         ],
         "verification": {
@@ -11033,7 +11211,7 @@
           {
             "path": "src/cloudflare/transport.mjs",
             "symbol": "verifyObject:",
-            "line": 46
+            "line": 225
           }
         ],
         "verification": {
@@ -11066,7 +11244,7 @@
           {
             "path": "src/persistence/current-store.mjs",
             "symbol": "recordRemoteResult:",
-            "line": 267
+            "line": 300
           }
         ],
         "verification": {
@@ -11099,7 +11277,7 @@
           {
             "path": "extension/app.mjs",
             "symbol": "async function remoteHistory",
-            "line": 441
+            "line": 1785
           }
         ],
         "verification": {
@@ -11136,17 +11314,17 @@
           {
             "path": "extension/app.mjs",
             "symbol": "async function loadListing",
-            "line": 204
+            "line": 661
           },
           {
             "path": "src/api/service.mjs",
             "symbol": "method==='enterExplorer'",
-            "line": 178
+            "line": 398
           },
           {
             "path": "extension/app.mjs",
             "symbol": "async function enterExplorer",
-            "line": 29
+            "line": 129
           },
           {
             "path": "src/explorer/image-preview.mjs",
@@ -11195,7 +11373,7 @@
           {
             "path": "extension/explorer-exports.mjs",
             "symbol": "function domainControls",
-            "line": 183
+            "line": 206
           },
           {
             "path": "src/api/service.mjs",
@@ -11205,7 +11383,7 @@
           {
             "path": "src/cloudflare/r2-public-domains.mjs",
             "symbol": "async function enableManagedDomain",
-            "line": 87
+            "line": 89
           }
         ],
         "verification": {
@@ -11234,7 +11412,7 @@
           {
             "path": "extension/app.mjs",
             "symbol": "function selectRow",
-            "line": 242
+            "line": 858
           }
         ],
         "verification": {
@@ -11311,7 +11489,7 @@
         "preconditions": "Open/preview file",
         "trigger": "explorer",
         "guard": "Async read with epoch fence; preview memory budget separate",
-        "actual": "Same trusted readFileChunk API validates canonical strong ETag, listed size, exact offsets/totals/counts and EOF for full200 or206 responses. Byte-derived image decode/cache drives thumbnails and enlarged previews. Download streams through this same validator; abort on failure, await close and local file-size readback before completion.",
+        "actual": "The trusted readFileChunk API validates the selected image identity, bounded byte ranges, and EOF. Byte-derived image decode/cache drives thumbnails and enlarged previews. Explorer transfers use the background path in EXPLORER_DOWNLOAD.",
         "apiMethods": [
           "readFile"
         ],
@@ -11326,7 +11504,7 @@
           {
             "path": "extension/app.mjs",
             "symbol": "async function openEntry",
-            "line": 275
+            "line": 908
           },
           {
             "path": "src/explorer/r2-adapter.mjs",
@@ -11337,11 +11515,6 @@
             "path": "src/explorer/image-preview.mjs",
             "symbol": "readPreviewBytes",
             "line": 25
-          },
-          {
-            "path": "extension/app.mjs",
-            "symbol": "async function downloadEntry",
-            "line": 454
           }
         ],
         "verification": {
@@ -11354,33 +11527,53 @@
       },
       {
         "id": "EXPLORER_DOWNLOAD",
-        "preconditions": "Explicit streaming Download",
+        "preconditions": "Explicit Shelf download and a Chrome picker destination with write permission",
         "trigger": "explorer",
-        "guard": "Bounded Range chunks with ETag continuation; scoped source",
-        "actual": "Write to user-chosen file with backpressure; refuse changed object",
+        "guard": "Exact account and OAuth session, frozen file or ZIP inventory, conditional stream, staged local writable, and bounded retries",
+        "actual": "Persist an accepted intent and handle before provider file reads. Read through the production R2 File API with identity checks and backpressure. Persist local publication intent before closing the file. A reopened file of the expected size confirms delivery.",
         "apiMethods": [
           "readFileChunk"
         ],
         "identity": "symbolic SELECTED_PROVIDER / AUTHORIZED_CONNECTION / SELECTED_ACCOUNT / CHOSEN_BUCKET / EXACT_PREFIX; never inferred from website context",
-        "nextState": "Write to user-chosen file with backpressure; refuse changed object",
-        "uiEffect": "Write to user-chosen file with backpressure; refuse changed object",
-        "externalResourceEffect": "none",
-        "persistence": "none",
-        "errors": [],
-        "retry": "No blind write replay. Explicit inspection after uncertainty. See specific source guard.",
+        "nextState": "Queue and Downloads consume the result. A restart across an unconfirmed close stays uncertain.",
+        "uiEffect": "Original file, selected-file ZIP, and recursive ZIP continue independently of the Shelf.",
+        "externalResourceEffect": "Authorized R2 reads and explicit local file publication",
+        "persistence": "CURRENT download intent, frozen inventory, publication and receipt rows. The optional JSON export has independent Chrome delivery evidence.",
+        "errors": [
+          "DOWNLOAD_DESTINATION_PERMISSION_REQUIRED",
+          "DOWNLOAD_DESTINATION_CHANGED",
+          "DOWNLOAD_PUBLICATION_UNCONFIRMED",
+          "ZIP32_LIMIT",
+          "ZIP32_ENTRY_LIMIT"
+        ],
+        "retry": "Bounded attempts for eligible transient reads extend the same job ID. A job with uncertain publication is fenced.",
         "sourceRefs": [
           {
+            "path": "extension/app.mjs",
+            "symbol": "function downloadEntry(",
+            "line": 1978
+          },
+          {
+            "path": "extension/explorer-exports.mjs",
+            "symbol": "async function transfer(",
+            "line": 165
+          },
+          {
+            "path": "src/chrome/local-download-service.mjs",
+            "symbol": "export function createLocalDownloads",
+            "line": 36
+          },
+          {
             "path": "src/explorer/r2-adapter.mjs",
-            "symbol": "async readChunk",
-            "line": 232
+            "symbol": "async readStream(",
+            "line": 288
           }
         ],
         "verification": {
-          "level": "SOURCE_OBSERVED",
+          "level": "CHROMIUM_OPFS_AND_LOCAL_PROVIDER_FIXTURE",
           "status": "PASS",
-          "meaning": "Source behavior observed, not live certification",
-          "testFile": "tests/p0-repair.test.mjs",
-          "runtime": "NOT_TESTED_INSTALLED_OR_LIVE"
+          "testFile": "scripts/verify-durable-local-download.mjs",
+          "runtime": "NOT_TESTED_INSTALLED_WINDOWS_OR_LIVE"
         },
         "contractViolation": null
       },
@@ -11404,7 +11597,7 @@
           {
             "path": "extension/background.mjs",
             "symbol": "const fileApi=",
-            "line": 66
+            "line": 173
           }
         ],
         "verification": {
@@ -11436,7 +11629,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "provider!=='cloudflare'",
-            "line": 37
+            "line": 48
           }
         ],
         "verification": {
@@ -11470,7 +11663,7 @@
           {
             "path": "src/persistence/current-store.mjs",
             "symbol": "commitProduct",
-            "line": 187
+            "line": 198
           }
         ],
         "verification": {
@@ -11502,7 +11695,7 @@
           {
             "path": "extension/app.mjs",
             "symbol": "stageBackupRoot",
-            "line": 65
+            "line": 200
           }
         ],
         "verification": {
@@ -11532,7 +11725,7 @@
           {
             "path": "extension/background.mjs",
             "symbol": "const debugApi=",
-            "line": 150
+            "line": 457
           }
         ],
         "verification": {
@@ -11572,7 +11765,7 @@
           {
             "path": "extension/background.mjs",
             "symbol": "chrome.runtime.onMessage.addListener",
-            "line": 152
+            "line": 459
           },
           {
             "path": "src/chrome/trusted-sender.mjs",
@@ -11620,7 +11813,7 @@
           {
             "path": "extension/app.mjs",
             "symbol": "async function api",
-            "line": 41
+            "line": 157
           }
         ],
         "verification": {
@@ -11663,7 +11856,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "async function initializeAccount",
-            "line": 54
+            "line": 65
           }
         ],
         "verification": {
@@ -11703,7 +11896,7 @@
           {
             "path": "extension/background.mjs",
             "symbol": "const readinessTargets=",
-            "line": 97
+            "line": 249
           }
         ],
         "verification": {
@@ -11749,7 +11942,7 @@
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "worker-preparation-blocked",
-            "line": 124
+            "line": 135
           }
         ],
         "verification": {
@@ -11787,17 +11980,17 @@
           {
             "path": "src/auth/cloudflare-oauth.mjs",
             "symbol": "export const CLOUDFLARE_SCOPES",
-            "line": 3
+            "line": 4
           },
           {
             "path": "src/cloudflare/onboarding.mjs",
             "symbol": "failure.sessionScopes.length>0",
-            "line": 74
+            "line": 85
           },
           {
             "path": "extension/app.mjs",
             "symbol": "function renderRemotes",
-            "line": 132
+            "line": 362
           }
         ],
         "verification": {
@@ -11838,7 +12031,7 @@
           {
             "path": "extension/app.mjs",
             "symbol": "Original source",
-            "line": 443
+            "line": 1788
           }
         ],
         "verification": {
@@ -11857,15 +12050,15 @@
         ],
         "trigger": "EXPLORER_FILE_ACTION",
         "guard": "Canonical account/prefix authorization and existing file-action confirmation",
-        "actual": "GUI context descriptors come from inspectExplorerContextMenu. Clipboard is transient UI intent; fileAction provides equivalent explicit authorized source/destination effects through the same File API and Worker. Failed operations remain in History.",
+        "actual": "GUI context descriptors come from inspectExplorerContextMenu. Clipboard is transient UI intent. Ordinary single-file Rename shares fileAction across Explorer and both previews. The signed Worker must support Rename for the object's actual parent, with live R2 authority and a matching deployed build. The selected right-click default is independent.",
         "apiMethods": [
           "fileAction",
           "inspectExplorerContextMenu",
           "inspectRemoteReceipt"
         ],
         "identity": "symbolic SELECTED_PROVIDER / AUTHORIZED_CONNECTION / SELECTED_ACCOUNT / CHOSEN_BUCKET / EXACT_PREFIX; never inferred from website context",
-        "nextState": "GUI context descriptors come from inspectExplorerContextMenu. Clipboard is transient UI intent; fileAction provides equivalent explicit authorized source/destination effects through the same File API and Worker. Failed operations remain in History.",
-        "uiEffect": "GUI context descriptors come from inspectExplorerContextMenu. Clipboard is transient UI intent; fileAction provides equivalent explicit authorized source/destination effects through the same File API and Worker. Failed operations remain in History.",
+        "nextState": "Single-file Rename verifies the new key and source disposition through the existing Worker journal. A collision leaves both objects intact. Uncertain outcomes require inspection before retrying.",
+        "uiEffect": "After a verified Rename, Explorer updates selection, the preview updates its title and gallery position, and Shelf briefly shows Renamed!",
         "externalResourceEffect": "Authorized R2 file/folder mutation; same-bucket only",
         "persistence": "Existing History and Worker operation journal",
         "errors": [
@@ -11873,6 +12066,7 @@
           "FILE_SOURCE_CHANGED",
           "FILE_COPY_UNCONFIRMED",
           "FILE_DELETE_UNCONFIRMED",
+          "FILE_RENAME_UNCONFIRMED",
           "CROSS_BUCKET_TRANSFER_UNAVAILABLE"
         ],
         "retry": "No blind write replay. Explicit inspection after uncertainty. See specific source guard.",
@@ -11880,12 +12074,12 @@
           {
             "path": "src/api/service.mjs",
             "symbol": "method==='fileAction'",
-            "line": 233
+            "line": 469
           },
           {
             "path": "src/cloudflare/files.mjs",
             "symbol": "export async function runFileIntent",
-            "line": 15
+            "line": 17
           },
           {
             "path": "src/cloudflare/file-transport.mjs",
@@ -11894,9 +12088,9 @@
           }
         ],
         "verification": {
-          "level": "SOURCE_LOCAL_BROWSER_WORKERD_AND_LIVE_CLOUDFLARE",
-          "status": "SEE_RESTORATION_EVIDENCE",
-          "testFile": "tests/redown-restoration.test.mjs"
+          "level": "INSTALLED_LINUX_CHROME_LOCAL_WORKERD_R2",
+          "status": "WINDOWS_AND_LIVE_R2_UNVERIFIED",
+          "testFile": "tests/rename-regression.test.mjs"
         },
         "contractViolation": null
       },
@@ -11907,7 +12101,7 @@
           {
             "path": "src/persistence/current-store.mjs",
             "symbol": "async function loadState",
-            "line": 54
+            "line": 56
           }
         ],
         "verification": {
@@ -11925,7 +12119,7 @@
           {
             "path": "src/persistence/current-store.mjs",
             "symbol": "async function commitBoundary",
-            "line": 90
+            "line": 101
           }
         ],
         "verification": {
@@ -11943,7 +12137,7 @@
           {
             "path": "src/chrome/registrar.mjs",
             "symbol": "await beforeApply(spec)",
-            "line": 115
+            "line": 148
           }
         ],
         "verification": {
@@ -11961,7 +12155,7 @@
           {
             "path": "src/persistence/current-store.mjs",
             "symbol": "async function transact",
-            "line": 30
+            "line": 32
           }
         ],
         "verification": {
@@ -11979,7 +12173,7 @@
           {
             "path": "extension/background.mjs",
             "symbol": "readEstablishment:",
-            "line": 34
+            "line": 57
           }
         ],
         "verification": {
@@ -11997,7 +12191,7 @@
           {
             "path": "src/api/service.mjs",
             "symbol": "async function restorePreview",
-            "line": 82
+            "line": 265
           }
         ],
         "verification": {
@@ -12015,7 +12209,7 @@
           {
             "path": "extension/app.mjs",
             "symbol": "function recoveryCard",
-            "line": 50
+            "line": 185
           }
         ],
         "verification": {
@@ -12033,7 +12227,7 @@
           {
             "path": "src/glaciaring/reliability.mjs",
             "symbol": "export function describeReliability",
-            "line": 36
+            "line": 43
           }
         ],
         "verification": {
@@ -12084,7 +12278,7 @@
           {
             "path": "src/api/service.mjs",
             "symbol": "async function rebuildPreview",
-            "line": 107
+            "line": 290
           }
         ],
         "verification": {
@@ -12112,11 +12306,11 @@
         }
       },
       {
-        "id": "DEPTH_EXACT_BUCKET_RECOVERY",
-        "preconditions": "Configured exact Cloudflare Depth bucket/descendant, validated CURRENT, current native ACK, live account grants",
-        "trigger": "Native Depth preflight or trusted selected-destination preparation",
-        "guard": "Original target and covering configured scope; durable prior approval or explicit confirmed setup; remote owned binding inspection; no scope widening",
-        "actual": "Missing plan creates and persists one real Worker plan at digest(accountId,bucketName); pending creation and probe resume idempotently. Fresh scoped capability and verified R2 probe precede native regeneration. Stale code and signing renewal require explicit approval. The original source is never retained or replayed; a fresh click uses the common saver.",
+        "id": "CLOUDFLARE_INDEPENDENT_FIRST_SAVE",
+        "preconditions": "Exact configured and acknowledged Cloudflare Simple, Narrow or Depth route, canonical CURRENT and current authorization",
+        "trigger": "Native context-menu click or authorized dispatchSave, configured login preparation or destination registration",
+        "guard": "Same OAuth session and acknowledged action identity, exact account/bucket/prefix, confirmed approval for setup, owned scoped Worker and recorded deployed digest",
+        "actual": "Chrome registers an authorized route during Worker preparation. The signed save retains its original operation/source/target and joins shared recovery. Only a verified provider readback establishes success. Narrow ancestors use their exact scoped authority. Worker digest differences alone do not trigger an update.",
         "apiMethods": [
           "recoverCloudflareDestination",
           "checkCloudflareR2",
@@ -12125,50 +12319,67 @@
           "dispatchSave"
         ],
         "identity": "Exact selected account/connection/bucket/prefix; Default and other-mode buckets are never recovery fallbacks",
-        "nextState": "Prepared only after current transport proof and exact actionable native ACK; original click remains not saved / FRESH_CLICK_REQUIRED",
-        "uiEffect": "Exact target preparation card, one informed authorization where needed, bounded permission/scope/uncertainty reasons; no unconditional ready text",
-        "externalResourceEffect": "Only approved selected-bucket Worker/DO deployment or owned repair and small retained readiness object; actual source save requires a fresh gesture",
-        "persistence": "Per-bucket remoteTransport digest registry and destination-recovery private setup ledger; no saved destination/Default/Quick changes",
+        "nextState": "Exact single logical save continues after verified readiness unless its route, source or authority changes. Unknown publication remains fenced.",
+        "uiEffect": "Authorized routes remain selectable. Chrome acknowledgement and Worker readiness are reported independently. Genuine reconnect or scope decisions remain actionable.",
+        "externalResourceEffect": "Reuse authenticated compatible Workers. Repair only already-authorized owned infrastructure. No automatic replay of an uncertain probe or source write.",
+        "persistence": "Existing per-deployment plan registry, bounded setup/probe ledger, CURRENT remote-result ownership and exact acknowledged routes.",
         "errors": [
           "SETUP_APPROVAL_REQUIRED",
           "WORKER_CREATE_PERMISSION_REQUIRED",
-          "WORKER_UPGRADE_APPROVAL_REQUIRED",
           "WORKER_SIGNING_RENEWAL_APPROVAL_REQUIRED",
           "WORKER_DESTINATION_SCOPE_REQUIRED",
+          "WORKER_PROTOCOL_INCOMPATIBLE",
+          "WORKER_ENDPOINT_MISSING",
+          "WORKER_PLAN_RECORD_MISSING",
           "SETUP_PROBE_REQUIRES_INSPECTION",
-          "DESTINATION_NOT_REGISTERED",
-          "FRESH_CLICK_REQUIRED"
+          "AUTHORIZATION_REVOKED"
         ],
-        "retry": "Read-only inspect by original probe identity after uncertainty; no source replay, no duplicate confirmed ready deployment",
+        "retry": "Bounded health and preparation retry, per-deployment serialization, durable probe/result reconciliation. Never redeploy based only on timeout or extension digest.",
         "sourceRefs": [
           {
-            "path": "src/modes/depth/native-click.mjs",
-            "symbol": "if(recover)"
+            "path": "src/core/engine.mjs",
+            "symbol": "const currentRoute=resolveMenuAction",
+            "line": 110
           },
           {
             "path": "src/cloudflare/onboarding.mjs",
-            "symbol": "async function recoverDestinationLocked"
+            "symbol": "async function ensureSaveReady",
+            "line": 186
+          },
+          {
+            "path": "src/cloudflare/onboarding.mjs",
+            "symbol": "async function recoverDestinationLocked",
+            "line": 252
           },
           {
             "path": "src/cloudflare/deployment.mjs",
-            "symbol": "renewSigning=false"
+            "symbol": "function withPlanLock",
+            "line": 26
           },
           {
-            "path": "src/api/service.mjs",
-            "symbol": "if(method==='recoverCloudflareDestination')"
+            "path": "src/modes/depth/native-click.mjs",
+            "symbol": "export function createDepthNativeClick",
+            "line": 12
           },
           {
-            "path": "extension/cloudflare-setup-view.mjs",
-            "symbol": "export function selectedSetupReady"
+            "path": "src/chrome/python-lab/session.mjs",
+            "symbol": "case 'rightClickInspect'",
+            "line": 881
+          },
+          {
+            "path": "src/chrome/python-lab/right-click.mjs",
+            "symbol": "export function createRightClickObservation",
+            "line": 12
           }
         ],
         "verification": {
-          "level": "LOCAL_PRODUCTION_PATH_WORKERD_R2_AND_BROWSER_DOM_SYNTHETIC_RPC",
+          "level": "PRODUCTION_REGISTRAR_SIGNED_WORKERD_R2_FIXTURE_AND_PACKAGED_CHROMIUM",
           "testFile": "tests/depth-plan-recovery.test.mjs",
           "additionalTests": [
+            "tests/fixtures/right-click-lab.mjs",
+            "scripts/test-right-click-readiness-browser.mjs",
             "tests/cloudflare-destination-recovery.test.mjs",
-            "tests/cloudflare-deployment.test.mjs",
-            "tests/cloudflare-setup-ui.test.mjs"
+            "tests/depth-authority-race.test.mjs"
           ],
           "installedWindows": "NOT_VERIFIED",
           "liveCloudflareR2": "NOT_VERIFIED"
@@ -12197,15 +12408,18 @@
         "sourceRefs": [
           {
             "path": "src/recorder/export.mjs",
-            "symbol": "exportComplete"
+            "symbol": "exportComplete",
+            "line": 28
           },
           {
             "path": "extension/recorder-panel.mjs",
-            "symbol": "async function begin(privacy)"
+            "symbol": "async function begin(privacy)",
+            "line": 26
           },
           {
             "path": "src/recorder/storage.mjs",
-            "symbol": "snapshotPosition"
+            "symbol": "snapshotPosition",
+            "line": 26
           }
         ],
         "verification": {
@@ -12237,15 +12451,18 @@
         "sourceRefs": [
           {
             "path": "src/chrome/registrar.mjs",
-            "symbol": "stage:'native.identity'"
+            "symbol": "stage:'native.identity'",
+            "line": 262
           },
           {
             "path": "src/recorder/provider-observation.mjs",
-            "symbol": "acceptProof"
+            "symbol": "acceptProof",
+            "line": 1
           },
           {
             "path": "src/recorder/host.mjs",
-            "symbol": "let binding=row,verification=null"
+            "symbol": "let binding=row,verification=null",
+            "line": 16
           }
         ],
         "verification": {
@@ -12277,19 +12494,23 @@
         "sourceRefs": [
           {
             "path": "src/recorder/schema.mjs",
-            "symbol": "DETAIL_METRICS"
+            "symbol": "DETAIL_METRICS",
+            "line": 2
           },
           {
             "path": "src/recorder/recorder.mjs",
-            "symbol": "endToEndElapsedMs"
+            "symbol": "endToEndElapsedMs",
+            "line": 28
           },
           {
             "path": "src/core/boundary-observation.mjs",
-            "symbol": "passiveObservation"
+            "symbol": "passiveObservation",
+            "line": 16
           },
           {
             "path": "src/recorder/storage.mjs",
-            "symbol": "factory.open(name,3)"
+            "symbol": "factory.open(name,3)",
+            "line": 5
           }
         ],
         "verification": {
@@ -12305,19 +12526,23 @@
         "sourceRefs": [
           {
             "path": "src/modes/nested/index.mjs",
-            "symbol": "structuralAncestor:true"
+            "symbol": "structuralAncestor:true",
+            "line": 55
           },
           {
             "path": "src/core/menu-spec.mjs",
-            "symbol": "retainedAncestors"
+            "symbol": "retainedAncestors",
+            "line": 126
           },
           {
             "path": "extension/background.mjs",
-            "symbol": "const narrowTargets="
+            "symbol": "const narrowTargets=",
+            "line": 243
           },
           {
             "path": "src/core/menu-provenance.mjs",
-            "symbol": "bucketTitle:quickPlacement?"
+            "symbol": "bucketTitle:quickPlacement?",
+            "line": 8
           }
         ],
         "verification": {
@@ -12327,23 +12552,33 @@
         }
       },
       {
-        "id": "DEPTH_GESTURE_CAPABILITY_REUSE",
-        "actual": "One Depth gesture may reuse a privately held exact ready observation for at most 10s, with fresh session/account/plan/verified proof/prefix/revocation checks. Expiration requires status; changed bindings deny. No uncertain-write replay.",
+        "id": "CLOUDFLARE_SAVE_CAPABILITY_REUSE",
+        "actual": "A short-lived successful capability can be reused only with an identical deployment, exact target and OAuth session. Failures do not become readiness cache entries.",
         "sourceRefs": [
           {
-            "path": "src/cloudflare/transport.mjs",
-            "symbol": "async authorizeReady"
+            "path": "src/cloudflare/onboarding.mjs",
+            "symbol": "const cached=saveReadiness.get(key)",
+            "line": 189
           },
           {
-            "path": "src/modes/depth/native-click.mjs",
-            "symbol": "const authorizeClick="
+            "path": "src/cloudflare/transport.mjs",
+            "symbol": "async authorizeReady",
+            "line": 174
+          },
+          {
+            "path": "src/core/engine.mjs",
+            "symbol": "const currentRoute=resolveMenuAction",
+            "line": 110
           }
         ],
         "verification": {
           "level": "SOURCE_AND_LOCAL_FIXTURE",
           "status": "LOCAL_PASS_HISTORICAL_RACE_UNEXPLAINED",
           "testFile": "tests/depth-ready-authorization.test.mjs"
-        }
+        },
+        "preconditions": "Current OAuth session and verified exact-scope Worker capability",
+        "trigger": "Any eligible Cloudflare Simple, Narrow or Depth save",
+        "nextState": "The retained same-operation save dispatches only after live authority and current exact route are rechecked."
       },
       {
         "id": "PORTABLE_MENU_MANIFEST",
@@ -12378,15 +12613,18 @@
         "sourceRefs": [
           {
             "path": "src/manifest/service.mjs",
-            "symbol": "createManifestService"
+            "symbol": "createManifestService",
+            "line": 12
           },
           {
             "path": "src/cloudflare/manifest-locations.mjs",
-            "symbol": "createManifestLocations"
+            "symbol": "createManifestLocations",
+            "line": 7
           },
           {
             "path": "extension/manifest-panel.mjs",
-            "symbol": "mountManifestPanel"
+            "symbol": "mountManifestPanel",
+            "line": 12
           }
         ],
         "verification": {
@@ -12426,12 +12664,12 @@
           {
             "path": "src/api/service.mjs",
             "symbol": "function saveTargets",
-            "line": 127
+            "line": 218
           },
           {
             "path": "src/api/service.mjs",
             "symbol": "async function prepareSelected",
-            "line": 163
+            "line": 254
           },
           {
             "path": "src/cloudflare/onboarding.mjs",
@@ -12441,7 +12679,7 @@
           {
             "path": "extension/app.mjs",
             "symbol": "function bindDestinationSave",
-            "line": 411
+            "line": 1377
           }
         ],
         "verification": {
@@ -12485,12 +12723,12 @@
           {
             "path": "src/screenshot/rules.mjs",
             "symbol": "export function capturePlan",
-            "line": 117
+            "line": 119
           },
           {
             "path": "src/chrome/visible-tab-screenshot.mjs",
             "symbol": "export async function openVisibleTabSource",
-            "line": 7
+            "line": 10
           },
           {
             "path": "src/cloudflare/screenshot-direct-upload.mjs",
@@ -12500,12 +12738,12 @@
           {
             "path": "src/screenshot/capture.mjs",
             "symbol": "export function createScreenshotCapture",
-            "line": 17
+            "line": 18
           },
           {
-            "path": "extension/history-page.mjs",
-            "symbol": "function destinationCard",
-            "line": 20
+            "path": "extension/history-v2-cards.mjs",
+            "symbol": "function render(record)",
+            "line": 342
           }
         ],
         "verification": {
@@ -12539,12 +12777,12 @@
           {
             "path": "src/chrome/provider-panel.mjs",
             "symbol": "function createShelfHistoryToggle",
-            "line": 34
+            "line": 35
           },
           {
             "path": "extension/app.mjs",
             "symbol": "shelf-history-show",
-            "line": 1202
+            "line": 1815
           }
         ],
         "verification": {
@@ -12552,6 +12790,85 @@
           "testFile": "tests/shelf-history-toggle.test.mjs"
         },
         "contractViolation": null
+      },
+      {
+        "id": "DESTINATION_SAVE_COLD_DISCOVERY",
+        "preconditions": "Authorized Cloudflare session and a selected exact bucket or folder",
+        "trigger": "Simple or Narrow destination Save when the menu inventory lacks the target",
+        "guard": "Exact connection, account, bucket and prefix, current revision, setup authorization and native acknowledgement",
+        "actual": "Verify a missing inventory entry through a scoped R2 listRaw read before committing. A non-root prefix must have a matching object or folder marker. Then prepare and verify the selected Worker through existing readiness APIs and reconcile the native menu.",
+        "apiMethods": [
+          "commitConfigChange",
+          "recoverCloudflareDestination",
+          "inspectNativeACK"
+        ],
+        "identity": "Cloudflare connection, account, selected bucket and exact prefix",
+        "nextState": "Durable configuration with an acknowledged native route, or a retained configuration with actionable readiness feedback",
+        "uiEffect": "No extra step on success. A scoped recoverable Worker failure can reveal Repair Me on Remotes.",
+        "externalResourceEffect": "Read-only scope discovery followed by existing approved exact-target Worker preparation and readiness proof as needed",
+        "persistence": "CURRENT destination revision and canonical setup ledger",
+        "errors": [
+          "TARGET_NOT_DISCOVERED",
+          "AUTH_REQUIRED",
+          "REVISION_CONFLICT",
+          "NATIVE_APPLY_INCOMPLETE"
+        ],
+        "retry": "The same configuration operation is idempotent. Worker setup uses scoped locking and its existing durable probe ledger. File transfer is a separate user action.",
+        "sourceRefs": [
+          {
+            "path": "src/api/service.mjs",
+            "symbol": "fileApi.run('listRaw',{source:t})",
+            "line": 612
+          },
+          {
+            "path": "src/cloudflare/onboarding.mjs",
+            "symbol": "recoverDestinationLocked",
+            "line": 251
+          },
+          {
+            "path": "extension/app.mjs",
+            "symbol": "repairDestinations",
+            "line": 423
+          }
+        ],
+        "verification": {
+          "testFile": "tests/depth-plan-recovery.test.mjs",
+          "browser": "scripts/test-click-and-done-browser.mjs",
+          "installedWindows": "BLOCKED_UNVERIFIED"
+        },
+        "contractViolation": null
+      },
+      {
+        "id": "OPERATIONAL_LOCAL_RECOVERY",
+        "sourceRefs": [
+          {
+            "path": "extension/app.mjs",
+            "symbol": "resetAndRecover"
+          },
+          {
+            "path": "src/api/service.mjs",
+            "symbol": "recoverOperations"
+          },
+          {
+            "path": "src/persistence/operational-recovery.mjs",
+            "symbol": "createOperationalRecovery"
+          },
+          {
+            "path": "src/persistence/current-store.mjs",
+            "symbol": "commitOperational"
+          },
+          {
+            "path": "src/persistence/recovery-manifest.mjs",
+            "symbol": "recoveryManifest"
+          },
+          {
+            "path": "src/chrome/registrar.mjs",
+            "symbol": "abortSignal"
+          }
+        ],
+        "when": "A trusted caller confirms a recovery preview while CURRENT evidence is unchanged.",
+        "effect": "Reuse intact settings or a complete verified journal. A confirmed packaged rebuild binds a newer generation and schedules Local with existing durable Chrome ACK and screenshot writers. Failed components retain a retryable outcome.",
+        "evidence": "tests/operational-recovery.test.mjs; scripts/test-screenshot-basic-installed.mjs"
       }
     ],
     "stateTransitions": [
@@ -12621,6 +12938,33 @@
       "ENTRY_CLIENT_RESPONSE"
     ],
     "apiParity": [
+      {
+        "method": "exportScreenshotManifest",
+        "scope": "inspect",
+        "version": "3+1.1",
+        "effectful": false,
+        "owner": "src/api/service.mjs:invoke → src/screenshot/rules.mjs:createScreenshotRules",
+        "authorization": "Trusted Shelf or host method grant. Affected account scope, full configuration and one-operation confirmation as applicable.",
+        "coverage": "Production API fixture, portable schema and exact files under codex/redown-3.35"
+      },
+      {
+        "method": "validateScreenshotManifest",
+        "scope": "inspect",
+        "version": "3+1.1",
+        "effectful": false,
+        "owner": "src/api/service.mjs:invoke → src/screenshot/rules.mjs:createScreenshotRules",
+        "authorization": "Trusted Shelf or host method grant. Affected account scope, full configuration and one-operation confirmation as applicable.",
+        "coverage": "Production API fixture, portable schema and exact files under codex/redown-3.35"
+      },
+      {
+        "method": "applyScreenshotManifest",
+        "scope": "configure",
+        "version": "3+1.1",
+        "effectful": true,
+        "owner": "src/api/service.mjs:invoke → src/screenshot/rules.mjs:createScreenshotRules",
+        "authorization": "Trusted Shelf or host method grant. Affected account scope, full configuration and one-operation confirmation as applicable.",
+        "coverage": "Production API fixture, portable schema and exact files under codex/redown-3.35"
+      },
       {
         "method": "exportMenuManifest",
         "scope": "inspect",
@@ -13006,7 +13350,7 @@
         "effectful": true,
         "owner": "src/api/service.mjs:invoke",
         "authorization": "Same trusted scopes and account bindings, current transfer authority and applicable confirmation",
-        "coverage": "See zero-stutter evidence; installed Windows unverified"
+        "coverage": "Unit and installed Linux Chrome Rename against local workerd and R2 emulation. Windows and live R2 unverified."
       },
       {
         "method": "listAccounts",
@@ -13114,7 +13458,7 @@
         "effectful": true,
         "owner": "src/api/service.mjs:invoke",
         "authorization": "Same trusted scopes and account bindings, current transfer authority and applicable confirmation",
-        "coverage": "See zero-stutter evidence; installed Windows unverified"
+        "coverage": "Exact cold-target R2 discovery, Worker readiness, and native registrar acknowledgement covered by tests/depth-plan-recovery.test.mjs and scripts/test-click-and-done-browser.mjs."
       },
       {
         "method": "reconcileNativeMenu",
@@ -13327,6 +13671,16 @@
         "callers": "Trusted Shelf and scoped local agents",
         "authorization": "Existing trusted sender and method/account grant checks",
         "coverage": "tests/release-0320.test.mjs; local fixtures"
+      },
+      {
+        "method": "recoverOperations",
+        "scope": "restore",
+        "version": "3+1.1",
+        "effectful": true,
+        "owner": "src/api/service.mjs:invoke",
+        "callers": "Trusted Shelf and scoped local agents",
+        "authorization": "Full configuration grant, all affected accounts and one-operation consent",
+        "coverage": "tests/operational-recovery.test.mjs; installed Chromium journey"
       }
     ],
     "errorBranches": {
@@ -13350,7 +13704,7 @@
       "Actual owner/non-owner OAuth consent, registered scope sufficiency, MV3 identity callback lifetime and provider policy unverified.",
       "Existing Worker read-only reachability and declared bindings recorded in read-only-cloudflare.json; this cannot establish a working transfer.",
       "R2 single-PUT boundary, conditional multipart completion, very long source continuation and TCP Cloudflare-owned destination reach remain external/engineering gaps.",
-      "Explorer mutations/private remote source and three non-Cloudflare storage drivers are not implemented.",
+      "Basic Google Drive, OneDrive and Dropbox native save paths are implemented. Windows Chrome OAuth, provider readback and installed native menu acknowledgement are pending. See docs/integration/REDOWN_BASIC_INTEGRATION.md.",
       "Read-only source inspection cannot establish full practical REDOWN parity or exhaustive runtime coverage.",
       "Windows owner report did not include actual MessageSender metadata. Missing documentId rejection is source-reproduced; exact Windows sender-field cause is not independently captured. Genuine Shelf acceptance is blocked here by administrator policy.",
       "REDOWN main e58bf99 requests Workers read/write with a different OAuth client. Click2Cloud requested edit/content_read. Registration equivalence and actual Windows issued grants are unverified; no client/request-scope change made."
@@ -13433,7 +13787,30 @@
         "installedWindows": "NOT_VERIFIED"
       }
     },
-    "sourceState": "Working source with exact hashes on the 0.3.21 screenshot repair branch",
+    "sourceState": "ReDown 0.3.32.6 through Part 2B.1 shared readiness reconciliation; exact source file hashes",
+    "part2Case52": {
+      "owner": "reconcileReadinessProbe / createRemoteTransport",
+      "condition": "A readiness write reply is lost during approved setup, destination recovery, Explorer Default, reviewed manifest preparation or warm fixture initialization.",
+      "effect": "Inspect the original probe through the authenticated byte-readback path. Match the original identity and exact destination, and revalidate authorization before accepting proof. Explicit pre-dispatch rejection records noncompletion. An uncertain write remains fenced to read-only reconciliation.",
+      "regression": "part2-lab.cmd right-click --seed 271127 --case 52; --cases 44 covers all warm conditions across three modes",
+      "evidence": "11.25.2026/alpha-three-runs/02-universal-cloud-compatibility/CASE_52_EVIDENCE.json"
+    },
+    "part2Case65": {
+      "owner": "recoverCloudflareDestination / createCloudflareOnboarding",
+      "condition": "A readiness write reply is lost during an admitted save.",
+      "effect": "Read the original probe ID within the same setup operation and continue the original authorized save only on verified readback and current READY.",
+      "outcomes": "Explicit pre-write rejection records noncompletion. Absent or unverified readback retains uncertainty without repeating the write.",
+      "regression": "part2-lab.cmd right-click --seed 271127 --case 65",
+      "evidence": "11.25.2026/alpha-three-runs/02-universal-cloud-compatibility/CASE_65_EVIDENCE.json"
+    },
+    "part2Case83": {
+      "owner": "recoverCloudflareDestination / createCloudflareOnboarding",
+      "condition": "The original readiness probe verifies, then the final authenticated status read encounters a transient transport error.",
+      "effect": "The shared status policy retries only the read after rechecking the OAuth session, exact scope and saved approval. Publication still requires current READY, the original admitted operation and exact route.",
+      "exhausted": "Keep the existing probe record and return the final readiness failure. No automatic probe or publication replay.",
+      "regression": "part2-lab.cmd right-click --seed 271127 --case 83",
+      "evidence": "11.25.2026/alpha-three-runs/02-universal-cloud-compatibility/CASE_83_EVIDENCE.json"
+    },
     "sourceErrorInventory": {
       "extension/app.mjs": [
         "AUTH_STATUS_UNAVAILABLE",
@@ -15428,7 +15805,7 @@
       "historicalReadinessFailures": "UNEXPLAINED",
       "configurationMigration": "NONE"
     },
-    "digest": "2afb0742d8da79d42759efc4df5826df10c3c550490c20c6fbce0ea04993d800",
+    "digest": "049f2de8cbdfdd35390fab1e9f6b20559c46e5901cf1ce7711e9be31540a1fb0",
     "portableManifestSourceBaseline": "384961b15dab4e199b4e7a0b3b868ef45a910d72",
     "customerHistoryQuietFeedback": {
       "apiOwner": "3+1.1 dispatchSave / inspectRemoteHistory",
@@ -15446,17 +15823,17 @@
         "getHistoryPreferences",
         "setHistoryPreferences"
       ],
-      "rules": "25 operation rows, forever retention, local date grouping, all-file exact-object navigation, as-written metadata, safe captured source/page links, structured streaming exports; no customer technical details",
-      "evidence": "docs/evidence/customer-history/IMPLEMENTATION.md",
+      "rules": "One paged History for saved receipts from CURRENT and Basic. Disk-backed reconciliation, indexed search and export preserve original receipt sources. Queue retention is independent.",
+      "evidence": "11.24.2026/REDOWN_0328_VERIFICATION.md",
       "liveWindows": "NOT_TESTED",
       "performance": "CURRENT reads fetch exact configuration and complete setup evidence, avoiding retained remote-result payloads. Customer cursors retain at most limit+1 records; no database schema/migration/pruning."
     },
     "explorerHistoryFoundation": {
-      "source": "extension/explorer-layout.mjs, extension/history-page.mjs, extension/app.mjs",
-      "behavior": "Explorer More portals to body and native popover top layer with viewport anchoring, focus/Escape/outside close. History mounts the existing loader using the gallery preference reader independently of file reads; cancellation destroys visuals and aborts bounded queued reads. No native save/auth/permissions changes. Active read budget is shared across page epochs; rapidly reopened previews retry after cancelled work settles.",
+      "source": "extension/explorer-layout.mjs, extension/history-v2-cards.mjs, extension/immersive-view.mjs, extension/app.mjs",
+      "behavior": "Explorer retains its existing toolbar and Gallery. History uses the same immersive controller, bounded cancellation-aware reads, and the independent archive.",
       "tests": [
-        "scripts/test-foundation-browser.mjs",
-        "scripts/test-customer-history-browser.mjs"
+        "scripts/test-0328-browser.mjs",
+        "tests/release-0328.test.mjs"
       ],
       "evidenceClass": "Linux Chromium app with fixture provider; Windows and live Cloudflare not verified"
     },
@@ -15530,6 +15907,56 @@
         "globalHistory": "Existing save History authority",
         "gates": "URL and optional metadata download actions default off. Object metadata mutation unavailable."
       }
+    },
+    "queueHistoryV2": {
+      "sourceBase": "cd4c8dd3bc11700376d30da050d6050a0eb1edb9",
+      "ownerReceiptSources": [
+        "src/persistence/current-store.mjs",
+        "extension/screenshot-background.mjs",
+        "src/basic/lib/store.js"
+      ],
+      "observer": [
+        "extension/background.mjs",
+        "src/queue/receipts.mjs",
+        "src/queue/store.mjs"
+      ],
+      "trustBoundary": "Same-extension Shelf sender. Legacy sources retain save authority and recovery. The archive observes committed receipts and does not issue provider saves.",
+      "evidence": "docs/evidence/queue-history-v2/BASELINE.md"
+    },
+    "redown0327Feedback": {
+      "sourceBase": "2404b39ca528e579f9a4bf312ccb5f29d5896c0d",
+      "nativeAuthority": [
+        "3+1.1 dispatchSave",
+        "3+1.1 invokeProviderAction",
+        "Basic saves.start"
+      ],
+      "acceptance": "Optional native projectile uses a correlated Worker admission response or the Basic durable UPLOADING boundary.",
+      "verifiedEffects": "Optional toolbar transmission and Shelf-closed notification read the first confirmed save callback.",
+      "historyPreview": "Cloudflare uses openRemoteResult/readFileChunk. Basic History V2 resolves history.get and optionally issues a bounded account-bound image read.",
+      "readiness": "Installed extension blocked by administrator policy. Live providers unverified.",
+      "report": "11.24.2026/REDOWN_0327_VERIFICATION.md"
+    },
+    "redown0328": {
+      "release": "0.3.28",
+      "base": "445d85ccab242d24d6e5cce91fe4627863cfdfd0",
+      "history": "Separate paged History with canonical reconciliation, provider metadata preferences and confirmed object-reference overlays.",
+      "queue": "Existing save engines own writes and cancellation. Terminal retention and explicit dismissal only affect the Queue projection.",
+      "cloudflare": "Existing Worker protocol continues to own the durable claim, cancellation fence and receipt verification. Costs and explicit approval remain in the setup flow.",
+      "favorite": "Recognized provider IDs are render-only markers. Legacy connection-specific favorites remain in CURRENT.",
+      "evidence": "11.24.2026/REDOWN_0328_VERIFICATION.md"
+    },
+    "redown0329": {
+      "release": "0.3.29",
+      "base": "8126fc6e294987ebda7f451099d40898cceae954",
+      "getUrl": "The existing Explorer configuration defaults to On when unset. The existing public-access consent still applies.",
+      "upload": "The trusted Shelf uses the existing Universal File API to stage, verify, and commit local files to the exact Cloudflare folder.",
+      "evidence": "11.24.2026/REDOWN_0329_VERIFICATION.md"
+    },
+    "part1Reliability": {
+      "release": "0.3.32.4",
+      "base": "1bad4007678fd3f2dcb628a3681598850feeb36e",
+      "handoff": "11.25.2026/alpha-three-runs/01-reliability-foundation/HANDOFF.md",
+      "scope": "R2 local uploads and downloads, scoped Python Laboratory, receipts, and upload History; tests and remaining acceptance are in the handoff."
     }
   },
   "changeLog": [

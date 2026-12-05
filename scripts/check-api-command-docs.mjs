@@ -4,8 +4,11 @@ import {readFileSync} from 'node:fs';
 import {toolRegistry,validate} from '../src/api/service.mjs';
 import {listCommands} from '../src/api/shortcuts.mjs';
 import {validateManifest} from '../src/manifest/schema.mjs';
+import {parseScreenshotManifest} from '../src/screenshot/rules.mjs';
 
-const read = path => readFileSync(new URL(path,import.meta.url),'utf8');
+// Git for Windows may check out Markdown and .d.ts files with CRLF endings.
+// Compare their logical lines consistently without modifying source files on disk.
+const read = path => readFileSync(new URL(path,import.meta.url),'utf8').replace(/\r\n?/g,'\n');
 const doc = read('../docs/api/API-COMMAND-REFERENCE.md');
 const hash = schema => createHash('sha256').update(JSON.stringify(schema)).digest('hex');
 const entries = [...doc.matchAll(/^### (\w+)\n\n<!-- method-contract (.+) -->\n([\s\S]*?)(?=^#{2,3} |\s*$)/gm)];
@@ -45,6 +48,7 @@ for (const [index, [,heading,raw]] of entries.entries()) {
   const params=JSON.parse(example[2]);
   validate(tool.inputSchema,params);
   if(heading==='previewMenuManifest')validateManifest(JSON.parse(params.json));
+  if(['validateScreenshotManifest','applyScreenshotManifest'].includes(heading))parseScreenshotManifest(params.json);
   assert(!/Bearer\s|[?&](?:token|signature|credential)=/i.test(example[2]),heading+' example contains credential-like data');
 }
 const appendix=doc.split('## Shortcut and UI commands')[1];

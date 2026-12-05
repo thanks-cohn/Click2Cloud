@@ -90,6 +90,16 @@ export function createShortcutStore(storage, commands) {
         return {...bindings, [commandId]: chord};
       });
     },
+    replace(bindings) {
+      return update(()=>{
+        if(Object.keys(bindings).length!==Object.keys(defaults).length||
+          Object.entries(bindings).some(([id,chord])=>!Object.hasOwn(defaults,id)||chord!==null&&normalizeChord(chord)!==chord))
+          reject('SHORTCUT_INVALID_OR_RESERVED');
+        const used=Object.values(bindings).filter(Boolean);
+        if(new Set(used).size!==used.length)reject('SHORTCUT_COLLISION');
+        return bindings;
+      });
+    },
     reset: () => update(() => defaults)
   });
 }

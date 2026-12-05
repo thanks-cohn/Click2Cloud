@@ -4,9 +4,22 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {WORKER_MODULES} from '../src/cloudflare/deployment.mjs';
+import {BUILD_INFO as release} from '../src/build-info.mjs';
 import {toolRegistry} from '../src/api/service.mjs';
 import {writeFile} from 'node:fs/promises';
 const root=new URL('../',import.meta.url),output=new URL('../dist/click2cloud/',import.meta.url);
+const readJSON=async path=>JSON.parse(await readFile(new URL(path,root),'utf8'));
+const [sourceManifest,packageInfo,lockInfo]=await Promise.all([
+ readJSON('extension/manifest.json'),readJSON('package.json'),readJSON('package-lock.json')
+]);
+if(!/^\d+\.\d+\.\d+$/.test(release.productVersion)||
+   [packageInfo.version,lockInfo.version,lockInfo.packages?.['']?.version,sourceManifest.version_name].some(value=>value!==release.productVersion))
+ throw Error('PRODUCT_VERSION_MISMATCH');
+const chromeVersion=/^(?:0|[1-9]\d{0,4})(?:\.(?:0|[1-9]\d{0,4})){0,3}$/;
+if(!chromeVersion.test(sourceManifest.version)||sourceManifest.version!==release.extensionVersion||
+   sourceManifest.version.split('.').some(part=>Number(part)>65535)||!sourceManifest.version.split('.').some(part=>Number(part)>0))
+ throw Error('EXTENSION_VERSION_MISMATCH');
+
 await assertWorkerImports({root:fileURLToPath(root)});
 await rm(output,{recursive:true,force:true});await mkdir(output,{recursive:true});
 for(const dir of ['src','extension'])await cp(new URL(dir,root),new URL(dir,output),{recursive:true});
@@ -20,16 +33,21 @@ async function walk(path){const entries=await readdir(new URL(path+'/',root),{wi
 const files=(await Promise.all(['src','extension','right2cloud-module/src'].map(walk))).flat().filter(p=>p!=='src/build-info.mjs').sort();
 const hash=createHash('sha256');for(const path of files){hash.update(path);hash.update(await readFile(new URL(path,root)));}
 const workerCodeDigest=createHash('sha256').update(JSON.stringify(await Promise.all(WORKER_MODULES.map(async p=>[p,await readFile(new URL(p,root),'utf8')])))).digest('base64url');
-const buildInfo={workerCodeDigest,extensionVersion:JSON.parse(await readFile(new URL('extension/manifest.json',root),'utf8')).version,revision,sourceDigest:hash.digest('hex'),apiVersion:'3+1.1',remoteProtocol:'click2cloud-remote-2'};
-await writeFile(new URL('src/build-info.mjs',output),'export const BUILD_INFO=Object.freeze('+JSON.stringify(buildInfo)+');\n');
+const buildInfo={...release,workerCodeDigest,revision,sourceDigest:hash.digest('hex')};
 const manifest=JSON.parse(await readFile(new URL('manifest.json',output),'utf8'));
+if(buildInfo.extensionVersion!==manifest.version)throw Error('EXTENSION_VERSION_MISMATCH');
+if(buildInfo.productVersion!==manifest.version_name)throw Error('PRODUCT_VERSION_MISMATCH');
+await writeFile(new URL('src/build-info.mjs',output),'export const BUILD_INFO=Object.freeze('+JSON.stringify(buildInfo)+');\n');
+
 for(const size of [16,32,48,128]){
  const path=manifest.icons?.[size];
  if(!path||manifest.action?.default_icon?.[size]!==path)throw Error('REDOWN_ICON_REFERENCE_INVALID');
- const png=await readFile(new URL(path,output));
- if(png.length<24||png.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||
-    png.toString('ascii',12,16)!=='IHDR'||png.readUInt32BE(16)!==size||png.readUInt32BE(20)!==size)
-  throw Error('REDOWN_ICON_DIMENSIONS_INVALID: '+path);
+ for(const asset of [path,`extension/icons/redown-success-${size}.png`]){
+  const png=await readFile(new URL(asset,output));
+  if(png.length<24||png.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||
+     png.toString('ascii',12,16)!=='IHDR'||png.readUInt32BE(16)!==size||png.readUInt32BE(20)!==size)
+   throw Error('REDOWN_ICON_DIMENSIONS_INVALID: '+asset);
+ }
 }
 const id=createHash('sha256').update(Buffer.from(manifest.key,'base64')).digest('hex').slice(0,32).replace(/[0-9a-f]/g,x=>String.fromCharCode(97+parseInt(x,16)));
 if(id!=='ajppphdiamdobknpamcheohmdbdbeoal')throw Error('OAUTH_EXTENSION_ID_MISMATCH');

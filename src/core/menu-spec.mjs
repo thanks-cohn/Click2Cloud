@@ -1,3 +1,4 @@
+import {basicDestinationKey} from '../basic/lib/destinations.js';
 import {menuProvenance} from './menu-provenance.mjs';
 import * as simple from '../modes/simple/index.mjs';
 import * as nested from '../modes/nested/index.mjs';
@@ -66,11 +67,11 @@ export function compileMenuSpec(options={}) {
     let projection,composition;
     try {
       if(composite) {
-        const parts=Object.entries(modeModules).filter(([m])=>show[m]).map(([m,mod])=>({m,...mod.project({config:mod.createConfig(options.configs?.[m]??{}),inventory:m==='depth'?depthInventory:inventory})}));
+        const parts=Object.entries(modeModules).filter(([m])=>show[m]).map(([m,mod])=>({m,...mod.project({config:mod.createConfig(options.configs?.[m]??{}),inventory:m==='depth'?depthInventory:inventory,allowWorkerRecovery:options.providerSetupActions===true})}));
         projection={revision:options.product?.revision??0,rows:parts.flatMap(p=>p.rows.map(r=>({...r,sourceMode:p.m}))),omissions:parts.flatMap(p=>p.omissions)};
       } else {
         const config=module.createConfig(options.configs?.[mode]??{});
-        projection=module.project({config,inventory:mode==='depth'?depthInventory:inventory});
+        projection=module.project({config,inventory:mode==='depth'?depthInventory:inventory,allowWorkerRecovery:options.providerSetupActions===true});
       }
       emit(options,'modes.'+mode,projection.omissions.some(x=>x.kind!=='excluded')?'partial':'ok',projection.omissions.some(x=>x.kind!=='excluded')?'PROJECTION_PARTIAL':'PROJECTION_OK');
     } catch(error) {emit(options,'modes.'+mode,'failed','PROJECTION_FAILED');throw error;}
@@ -80,29 +81,32 @@ export function compileMenuSpec(options={}) {
     const maxRows=options.maxRows??Number.MAX_SAFE_INTEGER,maxOmissions=options.maxOmissions??Number.MAX_SAFE_INTEGER;
     if(!Number.isSafeInteger(maxRows)||maxRows<1||!Number.isSafeInteger(maxOmissions)||maxOmissions<1)
       throw new MenuSpecError('INVALID_CONFIG','Logical inspection budgets must be positive safe integers.');
-    let droppedRows=0;
-    function add({id,parentId=null,label='',role='branch',target=null,enabled=true,reason='STRUCTURE',origin={mode,provider:'cloudflare'},placement='',contexts=['image','link','video','audio','page'],visible=true,providerAction=null,presentationId=null,destinationConfig=null}) {
+    // A bounded composite projection reserves room for the Local action and
+    // its divider before admitting remote rows.
+    let droppedRows=0,rowLimit=composite?Math.max(0,maxRows-2):maxRows;
+    function add({id,parentId=null,label='',role='branch',target=null,enabled=true,reason='STRUCTURE',origin={mode,provider:'cloudflare'},placement='',contexts=['image','link','video','audio','page'],visible=true,providerAction=null,basicTarget=null,presentationId=null,destinationConfig=null}) {
       if(composite&&role!=='separator') {
         const peers=siblings.get(parentId)??[];
         const base=label;let count=2;while(peers.some(p=>p.label===label))label=base+' ('+(count++)+')';
       }
-      const actionId=role==='provider-action'?stableId('provider-action',providerAction):target&&role==='save'?stableId('action',targetKey(target)):null;
+      const actionId=role==='provider-action'?stableId('provider-action',basicTarget?basicDestinationKey(basicTarget):providerAction):target&&role==='save'?stableId('action',targetKey(target)):null;
       const identity=JSON.stringify([origin.mode,origin.provider,placement,parentId,role,actionId]);
       id??=stableId('item',identity);
       if(byId.has(id))throw new MenuSpecError('DUPLICATE_ITEM','Duplicate native item identity.');
       if(identities.has(id)&&identities.get(id)!==identity)throw new MenuSpecError('ID_COLLISION','Stable item identity collision.');
       if(actionId&&role==='save'&&identities.has(actionId)&&identities.get(actionId)!==targetKey(target))throw new MenuSpecError('ID_COLLISION','Stable action identity collision.');
-      identities.set(id,identity);if(actionId)identities.set(actionId,role==='provider-action'?providerAction:targetKey(target));
-      if(rows.length>=maxRows||parentId&&!byId.has(parentId)) {
+      identities.set(id,identity);if(actionId)identities.set(actionId,role==='provider-action'?(basicTarget?basicDestinationKey(basicTarget):providerAction):targetKey(target));
+      if(rows.length>=rowLimit||parentId&&!byId.has(parentId)) {
         droppedRows++;omissions.push({target,itemId:id,parentId,reason:'ROW_LIMIT',kind:'budget'});return null;
       }
       const peers=siblings.get(parentId)??[];
       if(role!=='separator'&&peers.some(peer=>peer.role!=='separator'&&peer.label===label))throw new MenuSpecError('LABEL_COLLISION','Sibling menu labels collide; resolve explicitly before applying.');
-      const setupProvider=options.providerSetupActions&&role==='save'&&target?.provider==='cloudflare'&&!enabled&&['SCOPE_UNAUTHORIZED','WORKER_UNVERIFIED'].includes(reason)?'cloudflare':null;
-      // Saved destinations keep their chosen label. Unready clicks explain the
-      // actual blocker in the Shelf; never add a second native setup workflow.
-      if(setupProvider)enabled=true;
-      const row={...(presentationId?{presentationId}:{}),actionKind:setupProvider?'attention':role==='provider-action'?'provider':role==='save'?'save':role,...(setupProvider?{setupProvider}:{}),...(providerAction?{providerAction}:{}),id,itemId:id,parentId,siblingIndex:peers.length,index:peers.length,type:role==='separator'?'separator':'normal',label,contexts:[...contexts],enabled,visible,role,kind:['save','provider-action'].includes(role)?'action':role==='separator'?'separator':'menu',origin:{...origin},reason,actionId,target,intent:target&&role==='save'?intentFor(target):null};
+      const cloudflareSave=options.providerSetupActions&&role==='save'&&target?.provider==='cloudflare';
+      const setupProvider=cloudflareSave&&!enabled&&reason==='SCOPE_UNAUTHORIZED'?'cloudflare':null;
+      // Readiness belongs to dispatch. Keep the exact route actionable while
+      // preparation is pending; retain the reason for inspection.
+      if(setupProvider||cloudflareSave&&reason==='WORKER_UNVERIFIED')enabled=true;
+      const row={...(presentationId?{presentationId}:{}),actionKind:setupProvider?'attention':role==='provider-action'?'provider':role==='save'?'save':role,...(setupProvider?{setupProvider}:{}),...(providerAction?{providerAction}:{}),...(basicTarget?{basicTarget}:{}),id,itemId:id,parentId,siblingIndex:peers.length,index:peers.length,type:role==='separator'?'separator':'normal',label,contexts:[...contexts],enabled,visible,role,kind:['save','provider-action'].includes(role)?'action':role==='separator'?'separator':'menu',origin:{...origin},reason,actionId,target,intent:target&&role==='save'?intentFor(target):null};
       if(composite&&role==='save'&&target?.provider==='cloudflare'&&['simple','nested','depth'].includes(origin.mode)){const menuPath=[label];let ancestor=byId.get(parentId);while(ancestor){menuPath.unshift(ancestor.label);ancestor=byId.get(ancestor.parentId);}row.provenance=menuProvenance({mode:origin.mode,entryId:id,target,title:label,presentationId,destinationConfig,menuPath,quickPlacement:placement.startsWith('quick:')});}
       peers.push(row);siblings.set(parentId,peers);rows.push(row);byId.set(id,row);return id;
     }
@@ -138,8 +142,18 @@ export function compileMenuSpec(options={}) {
         if(provider!=='cloudflare'){
           const peers=(options.flatProviders??[]).filter(p=>p.target?.provider===provider),peer=peers.length===1?peers[0]:peers.find(p=>defaultTarget&&targetKey(p.target)===targetKey(defaultTarget));
           if(peer){add({id,label,role:'save',target:normalizeTarget(peer.target),enabled:peer.enabled===true,origin,placement:'provider:'+provider});continue;}
+          const accounts=(options.basicDestinations??[]).filter(target=>target.provider===(provider==='google-drive'?'google':provider));
+          if(accounts.length){
+            const contexts=['image','link','video','audio'];
+            // Account identity is native authority. The ordinary save preference
+            // is resolved only at click admission, so Settings never rebuilds rows.
+            for(const basicTarget of accounts)
+              add({id:stableId('basic-destination',basicDestinationKey(basicTarget)),label,
+                role:'provider-action',providerAction:provider,basicTarget,origin,reason:'PROVIDER_ACTION',contexts});
+            continue;
+          }
         }
-        if(provider!=='cloudflare'||!active.length){add({id,label,role:'provider-action',providerAction:provider,origin,reason:provider==='cloudflare'?'PROVIDER_ACTION':'PROVIDER_NOT_IMPLEMENTED'});continue;}
+        if(provider!=='cloudflare'||!active.length){add({id,label,role:'provider-action',providerAction:provider,origin,reason:'PROVIDER_ACTION',...(provider==='cloudflare'?{}:{contexts:['image','link','video','audio']})});continue;}
         const save=(row,parentId=null,leafId)=>add({...row,...(leafId?{id:leafId}:{}),label:parentId?row.label:'REDOWN',parentId,role:'save',placement:'assigned:'+routeKey(row),origin:{...origin,mode:row.sourceMode??null},contexts:['image','link','video','audio','page']});
         if(active.length===1&&!hierarchy)save(active[0],null,id);
         else {
@@ -172,7 +186,7 @@ export function compileMenuSpec(options={}) {
       }
       // Providers lead; independent Quick leaves follow in user-configured order.
       // Availability stays truthful (including setup actions), independently of placement.
-      for(const row of quickRows)add({...row,label:['Cloudflare','Google Drive','Dropbox','OneDrive',...(composition.cloudflareShape==='flat-save'?['REDOWN']:[])].includes(row.label)?'Quick: '+row.label:row.label,placement:'quick:'+row.placement,origin:{mode:row.sourceMode,provider:row.target.provider}});
+      for(const row of quickRows)add({...row,label:['Cloudflare','Google Drive','Dropbox','OneDrive','Local',...(composition.cloudflareShape==='flat-save'?['REDOWN']:[])].includes(row.label)?'Quick: '+row.label:row.label,placement:'quick:'+row.placement,origin:{mode:row.sourceMode,provider:row.target.provider}});
       // Trusted future contributors remain independent flat actions. No second
       // Cloudflare owner or legacy REDOWN/provider parent is accepted here.
       for(const peer of options.flatProviders??[])if(!['cloudflare','google-drive','dropbox','onedrive'].includes(peer.target?.provider)&&options.product?.providerVisibility?.[peer.target?.provider]!==false)add({id:peer.id,label:peer.label,role:'save',target:normalizeTarget(peer.target),enabled:peer.enabled===true,placement:'flat:'+peer.id,origin:{mode:null,provider:peer.target.provider}});
@@ -220,6 +234,14 @@ export function compileMenuSpec(options={}) {
       const needed=new Set(rows.filter(r=>['save','provider-action'].includes(r.role)).map(r=>r.id));
       for(let i=rows.length-1;i>=0;i--)if(needed.has(rows[i].id)&&rows[i].parentId)needed.add(rows[i].parentId);
       for(let i=rows.length-1;i>=0;i--)if(rows[i].role==='branch'&&!needed.has(rows[i].id))rows.splice(i,1);
+      rowLimit=maxRows;
+      const contexts=['image','link','video','audio'],origin={mode:null,provider:'local'};
+      const dividerContexts=contexts.filter(context=>rows.some(row=>row.parentId===null&&row.visible&&
+        row.role!=='separator'&&(row.contexts.includes(context)||row.contexts.includes('all'))));
+      if(dividerContexts.length)add({id:stableId('provider-entry','local-divider'),role:'separator',
+        origin,reason:'LOCAL_DIVIDER',contexts:dividerContexts});
+      add({id:stableId('provider-entry','local'),label:'Local',role:'provider-action',providerAction:'local',
+        origin,reason:'PROVIDER_ACTION',contexts});
       const indices=new Map();for(const r of rows){const n=indices.get(r.parentId)??0;r.siblingIndex=r.index=n;indices.set(r.parentId,n+1);}
     }
     const observedScopes=mode==='depth'?depthInventory.scopes:composite&&show.depth&&depthInventory!==inventory

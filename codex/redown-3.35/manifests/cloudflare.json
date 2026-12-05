@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "defaultTarget": null,
+  "rules": [
+    {
+      "name": "Cloudflare screenshot prefix",
+      "active": true,
+      "websites": [
+        {
+          "kind": "host",
+          "value": "screenshot-fixture.example"
+        }
+      ],
+      "destinations": [
+        {
+          "provider": "cloudflare",
+          "accountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "bucketName": "redown",
+          "prefix": "screenshots/"
+        }
+      ],
+      "shortcut": "screenshot.capture.alt-q"
+    }
+  ]
+}

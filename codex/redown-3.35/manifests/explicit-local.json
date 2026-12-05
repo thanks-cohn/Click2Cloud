@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "defaultTarget": {
+    "provider": "local"
+  },
+  "rules": [
+    {
+      "name": "Local control",
+      "active": true,
+      "websites": [
+        {
+          "kind": "all"
+        }
+      ],
+      "destinations": [
+        {
+          "provider": "local"
+        }
+      ]
+    }
+  ]
+}

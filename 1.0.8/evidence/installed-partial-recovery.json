@@ -1,0 +1,144 @@
+{
+  "screenshots": [],
+  "configuration": [],
+  "healthyLocal": {
+    "bytes": 290,
+    "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+  },
+  "healthyScreenshot": {
+    "bytes": 7700,
+    "sha256": "dd4b55698ee656d7b8567705fae3935fd592a86f385a2edfe529277f779e9a6b"
+  },
+  "nativeLocalOrder": [
+    {
+      "scenario": "after-recovery",
+      "actions": [
+        "Local"
+      ],
+      "renderedDividers": 0
+    }
+  ],
+  "recovery": {
+    "baseline": false,
+    "condition": "CONFIGURATION_RECORD_MISSING",
+    "initialGeneration": 1,
+    "databaseLost": false,
+    "finalGeneration": 4,
+    "actualLocalFile": {
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44"
+    },
+    "screenshot": {
+      "bytes": 7568,
+      "sha256": "02c54e2778fe274a377f5a9100735787aa136a96c667ec24354d3ad07c64d3c3"
+    },
+    "sameInstalledWorker": true,
+    "remoteHistoryCount": 0,
+    "newLocalQueueEntry": true,
+    "fixtureRemoteRequests": 0,
+    "retainedConnections": true,
+    "retainedUncertainReceipt": true,
+    "partial": {
+      "operationId": "c83ae5d1-7303-4a4e-a6a5-519b862936a6",
+      "traceId": 69,
+      "trigger": "gui",
+      "state": "partial",
+      "code": "RECOVERY_PARTIAL",
+      "retryable": true,
+      "components": {
+        "current": {
+          "state": "ready"
+        },
+        "appearance": {
+          "state": "ready"
+        },
+        "screenshot": {
+          "state": "ready"
+        },
+        "downloads": {
+          "state": "ready"
+        },
+        "queue": {
+          "state": "ready"
+        },
+        "history": {
+          "state": "ready"
+        },
+        "native": {
+          "state": "blocked",
+          "code": "RECOVERY_NATIVE_UNCONFIRMED"
+        }
+      },
+      "configurationCommit": "confirmed",
+      "nativeAcknowledgement": null,
+      "providerCalls": 0,
+      "saveVerification": "not-run",
+      "receiptEvidence": "recorder",
+      "condition": "CONFIGURATION_RECORD_MISSING",
+      "mode": "PACKAGED_LOCAL_RECOVERY",
+      "manifestVersion": 1,
+      "revision": 1,
+      "durationMs": 79
+    },
+    "outcome": {
+      "operationId": "1a800728-7292-4cd9-b129-7367e41ab144",
+      "traceId": 86,
+      "trigger": "gui",
+      "state": "completed",
+      "code": "RECOVERY_COMPLETED",
+      "retryable": false,
+      "components": {
+        "current": {
+          "state": "ready"
+        },
+        "appearance": {
+          "state": "ready"
+        },
+        "screenshot": {
+          "state": "ready"
+        },
+        "downloads": {
+          "state": "ready"
+        },
+        "queue": {
+          "state": "ready"
+        },
+        "history": {
+          "state": "ready"
+        },
+        "native": {
+          "state": "ready"
+        }
+      },
+      "configurationCommit": "confirmed",
+      "nativeAcknowledgement": 4,
+      "providerCalls": 0,
+      "saveVerification": "not-run",
+      "receiptEvidence": "recorder",
+      "condition": "READABLE",
+      "mode": "PACKAGED_LOCAL_RECOVERY",
+      "manifestVersion": 1,
+      "revision": 1,
+      "durationMs": 58
+    },
+    "queueDismissed": true,
+    "menuAndPreferenceRoundTrip": [
+      "basicDestinations",
+      "history",
+      "queue",
+      "shortcuts",
+      "historyRetention",
+      "appearance",
+      "palette",
+      "cursor",
+      "visualFeedback",
+      "downloadReceipts",
+      "uploadReceipts",
+      "showUploads",
+      "historyFields",
+      "historyView",
+      "navigation",
+      "loading"
+    ]
+  }
+}

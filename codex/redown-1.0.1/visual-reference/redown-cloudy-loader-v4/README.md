@@ -1,0 +1,4 @@
+# Cloudy V4 — Borderless Monochrome
+Direct derivative of V3 at 9fb5c2a8078af99339e83b5b20033d0cec51bed4. Removes the animated perimeter entirely, including perimeter coordinate allocation and per-pixel perimeter painting. Preserves V3's pure black/white art, sprite, propeller, bob, horizon, Z symbols, dots, 160x80 opaque canvas, 125ms scheduling, pause/visibility/reduced-motion and disposal behavior. When actual progress is supplied, the existing horizontal status divider becomes a single proportional white fill; no simulated progress in runtime. No new visual effects or external assets.
+
+Same mountCloudyLoader(parent,options) => {element,update,dispose,setPaused} interface as V3. V3 source remains intact. Lower draw-call count is a code-level improvement, not measured CPU or crash-prevention evidence. Browser and packaged extension qualification pending.

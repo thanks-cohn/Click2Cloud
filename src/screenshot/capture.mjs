@@ -1,13 +1,16 @@
 import {openVisibleTabSource} from '../chrome/visible-tab-screenshot.mjs';
 import {directScreenshotMethod} from '../cloudflare/screenshot-direct-upload.mjs';
 import {SCREENSHOT_BYTES,screenshotDigest} from '../cloudflare/screenshot-wire.mjs';
-import {capturePlan,screenshotError,screenshotIds,screenshotTarget} from './rules.mjs';
+import {capturePlan,screenshotCardBudget,screenshotError,screenshotIds,screenshotTarget,virginScreenshotDefaults,visibleScreenshotRules} from './rules.mjs';
 import {screenshotRetryLifetime} from './retry-cache.mjs';
+import {bindBasicScreenshotPlan} from './connections.mjs';
 
 const observedCode=(error,fallback)=>/^[A-Z][A-Z0-9_]{1,79}$/.test(error?.code??'')?error.code:fallback;
 const now=()=>new Date().toISOString();
 const maxActiveScreenshots=2;
+const maxTraceEvents=256;
 export function screenshotAggregate(outputs){
+ outputs=outputs.filter(item=>!item.coalescedInto);
  if(!outputs.length)return 'failed';
  const confirmed=outputs.filter(item=>item.state==='confirmed').length;
  if(confirmed)return confirmed===outputs.length?'confirmed':'partial';
@@ -15,71 +18,135 @@ export function screenshotAggregate(outputs){
  return outputs.every(item=>item.state==='blocked')?'blocked':'failed';
 }
 
-export function createScreenshotCapture({chrome,rules,uploader,retryCache,record,read,notify=()=>{},progress=()=>{},transient=()=>{}}){
+export function createScreenshotCapture({chrome,rules,uploader,retryCache,record,read,notify=()=>{},progress=()=>{},outputSettled=()=>{},transient=()=>{}}){
  const active=new Set();
  let lastFeedbackCode,lastFeedbackAt=0;
  function trace(job,stage,outcome,details={}){
-  job.trace.push({captureId:job.plan.captureId,stage,outcome,at:now(),...details});
+  if(job.diagnosticsEnabled===false)return;
+  try{
+   job.trace.push({captureId:job.plan.captureId,stage,outcome,at:now(),...details});
+   if(job.trace.length>maxTraceEvents){job.trace.shift();job.traceTruncated=true;}
+  }catch{job.traceTruncated=true;}
  }
- async function checkpoint(job){
-  try{await record(structuredClone(job));return true;}
-  catch{return false;}
+ const checkpoints=new WeakMap();
+ function checkpoint(job){
+  const snapshot=structuredClone(job);
+  const next=(checkpoints.get(job)??Promise.resolve()).then(async()=>{
+   try{await record(snapshot);return true;}
+   catch{
+    if(!snapshot.trace.length)return false;
+    try{await record({...snapshot,trace:[],traceTruncated:true});return true;}catch{return false;}
+   }
+  });
+  checkpoints.set(job,next);
+  return next;
  }
- async function finish(job){
+ async function finish(job,{readOnly=false}={}){
   job.finishedAt=now();
   const recorded=await checkpoint(job);
-  try{await notify(job,{recorded});}catch{}
+  try{await notify(job,{recorded,readOnly});}catch{}
   return job;
  }
- async function deliver(job,image,{retry=false,sessionId}={}){
+ async function deliver(job,image,{retry=false,bindings,readOnly=false}={}){
   const {plan,captured}=job;
-  job.method=directScreenshotMethod;
+  job.method=job.localOnly?'local-download':plan.outputs.every(output=>['cloudflare','local'].includes(output.target.provider))
+   ?directScreenshotMethod:'provider-screenshot';
   const indexes=plan.outputs.flatMap((_,index)=>{
    const output=job.outputs[index];
-   return output.state==='confirmed'||output.recoverable===false?[]:[index];
+   return ['confirmed','coalesced'].includes(output.state)||!readOnly&&output.recoverable===false?[]:[index];
   });
   if(!indexes.length)return;
-  const attempt={startedAt:now(),requestedBytes:image?.size??0,method:directScreenshotMethod,
+  const local=indexes.filter(index=>plan.outputs[index].target.provider==='local');
+  const basic=indexes.filter(index=>!['cloudflare','local'].includes(plan.outputs[index].target.provider));
+  const cloudflare=indexes.filter(index=>plan.outputs[index].target.provider==='cloudflare');
+  const attempt={startedAt:now(),requestedBytes:image?.size??0,method:job.method,
    outputIds:indexes.map(index=>plan.outputs[index].outputId),state:'started'};
   job.attempts.push(attempt);
   const attemptNumber=job.attempts.length;
   await checkpoint(job);
-  let authorityError;
-  try{
-   const latest=await uploader.authority();
-   if(!latest?.sessionId||latest.sessionId!==sessionId)throw screenshotError('AUTH_SESSION_CHANGED');
-  }catch(error){authorityError=error;}
-  let next=0;
-  async function uploadNext(){
-   while(next<indexes.length){
-    const index=indexes[next++],output=plan.outputs[index];
+  const bytes=image&&plan.outputs.some(output=>output.target.provider!=='cloudflare')?
+   new Uint8Array(await image.arrayBuffer()):undefined;
+  async function upload(index){
+    const output=plan.outputs[index];
+    const prior=job.outputs[index];
+    const originalIdentity=prior.verifiedIdentity;
+    const destination=originalIdentity&&output.target.provider==='dropbox'?{
+     ...output,target:screenshotTarget({...output.target,rootId:originalIdentity[1]})
+    }:output;
     const observe=(stage,outcome,details)=>{
      trace(job,stage,outcome,{outputId:output.outputId,attempt:attemptNumber,...details});
     };
     let result;
     try{
-     result=authorityError
-      ?{outputId:output.outputId,state:'blocked',code:observedCode(authorityError,'AUTH_REQUIRED'),recoverable:!!image,method:directScreenshotMethod}
-      :await uploader.deliver({output,captureId:plan.captureId,image,byteLength:captured.bytes,
-        imageDigest:captured.sha256,retry,sessionId,trace:observe});
+     result=prior.coalescedInto?{...prior,state:'coalesced'}:await uploader.deliver({output:destination,captureId:plan.captureId,operationId:plan.operationId,origin:plan.context,image:readOnly?undefined:image,bytes,byteLength:captured.bytes,
+       imageDigest:captured.sha256,retry,readOnly,binding:bindings?.[index],prior,trace:observe,
+       async persist(fields){
+        job.outputs[index]={...job.outputs[index],...fields};
+        if(!await checkpoint(job))throw screenshotError('SCREENSHOT_RECEIPT_STORAGE_UNAVAILABLE');
+       }});
     }catch(error){
-     const code=observedCode(error,'SCREENSHOT_R2_UPLOAD_FAILED'),{httpStatus,providerCodes}=error?.diagnostic??{};
-     result={outputId:output.outputId,state:'pending',code,httpStatus,providerCodes,recoverable:!!image,method:directScreenshotMethod};
+     const code=observedCode(error,'SCREENSHOT_UPLOAD_FAILED'),{httpStatus,providerCodes}=error?.diagnostic??{};
+     result={...job.outputs[index],outputId:output.outputId,state:'pending',code,httpStatus,providerCodes,
+       recoverable:!!image&&output.target.provider==='cloudflare'};
     }
-    job.outputs[index]={comparison:'not_checked',...result,at:now()};
-    const stage=result.state==='confirmed'?'VERIFIED':(['pending','unknown'].includes(result.state)?'PENDING':'FAILED');
+    // A failed read-only check cannot erase a previous durable commit fence.
+    if(!readOnly||result.state==='confirmed'){
+     const recovery=result.state==='unknown'?{
+      commitStarted:prior.commitStarted,verifiedIdentity:prior.verifiedIdentity,acknowledgement:prior.acknowledgement,
+      providerAcknowledged:prior.providerAcknowledged,dropboxContentHash:prior.dropboxContentHash
+     }:{};
+     job.outputs[index]={comparison:'not_checked',...recovery,...result,at:now()};
+    }else job.code??=result.code;
+    const stage=result.state==='confirmed'?'VERIFIED':(['pending','unknown','coalesced'].includes(result.state)?'PENDING':'FAILED');
     observe(stage,result.state,{code:result.code,httpStatus:result.httpStatus,recoverable:result.recoverable});
-    // Preserve confirmed and terminal transitions while avoiding one full
-    // checkpoint for every intermediate, per-destination transport event.
     const previous=job.state;
     job.state=screenshotAggregate(job.outputs);
-    if(previous!==job.state)await checkpoint(job);
+    if(['confirmed','coalesced'].includes(result.state)||previous!==job.state){
+     const recorded=await checkpoint(job);
+     if(recorded&&result.state==='confirmed'){
+      try{void Promise.resolve(outputSettled(output,result,job)).catch(()=>{});}catch{}
+     }
+    }
+  }
+  function workers(queue,count){
+   let next=0;
+   return Array.from({length:Math.min(count,queue.length)},async()=>{
+    while(next<queue.length)await upload(queue[next++]);
+   });
+  }
+  // Resolve siblings that can converge before sending their root write.
+  // Other providers have their own lanes and never wait for this decision.
+  const lanes=new Map();
+  for(const index of basic){
+   const provider=plan.outputs[index].target.provider;
+   if(!lanes.has(provider))lanes.set(provider,[]);
+   lanes.get(provider).push(index);
+  }
+  async function basicLane(queue){
+   const folderFirst=queue.filter(index=>plan.outputs[index].fallbackOutputId);
+   for(const index of folderFirst)await upload(index);
+   const coalesced=new Set(job.outputs.map(output=>output.coalescedInto).filter(Boolean));
+   for(const index of queue){
+    if(folderFirst.includes(index))continue;
+    const output=plan.outputs[index];
+    const actual=output.effectiveDestination;
+    const rootSibling=actual?.location==='general-cloud'&&plan.outputs.find(other=>
+     coalesced.has(other.outputId)&&other.outputId!==output.outputId&&other.effectiveDestination?.location==='general-cloud'&&
+     other.effectiveDestination.provider===actual.provider&&other.effectiveDestination.accountId===actual.accountId&&
+     other.effectiveDestination.rootId===actual.rootId);
+    if(rootSibling){
+     job.outputs[index]={outputId:output.outputId,state:'coalesced',coalescedInto:rootSibling.outputId,at:now()};
+     job.state=screenshotAggregate(job.outputs);
+     trace(job,'PENDING','coalesced',{outputId:output.outputId,attempt:attemptNumber});
+     await checkpoint(job);
+    }else await upload(index);
    }
   }
-  await Promise.all(Array.from({length:Math.min(3,indexes.length)},uploadNext));
-  attempt.state=image?'direct-r2-completed':'readback-only';
+  await Promise.all([...workers(local,1),...(lanes.size?
+   [...Array.from(lanes.values(),basicLane),...workers(cloudflare,1)]:workers(cloudflare,3))]);
+  attempt.state=image?(job.localOnly?'local-download-requested':job.method===directScreenshotMethod?'direct-r2-completed':'provider-deliveries-completed'):'readback-only';
   attempt.finishedAt=now();
-  if(job.state==='confirmed')await retryCache.remove(plan.operationId).catch(()=>{});
+  if(job.state==='confirmed'&&!job.localOnly)await retryCache.remove(plan.operationId).catch(()=>{});
  }
  function admissionFailure(code,windowId){
   const outcome={state:'blocked',code};
@@ -100,69 +167,99 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
   active.add(ids.operationId);
   let source;
   try{
-   // Resolve the gesture's tab immediately so a slow auth refresh cannot
-   // capture a later tab. Native capture waits for authorization, and we try
-   // to record pending first. Denied admission leaves no History row.
-   const [authority,tabObservation]=await Promise.allSettled([
-    Promise.resolve().then(()=>uploader.authority()),openVisibleTabSource(chrome,tab,{trace:observe})
-   ]);
-   if(tabObservation.status==='fulfilled')source=tabObservation.value;
-   const sessionId=authority.value?.sessionId;
-   if(!sessionId)return admissionFailure(observedCode(authority.reason,'AUTH_REQUIRED'),source?.context.windowId??tab?.windowId);
-   await checkpoint(job);
+   // Observe the gesture's tab before reading preferences or connection metadata.
+   let tabError;
+   try{source=await openVisibleTabSource(chrome,tab,{trace:observe});}
+   catch(error){tabError=error;}
+   let config;
    try{
-    if(!source)throw tabObservation.reason;
+    config=oneOff?{dedup:true,rules:[]}:await rules.read();
+   }catch(error){return admissionFailure(observedCode(error,'SCREENSHOT_RULES_UNAVAILABLE'),source?.context.windowId??tab?.windowId);}
+   job.diagnosticsEnabled=config.diagnosticsEnabled!==false;
+   const activeRules=visibleScreenshotRules(config).filter(rule=>rule.active);
+   job.localOnly=oneOff?.provider==='local'||!oneOff&&(virginScreenshotDefaults(config)||activeRules.length>0&&
+    activeRules.every(rule=>rule.destinations.every(target=>target.provider==='local')));
+   if(!job.diagnosticsEnabled)job.trace=[];
+   try{
+    if(!source)throw tabError;
     job.plan.context=source.context;
     if(expectedContext&&['tabId','windowId','url','documentId'].some(key=>source.context[key]!==expectedContext[key]))
      throw Object.assign(screenshotError('SCREENSHOT_PAGE_CHANGED'),{stage:'tab-observation'});
-    const config=oneOff?{dedup:true}:await rules.change('initialize-default');
+    if(!oneOff){
+     const {usage,limit}=screenshotCardBudget(config);
+     if(usage[commandId]>limit)return admissionFailure('SCREENSHOT_CARD_LIMIT_EXCEEDED',source.context.windowId);
+    }
     const plan=capturePlan({ids,config,context:source.context,oneOff:oneOff?screenshotTarget(oneOff):null,startedAt});
     observe('RULES_MATCHED',plan?'ok':'no-match',{count:plan?.matchedRuleIds.length??0});
-    if(!plan)throw Object.assign(screenshotError('SCREENSHOT_NO_MATCHING_RULES'),{stage:'rule-matching'});
-    job.plan=plan;
-    job.outputs=plan.outputs.map(({outputId})=>({outputId,state:'pending',comparison:'not_checked'}));
+    if(!plan){
+     throw Object.assign(screenshotError('SCREENSHOT_NO_MATCHING_RULES'),{stage:'rule-matching'});
+    }
+    let destinations=[],discoveryError;
+    if(plan.outputs.some(output=>output.target.provider!=='local')){
+     try{destinations=await uploader.connections();}
+     catch(error){discoveryError=error;}
+    }
+    const bindings=plan.outputs.every(output=>output.target.provider==='local')?
+     plan.outputs.map(({target})=>({target})):uploader.bind(plan,destinations,{passiveRecovery:true});
+    // Preserve admitted destination intent. No remote failure may invent a Local output.
+    const bound=bindBasicScreenshotPlan(plan,bindings);
+    job.plan=bound.plan;
+    job.localOnly=job.plan.outputs.every(output=>output.target.provider==='local');
+    job.outputs=job.plan.outputs.map(({outputId,effectiveDestination})=>({outputId,state:'pending',comparison:'not_checked',
+     ...(effectiveDestination?{effectiveDestination,safeRetry:true}:{})}));
+    bound.bindings.forEach((binding,index)=>{
+     const {target,outputId}=job.plan.outputs[index];
+     if(target.provider==='local')return;
+     observe('AUTH_METADATA_ADMISSION',binding?'ok':'blocked',{outputId,
+      code:binding?.passiveRecovery?'AUTH_REQUIRED':binding?undefined:'SCREENSHOT_DESTINATION_UNAVAILABLE'});
+    });
+    await checkpoint(job);
+    if(bindings.every(binding=>!binding))throw discoveryError??
+     Object.assign(screenshotError('SCREENSHOT_DESTINATION_UNAVAILABLE'),{stage:'authorization'});
+    const captureStarted=performance.now();
     const image=await source.capture();
     source.close();
     if(image.size<8||image.size>SCREENSHOT_BYTES)
      throw Object.assign(screenshotError('SCREENSHOT_IMAGE_SIZE_UNSUPPORTED'),{stage:'png-validation'});
     job.captured={at:now(),bytes:image.size,mime:'image/png',sha256:await screenshotDigest(await image.arrayBuffer())};
-    observe('PNG_CAPTURED','ok',{bytes:image.size});
-    try{await progress(job);}catch{}
-    try{
+    observe('PNG_CAPTURED','ok',{bytes:image.size,elapsedMs:performance.now()-captureStarted});
+    try{void Promise.resolve(progress(job)).catch(()=>{});}catch{}
+    if(!job.localOnly)try{
      await retryCache.store(ids.operationId,image);
      job.cachedAt=now();job.retryExpiresAt=new Date(Date.now()+screenshotRetryLifetime).toISOString();
     }catch{job.originalUnavailable=true;}
-    await deliver(job,image,{sessionId});
+    await deliver(job,image,{bindings:bound.bindings});
     }catch(error){
     job.code=observedCode(error,'SCREENSHOT_CAPTURE_FAILED');
     job.state=job.captured?'unknown':'failed';
-    job.failureStage=error?.stage??(job.captured?'r2-upload':'capture-preparation');
+    job.failureStage=error?.stage??(job.captured?'upload':'capture-preparation');
     observe('FAILED',job.state,{code:job.code,failureStage:job.failureStage,browserError:error?.browserError});
-    job.outputs=job.outputs.map(output=>output.state==='confirmed'?output:{...output,state:job.state,code:job.code});
+    job.outputs=job.outputs.map(output=>output.state==='confirmed'?output:{...output,state:job.state,code:job.code,failureStage:job.failureStage,at:now()});
    }
    return await finish(job);
   }finally{source?.close();active.delete(ids.operationId);}
  }
- async function retry(operationId){
+ async function retry(operationId,{readOnly=false}={}){
   if(active.has(operationId))throw screenshotError('SCREENSHOT_IN_PROGRESS');
   if(active.size>=maxActiveScreenshots)throw screenshotError('SCREENSHOT_BUSY');
   active.add(operationId);
   try{
-   const {sessionId}=await uploader.authority();
-   if(!sessionId)throw screenshotError('AUTH_REQUIRED');
    const job=await read(operationId);
-   if(!job?.captured||job.state==='confirmed'||job.outputs.every(output=>output.state==='confirmed'||output.recoverable===false))
+   if(!job?.captured||job.state==='confirmed'||job.outputs.every(output=>['confirmed','coalesced'].includes(output.state)||!readOnly&&output.recoverable===false))
     throw screenshotError('SCREENSHOT_RETRY_UNAVAILABLE');
    job.trace??=[];
    job.schemaVersion=2;
    delete job.code;
    delete job.failureStage;
    let image;
-   try{image=await retryCache.read(operationId);}catch{}
+   if(!readOnly||job.plan.outputs.some(output=>output.target.provider!=='cloudflare'))
+    try{image=await retryCache.read(operationId);}catch{}
    if(image&&(image.size!==job.captured.bytes||await screenshotDigest(await image.arrayBuffer())!==job.captured.sha256))image=null;
-   if(!image)job.originalUnavailable=true;
-   await deliver(job,image,{retry:true,sessionId});
-   return await finish(job);
+   if(!image&&!readOnly)job.originalUnavailable=true;
+   if(rules.read)job.diagnosticsEnabled=(await rules.read().catch(()=>({}))).diagnosticsEnabled??job.diagnosticsEnabled;
+   await deliver(job,image,{retry:true,readOnly});
+   if(job.state==='confirmed')delete job.code;
+   return await finish(job,{readOnly});
   }finally{active.delete(operationId);}
  }
  return {start,retry};

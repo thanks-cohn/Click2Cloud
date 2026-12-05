@@ -1,0 +1,18 @@
+✔ shared engine composes native ACK, exact canonical route, local capture and independently verified completion (20.214966ms)
+✔ stale/revoked selections never capture or upload; source errors still notify with debug off (1.385651ms)
+✔ uncertain write and failed verified completion do not replay or falsely count (3.427705ms)
+✔ transient CURRENT acknowledgement failure retries the same generation and preserves the first save (1.362725ms)
+✔ an unrelated disconnected provider callback cannot block an acknowledged Cloudflare route (7.877408ms)
+✔ workings baseline remains immutable and current map covers source paths, rules and API operations (23.262575ms)
+✔ routing, OAuth, onboarding or Explorer source changes require a current workings update (12.408265ms)
+✔ restoration baseline remains immutable and distinct from repaired CURRENT (0.711618ms)
+✔ pre-permanence behavior/source snapshot is immutable (0.300956ms)
+✔ zero-stutter pre-change source snapshot stays immutable (0.267395ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 248.422118

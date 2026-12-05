@@ -1,0 +1,5 @@
+020857fc8c3eb6627cdd901ba608232dd3a224e9
+v24.22.1
+11.9.0
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+Linux x86_64

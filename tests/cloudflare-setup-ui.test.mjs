@@ -22,3 +22,16 @@ test('exact attention preserves actionable approval and uncertainty over a gener
  assert.equal(selectedSetupCode(missing,'FRESH_CLICK_REQUIRED'),'WORKER_SETUP_REQUIRED');
  assert.equal(selectedSetupCode({state:'READY'},'SETUP_APPROVAL_REQUIRED'),'NATIVE_APPLY_INCOMPLETE');
 });
+
+test('True Remote welcome visual graft preserves modal and dismissal boundaries',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const app=await readFile(new URL('../extension/app.mjs',import.meta.url),'utf8');
+ const css=await readFile(new URL('../extension/app.css',import.meta.url),'utf8');
+ const asset=await readFile(new URL('../extension/icons/true-remote-mascot.png',import.meta.url));
+ assert.equal(asset.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+ const modal=app.slice(app.indexOf('function showTrueRemoteWelcome('),app.indexOf('let cloudflareLoginIntent='));
+ for(const part of ["document.createElement('dialog')","trueRemoteWelcome:'+accountId","icons/true-remote-mascot.png","true-remote-title","Start Saving","Skip","channel:'shelf-preparation',accountId,sessionId","localStorage.setItem(key,'seen')","welcome.close()","welcome.remove()","querySelectorAll('button')","event.preventDefault();dismiss()","welcome.showModal()"])assert.ok(modal.includes(part),part);
+ assert.ok(css.includes("url('icons/welcome-paper.svg')"));
+ assert.ok(css.includes('#true-remote-welcome .true-remote-mascot{'));
+ assert.ok(css.includes('@media(prefers-reduced-motion:reduce){#true-remote-welcome .true-remote-mascot{animation:none!important}}'));
+});

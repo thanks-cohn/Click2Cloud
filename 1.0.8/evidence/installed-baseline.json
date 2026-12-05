@@ -1,0 +1,33 @@
+{
+  "screenshots": [],
+  "configuration": [],
+  "installed": {
+    "id": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "version": "3.35.6",
+    "version_name": "1.0.6",
+    "build": {
+      "extensionVersion": "3.35.6",
+      "productVersion": "1.0.6",
+      "releaseStage": "Alpha 1",
+      "revision": "64ccc0bdcc206e2bc33c35bd6c486d43320eec28",
+      "sourceDigest": "8a8b4d852dfcd4c56816ad5ff8411b763b9a0d439dfec8213d3a520f02fe835b",
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    }
+  },
+  "virgin": {
+    "code": "SCREENSHOT_NO_MATCHING_RULES",
+    "explicitLocalControl": [
+      {
+        "filename": "Screenshot-329d3b32-2aa8-4f99-b74e-c5839bcc453f-1.png",
+        "source": "screenshot",
+        "sha256": "83f4b0a1e5a0465ea5c2249bca2c720a639f1b6e6f789f52f61a6f07495bffa0",
+        "bytes": 7894,
+        "shortcut": "Alt+Q",
+        "operationId": "fc653e87-7590-4add-8700-c0fda790047e"
+      }
+    ],
+    "remoteRequests": 0
+  }
+}

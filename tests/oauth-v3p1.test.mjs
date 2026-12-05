@@ -15,12 +15,18 @@ test('OAuth state mismatch never exchanges code; denied identity remains authent
  const f=fixture({badState:true});await assert.rejects(f.auth.connect(),{code:'OAUTH_CALLBACK_REJECTED'});assert.equal(f.grants(),0);assert.equal((await f.auth.status()).state,'DISCONNECTED');
  const denied=fixture({denied:true});await assert.rejects(denied.auth.connect(),{code:'PROVIDER_AUTH_POLICY_DENIED'});assert.equal((await denied.auth.status()).state,'VERIFYING');
 });
-test('cancel pending login prevents late callback from reauthorizing; duplicate login is rejected',async()=>{
+test('Connect retires a previous Chrome-owned window and Cancel fences its late callback',async()=>{
  const f=fixture();let resolve;f.setFlow(()=>new Promise(r=>{resolve=r;}));const pending=f.auth.connect();
- while(!resolve)await new Promise(r=>setTimeout(r,0));assert.equal((await f.auth.status()).state,'CONNECTING');await assert.rejects(f.auth.connect(),{code:'LOGIN_IN_PROGRESS'});
- const a=f.session.click2cloudOAuthAttempt;await f.auth.cancel();resolve(a.redirect+'?code=late&state='+a.state);await assert.rejects(pending);assert.equal((await f.auth.status()).state,'DISCONNECTED');assert.equal(f.grants(),0);
+ const retired=assert.rejects(pending,{code:'OAUTH_CANCELLED'});
+ while(!resolve)await new Promise(r=>setTimeout(r,0));
+ assert.equal((await f.auth.status()).state,'CONNECTING');
+ const a=f.session.click2cloudOAuthAttempt;
+ await assert.rejects(f.auth.connect(),{code:'OAUTH_WINDOW_ACTIVE'});
+ await f.auth.cancel();resolve(a.redirect+'?code=late&state='+a.state);
+ await retired;
+ assert.equal((await f.auth.status()).state,'DISCONNECTED');
+ assert.equal(f.grants(),0);
 });
-
 test('a legacy main token without verified account identity returns disconnected and requires normal login',async()=>{
  const f=fixture();f.local.click2cloudOAuth={sessionId:'old-session',accessToken:'old-private-access',refreshToken:'old-private-refresh',expiresAt:Date.now()+3600000,scopes:['workers-r2.read']};
  const status=await f.auth.status();assert.equal(status.state,'DISCONNECTED');assert.deepEqual(status.accounts,[]);assert(!JSON.stringify(status).includes('old-private'));

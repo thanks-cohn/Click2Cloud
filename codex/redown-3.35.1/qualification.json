@@ -1,0 +1,283 @@
+{
+  "release": "ReDown 1.0.0 Alpha 1",
+  "branch": "3.35.1",
+  "startRevision": "cd49db64f86a40e5bf9dc82faf0902262f679cd1",
+  "baselineComparison": "defad7cf19d067339085ee6b167c3114df3cfe2a",
+  "package": {
+    "extensionVersion": "3.35.1",
+    "productVersion": "1.0.0",
+    "releaseStage": "Alpha 1",
+    "revision": "fea0bc7e3821b66cfcf197bd90853d422213f94c",
+    "sourceDigest": "04212ae4f1b49a69325bfd37728a0760b89b974bef6182242a3deae51d44f72f",
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2",
+    "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "archive": "ReDown-1.0.0-Alpha-1.zip",
+    "size": 5880282,
+    "sha256": "8b3c6c63d36a151e1be50cf3fcdbf8978afd885fa6fa819fc8165d4ac0cc9b28"
+  },
+  "checks": [
+    {
+      "command": "npm run build:extension",
+      "status": "PASS",
+      "identity": "fea0bc7e3821b66cfcf197bd90853d422213f94c"
+    },
+    {
+      "command": "node --test tests/alpha1-build.test.mjs",
+      "status": "PASS",
+      "negativeCases": [
+        "package version",
+        "top-level lock version",
+        "root lock version",
+        "manifest version_name",
+        "manifest version"
+      ]
+    },
+    {
+      "command": "npm test",
+      "status": "FAIL",
+      "revision": "cd49db64f86a40e5bf9dc82faf0902262f679cd1",
+      "tests": 978,
+      "pass": 976,
+      "fail": 2
+    },
+    {
+      "command": "npm test",
+      "status": "FAIL",
+      "revision": "fea0bc7e3821b66cfcf197bd90853d422213f94c",
+      "tests": 982,
+      "pass": 980,
+      "fail": 2,
+      "unchangedFailures": [
+        "RELIABILITY_MAPPING_MISSING",
+        "current workings source inventory drift"
+      ]
+    },
+    {
+      "command": "node --test tests/local-save-downloads.test.mjs tests/release-0327.test.mjs tests/screenshot.test.mjs tests/screenshot-manifest.test.mjs tests/aesthetic.test.mjs tests/media-singularity.test.mjs tests/saved-media.test.mjs tests/queue-history-v2.test.mjs tests/shelf-history-toggle.test.mjs tests/alpha1-build.test.mjs",
+      "status": "PASS",
+      "tests": 90,
+      "pass": 90,
+      "fail": 0
+    },
+    {
+      "command": "npm run check:api-docs",
+      "status": "PASS",
+      "apiMethods": 81,
+      "shortcutCommands": 3
+    },
+    {
+      "command": "node scripts/test-console-save-notice-browser.mjs",
+      "status": "PASS",
+      "layer": "Chromium renderer, simulated Chrome APIs and production Local and dispatcher"
+    },
+    {
+      "command": "node scripts/test-screenshot-manifest-panel-browser.mjs",
+      "status": "PASS",
+      "layer": "Packaged Settings module and production API with isolated storage in Chromium"
+    },
+    {
+      "command": "C2C_ALPHA_BEFORE=1 C2C_ALPHA_BUILD=<baseline-build> C2C_ALPHA_EVIDENCE=<output> node scripts/test-alpha1-onyx-browser.mjs",
+      "status": "PASS",
+      "receipt": {
+        "class": "PACKAGED_FILES_IN_CHROMIUM_WITH_BROWSER_AND_PROVIDER_FIXTURES",
+        "reference": true,
+        "checks": [
+          {
+            "gate": "Remotes, Queue and History width and screenshots",
+            "width": 320,
+            "color": "dark",
+            "state": "PASS"
+          },
+          {
+            "gate": "Remotes, Queue and History width and screenshots",
+            "width": 380,
+            "color": "dark",
+            "state": "PASS"
+          },
+          {
+            "gate": "Remotes, Queue and History width and screenshots",
+            "width": 800,
+            "color": "dark",
+            "state": "PASS"
+          },
+          {
+            "gate": "Remotes, Queue and History width and screenshots",
+            "width": 320,
+            "color": "light",
+            "state": "PASS"
+          },
+          {
+            "gate": "Remotes, Queue and History width and screenshots",
+            "width": 380,
+            "color": "light",
+            "state": "PASS"
+          },
+          {
+            "gate": "Remotes, Queue and History width and screenshots",
+            "width": 800,
+            "color": "light",
+            "state": "PASS"
+          }
+        ],
+        "errors": [],
+        "browser": "156.0.8078.79",
+        "result": "PASS"
+      }
+    },
+    {
+      "command": "C2C_ALPHA_EVIDENCE=<output> node scripts/test-alpha1-onyx-browser.mjs",
+      "status": "PASS",
+      "receipt": {
+        "class": "PACKAGED_FILES_IN_CHROMIUM_WITH_BROWSER_AND_PROVIDER_FIXTURES",
+        "reference": false,
+        "checks": [
+          {
+            "gate": "delayed-preference-and-color-release",
+            "state": "PASS"
+          },
+          {
+            "gate": "Remotes, Queue and History width and screenshots",
+            "width": 320,
+            "color": "dark",
+            "state": "PASS"
+          },
+          {
+            "gate": "Remotes, Queue and History width and screenshots",
+            "width": 380,
+            "color": "dark",
+            "state": "PASS"
+          },
+          {
+            "gate": "Remotes, Queue and History width and screenshots",
+            "width": 800,
+            "color": "dark",
+            "state": "PASS"
+          },
+          {
+            "gate": "Remotes, Queue and History width and screenshots",
+            "width": 320,
+            "color": "light",
+            "state": "PASS"
+          },
+          {
+            "gate": "Remotes, Queue and History width and screenshots",
+            "width": 380,
+            "color": "light",
+            "state": "PASS"
+          },
+          {
+            "gate": "Remotes, Queue and History width and screenshots",
+            "width": 800,
+            "color": "light",
+            "state": "PASS"
+          },
+          {
+            "gate": "Browse geometry, handler, live progress sample and reachable provider details",
+            "state": "PASS"
+          },
+          {
+            "gate": "Queue scroll, recent active row height and bounded virtualization",
+            "rowHeight": 115,
+            "state": "PASS"
+          },
+          {
+            "gate": "History single disclosure, two-line timestamp, native actions and original motion",
+            "remainingMs": 3820,
+            "state": "PASS"
+          },
+          {
+            "gate": "History image and Immersive View plus real WAV and WebM playback from provider fixtures",
+            "state": "PASS"
+          },
+          {
+            "gate": "History dwell, editable counter, pagination and current search",
+            "state": "PASS"
+          },
+          {
+            "gate": "Separate Settings cards, four previews and persistent theme/style choices in disposable profile",
+            "state": "PASS"
+          },
+          {
+            "gate": "Screenshots and Downloads remain reachable through overflow",
+            "state": "PASS"
+          }
+        ],
+        "errors": [],
+        "browser": "156.0.8078.79",
+        "result": "PASS"
+      }
+    },
+    {
+      "command": "node scripts/test-aesthetic-browser.mjs",
+      "status": "FAIL",
+      "baselineAlsoFailed": true,
+      "detail": "Existing fixture timed out waiting for productFixture during boot"
+    },
+    {
+      "command": "npm run test:browser",
+      "status": "FAIL",
+      "baselineAlsoFailed": true,
+      "detail": "Existing fixture timed out waiting for the Remotes heading"
+    },
+    {
+      "command": "C2C_HEADLESS=1 npm run test:shelf:extension",
+      "status": "BLOCKED",
+      "receipt": {
+        "time": "2026-12-03T06:11:18.716Z",
+        "sourceRevision": "fea0bc7e3821b66cfcf197bd90853d422213f94c",
+        "build": {
+          "extensionVersion": "3.35.1",
+          "productVersion": "1.0.0",
+          "releaseStage": "Alpha 1",
+          "revision": "fea0bc7e3821b66cfcf197bd90853d422213f94c",
+          "sourceDigest": "04212ae4f1b49a69325bfd37728a0760b89b974bef6182242a3deae51d44f72f",
+          "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+          "apiVersion": "3+1.1",
+          "remoteProtocol": "click2cloud-remote-2"
+        },
+        "evidenceClass": "REAL_UNPACKED_EXTENSION_GENUINE_SIDE_PANEL_REQUIRED",
+        "request": {
+          "channel": "engine",
+          "version": "3+1.1",
+          "method": "describeCapabilities",
+          "params": {}
+        },
+        "response": null,
+        "result": "BLOCKED",
+        "checks": [],
+        "policyBypassed": false,
+        "browser": "156.0.8078.79",
+        "platform": "linux",
+        "blocker": "UNPACKED_EXTENSION_DISABLED_BY_ADMINISTRATOR"
+      }
+    },
+    {
+      "command": "C2C_SCREENSHOT_MANIFEST_ONLY=1 node scripts/test-screenshot-basic-installed.mjs",
+      "status": "BLOCKED",
+      "detail": "Unpacked extension loading denied by managed Chromium"
+    },
+    {
+      "command": "C2C_LOCAL_DOWNLOADS_ONLY=1 node scripts/test-screenshot-basic-installed.mjs",
+      "status": "BLOCKED",
+      "detail": "Unpacked extension loading denied by managed Chromium"
+    },
+    {
+      "command": "C2C_SCREENSHOT_UPGRADE_BASE=<3.34.9-build> node scripts/test-screenshot-basic-installed.mjs",
+      "status": "BLOCKED",
+      "detail": "Same-profile Chrome upgrade and storage preservation could not be exercised"
+    },
+    {
+      "command": "Owner Windows and live-provider qualification",
+      "status": "NOT_TESTED",
+      "detail": "Actual shortcut and native clicks, both surfaces and styles, four cloud providers and Local, virgin onboarding and in-place update remain open"
+    },
+    {
+      "command": "sha256sum -c codex/redown-3.35.1/notification-artwork.sha256",
+      "status": "PASS",
+      "detail": "Nine baseline, source and packaged assets match byte for byte"
+    }
+  ],
+  "ownerAcceptance": "PENDING"
+}

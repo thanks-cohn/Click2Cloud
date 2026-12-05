@@ -2,7 +2,7 @@
 import * as simple from '../modes/simple/index.mjs';
 import * as nested from '../modes/nested/index.mjs';
 import * as depth from '../modes/depth/index.mjs';
-import {productState} from '../api/config.mjs';
+import {productState,validateProduct} from '../api/config.mjs';
 export const modeModules=Object.freeze({simple,nested,depth});
 export const BACKUP_FORMAT='click2cloud-current';
 export const MAX_RECORDS=4096;
@@ -50,7 +50,16 @@ export function validateBundle(raw) {
   for(const row of raw.journal) {
     closed(row,['sequence','kind','mode','at','previous','current']);integer(row.sequence);integer(row.at);
     if(row.sequence!==sequence+1)fail();sequence=row.sequence;
-    if(row.kind==='config') {
+    if(row.kind==='operational-reset'){
+      if(row.mode!==null||row.previous!==null)fail();
+      closed(row.current,['configuration','generation']);
+      const recovered=validateProduct(row.current.configuration);
+      validateGeneration(row.current.generation);
+      if(latestGeneration&&row.current.generation.desired<=latestGeneration.desired)fail();
+      latestProduct=recovered.product;latestGeneration=row.current.generation;
+      latestConfigs.clear();
+      for(const [mode,config] of Object.entries(recovered.configs))latestConfigs.set(mode,config);
+    } else if(row.kind==='config') {
       if(row.previous!==null)validateModeConfig(row.mode,row.previous);
       validateModeConfig(row.mode,row.current);
       if(row.current.revision!==(row.previous?.revision??0)+1)fail();
