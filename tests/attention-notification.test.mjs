@@ -90,6 +90,6 @@ test('Capture replaces existing progress notice and restores original fallback',
  content.children[0].children[0].children[1].error();
  assert.equal(text.hidden,false);assert.equal(surface.classes.has('capture-notice'),false);assert.equal(surface.children.length,1);
  for(const patch of [{capture:false},{error:true},{text:'Screenshot saved to Downloads.'},{text:'Storage Full: Dropbox.'}])assert.equal(p.paint(surface,text,{...n,...patch},()=>{}),false);
- assert.equal(p.paint(surface,text,{...n,text:'Saving screenshot to Local…'},()=>closed=true),true);assert.equal(surface.children[0].children[1].children[1].children[1].textContent,'Saving to Local…');surface.children.at(-1).onclick();assert.equal(closed,true);
+ assert.equal(p.paint(surface,text,{...n,text:'Saving screenshot to Local…'},()=>closed=true),true);assert.equal(surface.children[0].children[1].children[1].children[1].textContent,'Saving…');surface.children.at(-1).onclick();assert.equal(closed,true);
  p.paint(surface,text,null,()=>{});assert.equal(text.hidden,false);
 });

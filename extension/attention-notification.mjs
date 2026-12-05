@@ -100,7 +100,7 @@ export function createAttentionPresentation(document,{enabled=true}={}){
    if(capture){
     const subtitle=node('p','attention-body capture-subtitle');
     const quote=node('span','capture-quote',"This one's going into the cringe collection.");
-    const progress=node('span','capture-progress',detail.body==='Saving screenshot to Local…'?'Saving to Local…':'Uploading…');
+    const progress=node('span','capture-progress',detail.body==='Saving screenshot to Local…'?'Saving…':'Uploading…');
     // The existing live region retains the complete original progress message.
     quote.setAttribute('aria-hidden','true');progress.setAttribute('aria-label',detail.body);
     subtitle.append(quote,progress);copy.append(subtitle);
