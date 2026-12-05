@@ -14,3 +14,5 @@ A newer branded capture temporarily raises the existing Shelf feedback stack ove
 
 ## Shared footprint
 Capture and Success in the ordinary Shelf/app now use the same committed Success position and size preferences, shared CSS width/height/insets and 12px radius. The previous Success is visually occluded (including shadow/glow) while a newer capture occupies the same footprint; its existing timer keeps running. A successfully presented new Success still clears the previous capture. The capture card entrance transform is disabled to prevent exposed edges; mascot, sparkle and subtitle animations remain. No modal or web-page delivery changes. No new preference writer or timer. Visual verification required.
+
+Follow-up: inline `all:initial!important` requires the covered Success visibility to be set via a custom property consumed by its inline visibility rule. A local isolated Chromium geometry fixture passed 24 combinations (4 viewport sizes, 2 positions, 3 sizes): identical bounding rectangles, capture foreground hit-test, hidden Success while covered, and Success visible again on capture removal. This is not a packaged-extension or actual provider run.

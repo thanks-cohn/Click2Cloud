@@ -686,4 +686,4 @@ body>.loading-visual:has(.cloudy-loader[data-floating]){position:fixed;inset:aut
 :root[data-redown-notice-size=small] .capture-notice .attention-body{font-size:12px}
  /* Hide only the covered Success host's pixels (including its glow), not its
     lifetime or animations. It can reappear for its remaining lifetime. */
-:root:not(:has(dialog:modal)):has(#feedback-stack>#action-feedback.capture-notice:not([hidden]))>[data-redown-success-host]{visibility:hidden!important}
+:root:not(:has(dialog:modal)):has(#feedback-stack>#action-feedback.capture-notice:not([hidden])){--redown-success-visibility:hidden}

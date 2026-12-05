@@ -72,6 +72,7 @@
       host.style.setProperty('transform','var(--redown-notice-transform,none)','important');
       host.style.setProperty('width','var(--redown-notice-width,min(422px,calc(100vw - 16px)))','important');
       host.style.setProperty('height','var(--redown-notice-height,169px)','important');
+      host.style.setProperty('visibility','var(--redown-success-visibility,visible)','important');
     }
     const shadow = host.attachShadow({mode:'closed'});
     const reward = document.createElement('div');
