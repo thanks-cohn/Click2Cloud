@@ -19,7 +19,9 @@ export function renderFirstCloud({provider='google',onDismiss=()=>{},document=gl
  const keys=node('div','first-cloud-keys');keys.setAttribute('aria-label','Alt plus Q');
  const plus=node('span','first-cloud-plus','+');plus.setAttribute('aria-hidden','true');
  keys.append(node('kbd','','Alt'),plus,node('kbd','','Q'));
- copy.append(node('h2','attention-title','Your First Cloud!'),node('p','attention-body',label+' connected! Press Alt + Q in Chrome to capture a screenshot (default shortcut).'),keys);
+ const body=node('p','attention-body');
+ body.append(document.createTextNode(label+' connected! Press '),node('span','first-cloud-shortcut','Alt + Q'),document.createTextNode(' in Chrome to capture a screenshot.'));
+ copy.append(node('h2','attention-title','Your First Cloud!'),body,keys);
  content.append(art,copy);
  const close=node('button','first-cloud-close','×');close.type='button';close.setAttribute('aria-label','Dismiss first cloud tutorial');
  const error=node('p','first-cloud-error');error.hidden=true;error.setAttribute('role','status');copy.append(error);

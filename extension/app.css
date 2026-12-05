@@ -657,8 +657,8 @@ body>.loading-visual:has(.cloudy-loader[data-floating]){position:fixed;inset:aut
 /* Latest capture is in front of an existing Success, without dismissing it.
    A newly presented Success clears the capture via the existing notice owner.
    Only the Success host consumes this variable, not storage/error notices. */
-:root:has(#feedback-stack>#action-feedback.capture-notice:not([hidden])){--redown-success-layer:2147483646}
-#feedback-stack:has(>#action-feedback.capture-notice:not([hidden])){z-index:2147483647}
+:root:has(#feedback-stack>:is(#action-feedback,#footer-notice).attention-notice:not(.still-open-notice):not([hidden])){--redown-success-layer:2147483646}
+#feedback-stack:has(>:is(#action-feedback,#footer-notice).attention-notice:not(.still-open-notice):not([hidden])){z-index:2147483647}
 
 /* Shared Shelf footprint: same committed position, size and border-box for both
    presenters. Keep mascot/subtitle animation, not the card's entrance transform. */
@@ -673,20 +673,20 @@ body>.loading-visual:has(.cloudy-loader[data-floating]){position:fixed;inset:aut
 :root[data-redown-notice-size=small]{--redown-notice-max-width:253px}
 :root[data-redown-notice-size=standard]{--redown-notice-max-width:338px}
 :root[data-redown-notice-position=center]{--redown-notice-inset:50% 0 auto;--redown-notice-margin:0 auto;--redown-notice-transform:translateY(-50%)}
-#feedback-stack>#action-feedback.attention-notice.capture-notice:not([hidden]){
+#feedback-stack>:is(#action-feedback,#footer-notice).attention-notice:not(.still-open-notice):not([hidden]){
  position:fixed;inset:var(--redown-notice-inset);margin:var(--redown-notice-margin);
  transform:var(--redown-notice-transform);animation:none;
  width:var(--redown-notice-width);height:var(--redown-notice-height);
  min-block-size:0;max-block-size:none;box-sizing:border-box;align-content:center;
 }
-:root[data-redown-notice-size=small] .capture-notice .attention-content{grid-template-columns:65px minmax(0,1fr)}
-:root[data-redown-notice-size=small] .capture-notice .attention-mascot{width:65px;height:72px}
-:root[data-redown-notice-size=small] .capture-notice .attention-art{transform:scale(.75);transform-origin:left center}
-:root[data-redown-notice-size=small] .capture-notice .attention-title{font-size:15px}
-:root[data-redown-notice-size=small] .capture-notice .attention-body{font-size:12px}
+:root[data-redown-notice-size=small] :is(#action-feedback,#footer-notice).attention-notice:not(.still-open-notice) .attention-content{grid-template-columns:65px minmax(0,1fr)}
+:root[data-redown-notice-size=small] :is(#action-feedback,#footer-notice).attention-notice:not(.still-open-notice) .attention-mascot{width:65px;height:72px}
+:root[data-redown-notice-size=small] :is(#action-feedback,#footer-notice).attention-notice:not(.still-open-notice) .attention-art{transform:scale(.75);transform-origin:left center}
+:root[data-redown-notice-size=small] :is(#action-feedback,#footer-notice).attention-notice:not(.still-open-notice) .attention-title{font-size:15px}
+:root[data-redown-notice-size=small] :is(#action-feedback,#footer-notice).attention-notice:not(.still-open-notice) .attention-body{font-size:12px}
  /* Hide only the covered Success host's pixels (including its glow), not its
     lifetime or animations. It can reappear for its remaining lifetime. */
-:root:not(:has(dialog:modal)):has(#feedback-stack>#action-feedback.capture-notice:not([hidden])){--redown-success-visibility:hidden}
+:root:not(:has(dialog:modal)):has(#feedback-stack>:is(#action-feedback,#footer-notice).attention-notice:not(.still-open-notice):not([hidden])){--redown-success-visibility:hidden}
 
 /* First Cloud tutorial: persistent Shelf notice, approved one-shot keycap press. */
 #feedback-stack>.first-cloud-notice{min-block-size:min(174px,45dvh);max-block-size:45dvh}
@@ -705,3 +705,15 @@ body>.loading-visual:has(.cloudy-loader[data-floating]){position:fixed;inset:aut
 @keyframes redown-first-key-demo{0%,12%{transform:translateY(-5px) scale(.85);opacity:0}28%{transform:translateY(0) scale(1.08);opacity:1}46%{transform:translateY(3px);box-shadow:0 1px 0 #30214f;background:#ffe274}73%,100%{transform:none;opacity:1}}
 @media(max-width:330px){.first-cloud-notice .attention-content{grid-template-columns:65px minmax(0,1fr)}.first-cloud-art{width:65px;height:72px}}
 @media(prefers-reduced-motion:reduce){.first-cloud-art,.first-cloud-keys kbd{animation:none!important}}
+
+/* Authorize to Save uses the same rectangle; actionable authorization wins
+   over an earlier capture/Success. Retain the underlying ordinary fallback. */
+#feedback-stack>#action-feedback.attention-notice:not(.still-open-notice):not(.capture-notice){z-index:3}
+#feedback-stack>#footer-notice.attention-notice:not(.still-open-notice){z-index:2}
+#feedback-stack>#action-feedback.capture-notice{z-index:1}
+#feedback-stack:has(>#action-feedback.attention-notice:not(.still-open-notice):not(.capture-notice):not([hidden]))>#footer-notice.attention-notice:not(.still-open-notice){visibility:hidden}
+#feedback-stack>:is(#action-feedback,#footer-notice).attention-notice:not(.still-open-notice) .attention-body{min-block-size:0}
+.first-cloud-shortcut{white-space:nowrap;overflow-wrap:normal;display:inline-block}
+.first-cloud-keys{flex-wrap:nowrap;white-space:nowrap}
+.first-cloud-keys>*{flex:0 0 auto}
+@media(max-width:330px){.first-cloud-keys{gap:4px}.first-cloud-keys kbd{font-size:15px;padding:4px 7px}.first-cloud-plus{font-size:12px}}

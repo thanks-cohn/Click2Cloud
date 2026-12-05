@@ -89,3 +89,19 @@ test('a newly presented Success retires capture only; newer captures and unrelat
   assert.equal(displayed.key,'third');notices.clearCapture();assert.equal(displayed,null);
  }finally{notices.clear();}
 });
+
+test('capture holds for three seconds on early confirmation or Success, but not on errors or explicit dismissal',t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ let now=0,displayed,completed=0;
+ const notices=createTransientNotice({clock:()=>now,captureHoldMs:3000,paint:n=>{displayed=n;},onCaptureComplete:()=>{completed++;}});
+ const tick=ms=>{now+=ms;t.mock.timers.tick(ms);};
+ const capture=key=>notices.show('Screenshot captured.',{capture:true,key});
+ capture('one');tick(100);notices.clearMatching('one');notices.clearCapture();notices.hoverDismiss();
+ assert.equal(completed,1);assert.equal(displayed.key,'one');
+ tick(2899);assert.equal(displayed.key,'one');tick(1);assert.equal(displayed,null);
+ capture('two');tick(100);notices.clearCapture();capture('three');tick(2900);assert.equal(displayed.key,'three');
+ notices.show('AUTH_REQUIRED',{error:true,key:'error'});assert.equal(displayed.key,'error');
+ const close=capture('four');close();assert.equal(displayed,null);
+ capture('five');notices.interruptCapture();assert.equal(displayed,null);
+ capture('six');tick(3000);notices.clearCapture();assert.equal(displayed,null);
+});
