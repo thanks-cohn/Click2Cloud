@@ -34,7 +34,7 @@ export function screenshotCaptureNotice(key,text,options={}){
 function presentationDetails(notice){
  if(notice?.capture===true&&!notice.error&&!notice.authorization){
   const body=captureBody(notice.text);
-  if(body!==null)return {kind:'capture',title:'Screenshot Captured!',body};
+  if(body!==null)return {kind:'capture',title:'Screenshot Captured.',body};
  }
  return authorizationDetails(notice?.authorization,notice?.text);
 }
@@ -96,7 +96,15 @@ export function createAttentionPresentation(document,{enabled=true}={}){
     img.addEventListener('error',()=>{if(mounted.get(surface)?.content===content)restore(surface,text);},{once:true});
     img.src=asset.src;art.append(img);
    }
-   const copy=node('div','attention-copy');copy.append(node('h2','attention-title',detail.title),node('p','attention-body',detail.body));
+   const copy=node('div','attention-copy');copy.append(node('h2','attention-title',detail.title));
+   if(capture){
+    const subtitle=node('p','attention-body capture-subtitle');
+    const quote=node('span','capture-quote','No one will believe you.');
+    const progress=node('span','capture-progress',detail.body==='Saving screenshot to Local…'?'Saving to Local…':'Uploading…');
+    // The existing live region retains the complete original progress message.
+    quote.setAttribute('aria-hidden','true');progress.setAttribute('aria-label',detail.body);
+    subtitle.append(quote,progress);copy.append(subtitle);
+   }else copy.append(node('p','attention-body',detail.body));
    if(stillOpen){
     const [color,width]=providerPlates[detail.provider];
     const badge=node('div','still-open-provider');

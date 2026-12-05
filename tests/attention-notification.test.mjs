@@ -84,12 +84,12 @@ test('Capture replaces existing progress notice and restores original fallback',
  }
  const {document,surface,text}=fixture(),p=createAttentionPresentation(document);let closed=false;
  assert.equal(p.paint(surface,text,n,()=>closed=true),true);assert.equal(text.hidden,true);assert.equal(surface.classes.has('capture-notice'),true);
- const content=surface.children[0];assert.equal(content.children[1].children[0].textContent,'Screenshot Captured!');assert.equal(content.children[1].children[1].textContent,'Uploading to 1 folder…');
+ const content=surface.children[0];assert.equal(content.children[1].children[0].textContent,'Screenshot Captured.');assert.equal(content.children[1].children[1].children[0].textContent,'No one will believe you.');assert.equal(content.children[1].children[1].children[1].textContent,'Uploading…');
  assert.match(content.children[0].children[0].children[1].src,/cluddy-screenshot\.png$/);
  assert.equal(p.paint(surface,text,n,()=>closed=true),true);assert.equal(surface.children[0],content);
  content.children[0].children[0].children[1].error();
  assert.equal(text.hidden,false);assert.equal(surface.classes.has('capture-notice'),false);assert.equal(surface.children.length,1);
  for(const patch of [{capture:false},{error:true},{text:'Screenshot saved to Downloads.'},{text:'Storage Full: Dropbox.'}])assert.equal(p.paint(surface,text,{...n,...patch},()=>{}),false);
- assert.equal(p.paint(surface,text,{...n,text:'Saving screenshot to Local…'},()=>closed=true),true);surface.children.at(-1).onclick();assert.equal(closed,true);
+ assert.equal(p.paint(surface,text,{...n,text:'Saving screenshot to Local…'},()=>closed=true),true);assert.equal(surface.children[0].children[1].children[1].children[1].textContent,'Saving to Local…');surface.children.at(-1).onclick();assert.equal(closed,true);
  p.paint(surface,text,null,()=>{});assert.equal(text.hidden,false);
 });
