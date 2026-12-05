@@ -41,3 +41,27 @@ test('same existing surface, fallback, failure and dismissal without parallel no
  p.paint(surface,text,null,()=>{});assert.equal(surface.children.length,1);assert.equal(text.hidden,false);
  const off=createAttentionPresentation(document,{enabled:false});assert.equal(off.paint(surface,text,n,()=>{}),false);assert.equal(text.hidden,false);
 });
+
+test('Still Open requires exact previous-window outcome, not other AUTH_CONNECTING states or mixed messages',()=>{
+ const text='Chrome still owns the previous sign-in window. Close the previous sign-in window, then press Connect again.';
+ for(const [provider,label] of Object.entries({google:'Google Drive',onedrive:'OneDrive',dropbox:'Dropbox'})){
+  assert.deepEqual(authorizationDetails({provider,code:'AUTH_CONNECTING'},label+' · '+text),{title:'Still Open!',body:'Close the previous sign-in window, then press Connect again.',provider:label,kind:'still-open'});
+  for(const other of ['Authorization is in progress. Finish or close the sign-in window before retrying.','This sign-in attempt was retired. Use Connect to start or finish the new attempt.',text+' · Another problem'])assert.equal(authorizationDetails({provider,code:'AUTH_CONNECTING'},other),null);
+  assert.equal(authorizationDetails({provider,code:'BASIC_MESSAGE_TIMEOUT'},text),null);
+ }
+ assert.equal(authorizationDetails({provider:'cloudflare',code:'AUTH_CONNECTING'},text),null);
+});
+test('Still Open replaces same surface, keeps provider identity and restores ordinary text on asset failure',()=>{
+ const n={text:'Dropbox · Chrome still owns the previous sign-in window. Close the previous sign-in window, then press Connect again.',authorization:{provider:'dropbox',code:'AUTH_CONNECTING'},key:'window'};
+ for(const opts of [{loaded:false},{style:false}]){
+  const {document,surface,text}=fixture(opts),p=createAttentionPresentation(document);
+  assert.equal(p.paint(surface,text,n,()=>{}),false);assert.equal(text.hidden,false);
+ }
+ const {document,surface,text}=fixture(),p=createAttentionPresentation(document);
+ assert.equal(p.paint(surface,text,n,()=>{}),true);assert.equal(text.hidden,true);assert.equal(surface.classes.has('still-open-notice'),true);
+ const content=surface.children[0];assert.equal(content.children[1].children[0].textContent,'Still Open!');
+ assert.match(content.children[1].children[2].innerHTML,/#ffe097/);
+ assert.equal(p.paint(surface,text,n,()=>{}),true);assert.equal(surface.children[0],content);
+ content.children[0].children[0].children[1].error();
+ assert.equal(text.hidden,false);assert.equal(surface.classes.has('still-open-notice'),false);assert.equal(surface.children.length,1);
+});

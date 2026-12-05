@@ -92,7 +92,7 @@ export function createShelfNotifications(document,{attentionEnabled=true}={}) {
       if (visible && !document.hidden) return notices.show(visible, {...options, key: key === null ? null : noticeId(key)});
     },
     showFooter(text,key=null,{authorization,onlyIfBranded=false}={}){
-      if(onlyIfBranded&&(!presenter.ready()||!authorizationDetails(authorization,text)))return;
+      if(onlyIfBranded&&(!presenter.ready(authorization,text)||!authorizationDetails(authorization,text)))return;
       if(!document.hidden)return footerNotices.show(text,{duration:10000,authorization,key:key===null?null:noticeId('footer:'+key)});
     },
     clearMatching(key){if(key)notices.clearMatching(noticeId(key));},

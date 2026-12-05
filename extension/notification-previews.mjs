@@ -8,11 +8,14 @@ export function mountNotificationPreviews(parent,preference,successSettings,feed
  }
  const section=document.createElement('section');
  section.className='card';
- section.innerHTML='<h2>Notifications</h2><p class="muted">Preview the notification animations. These are samples only and do not perform any saves or change your settings.</p>'+[['welcome','Welcome!'],['success-classic','Success! · Classic R'],['success-cloud','Success! · Cloud Celebration'],['storage-full','Storage Full!'],...(notifications?[['attention-google','Authorize to Save! · Google Drive'],['attention-onedrive','Authorize to Save! · OneDrive'],['attention-dropbox','Authorize to Save! · Dropbox'],['attention-cloudflare','Authorize to Save! · Cloudflare R2']]:[])].map(([id,label])=>'<div class="settings-row"><span>'+label+'</span><button type="button" data-preview="'+id+'">Preview</button></div>').join('');
+ section.innerHTML='<h2>Notifications</h2><p class="muted">Preview the notification animations. These are samples only and do not perform any saves or change your settings.</p>'+[['welcome','Welcome!'],['success-classic','Success! · Classic R'],['success-cloud','Success! · Cloud Celebration'],['storage-full','Storage Full!'],...(notifications?[['attention-google','Authorize to Save! · Google Drive'],['attention-onedrive','Authorize to Save! · OneDrive'],['attention-dropbox','Authorize to Save! · Dropbox'],['attention-cloudflare','Authorize to Save! · Cloudflare R2'],['still-open-dropbox','Still Open! · Dropbox'],['still-open-google','Still Open! · Google Drive'],['still-open-onedrive','Still Open! · OneDrive']]:[])].map(([id,label])=>'<div class="settings-row"><span>'+label+'</span><button type="button" data-preview="'+id+'">Preview</button></div>').join('');
  for(const button of section.querySelectorAll('[data-preview]'))button.onclick=()=>{
   if(!document.dispatchEvent(new Event('redown-check-notification-preview',{cancelable:true})))return;
   clearPreview();
-  if(button.dataset.preview.startsWith('attention-')){
+  if(button.dataset.preview.startsWith('still-open-')){
+   const provider=button.dataset.preview.slice('still-open-'.length);
+   dispose=notifications.showFooter('Chrome still owns the previous sign-in window. Close the previous sign-in window, then press Connect again.',null,{authorization:{provider,code:'AUTH_CONNECTING'}});
+  }else if(button.dataset.preview.startsWith('attention-')){
    const provider=button.dataset.preview.slice('attention-'.length);
    dispose=notifications.show('Authorization was cancelled or declined. Approve this provider, then retry the save.',{error:true,authorization:{provider,code:'AUTH_CANCELLED'}});
   }else if(button.dataset.preview.startsWith('success-')){

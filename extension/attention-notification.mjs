@@ -1,10 +1,20 @@
 // Reversible presentation adapter. Never owns a save, credential, timer or notification identity.
 const labels=Object.freeze({google:'Google Drive',onedrive:'OneDrive',dropbox:'Dropbox',cloudflare:'Cloudflare R2'});
 const codes=new Set(['AUTH_CANCELLED','AUTH_REQUIRED','AUTH_REVOKED','AUTH_SCOPE_REQUIRED','AUTH_SIGNED_OUT','REAUTH_REQUIRED','TOKEN_EXPIRED','AUTHORIZATION_REVOKED','OAUTH_CANCELLED','OAUTH_CANCELLED_OR_UNAVAILABLE','INSUFFICIENT_SCOPE','PROVIDER_AUTH_POLICY_DENIED','AUTH_SESSION_CHANGED']);
+const windowBlocked='Chrome still owns the previous sign-in window.';
+const windowAction='Close the previous sign-in window, then press Connect again.';
+const providerPlates=Object.freeze({'Dropbox':['#ffe097',91],'Google Drive':['#b9ee71',115],'OneDrive':['#71caff',85]});
 export function authorizationDetails(info,text){
  const provider=info?.provider;
  const label=Object.hasOwn(labels,provider)?labels[provider]:Object.values(labels).includes(provider)?provider:null;
- if(!label||!codes.has(info?.code)||typeof text!=='string'||!text.trim())return null;
+ if(!label||typeof text!=='string'||!text.trim())return null;
+ // AUTH_CONNECTING also represents active and retired attempts.
+ if(info?.code==='AUTH_CONNECTING'){
+  const exact=windowBlocked+' '+windowAction;
+  if(!Object.hasOwn(providerPlates,label)||(text.trim()!==exact&&text.trim()!==label+' · '+exact))return null;
+  return {title:'Still Open!',body:windowAction,provider:label,kind:'still-open'};
+ }
+ if(!codes.has(info?.code))return null;
  let body=text.trim();
  if(body.startsWith(label+' · '))body=body.slice(label.length+3);
  body=body.replace(/^Authorization\b/,'authorization').replace(/Reconnect\/Approve this provider/g,'Approve this provider');
@@ -26,47 +36,62 @@ export function cloudflareMessageAuthorization(value){
 }
 export function createAttentionPresentation(document,{enabled=true}={}){
  const mounted=new WeakMap();
- let asset;
- try{if(enabled){asset=document.createElement('img');asset.src=new URL('./icons/cluddy-attention.png',import.meta.url).href;}}catch{}
- const ready=()=>!!(enabled&&asset?.complete&&asset.naturalWidth>0);
+ const assets={};
+ for(const [kind,file] of [['attention','cluddy-attention.png'],['still-open','cluddy-still-open.png']]){
+  try{if(enabled){const image=document.createElement('img');image.src=new URL('./icons/'+file,import.meta.url).href;assets[kind]=image;}}catch{}
+ }
+ const ready=(info,text)=>{const detail=info?authorizationDetails(info,text):null;const asset=assets[detail?.kind??'attention'];return !!(enabled&&(!info||detail)&&asset?.complete&&asset.naturalWidth>0);};
  function restore(surface,text){
   const previous=mounted.get(surface);
   if(!previous)return;
   mounted.delete(surface);
   previous.content.remove();
   previous.close?.remove();
-  surface.classList.remove('attention-notice');
+  surface.classList.remove('attention-notice');surface.classList.remove('still-open-notice');
   text.hidden=false;
  }
  function paint(surface,text,notice,dismiss){
   const detail=authorizationDetails(notice?.authorization,notice?.text);
   const previous=mounted.get(surface);
-  if(previous&&detail&&previous.body===detail.body&&previous.key===notice.key&&ready())return true;
+  if(previous&&detail&&previous.body===detail.body&&previous.kind===detail.kind&&previous.provider===detail.provider&&previous.key===notice.key&&ready(notice.authorization,notice.text))return true;
   restore(surface,text);
-  if(!detail||!ready())return false;
+  if(!detail||!ready(notice.authorization,notice.text))return false;
+  const stillOpen=detail.kind==='still-open',asset=assets[detail.kind??'attention'];
   let content,close;
   try{
    const node=(tag,cls,value)=>{const el=document.createElement(tag);el.className=cls;if(value!==undefined)el.textContent=value;return el;};
    content=node('div','attention-content');
    const mascot=node('div','attention-mascot');mascot.setAttribute('aria-hidden','true');
    const art=node('div','attention-art');mascot.append(art);
-   for(const cls of ['attention-cloud-body','attention-question-mark']){
+   if(stillOpen){
+    const windows=node('div','still-open-windows');
+    windows.innerHTML="<svg aria-hidden=\"true\" viewBox=\"0 0 100 100\" fill=\"none\"><g class=\"still-window back\" stroke=\"#2d2448\" stroke-width=\"2.6\" stroke-linejoin=\"round\"><rect x=\"48\" y=\"3\" width=\"43\" height=\"33\" rx=\"4\" fill=\"#a6c4fa\"/><path d=\"M48 12H91\"/><circle cx=\"54\" cy=\"8\" r=\"1\" fill=\"#fff\"/><path d=\"M81 6l4 3m0-3l-4 3\" stroke-width=\"1.2\"/></g><g class=\"still-window front\" stroke=\"#30254c\" stroke-width=\"2.6\" stroke-linejoin=\"round\"><rect x=\"64\" y=\"17\" width=\"32\" height=\"26\" rx=\"3.5\" fill=\"#fff0c1\"/><path d=\"M64 25H96\"/><circle cx=\"69\" cy=\"21\" r=\"1\" fill=\"#fff\"/><path d=\"M87 20l4 3m0-3l-4 3\" stroke-width=\"1.2\"/></g></svg>";
+    art.append(windows);
+   }
+   for(const cls of stillOpen?['still-open-cloud']:['attention-cloud-body','attention-question-mark']){
     const img=node('img',cls);img.alt='';img.width=76;img.height=80;
     img.addEventListener('error',()=>{if(mounted.get(surface)?.content===content)restore(surface,text);},{once:true});
     img.src=asset.src;art.append(img);
    }
    const copy=node('div','attention-copy');copy.append(node('h2','attention-title',detail.title),node('p','attention-body',detail.body));
+   if(stillOpen){
+    const [color,width]=providerPlates[detail.provider];
+    const badge=node('div','still-open-provider');
+    badge.innerHTML='<svg viewBox="0 0 '+width+' 25" width="'+width+'" height="25" role="img" aria-label="'+detail.provider+'"><rect x="0" y="0" width="'+width+'" height="25" rx="2" fill="'+color+'"/><text x="'+width/2+'" y="17" fill="#171717" font-family="system-ui" font-size="13" font-weight="bold" text-anchor="middle">'+detail.provider+'</text></svg>';
+    copy.append(badge);
+   }
    content.append(mascot,copy);
    if(surface.id==='action-feedback'){
     close=node('button','attention-close','×');close.type='button';close.setAttribute('aria-label','Dismiss authorization notification');close.onclick=dismiss;
    }
-   surface.classList.add('attention-notice');
-   if(document.defaultView.getComputedStyle(surface).getPropertyValue('--attention-style-ready').trim()!=='1')throw Error('ATTENTION_STYLES_UNAVAILABLE');
+   surface.classList.add('attention-notice');if(stillOpen)surface.classList.add('still-open-notice');
+   const style=document.defaultView.getComputedStyle(surface);
+   if(style.getPropertyValue('--attention-style-ready').trim()!=='1'||stillOpen&&style.getPropertyValue('--still-open-style-ready').trim()!=='1')throw Error('ATTENTION_STYLES_UNAVAILABLE');
    surface.prepend(content);if(close)surface.append(close);
-   mounted.set(surface,{content,close,body:detail.body,key:notice.key});
+   mounted.set(surface,{content,close,body:detail.body,kind:detail.kind,provider:detail.provider,key:notice.key});
    text.hidden=true;
    return true;
-  }catch{content?.remove();close?.remove();mounted.delete(surface);surface.classList.remove('attention-notice');text.hidden=false;return false;}
+  }catch{content?.remove();close?.remove();mounted.delete(surface);surface.classList.remove('attention-notice');surface.classList.remove('still-open-notice');text.hidden=false;return false;}
  }
  return {ready,paint,restore};
 }

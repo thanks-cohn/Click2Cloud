@@ -614,3 +614,20 @@ body>.loading-visual:has(.cloudy-loader[data-floating]){position:fixed;inset:aut
 @keyframes redown-cluddy-double-take{0%{transform:scale(.75,1.18) rotate(-11deg)}24%{transform:scale(1.16,.83) rotate(8deg)}45%{transform:scale(.94,1.06) rotate(-7deg)}65%{transform:rotate(4deg)}82%{transform:rotate(-2deg)}100%{transform:none}}
 @keyframes redown-question-stumble{0%{transform:scale(1)}20%{transform:translateY(-7px) rotate(-19deg) scale(1.23)}43%{transform:translateY(2px) rotate(17deg) scale(.92)}63%{transform:translateY(-3px) rotate(-9deg)}82%{transform:rotate(4deg)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){.attention-notice,.attention-notice .attention-art,.attention-notice .attention-question-mark{animation:none!important}}
+
+/* Still Open! — isolated variant of existing attention presentation. */
+#feedback-stack>.attention-notice.still-open-notice{--still-open-style-ready:1;min-block-size:min(146px,42dvh)}
+.still-open-notice .attention-content{grid-template-columns:88px minmax(0,1fr);gap:9px}
+.still-open-notice .attention-mascot{width:88px;height:96px}
+.still-open-notice .attention-art{width:88px;height:96px;aspect-ratio:auto;animation:none}
+.still-open-notice .attention-art .still-open-cloud{width:76px;height:76px;inset:auto auto 1px 0;object-fit:contain;transform-origin:50% 80%;animation:redown-still-hop .95s .09s both}
+.still-open-windows{position:absolute;inset:0;pointer-events:none}.still-open-windows svg{width:100%;height:100%;overflow:visible}
+.still-window{transform-box:fill-box;transform-origin:center;animation:redown-still-window .68s .18s both}.still-window.front{animation-duration:.72s;animation-delay:.31s}
+.still-open-notice .attention-title{font-family:"Arial Black",Impact,Arial,sans-serif;font-size:clamp(24px,8vw,32px);font-weight:1000;letter-spacing:-.055em;line-height:1.02;white-space:normal;margin:0 0 8px;paint-order:stroke fill;-webkit-text-stroke:3px var(--attention-title-outline);text-shadow:0 3px 0 var(--attention-title-outline),1px 4px 0 #18102560}
+.still-open-notice .attention-body{min-block-size:0}
+.still-open-provider{display:block;width:max-content;max-width:100%;margin-top:8px;transform-origin:left center;animation:redown-still-provider 240ms linear 1250ms both}.still-open-provider svg{display:block;max-width:100%;height:auto}
+@keyframes redown-still-hop{0%{transform:translateY(5px) scale(.94,1.03)}22%{transform:translateY(-9px) rotate(-7deg) scale(.95,1.08)}44%{transform:translateY(3px) rotate(5deg) scale(1.1,.91)}62%{transform:translateY(-3px) rotate(-3deg)}82%{transform:rotate(1deg)}100%{transform:none}}
+@keyframes redown-still-window{0%{transform:translateY(8px) scale(.25) rotate(-14deg);opacity:0}48%{transform:translateY(-4px) scale(1.12) rotate(6deg);opacity:1}73%{transform:scale(.95) rotate(-3deg)}100%{transform:none;opacity:1}}
+@keyframes redown-still-provider{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+@media(max-width:330px){.still-open-notice .attention-content{grid-template-columns:65px minmax(0,1fr)}.still-open-notice .attention-mascot{width:65px;height:72px}.still-open-notice .attention-art{transform:scale(.75);transform-origin:left center}.still-open-notice .attention-title{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.still-open-notice .still-open-cloud,.still-open-notice .still-window,.still-open-provider{animation:none!important}}
