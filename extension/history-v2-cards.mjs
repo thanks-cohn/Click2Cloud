@@ -415,7 +415,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     if(previewAccessDenied.has(code)){
       group.classList.add('history-preview-unavailable');
       group.append(unavailableImageArtwork(record?.provider));
-      const caption=node('span','Come Back','history-unavailable-login-title');
+      const caption=node('span','See You Soon','history-unavailable-login-title');
       caption.setAttribute('aria-hidden','true');
       group.append(caption);
       const provider=historyV2Providers[record?.provider];
