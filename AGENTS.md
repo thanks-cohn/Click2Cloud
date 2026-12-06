@@ -85,4 +85,4 @@ Existing events and intended routes remain the triggers. Settings control presen
 These specific instructions supersede conflicting historical assumptions; preserve historical records.
 
 
-Use the [1.0.9 Rule-to-API reference](1.0.9/RULE-API-REFERENCE.md) for current candidate navigation, coverage and evidence.
+Start at the [ReDown agent-native reference](laboratory/agent-native/README.md) for current research, coverage and evidence. It links the inherited [1.0.9 Rule-to-API reference](1.0.9/RULE-API-REFERENCE.md).

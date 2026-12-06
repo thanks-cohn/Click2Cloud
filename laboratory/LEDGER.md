@@ -157,3 +157,7 @@ The first full/focused qualification exposed the active version-dependent build 
 ## 1.0.9 phase 6 — final candidate handoff
 
 Serial `npm test` passed 1054/1054, `npm run test:focused` 825/825, right2cloud-module 50/50, API 16/16 and engine API 9/9. The generated fixture version mismatch and initial concurrent Basic storage failure are retained in the [test results](../1.0.9/evidence/final-tests.json). The [qualification record](../1.0.9/QUALIFICATION.md) links protected browser checks, fixture-only transfer and provider evidence, matched legacy browser failure, installed blocker, archived provenance and [CMD installation](../1.0.9/WINDOWS-INSTALL.md). The tested runtime digest is `6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3`. The final archive is built locally with the existing packer against the final Git identity. Git publication is limited to the assigned branch. Candidate remains unreleased and N07 installed acceptance remains open.
+
+## Agent-native campaign 001 — Phase 0
+
+Authorized start `131973f`, studied runtime `deadeed78990e575a176eb30af06b02936d2f271`. Read-only shipping boundary, owner decision order, denominator freeze, assigned branch and budget recorded in [Campaign 001](agent-native/CAMPAIGN-001.md). Historical evidence preserved. Detached runtime package built successfully; controlled suites and independent addendum observations pending at preflight.

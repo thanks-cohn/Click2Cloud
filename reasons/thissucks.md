@@ -233,3 +233,7 @@ The full qualification caught a stale build identity in the existing ratchet art
 ### 1.0.9 candidate qualification
 
 The full and focused suites passed on serial reruns. Controlled notification, independent transfer, History and right-click readiness evidence, plus the inherited release-browser timeout and installed Chrome blocker, are linked from [qualification](../1.0.9/QUALIFICATION.md). The final exact build is a branch candidate awaiting physical Chrome and live-provider acceptance.
+
+### Agent-native campaign 001 — Phase 0
+
+The previous trace census captures named lexical declarations but leaves dynamic edges and most direct invocations unresolved. Freeze its denominators and retain its observed failures. Campaign writes are confined to engineering records and verification tooling. Study `deadeed78990e575a176eb30af06b02936d2f271` from staging `131973f`; build in a disposable worktree because the builder recursively copies source roots and regenerates `dist`. See [scope and checks](../laboratory/agent-native/CAMPAIGN-001.md).
