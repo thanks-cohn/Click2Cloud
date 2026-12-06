@@ -1,6 +1,6 @@
 # Graft-2: Onyx Arcade
 
-> Chronological engineering ledger, not a list of simultaneous requirements. Latest owner refinements supersede earlier ones: See You Soon / Geist Pixel, black transitions, persistent visible motion, Cluddy scroll fallback; debug popups default ON during development until explicitly disabled. See [combined audit](../lab/AUDIT.md) for unresolved verification and current authority.
+> Chronological engineering ledger, not a list of simultaneous requirements. Latest owner refinements supersede earlier ones: See You Soon / Geist Pixel, black transitions, persistent genuinely visible motion, black for newly encountered scrolling slots, Cluddy only for settled reduced-motion eligibility; debug popups default ON during development until explicitly disabled. See [combined audit](../lab/AUDIT.md) for unresolved verification and current authority.
 
 
 Owner requested a separate theme derived from Onyx, not a replacement. Onyx Arcade reuses the Onyx base layout and all five existing finishes, with opt-in double inset outlines (electric blue outer, finish-sensitive contrasting inner) on header, footer and cards. Outlined SNES-inspired lettering is limited to promotional slogans. No changes to ordinary interface typography, authentication, storage, transfer or notification behavior in this commit. Existing theme defaults remain unchanged. A host unit regression is included; packaged browser and physical Windows visual acceptance remain open. Notification master switch repair is separate.
@@ -64,3 +64,7 @@ The release work order requires saved notification switches to suppress the actu
 ### Development default correction (supersedes preceding OFF-by-default note)
 
 Keep debug/legacy popups ON by default for current development when unset. Honor the saved switch, including OFF, and master precedence. Later change only the unset default to OFF for customer release on explicit owner direction, preserving saved choices. No hardwired enable/disable. Runtime implementation still pending.
+
+### Latest approved resource-first artwork policy (supersedes scrolling PNG fallback)
+
+Black CSS artwork for newly encountered cards during scrolling and affected gallery/disclosure transitions; no new PNG/motion allocation during continuous scroll. Existing actually visible motion may retain identity. After existing 250 ms settle, allocate at most three visible animations; reduced motion may use bounded settled static Cluddy instead. Release departed/hidden/collapsed/aborted assets, avoid stuck active identities on error, preserve exact provider-specific text and original diagnostics, no collision or clipping outside frame. Codex must audit actual scrolling container, compositor, lifecycle, race and resource behavior and document proposed solutions. See current release contract. No runtime modifications in this documentation checkpoint.

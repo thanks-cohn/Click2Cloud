@@ -9,3 +9,5 @@
 - Owner correction (supersedes prior OFF-by-default wording): debug popups default ON during active development until manually switched off. Persistent opt-out and master precedence unchanged. Future release default OFF requires explicit owner direction. Documentation only; runtime still OPEN.
 
 - Documentation transfer/audit: imported exact -lab documents into /lab from 1c3a0f0f8ed363cd1d1f603508e2503dbb63dd8b; archived stale source AGENTS as historical only. Added audit, authority and two-track execution matrix. No runtime import; four release gates and lab implementation/qualification remain OPEN. Source branches unchanged.
+
+- Owner approved lightweight black-until-settled History artwork policy, superseding scrolling Cluddy fallback; keep genuinely visible motion, max three, one 250 ms settle gate. Added required source audit and presentation/containment criteria. Clarified /lab documentation-only (no implementation or new campaigns); extend existing API/machinery before rebuilding. Documentation only, all runtime gates OPEN.
