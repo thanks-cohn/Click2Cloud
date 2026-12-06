@@ -184,3 +184,7 @@ Every agent reads this vision and the Customer Experience Vision before interpre
 An individual request must not inadvertently undermine the standing vision. The latest explicit owner decision resolves genuine policy conflicts; otherwise document and isolate the conflict rather than inventing a new product rule. Preserve authorization, exact destination and real evidence throughout. Implement the active checkpoint, not every aspiration in this document.
 
 **The agent exercises the machinery. The human experiences its fruits.**
+
+## Permanent behavioral transparency requirement
+
+**Truth tables, logic tables, routing tables and the rules determining what customers see and experience must be extracted, verified and maintained alongside working API documentation.** Record intended vs implemented vs observed behavior, source ownership, precedence, conflicts and recurring historical regressions in linked machine-readable records and concise human-readable tables. Use existing mechanisms and formats; no runtime rule engine or overhead for documentation. See [verified behavioral tables and rule integrity](VERIFIED_BEHAVIORAL_TABLES.md). This is a standing requirement for future Codex runs, within active scope.

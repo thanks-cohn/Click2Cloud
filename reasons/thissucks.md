@@ -176,3 +176,8 @@ Owner reports closed-Shelf notice absent on existing website after extension rel
 ### 1.0.9 — eliminate rediscovery waste
 
 Owner requires transparency, established terminology, reuse before boilerplate, reproducible STI measurements. See 1.0.9 work order, permanent vision, STI practice and research protocol. Documentation-only assignment checkpoint; no measured improvement or new runtime claimed.
+
+
+### STI-RULES — behavioral transparency and regression memory
+
+Require independently verified expected/source/observed rule tables, routing and precedence plus sibling collision/error/regression records with exact source, test, and historical patch references. Preserve previous failure triggers as regression evidence; no assumption a patch permanently removed a defect. See verified behavioral tables contract and 1.0.9 work order. Documentation only; findings/qualification pending.

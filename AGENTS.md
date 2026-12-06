@@ -47,3 +47,7 @@ See N07 in the inherited Graft-2 release work order and the active 1.0.9 work or
 ## Permanent STI and standardization rule
 
 **Transparency, transparency, transparency. The enemy is wasting time and compute on rediscovery.** Read [STI practice](docs/engineering-vision/SPEED_OF_TRACING_TO_ISSUE.md) and [research protocol](docs/engineering-vision/STI_RESEARCH_PROTOCOL.md). Use established terminology, interoperable formats and established reproducible methods; prefer existing mechanisms and tooling over boilerplate. Maintain bidirectional traceability and measured lookup accuracy/cost. No extra runtime overhead merely for accessibility. Carry forward.
+
+## Permanent behavioral transparency rule
+
+Truth tables, logic/decision tables, routing tables and customer-facing rules are mandatory, tied to actual source, working API routes and independent verification. Keep a sibling conflict/error/regression register (including potentially resurfacing historical fixes). Distinguish intended, implemented and observed behavior; never make a patch or stale historical table authoritative over approved policy. Follow [verified behavioral tables](docs/engineering-vision/VERIFIED_BEHAVIORAL_TABLES.md). Maintain touched rows in every future run. Broad extraction is authorized for 1.0.9; unrelated repairs are not. Reuse existing formats and tooling, zero additional runtime machinery.

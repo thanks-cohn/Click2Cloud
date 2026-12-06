@@ -103,3 +103,6 @@ Map validation checked JSON schema shape, all 13 unique IDs and decision referen
 
 
 - Owner 1.0.9 planning checkpoint from 5e83a0f3b561517f292811bf9ca7b8c1ab32c329: permanent STI, standardized/reproducible research, broad mapping, lab/API/journey crosswalk, cold-start diagnostic demonstration; candidate version 1.0.9 / Chrome 3.35.9 assigned to Codex. N07 retained. Documentation only; mapping, benchmark, version bump, tests and external replication OPEN. No runtime change or release.
+
+
+- 1.0.9 owner clarification STI-RULES: mandatory verified current behavioral tables (truth, logic/decision, routing, state transitions), customer-visible rules and linked working API; sibling conflict/error/historical-regression register. Existing 1.0.7/1.0.8 records and workings map discovered and must be reused/revalidated, not presumed current. Documentation only; extraction/verification remains OPEN. No runtime changes.
