@@ -68,3 +68,7 @@ Keep debug/legacy popups ON by default for current development when unset. Honor
 ### Latest approved resource-first artwork policy (supersedes scrolling PNG fallback)
 
 Black CSS artwork for newly encountered cards during scrolling and affected gallery/disclosure transitions; no new PNG/motion allocation during continuous scroll. Existing actually visible motion may retain identity. After existing 250 ms settle, allocate at most three visible animations; reduced motion may use bounded settled static Cluddy instead. Release departed/hidden/collapsed/aborted assets, avoid stuck active identities on error, preserve exact provider-specific text and original diagnostics, no collision or clipping outside frame. Codex must audit actual scrolling container, compositor, lifecycle, race and resource behavior and document proposed solutions. See current release contract. No runtime modifications in this documentation checkpoint.
+
+### Pre-handoff audit refinements
+
+See [decision register](GRAFT-2-RELEASE-DECISIONS.md) (A01–A05). Preserve truthful access guidance rather than blanket login text for permission/wrong-account failures, actual History viewport containment, black-until-settled, one existing settle gate, combined decorative residency cap of three, failure/stale callback cleanup and no scroll PNG. Fix pager visibility before measuring final card anchoring. No runtime implementation or performance claim in this checkpoint.

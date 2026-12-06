@@ -21,3 +21,5 @@ Source: branch `-lab`, immutable commit `1c3a0f0f8ed363cd1d1f603508e2503dbb63dd8
 All four files are copied byte-for-byte by Git blob identity. Relative links inside archival documents retain their original wording; use this index for current paths. The older `laboratory/CODEX_REQUEST.md` remains for history, with a supersession note linking the more complete /lab copy. No lab implementation or qualification is claimed.
 
 **Current owner scope:** this /lab import is documentation only. Do not implement the lab, run new lab campaigns, or modify -lab as part of this release. Existing regression tests/harnesses may be reused. The source charter is preserved for a future separately authorized assignment.
+
+For the current release's decisions and traceability requirements, see [Graft-2 decision register](../laboratory/GRAFT-2-RELEASE-DECISIONS.md). Future lab acceptance is DEFERRED; existing regression harness use does not activate the lab.
