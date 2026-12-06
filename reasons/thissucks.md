@@ -166,3 +166,8 @@ The captured screenshot baseline failure followed the owner's copy correction in
 ### Graft-2 verified handoff • 9a5337d3
 
 The [final qualification](../laboratory/LEDGER.md) records the exact build, 1,054 passing tests, visual before/after, nine-theme pagination, retained receipt and gallery behavior, and the matched Cloudflare notification comparison. Zero native create calls under either opt-out led to the same authorized recovery and byte-verified save as native display enabled. The historical playback and screenshot-URL browser fixture failures reproduced at the exact baseline. Managed Chromium blocked installed proof, and Windows resource and live-provider checks remain open.
+
+
+### N07 — installed update and existing-tab success notice delivery
+
+Owner reports closed-Shelf notice absent on existing website after extension reload, but present on new website. Stale/invalidated content script or protocol mismatch suspected, not confirmed. See release work order N07 for actual upgrade reproduction and required ON/OFF proof. Do not revert the preference owner or add unnecessary runtime machinery.

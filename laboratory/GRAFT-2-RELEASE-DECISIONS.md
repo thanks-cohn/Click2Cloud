@@ -50,3 +50,8 @@ At f027c75f6dc8233d81f4a457e8888e619a3ead10 the audit recommendations had been d
 ## Executed checkpoint
 
 The [release ledger](LEDGER.md), [access map](GRAFT-2-ACCESS-MAP.json) and [observations](evidence/graft-2/index.json) record verification of the four implemented gates at runtime `9a5337d3`. Controlled browser/module criteria passed as recorded. The exact baseline reproductions and supplemental matched failures are retained. Installed and physical Windows/live acceptance remains open. L01 remains deferred.
+
+
+## N07 — owner physical upgrade follow-up (OPEN)
+
+Owner report: existing website fails closed-Shelf success notice, new website works. Root cause unconfirmed; refresh result pending. Compare installed pre-update tab, refreshed tab and new tab; prove saved ON/OFF behavior and exact receipt without unnecessary overhead. See current work order N07. Earlier controlled evidence remains valid within its tier.

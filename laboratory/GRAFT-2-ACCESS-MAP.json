@@ -165,9 +165,9 @@
           "evidenceRef": "laboratory/evidence/graft-2/index.json"
         }
       ],
-      "gap": "Browser and real platform surfaces need separate evidence",
+      "gap": "Browser and real platform surfaces need separate evidence Owner physical Windows report N07: after extension reload, old website did not show closed-Shelf success, newly opened website did. Old-tab refresh and root cause unconfirmed; installed update lifecycle acceptance OPEN.",
       "proposedMinimalExtension": null,
-      "status": "VERIFIED",
+      "status": "PARTIAL",
       "verificationTier": "Controlled only; see route evidence and gap."
     },
     {
@@ -239,7 +239,7 @@
           "evidenceRef": "laboratory/evidence/graft-2/index.json"
         }
       ],
-      "gap": "Managed install policy blocks an actual MV3 content-script context and physical platform acceptance.",
+      "gap": "Managed install policy blocks an actual MV3 content-script context and physical platform acceptance. Owner physical Windows report N07: after extension reload, old website did not show closed-Shelf success, newly opened website did. Old-tab refresh and root cause unconfirmed; installed update lifecycle acceptance OPEN.",
       "proposedMinimalExtension": null,
       "status": "PARTIAL",
       "verificationTier": "Controlled only; see route evidence and gap."
@@ -796,6 +796,6 @@
     "exercisedRoutes": 13,
     "applicableMappedRoutes": 13,
     "evidenceRef": "laboratory/evidence/graft-2/index.json",
-    "limit": "Controlled production-module and packaged-browser routes. Installed and physical/live acceptance remain open."
+    "limit": "Controlled production-module and packaged-browser routes. Installed and physical/live acceptance remain open. N07 installed upgrade follow-up: new website works; previously opened tab failed closed-Shelf delivery, cause pending."
   }
 }
