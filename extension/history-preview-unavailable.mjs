@@ -18,19 +18,27 @@ const providers = new Set(['onedrive','google','cloudflare','dropbox']);
 const staticOverrides = Object.freeze(Object.fromEntries([...providers].map(provider=>[provider,'./artwork/reconect-static.png'])));
 const sceneUrl = (provider, active) => new URL(active?'./artwork/places-between-'+provider+'-motion.svg':
   staticOverrides[provider]??'./artwork/places-between-'+provider+'.svg', import.meta.url).href;
+function paintStatic(wrapper, show) {
+  const existing=wrapper.querySelector('[data-static-scene]');
+  if(!show){existing?.remove();return;}
+  if(existing)return;
+  const image=document.createElement('img');
+  image.alt='';image.decoding='async';image.dataset.staticScene='';
+  image.src=sceneUrl(wrapper.dataset.placesBetween,false);
+  wrapper.prepend(image);
+}
 function paintScene(wrapper, active) {
   wrapper.querySelector('[data-motion-scene]')?.remove();
-  if (!active && wrapper.querySelector('[data-static-scene]')) return;
-  const image = document.createElement('img');
-  image.alt = '';
-  image.decoding = 'async';
-  if(active){
-    image.dataset.motionScene='';
-    image.hidden=true;
-    image.addEventListener('load',()=>{image.hidden=false;},{once:true});
-    image.addEventListener('error',()=>image.remove(),{once:true});
-  }else image.dataset.staticScene='';
-  image.src = sceneUrl(wrapper.dataset.placesBetween, active);
+  if(!active)return;
+  const image=document.createElement('img');
+  image.alt='';image.decoding='async';image.dataset.motionScene='';image.hidden=true;
+  image.addEventListener('load',()=>{
+    if(image.parentElement!==wrapper)return;
+    image.hidden=false;
+    paintStatic(wrapper,false);
+  },{once:true});
+  image.addEventListener('error',()=>image.remove(),{once:true});
+  image.src=sceneUrl(wrapper.dataset.placesBetween,true);
   wrapper.append(image);
 }
 export function unavailableImageArtwork(provider) {
@@ -39,7 +47,7 @@ export function unavailableImageArtwork(provider) {
   wrapper.className = 'history-unavailable-scene';
   wrapper.dataset.placesBetween = provider;
   wrapper.setAttribute('aria-hidden','true');
-  paintScene(wrapper, false);
+  // Empty black surface until scrolling or motion allocation requires artwork.
   return wrapper;
 }
 export function selectUnavailableSceneWindow(entries, center) {
@@ -93,11 +101,21 @@ export function createUnavailableSceneBudget({signal, visible, blocked}) {
   }
   function releaseSlot(slot) {
     const art=slot.querySelector('[data-places-between]');
-    if(art)release(art);
+    if(art){paintStatic(art,false);release(art);}
   }
   function sync() {
     const entries=[];
-    if(!signal.aborted&&!document.hidden&&!reduced.matches&&!blocked()){
+    const gallery=blocked();
+    if(gallery){
+      // Gallery transitions use the black CSS surface, never the scrolling PNG.
+      settle.dispose();
+      for(const slot of visible){
+        const art=slot.querySelector('[data-places-between]');
+        if(art)paintStatic(art,false);
+      }
+      for(const art of active)paintStatic(art,false);
+    }
+    if(!signal.aborted&&!document.hidden&&!gallery){
       for(const slot of visible){
         if(!slot.isConnected||!slot.parentElement?.open)continue;
         const art=slot.querySelector('[data-places-between]');
@@ -107,12 +125,13 @@ export function createUnavailableSceneBudget({signal, visible, blocked}) {
           entries.push({art,center:(rect.top+rect.bottom)/2});
       }
     }
-    const next=retainUnavailableSceneWindow(entries,window.innerHeight/2,active,settle.scrolling);
+    const next=reduced.matches?new Set():retainUnavailableSceneWindow(entries,window.innerHeight/2,active,settle.scrolling);
     for(const art of active)if(!next.has(art))release(art);
+    for(const {art} of entries)if(!next.has(art)&&(settle.scrolling||reduced.matches))paintStatic(art,true);
     for(const art of next)if(!active.has(art)){paintScene(art,true);active.add(art);}
   }
   const opts={signal,passive:true};
-  window.addEventListener('scroll',()=>settle.move(),{...opts,capture:true});
+  window.addEventListener('scroll',()=>{if(blocked())sync();else settle.move();},{...opts,capture:true});
   window.addEventListener('resize',sync,opts);
   document.addEventListener('visibilitychange',sync,{signal});
   reduced.addEventListener('change',sync,{signal});

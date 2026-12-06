@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {selectUnavailableSceneWindow,retainUnavailableSceneWindow,createScrollSettleGate} from '../extension/history-preview-unavailable.mjs';
+import {selectUnavailableSceneWindow,retainUnavailableSceneWindow,createScrollSettleGate,createUnavailableSceneBudget,unavailableImageArtwork} from '../extension/history-preview-unavailable.mjs';
 test('unavailable scene budget chooses center and neighboring visible cards',()=>{
  const entries=Array.from({length:25},(_,i)=>({art:i,center:100+i*100}));
  assert.deepEqual(selectUnavailableSceneWindow(entries,1300),[11,12,13]);
@@ -48,4 +48,43 @@ test('repeated scroll and settle preserve visible animation identities and the t
   for(const art of active)if(entries.some(e=>e.art===art))assert.ok(next.has(art));
   active=next;
  }
+});
+
+test('gallery and disclosure release use black without mounting a PNG; scrolling alone requests static art',async()=>{
+ const prior={window:globalThis.window,document:globalThis.document};
+ const listeners=new Map();
+ class Element {
+  constructor(){this.children=[];this.dataset={};this.isConnected=true;this.parentElement=null;this.events=new Map();}
+  setAttribute(){}
+  addEventListener(name,fn){this.events.set(name,fn);}
+  querySelector(selector){const key=selector.slice(6,-1).replace(/-([a-z])/g,(_,c)=>c.toUpperCase());return this.children.find(c=>Object.hasOwn(c.dataset,key));}
+  append(child){this.children.push(child);child.parentElement=this;}
+  prepend(child){this.children.unshift(child);child.parentElement=this;}
+  remove(){if(this.parentElement?.children)this.parentElement.children=this.parentElement.children.filter(c=>c!==this);this.parentElement=null;}
+  replaceChildren(){for(const c of this.children)c.parentElement=null;this.children=[];}
+  getBoundingClientRect(){return {top:10,bottom:100,height:90};}
+ }
+ const reduced={matches:false,addEventListener(){}};
+ globalThis.document={hidden:false,createElement:()=>new Element(),addEventListener(){}};
+ globalThis.window={innerHeight:500,matchMedia:()=>reduced,addEventListener:(name,fn)=>listeners.set(name,fn)};
+ const ctrl=new AbortController();
+ try{
+  const art=unavailableImageArtwork('google');
+  const slot=new Element();slot.parentElement={open:true};slot.append(art);
+  const visible=new Set([slot]);let gallery=false;
+  const budget=createUnavailableSceneBudget({signal:ctrl.signal,visible,blocked:()=>gallery});
+  const still=()=>art.querySelector('[data-static-scene]');
+  const motion=()=>art.querySelector('[data-motion-scene]');
+  assert.equal(art.children.length,0);
+  budget.sync();const first=motion();assert.ok(first);assert.equal(still(),undefined);
+  first.events.get('load')();listeners.get('scroll')();assert.equal(motion(),first);
+  gallery=true;budget.sync();assert.equal(art.children.length,0);
+  listeners.get('scroll')();assert.equal(art.children.length,0);
+  gallery=false;budget.sync();assert.ok(motion());assert.equal(still(),undefined);
+  budget.releaseSlot(slot);slot.parentElement.open=false;budget.sync();assert.equal(art.children.length,0);
+  slot.parentElement.open=true;budget.sync();assert.ok(motion());assert.equal(still(),undefined);
+  budget.releaseSlot(slot);listeners.get('scroll')();assert.ok(still());assert.equal(motion(),undefined);
+  gallery=true;budget.sync();assert.equal(art.children.length,0);
+  gallery=false;budget.sync();assert.ok(motion());assert.equal(still(),undefined);
+ }finally{ctrl.abort();globalThis.window=prior.window;globalThis.document=prior.document;}
 });
