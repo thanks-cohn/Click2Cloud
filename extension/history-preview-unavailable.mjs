@@ -50,6 +50,20 @@ export function selectUnavailableSceneWindow(entries, center) {
     if(Math.abs(ordered[i].center-center)<Math.abs(ordered[nearest].center-center))nearest=i;
   return ordered.slice(Math.max(0,nearest-1),nearest+2).map(entry=>entry.art);
 }
+export function retainUnavailableSceneWindow(entries, center, active, scrolling) {
+  const visible = new Set(entries.map(entry=>entry.art));
+  const next = new Set();
+  // Keep existing visible motion even if another card becomes closer to center.
+  for(const art of active)if(visible.has(art)&&next.size<3)next.add(art);
+  // While scrolling, release departed cards but do not allocate new motion.
+  if(!scrolling){
+    for(const art of selectUnavailableSceneWindow(entries,center)){
+      if(next.size>=3)break;
+      next.add(art);
+    }
+  }
+  return next;
+}
 // A single cancellable trailing timeout per History view, never per card.
 export function createScrollSettleGate({onChange,schedule=setTimeout,cancel=clearTimeout,delay=250}) {
   let timer=null, scrolling=false;
@@ -83,7 +97,7 @@ export function createUnavailableSceneBudget({signal, visible, blocked}) {
   }
   function sync() {
     const entries=[];
-    if(!signal.aborted&&!settle.scrolling&&!document.hidden&&!reduced.matches&&!blocked()){
+    if(!signal.aborted&&!document.hidden&&!reduced.matches&&!blocked()){
       for(const slot of visible){
         if(!slot.isConnected||!slot.parentElement?.open)continue;
         const art=slot.querySelector('[data-places-between]');
@@ -93,7 +107,7 @@ export function createUnavailableSceneBudget({signal, visible, blocked}) {
           entries.push({art,center:(rect.top+rect.bottom)/2});
       }
     }
-    const next=new Set(selectUnavailableSceneWindow(entries,window.innerHeight/2));
+    const next=retainUnavailableSceneWindow(entries,window.innerHeight/2,active,settle.scrolling);
     for(const art of active)if(!next.has(art))release(art);
     for(const art of next)if(!active.has(art)){paintScene(art,true);active.add(art);}
   }
