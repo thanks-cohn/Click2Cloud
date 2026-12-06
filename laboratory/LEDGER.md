@@ -165,3 +165,7 @@ Authorized start `131973f`, studied runtime `deadeed78990e575a176eb30af06b02936d
 ## Agent-native campaign 001 — owner addendum observations
 
 [UI-TRANS-01 and SS-SHORTCUT-01](agent-native/OWNER-ADDENDUM.md) now have repeatable non-shipping probes and an [access map](agent-native/access-map.json). Original Providers ↔ Screenshots issue remains open. A delayed Settings render retained outgoing Providers before commit and remounted Settings after a rapid leave/re-entry. Direct screenshot runner captured once per command under both dedup settings, with one versus two independently hashed outputs for the common Local destination. Proposed invitation acceptance remains open. No shipping changes.
+
+## Agent-native campaign 001 — active knowledge and route evidence
+
+[Offline lookup](agent-native/README.md) now orients across 15 domains, pages 304 pinned runtime file dispositions and joins 64 inherited GUI journeys to explicit group-level candidates. Eight former source/schema-only methods executed in the real trusted dispatcher with isolated dependencies. See [tiers and first attempt](agent-native/ACCESS.md). Four exercised actual isolated-store behavior and four verified dispatch against scripted dependencies. The existing historical tables and trace tool are unchanged.

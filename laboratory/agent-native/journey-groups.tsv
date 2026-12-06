@@ -1,0 +1,12 @@
+prefix	domain	entrypoint	testCandidate	limitation
+CHROME	menus	src/chrome/registrar.mjs	scripts/test-native-menu-browser.mjs	Installed interaction and ACK required. Individual assertions need mapping.
+OAUTH	auth	src/auth/cloudflare-oauth.mjs	tests/oauth-v3p1.test.mjs	Controlled authorization sessions differ from provider consent and persistent profiles.
+GUI	shelf	extension/app.mjs	tests/product-browser-host.mjs	Historical GUI and fixture descriptions require current UI and test-case comparison.
+MODE	menus	src/core/menu-spec.mjs	tests/canonical-menu.test.mjs	Mode projection coverage and installed selected-route coverage are different.
+MANAGE	menus	extension/app.mjs	scripts/test-depth-layout.mjs	Historical popup placements, limits and exact preservation checks need current validation.
+REC	current	src/persistence/current-store.mjs	tests/persistence.test.mjs	Disk fixture differs from companion volumes, month boundary and after-reinstall proof.
+WHOLE	current	src/api/whole-cloud.mjs	tests/persistence.test.mjs	Historical provider claims and cadence require verification against current job scope.
+RESTORE	current	src/persistence/external-recovery.mjs	tests/restoration-files.test.mjs	Native reinstall and Chrome ACK are not established by a filesystem fixture.
+AGENT	api	src/api/gateway.mjs	tests/engine-api-focused.test.mjs	Trusted in-process and scoped transport evidence need separate mapping. Historical plugin aspiration is not an installed route.
+PROVIDER	worker	src/cloudflare/transport.mjs	scripts/test-right-click-readiness-browser.mjs	Individual provider route and readback must be checked. Non-R2 provider owners are in basic.
+TRUST	auth	src/auth/cloudflare-oauth.mjs	tests/oauth-v3p1.test.mjs	Provider and wrong-account permutations require individual evidence.

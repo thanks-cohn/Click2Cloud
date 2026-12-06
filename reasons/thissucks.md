@@ -241,3 +241,7 @@ The previous trace census captures named lexical declarations but leaves dynamic
 ### Agent-native campaign 001 — addendum observations
 
 The frame probe initially failed on a hidden overflow-menu item and retained that attempt. Fixed the harness and measured distinct Settings effects before mount and after rapid re-entry. These do not identify the cause of the owner's Providers → Screenshots report. The screenshot runner distinguishes matched cards, native capture invocations and verified output bytes. A common destination with dedup off published two outputs from one fixture capture. See the [commands, raw results and future gates](../laboratory/agent-native/OWNER-ADDENDUM.md).
+
+### Agent-native campaign 001 — retrieval and route evidence
+
+Broad lexical search did not reliably distinguish an API method from its Python availability or a journey locator from actual executed proof. The offline query returns typed results with runtime and knowledge identities. The new API probe initially omitted response authorization from its expected path, then checked all three stages and passed 13 cases across eight methods. No transport or installed parity follows from the direct fixture. [Access guide](../laboratory/agent-native/ACCESS.md)

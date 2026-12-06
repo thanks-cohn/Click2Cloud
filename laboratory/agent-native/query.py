@@ -1,0 +1,303 @@
+"""Deterministic, read-only access to active ReDown research and inherited records."""
+
+import argparse
+from collections import Counter, defaultdict
+import csv
+import hashlib
+import json
+from pathlib import Path
+import re
+import runpy
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+PIN = "deadeed78990e575a176eb30af06b02936d2f271"
+HISTORICAL_TRACE = ROOT / "1.0.9/trace.py"
+WORKINGS = ROOT / "11.2026/workings/right-click-workings.json"
+JOURNEYS = ROOT / "scaffold/gui/TEST_JOURNEYS.md"
+TYPES = {
+    "decision-rows": "rule", "api-methods": "method", "transfers": "transfer",
+    "conflicts": "conflict", "provenance": "provenance", "milestones": "milestone",
+}
+DIRECT_EVIDENCE = "evidence/trusted-api-attempt2.json"
+NEW_INPUTS = ("query.py", "atlas.tsv", "journey-groups.tsv", "state.tsv", "access-map.json", DIRECT_EVIDENCE)
+API_CONTRACT = "src/api/service.d.ts"
+RUNTIME_ROOTS = ("src", "extension", "right2cloud-module/src")
+MAX_LIMIT = 50
+JOURNEY_ROW = re.compile(
+    r"^\| ((?:IC|CHROME|OAUTH|GUI|MODE|MANAGE|REC|WHOLE|RESTORE|AGENT|PROVIDER|TRUST)-[\w-]+)"
+    r" \| ([^|]+) \|", re.M,
+)
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT, text=True, encoding="utf-8")
+
+
+def tsv(path):
+    with path.open(encoding="utf-8", newline="") as stream:
+        return list(csv.DictReader(stream, delimiter="\t"))
+
+
+def qualified(record):
+    return record["type"], record["id"]
+
+
+def load_records():
+    historical = runpy.run_path(str(HISTORICAL_TRACE))
+    tables = historical["load"]()
+    direct = json.loads((HERE / DIRECT_EVIDENCE).read_text(encoding="utf-8"))
+    invoked = {row["method"] for row in direct["methods"] if row["outcome"] == "PASS"}
+    if direct["status"] != "PASS" or direct["build"]["revision"] != PIN:
+        invoked.clear()
+    for table, entries in tables.items():
+        for row in entries:
+            item = {"type": TYPES[table], **row}
+            if table == "api-methods":
+                item.update(contract=API_CONTRACT, registry="src/api/service.mjs",
+                            entrypoint="createEngineApi().invoke", transport="trusted-local",
+                            python=row["scoped_lab_analogue"])
+                if row["id"] in invoked:
+                    item.update(status="direct-dispatcher-fixture", baselineStatus=row["status"],
+                                test="laboratory/agent-native/trusted-api-probe.mjs",
+                                evidence="laboratory/agent-native/" + DIRECT_EVIDENCE)
+            yield item
+
+    yield from ({"type": "domain", "status": "orientation", **row}
+                for row in tsv(HERE / "atlas.tsv"))
+    yield from ({"type": "state", "status": "source-anchor", **row}
+                for row in tsv(HERE / "state.tsv"))
+    groups = {row["prefix"]: row for row in tsv(HERE / "journey-groups.tsv")}
+    for match in JOURNEY_ROW.finditer(JOURNEYS.read_text(encoding="utf-8")):
+        key, action = match.groups()
+        group = groups[key.partition("-")[0]]
+        yield {"type": "journey", "id": key, "status": "group-level-candidate",
+               "action": action.strip(), **group, "authority": JOURNEYS.relative_to(ROOT).as_posix()}
+
+    access_map = json.loads((HERE / "access-map.json").read_text(encoding="utf-8"))
+    for row in access_map["entries"]:
+        yield {"type": "operation", **row}
+
+    diagnostics = defaultdict(list)
+    workings = json.loads(WORKINGS.read_text(encoding="utf-8"))
+    for path, codes in workings["currentImplementation"]["sourceErrorInventory"].items():
+        for code in codes:
+            diagnostics[code].append(path)
+    for code, paths in diagnostics.items():
+        yield {"type": "diagnostic", "id": code, "status": "historical-lexical-candidate",
+               "candidatePaths": sorted(paths), "authority": WORKINGS.relative_to(ROOT).as_posix()}
+
+
+def file_edges(row, include_candidates=False):
+    fields = ("owner", "authority", "test", "evidence", "entrypoint", "testCandidate",
+              "contract", "registry", "inputsAndResultsRef")
+    for field in fields:
+        value = row.get(field)
+        if field == "owner" and isinstance(value, dict):
+            value = value["path"]
+        if value and "/" in value and not any(char.isspace() for char in value):
+            if not value.endswith("().invoke"):
+                yield value
+    for caller in row.get("callers", []):
+        yield caller["path"]
+    for test in row.get("tests", []):
+        if test.get("evidenceRef"):
+            yield test["evidenceRef"]
+        parts = (test.get("command") or "").split()
+        if len(parts) >= 2 and parts[0] in ("node", "python3") and "/" in parts[1]:
+            yield parts[1]
+    if include_candidates:
+        yield from row.get("candidatePaths", [])
+
+
+def entity_edges(row):
+    kind = row["type"]
+    for key in (row.get("related") or "").split(","):
+        if key:
+            yield "rule", key
+    for rule in (row.get("rules") or "").split(","):
+        if rule:
+            yield "rule", rule
+    if kind == "rule" and row.get("diagnostic_or_receipt"):
+        yield "diagnostic", row["diagnostic_or_receipt"]
+    if kind in ("journey", "state"):
+        yield "domain", row["domain"]
+    if kind == "provenance":
+        yield row["entity"], row["id"]
+    for field, value in row.items():
+        if (field.startswith(("first_", "last_")) or field == "accepted_lineage_observed") and value:
+            yield "milestone", value
+
+
+def matching(records, key, kind):
+    return [row for row in records if row["id"].casefold() == key.casefold()
+            and (kind is None or row["type"] == kind)]
+
+
+def envelope():
+    inputs = [HERE / file for file in NEW_INPUTS]
+    inputs.extend(ROOT / "1.0.9" / (table + ".tsv") for table in TYPES)
+    inputs.extend((HISTORICAL_TRACE, WORKINGS, JOURNEYS))
+    fingerprint = hashlib.sha256()
+    for path in inputs:
+        fingerprint.update(path.relative_to(ROOT).as_posix().encode())
+        fingerprint.update(b"\x00" + path.read_bytes() + b"\x00")
+    return {"schemaVersion": 1, "studiedRuntimeRevision": PIN,
+            "knowledgeRevision": git("rev-parse", "HEAD").strip(),
+            "knowledgeInputSha256": fingerprint.hexdigest()}
+
+
+def validate(records):
+    errors = []
+    counts = Counter(qualified(row) for row in records)
+    errors.extend(f"duplicate entity {kind}/{key}" for (kind, key), count in counts.items() if count != 1)
+    if git("diff", "--name-only", PIN, "--", *RUNTIME_ROOTS).strip():
+        errors.append("Working-tree runtime files differ from studied revision")
+    if git("ls-files", "--others", "--", *RUNTIME_ROOTS).strip():
+        errors.append("Untracked or ignored files under recursively copied runtime roots")
+    for row in records:
+        if row["type"] not in ("domain", "operation", "journey", "state"):
+            continue
+        anchors = list(file_edges(row))
+        for path in anchors:
+            if not (ROOT / path).is_file():
+                errors.append(f'{row["id"]}: missing {path}')
+        if row["type"] in ("journey", "state") and ("domain", row["domain"]) not in counts:
+            errors.append(f'{row["id"]}: missing domain {row["domain"]}')
+        if row["type"] == "journey":
+            continue
+        owner = row["owner"]
+        symbols = [(owner, row["symbol"])] if isinstance(owner, str) else [
+            (anchor["path"], anchor["symbol"]) for anchor in [owner] + row["callers"]
+        ]
+        for path, symbol in symbols:
+            source = ROOT / path
+            if source.is_file() and not re.search(r"(?<![\w$])" + re.escape(symbol) + r"(?![\w$])",
+                                                   source.read_text(encoding="utf-8")):
+                errors.append(f'{row["id"]}: missing source anchor {path}#{symbol}')
+        for route in row.get("routes", []):
+            if route["kind"] == "proposed" and route["after"] != "unimplemented":
+                errors.append(f'{row["id"]}: proposed route claimed executable')
+    inherited_journeys = json.loads((ROOT / "1.0.9/evidence/inventory.json").read_text(encoding="utf-8"))
+    for kind, expected in (("journey", inherited_journeys["historicalGuiJourneyIds"]), ("method", 82)):
+        if sum(row["type"] == kind for row in records) != expected:
+            errors.append(f"{kind}: frozen denominator changed, expected {expected}")
+    for row in records:
+        if row.get("status") == "direct-dispatcher-fixture":
+            if row["baselineStatus"] != "source/schema":
+                errors.append(f'{row["id"]}: evidence gain overlaps inherited execution links')
+            for path in (row["test"], row["evidence"]):
+                if not (ROOT / path).is_file():
+                    errors.append(f'{row["id"]}: missing direct test or evidence {path}')
+    return errors
+
+
+def inventory(records, prefix, offset, limit):
+    refs = {path for row in records if row["type"] != "journey" for path in file_edges(row)}
+    files = []
+    for item in git("ls-tree", "-rz", PIN, "--", *RUNTIME_ROOTS).split("\x00"):
+        if not item:
+            continue
+        identity, path = item.split("\t", 1)
+        if not path.startswith(prefix):
+            continue
+        suffix = Path(path).suffix.lower()
+        flags = ("vendor" if "/vendor/" in path else "runtime-code" if suffix in (".mjs", ".js")
+                 else "asset" if suffix in (".png", ".svg", ".gif", ".woff2", ".ttf", ".webp")
+                 else "runtime-resource")
+        files.append({"path": path, "gitBlob": identity.split()[-1], "disposition": flags,
+                      "hasDirectIndexedPath": path in refs})
+    return {"prefix": prefix, "offset": offset, "total": len(files),
+            "truncated": offset + limit < len(files), "files": files[offset:offset + limit],
+            "subtotals": Counter(row["disposition"] for row in files)}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    for name in ("orient", "coverage", "validate"):
+        sub.add_parser(name)
+    for name in ("get", "related"):
+        cmd = sub.add_parser(name)
+        cmd.add_argument("id")
+        cmd.add_argument("--type", choices=sorted(set(TYPES.values()) | {"domain", "journey", "diagnostic", "operation", "state"}))
+        cmd.add_argument("--limit", type=int, choices=range(1, MAX_LIMIT + 1), default=8, metavar="1..50")
+    census = sub.add_parser("inventory")
+    census.add_argument("--prefix", default="")
+    census.add_argument("--offset", type=int, default=0)
+    census.add_argument("--limit", type=int, choices=range(1, MAX_LIMIT + 1), default=20, metavar="1..50")
+    anchor = sub.add_parser("anchor")
+    anchor.add_argument("path_or_symbol")
+    anchor.add_argument("--limit", type=int, choices=range(1, MAX_LIMIT + 1), default=8, metavar="1..50")
+    impact = sub.add_parser("impact")
+    impact.add_argument("before")
+    impact.add_argument("after")
+    impact.add_argument("--limit", type=int, choices=range(1, MAX_LIMIT + 1), default=8, metavar="1..50")
+    args = parser.parse_args()
+    if args.command == "inventory" and args.offset < 0:
+        parser.error("--offset must be nonnegative")
+
+    value = envelope()
+    records = sorted(load_records(), key=qualified)
+    status, code = "ok", 0
+    if args.command == "orient":
+        value["entrypoint"] = "laboratory/agent-native/README.md"
+        value["domains"] = [{k: row[k] for k in ("id", "domain", "purpose")} for row in records if row["type"] == "domain"]
+    elif args.command == "coverage":
+        groups = defaultdict(Counter)
+        for row in records:
+            groups[row["type"]][row.get("status", "inherited-record")] += 1
+        value["countsByRecordTypeAndStatus"] = groups
+    elif args.command == "inventory":
+        value.update(inventory(records, args.prefix, args.offset, args.limit))
+    elif args.command == "validate":
+        errors = validate(records)
+        value["errors"] = errors
+        value["records"] = len(records)
+        if errors:
+            status, code = "invalid", 3
+    else:
+        found = []
+        if args.command in ("get", "related"):
+            found = matching(records, args.id, args.type)
+            if len(found) > 1:
+                status, code = "ambiguous", 2
+                found = [{"type": row["type"], "id": row["id"]} for row in found]
+            elif found and args.command == "related":
+                key = qualified(found[0])
+                outward = set(entity_edges(found[0]))
+                value["entity"] = {"type": key[0], "id": key[1]}
+                found = [{"type": row["type"], "id": row["id"],
+                          "direction": ("both" if qualified(row) in outward and key in entity_edges(row)
+                                        else "outbound" if qualified(row) in outward else "inbound")}
+                         for row in records if qualified(row) in outward or key in entity_edges(row)]
+        elif args.command == "anchor":
+            term = args.path_or_symbol
+            found = [row for row in records if row.get("symbol") == term
+                     or any(a["symbol"] == term for a in row.get("callers", []))
+                     or isinstance(row.get("owner"), dict) and row["owner"]["symbol"] == term
+                     or term in file_edges(row, include_candidates=True)]
+        else:
+            before, after = (git("rev-parse", "--verify", "--end-of-options", rev + "^{commit}").strip()
+                             for rev in (args.before, args.after))
+            paths = set(git("diff", "--name-only", "--no-renames", before, after).splitlines())
+            value.update(before=before, after=after, changedPathCount=len(paths),
+                         limitation="Direct file references only; dynamic and transitive dependencies need review")
+            for row in records:
+                changed = sorted(paths.intersection(file_edges(row)))
+                if changed:
+                    found.append({"type": row["type"], "id": row["id"], "changedReferences": changed,
+                                  "disposition": "review-required"})
+        if not found and status == "ok" and args.command in ("get", "anchor"):
+            status, code = "no-match", 1
+        value.update(total=len(found), truncated=len(found) > args.limit, records=found[:args.limit])
+
+    value["status"] = status
+    print(json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True))
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
