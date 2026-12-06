@@ -201,3 +201,7 @@ The owner explicitly rejects simplification/removal as an N08 objective. Existin
 ### R01–R09 — final owner-approved preservation, version first and branch-only handoff
 
 Existing branded fallback must obey category/master rather than debug; keep genuine technical popup gating and entire approved visual experience. Do not build machinery for development reloads or expand Python access during audit. Discovery does not authorize reconstruction. Sync candidate version first, maintain exact historical identity with status qualifiers, freeze benchmark revision and incrementally revalidate. Push only assigned branch, no publication or historical workflow changes. Actual runtime repair and qualification pending.
+
+### V09 — version-first build
+
+Bumped only active product and manifest identity and its existing packaging assertions. Full details and exact checks live in [the laboratory ledger](../laboratory/LEDGER.md#109-phase-0--version-synchronization-v09). Product 1.0.9 / Chrome 3.35.9 remains Alpha 1, with unchanged protocol and Worker identity. Historical labels and workflows stayed intact.

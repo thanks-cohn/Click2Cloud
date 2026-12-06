@@ -123,3 +123,9 @@ Map validation checked JSON schema shape, all 13 unique IDs and decision referen
 
 
 - Owner R01–R09 decisions: branded/mascot/PNG fallback belongs to its customer category, not debug solely because fallback; supersede conflicting assertions only. Development reload limitation documented, no new machinery. Broad mapping read-only; Python gaps documented. First implementation commit syncs 1.0.9/3.35.9; status suffixes and experimental/integrated/released distinctions added; benchmark pinned after bump/repair, incremental revalidation. Commit/push only assigned branch; forbid publication workflows, historical workflow edits, tags/releases/Main merge. Documentation preparation only; runtime bump, fixes and tests still OPEN.
+
+## 1.0.9 phase 0 — version synchronization (V09)
+
+Starting ref and remote assigned branch both resolved to `b0c07ec1963805b3019682c11a1136f3e0cb2ab2`; the earlier SHA in AGENTS is planning history. Checkout was clean and Git history is unshallow. Inherited tested runtime remains `9a5337d38f676b6dc6427cfc38d3127b113bc988`.
+
+Synchronized package, lockfile root/package entry, Chrome manifest, build info and acceptance assertions to product **1.0.9**, Chrome **3.35.9**, **Alpha 1**. Linux x86-64, Node 24.22.1, npm 11.9.0, Python 3.12.14 and Chromium 155.0.8059.79. `npm ci --ignore-scripts --no-audit --no-fund`, `npm run build:extension`, `node --test tests/alpha1-build.test.mjs` (1/1) and `npm run check:api-docs` (82 methods, 3 shortcuts) passed. Build retained extension ID `ajppphdiamdobknpamcheohmdbdbeoal`, Cloudflare OAuth redirect, Worker code digest `ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI`, API `3+1.1`, lab `1.0.0` and remote `click2cloud-remote-2`. Version-only source SHA-256 `0ceed6b824669331770495b66cb9b66328ea27f2704c55038067ae2b449dc651`. Focused packaging checks exposed no bump-induced failure. Next gate is N07/N08.
