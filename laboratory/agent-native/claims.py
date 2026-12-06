@@ -1,6 +1,7 @@
 """Adjudicate structured observations from fresh, controlled probe attempts."""
 
 from hashlib import sha256
+from inspect import getsource
 import json
 from pathlib import Path
 import runpy
@@ -10,6 +11,12 @@ from tempfile import TemporaryDirectory
 import topology
 
 PROBES = {
+    "ANC-MANIFEST-03": {
+        "script": "laboratory/agent-native/manifest-probe.mjs",
+        "fixture": "tests/fixtures/menu-manifest.mjs",
+        "boundaries": ["fake IndexedDB", "synthetic draft port", "scripted binding/consent",
+                       "synthetic Chrome callbacks", "network denied"],
+    },
     "ANC-CURRENT-03": {
         "script": "laboratory/agent-native/current-probe.mjs",
         "boundaries": ["fake IndexedDB", "fixture establishment marker", "scripted OAuth status",
@@ -23,6 +30,9 @@ PROBES = {
 }
 # Each obligation admits a known subject, oracle and exact set of observation fields.
 OBLIGATIONS = {
+    "HISTORY-RECEIPT-003": ("operation:ANC-HISTORY-03", "verified-receipt-readback", "ANC-CURRENT-03", ("history",)),
+    "MANIFEST-PREVIEW-003": ("operation:ANC-MANIFEST-03", "manifest-preview-and-consent", "ANC-MANIFEST-03", ("preview",)),
+    "MANIFEST-APPLY-003": ("operation:ANC-MANIFEST-03", "manifest-current-and-ack", "ANC-MANIFEST-03", ("apply",)),
     "AUTH-CURRENT-FENCE-003": ("operation:ANC-AUTH-03", "auth-request-resolution-response", "ANC-CURRENT-03",
                                ("authorization",)),
     "CURRENT-REVISION-003": ("operation:ANC-CURRENT-03", "config-revision-and-replay", "ANC-CURRENT-03",
@@ -76,6 +86,55 @@ def compare(claim, observation):
         return "FAIL"
 
 
+def oracle_digest():
+    sources = (getsource(function) for function in (canonical, digest, check_observation, compare))
+    return digest("".join(sources).encode())
+
+
+def retained_passes(graph, report, claim_ids):
+    """Check retained bytes and applicable inputs. This performs no probe execution."""
+    by_id = {claim["id"]: claim for claim in graph["claims"]}
+    runner_path = topology.HERE / "run-controlled.py"
+    checkpoint = json.loads((topology.HERE / "evidence/package-checkpoint.json").read_text(encoding="utf-8"))
+    package = report["package"]
+    if (report["studiedRuntimeRevision"] != topology.PIN or package["build"] != checkpoint["baseline"]["build"]
+            or package["packageTreeSha256"] != checkpoint["baseline"]["packageTreeSha256"]
+            or report["oracleSha256"] != oracle_digest()
+            or report["runnerSha256"] != digest(runner_path.read_bytes())
+            or report["dependencyLockSha256"] != digest((topology.ROOT / "package-lock.json").read_bytes())):
+        return set()
+    passed, observations = set(), {}
+    for key in claim_ids:
+        obligation = report["obligations"].get(key, {})
+        claim = by_id.get(key)
+        if (claim is None or report["claims"].get(key) != "PASS"
+                or obligation.get("obligationSha256") != digest(canonical(claim))):
+            continue
+        test_id = OBLIGATIONS[key][2]
+        if test_id not in observations:
+            probe = PROBES[test_id]
+            receipt = report["receipts"].get(test_id, {})
+            script_digest = digest((topology.ROOT / probe["script"]).read_bytes())
+            fixture = probe.get("fixture")
+            fixture_digest = digest((topology.ROOT / fixture).read_bytes()) if fixture else None
+            observations[test_id] = None
+            if (receipt.get("status") == "PASS" and receipt.get("probeSha256") == script_digest
+                    and receipt.get("fixture") == fixture and receipt.get("fixtureSha256") == fixture_digest
+                    and receipt.get("inlineFixtureSha256") == (script_digest if fixture is None else None)
+                    and receipt.get("tier") == claim["tier"]):
+                status, observation, _ = check_observation(
+                    receipt | {"status": receipt["runnerStatus"]},
+                    receipt["stdout"].encode(), test_id, package["build"], fixture_digest,
+                )
+                if status == "PASS":
+                    observations[test_id] = observation
+        observation = observations[test_id]
+        if (observation is not None and obligation.get("testId") == test_id
+                and obligation.get("attemptId") == observation["attemptId"] and compare(claim, observation) == "PASS"):
+            passed.add(key)
+    return passed
+
+
 def verify(graph, runtime, claim_id=None):
     runtime = runtime.resolve()
     errors = topology.validate(graph)
@@ -96,7 +155,8 @@ def verify(graph, runtime, claim_id=None):
                 "claims": dict.fromkeys((claim["id"] for claim in selected), "NOT RUN")}
 
     results, receipts, obligations = {}, {}, {}
-    implementation = {"oracleSha256": digest(Path(__file__).read_bytes()), "runnerSha256": digest(runner_path.read_bytes()),
+    implementation = {"oracleSha256": oracle_digest(), "verifierSourceSha256": digest(Path(__file__).read_bytes()),
+                      "runnerSha256": digest(runner_path.read_bytes()),
                       "dependencyLockSha256": digest((runtime / "package-lock.json").read_bytes())}
     for test_id in dict.fromkeys(OBLIGATIONS[claim["id"]][2] for claim in selected):
         probe = PROBES[test_id]
@@ -117,7 +177,7 @@ def verify(graph, runtime, claim_id=None):
             "fixture": probe.get("fixture"), "fixtureSha256": fixture_digest, "probeSha256": probe_digest,
             "inlineFixtureSha256": probe_digest if fixture is None else None,
             "stdout": stdout.decode(errors="replace"), "stderr": stderr.decode(errors="replace"),
-            "stderrSha256": digest(stderr), "status": status, "reason": reason,
+            "stderrSha256": digest(stderr), "runnerStatus": attempt["status"], "status": status, "reason": reason,
         }
         for claim in selected:
             if OBLIGATIONS[claim["id"]][2] == test_id:

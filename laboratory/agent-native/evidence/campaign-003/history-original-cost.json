@@ -1,0 +1,20 @@
+{
+  "command": [
+    "timeout",
+    "120",
+    "node",
+    "--test",
+    "--test-isolation=none",
+    "tests/history.test.mjs",
+    "tests/queue-history-v2.test.mjs",
+    "tests/local-save-downloads.test.mjs",
+    "tests/history-unavailable-scenes.test.mjs",
+    "tests/shelf-history-toggle.test.mjs"
+  ],
+  "exit": 0,
+  "wallMs": 2739.998,
+  "cpuMs": 3073.469,
+  "peakRssKiB": 196044,
+  "stdoutBytes": 5081,
+  "stderrBytes": 0
+}

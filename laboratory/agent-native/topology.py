@@ -62,7 +62,7 @@ def witness_lines(edge, errors, files, root, probes):
             errors.append(f"{edge_key(edge)}: expected [file, line, literal]")
             continue
         path, number, literal = item
-        if (not (is_source(path) or path in probes) or type(number) is not int or number < 1
+        if (not isinstance(path, str) or not (is_source(path) or path in probes) or type(number) is not int or number < 1
                 or not isinstance(literal, str) or not literal.strip()
                 or not (root / path).is_file()):
             errors.append(f"{edge_key(edge)}: invalid locator {item!r}")
@@ -86,9 +86,9 @@ def state_access_valid(kind, key, actor, lines):
     quote = """['"]"""
     quoted = quote + re.escape(key) + quote
     patterns = {
-        "reads": (r"stores\.state\.get\(" + quoted,
+        "reads": (r"\b\w+\.state\.get\(" + quoted,
                   r"chrome\.storage\.local\.get\((?:" + quoted + r"|\[[^\]]*" + quoted + r"[^\]]*\])"),
-        "writes": (r"stores\.state\.(?:put|add)\(\{id:" + quoted,
+        "writes": (r"\b\w+\.state\.(?:put|add)\(\{id:" + quoted,
                    r"chrome\.storage\.local\.set\(\{" + re.escape(key) + r":"),
     }
     return any(re.search(pattern, line) for line in source for pattern in patterns[kind])

@@ -1,0 +1,20 @@
+{
+  "command": [
+    "timeout",
+    "120",
+    "node",
+    "--test",
+    "--test-isolation=none",
+    "tests/engine.test.mjs",
+    "tests/depth-plan-recovery.test.mjs",
+    "tests/destination-ready.test.mjs",
+    "tests/release-0327.test.mjs",
+    "tests/cloudflare-continuity.test.mjs"
+  ],
+  "exit": 0,
+  "wallMs": 18973.445,
+  "cpuMs": 3795.49,
+  "peakRssKiB": 299216,
+  "stdoutBytes": 4021,
+  "stderrBytes": 0
+}

@@ -1,0 +1,20 @@
+{
+  "command": [
+    "timeout",
+    "120",
+    "node",
+    "--test",
+    "--test-isolation=none",
+    "tests/native-menu-lifecycle.test.mjs",
+    "tests/chrome-registrar.test.mjs",
+    "tests/menu-compiler.test.mjs",
+    "tests/canonical-menu.test.mjs",
+    "tests/current-recovery.test.mjs"
+  ],
+  "exit": 0,
+  "wallMs": 619.412,
+  "cpuMs": 708.774,
+  "peakRssKiB": 103548,
+  "stdoutBytes": 6138,
+  "stderrBytes": 0
+}

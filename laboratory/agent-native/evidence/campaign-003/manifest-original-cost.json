@@ -1,0 +1,17 @@
+{
+  "command": [
+    "timeout",
+    "120",
+    "node",
+    "--test",
+    "--test-isolation=none",
+    "tests/portable-menu-manifest.test.mjs",
+    "tests/menu-manifest-workerd.test.mjs"
+  ],
+  "exit": 0,
+  "wallMs": 5473.919,
+  "cpuMs": 1623.437,
+  "peakRssKiB": 192548,
+  "stdoutBytes": 2824,
+  "stderrBytes": 0
+}

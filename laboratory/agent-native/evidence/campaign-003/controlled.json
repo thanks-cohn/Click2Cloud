@@ -1,0 +1,217 @@
+{
+  "claims": {
+    "AUTH-CURRENT-FENCE-003": "PASS",
+    "CURRENT-ATOMIC-003": "PASS",
+    "CURRENT-LOSS-003": "PASS",
+    "CURRENT-REVISION-003": "PASS",
+    "HISTORY-RECEIPT-003": "PASS",
+    "MANIFEST-APPLY-003": "PASS",
+    "MANIFEST-PREVIEW-003": "PASS",
+    "SS-BIND-002": "PASS",
+    "SS-FAIL-CLOSED-002": "PASS",
+    "SS-ROUTE-002": "PASS",
+    "SS-STATE-002": "PASS"
+  },
+  "dependencyLockSha256": "54cbcf79d221cc98719be8a104794833885fb8cc729ded24da79349fc181393e",
+  "knowledgeInputSha256": "6067d95cad96b2b28f9c3b24f6af63f5da828566baf3bfc77e2cf2e29c939acd",
+  "knowledgeRevision": "f954aec8c851feddbf8ade62ddbf8831139045b9",
+  "obligations": {
+    "AUTH-CURRENT-FENCE-003": {
+      "attemptId": "443c3b22-b348-41bd-a551-b886d2ddd64a",
+      "obligationSha256": "a50e23e8bbf7db81f1c90499d71a890e2e30d23efb4ae5db9f28c5a77ce04d67",
+      "testId": "ANC-CURRENT-03"
+    },
+    "CURRENT-ATOMIC-003": {
+      "attemptId": "443c3b22-b348-41bd-a551-b886d2ddd64a",
+      "obligationSha256": "330d95abae5c899305ebd51f001c696576c1cb8de7e3d03e0daa80adb7f9fda0",
+      "testId": "ANC-CURRENT-03"
+    },
+    "CURRENT-LOSS-003": {
+      "attemptId": "443c3b22-b348-41bd-a551-b886d2ddd64a",
+      "obligationSha256": "ad4455195fca5287e7d12db63c188b708b63cc65569855df751711d6fb097979",
+      "testId": "ANC-CURRENT-03"
+    },
+    "CURRENT-REVISION-003": {
+      "attemptId": "443c3b22-b348-41bd-a551-b886d2ddd64a",
+      "obligationSha256": "90d86ec44f71b327ed96609f87c29435676cd89a2eedf1e30821962d26732e8e",
+      "testId": "ANC-CURRENT-03"
+    },
+    "HISTORY-RECEIPT-003": {
+      "attemptId": "443c3b22-b348-41bd-a551-b886d2ddd64a",
+      "obligationSha256": "d4bd70032220c95e363cc6d73327692d11bc2e5ebdb53231f4eeec50aacec10a",
+      "testId": "ANC-CURRENT-03"
+    },
+    "MANIFEST-APPLY-003": {
+      "attemptId": "fb0d3548-6e5c-42da-872e-0518eb8f4c32",
+      "obligationSha256": "88e7066fc7173235f74cdaa010c4a7f0cd423581ea57d826b29f134546b8c610",
+      "testId": "ANC-MANIFEST-03"
+    },
+    "MANIFEST-PREVIEW-003": {
+      "attemptId": "fb0d3548-6e5c-42da-872e-0518eb8f4c32",
+      "obligationSha256": "d931c16c77998536c03bbc4d12e0f24eecac78d8fcbb83013f6f1ff99a7083b5",
+      "testId": "ANC-MANIFEST-03"
+    },
+    "SS-BIND-002": {
+      "attemptId": "034de164-2c4c-4b9c-8cce-bfbbc28d912a",
+      "obligationSha256": "ffc622f2c8e432fc942647ff089f25e9cf508bcf15147c230968dde8b71e19b6",
+      "testId": "SS-SHORTCUT-01"
+    },
+    "SS-FAIL-CLOSED-002": {
+      "attemptId": "034de164-2c4c-4b9c-8cce-bfbbc28d912a",
+      "obligationSha256": "a09a113ab05cab6152e03f766a57535c1464752019c7a5123d5764be756c4924",
+      "testId": "SS-SHORTCUT-01"
+    },
+    "SS-ROUTE-002": {
+      "attemptId": "034de164-2c4c-4b9c-8cce-bfbbc28d912a",
+      "obligationSha256": "d09c0ebc3bc94f14c1b2b38ad3b672eb495b2764f8dc13721f3ee0dda0a8a69d",
+      "testId": "SS-SHORTCUT-01"
+    },
+    "SS-STATE-002": {
+      "attemptId": "034de164-2c4c-4b9c-8cce-bfbbc28d912a",
+      "obligationSha256": "ceb6343fda00e1c818205508fb8f4afcaac55101793edf76df8d0739ec87926f",
+      "testId": "SS-SHORTCUT-01"
+    }
+  },
+  "oracleSha256": "459e96c5155a2cda5be0c59592ee94e241b788974b434ea7dce59dad52ef8bcc",
+  "package": {
+    "apiRegistry": {
+      "methods": 82,
+      "version": "3+1.1"
+    },
+    "build": {
+      "apiVersion": "3+1.1",
+      "extensionVersion": "3.35.9",
+      "productVersion": "1.0.9",
+      "releaseStage": "Alpha 1",
+      "remoteProtocol": "click2cloud-remote-2",
+      "revision": "deadeed78990e575a176eb30af06b02936d2f271",
+      "sourceDigest": "6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3",
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI"
+    },
+    "errors": [],
+    "manifest": {
+      "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+      "version": "3.35.9",
+      "version_name": "1.0.9"
+    },
+    "members": 306,
+    "normalizedTreeSha256": "35a2456aa47d2eb290f2afc11f693d0f192dec4f027051e6d47b3f92367f98f9",
+    "packageTreeSha256": "ad99a7497444ebdd8fcf0d9533555c06319e908aa93021efb8a5b574cca81392"
+  },
+  "receipts": {
+    "ANC-CURRENT-03": {
+      "attemptId": "443c3b22-b348-41bd-a551-b886d2ddd64a",
+      "command": [
+        "node",
+        "/workspace/scratch/redown-campaign-003/laboratory/agent-native/current-probe.mjs",
+        "/workspace/scratch/redown-003-runtime"
+      ],
+      "cpuMs": null,
+      "elapsedMs": 167,
+      "exitCode": 0,
+      "fixture": null,
+      "fixtureSha256": null,
+      "inlineFixtureSha256": "4eeab2ec57619ac0b3b98320662374ee9aff12860c94232f1a06119aadd48ca1",
+      "mockBoundaries": [
+        "fake IndexedDB",
+        "fixture establishment marker",
+        "scripted OAuth status",
+        "native ACK unobserved",
+        "no external backup"
+      ],
+      "peakResidentBytes": null,
+      "priorAttemptId": null,
+      "probeSha256": "4eeab2ec57619ac0b3b98320662374ee9aff12860c94232f1a06119aadd48ca1",
+      "reason": null,
+      "runnerStatus": "pass",
+      "startedAt": "2026-12-06T13:21:45Z",
+      "status": "PASS",
+      "stderr": "",
+      "stderrPath": "ANC-CURRENT-03.stderr.txt",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "{\n  \"testId\": \"ANC-CURRENT-03\",\n  \"attemptId\": \"443c3b22-b348-41bd-a551-b886d2ddd64a\",\n  \"build\": {\n    \"extensionVersion\": \"3.35.9\",\n    \"productVersion\": \"1.0.9\",\n    \"releaseStage\": \"Alpha 1\",\n    \"revision\": \"deadeed78990e575a176eb30af06b02936d2f271\",\n    \"sourceDigest\": \"6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3\",\n    \"workerCodeDigest\": \"ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI\",\n    \"apiVersion\": \"3+1.1\",\n    \"remoteProtocol\": \"click2cloud-remote-2\"\n  },\n  \"revisionAndReplay\": {\n    \"fresh\": {\n      \"state\": \"FRESH_VERIFIED\",\n      \"revision\": 0\n    },\n    \"commit\": {\n      \"state\": \"partial\",\n      \"code\": \"NATIVE_APPLY_INCOMPLETE\",\n      \"replayed\": false\n    },\n    \"persisted\": {\n      \"revision\": 1,\n      \"theme\": \"light\"\n    },\n    \"readback\": {\n      \"revision\": 1,\n      \"theme\": \"light\"\n    },\n    \"replay\": {\n      \"state\": \"partial\",\n      \"code\": \"NATIVE_APPLY_INCOMPLETE\",\n      \"replayed\": true\n    },\n    \"stale\": {\n      \"state\": \"failed\",\n      \"code\": \"REVISION_CONFLICT\",\n      \"replayed\": null\n    },\n    \"conflict\": {\n      \"state\": \"failed\",\n      \"code\": \"IDEMPOTENCY_CONFLICT\",\n      \"replayed\": null\n    },\n    \"journal\": [\n      \"config\",\n      \"config\",\n      \"config\",\n      \"product\"\n    ],\n    \"unchangedAfterRejections\": true\n  },\n  \"atomicAbort\": {\n    \"faults\": 1,\n    \"failed\": {\n      \"state\": \"failed\",\n      \"code\": \"FIXTURE_ABORT\",\n      \"replayed\": null\n    },\n    \"durableDigestUnchanged\": true,\n    \"hasAbortedRetry\": false\n  },\n  \"history\": {\n    \"callbacksAfterPending\": 0,\n    \"callbacks\": 1,\n    \"pagedHistoryCalls\": 0,\n    \"missingHost\": {\n      \"state\": \"failed\",\n      \"code\": \"CLOUDFLARE_HOST_UNAVAILABLE\"\n    },\n    \"raw\": {\n      \"state\": \"verified\",\n      \"key\": \"fixture/object.bin\",\n      \"proof\": \"independent-head-version-size\",\n      \"verifiedAt\": 1000\n    },\n    \"projection\": {\n      \"state\": \"completed\",\n      \"rows\": [\n        {\n          \"id\": \"fixture-save\",\n          \"state\": \"verified\",\n          \"key\": \"fixture/object.bin\"\n        }\n      ]\n    },\n    \"otherActor\": {\n      \"state\": \"failed\",\n      \"code\": \"INVALID_REQUEST\",\n      \"hasData\": false\n    }\n  },\n  \"authorization\": {\n    \"requestDenied\": {\n      \"state\": \"blocked\",\n      \"code\": \"PERMISSION_DENIED\",\n      \"phases\": [\n        \"request\"\n      ],\n      \"reads\": 0,\n      \"hasData\": false\n    },\n    \"allowed\": {\n      \"state\": \"completed\",\n      \"code\": \"OK\",\n      \"phases\": [\n        \"request\",\n        \"resolved\",\n        \"response\"\n      ],\n      \"reads\": 1,\n      \"hasData\": true\n    },\n    \"responseDenied\": {\n      \"state\": \"blocked\",\n      \"code\": \"PERMISSION_DENIED\",\n      \"phases\": [\n        \"request\",\n        \"resolved\",\n        \"response\"\n      ],\n      \"reads\": 1,\n      \"hasData\": false\n    },\n    \"configAfterLoss\": {\n      \"state\": \"failed\",\n      \"code\": \"CONFIGURATION_RECORD_MISSING\",\n      \"phases\": [\n        \"request\"\n      ],\n      \"reads\": 1,\n      \"hasData\": false\n    },\n    \"authAfterLoss\": {\n      \"state\": \"completed\",\n      \"code\": \"OK\",\n      \"phases\": [\n        \"request\",\n        \"resolved\",\n        \"response\"\n      ],\n      \"reads\": 0,\n      \"hasData\": true\n    },\n    \"oauthReads\": 1\n  },\n  \"establishedMissing\": {\n    \"state\": \"failed\",\n    \"code\": \"CONFIGURATION_RECORD_MISSING\",\n    \"subreason\": \"ESTABLISHED_BOUNDARY_MISSING\",\n    \"hasData\": false,\n    \"databaseRecreated\": false\n  },\n  \"storeDigests\": {\n    \"committed\": \"46a53f4431e39f7663a1db130b8b1d665c94e591f21f6ab9be7bf643309cd8bf\",\n    \"afterReplay\": \"46a53f4431e39f7663a1db130b8b1d665c94e591f21f6ab9be7bf643309cd8bf\",\n    \"afterAbort\": \"46a53f4431e39f7663a1db130b8b1d665c94e591f21f6ab9be7bf643309cd8bf\"\n  },\n  \"status\": \"PASS\"\n}\n",
+      "stdoutPath": "ANC-CURRENT-03.json",
+      "stdoutSha256": "51cfe82b6a1df5b0872b22e8742ce40e53c48fafdb5109fbf045ea56f1e3a9ae",
+      "testId": "ANC-CURRENT-03",
+      "tier": "controlled",
+      "timeoutSeconds": 30
+    },
+    "ANC-MANIFEST-03": {
+      "attemptId": "fb0d3548-6e5c-42da-872e-0518eb8f4c32",
+      "command": [
+        "node",
+        "/workspace/scratch/redown-campaign-003/laboratory/agent-native/manifest-probe.mjs",
+        "/workspace/scratch/redown-003-runtime"
+      ],
+      "cpuMs": null,
+      "elapsedMs": 165,
+      "exitCode": 0,
+      "fixture": "tests/fixtures/menu-manifest.mjs",
+      "fixtureSha256": "6389f8f2d1f744b22fa97f404dbccd4ce748178fefbe3ddbd46af7d1216656d6",
+      "inlineFixtureSha256": null,
+      "mockBoundaries": [
+        "fake IndexedDB",
+        "synthetic draft port",
+        "scripted binding/consent",
+        "synthetic Chrome callbacks",
+        "network denied"
+      ],
+      "peakResidentBytes": null,
+      "priorAttemptId": null,
+      "probeSha256": "99e9624ff20ef7820560731c3b8611ec847dfef37c9f31f5096ba16baa5a4f3d",
+      "reason": null,
+      "runnerStatus": "pass",
+      "startedAt": "2026-12-06T13:21:45Z",
+      "status": "PASS",
+      "stderr": "",
+      "stderrPath": "ANC-MANIFEST-03.stderr.txt",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "{\n  \"testId\": \"ANC-MANIFEST-03\",\n  \"attemptId\": \"fb0d3548-6e5c-42da-872e-0518eb8f4c32\",\n  \"build\": {\n    \"extensionVersion\": \"3.35.9\",\n    \"productVersion\": \"1.0.9\",\n    \"releaseStage\": \"Alpha 1\",\n    \"revision\": \"deadeed78990e575a176eb30af06b02936d2f271\",\n    \"sourceDigest\": \"6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3\",\n    \"workerCodeDigest\": \"ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI\",\n    \"apiVersion\": \"3+1.1\",\n    \"remoteProtocol\": \"click2cloud-remote-2\"\n  },\n  \"fixtureSha256\": \"6389f8f2d1f744b22fa97f404dbccd4ce748178fefbe3ddbd46af7d1216656d6\",\n  \"preview\": {\n    \"initialRevision\": 0,\n    \"stage\": {\n      \"state\": \"completed\",\n      \"code\": \"OK\"\n    },\n    \"sameDraft\": true,\n    \"inspected\": {\n      \"state\": \"completed\",\n      \"code\": \"OK\"\n    },\n    \"readyBeforeApproval\": 0,\n    \"totalBindings\": 1,\n    \"creationPlan\": 1,\n    \"denied\": {\n      \"state\": \"failed\",\n      \"code\": \"CONFIRMATION_REQUIRED\"\n    },\n    \"approvalRequests\": 1,\n    \"providerCreates\": 0,\n    \"beforeApply\": {\n      \"revision\": null,\n      \"simple\": [],\n      \"generation\": null,\n      \"journalRows\": 0\n    },\n    \"ready\": 1,\n    \"stale\": {\n      \"state\": \"failed\",\n      \"code\": \"MANIFEST_PREVIEW_CHANGED\"\n    },\n    \"afterStale\": {\n      \"revision\": null,\n      \"simple\": [],\n      \"generation\": null,\n      \"journalRows\": 0\n    }\n  },\n  \"apply\": {\n    \"status\": {\n      \"state\": \"completed\",\n      \"code\": \"OK\"\n    },\n    \"reportedRemoteSave\": \"NOT_VERIFIED\",\n    \"raw\": {\n      \"revision\": 1,\n      \"simple\": [\n        \"C2C-QA/Simple/A/\"\n      ],\n      \"generation\": {\n        \"desired\": 1,\n        \"applied\": 1\n      },\n      \"journalRows\": 6\n    },\n    \"readback\": {\n      \"revision\": 1,\n      \"simple\": [\n        \"C2C-QA/Simple/A/\"\n      ]\n    },\n    \"native\": \"completed\",\n    \"projection\": {\n      \"state\": \"completed\",\n      \"code\": \"OK\"\n    },\n    \"projected\": {\n      \"generation\": 1,\n      \"nativeAcknowledged\": true,\n      \"label\": \"REDOWN\",\n      \"target\": {\n        \"provider\": \"cloudflare\",\n        \"connectionId\": \"cloudflare:qa-account\",\n        \"accountId\": \"qa-account\",\n        \"bucketName\": \"click2cloud-qa\",\n        \"prefix\": \"C2C-QA/Simple/A/\"\n      },\n      \"enabled\": true,\n      \"chromeCallbackRowMatches\": true\n    },\n    \"replay\": {\n      \"state\": \"partial\",\n      \"code\": \"RECONCILE_NATIVE_MENU\"\n    },\n    \"durableReplay\": true,\n    \"unchangedAfterReplay\": true\n  },\n  \"status\": \"PASS\"\n}\n",
+      "stdoutPath": "ANC-MANIFEST-03.json",
+      "stdoutSha256": "dd902a6e7b5b1b6cd223a593597682ff81d3be10d36d5f8dcf606c4027d6b97f",
+      "testId": "ANC-MANIFEST-03",
+      "tier": "controlled",
+      "timeoutSeconds": 30
+    },
+    "SS-SHORTCUT-01": {
+      "attemptId": "034de164-2c4c-4b9c-8cce-bfbbc28d912a",
+      "command": [
+        "node",
+        "/workspace/scratch/redown-campaign-003/laboratory/agent-native/shortcut-probe.mjs",
+        "/workspace/scratch/redown-003-runtime"
+      ],
+      "cpuMs": null,
+      "elapsedMs": 165,
+      "exitCode": 0,
+      "fixture": "tests/fixtures/images/picture.png",
+      "fixtureSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "inlineFixtureSha256": null,
+      "mockBoundaries": [
+        "Chrome tabs/commands",
+        "local storage",
+        "delivery"
+      ],
+      "peakResidentBytes": null,
+      "priorAttemptId": null,
+      "probeSha256": "c7b0d30c2b11895492fc50d3741c7ab86021f425e4e4f213e308fae204435348",
+      "reason": null,
+      "runnerStatus": "pass",
+      "startedAt": "2026-12-06T13:21:45Z",
+      "status": "PASS",
+      "stderr": "",
+      "stderrPath": "SS-SHORTCUT-01.stderr.txt",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "{\n  \"testId\": \"SS-SHORTCUT-01\",\n  \"tier\": \"direct production modules with synthetic browser, storage and delivery\",\n  \"build\": {\n    \"extensionVersion\": \"3.35.9\",\n    \"productVersion\": \"1.0.9\",\n    \"releaseStage\": \"Alpha 1\",\n    \"revision\": \"deadeed78990e575a176eb30af06b02936d2f271\",\n    \"sourceDigest\": \"6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3\",\n    \"workerCodeDigest\": \"ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI\",\n    \"apiVersion\": \"3+1.1\",\n    \"remoteProtocol\": \"click2cloud-remote-2\"\n  },\n  \"fixtureSha256\": \"603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44\",\n  \"attemptId\": \"034de164-2c4c-4b9c-8cce-bfbbc28d912a\",\n  \"attempts\": [\n    {\n      \"command\": \"screenshot.capture.alt-q\",\n      \"matched\": 1,\n      \"outputs\": 1,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 1,\n      \"observedState\": \"confirmed\"\n    },\n    {\n      \"command\": \"screenshot.capture.ctrl-shift-y\",\n      \"matched\": 2,\n      \"outputs\": 1,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 1,\n      \"observedState\": \"confirmed\"\n    },\n    {\n      \"command\": \"screenshot.capture.ctrl-shift-y\",\n      \"matched\": 2,\n      \"outputs\": 2,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 2,\n      \"observedState\": \"confirmed\"\n    },\n    {\n      \"command\": \"screenshot.capture.alt-q\",\n      \"matched\": 1,\n      \"outputs\": 1,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 1,\n      \"observedState\": \"confirmed\"\n    },\n    {\n      \"command\": \"screenshot.capture.ctrl-shift-y\",\n      \"matched\": 1,\n      \"outputs\": 1,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 1,\n      \"observedState\": \"confirmed\"\n    }\n  ],\n  \"unassignedChromeBindingFixture\": true,\n  \"permittedSharedFirstCommand\": true,\n  \"staleEditRejected\": true,\n  \"reopenedDefaultAndOtherCardPreserved\": true,\n  \"corruptRules\": {\n    \"state\": \"blocked\",\n    \"code\": \"SCREENSHOT_RULES_UNAVAILABLE\",\n    \"captures\": 0,\n    \"deliveries\": 0,\n    \"writes\": 0\n  },\n  \"status\": \"PASS\"\n}\n",
+      "stdoutPath": "SS-SHORTCUT-01.json",
+      "stdoutSha256": "521d8b09d088352788015597b404a343e5879b7b59662c22fd6488c2b16d97a4",
+      "testId": "SS-SHORTCUT-01",
+      "tier": "controlled",
+      "timeoutSeconds": 30
+    }
+  },
+  "runnerSha256": "613e6473eecebb5b87f96bbfea1d72362ee9c97fad5cf50c0cc086eb27a0715c",
+  "schemaVersion": 1,
+  "status": "PASS",
+  "studiedRuntimeRevision": "deadeed78990e575a176eb30af06b02936d2f271",
+  "verifierSourceSha256": "bff9e12b290033fe027b8930be85420bbeca8ffd196c4f4a8dfe25dba1fb5c4a"
+}

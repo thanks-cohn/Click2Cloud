@@ -216,11 +216,23 @@
           "command": "python3 -B laboratory/agent-native/query.py verify --runtime <built-frozen-runtime> --claim CURRENT-REVISION-003",
           "result": "PASS",
           "tier": "controlled",
-          "evidenceRef": "laboratory/agent-native/evidence/campaign-003/auth-current.json"
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-003/controlled.json"
         }
       ],
       "gap": "Native ACK, physical eviction and actual interrupted browser commits are separate evidence cells.",
-      "status": "PARTIAL"
+      "status": "PARTIAL",
+      "methodProofs": {
+        "getConfiguration": {
+          "claim": "CURRENT-REVISION-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Independent CURRENT revision and preference readback"
+        },
+        "commitConfigChange": {
+          "claim": "CURRENT-REVISION-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Durable write and replay with native application partial"
+        }
+      }
     },
     {
       "id": "ANC-AUTH-03",
@@ -293,11 +305,354 @@
           "command": "python3 -B laboratory/agent-native/query.py verify --runtime <built-frozen-runtime> --claim AUTH-CURRENT-FENCE-003",
           "tier": "controlled",
           "result": "PASS",
-          "evidenceRef": "laboratory/agent-native/evidence/campaign-003/auth-current.json"
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-003/controlled.json"
         }
       ],
       "gap": "Controlled dispatcher grant is real. OAuth status supplied to the new probe is synthetic. Fresh native/physical consent and live account readiness are open.",
+      "status": "PARTIAL",
+      "methodProofs": {
+        "loginStatus": {
+          "claim": "AUTH-CURRENT-FENCE-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Dispatcher and permission proof under established CURRENT loss, scripted OAuth status"
+        }
+      }
+    },
+    {
+      "id": "ANC-NATIVE-03",
+      "decisionIds": [
+        "ANC-NATIVE-03"
+      ],
+      "customerAction": "Reconcile the active native menu and resolve the Chrome callback to an exact visible action",
+      "owner": {
+        "path": "src/chrome/registrar.mjs",
+        "symbol": "createChromeRegistrar",
+        "stateAuthority": "Current-worker desired/generated/acknowledged native plan, with CURRENT desired and applied generations."
+      },
+      "callers": [
+        {
+          "path": "extension/background.mjs",
+          "symbol": "nativeReady"
+        },
+        {
+          "path": "src/core/engine.mjs",
+          "symbol": "createEngine"
+        },
+        {
+          "path": "src/core/menu-spec.mjs",
+          "symbol": "compileMenuSpec"
+        },
+        {
+          "path": "src/core/action-resolver.mjs",
+          "symbol": "resolveMenuAction"
+        }
+      ],
+      "methods": [
+        "previewContextMenu",
+        "previewNativeMenu",
+        "inspectNativeACK",
+        "inspectMenuTree"
+      ],
+      "routes": [
+        {
+          "kind": "browser-mediated",
+          "entry": "chrome.contextMenus.onClicked",
+          "after": "controlled-native-port",
+          "prerequisites": "Chrome menu row and current acknowledged generation",
+          "sideEffects": "Routes a captured item and context. Local and Basic use their own provider action owners."
+        },
+        {
+          "kind": "trusted-local",
+          "entry": "previewContextMenu / previewNativeMenu / inspectNativeACK",
+          "after": "source-validated",
+          "prerequisites": "Authorized configured scope",
+          "sideEffects": "Returns generated projection or retained acknowledgement details according to the method."
+        }
+      ],
+      "inputsAndResultsRef": "laboratory/agent-native/CAMPAIGN-003.md",
+      "protectedBoundaries": [
+        "Keep native generation and configuration revision distinct",
+        "Require the browser callback for registration acknowledgement"
+      ],
+      "tests": [
+        {
+          "command": "node --test --test-isolation=none tests/native-menu-lifecycle.test.mjs tests/chrome-registrar.test.mjs tests/menu-compiler.test.mjs tests/canonical-menu.test.mjs tests/current-recovery.test.mjs",
+          "tier": "controlled-Chrome-port",
+          "result": "PASS",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-003/native-original.txt.gz"
+        }
+      ],
+      "gap": "No authorized installed trial on this machine. Original status-2 incident cause remains unknown.",
       "status": "PARTIAL"
+    },
+    {
+      "id": "ANC-SAVE-03",
+      "decisionIds": [
+        "ANC-CORE-02",
+        "N07"
+      ],
+      "customerAction": "Deliver a native Save gesture to the same admitted destination and report verified completion",
+      "owner": {
+        "path": "src/core/engine.mjs",
+        "symbol": "createEngine",
+        "stateAuthority": "Native menu instance, recorded intent and provider-specific durable result each have separate authority."
+      },
+      "callers": [
+        {
+          "path": "extension/background.mjs",
+          "symbol": "isCurrentCloudflareRoute"
+        },
+        {
+          "path": "src/core/action-resolver.mjs",
+          "symbol": "resolveMenuAction"
+        },
+        {
+          "path": "src/chrome/cloudflare-save-continuity.mjs",
+          "symbol": "createCloudflareSaveContinuity"
+        },
+        {
+          "path": "src/chrome/save-notice.mjs",
+          "symbol": "createClosedShelfSaveNotice"
+        }
+      ],
+      "methods": [
+        "dispatchSave",
+        "dispatchExplorerSave",
+        "inspectRemoteReceipt",
+        "invokeProviderAction"
+      ],
+      "routes": [
+        {
+          "kind": "browser-mediated",
+          "entry": "Native click then provider-specific dispatch",
+          "after": "controlled-component-ladder",
+          "prerequisites": "Original click context, visible current route, same target/session and acknowledged generation",
+          "sideEffects": "Remote path rechecks authority at transfer. Local and Basic use separate download and account owners."
+        },
+        {
+          "kind": "trusted-local",
+          "entry": "dispatchSave / dispatchExplorerSave",
+          "after": "source-validated",
+          "prerequisites": "Authorization, confirmation and reserved operation identity",
+          "sideEffects": "Use exact resolved target and verified completion receipt."
+        }
+      ],
+      "inputsAndResultsRef": "laboratory/agent-native/CAMPAIGN-003.md",
+      "protectedBoundaries": [
+        "Never use another destination as an implicit fallback",
+        "Report uncertain or pending receipts without unrelated publication",
+        "A notice does not prove bytes and opt-out affects presentation only"
+      ],
+      "tests": [
+        {
+          "command": "node --test --test-isolation=none tests/engine.test.mjs tests/depth-plan-recovery.test.mjs tests/destination-ready.test.mjs tests/release-0327.test.mjs tests/cloudflare-continuity.test.mjs",
+          "tier": "controlled-components",
+          "result": "PASS",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-003/save-original.txt.gz"
+        }
+      ],
+      "gap": "ANC-CORE-02 installed first-save plus repeat is blocked by browser install policy. Live target, actual native callback and display cannot be inferred from this ladder.",
+      "status": "PARTIAL"
+    },
+    {
+      "id": "ANC-MANIFEST-03",
+      "decisionIds": [
+        "MANIFEST-PREVIEW-003",
+        "MANIFEST-APPLY-003"
+      ],
+      "customerAction": "Preview a portable menu manifest, check bindings, obtain approval and activate the reviewed plan",
+      "owner": {
+        "path": "src/manifest/service.mjs",
+        "symbol": "createManifestService",
+        "stateAuthority": "Private draft, exact preview token and CURRENT revision, durable commit receipt and separate native ACK."
+      },
+      "callers": [
+        {
+          "path": "src/api/service.mjs",
+          "symbol": "createEngineApi"
+        },
+        {
+          "path": "extension/manifest-panel.mjs",
+          "symbol": "mountManifestPanel"
+        },
+        {
+          "path": "src/cloudflare/manifest-locations.mjs",
+          "symbol": "createManifestLocations"
+        },
+        {
+          "path": "extension/app.mjs",
+          "symbol": "refreshState"
+        }
+      ],
+      "methods": [
+        "previewMenuManifest",
+        "inspectManifestBindings",
+        "provisionMenuManifest",
+        "commitMenuManifest",
+        "getConfiguration",
+        "previewContextMenu"
+      ],
+      "routes": [
+        {
+          "kind": "trusted-local",
+          "entry": "previewMenuManifest / inspectManifestBindings / provisionMenuManifest / commitMenuManifest",
+          "after": "controlled-dispatcher-store-and-Chrome-port",
+          "prerequisites": "Authorized trusted actor, existing scoped binding reads, exact preview/revision and consent when required",
+          "sideEffects": "Stage draft, inspect exact scope, gate creation, commit CURRENT and reconcile native menu independently."
+        },
+        {
+          "kind": "runtime-message",
+          "entry": "Shelf Settings to engine channel",
+          "after": "source-validated",
+          "prerequisites": "Trusted Shelf identity and working extension storage",
+          "sideEffects": "Reuses the dispatcher. Actual installed interaction is unverified."
+        },
+        {
+          "kind": "unsupported",
+          "entry": "Python 1.0.0 manifest methods and configuration projection",
+          "after": "unavailable",
+          "prerequisites": "No matching bridge command",
+          "sideEffects": "Paired and bounded rightClickInspect is a read-only diagnostic."
+        }
+      ],
+      "inputsAndResultsRef": "laboratory/agent-native/CAMPAIGN-003.md",
+      "protectedBoundaries": [
+        "No live import or provisioning",
+        "Apply and verified transfer remain distinct",
+        "Retries and Undo depend on the durable revision and receipt"
+      ],
+      "tests": [
+        {
+          "command": "python3 -B laboratory/agent-native/query.py verify --runtime <built-frozen-runtime> --claim MANIFEST-APPLY-003",
+          "tier": "controlled",
+          "result": "PASS",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-003/controlled.json"
+        },
+        {
+          "command": "node --test --test-isolation=none tests/portable-menu-manifest.test.mjs tests/menu-manifest-workerd.test.mjs",
+          "tier": "controlled-fixtures-and-local-workerd",
+          "result": "PASS",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-003/manifest-original.txt.gz"
+        }
+      ],
+      "gap": "The fixture acknowledges the projected plan in a synthetic Chrome port. The original local workerd test verifies destination bytes over an injected management boundary. Installed Shelf, actual Chrome presentation and live providers remain open.",
+      "status": "PARTIAL",
+      "methodProofs": {
+        "previewMenuManifest": {
+          "claim": "MANIFEST-PREVIEW-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Staged draft reused by a fresh dispatcher"
+        },
+        "inspectManifestBindings": {
+          "claim": "MANIFEST-PREVIEW-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Checked and revised preview using fixture location results"
+        },
+        "provisionMenuManifest": {
+          "claim": "MANIFEST-PREVIEW-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Real dispatcher consent denial, provider creation untouched in this probe"
+        },
+        "commitMenuManifest": {
+          "claim": "MANIFEST-APPLY-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Independent stored destination and generation readback with synthetic Chrome callback acknowledgements"
+        },
+        "previewContextMenu": {
+          "claim": "MANIFEST-APPLY-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Exact same target and item in the compiled and callback-acknowledged projection"
+        }
+      }
+    },
+    {
+      "id": "ANC-HISTORY-03",
+      "decisionIds": [
+        "HISTORY-RECEIPT-003",
+        "N07",
+        "A06",
+        "D09"
+      ],
+      "customerAction": "Project an identified durable save receipt into History, Queue and eligible presentation",
+      "owner": {
+        "path": "src/persistence/current-store.mjs",
+        "symbol": "recordRemoteResult",
+        "stateAuthority": "CURRENT per-operation result and first verified timestamp; Queue and notices consume projections."
+      },
+      "callers": [
+        {
+          "path": "extension/background.mjs",
+          "symbol": "accountQueueReceipt"
+        },
+        {
+          "path": "src/api/service.mjs",
+          "symbol": "createEngineApi"
+        },
+        {
+          "path": "src/chrome/save-notice.mjs",
+          "symbol": "createClosedShelfSaveNotice"
+        },
+        {
+          "path": "src/history/verified-save.mjs",
+          "symbol": "hasVerifiedSave"
+        }
+      ],
+      "methods": [
+        "inspectRemoteHistory",
+        "inspectRemoteReceipt"
+      ],
+      "routes": [
+        {
+          "kind": "trusted-local",
+          "entry": "inspectRemoteHistory targeted customer operationIds",
+          "after": "controlled-dispatcher-and-raw-store-readback",
+          "prerequisites": "Trusted gui actor, Cloudflare host present, customer=true and no pagination",
+          "sideEffects": "Returns identified existing customer rows and filters readiness/depth-click evidence."
+        },
+        {
+          "kind": "runtime-message",
+          "entry": "queue-history-scan",
+          "after": "source-validated",
+          "prerequisites": "Trusted Shelf and bounded source cursor",
+          "sideEffects": "Reads CURRENT or Basic snapshot for reconciliation. Queue accounting is independent of notice display."
+        },
+        {
+          "kind": "browser-mediated",
+          "entry": "verified-save notice on Shelf, extension tab or page",
+          "after": "controlled-port-plus-source",
+          "prerequisites": "Current preferences, browser surface and single claim for the operation",
+          "sideEffects": "A failed rendering callback does not roll back a verified receipt."
+        }
+      ],
+      "inputsAndResultsRef": "laboratory/agent-native/CAMPAIGN-003.md",
+      "protectedBoundaries": [
+        "Receipt identity separate from rendering",
+        "Bound pagination, retention and accounting",
+        "No evidence of real provider bytes from seeded receipt"
+      ],
+      "tests": [
+        {
+          "command": "python3 -B laboratory/agent-native/query.py verify --runtime <built-frozen-runtime> --claim HISTORY-RECEIPT-003",
+          "tier": "controlled",
+          "result": "PASS",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-003/controlled.json"
+        },
+        {
+          "command": "node --test --test-isolation=none tests/history.test.mjs tests/queue-history-v2.test.mjs tests/local-save-downloads.test.mjs tests/history-unavailable-scenes.test.mjs tests/shelf-history-toggle.test.mjs",
+          "tier": "controlled",
+          "result": "PASS",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-003/history-original.txt.gz"
+        }
+      ],
+      "gap": "N07 old/refreshed/new tab and A06 installed artwork behavior remain open. D09 is a separate Downloads paging policy conflict.",
+      "status": "PARTIAL",
+      "methodProofs": {
+        "inspectRemoteHistory": {
+          "claim": "HISTORY-RECEIPT-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Targeted customer operation IDs with real CURRENT and independent raw row readback"
+        }
+      }
     }
   ]
 }

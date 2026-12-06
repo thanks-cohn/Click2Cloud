@@ -8,9 +8,9 @@ Start with [the 1.0.9 rule-to-API reference](../../1.0.9/RULE-API-REFERENCE.md) 
 
 Start with the [Campaign 002 checkpoint](CAMPAIGN-002.md) for the scoped screenshot proof, dependency paths, package evidence and next research action. The [owner request](../CODEX_AGENT_NATIVE_CAMPAIGN_002.md), [frozen design](CAMPAIGN-002-DESIGN.md) and Campaign 001 evidence retain their distinct roles.
 
-## Next execution — Campaign 003
+## Campaign 003
 
-[Campaign 003 execution request](../CODEX_AGENT_NATIVE_CAMPAIGN_003.md): expand the existing verified topology and claims in dependency order, measure cumulative engineering advantage and preserve production. This is a request, not a completed result. TinyFish is suspended.
+[Checkpoint](CAMPAIGN-003.md) · [Request](../CODEX_AGENT_NATIVE_CAMPAIGN_003.md) · [Continuation](continuation.json). The verified lookup now covers CURRENT, authorization, native lifecycle and save, portable manifests and retained result projection. TinyFish is suspended.
 
 ## Find the owner and evidence
 
@@ -41,7 +41,12 @@ python3 -B laboratory/agent-native/query.py get SS-FAIL-CLOSED-002 --type claim
 
 `related --topology` derives both directions from the [reviewed relationships](topology.json). Each path is in query direction. The edge's actor, action and object preserve its original orientation. Parallel direct edges remain visible. Deeper results give one shortest path per direction. `unknownCount`, `depthBound`, `total` and `truncated` disclose limits. Use `--offset` with the same depth and direction to page. For `impact --topology`, exit 3 with `topologyApplicable: false` means the graph cannot speak for the before tree. Actual Git path operations remain visible.
 
-Claim lookup makes no runtime assertion. Explicitly run `python3 -B laboratory/agent-native/query.py verify --runtime <frozen-built-checkout>` for a fresh controlled result. It reuses the portable runner, checks the exact frozen package and adjudicates the observations. Exit 1 means a failed or blocked proof. Installed Chrome, physical behavior and live providers have separate evidence requirements. [Reproduction and evidence](CAMPAIGN-002.md)
+Claim lookup shows the expected observation, probe and required edges. Run `python3 -B laboratory/agent-native/query.py verify --runtime <frozen-built-checkout>` for fresh execution, or add `--claim <ID>` to select a probe. The portable runner checks the exact frozen package and compares the matching raw attempt to the structured claim. Exit 1 means failed or unavailable proof. Installed Chrome, physical behavior and live providers have separate evidence requirements. [Campaign 003 evidence](CAMPAIGN-003.md)
+
+```bash
+python3 -B laboratory/agent-native/query.py related operation:ANC-MANIFEST-03 --topology --direction dependencies --depth 2
+python3 -B laboratory/agent-native/query.py get inspectRemoteHistory --type method
+```
 
 Read [atlas](atlas.tsv) for data flow, ownership, boundaries and failure handling across 15 domains. [State](state.tsv) gives the captured persistence keys, readers/writers and defaults. [Access and route guide](ACCESS.md) covers invocation and restrictions. [Owner Addendum 1](OWNER-ADDENDUM.md) has near-term evidence and future requirements. [Version history](../../1.0.9/PROVENANCE.md) separates actual product labels, protocol identity and normalized chronology.
 

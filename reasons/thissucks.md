@@ -261,3 +261,7 @@ The same screenshot oracle used to pass a claim edited to expect two captures ev
 ### Agent-native campaign 003 — CURRENT and authorization
 
 A configuration commit can be durable while native application is partial. The direct controlled comparison captures the stored revision, journal and independent transaction digest. The same established-loss fixture demonstrates that configuration and login status take different paths, avoiding another setup/eviction operation for the dispatcher study. [CURRENT and authorization evidence](../laboratory/agent-native/CAMPAIGN-003.md#current-and-authorization)
+
+### Agent-native campaign 003 — native, manifest and receipt slices
+
+The cold-worker path compares retained native acknowledgement and obtains current Chrome callbacks. The manifest fixture records the exact indexed destination and the synthetic callback. The receipt fixture separates first verified accounting from presentation failure. [Campaign evidence and native gates](../laboratory/agent-native/CAMPAIGN-003.md#worker-lifecycle-and-native-saves)

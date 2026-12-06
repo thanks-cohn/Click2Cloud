@@ -179,6 +179,22 @@ class ProofTests(unittest.TestCase):
         self.observed["corruptRules"]["captures"] = False
         self.assertEqual(self.verdicts()["corrupt-rules"], "FAIL")
 
+    def test_retained_proof_rejects_stale_obligation_probe_and_observation(self):
+        graph = topology.load()
+        report = json.loads((topology.HERE / "evidence/campaign-003/controlled.json").read_text(encoding="utf-8"))
+        claim_key = "MANIFEST-APPLY-003"
+        self.assertEqual(claims.retained_passes(graph, report, {claim_key}), {claim_key})
+        for field in ("probeSha256", "fixtureSha256", "stdoutSha256", "attemptId"):
+            with self.subTest(field=field):
+                altered = deepcopy(report)
+                altered["receipts"]["ANC-MANIFEST-03"][field] = "different"
+                self.assertEqual(claims.retained_passes(graph, altered, {claim_key}), set())
+        altered = deepcopy(graph)
+        claim = next(row for row in altered["claims"] if row["id"] == claim_key)
+        claim["expected"]["apply"]["projected"]["generation"] = 99
+        self.assertEqual(claims.retained_passes(altered, report, {claim_key}), set())
+        self.assertEqual(claims.retained_passes(altered, report, {"MANIFEST-PREVIEW-003"}), {"MANIFEST-PREVIEW-003"})
+
     def test_altered_expectation_cannot_pass_the_same_observation(self):
         graph = topology.load()
         claim = next(row for row in graph["claims"] if row["id"] == "SS-ROUTE-002")

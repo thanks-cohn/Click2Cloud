@@ -78,6 +78,45 @@ async function authorizationCases() {
   return {requestDenied, allowed, responseDenied, configAfterLoss, authAfterLoss, oauthReads};
 }
 
+async function historyCases() {
+  const operationId = 'fixture-save';
+  const destination = {provider:'cloudflare', connectionId:'cloudflare:fixture-account',
+    accountId:'fixture-account', bucketName:'fixture-bucket', prefix:'fixture/'};
+  const evidence = {operationId, kind:'save', destination};
+  let callbacks = 0;
+  const onVerified = () => { callbacks++; throw Error('FIXTURE_PRESENTATION_UNAVAILABLE'); };
+  await current.recordRemoteResult({...evidence, state:'pending'}, {onVerified});
+  const callbacksAfterPending = callbacks;
+  const receipt = {key:'fixture/object.bin', size:3, etag:'fixture-etag', version:'fixture-version'};
+  const verified = {...evidence, state:'verified', receipt, proofKind:'independent-head-version-size'};
+  await current.recordRemoteResult(verified, {onVerified});
+  await current.recordRemoteResult(verified, {onVerified});
+  await current.recordRemoteResult({...evidence, state:'pending'}, {onVerified});
+  await current.recordRemoteResult({operationId:'fixture-readiness', kind:'readiness', state:'verified'}, {onVerified});
+  await current.close();
+
+  const db = await request(indexedDB.open(dbName));
+  let raw;
+  try {
+    raw = (await request(db.transaction('state').objectStore('state').get('remote-result:' + operationId))).value;
+  } finally {
+    db.close();
+  }
+  const lookup = {version:'3+1.1', method:'inspectRemoteHistory',
+    params:{customer:true, operationIds:[operationId, operationId, 'fixture-readiness', 'absent']}};
+  const noHost = await api.invoke(lookup, 'gui');
+  let pagedHistoryCalls = 0;
+  const historyApi = createEngineApi({current, engine:{}, authorize:async () => true,
+    cloudflare:{history:async () => { pagedHistoryCalls++; throw Error('FIXTURE_PAGED_HISTORY_NOT_EXPECTED'); }}});
+  const allowed = await historyApi.invoke(lookup, 'gui');
+  const denied = await historyApi.invoke(lookup, 'fixture');
+  return {callbacksAfterPending, callbacks, pagedHistoryCalls, missingHost:{state:noHost.state, code:noHost.code},
+    raw:{state:raw.state, key:raw.receipt?.key, proof:raw.proofKind, verifiedAt:raw.badgeVerifiedAt},
+    projection:{state:allowed.state, rows:allowed.data?.map(row => ({id:row.operationId, state:row.state, key:row.receipt?.key}))},
+    otherActor:{state:denied.state, code:denied.code, hasData:Object.hasOwn(denied,'data')},
+  };
+}
+
 async function snapshot() {
   const db = await request(indexedDB.open(dbName));
   try {
@@ -119,6 +158,7 @@ try {
     faults, failed:outcome(aborted), durableDigestUnchanged:afterAbort.digest === committed.digest,
     hasAbortedRetry:afterAbort.keys.includes('retry:fixture:aborted'),
   };
+  result.history = await historyCases();
   result.authorization = await authorizationCases();
   const missing = await invoke('getConfiguration');
   result.establishedMissing = {

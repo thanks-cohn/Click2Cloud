@@ -38,10 +38,10 @@
       "priority": 1,
       "state": "OPEN",
       "prerequisites": "Authorized native Chrome runner, OS input tooling and exact synthetic corpus.",
-      "nextCommand": "node scripts/test-right-click-readiness-browser.mjs",
-      "nextProcedure": "Follow existing Windows and browser CI prerequisites. Qualify first Simple, Narrow and Depth saves after fresh and persistent authorization. Preserve the inherited Basic timing-sensitive failure and exercise delayed recovery under fixed timing.",
+      "nextCommand": "C2C_CHROME_EXECUTABLE=/path/to/authorized/chrome C2C_SHELF_EVIDENCE_DIR=/new/path node scripts/test-shelf-extension.mjs",
+      "nextProcedure": "On the authorized disposable runner, pass the installed Shelf baseline on the exact package. Then deliver one first Simple save with Shelf closed and delayed readiness; bind the original callback to independently read exact destination bytes, one truthful notice and the later repeat. Only then broaden to Narrow and Depth.",
       "evidence": ["1.0.9/evidence/right-click-replays.json", "1.0.9/evidence/final-tests.json", "laboratory/agent-native/evidence/full-attempt1.txt.gz"],
-      "blocker": "Campaign 002 passed the component ladder, but the managed browser denied the installed Shelf baseline. Use the exact authorized disposable profile and the one-case closed-Shelf sequence in CAMPAIGN-002.md before broadening to Narrow/Depth."
+      "blocker": "Prior installed Shelf trial was denied. Campaign 003 confirmed the wildcard Chromium install block and absence of a ReDown allowlist exception. Controlled components and local workerd do not resolve the native prerequisite."
     },
     {
       "id": "D09",
@@ -69,8 +69,8 @@
       "state": "OPEN",
       "prerequisites": "82 fixed registry methods, historical map and scoped fixture dependencies.",
       "nextCommand": "python3 laboratory/agent-native/query.py coverage",
-      "nextProcedure": "Start on the 57 remaining source/schema-only methods. Distinguish method and route assertions. Trace authoritative schemas, permissions, response authorization, effects and independent reads. Keep 64 GUI locators at group-candidate tier until case-level proof exists. Add meaningful callbacks and provenance incrementally.",
-      "evidence": ["laboratory/agent-native/ACCESS.md", "laboratory/agent-native/evidence/trusted-api-attempt2.json"],
+      "nextProcedure": "Use Campaign 003 coverage to find the 50 remaining source/schema-only methods. Start with bounded native inspection: inspectNativeACK and previewNativeMenu against the proved manifest CURRENT/registrar path. Distinguish method and route assertions. Trace authoritative schemas, permissions, response authorization, effects and independent reads. Keep 64 GUI locators at group-candidate tier until case-level proof exists. Add meaningful callbacks and provenance incrementally.",
+      "evidence": ["laboratory/agent-native/ACCESS.md", "laboratory/agent-native/evidence/trusted-api-attempt2.json", "laboratory/agent-native/evidence/campaign-003/controlled.json"],
       "blocker": "Missing real per-method runtime route and independent state/byte oracles for many cells."
     },
     {

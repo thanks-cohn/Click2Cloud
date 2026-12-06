@@ -43,7 +43,7 @@
     {"actor": "extension/background.mjs", "kind": "writes", "object": "state:currentProvenance", "witnesses": [["extension/background.mjs", 85, "await chrome.storage.local.set({currentProvenance:proof})"]]},
     {"actor": "extension/background.mjs", "kind": "reads", "object": "state:nativeRegistration", "witnesses": [["extension/background.mjs", 574, "const readNativeRegistration=async()"]]},
     {"actor": "extension/background.mjs", "kind": "writes", "object": "state:nativeRegistration", "witnesses": [["extension/background.mjs", 604, "await chrome.storage.local.set({nativeRegistration:state})"]]},
-    {"actor": "laboratory/agent-native/current-probe.mjs", "kind": "verifies", "object": "operation:ANC-CURRENT-03", "witnesses": [["laboratory/agent-native/current-probe.mjs", 100, "const committed = await snapshot()"], ["laboratory/agent-native/current-probe.mjs", 110, "const afterAbort = await snapshot()"], ["laboratory/agent-native/current-probe.mjs", 123, "const missing = await invoke('getConfiguration');"]]},
+    {"actor": "laboratory/agent-native/current-probe.mjs", "kind": "verifies", "object": "operation:ANC-CURRENT-03", "witnesses": [["laboratory/agent-native/current-probe.mjs", 139, "const committed = await snapshot()"], ["laboratory/agent-native/current-probe.mjs", 149, "const afterAbort = await snapshot()"], ["laboratory/agent-native/current-probe.mjs", 163, "const missing = await invoke('getConfiguration');"]]},
     {"actor": "src/persistence/current-store.mjs", "kind": "unknown", "object": "Physical origin eviction or browser termination during commit", "witnesses": [["src/persistence/current-store.mjs", 52, "await finished;return result;"]]},
     {"actor": "operation:ANC-AUTH-03", "kind": "participates", "object": "src/api/permissions.mjs", "witnesses": [["src/api/permissions.mjs", 3, "export function createPermissions("]]},
     {"actor": "operation:ANC-AUTH-03", "kind": "participates", "object": "src/auth/cloudflare-oauth.mjs", "witnesses": [["src/auth/cloudflare-oauth.mjs", 47, "export function createCloudflareOAuth("]]},
@@ -56,7 +56,60 @@
     {"actor": "src/api/gateway.mjs", "kind": "invokes", "object": "src/api/service.mjs", "witnesses": [["src/api/gateway.mjs", 12, "return api.invoke(request,authenticatedActor);"]]},
     {"actor": "extension/background.mjs", "kind": "invokes", "object": "src/basic/host.mjs", "witnesses": [["extension/background.mjs", 611, "await basic.click(provider,info,tab,onAccepted,action.basicTarget)"]]},
     {"actor": "src/auth/cloudflare-oauth.mjs", "kind": "unknown", "object": "Physical browser consent popup and provider-issued account/session continuity", "witnesses": [["src/auth/cloudflare-oauth.mjs", 166, "async function connect(scopes=registeredScopes"]]},
-    {"actor": "laboratory/agent-native/current-probe.mjs", "kind": "verifies", "object": "operation:ANC-AUTH-03", "witnesses": [["laboratory/agent-native/current-probe.mjs", 55, "permissions.authorize(request)"], ["laboratory/agent-native/current-probe.mjs", 77, "const authAfterLoss = await sample('loginStatus')"]]}
+    {"actor": "laboratory/agent-native/current-probe.mjs", "kind": "verifies", "object": "operation:ANC-AUTH-03", "witnesses": [["laboratory/agent-native/current-probe.mjs", 55, "permissions.authorize(request)"], ["laboratory/agent-native/current-probe.mjs", 77, "const authAfterLoss = await sample('loginStatus')"]]},
+    {"actor": "operation:ANC-NATIVE-03", "kind": "participates", "object": "extension/background.mjs", "witnesses": [["extension/background.mjs", 1245, "function startNative(reason)"], ["extension/background.mjs", 1304, "scheduleNative('NATIVE_ACTIVATION');"]]},
+    {"actor": "operation:ANC-NATIVE-03", "kind": "participates", "object": "extension/manifest.json", "witnesses": [["extension/manifest.json", 23, "\"service_worker\": \"extension/background.mjs\""]]},
+    {"actor": "operation:ANC-NATIVE-03", "kind": "participates", "object": "src/chrome/registrar.mjs", "witnesses": [["src/chrome/registrar.mjs", 406, "chrome.contextMenus.onClicked?.addListener(listener);"]]},
+    {"actor": "operation:ANC-NATIVE-03", "kind": "participates", "object": "src/core/menu-spec.mjs", "witnesses": [["src/core/menu-spec.mjs", 53, "export function compileMenuSpec("]]},
+    {"actor": "extension/app.mjs", "kind": "dispatches", "object": "extension/background.mjs", "witnesses": [["extension/app.mjs", 252, "const sent=chrome.runtime.sendMessage({channel:'engine',version:'3+1.1',method,params"], ["extension/background.mjs", 1186, "if(message?.channel!=='engine')return false;"]]},
+    {"actor": "extension/background.mjs", "kind": "invokes", "object": "src/chrome/registrar.mjs", "witnesses": [["extension/background.mjs", 578, "const registrar=createChromeRegistrar("], ["extension/background.mjs", 1245, "function startNative(reason)"]]},
+    {"actor": "src/api/service.mjs", "kind": "invokes", "object": "src/core/engine.mjs", "witnesses": [["src/api/service.mjs", 239, "const applyCurrent=options"], ["src/api/service.mjs", 192, "return engine.apply(next"]]},
+    {"actor": "src/core/engine.mjs", "kind": "invokes", "object": "src/persistence/current-store.mjs", "witnesses": [["src/core/engine.mjs", 43, "await current.setDesiredGeneration(spec.generation"], ["src/core/engine.mjs", 49, "try{await current.acknowledgeGeneration(spec.generation"]]},
+    {"actor": "src/core/engine.mjs", "kind": "invokes", "object": "src/core/menu-spec.mjs", "witnesses": [["src/core/engine.mjs", 28, "const spec=compileMenuSpec({mode,inventory"]]},
+    {"actor": "src/core/engine.mjs", "kind": "invokes", "object": "src/chrome/registrar.mjs", "witnesses": [["src/core/engine.mjs", 46, "const result=await registrar.apply(spec"]]},
+    {"actor": "src/chrome/registrar.mjs", "kind": "invokes", "object": "src/core/action-resolver.mjs", "witnesses": [["src/chrome/registrar.mjs", 294, "const result = resolveMenuAction(acknowledged"], ["src/core/action-resolver.mjs", 12, "export function resolveMenuAction("]]},
+    {"actor": "src/chrome/registrar.mjs", "kind": "unknown", "object": "Installed menu callback timing and native rendering for the loaded profile", "witnesses": [["src/chrome/registrar.mjs", 406, "chrome.contextMenus.onClicked?.addListener(listener);"]]},
+    {"actor": "extension/background.mjs", "kind": "unknown", "object": "Cause and reproducibility of the historical Chrome service worker status-2 incident", "witnesses": [["extension/background.mjs", 1304, "scheduleNative('NATIVE_ACTIVATION');"]]},
+    {"actor": "operation:ANC-SAVE-03", "kind": "participates", "object": "src/core/engine.mjs", "witnesses": [["src/core/engine.mjs", 67, "async function save({itemId,generation,context='image'"]]},
+    {"actor": "operation:ANC-SAVE-03", "kind": "participates", "object": "src/core/action-resolver.mjs", "witnesses": [["src/core/action-resolver.mjs", 12, "export function resolveMenuAction("]]},
+    {"actor": "operation:ANC-SAVE-03", "kind": "participates", "object": "src/chrome/cloudflare-save-continuity.mjs", "witnesses": [["src/chrome/cloudflare-save-continuity.mjs", 28, "export function createCloudflareSaveContinuity("]]},
+    {"actor": "operation:ANC-SAVE-03", "kind": "participates", "object": "src/chrome/save-notice.mjs", "witnesses": [["src/chrome/save-notice.mjs", 6, "export function createClosedShelfSaveNotice("]]},
+    {"actor": "extension/background.mjs", "kind": "invokes", "object": "src/core/engine.mjs", "witnesses": [["extension/background.mjs", 622, "return engine.save({observation,depthAuthorization,itemId:"]]},
+    {"actor": "extension/background.mjs", "kind": "invokes", "object": "src/chrome/cloudflare-save-continuity.mjs", "witnesses": [["extension/background.mjs", 696, "return cloudflareSaves.save(input);"], ["extension/background.mjs", 687, "const cloudflareSaves=createCloudflareSaveContinuity("]]},
+    {"actor": "extension/background.mjs", "kind": "invokes", "object": "src/chrome/local-save-downloads.mjs", "witnesses": [["extension/background.mjs", 608, "if(action.providerAction==='local')return localSaveOutcome(await localSaves.click("]]},
+    {"actor": "extension/background.mjs", "kind": "invokes", "object": "src/chrome/save-notice.mjs", "witnesses": [["extension/background.mjs", 355, "saveNotice.saved('cloudflare','cloudflare:'+row.operationId)"], ["extension/background.mjs", 120, "const saveNotice=createClosedShelfSaveNotice("]]},
+    {"actor": "src/core/engine.mjs", "kind": "invokes", "object": "src/core/action-resolver.mjs", "witnesses": [["src/core/engine.mjs", 154, "const currentRoute=resolveMenuAction(active,"], ["src/core/action-resolver.mjs", 47, "if(!authorizedTargets.some(target=>target&&typeof target==='object'"]]},
+    {"actor": "src/core/engine.mjs", "kind": "invokes", "object": "src/chrome/cloudflare-save-continuity.mjs", "witnesses": [["src/core/engine.mjs", 158, "await selectedRemote({target:resolved.action.target,source"], ["extension/background.mjs", 696, "return cloudflareSaves.save(input);"]]},
+    {"actor": "src/chrome/cloudflare-save-continuity.mjs", "kind": "invokes", "object": "src/cloudflare/transport.mjs", "witnesses": [["src/chrome/cloudflare-save-continuity.mjs", 80, "await transport.save("], ["extension/background.mjs", 688, "transport:remote,prepare:prepareCloudflareSave"]]},
+    {"actor": "src/chrome/cloudflare-save-continuity.mjs", "kind": "invokes", "object": "src/persistence/current-store.mjs", "witnesses": [["src/chrome/cloudflare-save-continuity.mjs", 115, "const durable=await current.readRemoteResult(operationId);"]]},
+    {"actor": "src/chrome/save-notice.mjs", "kind": "unknown", "object": "Genuine closed-Shelf notification after the first delayed Simple save and the later repeat", "witnesses": [["src/chrome/save-notice.mjs", 26, "const closed = await isClosed(event.windowId);"]]},
+    {"actor": "operation:ANC-MANIFEST-03", "kind": "participates", "object": "src/api/service.mjs", "witnesses": [["src/api/service.mjs", 42, "previewMenuManifest:["], ["src/api/service.mjs", 43, "inspectManifestBindings:["], ["src/api/service.mjs", 46, "provisionMenuManifest:["], ["src/api/service.mjs", 45, "commitMenuManifest:["], ["src/api/service.mjs", 509, "else if(method==='getConfiguration')data=state;"], ["src/api/service.mjs", 684, "else if(method==='previewContextMenu')"]]},
+    {"actor": "operation:ANC-MANIFEST-03", "kind": "participates", "object": "src/manifest/service.mjs", "witnesses": [["src/manifest/service.mjs", 12, "export function createManifestService("]]},
+    {"actor": "operation:ANC-MANIFEST-03", "kind": "participates", "object": "extension/manifest-panel.mjs", "witnesses": [["extension/manifest-panel.mjs", 12, "export function mountManifestPanel("]]},
+    {"actor": "extension/app.mjs", "kind": "invokes", "object": "extension/manifest-panel.mjs", "witnesses": [["extension/app.mjs", 2102, "mountManifestPanel($('#portable-menu-manifests')"]]},
+    {"actor": "extension/manifest-panel.mjs", "kind": "invokes", "object": "extension/app.mjs", "witnesses": [["extension/manifest-panel.mjs", 18, "await api('inspectManifestBindings'"], ["extension/manifest-panel.mjs", 42, "await api('provisionMenuManifest'"], ["extension/app.mjs", 2102, "mountManifestPanel($('#portable-menu-manifests')"]]},
+    {"actor": "src/api/service.mjs", "kind": "invokes", "object": "src/manifest/service.mjs", "witnesses": [["src/api/service.mjs", 383, "data=await manifests.invoke(method,params,actor)"], ["src/api/service.mjs", 241, "const manifests=createManifestService("]]},
+    {"actor": "src/manifest/service.mjs", "kind": "invokes", "object": "src/persistence/current-store.mjs", "witnesses": [["src/manifest/service.mjs", 126, "await current.commitProduct({...candidate.configuration"], ["src/manifest/service.mjs", 87, "if(p.currentError)fail(p.currentError);"]]},
+    {"actor": "src/manifest/service.mjs", "kind": "invokes", "object": "src/manifest/schema.mjs", "witnesses": [["src/manifest/service.mjs", 43, "const manifest=parseManifest(params.json)"]]},
+    {"actor": "src/manifest/service.mjs", "kind": "invokes", "object": "src/manifest/import-plan.mjs", "witnesses": [["src/manifest/service.mjs", 117, "const candidate=buildImportCandidate(state,d.manifest,d.mapping,ready,d.options);"]]},
+    {"actor": "src/manifest/service.mjs", "kind": "invokes", "object": "src/cloudflare/manifest-locations.mjs", "witnesses": [["src/manifest/service.mjs", 114, "const fresh=await locations.inspect(targets)"], ["src/manifest/service.mjs", 102, "result=await locations.create(action,planId,{stillAuthorized})"], ["extension/background.mjs", 744, "const manifestLocations=createManifestLocations("]]},
+    {"actor": "src/manifest/service.mjs", "kind": "invokes", "object": "src/api/service.mjs", "witnesses": [["src/manifest/service.mjs", 137, "const native=await applyCurrent({refreshTargets:candidate.activated,"], ["src/api/service.mjs", 239, "const applyCurrent=options=>buildAndApply(options);"]]},
+    {"actor": "src/manifest/service.mjs", "kind": "reads", "object": "state:menuManifestState", "witnesses": [["src/manifest/service.mjs", 9, "chrome.storage.local.get('menuManifestState')"]]},
+    {"actor": "src/manifest/service.mjs", "kind": "writes", "object": "state:menuManifestState", "witnesses": [["src/manifest/service.mjs", 9, "chrome.storage.local.set({menuManifestState:value})"]]},
+    {"actor": "laboratory/agent-native/manifest-probe.mjs", "kind": "verifies", "object": "operation:ANC-MANIFEST-03", "witnesses": [["laboratory/agent-native/manifest-probe.mjs", 95, "const stale = await invoke("], ["laboratory/agent-native/manifest-probe.mjs", 102, "const afterApply = await snapshot()"], ["laboratory/agent-native/manifest-probe.mjs", 101, "const chromeRow = chromeRows.get(row?.itemId);"]]},
+    {"actor": "extension/manifest-panel.mjs", "kind": "unknown", "object": "Installed Shelf manifest controls and native dispatch after activation", "witnesses": [["extension/manifest-panel.mjs", 12, "export function mountManifestPanel("]]},
+    {"actor": "operation:ANC-HISTORY-03", "kind": "participates", "object": "src/persistence/current-store.mjs", "witnesses": [["src/persistence/current-store.mjs", 546, "recordRemoteResult:async (value,{onVerified}={})"]]},
+    {"actor": "operation:ANC-HISTORY-03", "kind": "participates", "object": "src/chrome/save-notice.mjs", "witnesses": [["src/chrome/save-notice.mjs", 6, "export function createClosedShelfSaveNotice("]]},
+    {"actor": "operation:ANC-HISTORY-03", "kind": "participates", "object": "src/queue/store.mjs", "witnesses": [["src/queue/store.mjs", 87, "export function createHistoryStore("]]},
+    {"actor": "src/persistence/current-store.mjs", "kind": "writes", "object": "state:remote-result:", "witnesses": [["src/persistence/current-store.mjs", 580, "s.state.put({id:'remote-result:'+value.operationId,value:row})"]]},
+    {"actor": "src/persistence/current-store.mjs", "kind": "reads", "object": "state:remote-result:", "witnesses": [["src/persistence/current-store.mjs", 613, "readRemoteResult:operationId=>transact('readonly'"]]},
+    {"actor": "src/persistence/current-store.mjs", "kind": "invokes", "object": "src/history/verified-save.mjs", "witnesses": [["src/persistence/current-store.mjs", 575, "const verified=hasVerifiedSave(row);"], ["src/history/verified-save.mjs", 9, "export function hasVerifiedSave("]]},
+    {"actor": "extension/background.mjs", "kind": "invokes", "object": "src/queue/store.mjs", "witnesses": [["extension/background.mjs", 102, "await queueHistory.reconcile(records);"], ["src/queue/store.mjs", 87, "export function createHistoryStore("]]},
+    {"actor": "src/chrome/save-notice.mjs", "kind": "invokes", "object": "src/chrome/provider-panel.mjs", "witnesses": [["src/chrome/save-notice.mjs", 26, "const closed = await isClosed(event.windowId);"], ["extension/background.mjs", 120, "const saveNotice=createClosedShelfSaveNotice({chrome,preferences:visualFeedback,isClosed:shelfHistory.isClosed,"], ["src/chrome/provider-panel.mjs", 168, "async function isClosed(windowId)"]]},
+    {"actor": "src/chrome/save-notice.mjs", "kind": "invokes", "object": "src/aesthetic/visual-feedback.mjs", "witnesses": [["src/chrome/save-notice.mjs", 22, "const enabled = event => notificationAllowed(preferences,event.category,event.fallback)"]]},
+    {"actor": "src/chrome/save-notice.mjs", "kind": "dispatches", "object": "extension/console-save-notice.js", "witnesses": [["src/chrome/save-notice.mjs", 36, "chrome.tabs.sendMessage(notice.tabId,payload,{frameId:0})"], ["extension/console-save-notice.js", 12, "const channel = 'redown-console-save';"]]},
+    {"actor": "extension/console-save-notice.js", "kind": "unknown", "object": "N07 old-tab, refreshed-tab and newly opened-tab delivery in a real extension reload or update", "witnesses": [["extension/console-save-notice.js", 12, "const channel = 'redown-console-save';"]]},
+    {"actor": "laboratory/agent-native/current-probe.mjs", "kind": "verifies", "object": "operation:ANC-HISTORY-03", "witnesses": [["laboratory/agent-native/current-probe.mjs", 89, "const callbacksAfterPending = callbacks;"], ["laboratory/agent-native/current-probe.mjs", 107, "const noHost = await api.invoke("], ["laboratory/agent-native/current-probe.mjs", 111, "const allowed = await historyApi.invoke("]]}
   ],
   "claims": [
     {
@@ -325,6 +378,208 @@
           "extension/background.mjs",
           "invokes",
           "src/api/service.mjs"
+        ]
+      ]
+    },
+    {
+      "id": "MANIFEST-PREVIEW-003",
+      "subject": "operation:ANC-MANIFEST-03",
+      "tier": "controlled",
+      "oracle": "manifest-preview-and-consent",
+      "expected": {
+        "preview": {
+          "initialRevision": 0,
+          "stage": {
+            "state": "completed",
+            "code": "OK"
+          },
+          "sameDraft": true,
+          "inspected": {
+            "state": "completed",
+            "code": "OK"
+          },
+          "readyBeforeApproval": 0,
+          "totalBindings": 1,
+          "creationPlan": 1,
+          "denied": {
+            "state": "failed",
+            "code": "CONFIRMATION_REQUIRED"
+          },
+          "approvalRequests": 1,
+          "providerCreates": 0,
+          "beforeApply": {
+            "revision": null,
+            "simple": [],
+            "generation": null,
+            "journalRows": 0
+          },
+          "ready": 1,
+          "stale": {
+            "state": "failed",
+            "code": "MANIFEST_PREVIEW_CHANGED"
+          },
+          "afterStale": {
+            "revision": null,
+            "simple": [],
+            "generation": null,
+            "journalRows": 0
+          }
+        }
+      },
+      "requires": [
+        [
+          "src/api/service.mjs",
+          "invokes",
+          "src/manifest/service.mjs"
+        ],
+        [
+          "src/manifest/service.mjs",
+          "invokes",
+          "src/manifest/schema.mjs"
+        ],
+        [
+          "src/manifest/service.mjs",
+          "reads",
+          "state:menuManifestState"
+        ]
+      ]
+    },
+    {
+      "id": "MANIFEST-APPLY-003",
+      "subject": "operation:ANC-MANIFEST-03",
+      "tier": "controlled",
+      "oracle": "manifest-current-and-ack",
+      "expected": {
+        "apply": {
+          "status": {
+            "state": "completed",
+            "code": "OK"
+          },
+          "reportedRemoteSave": "NOT_VERIFIED",
+          "raw": {
+            "revision": 1,
+            "simple": [
+              "C2C-QA/Simple/A/"
+            ],
+            "generation": {
+              "desired": 1,
+              "applied": 1
+            },
+            "journalRows": 6
+          },
+          "readback": {
+            "revision": 1,
+            "simple": [
+              "C2C-QA/Simple/A/"
+            ]
+          },
+          "native": "completed",
+          "projection": {
+            "state": "completed",
+            "code": "OK"
+          },
+          "projected": {
+            "generation": 1,
+            "nativeAcknowledged": true,
+            "label": "REDOWN",
+            "target": {
+              "provider": "cloudflare",
+              "connectionId": "cloudflare:qa-account",
+              "accountId": "qa-account",
+              "bucketName": "click2cloud-qa",
+              "prefix": "C2C-QA/Simple/A/"
+            },
+            "enabled": true,
+            "chromeCallbackRowMatches": true
+          },
+          "replay": {
+            "state": "partial",
+            "code": "RECONCILE_NATIVE_MENU"
+          },
+          "durableReplay": true,
+          "unchangedAfterReplay": true
+        }
+      },
+      "requires": [
+        [
+          "src/manifest/service.mjs",
+          "invokes",
+          "src/persistence/current-store.mjs"
+        ],
+        [
+          "src/manifest/service.mjs",
+          "invokes",
+          "src/api/service.mjs"
+        ],
+        [
+          "src/core/engine.mjs",
+          "invokes",
+          "src/chrome/registrar.mjs"
+        ],
+        [
+          "src/api/service.mjs",
+          "invokes",
+          "src/persistence/current-store.mjs"
+        ]
+      ]
+    },
+    {
+      "id": "HISTORY-RECEIPT-003",
+      "subject": "operation:ANC-HISTORY-03",
+      "tier": "controlled",
+      "oracle": "verified-receipt-readback",
+      "expected": {
+        "history": {
+          "callbacksAfterPending": 0,
+          "callbacks": 1,
+          "pagedHistoryCalls": 0,
+          "missingHost": {
+            "state": "failed",
+            "code": "CLOUDFLARE_HOST_UNAVAILABLE"
+          },
+          "raw": {
+            "state": "verified",
+            "key": "fixture/object.bin",
+            "proof": "independent-head-version-size",
+            "verifiedAt": 1000
+          },
+          "projection": {
+            "state": "completed",
+            "rows": [
+              {
+                "id": "fixture-save",
+                "state": "verified",
+                "key": "fixture/object.bin"
+              }
+            ]
+          },
+          "otherActor": {
+            "state": "failed",
+            "code": "INVALID_REQUEST",
+            "hasData": false
+          }
+        }
+      },
+      "requires": [
+        [
+          "src/persistence/current-store.mjs",
+          "writes",
+          "state:remote-result:"
+        ],
+        [
+          "src/persistence/current-store.mjs",
+          "reads",
+          "state:remote-result:"
+        ],
+        [
+          "src/persistence/current-store.mjs",
+          "invokes",
+          "src/history/verified-save.mjs"
+        ],
+        [
+          "src/api/service.mjs",
+          "invokes",
+          "src/persistence/current-store.mjs"
         ]
       ]
     }

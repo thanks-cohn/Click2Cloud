@@ -185,3 +185,7 @@ The [checkpoint](agent-native/CAMPAIGN-002.md) links a before-bound screenshot t
 ## Agent-native campaign 003 — CURRENT and authorization
 
 [Current evidence](agent-native/CAMPAIGN-003.md#current-and-authorization) adds three CURRENT and one authorization obligation plus the bidirectional operation map. Real dispatcher responses were checked against separately opened fixture IndexedDB state, including revision conflict, replay, abort, established loss and grant revocation before response. All four new obligations and 110 unchanged OAuth, Basic, boot and sender tests passed. Native and provider-live effects remain separate.
+
+## Agent-native campaign 003 — native, manifest and receipt slices
+
+[Source and controlled evidence](agent-native/CAMPAIGN-003.md#worker-lifecycle-and-native-saves) joins current generation, click identity, destination continuity, manifest draft and activation, and durable receipt consumers. Original targeted groups passed 53 native, 33 save, 20 manifest and 50 History/Downloads checks. Manifest and History proofs use raw store readback within controlled boundaries. Installed Chromium remains blocked by administrator policy.

@@ -27,3 +27,32 @@ python3 -B laboratory/agent-native/query.py related getConfiguration --type meth
 python3 -B laboratory/agent-native/query.py related operation:ANC-CURRENT-03 --topology --direction dependencies --depth 2
 python3 -B laboratory/agent-native/query.py related src/api/service.mjs --topology --direction dependencies
 ```
+
+## Worker lifecycle and native saves
+
+| Gate | Verified scope and limits |
+|---|---|
+| Lifecycle and menu projection PASS for source and controlled ports | The MV3 worker schedules activation and startup reconciliation. A worker restart reads retained registration for comparison and obtains current callbacks. Compile uses CURRENT config and separate generation fences. The unchanged registrar and lifecycle ladder passed 53/53, including lost callback, restart, stale/conflicting plans, independent provider entries, exact targets and queued reconciliation. |
+| Destination and save PASS for source and component scope | The dispatcher carries the original click envelope to the Local, Basic or Cloudflare owner. The resolver verifies row, context, action and exact target. Cloudflare continuity rechecks the target and session after preparation and performs read-only reconciliation for uncertain publication. Local independently records download completion. Verified receipt precedes optional presentation. The unchanged targeted components passed 33/33. |
+| Installed first save BLOCKED | Managed Chromium 156.0.8078.79 has a wildcard install block with no ReDown exception. Campaign 002 recorded administrator denial. A closed-Shelf first save with delayed readiness, genuine native callback identity and a later repeat remain one open journey. Historical status-2 incident causality remains unknown. |
+
+The native topology now reaches the registrar and the shared CURRENT/auth owners. The save slice used that query to select the next source boundary and reused the existing component runner. [Native component output](evidence/campaign-003/native-original.txt.gz) · [Save component output](evidence/campaign-003/save-original.txt.gz) · [ANC-CORE-02](continuation.json)
+
+## Portable manifest activation
+
+| Method or transport | Source and controlled disposition |
+|---|---|
+| `previewMenuManifest` | Validates a bounded closed manifest and stages a private draft. A fresh dispatcher found the draft with zero CURRENT journal rows. |
+| `inspectManifestBindings` | Checks original and mapped scopes, physical targets and ancestors, and associates a new preview token with the CURRENT revision or error. The fixture moves one target from pending to ready. |
+| `provisionMenuManifest` | Requires a matching draft, preview and revision, an authorized creation plan and informed confirmation. The probe denied confirmation before any creation. The existing workerd test exercises approved creation against injected management APIs and local R2. |
+| `commitMenuManifest` | A stale token failed with no CURRENT row. Apply wrote revision 1 and one exact destination. A separately opened IndexedDB connection read the same destination and desired/applied generation 1. Durable replay returned partial native reconciliation status and preserved database rows. |
+| `getConfiguration` and `previewContextMenu` | Read committed configuration. The link menu matched a synthetic Chrome callback by item and presentation, including the REDOWN label for the exact destination. Apply reported `remoteSave: NOT_VERIFIED`. The separate local workerd test independently read saved object bytes. |
+| Shelf and Python | Shelf Settings uses the trusted engine message route to the same 3+1.1 dispatcher. Installed UI is blocked. Python 1.0.0 has a bounded, read-only `rightClickInspect` and transfer operations. The bridge lacks manifest or generic 3+1.1 dispatch commands. |
+
+The first probe omitted the engine's required authorization dependency and stopped before dispatch. The completed probe supplies a null save-authority fixture and disables network fetch. The destination's configured label differs from the native root label in this fixture. The oracle matches the callback's item and title and asserts the exact target separately. The unchanged manifest suite passed 20/20, including local workerd, restart, partial and replace, approval and replay cases. [Controlled receipt](evidence/campaign-003/controlled.json) · [Original manifest tests](evidence/campaign-003/manifest-original.txt.gz) · [Access map](access-map.json)
+
+## Durable receipts and delivery surfaces
+
+The save slice's verified-result edge led to `recordRemoteResult`. Pending, repeated verified and later pending writes produced one verification callback. An injected presentation exception left the independently read verified record committed. The direct `inspectRemoteHistory` customer lookup returned the exact receipt once, filtered readiness and absent records and made zero paged History calls. It still requires a Cloudflare host object and trusted gui actor. The missing-host attempt exposed that prerequisite, and the final probe retains it as a negative case. Receipt inputs here are synthetic. The local workerd fixture separately checks provider bytes.
+
+The notice owner checks live Chrome Shelf contexts, routes to the window-specific extension or top-frame content script, and uses a claim and acknowledgement to avoid duplicates. Committed notification preferences gate that delivery. The unchanged History, Queue, local Downloads, artwork and Shelf lifecycle components passed 50/50. The existing A06 HTTP artwork failure and pointer control, physical retention, N07 old-tab delivery, D09 paging policy, Settings navigation and shortcut invitation retain their earlier dispositions. [Controlled receipt](evidence/campaign-003/controlled.json) · [Original component tests](evidence/campaign-003/history-original.txt.gz) · [Continuation](continuation.json)

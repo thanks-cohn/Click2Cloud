@@ -53,6 +53,11 @@ def load_records():
     historical = runpy.run_path(str(HISTORICAL_TRACE))
     tables = historical["load"]()
     direct = json.loads((HERE / DIRECT_EVIDENCE).read_text(encoding="utf-8"))
+    access_map = json.loads((HERE / "access-map.json").read_text(encoding="utf-8"))["entries"]
+    method_proofs = defaultdict(list)
+    for operation in access_map:
+        for method, proof in operation.get("methodProofs", {}).items():
+            method_proofs[method].append({"operation": operation["id"], **proof})
     invoked = {row["method"] for row in direct["methods"] if row["outcome"] == "PASS"}
     if direct["status"] != "PASS" or direct["build"]["revision"] != PIN:
         invoked.clear()
@@ -63,6 +68,8 @@ def load_records():
                 item.update(contract=API_CONTRACT, registry="src/api/service.mjs",
                             entrypoint="createEngineApi().invoke", transport="trusted-local",
                             python=row["scoped_lab_analogue"])
+                if row["id"] in method_proofs:
+                    item["campaignProofs"] = method_proofs[row["id"]]
                 if row["id"] in invoked:
                     item.update(status="direct-dispatcher-fixture", baselineStatus=row["status"],
                                 test="laboratory/agent-native/trusted-api-probe.mjs",
@@ -80,8 +87,7 @@ def load_records():
         yield {"type": "journey", "id": key, "status": "group-level-candidate",
                "action": action.strip(), **group, "authority": JOURNEYS.relative_to(ROOT).as_posix()}
 
-    access_map = json.loads((HERE / "access-map.json").read_text(encoding="utf-8"))
-    for row in access_map["entries"]:
+    for row in access_map:
         yield {"type": "operation", **row}
 
     diagnostics = defaultdict(list)
@@ -172,8 +178,13 @@ def envelope():
             "knowledgeInputSha256": fingerprint.hexdigest()}
 
 
-def validate(records):
+def validate(records, graph=None):
     errors = []
+    graph = topology.load() if graph is None else graph
+    obligations = {claim["id"]: claim["subject"] for claim in graph["claims"]}
+    from claims import retained_passes
+
+    receipt_claims = defaultdict(set)
     counts = Counter(qualified(row) for row in records)
     errors.extend(f"duplicate entity {kind}/{key}" for (kind, key), count in counts.items() if count != 1)
     if git("diff", "--name-only", PIN, "--", *RUNTIME_ROOTS).strip():
@@ -203,9 +214,22 @@ def validate(records):
         for method in row.get("methods", []):
             if ("method", method) not in counts:
                 errors.append(f'{row["id"]}: unknown method {method}')
+        for method, proof in row.get("methodProofs", {}).items():
+            key = proof["claim"]
+            path = proof["evidence"]
+            if method not in row.get("methods", []) or obligations.get(key) != "operation:" + row["id"]:
+                errors.append(f'{row["id"]}: invalid method proof binding {method}/{key}')
+            receipt_claims[path].add(key)
         for route in row.get("routes", []):
             if route["kind"] == "proposed" and route["after"] != "unimplemented":
                 errors.append(f'{row["id"]}: proposed route claimed executable')
+    for path, expected_claims in receipt_claims.items():
+        try:
+            receipt = json.loads((ROOT / path).read_text(encoding="utf-8"))
+            passed = retained_passes(graph, receipt, expected_claims)
+        except (OSError, ValueError, KeyError, TypeError):
+            passed = set()
+        errors.extend(f"{path}: no applicable retained PASS for {key}" for key in sorted(expected_claims - passed))
     inherited_journeys = json.loads((ROOT / "1.0.9/evidence/inventory.json").read_text(encoding="utf-8"))
     for kind, expected in (("journey", inherited_journeys["historicalGuiJourneyIds"]), ("method", 82)):
         if sum(row["type"] == kind for row in records) != expected:
@@ -256,6 +280,8 @@ def coverage(records):
                      if topology.is_source(endpoint)}
     operations = {edge["actor"] for edge in graph["edges"] if edge["kind"] == "participates"}
     evidence = Counter(claim["tier"] for claim in graph["claims"])
+    methods = [row for row in records if row["type"] == "method"]
+    mapped_methods = {method for row in records if row["type"] == "operation" for method in row.get("methods", [])}
     unknowns = sum(edge["kind"] == "unknown" for edge in graph["edges"])
     return {
         "countsByRecordTypeAndStatus": groups,
@@ -265,6 +291,10 @@ def coverage(records):
             "sourceRelationshipEdges": len(graph["edges"]) - unknowns,
             "explicitUnknownEdges": unknowns,
             "reviewedOperations": len(operations),
+            "operationMappedMethods": len(mapped_methods),
+            "methodsWithCampaignControlledReceipts": sum(bool(row.get("campaignProofs")) for row in methods),
+            "remainingSourceSchemaOnlyMethods": sum(row.get("status") == "source/schema"
+                                                    and not row.get("campaignProofs") for row in methods),
             "obligationsByTier": evidence,
             "proofStatus": "use verify for fresh controlled outcomes and the campaign checkpoint for retained evidence",
         },
@@ -304,7 +334,13 @@ def topology_query(args, value):
     if args.command == "impact":
         return topology_impact(args, value, graph)
     if args.command == "get":
-        found = [{"type": "claim", **row} for row in graph["claims"] if row["id"].casefold() == args.id.casefold()]
+        from claims import OBLIGATIONS, PROBES
+
+        found = []
+        for row in graph["claims"]:
+            if row["id"].casefold() == args.id.casefold():
+                test_id = OBLIGATIONS[row["id"]][2]
+                found.append({"type": "claim", "testId": test_id, "probe": PROBES[test_id]["script"], **row})
         return value | {"status": "ok" if found else "no-match", "records": found,
                         "total": len(found), "truncated": False}, 0 if found else 1
 
@@ -384,11 +420,13 @@ def main():
     elif args.command == "inventory":
         value.update(inventory(records, args.prefix, args.offset, args.limit))
     elif args.command == "validate":
-        errors = validate(records)
         try:
-            errors.extend(topology.validate(topology.load()))
+            graph = topology.load()
+            errors = topology.validate(graph)
+            if not errors:
+                errors = validate(records, graph)
         except (ValueError, OSError) as error:
-            errors.append(str(error))
+            errors = [str(error)]
         value["errors"] = errors
         value["records"] = len(records)
         if errors:
