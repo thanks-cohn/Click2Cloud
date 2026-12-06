@@ -61,7 +61,7 @@ def gather(task, mode, records, cache):
     deadline = perf_counter_ns() + LIMIT_SECONDS * 1_000_000_000
     terms = task["lookup"].split("|")
     for term_index, term in enumerate(terms):
-        channels = ("index", "git") if mode == "index" else ("git", "history")
+        channels = ("index", "git", "history") if mode == "index" else ("git", "history")
         for channel in channels:
             if steps >= LIMIT_STEPS or size >= LIMIT_BYTES or perf_counter_ns() >= deadline:
                 break
