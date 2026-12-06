@@ -1,0 +1,27 @@
+{
+  "campaign": "BROWSER-DOWNLOAD-002",
+  "status": "NOT_RUN",
+  "release_url": "https://github.com/thanks-cohn/Click2Cloud/releases/tag/v1.0.8-alpha.1",
+  "asset": "ReDown-1.0.8-ready.zip",
+  "asset_url": "https://github.com/thanks-cohn/Click2Cloud/releases/download/v1.0.8-alpha.1/ReDown-1.0.8-ready.zip",
+  "size_bytes": 17747752,
+  "sha256": "b709a75d0bfb471e0d8f8b0b1ad0b734937d02c3aabe652bc20c1ccc361024d4",
+  "steps": [
+    "Locate unique exact visible anchor; check href; only expand Assets if closed",
+    "Click once with expect_download; distinguish click return from event",
+    "Save file; verify exact size and hash"
+  ],
+  "limits": {
+    "sessions": 1,
+    "click_attempts": 1,
+    "agent_calls": 0,
+    "controller_seconds": 90
+  },
+  "prohibited": [
+    "AI agent calls",
+    "direct URL navigation as substitute for click",
+    "retry",
+    "credential use",
+    "policy bypass"
+  ]
+}
