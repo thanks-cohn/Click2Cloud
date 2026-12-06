@@ -38,7 +38,13 @@
       "subject": "operation:SS-SHORTCUT-01",
       "tier": "controlled",
       "oracle": "routes",
-      "expectation": "Five logical command attempts keep one capture each; dedup ON coalesces two Local matches, OFF delivers two equal-byte outputs.",
+      "expected": {"attempts": [
+        {"command": "screenshot.capture.alt-q", "matched": 1, "outputs": 1, "chromeCaptureCalls": 1, "independentlyHashedOutputs": 1, "observedState": "confirmed"},
+        {"command": "screenshot.capture.ctrl-shift-y", "matched": 2, "outputs": 1, "chromeCaptureCalls": 1, "independentlyHashedOutputs": 1, "observedState": "confirmed"},
+        {"command": "screenshot.capture.ctrl-shift-y", "matched": 2, "outputs": 2, "chromeCaptureCalls": 1, "independentlyHashedOutputs": 2, "observedState": "confirmed"},
+        {"command": "screenshot.capture.alt-q", "matched": 1, "outputs": 1, "chromeCaptureCalls": 1, "independentlyHashedOutputs": 1, "observedState": "confirmed"},
+        {"command": "screenshot.capture.ctrl-shift-y", "matched": 1, "outputs": 1, "chromeCaptureCalls": 1, "independentlyHashedOutputs": 1, "observedState": "confirmed"}
+      ]},
       "requires": [
         [
           "src/screenshot/capture.mjs",
@@ -57,7 +63,7 @@
       "subject": "operation:SS-SHORTCUT-01",
       "tier": "controlled",
       "oracle": "persisted-rules",
-      "expectation": "Independent reopen preserves the default and other card, and a stale explicit edit is rejected.",
+      "expected": {"staleEditRejected": true, "reopenedDefaultAndOtherCardPreserved": true},
       "requires": [
         [
           "src/screenshot/rules.mjs",
@@ -76,7 +82,7 @@
       "subject": "operation:SS-SHORTCUT-01",
       "tier": "controlled",
       "oracle": "unassigned-binding",
-      "expectation": "An empty supplied Chrome shortcut maps to no key binding; shared logical command assignments can coexist.",
+      "expected": {"unassignedChromeBindingFixture": true, "permittedSharedFirstCommand": true},
       "requires": [
         [
           "extension/background.mjs",
@@ -90,7 +96,7 @@
       "subject": "operation:SS-SHORTCUT-01",
       "tier": "controlled",
       "oracle": "corrupt-rules",
-      "expectation": "An invalid stored rule schema blocks admission without capture, storage writes or delivery.",
+      "expected": {"corruptRules": {"state": "blocked", "code": "SCREENSHOT_RULES_UNAVAILABLE", "captures": 0, "deliveries": 0, "writes": 0}},
       "requires": [
         [
           "src/screenshot/capture.mjs",

@@ -1,0 +1,433 @@
+{
+  "orient": {
+    "cost": {
+      "command": [
+        "python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "orient",
+        "--brief"
+      ],
+      "exit": 0,
+      "wallMs": 64.195,
+      "cpuMs": 57.977,
+      "peakRssKiB": 15104,
+      "stdoutBytes": 739,
+      "stderrBytes": 0
+    },
+    "result": {
+      "domains": {
+        "api": "Trusted local API",
+        "auth": "Authentication",
+        "basic": "Google Drive, OneDrive, Dropbox",
+        "capture": "Screenshots",
+        "current": "Persistence and recovery",
+        "downloads": "Downloads",
+        "explorer": "File Explorer",
+        "history": "History",
+        "menus": "Right-click",
+        "native-lab": "Python laboratory",
+        "notifications": "Notification presentation",
+        "packaging": "Artifact",
+        "recorder": "Diagnostics",
+        "shelf": "Presentation",
+        "worker": "Cloudflare Worker"
+      },
+      "entrypoint": "laboratory/agent-native/README.md",
+      "knowledgeInputSha256": "2607f01c72e0f225b8340294a0a6935ff8036afd30ce5bc81fa5b40909860cac",
+      "knowledgeRevision": "285cd1cec48cb0200079e22dc31bc43d0fa96126",
+      "schemaVersion": 1,
+      "status": "ok",
+      "studiedRuntimeRevision": "deadeed78990e575a176eb30af06b02936d2f271"
+    }
+  },
+  "coverage": {
+    "cost": {
+      "command": [
+        "python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "coverage"
+      ],
+      "exit": 0,
+      "wallMs": 80.085,
+      "cpuMs": 76.311,
+      "peakRssKiB": 17964,
+      "stdoutBytes": 837,
+      "stderrBytes": 0
+    },
+    "result": {
+      "countsByRecordTypeAndStatus": {
+        "conflict": {
+          "inherited-record": 8
+        },
+        "diagnostic": {
+          "historical-lexical-candidate": 904,
+          "source-and-controlled-case": 4
+        },
+        "domain": {
+          "orientation": 15
+        },
+        "journey": {
+          "group-level-candidate": 64
+        },
+        "method": {
+          "controlled-adapter-linked": 1,
+          "controlled-test-linked": 16,
+          "direct-dispatcher-fixture": 8,
+          "source/schema": 57
+        },
+        "milestone": {
+          "inherited-record": 89
+        },
+        "operation": {
+          "OPEN": 2
+        },
+        "provenance": {
+          "inherited-record": 54
+        },
+        "rule": {
+          "blocked": 1,
+          "conflict": 1,
+          "matched": 34,
+          "source": 1
+        },
+        "state": {
+          "source-anchor": 9
+        },
+        "transfer": {
+          "controlled": 15,
+          "controlled adapter": 1,
+          "unsupported": 1
+        }
+      },
+      "knowledgeInputSha256": "2607f01c72e0f225b8340294a0a6935ff8036afd30ce5bc81fa5b40909860cac",
+      "knowledgeRevision": "285cd1cec48cb0200079e22dc31bc43d0fa96126",
+      "schemaVersion": 1,
+      "status": "ok",
+      "studiedRuntimeRevision": "deadeed78990e575a176eb30af06b02936d2f271"
+    }
+  },
+  "validate": {
+    "cost": {
+      "command": [
+        "python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "validate"
+      ],
+      "exit": 0,
+      "wallMs": 134.378,
+      "cpuMs": 131.406,
+      "peakRssKiB": 19672,
+      "stdoutBytes": 282,
+      "stderrBytes": 0
+    },
+    "result": {
+      "errors": [],
+      "knowledgeInputSha256": "2607f01c72e0f225b8340294a0a6935ff8036afd30ce5bc81fa5b40909860cac",
+      "knowledgeRevision": "285cd1cec48cb0200079e22dc31bc43d0fa96126",
+      "records": 1285,
+      "schemaVersion": 1,
+      "status": "ok",
+      "studiedRuntimeRevision": "deadeed78990e575a176eb30af06b02936d2f271"
+    }
+  },
+  "related": {
+    "cost": {
+      "command": [
+        "python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "related",
+        "src/screenshot/rules.mjs",
+        "--topology",
+        "--direction",
+        "dependents",
+        "--depth",
+        "3"
+      ],
+      "exit": 0,
+      "wallMs": 45.41,
+      "cpuMs": 45.054,
+      "peakRssKiB": 15104,
+      "stdoutBytes": 3131,
+      "stderrBytes": 0
+    },
+    "result": {
+      "depth": 3,
+      "depthBound": false,
+      "knowledgeInputSha256": "2607f01c72e0f225b8340294a0a6935ff8036afd30ce5bc81fa5b40909860cac",
+      "knowledgeRevision": "285cd1cec48cb0200079e22dc31bc43d0fa96126",
+      "offset": 0,
+      "origin": "src/screenshot/rules.mjs",
+      "records": [
+        {
+          "direction": "dependents",
+          "edge": {
+            "actor": "extension/screenshot-background.mjs",
+            "kind": "imports",
+            "object": "src/screenshot/rules.mjs",
+            "witnesses": [
+              [
+                "extension/screenshot-background.mjs",
+                2,
+                "from '../src/screenshot/rules.mjs'"
+              ]
+            ]
+          },
+          "path": [
+            "extension/screenshot-background.mjs"
+          ]
+        },
+        {
+          "direction": "dependents",
+          "edge": {
+            "actor": "extension/screenshot-background.mjs",
+            "kind": "invokes",
+            "object": "src/screenshot/rules.mjs",
+            "witnesses": [
+              [
+                "extension/screenshot-background.mjs",
+                78,
+                "const rules=createScreenshotRules"
+              ],
+              [
+                "extension/screenshot-background.mjs",
+                158,
+                "return rules.change(method,params)"
+              ]
+            ]
+          },
+          "path": [
+            "extension/screenshot-background.mjs"
+          ]
+        },
+        {
+          "direction": "dependents",
+          "edge": {
+            "actor": "operation:SS-SHORTCUT-01",
+            "kind": "participates",
+            "object": "src/screenshot/rules.mjs",
+            "witnesses": [
+              [
+                "src/screenshot/rules.mjs",
+                185,
+                "export function createScreenshotRules"
+              ]
+            ]
+          },
+          "path": [
+            "operation:SS-SHORTCUT-01"
+          ]
+        },
+        {
+          "direction": "dependents",
+          "edge": {
+            "actor": "src/screenshot/capture.mjs",
+            "kind": "imports",
+            "object": "src/screenshot/rules.mjs",
+            "witnesses": [
+              [
+                "src/screenshot/capture.mjs",
+                4,
+                "from './rules.mjs'"
+              ]
+            ]
+          },
+          "path": [
+            "src/screenshot/capture.mjs"
+          ]
+        },
+        {
+          "direction": "dependents",
+          "edge": {
+            "actor": "src/screenshot/capture.mjs",
+            "kind": "invokes",
+            "object": "src/screenshot/rules.mjs",
+            "witnesses": [
+              [
+                "src/screenshot/capture.mjs",
+                176,
+                "await rules.read();"
+              ],
+              [
+                "src/screenshot/capture.mjs",
+                192,
+                "const plan=capturePlan("
+              ]
+            ]
+          },
+          "path": [
+            "src/screenshot/capture.mjs"
+          ]
+        },
+        {
+          "direction": "dependents",
+          "edge": {
+            "actor": "src/screenshot/rules.mjs",
+            "kind": "writes",
+            "object": "state:screenshotRulesV1",
+            "witnesses": [
+              [
+                "src/screenshot/rules.mjs",
+                324,
+                "await storage.set({[screenshotPreference]:config})"
+              ],
+              [
+                "src/screenshot/rules.mjs",
+                349,
+                "await storage.set({[screenshotPreference]:next})"
+              ],
+              [
+                "src/screenshot/rules.mjs",
+                9,
+                "screenshotPreference='screenshotRulesV1'"
+              ]
+            ]
+          },
+          "path": [
+            "state:screenshotRulesV1"
+          ]
+        },
+        {
+          "direction": "dependents",
+          "edge": {
+            "actor": "extension/background.mjs",
+            "kind": "dispatches",
+            "object": "extension/screenshot-background.mjs",
+            "witnesses": [
+              [
+                "extension/background.mjs",
+                572,
+                "screenshotHost().onCommand"
+              ],
+              [
+                "extension/background.mjs",
+                554,
+                "screenshots??=createScreenshotBackground"
+              ]
+            ]
+          },
+          "path": [
+            "extension/screenshot-background.mjs",
+            "extension/background.mjs"
+          ]
+        },
+        {
+          "direction": "dependents",
+          "edge": {
+            "actor": "laboratory/agent-native/shortcut-probe.mjs",
+            "kind": "verifies",
+            "object": "operation:SS-SHORTCUT-01",
+            "witnesses": [
+              [
+                "laboratory/agent-native/shortcut-probe.mjs",
+                115,
+                "evidence.staleEditRejected=true"
+              ],
+              [
+                "laboratory/agent-native/shortcut-probe.mjs",
+                60,
+                "assert.equal(sha256,pngHash);"
+              ],
+              [
+                "laboratory/agent-native/shortcut-probe.mjs",
+                117,
+                "evidence.corruptRules=await profile().probeCorruptRules();"
+              ]
+            ]
+          },
+          "path": [
+            "operation:SS-SHORTCUT-01",
+            "laboratory/agent-native/shortcut-probe.mjs"
+          ]
+        }
+      ],
+      "schemaVersion": 1,
+      "scope": "reviewed screenshot slice",
+      "status": "ok",
+      "studiedRuntimeRevision": "deadeed78990e575a176eb30af06b02936d2f271",
+      "total": 11,
+      "truncated": true,
+      "unknownCount": 2
+    }
+  },
+  "verify": {
+    "cost": {
+      "command": [
+        "python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "verify",
+        "--runtime",
+        "/workspace/scratch/redown-003-runtime"
+      ],
+      "exit": 0,
+      "wallMs": 276.172,
+      "cpuMs": 273.779,
+      "peakRssKiB": 42952,
+      "stdoutBytes": 3917,
+      "stderrBytes": 0
+    },
+    "result": {
+      "claims": {
+        "SS-BIND-002": "PASS",
+        "SS-FAIL-CLOSED-002": "PASS",
+        "SS-ROUTE-002": "PASS",
+        "SS-STATE-002": "PASS"
+      },
+      "command": [
+        "node",
+        "/workspace/scratch/redown-003-inherited/laboratory/agent-native/shortcut-probe.mjs",
+        "/workspace/scratch/redown-003-runtime"
+      ],
+      "elapsedMs": 115,
+      "exit": 0,
+      "fixture": "tests/fixtures/images/picture.png",
+      "fixtureSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "knowledgeInputSha256": "2607f01c72e0f225b8340294a0a6935ff8036afd30ce5bc81fa5b40909860cac",
+      "knowledgeRevision": "285cd1cec48cb0200079e22dc31bc43d0fa96126",
+      "mockBoundaries": [
+        "Chrome tabs/commands",
+        "local storage",
+        "delivery"
+      ],
+      "package": {
+        "apiRegistry": {
+          "methods": 82,
+          "version": "3+1.1"
+        },
+        "build": {
+          "apiVersion": "3+1.1",
+          "extensionVersion": "3.35.9",
+          "productVersion": "1.0.9",
+          "releaseStage": "Alpha 1",
+          "remoteProtocol": "click2cloud-remote-2",
+          "revision": "deadeed78990e575a176eb30af06b02936d2f271",
+          "sourceDigest": "6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3",
+          "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI"
+        },
+        "errors": [],
+        "manifest": {
+          "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+          "version": "3.35.9",
+          "version_name": "1.0.9"
+        },
+        "members": 306,
+        "normalizedTreeSha256": "35a2456aa47d2eb290f2afc11f693d0f192dec4f027051e6d47b3f92367f98f9",
+        "packageTreeSha256": "ad99a7497444ebdd8fcf0d9533555c06319e908aa93021efb8a5b574cca81392"
+      },
+      "probeSha256": "2a585d96352c0ad9aa4b7a9ad881843c4b6004bd06a0d8a750755635c9d34cf5",
+      "reason": null,
+      "schemaVersion": 1,
+      "startedAt": "2026-12-06T13:03:51Z",
+      "status": "PASS",
+      "stderr": "",
+      "stdout": "{\n  \"testId\": \"SS-SHORTCUT-01\",\n  \"tier\": \"direct production modules with synthetic browser, storage and delivery\",\n  \"build\": {\n    \"extensionVersion\": \"3.35.9\",\n    \"productVersion\": \"1.0.9\",\n    \"releaseStage\": \"Alpha 1\",\n    \"revision\": \"deadeed78990e575a176eb30af06b02936d2f271\",\n    \"sourceDigest\": \"6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3\",\n    \"workerCodeDigest\": \"ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI\",\n    \"apiVersion\": \"3+1.1\",\n    \"remoteProtocol\": \"click2cloud-remote-2\"\n  },\n  \"fixtureSha256\": \"603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44\",\n  \"attempts\": [\n    {\n      \"command\": \"screenshot.capture.alt-q\",\n      \"matched\": 1,\n      \"outputs\": 1,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 1,\n      \"observedState\": \"confirmed\"\n    },\n    {\n      \"command\": \"screenshot.capture.ctrl-shift-y\",\n      \"matched\": 2,\n      \"outputs\": 1,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 1,\n      \"observedState\": \"confirmed\"\n    },\n    {\n      \"command\": \"screenshot.capture.ctrl-shift-y\",\n      \"matched\": 2,\n      \"outputs\": 2,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 2,\n      \"observedState\": \"confirmed\"\n    },\n    {\n      \"command\": \"screenshot.capture.alt-q\",\n      \"matched\": 1,\n      \"outputs\": 1,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 1,\n      \"observedState\": \"confirmed\"\n    },\n    {\n      \"command\": \"screenshot.capture.ctrl-shift-y\",\n      \"matched\": 1,\n      \"outputs\": 1,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 1,\n      \"observedState\": \"confirmed\"\n    }\n  ],\n  \"unassignedChromeBindingFixture\": true,\n  \"permittedSharedFirstCommand\": true,\n  \"staleEditRejected\": true,\n  \"reopenedDefaultAndOtherCardPreserved\": true,\n  \"corruptRules\": {\n    \"state\": \"blocked\",\n    \"code\": \"SCREENSHOT_RULES_UNAVAILABLE\",\n    \"captures\": 0,\n    \"deliveries\": 0,\n    \"writes\": 0\n  },\n  \"status\": \"PASS\"\n}\n",
+      "stdoutSha256": "f34fa75b397ebe97c84470a4f35eecf4f9e287cf1047f5019fdf7371754d93e6",
+      "studiedRuntimeRevision": "deadeed78990e575a176eb30af06b02936d2f271",
+      "tier": "controlled"
+    }
+  }
+}

@@ -35,7 +35,8 @@ def run_probe(runtime, output, test_id, script):
     with (output / stdout).open("xb") as data, (output / stderr).open("xb") as errors:
         try:
             code = subprocess.run(["node", str(HERE / script), str(runtime)], cwd=runtime,
-                                  stdout=data, stderr=errors, timeout=30, check=False).returncode
+                                  stdout=data, stderr=errors, timeout=30, check=False,
+                                  env=os.environ | {"REDOWN_PROBE_ATTEMPT_ID": tag}).returncode
             status = "pass" if code == 0 else "fail"
         except subprocess.TimeoutExpired:
             status = "timeout"
@@ -46,7 +47,8 @@ def run_probe(runtime, output, test_id, script):
     if status == "pass":
         try:
             observed = json.loads(contents)
-            if (observed.get("status"), observed.get("testId")) != ("PASS", test_id):
+            if (not isinstance(observed, dict) or
+                    (observed.get("status"), observed.get("testId")) != ("PASS", test_id)):
                 status = "fail"
         except ValueError:
             status = "fail"

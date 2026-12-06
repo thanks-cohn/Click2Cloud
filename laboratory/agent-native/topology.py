@@ -1,4 +1,4 @@
-"""Validate the reviewed screenshot slice and derive bounded dependency paths."""
+"""Validate reviewed source relationships and derive bounded dependency paths."""
 
 from collections import defaultdict, deque
 import csv
@@ -12,9 +12,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 DATA = HERE / "topology.json"
 PIN = "deadeed78990e575a176eb30af06b02936d2f271"
-PROBE = "laboratory/agent-native/shortcut-probe.mjs"
 KINDS = {"imports", "invokes", "dispatches", "reads", "writes", "participates", "verifies", "unknown"}
-ORACLES = {"routes", "persisted-rules", "unassigned-binding", "corrupt-rules"}
 RUNTIME_ROOTS = ("src/", "extension/", "right2cloud-module/src/")
 RELATIVE_IMPORT = re.compile(r"""['"](\.[^'"]+)['"];?\s*$""")
 STATE_BINDING = re.compile(r"""const (\w+)=['"]([^'"]+)['"]""")
@@ -41,7 +39,7 @@ def subject_ids():
     return states | {"operation:" + entry["id"] for entry in operations}
 
 
-def direction_valid(actor, kind, obj, subjects):
+def direction_valid(actor, kind, obj, subjects, probes):
     if kind in {"imports", "invokes", "dispatches"}:
         return is_source(actor) and is_source(obj)
     if kind in {"reads", "writes"}:
@@ -49,11 +47,11 @@ def direction_valid(actor, kind, obj, subjects):
     if kind == "participates":
         return actor.startswith("operation:") and actor in subjects and is_source(obj)
     if kind == "verifies":
-        return actor == PROBE and obj.startswith("operation:") and obj in subjects
+        return actor in probes and obj.startswith("operation:") and obj in subjects
     return is_source(actor) and not is_source(obj) and obj not in subjects
 
 
-def witness_lines(edge, errors, files, root):
+def witness_lines(edge, errors, files, root, probes):
     locators = edge["witnesses"]
     if not isinstance(locators, list) or not locators:
         errors.append(f"{edge_key(edge)}: missing source witness")
@@ -64,7 +62,7 @@ def witness_lines(edge, errors, files, root):
             errors.append(f"{edge_key(edge)}: expected [file, line, literal]")
             continue
         path, number, literal = item
-        if (not (is_source(path) or path == PROBE) or type(number) is not int or number < 1
+        if (not (is_source(path) or path in probes) or type(number) is not int or number < 1
                 or not isinstance(literal, str) or not literal.strip()
                 or not (root / path).is_file()):
             errors.append(f"{edge_key(edge)}: invalid locator {item!r}")
@@ -86,6 +84,9 @@ def validate(graph, root=ROOT):
         return ["topology: stale runtime revision"]
     if not isinstance(graph["edges"], list) or not isinstance(graph["claims"], list):
         return ["topology: invalid edge or claim collection"]
+    from claims import PROBES
+
+    probes = {probe["script"] for probe in PROBES.values()}
     subjects, files, seen, errors = subject_ids(), {}, set(), []
     for edge in graph["edges"]:
         if (not isinstance(edge, dict) or set(edge) != {"actor", "kind", "object", "witnesses"}
@@ -93,13 +94,13 @@ def validate(graph, root=ROOT):
             errors.append("topology: malformed edge")
             continue
         actor, kind, obj = key = edge_key(edge)
-        if kind not in KINDS or actor == obj or not direction_valid(actor, kind, obj, subjects):
+        if kind not in KINDS or actor == obj or not direction_valid(actor, kind, obj, subjects, probes):
             errors.append(f"{key}: invalid direction or endpoint")
             continue
         if key in seen:
             errors.append(f"{key}: duplicate relationship")
         seen.add(key)
-        lines = witness_lines(edge, errors, files, root)
+        lines = witness_lines(edge, errors, files, root, probes)
         primary = obj if kind == "participates" else actor
         if not lines or lines[0][0] != primary:
             errors.append(f"{key}: primary witness must belong to {primary}")
@@ -130,27 +131,39 @@ def validate(graph, root=ROOT):
 
 
 def validate_claims(claims, edges):
-    errors, seen, oracles = [], set(), set()
+    from claims import OBLIGATIONS, PROBES, canonical
+
+    errors, seen = [], set()
     for claim in claims:
         if (not isinstance(claim, dict)
-                or set(claim) != {"id", "subject", "tier", "oracle", "expectation", "requires"}
-                or any(not isinstance(claim[key], str) or not claim[key] for key in claim.keys() - {"requires"})):
+                or set(claim) != {"id", "subject", "tier", "oracle", "expected", "requires"}
+                or any(not isinstance(claim[key], str) or not claim[key]
+                       for key in ("id", "subject", "tier", "oracle"))
+                or not isinstance(claim["expected"], dict)):
             errors.append("topology: malformed claim or asserted result")
             continue
-        key, subject, oracle = claim["id"], claim["subject"], claim["oracle"]
-        if (not re.fullmatch(r"[A-Z][A-Z0-9-]+", key) or key in seen or oracle not in ORACLES
-                or oracle in oracles or claim["tier"] != "controlled" or (PROBE, "verifies", subject) not in edges):
-            errors.append(f"{key}: invalid claim authority, oracle or subject")
+        key = claim["id"]
+        if key in seen or key not in OBLIGATIONS:
+            errors.append(f"{key}: duplicate or unknown claim")
+            continue
         seen.add(key)
-        oracles.add(oracle)
+        subject, oracle, test_id, fields = OBLIGATIONS[key]
+        if ((claim["subject"], claim["tier"], claim["oracle"]) != (subject, "controlled", oracle)
+                or (PROBES[test_id]["script"], "verifies", subject) not in edges
+                or set(claim["expected"]) != set(fields)):
+            errors.append(f"{key}: invalid claim authority, oracle, subject or expected fields")
+        try:
+            canonical(claim["expected"])
+        except (ValueError, TypeError):
+            errors.append(f"{key}: invalid JSON expectation")
         requirements = claim["requires"]
         if (not isinstance(requirements, list) or not requirements
                 or any(not isinstance(item, list) or len(item) != 3
                        or not all(isinstance(part, str) for part in item)
                        or tuple(item) not in edges for item in requirements)):
             errors.append(f"{key}: missing required relationship")
-    if oracles != ORACLES:
-        errors.append("topology: frozen claim oracle set changed")
+    if seen != set(OBLIGATIONS):
+        errors.append("topology: registered claim missing")
     return errors
 
 

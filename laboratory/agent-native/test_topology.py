@@ -1,6 +1,7 @@
 """Source, graph and proof acceptance independent of query rendering."""
 
 from copy import deepcopy
+import json
 import subprocess
 import unittest
 
@@ -39,7 +40,8 @@ class TopologyTests(unittest.TestCase):
 
     def test_corrupt_records_are_rejected(self):
         for label in ("revision", "duplicate", "path", "symbol", "reversed-import",
-                      "swapped-state-action", "wrong-state-key", "omitted", "forged-pass", "claim-tier"):
+                      "swapped-state-action", "wrong-state-key", "omitted", "forged-pass", "claim-tier",
+                      "free-text-expectation", "wrong-subject", "wrong-oracle", "missing-expected-field"):
             with self.subTest(label=label):
                 graph = deepcopy(self.graph)
                 edges = graph["edges"]
@@ -69,6 +71,14 @@ class TopologyTests(unittest.TestCase):
                     graph["claims"][0]["status"] = "PASS"
                 elif label == "claim-tier":
                     graph["claims"][0]["tier"] = "installed"
+                elif label == "free-text-expectation":
+                    graph["claims"][0]["expectation"] = "captures twice"
+                elif label == "wrong-subject":
+                    graph["claims"][0]["subject"] = "operation:UI-TRANS-01"
+                elif label == "wrong-oracle":
+                    graph["claims"][0]["oracle"] = "persisted-rules"
+                elif label == "missing-expected-field":
+                    graph["claims"][0]["expected"] = {}
                 self.assertTrue(topology.validate(graph))
 
     def test_state_direction_and_reverse_dispatch(self):
@@ -119,7 +129,7 @@ class ProofTests(unittest.TestCase):
     def setUp(self):
         self.package = {"revision": topology.PIN, "sourceDigest": "synthetic"}
         self.observed = {
-            "testId": "SS-SHORTCUT-01", "status": "PASS", "build": self.package.copy(), "fixtureSha256": "fixture",
+            "testId": "SS-SHORTCUT-01", "attemptId": "new-attempt", "status": "PASS", "build": self.package.copy(), "fixtureSha256": "fixture",
             "attempts": [
                 dict(command="screenshot.capture." + command, matched=matched, outputs=outputs, chromeCaptureCalls=1,
                      independentlyHashedOutputs=outputs, observedState="confirmed")
@@ -132,26 +142,50 @@ class ProofTests(unittest.TestCase):
                                  captures=0, deliveries=0, writes=0),
         }
 
-    def verdict(self, code=0):
-        return claims.check_observation(code, self.observed, self.package, "fixture")[0]
+    def receipt(self, code=0, **overrides):
+        stdout = json.dumps(self.observed).encode()
+        attempt = {"attemptId": "new-attempt", "testId": "SS-SHORTCUT-01", "stdoutSha256": claims.digest(stdout),
+                   "exitCode": code, "status": "pass"} | overrides
+        return claims.check_observation(attempt, stdout, "SS-SHORTCUT-01", self.package, "fixture")
+
+    def verdicts(self):
+        status, observation, _ = self.receipt()
+        self.assertEqual(status, "PASS")
+        return {row["oracle"]: claims.compare(row, observation) for row in topology.load()["claims"]
+                if row["subject"] == "operation:SS-SHORTCUT-01"}
 
     def test_positive_and_skipped_or_failed_execution(self):
-        self.assertEqual(set(self.verdict().values()), {"PASS"})
-        self.assertEqual(set(self.verdict(None).values()), {"NOT RUN"})
-        self.assertEqual(set(self.verdict(1).values()), {"FAIL"})
+        self.assertEqual(set(self.verdicts().values()), {"PASS"})
+        self.assertEqual(self.receipt(None, status="blocked")[0], "NOT RUN")
+        self.assertEqual(self.receipt(1)[0], "FAIL")
 
-    def test_wrong_artifact_and_absent_or_wrong_effect(self):
+    def test_wrong_artifact_fixture_probe_and_stale_receipt(self):
+        self.assertEqual(self.receipt(stdoutSha256="different-stdout")[0], "FAIL")
+        self.assertEqual(self.receipt(attemptId="different-attempt")[0], "FAIL")
+        self.assertEqual(self.receipt(testId="different-probe")[0], "FAIL")
         self.observed["build"]["sourceDigest"] = "different-package"
-        self.assertEqual(set(self.verdict().values()), {"FAIL"})
+        self.assertEqual(self.receipt()[0], "FAIL")
         self.observed["build"] = self.package.copy()
-        self.observed["attempts"][2]["outputs"] = 1
-        self.assertEqual(self.verdict()["routes"], "FAIL")
-        del self.observed["attempts"]
-        self.assertEqual(self.verdict()["routes"], "FAIL")
-        self.observed["corruptRules"]["captures"] = 1
-        self.assertEqual(self.verdict()["corrupt-rules"], "FAIL")
         self.observed["fixtureSha256"] = "elsewhere"
-        self.assertEqual(set(self.verdict().values()), {"FAIL"})
+        self.assertEqual(self.receipt()[0], "FAIL")
+
+    def test_contradicted_missing_and_wrong_type_observations(self):
+        self.observed["attempts"][2]["outputs"] = 1
+        self.assertEqual(self.verdicts()["routes"], "FAIL")
+        del self.observed["attempts"]
+        self.assertEqual(self.verdicts()["routes"], "FAIL")
+        self.observed["corruptRules"]["captures"] = 1
+        self.assertEqual(self.verdicts()["corrupt-rules"], "FAIL")
+        self.observed["corruptRules"]["captures"] = False
+        self.assertEqual(self.verdicts()["corrupt-rules"], "FAIL")
+
+    def test_altered_expectation_cannot_pass_the_same_observation(self):
+        graph = topology.load()
+        claim = next(row for row in graph["claims"] if row["id"] == "SS-ROUTE-002")
+        self.assertEqual(claims.compare(claim, self.observed), "PASS")
+        claim["expected"]["attempts"][0]["chromeCaptureCalls"] = 2
+        self.assertEqual(topology.validate(graph), [])
+        self.assertEqual(claims.compare(claim, self.observed), "FAIL")
 
 
 if __name__ == "__main__":

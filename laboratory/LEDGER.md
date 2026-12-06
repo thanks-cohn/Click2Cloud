@@ -177,3 +177,7 @@ Authorized start `131973f`, studied runtime `deadeed78990e575a176eb30af06b02936d
 ## Agent-native campaign 002
 
 The [checkpoint](agent-native/CAMPAIGN-002.md) links a before-bound screenshot topology and four controlled proof obligations to pinned source and independently checked output. Research tests and both frozen product suites passed. The historical auth replay separated physical edits from possible dependent reach and observed effects. The copied package roots, tracked production inputs and 306 normalized members matched the frozen runtime. Installed Chrome policy blocked the first native gate. Preserve the controlled History harness failure and pointer-control evidence when continuing.
+
+## Agent-native campaign 003 — proof foundation
+
+[Stage 0–1 checkpoint](agent-native/CAMPAIGN-003.md) at the Campaign 003 start `285cd1ce`. A fresh unmodified probe exposed an inherited mismatch between readable expectation and oracle outcome. Structured obligations now adjudicate the observed values and bind each result to a fresh attempt. Four positive screenshot obligations and 25 research tests passed. The contradictory expectation failed. Production source and package inputs remain frozen.

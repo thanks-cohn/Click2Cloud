@@ -259,15 +259,16 @@ def topology_impact(args, value, graph):
 def topology_query(args, value):
     try:
         graph = topology.load()
+        if args.command == "verify":
+            from claims import verify
+
+            result = verify(graph, args.runtime, args.claim)
+            return value | result, {"PASS": 0, "invalid": 3}.get(result["status"], 1)
         errors = topology.validate(graph)
     except (ValueError, OSError) as error:
         return value | {"status": "invalid", "errors": [str(error)]}, 3
     if errors:
         return value | {"status": "invalid", "errors": errors}, 3
-    if args.command == "verify":
-        from claims import verify
-        result = verify(graph, args.runtime)
-        return value | result, 0 if result["status"] == "PASS" else 1
     if args.command == "impact":
         return topology_impact(args, value, graph)
     if args.command == "get":
@@ -303,7 +304,8 @@ def main():
             cmd.add_argument("--direction", choices=("both", "dependencies", "dependents"), default="both")
             cmd.add_argument("--depth", type=int, choices=range(1, 5), default=1)
             cmd.add_argument("--offset", type=int, default=0)
-    verification = sub.add_parser("verify", help="explicitly run the fixed controlled screenshot proof")
+    verification = sub.add_parser("verify", help="explicitly run registered controlled proof")
+    verification.add_argument("--claim", help="run only the probe for one exact claim ID")
     verification.add_argument("--runtime", type=Path, required=True)
     census = sub.add_parser("inventory")
     census.add_argument("--prefix", default="")

@@ -253,3 +253,7 @@ Exact aliases retrieved both historically missed fixed-cue tasks. The raw compar
 ### Agent-native campaign 002
 
 The earlier index located screenshot code but could not answer which dependency was reached through the command, storage key or delivery callback. The reviewed [topology and proof](../laboratory/agent-native/CAMPAIGN-002.md) derive both directions once, disclose uncovered paths and reject stale claim inputs. The matched benchmark favors exact Git search for already-known strings. Keep the structured lookup for explicit dependency and verification context. The unmodified History artwork test failed before the intended middle disclosure observation. A measured pre-pointer scroll and an assertion-preserving pointer control explain the harness discrepancy in this environment. Native closed-Shelf delivery, the separately reproduced Settings re-entry race and owner acceptance remain open.
+
+### Agent-native campaign 003 — proof foundation
+
+The same screenshot oracle used to pass a claim edited to expect two captures even though every observed attempt captured once. The expected fields now come from the claim being evaluated. A UUID issued by the existing runner binds the observation to a fresh attempt. [Both controls and the execution record](../laboratory/agent-native/CAMPAIGN-003.md) preserve the defect and its correction without changing product code.

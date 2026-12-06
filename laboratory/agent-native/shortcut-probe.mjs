@@ -19,7 +19,7 @@ const pngHash=digest(png);
 const local={provider:'local'},site=[{kind:'all'}];
 const event=()=>({addListener(){},removeListener(){}});
 const evidence={testId:'SS-SHORTCUT-01',tier:'direct production modules with synthetic browser, storage and delivery',
- build:built.BUILD_INFO,fixtureSha256:pngHash,attempts:[]};
+ build:built.BUILD_INFO,fixtureSha256:pngHash,attemptId:process.env.REDOWN_PROBE_ATTEMPT_ID,attempts:[]};
 const configKey='screenshotRulesV1';
 const otherRule={name:'Additional rule',websites:site,destinations:[local],shortcut:second};
 function profile(){
