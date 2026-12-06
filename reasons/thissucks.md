@@ -191,3 +191,8 @@ Owner requires efficient rule-to-API lookup, reverified applicability, standardi
 ### AUD-01–08 / N08 — keep notification signals isolated
 
 Owner confirms existing signals occur where and when intended. Settings must govern presentation only. Repair proven divergences using existing preferences and presenters, preserve actual Worker/transfer/receipt/recovery/diagnostic behavior. Prove paired ON/OFF operation equivalence and actual visibility; test inherited 650 ms offer versus delayed artwork separately from N07 old-tab symptom. Apply phased execution, fixed inventories, compact canonical reference, reproducible bounded STI scoring and explicit historical version allocation. No speculative runtime expansion or claimed fix in this documentation checkpoint.
+
+
+### N08 — owner scope correction: preserve existing notifications
+
+The owner explicitly rejects simplification/removal as an N08 objective. Existing notifications, visual identity and necessary presentation complexity are approved; Settings must simply control whether they appear. Preserve machinery, triggers, routes, assets, animations, timing and styles. Repair only confirmed Settings-wiring or N07 delivery defects with the smallest justified change; broader refactoring needs separate approval. Prior simplification language is superseded. No runtime edits.

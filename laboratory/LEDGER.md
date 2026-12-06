@@ -117,3 +117,6 @@ Map validation checked JSON schema shape, all 13 unique IDs and decision referen
 
 
 - Owner audit follow-up AUD-01–08: phased gates, frozen coverage denominators, canonical Rule-to-API start, bounded comparable STI scoring and incremental maintenance, precise three-component NRV allocation and historical status crosswalk. N07/N08 must repair presentation only, preserve existing triggers/routes and prove paired ON/OFF operational equivalence; slow artwork timing is a hypothesis requiring reproduction. Downloads 30/40 conflict recorded for verification only. No runtime edits, no tests executed and no new PASS claimed.
+
+
+- Latest owner clarification (supersedes notification simplification language at 9337ef1): N08 is strictly Settings-wiring and confirmed N07 delivery repair. Preserve existing notification machinery, visual identity, animations, assets, timing, styles, placement, triggers and legitimate supporting complexity. No reduction or structural consolidation mandate; broader change requires owner approval. Keep paired ON/OFF operation isolation and actual visibility proof. Slow artwork remains diagnostic only. No runtime change or test result claimed.
