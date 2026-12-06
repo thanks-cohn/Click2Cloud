@@ -57,3 +57,7 @@ See `laboratory/CODEX_GRAFT_2_RELEASE.md` on dedicated Codex branch. Notificatio
 ### Customer notification opt-out clarification
 
 The release work order requires saved notification switches to suppress the actual automatic popup rather than change its style; debug/legacy diagnostic popups have a separate persisted OFF-by-default switch. Master OFF overrides all automatic popup routes. No fallback bypass; preserve inline truth, diagnostic data and explicit Settings previews. Runtime implementation remains open.
+
+### Development default correction (supersedes preceding OFF-by-default note)
+
+Keep debug/legacy popups ON by default for current development when unset. Honor the saved switch, including OFF, and master precedence. Later change only the unset default to OFF for customer release on explicit owner direction, preserving saved choices. No hardwired enable/disable. Runtime implementation still pending.

@@ -5,3 +5,5 @@
 - 2026-12-05: Graft-2 release qualification branch based on 551bfe0dfd9bf84eec5b993b4a008c8666668b50. Work order only: notification settings integration, anchored card collapse/Cluddy flash, pagination visibility, explicit site: search. No runtime changes or test execution at checkpoint. Source branches unchanged. Four gates OPEN.
 
 - Owner clarification: notification P0 now explicitly requires real suppression (no replacement popup), separate configurable/persistent debug-popup switch default OFF, master OFF overriding all automatic popups, retained inline operational feedback and diagnostic recording. Documentation only; implementation and acceptance OPEN.
+
+- Owner correction (supersedes prior OFF-by-default wording): debug popups default ON during active development until manually switched off. Persistent opt-out and master precedence unchanged. Future release default OFF requires explicit owner direction. Documentation only; runtime still OPEN.
