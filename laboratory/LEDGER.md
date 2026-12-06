@@ -100,3 +100,6 @@ Map validation checked JSON schema shape, all 13 unique IDs and decision referen
 
 
 - Owner physical Windows follow-up N07 (runtime 9a5337d3): success inside Shelf, absent on an existing tab with Shelf closed, works on a new website. Suspected content-script upgrade lifecycle; old-tab refresh outcome unknown. Added next-run investigation and preference contract; no code change or proof of root cause. Prior controlled evidence retained.
+
+
+- Owner 1.0.9 planning checkpoint from 5e83a0f3b561517f292811bf9ca7b8c1ab32c329: permanent STI, standardized/reproducible research, broad mapping, lab/API/journey crosswalk, cold-start diagnostic demonstration; candidate version 1.0.9 / Chrome 3.35.9 assigned to Codex. N07 retained. Documentation only; mapping, benchmark, version bump, tests and external replication OPEN. No runtime change or release.

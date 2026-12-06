@@ -1,6 +1,6 @@
-# AGENTS.md — Graft-2 release repair
+# AGENTS.md — ReDown 1.0.9 traceability and laboratory crosswalk
 
-Current assignment: [Graft-2 work order](laboratory/CODEX_GRAFT_2_RELEASE.md). Work only on `codex/graft-2-notification-wiring-and-history-stability` from `551bfe0dfd9bf84eec5b993b4a008c8666668b50`. Supersedes obsolete November 30 branch-specific assignment on this new branch only; historical instructions remain available in baseline history. Read the work order, [decision register](laboratory/GRAFT-2-RELEASE-DECISIONS.md), aesthetic ledger, existing engineering vision, and [combined /lab audit](lab/AUDIT.md) before implementing. The current work order's binding refinements control over historical examples. Repair four P0 gates narrowly; preserve established workflows. No destructive resets, competing machinery, force pushes, source branch changes or release/merge without owner approval. Baseline reproduction and packaged browser evidence required. Keep engineering ledger updated with exact commits, tests, evidence and unresolved physical acceptance.
+Current assignment: [1.0.9 work order](laboratory/CODEX_1.0.9_TRACEABILITY.md). Work only on `codex/redown-1.0.9-traceability-and-lab-crosswalk` from `5e83a0f3b561517f292811bf9ca7b8c1ab32c329`. Inherited Graft-2 work order and evidence are protected contracts, not instructions to redo four repairs. N07 remains open. No Main/source/-lab changes or automatic release. Read permanent vision, STI practice, research protocol and lab charter.
 
 ## Standing owner regression instruction — History artwork (2026-12-05)
 
@@ -11,9 +11,9 @@ For future Codex assignments involving or inheriting the Graft-2 History unavail
 
 Automatic popup presentation must obey committed customer notification switches. Master OFF suppresses all automatic notification popups, including debug; disabled notice types cannot reappear through legacy/plain/debug fallback. Debug popup switch defaults ON when unset during current development, remains user-configurable and persistent, and does not disable diagnostic recording or inspection. Honor saved OFF immediately. Change the unset default to OFF only on explicit owner direction for customer release; preserve saved choices. Preserve truthful inline status and user-initiated required dialogs, not unsolicited fallback popups. See the P0 work order for exact acceptance matrix. Carry this rule forward when inheriting this release.
 
-## Imported laboratory charter — separate track
+## Laboratory scope — 1.0.9
 
-Read [lab/README.md](lab/README.md), [lab/CODEX_REQUEST.md](lab/CODEX_REQUEST.md), and [lab/PROGRAMMATIC_PARITY_AND_CHAOS.md](lab/PROGRAMMATIC_PARITY_AND_CHAOS.md). The imported /lab materials are documentation ONLY in this assignment. Do not build, implement, launch a new lab campaign, expand programmatic coverage as a separate project, or change the -lab branch. Use existing tests/harnesses where appropriate for the four release repairs; preserve the future lab charter as reference. No lab runtime or branch merge. The archived source AGENTS is historical only. The audit resolves instruction precedence. Report missing coverage explicitly.
+Owner authorizes repository-wide mapping, laboratory/customer journey/API crosswalk, existing controlled tests and cold-start diagnostic demonstration. Imported charter stays immutable. Full lab implementation, broad bridge expansion and live campaigns remain deferred. Current 1.0.9 work order controls; no historical branch assignments or blanket lab merge.
 
 ## Standing owner engineering principle — extend before rebuilding
 
@@ -35,7 +35,7 @@ For every substantive Codex checkpoint, maintain a machine-readable operation/ch
 
 ## Traceability and order
 
-Use stable decision IDs N01–N06, A01–A06, P01, S01–S02, T01–T04 and L01 in the current decision register. Record every substantive implementation change and test outcome in the destination ledger and reasons/thissucks.md, including source revision, rationale, protected contracts, exact tests/evidence, failures and blockers. Update progressively, never rewrite history. Fix pagination before final anchoring. Lab implementation/qualification is DEFERRED; existing protected regression checks remain required where executable. No new lab runtime, separate preference store or duplicate API. No version bump or release without owner approval.
+Use stable decision IDs N01–N06, A01–A06, P01, S01–S02, T01–T04 and L01 in the current decision register. Record every substantive implementation change and test outcome in the destination ledger and reasons/thissucks.md, including source revision, rationale, protected contracts, exact tests/evidence, failures and blockers. Update progressively, never rewrite history. Fix pagination before final anchoring. Lab implementation/qualification is DEFERRED; existing protected regression checks remain required where executable. No new lab runtime, separate preference store or duplicate API. Owner authorizes candidate version 1.0.9 / Chrome 3.35.9 in this assignment only; no public release.
 
 
 ## Next Codex checkpoint — N07: installed notification delivery across extension updates
@@ -43,3 +43,7 @@ Use stable decision IDs N01–N06, A01–A06, P01, S01–S02, T01–T04 and L01 
 Owner physical Windows report, December 5, 2026, runtime 9a5337d3: after reloading the extension, success notifications appeared inside the Shelf but not on an existing website with the Shelf closed. Owner subsequently confirmed a newly opened website DOES display the notification. This narrows the issue to a possible pre-existing-tab/content-script lifecycle or upgrade compatibility problem; stale or invalidated content-script context is a hypothesis, not a confirmed root cause. Refresh of the original tab has been suggested but not yet reported. Do not treat closed-Shelf delivery as universally broken or undo the working preference wiring.
 
 See the N07 follow-up in the current release work order. Preserve both ON and OFF semantics across supported surfaces and extension upgrades. No speculative runtime changes.
+
+## Permanent STI and standardization rule
+
+**Transparency, transparency, transparency. The enemy is wasting time and compute on rediscovery.** Read [STI practice](docs/engineering-vision/SPEED_OF_TRACING_TO_ISSUE.md) and [research protocol](docs/engineering-vision/STI_RESEARCH_PROTOCOL.md). Use established terminology, interoperable formats and established reproducible methods; prefer existing mechanisms and tooling over boilerplate. Maintain bidirectional traceability and measured lookup accuracy/cost. No extra runtime overhead merely for accessibility. Carry forward.

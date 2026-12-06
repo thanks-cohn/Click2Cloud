@@ -23,3 +23,7 @@ All four files are copied byte-for-byte by Git blob identity. Relative links ins
 **Current owner scope:** this /lab import is documentation only. Do not implement the lab, run new lab campaigns, or modify -lab as part of this release. Existing regression tests/harnesses may be reused. The source charter is preserved for a future separately authorized assignment.
 
 For the current release's decisions and traceability requirements, see [Graft-2 decision register](../laboratory/GRAFT-2-RELEASE-DECISIONS.md). Future lab acceptance is DEFERRED; existing regression harness use does not activate the lab.
+
+## 1.0.9 follow-up scope
+
+On the dedicated 1.0.9 branch, owner authorizes broad mapping, lab/API/journey crosswalk, existing scoped harnesses and diagnostic demonstration in [1.0.9 work order](../laboratory/CODEX_1.0.9_TRACEABILITY.md). This supersedes prior mapping deferral only on that branch. Full lab runtime, broad bridge expansion and live campaigns stay deferred. Four imported artifacts remain byte-identical.

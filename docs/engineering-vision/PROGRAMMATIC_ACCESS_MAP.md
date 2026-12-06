@@ -73,3 +73,7 @@ The example is deliberately incomplete and must not be copied as verified eviden
 ## Inheritance rule
 
 Future Codex instructions must cite this permanent principle and maintain or extend the applicable map as work progresses. Carry this document and the standing rule into successor branches when inheriting work; preserve prior versions in Git. The active assignment determines implementation scope. Documentation-only lab imports and deferred work remain deferred. A code change should not leave the affected capability harder for authorized programs to discover, exercise or verify; if constrained, document the reason and mitigation. **Don't rebuild what you can extend.**
+
+## Repository-wide mapping and STI
+
+Default scope is incremental. An explicitly authorized broad mapping assignment may inventory across current production and active harnesses; distinguish archive/reference code. Connect existing maps, canonical registry/schema, symbols, diagnostics, journeys/tests and provenance with standard bidirectional traceability and impact-analysis terminology and interoperable formats. Prefer existing tooling over boilerplate. Static inventory is not proof of runtime reachability. See [STI practice](SPEED_OF_TRACING_TO_ISSUE.md).

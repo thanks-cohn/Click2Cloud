@@ -42,3 +42,7 @@ The three complementary layers are agent-driven API stress tests, Python-generat
 ## Acceptance philosophy
 
 Evidence over claims: report rule-to-code-to-test mapping, relevant discrepancies, interaction conflicts, safeguards, regression results and remaining risks in proportion to the task. A successful build or isolated unit test is not proof of complete behavior. Preserve existing functionality unless an approved requirement explicitly changes it. No unrelated authentication redesign, feature additions or architecture migration is requested by this document.
+
+## Speed of Tracing to Issue
+
+**The enemy is wasting time and compute on rediscovery.** Use established terminology, standard reproducible traceability methods, and existing mechanisms rather than boilerplate. See [STI practice](SPEED_OF_TRACING_TO_ISSUE.md) and [research protocol](STI_RESEARCH_PROTOCOL.md).

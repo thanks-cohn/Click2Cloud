@@ -171,3 +171,8 @@ The [final qualification](../laboratory/LEDGER.md) records the exact build, 1,05
 ### N07 — installed update and existing-tab success notice delivery
 
 Owner reports closed-Shelf notice absent on existing website after extension reload, but present on new website. Stale/invalidated content script or protocol mismatch suspected, not confirmed. See release work order N07 for actual upgrade reproduction and required ON/OFF proof. Do not revert the preference owner or add unnecessary runtime machinery.
+
+
+### 1.0.9 — eliminate rediscovery waste
+
+Owner requires transparency, established terminology, reuse before boilerplate, reproducible STI measurements. See 1.0.9 work order, permanent vision, STI practice and research protocol. Documentation-only assignment checkpoint; no measured improvement or new runtime claimed.
