@@ -56,3 +56,7 @@ See [decision register](../laboratory/GRAFT-2-RELEASE-DECISIONS.md) for individu
 ## Final owner supersession — two-state History artwork
 
 The previous static-fallback proposals are withdrawn, including the settled reduced-motion exception. Only black CSS or an existing provider motion SVG may appear in a History access-unavailable artwork slot. A06 records the required removal of obsolete code/CSS/tests/assets subject to actual reference checks. Preserve history of the decision, not the obsolete runtime path. No changes to other mascot artwork. The four release gates remain active; lab qualification remains DEFERRED. See current work order and decision register. Runtime changes and tests still OPEN.
+
+## Standing owner accessibility and mapping requirement (T04)
+
+The active release must map touched capabilities, real callers, authorized entry routes, contracts, verification and gaps using the permanent [programmatic access convention](../docs/engineering-vision/PROGRAMMATIC_ACCESS_MAP.md). **Maximum practical programmatic coverage with minimum architectural expansion.** No additional runtime overhead or duplicate machinery solely for accessibility; static documentation and existing contracts first. Map current gates only; /lab remains DEFERRED. No universal-parity claim or runtime changes in this documentation checkpoint.

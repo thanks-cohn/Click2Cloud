@@ -14,6 +14,10 @@ Companion: [Customer Experience Vision](CUSTOMER_EXPERIENCE_VISION.md) — the i
 - Reuse the existing Worker, shortcut registry, Universal File API, diagnostics and V3+1 engine where relevant. REDOWN may serve as a read-only behavioral reference; do not import legacy competing engines.
 - The objective is increasingly engineerable software: agents can operate, diagnose, develop and verify the machinery; humans enjoy a simple interface.
 
+## Standing owner programmatic-access rule (December 5, 2026)
+
+**Maximum practical programmatic coverage with minimum architectural expansion.** We do not increase complexity or computational overhead simply to make the existing machinery accessible. Each Codex run must preserve or improve discoverability and practical authorized script/agent access to the areas it touches, reusing existing contracts. See the [permanent principle](PERMANENT_ENGINEERING_VISION.md#standing-owner-principle--cumulative-programmatic-accessibility-december-5-2026) and [machine-readable change-map convention](PROGRAMMATIC_ACCESS_MAP.md). Mapping is a development artifact, not runtime instrumentation or a new lab assignment.
+
 ## Upload API: prove the machinery first
 
 Use the existing upload API implementation for automated stress testing of individual files, multiple folders, nested folders, mixed batches, different file sizes, Unicode and spaces, duplicate basenames in different directories, empty files, concurrency, interrupted operations, recovery, repeated lifecycles and cumulative failures. Use deterministic seeds and manifests. Progress from small fixtures through existing owner regression cases and larger batches (up to 10,000 files when practical). Distinguish simulation from actual browser/provider execution; simulated hours are not proof of elapsed real-world reliability. Reuse existing lab tools rather than creating competing test frameworks.
