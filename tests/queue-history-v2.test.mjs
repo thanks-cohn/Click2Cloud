@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {indexedDB,IDBKeyRange} from 'fake-indexeddb';
+import {indexedDB,IDBIndex,IDBKeyRange} from 'fake-indexeddb';
 import {createHistoryStore,VISIBILITY_MS} from '../src/queue/store.mjs';
 import {basicReceipt,currentReceipt} from '../src/queue/receipts.mjs';
 import {historyCalendar,historyInterval} from '../src/queue/calendar.mjs';
@@ -71,7 +71,7 @@ test('chronology tie order, first/last/direct jumps, search and Hide are indepen
   await store.close();
 });
 
-test('History search finds old and reconciled records, by partial filename and displayed website only',async()=>{
+test('History search finds old and reconciled records by filename or explicit site',async()=>{
   const store=open();
   await store.reconcile([
     record('old-75',base,{filename:'Screenshot-75.png',kind:'screenshot',destination:{bucket:'Gallery',key:'Travel/ScreenShot-75.png'}}),
@@ -85,8 +85,10 @@ test('History search finds old and reconciled records, by partial filename and d
   for(const query of ['screenshot-75','75'])assert.deepEqual(await ids(query),[screenshots[0],screenshots[2]]);
   for(const query of ['SCREEn 75','Cloudflare','Travel','google drive','jobs/75','EXAMPLE.COM/archive','private','landing','only-raw.test','invalid','failed-76'])
     assert.deepEqual(await ids(query),[],query);
-  assert.deepEqual(await ids('EXAMPLE.COM'),[screenshots[0]]);
-  assert.deepEqual(await ids('FILES.TEST'),[screenshots[0]]);
+  assert.deepEqual(await ids('EXAMPLE.COM'),[]);
+  assert.deepEqual(await ids('FILES.TEST'),[]);
+  assert.deepEqual(await ids('site:EXAMPLE.COM'),[screenshots[0]]);
+  assert.deepEqual(await ids('site:FILES.TEST'),[screenshots[0]]);
   assert.deepEqual(await ids('75 notes.PNG'),[screenshots[0]]);
   assert.deepEqual(await ids('unmatched text'),[]);
   assert.deepEqual(await ids('screen',{from:base+1,end:base+3,kind:'screenshot'}),['failed-76']);
@@ -172,4 +174,50 @@ test('ZIP rejects a failed or cancelled sink and range export uses independent e
   await assert.rejects(writeHistoryExport(store,async()=>{},{signal:controller.signal}),{name:'AbortError'});
   assert.equal(await store.count(),3);
   await store.close();
+});
+
+test('History keeps the same exact filters and bounded page results in batched and cursor scans',async()=>{
+ const store=open();
+ const hosts=['https://www.example.test/path','https://example.test/path','https://fake-example.test/',
+  'https://example.test.evil/','https://user@example.test/','[redacted]',undefined,'http://[bad',
+  'https://example.test./','https://@example.test/'];
+ await store.reconcile(Array.from({length:200},(_,i)=>record('site-'+i,base+i,{
+  filename:i%2?'Funny   cat '+i:'Funny grey cat '+i,hostUrl:hosts[i%10],
+  sourceUrl:i%10===5?'https://example.test/asset?path=irrelevant':undefined
+ })));
+ const getAllRecords=IDBIndex.prototype.getAllRecords;
+ const queries=['  funny  SITE:EXAMPLE.TEST  cat ','site:example.test','funny cat','example.test','website:example.test'];
+ const expected=(query,i)=>[
+  [1,5].includes(i%10),[0,1,5].includes(i%10),i%2===1,false,false
+ ][query];
+ try{
+  for(const method of [getAllRecords,undefined]){
+   IDBIndex.prototype.getAllRecords=method;
+   for(const [index,query] of queries.entries()){
+    const ids=Array.from({length:200},(_,i)=>199-i).filter(i=>expected(index,i)).map(i=>'site-'+i);
+    const first=await store.page({query});
+    assert.equal(first.total,ids.length,query);
+    assert.equal(first.pages,Math.max(1,Math.ceil(ids.length/25)),query);
+    assert.deepEqual(first.items.map(row=>row.recordId),ids.slice(0,25),query);
+    const final=await store.page({query,page:99});
+    assert.equal(final.page,first.pages);
+    assert.deepEqual(final.items.map(row=>row.recordId),ids.slice((first.pages-1)*25));
+   }
+  }
+  const ranged=await store.page({query:'site:example.test',from:base,end:base+10});
+  assert.deepEqual(ranged.items.map(row=>row.recordId),['site-5','site-1','site-0']);
+  await store.rememberRename('site-1',{filename:'Renamed site:example.test.txt'});
+  assert.equal((await store.page({query:'Renamed site:example.test'})).total,1);
+  assert.equal((await store.page({query:'esitE:example.test'})).total,0);
+ }finally{IDBIndex.prototype.getAllRecords=getAllRecords;await store.close();}
+});
+
+test('invalid site input throws typed guidance before opening IndexedDB',()=>{
+ const store=createHistoryStore({indexedDB:{open(){assert.fail('query opened the database');}}});
+ for(const query of ['site:','site: example.test','site:localhost','site:https://example.test','site:example.test:90',
+  'site:example.test/a','site:*.example.test','site:example.test?x','site:example.test#x','site:u@example.test',
+  'site:example.test.','site:127.0.0.1','site:0x7f.1','site:[::1]','site:exämple.test','site:-bad.test',
+  'site:'+('x'.repeat(64))+'.test','site:example.test site:other.test']){
+  assert.throws(()=>store.page({query}),{name:'TypeError',code:'HISTORY_INVALID_SITE_QUERY'},query);
+ }
 });

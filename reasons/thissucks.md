@@ -150,3 +150,7 @@ One saved visual-feedback record now determines automatic popup admission and cl
 ### Graft-2 pagination repair (P01)
 
 The 83-result baseline had four pages in the store and a zero-opacity, noninteractive dock on screen. The original form now occupies normal layout in the existing footer beside Manage. The [release ledger](../laboratory/LEDGER.md) records the measured result and the managed Chromium restriction on installed verification.
+
+### Graft-2 History search repair (S01–S02)
+
+The same History store and both paging scans now use filename substrings plus an explicit optional `site:` filter. Invalid syntax is rejected before IndexedDB opens and appears as inline guidance in History. See the [release ledger](../laboratory/LEDGER.md) for the baseline 55 versus 28 filename-only result and the focused coverage.

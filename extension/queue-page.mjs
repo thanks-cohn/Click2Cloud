@@ -214,7 +214,7 @@ export function mountLiveJobs(parent,{service,openRemotes,inspectReceipt,screens
 export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRead,playMedia,loadingVisual,revealPreference,signal,metadataPreference,rename,renameError,state={page:1}}) {
   const root=element('section');
   root.className='card queue-archive';
-  root.innerHTML='<label class="queue-search"><span class="queue-search-label">Find saved files</span><input data-history-find type="search" placeholder="Filename or website"></label>'+
+  root.innerHTML='<label class="queue-search"><span class="queue-search-label">Find saved files</span><input data-history-find type="search" placeholder="Filename or site:example.com"></label>'+
     '<p role="status" data-history-notice></p><div data-history-records></div>'+
     '<p class="queue-single-page" hidden>Page 1 of 1</p>'+
     '<form class="queue-pager" aria-label="History pages" hidden><button type="button" data-first aria-label="First page" title="First page">«</button>'+
@@ -319,6 +319,8 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
       if(prefs.timer!=='off')range.from=Math.max(range.from??0,Date.now()-VISIBILITY_MS);
       const result=await service.store.page({page,...range,query,signal:requestSignal});
       if(signal.aborted||ticket!==generation||cards?.previewOpen||list.querySelector('input:not([type=range]):focus'))return;
+      find.removeAttribute('aria-invalid');
+      list.hidden=false;
       page=state.page=result.page;pages=result.pages;total=result.total;state.query=find.value;
       const text=result.total?result.total.toLocaleString()+(result.total===1?' result':' results'):
         query&&!result.rangeEmpty?'No saved files match your search.':'No saves in this display range.';
@@ -334,8 +336,14 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
         render(result.items,prefs);
         lastSignature=signature;
       }
-    }catch{
-      if(!signal.aborted&&!requestSignal.aborted&&ticket===generation)notice.textContent='History is unavailable. Live Jobs and saving can continue.';
+    }catch(error){
+      if(signal.aborted||requestSignal.aborted||ticket!==generation)return;
+      if(error.code==='HISTORY_INVALID_SITE_QUERY'){
+        find.setAttribute('aria-invalid','true');
+        cardScope?.abort();cards=undefined;lastSignature=undefined;list.replaceChildren();
+        page=state.page=pages=1;total=0;paintPager();
+        notice.textContent=error.message;
+      }else notice.textContent='History is unavailable. Live Jobs and saving can continue.';
     }
   }
   const select=newPage=>{editingPage=false;page=newPage;void refresh({force:true});};
@@ -348,8 +356,11 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
   form.querySelector('[data-next]').onclick=()=>select(page+1);
   form.querySelector('[data-last]').onclick=()=>select(pages);
   find.oninput=()=>{
-    state.query=find.value;state.page=1;
+    state.query=find.value;page=state.page=pages=1;total=0;
     reading?.abort();generation++;
+    list.hidden=form.hidden=singlePage.hidden=true;
+    find.removeAttribute('aria-invalid');
+    notice.textContent='Searching…';
     clearTimeout(debounce);debounce=setTimeout(()=>{debounce=undefined;select(1);},300);
   };
   signal.addEventListener('abort',()=>{unsubscribe?.();reading?.abort();cardScope?.abort();clearTimeout(debounce);},{once:true});

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "assignment": "graft-2-release",
   "baselineRevision": "ffdd2ee0830cf4f4acbb2a2ea3929e40f56ffea9",
-  "reviewedSourceRevision": "bb797ea11d20a4d90a9402b2804c0686dfb0d853",
+  "reviewedSourceRevision": "8c5c614c16d079fa28ad70e542cb7bd2ffb9df00",
   "inventoryScope": "Four release gates and immediate protected boundaries",
   "entries": [
     {
@@ -414,7 +414,7 @@
           "contractRef": "src/queue/store.mjs",
           "entry": "store.page",
           "before": "source-inspected",
-          "after": "not-tested",
+          "after": "existing page request accepts a filename phrase and one optional site operator, with typed invalid-input error",
           "prerequisites": "Extension origin IndexedDB or test database",
           "sideEffects": "read-only and no request to providers"
         }
@@ -425,15 +425,15 @@
       ],
       "tests": [
         {
-          "command": null,
-          "result": "NOT_RUN",
-          "tier": "source-inspection",
+          "command": "node --test tests/queue-history-v2.test.mjs",
+          "result": "PASS 12/12 including real IndexedDB-shaped cursor and batched APIs and no-open invalid query sentinel",
+          "tier": "focused-module using fake-indexeddb",
           "evidenceRef": "laboratory/LEDGER.md"
         }
       ],
       "gap": "No external RPC; module and existing browser UI support verification",
       "proposedMinimalExtension": null,
-      "status": "OPEN"
+      "status": "PARTIAL"
     },
     {
       "id": "history.disclosure",
