@@ -173,3 +173,7 @@ Authorized start `131973f`, studied runtime `deadeed78990e575a176eb30af06b02936d
 ## Agent-native campaign 001 — evidence and closeout
 
 [Matched STI](agent-native/STI-001.md) improved 28/32 to 32/32 complete fixed-cue traces per cache condition and reduced context from 217,662 to 40,744 bytes. Independent agent and novel holdouts remain open. [Draft readiness](agent-native/READINESS.md) returned U/open with no owner, physical or live acceptance. The [portable lab](agent-native/LAB.md) demonstrates exact-artifact local probes and records physical and continuity requirements. Full suite passed 1,054/1,054. The installed extension and legacy startup blockers and both addenda remain visible. The elapsed campaign window passed during a session gap. [Checks and handoff](agent-native/CAMPAIGN-001.md) · [Continuation](agent-native/continuation.json)
+
+## Agent-native campaign 002
+
+The [checkpoint](agent-native/CAMPAIGN-002.md) links a before-bound screenshot topology and four controlled proof obligations to pinned source and independently checked output. Research tests and both frozen product suites passed. The historical auth replay separated physical edits from possible dependent reach and observed effects. The copied package roots, tracked production inputs and 306 normalized members matched the frozen runtime. Installed Chrome policy blocked the first native gate. Preserve the controlled History harness failure and pointer-control evidence when continuing.

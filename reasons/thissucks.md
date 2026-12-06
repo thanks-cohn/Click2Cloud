@@ -249,3 +249,7 @@ Broad lexical search did not reliably distinguish an API method from its Python 
 ### Agent-native campaign 001 — measurement and closeout
 
 Exact aliases retrieved both historically missed fixed-cue tasks. The raw comparisons record revision and limits. Fixture success still leaves installed N07, the reported Screenshots flash, the future invitation and physical/live gates open. The readiness evaluator retains first failures and distinguishes qualified artifacts, owner authorization and launch. [Evidence and next steps](../laboratory/agent-native/CAMPAIGN-001.md)
+
+### Agent-native campaign 002
+
+The earlier index located screenshot code but could not answer which dependency was reached through the command, storage key or delivery callback. The reviewed [topology and proof](../laboratory/agent-native/CAMPAIGN-002.md) derive both directions once, disclose uncovered paths and reject stale claim inputs. The matched benchmark favors exact Git search for already-known strings. Keep the structured lookup for explicit dependency and verification context. The unmodified History artwork test failed before the intended middle disclosure observation. A measured pre-pointer scroll and an assertion-preserving pointer control explain the harness discrepancy in this environment. Native closed-Shelf delivery, the separately reproduced Settings re-entry race and owner acceptance remain open.

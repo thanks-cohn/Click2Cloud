@@ -41,7 +41,7 @@
       "nextCommand": "node scripts/test-right-click-readiness-browser.mjs",
       "nextProcedure": "Follow existing Windows and browser CI prerequisites. Qualify first Simple, Narrow and Depth saves after fresh and persistent authorization. Preserve the inherited Basic timing-sensitive failure and exercise delayed recovery under fixed timing.",
       "evidence": ["1.0.9/evidence/right-click-replays.json", "1.0.9/evidence/final-tests.json", "laboratory/agent-native/evidence/full-attempt1.txt.gz"],
-      "blocker": "New independent installed/physical result missing."
+      "blocker": "Campaign 002 passed the component ladder, but the managed browser denied the installed Shelf baseline. Use the exact authorized disposable profile and the one-case closed-Shelf sequence in CAMPAIGN-002.md before broadening to Narrow/Depth."
     },
     {
       "id": "D09",
@@ -60,8 +60,8 @@
       "prerequisites": "Controlled fixture for fast lifecycle replay and physical Chrome profiles for performance/retention.",
       "nextCommand": "node --test tests/history-unavailable-scenes.test.mjs",
       "nextProcedure": "Verify three-element hard cap, one 250 ms timeout, late callbacks, scroll directions, view boundaries, hidden/reduced motion, rapid gallery cycles and teardown. Measure CPU/RSS and synthetic low disk; distinguish cache from leaks.",
-      "evidence": ["1.0.9/RULE-CONFLICTS.md", "laboratory/agent-native/evidence/graft-http.json"],
-      "blocker": "Physical memory, CPU, low disk and sustained churn not qualified."
+      "evidence": ["1.0.9/RULE-CONFLICTS.md", "laboratory/agent-native/evidence/graft-http.json", "laboratory/agent-native/evidence/campaign-002/graft-artwork.json", "laboratory/agent-native/evidence/campaign-002/graft-pointer-control.json"],
+      "blocker": "Campaign 002 retained the legacy HTTP artwork assertion failure. Pointer control passed after measuring a pre-pointer harness scroll. Physical memory, CPU, low disk and sustained churn remain unqualified."
     },
     {
       "id": "ANC-API-02",

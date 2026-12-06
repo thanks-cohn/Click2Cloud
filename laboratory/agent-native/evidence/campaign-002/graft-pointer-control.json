@@ -1,0 +1,90 @@
+{
+  "baseline": false,
+  "installed": false,
+  "checks": {
+    "notificationMasterCount": 1,
+    "shelfNotifications": "Saved inheritance and explicit ON/OFF; active dismissal, deduplication, provider authorization, screenshot opt-out, one-shots and isolated sample",
+    "pager": {
+      "visible": true,
+      "pointer": "auto",
+      "dock": "manage-slot",
+      "page": 1,
+      "total": "/ 4",
+      "printedTotal": "\"OF 4\""
+    },
+    "paginationSizes": [
+      25,
+      25,
+      25,
+      8
+    ],
+    "filenameMatches": "28 results",
+    "pagerThemes": [],
+    "bottomCollapse": {
+      "before": {
+        "header": 165.1875,
+        "summary": 250.1875,
+        "scroll": 10003,
+        "max": 10003,
+        "height": 404.0625
+      },
+      "after": {
+        "header": 165.1875,
+        "summary": 250.1875,
+        "scroll": 10003,
+        "max": 10003,
+        "height": 217.0625
+      }
+    },
+    "gallery": {
+      "cycles": 3,
+      "initialReads": 1,
+      "additionalReads": 0
+    },
+    "disclosures": "First and middle Media, bottom keyboard, first touch, Basic wrong-account guidance and folder representative",
+    "motionLoadFailure": "Black after failed image request, visible motion recovered on later viewport entry",
+    "artwork": {
+      "during": {
+        "added": 0,
+        "peak": 1
+      },
+      "scrollCounts": {
+        "added": 1,
+        "peak": 1,
+        "mounted": 1,
+        "contained": true
+      },
+      "beforeActivity": {
+        "Nodes": 21832,
+        "LayoutDuration": 0,
+        "TaskDuration": 0.000014,
+        "JSHeapUsedSize": 18266428
+      },
+      "afterActivity": {
+        "Nodes": 17244,
+        "LayoutDuration": 0.040035,
+        "TaskDuration": 0.605205,
+        "JSHeapUsedSize": 6432528
+      },
+      "fonts": [
+        "\"ReDown Rubik Broken Fax\", monospace",
+        "\"ReDown Geist Pixel\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      ]
+    },
+    "coldPreferences": "Failed cold read left One-shot state untouched and mounted no popup; Settings retry confirmed saved OFF and retired both occurrences",
+    "stillRequests": []
+  },
+  "errors": [],
+  "browser": "156.0.8078.79",
+  "build": {
+    "extensionVersion": "3.35.9",
+    "productVersion": "1.0.9",
+    "releaseStage": "Alpha 1",
+    "revision": "348cac0326c4099a95f5f437772bc1de0db89fc1",
+    "sourceDigest": "6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3",
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "result": "PASS"
+}

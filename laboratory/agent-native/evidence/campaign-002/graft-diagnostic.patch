@@ -1,0 +1,18 @@
+--- scripts/test-graft-2-browser.mjs
++++ work/campaign-002-graft-diagnostic.mjs
+@@ -335,7 +335,14 @@
+    assert(Math.abs(await top(middle)-middleY)<=1);
+    assert(await top(following)<followingY);
+    await middleDisclosure.click();
+-   assert(Math.abs(await top(middle)-middleY)<=1);
++   const immediateMiddleY=await top(middle);
++   evidence.checks.middleClose={before:middleY,immediate:immediateMiddleY};
++   if(Math.abs(immediateMiddleY-middleY)>1){
++    evidence.checks.middleClose.followingFrame=await middle.evaluate(node=>new Promise(resolve=>requestAnimationFrame(()=>resolve({
++     y:node.getBoundingClientRect().top, scrollTop:node.closest('#main').scrollTop
++    }))));
++   }
++   assert(Math.abs(immediateMiddleY-middleY)<=1);
+    await main.evaluate(node=>{node.scrollTop=0;});
+    await motion.filter({visible:true}).first().waitFor();
+    await page.evaluate(()=>{

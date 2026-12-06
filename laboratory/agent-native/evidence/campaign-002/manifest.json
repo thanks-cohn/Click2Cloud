@@ -1,0 +1,346 @@
+{
+  "campaign": "002",
+  "chromiumStatus2": {
+    "enum": {
+      "sha256": "a9a057258cf2e751daa07f81fda3eaab28317038b39a58d4735b84aa7371be9f",
+      "url": "https://raw.githubusercontent.com/chromium/chromium/156.0.8078.79/third_party/blink/public/common/service_worker/service_worker_status_code.h"
+    },
+    "formatter": {
+      "sha256": "b92d2a0bda24adcf4848a1849ea93218c9a099bd8a158bf7f51c419751ba7666",
+      "url": "https://raw.githubusercontent.com/chromium/chromium/156.0.8078.79/extensions/browser/service_worker/service_worker_task_queue.cc"
+    },
+    "meaningAtTaggedVersion": "kErrorAbort",
+    "reportedIncidentBrowserVersion": null
+  },
+  "controlledClaims": {
+    "SS-BIND-002": "PASS",
+    "SS-FAIL-CLOSED-002": "PASS",
+    "SS-ROUTE-002": "PASS",
+    "SS-STATE-002": "PASS"
+  },
+  "donor": "e1f1634b693aae7e208921ec3d4caeafaf1efb02",
+  "environment": {
+    "chromium": "156.0.8078.79",
+    "node": "24.22.3",
+    "npm": "11.19.1",
+    "os": "Debian GNU/Linux 13 x86_64",
+    "python": "3.12.14"
+  },
+  "evidenceRecordedAt": "2026-12-06T11:29:18Z",
+  "execution": [
+    {
+      "command": "python3 -B laboratory/agent-native/query.py validate",
+      "exit": 0,
+      "status": "PASS",
+      "tier": "structural and source",
+      "wallSeconds": 0.105
+    },
+    {
+      "command": "python3 -B laboratory/agent-native/test_query.py -v",
+      "exit": 0,
+      "status": "PASS",
+      "testsPassed": 8,
+      "tier": "tool",
+      "wallSeconds": 1.617
+    },
+    {
+      "command": "python3 -B laboratory/agent-native/test_topology.py -v",
+      "exit": 0,
+      "status": "PASS",
+      "testsPassed": 8,
+      "tier": "tool and falsification",
+      "wallSeconds": 0.135
+    },
+    {
+      "command": "python3 -B laboratory/agent-native/test_readiness.py -v",
+      "exit": 0,
+      "status": "PASS",
+      "testsPassed": 7,
+      "tier": "tool",
+      "wallSeconds": 0.071
+    },
+    {
+      "command": "python3 -B laboratory/agent-native/query.py verify --runtime <frozen-runtime>",
+      "exit": 0,
+      "status": "PASS",
+      "tier": "controlled"
+    },
+    {
+      "command": "python3 -B laboratory/agent-native/query.py verify --runtime <start-checkout>",
+      "exit": 1,
+      "status": "BLOCKED",
+      "tier": "intentional negative, probe not run"
+    },
+    {
+      "command": "timeout 480 npm run test:focused",
+      "cpuSeconds": 27.7,
+      "exit": 0,
+      "status": "PASS",
+      "testsPassed": 825,
+      "tier": "controlled",
+      "wallSeconds": 88.363
+    },
+    {
+      "command": "timeout 420 npm test",
+      "cpuSeconds": 34.991,
+      "exit": 0,
+      "status": "PASS",
+      "testsPassed": 1054,
+      "tier": "controlled",
+      "wallSeconds": 116.217
+    },
+    {
+      "command": "npm run check:api-docs",
+      "exit": 0,
+      "methods": 82,
+      "shortcutCommands": 3,
+      "status": "PASS",
+      "tier": "schema"
+    },
+    {
+      "command": "node --test right2cloud-module/tests/module.test.mjs tests/screenshot.test.mjs tests/screenshot-manifest.test.mjs tests/basic-auth.test.mjs",
+      "exit": 0,
+      "status": "PASS",
+      "testsPassed": 198,
+      "tier": "controlled"
+    },
+    {
+      "command": "timeout 120 node --test tests/engine.test.mjs tests/menu-manifest-workerd.test.mjs tests/depth-plan-recovery.test.mjs tests/release-0327.test.mjs",
+      "exit": 0,
+      "status": "PASS",
+      "testsPassed": 25,
+      "tier": "controlled components",
+      "wallSeconds": 17.607
+    },
+    {
+      "command": "node --test tests/history-unavailable-scenes.test.mjs tests/shelf-message-boundary.test.mjs",
+      "exit": 0,
+      "status": "PASS",
+      "testsPassed": 7,
+      "tier": "controlled"
+    },
+    {
+      "command": "C2C_HEADLESS=1 C2C_CHROME_EXECUTABLE=/usr/bin/chromium C2C_SHELF_EVIDENCE_DIR=<scratch> timeout 45 npm run test:shelf:extension",
+      "exit": 2,
+      "status": "BLOCKED",
+      "tier": "managed Chromium"
+    },
+    {
+      "command": "C2C_GRAFT_EVIDENCE=<scratch> C2C_CHROME_EXECUTABLE=/usr/bin/chromium timeout 120 node scripts/test-graft-2-browser.mjs",
+      "exit": 0,
+      "status": "PASS",
+      "tier": "packaged HTTP fixture",
+      "wallSeconds": 11.622
+    },
+    {
+      "command": "C2C_GRAFT_ARTWORK=1 C2C_GRAFT_EVIDENCE=<scratch> C2C_CHROME_EXECUTABLE=/usr/bin/chromium timeout 120 node scripts/test-graft-2-browser.mjs",
+      "exit": 1,
+      "status": "FAIL",
+      "tier": "packaged HTTP fixture",
+      "wallSeconds": 11.428
+    },
+    {
+      "command": "C2C_GRAFT_ARTWORK=1 C2C_GRAFT_EVIDENCE=<scratch> C2C_CHROME_EXECUTABLE=/usr/bin/chromium timeout 120 node work/campaign-002-graft-pointer-control.mjs",
+      "exit": 0,
+      "status": "PASS",
+      "tier": "diagnostic packaged HTTP fixture, unchanged assertions"
+    },
+    {
+      "command": "C2C_CHROME_EXECUTABLE=/usr/bin/chromium timeout 90 node laboratory/agent-native/navigation-probe.mjs <frozen-runtime>",
+      "exit": 0,
+      "status": "PARTIAL",
+      "tier": "packaged HTTP fixture, reproduced separate Settings race"
+    },
+    {
+      "command": "C2C_NAV_WIDTH=700 C2C_CHROME_EXECUTABLE=/usr/bin/chromium timeout 90 node laboratory/agent-native/navigation-probe.mjs <frozen-runtime>",
+      "exit": 0,
+      "status": "PARTIAL",
+      "tier": "packaged HTTP fixture, reproduced separate Settings race"
+    },
+    {
+      "reason": "No authorized installed browser or dedicated live test context. Fresh independent actor and telemetry unavailable.",
+      "status": "NOT RUN",
+      "tier": "physical, live provider and independent agent"
+    }
+  ],
+  "files": {
+    "build-code-checkpoint.txt.gz": {
+      "bytes": 352,
+      "sha256": "3a1bd2f399675503df1b7c27b0edb03645d748656586d65ce03342a46f8de3fe",
+      "uncompressedSha256": "c58f70ee7ce5c8a059aaab2ba695142b9c682bbf602865fd6513f4dd2f61fee6"
+    },
+    "claims-time.txt": {
+      "bytes": 42,
+      "sha256": "83fbd3b5f6a5a1b78a8857afecede6c88d186be1a23ce33501b3ff1f6c148831"
+    },
+    "claims.json": {
+      "bytes": 3915,
+      "sha256": "fa388fedd755ba8050c7dc2ca21cdaa4407fbe4cd3713d992d1c8e420271e292"
+    },
+    "first-save-components.txt.gz": {
+      "bytes": 1587,
+      "sha256": "6285366c4eb34ddc213d1ed48a2e979e13dbeb96a7dd90c01a0aabf66c352807",
+      "uncompressedSha256": "6298e5258422f3d231cb5b651ecc88498f069e3a148276ad0df9625ae3ec3b52"
+    },
+    "focused-slice.txt.gz": {
+      "bytes": 6796,
+      "sha256": "9d2b91d1c5c437f94eb75ad7988d1046ad05d85532e6404411ebdcc00298343f",
+      "uncompressedSha256": "a1139bc3bb9760fd04b94a259a7dbd19e788bd268369cd230ce3744c70a831ed"
+    },
+    "focused.txt.gz": {
+      "bytes": 30728,
+      "sha256": "844ea152f03e7927206d3dc4db593fe5ae07519d174f88ab2d989d499dbfbab4",
+      "uncompressedSha256": "86ad4d476355ed849614a108d0a39446f6e2fa8f3168659494980545aef00da4"
+    },
+    "full.txt.gz": {
+      "bytes": 38199,
+      "sha256": "4f093072f0528b1406e7e3cc6f3875d9bdf5a0d0ab4dfeda3ddb767edea75fb0",
+      "uncompressedSha256": "25c53c3aa8900e299786246c15ad7206e5a64f530a17b2e2bf756b2131d889b2"
+    },
+    "graft-artwork.json": {
+      "bytes": 1625,
+      "sha256": "9effd4a7571efeddb74293dbc6845d66b734553cfcbbb1d976d405167987963d"
+    },
+    "graft-diagnostic.json": {
+      "bytes": 1631,
+      "sha256": "dea5f9d9d2c0f175ac5f47fd5b0b09665e6cc9e18b7ce3c2d53538818322425c"
+    },
+    "graft-diagnostic.patch": {
+      "bytes": 882,
+      "sha256": "8735c02b0250ea2a3a8bf090b80298248d97297f20b074a6083c9e5054d6ff3b"
+    },
+    "graft-http.json": {
+      "bytes": 1229,
+      "sha256": "1c6c40343ef481b3fd3461142ac28cbc35f4e1b47dfecde3ac7f624fb4a825e6"
+    },
+    "graft-open-diagnostic.json": {
+      "bytes": 2124,
+      "sha256": "8c2917441d4b9fd1a3df7bbf84f038eb24ec61db0e4d05734eac960d6bdbfa75"
+    },
+    "graft-open-diagnostic.patch": {
+      "bytes": 1279,
+      "sha256": "94cd3ca5404cd8f420185bfb7d47e28b9ce4da27dd99009bf2c74be6de810bfd"
+    },
+    "graft-pointer-control.json": {
+      "bytes": 2599,
+      "sha256": "d2b828eafb66d9475777033c51f8d568e9d7baabd58656785798d0fe2fed82a3"
+    },
+    "graft-pointer-control.patch": {
+      "bytes": 1277,
+      "sha256": "8aed940e7b6ae682178dcc1d03543cb963d7bfabb82fbfa8626625b22aefa1dd"
+    },
+    "history-after.txt.gz": {
+      "bytes": 2374,
+      "sha256": "448672aaf9ab4c2e681c4a3f534021e8100681ca492fe54530f2a5d5ba04b2f9",
+      "uncompressedSha256": "ec6d5316dd1f75f0869f1bae6a24180999be101fd35fcd55361ddd2ff0bb6c42"
+    },
+    "history-before.txt.gz": {
+      "bytes": 2916,
+      "sha256": "3ef60e1539f59a3201b4e1027fe46de7119fe4a57506a409b401e33c9214ffaf",
+      "uncompressedSha256": "c5b7682238eb93ee64dcc35e37f4d51f78f541a7855c0bb22a671dce9a239ff3"
+    },
+    "history-blob-diff.txt": {
+      "bytes": 500,
+      "sha256": "f3368773de206fa9dde9b68c6da7a8fd2aa9072348ff548e3d5309296a5078a9"
+    },
+    "history-inapplicable.json": {
+      "bytes": 904,
+      "sha256": "58e0c0e54d068df3c542b9295ec6f4ddba2a0705c2a81c8205a8bc8f3c31969f"
+    },
+    "history-source-controls.txt.gz": {
+      "bytes": 499,
+      "sha256": "1ee82623fc4573b3e84be0673a79847ca569a88800db922ab010381265de1dec",
+      "uncompressedSha256": "02775996f46e167dbdc9d731b35f9783587122da44de501fae2051affbbfd383"
+    },
+    "installed-shelf.json": {
+      "bytes": 908,
+      "sha256": "0a002c5198aa08f4abbeda2410bc24eb52882de3f35cc2d650d85746ca0d5073"
+    },
+    "navigation-700.json.gz": {
+      "bytes": 1793,
+      "sha256": "0e542deae37906d729094633aba0af65b4124b246188fac72fe661ad3733bab1",
+      "uncompressedSha256": "80a65989bb1562bd3f1d7b57568f4ca3174e48f1fc3503a98ef5ccd16295f509"
+    },
+    "navigation.json.gz": {
+      "bytes": 1779,
+      "sha256": "65809efe61bc7df8155706f8670b821132422213ff19fa6f51b43adb67dd3e26",
+      "uncompressedSha256": "4fe95b45e4aee7fe534a2a7bb7499902250251ba3c4e6369362ed495213f6c8f"
+    },
+    "orient-brief.json": {
+      "bytes": 739,
+      "sha256": "d0ebf04b8d3ac0471d3933c4972e30d21a09f0da71f31e406509fe3bb6dbd237"
+    },
+    "orient-full.json": {
+      "bytes": 2003,
+      "sha256": "e97f222b07868ab1a7e852db6c1e7fb242356818e71f245ace9dd4189b090217"
+    },
+    "package-baseline.json": {
+      "bytes": 1949,
+      "sha256": "bb8e6b7cf82ed35f5c6ab3c71326670283f24a78caa37e3cc1eb314f11bdae68"
+    },
+    "package-code-checkpoint.json": {
+      "bytes": 1949,
+      "sha256": "9f1e38e69441100bcfe4a19ed892cfae626699ac0192d50183ebac4077d601ef"
+    },
+    "package-members.sha256": {
+      "bytes": 29812,
+      "sha256": "97b06c5d828a9269e74f36e9e05999a1d417cee73df51ec2913faa0d2c3d0915"
+    },
+    "portable.json": {
+      "bytes": 1651,
+      "sha256": "d44bba31b0ed8e90fb3c1bbacb4620788f4c3bdc0c219ef1a53d7ba92ad1f2ca"
+    },
+    "research-validation.txt.gz": {
+      "bytes": 1040,
+      "sha256": "269acc20ae12f558001ac273970b1fde8dcfd868cc6f0c8d7da18305673b7e04",
+      "uncompressedSha256": "f21adf9aa11e6489c6f8209dd182cc6a7008a55d645b2f7c4ee3d5ea37ce3d7d"
+    },
+    "retrieval-baseline-literal.json.gz": {
+      "bytes": 1341,
+      "sha256": "c7e13e6fedcf19ed4137171c17ab2f5f964327440df84cf0ea5a787d34d8b90d",
+      "uncompressedSha256": "0b8a077adb096b2ee4c6a3888a328e61e79f7af26b61d32be02eae5c654bfeb5"
+    },
+    "retrieval-baseline.json.gz": {
+      "bytes": 1314,
+      "sha256": "b479695949ea5a5d742db3351f7923d46c01360cd3d23ecab0136e04d3c2f207",
+      "uncompressedSha256": "77c0456d4a440c3892e180361cd98d0962e67430f1d1a58aa1a274ce7360149d"
+    },
+    "retrieval.json": {
+      "bytes": 26883,
+      "sha256": "c33eacbb5e979d0cbb0eb5c243885b994236badc64b796f725b74958e12ce63e"
+    },
+    "rules-reach.json": {
+      "bytes": 4037,
+      "sha256": "5bc8c408c70c985462569f9966550e2d51cd2d71acd3fe9572eb9c767395ab87"
+    },
+    "wrong-runtime.json": {
+      "bytes": 741,
+      "sha256": "311516c8ecfddb53fa2378618541fa29abf573bc445d201d3b2bd939e46c0fa2"
+    }
+  },
+  "historical": {
+    "after": {
+      "cpuSeconds": 0.377,
+      "exit": 0,
+      "fail": 0,
+      "pass": 98,
+      "revision": "13549d6d5263a76e2abca9a3ff859ae23c47f590",
+      "wallSeconds": 6.789
+    },
+    "before": {
+      "cpuSeconds": 0.416,
+      "exit": 1,
+      "fail": 3,
+      "pass": 95,
+      "revision": "985abefa7767ed70ed118d8574cfb37a128eac3d",
+      "wallSeconds": 4.233
+    },
+    "oracleGitBlob": "20be97d65f640007659fc950c4415ce50d197764",
+    "oracleSha256": "7609082d1a02c7e50eabecd97b8de9bcf0a9b6ab7c976b94a416cb913dd3faa7"
+  },
+  "knowledgeInputSha256": "2607f01c72e0f225b8340294a0a6935ff8036afd30ce5bc81fa5b40909860cac",
+  "runtime": "deadeed78990e575a176eb30af06b02936d2f271",
+  "start": "348cac0326c4099a95f5f437772bc1de0db89fc1",
+  "startedAtObserved": "2026-12-06T11:10:36Z",
+  "validatedKnowledge": "7b7621bf7ba1f27b9d438b1eca9283d14d045b5c"
+}

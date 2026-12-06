@@ -1,0 +1,26 @@
+--- scripts/test-graft-2-browser.mjs
++++ work/campaign-002-graft-open-diagnostic.mjs
+@@ -330,9 +330,22 @@
+    await middleDisclosure.scrollIntoViewIfNeeded();
+    const top=locator=>locator.evaluate(node=>node.getBoundingClientRect().top);
+    const middleY=await top(middle),followingY=await top(following);
++   await middle.evaluate(node=>{
++    const main=node.closest('#main'),summary=node.querySelector('summary:has(+.history-preview)');
++    window.middleOpen=[];
++    const sample=event=>window.middleOpen.push({
++     event,y:node.getBoundingClientRect().top,scrollTop:main.scrollTop,open:summary?.parentElement.open
++    });
++    sample('before');
++    for(const event of ['pointerdown','click'])node.addEventListener(event,()=>sample(event),{once:true,capture:true});
++   });
+    await middleDisclosure.click();
+    await page.evaluate(()=>new Promise(requestAnimationFrame));
+-   assert(Math.abs(await top(middle)-middleY)<=1);
++   const observedY=await top(middle);
++   evidence.checks.middleOpen={
++    expectedY:middleY,observedY,anchors:await page.evaluate(()=>window.middleOpen)
++   };
++   assert(Math.abs(observedY-middleY)<=1);
+    assert(await top(following)<followingY);
+    await middleDisclosure.click();
+    assert(Math.abs(await top(middle)-middleY)<=1);
