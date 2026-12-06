@@ -68,6 +68,12 @@ def main():
     parser.add_argument("baseline", type=Path)
     parser.add_argument("--baseline-only", action="store_true")
     args = parser.parse_args()
+    baseline = args.baseline.resolve()
+    original = "348cac0326c4099a95f5f437772bc1de0db89fc1"
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=baseline, text=True).strip()
+    if revision != original or subprocess.check_output(["git", "status", "--porcelain"], cwd=baseline):
+        parser.error("use a clean checkout of the Campaign 002 start as the B baseline")
+    candidate = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     conditions = "AB" if args.baseline_only else "ABC"
     trials = []
     for iteration in range(5):
@@ -77,7 +83,7 @@ def main():
                 command = entry[condition]
                 if condition != "A":
                     command = [sys.executable, "-B", QUERY, *command]
-                result, errors, cost = observe(command, ROOT if condition == "C" else args.baseline)
+                result, errors, cost = observe(command, ROOT if condition == "C" else baseline)
                 missing = [term for term in entry["terms"] if term.encode() not in result[:LIMIT_BYTES]]
                 trials.append({"task": task, "condition": condition, "iteration": iteration,
                                "command": command, "stdoutBytes": len(result), "stderrBytes": len(errors),
@@ -93,7 +99,8 @@ def main():
                               "warmMedianWallMs": statistics.median(row["wallMs"] for row in warm),
                               "medianCpuMs": statistics.median(row["cpuMs"] for row in selected),
                               "maxRssKiB": max(row["peakRssKiB"] for row in selected)}
-    print(json.dumps({"runtime": PIN, "summary": summary, "trials": trials}, indent=2))
+    print(json.dumps({"runtime": PIN, "baselineKnowledgeRevision": revision, "candidateKnowledgeRevision": candidate,
+                      "summary": summary, "trials": trials}, indent=2))
 
 
 if __name__ == "__main__":

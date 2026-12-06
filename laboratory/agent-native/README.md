@@ -4,14 +4,14 @@ Campaign `001` studies production `deadeed78990e575a176eb30af06b02936d2f271` fro
 
 Start with [the 1.0.9 rule-to-API reference](../../1.0.9/RULE-API-REFERENCE.md) for inherited authoritative tables and evidence. Treat recorded controlled results, installed browser results, physical acceptance and live-provider execution as separate evidence tiers. [Campaign 001](CAMPAIGN-001.md) records active decisions and how to resume.
 
-## Next execution — Campaign 002
+## Campaign 002
 
-[Owner-approved Campaign 002 execution request](../CODEX_AGENT_NATIVE_CAMPAIGN_002.md): dependency-ordered, read-only production research, bidirectional blast-radius intelligence, compact retrieval and independently testable documentation claims. This is the next request, not completed evidence; Campaign 001 history and its continuation remain open as recorded below.
+Start with the [Campaign 002 checkpoint](CAMPAIGN-002.md) for the scoped screenshot proof, dependency paths, package evidence and next research action. The [owner request](../CODEX_AGENT_NATIVE_CAMPAIGN_002.md), [frozen design](CAMPAIGN-002-DESIGN.md) and Campaign 001 evidence retain their distinct roles.
 
 ## Find the owner and evidence
 
 ```bash
-python3 laboratory/agent-native/query.py orient
+python3 laboratory/agent-native/query.py orient --brief
 python3 laboratory/agent-native/query.py get N08 --type rule
 python3 laboratory/agent-native/query.py get getGalleryLoadingVisual --type method
 python3 laboratory/agent-native/query.py get screenshotRulesV1 --type state
@@ -25,6 +25,19 @@ python3 laboratory/agent-native/query.py coverage
 python3 laboratory/agent-native/query.py validate
 python3 -B laboratory/agent-native/test_query.py
 ```
+
+The reviewed screenshot slice augments the existing lookup. Use exact file paths, `state:screenshotRulesV1` or `operation:SS-SHORTCUT-01`:
+
+```bash
+python3 -B laboratory/agent-native/query.py related src/screenshot/rules.mjs --topology --direction dependents --depth 3
+python3 -B laboratory/agent-native/query.py related state:screenshotRulesV1 --topology
+python3 -B laboratory/agent-native/query.py impact <before> <after> --topology --depth 2
+python3 -B laboratory/agent-native/query.py get SS-FAIL-CLOSED-002 --type claim
+```
+
+`related --topology` derives both directions from the [reviewed relationships](topology.json). Each path is in query direction. The edge's actor, action and object preserve its original orientation. Parallel direct edges remain visible. Deeper results give one shortest path per direction. `unknownCount`, `depthBound`, `total` and `truncated` disclose limits. Use `--offset` with the same depth and direction to page. For `impact --topology`, exit 3 with `topologyApplicable: false` means the graph cannot speak for the before tree. Actual Git path operations remain visible.
+
+Claim lookup makes no runtime assertion. Explicitly run `python3 -B laboratory/agent-native/query.py verify --runtime <frozen-built-checkout>` for a fresh controlled result. It reuses the portable runner, checks the exact frozen package and adjudicates the observations. Exit 1 means a failed or blocked proof. Installed Chrome, physical behavior and live providers have separate evidence requirements. [Reproduction and evidence](CAMPAIGN-002.md)
 
 Read [atlas](atlas.tsv) for data flow, ownership, boundaries and failure handling across 15 domains. [State](state.tsv) gives the captured persistence keys, readers/writers and defaults. [Access and route guide](ACCESS.md) covers invocation and restrictions. [Owner Addendum 1](OWNER-ADDENDUM.md) has near-term evidence and future requirements. [Version history](../../1.0.9/PROVENANCE.md) separates actual product labels, protocol identity and normalized chronology.
 

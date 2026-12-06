@@ -195,3 +195,41 @@ def describe(graph, origin, direction, depth, offset, limit):
     return {"origin": origin, "depth": depth, "depthBound": depth_cut, "offset": offset,
             "total": len(rows), "unknownCount": len(boundaries), "truncated": offset + limit < len(rows),
             "records": rows[offset:offset + limit]}
+
+
+def changes_from_git(output):
+    fields = iter(output.split("\0")[:-1])
+    changes = []
+    for status in fields:
+        path = next(fields)
+        if status[0] in {"R", "C"}:
+            changes.append({"kind": status, "oldPath": path, "newPath": next(fields)})
+        elif status == "A":
+            changes.append({"kind": status, "newPath": path})
+        elif status == "D":
+            changes.append({"kind": status, "oldPath": path})
+        else:
+            changes.append({"kind": status, "oldPath": path, "newPath": path})
+    return changes
+
+
+def project_changes(graph, changes, depth):
+    """Keep physical path operations distinct from possible dependent reach."""
+    for change in changes:
+        if "oldPath" not in change or change["kind"].startswith("C"):
+            yield change | {"scope": "new-path"}
+            continue
+        if graph is None:
+            yield change | {"scope": "inapplicable"}
+            continue
+        lookup = describe(graph, change["oldPath"], "dependents", depth, 0, len(graph["edges"]))
+        if lookup is None:
+            yield change | {"scope": "unreviewed"}
+            continue
+        paths = {}
+        for row in lookup["records"]:
+            if row["direction"] == "dependents":
+                path = row["path"]
+                paths.setdefault(path[-1], {"path": path, "reason": row["edge"]["kind"]})
+        yield change | {"scope": "reviewed", "possibleDependents": list(paths.values()),
+                        "depthBound": lookup["depthBound"], "unknownCount": lookup["unknownCount"]}

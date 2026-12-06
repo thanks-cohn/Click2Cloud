@@ -92,6 +92,25 @@ class QueryTests(unittest.TestCase):
         self.assertEqual(claim["records"][0]["tier"], "controlled")
         self.assertNotIn("status", claim["records"][0])
 
+    def test_diff_projection_separates_scope_and_physical_paths(self):
+        code, applicable = run("impact", query.PIN, "HEAD", "--topology", "--limit", "1")
+        self.assertEqual(code, 0)
+        self.assertEqual(applicable["records"][0]["scope"], "unreviewed")
+        self.assertTrue(applicable["truncated"])
+        before = "985abefa7767ed70ed118d8574cfb37a128eac3d"
+        after = "13549d6d5263a76e2abca9a3ff859ae23c47f590"
+        code, stale = run("impact", before, after, "--topology")
+        self.assertEqual(code, 3)
+        self.assertEqual(stale["total"], 4)
+        self.assertTrue(all(row["scope"] == "inapplicable" for row in stale["records"]))
+
+    def test_brief_orientation_keeps_all_domain_names(self):
+        exit_code, brief = run("orient", "--brief")
+        self.assertEqual(exit_code, 0)
+        full = run("orient")[1]
+        self.assertEqual(brief["domains"], {row["id"]: row["domain"] for row in full["domains"]})
+        self.assertLess(len(json.dumps(brief).encode()), len(json.dumps(full).encode()))
+
     def test_retrieval_returns_side_effecting_command_as_data(self):
         with tempfile.TemporaryDirectory() as scratch:
             marker = Path(scratch) / "executed"

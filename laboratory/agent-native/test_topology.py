@@ -104,6 +104,16 @@ class TopologyTests(unittest.TestCase):
         self.assertEqual(topology.describe(records, added, "dependents", 1, 0, 8)["records"][0]["path"], [CAPTURE])
         self.assertTrue(topology.validate(records))
 
+    def test_projection_uses_only_before_identity(self):
+        change_text = "R095\0" + RULES + "\0src/screenshot/rules-v2.mjs\0A\0new.mjs\0D\0" + CAPTURE + "\0"
+        changes = topology.changes_from_git(change_text)
+        renamed, added, deleted = topology.project_changes(self.graph, changes, 2)
+        self.assertEqual(renamed["newPath"], "src/screenshot/rules-v2.mjs")
+        self.assertTrue(any(row["path"] == [CAPTURE] for row in renamed["possibleDependents"]))
+        self.assertEqual(added, {"kind": "A", "newPath": "new.mjs", "scope": "new-path"})
+        self.assertEqual(deleted["oldPath"], CAPTURE)
+        self.assertNotIn("possibleDependents", next(topology.project_changes(None, changes, 2)))
+
 
 class ProofTests(unittest.TestCase):
     def setUp(self):

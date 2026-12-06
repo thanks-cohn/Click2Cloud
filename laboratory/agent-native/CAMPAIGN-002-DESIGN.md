@@ -43,3 +43,7 @@ This author-frozen prediction is a single hold-forward historical trial, not a b
 ## Second scoped proof obligation
 
 After the first three screenshot oracles passed, extend the same route with one negative fixture. An existing configuration with a structurally invalid schema is distinct from virgin state. Freeze the expected result as `blocked / SCREENSHOT_RULES_UNAVAILABLE` with zero capture calls, zero delivery calls and zero writes. Invoke the unchanged runner with only the fixture state corrupted. Require the graph's configuration read and plan dependency; the negative must not imply anything about genuine corrupt IndexedDB, physical Chrome or live provider storage. Add source-only edges for trusted Shelf sender admission and actual Chrome key-binding lookup. Both are distinct from fixture capture execution.
+
+## Diff projection applicability
+
+Keep the existing direct-reference impact unchanged. Its optional topology projection first records actual Git path operations, then follows possible dependent reach from each reviewed **before** identity. A before tree with different copied runtime inputs is inapplicable. Adds have no before identity. Deletes and renames retain the old file as the reach origin and preserve the new name separately. A path absence is unreviewed. Report physical changes separately from possible dependency reach. Never infer observed effects, customer impact or resource effects from this projection.

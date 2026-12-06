@@ -239,6 +239,23 @@ def inventory(records, prefix, offset, limit):
             "subtotals": Counter(row["disposition"] for row in files)}
 
 
+def commit_identity(revision):
+    return git("rev-parse", "--verify", "--end-of-options", revision + "^{commit}").strip()
+
+
+def topology_impact(args, value, graph):
+    before, after = map(commit_identity, (args.before, args.after))
+    applicable = not git("diff", "--name-only", PIN, before, "--", *RUNTIME_ROOTS).strip()
+    changes = topology.changes_from_git(git("diff", "--name-status", "-z", "--find-renames", before, after))
+    page = changes[args.offset:args.offset + args.limit]
+    records = list(topology.project_changes(graph if applicable else None, page, args.depth))
+    return (value | {"status": "ok" if applicable else "inapplicable",
+                     "before": before, "after": after, "depth": args.depth, "offset": args.offset,
+                     "topologyApplicable": applicable, "total": len(changes),
+                     "truncated": args.offset + args.limit < len(changes), "records": records},
+            0 if applicable else 3)
+
+
 def topology_query(args, value):
     try:
         graph = topology.load()
@@ -251,6 +268,8 @@ def topology_query(args, value):
         from claims import verify
         result = verify(graph, args.runtime)
         return value | result, 0 if result["status"] == "PASS" else 1
+    if args.command == "impact":
+        return topology_impact(args, value, graph)
     if args.command == "get":
         found = [{"type": "claim", **row} for row in graph["claims"] if row["id"].casefold() == args.id.casefold()]
         return value | {"status": "ok" if found else "no-match", "records": found,
@@ -270,7 +289,8 @@ def emit(value, code):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("orient", "coverage", "validate"):
+    sub.add_parser("orient").add_argument("--brief", action="store_true", help="show only domain identifiers and labels")
+    for name in ("coverage", "validate"):
         sub.add_parser(name)
     for name in ("get", "related"):
         cmd = sub.add_parser(name)
@@ -299,18 +319,26 @@ def main():
     impact.add_argument("before")
     impact.add_argument("after")
     impact.add_argument("--limit", type=int, choices=range(1, MAX_LIMIT + 1), default=8, metavar="1..50")
+    impact.add_argument("--topology", action="store_true", help="project possible reach from reviewed before paths")
+    impact.add_argument("--depth", type=int, choices=range(1, 5), default=1)
+    impact.add_argument("--offset", type=int, default=0)
     args = parser.parse_args()
-    if args.command in {"inventory", "related"} and args.offset < 0:
+    if args.command in {"inventory", "related", "impact"} and args.offset < 0:
         parser.error("--offset must be nonnegative")
     if args.command == "related":
         if args.topology and args.type:
             parser.error("--topology uses an exact graph ID without --type")
         if not args.topology and (args.direction != "both" or args.depth != 1 or args.offset):
             parser.error("--direction, --depth and --offset require --topology")
+    if args.command == "impact" and not args.topology and (args.depth != 1 or args.offset):
+        parser.error("--depth and --offset require --topology")
 
     value = envelope()
+    if args.command == "orient" and args.brief:
+        return emit(value | {"status": "ok", "entrypoint": "laboratory/agent-native/README.md",
+                             "domains": {row["id"]: row["domain"] for row in tsv(HERE / "atlas.tsv")}}, 0)
     if (args.command == "verify" or args.command == "get" and args.type == "claim"
-            or args.command == "related" and args.topology):
+            or args.command in {"related", "impact"} and args.topology):
         return emit(*topology_query(args, value))
     records = sorted(load_records(), key=qualified)
     status, code = "ok", 0
@@ -358,8 +386,7 @@ def main():
                      or isinstance(row.get("owner"), dict) and row["owner"]["symbol"] == term
                      or term in file_edges(row, include_candidates=True)]
         else:
-            before, after = (git("rev-parse", "--verify", "--end-of-options", rev + "^{commit}").strip()
-                             for rev in (args.before, args.after))
+            before, after = map(commit_identity, (args.before, args.after))
             paths = set(git("diff", "--name-only", "--no-renames", before, after).splitlines())
             value.update(before=before, after=after, changedPathCount=len(paths),
                          limitation="Direct file references only; dynamic and transitive dependencies need review")
