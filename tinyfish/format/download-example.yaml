@@ -1,0 +1,93 @@
+# Illustrative v0.2 specification; NOT_RUN; no paid execution authorized.
+format_version: "0.2-draft"
+instruction_id: DOWNLOAD-002
+objective: Download the exact published ZIP by clicking its visible link once.
+inputs:
+  release_url: https://github.com/thanks-cohn/Click2Cloud/releases/tag/v1.0.8-alpha.1
+  filename: ReDown-1.0.8-ready.zip
+  href: https://github.com/thanks-cohn/Click2Cloud/releases/download/v1.0.8-alpha.1/ReDown-1.0.8-ready.zip
+  size_bytes: 17747752
+  sha256: b709a75d0bfb471e0d8f8b0b1ad0b734937d02c3aabe652bc20c1ccc361024d4
+environment:
+  provider: any
+  surface: browser
+  required_capabilities: [visible_target_resolution, physical_pointer_input, download_event_observation, file_readback]
+authorization:
+  scope: disposable_session
+  paid_execution: false
+  prohibited: [direct_url_substitution, login, installation, remote_mutation, policy_bypass]
+limits:
+  sessions: 1
+  elapsed_seconds: 90
+  actions: 8
+  attempts_per_action: 1
+  paid_budget_usd: 0
+  enforcement: controller_required
+steps:
+  - id: D01
+    operation: NAVIGATE
+    target: inputs.release_url
+    verify: expected_release_visible
+  - id: D02
+    operation: OBSERVE
+    target: Assets disclosure state
+    evidence: expanded_or_collapsed
+  - id: D03
+    operation: CLICK
+    when: D02.state == collapsed
+    target:
+      role: disclosure_control
+      text: Assets
+      match: exact
+      require_unique_current_bounds: true
+    method: physical_pointer
+    attempts: 1
+    verify: assets_expanded
+    otherwise: skip_as_already_satisfied
+  - id: D04
+    operation: FIND
+    target:
+      role: link
+      text: inputs.filename
+      match: exact
+      href: inputs.href
+      visible: true
+      parent: Assets
+    verify: unique_identity
+  - id: D05
+    operation: LOCATE
+    target: D04.target
+    method: visual_bounds
+    require: [fresh_bounds, coordinate_space, actionable_point_on_link_text]
+  - id: D06
+    operation: CLICK
+    target: D05.target
+    method: physical_pointer
+    position: center_of_link_text
+    attempts: 1
+    verify: actual_targeted_input_recorded
+  - id: D07
+    operation: OBSERVE
+    target: download
+    require: [download_initiated, completed_file]
+    timeout_seconds: 30
+  - id: D08
+    operation: VERIFY
+    target: D07.file
+    assertions:
+      - file_exists
+      - filename_matches_inputs
+      - size_matches_inputs
+      - sha256_matches_inputs
+on_failure:
+  stop: true
+  capture_evidence: true
+  improvise: false
+  retry: false
+cleanup:
+  close_disposable_session: true
+  retain_authorized_evidence: true
+output:
+  statuses: [PASS, FAIL, BLOCKED, NOT_RUN]
+  require: [step_id, actual_action, target_identity, evidence, verdict, reason]
+  verdict_authority: independent_oracle
