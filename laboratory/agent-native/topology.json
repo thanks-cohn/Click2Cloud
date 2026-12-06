@@ -27,10 +27,36 @@
     {"actor": "src/basic/lib/screenshot.js", "kind": "unknown", "object": "Live Basic provider adapter and delivery responses", "witnesses": [["src/basic/lib/screenshot.js", 10, "export function createBasicScreenshotTransport"]]},
     {"actor": "extension/screenshot-background.mjs", "kind": "unknown", "object": "Live Cloudflare authorization, binding and verified R2 bytes", "witnesses": [["extension/screenshot-background.mjs", 57, "auth=await r2.authority()"]]},
     {"actor": "extension/background.mjs", "kind": "imports", "object": "src/chrome/trusted-sender.mjs", "witnesses": [["extension/background.mjs", 37, "from '../src/chrome/trusted-sender.mjs'"]]},
-    {"actor": "extension/background.mjs", "kind": "invokes", "object": "src/chrome/trusted-sender.mjs", "witnesses": [["extension/background.mjs", 1168, "respond({state:'blocked',code:'UNTRUSTED_APP_SENDER'})"]]},
+    {"actor": "extension/background.mjs", "kind": "invokes", "object": "src/chrome/trusted-sender.mjs", "witnesses": [["extension/background.mjs", 1168, "respond({state:'blocked',code:'UNTRUSTED_APP_SENDER'})"], ["extension/background.mjs", 1187, "const senderDecision=appSenderDecision(chrome.runtime,sender);"]]},
     {"actor": "extension/screenshot-page.mjs", "kind": "imports", "object": "src/chrome/command-bindings.mjs", "witnesses": [["extension/screenshot-page.mjs", 4, "from '../src/chrome/command-bindings.mjs'"]]},
     {"actor": "extension/screenshot-page.mjs", "kind": "invokes", "object": "src/chrome/command-bindings.mjs", "witnesses": [["extension/screenshot-page.mjs", 326, "[bindings,connections]=await Promise.all([chromeCommandBindings(chrome)"]]},
-    {"actor": "operation:SS-SHORTCUT-01", "kind": "participates", "object": "src/chrome/command-bindings.mjs", "witnesses": [["src/chrome/command-bindings.mjs", 3, "export async function chromeCommandBindings(chrome)"]]}
+    {"actor": "operation:SS-SHORTCUT-01", "kind": "participates", "object": "src/chrome/command-bindings.mjs", "witnesses": [["src/chrome/command-bindings.mjs", 3, "export async function chromeCommandBindings(chrome)"]]},
+    {"actor": "operation:ANC-CURRENT-03", "kind": "participates", "object": "src/persistence/current-store.mjs", "witnesses": [["src/persistence/current-store.mjs", 210, "async function commitProduct("], ["src/persistence/current-store.mjs", 66, "async function loadState(stores)"]]},
+    {"actor": "operation:ANC-CURRENT-03", "kind": "participates", "object": "src/api/service.mjs", "witnesses": [["src/api/service.mjs", 509, "else if(method==='getConfiguration')data=state;"], ["src/api/service.mjs", 722, "if(method==='previewConfigChange')data="]]},
+    {"actor": "src/api/service.mjs", "kind": "invokes", "object": "src/persistence/current-store.mjs", "witnesses": [["src/api/service.mjs", 733, "await current.commitProduct({...next,expectedRevision:"], ["src/api/service.mjs", 116, "readState=context=>current.read(context)"], ["src/persistence/current-store.mjs", 210, "async function commitProduct("]]},
+    {"actor": "extension/background.mjs", "kind": "invokes", "object": "src/persistence/current-store.mjs", "witnesses": [["extension/background.mjs", 1243, "const saved=await current.read(context)"]]},
+    {"actor": "src/api/service.mjs", "kind": "invokes", "object": "src/api/config.mjs", "witnesses": [["src/api/service.mjs", 715, "next=replay||unchanged?state:applyConfigChanges(state,params.changes)"], ["src/api/config.mjs", 59, "export function applyConfigChanges("]]},
+    {"actor": "src/persistence/current-store.mjs", "kind": "reads", "object": "state:product", "witnesses": [["src/persistence/current-store.mjs", 218, "const savedProduct=(await request(stores.state.get('product'))"]]},
+    {"actor": "src/persistence/current-store.mjs", "kind": "writes", "object": "state:product", "witnesses": [["src/persistence/current-store.mjs", 233, "stores.state.put({id:'product',value:current});rememberRows("]]},
+    {"actor": "src/persistence/current-store.mjs", "kind": "writes", "object": "state:generation", "witnesses": [["src/persistence/current-store.mjs", 152, "validateGeneration(current);stores.state.put({id:'generation'"]]},
+    {"actor": "extension/background.mjs", "kind": "reads", "object": "state:currentProvenance", "witnesses": [["extension/background.mjs", 85, "chrome.storage.local.get(['nativeRegistration','currentProvenance'])"]]},
+    {"actor": "extension/background.mjs", "kind": "writes", "object": "state:currentProvenance", "witnesses": [["extension/background.mjs", 85, "await chrome.storage.local.set({currentProvenance:proof})"]]},
+    {"actor": "extension/background.mjs", "kind": "reads", "object": "state:nativeRegistration", "witnesses": [["extension/background.mjs", 574, "const readNativeRegistration=async()"]]},
+    {"actor": "extension/background.mjs", "kind": "writes", "object": "state:nativeRegistration", "witnesses": [["extension/background.mjs", 604, "await chrome.storage.local.set({nativeRegistration:state})"]]},
+    {"actor": "laboratory/agent-native/current-probe.mjs", "kind": "verifies", "object": "operation:ANC-CURRENT-03", "witnesses": [["laboratory/agent-native/current-probe.mjs", 100, "const committed = await snapshot()"], ["laboratory/agent-native/current-probe.mjs", 110, "const afterAbort = await snapshot()"], ["laboratory/agent-native/current-probe.mjs", 123, "const missing = await invoke('getConfiguration');"]]},
+    {"actor": "src/persistence/current-store.mjs", "kind": "unknown", "object": "Physical origin eviction or browser termination during commit", "witnesses": [["src/persistence/current-store.mjs", 52, "await finished;return result;"]]},
+    {"actor": "operation:ANC-AUTH-03", "kind": "participates", "object": "src/api/permissions.mjs", "witnesses": [["src/api/permissions.mjs", 3, "export function createPermissions("]]},
+    {"actor": "operation:ANC-AUTH-03", "kind": "participates", "object": "src/auth/cloudflare-oauth.mjs", "witnesses": [["src/auth/cloudflare-oauth.mjs", 47, "export function createCloudflareOAuth("]]},
+    {"actor": "operation:ANC-AUTH-03", "kind": "participates", "object": "src/api/service.mjs", "witnesses": [["src/api/service.mjs", 855, "result:data,phase:'response'"]]},
+    {"actor": "extension/background.mjs", "kind": "invokes", "object": "src/api/service.mjs", "witnesses": [["extension/background.mjs", 1213, "const result=await api.invoke({version:message.version,method:message.method,params:message.params},'gui'"]]},
+    {"actor": "extension/background.mjs", "kind": "invokes", "object": "src/api/permissions.mjs", "witnesses": [["extension/background.mjs", 793, "r.actor==='gui'||permissions.authorize(r)"], ["src/api/permissions.mjs", 13, "function authorize(r)"]]},
+    {"actor": "src/api/service.mjs", "kind": "invokes", "object": "src/api/permissions.mjs", "witnesses": [["src/api/service.mjs", 357, "if(await authorize({actor,scope,method,params})!==true)"], ["extension/background.mjs", 793, "r.actor==='gui'||permissions.authorize(r)"], ["src/api/service.mjs", 855, "result:data,phase:'response'"]]},
+    {"actor": "extension/background.mjs", "kind": "invokes", "object": "src/auth/cloudflare-oauth.mjs", "witnesses": [["extension/background.mjs", 512, "const auth=await oauth.authority();"], ["src/auth/cloudflare-oauth.mjs", 296, "async function authority()"]]},
+    {"actor": "src/api/service.mjs", "kind": "invokes", "object": "src/auth/cloudflare-oauth.mjs", "witnesses": [["src/api/service.mjs", 531, "else if(method==='getProviderConnections'||method==='loginStatus')"], ["extension/background.mjs", 791, "oauth:oauthForApi"]]},
+    {"actor": "src/api/gateway.mjs", "kind": "invokes", "object": "src/api/service.mjs", "witnesses": [["src/api/gateway.mjs", 12, "return api.invoke(request,authenticatedActor);"]]},
+    {"actor": "extension/background.mjs", "kind": "invokes", "object": "src/basic/host.mjs", "witnesses": [["extension/background.mjs", 611, "await basic.click(provider,info,tab,onAccepted,action.basicTarget)"]]},
+    {"actor": "src/auth/cloudflare-oauth.mjs", "kind": "unknown", "object": "Physical browser consent popup and provider-issued account/session continuity", "witnesses": [["src/auth/cloudflare-oauth.mjs", 166, "async function connect(scopes=registeredScopes"]]},
+    {"actor": "laboratory/agent-native/current-probe.mjs", "kind": "verifies", "object": "operation:ANC-AUTH-03", "witnesses": [["laboratory/agent-native/current-probe.mjs", 55, "permissions.authorize(request)"], ["laboratory/agent-native/current-probe.mjs", 77, "const authAfterLoss = await sample('loginStatus')"]]}
   ],
   "claims": [
     {
@@ -107,6 +133,198 @@
           "src/screenshot/rules.mjs",
           "reads",
           "state:screenshotRulesV1"
+        ]
+      ]
+    },
+    {
+      "id": "CURRENT-REVISION-003",
+      "subject": "operation:ANC-CURRENT-03",
+      "tier": "controlled",
+      "oracle": "config-revision-and-replay",
+      "expected": {
+        "revisionAndReplay": {
+          "fresh": {
+            "state": "FRESH_VERIFIED",
+            "revision": 0
+          },
+          "commit": {
+            "state": "partial",
+            "code": "NATIVE_APPLY_INCOMPLETE",
+            "replayed": false
+          },
+          "persisted": {
+            "revision": 1,
+            "theme": "light"
+          },
+          "readback": {
+            "revision": 1,
+            "theme": "light"
+          },
+          "replay": {
+            "state": "partial",
+            "code": "NATIVE_APPLY_INCOMPLETE",
+            "replayed": true
+          },
+          "stale": {
+            "state": "failed",
+            "code": "REVISION_CONFLICT",
+            "replayed": null
+          },
+          "conflict": {
+            "state": "failed",
+            "code": "IDEMPOTENCY_CONFLICT",
+            "replayed": null
+          },
+          "journal": [
+            "config",
+            "config",
+            "config",
+            "product"
+          ],
+          "unchangedAfterRejections": true
+        }
+      },
+      "requires": [
+        [
+          "src/api/service.mjs",
+          "invokes",
+          "src/persistence/current-store.mjs"
+        ],
+        [
+          "src/persistence/current-store.mjs",
+          "writes",
+          "state:product"
+        ]
+      ]
+    },
+    {
+      "id": "CURRENT-ATOMIC-003",
+      "subject": "operation:ANC-CURRENT-03",
+      "tier": "controlled",
+      "oracle": "config-atomic-abort",
+      "expected": {
+        "atomicAbort": {
+          "faults": 1,
+          "failed": {
+            "state": "failed",
+            "code": "FIXTURE_ABORT",
+            "replayed": null
+          },
+          "durableDigestUnchanged": true,
+          "hasAbortedRetry": false
+        }
+      },
+      "requires": [
+        [
+          "src/persistence/current-store.mjs",
+          "writes",
+          "state:product"
+        ]
+      ]
+    },
+    {
+      "id": "CURRENT-LOSS-003",
+      "subject": "operation:ANC-CURRENT-03",
+      "tier": "controlled",
+      "oracle": "missing-established-current",
+      "expected": {
+        "establishedMissing": {
+          "state": "failed",
+          "code": "CONFIGURATION_RECORD_MISSING",
+          "subreason": "ESTABLISHED_BOUNDARY_MISSING",
+          "hasData": false,
+          "databaseRecreated": false
+        }
+      },
+      "requires": [
+        [
+          "extension/background.mjs",
+          "invokes",
+          "src/persistence/current-store.mjs"
+        ],
+        [
+          "extension/background.mjs",
+          "reads",
+          "state:currentProvenance"
+        ]
+      ]
+    },
+    {
+      "id": "AUTH-CURRENT-FENCE-003",
+      "subject": "operation:ANC-AUTH-03",
+      "tier": "controlled",
+      "oracle": "auth-request-resolution-response",
+      "expected": {
+        "authorization": {
+          "requestDenied": {
+            "state": "blocked",
+            "code": "PERMISSION_DENIED",
+            "phases": [
+              "request"
+            ],
+            "reads": 0,
+            "hasData": false
+          },
+          "allowed": {
+            "state": "completed",
+            "code": "OK",
+            "phases": [
+              "request",
+              "resolved",
+              "response"
+            ],
+            "reads": 1,
+            "hasData": true
+          },
+          "responseDenied": {
+            "state": "blocked",
+            "code": "PERMISSION_DENIED",
+            "phases": [
+              "request",
+              "resolved",
+              "response"
+            ],
+            "reads": 1,
+            "hasData": false
+          },
+          "configAfterLoss": {
+            "state": "failed",
+            "code": "CONFIGURATION_RECORD_MISSING",
+            "phases": [
+              "request"
+            ],
+            "reads": 1,
+            "hasData": false
+          },
+          "authAfterLoss": {
+            "state": "completed",
+            "code": "OK",
+            "phases": [
+              "request",
+              "resolved",
+              "response"
+            ],
+            "reads": 0,
+            "hasData": true
+          },
+          "oauthReads": 1
+        }
+      },
+      "requires": [
+        [
+          "src/api/service.mjs",
+          "invokes",
+          "src/api/permissions.mjs"
+        ],
+        [
+          "src/api/service.mjs",
+          "invokes",
+          "src/persistence/current-store.mjs"
+        ],
+        [
+          "extension/background.mjs",
+          "invokes",
+          "src/api/service.mjs"
         ]
       ]
     }

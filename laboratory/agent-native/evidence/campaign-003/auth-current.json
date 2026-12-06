@@ -1,0 +1,181 @@
+{
+  "claims": {
+    "AUTH-CURRENT-FENCE-003": "PASS",
+    "CURRENT-ATOMIC-003": "PASS",
+    "CURRENT-LOSS-003": "PASS",
+    "CURRENT-REVISION-003": "PASS",
+    "SS-BIND-002": "PASS",
+    "SS-FAIL-CLOSED-002": "PASS",
+    "SS-ROUTE-002": "PASS",
+    "SS-STATE-002": "PASS"
+  },
+  "dependencyLockSha256": "54cbcf79d221cc98719be8a104794833885fb8cc729ded24da79349fc181393e",
+  "knowledgeInputSha256": "dd0a5a323c95e32a559569cfc854dae32520a5759f42e71ad67068553297f775",
+  "knowledgeRevision": "4ab0af04926b2e32d2cd1d4ca4d66dc6912aeb95",
+  "obligations": {
+    "AUTH-CURRENT-FENCE-003": {
+      "attemptId": "a837c560-d068-421b-8bea-69a965f53de2",
+      "obligationSha256": "a50e23e8bbf7db81f1c90499d71a890e2e30d23efb4ae5db9f28c5a77ce04d67",
+      "testId": "ANC-CURRENT-03"
+    },
+    "CURRENT-ATOMIC-003": {
+      "attemptId": "a837c560-d068-421b-8bea-69a965f53de2",
+      "obligationSha256": "330d95abae5c899305ebd51f001c696576c1cb8de7e3d03e0daa80adb7f9fda0",
+      "testId": "ANC-CURRENT-03"
+    },
+    "CURRENT-LOSS-003": {
+      "attemptId": "a837c560-d068-421b-8bea-69a965f53de2",
+      "obligationSha256": "ad4455195fca5287e7d12db63c188b708b63cc65569855df751711d6fb097979",
+      "testId": "ANC-CURRENT-03"
+    },
+    "CURRENT-REVISION-003": {
+      "attemptId": "a837c560-d068-421b-8bea-69a965f53de2",
+      "obligationSha256": "90d86ec44f71b327ed96609f87c29435676cd89a2eedf1e30821962d26732e8e",
+      "testId": "ANC-CURRENT-03"
+    },
+    "SS-BIND-002": {
+      "attemptId": "f481c122-b0df-4d50-bf3e-4410cf94fc7b",
+      "obligationSha256": "ffc622f2c8e432fc942647ff089f25e9cf508bcf15147c230968dde8b71e19b6",
+      "testId": "SS-SHORTCUT-01"
+    },
+    "SS-FAIL-CLOSED-002": {
+      "attemptId": "f481c122-b0df-4d50-bf3e-4410cf94fc7b",
+      "obligationSha256": "a09a113ab05cab6152e03f766a57535c1464752019c7a5123d5764be756c4924",
+      "testId": "SS-SHORTCUT-01"
+    },
+    "SS-ROUTE-002": {
+      "attemptId": "f481c122-b0df-4d50-bf3e-4410cf94fc7b",
+      "obligationSha256": "d09c0ebc3bc94f14c1b2b38ad3b672eb495b2764f8dc13721f3ee0dda0a8a69d",
+      "testId": "SS-SHORTCUT-01"
+    },
+    "SS-STATE-002": {
+      "attemptId": "f481c122-b0df-4d50-bf3e-4410cf94fc7b",
+      "obligationSha256": "ceb6343fda00e1c818205508fb8f4afcaac55101793edf76df8d0739ec87926f",
+      "testId": "SS-SHORTCUT-01"
+    }
+  },
+  "oracleSha256": "4bc4be4479e263d958314e963c459dc5aa0cf2bb0c26f09ebad9013c44b22b46",
+  "package": {
+    "apiRegistry": {
+      "methods": 82,
+      "version": "3+1.1"
+    },
+    "build": {
+      "apiVersion": "3+1.1",
+      "extensionVersion": "3.35.9",
+      "productVersion": "1.0.9",
+      "releaseStage": "Alpha 1",
+      "remoteProtocol": "click2cloud-remote-2",
+      "revision": "deadeed78990e575a176eb30af06b02936d2f271",
+      "sourceDigest": "6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3",
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI"
+    },
+    "errors": [],
+    "manifest": {
+      "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+      "version": "3.35.9",
+      "version_name": "1.0.9"
+    },
+    "members": 306,
+    "normalizedTreeSha256": "35a2456aa47d2eb290f2afc11f693d0f192dec4f027051e6d47b3f92367f98f9",
+    "packageTreeSha256": "ad99a7497444ebdd8fcf0d9533555c06319e908aa93021efb8a5b574cca81392"
+  },
+  "receipts": {
+    "ANC-CURRENT-03": {
+      "attemptId": "a837c560-d068-421b-8bea-69a965f53de2",
+      "command": [
+        "node",
+        "/workspace/scratch/redown-campaign-003/laboratory/agent-native/current-probe.mjs",
+        "/workspace/scratch/redown-003-runtime"
+      ],
+      "cpuMs": null,
+      "elapsedMs": 215,
+      "exitCode": 0,
+      "fixture": null,
+      "fixtureSha256": null,
+      "inlineFixtureSha256": "ffd5a3017eff697eeb9d3217800a4ae3e6771d8411637a70e2d37be839e05e50",
+      "mockBoundaries": [
+        "fake IndexedDB",
+        "fixture establishment marker",
+        "scripted OAuth status",
+        "native ACK unobserved",
+        "no external backup"
+      ],
+      "peakResidentBytes": null,
+      "priorAttemptId": null,
+      "probeSha256": "ffd5a3017eff697eeb9d3217800a4ae3e6771d8411637a70e2d37be839e05e50",
+      "reason": null,
+      "startedAt": "2026-12-06T13:12:21Z",
+      "status": "PASS",
+      "stderr": "",
+      "stderrPath": "ANC-CURRENT-03.stderr.txt",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "{\n  \"testId\": \"ANC-CURRENT-03\",\n  \"attemptId\": \"a837c560-d068-421b-8bea-69a965f53de2\",\n  \"build\": {\n    \"extensionVersion\": \"3.35.9\",\n    \"productVersion\": \"1.0.9\",\n    \"releaseStage\": \"Alpha 1\",\n    \"revision\": \"deadeed78990e575a176eb30af06b02936d2f271\",\n    \"sourceDigest\": \"6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3\",\n    \"workerCodeDigest\": \"ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI\",\n    \"apiVersion\": \"3+1.1\",\n    \"remoteProtocol\": \"click2cloud-remote-2\"\n  },\n  \"revisionAndReplay\": {\n    \"fresh\": {\n      \"state\": \"FRESH_VERIFIED\",\n      \"revision\": 0\n    },\n    \"commit\": {\n      \"state\": \"partial\",\n      \"code\": \"NATIVE_APPLY_INCOMPLETE\",\n      \"replayed\": false\n    },\n    \"persisted\": {\n      \"revision\": 1,\n      \"theme\": \"light\"\n    },\n    \"readback\": {\n      \"revision\": 1,\n      \"theme\": \"light\"\n    },\n    \"replay\": {\n      \"state\": \"partial\",\n      \"code\": \"NATIVE_APPLY_INCOMPLETE\",\n      \"replayed\": true\n    },\n    \"stale\": {\n      \"state\": \"failed\",\n      \"code\": \"REVISION_CONFLICT\",\n      \"replayed\": null\n    },\n    \"conflict\": {\n      \"state\": \"failed\",\n      \"code\": \"IDEMPOTENCY_CONFLICT\",\n      \"replayed\": null\n    },\n    \"journal\": [\n      \"config\",\n      \"config\",\n      \"config\",\n      \"product\"\n    ],\n    \"unchangedAfterRejections\": true\n  },\n  \"atomicAbort\": {\n    \"faults\": 1,\n    \"failed\": {\n      \"state\": \"failed\",\n      \"code\": \"FIXTURE_ABORT\",\n      \"replayed\": null\n    },\n    \"durableDigestUnchanged\": true,\n    \"hasAbortedRetry\": false\n  },\n  \"authorization\": {\n    \"requestDenied\": {\n      \"state\": \"blocked\",\n      \"code\": \"PERMISSION_DENIED\",\n      \"phases\": [\n        \"request\"\n      ],\n      \"reads\": 0,\n      \"hasData\": false\n    },\n    \"allowed\": {\n      \"state\": \"completed\",\n      \"code\": \"OK\",\n      \"phases\": [\n        \"request\",\n        \"resolved\",\n        \"response\"\n      ],\n      \"reads\": 1,\n      \"hasData\": true\n    },\n    \"responseDenied\": {\n      \"state\": \"blocked\",\n      \"code\": \"PERMISSION_DENIED\",\n      \"phases\": [\n        \"request\",\n        \"resolved\",\n        \"response\"\n      ],\n      \"reads\": 1,\n      \"hasData\": false\n    },\n    \"configAfterLoss\": {\n      \"state\": \"failed\",\n      \"code\": \"CONFIGURATION_RECORD_MISSING\",\n      \"phases\": [\n        \"request\"\n      ],\n      \"reads\": 1,\n      \"hasData\": false\n    },\n    \"authAfterLoss\": {\n      \"state\": \"completed\",\n      \"code\": \"OK\",\n      \"phases\": [\n        \"request\",\n        \"resolved\",\n        \"response\"\n      ],\n      \"reads\": 0,\n      \"hasData\": true\n    },\n    \"oauthReads\": 1\n  },\n  \"establishedMissing\": {\n    \"state\": \"failed\",\n    \"code\": \"CONFIGURATION_RECORD_MISSING\",\n    \"subreason\": \"ESTABLISHED_BOUNDARY_MISSING\",\n    \"hasData\": false,\n    \"databaseRecreated\": false\n  },\n  \"storeDigests\": {\n    \"committed\": \"46a53f4431e39f7663a1db130b8b1d665c94e591f21f6ab9be7bf643309cd8bf\",\n    \"afterReplay\": \"46a53f4431e39f7663a1db130b8b1d665c94e591f21f6ab9be7bf643309cd8bf\",\n    \"afterAbort\": \"46a53f4431e39f7663a1db130b8b1d665c94e591f21f6ab9be7bf643309cd8bf\"\n  },\n  \"status\": \"PASS\"\n}\n",
+      "stdoutPath": "ANC-CURRENT-03.json",
+      "stdoutSha256": "ee55920391238e8f7bec7c5021730aad7005b38713ad41a03fbbc78499084ab4",
+      "testId": "ANC-CURRENT-03",
+      "tier": "controlled",
+      "timeoutSeconds": 30
+    },
+    "SS-SHORTCUT-01": {
+      "attemptId": "f481c122-b0df-4d50-bf3e-4410cf94fc7b",
+      "command": [
+        "node",
+        "/workspace/scratch/redown-campaign-003/laboratory/agent-native/shortcut-probe.mjs",
+        "/workspace/scratch/redown-003-runtime"
+      ],
+      "cpuMs": null,
+      "elapsedMs": 165,
+      "exitCode": 0,
+      "fixture": "tests/fixtures/images/picture.png",
+      "fixtureSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "inlineFixtureSha256": null,
+      "mockBoundaries": [
+        "Chrome tabs/commands",
+        "local storage",
+        "delivery"
+      ],
+      "peakResidentBytes": null,
+      "priorAttemptId": null,
+      "probeSha256": "c7b0d30c2b11895492fc50d3741c7ab86021f425e4e4f213e308fae204435348",
+      "reason": null,
+      "startedAt": "2026-12-06T13:12:21Z",
+      "status": "PASS",
+      "stderr": "",
+      "stderrPath": "SS-SHORTCUT-01.stderr.txt",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "{\n  \"testId\": \"SS-SHORTCUT-01\",\n  \"tier\": \"direct production modules with synthetic browser, storage and delivery\",\n  \"build\": {\n    \"extensionVersion\": \"3.35.9\",\n    \"productVersion\": \"1.0.9\",\n    \"releaseStage\": \"Alpha 1\",\n    \"revision\": \"deadeed78990e575a176eb30af06b02936d2f271\",\n    \"sourceDigest\": \"6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3\",\n    \"workerCodeDigest\": \"ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI\",\n    \"apiVersion\": \"3+1.1\",\n    \"remoteProtocol\": \"click2cloud-remote-2\"\n  },\n  \"fixtureSha256\": \"603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44\",\n  \"attemptId\": \"f481c122-b0df-4d50-bf3e-4410cf94fc7b\",\n  \"attempts\": [\n    {\n      \"command\": \"screenshot.capture.alt-q\",\n      \"matched\": 1,\n      \"outputs\": 1,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 1,\n      \"observedState\": \"confirmed\"\n    },\n    {\n      \"command\": \"screenshot.capture.ctrl-shift-y\",\n      \"matched\": 2,\n      \"outputs\": 1,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 1,\n      \"observedState\": \"confirmed\"\n    },\n    {\n      \"command\": \"screenshot.capture.ctrl-shift-y\",\n      \"matched\": 2,\n      \"outputs\": 2,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 2,\n      \"observedState\": \"confirmed\"\n    },\n    {\n      \"command\": \"screenshot.capture.alt-q\",\n      \"matched\": 1,\n      \"outputs\": 1,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 1,\n      \"observedState\": \"confirmed\"\n    },\n    {\n      \"command\": \"screenshot.capture.ctrl-shift-y\",\n      \"matched\": 1,\n      \"outputs\": 1,\n      \"chromeCaptureCalls\": 1,\n      \"independentlyHashedOutputs\": 1,\n      \"observedState\": \"confirmed\"\n    }\n  ],\n  \"unassignedChromeBindingFixture\": true,\n  \"permittedSharedFirstCommand\": true,\n  \"staleEditRejected\": true,\n  \"reopenedDefaultAndOtherCardPreserved\": true,\n  \"corruptRules\": {\n    \"state\": \"blocked\",\n    \"code\": \"SCREENSHOT_RULES_UNAVAILABLE\",\n    \"captures\": 0,\n    \"deliveries\": 0,\n    \"writes\": 0\n  },\n  \"status\": \"PASS\"\n}\n",
+      "stdoutPath": "SS-SHORTCUT-01.json",
+      "stdoutSha256": "4cbb0921e6d475a8049037ba39cd86b9d9ded2a12fa598f77059f3e41ee32db5",
+      "testId": "SS-SHORTCUT-01",
+      "tier": "controlled",
+      "timeoutSeconds": 30
+    }
+  },
+  "runnerSha256": "613e6473eecebb5b87f96bbfea1d72362ee9c97fad5cf50c0cc086eb27a0715c",
+  "schemaVersion": 1,
+  "status": "PASS",
+  "studiedRuntimeRevision": "deadeed78990e575a176eb30af06b02936d2f271",
+  "cost": {
+    "command": [
+      "python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "verify",
+      "--runtime",
+      "/workspace/scratch/redown-003-runtime"
+    ],
+    "exit": 0,
+    "wallMs": 659.162,
+    "cpuMs": 623.611,
+    "peakRssKiB": 51120,
+    "stdoutBytes": 10734,
+    "stderrBytes": 0
+  },
+  "rejectedStaleWitnesses": [
+    "('laboratory/agent-native/current-probe.mjs', 'verifies', 'operation:ANC-CURRENT-03'): missing literal at laboratory/agent-native/current-probe.mjs:61",
+    "('laboratory/agent-native/current-probe.mjs', 'verifies', 'operation:ANC-CURRENT-03'): missing literal at laboratory/agent-native/current-probe.mjs:71",
+    "('laboratory/agent-native/current-probe.mjs', 'verifies', 'operation:ANC-CURRENT-03'): missing literal at laboratory/agent-native/current-probe.mjs:83",
+    "('laboratory/agent-native/current-probe.mjs', 'verifies', 'operation:ANC-CURRENT-03'): primary witness must belong to laboratory/agent-native/current-probe.mjs"
+  ]
+}

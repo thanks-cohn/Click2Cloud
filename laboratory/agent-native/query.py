@@ -25,8 +25,8 @@ TYPES = {
 }
 DIRECT_EVIDENCE = "evidence/trusted-api-attempt2.json"
 NEW_INPUTS = ("query.py", "atlas.tsv", "journey-groups.tsv", "state.tsv", "aliases.tsv", "diagnostic-anchors.tsv", "access-map.json", DIRECT_EVIDENCE,
-              "topology.py", "topology.json", "claims.py", "shortcut-probe.mjs", "package-check.py",
-              "run-controlled.py", "evidence/package-checkpoint.json")
+              "topology.py", "topology.json", "claims.py", "package-check.py", "run-controlled.py",
+              "evidence/package-checkpoint.json")
 API_CONTRACT = "src/api/service.d.ts"
 RUNTIME_ROOTS = ("src", "extension", "right2cloud-module/src")
 MAX_LIMIT = 50
@@ -131,6 +131,8 @@ def entity_edges(row):
             yield "rule", rule
     if kind == "rule" and row.get("diagnostic_or_receipt"):
         yield "diagnostic", row["diagnostic_or_receipt"]
+    if kind == "operation":
+        yield from (("method", method) for method in row.get("methods", []))
     if kind in ("journey", "state"):
         yield "domain", row["domain"]
     if kind == "provenance":
@@ -155,7 +157,10 @@ def resolve_alias(records_by_key, key, index):
 
 
 def envelope():
+    from claims import PROBES
+
     inputs = [HERE / file for file in NEW_INPUTS]
+    inputs.extend(ROOT / probe["script"] for probe in PROBES.values())
     inputs.extend(ROOT / "1.0.9" / (table + ".tsv") for table in TYPES)
     inputs.extend((HISTORICAL_TRACE, WORKINGS, JOURNEYS))
     fingerprint = hashlib.sha256()
@@ -195,6 +200,9 @@ def validate(records):
             if source.is_file() and not re.search(r"(?<![\w$])" + re.escape(symbol) + r"(?![\w$])",
                                                    source.read_text(encoding="utf-8")):
                 errors.append(f'{row["id"]}: missing source anchor {path}#{symbol}')
+        for method in row.get("methods", []):
+            if ("method", method) not in counts:
+                errors.append(f'{row["id"]}: unknown method {method}')
         for route in row.get("routes", []):
             if route["kind"] == "proposed" and route["after"] != "unimplemented":
                 errors.append(f'{row["id"]}: proposed route claimed executable')
@@ -239,6 +247,30 @@ def inventory(records, prefix, offset, limit):
             "subtotals": Counter(row["disposition"] for row in files)}
 
 
+def coverage(records):
+    groups = defaultdict(Counter)
+    for row in records:
+        groups[row["type"]][row.get("status", "inherited-record")] += 1
+    graph = topology.load()
+    runtime_files = {endpoint for edge in graph["edges"] for endpoint in (edge["actor"], edge["object"])
+                     if topology.is_source(endpoint)}
+    operations = {edge["actor"] for edge in graph["edges"] if edge["kind"] == "participates"}
+    evidence = Counter(claim["tier"] for claim in graph["claims"])
+    unknowns = sum(edge["kind"] == "unknown" for edge in graph["edges"])
+    return {
+        "countsByRecordTypeAndStatus": groups,
+        "scopeCoverage": {
+            "pinnedRuntimeFiles": inventory(records, "", 0, 0)["total"],
+            "relationshipReviewedFiles": len(runtime_files),
+            "sourceRelationshipEdges": len(graph["edges"]) - unknowns,
+            "explicitUnknownEdges": unknowns,
+            "reviewedOperations": len(operations),
+            "obligationsByTier": evidence,
+            "proofStatus": "use verify for fresh controlled outcomes and the campaign checkpoint for retained evidence",
+        },
+    }
+
+
 def commit_identity(revision):
     return git("rev-parse", "--verify", "--end-of-options", revision + "^{commit}").strip()
 
@@ -278,8 +310,8 @@ def topology_query(args, value):
 
     result = topology.describe(graph, args.id, args.direction, args.depth, args.offset, args.limit)
     if result is None:
-        return value | {"status": "no-match", "origin": args.id, "scope": "reviewed screenshot slice"}, 1
-    return value | result | {"status": "ok", "scope": "reviewed screenshot slice"}, 0
+        return value | {"status": "no-match", "origin": args.id, "scope": "reviewed source relationships"}, 1
+    return value | result | {"status": "ok", "scope": "reviewed source relationships"}, 0
 
 
 def emit(value, code):
@@ -348,10 +380,7 @@ def main():
         value["entrypoint"] = "laboratory/agent-native/README.md"
         value["domains"] = [{k: row[k] for k in ("id", "domain", "purpose")} for row in records if row["type"] == "domain"]
     elif args.command == "coverage":
-        groups = defaultdict(Counter)
-        for row in records:
-            groups[row["type"]][row.get("status", "inherited-record")] += 1
-        value["countsByRecordTypeAndStatus"] = groups
+        value.update(coverage(records))
     elif args.command == "inventory":
         value.update(inventory(records, args.prefix, args.offset, args.limit))
     elif args.command == "validate":

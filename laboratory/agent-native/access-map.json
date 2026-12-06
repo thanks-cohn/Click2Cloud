@@ -3,51 +3,301 @@
   "assignment": "agent-native-research-001",
   "baselineRevision": "131973fe5973d840a6bb47fc714aa23e0bfaa274",
   "reviewedSourceRevision": "deadeed78990e575a176eb30af06b02936d2f271",
-  "inventoryScope": "Owner Addendum 1, immediate mutation and presentation authorities",
+  "inventoryScope": "Owner addendum and admitted Campaign 003 operations",
   "entries": [
     {
       "id": "UI-TRANS-01",
-      "decisionIds": ["UI-TRANS-01"],
+      "decisionIds": [
+        "UI-TRANS-01"
+      ],
       "customerAction": "Navigate Providers, Screenshots and Settings",
-      "owner": {"path": "extension/app.mjs", "symbol": "show", "stateAuthority": "view, viewEpoch, shell dataset and #main"},
-      "callers": [{"path": "extension/app.html", "symbol": "data-view"}, {"path": "extension/app.mjs", "symbol": "renderSettings"}, {"path": "extension/screenshot-page.mjs", "symbol": "mount"}],
+      "owner": {
+        "path": "extension/app.mjs",
+        "symbol": "show",
+        "stateAuthority": "view, viewEpoch, shell dataset and #main"
+      },
+      "callers": [
+        {
+          "path": "extension/app.html",
+          "symbol": "data-view"
+        },
+        {
+          "path": "extension/app.mjs",
+          "symbol": "renderSettings"
+        },
+        {
+          "path": "extension/screenshot-page.mjs",
+          "symbol": "mount"
+        }
+      ],
       "routes": [
-        {"kind": "browser-mediated", "entry": "header [data-view]", "before": "owner-report", "after": "controlled-browser-demonstrated", "prerequisites": "Shelf fixture or authorized extension page", "sideEffects": "Changes selected view, mounts or tears down UI and starts reads"},
-        {"kind": "proposed", "entry": "visit-specific Settings commit fence", "after": "unimplemented", "prerequisites": "separate implementation approval", "sideEffects": "Existing DOM and lifecycle guard only"}
+        {
+          "kind": "browser-mediated",
+          "entry": "header [data-view]",
+          "before": "owner-report",
+          "after": "controlled-browser-demonstrated",
+          "prerequisites": "Shelf fixture or authorized extension page",
+          "sideEffects": "Changes selected view, mounts or tears down UI and starts reads"
+        },
+        {
+          "kind": "proposed",
+          "entry": "visit-specific Settings commit fence",
+          "after": "unimplemented",
+          "prerequisites": "separate implementation approval",
+          "sideEffects": "Existing DOM and lifecycle guard only"
+        }
       ],
       "inputsAndResultsRef": "laboratory/agent-native/OWNER-ADDENDUM.md",
-      "protectedBoundaries": ["Production markup and theme", "No new runtime work", "Current tab/lifecycle authority"],
-      "tests": [{"command": "node laboratory/agent-native/navigation-probe.mjs <built-runtime>", "result": "PASS_WITH_OBSERVED_RACE", "tier": "http-browser-fixture", "evidenceRef": "laboratory/agent-native/evidence/ui-trans-01-attempt3.json"}],
+      "protectedBoundaries": [
+        "Production markup and theme",
+        "No new runtime work",
+        "Current tab/lifecycle authority"
+      ],
+      "tests": [
+        {
+          "command": "node laboratory/agent-native/navigation-probe.mjs <built-runtime>",
+          "result": "PASS_WITH_OBSERVED_RACE",
+          "tier": "http-browser-fixture",
+          "evidenceRef": "laboratory/agent-native/evidence/ui-trans-01-attempt3.json"
+        }
+      ],
       "gap": "Owner Providers-to-Screenshots symptom is still open. Delayed Settings re-entry remount and outgoing DOM before Settings mount reproduced separately.",
       "proposedMinimalExtension": "Carry existing viewEpoch through async renderSettings and coordinate active state with DOM replacement.",
       "status": "OPEN"
     },
     {
       "id": "SS-SHORTCUT-01",
-      "decisionIds": ["SS-SHORTCUT-01"],
+      "decisionIds": [
+        "SS-SHORTCUT-01"
+      ],
       "customerAction": "Save an additional screenshot card with a shortcut",
-      "owner": {"path": "src/screenshot/rules.mjs", "symbol": "createScreenshotRules", "stateAuthority": "Chrome local screenshotRulesV1, defaultRuleId and rule revision"},
+      "owner": {
+        "path": "src/screenshot/rules.mjs",
+        "symbol": "createScreenshotRules",
+        "stateAuthority": "Chrome local screenshotRulesV1, defaultRuleId and rule revision"
+      },
       "callers": [
-        {"path": "extension/screenshot-page.mjs", "symbol": "screenshotRequest"},
-        {"path": "extension/screenshot-background.mjs", "symbol": "request"},
-        {"path": "src/screenshot/rules.mjs", "symbol": "capturePlan"},
-        {"path": "src/screenshot/capture.mjs", "symbol": "createScreenshotCapture"},
-        {"path": "src/chrome/command-bindings.mjs", "symbol": "chromeCommandBindings"},
-        {"path": "src/aesthetic/visual-feedback.mjs", "symbol": "notificationAllowed"}
+        {
+          "path": "extension/screenshot-page.mjs",
+          "symbol": "screenshotRequest"
+        },
+        {
+          "path": "extension/screenshot-background.mjs",
+          "symbol": "request"
+        },
+        {
+          "path": "src/screenshot/rules.mjs",
+          "symbol": "capturePlan"
+        },
+        {
+          "path": "src/screenshot/capture.mjs",
+          "symbol": "createScreenshotCapture"
+        },
+        {
+          "path": "src/chrome/command-bindings.mjs",
+          "symbol": "chromeCommandBindings"
+        },
+        {
+          "path": "src/aesthetic/visual-feedback.mjs",
+          "symbol": "notificationAllowed"
+        }
       ],
       "routes": [
-        {"kind": "internal-module", "entry": "createScreenshotRules().change('save', params)", "after": "direct-fixture-demonstrated", "prerequisites": "synthetic storage and authorization or trusted extension owner", "sideEffects": "Commits revisioned rule through writer"},
-        {"kind": "runtime-message", "entry": "screenshot / save", "after": "source-validated", "prerequisites": "trusted Shelf sender", "sideEffects": "Same rule writer"},
-        {"kind": "browser-mediated", "entry": "chrome.commands.onCommand", "after": "source-validated", "prerequisites": "real Chrome-bound key and active tab", "sideEffects": "Capture and matching outputs"},
-        {"kind": "unsupported", "entry": "Python invitation and native key assignment", "after": "unavailable", "prerequisites": "Chrome shortcuts browser handoff", "sideEffects": "None from Python"},
-        {"kind": "proposed", "entry": "Yes/No default invitation", "after": "unimplemented", "prerequisites": "owner policy and implementation approval", "sideEffects": "On verified Yes, targeted edit using existing writer"}
+        {
+          "kind": "internal-module",
+          "entry": "createScreenshotRules().change('save', params)",
+          "after": "direct-fixture-demonstrated",
+          "prerequisites": "synthetic storage and authorization or trusted extension owner",
+          "sideEffects": "Commits revisioned rule through writer"
+        },
+        {
+          "kind": "runtime-message",
+          "entry": "screenshot / save",
+          "after": "source-validated",
+          "prerequisites": "trusted Shelf sender",
+          "sideEffects": "Same rule writer"
+        },
+        {
+          "kind": "browser-mediated",
+          "entry": "chrome.commands.onCommand",
+          "after": "source-validated",
+          "prerequisites": "real Chrome-bound key and active tab",
+          "sideEffects": "Capture and matching outputs"
+        },
+        {
+          "kind": "unsupported",
+          "entry": "Python invitation and native key assignment",
+          "after": "unavailable",
+          "prerequisites": "Chrome shortcuts browser handoff",
+          "sideEffects": "None from Python"
+        },
+        {
+          "kind": "proposed",
+          "entry": "Yes/No default invitation",
+          "after": "unimplemented",
+          "prerequisites": "owner policy and implementation approval",
+          "sideEffects": "On verified Yes, targeted edit using existing writer"
+        }
       ],
       "inputsAndResultsRef": "laboratory/agent-native/OWNER-ADDENDUM.md",
-      "protectedBoundaries": ["Native Chrome command ownership", "Notification opt-out", "Default and additional-card destinations", "Existing dedup and revision gates"],
-      "tests": [{"command": "node laboratory/agent-native/shortcut-probe.mjs <built-runtime>", "result": "PASS_BASELINE", "tier": "direct-fixture", "evidenceRef": "laboratory/agent-native/evidence/ss-shortcut-01-attempt1.json"}],
+      "protectedBoundaries": [
+        "Native Chrome command ownership",
+        "Notification opt-out",
+        "Default and additional-card destinations",
+        "Existing dedup and revision gates"
+      ],
+      "tests": [
+        {
+          "command": "node laboratory/agent-native/shortcut-probe.mjs <built-runtime>",
+          "result": "PASS_BASELINE",
+          "tier": "direct-fixture",
+          "evidenceRef": "laboratory/agent-native/evidence/ss-shortcut-01-attempt1.json"
+        }
+      ],
       "gap": "Proposed invitation does not exist. Installed native key collision, physical browser readiness, repeat-policy and optional notification classification open.",
       "proposedMinimalExtension": "Use existing post-save presentation and Chrome handoff, then commit only an authorized Yes through revision-checked writer.",
       "status": "OPEN"
+    },
+    {
+      "id": "ANC-CURRENT-03",
+      "decisionIds": [
+        "CURRENT-REVISION-003",
+        "CURRENT-ATOMIC-003",
+        "CURRENT-LOSS-003"
+      ],
+      "customerAction": "Inspect or commit the active configuration and recover safely from missing CURRENT",
+      "owner": {
+        "path": "src/persistence/current-store.mjs",
+        "symbol": "commitProduct",
+        "stateAuthority": "CURRENT state, journal and checkpoints in one IndexedDB transaction"
+      },
+      "callers": [
+        {
+          "path": "src/api/service.mjs",
+          "symbol": "createEngineApi"
+        },
+        {
+          "path": "extension/background.mjs",
+          "symbol": "readCurrent"
+        }
+      ],
+      "methods": [
+        "getConfiguration",
+        "commitConfigChange"
+      ],
+      "routes": [
+        {
+          "kind": "trusted-local",
+          "entry": "createEngineApi().invoke getConfiguration or commitConfigChange",
+          "after": "controlled-dispatcher-and-raw-store-readback",
+          "prerequisites": "Authorized actor and readable CURRENT",
+          "sideEffects": "A guarded write can advance product and affected mode revisions. Native ACK and external backup are separate results."
+        },
+        {
+          "kind": "runtime-message",
+          "entry": "engine channel from trusted Shelf",
+          "after": "source-validated",
+          "prerequisites": "Trusted extension document and credential storage readiness"
+        },
+        {
+          "kind": "unsupported",
+          "entry": "Python 1.0.0 configuration dispatch",
+          "after": "unavailable",
+          "prerequisites": "Consult the bounded Python bridge; arbitrary trusted-local methods are not exposed."
+        }
+      ],
+      "inputsAndResultsRef": "laboratory/agent-native/CAMPAIGN-003.md",
+      "protectedBoundaries": [
+        "Revision and idempotency guards",
+        "No silent initialization after established loss"
+      ],
+      "tests": [
+        {
+          "command": "python3 -B laboratory/agent-native/query.py verify --runtime <built-frozen-runtime> --claim CURRENT-REVISION-003",
+          "result": "PASS",
+          "tier": "controlled",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-003/auth-current.json"
+        }
+      ],
+      "gap": "Native ACK, physical eviction and actual interrupted browser commits are separate evidence cells.",
+      "status": "PARTIAL"
+    },
+    {
+      "id": "ANC-AUTH-03",
+      "decisionIds": [
+        "AUTH-CURRENT-FENCE-003"
+      ],
+      "customerAction": "Authorize trusted Shelf or allowed agent operations and preserve provider-specific session identity",
+      "owner": {
+        "path": "src/api/permissions.mjs",
+        "symbol": "createPermissions",
+        "stateAuthority": "Host-owned expiring grants and operation approvals. Provider sessions have separate owners."
+      },
+      "callers": [
+        {
+          "path": "src/api/service.mjs",
+          "symbol": "createEngineApi"
+        },
+        {
+          "path": "extension/background.mjs",
+          "symbol": "getAuthorization"
+        },
+        {
+          "path": "src/api/gateway.mjs",
+          "symbol": "createAgentGateway"
+        },
+        {
+          "path": "src/chrome/trusted-sender.mjs",
+          "symbol": "appSenderDecision"
+        }
+      ],
+      "methods": [
+        "getConfiguration",
+        "loginStatus",
+        "getProviderConnections",
+        "loginBegin",
+        "loginCancel",
+        "disconnect"
+      ],
+      "routes": [
+        {
+          "kind": "trusted-local",
+          "entry": "createEngineApi().invoke",
+          "after": "controlled-grant-and-storage-fence",
+          "prerequisites": "Host-authorized actor",
+          "sideEffects": "Resolved CURRENT accounts and response are checked on the same actor and method."
+        },
+        {
+          "kind": "runtime-message",
+          "entry": "engine plus trusted Shelf sender",
+          "after": "source-validated",
+          "prerequisites": "Browser-supplied extension identity, URL and optional origin/document metadata",
+          "sideEffects": "Worker invokes as gui after sender and storage guards."
+        },
+        {
+          "kind": "browser-mediated",
+          "entry": "Cloudflare and Basic consent",
+          "after": "component-fixture-separate-from-live",
+          "prerequisites": "Browser-owned popup and provider-issued account identity",
+          "sideEffects": "Refresh, confirmation and cancellation stay provider-owned."
+        }
+      ],
+      "inputsAndResultsRef": "laboratory/agent-native/CAMPAIGN-003.md",
+      "protectedBoundaries": [
+        "No credential capture",
+        "No live account mutation",
+        "No grant or allowlist changes"
+      ],
+      "tests": [
+        {
+          "command": "python3 -B laboratory/agent-native/query.py verify --runtime <built-frozen-runtime> --claim AUTH-CURRENT-FENCE-003",
+          "tier": "controlled",
+          "result": "PASS",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-003/auth-current.json"
+        }
+      ],
+      "gap": "Controlled dispatcher grant is real. OAuth status supplied to the new probe is synthetic. Fresh native/physical consent and live account readiness are open.",
+      "status": "PARTIAL"
     }
   ]
 }

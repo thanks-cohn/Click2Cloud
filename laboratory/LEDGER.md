@@ -181,3 +181,7 @@ The [checkpoint](agent-native/CAMPAIGN-002.md) links a before-bound screenshot t
 ## Agent-native campaign 003 — proof foundation
 
 [Stage 0–1 checkpoint](agent-native/CAMPAIGN-003.md) at the Campaign 003 start `285cd1ce`. A fresh unmodified probe exposed an inherited mismatch between readable expectation and oracle outcome. Structured obligations now adjudicate the observed values and bind each result to a fresh attempt. Four positive screenshot obligations and 25 research tests passed. The contradictory expectation failed. Production source and package inputs remain frozen.
+
+## Agent-native campaign 003 — CURRENT and authorization
+
+[Current evidence](agent-native/CAMPAIGN-003.md#current-and-authorization) adds three CURRENT and one authorization obligation plus the bidirectional operation map. Real dispatcher responses were checked against separately opened fixture IndexedDB state, including revision conflict, replay, abort, established loss and grant revocation before response. All four new obligations and 110 unchanged OAuth, Basic, boot and sender tests passed. Native and provider-live effects remain separate.

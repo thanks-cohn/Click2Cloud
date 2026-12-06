@@ -77,6 +77,23 @@ def witness_lines(edge, errors, files, root, probes):
     return lines
 
 
+def state_access_valid(kind, key, actor, lines):
+    source = [line for path, line in lines if path == actor]
+    names = {match[1] for line in source if (match := STATE_BINDING.search(line)) and match[2] == key}
+    if names:
+        accesses = [re.search(STATE_ACCESS[kind], line) for line in source if not STATE_BINDING.search(line)]
+        return bool(accesses) and all(match and match[1] in names for match in accesses)
+    quote = """['"]"""
+    quoted = quote + re.escape(key) + quote
+    patterns = {
+        "reads": (r"stores\.state\.get\(" + quoted,
+                  r"chrome\.storage\.local\.get\((?:" + quoted + r"|\[[^\]]*" + quoted + r"[^\]]*\])"),
+        "writes": (r"stores\.state\.(?:put|add)\(\{id:" + quoted,
+                   r"chrome\.storage\.local\.set\(\{" + re.escape(key) + r":"),
+    }
+    return any(re.search(pattern, line) for line in source for pattern in patterns[kind])
+
+
 def validate(graph, root=ROOT):
     if not isinstance(graph, dict) or set(graph) != {"runtimeRevision", "edges", "claims"}:
         return ["topology: invalid envelope"]
@@ -108,14 +125,8 @@ def validate(graph, root=ROOT):
             match = RELATIVE_IMPORT.search(lines[0][1])
             if not match or posixpath.normpath(str(PurePosixPath(actor).parent / match[1])) != obj:
                 errors.append(f"{key}: import does not resolve to object")
-        if kind in STATE_ACCESS and lines:
-            # Verify the literal same-module storage binding used by this slice.
-            matches = [STATE_BINDING.search(line) for path, line in lines if path == actor]
-            names = {item[1] for item in matches if item and item[2] == obj.removeprefix("state:")}
-            accesses = [re.search(STATE_ACCESS[kind], line) for path, line in lines
-                        if path == actor and not STATE_BINDING.search(line)]
-            if not accesses or any(not item or item[1] not in names for item in accesses):
-                errors.append(f"{key}: storage witness has the wrong direction or key")
+        if kind in STATE_ACCESS and lines and not state_access_valid(kind, obj.removeprefix("state:"), actor, lines):
+            errors.append(f"{key}: storage witness has the wrong direction or key")
     runtime_paths = {p for p in files if is_source(p)}
     runtime_paths.update(node for actor, _, obj in seen for node in (actor, obj) if is_source(node))
     if runtime_paths:

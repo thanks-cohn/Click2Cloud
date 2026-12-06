@@ -19,3 +19,9 @@ Dependency order and scoring frozen before inspecting new source scopes. Exact k
 6. Screenshot delivery, navigation, notifications and retention. Reuse shared authorization and lifecycle owners. Preserve existing independent unknowns and owner decisions.
 
 This queue proceeds through available evidence tiers. Native and live boundaries can block corresponding obligations while controlled and source work advances. Consult inventory, atlas, state, access, topology, continuation and raw receipts at each gate.
+
+The frozen CURRENT task's `commitConfiguration` cue returned no exact match. Retain that miss. The audited replacement trial uses `commitProduct` as the store writer and `commitConfigChange` as its trusted dispatcher. This correction follows source review and is therefore author-known.
+
+Coverage preflight anchors the 304-file inventory, 15 domain owners, nine state anchors, 82 registry methods (57 source/schema, eight previously exercised in the real dispatcher, 16 controlled links and one adapter link), two operation records and 64 group-level journey locators. The inherited graph edges and controlled obligations cover the screenshot slice. A graph endpoint reflects a reviewed relationship, and an operation record reflects a responsibility review. The separate proof receipt determines execution status.
+
+The current managed Chromium policy includes a wildcard extension install block and no explicit ReDown allowlist exception. Campaign 002 recorded that policy denying an installed trial. Stage 3 will proceed offline and will leave installed/physical scenarios open pending an already authorized disposable runner.

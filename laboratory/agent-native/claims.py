@@ -10,6 +10,11 @@ from tempfile import TemporaryDirectory
 import topology
 
 PROBES = {
+    "ANC-CURRENT-03": {
+        "script": "laboratory/agent-native/current-probe.mjs",
+        "boundaries": ["fake IndexedDB", "fixture establishment marker", "scripted OAuth status",
+                       "native ACK unobserved", "no external backup"],
+    },
     "SS-SHORTCUT-01": {
         "script": "laboratory/agent-native/shortcut-probe.mjs",
         "fixture": "tests/fixtures/images/picture.png",
@@ -18,6 +23,13 @@ PROBES = {
 }
 # Each obligation admits a known subject, oracle and exact set of observation fields.
 OBLIGATIONS = {
+    "AUTH-CURRENT-FENCE-003": ("operation:ANC-AUTH-03", "auth-request-resolution-response", "ANC-CURRENT-03",
+                               ("authorization",)),
+    "CURRENT-REVISION-003": ("operation:ANC-CURRENT-03", "config-revision-and-replay", "ANC-CURRENT-03",
+                             ("revisionAndReplay",)),
+    "CURRENT-ATOMIC-003": ("operation:ANC-CURRENT-03", "config-atomic-abort", "ANC-CURRENT-03", ("atomicAbort",)),
+    "CURRENT-LOSS-003": ("operation:ANC-CURRENT-03", "missing-established-current", "ANC-CURRENT-03",
+                         ("establishedMissing",)),
     "SS-ROUTE-002": ("operation:SS-SHORTCUT-01", "routes", "SS-SHORTCUT-01", ("attempts",)),
     "SS-STATE-002": ("operation:SS-SHORTCUT-01", "persisted-rules", "SS-SHORTCUT-01",
                      ("staleEditRejected", "reopenedDefaultAndOtherCardPreserved")),
@@ -84,7 +96,8 @@ def verify(graph, runtime, claim_id=None):
                 "claims": dict.fromkeys((claim["id"] for claim in selected), "NOT RUN")}
 
     results, receipts, obligations = {}, {}, {}
-    implementation = {"oracleSha256": digest(Path(__file__).read_bytes()), "runnerSha256": digest(runner_path.read_bytes())}
+    implementation = {"oracleSha256": digest(Path(__file__).read_bytes()), "runnerSha256": digest(runner_path.read_bytes()),
+                      "dependencyLockSha256": digest((runtime / "package-lock.json").read_bytes())}
     for test_id in dict.fromkeys(OBLIGATIONS[claim["id"]][2] for claim in selected):
         probe = PROBES[test_id]
         script = topology.ROOT / probe["script"]
@@ -102,6 +115,7 @@ def verify(graph, runtime, claim_id=None):
         receipts[test_id] = attempt | {
             "command": ["node", str(script), str(runtime)], "tier": "controlled", "mockBoundaries": probe["boundaries"],
             "fixture": probe.get("fixture"), "fixtureSha256": fixture_digest, "probeSha256": probe_digest,
+            "inlineFixtureSha256": probe_digest if fixture is None else None,
             "stdout": stdout.decode(errors="replace"), "stderr": stderr.decode(errors="replace"),
             "stderrSha256": digest(stderr), "status": status, "reason": reason,
         }

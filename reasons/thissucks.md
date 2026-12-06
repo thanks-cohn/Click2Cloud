@@ -257,3 +257,7 @@ The earlier index located screenshot code but could not answer which dependency 
 ### Agent-native campaign 003 — proof foundation
 
 The same screenshot oracle used to pass a claim edited to expect two captures even though every observed attempt captured once. The expected fields now come from the claim being evaluated. A UUID issued by the existing runner binds the observation to a fresh attempt. [Both controls and the execution record](../laboratory/agent-native/CAMPAIGN-003.md) preserve the defect and its correction without changing product code.
+
+### Agent-native campaign 003 — CURRENT and authorization
+
+A configuration commit can be durable while native application is partial. The direct controlled comparison captures the stored revision, journal and independent transaction digest. The same established-loss fixture demonstrates that configuration and login status take different paths, avoiding another setup/eviction operation for the dispatcher study. [CURRENT and authorization evidence](../laboratory/agent-native/CAMPAIGN-003.md#current-and-authorization)
