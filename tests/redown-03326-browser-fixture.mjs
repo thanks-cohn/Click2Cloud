@@ -8,7 +8,7 @@ import {configureBurst,createBurstPlan,createProviderBoundary,runBurst} from './
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 export async function createWorkflowFixture({runtimeRoot='.'}={}){
  const packagedMetadata=await readFile(resolve(runtimeRoot,'src/build-info.mjs'),'utf8');
- const backgroundAdmission=packagedMetadata.includes('0.3.32.7');
+ const backgroundAdmission=!!process.env.C2C_BOOT_NATIVE_NOTICE||packagedMetadata.includes('0.3.32.7');
  const code=(await build({entryPoints:[resolve(runtimeRoot,'src/cloudflare/worker.mjs')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022',plugins:[{name:'source-network-fixture',setup(b){b.onResolve({filter:/public-egress\.mjs$/},()=>({path:fileURLToPath(new URL('./fixtures/public-egress.mjs',import.meta.url))}));}}]})).outputFiles[0].text;
  const originSource='https://raw.githubusercontent.com';
  const sources={
@@ -87,7 +87,7 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
   workerRequestCount=0;rangedReads=0;readControl.set(null);
   subdomain=scenario==='virgin-subdomain'?null:'fixture';subdomainCreates=0;
   publicRedown=scenario==='public';capabilitiesUnavailable=scenario==='recovery';
-  r2Inactive=scenario==='activation';loseProbeReply=scenario==='lost-probe';r2Unavailable=scenario==='r2-recovery';
+  r2Inactive=scenario==='activation';loseProbeReply=scenario==='lost-probe';r2Unavailable=['r2-recovery','notification-recovery'].includes(scenario);
   buckets=new Set(publicRedown?['redown','private-alternative']:scenario==='existing'?['redown']:[]);
   holdDeployment=['x','skip','start','escape','concurrent','cold-save'].includes(scenario)?new Promise(ok=>{releaseDeployment=ok;}):null;
  }
@@ -146,6 +146,7 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
   throw Error('Timed out waiting for '+label);
  }
  async function run({launch,install,origin,results,evidence}){
+  const nativeNotice=process.env.C2C_BOOT_NATIVE_NOTICE;
   const chosen=process.env.C2C_RECONSTRUCTION_CASES?.split(',')??['x','skip','start','open','absent','concurrent','ready','existing','public','activation','recovery','r2-recovery','cold-save','lost-probe'];
   for(const scenario of chosen){
    await reset(scenario);
@@ -206,7 +207,50 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
       :page.evaluate(()=>bootFixture.loginResponse.data.initialization);
     };
     await page.locator('#login').click();
-    if(scenario==='public'){
+    let nativeNoticeProof;
+    if(scenario==='notification-recovery'){
+     assert(['on','off','master-off'].includes(nativeNotice));
+     let terminal=await initialization();
+     assert(terminal.retrying);
+     for(let attempt=2;terminal.retrying&&attempt<=5;attempt++){
+      await page.evaluate(()=>bootFixture.fireAlarm('cloudflare-initialization'));
+      await page.waitForFunction(count=>bootFixture.notices.length>=count,attempt);
+      terminal=await page.evaluate(()=>bootFixture.notices.at(-1));
+     }
+     assert.equal(terminal.retrying,false);
+     assert.equal(uploads,0);assert.equal(probeRequests,0);assert.equal(remoteSaves,0);
+     {
+      const id='cloudflare-initialization',preference='aestheticVisualFeedbackV1';
+      if(nativeNotice==='on')await waitFor(page,()=>bootFixture.nativeNotifications.created.includes('cloudflare-initialization'),'native notice creation');
+      nativeNoticeProof=await page.evaluate(async ({id,mode,preference})=>{
+       const notifications=bootFixture.nativeNotifications;
+       const count=notifications.created.filter(value=>value===id).length;
+       const wake=(await chrome.storage.local.get('cloudflareInitializationRetry')).cloudflareInitializationRetry;
+       const alarm=await chrome.alarms.get(id);
+       const clearsBefore=notifications.cleared.filter(value=>value===id).length;
+       if(mode==='on')await chrome.storage.local.set({[preference]:{debugPopups:false}});
+       return {mode,count,cleared:notifications.cleared.filter(value=>value===id).length-clearsBefore,
+        stopped:wake?.stopped,code:wake?.stopCode,alarm:!!alarm};
+      },{id,mode:nativeNotice,preference});
+      assert.deepEqual(nativeNoticeProof,{mode:nativeNotice,count:nativeNotice==='on'?1:0,
+       cleared:nativeNotice==='on'?1:0,stopped:true,code:terminal.code,alarm:false});
+     }
+     r2Unavailable=false;
+     const recovered=await page.evaluate(()=>chrome.runtime.sendMessage({channel:'engine',version:'3+1.1',
+      method:'initializeCloudflare',params:{resume:true,accountId:'fixture-account'}}));
+     assert.equal(recovered.state,'completed',JSON.stringify(recovered));
+     await waitFor(page,()=>click2cloud.current.read().then(value=>value.product.cloudflare.initialized.includes('fixture-account')),'Worker recovered through existing action');
+     const configured=await page.evaluate(async()=>{
+      const state=await click2cloud.current.read();
+      if(state.product.defaultTarget)return {state:'completed'};
+      const target={provider:'cloudflare',accountId:'fixture-account',connectionId:'cloudflare:fixture-account',bucketName:'redown',prefix:''};
+      return click2cloud.api.invoke({version:'3+1.1',method:'commitConfigChange',params:{
+       expectedRevision:state.product.revision,idempotencyKey:'notification-fixture-explicit-default',
+       prepareModes:['simple'],changes:[{type:'createDestination',mode:'simple',target},{type:'makeDefault',target}]
+      }},'gui');
+     });
+     assert.equal(configured.state,'completed',JSON.stringify(configured));
+    }else if(scenario==='public'){
      const declined=await initialization();
      assert.equal(declined.code,'INITIAL_BUCKET_PUBLIC');
      assert.equal(await page.evaluate(()=>click2cloud.current.read().then(s=>s.product.defaultTarget)),null);
@@ -264,7 +308,7 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
      await page.evaluate(()=>bootFixture.fireAlarm('cloudflare-initialization'));
      await waitFor(page,()=>click2cloud.current.read().then(s=>s.product.cloudflare.initialized.includes('fixture-account')),'recovered authorization');
      assert(!await page.evaluate(()=>bootFixture.requests.includes('initializeCloudflare')));
-    }else if(!['public','activation'].includes(scenario)){
+    }else if(!['public','activation','notification-recovery'].includes(scenario)){
      const prepared=await initialization();
      assert.equal(prepared.state,'completed',JSON.stringify(prepared));
     }
@@ -385,6 +429,9 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
     assert(readback.expected);assert.equal(readback.size,saved.receipt.size);
     assert.equal(saved.receipt.key,filename);assert.equal(remoteSaves,1);assert.equal(uploads,1);assert.equal(probeRequests,1);
     assert.equal(creates,['public','existing'].includes(scenario)?0:1);
+    if(nativeNoticeProof)results.push({gate:'native-setup-notice-presentation-only',state:'PASS',
+     ...nativeNoticeProof,authorization:await page.evaluate(async()=> (await click2cloud.api.invoke({version:'3+1.1',method:'loginStatus',params:{}},'gui')).data.state),
+     uploads,probeRequests,remoteSaves,verifiedReadback:readback.expected});
     const accounting=await waitFor(page,async()=>{
       const {createHistoryStore}=await import('/src/queue/store.mjs');
       bootFixture.historyObserver??=createHistoryStore();

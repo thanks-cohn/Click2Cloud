@@ -64,11 +64,13 @@ export function mountVisualFeedbackSettings(parent, preference, notifications) {
   const retry=document.createElement('button');
   retry.type='button';retry.textContent='Retry loading preferences';
   retry.onclick=()=>void preference.read().then(()=>{feedback.textContent='';},()=>{feedback.textContent='Visual feedback preferences could not be read.';});
-  save.after(retry);
+  const confirmation=document.createElement('div');
+  confirmation.append(save,retry,feedback);
   const unsubscribe=preference.subscribe(()=>{retry.hidden=preference.confirmed;paint();});
   retry.hidden=true;
   void preference.ready.then(()=>{if(!preference.confirmed){retry.hidden=false;feedback.textContent='Visual feedback preferences could not be read.';}});
-  const stopPreviews=mountNotificationPreviews(parent,{get value(){return preview();}},section.querySelectorAll('[data-notice-settings],[data-success-settings]'),feedback,notifications);
+  const stopPreviews=mountNotificationPreviews(parent,{get value(){return preview();}},
+    [...section.querySelectorAll('[data-notice-settings],[data-success-settings]'),confirmation],notifications);
   paint();
   return ()=>{unsubscribe();stopPreviews();};
 }

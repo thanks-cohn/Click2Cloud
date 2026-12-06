@@ -112,8 +112,9 @@ try{
   // This fixture supplies the Chrome APIs, and IndexedDB persists the real Local records.
   await page.reload();
   await page.evaluate(()=>{window.testProducerNotice=true;});
+  let stored={};
   const preferences=createVisualFeedbackPreference({
-    local:{get:async()=>({}),set:async()=>{}}
+    local:{get:async()=>stored,set:async values=>{stored={...stored,...values};}}
   });
   const records=new Map(), offers=[], downloads=[];
   let changed;
@@ -181,7 +182,31 @@ try{
   await exhausted.click();
 
   console.log('PASS: the Local screenshot and right-click producers render their chosen Success style exactly once after a simulated Chrome completion.');
+  assert.equal((await dispatcher.storageFull('local','active-free-space')).state,'rendered');
+  await exhausted.waitFor();
+  await preferences.update(current=>({...current,notificationMaster:false}));
+  await exhausted.waitFor({state:'detached'});
+  assert.equal((await dispatcher.storageFull('local','quiet-free-space')).state,'suppressed');
+  assert.equal(offers.some(offer=>offer.id==='storage-full:quiet-free-space'),false);
+  await preferences.update(current=>({...current,notificationMaster:true,storageFull:false,notifications:true}));
+  assert.equal((await dispatcher.storageFull('local','quiet-free-space')).state,'duplicate');
+  assert.equal((await dispatcher.storageFull('local','disabled-category')).state,'suppressed');
+  assert.equal(await exhausted.count(),0);
+
   await page.route('**/success-cloud-mascot.png',route=>route.abort());
+  await page.reload();
+  await page.evaluate(()=>{window.testProducerNotice=true;});
+  await preferences.update(current=>({...current,notificationStyle:'cloud',debugPopupChoice:false}));
+  assert.equal((await dispatcher.savedBatch('no-fallback')).state,'surface-unavailable');
+  assert.equal(await notice.count(),0);
+  await preferences.update(current=>({...current,debugPopupChoice:true}));
+  assert.equal((await dispatcher.savedBatch('one-fallback')).state,'rendered');
+  assert.equal(await notice.count(),1);
+  assert.match(await notice.evaluate(button=>button.parentElement.querySelector('image').getAttribute('href')), /redown-console-r\.png$/);
+  await preferences.update(current=>({...current,debugPopupChoice:false}));
+  await notice.waitFor({state:'detached'});
+  console.log('PASS: master and category suppress Storage Full, and debug OFF blocks and dismisses the cross-context Classic fallback.');
+
   await page.reload();
   assert.equal(await send('missing-cloud-art','local',undefined,{style:'cloud'}),true);
   assert.match(await notice.evaluate(button=>button.parentElement.querySelector('image').getAttribute('href')), /redown-console-r\.png$/);

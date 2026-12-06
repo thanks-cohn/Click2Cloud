@@ -59,9 +59,9 @@ export function mountFirstCloudTutorial({chrome=globalThis.chrome,document=globa
  const changed=(changes,area)=>{
   if(area==='local'&&Object.hasOwn(changes,firstCloudKey)){revision++;pending=changes[firstCloudKey].newValue;sync();}
  };
- chrome.storage.onChanged.addListener(changed);
+ chrome.storage.onChanged?.addListener(changed);
  const unsubscribe=preferences.subscribe(sync);
  const ticket=revision;
  void chrome.storage.local.get(firstCloudKey).then(saved=>{if(revision===ticket){pending=saved[firstCloudKey];sync();}}).catch(()=>{});
- return ()=>{revision++;unsubscribe();chrome.storage.onChanged.removeListener(changed);host?.remove();};
+ return ()=>{revision++;unsubscribe();chrome.storage.onChanged?.removeListener(changed);host?.remove();};
 }

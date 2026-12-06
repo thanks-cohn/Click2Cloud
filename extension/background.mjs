@@ -116,7 +116,7 @@ const shelfHistory=createShelfHistoryToggle({chrome,
  feedback:(windowId,code)=>{
  void chrome.runtime.sendMessage({channel:'shelf-history-feedback',windowId,code}).catch(()=>{});
 }});
-const preparationNotice=createPreparationNotice({chrome,isClosed:shelfHistory.isClosed,preferences:visualFeedback});
+const preparationNotice=createPreparationNotice({chrome,isClosed:shelfHistory.isClosed,allowed:()=>notificationAllowed(visualFeedback)});
 const saveNotice=createClosedShelfSaveNotice({chrome,preferences:visualFeedback,isClosed:shelfHistory.isClosed,
  observe:code=>diagnostics.emit({stage:'chrome.save-notice',outcome:code==='CUSTOM_NOTICE_RENDERED'?'ok':'failed',code,operationId:operationIdentity()})});
 // Window and tab IDs are scoped to one browser session, including worker restarts.
@@ -221,7 +221,11 @@ const initializationRetryable=new Set([
 function clearCloudflareInitialization(){
  try{void chrome.notifications?.clear?.('cloudflare-initialization').catch(()=>{});}catch{}
 }
-visualFeedback.subscribe(()=>{if(!notificationAllowed(visualFeedback))clearCloudflareInitialization();});
+visualFeedback.subscribe(()=>{
+ if(notificationAllowed(visualFeedback))return;
+ preparationNotice.clear();
+ clearCloudflareInitialization();
+});
 function showCloudflareInitialization(title,message){
  void visualFeedback.ready.then(async()=>{
   if(!notificationAllowed(visualFeedback))return;
@@ -330,6 +334,8 @@ async function resumeInitialization(){
    await chrome.storage.local.set({[cloudflareInitializationRetry]:{...attempt,stopped:true,stopCode}});
    await chrome.alarms.clear(cloudflareInitializationAlarm);
   }
+  // Chrome's optional notice follows the committed retry decision. The Shelf
+  // receives the same result regardless of notification permissions or policy.
   if(!nativeSaveReady&&!retrying&&result.state!=='completed'&&result.code!=='NO_PENDING_SETUP')
    showCloudflareInitialization('Cloudflare setup paused','Check Cloudflare in ReDown Remotes for the next step.');
   void chrome.runtime.sendMessage({channel:'cloudflare-initialization-result',result:{

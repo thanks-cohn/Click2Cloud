@@ -158,3 +158,7 @@ The same History store and both paging scans now use filename substrings plus an
 ### Graft-2 History scroll and artwork repair (A01–A06)
 
 The baseline bottom-card jump matched native scroll clamping exactly and loaded a still PNG. Disclosures now correct only the observed layout shift, bounded by the space lost to one disclosure. Artwork uses the existing History observer and settle timeout with just black and provider motion. The [release ledger](../laboratory/LEDGER.md) records coordinates, asset inventory and lifecycle evidence.
+
+### Graft-2 second notification audit
+
+The captured screenshot baseline failure followed the owner's copy correction in `551bfe0d`. Independent tree and SHA-256 comparison showed the workings baseline was stale by 18 omitted paths and 16 changed hashes. The [release ledger](../laboratory/LEDGER.md) documents both causes, the page renderer verification, and the native setup notice's position after the durable retry decision.

@@ -75,7 +75,7 @@ export function mountWelcome({storage,preferences}){
   if(area!=='local'||!Object.hasOwn(changes,welcomeKey))return;
   revision++;pending=changes[welcomeKey].newValue===true;sync();
  };
- storage.onChanged.addListener(changed);
+ storage.onChanged?.addListener(changed);
  preferences.subscribe(sync);
  void storage.local.get(welcomeKey).then(saved=>{if(!revision){pending=saved[welcomeKey]===true;sync();}}).catch(()=>{});
 }

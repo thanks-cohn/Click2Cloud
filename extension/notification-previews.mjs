@@ -1,7 +1,7 @@
 import {renderWelcome} from './welcome-notification.mjs';
 import {renderFirstCloud} from './first-cloud-notification.mjs';
 import {renderStorageFull} from './storage-full-notification.mjs';
-export function mountNotificationPreviews(parent,preference,successSettings,feedback,notifications){
+export function mountNotificationPreviews(parent,preference,settings,notifications){
  let dispose;
  function clearPreview(){
   dispose?.();
@@ -33,8 +33,7 @@ export function mountNotificationPreviews(parent,preference,successSettings,feed
    dispose=()=>host.remove();
   }
  };
- for(const fieldset of successSettings)section.insertBefore(fieldset,section.querySelector(':scope > .settings-row'));
- if(feedback)section.append(feedback);
+ section.querySelector(':scope > .settings-row').before(...settings);
  parent.after(section);
  document.addEventListener('redown-live-success',clearPreview);
  document.addEventListener('redown-live-operation-notice',clearPreview);

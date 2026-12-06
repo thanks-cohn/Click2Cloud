@@ -44,7 +44,8 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     if((compact()||branded)&&stack.isConnected&&!document.hidden&&!card.active&&full.length>16&&card.lastDetailNotice!==full){
       // The existing dismissible notice surface owns lifetime; full details
       // also remain in the card's accessible description and tooltip.
-      if(notifyDetails?.(card.label+' · '+full,branded?{authorization,onlyIfBranded:!compact()}:undefined))card.lastDetailNotice=full;
+      card.lastDetailNotice=full;
+      notifyDetails?.(card.label+' · '+full,branded?{authorization,onlyIfBranded:!compact()}:undefined);
     }
   }
   function clearSuccess(card) {

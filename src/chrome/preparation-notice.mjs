@@ -1,9 +1,7 @@
-import {notificationAllowed} from '../aesthetic/visual-feedback.mjs';
 // Read-only projection of currently executing, authorized setup work.
 export const preparationNoticeChannel='redown-preparation-notice';
-export function createPreparationNotice({chrome,isClosed,preferences}){
+export function createPreparationNotice({chrome,isClosed,allowed}){
  const operations=new Map();
- const allowed=()=>notificationAllowed(preferences);
  const appURL=chrome.runtime.getURL('extension/app.html');
  let lastPage;
  let serial=0;
@@ -45,7 +43,6 @@ export function createPreparationNotice({chrome,isClosed,preferences}){
   return entry?.[0]??null;
  }
  function clear(){if(operations.size){operations.clear();repaint();}}
- preferences.subscribe(()=>{if(!allowed())clear();});
  chrome.tabs?.onActivated?.addListener(()=>{if(operations.size)repaint();});
  chrome.tabs?.onUpdated?.addListener((id,change)=>{if(operations.size&&(change.status==='complete'||change.url))repaint();});
  chrome.windows?.onFocusChanged?.addListener(()=>{if(operations.size)repaint();});
