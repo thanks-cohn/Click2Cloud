@@ -265,3 +265,7 @@ A configuration commit can be durable while native application is partial. The d
 ### Agent-native campaign 003 — native, manifest and receipt slices
 
 The cold-worker path compares retained native acknowledgement and obtains current Chrome callbacks. The manifest fixture records the exact indexed destination and the synthetic callback. The receipt fixture separates first verified accounting from presentation failure. [Campaign evidence and native gates](../laboratory/agent-native/CAMPAIGN-003.md#worker-lifecycle-and-native-saves)
+
+### Agent-native campaign 003 — measured handoff
+
+The broader graph made CURRENT and native callback dependencies retrievable, with additional witness-file reads and output bytes. Exact fixed-cue Git search was cheaper and often more complete. The fresh-agent fixture showed which paths transferred and where alternate receipt semantics mattered. Retain the fixed-cue misses, installed blocker and physical/live gaps. [Measured costs and preservation](../laboratory/agent-native/CAMPAIGN-003.md#coverage-and-computational-yield)

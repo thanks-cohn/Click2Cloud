@@ -6,7 +6,10 @@
 |---|---|---|
 | 0 | PASS, offline | Assigned remote and clean isolated worktree both started at `285cd1cec48cb0200079e22dc31bc43d0fa96126`, descended from Campaign 002 and frozen runtime `deadeed78990e575a176eb30af06b02936d2f271`. The normal detached build and API documentation check passed. Workflow inspection found ordinary branch CI, Main-only package/publication push triggers and manual dispatch. Zig Reference remains at the inherited evidence pin `e1f1634b693aae7e208921ec3d4caeafaf1efb02`; donor was unused. |
 | 1 | PASS | The inherited oracle passed contradictory prose despite recording five one-capture attempts. The bound oracle failed that same expectation with a fresh receipt. The unchanged product behavior passed all four original obligations and 25 research tests. |
-| 2–5 | NOT RUN at foundation checkpoint | See the frozen comparison and frontier for the next offline scope. |
+| 2 | PASS | Ranked dependency frontier and derived coverage. |
+| 3 | PASS for offline scope, installed BLOCKED | CURRENT, grant and storage boundary, worker/native lifecycle, save dispatch, manifests and durable receipts exercised at their admitted tiers. |
+| 4 | PASS for scoped measurement | Executed fixed-cue A/B/C trials and fresh-agent traces. Preserved misses and costs. |
+| 5 | PASS for branch research | Normal builds, exact package comparison, tree checks, fresh controlled proofs and serial suites. Readiness policy remains U/open. |
 
 [Baseline commands and resource costs](evidence/campaign-003/baseline.json) · [Before/after falsification receipts](evidence/campaign-003/expectation-falsification.json) · [Qualified receipt and test output](evidence/campaign-003/foundation.json)
 
@@ -60,3 +63,40 @@ The notice owner checks live Chrome Shelf contexts, routes to the window-specifi
 ### Follow-on inspection
 
 The manifest fixture's already acknowledged generation enabled four more method checks with the same staged and committed state. `getMenuManifestDraft` recovered the draft before Apply and found it cleared with Undo available after Apply. `inspectNativeACK` reported desired and acknowledged generation 1 with zero pending callbacks. `previewNativeMenu` generated candidate generation 2 without retaining it as an acknowledged menu. `inspectMenuTree` paged generation 1, rejected a cursor after the scope changed and rejected the generated-only generation. The inspection group left an independent CURRENT snapshot unchanged. [MANIFEST-INSPECT-003 receipt](evidence/campaign-003/controlled.json)
+
+## Coverage and computational yield
+
+| Coverage at frozen runtime | Inherited | Campaign 003 |
+|---|---:|---:|
+| Inventoried runtime files | 304 | 304 |
+| Responsibility-reviewed operation records | 2 | 8 |
+| Files with reviewed graph relationships | 11 | 37 |
+| Operations participating in reviewed graph | 1 | 7 |
+| Reviewed edges including probe links | 26 | 99 |
+| Explicit unknowns | 4 | 11 |
+| Controlled obligations | 4 | 12 |
+| Registry methods with a new campaign controlled receipt | 0 | 13 |
+| Remaining source/schema-only methods | 57 | 46 |
+| New installed, physical or live proofs | 0 | 0 |
+
+Eleven formerly source/schema-only methods gained a controlled result. The remaining two of the 13 strengthen existing controlled links. The 64 historical journeys remain group-level locators. New unknowns identify particular installed, physical and provider effects at the expanded boundary. The initial 304-file inventory and 82-method denominator stayed fixed. [Baseline](evidence/campaign-003/baseline.json) · [Coverage and verification commands](evidence/campaign-003/checks.json)
+
+| Fixed-cue retrieval arm | Complete / 25 | Calls | Total output | Warm median wall | Median CPU | Peak RSS |
+|---|---:|---:|---:|---:|---:|---:|
+| A · exact Git search | 15 | 25 | 31,410 B | 3.63 ms | 2.98 ms | 13.75 MiB |
+| B · inherited lookup | 0 | 30 | 64,925 B | 74.12 ms | 74.34 ms | 17.30 MiB |
+| C · expanded lookup | 10 | 25 | 95,225 B | 56.26 ms | 56.35 ms | 16.95 MiB |
+
+The same runtime supported five rotated trials for each task/arm at the measured research checkpoint `0fbcf5faa7ca7af045e33958d9c68cb53cead7bc`. A won known authorization, lifecycle and manifest literal recovery at low cost. C met the corrected CURRENT and lifecycle tasks and supplied directed paths. A's corrected CURRENT command omitted the `current.read` cue and missed that term. Every arm missed the original nonexistent `commitConfiguration` cue. C's eight-record manifest page missed CURRENT and its auth result lacked the `createEngineApi` term. A 14-record manifest follow-up reached CURRENT within the budget at 5,376 bytes, with two results still paged. The separate auth operation lookup returned the relevant owners and proof links in 2,682 bytes. Keep exact Git search for known strings and use the owner and relation views when dependencies or evidence tiers are the question. [Fixed-cue results](evidence/campaign-003/retrieval.json.gz) · [Benchmark](campaign-003-benchmark.py)
+
+The brief orientation remained 739 bytes. The graph expanded from 9,660 to 42,790 bytes. Two instrumented topology lookups each read 30 distinct product witness files to check current applicability. The corresponding inherited anchor and method queries read zero product witness files. This counts application-level file reads separately from Git internals and filesystem caching. Three fresh read-only agents scored A 12/13, B 11/13 and C 13/13 on the frozen rubric. B's alternate supported receipt route yields 12/13 under broader scoring. A read fewer source files than either index arm. Independent tokens, elapsed time and CPU were unmeasured. These samples establish specific retrieval gains and costs without proving a general acceleration. [Source-read counts](evidence/campaign-003/source-reads.json) · [Fresh-agent trial and rubric](evidence/campaign-003/independent-trial.md)
+
+The work reused the same pinned package, existing portable runner and one CURRENT deletion for both loss and authorization. Native lifecycle used the newly catalogued CURRENT/readiness dependencies. Manifest and later inspection reused those gates in one staged Apply fixture, adding four dispatcher methods without a separate setup or build. The save-to-history edge led directly to the existing per-operation receipt owner. Final proof took 0.869 s wall and 0.694 s CPU. Research tests took 1.655 s wall and 1.630 s CPU. Authoring time, physical Git object reads and total avoided discovery effort were unmeasured. [Costs and outputs](evidence/campaign-003/checks.json)
+
+## Preservation and next frontier
+
+The exact code checkpoint is `0235d4ba310883c438909a167deca33d2e6c7ec2`. The frozen runtime and checkpoint were both built normally. The builder, lockfile and inputs matched. Complete Git diffs against the starting tree and frozen runtime found only the permitted research differences. Before and after building, the recursively copied roots had zero untracked or ignored inputs. All 306 normalized package members matched. Among the raw members only generated `src/build-info.mjs` differed, with the embedded Git revision as the sole normalized field. The normalized package SHA-256 is `35a2456aa47d2eb290f2afc11f693d0f192dec4f027051e6d47b3f92367f98f9`. The evidence-only closeout follows the tested checkpoint. [Comparison](evidence/campaign-003/package.json) · [Raw member hashes](evidence/campaign-003/package-members.sha256) · [Tree and build checks](evidence/campaign-003/checks.json)
+
+All 12 controlled obligations and 26 research tests passed. A wrong-revision run blocked all 12 before execution. Falsification also rejected stale attempt, fixture, probe and artifact identities, wrong edge direction or key, missing observations and a changed structured expectation. The focused product suite passed 825/825 and full suite passed 1,054/1,054 on the frozen runtime. On this execution host the suites took 76.5 and 89.6 seconds wall, with 28.3 and 33.9 seconds CPU respectively. Readiness evaluated U/open on the inherited policy input. No owner approvals from the independent environment matrix were added. [Fresh proof](evidence/campaign-003/controlled.json) · [Focused output](evidence/campaign-003/final-focused.txt.gz) · [Full output](evidence/campaign-003/final-full.txt.gz) · [Readiness and timings](evidence/campaign-003/checks.json)
+
+On an already authorized disposable Chrome runner, the next causal gate is the existing installed Shelf baseline on this artifact. Follow it with one first Simple save using the original callback, delayed readiness, independent destination bytes, one truthful closed-Shelf notice and the later repeat. The next available offline slice is the alternate `inspectRemoteReceipt` route. It may reconcile provider state and durably record a new outcome. Reuse the existing save-receipt tests and local workerd fixture to distinguish that effect from targeted `inspectRemoteHistory` projection. [Continuation](continuation.json) · [Inspection and reconciliation owner](../../src/cloudflare/onboarding.mjs)

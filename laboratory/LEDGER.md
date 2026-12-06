@@ -189,3 +189,7 @@ The [checkpoint](agent-native/CAMPAIGN-002.md) links a before-bound screenshot t
 ## Agent-native campaign 003 — native, manifest and receipt slices
 
 [Source and controlled evidence](agent-native/CAMPAIGN-003.md#worker-lifecycle-and-native-saves) joins current generation, click identity, destination continuity, manifest draft and activation, and durable receipt consumers. Original targeted groups passed 53 native, 33 save, 20 manifest and 50 History/Downloads checks. Manifest and History proofs use raw store readback within controlled boundaries. Installed Chromium remains blocked by administrator policy.
+
+## Agent-native campaign 003 — verification and handoff
+
+[Campaign 003](agent-native/CAMPAIGN-003.md#preservation-and-next-frontier) retained 12/12 controlled obligations, 26/26 research tests, 825/825 focused and 1,054/1,054 full product checks. Exact checkout `0235d4ba` matched all 306 normalized package members against `deadeed7`. The deterministic and fresh-agent studies retained retrieval wins, misses and costs. The next native gate is the installed Shelf baseline. The alternate receipt reconciliation path is the next offline candidate. Readiness remains U/open.

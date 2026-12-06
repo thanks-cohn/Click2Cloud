@@ -1,0 +1,1195 @@
+{
+  "start": "285cd1cec48cb0200079e22dc31bc43d0fa96126",
+  "studiedRuntimeRevision": "deadeed78990e575a176eb30af06b02936d2f271",
+  "testedResearchCheckpoint": "0235d4ba310883c438909a167deca33d2e6c7ec2",
+  "results": {
+    "coverage": {
+      "countsByRecordTypeAndStatus": {
+        "conflict": {
+          "inherited-record": 8
+        },
+        "diagnostic": {
+          "historical-lexical-candidate": 904,
+          "source-and-controlled-case": 4
+        },
+        "domain": {
+          "orientation": 15
+        },
+        "journey": {
+          "group-level-candidate": 64
+        },
+        "method": {
+          "controlled-adapter-linked": 1,
+          "controlled-test-linked": 16,
+          "direct-dispatcher-fixture": 8,
+          "source/schema": 57
+        },
+        "milestone": {
+          "inherited-record": 89
+        },
+        "operation": {
+          "OPEN": 2,
+          "PARTIAL": 6
+        },
+        "provenance": {
+          "inherited-record": 54
+        },
+        "rule": {
+          "blocked": 1,
+          "conflict": 1,
+          "matched": 34,
+          "source": 1
+        },
+        "state": {
+          "source-anchor": 15
+        },
+        "transfer": {
+          "controlled": 15,
+          "controlled adapter": 1,
+          "unsupported": 1
+        }
+      },
+      "knowledgeInputSha256": "d90a819b485a9ecd4526f5dd0b42fefb13eb3e80c671a150b9897c248c1cf117",
+      "knowledgeRevision": "0235d4ba310883c438909a167deca33d2e6c7ec2",
+      "schemaVersion": 1,
+      "scopeCoverage": {
+        "explicitUnknownEdges": 11,
+        "methodsWithCampaignControlledReceipts": 13,
+        "obligationsByTier": {
+          "controlled": 12
+        },
+        "operationMappedMethods": 21,
+        "pinnedRuntimeFiles": 304,
+        "proofStatus": "use verify for fresh controlled outcomes and the campaign checkpoint for retained evidence",
+        "relationshipReviewedFiles": 37,
+        "remainingSourceSchemaOnlyMethods": 46,
+        "reviewedOperations": 7,
+        "sourceRelationshipEdges": 99
+      },
+      "status": "ok",
+      "studiedRuntimeRevision": "deadeed78990e575a176eb30af06b02936d2f271"
+    },
+    "validation": {
+      "errors": [],
+      "knowledgeInputSha256": "d90a819b485a9ecd4526f5dd0b42fefb13eb3e80c671a150b9897c248c1cf117",
+      "knowledgeRevision": "0235d4ba310883c438909a167deca33d2e6c7ec2",
+      "records": 1297,
+      "schemaVersion": 1,
+      "status": "ok",
+      "studiedRuntimeRevision": "deadeed78990e575a176eb30af06b02936d2f271"
+    },
+    "briefOrientation": {
+      "domains": {
+        "api": "Trusted local API",
+        "auth": "Authentication",
+        "basic": "Google Drive, OneDrive, Dropbox",
+        "capture": "Screenshots",
+        "current": "Persistence and recovery",
+        "downloads": "Downloads",
+        "explorer": "File Explorer",
+        "history": "History",
+        "menus": "Right-click",
+        "native-lab": "Python laboratory",
+        "notifications": "Notification presentation",
+        "packaging": "Artifact",
+        "recorder": "Diagnostics",
+        "shelf": "Presentation",
+        "worker": "Cloudflare Worker"
+      },
+      "entrypoint": "laboratory/agent-native/README.md",
+      "knowledgeInputSha256": "d90a819b485a9ecd4526f5dd0b42fefb13eb3e80c671a150b9897c248c1cf117",
+      "knowledgeRevision": "0235d4ba310883c438909a167deca33d2e6c7ec2",
+      "schemaVersion": 1,
+      "status": "ok",
+      "studiedRuntimeRevision": "deadeed78990e575a176eb30af06b02936d2f271"
+    },
+    "researchTests": {
+      "cost": {
+        "command": [
+          "python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "laboratory/agent-native",
+          "-p",
+          "test_*.py",
+          "-v"
+        ],
+        "exit": 0,
+        "wallMs": 1654.825,
+        "cpuMs": 1629.963,
+        "peakRssKiB": 25900,
+        "stdoutBytes": 0,
+        "stderrBytes": 3448
+      },
+      "stdout": "",
+      "stderr": "test_active_revision_and_inherited_denominators (test_query.QueryTests.test_active_revision_and_inherited_denominators) ... ok\ntest_bidirectional_edges_distinguish_sources_and_proposals (test_query.QueryTests.test_bidirectional_edges_distinguish_sources_and_proposals) ... ok\ntest_brief_orientation_keeps_all_domain_names (test_query.QueryTests.test_brief_orientation_keeps_all_domain_names) ... ok\ntest_diff_projection_separates_scope_and_physical_paths (test_query.QueryTests.test_diff_projection_separates_scope_and_physical_paths) ... ok\ntest_exact_ambiguous_absent_and_bounded (test_query.QueryTests.test_exact_ambiguous_absent_and_bounded) ... ok\ntest_exact_reference_impact_and_synthetic_staleness (test_query.QueryTests.test_exact_reference_impact_and_synthetic_staleness) ... ok\ntest_retrieval_returns_side_effecting_command_as_data (test_query.QueryTests.test_retrieval_returns_side_effecting_command_as_data) ... ok\ntest_topology_opt_in_preserves_existing_lookup_and_paging (test_query.QueryTests.test_topology_opt_in_preserves_existing_lookup_and_paging) ... ok\ntest_complete_evidence_without_owner_cannot_pass (test_readiness.ReadinessTests.test_complete_evidence_without_owner_cannot_pass) ... ok\ntest_contradictory_duplicate_and_retry_laundering (test_readiness.ReadinessTests.test_contradictory_duplicate_and_retry_laundering) ... ok\ntest_gap_and_stale_evidence_are_not_coverage (test_readiness.ReadinessTests.test_gap_and_stale_evidence_are_not_coverage) ... ok\ntest_owner_exception_never_passes_required_cell (test_readiness.ReadinessTests.test_owner_exception_never_passes_required_cell) ... ok\ntest_separate_acceptance_and_authorization (test_readiness.ReadinessTests.test_separate_acceptance_and_authorization) ... ok\ntest_unpinned_attestation_and_wrong_artifact_fail (test_readiness.ReadinessTests.test_unpinned_attestation_and_wrong_artifact_fail) ... ok\ntest_wrong_scope_and_policy_change (test_readiness.ReadinessTests.test_wrong_scope_and_policy_change) ... ok\ntest_altered_expectation_cannot_pass_the_same_observation (test_topology.ProofTests.test_altered_expectation_cannot_pass_the_same_observation) ... ok\ntest_contradicted_missing_and_wrong_type_observations (test_topology.ProofTests.test_contradicted_missing_and_wrong_type_observations) ... ok\ntest_positive_and_skipped_or_failed_execution (test_topology.ProofTests.test_positive_and_skipped_or_failed_execution) ... ok\ntest_retained_proof_rejects_stale_obligation_probe_and_observation (test_topology.ProofTests.test_retained_proof_rejects_stale_obligation_probe_and_observation) ... ok\ntest_wrong_artifact_fixture_probe_and_stale_receipt (test_topology.ProofTests.test_wrong_artifact_fixture_probe_and_stale_receipt) ... ok\ntest_corrupt_records_are_rejected (test_topology.TopologyTests.test_corrupt_records_are_rejected) ... ok\ntest_cycles_depth_and_pages (test_topology.TopologyTests.test_cycles_depth_and_pages) ... ok\ntest_projection_uses_only_before_identity (test_topology.TopologyTests.test_projection_uses_only_before_identity) ... ok\ntest_scoped_source_reference (test_topology.TopologyTests.test_scoped_source_reference) ... ok\ntest_state_direction_and_reverse_dispatch (test_topology.TopologyTests.test_state_direction_and_reverse_dispatch) ... ok\ntest_synthetic_rename_add_delete (test_topology.TopologyTests.test_synthetic_rename_add_delete) ... ok\n\n----------------------------------------------------------------------\nRan 26 tests in 1.545s\n\nOK\n"
+    },
+    "wrongRevision": {
+      "cost": {
+        "command": [
+          "python3",
+          "-B",
+          "laboratory/agent-native/query.py",
+          "verify",
+          "--runtime",
+          "/workspace/scratch/redown-003-inherited"
+        ],
+        "exit": 1,
+        "wallMs": 96.588,
+        "cpuMs": 96.193,
+        "peakRssKiB": 17380,
+        "stdoutBytes": 710,
+        "stderrBytes": 0
+      },
+      "result": {
+        "claims": {
+          "AUTH-CURRENT-FENCE-003": "NOT RUN",
+          "CURRENT-ATOMIC-003": "NOT RUN",
+          "CURRENT-LOSS-003": "NOT RUN",
+          "CURRENT-REVISION-003": "NOT RUN",
+          "HISTORY-RECEIPT-003": "NOT RUN",
+          "MANIFEST-APPLY-003": "NOT RUN",
+          "MANIFEST-INSPECT-003": "NOT RUN",
+          "MANIFEST-PREVIEW-003": "NOT RUN",
+          "SS-BIND-002": "NOT RUN",
+          "SS-FAIL-CLOSED-002": "NOT RUN",
+          "SS-ROUTE-002": "NOT RUN",
+          "SS-STATE-002": "NOT RUN"
+        },
+        "knowledgeInputSha256": "d90a819b485a9ecd4526f5dd0b42fefb13eb3e80c671a150b9897c248c1cf117",
+        "knowledgeRevision": "0235d4ba310883c438909a167deca33d2e6c7ec2",
+        "reason": "use an unmodified detached pinned runtime with its normal package",
+        "schemaVersion": 1,
+        "status": "BLOCKED",
+        "studiedRuntimeRevision": "deadeed78990e575a176eb30af06b02936d2f271"
+      }
+    },
+    "proofCost": {
+      "command": [
+        "python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "verify",
+        "--runtime",
+        "/workspace/scratch/redown-003-runtime"
+      ],
+      "exit": 0,
+      "wallMs": 868.902,
+      "cpuMs": 694.178,
+      "peakRssKiB": 55032,
+      "stdoutBytes": 17408,
+      "stderrBytes": 0
+    },
+    "inspectionFollowOnCost": {
+      "command": [
+        "python3",
+        "-B",
+        "laboratory/agent-native/query.py",
+        "verify",
+        "--runtime",
+        "/workspace/scratch/redown-003-runtime",
+        "--claim",
+        "MANIFEST-INSPECT-003"
+      ],
+      "exit": 0,
+      "wallMs": 459.169,
+      "cpuMs": 461.297,
+      "peakRssKiB": 54920,
+      "stdoutBytes": 6492,
+      "stderrBytes": 0
+    },
+    "installed": {
+      "status": "BLOCKED",
+      "browser": "Chromium 156.0.8078.79",
+      "platform": "Linux",
+      "wildcardInstallationBlock": true,
+      "redownInstallAllowlistException": false,
+      "freshAttempt": false,
+      "priorEvidence": "laboratory/agent-native/evidence/campaign-002/installed-shelf.json"
+    },
+    "candidateBuild": {
+      "cost": {
+        "command": [
+          "timeout",
+          "120",
+          "bash",
+          "-c",
+          "npm run build:extension && npm run check:api-docs"
+        ],
+        "exit": 0,
+        "wallMs": 1011.139,
+        "cpuMs": 709.433,
+        "peakRssKiB": 74464,
+        "stdoutBytes": 408,
+        "stderrBytes": 0
+      },
+      "stdout": "\n> click2cloud@1.0.9 build:extension\n> node scripts/build-extension.mjs\n\n{\"extension\":\"/workspace/scratch/redown-003-package/dist/click2cloud/\",\"extensionId\":\"ajppphdiamdobknpamcheohmdbdbeoal\",\"oauthRedirect\":\"https://ajppphdiamdobknpamcheohmdbdbeoal.chromiumapp.org/cloudflare\"}\n\n> click2cloud@1.0.9 check:api-docs\n> node scripts/check-api-command-docs.mjs\n\nVerified 82 API methods and 3 shortcut commands.\n",
+      "stderr": ""
+    },
+    "priorCandidateDependencyInstallAndBuild": {
+      "cost": {
+        "command": [
+          "timeout",
+          "120",
+          "bash",
+          "-c",
+          "npm ci --ignore-scripts --no-audit --no-fund && npm run build:extension && npm run check:api-docs"
+        ],
+        "exit": 0,
+        "wallMs": 2843.02,
+        "cpuMs": 3110.013,
+        "peakRssKiB": 363508,
+        "stdoutBytes": 433,
+        "stderrBytes": 0
+      },
+      "stdout": "\nadded 35 packages in 2s\n\n> click2cloud@1.0.9 build:extension\n> node scripts/build-extension.mjs\n\n{\"extension\":\"/workspace/scratch/redown-003-package/dist/click2cloud/\",\"extensionId\":\"ajppphdiamdobknpamcheohmdbdbeoal\",\"oauthRedirect\":\"https://ajppphdiamdobknpamcheohmdbdbeoal.chromiumapp.org/cloudflare\"}\n\n> click2cloud@1.0.9 check:api-docs\n> node scripts/check-api-command-docs.mjs\n\nVerified 82 API methods and 3 shortcut commands.\n",
+      "stderr": ""
+    },
+    "packageCost": {
+      "command": [
+        "python3",
+        "-B",
+        "laboratory/agent-native/package-check.py",
+        "/workspace/scratch/redown-003-runtime/dist/click2cloud",
+        "dist/click2cloud",
+        "--candidate-revision",
+        "0235d4ba310883c438909a167deca33d2e6c7ec2"
+      ],
+      "exit": 0,
+      "wallMs": 160.85,
+      "cpuMs": 158.038,
+      "peakRssKiB": 55372,
+      "stdoutBytes": 1949,
+      "stderrBytes": 0
+    },
+    "focused": {
+      "cost": {
+        "command": [
+          "timeout",
+          "360",
+          "npm",
+          "run",
+          "test:focused"
+        ],
+        "exit": 0,
+        "wallMs": 76541.889,
+        "cpuMs": 28346.892,
+        "peakRssKiB": 690960,
+        "stdoutBytes": 93118,
+        "stderrBytes": 1186
+      },
+      "stderr": "workerd/server/server.c++:6090: error: kj::getCaughtExceptionAsKj() = kj/async-io-unix.c++:186: disconnected: ::write(fd, buffer.begin(), buffer.size()): Connection reset by peer\nstack: /workspace/scratch/redown-003-runtime/node_modules/@cloudflare/workerd-linux-64/bin/workerd@5400a58 /workspace/scratch/redown-003-runtime/node_modules/@cloudflare/workerd-linux-64/bin/workerd@5401911 /workspace/scratch/redown-003-runtime/node_modules/@cloudflare/workerd-linux-64/bin/workerd@520912f /workspace/scratch/redown-003-runtime/node_modules/@cloudflare/workerd-linux-64/bin/workerd@5209375 /workspace/scratch/redown-003-runtime/node_modules/@cloudflare/workerd-linux-64/bin/workerd@53c06e8 /workspace/scratch/redown-003-runtime/node_modules/@cloudflare/workerd-linux-64/bin/workerd@5264743 /workspace/scratch/redown-003-runtime/node_modules/@cloudflare/workerd-linux-64/bin/workerd@5268557 /workspace/scratch/redown-003-runtime/node_modules/@cloudflare/workerd-linux-64/bin/workerd@52688e8 /workspace/scratch/redown-003-runtime/node_modules/@cloudflare/workerd-linux-64/bin/workerd@2efa7b0 /workspace/scratch/redown-003-runtime/node_modules/@cloudflare/workerd-linux-64/bin/workerd@2061737\n",
+      "passed": 825,
+      "total": 825
+    },
+    "full": {
+      "cost": {
+        "command": [
+          "timeout",
+          "480",
+          "npm",
+          "test"
+        ],
+        "exit": 0,
+        "wallMs": 89639.139,
+        "cpuMs": 33907.584,
+        "peakRssKiB": 639236,
+        "stdoutBytes": 116428,
+        "stderrBytes": 1186
+      },
+      "stderr": "workerd/server/server.c++:6090: error: kj::getCaughtExceptionAsKj() = kj/async-io-unix.c++:186: disconnected: ::write(fd, buffer.begin(), buffer.size()): Connection reset by peer\nstack: /workspace/scratch/redown-003-runtime/node_modules/@cloudflare/workerd-linux-64/bin/workerd@5400a58 /workspace/scratch/redown-003-runtime/node_modules/@cloudflare/workerd-linux-64/bin/workerd@5401911 /workspace/scratch/redown-003-runtime/node_modules/@cloudflare/workerd-linux-64/bin/workerd@520912f /workspace/scratch/redown-003-runtime/node_modules/@cloudflare/workerd-linux-64/bin/workerd@5209375 /workspace/scratch/redown-003-runtime/node_modules/@cloudflare/workerd-linux-64/bin/workerd@53c06e8 /workspace/scratch/redown-003-runtime/node_modules/@cloudflare/workerd-linux-64/bin/workerd@5264743 /workspace/scratch/redown-003-runtime/node_modules/@cloudflare/workerd-linux-64/bin/workerd@5268557 /workspace/scratch/redown-003-runtime/node_modules/@cloudflare/workerd-linux-64/bin/workerd@52688e8 /workspace/scratch/redown-003-runtime/node_modules/@cloudflare/workerd-linux-64/bin/workerd@2efa7b0 /workspace/scratch/redown-003-runtime/node_modules/@cloudflare/workerd-linux-64/bin/workerd@2061737\n",
+      "passed": 1054,
+      "total": 1054
+    },
+    "readiness": {
+      "cost": {
+        "command": [
+          "python3",
+          "-B",
+          "laboratory/agent-native/readiness.py",
+          "laboratory/agent-native/evidence/readiness-baseline-input.json",
+          "--brief"
+        ],
+        "exit": 1,
+        "wallMs": 29.416,
+        "cpuMs": 28.789,
+        "peakRssKiB": 10880,
+        "stdoutBytes": 103,
+        "stderrBytes": 0
+      },
+      "stdout": "State open | Grade U\nbuild PASS\nautomatic OPEN\nphysical OPEN\nlive OPEN\nblocked 1\nno-evidence 33\npass 2\n",
+      "stderr": ""
+    },
+    "retrieval": {
+      "cost": {
+        "command": [
+          "python3",
+          "-B",
+          "laboratory/agent-native/campaign-003-benchmark.py",
+          "/workspace/scratch/redown-003-inherited",
+          "/workspace/scratch/redown-003-measured"
+        ],
+        "exit": 0,
+        "wallMs": 3801.59,
+        "cpuMs": 3786.345,
+        "peakRssKiB": 17720,
+        "stdoutBytes": 67686,
+        "stderrBytes": 0
+      },
+      "summary": {
+        "A": {
+          "complete": 15,
+          "trials": 25,
+          "calls": 25,
+          "bytes": 31410,
+          "warmMedianWallMs": 3.633,
+          "medianCpuMs": 2.983,
+          "maxRssKiB": 14080
+        },
+        "B": {
+          "complete": 0,
+          "trials": 25,
+          "calls": 30,
+          "bytes": 64925,
+          "warmMedianWallMs": 74.115,
+          "medianCpuMs": 74.335,
+          "maxRssKiB": 17720
+        },
+        "C": {
+          "complete": 10,
+          "trials": 25,
+          "calls": 25,
+          "bytes": 95225,
+          "warmMedianWallMs": 56.26,
+          "medianCpuMs": 56.345,
+          "maxRssKiB": 17356
+        }
+      },
+      "byTask": {
+        "current-frozen": {
+          "A": {
+            "complete": 0,
+            "trials": 5,
+            "calls": 5,
+            "bytes": 605,
+            "warmMedianWallMs": 3.529,
+            "medianCpuMs": 3.014,
+            "maxRssKiB": 13952
+          },
+          "B": {
+            "complete": 0,
+            "trials": 5,
+            "calls": 5,
+            "bytes": 12325,
+            "warmMedianWallMs": 74.264,
+            "medianCpuMs": 75.109,
+            "maxRssKiB": 17688
+          },
+          "C": {
+            "complete": 0,
+            "trials": 5,
+            "calls": 5,
+            "bytes": 21120,
+            "warmMedianWallMs": 56.737,
+            "medianCpuMs": 57.477,
+            "maxRssKiB": 17260
+          }
+        },
+        "current-corrected": {
+          "A": {
+            "complete": 0,
+            "trials": 5,
+            "calls": 5,
+            "bytes": 4595,
+            "warmMedianWallMs": 3.631,
+            "medianCpuMs": 3.084,
+            "maxRssKiB": 14080
+          },
+          "B": {
+            "complete": 0,
+            "trials": 5,
+            "calls": 5,
+            "bytes": 12325,
+            "warmMedianWallMs": 69.972,
+            "medianCpuMs": 74.617,
+            "maxRssKiB": 17692
+          },
+          "C": {
+            "complete": 5,
+            "trials": 5,
+            "calls": 5,
+            "bytes": 21120,
+            "warmMedianWallMs": 58.161,
+            "medianCpuMs": 57.926,
+            "maxRssKiB": 17280
+          }
+        },
+        "authorization": {
+          "A": {
+            "complete": 5,
+            "trials": 5,
+            "calls": 5,
+            "bytes": 12815,
+            "warmMedianWallMs": 4.026,
+            "medianCpuMs": 3.528,
+            "maxRssKiB": 14080
+          },
+          "B": {
+            "complete": 0,
+            "trials": 5,
+            "calls": 5,
+            "bytes": 14220,
+            "warmMedianWallMs": 69.55,
+            "medianCpuMs": 68.027,
+            "maxRssKiB": 17688
+          },
+          "C": {
+            "complete": 0,
+            "trials": 5,
+            "calls": 5,
+            "bytes": 22300,
+            "warmMedianWallMs": 54.832,
+            "medianCpuMs": 54.469,
+            "maxRssKiB": 17352
+          }
+        },
+        "native-lifecycle": {
+          "A": {
+            "complete": 5,
+            "trials": 5,
+            "calls": 5,
+            "bytes": 7915,
+            "warmMedianWallMs": 3.475,
+            "medianCpuMs": 2.851,
+            "maxRssKiB": 14080
+          },
+          "B": {
+            "complete": 0,
+            "trials": 5,
+            "calls": 5,
+            "bytes": 14060,
+            "warmMedianWallMs": 71.808,
+            "medianCpuMs": 69.843,
+            "maxRssKiB": 17720
+          },
+          "C": {
+            "complete": 5,
+            "trials": 5,
+            "calls": 5,
+            "bytes": 14175,
+            "warmMedianWallMs": 54.998,
+            "medianCpuMs": 55.37,
+            "maxRssKiB": 17356
+          }
+        },
+        "manifest": {
+          "A": {
+            "complete": 5,
+            "trials": 5,
+            "calls": 5,
+            "bytes": 5480,
+            "warmMedianWallMs": 4.074,
+            "medianCpuMs": 2.927,
+            "maxRssKiB": 14080
+          },
+          "B": {
+            "complete": 0,
+            "trials": 5,
+            "calls": 10,
+            "bytes": 11995,
+            "warmMedianWallMs": 128.331,
+            "medianCpuMs": 128.005,
+            "maxRssKiB": 17692
+          },
+          "C": {
+            "complete": 0,
+            "trials": 5,
+            "calls": 5,
+            "bytes": 16510,
+            "warmMedianWallMs": 56.237,
+            "medianCpuMs": 55.937,
+            "maxRssKiB": 17260
+          }
+        }
+      }
+    }
+  },
+  "preflight": {
+    "sourceRoots": [
+      "src",
+      "extension",
+      "right2cloud-module/src"
+    ],
+    "unexpectedUntrackedOrIgnoredShippingFiles": [],
+    "beforeAndAfterCommand": "git ls-files --others -- src extension right2cloud-module/src",
+    "sourceTrees": {
+      "fromStart": [
+        [
+          "M",
+          "laboratory/LEDGER.md"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/CAMPAIGN-003-DESIGN.md"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/CAMPAIGN-003.md"
+        ],
+        [
+          "M",
+          "laboratory/agent-native/README.md"
+        ],
+        [
+          "M",
+          "laboratory/agent-native/access-map.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/campaign-003-benchmark.py"
+        ],
+        [
+          "M",
+          "laboratory/agent-native/claims.py"
+        ],
+        [
+          "M",
+          "laboratory/agent-native/continuation.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/current-probe.mjs"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/auth-current.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/auth-original-cost.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/auth-original.txt.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/baseline.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/controlled.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/expectation-falsification.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/foundation.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/history-original-cost.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/history-original.txt.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/manifest-original-cost.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/manifest-original.txt.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/native-original-cost.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/native-original.txt.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/save-original-cost.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/save-original.txt.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/manifest-probe.mjs"
+        ],
+        [
+          "M",
+          "laboratory/agent-native/query.py"
+        ],
+        [
+          "M",
+          "laboratory/agent-native/run-controlled.py"
+        ],
+        [
+          "M",
+          "laboratory/agent-native/shortcut-probe.mjs"
+        ],
+        [
+          "M",
+          "laboratory/agent-native/state.tsv"
+        ],
+        [
+          "M",
+          "laboratory/agent-native/test_topology.py"
+        ],
+        [
+          "M",
+          "laboratory/agent-native/topology.json"
+        ],
+        [
+          "M",
+          "laboratory/agent-native/topology.py"
+        ],
+        [
+          "M",
+          "reasons/thissucks.md"
+        ]
+      ],
+      "fromFrozenRuntime": [
+        [
+          "M",
+          "AGENTS.md"
+        ],
+        [
+          "A",
+          "docs/engineering-vision/AGENT_NATIVE_ENGINEERING_VISION.md"
+        ],
+        [
+          "A",
+          "laboratory/CODEX_AGENT_NATIVE_CAMPAIGN_002.md"
+        ],
+        [
+          "A",
+          "laboratory/CODEX_AGENT_NATIVE_CAMPAIGN_003.md"
+        ],
+        [
+          "A",
+          "laboratory/CODEX_AGENT_NATIVE_QUALIFICATION.md"
+        ],
+        [
+          "M",
+          "laboratory/LEDGER.md"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/ACCESS.md"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/CAMPAIGN-001.md"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/CAMPAIGN-002-DESIGN.md"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/CAMPAIGN-002.md"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/CAMPAIGN-003-DESIGN.md"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/CAMPAIGN-003.md"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/LAB.md"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/OWNER-ADDENDUM.md"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/READINESS.md"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/README.md"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/STI-001.md"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/access-map.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/aliases.tsv"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/atlas.tsv"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/campaign-002-benchmark.py"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/campaign-003-benchmark.py"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/claims.py"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/continuation.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/current-probe.mjs"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/diagnostic-anchors.tsv"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/active-validation.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/build-code-checkpoint.txt.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/claims-time.txt"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/claims.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/first-save-components.txt.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/focused-slice.txt.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/focused.txt.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/full.txt.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/graft-artwork.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/graft-diagnostic.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/graft-diagnostic.patch"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/graft-http.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/graft-open-diagnostic.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/graft-open-diagnostic.patch"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/graft-pointer-control.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/graft-pointer-control.patch"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/history-after.txt.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/history-before.txt.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/history-blob-diff.txt"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/history-inapplicable.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/history-source-controls.txt.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/installed-shelf.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/manifest.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/navigation-700.json.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/navigation.json.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/orient-brief.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/orient-full.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/package-baseline.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/package-code-checkpoint.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/package-members.sha256"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/portable.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/research-validation.txt.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/retrieval-baseline-literal.json.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/retrieval-baseline.json.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/retrieval.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/rules-reach.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-002/wrong-runtime.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/auth-current.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/auth-original-cost.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/auth-original.txt.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/baseline.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/controlled.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/expectation-falsification.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/foundation.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/history-original-cost.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/history-original.txt.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/manifest-original-cost.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/manifest-original.txt.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/native-original-cost.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/native-original.txt.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/save-original-cost.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/campaign-003/save-original.txt.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/diagnostic-replay.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/download-replay.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/focused-attempt1.txt.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/full-attempt1.txt.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/graft-http.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/graft-installed-attempt1.txt"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/hot-revision.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/index-validation.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/inventory.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/legacy-browser-attempt1.txt"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/notice-browser.txt"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/package-checkpoint.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/package-self.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/portable-run/ANC-API-01.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/portable-run/ANC-API-01.stderr.txt"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/portable-run/SS-SHORTCUT-01.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/portable-run/SS-SHORTCUT-01.stderr.txt"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/portable-run/report.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/query-tests.txt"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/readiness-baseline-input.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/readiness-baseline-report.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/readiness-tests.txt"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/ss-shortcut-01-attempt1.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/sti-active-observations.jsonl.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/sti-active-summary.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/sti-replay-observations.jsonl.gz"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/sti-replay-summary.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/tool-maintenance.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/trusted-api-attempt1.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/trusted-api-attempt2.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/ui-trans-01-attempt1.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/ui-trans-01-attempt2.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/ui-trans-01-attempt3.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/ui-trans-01-attempt4.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/evidence/upload-replay.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/journey-groups.tsv"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/lab-environment.schema.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/manifest-probe.mjs"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/navigation-probe.mjs"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/package-check.py"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/qualification-policy.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/query.py"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/readiness.py"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/run-controlled.py"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/shortcut-probe.mjs"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/state.tsv"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/sti_compare.py"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/test_query.py"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/test_readiness.py"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/test_topology.py"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/topology.json"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/topology.py"
+        ],
+        [
+          "A",
+          "laboratory/agent-native/trusted-api-probe.mjs"
+        ],
+        [
+          "M",
+          "reasons/thissucks.md"
+        ]
+      ]
+    }
+  }
+}
