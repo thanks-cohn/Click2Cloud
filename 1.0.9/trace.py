@@ -44,14 +44,18 @@ def search(records, term, limit=12):
             if score:
                 result.append((score, table, row))
                 related.add(row["id"])
+    direct = {(table, row["id"]) for _, table, row in result}
+    milestone_ids = set()
     for table, entries in records.items():
         for row in entries:
-            if row["id"] in related:
-                continue
             refs = set(row.get("rules", "").split(","))
             refs.update(v for k, v in row.items() if k.startswith(("first_", "last_")))
-            if refs & related:
+            if (row["id"] in related or refs & related) and (table, row["id"]) not in direct:
                 result.append((0, table, row))
+            if row["id"] in related and table == "provenance":
+                milestone_ids.update(refs)
+    result.extend((0, "milestones", row) for row in records["milestones"]
+                  if row["id"] in milestone_ids and ("milestones", row["id"]) not in direct)
     result.sort(key=lambda item: -item[0])
     return [{"table": table, **row} for _, table, row in result[:limit]]
 

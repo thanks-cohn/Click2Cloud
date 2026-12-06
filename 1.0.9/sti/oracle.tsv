@@ -1,0 +1,17 @@
+id	owner	contract	evidence
+STI01	extension/console-save-notice.js	existing tab|pre-existing|old-tab	ERR_BLOCKED_BY_CLIENT|installed environment|installed chrome blocked|managed installation blocked|managed extension install blocked
+STI02	src/chrome/save-notice.mjs	diagnosticFallback|Cloud-to-Classic	scripts/test-console-save-notice-browser.mjs
+STI03	src/chrome/save-notice.mjs	master OFF|notificationMaster|confirmed disabled	scripts/test-console-save-notice-browser.mjs|tests/release-0327.test.mjs
+STI04	src/core/menu-spec.mjs	flat Simple leaf|Simple destinations are flat	tests/menu-compiler.test.mjs
+STI05	src/core/menu-spec.mjs	exact physical prefix|exact target	tests/phased-narrow.test.mjs
+STI06	extension/background.mjs	prepareCloudflareSave	tests/depth-working-save.test.mjs
+STI07	src/basic/lib/auth.js	connection-lifetime|connection grant	tests/basic-auth.test.mjs
+STI08	src/screenshot/rules.mjs	SCREENSHOT_NO_MATCHING_RULES	tests/screenshot.test.mjs
+STI09	src/chrome/local-upload-service.mjs|src/chrome/local-upload-batch.mjs	durable|staged File|staged transfer	tests/explorer-upload.test.mjs|scripts/verify-durable-local-upload.mjs|evidence/upload-browser.json
+STI10	src/chrome/local-download-service.mjs	reopen|ETag	scripts/verify-durable-local-download.mjs|evidence/download-browser.json
+STI11	src/queue/store.mjs	HISTORY_INVALID_SITE_QUERY	tests/queue-history-v2.test.mjs
+STI12	extension/history-preview-unavailable.mjs	250 ms	tests/history-unavailable-scenes.test.mjs
+STI13	src/persistence/current-store.mjs	CONFIGURATION_RECORD_MISSING	tests/current-recovery.test.mjs
+STI14	src/chrome/python-lab/session.mjs	admitReadSelection	scripts/verify-python-lab.mjs|evidence/lab-preexisting.json
+STI15	fe04086	1.0.8	tests/queue-history-v2.test.mjs
+STI16	src/chrome/local-save-downloads.mjs	owned Chrome download|owned Chrome item|LOCAL_DOWNLOAD_SIZE_MISMATCH	tests/local-save-downloads.test.mjs
