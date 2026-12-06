@@ -53,3 +53,7 @@ Replace the visible heading with `See You Soon`, retaining Rubik Broken Fax. Kee
 ### Next release — four open owner regressions
 
 See `laboratory/CODEX_GRAFT_2_RELEASE.md` on dedicated Codex branch. Notification Settings integration, anchored Image/Media disclosure and Cluddy flash, visible History pagination (owner reports 83 results/no controls), and explicit site: search with filename-only default are release gates. No runtime fix yet. Onyx hover/scroll-end reveal is a possible cause, not confirmed. Preserve protected artwork and runtime invariants.
+
+### Customer notification opt-out clarification
+
+The release work order requires saved notification switches to suppress the actual automatic popup rather than change its style; debug/legacy diagnostic popups have a separate persisted OFF-by-default switch. Master OFF overrides all automatic popup routes. No fallback bypass; preserve inline truth, diagnostic data and explicit Settings previews. Runtime implementation remains open.
