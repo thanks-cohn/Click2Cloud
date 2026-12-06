@@ -128,7 +128,11 @@ dialog:has([data-gallery]) #download-stream{flex:none;align-self:flex-start}
 .loading-harmonic[data-reduced-motion] g{animation:none}
 @keyframes loading-harmonic{from{transform:translateY(-4px);opacity:.62}to{transform:translateY(4px);opacity:1}}
 .history-preview-frame:has(.loading-visual:not([data-kind="plain"])) .history-preview-status[data-preview-loading]{align-content:end}
+@font-face{font-family:"ReDown Rubik Broken Fax";src:url("./fonts/RubikBrokenFax-Regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"ReDown Coral Pixels";src:url("./fonts/CoralPixels-Regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
 .history-preview-unavailable{display:grid;justify-items:center;gap:4px}
+.history-preview-unavailable .history-unavailable-login-title{font-family:"ReDown Rubik Broken Fax",monospace;font-style:normal;font-weight:400;font-size:clamp(14px,2.5vw,20px);line-height:1.05}
+.history-preview-unavailable .history-unavailable-copy{font-family:"ReDown Coral Pixels",monospace;font-style:italic;font-weight:400;font-synthesis:style;line-height:1.15;max-inline-size:100%;overflow-wrap:anywhere}
 .history-preview-unavailable svg{inline-size:min(68px,40vw);block-size:46px}
 .history-unavailable-scene{position:relative;display:block;inline-size:min(100%,176px);max-inline-size:100%;aspect-ratio:16 / 9;overflow:hidden;border-radius:3px}
 .history-unavailable-scene img{display:block;inline-size:100%;block-size:100%;object-fit:contain;image-rendering:pixelated}
