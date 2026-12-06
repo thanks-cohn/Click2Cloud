@@ -208,6 +208,17 @@ def validate(records):
             "methodStatus": dict(Counter(row["status"] for row in records["api-methods"]))}
 
 
+
+def impact(before, after):
+    paths = git("diff", "--name-only", "--no-renames", before, after).splitlines()
+    records = load()
+    fields = ("owner", "test", "evidence", "authority")
+    owners = {(row["id"], table) for table, entries in records.items() for row in entries
+              if any(row.get(field) in paths for field in fields)}
+    return {"from": before, "to": after, "changedPaths": paths,
+            "directRecordsRequiringReview": [{"id": key, "table": table} for key, table in sorted(owners)]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -216,6 +227,9 @@ def main():
     lookup.add_argument("--limit", type=int, default=12)
     for name in ("inventory", "validate", "chronology"):
         commands.add_parser(name)
+    affected = commands.add_parser("impact")
+    affected.add_argument("before")
+    affected.add_argument("after")
     args = parser.parse_args()
     if args.command == "lookup":
         value = search(load(), args.term, args.limit)
@@ -223,6 +237,8 @@ def main():
         value = inventory()
     elif args.command == "validate":
         value = validate(load())
+    elif args.command == "impact":
+        value = impact(args.before, args.after)
     else:
         value = chronology(rows("milestones"))
     print(json.dumps(value, indent=2, ensure_ascii=False))

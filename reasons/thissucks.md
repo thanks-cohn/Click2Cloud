@@ -221,3 +221,7 @@ The trusted registry, browser transfer ports, Basic provider messages and native
 ### STI-VERSION — hold original labels and chronological order together
 
 Exact Git commits, parent edges and scoped contract observations now sit behind the [provenance reference](../1.0.9/PROVENANCE.md). The normalized timeline includes verified parallel history and retains distinct labels for experimental work, verified integration and publication. The first source-backed order preserves unknown semantic history rather than imputing it from a release number.
+
+### STI research — accuracy and retrieval cost are different outcomes
+
+The [matched retrieval trial](../1.0.9/sti/README.md) found more complete traces with the new index in this executor. It also retrieved more bytes and false leads. Preserve both observations, the two remaining indexed task misses and the measured incremental review cost. The deterministic demonstration leaves independent-agent evaluation open.
