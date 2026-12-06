@@ -7,3 +7,5 @@
 - Owner clarification: notification P0 now explicitly requires real suppression (no replacement popup), separate configurable/persistent debug-popup switch default OFF, master OFF overriding all automatic popups, retained inline operational feedback and diagnostic recording. Documentation only; implementation and acceptance OPEN.
 
 - Owner correction (supersedes prior OFF-by-default wording): debug popups default ON during active development until manually switched off. Persistent opt-out and master precedence unchanged. Future release default OFF requires explicit owner direction. Documentation only; runtime still OPEN.
+
+- Documentation transfer/audit: imported exact -lab documents into /lab from 1c3a0f0f8ed363cd1d1f603508e2503dbb63dd8b; archived stale source AGENTS as historical only. Added audit, authority and two-track execution matrix. No runtime import; four release gates and lab implementation/qualification remain OPEN. Source branches unchanged.
