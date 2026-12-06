@@ -138,3 +138,7 @@ Isolated dependency-stubbed source harness: 5/5 grouped scenarios passed (long-l
 
 ### Experiment 19 — Owner promotion authorization (December 4, 2026)
 Owner initially saw Authorize to Save after reloading; then reconnected and reported working. Owner explicitly requested main promotion and a ready-to-install ZIP. Initial acceptance only; no timed endurance trace or full browser qualification. Preserve exact runtime 2b7b28c; previous main 393a429 is backed up and retained as a merge parent. Separate Welcome/First Cloud notification overlap remains open. See 1.0.8/OWNER-ALPHA-PROMOTION.md.
+
+## Graft-2 baseline audit • ffdd2ee0
+
+The [release ledger](../laboratory/LEDGER.md) records the source audit and baseline build. The [access map](../laboratory/GRAFT-2-ACCESS-MAP.json) identifies the existing presentation, History and protected operation owners before repair. Track the four gates using the [decision register](../laboratory/GRAFT-2-RELEASE-DECISIONS.md). Physical Windows and live-provider qualification remain open.

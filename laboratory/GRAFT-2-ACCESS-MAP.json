@@ -1,0 +1,587 @@
+{
+  "schemaVersion": 1,
+  "assignment": "graft-2-release",
+  "baselineRevision": "ffdd2ee0830cf4f4acbb2a2ea3929e40f56ffea9",
+  "reviewedSourceRevision": "ffdd2ee0830cf4f4acbb2a2ea3929e40f56ffea9",
+  "inventoryScope": "Four release gates and immediate protected boundaries",
+  "entries": [
+    {
+      "id": "notification.preferences",
+      "decisionIds": [
+        "N01",
+        "N02",
+        "N03"
+      ],
+      "customerAction": "Save notification choices",
+      "owner": {
+        "path": "src/aesthetic/visual-feedback.mjs",
+        "symbol": "createVisualFeedbackPreference",
+        "stateAuthority": "aestheticVisualFeedbackV1, serialized through createLocalPreference"
+      },
+      "callers": [
+        {
+          "path": "extension/visual-feedback-settings.mjs",
+          "symbol": "mountVisualFeedbackSettings"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "internal-module",
+          "contractRef": "src/aesthetic/visual-feedback.mjs",
+          "entry": "ready/value/update/subscribe",
+          "before": "source-inspected",
+          "after": "not-tested",
+          "prerequisites": "extension local storage",
+          "sideEffects": "read/write one preference record"
+        }
+      ],
+      "inputsAndResultsRef": "src/aesthetic/visual-feedback.mjs",
+      "protectedBoundaries": [
+        "Existing storage/authorization and provider operation identity"
+      ],
+      "tests": [
+        {
+          "command": null,
+          "result": "NOT_RUN",
+          "tier": "source-inspection",
+          "evidenceRef": "laboratory/LEDGER.md"
+        }
+      ],
+      "gap": "No external preference RPC, existing Settings and module are sufficient",
+      "proposedMinimalExtension": null,
+      "status": "OPEN"
+    },
+    {
+      "id": "notification.shelf",
+      "decisionIds": [
+        "N01",
+        "N06"
+      ],
+      "customerAction": "Receive Shelf operation feedback",
+      "owner": {
+        "path": "extension/shelf-notifications.mjs",
+        "symbol": "createShelfNotifications",
+        "stateAuthority": "Existing transient banner/footer and bounded session notice IDs"
+      },
+      "callers": [
+        {
+          "path": "extension/app.mjs",
+          "symbol": "quietFeedback"
+        },
+        {
+          "path": "extension/explorer-operation-feedback.mjs",
+          "symbol": "createExplorerOperationFeedback"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "browser-mediated",
+          "contractRef": "extension/shelf-notifications.mjs",
+          "entry": "show/showFooter",
+          "before": "source-inspected",
+          "after": "not-tested",
+          "prerequisites": "Shelf document or operation message",
+          "sideEffects": "temporary popup and display deduplication"
+        }
+      ],
+      "inputsAndResultsRef": "extension/shelf-notifications.mjs",
+      "protectedBoundaries": [
+        "Existing storage/authorization and provider operation identity"
+      ],
+      "tests": [
+        {
+          "command": null,
+          "result": "NOT_RUN",
+          "tier": "source-inspection",
+          "evidenceRef": "laboratory/LEDGER.md"
+        }
+      ],
+      "gap": "Browser presentation requires Chromium",
+      "proposedMinimalExtension": null,
+      "status": "OPEN"
+    },
+    {
+      "id": "notification.delivery",
+      "decisionIds": [
+        "N01",
+        "N06"
+      ],
+      "customerAction": "Receive verified success or Storage Full feedback",
+      "owner": {
+        "path": "src/chrome/save-notice.mjs",
+        "symbol": "createClosedShelfSaveNotice",
+        "stateAuthority": "Existing per-window offer, claim, dismissal and deduplication"
+      },
+      "callers": [
+        {
+          "path": "extension/background.mjs",
+          "symbol": "saveNotice"
+        },
+        {
+          "path": "extension/console-save-notice.js",
+          "symbol": "runtime message receiver"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "internal-module",
+          "contractRef": "src/chrome/save-notice.mjs",
+          "entry": "saved/savedBatch/storageFull",
+          "before": "source-inspected",
+          "after": "not-tested",
+          "prerequisites": "Authorized operation outcome and addressed extension or top frame",
+          "sideEffects": "presentation only"
+        }
+      ],
+      "inputsAndResultsRef": "src/chrome/save-notice.mjs",
+      "protectedBoundaries": [
+        "Existing storage/authorization and provider operation identity"
+      ],
+      "tests": [
+        {
+          "command": null,
+          "result": "NOT_RUN",
+          "tier": "source-inspection",
+          "evidenceRef": "laboratory/LEDGER.md"
+        }
+      ],
+      "gap": "Browser and real platform surfaces need separate evidence",
+      "proposedMinimalExtension": null,
+      "status": "OPEN"
+    },
+    {
+      "id": "notification.oneshot",
+      "decisionIds": [
+        "N02",
+        "N04"
+      ],
+      "customerAction": "See Welcome and Your First Cloud",
+      "owner": {
+        "path": "extension/first-cloud-state.mjs",
+        "symbol": "createFirstCloudTracker",
+        "stateAuthority": "redownWelcomePendingV1 and redownFirstCloudTutorialV1"
+      },
+      "callers": [
+        {
+          "path": "extension/background.mjs",
+          "symbol": "firstCloud"
+        },
+        {
+          "path": "extension/welcome-notification.mjs",
+          "symbol": "show"
+        },
+        {
+          "path": "extension/first-cloud-notification.mjs",
+          "symbol": "mountFirstCloudTutorial"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "browser-mediated",
+          "contractRef": "extension/first-cloud-state.mjs",
+          "entry": "install / verified connection / dismiss",
+          "before": "source-inspected",
+          "after": "not-tested",
+          "prerequisites": "Extension install or supported connection",
+          "sideEffects": "notification-only pending/dismissed state"
+        }
+      ],
+      "inputsAndResultsRef": "extension/first-cloud-state.mjs",
+      "protectedBoundaries": [
+        "Existing storage/authorization and provider operation identity"
+      ],
+      "tests": [
+        {
+          "command": null,
+          "result": "NOT_RUN",
+          "tier": "source-inspection",
+          "evidenceRef": "laboratory/LEDGER.md"
+        }
+      ],
+      "gap": "No public onboarding mutation; operational welcome consent is separate",
+      "proposedMinimalExtension": null,
+      "status": "OPEN"
+    },
+    {
+      "id": "notification.preview",
+      "decisionIds": [
+        "N05"
+      ],
+      "customerAction": "Preview a notification in Settings",
+      "owner": {
+        "path": "extension/notification-previews.mjs",
+        "symbol": "mountNotificationPreviews",
+        "stateAuthority": "Settings draft and temporary sample ownership"
+      },
+      "callers": [
+        {
+          "path": "extension/visual-feedback-settings.mjs",
+          "symbol": "mountVisualFeedbackSettings"
+        },
+        {
+          "path": "extension/console-save-notice.js",
+          "symbol": "redown-preview-success"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "presentation-only",
+          "contractRef": "extension/notification-previews.mjs",
+          "entry": "Settings Preview",
+          "before": "source-inspected",
+          "after": "not-tested",
+          "prerequisites": "Active Shelf Settings page",
+          "sideEffects": "temporary UI"
+        }
+      ],
+      "inputsAndResultsRef": "extension/notification-previews.mjs",
+      "protectedBoundaries": [
+        "Existing storage/authorization and provider operation identity"
+      ],
+      "tests": [
+        {
+          "command": null,
+          "result": "NOT_RUN",
+          "tier": "source-inspection",
+          "evidenceRef": "laboratory/LEDGER.md"
+        }
+      ],
+      "gap": "Chromium for visual and lifecycle proof",
+      "proposedMinimalExtension": null,
+      "status": "OPEN"
+    },
+    {
+      "id": "notification.preparation",
+      "decisionIds": [
+        "N06"
+      ],
+      "customerAction": "See optional floating setup progress",
+      "owner": {
+        "path": "src/chrome/preparation-notice.mjs",
+        "symbol": "createPreparationNotice",
+        "stateAuthority": "Existing setup projection and scoped receiver port"
+      },
+      "callers": [
+        {
+          "path": "extension/background.mjs",
+          "symbol": "preparationNotice"
+        },
+        {
+          "path": "extension/preparation-notice.mjs",
+          "symbol": "mountPreparationReceiver"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "internal-module",
+          "contractRef": "src/chrome/preparation-notice.mjs",
+          "entry": "begin/snapshot",
+          "before": "source-inspected",
+          "after": "not-tested",
+          "prerequisites": "Authorized active setup and correct surface/window",
+          "sideEffects": "temporary read-only projection"
+        }
+      ],
+      "inputsAndResultsRef": "src/chrome/preparation-notice.mjs",
+      "protectedBoundaries": [
+        "Existing storage/authorization and provider operation identity"
+      ],
+      "tests": [
+        {
+          "command": null,
+          "result": "NOT_RUN",
+          "tier": "source-inspection",
+          "evidenceRef": "laboratory/LEDGER.md"
+        }
+      ],
+      "gap": "Setup engine evidence is separate",
+      "proposedMinimalExtension": null,
+      "status": "OPEN"
+    },
+    {
+      "id": "notification.native",
+      "decisionIds": [
+        "N06"
+      ],
+      "customerAction": "Receive paused setup OS feedback",
+      "owner": {
+        "path": "extension/background.mjs",
+        "symbol": "showCloudflareInitialization",
+        "stateAuthority": "One existing Chrome notification ID"
+      },
+      "callers": [
+        {
+          "path": "extension/background.mjs",
+          "symbol": "showCloudflareInitialization"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "browser-mediated",
+          "contractRef": "extension/background.mjs",
+          "entry": "chrome.notifications",
+          "before": "source-inspected",
+          "after": "not-tested",
+          "prerequisites": "Extension service worker and existing Chrome permission",
+          "sideEffects": "optional OS presentation"
+        }
+      ],
+      "inputsAndResultsRef": "extension/background.mjs",
+      "protectedBoundaries": [
+        "Existing storage/authorization and provider operation identity"
+      ],
+      "tests": [
+        {
+          "command": null,
+          "result": "NOT_RUN",
+          "tier": "source-inspection",
+          "evidenceRef": "laboratory/LEDGER.md"
+        }
+      ],
+      "gap": "Physical OS notification acceptance requires Windows",
+      "proposedMinimalExtension": null,
+      "status": "OPEN"
+    },
+    {
+      "id": "history.pager",
+      "decisionIds": [
+        "P01"
+      ],
+      "customerAction": "Navigate History pages",
+      "owner": {
+        "path": "extension/queue-page.mjs",
+        "symbol": "mountHistoryV2",
+        "stateAuthority": "Existing History archive page and store result"
+      },
+      "callers": [
+        {
+          "path": "extension/queue-page.mjs",
+          "symbol": "createHistoryArchive"
+        },
+        {
+          "path": "extension/app.mjs",
+          "symbol": "historyUI"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "browser-mediated",
+          "contractRef": "extension/queue-page.mjs",
+          "entry": "History form controls",
+          "before": "source-inspected",
+          "after": "not-tested",
+          "prerequisites": "Local retained History records",
+          "sideEffects": "read-only pagination"
+        }
+      ],
+      "inputsAndResultsRef": "extension/queue-page.mjs",
+      "protectedBoundaries": [
+        "Existing storage/authorization and provider operation identity"
+      ],
+      "tests": [
+        {
+          "command": null,
+          "result": "NOT_RUN",
+          "tier": "source-inspection",
+          "evidenceRef": "laboratory/LEDGER.md"
+        }
+      ],
+      "gap": "Browser hit targets and physical touch are separate",
+      "proposedMinimalExtension": null,
+      "status": "OPEN"
+    },
+    {
+      "id": "history.search",
+      "decisionIds": [
+        "S01",
+        "S02"
+      ],
+      "customerAction": "Search History by filename or site",
+      "owner": {
+        "path": "src/queue/store.mjs",
+        "symbol": "createHistoryStore",
+        "stateAuthority": "IndexedDB chronology/kind and canonical stored filenames, host and source URLs"
+      },
+      "callers": [
+        {
+          "path": "extension/queue-page.mjs",
+          "symbol": "mountHistoryV2"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "internal-module",
+          "contractRef": "src/queue/store.mjs",
+          "entry": "store.page",
+          "before": "source-inspected",
+          "after": "not-tested",
+          "prerequisites": "Extension origin IndexedDB or test database",
+          "sideEffects": "read-only and no request to providers"
+        }
+      ],
+      "inputsAndResultsRef": "src/queue/store.mjs",
+      "protectedBoundaries": [
+        "Existing storage/authorization and provider operation identity"
+      ],
+      "tests": [
+        {
+          "command": null,
+          "result": "NOT_RUN",
+          "tier": "source-inspection",
+          "evidenceRef": "laboratory/LEDGER.md"
+        }
+      ],
+      "gap": "No external RPC; module and existing browser UI support verification",
+      "proposedMinimalExtension": null,
+      "status": "OPEN"
+    },
+    {
+      "id": "history.disclosure",
+      "decisionIds": [
+        "A03",
+        "A04",
+        "A05"
+      ],
+      "customerAction": "Open Image/Media and gallery",
+      "owner": {
+        "path": "extension/history-v2-cards.mjs",
+        "symbol": "createHistoryCards",
+        "stateAuthority": "Native details, real preview reader, gallery and card lifecycle"
+      },
+      "callers": [
+        {
+          "path": "extension/queue-page.mjs",
+          "symbol": "mountHistoryV2"
+        },
+        {
+          "path": "extension/media-singularity.mjs",
+          "symbol": "wireMediaSingularity"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "browser-mediated",
+          "contractRef": "extension/history-v2-cards.mjs",
+          "entry": "native details and gallery controls",
+          "before": "source-inspected",
+          "after": "not-tested",
+          "prerequisites": "Local receipt and existing authorization for byte read",
+          "sideEffects": "existing bounded preview read"
+        }
+      ],
+      "inputsAndResultsRef": "extension/history-v2-cards.mjs",
+      "protectedBoundaries": [
+        "Existing storage/authorization and provider operation identity"
+      ],
+      "tests": [
+        {
+          "command": null,
+          "result": "NOT_RUN",
+          "tier": "source-inspection",
+          "evidenceRef": "laboratory/LEDGER.md"
+        }
+      ],
+      "gap": "Geometry/physical touch and live media need separate evidence",
+      "proposedMinimalExtension": null,
+      "status": "OPEN"
+    },
+    {
+      "id": "history.artwork",
+      "decisionIds": [
+        "A01",
+        "A02",
+        "A03",
+        "A05",
+        "A06"
+      ],
+      "customerAction": "See unavailable artwork within a visible card",
+      "owner": {
+        "path": "extension/history-preview-unavailable.mjs",
+        "symbol": "createUnavailablePreviewScenes",
+        "stateAuthority": "Existing slot and settle controller plus History observer"
+      },
+      "callers": [
+        {
+          "path": "extension/history-v2-cards.mjs",
+          "symbol": "createHistoryCards"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "internal-module",
+          "contractRef": "extension/history-preview-unavailable.mjs",
+          "entry": "scene controller and History DOM",
+          "before": "source-inspected",
+          "after": "not-tested",
+          "prerequisites": "Eligible visible access-unavailable card",
+          "sideEffects": "decorative DOM and packaged resource"
+        }
+      ],
+      "inputsAndResultsRef": "extension/history-preview-unavailable.mjs",
+      "protectedBoundaries": [
+        "Existing storage/authorization and provider operation identity"
+      ],
+      "tests": [
+        {
+          "command": null,
+          "result": "NOT_RUN",
+          "tier": "source-inspection",
+          "evidenceRef": "laboratory/LEDGER.md"
+        }
+      ],
+      "gap": "Compositor and resource verification require browser evidence",
+      "proposedMinimalExtension": null,
+      "status": "OPEN"
+    },
+    {
+      "id": "protected.operations",
+      "decisionIds": [
+        "T01",
+        "T02",
+        "L01"
+      ],
+      "customerAction": "Save, authenticate and inspect receipts",
+      "owner": {
+        "path": "src/api/service.mjs",
+        "symbol": "toolRegistry",
+        "stateAuthority": "Existing operation/authorization contracts and diagnostics"
+      },
+      "callers": [
+        {
+          "path": "extension/background.mjs",
+          "symbol": "dispatch"
+        },
+        {
+          "path": "extension/app.mjs",
+          "symbol": "api"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "scoped-api",
+          "contractRef": "src/api/service.mjs",
+          "entry": "existing service methods",
+          "before": "source-inspected",
+          "after": "not-tested",
+          "prerequisites": "Existing authorization and service scope",
+          "sideEffects": "operation dependent"
+        }
+      ],
+      "inputsAndResultsRef": "src/api/service.mjs",
+      "protectedBoundaries": [
+        "Existing storage/authorization and provider operation identity"
+      ],
+      "tests": [
+        {
+          "command": null,
+          "result": "NOT_RUN",
+          "tier": "source-inspection",
+          "evidenceRef": "laboratory/LEDGER.md"
+        }
+      ],
+      "gap": "Physical Windows and live authorization remain separate",
+      "proposedMinimalExtension": null,
+      "status": "OPEN"
+    }
+  ]
+}
