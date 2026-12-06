@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "assignment": "graft-2-release",
   "baselineRevision": "ffdd2ee0830cf4f4acbb2a2ea3929e40f56ffea9",
-  "reviewedSourceRevision": "8c5c614c16d079fa28ad70e542cb7bd2ffb9df00",
+  "reviewedSourceRevision": "fe04086a292ae72403de7a386464912549682add",
   "inventoryScope": "Four release gates and immediate protected boundaries",
   "entries": [
     {
@@ -384,6 +384,12 @@
           "result": "PASS baseline defect reproduced (4 pages, opacity 0, pointer none)",
           "tier": "packaged Chromium with simulated transport",
           "evidenceRef": "laboratory/LEDGER.md"
+        },
+        {
+          "command": "node scripts/test-graft-2-browser.mjs at fe04086a",
+          "result": "PASS 83 unique records over four pages; footer opacity 1, pointer auto",
+          "tier": "packaged Chromium with simulated transport",
+          "evidenceRef": "laboratory/LEDGER.md"
         }
       ],
       "gap": "Browser hit targets and physical touch are separate",
@@ -429,6 +435,12 @@
           "result": "PASS 12/12 including real IndexedDB-shaped cursor and batched APIs and no-open invalid query sentinel",
           "tier": "focused-module using fake-indexeddb",
           "evidenceRef": "laboratory/LEDGER.md"
+        },
+        {
+          "command": "node scripts/test-graft-2-browser.mjs at fe04086a",
+          "result": "PASS filename-only 28, name plus site 14, site-only 42, typed error and recovery",
+          "tier": "packaged Chromium with simulated transport",
+          "evidenceRef": "laboratory/LEDGER.md"
         }
       ],
       "gap": "No external RPC; module and existing browser UI support verification",
@@ -464,7 +476,7 @@
           "contractRef": "extension/history-v2-cards.mjs",
           "entry": "native details and gallery controls",
           "before": "source-inspected",
-          "after": "not-tested",
+          "after": "native disclosure, shared IntersectionObserver and one cancellable settle timer; retired still rendering has no successor",
           "prerequisites": "Local receipt and existing authorization for byte read",
           "sideEffects": "existing bounded preview read"
         }
@@ -475,15 +487,15 @@
       ],
       "tests": [
         {
-          "command": null,
-          "result": "NOT_RUN",
-          "tier": "source-inspection",
+          "command": "node --test tests/history-unavailable-scenes.test.mjs",
+          "result": "PASS 5/5",
+          "tier": "focused module",
           "evidenceRef": "laboratory/LEDGER.md"
         }
       ],
       "gap": "Geometry/physical touch and live media need separate evidence",
       "proposedMinimalExtension": null,
-      "status": "OPEN"
+      "status": "PARTIAL"
     },
     {
       "id": "history.artwork",
@@ -512,7 +524,7 @@
           "contractRef": "extension/history-preview-unavailable.mjs",
           "entry": "scene controller and History DOM",
           "before": "source-inspected",
-          "after": "not-tested",
+          "after": "native disclosure, shared IntersectionObserver and one cancellable settle timer; retired still rendering has no successor",
           "prerequisites": "Eligible visible access-unavailable card",
           "sideEffects": "decorative DOM and packaged resource"
         }
@@ -523,15 +535,15 @@
       ],
       "tests": [
         {
-          "command": null,
-          "result": "NOT_RUN",
-          "tier": "source-inspection",
+          "command": "node --test tests/history-unavailable-scenes.test.mjs",
+          "result": "PASS 5/5",
+          "tier": "focused module",
           "evidenceRef": "laboratory/LEDGER.md"
         }
       ],
       "gap": "Compositor and resource verification require browser evidence",
       "proposedMinimalExtension": null,
-      "status": "OPEN"
+      "status": "PARTIAL"
     },
     {
       "id": "protected.operations",

@@ -134,10 +134,8 @@ dialog:has([data-gallery]) #download-stream{flex:none;align-self:flex-start}
 @font-face{font-family:"ReDown Geist Pixel";src:url("./fonts/GeistPixel-Square.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
 .history-preview-unavailable .history-unavailable-login-subtitle{font-family:"ReDown Geist Pixel",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;font-weight:400;line-height:1.42;letter-spacing:0;color:var(--text);text-align:center;max-inline-size:100%;overflow-wrap:anywhere}
 .history-preview-unavailable .history-unavailable-access-detail{position:absolute;inline-size:1px;block-size:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-.history-preview-unavailable svg{inline-size:min(68px,40vw);block-size:46px}
 .history-unavailable-scene{position:relative;display:block;inline-size:min(100%,176px);max-inline-size:100%;aspect-ratio:16 / 9;overflow:hidden;border-radius:3px;background:#000}
 .history-unavailable-scene img{display:block;inline-size:100%;block-size:100%;object-fit:contain;image-rendering:pixelated}
-.history-unavailable-scene [data-static-scene]{image-rendering:auto;background-color:#BFE7FF}
 .history-unavailable-scene [data-motion-scene]{position:absolute;inset:0}
 .history-unavailable-scene img[hidden]{display:none}
 .image-frame:has(.loading-visual) #preview-state{align-items:flex-end;font-size:12px}

@@ -154,3 +154,7 @@ The 83-result baseline had four pages in the store and a zero-opacity, nonintera
 ### Graft-2 History search repair (S01–S02)
 
 The same History store and both paging scans now use filename substrings plus an explicit optional `site:` filter. Invalid syntax is rejected before IndexedDB opens and appears as inline guidance in History. See the [release ledger](../laboratory/LEDGER.md) for the baseline 55 versus 28 filename-only result and the focused coverage.
+
+### Graft-2 History scroll and artwork repair (A01–A06)
+
+The baseline bottom-card jump matched native scroll clamping exactly and loaded a still PNG. Disclosures now correct only the observed layout shift, bounded by the space lost to one disclosure. Artwork uses the existing History observer and settle timeout with just black and provider motion. The [release ledger](../laboratory/LEDGER.md) records coordinates, asset inventory and lifecycle evidence.

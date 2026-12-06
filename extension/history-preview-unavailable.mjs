@@ -1,53 +1,11 @@
-// Bundled, decorative artwork. The History card owns the reason and actions.
-function legacyUnavailableImageArtwork() {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','0 0 88 60');
-  svg.setAttribute('aria-hidden','true');
-  svg.setAttribute('focusable','false');
-  svg.innerHTML='<path d="M22 45a12 12 0 0 1-1-24 16 16 0 0 1 29-5 11 11 0 0 1 16 10 10 10 0 0 1-3 19Z" fill="#b09bdf"/>'+
-    '<path d="M24 31q3 4 6 0m6 0q3 4 6 0" fill="none" stroke="#352d50" stroke-width="1.6" stroke-linecap="round"/>'+
-    '<rect x="47" y="29" width="30" height="23" rx="5" fill="#6eb8e8"/>'+
-    '<path d="M52 46l6-7 5 4 4-4 5 7" fill="none" stroke="#273b60" stroke-width="1.3" stroke-linejoin="round"/>'+
-    '<path d="M64 31v-4a4 4 0 0 1 8 0v4" fill="none" stroke="#69324f" stroke-width="1.6"/>'+
-    '<rect x="62" y="30" width="12" height="9" rx="2" fill="#ee7890"/>';
-  return svg;
-}
-
+// The History card owns the status and actions. This frame shows black or one provider scene.
 const providers = new Set(['onedrive','google','cloudflare','dropbox']);
-// Optional packaged PNG overrides; keep the bundled SVG if no custom PNG is supplied.
-const staticOverrides = Object.freeze(Object.fromEntries([...providers].map(provider=>[provider,'./artwork/reconect-static.png'])));
-const sceneUrl = (provider, active) => new URL(active?'./artwork/places-between-'+provider+'-motion.svg':
-  staticOverrides[provider]??'./artwork/places-between-'+provider+'.svg', import.meta.url).href;
-function paintStatic(wrapper, show) {
-  const existing=wrapper.querySelector('[data-static-scene]');
-  if(!show){existing?.remove();return;}
-  if(existing)return;
-  const image=document.createElement('img');
-  image.alt='';image.decoding='async';image.dataset.staticScene='';
-  image.src=sceneUrl(wrapper.dataset.placesBetween,false);
-  wrapper.prepend(image);
-}
-function paintScene(wrapper, active) {
-  wrapper.querySelector('[data-motion-scene]')?.remove();
-  if(!active)return;
-  const image=document.createElement('img');
-  image.alt='';image.decoding='async';image.dataset.motionScene='';image.hidden=true;
-  image.addEventListener('load',()=>{
-    if(image.parentElement!==wrapper)return;
-    image.hidden=false;
-    paintStatic(wrapper,false);
-  },{once:true});
-  image.addEventListener('error',()=>image.remove(),{once:true});
-  image.src=sceneUrl(wrapper.dataset.placesBetween,true);
-  wrapper.append(image);
-}
+
 export function unavailableImageArtwork(provider) {
-  if (!providers.has(provider)) return legacyUnavailableImageArtwork();
   const wrapper = document.createElement('span');
   wrapper.className = 'history-unavailable-scene';
-  wrapper.dataset.placesBetween = provider;
+  wrapper.dataset.placesBetween = providers.has(provider)?provider:'';
   wrapper.setAttribute('aria-hidden','true');
-  // Empty black surface until scrolling or motion allocation requires artwork.
   return wrapper;
 }
 export function selectUnavailableSceneWindow(entries, center) {
@@ -90,51 +48,72 @@ export function createScrollSettleGate({onChange,schedule=setTimeout,cancel=clea
     }
   };
 }
-export function createUnavailableSceneBudget({signal, visible, blocked}) {
-  const active = new Set();
-  const settle=createScrollSettleGate({onChange:sync});
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  function release(art) {
-    if(!active.delete(art))return;
-    if(art.isConnected)paintScene(art,false);
-    else art.replaceChildren();
+export function createUnavailableSceneBudget({signal,visible,blocked,scrollArea,onScroll}) {
+  const active=new Map();
+  const failed=new WeakSet();
+  const settle=createScrollSettleGate({onChange:()=>{if(!settle.scrolling)sync();}});
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  function release(art){
+    const image=active.get(art);
+    if(!image)return;
+    active.delete(art);
+    image.onload=image.onerror=null;
+    image.removeAttribute('src');
+    image.remove();
   }
-  function releaseSlot(slot) {
+  function releaseSlot(slot){
     const art=slot.querySelector('[data-places-between]');
-    if(art){paintStatic(art,false);release(art);}
+    if(!art)return;
+    failed.delete(art);
+    release(art);
   }
-  function sync() {
-    const entries=[];
-    const gallery=blocked();
-    if(gallery){
-      // Gallery transitions use the black CSS surface, never the scrolling PNG.
+  function mount(art){
+    const image=document.createElement('img');
+    image.alt='';image.decoding='async';image.dataset.motionScene='';image.hidden=true;
+    image.onload=()=>{
+      if(active.get(art)!==image||!art.isConnected)return;
+      image.hidden=false;
+    };
+    image.onerror=()=>{
+      if(active.get(art)!==image)return;
+      failed.add(art);
+      release(art);
+      sync();
+    };
+    active.set(art,image);
+    art.append(image);
+    image.src=new URL('./artwork/places-between-'+art.dataset.placesBetween+'-motion.svg',import.meta.url).href;
+  }
+  function muted(){return signal.aborted||document.hidden||reduced.matches||blocked();}
+  function sync(){
+    if(muted()){
       settle.dispose();
-      for(const slot of visible){
-        const art=slot.querySelector('[data-places-between]');
-        if(art)paintStatic(art,false);
-      }
-      for(const art of active)paintStatic(art,false);
+      for(const art of active.keys())release(art);
+      return;
     }
-    if(!signal.aborted&&!document.hidden&&!gallery){
-      for(const slot of visible){
-        if(!slot.isConnected||!slot.parentElement?.open)continue;
-        const art=slot.querySelector('[data-places-between]');
-        if(!art)continue;
-        const rect=art.getBoundingClientRect();
-        if(rect.height>0&&rect.bottom>0&&rect.top<window.innerHeight)
-          entries.push({art,center:(rect.top+rect.bottom)/2});
-      }
+    if(!visible.size&&!active.size)return;
+    const frame=scrollArea?.getBoundingClientRect();
+    const top=Math.max(0,frame?frame.top+scrollArea.clientTop:0);
+    const left=Math.max(0,frame?frame.left+scrollArea.clientLeft:0);
+    const bottom=Math.min(window.innerHeight,frame?frame.top+scrollArea.clientTop+scrollArea.clientHeight:window.innerHeight);
+    const right=Math.min(window.innerWidth,frame?frame.left+scrollArea.clientLeft+scrollArea.clientWidth:window.innerWidth);
+    const entries=[];
+    for(const art of visible){
+      if(!art.isConnected||!art.closest('details')?.open||!providers.has(art.dataset.placesBetween)||failed.has(art))continue;
+      const rect=art.getBoundingClientRect();
+      const start=Math.max(rect.top,top),end=Math.min(rect.bottom,bottom);
+      if(end>start&&Math.min(rect.right,right)>Math.max(rect.left,left))entries.push({art,center:(start+end)/2});
     }
-    const next=reduced.matches?new Set():retainUnavailableSceneWindow(entries,window.innerHeight/2,active,settle.scrolling);
-    for(const art of active)if(!next.has(art))release(art);
-    for(const {art} of entries)if(!next.has(art)&&(settle.scrolling||reduced.matches))paintStatic(art,true);
-    for(const art of next)if(!active.has(art)){paintScene(art,true);active.add(art);}
+    const next=retainUnavailableSceneWindow(entries,(top+bottom)/2,active.keys(),settle.scrolling);
+    for(const art of active.keys())if(!next.has(art))release(art);
+    for(const art of next)if(!active.has(art))mount(art);
   }
+  function pause(){if(!muted())settle.move();}
   const opts={signal,passive:true};
-  window.addEventListener('scroll',()=>{if(blocked())sync();else settle.move();},{...opts,capture:true});
+  (scrollArea??window).addEventListener('scroll',()=>{onScroll?.();pause();},opts);
   window.addEventListener('resize',sync,opts);
   document.addEventListener('visibilitychange',sync,{signal});
   reduced.addEventListener('change',sync,{signal});
-  signal.addEventListener('abort',()=>{settle.dispose();for(const art of active)release(art);},{once:true});
-  return {sync,releaseSlot};
+  signal.addEventListener('abort',sync,{once:true});
+  return {sync,pause,releaseSlot};
 }

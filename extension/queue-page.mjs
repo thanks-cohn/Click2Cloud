@@ -265,7 +265,7 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
     cardScope=new AbortController();
     cards=createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia,loadingVisual,revealPreference,signal:cardScope.signal,
       selectFolderRepresentative:(id,operation)=>service.store.selectFolderRepresentative(id,operation),
-      preferences:prefs,isFirstPage:page===1,visibility:metadataPreference?.value,rename,renameError,receiptFeedback,onGalleryClosed:()=>void refresh({force:true})});
+      preferences:prefs,isFirstPage:page===1,scrollArea:main,anchorContent:list,visibility:metadataPreference?.value,rename,renameError,receiptFeedback,onGalleryClosed:()=>void refresh({force:true})});
     const groups=new Map(), contents=document.createDocumentFragment();
     let previousOrnament;
     for(const row of items){
