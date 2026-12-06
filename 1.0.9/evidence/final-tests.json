@@ -1,0 +1,73 @@
+{
+  "repairSource": "be70f58ff281bd06b69f342f80fae965db506c0d",
+  "regressionCheckpoint": "71d8ae27cf2cf94201333250ee69da888a2de5d7",
+  "testExitCodes": "full=0 focused=0 module=0 api=0",
+  "node": {
+    "npm test": {
+      "tests": 1054,
+      "pass": 1054,
+      "fail": 0,
+      "skipped": 0
+    },
+    "npm run test:focused": {
+      "tests": 825,
+      "pass": 825,
+      "fail": 0,
+      "skipped": 0
+    },
+    "node --test right2cloud-module/tests/module.test.mjs": {
+      "tests": 50,
+      "pass": 50,
+      "fail": 0,
+      "skipped": 0
+    },
+    "npm run test:api": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "skipped": 0
+    },
+    "npm run test:engine-api": {
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0
+    },
+    "behavioral targeted Node suite": {
+      "tests": 272,
+      "pass": 272,
+      "fail": 0,
+      "skipped": 0
+    },
+    "API and transfer targeted Node suite": {
+      "tests": 43,
+      "pass": 43,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "python": {
+    "collected": 31,
+    "passed": 29,
+    "skipped": 2
+  },
+  "inheritedFull": {
+    "passed": 1054,
+    "fail": 0
+  },
+  "initialFull": {
+    "passed": 1053,
+    "fail": 1,
+    "failed": "Basic blocked open leaves all provider cards usable and fences durable work"
+  },
+  "initialFocused": {
+    "passed": 824,
+    "fail": 1,
+    "failed": "ratchet-owner-invariant-failure-map-is-exhaustive-and-source-owned"
+  },
+  "legacyReleaseBrowser": {
+    "inherited": "FAILED_HEADING_TIMEOUT",
+    "candidate": "FAILED_HEADING_TIMEOUT",
+    "selector": "All Your Clouds. One Place."
+  }
+}

@@ -1,6 +1,6 @@
 # ReDown 1.0.9 Rule-to-API reference
 
-Runtime review and STI source pin `be70f58ff281bd06b69f342f80fae965db506c0d`. See [scope and coverage](SCOPE.md), [behavior and precedence](BEHAVIOR.md), [conflicts](RULE-CONFLICTS.md), [notifications](NOTIFICATIONS.md), [transfer and Python proof](TRANSFERS.md), [provenance](PROVENANCE.md) and [STI results](sti/README.md).
+Runtime review and STI source pin `be70f58ff281bd06b69f342f80fae965db506c0d`. See [scope and coverage](SCOPE.md), [behavior and precedence](BEHAVIOR.md), [conflicts](RULE-CONFLICTS.md), [notifications](NOTIFICATIONS.md), [transfer and Python proof](TRANSFERS.md), [provenance](PROVENANCE.md), [STI results](sti/README.md) and [candidate qualification](QUALIFICATION.md).
 
 ## Start from a rule, operation, symptom or file
 

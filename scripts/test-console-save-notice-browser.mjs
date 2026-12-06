@@ -205,14 +205,18 @@ try{
   await preferences.update(current=>({...current,debugPopupChoice:true}));
   await preferences.update(current=>({...current,debugPopupChoice:false}));
   assert.equal(await notice.count(),1);
+  const categoryOffAt=performance.now();
   await preferences.update(current=>({...current,notifications:false}));
   await notice.waitFor({state:'detached'});
+  console.log(JSON.stringify({case:'active-fallback-category-off',fixtureWithdrawMs:Math.round(performance.now()-categoryOffAt)}));
   assert.equal((await dispatcher.savedBatch('disabled-success')).state,'suppressed');
   await preferences.update(current=>({...current,notifications:true}));
   assert.equal((await dispatcher.savedBatch('disabled-success')).state,'duplicate');
   assert.equal((await dispatcher.savedBatch('classic-fallback-before-master-off')).state,'rendered');
+  const masterOffAt=performance.now();
   await preferences.update(current=>({...current,notificationMaster:false}));
   await notice.waitFor({state:'detached'});
+  console.log(JSON.stringify({case:'active-fallback-master-off',fixtureWithdrawMs:Math.round(performance.now()-masterOffAt)}));
   assert.equal((await dispatcher.savedBatch('master-off-success')).state,'suppressed');
   await preferences.update(current=>({...current,notificationMaster:true,notificationStyle:'classic'}));
   assert.equal((await dispatcher.savedBatch('classic-selected-debug-off')).state,'rendered');

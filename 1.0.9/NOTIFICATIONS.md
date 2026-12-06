@@ -24,7 +24,7 @@ The version-only revision `8fc00de12d087973428c065ea59d6c70a7d2adfa` reproduced 
 
 The [paired Cloudflare setup-recovery fixture](evidence/native-notice-isolation.json) loaded actual packaged code with mocked Chrome/OAuth and local workerd/R2. Master OFF and Debug OFF each kept the setup diagnostic create count at zero. With both enabled, one native create was observed and saving OFF caused one clear. All three modes retained CONNECTED authorization, identical stopped state and alarm outcome, one deployment, one probe, one publication, one History item and equal independently read 290-byte payloads. Native OS display and provider acceptance remain open.
 
-The repair adds no sender, timer, listener or asset definition. An eligible fallback now incurs its existing Classic artwork request and confirmation when Cloud art fails with Debug OFF. Measured artwork and delivery outcomes are retained in the console fixture outputs. End-to-end physical Settings-to-visible latency remains unmeasured.
+The repair adds no sender, timer, listener or asset definition. An eligible fallback now incurs its existing Classic artwork request and confirmation when Cloud art fails with Debug OFF. The final [console fixture](evidence/notification-final-browser.txt) observed one Cloud request and at most one Classic request per offer. With a visible fallback, starting the committed-preference update to DOM withdrawal took 6 ms in the Success-off trial and 6 ms in the Master-off trial, one sample each. The version-only Debug-off fallback never displayed, so it had no corresponding active withdrawal timing. Physical Settings-to-visible latency remains unmeasured.
 
 ## Installed status
 

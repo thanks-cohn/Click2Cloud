@@ -229,3 +229,7 @@ The [matched retrieval trial](../1.0.9/sti/README.md) found more complete traces
 ### V09 follow-up — generated reliability contract fixture
 
 The full qualification caught a stale build identity in the existing ratchet artifact. Synchronizing that field with the packaged candidate keeps the active owner invariant test aligned with the same source-derived contract. The runtime and benchmark source pin stay valid.
+
+### 1.0.9 candidate qualification
+
+The full and focused suites passed on serial reruns. Controlled notification, independent transfer, History and right-click readiness evidence, plus the inherited release-browser timeout and installed Chrome blocker, are linked from [qualification](../1.0.9/QUALIFICATION.md). The final exact build is a branch candidate awaiting physical Chrome and live-provider acceptance.
