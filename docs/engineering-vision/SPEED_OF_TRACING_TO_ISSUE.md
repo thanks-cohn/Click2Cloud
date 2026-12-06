@@ -28,3 +28,7 @@ Mandatory decision, truth, routing and state-transition tables and sibling confl
 ## Rule-to-API lookup
 
 Maintain one obvious concise reference linking rule IDs and actual API/other supported entry points, schemas, source, tests and applicability. Use progressive disclosure and bidirectional lookup; do not duplicate full documents. Measure cold and continuing lookup, including change impact and stale evidence detection; distinguish caching/reuse from actual measured savings. See [binding supplement](../../laboratory/RULE_API_AND_NOTIFICATION_CONTRACT.md).
+
+## Maintenance and scoring
+
+Use one canonical Rule-to-API starting document (1.0.9/RULE-API-REFERENCE.md for this assignment), linked records and incremental validation. Freeze denominators and bounded task budgets; wrong or incomplete trace is not a fast success. Compare same source revision, count all attempts and measure index maintenance separately. See updated research protocol.

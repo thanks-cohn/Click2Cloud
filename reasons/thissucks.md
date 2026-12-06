@@ -186,3 +186,8 @@ Require independently verified expected/source/observed rule tables, routing and
 ### STI-API and N08 — rule reachability and notification consistency
 
 Owner requires efficient rule-to-API lookup, reverified applicability, standardized existing notification contract including debug, and deterministic response to committed Settings changes. Investigate and correct confirmed N07/N08 failures without duplicate machinery or unnecessary overhead. See binding supplement; no runtime changes or new PASS claimed.
+
+
+### AUD-01–08 / N08 — keep notification signals isolated
+
+Owner confirms existing signals occur where and when intended. Settings must govern presentation only. Repair proven divergences using existing preferences and presenters, preserve actual Worker/transfer/receipt/recovery/diagnostic behavior. Prove paired ON/OFF operation equivalence and actual visibility; test inherited 650 ms offer versus delayed artwork separately from N07 old-tab symptom. Apply phased execution, fixed inventories, compact canonical reference, reproducible bounded STI scoring and explicit historical version allocation. No speculative runtime expansion or claimed fix in this documentation checkpoint.

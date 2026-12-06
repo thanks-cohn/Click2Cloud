@@ -1,6 +1,6 @@
 # AGENTS.md — ReDown 1.0.9 traceability and laboratory crosswalk
 
-Current assignment: [1.0.9 work order](laboratory/CODEX_1.0.9_TRACEABILITY.md). Work only on `codex/redown-1.0.9-traceability-and-lab-crosswalk` from `5e83a0f3b561517f292811bf9ca7b8c1ab32c329`. Inherited Graft-2 work order and evidence are protected contracts, not instructions to redo four repairs. N07 remains open. No Main/source/-lab changes or automatic release. Read permanent vision, STI practice, research protocol and lab charter.
+Current assignment: [1.0.9 work order](laboratory/CODEX_1.0.9_TRACEABILITY.md). Work only on `codex/redown-1.0.9-traceability-and-lab-crosswalk` from `5e83a0f3b561517f292811bf9ca7b8c1ab32c329`. Inherited Graft-2 work order and evidence are protected contracts, not instructions to redo four repairs. N07/N08 are the first P0 repair gate after baseline; follow the controlling phased execution gates in the work order. No Main/source/-lab changes or automatic release. Read permanent vision, STI practice, research protocol and lab charter.
 
 ## Standing owner regression instruction — History artwork (2026-12-05)
 
@@ -35,7 +35,7 @@ For every substantive Codex checkpoint, maintain a machine-readable operation/ch
 
 ## Traceability and order
 
-Preserve inherited decision IDs N01–N07, A01–A06, P01, S01–S02, T01–T04 and L01; assign stable IDs to new 1.0.9 decisions in its linked register or ledger. Record every substantive implementation change and test outcome in the destination ledger and reasons/thissucks.md, including source revision, rationale, protected contracts, exact tests/evidence, failures and blockers. Update progressively, never rewrite history. Preserve already repaired pagination and anchoring. Full lab implementation/qualification is DEFERRED; the 1.0.9 mapping, integration study and scoped diagnostic demonstration are active. Existing protected regression checks remain required where executable. No new lab runtime, separate preference store or duplicate API. Owner authorizes candidate version 1.0.9 / Chrome 3.35.9 in this assignment only; no public release.
+Preserve inherited decision IDs N01–N08, A01–A06, P01, S01–S02, T01–T04 and L01; assign stable IDs to new 1.0.9 decisions in its linked register or ledger. Record every substantive implementation change and test outcome in the destination ledger and reasons/thissucks.md, including source revision, rationale, protected contracts, exact tests/evidence, failures and blockers. Update progressively, never rewrite history. Preserve already repaired pagination and anchoring. Full lab implementation/qualification is DEFERRED; the 1.0.9 mapping, integration study and scoped diagnostic demonstration are active. Existing protected regression checks remain required where executable. No new lab runtime, separate preference store or duplicate API. Owner authorizes candidate version 1.0.9 / Chrome 3.35.9 in this assignment only; no public release.
 
 
 ## Next Codex checkpoint — N07: installed notification delivery across extension updates
@@ -63,3 +63,7 @@ Every feature/rule/API method/route must have current applicability, introduced/
 ## Permanent dual-version chronology rule
 
 Preserve original labels alongside a separately assigned normalized reference version (NRV) based on verified chronological lineage. Follow [Versioning system](docs/engineering-vision/VERSIONING_SYSTEM.md). Actual product, Chrome and API protocol identities remain distinct. Establish and validate the historical crosswalk during 1.0.9; maintain it in future runs. No guessed assignments or silent historical renumbering.
+
+## Controlling owner rule — isolated notification signals
+
+Existing events and intended routes remain the triggers. Settings control presentation only: wanted and eligible -> show; otherwise suppress. No change to Worker, provider, transfer, receipt, Queue/History/Downloads, diagnostics or recovery semantics due to any notification switch. Prefer direct reuse and simplification, not more machinery. Verify paired ON/OFF operation equivalence and actual visible delivery. See [N08 contract](laboratory/RULE_API_AND_NOTIFICATION_CONTRACT.md). Follow phased gates and canonical reference location 1.0.9/RULE-API-REFERENCE.md when created.
