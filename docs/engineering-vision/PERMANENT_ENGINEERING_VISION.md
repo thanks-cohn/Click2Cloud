@@ -188,3 +188,7 @@ An individual request must not inadvertently undermine the standing vision. The 
 ## Permanent behavioral transparency requirement
 
 **Truth tables, logic tables, routing tables and the rules determining what customers see and experience must be extracted, verified and maintained alongside working API documentation.** Record intended vs implemented vs observed behavior, source ownership, precedence, conflicts and recurring historical regressions in linked machine-readable records and concise human-readable tables. Use existing mechanisms and formats; no runtime rule engine or overhead for documentation. See [verified behavioral tables and rule integrity](VERIFIED_BEHAVIORAL_TABLES.md). This is a standing requirement for future Codex runs, within active scope.
+
+## Permanent version provenance rule
+
+Features, customer rules and callable contracts must be versioned and traceable to actual implementation and test evidence. Record introduced, last substantively implemented, last contract change and last verified product version with exact Git provenance where supported; unknown is not a guessed version. Separate API protocol and product versions. Maintain explicit upload/download reachability and evidence. See [versioned feature, API and transfer provenance](VERSIONED_FEATURE_API_PROVENANCE.md). No runtime overhead merely to record history.

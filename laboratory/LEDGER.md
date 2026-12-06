@@ -109,3 +109,6 @@ Map validation checked JSON schema shape, all 13 unique IDs and decision referen
 
 
 - Owner STI-API/N08 clarification: explicit efficient verified rule-to-API crosswalk for cold and continuing agents; active P0 notification logical consistency and settings responsiveness repair using existing preference owner/admission. N07 physical report remains unresolved; no root cause claimed. No new parallel API, runtime rule engine or speculative rewire. Work order supplement committed; implementation, verification and benchmark OPEN.
+
+
+- Owner STI-VERSION clarification: versioned feature/rule/API/route provenance (introduced, last substantive implementation, last contract change, last verified; independent product/protocol identities) and explicit current upload/download API/CLI/UI/bridge crosswalk and verification. Existing registry/schema fingerprint check and transfer owners inspected. Branch targets 1.0.9; no runtime bump or verified per-method chronology yet. Documentation only; actual extraction and tests OPEN.

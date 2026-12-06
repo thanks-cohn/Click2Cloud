@@ -55,3 +55,7 @@ Truth tables, logic/decision tables, routing tables and customer-facing rules ar
 ## Binding 1.0.9 STI-API and N08
 
 [Rule-to-API and notification contract](laboratory/RULE_API_AND_NOTIFICATION_CONTRACT.md) is mandatory. Maintain a concise bidirectional Rule-to-API reference with verified applicability, canonical schemas, source, tests and evidence for cold/warm agents. N08 is active scoped P0: repair confirmed notification delivery/settings issues, including debug/native paths, using the existing preference owner and common admission semantics; consolidate logical contracts, not duplicate API or presenters. Preserve transfer and debug diagnostic recording, saved choices and security. No new runtime overhead solely for traceability. Report physical acceptance separately.
+
+## Permanent version provenance and transfer API audit
+
+Every feature/rule/API method/route must have current applicability, introduced/last substantively implemented/last contract change/last verified product version and exact Git provenance, where verifiable. Keep protocol versions independent; document unknowns, never guess. Required upload/download API and Python crosswalk, independently verify actual routes and gaps. See [versioned feature, API and transfer provenance](docs/engineering-vision/VERSIONED_FEATURE_API_PROVENANCE.md). Maintain touched records in every future run. No runtime expansion solely for version metadata.
