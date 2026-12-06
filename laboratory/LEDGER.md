@@ -161,3 +161,7 @@ Serial `npm test` passed 1054/1054, `npm run test:focused` 825/825, right2cloud-
 ## Agent-native campaign 001 — Phase 0
 
 Authorized start `131973f`, studied runtime `deadeed78990e575a176eb30af06b02936d2f271`. Read-only shipping boundary, owner decision order, denominator freeze, assigned branch and budget recorded in [Campaign 001](agent-native/CAMPAIGN-001.md). Historical evidence preserved. Detached runtime package built successfully; controlled suites and independent addendum observations pending at preflight.
+
+## Agent-native campaign 001 — owner addendum observations
+
+[UI-TRANS-01 and SS-SHORTCUT-01](agent-native/OWNER-ADDENDUM.md) now have repeatable non-shipping probes and an [access map](agent-native/access-map.json). Original Providers ↔ Screenshots issue remains open. A delayed Settings render retained outgoing Providers before commit and remounted Settings after a rapid leave/re-entry. Direct screenshot runner captured once per command under both dedup settings, with one versus two independently hashed outputs for the common Local destination. Proposed invitation acceptance remains open. No shipping changes.

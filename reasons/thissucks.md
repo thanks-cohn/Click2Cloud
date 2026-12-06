@@ -237,3 +237,7 @@ The full and focused suites passed on serial reruns. Controlled notification, in
 ### Agent-native campaign 001 — Phase 0
 
 The previous trace census captures named lexical declarations but leaves dynamic edges and most direct invocations unresolved. Freeze its denominators and retain its observed failures. Campaign writes are confined to engineering records and verification tooling. Study `deadeed78990e575a176eb30af06b02936d2f271` from staging `131973f`; build in a disposable worktree because the builder recursively copies source roots and regenerates `dist`. See [scope and checks](../laboratory/agent-native/CAMPAIGN-001.md).
+
+### Agent-native campaign 001 — addendum observations
+
+The frame probe initially failed on a hidden overflow-menu item and retained that attempt. Fixed the harness and measured distinct Settings effects before mount and after rapid re-entry. These do not identify the cause of the owner's Providers → Screenshots report. The screenshot runner distinguishes matched cards, native capture invocations and verified output bytes. A common destination with dedup off published two outputs from one fixture capture. See the [commands, raw results and future gates](../laboratory/agent-native/OWNER-ADDENDUM.md).

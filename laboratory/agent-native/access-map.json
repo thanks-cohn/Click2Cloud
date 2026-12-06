@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "assignment": "agent-native-research-001",
+  "baselineRevision": "131973fe5973d840a6bb47fc714aa23e0bfaa274",
+  "reviewedSourceRevision": "deadeed78990e575a176eb30af06b02936d2f271",
+  "inventoryScope": "Owner Addendum 1, immediate mutation and presentation authorities",
+  "entries": [
+    {
+      "id": "UI-TRANS-01",
+      "decisionIds": ["UI-TRANS-01"],
+      "customerAction": "Navigate Providers, Screenshots and Settings",
+      "owner": {"path": "extension/app.mjs", "symbol": "show", "stateAuthority": "view, viewEpoch, shell dataset and #main"},
+      "callers": [{"path": "extension/app.html", "symbol": "data-view"}, {"path": "extension/app.mjs", "symbol": "renderSettings"}, {"path": "extension/screenshot-page.mjs", "symbol": "mount"}],
+      "routes": [
+        {"kind": "browser-mediated", "entry": "header [data-view]", "before": "owner-report", "after": "controlled-browser-demonstrated", "prerequisites": "Shelf fixture or authorized extension page", "sideEffects": "Changes selected view, mounts or tears down UI and starts reads"},
+        {"kind": "proposed", "entry": "visit-specific Settings commit fence", "after": "unimplemented", "prerequisites": "separate implementation approval", "sideEffects": "Existing DOM and lifecycle guard only"}
+      ],
+      "inputsAndResultsRef": "laboratory/agent-native/OWNER-ADDENDUM.md",
+      "protectedBoundaries": ["Production markup and theme", "No new runtime work", "Current tab/lifecycle authority"],
+      "tests": [{"command": "node laboratory/agent-native/navigation-probe.mjs <built-runtime>", "result": "PASS_WITH_OBSERVED_RACE", "tier": "http-browser-fixture", "evidenceRef": "laboratory/agent-native/evidence/ui-trans-01-attempt3.json"}],
+      "gap": "Owner Providers-to-Screenshots symptom is still open. Delayed Settings re-entry remount and outgoing DOM before Settings mount reproduced separately.",
+      "proposedMinimalExtension": "Carry existing viewEpoch through async renderSettings and coordinate active state with DOM replacement.",
+      "status": "OPEN"
+    },
+    {
+      "id": "SS-SHORTCUT-01",
+      "decisionIds": ["SS-SHORTCUT-01"],
+      "customerAction": "Save an additional screenshot card with a shortcut",
+      "owner": {"path": "src/screenshot/rules.mjs", "symbol": "createScreenshotRules", "stateAuthority": "Chrome local screenshotRulesV1, defaultRuleId and rule revision"},
+      "callers": [
+        {"path": "extension/screenshot-page.mjs", "symbol": "screenshotRequest"},
+        {"path": "extension/screenshot-background.mjs", "symbol": "request"},
+        {"path": "src/screenshot/rules.mjs", "symbol": "capturePlan"},
+        {"path": "src/screenshot/capture.mjs", "symbol": "createScreenshotCapture"},
+        {"path": "src/chrome/command-bindings.mjs", "symbol": "chromeCommandBindings"},
+        {"path": "src/aesthetic/visual-feedback.mjs", "symbol": "notificationAllowed"}
+      ],
+      "routes": [
+        {"kind": "internal-module", "entry": "createScreenshotRules().change('save', params)", "after": "direct-fixture-demonstrated", "prerequisites": "synthetic storage and authorization or trusted extension owner", "sideEffects": "Commits revisioned rule through writer"},
+        {"kind": "runtime-message", "entry": "screenshot / save", "after": "source-validated", "prerequisites": "trusted Shelf sender", "sideEffects": "Same rule writer"},
+        {"kind": "browser-mediated", "entry": "chrome.commands.onCommand", "after": "source-validated", "prerequisites": "real Chrome-bound key and active tab", "sideEffects": "Capture and matching outputs"},
+        {"kind": "unsupported", "entry": "Python invitation and native key assignment", "after": "unavailable", "prerequisites": "Chrome shortcuts browser handoff", "sideEffects": "None from Python"},
+        {"kind": "proposed", "entry": "Yes/No default invitation", "after": "unimplemented", "prerequisites": "owner policy and implementation approval", "sideEffects": "On verified Yes, targeted edit using existing writer"}
+      ],
+      "inputsAndResultsRef": "laboratory/agent-native/OWNER-ADDENDUM.md",
+      "protectedBoundaries": ["Native Chrome command ownership", "Notification opt-out", "Default and additional-card destinations", "Existing dedup and revision gates"],
+      "tests": [{"command": "node laboratory/agent-native/shortcut-probe.mjs <built-runtime>", "result": "PASS_BASELINE", "tier": "direct-fixture", "evidenceRef": "laboratory/agent-native/evidence/ss-shortcut-01-attempt1.json"}],
+      "gap": "Proposed invitation does not exist. Installed native key collision, physical browser readiness, repeat-policy and optional notification classification open.",
+      "proposedMinimalExtension": "Use existing post-save presentation and Chrome handoff, then commit only an authorized Yes through revision-checked writer.",
+      "status": "OPEN"
+    }
+  ]
+}
