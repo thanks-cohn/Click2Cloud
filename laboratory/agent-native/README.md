@@ -8,6 +8,10 @@ Start with [the 1.0.9 rule-to-API reference](../../1.0.9/RULE-API-REFERENCE.md) 
 
 Start with the [Campaign 002 checkpoint](CAMPAIGN-002.md) for the scoped screenshot proof, dependency paths, package evidence and next research action. The [owner request](../CODEX_AGENT_NATIVE_CAMPAIGN_002.md), [frozen design](CAMPAIGN-002-DESIGN.md) and Campaign 001 evidence retain their distinct roles.
 
+## Next execution — Campaign 003
+
+[Campaign 003 execution request](../CODEX_AGENT_NATIVE_CAMPAIGN_003.md): expand the existing verified topology and claims in dependency order, measure cumulative engineering advantage and preserve production. This is a request, not a completed result. TinyFish is suspended.
+
 ## Find the owner and evidence
 
 ```bash
