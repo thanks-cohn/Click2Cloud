@@ -1,3 +1,4 @@
+import {notificationAllowed} from '../src/aesthetic/visual-feedback.mjs';
 import {createAttentionPresentation,authorizationDetails,screenshotCaptureNotice} from './attention-notification.mjs';
 const LIMIT = 128;
 const SESSION_KEY = 'redownShelfNoticeIdsV1';
@@ -20,22 +21,24 @@ export function createTransientNotice({paint, seen = new Set(), remember = () =>
     notice.expiresAt=notice.holdUntil;
     notice.timer=setTimeout(()=>{if(current===notice)clear();},remaining);
   }
-  function show(text, {error = false, key = null, explorer = false, authorization, capture=false, duration = error ? 9000 : 5000} = {}) {
+  function show(text, {error = false, key = null, explorer = false, authorization, capture=false, category, preview=false, onlyIfBranded=false, duration = error ? 9000 : 5000} = {}) {
     if (!text || (key !== null && seen.has(key))) return;
-    if (key !== null) {
-      seen.add(key);
-      while (seen.size > LIMIT) seen.delete(seen.values().next().value);
-      remember(seen);
-    }
+    record(key);
     clearTimeout(current?.timer);
-    const notice = {text, error, explorer, key, expiresAt:clock()+duration,...(authorization?{authorization}:{}),...(capture?{capture:true,holdUntil:clock()+captureHoldMs}:{})};
+    const notice = {text, error, explorer, key, category, preview, onlyIfBranded, expiresAt:clock()+duration,...(authorization?{authorization}:{}),...(capture?{capture:true,holdUntil:clock()+captureHoldMs}:{})};
     current = notice;
     const dismiss = () => { if (current === notice) clear(); };
     notice.timer = setTimeout(dismiss,capture?Math.max(duration,captureHoldMs):duration);
-    paint(notice);
+    if(paint(notice)===false){clear();return;}
     return dismiss;
   }
-  return {show, clear, clearCapture(){retireCapture(current);}, interruptCapture(){if(current?.capture)clear();},
+  function record(key){
+    if(key===null||seen.has(key))return;
+    seen.add(key);
+    while(seen.size>LIMIT)seen.delete(seen.values().next().value);
+    remember(seen);
+  }
+  return {show,record,clear,get current(){return current;},clearCapture(){retireCapture(current);}, interruptCapture(){if(current?.capture)clear();},
     hoverDismiss(){if(!current?.capture||clock()>=current.holdUntil)clear();},
     clearMatching(key){if(key!==null&&current?.key===key){if(current.capture&&!current.error)retireCapture(current,true);else clear();}},
     expire(){if(current&&clock()>=current.expiresAt)clear();}};
@@ -49,7 +52,7 @@ function noticeId(key) {
   return (hash >>> 0).toString(36);
 }
 
-export function createShelfNotifications(document,{attentionEnabled=true}={}) {
+export function createShelfNotifications(document,{preferences,attentionEnabled=true}={}) {
   const presenter=createAttentionPresentation(document,{enabled:attentionEnabled});
   const banner = document.getElementById('action-feedback');
   const message = document.getElementById('action-feedback-text');
@@ -65,7 +68,29 @@ export function createShelfNotifications(document,{attentionEnabled=true}={}) {
   const remember = keys => {
       try { window.sessionStorage.setItem(SESSION_KEY, JSON.stringify([...keys])); } catch {}
   };
+  const allowed=(category,fallback)=>notificationAllowed(preferences,category,fallback);
   let prioritizingError=false;
+  function paint(surface,text,notice,controller){
+    text.textContent=notice?.text??'';
+    const onBrandFailure=()=>{
+      if(controller().current!==notice)return;
+      notice.branded=false;
+      if(!notice.preview&&(notice.onlyIfBranded||!allowed(notice.category,true)))controller().clear();
+    };
+    const branded=presenter.paint(surface,text,notice,()=>controller().clear(),onBrandFailure);
+    if(notice){
+      notice.branded=branded;
+      if(!notice.preview&&!branded&&(notice.onlyIfBranded||!allowed(notice.category,true)))return false;
+    }
+    surface.hidden=!notice;
+    if(notice?.preview){
+      surface.setAttribute('data-notification-sample','');
+      if(!branded)text.textContent='Sample · '+notice.text;
+    }
+    else surface.removeAttribute('data-notification-sample');
+    if(notice)live.textContent=notice.preview?'Sample · '+notice.text:notice.text;
+    return true;
+  }
   const notices = createTransientNotice({seen,remember,captureHoldMs:3000,
     onCaptureComplete(){
       message.textContent=live.textContent='Screenshot saved.';
@@ -73,27 +98,44 @@ export function createShelfNotifications(document,{attentionEnabled=true}={}) {
       if(progress){progress.textContent='Saved.';progress.setAttribute('aria-label','Screenshot saved.');}
     },
     paint(notice) {
+      if(!paint(banner,message,notice,()=>notices))return false;
       banner.classList.toggle('explorer-mini-toast', notice?.explorer === true);
       banner.classList.toggle('notice-error', notice?.error === true);
-      banner.hidden = !notice;
-      const error=notice?.error===true;
+      if(!notice)live.textContent='';
+      const error=notice?.error===true&&!notice.preview;
       if(prioritizingError!==error){
         prioritizingError=error;
         if(typeof window.CustomEvent==='function')
           document.dispatchEvent(new window.CustomEvent('redown-priority-notice',{detail:{source:'shelf-error',active:error}}));
       }
-      message.textContent = live.textContent = notice?.text ?? '';
-      presenter.paint(banner,message,notice,notices.clear);
     },
   });
   const footerNotices = createTransientNotice({seen,remember,paint(notice){
     if(!notice&&live.textContent===footerText.textContent)live.textContent='';
-    footer.hidden=!notice;
-    footerText.textContent=notice?.text??'';
-    if(notice)live.textContent=notice.text;
-    const branded=presenter.paint(footer,footerText,notice,footerNotices.clear);
-    if(branded&&notice?.authorization&&authorizationDetails(notice.authorization,notice.text)?.title==='Authorize to Save!')notices.interruptCapture();
+    if(!paint(footer,footerText,notice,()=>footerNotices))return false;
+    if(notice?.branded&&!notice.preview&&notice.category==='authorizeToSave')notices.interruptCapture();
   }});
+  preferences.subscribe(()=>{
+    for(const controller of [notices,footerNotices]){
+      const notice=controller.current;
+      if(notice&&!notice.preview&&!allowed(notice.category,!notice.branded))controller.clear();
+    }
+  });
+  function show(controller,text,{key=null,preview=false,onlyIfBranded=false,...options}={}){
+    const visible=shelfNoticeText(text);
+    if(!visible||document.hidden)return;
+    const capture=options.capture===true||screenshotCaptureNotice(key,visible,options);
+    const detail=authorizationDetails(options.authorization,visible);
+    const category=options.category??(capture?'screenshotCaptured':detail?.kind==='still-open'?'stillOpen':detail?'authorizeToSave':undefined);
+    const identity=key===null?null:noticeId(key);
+    if(!preview&&!allowed(category)){
+      controller.record(identity);
+      return;
+    }
+    if(onlyIfBranded&&(!detail||!presenter.ready(options.authorization,visible)))return;
+    if(!preview)document.dispatchEvent(new window.Event('redown-live-operation-notice'));
+    return controller.show(visible,{...options,capture,category,key:identity,preview,onlyIfBranded});
+  }
   // Keep error and unrelated feedback intact; only retire the capture progress.
   document.addEventListener('redown-success-presented',notices.clearCapture);
   footer.querySelector('button').onclick=footerNotices.clear;
@@ -106,13 +148,11 @@ export function createShelfNotifications(document,{attentionEnabled=true}={}) {
     if (document.hidden) notices.clear();
   });
   return {
-    show(text, {key = null, ...options} = {}) {
-      const visible=shelfNoticeText(text);
-      if (visible && !document.hidden) return notices.show(visible, {...options, capture:options.capture===true||screenshotCaptureNotice(key,visible,options), key: key === null ? null : noticeId(key)});
-    },
-    showFooter(text,key=null,{authorization,onlyIfBranded=false}={}){
-      if(onlyIfBranded&&(!presenter.ready(authorization,text)||!authorizationDetails(authorization,text)))return;
-      if(!document.hidden)return footerNotices.show(text,{duration:10000,authorization,key:key===null?null:noticeId('footer:'+key)});
+    show(text,options){return show(notices,text,options);},
+    showFooter(text,key=null,options){return show(footerNotices,text,{...options,duration:10000,key:key===null?null:'footer:'+key});},
+    preview(text,{footer:useFooter=false,...options}={}){
+      if([notices,footerNotices].some(controller=>controller.current&&!controller.current.preview))return;
+      return show(useFooter?footerNotices:notices,text,{...options,preview:true});
     },
     clearMatching(key){if(key)notices.clearMatching(noticeId(key));},
     clear(){notices.clear();footerNotices.clear();},

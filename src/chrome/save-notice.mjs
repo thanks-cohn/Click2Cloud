@@ -1,10 +1,12 @@
+import {notificationAllowed} from '../aesthetic/visual-feedback.mjs';
 const notificationId = 'redown-verified-save';
 const channel = 'redown-console-save';
 const providers = Object.freeze({cloudflare:'Cloudflare R2',google:'Google Drive',dropbox:'Dropbox',onedrive:'OneDrive',local:'Local'});
 
 export function createClosedShelfSaveNotice({chrome, preferences, isClosed, observe: report = () => {}}) {
   const seen = new Set(), openedWhileSuppressed = new Map();
-  let version = 0, sequence = 0;
+  let sequence = 0;
+  const versions = {notifications:0,storageFull:0};
   const windows = new Map();
   function observe(code) {
     try { void Promise.resolve(report(code)).catch(()=>{}); } catch {}
@@ -16,9 +18,8 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
   function queue(slot, work) {
     slot.updates = slot.updates.then(work).catch(()=>observe('CUSTOM_NOTICE_DELIVERY_FAILED'));
   }
-  const master = () => preferences.value.notifications !== false;
   const openAllowed = () => preferences.value.notificationsWhileOpen !== false;
-  const enabled = event => event.storageFull || master() && event.version === version;
+  const enabled = event => notificationAllowed(preferences,event.category,event.fallback) && event.version === versions[event.category];
   const fitsOpenShelf = event => event.storageFull || event.openAllowed && openAllowed();
 
   async function eligible(event) {
@@ -68,21 +69,19 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
     openedWhileSuppressed.delete(windowId);
   });
   preferences.subscribe(() => {
-    if (!master()) {
-      version++;
-      clearStaleNative();
-      for (const slot of windows.values()) {
+    for(const category of Object.keys(versions))if(!notificationAllowed(preferences,category))versions[category]++;
+    if(!notificationAllowed(preferences,'notifications'))clearStaleNative();
+    for(const [windowId,slot] of windows){
+      if(slot.next&&!enabled(slot.next)){
+        slot.next.cancelled=true;
         clearTimeout(slot.pending);
-        slot.next = slot.pending = undefined;
-        if(!slot.offer?.event.storageFull)suppress(slot.offer);
-        if(!slot.active?.event.storageFull)suppress(slot.active);
+        slot.next=slot.pending=undefined;
       }
-    } else if (!openAllowed()) {
-      for (const windowId of windows.keys()) {
-        void isClosed(windowId).then(closed=>{
-          if (!closed&&!openAllowed()) shelfOpened(windowId);
-        },()=>{});
-      }
+      if(slot.offer&&!enabled(slot.offer.event))suppress(slot.offer);
+      if(slot.active&&!enabled(slot.active.event))suppress(slot.active);
+      if(!openAllowed())void isClosed(windowId).then(closed=>{
+        if(!closed&&!openAllowed())shelfOpened(windowId);
+      },()=>{});
     }
   });
 
@@ -108,22 +107,26 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
     }
     if(message.claim!==true)return;
     const candidate=slot?.offer;
-    if(!addressed(candidate,message,sender)||candidate.claimed){
+    if(!addressed(candidate,message,sender)||candidate.claimed!==(message.confirm===true)){
       respond(false);
       return;
     }
     // The background chose the surface immediately before sending the offer.
     // Do not put a second Chrome context lookup on the renderer's claim path.
-    const accepted = enabled(candidate.event) && !candidate.event.cancelled &&
+    const fallback = message.confirm===true&&message.fallback===true;
+    const accepted = (!fallback||notificationAllowed(preferences,candidate.event.category,true)) && enabled(candidate.event) && !candidate.event.cancelled &&
       (candidate.surface!=='shelf'||fitsOpenShelf(candidate.event)) && Date.now()<candidate.deliverBy;
-    if (accepted) candidate.claimed = true;
+    if (accepted) {
+      candidate.claimed = true;
+      if(fallback)candidate.event.fallback=true;
+    }
     respond(accepted);
   });
 
   async function custom(event, surface) {
     const slot = windows.get(event.windowId);
     if(!slot)return null;
-    const notice = {event,slot,surface,tabId:event.tabId,windowId:event.windowId,token:crypto.randomUUID(),deliverBy:Date.now()+650};
+    const notice = {event,slot,surface,tabId:event.tabId,windowId:event.windowId,token:crypto.randomUUID(),claimed:false,deliverBy:Date.now()+650};
     slot.offer = notice;
     let timer, result;
     try {
@@ -138,7 +141,10 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
       clearTimeout(timer);
       if (slot.offer===notice) slot.offer=undefined;
     }
-    if (result===false || !notice.claimed && result!==true) return null;
+    if(!notice.dismissed&&(result===false || !notice.claimed && result!==true)){
+      event.fallback=false;
+      return null;
+    }
     if (!await eligible(event)) {
       void sendCustom(notice,{stop:true}).catch(()=>{});
       return {state:'suppressed'};
@@ -181,7 +187,9 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
       return Promise.resolve({state:'duplicate'});
     seen.add(id);
     if (seen.size>128) seen.delete(seen.values().next().value);
-    const event = {provider,id,version,openAllowed:openAllowed(),sequence:++sequence,distinct,storageFull};
+    const category=storageFull?'storageFull':'notifications';
+    const event = {provider,id,category,version:versions[category],openAllowed:openAllowed(),sequence:++sequence,distinct,storageFull};
+    if(preferences.confirmed&&!enabled(event))return Promise.resolve({state:'suppressed'});
     return (async()=>{
       if(Number.isInteger(origin?.tabId)&&Number.isInteger(origin?.windowId)){
         const source=await chrome.tabs.get(origin.tabId).catch(()=>null);

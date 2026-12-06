@@ -86,8 +86,8 @@ body.resizing{user-select:none}
 #shell:not([data-view=explorer])>#feedback-stack{grid-area:1/1/2/2;inset-block-end:8px;max-block-size:calc(100% - 16px)}
 #shell[data-view=explorer][data-manage-in-toolbar]>#feedback-stack{inset-block-end:8px;max-block-size:calc(100% - 16px)}
 #feedback-stack> :not([hidden]){pointer-events:auto;max-block-size:20dvh;overflow:auto;box-shadow:0 4px 14px #0003}
-#status,#action-feedback,#footer-notice{padding:5px 8px;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:var(--control-radius,6px);background:var(--panel)}
-#status{max-height:20dvh;overflow:auto;font-size:13px;color:var(--text)}
+#action-feedback,#footer-notice{padding:5px 8px;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:var(--control-radius,6px);background:var(--panel)}
+#status{flex:none;max-height:20dvh;overflow:auto;font-size:13px;padding:4px 8px;overflow-wrap:anywhere}
 /* Default-off before JS or storage resolves. */
 html:not([data-debug-mode="on"]) #status{display:none!important}
 #action-feedback,#footer-notice{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;font-size:12px;line-height:1.35}

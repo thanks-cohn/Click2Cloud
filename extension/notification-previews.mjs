@@ -16,24 +16,24 @@ export function mountNotificationPreviews(parent,preference,successSettings,feed
   if(button.dataset.preview==='first-cloud'){
    const host=renderFirstCloud({preview:true});dispose=()=>host?.remove();
   }else if(button.dataset.preview==='screenshot-capture'){
-   dispose=notifications.show('Screenshot captured. Uploading to 1 folder…',{capture:true});
+   dispose=notifications.preview('Screenshot captured. Uploading to 1 folder…',{capture:true});
   }else if(button.dataset.preview.startsWith('still-open-')){
    const provider=button.dataset.preview.slice('still-open-'.length);
-   dispose=notifications.showFooter('Chrome still owns the previous sign-in window. Close the previous sign-in window, then press Connect again.',null,{authorization:{provider,code:'AUTH_CONNECTING'}});
+   dispose=notifications.preview('Chrome still owns the previous sign-in window. Close the previous sign-in window, then press Connect again.',{footer:true,authorization:{provider,code:'AUTH_CONNECTING'}});
   }else if(button.dataset.preview.startsWith('attention-')){
    const provider=button.dataset.preview.slice('attention-'.length);
-   dispose=notifications.show('Authorization was cancelled or declined. Approve this provider, then retry the save.',{error:true,authorization:{provider,code:'AUTH_CANCELLED'}});
+   dispose=notifications.preview('Authorization was cancelled or declined. Approve this provider, then retry the save.',{error:true,authorization:{provider,code:'AUTH_CANCELLED'}});
   }else if(button.dataset.preview.startsWith('success-')){
    const p=preference.value;
    const detail={provider:'google',style:button.dataset.preview==='success-cloud'?'cloud':'classic',position:p.notificationPosition,size:p.notificationSize,hover:p.notificationHover};
    document.dispatchEvent(new CustomEvent('redown-preview-success',{detail}));
    if(typeof detail.dispose==='function')dispose=detail.dispose;
   }else{
-   const host=button.dataset.preview==='welcome'?renderWelcome():renderStorageFull();
+   const host=button.dataset.preview==='welcome'?renderWelcome({preview:true}):renderStorageFull();
    dispose=()=>host.remove();
   }
  };
- if(successSettings)section.insertBefore(successSettings,section.querySelector('.settings-row'));
+ for(const fieldset of successSettings)section.insertBefore(fieldset,section.querySelector(':scope > .settings-row'));
  if(feedback)section.append(feedback);
  parent.after(section);
  document.addEventListener('redown-live-success',clearPreview);

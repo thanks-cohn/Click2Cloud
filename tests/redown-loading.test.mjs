@@ -37,7 +37,7 @@ test('Preparation projects only live work to one eligible visible surface',async
   windows:{onFocusChanged:listeners},
   notifications:{create(){assert.fail('Preparation must not use a native popup');}}
  };
- const notice=createPreparationNotice({chrome,isClosed:async()=>closed});
+ const notice=createPreparationNotice({chrome,isClosed:async()=>closed,preferences:{confirmed:true,value:{},subscribe(){}}});
  const page={id:'ext',frameId:0,tab,url:'https://example.test/example'};
  const shelf={id:'ext',url:chrome.runtime.getURL('extension/app.html')};
  assert.equal(await notice.snapshot(page),null);

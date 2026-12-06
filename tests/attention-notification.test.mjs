@@ -84,7 +84,7 @@ test('Capture replaces existing progress notice and restores original fallback',
  }
  const {document,surface,text}=fixture(),p=createAttentionPresentation(document);let closed=false;
  assert.equal(p.paint(surface,text,n,()=>closed=true),true);assert.equal(text.hidden,true);assert.equal(surface.classes.has('capture-notice'),true);
- const content=surface.children[0];assert.equal(content.children[1].children[0].textContent,'Screenshot Captured.');assert.equal(content.children[1].children[1].children[0].textContent,"This one's going into the cringe collection.");assert.equal(content.children[1].children[1].children[1].textContent,'Uploading…');
+ const content=surface.children[0];assert.equal(content.children[1].children[0].textContent,'Screenshot Captured.');assert.equal(content.children[1].children[1].children[0].textContent,"This one's going in the cringe collection.");assert.equal(content.children[1].children[1].children[1].textContent,'Uploading…');
  assert.match(content.children[0].children[0].children[1].src,/cluddy-screenshot\.png$/);
  assert.equal(p.paint(surface,text,n,()=>closed=true),true);assert.equal(surface.children[0],content);
  content.children[0].children[0].children[1].error();

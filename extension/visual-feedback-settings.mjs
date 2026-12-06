@@ -1,11 +1,15 @@
 import {mountNotificationPreviews} from './notification-previews.mjs';
-import {feedbackSwitches,normalizeVisualFeedback,visualFeedbackKey} from '../src/aesthetic/visual-feedback.mjs';
+import {feedbackSwitches,noticeSwitches} from '../src/aesthetic/visual-feedback.mjs';
 
 export function mountVisualFeedbackSettings(parent, preference, notifications) {
   const section = document.createElement('section');
   section.className = 'visual-feedback-settings';
   section.innerHTML = `<h3>Visual Feedback</h3>
     ${Object.entries(feedbackSwitches).filter(([key])=>key!=='notifications').map(([key,label]) => `<label class="settings-row">${label}<input type="checkbox" name="${key}"></label>`).join('')}
+    <fieldset data-notice-settings><legend>Automatic notifications</legend>
+      ${Object.entries(noticeSwitches).map(([key,label])=>`<label class="settings-row">${label}<input type="checkbox" name="${key}"></label>`).join('')}
+      <label class="settings-row">Show debug popups <select name="debugPopupChoice"><option value="default">Use default</option><option value="true">Yes</option><option value="false">No</option></select></label>
+    </fieldset>
     <fieldset data-success-settings><legend>Success Notifications</legend>
       <label class="settings-row">Show success notifications <select name="notifications"><option value="true">Yes</option><option value="false">No</option></select></label>
       <fieldset><legend>Success animation — choose your preferred style</legend><label class="settings-row"><span>Classic R</span><input type="radio" name="notificationStyle" value="classic"></label><label class="settings-row"><span>Cloud Celebration</span><input type="radio" name="notificationStyle" value="cloud"></label></fieldset>
@@ -30,14 +34,15 @@ export function mountVisualFeedbackSettings(parent, preference, notifications) {
       const setting = value[control.name];
       if (control.type === 'radio') control.checked = control.value === setting;
       else if (control.type === 'checkbox') control.checked = setting;
-      else control.value = setting;
-      if(control.hasAttribute('data-notification-option'))control.disabled=!value.notifications;
+      else control.value = String(setting);
+      control.disabled=!preference.confirmed;
+      if(control.hasAttribute('data-notification-option'))control.disabled=!preference.confirmed||!value.notifications;
     }
   }
   for (const control of controls) control.onchange = () => {
     if(control.type==='radio'&&!control.checked)return;
-    const value = control.type === 'checkbox' ? control.checked :
-      typeof preference.value[control.name]==='boolean' ? control.value==='true' : control.value;
+    const value = control.type==='checkbox' ? control.checked :
+      control.value==='true'||control.value==='false' ? control.value==='true' : control.value;
     if(!saving&&value===preference.value[control.name])draft.delete(control.name);
     else draft.set(control.name,value);
     feedback.textContent='';
@@ -48,17 +53,22 @@ export function mountVisualFeedbackSettings(parent, preference, notifications) {
     saving=true;paint();
     try{
       await preference.update(current=>({...current,...changes}));
-      const { [visualFeedbackKey]:stored }=await chrome.storage.local.get(visualFeedbackKey);
-      const saved=normalizeVisualFeedback(stored);
-      if(!stored||Object.entries(changes).some(([key,value])=>saved[key]!==value))throw Error('VISUAL_FEEDBACK_UNCONFIRMED');
+      const saved=await preference.read();
+      if(Object.entries(changes).some(([key,value])=>saved[key]!==value))throw Error('VISUAL_FEEDBACK_UNCONFIRMED');
       for(const [key,value] of Object.entries(changes))if(draft.get(key)===value)draft.delete(key);
       feedback.textContent=draft.size?'Saved. New edits are pending.':'Saved.';
     }catch{feedback.textContent='Save could not be confirmed. Your edits are available to retry.';}
     finally{saving=false;paint();}
   };
   parent.append(section);
-  const stopPreviews=mountNotificationPreviews(parent,{get value(){return preview();}},section.querySelector('[data-success-settings]'),feedback,notifications);
-  const unsubscribe=preference.subscribe(paint);
+  const retry=document.createElement('button');
+  retry.type='button';retry.textContent='Retry loading preferences';
+  retry.onclick=()=>void preference.read().then(()=>{feedback.textContent='';},()=>{feedback.textContent='Visual feedback preferences could not be read.';});
+  save.after(retry);
+  const unsubscribe=preference.subscribe(()=>{retry.hidden=preference.confirmed;paint();});
+  retry.hidden=true;
+  void preference.ready.then(()=>{if(!preference.confirmed){retry.hidden=false;feedback.textContent='Visual feedback preferences could not be read.';}});
+  const stopPreviews=mountNotificationPreviews(parent,{get value(){return preview();}},section.querySelectorAll('[data-notice-settings],[data-success-settings]'),feedback,notifications);
   paint();
   return ()=>{unsubscribe();stopPreviews();};
 }

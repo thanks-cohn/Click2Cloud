@@ -30,7 +30,7 @@
           "contractRef": "src/aesthetic/visual-feedback.mjs",
           "entry": "ready/value/update/subscribe",
           "before": "source-inspected",
-          "after": "not-tested",
+          "after": "implemented; focused checks and browser verification tracked in ledger",
           "prerequisites": "extension local storage",
           "sideEffects": "read/write one preference record"
         }
@@ -41,15 +41,15 @@
       ],
       "tests": [
         {
-          "command": null,
-          "result": "NOT_RUN",
-          "tier": "source-inspection",
+          "command": "node --test tests/{graft-2-notification-settings,release-0327,shelf-notifications,attention-notification,redown-loading}.test.mjs",
+          "result": "PASS 31/31",
+          "tier": "focused-module; see ledger for covered cases",
           "evidenceRef": "laboratory/LEDGER.md"
         }
       ],
       "gap": "No external preference RPC, existing Settings and module are sufficient",
       "proposedMinimalExtension": null,
-      "status": "OPEN"
+      "status": "PARTIAL"
     },
     {
       "id": "notification.shelf",
@@ -79,7 +79,7 @@
           "contractRef": "extension/shelf-notifications.mjs",
           "entry": "show/showFooter",
           "before": "source-inspected",
-          "after": "not-tested",
+          "after": "implemented; focused checks and browser verification tracked in ledger",
           "prerequisites": "Shelf document or operation message",
           "sideEffects": "temporary popup and display deduplication"
         }
@@ -90,15 +90,15 @@
       ],
       "tests": [
         {
-          "command": null,
-          "result": "NOT_RUN",
-          "tier": "source-inspection",
+          "command": "node --test tests/{graft-2-notification-settings,release-0327,shelf-notifications,attention-notification,redown-loading}.test.mjs",
+          "result": "PASS 31/31",
+          "tier": "focused-module; see ledger for covered cases",
           "evidenceRef": "laboratory/LEDGER.md"
         }
       ],
       "gap": "Browser presentation requires Chromium",
       "proposedMinimalExtension": null,
-      "status": "OPEN"
+      "status": "PARTIAL"
     },
     {
       "id": "notification.delivery",
@@ -128,7 +128,7 @@
           "contractRef": "src/chrome/save-notice.mjs",
           "entry": "saved/savedBatch/storageFull",
           "before": "source-inspected",
-          "after": "not-tested",
+          "after": "implemented; focused checks and browser verification tracked in ledger",
           "prerequisites": "Authorized operation outcome and addressed extension or top frame",
           "sideEffects": "presentation only"
         }
@@ -139,15 +139,15 @@
       ],
       "tests": [
         {
-          "command": null,
-          "result": "NOT_RUN",
-          "tier": "source-inspection",
+          "command": "node --test tests/{graft-2-notification-settings,release-0327,shelf-notifications,attention-notification,redown-loading}.test.mjs",
+          "result": "PASS 31/31",
+          "tier": "focused-module; see ledger for covered cases",
           "evidenceRef": "laboratory/LEDGER.md"
         }
       ],
       "gap": "Browser and real platform surfaces need separate evidence",
       "proposedMinimalExtension": null,
-      "status": "OPEN"
+      "status": "PARTIAL"
     },
     {
       "id": "notification.oneshot",
@@ -181,7 +181,7 @@
           "contractRef": "extension/first-cloud-state.mjs",
           "entry": "install / verified connection / dismiss",
           "before": "source-inspected",
-          "after": "not-tested",
+          "after": "implemented; focused checks and browser verification tracked in ledger",
           "prerequisites": "Extension install or supported connection",
           "sideEffects": "notification-only pending/dismissed state"
         }
@@ -192,15 +192,15 @@
       ],
       "tests": [
         {
-          "command": null,
-          "result": "NOT_RUN",
-          "tier": "source-inspection",
+          "command": "node --test tests/{graft-2-notification-settings,release-0327,shelf-notifications,attention-notification,redown-loading}.test.mjs",
+          "result": "PASS 31/31",
+          "tier": "focused-module; see ledger for covered cases",
           "evidenceRef": "laboratory/LEDGER.md"
         }
       ],
       "gap": "No public onboarding mutation; operational welcome consent is separate",
       "proposedMinimalExtension": null,
-      "status": "OPEN"
+      "status": "PARTIAL"
     },
     {
       "id": "notification.preview",
@@ -229,7 +229,7 @@
           "contractRef": "extension/notification-previews.mjs",
           "entry": "Settings Preview",
           "before": "source-inspected",
-          "after": "not-tested",
+          "after": "implemented; focused checks and browser verification tracked in ledger",
           "prerequisites": "Active Shelf Settings page",
           "sideEffects": "temporary UI"
         }
@@ -240,15 +240,15 @@
       ],
       "tests": [
         {
-          "command": null,
-          "result": "NOT_RUN",
-          "tier": "source-inspection",
+          "command": "node --test tests/{graft-2-notification-settings,release-0327,shelf-notifications,attention-notification,redown-loading}.test.mjs",
+          "result": "PASS 31/31",
+          "tier": "focused-module; see ledger for covered cases",
           "evidenceRef": "laboratory/LEDGER.md"
         }
       ],
       "gap": "Chromium for visual and lifecycle proof",
       "proposedMinimalExtension": null,
-      "status": "OPEN"
+      "status": "PARTIAL"
     },
     {
       "id": "notification.preparation",
@@ -277,7 +277,7 @@
           "contractRef": "src/chrome/preparation-notice.mjs",
           "entry": "begin/snapshot",
           "before": "source-inspected",
-          "after": "not-tested",
+          "after": "implemented; focused checks and browser verification tracked in ledger",
           "prerequisites": "Authorized active setup and correct surface/window",
           "sideEffects": "temporary read-only projection"
         }
@@ -288,15 +288,15 @@
       ],
       "tests": [
         {
-          "command": null,
-          "result": "NOT_RUN",
-          "tier": "source-inspection",
+          "command": "node --test tests/{graft-2-notification-settings,release-0327,shelf-notifications,attention-notification,redown-loading}.test.mjs",
+          "result": "PASS 31/31",
+          "tier": "focused-module; see ledger for covered cases",
           "evidenceRef": "laboratory/LEDGER.md"
         }
       ],
       "gap": "Setup engine evidence is separate",
       "proposedMinimalExtension": null,
-      "status": "OPEN"
+      "status": "PARTIAL"
     },
     {
       "id": "notification.native",
@@ -321,7 +321,7 @@
           "contractRef": "extension/background.mjs",
           "entry": "chrome.notifications",
           "before": "source-inspected",
-          "after": "not-tested",
+          "after": "implemented; focused checks and browser verification tracked in ledger",
           "prerequisites": "Extension service worker and existing Chrome permission",
           "sideEffects": "optional OS presentation"
         }
@@ -332,15 +332,15 @@
       ],
       "tests": [
         {
-          "command": null,
-          "result": "NOT_RUN",
-          "tier": "source-inspection",
+          "command": "node --test tests/{graft-2-notification-settings,release-0327,shelf-notifications,attention-notification,redown-loading}.test.mjs",
+          "result": "PASS 31/31",
+          "tier": "focused-module; see ledger for covered cases",
           "evidenceRef": "laboratory/LEDGER.md"
         }
       ],
       "gap": "Physical OS notification acceptance requires Windows",
       "proposedMinimalExtension": null,
-      "status": "OPEN"
+      "status": "PARTIAL"
     },
     {
       "id": "history.pager",
@@ -497,7 +497,7 @@
       "customerAction": "See unavailable artwork within a visible card",
       "owner": {
         "path": "extension/history-preview-unavailable.mjs",
-        "symbol": "createUnavailablePreviewScenes",
+        "symbol": "createUnavailableSceneBudget",
         "stateAuthority": "Existing slot and settle controller plus History observer"
       },
       "callers": [

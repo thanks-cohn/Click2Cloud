@@ -2,6 +2,8 @@
 export function renderStorageFull({preview=true,onDismiss}={}){
  const asset=new URL('./icons/storage-full.png',import.meta.url).href;
  const host=document.createElement('div');
+ if(preview)host.dataset.notificationSample='';
+ else host.dataset.storageFullLive='';
  host.style.cssText='all:initial;position:fixed;inset:auto 8px 12px auto;width:min(422px,calc(100vw - 16px));z-index:2147483646;pointer-events:none';
  const shadow=host.attachShadow({mode:'closed'});
  const styles=`

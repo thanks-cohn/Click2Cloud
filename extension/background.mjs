@@ -10,7 +10,7 @@ import {createHistoryStore,HISTORY_CLEANUP_ALARM,QUEUE_CLEANUP_ALARM} from '../s
 import {basicReceipt,currentReceipt,folderUploadReceipts,localDownloadReceipt,localSaveReceipt} from '../src/queue/receipts.mjs';
 import {BASIC_CHANNEL, basicMenuProvider, createBasicHost} from '../src/basic/host.mjs';
 import {createScreenshotConnections,screenshotConnectionKeys} from '../src/screenshot/connections.mjs';
-import {createFirstCloudTracker} from './first-cloud-state.mjs';
+import {createFirstCloudTracker,firstCloudKey,pendingFirstCloud} from './first-cloud-state.mjs';
 import {basicDestinationKeys} from '../src/basic/lib/destinations.js';
 import {createScreenshotBackground} from './screenshot-background.mjs';
 import {exportOptions,exportPreferenceKey} from '../src/explorer/export-preferences.mjs';
@@ -31,7 +31,7 @@ import {createDailyBadge} from '../src/chrome/daily-badge.mjs';
 import {storageFull} from '../src/chrome/storage-full.mjs';
 import {createClosedShelfSaveNotice} from '../src/chrome/save-notice.mjs';
 import {createPreparationNotice,preparationNoticeChannel} from '../src/chrome/preparation-notice.mjs';
-import {createVisualFeedbackPreference} from '../src/aesthetic/visual-feedback.mjs';
+import {notificationAllowed,createVisualFeedbackPreference} from '../src/aesthetic/visual-feedback.mjs';
 import {createProjectileFeedback} from '../src/aesthetic/projectile.mjs';
 import {screenshotShortcutSetupKey} from '../src/chrome/command-bindings.mjs';
 import {appSenderDecision} from '../src/chrome/trusted-sender.mjs';
@@ -116,7 +116,7 @@ const shelfHistory=createShelfHistoryToggle({chrome,
  feedback:(windowId,code)=>{
  void chrome.runtime.sendMessage({channel:'shelf-history-feedback',windowId,code}).catch(()=>{});
 }});
-const preparationNotice=createPreparationNotice({chrome,isClosed:shelfHistory.isClosed});
+const preparationNotice=createPreparationNotice({chrome,isClosed:shelfHistory.isClosed,preferences:visualFeedback});
 const saveNotice=createClosedShelfSaveNotice({chrome,preferences:visualFeedback,isClosed:shelfHistory.isClosed,
  observe:code=>diagnostics.emit({stage:'chrome.save-notice',outcome:code==='CUSTOM_NOTICE_RENDERED'?'ok':'failed',code,operationId:operationIdentity()})});
 // Window and tab IDs are scoped to one browser session, including worker restarts.
@@ -218,12 +218,18 @@ const initializationRetryable=new Set([
  'CLOUDFLARE_RESPONSE_INVALID','SERVICE_UNAVAILABLE','BUCKET_CREATE_UNCONFIRMED','SETUP_PROBE_REQUIRES_INSPECTION',
  'R2_CONFIRMED_INACTIVE','READINESS_RECONCILE_REQUIRED','READINESS_WRITE_UNVERIFIED','SETUP_COMPLETION_PENDING','WORKERS_SUBDOMAIN_UNAVAILABLE'
 ]);
+function clearCloudflareInitialization(){
+ try{void chrome.notifications?.clear?.('cloudflare-initialization').catch(()=>{});}catch{}
+}
+visualFeedback.subscribe(()=>{if(!notificationAllowed(visualFeedback))clearCloudflareInitialization();});
 function showCloudflareInitialization(title,message){
- try{
-  void chrome.notifications?.create('cloudflare-initialization',{
+ void visualFeedback.ready.then(async()=>{
+  if(!notificationAllowed(visualFeedback))return;
+  await chrome.notifications?.create('cloudflare-initialization',{
    type:'basic',iconUrl:chrome.runtime.getURL('extension/icons/redown-success-48.png'),title,message
-  }).catch(()=>{});
- }catch{/* Optional feedback is independent of setup. */}
+  });
+  if(!notificationAllowed(visualFeedback))clearCloudflareInitialization();
+ }).catch(()=>{});
 }
 async function ensureInitializationAlarm(){
  if(!chrome.alarms?.get)return;
@@ -1252,6 +1258,21 @@ async function nativeReady(){
  if(!e.pending&&e.acknowledgedGeneration===state.generation.desired&&e.acknowledgedGeneration!==null&&engine.matchesCurrent(e.desired,state))return e.lastOutcome;
  return scheduleNative('NATIVE_CLICK');
 }
+// Retire confirmed-disabled one-shot occurrences even if no Shelf is open.
+const welcomePendingKey='redownWelcomePendingV1';
+function consumeDisabledOnboarding(changes){
+ if(!visualFeedback.confirmed)return;
+ const keys=[!notificationAllowed(visualFeedback,'welcome')&&welcomePendingKey,
+  !notificationAllowed(visualFeedback,'firstCloud')&&firstCloudKey].filter(key=>key&&(!changes||changes[key]));
+ if(!keys.length)return;
+ void chrome.storage.local.get(keys).then(saved=>{
+  const retired={};
+  if(keys.includes(welcomePendingKey)&&saved[welcomePendingKey]===true)retired[welcomePendingKey]=false;
+  if(keys.includes(firstCloudKey)&&pendingFirstCloud(saved[firstCloudKey]))retired[firstCloudKey]={state:'dismissed'};
+  if(Object.keys(retired).length)return chrome.storage.local.set(retired);
+ }).catch(()=>{});
+}
+visualFeedback.subscribe(()=>consumeDisabledOnboarding());
 for(const event of [chrome.runtime.onInstalled,chrome.runtime.onStartup])event?.addListener(details=>{
  scheduleNative('NATIVE_STARTUP');void dailyBadge.refresh();
  if(details?.reason==='install'){
@@ -1262,6 +1283,7 @@ for(const event of [chrome.runtime.onInstalled,chrome.runtime.onStartup])event?.
 });
 chrome.storage.onChanged?.addListener((changes,area)=>{
  if(area!=='local')return;
+ if(changes[welcomePendingKey]||changes[firstCloudKey])consumeDisabledOnboarding(changes);
  if(screenshotConnectionKeys.some(key=>changes[key]))void firstCloud.observe().catch(()=>{});
  if([...screenshotConnectionKeys,...basicDestinationKeys].some(key=>changes[key]))
   void Promise.resolve().then(()=>screenshotHost().completeDefault()).catch(()=>{});

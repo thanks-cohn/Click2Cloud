@@ -1,3 +1,4 @@
+import {notificationAllowed} from '../src/aesthetic/visual-feedback.mjs';
 import {firstCloudKey,firstCloudLabels,pendingFirstCloud} from './first-cloud-state.mjs';
 
 // Same Shelf feedback stack and approved theme surfaces; no timeout.
@@ -9,6 +10,7 @@ export function renderFirstCloud({provider='google',onDismiss=()=>{},document=gl
  const node=(tag,cls,value)=>{const el=document.createElement(tag);el.className=cls;if(value!==undefined)el.textContent=value;return el;};
  const host=node('section','attention-notice first-cloud-notice');
  if(!preview)host.setAttribute('data-first-cloud-live','');
+ else host.dataset.notificationSample='';
  host.setAttribute('aria-label','First cloud connected — screenshot shortcut tutorial');
  const content=node('div','attention-content');
  const art=node('div','first-cloud-art');art.setAttribute('aria-hidden','true');
@@ -21,7 +23,7 @@ export function renderFirstCloud({provider='google',onDismiss=()=>{},document=gl
  keys.append(node('kbd','','Alt'),plus,node('kbd','','Q'));
  const body=node('p','attention-body');
  body.append(document.createTextNode(label+' connected! Press '),node('span','first-cloud-shortcut','Alt + Q'),document.createTextNode(' in Chrome to capture a screenshot.'));
- copy.append(node('h2','attention-title','Your First Cloud!'),body,keys);
+ copy.append(node('h2','attention-title',preview?'Sample · Your First Cloud!':'Your First Cloud!'),body,keys);
  content.append(art,copy);
  const close=node('button','first-cloud-close','×');close.type='button';close.setAttribute('aria-label','Dismiss first cloud tutorial');
  const error=node('p','first-cloud-error');error.hidden=true;error.setAttribute('role','status');copy.append(error);
@@ -33,29 +35,33 @@ export function renderFirstCloud({provider='google',onDismiss=()=>{},document=gl
  host.append(content,close);stack.prepend(host);
  return host;
 }
-export function mountFirstCloudTutorial({chrome=globalThis.chrome,document=globalThis.document}={}){
- let host,provider,revision=0;
- function sync(value){
-  const next=pendingFirstCloud(value);
-  if(next===provider&&host?.isConnected)return;
+export function mountFirstCloudTutorial({chrome=globalThis.chrome,document=globalThis.document,preferences}={}){
+ let host,provider,revision=0,pending;
+ async function dismiss(next){
+  const saved=(await chrome.storage.local.get(firstCloudKey))[firstCloudKey];
+  if(pendingFirstCloud(saved)===next)await chrome.storage.local.set({[firstCloudKey]:{state:'dismissed'}});
+ }
+ function sync(){
+  const next=pendingFirstCloud(pending);
+  const allowed=notificationAllowed(preferences,'firstCloud');
+  if(allowed&&next===provider&&host?.isConnected)return;
   host?.remove();host=undefined;provider=next;
-  if(!next)return;
+  if(!next||!preferences.confirmed)return;
+  if(!allowed){
+   pending=undefined;
+   void dismiss(next).catch(()=>{});
+   return;
+  }
   // A live tutorial supersedes a sample without dismissing or writing its state.
   document.querySelector('.first-cloud-notice:not([data-first-cloud-live])')?.remove();
-  host=renderFirstCloud({provider:next,document,onDismiss:async()=>{
-   const saved=(await chrome.storage.local.get(firstCloudKey))[firstCloudKey];
-   if(pendingFirstCloud(saved)===next)await chrome.storage.local.set({[firstCloudKey]:{state:'dismissed'}});
-  }});
+  host=renderFirstCloud({provider:next,document,onDismiss:()=>dismiss(next)});
  }
  const changed=(changes,area)=>{
-  if(area==='local'&&Object.hasOwn(changes,firstCloudKey)){revision++;sync(changes[firstCloudKey].newValue);}
+  if(area==='local'&&Object.hasOwn(changes,firstCloudKey)){revision++;pending=changes[firstCloudKey].newValue;sync();}
  };
  chrome.storage.onChanged.addListener(changed);
+ const unsubscribe=preferences.subscribe(sync);
  const ticket=revision;
- void chrome.storage.local.get(firstCloudKey).then(saved=>{if(revision===ticket)sync(saved[firstCloudKey]);}).catch(()=>{});
- return ()=>{revision++;chrome.storage.onChanged.removeListener(changed);host?.remove();};
-}
-// This module is imported by the existing Shelf Settings preview module.
-if(typeof document!=='undefined'&&globalThis.chrome?.storage?.local&&document.getElementById('feedback-stack')){
- try{mountFirstCloudTutorial();}catch{}
+ void chrome.storage.local.get(firstCloudKey).then(saved=>{if(revision===ticket){pending=saved[firstCloudKey];sync();}}).catch(()=>{});
+ return ()=>{revision++;unsubscribe();chrome.storage.onChanged.removeListener(changed);host?.remove();};
 }

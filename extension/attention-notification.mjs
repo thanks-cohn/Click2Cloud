@@ -67,7 +67,7 @@ export function createAttentionPresentation(document,{enabled=true}={}){
   surface.classList.remove('attention-notice');surface.classList.remove('still-open-notice');surface.classList.remove('capture-notice');
   text.hidden=false;
  }
- function paint(surface,text,notice,dismiss){
+ function paint(surface,text,notice,dismiss,onFailure=()=>{}){
   const detail=presentationDetails(notice);
   const available=()=>{const asset=assets[detail?.kind??'attention'];return !!(enabled&&detail&&asset?.complete&&asset.naturalWidth>0);};
   const previous=mounted.get(surface);
@@ -93,10 +93,10 @@ export function createAttentionPresentation(document,{enabled=true}={}){
    }
    for(const cls of capture?['capture-cloud']:stillOpen?['still-open-cloud']:['attention-cloud-body','attention-question-mark']){
     const img=node('img',cls);img.alt='';img.width=76;img.height=80;
-    img.addEventListener('error',()=>{if(mounted.get(surface)?.content===content)restore(surface,text);},{once:true});
+    img.addEventListener('error',()=>{if(mounted.get(surface)?.content===content){restore(surface,text);onFailure();}},{once:true});
     img.src=asset.src;art.append(img);
    }
-   const copy=node('div','attention-copy');copy.append(node('h2','attention-title',detail.title));
+   const copy=node('div','attention-copy');copy.append(node('h2','attention-title',notice.preview?'Sample · '+detail.title:detail.title));
    if(capture){
     const subtitle=node('p','attention-body capture-subtitle');
     const quote=node('span','capture-quote',"This one's going in the cringe collection.");

@@ -142,3 +142,7 @@ Owner initially saw Authorize to Save after reloading; then reconnected and repo
 ## Graft-2 baseline audit • ffdd2ee0
 
 The [release ledger](../laboratory/LEDGER.md) records the source audit and baseline build. The [access map](../laboratory/GRAFT-2-ACCESS-MAP.json) identifies the existing presentation, History and protected operation owners before repair. Track the four gates using the [decision register](../laboratory/GRAFT-2-RELEASE-DECISIONS.md). Physical Windows and live-provider qualification remain open.
+
+### Graft-2 notification repair (N01–N06)
+
+One saved visual-feedback record now determines automatic popup admission and cleanup across Shelf, top-frame and OS surfaces. Debug inheritance stays unset across unrelated saves. Presentation has no authority over transfer outcomes or diagnostic recording. See the [release ledger](../laboratory/LEDGER.md) for the focused matrix and the baseline wording and Storage Full asset failures.

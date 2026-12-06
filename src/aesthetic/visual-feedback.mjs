@@ -9,12 +9,34 @@ export const feedbackSwitches = Object.freeze({
   toolbar:'Toolbar transmission',
   notifications:'Show success notifications',
 });
+export const noticeSwitches = Object.freeze({
+  notificationMaster:'Show notifications',
+  welcome:'Welcome',
+  firstCloud:'Your First Cloud',
+  screenshotCaptured:'Screenshot Captured',
+  storageFull:'Storage Full',
+  authorizeToSave:'Authorize to Save',
+  stillOpen:'Still Open',
+});
+const defaultDebugPopups = true;
+
+export function notificationAllowed(preference, category, fallback = false) {
+  const {confirmed,value} = preference;
+  return confirmed === true && value.notificationMaster !== false &&
+    (!category || value[category] !== false) &&
+    (category && !fallback || value.debugPopups !== false);
+}
+
 export const flightDurations = Object.freeze({slow:850,normal:475,fast:250});
 const colorModes = ['random','theme'];
 
 export function normalizeVisualFeedback(value) {
   const flags = Object.fromEntries(Object.keys(feedbackSwitches).map(key => [key,value?.[key] !== false]));
-  return Object.freeze({...flags,
+  const notices = Object.fromEntries(Object.keys(noticeSwitches).map(key => [key,value?.[key] !== false]));
+  const debugPopupChoice = value?.debugPopupChoice ?? (typeof value?.debugPopups === 'boolean' ? value.debugPopups : 'default');
+  return Object.freeze({...flags,...notices,
+    debugPopupChoice:typeof debugPopupChoice === 'boolean' ? debugPopupChoice : 'default',
+    debugPopups:typeof debugPopupChoice === 'boolean' ? debugPopupChoice : defaultDebugPopups,
     notificationsWhileOpen:value?.notificationsWhileOpen!==false,
     notificationHover:value?.notificationHover!==false,
     notificationStyle:value?.notificationStyle==='classic'?'classic':'cloud',
@@ -26,5 +48,6 @@ export function normalizeVisualFeedback(value) {
 }
 
 export function createVisualFeedbackPreference(storage) {
-  return createLocalPreference(storage,visualFeedbackKey,normalizeVisualFeedback);
+  return createLocalPreference(storage,visualFeedbackKey,normalizeVisualFeedback,({debugPopupChoice,debugPopups,...stored}) =>
+    debugPopupChoice === 'default' ? stored : {...stored,debugPopups});
 }

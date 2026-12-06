@@ -13,14 +13,14 @@ const script=await readFile('dist/click2cloud/extension/console-save-notice.js')
 const art=await readFile('dist/click2cloud/extension/icons/redown-console-r.png');
 const cloudArt=await readFile('dist/click2cloud/extension/icons/success-cloud-mascot.png');
 const storageFull=await readFile('dist/click2cloud/extension/storage-full-notification.mjs');
-const storageFullArt=await readFile('dist/click2cloud/extension/icons/storage-full-mascot.png');
+const storageFullArt=await readFile('dist/click2cloud/extension/icons/storage-full.png');
 const baseline=process.env.C2C_BASELINE_BUILD&&await readFile(join(process.env.C2C_BASELINE_BUILD,'extension/console-save-notice.js'));
 const server=createServer((request,response)=>{
   if(request.url==='/extension/console-save-notice.js'){
     response.writeHead(200,{'Content-Type':'text/javascript'}).end(script);
   }else if(request.url==='/extension/storage-full-notification.mjs'){
     response.writeHead(200,{'Content-Type':'text/javascript'}).end(storageFull);
-  }else if(request.url==='/extension/icons/storage-full-mascot.png'){
+  }else if(request.url==='/extension/icons/storage-full.png'){
     response.writeHead(200,{'Content-Type':'image/png'}).end(storageFullArt);
   }else if(request.url==='/baseline-console.js'&&baseline){
     response.writeHead(200,{'Content-Type':'text/javascript'}).end(baseline);
@@ -174,7 +174,7 @@ try{
   await exhausted.waitFor();
   assert.equal(offers.filter(offer=>offer.id==='storage-full:'+full.id).length,1);
   assert.equal(offers.at(-1).storageFull,true);
-  assert(await exhausted.evaluate(button=>button.parentElement.querySelector('img').src.endsWith('/extension/icons/storage-full-mascot.png')));
+  assert(await exhausted.evaluate(button=>button.parentElement.querySelector('img').src.endsWith('/extension/icons/storage-full.png')));
   assert.equal(await exhausted.evaluate(button=>button.parentElement.getAttribute('aria-label')),'Storage full notification');
   assert.equal((await local.read(full.id)).state,'interrupted');
   assert.equal(downloads.length,3);

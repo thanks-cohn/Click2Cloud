@@ -64,7 +64,8 @@
     const host = document.createElement('div');
     host.style.cssText = 'all:initial!important;position:fixed!important;'+placement+
       'width:min('+noticeWidth+'px,calc(100vw - 16px))!important;z-index:'+(isApp?'var(--redown-success-layer,2147483647)':'2147483647')+'!important;pointer-events:none!important;';
-    if(isApp){
+    if(preview)host.setAttribute('data-notification-sample','');
+    if(isApp&&!preview){
       host.setAttribute('data-redown-success-host','');
       // Both Shelf presenters read the same committed position and size.
       host.style.setProperty('inset','var(--redown-notice-inset,auto 8px 12px auto)','important');
@@ -78,7 +79,7 @@
     const reward = document.createElement('div');
     reward.style.cssText = 'position:relative;box-sizing:border-box;padding:16px 16px 12px;background:#080808;border-radius:12px;perspective:650px;color:#eee;font:16px system-ui;';
     reward.style.pointerEvents = 'auto';
-    if(isApp){reward.style.height='100%';reward.style.display='flex';reward.style.flexDirection='column';reward.style.justifyContent='center';reward.style.overflow='hidden';}
+    if(isApp&&!preview){reward.style.height='100%';reward.style.display='flex';reward.style.flexDirection='column';reward.style.justifyContent='center';reward.style.overflow='hidden';}
     if(cloud){
       reward.style.background='radial-gradient(ellipse at 48% 105%,#eefbff 0%,#b2e6ff 13%,#65b9f5 30%,#417fce 48%,#243a83 68%,#101432 87%,#080d24 100%)';
       reward.style.isolation='isolate';
@@ -267,10 +268,11 @@
       if (seen.has(id)) return true;
       // Claim while the addressed document is ready to receive the offer.
       // Artwork decoding and painting are acknowledged separately.
-      if(!await chrome.runtime.sendMessage({channel,claim:true,token,windowId:message.windowId}))return false;
+      const claim=options=>chrome.runtime.sendMessage({channel,claim:true,token,windowId:message.windowId,...options});
+      if(!await claim())return false;
       if(message.storageFull===true){
         const {renderStorageFull}=await import(chrome.runtime.getURL('extension/storage-full-notification.mjs'));
-        if(stopped.has(token)||document.hidden)return false;
+        if(stopped.has(token)||document.hidden||!await claim({confirm:true})||stopped.has(token)||document.hidden)return false;
         current?.();
         if(isApp)document.dispatchEvent(new Event('redown-live-operation-notice'));
         const host=renderStorageFull({preview:false,onDismiss:()=>{
@@ -291,12 +293,12 @@
       }
       let style=message.style==='cloud'?'cloud':'classic';
       if(stopped.has(token)||document.hidden)return false;
-      const fallback=style==='cloud'?loadArtwork('classic'):null;
-      if(!await loadArtwork(style)){
-        if(!fallback||!await fallback)return false;
+      const fallback=!await loadArtwork(style);
+      if(fallback){
+        if(style!=='cloud'||!await claim({confirm:true,fallback:true})||!await loadArtwork('classic'))return false;
         style='classic';
       }
-      if(stopped.has(token)||document.hidden)return false;
+      if(stopped.has(token)||document.hidden||!await claim({confirm:true})||stopped.has(token)||document.hidden)return false;
       return seen.has(id) || reveal({...message,style});
     })().then(result=>{if(result!==undefined)respond(result);},()=>respond(false));
     return true;

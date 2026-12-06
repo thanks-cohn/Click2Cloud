@@ -13,7 +13,9 @@ import {mountVisualFeedbackSettings} from './visual-feedback-settings.mjs';
 import {mountUploadReceiptSettings} from './upload-receipt-settings.mjs';
 import {mountPythonLabSettings} from './python-lab-settings.mjs';
 import {createHistoryV2Preference} from './history-v2-preferences.mjs';
-import {createVisualFeedbackPreference,feedbackAccentKey} from '../src/aesthetic/visual-feedback.mjs';
+import {mountWelcome} from './welcome-notification.mjs';
+import {mountFirstCloudTutorial} from './first-cloud-notification.mjs';
+import {createVisualFeedbackPreference,feedbackAccentKey,notificationAllowed} from '../src/aesthetic/visual-feedback.mjs';
 import {paintProviderUploadProgress} from './onyx-provider-progress.mjs';
 import {createBasicProviderCards} from './basic-provider-cards.mjs';
 import {replaceRemotesMarkup} from './replace-remotes.mjs';
@@ -107,7 +109,9 @@ import {createShelfNotifications,shelfNoticeText} from './shelf-notifications.mj
 import {createExplorerImageClipboard} from './explorer-image-clipboard.mjs';
 import {installExplorerMarquee} from './explorer-marquee.mjs';
 import {installDetailsColumns} from './explorer-details-columns.mjs';
-const notifications=createShelfNotifications(document);
+const notifications=createShelfNotifications(document,{preferences:visualFeedback});
+mountWelcome({storage:chrome.storage,preferences:visualFeedback});
+mountFirstCloudTutorial({preferences:visualFeedback});
 const operationFeedback=createExplorerOperationFeedback(document,notifications);
 const copyImageToClipboard=createExplorerImageClipboard(params=>api('readFileChunk',params,{quiet:true}));
 const readinessNames={CLOUDFLARE_READY:'Ready to save',READY:'Ready to save',NOT_ACTIVATED:'R2 is unavailable. Correct it manually with Cloudflare, then Check again.',RECONNECT_REQUIRED:'Log in to reconnect Cloudflare.',INSUFFICIENT_PERMISSION:'Cloudflare did not grant the required access. Reconnect with the necessary permissions.',NETWORK_UNAVAILABLE:'Cloudflare could not be reached. Try again when the connection is available.',ACCOUNT_AMBIGUOUS:'Choose the Cloudflare account to use.',UNKNOWN:'R2 readiness is not confirmed. Retry Check R2 or review account permissions.',REPAIR_REQUIRED:'This destination needs its private save connection prepared or repaired.',SETUP_RESUME_REQUIRED:'Setup approval is saved. Resume the existing initialization when ready.',SETUP_APPROVAL_REQUIRED:'Approve initial setup to make Cloudflare saving ready.',CHOOSE_DESTINATION:'Choose a folder in Explorer and make it your default.',DESTINATION_UNAVAILABLE:'The selected destination is unavailable. Reconnect or choose another.'};
@@ -139,7 +143,7 @@ function applyDebugMode(enabled){
  if(receiptControl){receiptControl.disabled=!debugMode;if(!debugMode)receiptControl.checked=false;}
  for(const panel of $$('[data-debug-only]'))panel.hidden=!debugMode;
  if(debugControl)debugControl.checked=debugMode;
- $('#status').hidden=!debugMode||!$('#status').textContent;
+ syncDiagnosticNotice();
  if(debugMode)return;
  if($('#shell').dataset.view==='download-jobs')void show('settings').catch(error=>status(error.message));
  const diagnosticDialog=$('#dialog').open&&$('#dialog').hasAttribute('data-debug-only-dialog');
@@ -148,6 +152,10 @@ function applyDebugMode(enabled){
   const fallback=focusedPanel?.closest('#header-menu')?$('#header-menu [data-view="settings"]'):debugControl??$('#browse')??$('header [data-view="remotes"]');
   (fallback?.closest('[hidden]')?$('#header-more'):fallback)?.focus({preventScroll:true});
  }else if(diagnosticDialog)$('#header-more').focus({preventScroll:true});
+}
+function syncDiagnosticNotice(){
+ const el=$('#status');
+ el.hidden=!debugMode||!el.textContent;
 }
 debugPreference.subscribe(applyDebugMode);applyDebugMode(false);void debugPreference.ready.then(applyDebugMode);
 function saveNoticeKey(operationId,state){
@@ -173,9 +181,12 @@ const status=(s,{attention,noticeKey,authorization}={})=>{const el=$('#status');
  const saved=/^Saved · (?:Chrome menu acknowledged|Ready for right-click)(?: · External backup unavailable)?$/.test(value);
  if(saved||value===reconnectBrowseNotice){
   if(saved)notifications.showFooter(value.replace(' · External backup unavailable',''),noticeKey);
-  else if(view==='explorer'&&!explorerReconnectNotified){explorerReconnectNotified=true;notifications.showFooter(value);}
+  else if(view==='explorer'){
+   const inline=$('#listing-state');if(inline)inline.textContent=value;
+   if(!explorerReconnectNotified){explorerReconnectNotified=true;notifications.showFooter(value);}
+  }
   return;
- }el.dataset.diagnostic='';el.dataset.code='';if(/^\d+ items|^Ready ·|^Saved \d+/.test(value)){el.hidden=true;el.textContent='';return;}const raw=/^[A-Z][A-Z0-9_]+$/.test(value);if(raw){el.dataset.code=value;el.dataset.diagnostic=value;}if(value.startsWith('Click2Cloud could not start'))el.dataset.diagnostic=value;el.textContent=raw?(names[value]??'The operation could not be completed. Inspect the relevant panel for details.'):value.startsWith('Click2Cloud could not start')?'Click2Cloud could not start. Your saved data was kept. Use Retry or inspect engine diagnostics.':value==='OK'?'The operation could not be confirmed.':value;el.hidden=!debugMode||!value;quietFeedback(value,attention,noticeKey,authorization);};
+ }el.dataset.diagnostic='';el.dataset.code='';if(/^\d+ items|^Ready ·|^Saved \d+/.test(value)){el.hidden=true;el.textContent='';return;}const raw=/^[A-Z][A-Z0-9_]+$/.test(value);if(raw){el.dataset.code=value;el.dataset.diagnostic=value;}if(value.startsWith('Click2Cloud could not start'))el.dataset.diagnostic=value;el.textContent=raw?(names[value]??'The operation could not be completed. Inspect the relevant panel for details.'):value.startsWith('Click2Cloud could not start')?'Click2Cloud could not start. Your saved data was kept. Use Retry or inspect engine diagnostics.':value==='OK'?'The operation could not be confirmed.':value;syncDiagnosticNotice();quietFeedback(value,attention,noticeKey,authorization);};
 const cloudflareContinuityMessages={
  CLOUDFLARE_PREPARING:'Cloudflare is preparing saves in the background.',
  STORAGE_FULL:'Storage is full. Free space or choose another destination. Check an uncertain save before retrying.',
@@ -459,8 +470,12 @@ function renderConnection(){
 // Dismissal can resume the same durable setup. Closing the Shelf leaves it to the background.
 function showTrueRemoteWelcome(accountId,sessionId){
  const key='trueRemoteWelcome:'+accountId;
- if($('#true-remote-welcome'))return;
+ if($('#true-remote-welcome')||!visualFeedback.confirmed)return;
  try{if(localStorage.getItem(key))return;}catch{/* The popup is optional. */}
+ if(!notificationAllowed(visualFeedback,'welcome')){
+  try{localStorage.setItem(key,'seen');}catch{}
+  return;
+ }
  const welcome=document.createElement('dialog');
  welcome.id='true-remote-welcome';
  welcome.setAttribute('aria-labelledby','true-remote-welcome-title');
@@ -468,15 +483,17 @@ function showTrueRemoteWelcome(accountId,sessionId){
   '<div class="dialog-body"><img class="true-remote-mascot" src="icons/true-remote-mascot.png" width="1536" height="1024" alt="" decoding="async"><p>Right-click a file on a webpage and choose Cloudflare to save it directly to your cloud.</p></div>'+
   '<div class="dialog-foot"><button type="button">Skip</button><button type="button" class="primary">Start Saving</button></div>';
  let dismissed=false;
- const dismiss=()=>{
+ const dismiss=(resume=true)=>{
   if(dismissed)return;
   dismissed=true;
-  void chrome.runtime.sendMessage({channel:'shelf-preparation',accountId,sessionId}).catch(()=>{});
+  unsubscribe();
+  if(resume)void chrome.runtime.sendMessage({channel:'shelf-preparation',accountId,sessionId}).catch(()=>{});
   try{localStorage.setItem(key,'seen');}catch{/* Only the presentation preference is affected. */}
   welcome.close();
   welcome.remove();
  };
- for(const button of welcome.querySelectorAll('button'))button.addEventListener('click',dismiss);
+ const unsubscribe=visualFeedback.subscribe(()=>{if(!notificationAllowed(visualFeedback,'welcome'))dismiss(false);});
+ for(const button of welcome.querySelectorAll('button'))button.addEventListener('click',()=>dismiss());
  welcome.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
  document.body.append(welcome);
  welcome.showModal();
@@ -844,7 +861,7 @@ function saveExplorerLayout(value){
 }
 function renderExplorer(){
  restoreConnection();
- if(!explorerShell){explorerShell=document.createElement('section');explorerShell.className='explorer-shell';explorerShell.innerHTML=`<div id="explorer-commands" class="toolbar" aria-label="Explorer toolbar"><div id="command-items"><button id="back" aria-label="Back">←</button><button id="forward" aria-label="Forward">→</button><button id="up" aria-label="Up">↑</button><button id="refresh" aria-label="Refresh">⟳</button><form id="filename-search-form" role="search" aria-label="Current folder filenames"><input type="text" id="filename-search" aria-label="Search filenames" placeholder="Search filenames…" spellcheck="false" autocomplete="off" maxlength="1024"><button type="button" id="hide-filename-search" aria-label="Hide search">×</button></form><button id="open-filename-search" type="button" aria-label="Search filenames">Search</button><select id="view-switch" aria-label="View"><option value="details">Details</option><option value="list">List</option><option value="grid">Grid</option></select><button id="add-location">+ Right Click</button></div><button id="toolbar-more" aria-label="More Explorer actions" aria-expanded="false" aria-controls="toolbar-overflow" hidden>More</button><div id="toolbar-overflow" role="group" aria-label="More Explorer actions" hidden></div><div id="explorer-more-actions" hidden><label id="go-to-path" for="location">Go to path<span class="address"><input id="location" aria-label="Address" spellcheck="false"><span id="location-display" aria-hidden="true"></span></span></label><button id="create-bucket">Create Bucket</button><div id="explorer-upload-control"><button type="button" id="explorer-upload" aria-describedby="explorer-upload-availability" aria-expanded="false" aria-controls="explorer-upload-choices" disabled>Upload</button><div id="explorer-upload-choices" role="group" aria-label="Upload options" hidden><button type="button" data-upload-kind="files" title="Existing files are kept; an uploaded copy may have a different name">Upload files</button><button type="button" data-upload-kind="folder" title="Empty folders are omitted and existing objects are skipped">Upload folder</button><button type="button" data-upload-kind="collect" title="Select multiple folders before starting">Upload multiple folders</button></div><span id="explorer-upload-availability" class="muted" role="status" hidden></span></div></div></div><div id="toolbar-splitter" role="separator" aria-label="Explorer toolbar height" aria-orientation="horizontal" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1" tabindex="0"></div><div id="suggestion"></div><div id="files" class="file-scroll" tabindex="0"></div><div class="toolbar"><span id="item-count" class="muted"></span><button id="more" hidden>Load more</button><span class="muted" id="listing-state" role="status"></span><button id="clear-search" hidden>Clear search</button><span id="explorer-upload-status" role="status"></span><progress id="explorer-upload-progress" aria-label="Verified upload files" hidden></progress><button type="button" id="add-upload-folder" hidden>Add another folder</button><button type="button" id="start-upload-folders" hidden>Start upload</button><button type="button" id="reconcile-upload-batch" hidden>Check upload receipt</button><button type="button" id="resume-upload-batch" hidden>Reselect for upload</button><button type="button" id="upload-receipt-export" hidden>Download upload receipt</button><button type="button" id="cancel-explorer-upload" hidden>Cancel upload</button></div><input id="explorer-upload-picker" type="file" multiple hidden><input id="explorer-upload-folder" type="file" webkitdirectory multiple hidden>`;
+ if(!explorerShell){explorerShell=document.createElement('section');explorerShell.className='explorer-shell';explorerShell.innerHTML=`<div id="explorer-commands" class="toolbar" aria-label="Explorer toolbar"><div id="command-items"><button id="back" aria-label="Back">←</button><button id="forward" aria-label="Forward">→</button><button id="up" aria-label="Up">↑</button><button id="refresh" aria-label="Refresh">⟳</button><form id="filename-search-form" role="search" aria-label="Current folder filenames"><input type="text" id="filename-search" aria-label="Search filenames" placeholder="Search filenames…" spellcheck="false" autocomplete="off" maxlength="1024"><button type="button" id="hide-filename-search" aria-label="Hide search">×</button></form><button id="open-filename-search" type="button" aria-label="Search filenames">Search</button><select id="view-switch" aria-label="View"><option value="details">Details</option><option value="list">List</option><option value="grid">Grid</option></select><button id="add-location">+ Right Click</button></div><button id="toolbar-more" aria-label="More Explorer actions" aria-expanded="false" aria-controls="toolbar-overflow" hidden>More</button><div id="toolbar-overflow" role="group" aria-label="More Explorer actions" hidden></div><div id="explorer-more-actions" hidden><label id="go-to-path" for="location">Go to path<span class="address"><input id="location" aria-label="Address" spellcheck="false"><span id="location-display" aria-hidden="true"></span></span></label><button id="create-bucket">Create Bucket</button><div id="explorer-upload-control"><button type="button" id="explorer-upload" aria-describedby="explorer-upload-availability" aria-expanded="false" aria-controls="explorer-upload-choices" disabled>Upload</button><div id="explorer-upload-choices" role="group" aria-label="Upload options" hidden><button type="button" data-upload-kind="files" title="Existing files are kept; an uploaded copy may have a different name">Upload files</button><button type="button" data-upload-kind="folder" title="Empty folders are omitted and existing objects are skipped">Upload folder</button><button type="button" data-upload-kind="collect" title="Select multiple folders before starting">Upload multiple folders</button></div><span id="explorer-upload-availability" class="muted" role="status" hidden></span></div></div></div><div id="toolbar-splitter" role="separator" aria-label="Explorer toolbar height" aria-orientation="horizontal" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1" tabindex="0"></div><div id="suggestion"></div><div id="files" class="file-scroll" tabindex="0"></div><div class="toolbar"><span id="item-count" class="muted"></span><button id="more" hidden>Load more</button><span class="muted" id="listing-state" role="status"></span><button id="clear-search" hidden>Clear search</button><span id="explorer-operation-status" class="muted" role="status"></span><span id="explorer-upload-status" role="status"></span><progress id="explorer-upload-progress" aria-label="Verified upload files" hidden></progress><button type="button" id="add-upload-folder" hidden>Add another folder</button><button type="button" id="start-upload-folders" hidden>Start upload</button><button type="button" id="reconcile-upload-batch" hidden>Check upload receipt</button><button type="button" id="resume-upload-batch" hidden>Reselect for upload</button><button type="button" id="upload-receipt-export" hidden>Download upload receipt</button><button type="button" id="cancel-explorer-upload" hidden>Cancel upload</button></div><input id="explorer-upload-picker" type="file" multiple hidden><input id="explorer-upload-folder" type="file" webkitdirectory multiple hidden>`;
   $('#main').replaceChildren(explorerShell);
   listen('#back','click',async()=>{if(historyAt>0)await navigate(history[--historyAt],false);});listen('#forward','click',async()=>{if(historyAt<history.length-1)await navigate(history[++historyAt],false);});
   listen('#up','click',navigateParent);listen('#refresh','click',refreshExplorerFolder);
@@ -2330,19 +2347,22 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
  if(message?.channel==='screenshot-output-confirmed'){
   void shelfWindow.then(id=>{
    if(message.windowId!=null&&id!==message.windowId)return;
-   notifications.show('Screenshot saved to '+message.provider+' · '+message.destination,
-    {key:'screenshot-output:'+message.outputId});
+   const progress=$('#screenshot-capture-status');
+   if(progress)progress.textContent='Screenshot saved to '+message.provider+' · '+message.destination;
   }).catch(()=>{});
   return;
  }
  if(message?.channel==='screenshot-result'){
   void shelfWindow.then(id=>{
    if(message.windowId!=null&&id!==message.windowId)return;
+   const text=screenshotFeedback(message),progress=$('#screenshot-capture-status');
+   if(progress)progress.textContent=text;
    if(message.recorded&&message.state==='confirmed'&&message.confirmed>0&&message.confirmed===message.total){
     notifications.clearMatching(`screenshot:${message.operationId}:uploading:undefined`);
     return;
    }
-   notifications.show(screenshotFeedback(message),{
+   if(message.storageFullDestinations?.length)return; // Dedicated Storage Full owns this popup.
+   notifications.show(text,{
     error:message.state!=='uploading'&&(!message.confirmed||message.retryable>0||message.recorded===false),
     authorization:screenshotAuthorization(message),
     key:message.operationId?`screenshot:${message.operationId}:${message.state}:${message.confirmed}`:undefined
@@ -2385,7 +2405,7 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
  }
  if(['cloudflare-initial-destination','cloudflare-welcome'].includes(message?.channel)&&
     typeof message.accountId==='string'&&typeof message.sessionId==='string'){
-  void shelfWindow.then(windowId=>{
+  void Promise.all([shelfWindow,visualFeedback.ready]).then(([windowId])=>{
    if(view==='remotes'&&(message.windowId===undefined||message.windowId===windowId))
     showTrueRemoteWelcome(message.accountId,message.sessionId);
   });
