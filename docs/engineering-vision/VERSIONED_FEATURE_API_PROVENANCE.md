@@ -9,7 +9,7 @@ Use the existing release identity in src/build-info.mjs, manifest and package/lo
 ## Per-feature and per-method provenance
 
 Extend existing rule-to-API/access map and API reference with concise version columns/linked machine-readable records, not a second authority or copied schemas. Each stable feature/rule/method/route ID must have:
-- introduced product version and commit (earliest verified introduction or earliest observed if history incomplete);
+- introduced product version and commit (earliest verified experimental implementation; earliest observed if history incomplete, explicitly labeled), first verified integration into accepted product lineage and first publication where evidenced;
 - last substantive implementation change product version and commit; distinguish later relocation/refactor, change to implementation dependency affecting behavior, patch or compatibility change from mere formatting or documentation;
 - last contract/schema change version and commit, including scope/behavior changes when applicable;
 - last verified product version, exact source commit/package identity, test/evidence tier and outcome; last documentation review separately;
@@ -27,3 +27,7 @@ Every current row in this transfer crosswalk must link rule/feature ID, API meth
 ## Dual version references
 
 Apply [Versioning system](VERSIONING_SYSTEM.md) for every historical milestone and provenance link: original label and normalized chronological reference version (NRV), together with exact Git and actual build/protocol identity. NRV is independent of product numbering; no guessed assignments. This supplements all introduced/last implemented/contract/verified records.
+
+## Qualified version references and transfer scope
+
+Use [status-qualified reference convention](VERSIONING_SYSTEM.md), with independent release, lineage, repair and qualification facts. Version synchronization is the first 1.0.9 implementation commit. All subsequent verification uses exact candidate identity; older results remain historical. Transfer API audit uses current working authorized routes and tests only; document actual Python/provider/mode limitations and recommend future gap closure, not runtime bridge or transfer expansion in this run.

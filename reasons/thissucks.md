@@ -196,3 +196,8 @@ Owner confirms existing signals occur where and when intended. Settings must gov
 ### N08 — owner scope correction: preserve existing notifications
 
 The owner explicitly rejects simplification/removal as an N08 objective. Existing notifications, visual identity and necessary presentation complexity are approved; Settings must simply control whether they appear. Preserve machinery, triggers, routes, assets, animations, timing and styles. Repair only confirmed Settings-wiring or N07 delivery defects with the smallest justified change; broader refactoring needs separate approval. Prior simplification language is superseded. No runtime edits.
+
+
+### R01–R09 — final owner-approved preservation, version first and branch-only handoff
+
+Existing branded fallback must obey category/master rather than debug; keep genuine technical popup gating and entire approved visual experience. Do not build machinery for development reloads or expand Python access during audit. Discovery does not authorize reconstruction. Sync candidate version first, maintain exact historical identity with status qualifiers, freeze benchmark revision and incrementally revalidate. Push only assigned branch, no publication or historical workflow changes. Actual runtime repair and qualification pending.

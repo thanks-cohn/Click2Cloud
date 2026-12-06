@@ -120,3 +120,6 @@ Map validation checked JSON schema shape, all 13 unique IDs and decision referen
 
 
 - Latest owner clarification (supersedes notification simplification language at 9337ef1): N08 is strictly Settings-wiring and confirmed N07 delivery repair. Preserve existing notification machinery, visual identity, animations, assets, timing, styles, placement, triggers and legitimate supporting complexity. No reduction or structural consolidation mandate; broader change requires owner approval. Keep paired ON/OFF operation isolation and actual visibility proof. Slow artwork remains diagnostic only. No runtime change or test result claimed.
+
+
+- Owner R01–R09 decisions: branded/mascot/PNG fallback belongs to its customer category, not debug solely because fallback; supersede conflicting assertions only. Development reload limitation documented, no new machinery. Broad mapping read-only; Python gaps documented. First implementation commit syncs 1.0.9/3.35.9; status suffixes and experimental/integrated/released distinctions added; benchmark pinned after bump/repair, incremental revalidation. Commit/push only assigned branch; forbid publication workflows, historical workflow edits, tags/releases/Main merge. Documentation preparation only; runtime bump, fixes and tests still OPEN.
