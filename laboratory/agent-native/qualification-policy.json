@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "policyId": "redown-rri-0.1-provisional",
+  "evidenceMaxAgeDays": 30,
+  "retryPolicy": "Retain one ordered run chain per required cell. Any fail followed by pass is flaky. First non-pass cannot be promoted by retry in this policy revision.",
+  "weights": {"functional": 25, "reliability": 20, "regressions": 15, "integrity": 15, "performance": 10, "compatibility": 10, "usability": 5},
+  "grades": {"A+": 98, "A": 95, "B": 90, "C": 80, "D": 70, "F": 0},
+  "ownerAttestationDigests": [],
+  "environments": [
+    {"id": "linux-controlled", "osFamily": "linux", "browserFamily": "chromium", "tier": "controlled"},
+    {"id": "win-16", "osFamily": "windows", "browserFamily": "chrome", "tier": "physical"},
+    {"id": "win-8a", "osFamily": "windows", "browserFamily": "chrome", "tier": "physical"},
+    {"id": "win-4", "osFamily": "windows", "browserFamily": "chrome", "tier": "physical"},
+    {"id": "win-8b", "osFamily": "windows", "browserFamily": "chrome", "tier": "physical"},
+    {"id": "linux-a", "osFamily": "linux", "browserFamily": "chrome", "tier": "physical"},
+    {"id": "linux-b", "osFamily": "linux", "browserFamily": "chromium", "tier": "physical"}
+  ],
+  "requirements": [
+    {"testId": "artifact-identity", "environmentIds": ["linux-controlled"], "dimension": "integrity", "gate": "build"},
+    {"testId": "maintained-suites", "environmentIds": ["linux-controlled"], "dimension": "regressions", "gate": "automatic"},
+    {"testId": "script-oracles", "environmentIds": ["linux-controlled"], "dimension": "functional", "gate": "automatic"},
+    {"testId": "physical-core-clean-and-upgrade", "environmentIds": ["win-16", "win-8a", "win-4", "win-8b", "linux-a", "linux-b"], "dimension": "compatibility", "gate": "physical"},
+    {"testId": "physical-resource-pressure", "environmentIds": ["win-16", "win-8a", "win-4", "win-8b", "linux-a", "linux-b"], "dimension": "performance", "gate": "physical"},
+    {"testId": "physical-recovery", "environmentIds": ["win-16", "win-8a", "win-4", "win-8b", "linux-a", "linux-b"], "dimension": "reliability", "gate": "physical"},
+    {"testId": "physical-visual", "environmentIds": ["win-16", "win-8a", "win-4", "win-8b", "linux-a", "linux-b"], "dimension": "usability", "gate": "physical"},
+    {"testId": "pre-release-security-review", "environmentIds": ["linux-controlled"], "dimension": "integrity", "gate": "live"},
+    {"testId": "live-cloudflare-upload-preexisting-download", "environmentIds": ["win-16", "linux-a"], "dimension": "functional", "gate": "live"},
+    {"testId": "live-google-upload-preexisting-download", "environmentIds": ["win-16", "linux-a"], "dimension": "functional", "gate": "live"},
+    {"testId": "live-onedrive-upload-preexisting-download", "environmentIds": ["win-16", "linux-a"], "dimension": "functional", "gate": "live"},
+    {"testId": "live-dropbox-upload-preexisting-download", "environmentIds": ["win-16", "linux-a"], "dimension": "functional", "gate": "live"}
+  ]
+}
