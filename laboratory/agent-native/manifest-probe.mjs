@@ -86,6 +86,7 @@ try {
   const before = await invoke('getConfiguration');
   const staged = await invoke('previewMenuManifest', {json:JSON.stringify(exportMenuManifest(configuration))});
   api = createEngineApi(options); // Same draft storage, fresh dispatcher.
+  const resumed = await invoke('getMenuManifestDraft');
   const pending = await invoke('inspectManifestBindings', {draftId:staged.data.id});
   const denied = await invoke('provisionMenuManifest', parameters(pending.data));
   const beforeApply = await snapshot();
@@ -100,6 +101,15 @@ try {
   const row = projected.data?.roots.find(item => item.role === 'save');
   const chromeRow = chromeRows.get(row?.itemId);
   const afterApply = await snapshot();
+  const draftAfterApply = await invoke('getMenuManifestDraft');
+  const ack = await invoke('inspectNativeACK');
+  const generated = await invoke('previewNativeMenu');
+  const tree = await invoke('inspectMenuTree', {generation:ack.data.acknowledgedGeneration, limit:1});
+  const page = {generation:tree.data.generation, cursor:tree.data.nextCursor, limit:1};
+  const next = await invoke('inspectMenuTree', page);
+  const wrongScope = await invoke('inspectMenuTree', {...page, includeOmissions:true});
+  const generatedOnly = await invoke('inspectMenuTree', {generation:generated.data.generation, limit:1});
+  const afterInspection = await snapshot();
   const replayed = await invoke('commitMenuManifest', apply);
   const afterReplay = await snapshot();
 
@@ -120,6 +130,19 @@ try {
         chromeRow?.enabled === row?.enabled && Boolean(row)},
     replay:outcome(replayed),
     durableReplay:replayed.data?.receipt.replayed, unchangedAfterReplay:JSON.stringify(afterApply) === JSON.stringify(afterReplay),
+  };
+  result.inspection = {
+    draftBefore:{...outcome(resumed), sameDraft:resumed.data?.draft.id === staged.data.id,
+      undoAvailable:resumed.data?.undoAvailable},
+    draftAfter:{...outcome(draftAfterApply), cleared:draftAfterApply.data?.draft === null,
+      undoAvailable:draftAfterApply.data?.undoAvailable},
+    acknowledgement:{...outcome(ack), desired:ack.data.desired.generation,
+      acknowledged:ack.data.acknowledgedGeneration, pending:ack.data.pending},
+    generated:{...outcome(generated), generation:generated.data.generation},
+    pagedTree:{...outcome(next), generation:next.data.generation, total:tree.data.total, pageSizes:[tree.data.items.length,
+      next.data.items.length], differentItems:tree.data.items[0]?.id !== next.data.items[0]?.id},
+    wrongScope:outcome(wrongScope), generatedOnly:outcome(generatedOnly),
+    snapshotUnchanged:JSON.stringify(afterApply) === JSON.stringify(afterInspection),
   };
   result.status = 'PASS';
 } catch (error) {

@@ -69,7 +69,7 @@
       "state": "OPEN",
       "prerequisites": "82 fixed registry methods, historical map and scoped fixture dependencies.",
       "nextCommand": "python3 laboratory/agent-native/query.py coverage",
-      "nextProcedure": "Use Campaign 003 coverage to find the 50 remaining source/schema-only methods. Start with bounded native inspection: inspectNativeACK and previewNativeMenu against the proved manifest CURRENT/registrar path. Distinguish method and route assertions. Trace authoritative schemas, permissions, response authorization, effects and independent reads. Keep 64 GUI locators at group-candidate tier until case-level proof exists. Add meaningful callbacks and provenance incrementally.",
+      "nextProcedure": "Use Campaign 003 coverage to find the 46 remaining source/schema-only methods. Start with scoped inspectRemoteReceipt against existing provider and independent result-readback tests. Reuse the manifest and History anchors for exact target, cursor and receipt applicability. Distinguish method and route assertions. Trace authoritative schemas, permissions, response authorization, effects and independent reads. Keep 64 GUI locators at group-candidate tier until case-level proof exists. Add meaningful callbacks and provenance incrementally.",
       "evidence": ["laboratory/agent-native/ACCESS.md", "laboratory/agent-native/evidence/trusted-api-attempt2.json", "laboratory/agent-native/evidence/campaign-003/controlled.json"],
       "blocker": "Missing real per-method runtime route and independent state/byte oracles for many cells."
     },

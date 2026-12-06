@@ -458,7 +458,8 @@
       "id": "ANC-MANIFEST-03",
       "decisionIds": [
         "MANIFEST-PREVIEW-003",
-        "MANIFEST-APPLY-003"
+        "MANIFEST-APPLY-003",
+        "MANIFEST-INSPECT-003"
       ],
       "customerAction": "Preview a portable menu manifest, check bindings, obtain approval and activate the reviewed plan",
       "owner": {
@@ -490,7 +491,11 @@
         "provisionMenuManifest",
         "commitMenuManifest",
         "getConfiguration",
-        "previewContextMenu"
+        "previewContextMenu",
+        "getMenuManifestDraft",
+        "inspectNativeACK",
+        "previewNativeMenu",
+        "inspectMenuTree"
       ],
       "routes": [
         {
@@ -562,6 +567,26 @@
           "claim": "MANIFEST-APPLY-003",
           "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
           "effect": "Exact same target and item in the compiled and callback-acknowledged projection"
+        },
+        "getMenuManifestDraft": {
+          "claim": "MANIFEST-INSPECT-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Same staged draft before Apply, empty draft and fenced Undo preimage after Apply"
+        },
+        "inspectNativeACK": {
+          "claim": "MANIFEST-INSPECT-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Synthetic callback ACK for generation 1 with zero pending work"
+        },
+        "previewNativeMenu": {
+          "claim": "MANIFEST-INSPECT-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Generated candidate generation 2 without changing CURRENT or acknowledged menu"
+        },
+        "inspectMenuTree": {
+          "claim": "MANIFEST-INSPECT-003",
+          "evidence": "laboratory/agent-native/evidence/campaign-003/controlled.json",
+          "effect": "Retained generation and cursor scope, second page and stale generation/scope rejection"
         }
       }
     },

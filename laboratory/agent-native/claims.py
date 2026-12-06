@@ -30,6 +30,8 @@ PROBES = {
 }
 # Each obligation admits a known subject, oracle and exact set of observation fields.
 OBLIGATIONS = {
+    "MANIFEST-INSPECT-003": ("operation:ANC-MANIFEST-03", "manifest-draft-preview-and-native-inspection",
+                             "ANC-MANIFEST-03", ("inspection",)),
     "HISTORY-RECEIPT-003": ("operation:ANC-HISTORY-03", "verified-receipt-readback", "ANC-CURRENT-03", ("history",)),
     "MANIFEST-PREVIEW-003": ("operation:ANC-MANIFEST-03", "manifest-preview-and-consent", "ANC-MANIFEST-03", ("preview",)),
     "MANIFEST-APPLY-003": ("operation:ANC-MANIFEST-03", "manifest-current-and-ack", "ANC-MANIFEST-03", ("apply",)),

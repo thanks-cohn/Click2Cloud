@@ -96,7 +96,7 @@
     {"actor": "src/manifest/service.mjs", "kind": "invokes", "object": "src/api/service.mjs", "witnesses": [["src/manifest/service.mjs", 137, "const native=await applyCurrent({refreshTargets:candidate.activated,"], ["src/api/service.mjs", 239, "const applyCurrent=options=>buildAndApply(options);"]]},
     {"actor": "src/manifest/service.mjs", "kind": "reads", "object": "state:menuManifestState", "witnesses": [["src/manifest/service.mjs", 9, "chrome.storage.local.get('menuManifestState')"]]},
     {"actor": "src/manifest/service.mjs", "kind": "writes", "object": "state:menuManifestState", "witnesses": [["src/manifest/service.mjs", 9, "chrome.storage.local.set({menuManifestState:value})"]]},
-    {"actor": "laboratory/agent-native/manifest-probe.mjs", "kind": "verifies", "object": "operation:ANC-MANIFEST-03", "witnesses": [["laboratory/agent-native/manifest-probe.mjs", 95, "const stale = await invoke("], ["laboratory/agent-native/manifest-probe.mjs", 102, "const afterApply = await snapshot()"], ["laboratory/agent-native/manifest-probe.mjs", 101, "const chromeRow = chromeRows.get(row?.itemId);"]]},
+    {"actor": "laboratory/agent-native/manifest-probe.mjs", "kind": "verifies", "object": "operation:ANC-MANIFEST-03", "witnesses": [["laboratory/agent-native/manifest-probe.mjs", 96, "const stale = await invoke("], ["laboratory/agent-native/manifest-probe.mjs", 103, "const afterApply = await snapshot()"], ["laboratory/agent-native/manifest-probe.mjs", 102, "const chromeRow = chromeRows.get(row?.itemId);"], ["laboratory/agent-native/manifest-probe.mjs", 105, "const ack = await invoke('inspectNativeACK');"]]},
     {"actor": "extension/manifest-panel.mjs", "kind": "unknown", "object": "Installed Shelf manifest controls and native dispatch after activation", "witnesses": [["extension/manifest-panel.mjs", 12, "export function mountManifestPanel("]]},
     {"actor": "operation:ANC-HISTORY-03", "kind": "participates", "object": "src/persistence/current-store.mjs", "witnesses": [["src/persistence/current-store.mjs", 546, "recordRemoteResult:async (value,{onVerified}={})"]]},
     {"actor": "operation:ANC-HISTORY-03", "kind": "participates", "object": "src/chrome/save-notice.mjs", "witnesses": [["src/chrome/save-notice.mjs", 6, "export function createClosedShelfSaveNotice("]]},
@@ -109,7 +109,8 @@
     {"actor": "src/chrome/save-notice.mjs", "kind": "invokes", "object": "src/aesthetic/visual-feedback.mjs", "witnesses": [["src/chrome/save-notice.mjs", 22, "const enabled = event => notificationAllowed(preferences,event.category,event.fallback)"]]},
     {"actor": "src/chrome/save-notice.mjs", "kind": "dispatches", "object": "extension/console-save-notice.js", "witnesses": [["src/chrome/save-notice.mjs", 36, "chrome.tabs.sendMessage(notice.tabId,payload,{frameId:0})"], ["extension/console-save-notice.js", 12, "const channel = 'redown-console-save';"]]},
     {"actor": "extension/console-save-notice.js", "kind": "unknown", "object": "N07 old-tab, refreshed-tab and newly opened-tab delivery in a real extension reload or update", "witnesses": [["extension/console-save-notice.js", 12, "const channel = 'redown-console-save';"]]},
-    {"actor": "laboratory/agent-native/current-probe.mjs", "kind": "verifies", "object": "operation:ANC-HISTORY-03", "witnesses": [["laboratory/agent-native/current-probe.mjs", 89, "const callbacksAfterPending = callbacks;"], ["laboratory/agent-native/current-probe.mjs", 107, "const noHost = await api.invoke("], ["laboratory/agent-native/current-probe.mjs", 111, "const allowed = await historyApi.invoke("]]}
+    {"actor": "laboratory/agent-native/current-probe.mjs", "kind": "verifies", "object": "operation:ANC-HISTORY-03", "witnesses": [["laboratory/agent-native/current-probe.mjs", 89, "const callbacksAfterPending = callbacks;"], ["laboratory/agent-native/current-probe.mjs", 107, "const noHost = await api.invoke("], ["laboratory/agent-native/current-probe.mjs", 111, "const allowed = await historyApi.invoke("]]},
+    {"actor": "src/api/service.mjs", "kind": "invokes", "object": "src/core/menu-spec.mjs", "witnesses": [["src/api/service.mjs", 682, "data=inspectMenuTree(spec,params);"], ["src/core/menu-spec.mjs", 260, "export function inspectMenuTree("]]}
   ],
   "claims": [
     {
@@ -580,6 +581,77 @@
           "src/api/service.mjs",
           "invokes",
           "src/persistence/current-store.mjs"
+        ]
+      ]
+    },
+    {
+      "id": "MANIFEST-INSPECT-003",
+      "subject": "operation:ANC-MANIFEST-03",
+      "tier": "controlled",
+      "oracle": "manifest-draft-preview-and-native-inspection",
+      "expected": {
+        "inspection": {
+          "draftBefore": {
+            "state": "completed",
+            "code": "OK",
+            "sameDraft": true,
+            "undoAvailable": false
+          },
+          "draftAfter": {
+            "state": "completed",
+            "code": "OK",
+            "cleared": true,
+            "undoAvailable": true
+          },
+          "acknowledgement": {
+            "state": "completed",
+            "code": "OK",
+            "desired": 1,
+            "acknowledged": 1,
+            "pending": 0
+          },
+          "generated": {
+            "state": "completed",
+            "code": "OK",
+            "generation": 2
+          },
+          "pagedTree": {
+            "state": "completed",
+            "code": "OK",
+            "generation": 1,
+            "total": 6,
+            "pageSizes": [
+              1,
+              1
+            ],
+            "differentItems": true
+          },
+          "wrongScope": {
+            "state": "failed",
+            "code": "STALE_CURSOR"
+          },
+          "generatedOnly": {
+            "state": "failed",
+            "code": "STALE_GENERATION"
+          },
+          "snapshotUnchanged": true
+        }
+      },
+      "requires": [
+        [
+          "src/api/service.mjs",
+          "invokes",
+          "src/core/menu-spec.mjs"
+        ],
+        [
+          "src/api/service.mjs",
+          "invokes",
+          "src/core/engine.mjs"
+        ],
+        [
+          "src/core/engine.mjs",
+          "invokes",
+          "src/chrome/registrar.mjs"
         ]
       ]
     }
