@@ -181,3 +181,8 @@ Owner requires transparency, established terminology, reuse before boilerplate, 
 ### STI-RULES — behavioral transparency and regression memory
 
 Require independently verified expected/source/observed rule tables, routing and precedence plus sibling collision/error/regression records with exact source, test, and historical patch references. Preserve previous failure triggers as regression evidence; no assumption a patch permanently removed a defect. See verified behavioral tables contract and 1.0.9 work order. Documentation only; findings/qualification pending.
+
+
+### STI-API and N08 — rule reachability and notification consistency
+
+Owner requires efficient rule-to-API lookup, reverified applicability, standardized existing notification contract including debug, and deterministic response to committed Settings changes. Investigate and correct confirmed N07/N08 failures without duplicate machinery or unnecessary overhead. See binding supplement; no runtime changes or new PASS claimed.

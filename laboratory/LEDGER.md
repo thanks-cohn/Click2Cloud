@@ -106,3 +106,6 @@ Map validation checked JSON schema shape, all 13 unique IDs and decision referen
 
 
 - 1.0.9 owner clarification STI-RULES: mandatory verified current behavioral tables (truth, logic/decision, routing, state transitions), customer-visible rules and linked working API; sibling conflict/error/historical-regression register. Existing 1.0.7/1.0.8 records and workings map discovered and must be reused/revalidated, not presumed current. Documentation only; extraction/verification remains OPEN. No runtime changes.
+
+
+- Owner STI-API/N08 clarification: explicit efficient verified rule-to-API crosswalk for cold and continuing agents; active P0 notification logical consistency and settings responsiveness repair using existing preference owner/admission. N07 physical report remains unresolved; no root cause claimed. No new parallel API, runtime rule engine or speculative rewire. Work order supplement committed; implementation, verification and benchmark OPEN.

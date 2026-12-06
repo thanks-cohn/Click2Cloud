@@ -51,3 +51,7 @@ See N07 in the inherited Graft-2 release work order and the active 1.0.9 work or
 ## Permanent behavioral transparency rule
 
 Truth tables, logic/decision tables, routing tables and customer-facing rules are mandatory, tied to actual source, working API routes and independent verification. Keep a sibling conflict/error/regression register (including potentially resurfacing historical fixes). Distinguish intended, implemented and observed behavior; never make a patch or stale historical table authoritative over approved policy. Follow [verified behavioral tables](docs/engineering-vision/VERIFIED_BEHAVIORAL_TABLES.md). Maintain touched rows in every future run. Broad extraction is authorized for 1.0.9; unrelated repairs are not. Reuse existing formats and tooling, zero additional runtime machinery.
+
+## Binding 1.0.9 STI-API and N08
+
+[Rule-to-API and notification contract](laboratory/RULE_API_AND_NOTIFICATION_CONTRACT.md) is mandatory. Maintain a concise bidirectional Rule-to-API reference with verified applicability, canonical schemas, source, tests and evidence for cold/warm agents. N08 is active scoped P0: repair confirmed notification delivery/settings issues, including debug/native paths, using the existing preference owner and common admission semantics; consolidate logical contracts, not duplicate API or presenters. Preserve transfer and debug diagnostic recording, saved choices and security. No new runtime overhead solely for traceability. Report physical acceptance separately.

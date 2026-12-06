@@ -25,3 +25,6 @@ Prioritize right-click Simple/Narrow/Depth, provider/auth readiness and menu vis
 ## Maintenance
 
 For every substantive future run update touched rows and sibling conflict records, reverify against source/independent tests and record affected rule IDs in ledger/reasons. Preserve historical evidence and distinguish resolved, open and reintroduced failures. Store outside shipped runtime, use current source fingerprints and Git history, no duplicate semantic authority. The 1.0.9 work order authorizes broad extraction and verification, not automatic redesign or full lab implementation.
+## Rule-to-API reference
+
+The explicit efficient bidirectional Rule-to-API reference is mandatory for 1.0.9 and maintained incrementally thereafter. Connect each rule to the actual callable contract or explicit non-API route, current applicability, source, expected/observed effects, independent tests and conflict history. Reuse schemas/rows/indexes; progressive disclosure and stable identifiers, no duplicate authority. See [binding supplement](../../laboratory/RULE_API_AND_NOTIFICATION_CONTRACT.md).

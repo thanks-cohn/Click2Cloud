@@ -24,3 +24,7 @@ Each future run preserves/improves traceability of touched machinery. Repository
 ## Behavioral transparency
 
 Mandatory decision, truth, routing and state-transition tables and sibling conflict/regression records connect customer rules to source, API contracts, independent tests and historical fixes. See [verified behavioral tables](VERIFIED_BEHAVIORAL_TABLES.md). Include rule-conflict and resurfacing-regression lookup tasks in the STI benchmark.
+
+## Rule-to-API lookup
+
+Maintain one obvious concise reference linking rule IDs and actual API/other supported entry points, schemas, source, tests and applicability. Use progressive disclosure and bidirectional lookup; do not duplicate full documents. Measure cold and continuing lookup, including change impact and stale evidence detection; distinguish caching/reuse from actual measured savings. See [binding supplement](../../laboratory/RULE_API_AND_NOTIFICATION_CONTRACT.md).
