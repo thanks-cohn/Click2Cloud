@@ -71,7 +71,8 @@ export function createUnavailableSceneBudget({signal,visible,blocked,scrollArea,
     const image=document.createElement('img');
     image.alt='';image.decoding='async';image.dataset.motionScene='';image.hidden=true;
     image.onload=()=>{
-      if(active.get(art)!==image||!art.isConnected)return;
+      if(active.get(art)!==image)return;
+      if(muted()||!visible.has(art)||!art.isConnected||!art.closest('details')?.open){release(art);return;}
       image.hidden=false;
     };
     image.onerror=()=>{
