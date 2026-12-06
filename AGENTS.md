@@ -35,14 +35,14 @@ For every substantive Codex checkpoint, maintain a machine-readable operation/ch
 
 ## Traceability and order
 
-Use stable decision IDs N01–N06, A01–A06, P01, S01–S02, T01–T04 and L01 in the current decision register. Record every substantive implementation change and test outcome in the destination ledger and reasons/thissucks.md, including source revision, rationale, protected contracts, exact tests/evidence, failures and blockers. Update progressively, never rewrite history. Fix pagination before final anchoring. Lab implementation/qualification is DEFERRED; existing protected regression checks remain required where executable. No new lab runtime, separate preference store or duplicate API. Owner authorizes candidate version 1.0.9 / Chrome 3.35.9 in this assignment only; no public release.
+Preserve inherited decision IDs N01–N07, A01–A06, P01, S01–S02, T01–T04 and L01; assign stable IDs to new 1.0.9 decisions in its linked register or ledger. Record every substantive implementation change and test outcome in the destination ledger and reasons/thissucks.md, including source revision, rationale, protected contracts, exact tests/evidence, failures and blockers. Update progressively, never rewrite history. Preserve already repaired pagination and anchoring. Full lab implementation/qualification is DEFERRED; the 1.0.9 mapping, integration study and scoped diagnostic demonstration are active. Existing protected regression checks remain required where executable. No new lab runtime, separate preference store or duplicate API. Owner authorizes candidate version 1.0.9 / Chrome 3.35.9 in this assignment only; no public release.
 
 
 ## Next Codex checkpoint — N07: installed notification delivery across extension updates
 
 Owner physical Windows report, December 5, 2026, runtime 9a5337d3: after reloading the extension, success notifications appeared inside the Shelf but not on an existing website with the Shelf closed. Owner subsequently confirmed a newly opened website DOES display the notification. This narrows the issue to a possible pre-existing-tab/content-script lifecycle or upgrade compatibility problem; stale or invalidated content-script context is a hypothesis, not a confirmed root cause. Refresh of the original tab has been suggested but not yet reported. Do not treat closed-Shelf delivery as universally broken or undo the working preference wiring.
 
-See the N07 follow-up in the current release work order. Preserve both ON and OFF semantics across supported surfaces and extension upgrades. No speculative runtime changes.
+See N07 in the inherited Graft-2 release work order and the active 1.0.9 work order. Preserve both ON and OFF semantics across supported surfaces and extension upgrades. No speculative runtime changes.
 
 ## Permanent STI and standardization rule
 
