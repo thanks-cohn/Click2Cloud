@@ -1,0 +1,5 @@
+id	owner	symbol	test	condition	next_step
+SCREENSHOT_NO_MATCHING_RULES	src/screenshot/capture.mjs	createScreenshotCapture	tests/screenshot.test.mjs	No admitted active rule matches the current URL and logical command after virgin/one-off selection.	Inspect screenshotRulesV1; compare website and command; no fallback output.
+SCREENSHOT_RULE_CHANGED	src/screenshot/rules.mjs	createScreenshotRules	tests/screenshot.test.mjs	Rule or default representative revision changed since it was read.	Reload the current rule and review before resubmitting; preserve other cards.
+HISTORY_INVALID_SITE_QUERY	src/queue/store.mjs	parseHistoryQuery	tests/queue-history-v2.test.mjs	History query before a database read did not satisfy supported explicit site filter grammar.	Show typed correction; retry with a supported exact host or bounded suffix.
+LOCAL_DOWNLOAD_SIZE_MISMATCH	src/chrome/local-save-downloads.mjs	createLocalSaveDownloads	tests/local-save-downloads.test.mjs	Owned Chrome download item's completed size disagrees with expected evidence.	Inspect the actual local item and durable record before treating the save as verified.

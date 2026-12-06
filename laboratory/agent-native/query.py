@@ -22,7 +22,7 @@ TYPES = {
     "conflicts": "conflict", "provenance": "provenance", "milestones": "milestone",
 }
 DIRECT_EVIDENCE = "evidence/trusted-api-attempt2.json"
-NEW_INPUTS = ("query.py", "atlas.tsv", "journey-groups.tsv", "state.tsv", "access-map.json", DIRECT_EVIDENCE)
+NEW_INPUTS = ("query.py", "atlas.tsv", "journey-groups.tsv", "state.tsv", "aliases.tsv", "diagnostic-anchors.tsv", "access-map.json", DIRECT_EVIDENCE)
 API_CONTRACT = "src/api/service.d.ts"
 RUNTIME_ROOTS = ("src", "extension", "right2cloud-module/src")
 MAX_LIMIT = 50
@@ -85,9 +85,14 @@ def load_records():
     for path, codes in workings["currentImplementation"]["sourceErrorInventory"].items():
         for code in codes:
             diagnostics[code].append(path)
-    for code, paths in diagnostics.items():
-        yield {"type": "diagnostic", "id": code, "status": "historical-lexical-candidate",
-               "candidatePaths": sorted(paths), "authority": WORKINGS.relative_to(ROOT).as_posix()}
+    anchored = {row["id"]: row for row in tsv(HERE / "diagnostic-anchors.tsv")}
+    for code in sorted(diagnostics.keys() | anchored.keys()):
+        row = {"type": "diagnostic", "id": code, "status": "historical-lexical-candidate",
+               "candidatePaths": sorted(diagnostics[code]), "authority": WORKINGS.relative_to(ROOT).as_posix()}
+        if code in anchored:
+            row.update(anchored[code], status="source-and-controlled-case",
+                       authority="laboratory/agent-native/diagnostic-anchors.tsv")
+        yield row
 
 
 def file_edges(row, include_candidates=False):
@@ -116,7 +121,7 @@ def entity_edges(row):
     kind = row["type"]
     for key in (row.get("related") or "").split(","):
         if key:
-            yield "rule", key
+            yield ("conflict" if key.startswith("C-") else "rule"), key
     for rule in (row.get("rules") or "").split(","):
         if rule:
             yield "rule", rule
@@ -134,6 +139,15 @@ def entity_edges(row):
 def matching(records, key, kind):
     return [row for row in records if row["id"].casefold() == key.casefold()
             and (kind is None or row["type"] == kind)]
+
+
+def aliases():
+    return {row["phrase"].casefold(): [tuple(ref.split("/", 1)) for ref in row["entities"].split(",")]
+            for row in tsv(HERE / "aliases.tsv")}
+
+
+def resolve_alias(records_by_key, key, index):
+    return [records_by_key[ref] for ref in index.get(key.casefold(), [])]
 
 
 def envelope():
@@ -158,7 +172,7 @@ def validate(records):
     if git("ls-files", "--others", "--", *RUNTIME_ROOTS).strip():
         errors.append("Untracked or ignored files under recursively copied runtime roots")
     for row in records:
-        if row["type"] not in ("domain", "operation", "journey", "state"):
+        if row["type"] not in ("domain", "operation", "journey", "state") and row.get("status") != "source-and-controlled-case":
             continue
         anchors = list(file_edges(row))
         for path in anchors:
@@ -191,6 +205,13 @@ def validate(records):
             for path in (row["test"], row["evidence"]):
                 if not (ROOT / path).is_file():
                     errors.append(f'{row["id"]}: missing direct test or evidence {path}')
+    alias_rows = tsv(HERE / "aliases.tsv")
+    if len(aliases()) != len(alias_rows):
+        errors.append("Duplicate case-insensitive alias")
+    for alias, refs in aliases().items():
+        for ref in refs:
+            if ref not in counts:
+                errors.append(f"Alias {alias}: unknown entity {ref}")
     return errors
 
 
@@ -228,6 +249,9 @@ def main():
     census.add_argument("--prefix", default="")
     census.add_argument("--offset", type=int, default=0)
     census.add_argument("--limit", type=int, choices=range(1, MAX_LIMIT + 1), default=20, metavar="1..50")
+    alias_lookup = sub.add_parser("resolve")
+    alias_lookup.add_argument("phrase")
+    alias_lookup.add_argument("--limit", type=int, choices=range(1, MAX_LIMIT + 1), default=8, metavar="1..50")
     anchor = sub.add_parser("anchor")
     anchor.add_argument("path_or_symbol")
     anchor.add_argument("--limit", type=int, choices=range(1, MAX_LIMIT + 1), default=8, metavar="1..50")
@@ -273,6 +297,8 @@ def main():
                           "direction": ("both" if qualified(row) in outward and key in entity_edges(row)
                                         else "outbound" if qualified(row) in outward else "inbound")}
                          for row in records if qualified(row) in outward or key in entity_edges(row)]
+        elif args.command == "resolve":
+            found = resolve_alias({qualified(row): row for row in records}, args.phrase, aliases())
         elif args.command == "anchor":
             term = args.path_or_symbol
             found = [row for row in records if row.get("symbol") == term
@@ -290,7 +316,7 @@ def main():
                 if changed:
                     found.append({"type": row["type"], "id": row["id"], "changedReferences": changed,
                                   "disposition": "review-required"})
-        if not found and status == "ok" and args.command in ("get", "anchor"):
+        if not found and status == "ok" and args.command in ("get", "anchor", "resolve"):
             status, code = "no-match", 1
         value.update(total=len(found), truncated=len(found) > args.limit, records=found[:args.limit])
 
