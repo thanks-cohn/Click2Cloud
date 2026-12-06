@@ -20,3 +20,5 @@ Reviewed executable source is `be70f58ff281bd06b69f342f80fae965db506c0d`. The ve
 Transfer rows frozen at this gate: X01-L1 Local native save, X01-L2 Local screenshot, X02-R1 Cloudflare public source, X02-R2 Cloudflare resident file, X02-R3 Cloudflare durable selection, X02-R4 Cloudflare direct screenshot, X02-B1 Basic native save, X02-B2 Basic screenshot, X03-R1 exact Cloudflare read, X03-R2 Cloudflare single file publish, X03-R3 Cloudflare ZIP, X04-B1 Basic History object, X04-B2 Basic History screenshot, X05-P1 approved lab upload, X05-P2 pre-existing lab download, X05-P3 lab roundtrip.
 
 Added V11 before any trials after reading the established no-match contract. Initial substantive denominator 36, final 37. This separates the configured no-match guard from missing/corrupt storage.
+
+Added X03-A1 as an explicit unsupported registry disposition after reviewing `dispatchExplorerSave` at the actual engine boundary. The transfer denominator stays at 16 applicable rows, plus one unsupported row. Multiple Basic providers share row structure but are counted independently where applicable.

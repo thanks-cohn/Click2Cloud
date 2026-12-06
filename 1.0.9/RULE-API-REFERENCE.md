@@ -9,7 +9,7 @@ Runtime review and STI source pin `be70f58ff281bd06b69f342f80fae965db506c0d`. Se
 | Settings, notification, delayed claim, update | N01–N09 in [current decisions](decision-rows.tsv) and the [producer map](NOTIFICATIONS.md) |
 | First save, account readiness, destination or native ACK | J01–J07, X06 and the active [workings inventory](../11.2026/workings/right-click-workings.json) |
 | Capture, virgin behavior, routing, exact destination | V01, V03, V06–V11 and X01 in [current decisions](decision-rows.tsv) |
-| Upload, pre-existing download, roundtrip, Local | X01–X06, [16 transfer routes](transfers.tsv) and [lab crosswalk](TRANSFERS.md) |
+| Upload, pre-existing download, roundtrip, Local | X01–X06, [transfer routes](transfers.tsv) and [lab crosswalk](TRANSFERS.md) |
 | History, gallery, Queue, Downloads and recovery | S01, S02, P01, A06, D09, J08, X07 and the [conflict register](conflicts.tsv) |
 | A method or authorization question | [82 registry dispositions](api-methods.tsv), the exact [registry](../src/api/service.mjs), [typed contracts](../src/api/service.d.ts), and [per-method examples and fingerprints](../docs/api/API-COMMAND-REFERENCE.md#method-index) |
 

@@ -217,3 +217,7 @@ The behavioral audit links current rules to their source owner, actual interface
 ### STI-API — follow the path that actually owns the bytes
 
 The trusted registry, browser transfer ports, Basic provider messages and native Python session are distinct contracts. A fresh [transfer crosswalk](../1.0.9/TRANSFERS.md) traces the existing owners and their evidence. Pre-existing download-only was verified with fixed expected paths and hashes independently of publication. The only verification code change adds those assertions to the existing native loopback fixture.
+
+### STI-VERSION — hold original labels and chronological order together
+
+Exact Git commits, parent edges and scoped contract observations now sit behind the [provenance reference](../1.0.9/PROVENANCE.md). The normalized timeline includes verified parallel history and retains distinct labels for experimental work, verified integration and publication. The first source-backed order preserves unknown semantic history rather than imputing it from a release number.

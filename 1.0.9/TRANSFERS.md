@@ -1,6 +1,6 @@
 # Transfer and Python laboratory crosswalk
 
-The [transfer matrix](transfers.tsv) covers 16 distinct direction/route/mode rows, including separate evidence limits for Local, Cloudflare R2 and Basic Google Drive, Dropbox and OneDrive. The current [registry](../src/api/service.mjs) and [typed contracts](../src/api/service.d.ts) are authoritative for trusted calls; `describeCapabilities` reports the availability of that layer. Provider values in that result do not describe every Basic browser adapter.
+The [transfer matrix](transfers.tsv) covers 16 applicable direction/route/mode rows and one explicit unsupported route, including separate evidence limits for Local, Cloudflare R2 and Basic Google Drive, Dropbox and OneDrive. The current [registry](../src/api/service.mjs) and [typed contracts](../src/api/service.d.ts) are authoritative for trusted calls; `describeCapabilities` reports the availability of that layer. Provider values in that result do not describe every Basic browser adapter.
 
 ## Entry points, proof and gaps
 
