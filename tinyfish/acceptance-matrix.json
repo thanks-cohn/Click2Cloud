@@ -1,0 +1,523 @@
+{
+  "schema_version": 1,
+  "status": "design_not_executed",
+  "profiles": {
+    "smoke": {
+      "budget_minutes": 45,
+      "selection": "prioritize install, one native save per provider, screenshot default cycle, representative mutation sequence; unfinished NOT_RUN"
+    },
+    "full": {
+      "selection": "all applicable cases and configured destinations"
+    },
+    "virgin": {
+      "selection": "fresh profile install and onboarding then full"
+    }
+  },
+  "config_required": [
+    "build_path",
+    "chrome_executable",
+    "isolated_profile",
+    "fixture_urls",
+    "fixture_sha256_manifest",
+    "provider_account_ids",
+    "destination_ids_and_visible_menu_paths",
+    "screenshot_default_options",
+    "evidence_drive_folder_id"
+  ],
+  "defaults": {
+    "timeout_seconds": 30,
+    "provider_timeout_seconds": 120,
+    "oauth_timeout_seconds": 300,
+    "required_evidence": [
+      "before",
+      "control_visible",
+      "after",
+      "receipt"
+    ],
+    "statuses": [
+      "PASS",
+      "FAIL",
+      "BLOCKED",
+      "NOT_RUN"
+    ],
+    "native_input_required": true
+  },
+  "cases": [
+    {
+      "id": "INSTALL",
+      "steps": [
+        "launch isolated Chrome",
+        "navigate chrome://extensions",
+        "enable Developer mode",
+        "click Load unpacked",
+        "select build folder",
+        "verify extension ID and version"
+      ]
+    },
+    {
+      "id": "ONBOARD",
+      "foreach": [
+        "Google Drive",
+        "Dropbox",
+        "OneDrive",
+        "Cloudflare R2"
+      ],
+      "steps": [
+        "open provider card",
+        "click Connect",
+        "complete authorized OAuth with human intervention if needed",
+        "verify connected UI and independent account identity",
+        "verify right-click ready without unrelated provider dependency"
+      ]
+    },
+    {
+      "id": "SAVE",
+      "foreach": {
+        "provider": [
+          "Google Drive",
+          "Dropbox",
+          "OneDrive",
+          "Cloudflare R2"
+        ],
+        "asset": [
+          "image",
+          "link",
+          "video",
+          "audio"
+        ],
+        "destination": "every applicable configured destination",
+        "website": "every configured fixture website"
+      },
+      "steps": [
+        "navigate fixture",
+        "locate asset by marker",
+        "native right-click",
+        "locate exact menu path",
+        "click destination",
+        "capture notification",
+        "verify provider path, filename, SHA-256, one History entry and counter +1"
+      ]
+    },
+    {
+      "id": "MUTATION",
+      "edges": [
+        {
+          "id": "MUT-0-0",
+          "from": [],
+          "to": [
+            "Simple"
+          ],
+          "action": "add",
+          "mode": "Simple"
+        },
+        {
+          "id": "MUT-0-1",
+          "from": [],
+          "to": [
+            "Narrow"
+          ],
+          "action": "add",
+          "mode": "Narrow"
+        },
+        {
+          "id": "MUT-0-2",
+          "from": [],
+          "to": [
+            "Depth"
+          ],
+          "action": "add",
+          "mode": "Depth"
+        },
+        {
+          "id": "MUT-1-0",
+          "from": [
+            "Simple"
+          ],
+          "to": [],
+          "action": "remove",
+          "mode": "Simple"
+        },
+        {
+          "id": "MUT-1-1",
+          "from": [
+            "Simple"
+          ],
+          "to": [
+            "Simple",
+            "Narrow"
+          ],
+          "action": "add",
+          "mode": "Narrow"
+        },
+        {
+          "id": "MUT-1-2",
+          "from": [
+            "Simple"
+          ],
+          "to": [
+            "Simple",
+            "Depth"
+          ],
+          "action": "add",
+          "mode": "Depth"
+        },
+        {
+          "id": "MUT-2-0",
+          "from": [
+            "Narrow"
+          ],
+          "to": [
+            "Simple",
+            "Narrow"
+          ],
+          "action": "add",
+          "mode": "Simple"
+        },
+        {
+          "id": "MUT-2-1",
+          "from": [
+            "Narrow"
+          ],
+          "to": [],
+          "action": "remove",
+          "mode": "Narrow"
+        },
+        {
+          "id": "MUT-2-2",
+          "from": [
+            "Narrow"
+          ],
+          "to": [
+            "Narrow",
+            "Depth"
+          ],
+          "action": "add",
+          "mode": "Depth"
+        },
+        {
+          "id": "MUT-3-0",
+          "from": [
+            "Simple",
+            "Narrow"
+          ],
+          "to": [
+            "Narrow"
+          ],
+          "action": "remove",
+          "mode": "Simple"
+        },
+        {
+          "id": "MUT-3-1",
+          "from": [
+            "Simple",
+            "Narrow"
+          ],
+          "to": [
+            "Simple"
+          ],
+          "action": "remove",
+          "mode": "Narrow"
+        },
+        {
+          "id": "MUT-3-2",
+          "from": [
+            "Simple",
+            "Narrow"
+          ],
+          "to": [
+            "Simple",
+            "Narrow",
+            "Depth"
+          ],
+          "action": "add",
+          "mode": "Depth"
+        },
+        {
+          "id": "MUT-4-0",
+          "from": [
+            "Depth"
+          ],
+          "to": [
+            "Simple",
+            "Depth"
+          ],
+          "action": "add",
+          "mode": "Simple"
+        },
+        {
+          "id": "MUT-4-1",
+          "from": [
+            "Depth"
+          ],
+          "to": [
+            "Narrow",
+            "Depth"
+          ],
+          "action": "add",
+          "mode": "Narrow"
+        },
+        {
+          "id": "MUT-4-2",
+          "from": [
+            "Depth"
+          ],
+          "to": [],
+          "action": "remove",
+          "mode": "Depth"
+        },
+        {
+          "id": "MUT-5-0",
+          "from": [
+            "Simple",
+            "Depth"
+          ],
+          "to": [
+            "Depth"
+          ],
+          "action": "remove",
+          "mode": "Simple"
+        },
+        {
+          "id": "MUT-5-1",
+          "from": [
+            "Simple",
+            "Depth"
+          ],
+          "to": [
+            "Simple",
+            "Narrow",
+            "Depth"
+          ],
+          "action": "add",
+          "mode": "Narrow"
+        },
+        {
+          "id": "MUT-5-2",
+          "from": [
+            "Simple",
+            "Depth"
+          ],
+          "to": [
+            "Simple"
+          ],
+          "action": "remove",
+          "mode": "Depth"
+        },
+        {
+          "id": "MUT-6-0",
+          "from": [
+            "Narrow",
+            "Depth"
+          ],
+          "to": [
+            "Simple",
+            "Narrow",
+            "Depth"
+          ],
+          "action": "add",
+          "mode": "Simple"
+        },
+        {
+          "id": "MUT-6-1",
+          "from": [
+            "Narrow",
+            "Depth"
+          ],
+          "to": [
+            "Depth"
+          ],
+          "action": "remove",
+          "mode": "Narrow"
+        },
+        {
+          "id": "MUT-6-2",
+          "from": [
+            "Narrow",
+            "Depth"
+          ],
+          "to": [
+            "Narrow"
+          ],
+          "action": "remove",
+          "mode": "Depth"
+        },
+        {
+          "id": "MUT-7-0",
+          "from": [
+            "Simple",
+            "Narrow",
+            "Depth"
+          ],
+          "to": [
+            "Narrow",
+            "Depth"
+          ],
+          "action": "remove",
+          "mode": "Simple"
+        },
+        {
+          "id": "MUT-7-1",
+          "from": [
+            "Simple",
+            "Narrow",
+            "Depth"
+          ],
+          "to": [
+            "Simple",
+            "Depth"
+          ],
+          "action": "remove",
+          "mode": "Narrow"
+        },
+        {
+          "id": "MUT-7-2",
+          "from": [
+            "Simple",
+            "Narrow",
+            "Depth"
+          ],
+          "to": [
+            "Simple",
+            "Narrow"
+          ],
+          "action": "remove",
+          "mode": "Depth"
+        }
+      ],
+      "sequence": [
+        [
+          "Simple",
+          "Narrow",
+          "Depth"
+        ],
+        [
+          "Simple",
+          "Depth"
+        ],
+        [
+          "Simple"
+        ],
+        [
+          "Simple",
+          "Depth"
+        ],
+        [
+          "Simple",
+          "Narrow",
+          "Depth"
+        ],
+        [],
+        [
+          "Simple"
+        ],
+        [
+          "Simple",
+          "Narrow",
+          "Depth"
+        ]
+      ],
+      "steps": [
+        "establish initial subset using actual shelf UI",
+        "capture current menu",
+        "add or remove named mode using actual UI",
+        "save if required",
+        "close/reopen shelf",
+        "native right-click fixture",
+        "assert exact active subset and disabled modes absent",
+        "save to every active destination and verify independently",
+        "verify flat providers unaffected",
+        "restart Chrome and recheck subset and actual menu"
+      ]
+    },
+    {
+      "id": "SCREENSHOT-DEFAULT-CYCLE",
+      "foreach": {
+        "destination": "every available screenshot default option including local if supported",
+        "repetitions": 2
+      },
+      "sequence_policy": "visit every configured option in forward order then reverse; switch directly between providers without resetting; include every ordered pair of distinct available defaults in full profile",
+      "steps": [
+        "open ReDown Screenshots settings via UI",
+        "read current default and enumerate visible options",
+        "select target default by exact label and configured destination ID",
+        "save if required",
+        "close settings and focus fixture webpage",
+        "capture unique visible fixture marker",
+        "press physical Alt+Q",
+        "capture notification",
+        "verify ReDown screenshot History and preview",
+        "independently verify file in selected provider and folder or local path; decode PNG and compare captured artifact hash when available",
+        "assert no file appeared in other QA destinations for this attempt",
+        "assert exactly one History record and counter +1 according to declared product contract",
+        "reopen Screenshots and verify selected default persists",
+        "restart Chrome and repeat capture for persistence"
+      ],
+      "expected": "each capture follows newly selected default, not previous default; no manual fallback or direct handler invocation"
+    },
+    {
+      "id": "SHORTCUTS",
+      "steps": [
+        "focus webpage",
+        "press physical Ctrl+Shift+F",
+        "verify File Explorer opens",
+        "close and reopen with shortcut"
+      ]
+    },
+    {
+      "id": "PLAYBACK",
+      "foreach": {
+        "provider": [
+          "Google Drive",
+          "Dropbox",
+          "OneDrive",
+          "Cloudflare R2"
+        ],
+        "format": [
+          "MP4",
+          "WebM",
+          "MP3"
+        ]
+      },
+      "steps": [
+        "open verified file in History and File Explorer",
+        "play",
+        "verify decoded progression and seek where supported"
+      ]
+    },
+    {
+      "id": "RECOVERY",
+      "foreach": [
+        "offline",
+        "expired authorization",
+        "denied permission",
+        "duplicate click",
+        "provider failure"
+      ],
+      "steps": [
+        "establish isolated failure condition",
+        "perform native save",
+        "verify no false success or counter increment",
+        "restore condition",
+        "retry through actual UI",
+        "verify exactly one successful receipt"
+      ]
+    },
+    {
+      "id": "MENU-EXTRA",
+      "foreach": [
+        "bulk clear",
+        "bulk restore",
+        "reorder",
+        "duplicate prevention",
+        "same-label nested folders"
+      ],
+      "steps": [
+        "mutate via shelf UI",
+        "assert actual native menu matches intended state",
+        "verify all affected destinations",
+        "restart and verify persistence"
+      ]
+    }
+  ],
+  "release_gate": "all mandatory applicable cases PASS with independent evidence; blockers and NOT_RUN are not passes; explicit justified applicability rules required"
+}
