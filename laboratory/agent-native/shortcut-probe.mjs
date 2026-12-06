@@ -42,14 +42,14 @@ function profile(){
   webNavigation:{getFrame:async()=>({documentId:'fixture-document',url:tab.url,documentLifecycle:'active'}),
    onCommitted:event(),onHistoryStateUpdated:event()}
  };
- async function probe(command,expectedRuleIds,expectedDestinations){
-  const start=captures,prior=deliveries.length;
-  const runner=createScreenshotCapture({chrome,rules:open(),uploader:{async deliver(input){
+ const openRunner=()=>createScreenshotCapture({chrome,rules:open(),uploader:{async deliver(input){
    const bytes=Buffer.from(await input.image.arrayBuffer());
    deliveries.push({id:input.output.outputId,target:input.output.target,sha256:digest(bytes),bytes:bytes.length});
    return {outputId:input.output.outputId,state:'confirmed',bytes:bytes.length};
   }},record:async()=>{}});
-  const outcome=await runner.start(command,tab);
+ async function probe(command,expectedRuleIds,expectedDestinations){
+  const start=captures,prior=deliveries.length;
+  const outcome=await openRunner().start(command,tab);
   const actual=deliveries.slice(prior);
   assert.equal(outcome.state,'confirmed');
   assert.deepEqual(outcome.plan.matchedRuleIds,expectedRuleIds);
@@ -63,7 +63,19 @@ function profile(){
   evidence.attempts.push({command,matched:expectedRuleIds.length,outputs:actual.length,chromeCaptureCalls:captures-start,
    independentlyHashedOutputs:actual.length,observedState:outcome.state});
  }
- return {open,probe,writes,data};
+ async function probeCorruptRules(){
+  // A corrupt committed configuration must not take the virgin Local path.
+  const stored={schemaVersion:0};
+  data[configKey]=structuredClone(stored);
+  const outcome=await openRunner().start(first,tab);
+  assert.deepEqual(outcome,{state:'blocked',code:'SCREENSHOT_RULES_UNAVAILABLE'});
+  assert.deepEqual(data[configKey],stored);
+  assert.equal(captures,0);
+  assert.equal(deliveries.length,0);
+  assert.equal(writes.length,0);
+  return {...outcome,captures,deliveries:deliveries.length,writes:writes.length};
+ }
+ return {open,probe,probeCorruptRules,writes,data};
 }
 
 try{
@@ -102,6 +114,7 @@ try{
  evidence.permittedSharedFirstCommand=true;
  evidence.staleEditRejected=true;
  evidence.reopenedDefaultAndOtherCardPreserved=true;
+ evidence.corruptRules=await profile().probeCorruptRules();
  evidence.status='PASS';
 }catch(error){
  evidence.status='FAIL';

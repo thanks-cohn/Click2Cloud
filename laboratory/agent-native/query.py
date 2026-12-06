@@ -11,6 +11,8 @@ import runpy
 import subprocess
 import sys
 
+import topology
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 PIN = "deadeed78990e575a176eb30af06b02936d2f271"
@@ -22,7 +24,9 @@ TYPES = {
     "conflicts": "conflict", "provenance": "provenance", "milestones": "milestone",
 }
 DIRECT_EVIDENCE = "evidence/trusted-api-attempt2.json"
-NEW_INPUTS = ("query.py", "atlas.tsv", "journey-groups.tsv", "state.tsv", "aliases.tsv", "diagnostic-anchors.tsv", "access-map.json", DIRECT_EVIDENCE)
+NEW_INPUTS = ("query.py", "atlas.tsv", "journey-groups.tsv", "state.tsv", "aliases.tsv", "diagnostic-anchors.tsv", "access-map.json", DIRECT_EVIDENCE,
+              "topology.py", "topology.json", "claims.py", "shortcut-probe.mjs", "package-check.py",
+              "run-controlled.py", "evidence/package-checkpoint.json")
 API_CONTRACT = "src/api/service.d.ts"
 RUNTIME_ROOTS = ("src", "extension", "right2cloud-module/src")
 MAX_LIMIT = 50
@@ -235,6 +239,34 @@ def inventory(records, prefix, offset, limit):
             "subtotals": Counter(row["disposition"] for row in files)}
 
 
+def topology_query(args, value):
+    try:
+        graph = topology.load()
+        errors = topology.validate(graph)
+    except (ValueError, OSError) as error:
+        return value | {"status": "invalid", "errors": [str(error)]}, 3
+    if errors:
+        return value | {"status": "invalid", "errors": errors}, 3
+    if args.command == "verify":
+        from claims import verify
+        result = verify(graph, args.runtime)
+        return value | result, 0 if result["status"] == "PASS" else 1
+    if args.command == "get":
+        found = [{"type": "claim", **row} for row in graph["claims"] if row["id"].casefold() == args.id.casefold()]
+        return value | {"status": "ok" if found else "no-match", "records": found,
+                        "total": len(found), "truncated": False}, 0 if found else 1
+
+    result = topology.describe(graph, args.id, args.direction, args.depth, args.offset, args.limit)
+    if result is None:
+        return value | {"status": "no-match", "origin": args.id, "scope": "reviewed screenshot slice"}, 1
+    return value | result | {"status": "ok", "scope": "reviewed screenshot slice"}, 0
+
+
+def emit(value, code):
+    print(json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True))
+    return code
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -243,8 +275,16 @@ def main():
     for name in ("get", "related"):
         cmd = sub.add_parser(name)
         cmd.add_argument("id")
-        cmd.add_argument("--type", choices=sorted(set(TYPES.values()) | {"domain", "journey", "diagnostic", "operation", "state"}))
+        kinds = set(TYPES.values()) | {"domain", "journey", "diagnostic", "operation", "state"}
+        cmd.add_argument("--type", choices=sorted(kinds | ({"claim"} if name == "get" else set())))
         cmd.add_argument("--limit", type=int, choices=range(1, MAX_LIMIT + 1), default=8, metavar="1..50")
+        if name == "related":
+            cmd.add_argument("--topology", action="store_true", help="walk the reviewed dependency slice")
+            cmd.add_argument("--direction", choices=("both", "dependencies", "dependents"), default="both")
+            cmd.add_argument("--depth", type=int, choices=range(1, 5), default=1)
+            cmd.add_argument("--offset", type=int, default=0)
+    verification = sub.add_parser("verify", help="explicitly run the fixed controlled screenshot proof")
+    verification.add_argument("--runtime", type=Path, required=True)
     census = sub.add_parser("inventory")
     census.add_argument("--prefix", default="")
     census.add_argument("--offset", type=int, default=0)
@@ -260,10 +300,18 @@ def main():
     impact.add_argument("after")
     impact.add_argument("--limit", type=int, choices=range(1, MAX_LIMIT + 1), default=8, metavar="1..50")
     args = parser.parse_args()
-    if args.command == "inventory" and args.offset < 0:
+    if args.command in {"inventory", "related"} and args.offset < 0:
         parser.error("--offset must be nonnegative")
+    if args.command == "related":
+        if args.topology and args.type:
+            parser.error("--topology uses an exact graph ID without --type")
+        if not args.topology and (args.direction != "both" or args.depth != 1 or args.offset):
+            parser.error("--direction, --depth and --offset require --topology")
 
     value = envelope()
+    if (args.command == "verify" or args.command == "get" and args.type == "claim"
+            or args.command == "related" and args.topology):
+        return emit(*topology_query(args, value))
     records = sorted(load_records(), key=qualified)
     status, code = "ok", 0
     if args.command == "orient":
@@ -278,6 +326,10 @@ def main():
         value.update(inventory(records, args.prefix, args.offset, args.limit))
     elif args.command == "validate":
         errors = validate(records)
+        try:
+            errors.extend(topology.validate(topology.load()))
+        except (ValueError, OSError) as error:
+            errors.append(str(error))
         value["errors"] = errors
         value["records"] = len(records)
         if errors:
@@ -321,8 +373,7 @@ def main():
         value.update(total=len(found), truncated=len(found) > args.limit, records=found[:args.limit])
 
     value["status"] = status
-    print(json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True))
-    return code
+    return emit(value, code)
 
 
 if __name__ == "__main__":

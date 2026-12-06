@@ -74,6 +74,24 @@ class QueryTests(unittest.TestCase):
         self.assertTrue(any("missing source anchor" in line for line in errors))
         self.assertTrue(any("proposed route claimed executable" in line for line in errors))
 
+    def test_topology_opt_in_preserves_existing_lookup_and_paging(self):
+        key = "state:screenshotRulesV1"
+        self.assertEqual(run("related", key)[1]["records"], [])
+        code, direct = run("related", key, "--topology", "--limit", "1")
+        self.assertEqual(code, 0)
+        self.assertEqual(direct["total"], 2)
+        self.assertTrue(direct["truncated"])
+        self.assertEqual(direct["records"][0]["edge"]["kind"], "writes")
+        code, page = run("related", key, "--topology", "--limit", "1", "--offset", "1")
+        self.assertEqual(code, 0)
+        self.assertEqual(page["records"][0]["edge"]["kind"], "reads")
+        self.assertFalse(page["truncated"])
+        self.assertEqual(run("related", "extension/not-reviewed.mjs", "--topology")[0], 1)
+        code, claim = run("get", "SS-STATE-002", "--type", "claim")
+        self.assertEqual(code, 0)
+        self.assertEqual(claim["records"][0]["tier"], "controlled")
+        self.assertNotIn("status", claim["records"][0])
+
     def test_retrieval_returns_side_effecting_command_as_data(self):
         with tempfile.TemporaryDirectory() as scratch:
             marker = Path(scratch) / "executed"

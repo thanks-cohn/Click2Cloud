@@ -39,6 +39,9 @@ def run_probe(runtime, output, test_id, script):
             status = "pass" if code == 0 else "fail"
         except subprocess.TimeoutExpired:
             status = "timeout"
+        except OSError as error:
+            errors.write(str(error).encode("utf-8"))
+            status = "blocked"
     contents = (output / stdout).read_bytes()
     if status == "pass":
         try:
@@ -54,22 +57,33 @@ def run_probe(runtime, output, test_id, script):
             "peakResidentBytes": None, "cpuMs": None}
 
 
+def check_runtime(runtime):
+    if command("git", "rev-parse", "--show-toplevel", cwd=runtime) != str(runtime):
+        raise ValueError("use the root directory of the pinned runtime checkout")
+    source = command("git", "rev-parse", "HEAD", cwd=runtime)
+    if source != PACKAGE["PIN"] or command("git", "status", "--porcelain", "--untracked-files=all", cwd=runtime):
+        raise ValueError("use an unmodified detached pinned runtime with its normal package")
+    if command("git", "ls-files", "--others", "--", *PACKAGE["SOURCE_ROOTS"], cwd=runtime):
+        raise ValueError("unexpected untracked or ignored file under a package input root")
+    expected = PACKAGE["source_tree"]()
+    expected.update({"manifest.json": expected["extension/manifest.json"], "api-tools.json": None})
+    artifact, _ = PACKAGE["load_package"](runtime / "dist/click2cloud", expected)
+    if artifact["errors"] or artifact["build"]["revision"] != source:
+        raise ValueError("built package failed pin or membership check")
+    return artifact
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     runtime = args.runtime.resolve()
-    source = command("git", "rev-parse", "HEAD", cwd=runtime)
-    if source != PACKAGE["PIN"] or command("git", "status", "--porcelain", "--untracked-files=all", cwd=runtime):
-        parser.error("use an unmodified detached pinned runtime with its normal package")
-    if command("git", "ls-files", "--others", "--", *PACKAGE["SOURCE_ROOTS"], cwd=runtime):
-        parser.error("unexpected untracked or ignored file under a package input root")
-    expected = PACKAGE["source_tree"]()
-    expected.update({"manifest.json": expected["extension/manifest.json"], "api-tools.json": None})
-    artifact, _ = PACKAGE["load_package"](runtime / "dist/click2cloud", expected)
-    if artifact["errors"] or artifact["build"]["revision"] != source:
-        parser.error("built package failed pin or membership check")
+    try:
+        artifact = check_runtime(runtime)
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        parser.error(str(error))
+    source = artifact["build"]["revision"]
     os_family = platform.system().lower()
     if os_family not in ("linux", "windows"):
         parser.error("envelope currently supports Linux and Windows")

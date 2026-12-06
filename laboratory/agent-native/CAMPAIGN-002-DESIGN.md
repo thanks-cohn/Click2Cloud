@@ -39,3 +39,7 @@ Before `985abefa7767ed70ed118d8574cfb37a128eac3d`, after `13549d6d5263a76e2abca9
 - Expected journey impact is fewer transient failures after existing authorized Google connection. No claimed native/physical success. Unknown actual edit paths, result of background/UI readiness signaling, request count and CPU/memory/resource effects.
 
 This author-frozen prediction is a single hold-forward historical trial, not a blind cross-agent score.
+
+## Second scoped proof obligation
+
+After the first three screenshot oracles passed, extend the same route with one negative fixture. An existing configuration with a structurally invalid schema is distinct from virgin state. Freeze the expected result as `blocked / SCREENSHOT_RULES_UNAVAILABLE` with zero capture calls, zero delivery calls and zero writes. Invoke the unchanged runner with only the fixture state corrupted. Require the graph's configuration read and plan dependency; the negative must not imply anything about genuine corrupt IndexedDB, physical Chrome or live provider storage. Add source-only edges for trusted Shelf sender admission and actual Chrome key-binding lookup. Both are distinct from fixture capture execution.

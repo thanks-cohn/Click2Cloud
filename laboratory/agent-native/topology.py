@@ -1,0 +1,197 @@
+"""Validate the reviewed screenshot slice and derive bounded dependency paths."""
+
+from collections import defaultdict, deque
+import csv
+import json
+from pathlib import Path, PurePosixPath
+import posixpath
+import re
+import subprocess
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+DATA = HERE / "topology.json"
+PIN = "deadeed78990e575a176eb30af06b02936d2f271"
+PROBE = "laboratory/agent-native/shortcut-probe.mjs"
+KINDS = {"imports", "invokes", "dispatches", "reads", "writes", "participates", "verifies", "unknown"}
+ORACLES = {"routes", "persisted-rules", "unassigned-binding", "corrupt-rules"}
+RUNTIME_ROOTS = ("src/", "extension/", "right2cloud-module/src/")
+RELATIVE_IMPORT = re.compile(r"""['"](\.[^'"]+)['"];?\s*$""")
+STATE_BINDING = re.compile(r"""const (\w+)=['"]([^'"]+)['"]""")
+STATE_ACCESS = {"reads": r"storage\.get\((\w+)\)", "writes": r"storage\.set\(\{\[(\w+)\]"}
+
+
+def load():
+    return json.loads(DATA.read_text(encoding="utf-8"))
+
+
+def edge_key(edge):
+    return edge["actor"], edge["kind"], edge["object"]
+
+
+def is_source(value):
+    return (isinstance(value, str) and value.startswith(RUNTIME_ROOTS)
+            and posixpath.normpath(value) == value and "\\" not in value)
+
+
+def subject_ids():
+    with (HERE / "state.tsv").open(encoding="utf-8", newline="") as file:
+        states = {"state:" + row["id"] for row in csv.DictReader(file, delimiter="\t")}
+    operations = json.loads((HERE / "access-map.json").read_text(encoding="utf-8"))["entries"]
+    return states | {"operation:" + entry["id"] for entry in operations}
+
+
+def direction_valid(actor, kind, obj, subjects):
+    if kind in {"imports", "invokes", "dispatches"}:
+        return is_source(actor) and is_source(obj)
+    if kind in {"reads", "writes"}:
+        return is_source(actor) and obj.startswith("state:") and obj in subjects
+    if kind == "participates":
+        return actor.startswith("operation:") and actor in subjects and is_source(obj)
+    if kind == "verifies":
+        return actor == PROBE and obj.startswith("operation:") and obj in subjects
+    return is_source(actor) and not is_source(obj) and obj not in subjects
+
+
+def witness_lines(edge, errors, files, root):
+    locators = edge["witnesses"]
+    if not isinstance(locators, list) or not locators:
+        errors.append(f"{edge_key(edge)}: missing source witness")
+        return []
+    lines = []
+    for item in locators:
+        if not isinstance(item, list) or len(item) != 3:
+            errors.append(f"{edge_key(edge)}: expected [file, line, literal]")
+            continue
+        path, number, literal = item
+        if (not (is_source(path) or path == PROBE) or type(number) is not int or number < 1
+                or not isinstance(literal, str) or not literal.strip()
+                or not (root / path).is_file()):
+            errors.append(f"{edge_key(edge)}: invalid locator {item!r}")
+            continue
+        if path not in files:
+            files[path] = (root / path).read_text(encoding="utf-8").splitlines()
+        source = files[path]
+        if number > len(source) or literal not in source[number - 1]:
+            errors.append(f"{edge_key(edge)}: missing literal at {path}:{number}")
+            continue
+        lines.append((path, source[number - 1]))
+    return lines
+
+
+def validate(graph, root=ROOT):
+    if not isinstance(graph, dict) or set(graph) != {"runtimeRevision", "edges", "claims"}:
+        return ["topology: invalid envelope"]
+    if graph["runtimeRevision"] != PIN:
+        return ["topology: stale runtime revision"]
+    if not isinstance(graph["edges"], list) or not isinstance(graph["claims"], list):
+        return ["topology: invalid edge or claim collection"]
+    subjects, files, seen, errors = subject_ids(), {}, set(), []
+    for edge in graph["edges"]:
+        if (not isinstance(edge, dict) or set(edge) != {"actor", "kind", "object", "witnesses"}
+                or any(not isinstance(edge[key], str) or not edge[key] for key in ("actor", "kind", "object"))):
+            errors.append("topology: malformed edge")
+            continue
+        actor, kind, obj = key = edge_key(edge)
+        if kind not in KINDS or actor == obj or not direction_valid(actor, kind, obj, subjects):
+            errors.append(f"{key}: invalid direction or endpoint")
+            continue
+        if key in seen:
+            errors.append(f"{key}: duplicate relationship")
+        seen.add(key)
+        lines = witness_lines(edge, errors, files, root)
+        primary = obj if kind == "participates" else actor
+        if not lines or lines[0][0] != primary:
+            errors.append(f"{key}: primary witness must belong to {primary}")
+        if kind == "imports" and lines:
+            match = RELATIVE_IMPORT.search(lines[0][1])
+            if not match or posixpath.normpath(str(PurePosixPath(actor).parent / match[1])) != obj:
+                errors.append(f"{key}: import does not resolve to object")
+        if kind in STATE_ACCESS and lines:
+            # Verify the literal same-module storage binding used by this slice.
+            matches = [STATE_BINDING.search(line) for path, line in lines if path == actor]
+            names = {item[1] for item in matches if item and item[2] == obj.removeprefix("state:")}
+            accesses = [re.search(STATE_ACCESS[kind], line) for path, line in lines
+                        if path == actor and not STATE_BINDING.search(line)]
+            if not accesses or any(not item or item[1] not in names for item in accesses):
+                errors.append(f"{key}: storage witness has the wrong direction or key")
+    runtime_paths = {p for p in files if is_source(p)}
+    runtime_paths.update(node for actor, _, obj in seen for node in (actor, obj) if is_source(node))
+    if runtime_paths:
+        result = subprocess.run(["git", "diff", "--quiet", PIN, "--", *sorted(runtime_paths)],
+                                cwd=root, check=False, capture_output=True)
+        if result.returncode:
+            errors.append("topology: witness runtime differs from pin or could not be compared")
+        inventory = subprocess.run(["git", "ls-tree", "-r", "--name-only", PIN, "--", *sorted(runtime_paths)],
+                                   cwd=root, check=False, capture_output=True, text=True)
+        if inventory.returncode or runtime_paths - set(inventory.stdout.splitlines()):
+            errors.append("topology: runtime endpoint missing from pinned Git tree")
+    return errors + validate_claims(graph["claims"], seen)
+
+
+def validate_claims(claims, edges):
+    errors, seen, oracles = [], set(), set()
+    for claim in claims:
+        if (not isinstance(claim, dict)
+                or set(claim) != {"id", "subject", "tier", "oracle", "expectation", "requires"}
+                or any(not isinstance(claim[key], str) or not claim[key] for key in claim.keys() - {"requires"})):
+            errors.append("topology: malformed claim or asserted result")
+            continue
+        key, subject, oracle = claim["id"], claim["subject"], claim["oracle"]
+        if (not re.fullmatch(r"[A-Z][A-Z0-9-]+", key) or key in seen or oracle not in ORACLES
+                or oracle in oracles or claim["tier"] != "controlled" or (PROBE, "verifies", subject) not in edges):
+            errors.append(f"{key}: invalid claim authority, oracle or subject")
+        seen.add(key)
+        oracles.add(oracle)
+        requirements = claim["requires"]
+        if (not isinstance(requirements, list) or not requirements
+                or any(not isinstance(item, list) or len(item) != 3
+                       or not all(isinstance(part, str) for part in item)
+                       or tuple(item) not in edges for item in requirements)):
+            errors.append(f"{key}: missing required relationship")
+    if oracles != ORACLES:
+        errors.append("topology: frozen claim oracle set changed")
+    return errors
+
+
+def describe(graph, origin, direction, depth, offset, limit):
+    """Follow either prerequisite or dependent paths, keeping parallel direct edges."""
+    nodes, links, unknown = set(), {"dependencies": defaultdict(list), "dependents": defaultdict(list)}, defaultdict(list)
+    for edge in sorted(graph["edges"], key=edge_key):
+        actor, kind, obj = edge_key(edge)
+        nodes.add(actor)
+        if kind == "unknown":
+            unknown[actor].append(edge)
+            continue
+        nodes.add(obj)
+        dependent, dependency = (obj, actor) if kind == "writes" else (actor, obj)
+        links["dependencies"][dependent].append((dependency, edge))
+        links["dependents"][dependency].append((dependent, edge))
+    if origin not in nodes:
+        return None
+
+    rows, boundaries, depth_cut = [], {}, False
+    directions = links if direction == "both" else (direction,)
+    for name in directions:
+        seen = {origin}
+        queue = deque([(origin, [])])
+        while queue:
+            node, path = queue.popleft()
+            for edge in unknown[node]:
+                boundaries[edge_key(edge)] = edge
+            for other, edge in links[name][node]:
+                if len(path) == depth:
+                    depth_cut |= other not in seen
+                    continue
+                if other == origin or (path and other in seen):
+                    continue
+                next_path = [*path, other]
+                rows.append({"direction": name, "path": next_path, "edge": edge})
+                if other not in seen:
+                    seen.add(other)
+                    queue.append((other, next_path))
+    # Unknowns are first-class paged results, rather than an unbounded side channel.
+    rows.extend({"direction": "unknown", "edge": edge} for edge in boundaries.values())
+    return {"origin": origin, "depth": depth, "depthBound": depth_cut, "offset": offset,
+            "total": len(rows), "unknownCount": len(boundaries), "truncated": offset + limit < len(rows),
+            "records": rows[offset:offset + limit]}

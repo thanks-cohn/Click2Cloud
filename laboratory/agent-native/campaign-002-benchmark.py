@@ -20,7 +20,7 @@ TIMEOUT = 5
 # Expected terms come from source inspection, independently of the new graph.
 TASKS = {
     "command-dispatch": {
-        "A": ["git", "grep", "-n", "-e", "screenshotHost().onCommand", "-e", "runner.start(command,tab)",
+        "A": ["git", "grep", "-n", "-F", "-e", "screenshotHost().onCommand", "-e", "runner.start(command,tab)",
               PIN, "--", "extension"],
         "B": ["anchor", "extension/screenshot-background.mjs"],
         "C": ["related", "extension/screenshot-background.mjs", "--topology"],
@@ -28,14 +28,14 @@ TASKS = {
                   "screenshotHost().onCommand", "runner.start(command,tab)"],
     },
     "rules-state": {
-        "A": ["git", "grep", "-n", "-e", "screenshotRulesV1", "-e", "storage.get(screenshotPreference)",
+        "A": ["git", "grep", "-n", "-F", "-e", "screenshotRulesV1", "-e", "storage.get(screenshotPreference)",
               "-e", "storage.set({[screenshotPreference]", PIN, "--", "src/screenshot/rules.mjs"],
         "B": ["get", "screenshotRulesV1", "--type", "state"],
         "C": ["related", "state:screenshotRulesV1", "--topology"],
         "terms": ["src/screenshot/rules.mjs", "screenshotRulesV1", "storage.get", "storage.set"],
     },
     "authorization-route": {
-        "A": ["git", "grep", "-n", "-e", "basic.deliver(input)", "-e", "createBasicScreenshotTransport",
+        "A": ["git", "grep", "-n", "-F", "-e", "basic.deliver(input)", "-e", "createBasicScreenshotTransport",
               PIN, "--", "extension/screenshot-background.mjs", "src/basic/host.mjs"],
         "B": ["anchor", "src/basic/host.mjs"],
         "C": ["related", "extension/screenshot-background.mjs", "--topology"],

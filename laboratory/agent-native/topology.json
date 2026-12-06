@@ -1,0 +1,108 @@
+{
+  "runtimeRevision": "deadeed78990e575a176eb30af06b02936d2f271",
+  "edges": [
+    {"actor": "extension/background.mjs", "kind": "imports", "object": "extension/screenshot-background.mjs", "witnesses": [["extension/background.mjs", 15, "from './screenshot-background.mjs'"]]},
+    {"actor": "extension/background.mjs", "kind": "dispatches", "object": "extension/screenshot-background.mjs", "witnesses": [["extension/background.mjs", 572, "screenshotHost().onCommand"], ["extension/background.mjs", 554, "screenshots??=createScreenshotBackground"]]},
+    {"actor": "extension/screenshot-page.mjs", "kind": "dispatches", "object": "extension/background.mjs", "witnesses": [["extension/screenshot-page.mjs", 84, "sendMessage({channel:'screenshot',method,params}"], ["extension/background.mjs", 1167, "if(message?.channel==='screenshot')"]]},
+    {"actor": "extension/background.mjs", "kind": "invokes", "object": "extension/screenshot-background.mjs", "witnesses": [["extension/background.mjs", 1169, "screenshotHost().request(message.method,message.params)"]]},
+    {"actor": "extension/screenshot-background.mjs", "kind": "imports", "object": "src/screenshot/capture.mjs", "witnesses": [["extension/screenshot-background.mjs", 3, "from '../src/screenshot/capture.mjs'"]]},
+    {"actor": "extension/screenshot-background.mjs", "kind": "imports", "object": "src/screenshot/rules.mjs", "witnesses": [["extension/screenshot-background.mjs", 2, "from '../src/screenshot/rules.mjs'"]]},
+    {"actor": "extension/screenshot-background.mjs", "kind": "invokes", "object": "src/screenshot/capture.mjs", "witnesses": [["extension/screenshot-background.mjs", 219, "runner.start(command,tab)"], ["extension/screenshot-background.mjs", 79, "const runner=createScreenshotCapture"]]},
+    {"actor": "extension/screenshot-background.mjs", "kind": "invokes", "object": "src/screenshot/rules.mjs", "witnesses": [["extension/screenshot-background.mjs", 78, "const rules=createScreenshotRules"], ["extension/screenshot-background.mjs", 158, "return rules.change(method,params)"]]},
+    {"actor": "src/screenshot/capture.mjs", "kind": "imports", "object": "src/screenshot/rules.mjs", "witnesses": [["src/screenshot/capture.mjs", 4, "from './rules.mjs'"]]},
+    {"actor": "src/screenshot/capture.mjs", "kind": "invokes", "object": "src/screenshot/rules.mjs", "witnesses": [["src/screenshot/capture.mjs", 176, "await rules.read();"], ["src/screenshot/capture.mjs", 192, "const plan=capturePlan("]]},
+    {"actor": "src/screenshot/rules.mjs", "kind": "reads", "object": "state:screenshotRulesV1", "witnesses": [["src/screenshot/rules.mjs", 188, "const saved=(await storage.get(screenshotPreference))"], ["src/screenshot/rules.mjs", 9, "screenshotPreference='screenshotRulesV1'"]]},
+    {"actor": "src/screenshot/rules.mjs", "kind": "writes", "object": "state:screenshotRulesV1", "witnesses": [["src/screenshot/rules.mjs", 324, "await storage.set({[screenshotPreference]:config})"], ["src/screenshot/rules.mjs", 349, "await storage.set({[screenshotPreference]:next})"], ["src/screenshot/rules.mjs", 9, "screenshotPreference='screenshotRulesV1'"]]},
+    {"actor": "src/screenshot/capture.mjs", "kind": "imports", "object": "src/chrome/visible-tab-screenshot.mjs", "witnesses": [["src/screenshot/capture.mjs", 1, "from '../chrome/visible-tab-screenshot.mjs'"]]},
+    {"actor": "src/screenshot/capture.mjs", "kind": "invokes", "object": "src/chrome/visible-tab-screenshot.mjs", "witnesses": [["src/screenshot/capture.mjs", 172, "await openVisibleTabSource(chrome,tab,{trace:observe})"]]},
+    {"actor": "src/screenshot/capture.mjs", "kind": "invokes", "object": "extension/screenshot-background.mjs", "witnesses": [["src/screenshot/capture.mjs", 81, "await uploader.deliver({output:destination"], ["extension/screenshot-background.mjs", 79, "const runner=createScreenshotCapture({chrome,rules,uploader,retryCache"]]},
+    {"actor": "extension/screenshot-background.mjs", "kind": "invokes", "object": "src/basic/host.mjs", "witnesses": [["extension/screenshot-background.mjs", 51, "return basic.deliver(input)"], ["extension/background.mjs", 554, "basic:basic.screenshot,localSaves"], ["src/basic/host.mjs", 122, "screenshot:createBasicScreenshotTransport(auth,adapters,destinations)"]]},
+    {"actor": "src/basic/host.mjs", "kind": "imports", "object": "src/basic/lib/screenshot.js", "witnesses": [["src/basic/host.mjs", 8, "from './lib/screenshot.js'"]]},
+    {"actor": "src/basic/lib/screenshot.js", "kind": "invokes", "object": "src/basic/lib/auth.js", "witnesses": [["src/basic/lib/screenshot.js", 12, "await auth.screenshotAuthorization(provider,trace)"], ["src/basic/lib/auth.js", 863, "screenshotAuthorization: (id, observe)"]]},
+    {"actor": "operation:SS-SHORTCUT-01", "kind": "participates", "object": "src/screenshot/rules.mjs", "witnesses": [["src/screenshot/rules.mjs", 185, "export function createScreenshotRules"]]},
+    {"actor": "operation:SS-SHORTCUT-01", "kind": "participates", "object": "src/screenshot/capture.mjs", "witnesses": [["src/screenshot/capture.mjs", 21, "export function createScreenshotCapture"]]},
+    {"actor": "laboratory/agent-native/shortcut-probe.mjs", "kind": "verifies", "object": "operation:SS-SHORTCUT-01", "witnesses": [["laboratory/agent-native/shortcut-probe.mjs", 115, "evidence.staleEditRejected=true"], ["laboratory/agent-native/shortcut-probe.mjs", 60, "assert.equal(sha256,pngHash);"], ["laboratory/agent-native/shortcut-probe.mjs", 117, "evidence.corruptRules=await profile().probeCorruptRules();"]]},
+    {"actor": "extension/background.mjs", "kind": "unknown", "object": "Chrome profile command binding and actual key dispatch", "witnesses": [["extension/background.mjs", 569, "chrome.commands?.onCommand?.addListener"]]},
+    {"actor": "src/chrome/visible-tab-screenshot.mjs", "kind": "unknown", "object": "Chrome capture lifecycle and profile permissions", "witnesses": [["src/chrome/visible-tab-screenshot.mjs", 74, "tabs.captureVisibleTab(current.windowId,{format:'png'})"]]},
+    {"actor": "src/basic/lib/screenshot.js", "kind": "unknown", "object": "Live Basic provider adapter and delivery responses", "witnesses": [["src/basic/lib/screenshot.js", 10, "export function createBasicScreenshotTransport"]]},
+    {"actor": "extension/screenshot-background.mjs", "kind": "unknown", "object": "Live Cloudflare authorization, binding and verified R2 bytes", "witnesses": [["extension/screenshot-background.mjs", 57, "auth=await r2.authority()"]]},
+    {"actor": "extension/background.mjs", "kind": "imports", "object": "src/chrome/trusted-sender.mjs", "witnesses": [["extension/background.mjs", 37, "from '../src/chrome/trusted-sender.mjs'"]]},
+    {"actor": "extension/background.mjs", "kind": "invokes", "object": "src/chrome/trusted-sender.mjs", "witnesses": [["extension/background.mjs", 1168, "respond({state:'blocked',code:'UNTRUSTED_APP_SENDER'})"]]},
+    {"actor": "extension/screenshot-page.mjs", "kind": "imports", "object": "src/chrome/command-bindings.mjs", "witnesses": [["extension/screenshot-page.mjs", 4, "from '../src/chrome/command-bindings.mjs'"]]},
+    {"actor": "extension/screenshot-page.mjs", "kind": "invokes", "object": "src/chrome/command-bindings.mjs", "witnesses": [["extension/screenshot-page.mjs", 326, "[bindings,connections]=await Promise.all([chromeCommandBindings(chrome)"]]},
+    {"actor": "operation:SS-SHORTCUT-01", "kind": "participates", "object": "src/chrome/command-bindings.mjs", "witnesses": [["src/chrome/command-bindings.mjs", 3, "export async function chromeCommandBindings(chrome)"]]}
+  ],
+  "claims": [
+    {
+      "id": "SS-ROUTE-002",
+      "subject": "operation:SS-SHORTCUT-01",
+      "tier": "controlled",
+      "oracle": "routes",
+      "expectation": "Five logical command attempts keep one capture each; dedup ON coalesces two Local matches, OFF delivers two equal-byte outputs.",
+      "requires": [
+        [
+          "src/screenshot/capture.mjs",
+          "invokes",
+          "src/screenshot/rules.mjs"
+        ],
+        [
+          "extension/screenshot-background.mjs",
+          "invokes",
+          "src/screenshot/capture.mjs"
+        ]
+      ]
+    },
+    {
+      "id": "SS-STATE-002",
+      "subject": "operation:SS-SHORTCUT-01",
+      "tier": "controlled",
+      "oracle": "persisted-rules",
+      "expectation": "Independent reopen preserves the default and other card, and a stale explicit edit is rejected.",
+      "requires": [
+        [
+          "src/screenshot/rules.mjs",
+          "reads",
+          "state:screenshotRulesV1"
+        ],
+        [
+          "src/screenshot/rules.mjs",
+          "writes",
+          "state:screenshotRulesV1"
+        ]
+      ]
+    },
+    {
+      "id": "SS-BIND-002",
+      "subject": "operation:SS-SHORTCUT-01",
+      "tier": "controlled",
+      "oracle": "unassigned-binding",
+      "expectation": "An empty supplied Chrome shortcut maps to no key binding; shared logical command assignments can coexist.",
+      "requires": [
+        [
+          "extension/background.mjs",
+          "unknown",
+          "Chrome profile command binding and actual key dispatch"
+        ]
+      ]
+    },
+    {
+      "id": "SS-FAIL-CLOSED-002",
+      "subject": "operation:SS-SHORTCUT-01",
+      "tier": "controlled",
+      "oracle": "corrupt-rules",
+      "expectation": "An invalid stored rule schema blocks admission without capture, storage writes or delivery.",
+      "requires": [
+        [
+          "src/screenshot/capture.mjs",
+          "invokes",
+          "src/screenshot/rules.mjs"
+        ],
+        [
+          "src/screenshot/rules.mjs",
+          "reads",
+          "state:screenshotRulesV1"
+        ]
+      ]
+    }
+  ]
+}
