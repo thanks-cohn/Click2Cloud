@@ -1,6 +1,6 @@
 # AGENTS.md — ReDown 1.0.9 traceability and laboratory crosswalk
 
-Current assignment: [1.0.9 work order](laboratory/CODEX_1.0.9_TRACEABILITY.md). Work only on `codex/redown-1.0.9-traceability-and-lab-crosswalk` from `5e83a0f3b561517f292811bf9ca7b8c1ab32c329`. Inherited Graft-2 work order and evidence are protected contracts, not instructions to redo four repairs. Version synchronization is the first implementation commit after read-only preflight; N07/N08 are the next P0 repair gate; follow the controlling phased execution gates in the work order. No Main/source/-lab changes or automatic release. Read permanent vision, STI practice, research protocol and lab charter.
+Current assignment: [1.0.9 work order](laboratory/CODEX_1.0.9_TRACEABILITY.md). Work only on `codex/redown-1.0.9-traceability-and-lab-crosswalk` from `b0c07ec1963805b3019682c11a1136f3e0cb2ab2`. Inherited Graft-2 work order and evidence are protected contracts, not instructions to redo four repairs. Version synchronization is the first implementation commit after read-only preflight; N07/N08 are the next P0 repair gate; follow the controlling phased execution gates in the work order. No Main/source/-lab changes or automatic release. Read permanent vision, STI practice, research protocol and lab charter.
 
 ## Standing owner regression instruction — History artwork (2026-12-05)
 

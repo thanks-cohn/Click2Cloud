@@ -1,0 +1,101 @@
+[
+  {
+    "mode": "master-off",
+    "revision": "d8212b5b7a1e6e9dea821836e3196cb03035d36a",
+    "sourceDigest": "6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3",
+    "evidenceLayer": "REAL_CHROMIUM_PRODUCTION_APP_AND_BACKGROUND_REAL_IDB_FIXTURE_CHROME_OAUTH_NETWORK_NOT_INSTALLED_MV3_OR_WINDOWS",
+    "notification": {
+      "gate": "native-setup-notice-presentation-only",
+      "state": "PASS",
+      "mode": "master-off",
+      "count": 0,
+      "cleared": 0,
+      "stopped": true,
+      "code": "TRANSIENT_API_FAILURE",
+      "alarm": false,
+      "authorization": "CONNECTED",
+      "uploads": 1,
+      "probeRequests": 1,
+      "remoteSaves": 1,
+      "verifiedReadback": true
+    },
+    "providerOperation": {
+      "scenario": "notification-recovery",
+      "status": "PASS",
+      "key": "picture.png",
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "bucketCreates": 1,
+      "workerDeployments": 1,
+      "workerProbes": 1,
+      "publications": 1
+    },
+    "historyCount": 1
+  },
+  {
+    "mode": "off",
+    "revision": "d8212b5b7a1e6e9dea821836e3196cb03035d36a",
+    "sourceDigest": "6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3",
+    "evidenceLayer": "REAL_CHROMIUM_PRODUCTION_APP_AND_BACKGROUND_REAL_IDB_FIXTURE_CHROME_OAUTH_NETWORK_NOT_INSTALLED_MV3_OR_WINDOWS",
+    "notification": {
+      "gate": "native-setup-notice-presentation-only",
+      "state": "PASS",
+      "mode": "off",
+      "count": 0,
+      "cleared": 0,
+      "stopped": true,
+      "code": "TRANSIENT_API_FAILURE",
+      "alarm": false,
+      "authorization": "CONNECTED",
+      "uploads": 1,
+      "probeRequests": 1,
+      "remoteSaves": 1,
+      "verifiedReadback": true
+    },
+    "providerOperation": {
+      "scenario": "notification-recovery",
+      "status": "PASS",
+      "key": "picture.png",
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "bucketCreates": 1,
+      "workerDeployments": 1,
+      "workerProbes": 1,
+      "publications": 1
+    },
+    "historyCount": 1
+  },
+  {
+    "mode": "on",
+    "revision": "d8212b5b7a1e6e9dea821836e3196cb03035d36a",
+    "sourceDigest": "6478971249b0b01114d9a380e10c0f12cbca3b709991a473839160ec8cfbdaf3",
+    "evidenceLayer": "REAL_CHROMIUM_PRODUCTION_APP_AND_BACKGROUND_REAL_IDB_FIXTURE_CHROME_OAUTH_NETWORK_NOT_INSTALLED_MV3_OR_WINDOWS",
+    "notification": {
+      "gate": "native-setup-notice-presentation-only",
+      "state": "PASS",
+      "mode": "on",
+      "count": 1,
+      "cleared": 1,
+      "stopped": true,
+      "code": "TRANSIENT_API_FAILURE",
+      "alarm": false,
+      "authorization": "CONNECTED",
+      "uploads": 1,
+      "probeRequests": 1,
+      "remoteSaves": 1,
+      "verifiedReadback": true
+    },
+    "providerOperation": {
+      "scenario": "notification-recovery",
+      "status": "PASS",
+      "key": "picture.png",
+      "bytes": 290,
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "bucketCreates": 1,
+      "workerDeployments": 1,
+      "workerProbes": 1,
+      "publications": 1
+    },
+    "historyCount": 1
+  }
+]

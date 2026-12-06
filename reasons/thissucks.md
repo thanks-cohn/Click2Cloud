@@ -225,3 +225,7 @@ Exact Git commits, parent edges and scoped contract observations now sit behind 
 ### STI research — accuracy and retrieval cost are different outcomes
 
 The [matched retrieval trial](../1.0.9/sti/README.md) found more complete traces with the new index in this executor. It also retrieved more bytes and false leads. Preserve both observations, the two remaining indexed task misses and the measured incremental review cost. The deterministic demonstration leaves independent-agent evaluation open.
+
+### V09 follow-up — generated reliability contract fixture
+
+The full qualification caught a stale build identity in the existing ratchet artifact. Synchronizing that field with the packaged candidate keeps the active owner invariant test aligned with the same source-derived contract. The runtime and benchmark source pin stay valid.

@@ -22,3 +22,17 @@ Transfer rows frozen at this gate: X01-L1 Local native save, X01-L2 Local screen
 Added V11 before any trials after reading the established no-match contract. Initial substantive denominator 36, final 37. This separates the configured no-match guard from missing/corrupt storage.
 
 Added X03-A1 as an explicit unsupported registry disposition after reviewing `dispatchExplorerSave` at the actual engine boundary. The transfer denominator stays at 16 applicable rows, plus one unsupported row. Multiple Basic providers share row structure but are counted independently where applicable.
+
+
+## Measured coverage
+
+| Denominator | Observed coverage |
+| --- | --- |
+| 304 tracked production files, 237 own JS, 2,604 lexical named declarations | 293 existing fingerprint paths, 79 directly linked production paths, 123 exact named declarations linked. The separate corpus includes 114 tracked Node test files, 90 scripts, 24 Python files and four dated laboratory launchers. |
+| 37 current decision rows | 37 source-anchor-validated. 35 exercised with a discriminating outcome, 34 matches and one policy conflict. One source-only recovery gap and one installed blocker. |
+| 82 trusted registry methods | 82 scoped and schema-checked. 16 controlled method-test links, one controlled adapter link and 65 source/schema dispositions. The bridge directly forwards zero registry methods. |
+| 16 applicable transfer rows, 24 provider/route cells if Basic providers are expanded | 15 controlled route rows plus one controlled adapter row. One further unsupported dispatch route is outside the applicable denominator. Fixture proof covers specific paths reflected in each row. Installed/live acceptance is separate. |
+| 95 workings behaviors, 64 transition references, 10 entrypoints, 64 historical GUI journey IDs | Existing source-path/symbol and registry parity checks passed. There is partial crosswalk coverage of the historical journeys and no claim that all 64 were replayed. |
+| 904 distinct inherited lexical diagnostic/status tokens in 1,624 path-token pairs | The existing source inventory remains available. Current rule records directly connect three tokens from that historical set and additional newer notice/bridge codes. Emission for every path/token is untested. |
+
+[Exact census](evidence/inventory.json) · [table validation](evidence/index-validation.json)

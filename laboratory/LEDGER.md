@@ -149,3 +149,7 @@ Created the frozen [chronology](../1.0.9/milestones.tsv) with 89 milestones, 26 
 ## 1.0.9 phase 5 — STI trial
 
 Same source pin `be70f58ff281bd06b69f342f80fae965db506c0d` for baseline and indexed navigation. Two matched seeded cold/warm repetitions across 16 tasks gave 128 attempts, no timeouts. Index 28/32 complete per stratum, baseline 10/32. Indexed lookup produced higher context, more steps and more false leads. Two indexed task strata missed. Correct elapsed medians are descriptive and compare different successful subsets. [Protocol, raw observations and maintenance](../1.0.9/sti/README.md) retain misses, limits and the explicitly deterministic Python demonstration. Independent trial remains OPEN. Next gate is final regression, package and assigned-branch handoff.
+
+### 1.0.9 final revalidation — generated fixture version
+
+The first full/focused qualification exposed the active version-dependent build field in `docs/evidence/reliability-ratchet/system-map.json`, which the phase-0 runtime/tests search missed. Updated only `description.build.extensionVersion`; the archived source label, schema, ownership and invariant rows remain intact. Direct ratchet and Basic storage suite passed 14/14 after the change. The initial concurrent full trial also hit the 30 ms Basic blocked-open fixture guard; retained its result and reran the suites serially. The older release browser stopped at the same retired heading selector on both starting and candidate revisions, so that browser workflow stays unqualified.
