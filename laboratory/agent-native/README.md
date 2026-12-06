@@ -4,6 +4,10 @@ Campaign `001` studies production `deadeed78990e575a176eb30af06b02936d2f271` fro
 
 Start with [the 1.0.9 rule-to-API reference](../../1.0.9/RULE-API-REFERENCE.md) for inherited authoritative tables and evidence. Treat recorded controlled results, installed browser results, physical acceptance and live-provider execution as separate evidence tiers. [Campaign 001](CAMPAIGN-001.md) records active decisions and how to resume.
 
+## Next execution — Campaign 002
+
+[Owner-approved Campaign 002 execution request](../CODEX_AGENT_NATIVE_CAMPAIGN_002.md): dependency-ordered, read-only production research, bidirectional blast-radius intelligence, compact retrieval and independently testable documentation claims. This is the next request, not completed evidence; Campaign 001 history and its continuation remain open as recorded below.
+
 ## Find the owner and evidence
 
 ```bash
