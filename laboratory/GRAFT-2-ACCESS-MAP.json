@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "assignment": "graft-2-release",
   "baselineRevision": "ffdd2ee0830cf4f4acbb2a2ea3929e40f56ffea9",
-  "reviewedSourceRevision": "fe04086a292ae72403de7a386464912549682add",
+  "reviewedSourceRevision": "2022f5d4160f448690cbd10639a210f313a72f67",
   "inventoryScope": "Four release gates and immediate protected boundaries",
   "entries": [
     {
@@ -150,6 +150,79 @@
       "status": "PARTIAL"
     },
     {
+      "id": "notification.page-renderer",
+      "decisionIds": [
+        "N01",
+        "N02",
+        "N06"
+      ],
+      "customerAction": "Receive verified Save or Storage Full feedback on the source page",
+      "owner": {
+        "path": "extension/console-save-notice.js",
+        "symbol": "reveal",
+        "stateAuthority": "Existing in-document renderer; permission, version and offer identities belong to createClosedShelfSaveNotice and aestheticVisualFeedbackV1"
+      },
+      "callers": [
+        {
+          "path": "extension/manifest.json",
+          "symbol": "content_scripts"
+        },
+        {
+          "path": "src/chrome/save-notice.mjs",
+          "symbol": "sendCustom"
+        },
+        {
+          "path": "src/chrome/save-notice.mjs",
+          "symbol": "custom"
+        },
+        {
+          "path": "extension/background.mjs",
+          "symbol": "saveNotice"
+        }
+      ],
+      "routes": [
+        {
+          "kind": "browser-mediated",
+          "contractRef": "src/chrome/save-notice.mjs",
+          "entry": "redown-console-save page offer, claim, confirm, stop and dismiss",
+          "before": "success-specific gate; Storage Full bypassed it; Classic fallback could appear",
+          "after": "confirmed master and category fences before every claim; debug gates fallback; active stop sent on preference change",
+          "prerequisites": "Same extension sender, addressed page tab/window and top frame, live scoped offer before deadline",
+          "sideEffects": "Temporary popup, DOM cleanup and acknowledgement only"
+        }
+      ],
+      "inputsAndResultsRef": "src/chrome/save-notice.mjs",
+      "protectedBoundaries": [
+        "No provider or operation writes, no website access to preference storage",
+        "Chrome claim authentication and target surface stay intact"
+      ],
+      "preferences": {
+        "path": "src/aesthetic/visual-feedback.mjs",
+        "symbol": "createVisualFeedbackPreference"
+      },
+      "dismissal": [
+        {
+          "path": "src/chrome/save-notice.mjs",
+          "symbol": "suppress"
+        },
+        {
+          "path": "extension/console-save-notice.js",
+          "symbol": "dispose"
+        }
+      ],
+      "tests": [
+        {
+          "command": "node scripts/test-console-save-notice-browser.mjs",
+          "result": "PASS local completion and Storage Full, master/category suppression, active dismissal, debug fallback and provider appearance",
+          "tier": "packaged Chromium page renderer with simulated Chrome messages",
+          "evidenceRef": "laboratory/LEDGER.md"
+        }
+      ],
+      "gap": "Managed install policy blocks an actual MV3 content-script context and physical platform acceptance.",
+      "proposedMinimalExtension": null,
+      "status": "PARTIAL"
+    },
+    {
       "id": "notification.oneshot",
       "decisionIds": [
         "N02",
@@ -164,15 +237,19 @@
       "callers": [
         {
           "path": "extension/background.mjs",
-          "symbol": "firstCloud"
+          "symbol": "consumeDisabledOnboarding"
         },
         {
           "path": "extension/welcome-notification.mjs",
-          "symbol": "show"
+          "symbol": "mountWelcome"
         },
         {
           "path": "extension/first-cloud-notification.mjs",
           "symbol": "mountFirstCloudTutorial"
+        },
+        {
+          "path": "extension/app.mjs",
+          "symbol": "showTrueRemoteWelcome"
         }
       ],
       "routes": [
@@ -188,7 +265,8 @@
       ],
       "inputsAndResultsRef": "extension/first-cloud-state.mjs",
       "protectedBoundaries": [
-        "Existing storage/authorization and provider operation identity"
+        "Existing storage/authorization and provider operation identity",
+        "Cloudflare Welcome runtime admission is independent of provision and save"
       ],
       "tests": [
         {
@@ -307,40 +385,52 @@
       "owner": {
         "path": "extension/background.mjs",
         "symbol": "showCloudflareInitialization",
-        "stateAuthority": "One existing Chrome notification ID"
+        "stateAuthority": "One Chrome notice ID, admitted through the existing aestheticVisualFeedbackV1 owner"
       },
       "callers": [
         {
           "path": "extension/background.mjs",
-          "symbol": "showCloudflareInitialization"
+          "symbol": "resumeInitialization"
         }
       ],
       "routes": [
         {
           "kind": "browser-mediated",
           "contractRef": "extension/background.mjs",
-          "entry": "chrome.notifications",
-          "before": "source-inspected",
-          "after": "implemented; focused checks and browser verification tracked in ledger",
+          "entry": "Chrome notifications.create and clear for cloudflare-initialization",
+          "before": "ungated optional native feedback",
+          "after": "master and debug admission, recheck after delivery, clear on restriction",
           "prerequisites": "Extension service worker and existing Chrome permission",
           "sideEffects": "optional OS presentation"
         }
       ],
       "inputsAndResultsRef": "extension/background.mjs",
       "protectedBoundaries": [
-        "Existing storage/authorization and provider operation identity"
+        "Retry decision and alarm state are persisted before notice scheduling",
+        "Authorization, Worker preparation and verified save are independent; cloudflare-initialization-result always sent",
+        "No website or public API is authorized to invoke the notice"
       ],
       "tests": [
         {
-          "command": "node --test tests/{graft-2-notification-settings,release-0327,shelf-notifications,attention-notification,redown-loading}.test.mjs",
-          "result": "PASS 31/31",
-          "tier": "focused-module; see ledger for covered cases",
+          "command": null,
+          "result": "Executed follow-up with simulated Chrome and replacement test fixture in progress",
+          "tier": "source audit",
           "evidenceRef": "laboratory/LEDGER.md"
         }
       ],
       "gap": "Physical OS notification acceptance requires Windows",
       "proposedMinimalExtension": null,
-      "status": "PARTIAL"
+      "status": "PARTIAL",
+      "preferences": {
+        "path": "src/aesthetic/visual-feedback.mjs",
+        "symbol": "createVisualFeedbackPreference"
+      },
+      "dismissal": [
+        {
+          "path": "extension/background.mjs",
+          "symbol": "clearCloudflareInitialization"
+        }
+      ]
     },
     {
       "id": "history.pager",
@@ -394,7 +484,14 @@
       ],
       "gap": "Browser hit targets and physical touch are separate",
       "proposedMinimalExtension": null,
-      "status": "PARTIAL"
+      "status": "PARTIAL",
+      "removedPaths": [
+        {
+          "path": "extension/queue-page.mjs",
+          "symbol": "bindHistoryPaginationReveal",
+          "successor": "mountHistoryV2 native form in #manage-slot"
+        }
+      ]
     },
     {
       "id": "history.search",
@@ -516,6 +613,10 @@
         {
           "path": "extension/history-v2-cards.mjs",
           "symbol": "createHistoryCards"
+        },
+        {
+          "path": "extension/history-v2-cards.mjs",
+          "symbol": "removeUnavailableArtwork"
         }
       ],
       "routes": [
@@ -543,7 +644,33 @@
       ],
       "gap": "Compositor and resource verification require browser evidence",
       "proposedMinimalExtension": null,
-      "status": "PARTIAL"
+      "status": "PARTIAL",
+      "removedPaths": [
+        {
+          "path": "extension/artwork/reconect.png",
+          "successor": null
+        },
+        {
+          "path": "extension/artwork/reconect-static.png",
+          "successor": null
+        },
+        {
+          "path": "extension/artwork/places-between-cloudflare.svg",
+          "successor": null
+        },
+        {
+          "path": "extension/artwork/places-between-google.svg",
+          "successor": null
+        },
+        {
+          "path": "extension/artwork/places-between-dropbox.svg",
+          "successor": null
+        },
+        {
+          "path": "extension/artwork/places-between-onedrive.svg",
+          "successor": null
+        }
+      ]
     },
     {
       "id": "protected.operations",

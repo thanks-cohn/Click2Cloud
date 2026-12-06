@@ -142,7 +142,8 @@ try{
   for(const provider of ['google','dropbox','onedrive']){
    await authorize('enabled-'+provider,provider);
    await action.getByText('Authorize to Save!',{exact:true}).waitFor();
-   await action.locator('button').click();
+   await action.locator('button').press('Enter');
+   await action.waitFor({state:'hidden'});
   }
   await send({channel:'screenshot-result',operationId:'fresh-screenshot',state:'uploading',total:1});
   await action.getByText('Screenshot Captured.',{exact:true}).waitFor();
@@ -322,8 +323,10 @@ try{
      fixtureNotify({channel:'queue-history-changed'});
     },png);
     await page.getByText('84 results',{exact:true}).waitFor();
-    const thumb=page.locator('[data-record-id=graft-gallery] .history-thumbnail');
-    await thumb.scrollIntoViewIfNeeded();
+    const card=page.locator('[data-record-id=graft-gallery]');
+    const preview=card.locator('.history-preview-frame');
+    await preview.scrollIntoViewIfNeeded();
+    const thumb=card.locator('.history-thumbnail');
     await thumb.locator('img').waitFor();
     for(let cycle=0;cycle<3;cycle++){
      await thumb.click();

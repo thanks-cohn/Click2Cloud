@@ -221,3 +221,20 @@ test('invalid site input throws typed guidance before opening IndexedDB',()=>{
   assert.throws(()=>store.page({query}),{name:'TypeError',code:'HISTORY_INVALID_SITE_QUERY'},query);
  }
 });
+
+test('History page counts and clamping hold at empty, exact and partial page boundaries',async()=>{
+ const store=open();
+ try{
+  let previous=0;
+  for(const total of [0,1,25,26,83,100]){
+   if(previous<total)await store.reconcile(Array.from({length:total-previous},(_,i)=>record('page-'+(previous+i),base+previous+i)));
+   const clamped=await store.page({page:99});
+   assert.equal(clamped.total,total);
+   assert.equal(clamped.page,Math.max(1,Math.ceil(total/25)));
+   const all=[];
+   for(let page=1;page<=clamped.pages;page++)all.push(...(await store.page({page})).items.map(row=>row.recordId));
+   assert.deepEqual(all,Array.from({length:total},(_,i)=>'page-'+(total-1-i)));
+   previous=total;
+  }
+ }finally{await store.close();}
+});

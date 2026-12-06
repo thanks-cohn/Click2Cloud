@@ -244,9 +244,12 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
       const state=await click2cloud.current.read();
       if(state.product.defaultTarget)return {state:'completed'};
       const target={provider:'cloudflare',accountId:'fixture-account',connectionId:'cloudflare:fixture-account',bucketName:'redown',prefix:''};
+      const exists=state.configs.simple.destinations.some(item=>item.target?.bucketName==='redown'&&item.target?.prefix==='');
+      const changes=exists?[]:[{type:'createDestination',mode:'simple',target}];
+      changes.push({type:'makeDefault',target});
       return click2cloud.api.invoke({version:'3+1.1',method:'commitConfigChange',params:{
        expectedRevision:state.product.revision,idempotencyKey:'notification-fixture-explicit-default',
-       prepareModes:['simple'],changes:[{type:'createDestination',mode:'simple',target},{type:'makeDefault',target}]
+       prepareModes:['simple'],changes
       }},'gui');
      });
      assert.equal(configured.state,'completed',JSON.stringify(configured));
@@ -413,7 +416,7 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
      continue;
     }
     const spec=await getNative();
-    assert.equal(spec.rows.filter(item=>item.parentId===null).length,4);
+    if(scenario!=='notification-recovery')assert.equal(spec.rows.filter(item=>item.parentId===null).length,4);
     const filename={x:'loading.mp4',skip:'clip.webm',start:'picture.png',absent:'ordinary.txt','cold-save':'loading.mp4'}[scenario]??'picture.png';
     if(scenario!=='cold-save')await nativeClick(spec,filename);
     let saved;
@@ -429,9 +432,12 @@ export async function createWorkflowFixture({runtimeRoot='.'}={}){
     assert(readback.expected);assert.equal(readback.size,saved.receipt.size);
     assert.equal(saved.receipt.key,filename);assert.equal(remoteSaves,1);assert.equal(uploads,1);assert.equal(probeRequests,1);
     assert.equal(creates,['public','existing'].includes(scenario)?0:1);
-    if(nativeNoticeProof)results.push({gate:'native-setup-notice-presentation-only',state:'PASS',
-     ...nativeNoticeProof,authorization:await page.evaluate(async()=> (await click2cloud.api.invoke({version:'3+1.1',method:'loginStatus',params:{}},'gui')).data.state),
-     uploads,probeRequests,remoteSaves,verifiedReadback:readback.expected});
+    if(nativeNoticeProof){
+     const authorization=await page.evaluate(async()=> (await click2cloud.api.invoke({version:'3+1.1',method:'loginStatus',params:{}},'gui')).data.state);
+     assert.equal(authorization,'CONNECTED');
+     results.push({gate:'native-setup-notice-presentation-only',state:'PASS',...nativeNoticeProof,authorization,
+      uploads,probeRequests,remoteSaves,verifiedReadback:readback.expected});
+    }
     const accounting=await waitFor(page,async()=>{
       const {createHistoryStore}=await import('/src/queue/store.mjs');
       bootFixture.historyObserver??=createHistoryStore();

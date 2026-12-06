@@ -7,7 +7,7 @@ import {extname, join, resolve, sep} from 'node:path';
 import {chromium} from 'playwright-core';
 import {basicLifecycleFixture} from '../tests/fixtures/basic-lifecycle.mjs';
 
-const builds = {'/candidate': resolve('dist/click2cloud')};
+const builds = {'/candidate': resolve(process.env.C2C_BASIC_PACKAGE_ROOT ?? 'dist/click2cloud')};
 if (process.env.C2C_BASELINE_BUILD) builds['/baseline'] = resolve(process.env.C2C_BASELINE_BUILD);
 const output = resolve(process.env.C2C_BASIC_EVIDENCE ?? 'work/basic-reliability-browser');
 const browser = await chromium.launch({
@@ -130,19 +130,19 @@ async function verifyInteractive(page){
   const connect=googleCard.locator('[data-connect]');
   const feedback=googleCard.locator('[data-feedback]');
   await connect.click();
-  await page.clock.fastForward(299000);
+  await page.clock.fastForward(119000);
   assert.equal(await feedback.getAttribute('data-code'),null);
   assert.equal(await connect.getAttribute('aria-disabled'),'true');
   await page.evaluate(()=>basicLifecycle.finishInteractive({ok:true,value:{ready:true,connected:true}}));
   await googleCard.getByRole('button',{name:'Connected',exact:true}).waitFor();
   assert.equal(await feedback.getAttribute('data-code'),null);
   await connect.click();
-  await page.clock.fastForward(300100);
+  await page.clock.fastForward(120100);
   assert.equal(await feedback.getAttribute('data-code'),'BASIC_MESSAGE_TIMEOUT');
   await page.evaluate(()=>basicLifecycle.cardStatus({provider:'google',ready:true,connected:true}));
   assert.equal(await feedback.getAttribute('data-code'),null);
   assert.deepEqual(await page.evaluate(()=>basicLifecycle.interactiveRequests),['auth.connect','auth.reconnect']);
-  evidence.checks.push({gate:'interactive-authorization-five-minute-window-and-late-status',result:'PASS'});
+  evidence.checks.push({gate:'google-authorization-two-minute-window-and-late-status',result:'PASS'});
 }
 
 try {
