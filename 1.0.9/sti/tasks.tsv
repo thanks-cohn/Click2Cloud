@@ -1,0 +1,17 @@
+id	stratum	prompt	lookup
+STI01	notification lifecycle	An existing website misses a verified closed-Shelf notice after unpacked reload, but a new site works. Trace delivery and the installed proof gap.	existing tab|pre-existing|development reload
+STI02	notification preference	Find the Success rule and its regression evidence when Cloud art fails and Debug is off.	Classic fallback|debug OFF
+STI03	configuration impact	Trace what a saved master OFF affects while a notice is loading and what happens on the next occurrence.	notificationMaster|late confirmation|master OFF
+STI04	first save Simple	Trace a native Simple first save to its selected destination and independent proof boundary.	first save Simple|Simple destinations
+STI05	first save Narrow	Trace the aliased Narrow route from displayed ancestors through the exact saved prefix.	Narrow|aliased
+STI06	first save Depth	Trace cold Depth readiness and the independent bytes oracle for the first save.	Depth|prepareCloudflareSave
+STI07	reconnect	Trace a Google Drive screenshot after token age and the account fence on passive recovery.	passive Google|Google screenshot|connection grant
+STI08	screenshot routing	Explain deliberate Local versus remote failure and the no-match rule for an established shortcut.	SCREENSHOT_NO_MATCHING_RULES|never invents Local
+STI09	upload	Locate the durable upload boundary, source binding and verified publish evidence for an Explorer folder pick.	durable upload|localUpload|upload directory
+STI10	independent download	Locate the existing-object Cloudflare download path and what proves the published local output.	pre-existing|durable download|published local
+STI11	History search	Trace explicit site: matching and one invalid-query regression test.	HISTORY_INVALID_SITE_QUERY|site:
+STI12	gallery	Trace the 250 ms History gallery artwork rule, cleanup and motion cap.	250 ms|unavailable scene
+STI13	recovery	Trace the health/recovery boundary for established CURRENT after lost IndexedDB evidence.	CURRENT|CONFIGURATION_RECORD_MISSING
+STI14	Python authority	Identify which existing Python path downloads an approved pre-existing selection with no upload and what it requires.	download-selection|admitReadSelection
+STI15	provenance	Find the last confirmed History site search implementation change, its original label and corresponding test.	Make History filename and site|parseHistoryQuery
+STI16	change impact	From the Local completion owner, identify affected Download and Success rules and a regression test.	createLocalSaveDownloads|LOCAL_DOWNLOAD_SIZE_MISMATCH

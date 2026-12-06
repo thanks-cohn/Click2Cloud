@@ -209,3 +209,7 @@ Bumped only active product and manifest identity and its existing packaging asse
 ### N07/N08 — separate artwork fallback from diagnostic admission
 
 The existing console dispatcher treated the Classic asset selected after Cloud art failure as a diagnostic fallback. The reproduced failure disappeared when the existing claim recognized the Success category. Master, Success, sender, document and deadline checks still apply. The 650 ms offer can expire before two slow sequential artwork loads finish. The [notification audit](../1.0.9/NOTIFICATIONS.md) records both the controlled limitation and the blocked installed lifecycle check. We kept the existing timings and deferred any attribution to the owner’s observed reload case.
+
+### STI-RULES — current decisions and inherited conflict
+
+The behavioral audit links current rules to their source owner, actual interface and fixture. Downloads passed its existing 30/page assertions; the historical 40/page requirement remains an owner-policy conflict, independent of the repaired pager. Keep the source and historical evidence visible until an owner decision changes the requirement.
