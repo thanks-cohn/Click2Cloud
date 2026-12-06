@@ -113,12 +113,13 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
     }
     // The background chose the surface immediately before sending the offer.
     // Do not put a second Chrome context lookup on the renderer's claim path.
-    const fallback = message.confirm===true&&message.fallback===true;
-    const accepted = (!fallback||notificationAllowed(preferences,candidate.event.category,true)) && enabled(candidate.event) && !candidate.event.cancelled &&
+    // The console's Cloud-to-Classic artwork fallback still presents a verified Success.
+    const diagnosticFallback = message.confirm===true&&message.fallback===true&&candidate.event.category!=='notifications';
+    const accepted = (!diagnosticFallback||notificationAllowed(preferences,candidate.event.category,true)) && enabled(candidate.event) && !candidate.event.cancelled &&
       (candidate.surface!=='shelf'||fitsOpenShelf(candidate.event)) && Date.now()<candidate.deliverBy;
     if (accepted) {
       candidate.claimed = true;
-      if(fallback)candidate.event.fallback=true;
+      if(diagnosticFallback)candidate.event.fallback=true;
     }
     respond(accepted);
   });

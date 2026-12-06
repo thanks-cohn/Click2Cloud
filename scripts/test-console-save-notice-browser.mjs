@@ -1,6 +1,8 @@
 // The packaged console renderer runs in Chromium with simulated extension messages.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
+import {createHash} from 'node:crypto';
+import {setTimeout as wait} from 'node:timers/promises';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium} from 'playwright-core';
@@ -197,15 +199,100 @@ try{
   await page.reload();
   await page.evaluate(()=>{window.testProducerNotice=true;});
   await preferences.update(current=>({...current,notificationStyle:'cloud',debugPopupChoice:false}));
-  assert.equal((await dispatcher.savedBatch('no-fallback')).state,'surface-unavailable');
-  assert.equal(await notice.count(),0);
-  await preferences.update(current=>({...current,debugPopupChoice:true}));
-  assert.equal((await dispatcher.savedBatch('one-fallback')).state,'rendered');
+  assert.equal((await dispatcher.savedBatch('classic-fallback-debug-off')).state,'rendered');
   assert.equal(await notice.count(),1);
   assert.match(await notice.evaluate(button=>button.parentElement.querySelector('image').getAttribute('href')), /redown-console-r\.png$/);
+  await preferences.update(current=>({...current,debugPopupChoice:true}));
   await preferences.update(current=>({...current,debugPopupChoice:false}));
+  assert.equal(await notice.count(),1);
+  await preferences.update(current=>({...current,notifications:false}));
   await notice.waitFor({state:'detached'});
-  console.log('PASS: master and category suppress Storage Full, and debug OFF blocks and dismisses the cross-context Classic fallback.');
+  assert.equal((await dispatcher.savedBatch('disabled-success')).state,'suppressed');
+  await preferences.update(current=>({...current,notifications:true}));
+  assert.equal((await dispatcher.savedBatch('disabled-success')).state,'duplicate');
+  assert.equal((await dispatcher.savedBatch('classic-fallback-before-master-off')).state,'rendered');
+  await preferences.update(current=>({...current,notificationMaster:false}));
+  await notice.waitFor({state:'detached'});
+  assert.equal((await dispatcher.savedBatch('master-off-success')).state,'suppressed');
+  await preferences.update(current=>({...current,notificationMaster:true,notificationStyle:'classic'}));
+  assert.equal((await dispatcher.savedBatch('classic-selected-debug-off')).state,'rendered');
+  assert.match(await notice.evaluate(button=>button.parentElement.querySelector('image').getAttribute('href')), /redown-console-r\.png$/);
+  await notice.click();
+  console.log('PASS: branded Classic fallback and selection render with debug OFF. Success and master OFF suppress future notices and withdraw the active fallback without replay.');
+
+  // Send the same Local save through the production IndexedDB owner and Chrome
+  // download adapter stub. Inspect bytes at the Chrome boundary independently.
+  for(const [name,settings,midOperation] of [
+    ['all-on',{notificationMaster:true,notifications:true,debugPopupChoice:true}],
+    ['debug-off',{debugPopupChoice:false}],
+    ['category-off',{notifications:false}],
+    ['master-off',{notificationMaster:false,notifications:true}],
+    ['category-off-during-save',{notificationMaster:true},true]
+  ]){
+    await preferences.update(value=>({...value,...settings}));
+    const index=downloads.length;
+    const row=await local.click({srcUrl:'https://example.test/source.png'},sender.tab);
+    assert.equal(row.state,'pending');
+    if(midOperation)await preferences.update(value=>({...value,notifications:false}));
+    const bytes=Buffer.from(downloads[index].url.split(',')[1],'base64');
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),
+      '4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a');
+    assert.deepEqual({...downloads[index],url:undefined},{url:undefined,filename:'local.png',conflictAction:'uniquify',saveAs:false});
+    Object.assign(records.get(row.downloadId),{state:'complete',fileSize:1});
+    changed({id:row.downloadId,state:{current:'complete'}});
+    const visible=name==='all-on'||name==='debug-off';
+    if(visible){await notice.waitFor({state:'visible'});await notice.click();}
+    else await wait(250);
+    assert.equal(downloads.length,index+1);
+    assert.equal(offers.filter(offer=>offer.id===row.id).length,Number(visible));
+    assert.equal(await notice.count(),0);
+    const receipt=await local.read(row.id);
+    assert.deepEqual([receipt.state,receipt.filename,receipt.bytes],['complete','local.png',1]);
+  }
+  console.log('PASS: five identical Local operations preserve target, bytes, Chrome dispatch and durable completion across Settings choices.');
+
+  // Exercise the existing artwork/offer deadlines with controlled request timing.
+  await page.unroute('**/success-cloud-mascot.png');
+  for(const debugPopupChoice of [false,true]){
+    for(const [name,cloudDelay,classicDelay,expected,dismissPending] of [
+      ['slow-cloud',200,0,'rendered'],
+      ['fallback-within-offer',180,180,'rendered'],
+      ['fallback-after-offer',400,320,'ack-unconfirmed'],
+      ['category-off-during-load',200,0,'suppressed',true]
+    ]){
+      const cloudRoute='**/success-cloud-mascot.png',classicRoute='**/redown-console-r.png';
+      let cloudLoads=0,classicLoads=0;
+      await page.route(cloudRoute,async route=>{
+        cloudLoads++;
+        if(dismissPending&&cloudLoads===1)await preferences.update(value=>({...value,notifications:false}));
+        await wait(cloudDelay);
+        if(name.startsWith('fallback'))await route.abort();
+        else await route.continue();
+      });
+      await page.route(classicRoute,async route=>{classicLoads++;await wait(classicDelay);await route.continue();});
+      await page.reload();
+      await page.evaluate(()=>{window.testProducerNotice=true;});
+      await preferences.update(value=>({...value,notifications:true,notificationMaster:true,notificationStyle:'cloud',debugPopupChoice}));
+      const id=name+'-'+debugPopupChoice;
+      const result=await dispatcher.savedBatch(id);
+      assert.equal(result.state,expected,id);
+      await wait(expected==='ack-unconfirmed'?130:20);
+      assert.equal(await notice.count(),Number(expected==='rendered'),id);
+      assert.equal(offers.filter(offer=>offer.id==='cloudflare-upload:'+id).length,1);
+      assert.equal(cloudLoads,1);
+      assert.equal(classicLoads,Number(name.startsWith('fallback')));
+      console.log(JSON.stringify({case:name,debugPopupChoice,outcome:result.state,cloudLoads,classicLoads}));
+      if(expected==='rendered')await notice.click();
+      if(expected==='ack-unconfirmed'){
+        // Allow the expiry to release the claimed-but-unconfirmed distinct
+        // event before the next case, without replaying or cancelling in code.
+        await wait(10_000);
+      }
+      await page.unroute(cloudRoute);
+      await page.unroute(classicRoute);
+    }
+  }
+  await page.route('**/success-cloud-mascot.png',route=>route.abort());
 
   await page.reload();
   assert.equal(await send('missing-cloud-art','local',undefined,{style:'cloud'}),true);

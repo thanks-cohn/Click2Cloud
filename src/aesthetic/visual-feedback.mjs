@@ -20,11 +20,11 @@ export const noticeSwitches = Object.freeze({
 });
 const defaultDebugPopups = true;
 
-export function notificationAllowed(preference, category, fallback = false) {
+export function notificationAllowed(preference, category, diagnosticFallback = false) {
   const {confirmed,value} = preference;
   return confirmed === true && value.notificationMaster !== false &&
     (!category || value[category] !== false) &&
-    (category && !fallback || value.debugPopups !== false);
+    (category && !diagnosticFallback || value.debugPopups !== false);
 }
 
 export const flightDurations = Object.freeze({slow:850,normal:475,fast:250});
