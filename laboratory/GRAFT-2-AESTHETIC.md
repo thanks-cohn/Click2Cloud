@@ -37,3 +37,7 @@ Bundle the upstream Google Fonts Rubik Broken Fax Regular and Coral Pixels Regul
 ### Owner simplification — Come Back
 
 Supersedes the two-font experiment: every History access-unavailable artwork displays only `Come Back` in locally bundled Rubik Broken Fax. Preserve the exact original error message as visually hidden live-status text and a native hover tooltip. Unrelated preview errors, actions and animation behavior remain unchanged. Remove Coral Pixels TTF, its license copy and CSS reference (636,629 bytes from the package). Retain Rubik Broken Fax and its SIL OFL notice. Browser visual and assistive-technology acceptance remain open.
+
+### Welcome-style provider subtitle
+
+Keep `Come Back` in Rubik Broken Fax above a visible `Log in to <provider>` subtitle using the Welcome notification's system-ui/-apple-system/Segoe UI sans-serif stack, 13px, weight 550, line-height 1.42 and zero letter spacing; use the current History theme text color for contrast rather than copying the Welcome background or shadow. Provider names come from the existing History provider map (Google Drive, OneDrive, Dropbox, Cloudflare R2), with a generic cloud-account fallback. Original diagnostic text remains in the live status and hover tooltip; the subtitle is decorative guidance, not an auth action or permission guarantee. No extra font assets, dependency, timer or animation changes. Browser visual acceptance pending.

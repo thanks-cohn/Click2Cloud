@@ -418,6 +418,8 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       const caption=node('span','Come Back','history-unavailable-login-title');
       caption.setAttribute('aria-hidden','true');
       group.append(caption);
+      const provider=historyV2Providers[record?.provider];
+      group.append(node('span',provider?`Log in to ${provider}`:'Log in to your cloud account','history-unavailable-login-subtitle'));
       group.title=feedback.textContent;
       feedback.classList.add('history-unavailable-access-detail');
       slot.dataset.accessUnavailable='';
