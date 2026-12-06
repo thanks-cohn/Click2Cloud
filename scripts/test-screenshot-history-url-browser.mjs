@@ -7,12 +7,12 @@ import {tmpdir} from 'node:os';
 import {resolve, extname, join, sep} from 'node:path';
 import {chromium} from 'playwright-core';
 
-const build = resolve('dist/click2cloud'), root = resolve('.');
+const build = resolve(process.env.C2C_HISTORY_URL_PACKAGE ?? 'dist/click2cloud'), root = resolve('.');
 const out = resolve(process.env.C2C_HISTORY_URL_EVIDENCE ?? 'work/screenshot-history-url');
 const profile = await mkdtemp(join(tmpdir(), 'c2c-host-url-'));
 await mkdir(out, {recursive: true});
 const png = Array.from(await readFile('tests/fixtures/images/picture.png'));
-const types = {'.html': 'text/html', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2'};
+const types = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2'};
 const server = createServer(async (req, res) => {
   try {
     const path = new URL(req.url, 'http://fixture').pathname, base = path.startsWith('/tests/') ? root : build;

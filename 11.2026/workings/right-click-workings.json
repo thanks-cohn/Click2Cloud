@@ -9235,7 +9235,7 @@
   },
   "currentImplementation": {
     "auditStatus": "SOURCE_VERIFIED",
-    "sourceCommit": "Graft-2 3.35.8 runtime source fingerprints at 2022f5d4160f448690cbd10639a210f313a72f67",
+    "sourceCommit": "Graft-2 3.35.8 runtime source fingerprints at 9a5337d38f676b6dc6427cfc38d3127b113bc988",
     "sourceFiles": {
       "extension/aesthetic.css": "2af7095700f6fbfc326e58a8c197087bc3aa3f42e075826e3fdbdb7a2bb4e4cb",
       "extension/app.css": "23d0798c7f3bdc9437aa123b11f40843e7ea48459df04002083959ca40511b09",
@@ -9316,7 +9316,7 @@
       "extension/preparation-notice.mjs": "1303102e7e5e30a37f1514d03656642f2f3a05b56a3845c6e94819b6e2475b10",
       "extension/projectile.js": "0f45e6b34682c4b4dd316e3f62b7b613bb5609692e4bc81a0da495b05834dccd",
       "extension/python-lab-settings.mjs": "5442e1441e390bedd8a18c36f9536266bb3c085c0450ff0b81c3abb6ba964f14",
-      "extension/queue-page.mjs": "68a6e6e718856f27712f26f2d4429eb88c0d3304f12adfbba2e01cd69d5bd363",
+      "extension/queue-page.mjs": "28753fc755c98fff08449ac9c886fedd07cf1a07bf711692f2c45afe2c678f88",
       "extension/queue-service.mjs": "07c076481529223100c53118412b80266b6ce0e8403ff45c78190477d6a4fe8a",
       "extension/queue-settings.mjs": "59b3528440310897fe332c7944d9e815644b7f61c4b25596c520eafa894f803a",
       "extension/recorder-panel.css": "88f0585dca6657875ecc8c1aab19ae9bb17bafee76d8151afbfbc05e0d60a1d3",

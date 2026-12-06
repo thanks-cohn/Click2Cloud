@@ -46,3 +46,7 @@ Check all decision IDs appear in the active work order or linked register, no ol
 ## Final supersession provenance
 
 At f027c75f6dc8233d81f4a457e8888e619a3ead10 the audit recommendations had been documented but allowed settled reduced-motion static Cluddy. Owner expressly withdrew all static History artwork. A06 and updated A01–A05 supersede that earlier allowance. The four provider motion assets remain; at most three mounted concurrently, existing 250 ms settle gate. Asset deletion is conditional on references, not blanket deletion. No runtime test or repair claimed.
+
+## Executed checkpoint
+
+The [release ledger](LEDGER.md), [access map](GRAFT-2-ACCESS-MAP.json) and [observations](evidence/graft-2/index.json) record verification of the four implemented gates at runtime `9a5337d3`. Controlled browser/module criteria passed as recorded. The exact baseline reproductions and supplemental matched failures are retained. Installed and physical Windows/live acceptance remains open. L01 remains deferred.

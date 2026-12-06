@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "assignment": "graft-2-release",
   "baselineRevision": "ffdd2ee0830cf4f4acbb2a2ea3929e40f56ffea9",
-  "reviewedSourceRevision": "2022f5d4160f448690cbd10639a210f313a72f67",
+  "reviewedSourceRevision": "9a5337d38f676b6dc6427cfc38d3127b113bc988",
   "inventoryScope": "Four release gates and immediate protected boundaries",
   "entries": [
     {
@@ -45,11 +45,18 @@
           "result": "PASS 31/31",
           "tier": "focused-module; see ledger for covered cases",
           "evidenceRef": "laboratory/LEDGER.md"
+        },
+        {
+          "command": "C2C_GRAFT_ARTWORK=1 node scripts/test-graft-2-browser.mjs",
+          "result": "PASS Settings saved inherited and explicit values, failed cold read, successful authoritative Retry",
+          "tier": "controlled packaged Chromium or scoped API; see evidence and gaps",
+          "evidenceRef": "laboratory/evidence/graft-2/index.json"
         }
       ],
       "gap": "No external preference RPC, existing Settings and module are sufficient",
       "proposedMinimalExtension": null,
-      "status": "PARTIAL"
+      "status": "VERIFIED",
+      "verificationTier": "Controlled only; see route evidence and gap."
     },
     {
       "id": "notification.shelf",
@@ -94,11 +101,18 @@
           "result": "PASS 31/31",
           "tier": "focused-module; see ledger for covered cases",
           "evidenceRef": "laboratory/LEDGER.md"
+        },
+        {
+          "command": "C2C_GRAFT_ARTWORK=1 node scripts/test-graft-2-browser.mjs",
+          "result": "PASS actual DOM admission, active suppression, no replay, authorized provider and screenshot notices",
+          "tier": "controlled packaged Chromium or scoped API; see evidence and gaps",
+          "evidenceRef": "laboratory/evidence/graft-2/index.json"
         }
       ],
       "gap": "Browser presentation requires Chromium",
       "proposedMinimalExtension": null,
-      "status": "PARTIAL"
+      "status": "VERIFIED",
+      "verificationTier": "Controlled only; see route evidence and gap."
     },
     {
       "id": "notification.delivery",
@@ -119,7 +133,7 @@
         },
         {
           "path": "extension/console-save-notice.js",
-          "symbol": "runtime message receiver"
+          "symbol": "chrome.runtime.onMessage.addListener"
         }
       ],
       "routes": [
@@ -143,11 +157,18 @@
           "result": "PASS 31/31",
           "tier": "focused-module; see ledger for covered cases",
           "evidenceRef": "laboratory/LEDGER.md"
+        },
+        {
+          "command": "node scripts/test-console-save-notice-browser.mjs",
+          "result": "PASS addressed success and Storage Full, one claimed renderer, stop and offer cancellation",
+          "tier": "controlled packaged Chromium or scoped API; see evidence and gaps",
+          "evidenceRef": "laboratory/evidence/graft-2/index.json"
         }
       ],
       "gap": "Browser and real platform surfaces need separate evidence",
       "proposedMinimalExtension": null,
-      "status": "PARTIAL"
+      "status": "VERIFIED",
+      "verificationTier": "Controlled only; see route evidence and gap."
     },
     {
       "id": "notification.page-renderer",
@@ -213,14 +234,15 @@
       "tests": [
         {
           "command": "node scripts/test-console-save-notice-browser.mjs",
-          "result": "PASS local completion and Storage Full, master/category suppression, active dismissal, debug fallback and provider appearance",
-          "tier": "packaged Chromium page renderer with simulated Chrome messages",
-          "evidenceRef": "laboratory/LEDGER.md"
+          "result": "PASS real packaged renderer with simulated Chrome transport, debug fallback and stop, Storage Full, verified Local outcome",
+          "tier": "controlled packaged Chromium or scoped API; see evidence and gaps",
+          "evidenceRef": "laboratory/evidence/graft-2/index.json"
         }
       ],
       "gap": "Managed install policy blocks an actual MV3 content-script context and physical platform acceptance.",
       "proposedMinimalExtension": null,
-      "status": "PARTIAL"
+      "status": "PARTIAL",
+      "verificationTier": "Controlled only; see route evidence and gap."
     },
     {
       "id": "notification.oneshot",
@@ -274,11 +296,18 @@
           "result": "PASS 31/31",
           "tier": "focused-module; see ledger for covered cases",
           "evidenceRef": "laboratory/LEDGER.md"
+        },
+        {
+          "command": "C2C_GRAFT_ARTWORK=1 node scripts/test-graft-2-browser.mjs",
+          "result": "PASS unknown preferences preserved pending; OFF consumed; later fresh event appeared and an active one-shot dismissed",
+          "tier": "controlled packaged Chromium or scoped API; see evidence and gaps",
+          "evidenceRef": "laboratory/evidence/graft-2/index.json"
         }
       ],
       "gap": "No public onboarding mutation; operational welcome consent is separate",
       "proposedMinimalExtension": null,
-      "status": "PARTIAL"
+      "status": "VERIFIED",
+      "verificationTier": "Controlled only; see route evidence and gap."
     },
     {
       "id": "notification.preview",
@@ -322,11 +351,18 @@
           "result": "PASS 31/31",
           "tier": "focused-module; see ledger for covered cases",
           "evidenceRef": "laboratory/LEDGER.md"
+        },
+        {
+          "command": "C2C_GRAFT_ARTWORK=1 node scripts/test-graft-2-browser.mjs",
+          "result": "PASS deliberate labelled screenshot sample with master OFF and no onboarding writes; physical success sample route requires installed app",
+          "tier": "controlled packaged Chromium or scoped API; see evidence and gaps",
+          "evidenceRef": "laboratory/evidence/graft-2/index.json"
         }
       ],
       "gap": "Chromium for visual and lifecycle proof",
       "proposedMinimalExtension": null,
-      "status": "PARTIAL"
+      "status": "PARTIAL",
+      "verificationTier": "Controlled only; see route evidence and gap."
     },
     {
       "id": "notification.preparation",
@@ -355,7 +391,7 @@
           "contractRef": "src/chrome/preparation-notice.mjs",
           "entry": "begin/snapshot",
           "before": "source-inspected",
-          "after": "implemented; focused checks and browser verification tracked in ledger",
+          "after": "Existing setup projection only. Background uses committed debug/master admission and clears projection without changing underlying operation.",
           "prerequisites": "Authorized active setup and correct surface/window",
           "sideEffects": "temporary read-only projection"
         }
@@ -366,15 +402,16 @@
       ],
       "tests": [
         {
-          "command": "node --test tests/{graft-2-notification-settings,release-0327,shelf-notifications,attention-notification,redown-loading}.test.mjs",
-          "result": "PASS 31/31",
-          "tier": "focused-module; see ledger for covered cases",
+          "command": "node --test tests/redown-loading.test.mjs",
+          "result": "PASS scoped snapshots, admission, no replay and independent setup requests",
+          "tier": "focused module",
           "evidenceRef": "laboratory/LEDGER.md"
         }
       ],
       "gap": "Setup engine evidence is separate",
       "proposedMinimalExtension": null,
-      "status": "PARTIAL"
+      "status": "PARTIAL",
+      "verificationTier": "Controlled only; see route evidence and gap."
     },
     {
       "id": "notification.native",
@@ -412,10 +449,10 @@
       ],
       "tests": [
         {
-          "command": null,
-          "result": "Executed follow-up with simulated Chrome and replacement test fixture in progress",
-          "tier": "source audit",
-          "evidenceRef": "laboratory/LEDGER.md"
+          "command": "for mode in master-off off on; do C2C_BOOT_PACKAGED=1 C2C_BOOT_WORKFLOW=1 C2C_BOOT_NATIVE_NOTICE=\"$mode\" C2C_RECONSTRUCTION_CASES=notification-recovery C2C_BOOT_EVIDENCE=\"work/graft-2/final-native-$mode\" node scripts/test-boot-login-browser.mjs || exit; done",
+          "result": "PASS 3/3: native create 0/0/1 and active clear 1; equal retry stop, authorization, Worker recovery, save and readback",
+          "tier": "controlled packaged Chromium or scoped API; see evidence and gaps",
+          "evidenceRef": "laboratory/evidence/graft-2/index.json"
         }
       ],
       "gap": "Physical OS notification acceptance requires Windows",
@@ -430,7 +467,8 @@
           "path": "extension/background.mjs",
           "symbol": "clearCloudflareInitialization"
         }
-      ]
+      ],
+      "verificationTier": "Controlled only; see route evidence and gap."
     },
     {
       "id": "history.pager",
@@ -480,18 +518,25 @@
           "result": "PASS 83 unique records over four pages; footer opacity 1, pointer auto",
           "tier": "packaged Chromium with simulated transport",
           "evidenceRef": "laboratory/LEDGER.md"
+        },
+        {
+          "command": "C2C_GRAFT_ARTWORK=1 node scripts/test-graft-2-browser.mjs",
+          "result": "PASS nine themes, Onyx visible OF 4, Manage hit tests, keyboard input and 83 distinct rows across four pages",
+          "tier": "controlled packaged Chromium or scoped API; see evidence and gaps",
+          "evidenceRef": "laboratory/evidence/graft-2/index.json"
         }
       ],
       "gap": "Browser hit targets and physical touch are separate",
       "proposedMinimalExtension": null,
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "removedPaths": [
         {
           "path": "extension/queue-page.mjs",
           "symbol": "bindHistoryPaginationReveal",
           "successor": "mountHistoryV2 native form in #manage-slot"
         }
-      ]
+      ],
+      "verificationTier": "Controlled only; see route evidence and gap."
     },
     {
       "id": "history.search",
@@ -538,11 +583,18 @@
           "result": "PASS filename-only 28, name plus site 14, site-only 42, typed error and recovery",
           "tier": "packaged Chromium with simulated transport",
           "evidenceRef": "laboratory/LEDGER.md"
+        },
+        {
+          "command": "C2C_GRAFT_ARTWORK=1 node scripts/test-graft-2-browser.mjs",
+          "result": "PASS 28 filename, 14 combined, 42 site matches, typed invalid guidance and recovery",
+          "tier": "controlled packaged Chromium or scoped API; see evidence and gaps",
+          "evidenceRef": "laboratory/evidence/graft-2/index.json"
         }
       ],
       "gap": "No external RPC; module and existing browser UI support verification",
       "proposedMinimalExtension": null,
-      "status": "PARTIAL"
+      "status": "VERIFIED",
+      "verificationTier": "Controlled only; see route evidence and gap."
     },
     {
       "id": "history.disclosure",
@@ -588,11 +640,18 @@
           "result": "PASS 5/5",
           "tier": "focused module",
           "evidenceRef": "laboratory/LEDGER.md"
+        },
+        {
+          "command": "C2C_GRAFT_ARTWORK=1 node scripts/test-graft-2-browser.mjs",
+          "result": "PASS first/middle/bottom, touch and keyboard, folder and Basic guidance, three gallery cycles with zero extra provider reads",
+          "tier": "controlled packaged Chromium or scoped API; see evidence and gaps",
+          "evidenceRef": "laboratory/evidence/graft-2/index.json"
         }
       ],
       "gap": "Geometry/physical touch and live media need separate evidence",
       "proposedMinimalExtension": null,
-      "status": "PARTIAL"
+      "status": "PARTIAL",
+      "verificationTier": "Controlled only; see route evidence and gap."
     },
     {
       "id": "history.artwork",
@@ -640,6 +699,12 @@
           "result": "PASS 5/5",
           "tier": "focused module",
           "evidenceRef": "laboratory/LEDGER.md"
+        },
+        {
+          "command": "C2C_GRAFT_ARTWORK=1 node scripts/test-graft-2-browser.mjs",
+          "result": "PASS no still requests; settle, clipping, reduced motion, aborted asset and later viewport recovery, teardown",
+          "tier": "controlled packaged Chromium or scoped API; see evidence and gaps",
+          "evidenceRef": "laboratory/evidence/graft-2/index.json"
         }
       ],
       "gap": "Compositor and resource verification require browser evidence",
@@ -670,7 +735,8 @@
           "path": "extension/artwork/places-between-onedrive.svg",
           "successor": null
         }
-      ]
+      ],
+      "verificationTier": "Controlled only; see route evidence and gap."
     },
     {
       "id": "protected.operations",
@@ -701,7 +767,7 @@
           "contractRef": "src/api/service.mjs",
           "entry": "existing service methods",
           "before": "source-inspected",
-          "after": "not-tested",
+          "after": "Exercised through existing production route in controlled verification.",
           "prerequisites": "Existing authorization and service scope",
           "sideEffects": "operation dependent"
         }
@@ -712,15 +778,24 @@
       ],
       "tests": [
         {
-          "command": null,
-          "result": "NOT_RUN",
-          "tier": "source-inspection",
-          "evidenceRef": "laboratory/LEDGER.md"
+          "command": "C2C_BASELINE_BUILD=work/graft-2/baseline-package node scripts/test-basic-reliability-browser.mjs; npm run check:api-docs; npm test",
+          "result": "PASS 7 Basic Chromium gates, 82 API methods and three shortcut commands, full controlled regression suite",
+          "tier": "controlled packaged Chromium or scoped API; see evidence and gaps",
+          "evidenceRef": "laboratory/evidence/graft-2/index.json"
         }
       ],
       "gap": "Physical Windows and live authorization remain separate",
       "proposedMinimalExtension": null,
-      "status": "OPEN"
+      "status": "PARTIAL",
+      "verificationTier": "Controlled only; see route evidence and gap."
     }
-  ]
+  ],
+  "verificationSummary": {
+    "mappedRows": 13,
+    "inventoriedRows": 13,
+    "exercisedRoutes": 13,
+    "applicableMappedRoutes": 13,
+    "evidenceRef": "laboratory/evidence/graft-2/index.json",
+    "limit": "Controlled production-module and packaged-browser routes. Installed and physical/live acceptance remain open."
+  }
 }

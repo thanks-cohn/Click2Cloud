@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "chromium": "156.0.8078.79",
+  "baselineBuild": {
+    "extensionVersion": "3.35.8",
+    "productVersion": "1.0.8",
+    "releaseStage": "Alpha 1",
+    "revision": "ffdd2ee0830cf4f4acbb2a2ea3929e40f56ffea9",
+    "sourceDigest": "50835f1831797e2c6c127f41e82216ed9b7a1839ffa6131f31bdda5b3f7e72ce",
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "candidateBuild": {
+    "extensionVersion": "3.35.8",
+    "productVersion": "1.0.8",
+    "releaseStage": "Alpha 1",
+    "revision": "9a5337d38f676b6dc6427cfc38d3127b113bc988",
+    "sourceDigest": "0aa06bb6a4bd5f7bf33e3cdfd2c7585468b09cbc0e425a1db1791a709d964b89",
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "packageArchive": {
+    "filename": "REDOWN-1.0.8-graft-2-9a5337d3.zip",
+    "bytes": 18034846,
+    "sha256": "ae498060aac9be872335ece44e9c5190dadb8170a214b41b8a958cfa32449dff"
+  },
+  "baseline": {
+    "notificationMasterCount": 0,
+    "pager": {
+      "visible": false,
+      "pointer": "none",
+      "dock": "history-pagination-dock",
+      "page": 1,
+      "total": "/ 4"
+    },
+    "filenameMatches": "55 results",
+    "bottomCollapse": {
+      "before": {
+        "header": 174.1875,
+        "summary": 259.1875,
+        "scroll": 9994,
+        "max": 9994,
+        "height": 404.0625
+      },
+      "after": {
+        "header": 361.1875,
+        "summary": 446.1875,
+        "scroll": 9807,
+        "max": 9807,
+        "height": 217.0625
+      }
+    },
+    "stillRequests": [
+      "http://127.0.0.1:36483/extension/artwork/reconect-static.png"
+    ]
+  },
+  "candidate": {
+    "notificationMasterCount": 1,
+    "shelfNotifications": "Saved inheritance and explicit ON/OFF; active dismissal, deduplication, provider authorization, screenshot opt-out, one-shots and isolated sample",
+    "pager": {
+      "visible": true,
+      "pointer": "auto",
+      "dock": "manage-slot",
+      "page": 1,
+      "total": "/ 4",
+      "printedTotal": "\"OF 4\""
+    },
+    "paginationSizes": [
+      25,
+      25,
+      25,
+      8
+    ],
+    "filenameMatches": "28 results",
+    "pagerThemes": [
+      "minimal",
+      "standard",
+      "golden-age",
+      "oceania",
+      "nostalgia",
+      "frames",
+      "chrome",
+      "onyx",
+      "onyx-arcade"
+    ],
+    "bottomCollapse": {
+      "before": {
+        "header": 165.1875,
+        "summary": 250.1875,
+        "scroll": 10003,
+        "max": 10003,
+        "height": 404.0625
+      },
+      "after": {
+        "header": 165.1875,
+        "summary": 250.1875,
+        "scroll": 10003,
+        "max": 10003,
+        "height": 217.0625
+      }
+    },
+    "gallery": {
+      "cycles": 3,
+      "initialReads": 1,
+      "additionalReads": 0
+    },
+    "disclosures": "First and middle Media, bottom keyboard, first touch, Basic wrong-account guidance and folder representative",
+    "motionLoadFailure": "Black after failed image request, visible motion recovered on later viewport entry",
+    "artwork": {
+      "during": {
+        "added": 0,
+        "peak": 1
+      },
+      "scrollCounts": {
+        "added": 1,
+        "peak": 1,
+        "mounted": 1,
+        "contained": true
+      },
+      "beforeActivity": {
+        "Nodes": 48213,
+        "LayoutDuration": 0,
+        "TaskDuration": 6.2e-05,
+        "JSHeapUsedSize": 13094392
+      },
+      "afterActivity": {
+        "Nodes": 52533,
+        "LayoutDuration": 0.072643,
+        "TaskDuration": 0.99533,
+        "JSHeapUsedSize": 19372796
+      },
+      "fonts": [
+        "\"ReDown Rubik Broken Fax\", monospace",
+        "\"ReDown Geist Pixel\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+      ]
+    },
+    "coldPreferences": "Failed cold read left One-shot state untouched and mounted no popup; Settings retry confirmed saved OFF and retired both occurrences",
+    "stillRequests": []
+  },
+  "nativeSetupNotice": [
+    {
+      "gate": "native-setup-notice-presentation-only",
+      "state": "PASS",
+      "mode": "master-off",
+      "count": 0,
+      "cleared": 0,
+      "stopped": true,
+      "code": "TRANSIENT_API_FAILURE",
+      "alarm": false,
+      "authorization": "CONNECTED",
+      "uploads": 1,
+      "probeRequests": 1,
+      "remoteSaves": 1,
+      "verifiedReadback": true
+    },
+    {
+      "gate": "native-setup-notice-presentation-only",
+      "state": "PASS",
+      "mode": "off",
+      "count": 0,
+      "cleared": 0,
+      "stopped": true,
+      "code": "TRANSIENT_API_FAILURE",
+      "alarm": false,
+      "authorization": "CONNECTED",
+      "uploads": 1,
+      "probeRequests": 1,
+      "remoteSaves": 1,
+      "verifiedReadback": true
+    },
+    {
+      "gate": "native-setup-notice-presentation-only",
+      "state": "PASS",
+      "mode": "on",
+      "count": 1,
+      "cleared": 1,
+      "stopped": true,
+      "code": "TRANSIENT_API_FAILURE",
+      "alarm": false,
+      "authorization": "CONNECTED",
+      "uploads": 1,
+      "probeRequests": 1,
+      "remoteSaves": 1,
+      "verifiedReadback": true
+    }
+  ],
+  "node": {
+    "tests": 1054,
+    "pass": 1054,
+    "fail": 0
+  },
+  "protectedBasic": {
+    "scope": "Packaged modules and real Chromium IndexedDB with mocked Chrome APIs and provider HTTP",
+    "gates": [
+      "blocked-open-isolation-and-upgrade-ledger-zip",
+      "cold-native-menu-dispatch-and-independent-provider-failure",
+      "new-install-only-shortcut-offer",
+      "card-message-timeout-rejection-and-missing-response-recover-controls",
+      "google-authorization-two-minute-window-and-late-status",
+      "native-onedrive-oauth-withheld-source-continuation-verified-readback",
+      "already-authorized-native-onedrive-completes-with-one-click"
+    ],
+    "baselineCandidateReopen": {
+      "/candidate": {
+        "revision": "9a5337d38f676b6dc6427cfc38d3127b113bc988",
+        "cycles": 20,
+        "firstMountMs": 544,
+        "elapsedMs": 4274,
+        "medianReopenMs": 86,
+        "rendererTaskMs": 2500,
+        "rendererJsHeapAfterBytes": 5139664,
+        "rendererJsHeapAfterGCBytes": 3344432,
+        "acl": 2,
+        "localReads": 45,
+        "localWrites": 7,
+        "credentialWrites": 1,
+        "sessionWrites": 1,
+        "basicOpens": 1,
+        "basicTransactions": 5,
+        "maxBasicHandles": 1,
+        "providerReads": 5,
+        "providerWrites": 0,
+        "popups": 0,
+        "tabOpens": 0,
+        "timersCreated": 139,
+        "maxTimers": 14,
+        "listeners": {
+          "message": 2,
+          "installed": 1,
+          "startup": 4,
+          "storage": 4,
+          "command": 1,
+          "menu.click": 1,
+          "action": 1,
+          "alarm": 5,
+          "window.removed": 2,
+          "panel.opened": 1,
+          "panel.closed": 1
+        },
+        "alarms": 2,
+        "activeTimers": 0,
+        "openBasicHandles": 1,
+        "configuredMenuItems": 6
+      },
+      "/baseline": {
+        "revision": "ffdd2ee0830cf4f4acbb2a2ea3929e40f56ffea9",
+        "cycles": 20,
+        "firstMountMs": 253,
+        "elapsedMs": 2362,
+        "medianReopenMs": 38,
+        "rendererTaskMs": 1383,
+        "rendererJsHeapAfterBytes": 5118720,
+        "rendererJsHeapAfterGCBytes": 3334476,
+        "acl": 2,
+        "localReads": 45,
+        "localWrites": 7,
+        "credentialWrites": 1,
+        "sessionWrites": 1,
+        "basicOpens": 1,
+        "basicTransactions": 5,
+        "maxBasicHandles": 1,
+        "providerReads": 5,
+        "providerWrites": 0,
+        "popups": 0,
+        "tabOpens": 0,
+        "timersCreated": 139,
+        "maxTimers": 14,
+        "listeners": {
+          "message": 2,
+          "installed": 1,
+          "startup": 4,
+          "storage": 4,
+          "command": 1,
+          "menu.click": 1,
+          "action": 1,
+          "alarm": 5,
+          "window.removed": 2,
+          "panel.opened": 1,
+          "panel.closed": 1
+        },
+        "alarms": 2,
+        "activeTimers": 0,
+        "openBasicHandles": 1,
+        "configuredMenuItems": 6
+      }
+    }
+  },
+  "screenshots": [
+    "history-83-before.png",
+    "history-83-after.png",
+    "bottom-collapse-before.png",
+    "bottom-collapse-after.png"
+  ],
+  "acceptanceLimits": [
+    "Packaged Chromium used fixture Chrome messages, not installed MV3. Managed Chromium blocked installation.",
+    "Native notice API checks used fixture Chrome and real isolated Workerd/R2.",
+    "Physical Windows, low-disk behavior, real OS notifications and authorized live providers remain unverified."
+  ]
+}

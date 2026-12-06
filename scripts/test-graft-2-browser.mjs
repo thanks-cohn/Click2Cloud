@@ -46,6 +46,8 @@ try{
     async sendMessage(message){
      if(message.channel==='queue-history-scan')return {ok:true,records:[]};
      if(message.channel==='redown-basic-v1'){
+      if(message.op==='history.get'&&message.input.id==='graft-basic')
+       return {ok:false,error:{code:'AUTH_ACCOUNT_CHANGED',message:'Saved account differs.'}};
       if(globalThis.fixtureStillOpen&&message.op==='auth.connect')return {ok:false,error:{code:'AUTH_CONNECTING',
        message:'Chrome still owns the previous sign-in window.',nextAction:'Close the previous sign-in window, then press Connect again.'}};
       return {ok:true,value:{ready:false,connected:false,reason:'AUTH_REQUIRED'}};
@@ -57,7 +59,11 @@ try{
      }
      return null;
     }},
-   storage:{local:{async get(keys){const data=read();return Object.fromEntries([keys].flat().map(key=>[key,data[key]]));},
+   storage:{local:{async get(keys){
+    if(globalThis.fixtureVisualReadFailed&&keys==='aestheticVisualFeedbackV1')throw Error('Fixture preference read unavailable');
+    const data=read();
+    return Object.fromEntries([keys].flat().map(key=>[key,data[key]]));
+   },
     async set(values){const before=read();localStorage.setItem('graft-browser-preferences',JSON.stringify({...before,...values}));
      const changes=Object.fromEntries(Object.entries(values).filter(([key,value])=>JSON.stringify(before[key])!==JSON.stringify(value))
       .map(([key,value])=>[key,{oldValue:before[key],newValue:value}]));
@@ -66,6 +72,7 @@ try{
    windows:{getCurrent:async()=>({id:1})},commands:{getAll:async()=>[]}
   };
   globalThis.fixtureNotify=message=>messages.forEach(fn=>fn(message,{id:'graft-fixture'}));
+  globalThis.fixtureVisualReadFailed=new URLSearchParams(location.search).has('failedVisualRead');
  });
  const page=await context.newPage();
  page.on('pageerror',error=>evidence.errors.push(error.message));
@@ -226,6 +233,11 @@ try{
    }
   }
   assert.equal(new Set(ids).size,83);
+  await page.getByRole('button',{name:'Previous page',exact:true}).press('Enter');
+  await page.waitForFunction(()=>document.querySelector('.queue-pager input').valueAsNumber===3);
+  await pager.getByRole('spinbutton').fill('1');
+  await pager.getByRole('spinbutton').press('Enter');
+  await page.waitForFunction(()=>document.querySelector('[data-record-id]')?.dataset.recordId==='graft-browser-0');
   evidence.checks.paginationSizes=[25,25,25,8];
  }
  const query=page.locator('[data-history-find]');
@@ -312,6 +324,19 @@ try{
    await session.send('Emulation.setTouchEmulationEnabled',{enabled:false});
    assert(await first.evaluate(node=>node.parentElement.open));
    assert(Math.abs(await firstHeader()-firstY)<=1);
+   const middle=page.locator('[data-record-id]').nth(12);
+   const following=page.locator('[data-record-id]').nth(13);
+   const middleDisclosure=middle.getByText('Media',{exact:true});
+   await middleDisclosure.scrollIntoViewIfNeeded();
+   const top=locator=>locator.evaluate(node=>node.getBoundingClientRect().top);
+   const middleY=await top(middle),followingY=await top(following);
+   await middleDisclosure.click();
+   await page.evaluate(()=>new Promise(requestAnimationFrame));
+   assert(Math.abs(await top(middle)-middleY)<=1);
+   assert(await top(following)<followingY);
+   await middleDisclosure.click();
+   assert(Math.abs(await top(middle)-middleY)<=1);
+   await main.evaluate(node=>{node.scrollTop=0;});
    await motion.filter({visible:true}).first().waitFor();
    await page.evaluate(()=>{
     window.motionChanges={added:0,peak:0};
@@ -353,14 +378,22 @@ try{
      const f=window.productFixture;
      f.setReady('fixture-bucket');
      window.fixtureImageData={[filename]:bytes};
-     await store.reconcile([{schemaVersion:1,recordId:'graft-gallery',sourceRecordId:'graft-gallery',
-      provider:'cloudflare',kind:'save',sortAt:now,terminalAt:now,requestedAt:now,updatedAt:now,
-      status:'verified',terminal:true,renamed:true,filename,bytes:bytes.length,etag:'fixture-preview',
-      destination:{account:f.target.accountId,connection:f.target.connectionId,bucket:f.target.bucketName,key:filename}}]);
+     const base={schemaVersion:1,kind:'save',sortAt:now,terminalAt:now,requestedAt:now,updatedAt:now,status:'verified',terminal:true};
+     await store.reconcile([
+      {...base,sortAt:now+2,recordId:'graft-gallery',sourceRecordId:'graft-gallery',
+       provider:'cloudflare',renamed:true,filename,bytes:bytes.length,etag:'fixture-preview',
+       destination:{account:f.target.accountId,connection:f.target.connectionId,bucket:f.target.bucketName,key:filename}},
+      {...base,sortAt:now+1,recordId:'graft-basic',sourceRecordId:'graft-basic',sourceApi:'basic:dropbox',
+       provider:'dropbox',filename:'wrong-account.png',mime:'image/png',providerObjectId:'fixture-id',bytes:bytes.length,
+       destination:{account:'fixture-dropbox',path:'/wrong-account.png'}},
+      {...base,recordId:'graft-folder',sourceRecordId:'graft-folder',provider:'cloudflare',kind:'folder-upload',
+       filename:'Folder fixture',destination:{account:'other',connection:'other',bucket:'fixture'},
+       folderUpload:{total:1,candidates:[{operationId:'fixture-asset',key:'fixture/image.png'}]}}
+     ]);
      await store.close();
      fixtureNotify({channel:'queue-history-changed'});
     },png);
-    await page.getByText('84 results',{exact:true}).waitFor();
+    await page.getByText('86 results',{exact:true}).waitFor();
     const card=page.locator('[data-record-id=graft-gallery]');
     const preview=card.locator('.history-preview-frame');
     await preview.scrollIntoViewIfNeeded();
@@ -381,6 +414,18 @@ try{
     }
     assert.equal(await reads(),initialReads);
     evidence.checks.gallery={cycles:3,initialReads,additionalReads:0};
+    const basic=page.locator('[data-record-id=graft-basic]');
+    await basic.locator('.history-preview-frame').scrollIntoViewIfNeeded();
+    await basic.getByText('Switch to the saved account.',{exact:true}).waitFor();
+    assert.equal(await basic.getByText(/Log in to/).count(),0);
+    const folder=page.locator('[data-record-id=graft-folder]');
+    const folderSummary=folder.getByText('Media',{exact:true});
+    await folderSummary.scrollIntoViewIfNeeded();
+    const folderY=await top(folder);
+    await folderSummary.press('Enter');
+    await page.evaluate(()=>new Promise(requestAnimationFrame));
+    assert(Math.abs(await top(folder)-folderY)<=1);
+    evidence.checks.disclosures='First and middle Media, bottom keyboard, first touch, Basic wrong-account guidance and folder representative';
     await page.route('**/places-between-cloudflare-motion.svg',route=>route.abort());
     const failure=page.waitForEvent('requestfailed',request=>request.url().endsWith('/places-between-cloudflare-motion.svg'));
     await main.evaluate(node=>node.scrollTop=2000);
@@ -397,6 +442,30 @@ try{
    await visit('settings');
    assert.equal(await motion.count(),0);
   }
+ }
+ if(!baseline&&!installed){
+  await page.evaluate(()=>{
+   const key='graft-browser-preferences',data=JSON.parse(localStorage.getItem(key));
+   localStorage.setItem(key,JSON.stringify({...data,aestheticVisualFeedbackV1:{notificationMaster:false,debugPopups:true},
+    redownWelcomePendingV1:true,redownFirstCloudTutorialV1:{state:'pending',provider:'google'}}));
+  });
+  await page.goto(url+'&failedVisualRead=1');
+  await visit('settings');
+  const retry=page.getByRole('button',{name:'Retry loading preferences'});
+  await retry.waitFor();
+  assert.equal(await page.locator('[data-welcome-live],[data-first-cloud-live]').count(),0);
+  assert.equal(await page.evaluate(async()=> (await chrome.storage.local.get('redownWelcomePendingV1')).redownWelcomePendingV1),true);
+  assert.equal(await page.evaluate(async()=> (await chrome.storage.local.get('redownFirstCloudTutorialV1')).redownFirstCloudTutorialV1.state),'pending');
+  await page.evaluate(()=>{window.fixtureVisualReadFailed=false;});
+  await retry.click();
+  await retry.waitFor({state:'hidden'});
+  await page.waitForFunction(async()=>{
+   const keys=['redownWelcomePendingV1','redownFirstCloudTutorialV1'];
+   const values=await chrome.storage.local.get(keys);
+   return values[keys[0]]===false&&values[keys[1]]?.state==='dismissed';
+  });
+  assert.equal(await page.locator('[data-welcome-live],[data-first-cloud-live]').count(),0);
+  evidence.checks.coldPreferences='Failed cold read left One-shot state untouched and mounted no popup; Settings retry confirmed saved OFF and retired both occurrences';
  }
  evidence.checks.stillRequests=stillRequests;
  assert.deepEqual(evidence.errors,[]);

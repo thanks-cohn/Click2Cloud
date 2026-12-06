@@ -162,3 +162,7 @@ The baseline bottom-card jump matched native scroll clamping exactly and loaded 
 ### Graft-2 second notification audit
 
 The captured screenshot baseline failure followed the owner's copy correction in `551bfe0d`. Independent tree and SHA-256 comparison showed the workings baseline was stale by 18 omitted paths and 16 changed hashes. The [release ledger](../laboratory/LEDGER.md) documents both causes, the page renderer verification, and the native setup notice's position after the durable retry decision.
+
+### Graft-2 verified handoff • 9a5337d3
+
+The [final qualification](../laboratory/LEDGER.md) records the exact build, 1,054 passing tests, visual before/after, nine-theme pagination, retained receipt and gallery behavior, and the matched Cloudflare notification comparison. Zero native create calls under either opt-out led to the same authorized recovery and byte-verified save as native display enabled. The historical playback and screenshot-URL browser fixture failures reproduced at the exact baseline. Managed Chromium blocked installed proof, and Windows resource and live-provider checks remain open.
