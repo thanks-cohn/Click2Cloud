@@ -111,6 +111,8 @@ Run the fixture harness repeatedly without production credentials using `npm run
 
 ## Method index
 
+The [1.0.9 Rule-to-API reference](../../1.0.9/RULE-API-REFERENCE.md) links current method applicability, scoped Python counterparts, verification and version provenance.
+
 The source snapshot contains **82 callable methods** under API version **3+1.1**. The schema fingerprints below come from the canonical registry. The exact registry and examples are checked by `npm run check:api-docs`.
 
 | Scope | Methods |

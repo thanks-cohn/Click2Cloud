@@ -83,3 +83,6 @@ Existing events and intended routes remain the triggers. Settings control presen
 **R03 lifecycle.** Compare ordinary saves without reload, existing tab before/after development reload, same tab refreshed, newly opened tab, and ordinary packaged extension update where available. Refresh recovery is evidence, not conclusive proof of root cause. Document actual Chrome lifecycle limitations and any refresh requirement. Do not build additional machinery merely to accommodate frequent development reloads. No blanket reinjection, forced refresh, new background listeners/retries, permission expansion or weakened claim validation. Only a proven in-scope defect warrants minimal correction; installed/physical acceptance OPEN if unavailable.
 
 These specific instructions supersede conflicting historical assumptions; preserve historical records.
+
+
+Use the [1.0.9 Rule-to-API reference](1.0.9/RULE-API-REFERENCE.md) for current candidate navigation, coverage and evidence.

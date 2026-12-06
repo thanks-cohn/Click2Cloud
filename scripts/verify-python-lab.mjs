@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {createHash,randomUUID} from 'node:crypto';
 import {appendFileSync,openAsBlob} from 'node:fs';
-import {cp,mkdir,mkdtemp,open,readFile,rm,writeFile} from 'node:fs/promises';
+import {cp,mkdir,mkdtemp,open,readFile,readdir,rm,writeFile} from 'node:fs/promises';
 import {createConnection} from 'node:net';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -466,11 +466,8 @@ try{
     {matched:ownerCount,additionalPublicationWrites:0});
    await lab.ui('end');
    const preexisting='other/read-only-fixture/';
-   await Promise.all([
-    bucket.put(preexisting+'nested/two.txt','two'),
-    bucket.put(preexisting+'one.txt','one'),
-    bucket.put(preexisting+'empty.bin','')
-   ]);
+   const originals=new Map([['empty.bin',''],['nested/two.txt','two'],['one.txt','one']]);
+   await Promise.all([...originals].map(([path,content])=>bucket.put(preexisting+path,content)));
    const selected=await bind('read-only',null,{readSelection:{prefix:preexisting,maxReadAttempts:5},
     ceilings:{...campaignDefaults,files:0},minutes:75});
    await cli(['pair','--code',selected.pairCode]);
@@ -482,9 +479,21 @@ try{
    assert.equal(downloadOnly.usage.readAttempts,3);
    assert.equal(downloadOnly.benchmark.independentSha256WithinWindow,0);
    assert.equal((await cli(['check-downloads','--run',downloadOnly.receiptBundle])).checkedFiles,3);
+   // Compare the reopened disk directly with the known pre-existing fixture,
+   // independently of hashes and paths supplied by the transfer receipt.
+   const retained=join(downloadOnly.receiptBundle,'retained-downloads','owner','1','transfer');
+   const paths=(await readdir(retained,{recursive:true,withFileTypes:true})).filter(entry=>entry.isFile());
+   assert.equal(paths.length,originals.size);
+   const independent=[];
+   for(const [path,content] of originals){
+    const bytes=await readFile(join(retained,path));
+    assert.equal(bytes.length,Buffer.byteLength(content));
+    assert.equal(sha(bytes),sha(content));
+    independent.push({path,size:bytes.length,sha256:sha(bytes)});
+   }
    assert.equal(r2Puts,priorPuts);assert.equal(workerWrites,priorWrites);
    receipt('A separate read-only selection freezes existing remote keys and verifies reopened local files',
-    {matched:3,independentSourceHash:false,reopenedDiskHashes:3,additionalPublicationWrites:0});
+    {matched:3,independentFixtureFiles:independent,reopenedDiskHashes:3,additionalPublicationWrites:0});
   }
   report.state='PASS';
  }else{

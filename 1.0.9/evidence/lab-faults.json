@@ -1,0 +1,92 @@
+{
+  "evidenceClass": "python-native-loopback-workerd-r2-fixture",
+  "sourceRevision": "60ff319f78acb7a254275881d0c601f6acd35ad3",
+  "extensionVersion": "3.35.9",
+  "remoteCloudflareWrites": 0,
+  "checks": [
+    {
+      "name": "native invocation and extension sender fences",
+      "state": "PASS"
+    },
+    {
+      "name": "Owner campaign uses native framing, production Worker/R2, independent location audit and durable queue",
+      "state": "PASS",
+      "files": 4,
+      "bytes": 5104,
+      "elapsedMs": 5002,
+      "receiptSummary": {
+        "metric": "production-confirmed uploads",
+        "mode": "upload",
+        "windowSeconds": 2400,
+        "measuredMs": 3642,
+        "result": "PASS",
+        "cutoffReached": false,
+        "plannedFiles": 4,
+        "filesWithinWindow": 4,
+        "bytesWithinWindow": 5104,
+        "independentSha256WithinWindow": 0,
+        "distinctCompletionsAfterWindow": 0,
+        "activeTransferMs": 2487,
+        "filesPerMinute": 65.8979,
+        "bytesPerSecond": 1401.4278,
+        "latencyMsP50": 590,
+        "latencyMsP95": 680
+      },
+      "publicationWrites": 4,
+      "stagingPuts": 4,
+      "independentContentGets": 0,
+      "audit": {
+        "state": "PASS",
+        "completeScopedListing": true,
+        "matchedCount": 4,
+        "observedUniqueCount": 4,
+        "stagingBytes": 0,
+        "independentContentHashPerformedByAudit": false
+      },
+      "usage": {
+        "transfer": {
+          "files": 5,
+          "trafficBytes": 20416,
+          "providerRequests": 50,
+          "operations": 6
+        },
+        "audit": {
+          "trafficBytes": 1242,
+          "providerRequests": 1,
+          "operations": 1
+        },
+        "session": {
+          "files": 5,
+          "trafficBytes": 21658,
+          "providerRequests": 51,
+          "operations": 7
+        },
+        "modeledCostMicros": 460
+      }
+    },
+    {
+      "name": "Injected 502 and lost acknowledgement preserve each unique logical transfer",
+      "state": "PASS",
+      "files": 4,
+      "upload502": 1,
+      "postPublicationLostAck": 1,
+      "download502": 1,
+      "diskSha256Files": 4,
+      "lostLocalAcknowledgementsRecovered": 1,
+      "r2Puts": 4,
+      "workerWrites": 4,
+      "providerReads": 4,
+      "stagingBytes": 0
+    },
+    {
+      "name": "Download-only under a read-write grant verifies original keys with zero new PUT or publication calls",
+      "state": "PASS",
+      "files": 4,
+      "bytes": 5104,
+      "reads": 4,
+      "verified": 4
+    }
+  ],
+  "state": "PASS",
+  "reviewedRuntimeRevision": "be70f58ff281bd06b69f342f80fae965db506c0d"
+}

@@ -213,3 +213,7 @@ The existing console dispatcher treated the Classic asset selected after Cloud a
 ### STI-RULES — current decisions and inherited conflict
 
 The behavioral audit links current rules to their source owner, actual interface and fixture. Downloads passed its existing 30/page assertions; the historical 40/page requirement remains an owner-policy conflict, independent of the repaired pager. Keep the source and historical evidence visible until an owner decision changes the requirement.
+
+### STI-API — follow the path that actually owns the bytes
+
+The trusted registry, browser transfer ports, Basic provider messages and native Python session are distinct contracts. A fresh [transfer crosswalk](../1.0.9/TRANSFERS.md) traces the existing owners and their evidence. Pre-existing download-only was verified with fixed expected paths and hashes independently of publication. The only verification code change adds those assertions to the existing native loopback fixture.

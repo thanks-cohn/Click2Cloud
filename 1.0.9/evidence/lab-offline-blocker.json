@@ -1,0 +1,17 @@
+{
+  "schema": "redown.python-lab.cli-diagnostics/1",
+  "runnerVersion": "0.3.32.6",
+  "protocol": "1.0.0",
+  "status": "BLOCKED",
+  "nativeRegistration": "NOT_CHECKED_ON_THIS_PLATFORM",
+  "session": "UNAVAILABLE",
+  "startup": null,
+  "providerRoundTrip": "NOT_TESTED_BY_DIAGNOSTICS",
+  "code": "EXTENSION_UNAVAILABLE",
+  "recovery": "Open Python Laboratory Settings, check readiness and export diagnostics there.",
+  "detail": {
+    "stage": "native-endpoint",
+    "reason": "NATIVE_ENDPOINT_MISSING"
+  },
+  "elapsedMs": 0
+}
