@@ -1,0 +1,298 @@
+{
+  "kind": "click2cloud.menu-manifest",
+  "schemaVersion": 1,
+  "purpose": "personal-restore",
+  "exportedProductVersion": "0.3.32.6",
+  "bindings": [
+    {
+      "slot": "bucket-1",
+      "provider": "cloudflare",
+      "accountHint": "qa-account",
+      "connectionHint": "cloudflare:qa-account",
+      "bucketName": "redown-qa-public-a"
+    },
+    {
+      "slot": "bucket-2",
+      "provider": "cloudflare",
+      "accountHint": "qa-account",
+      "connectionHint": "cloudflare:qa-account",
+      "bucketName": "redown-qa-private-a"
+    },
+    {
+      "slot": "bucket-3",
+      "provider": "cloudflare",
+      "accountHint": "qa-account",
+      "connectionHint": "cloudflare:qa-account",
+      "bucketName": "redown-qa-public-b"
+    },
+    {
+      "slot": "bucket-4",
+      "provider": "cloudflare",
+      "accountHint": "qa-account",
+      "connectionHint": "cloudflare:qa-account",
+      "bucketName": "redown-qa-private-b"
+    }
+  ],
+  "simple": [],
+  "narrow": [
+    {
+      "id": "qa-4b-narrow-1-0",
+      "target": {
+        "slot": "bucket-1",
+        "prefix": "QA/Inbox/"
+      },
+      "label": "Inbox",
+      "hidden": false,
+      "quick": false,
+      "order": 0,
+      "visibilityMode": "all"
+    },
+    {
+      "id": "qa-4b-narrow-1-1",
+      "target": {
+        "slot": "bucket-1",
+        "prefix": "QA/Images/Shared/"
+      },
+      "label": "Shared",
+      "hidden": false,
+      "quick": false,
+      "order": 1,
+      "visibilityMode": "all"
+    },
+    {
+      "id": "qa-4b-narrow-1-2",
+      "target": {
+        "slot": "bucket-1",
+        "prefix": "QA/Documents/Shared/"
+      },
+      "label": "Shared",
+      "hidden": false,
+      "quick": false,
+      "order": 2,
+      "visibilityMode": "all"
+    },
+    {
+      "id": "qa-4b-narrow-1-3",
+      "target": {
+        "slot": "bucket-1",
+        "prefix": "QA/Archive/2026/November/Final/"
+      },
+      "label": "Final",
+      "hidden": false,
+      "quick": false,
+      "order": 3,
+      "visibilityMode": "all"
+    },
+    {
+      "id": "qa-4b-narrow-1-4",
+      "target": {
+        "slot": "bucket-1",
+        "prefix": "QA/Mixed Case/Ready to Save/"
+      },
+      "label": "Ready to Save",
+      "hidden": false,
+      "quick": false,
+      "order": 4,
+      "visibilityMode": "all"
+    },
+    {
+      "id": "qa-4b-narrow-2-0",
+      "target": {
+        "slot": "bucket-2",
+        "prefix": "QA/Inbox/"
+      },
+      "label": "Inbox",
+      "hidden": false,
+      "quick": false,
+      "order": 5,
+      "visibilityMode": "all"
+    },
+    {
+      "id": "qa-4b-narrow-2-1",
+      "target": {
+        "slot": "bucket-2",
+        "prefix": "QA/Images/Shared/"
+      },
+      "label": "Shared",
+      "hidden": false,
+      "quick": false,
+      "order": 6,
+      "visibilityMode": "all"
+    },
+    {
+      "id": "qa-4b-narrow-2-2",
+      "target": {
+        "slot": "bucket-2",
+        "prefix": "QA/Documents/Shared/"
+      },
+      "label": "Shared",
+      "hidden": false,
+      "quick": false,
+      "order": 7,
+      "visibilityMode": "all"
+    },
+    {
+      "id": "qa-4b-narrow-2-3",
+      "target": {
+        "slot": "bucket-2",
+        "prefix": "QA/Archive/2026/November/Final/"
+      },
+      "label": "Final",
+      "hidden": false,
+      "quick": false,
+      "order": 8,
+      "visibilityMode": "all"
+    },
+    {
+      "id": "qa-4b-narrow-2-4",
+      "target": {
+        "slot": "bucket-2",
+        "prefix": "QA/Mixed Case/Ready to Save/"
+      },
+      "label": "Ready to Save",
+      "hidden": false,
+      "quick": false,
+      "order": 9,
+      "visibilityMode": "all"
+    },
+    {
+      "id": "qa-4b-narrow-3-0",
+      "target": {
+        "slot": "bucket-3",
+        "prefix": "QA/Inbox/"
+      },
+      "label": "Inbox",
+      "hidden": false,
+      "quick": false,
+      "order": 10,
+      "visibilityMode": "all"
+    },
+    {
+      "id": "qa-4b-narrow-3-1",
+      "target": {
+        "slot": "bucket-3",
+        "prefix": "QA/Images/Shared/"
+      },
+      "label": "Shared",
+      "hidden": false,
+      "quick": false,
+      "order": 11,
+      "visibilityMode": "all"
+    },
+    {
+      "id": "qa-4b-narrow-3-2",
+      "target": {
+        "slot": "bucket-3",
+        "prefix": "QA/Documents/Shared/"
+      },
+      "label": "Shared",
+      "hidden": false,
+      "quick": false,
+      "order": 12,
+      "visibilityMode": "all"
+    },
+    {
+      "id": "qa-4b-narrow-3-3",
+      "target": {
+        "slot": "bucket-3",
+        "prefix": "QA/Archive/2026/November/Final/"
+      },
+      "label": "Final",
+      "hidden": false,
+      "quick": false,
+      "order": 13,
+      "visibilityMode": "all"
+    },
+    {
+      "id": "qa-4b-narrow-3-4",
+      "target": {
+        "slot": "bucket-3",
+        "prefix": "QA/Mixed Case/Ready to Save/"
+      },
+      "label": "Ready to Save",
+      "hidden": false,
+      "quick": false,
+      "order": 14,
+      "visibilityMode": "all"
+    },
+    {
+      "id": "qa-4b-narrow-4-0",
+      "target": {
+        "slot": "bucket-4",
+        "prefix": "QA/Inbox/"
+      },
+      "label": "Inbox",
+      "hidden": false,
+      "quick": false,
+      "order": 15,
+      "visibilityMode": "all"
+    },
+    {
+      "id": "qa-4b-narrow-4-1",
+      "target": {
+        "slot": "bucket-4",
+        "prefix": "QA/Images/Shared/"
+      },
+      "label": "Shared",
+      "hidden": false,
+      "quick": false,
+      "order": 16,
+      "visibilityMode": "all"
+    },
+    {
+      "id": "qa-4b-narrow-4-2",
+      "target": {
+        "slot": "bucket-4",
+        "prefix": "QA/Documents/Shared/"
+      },
+      "label": "Shared",
+      "hidden": false,
+      "quick": false,
+      "order": 17,
+      "visibilityMode": "all"
+    },
+    {
+      "id": "qa-4b-narrow-4-3",
+      "target": {
+        "slot": "bucket-4",
+        "prefix": "QA/Archive/2026/November/Final/"
+      },
+      "label": "Final",
+      "hidden": false,
+      "quick": false,
+      "order": 18,
+      "visibilityMode": "all"
+    },
+    {
+      "id": "qa-4b-narrow-4-4",
+      "target": {
+        "slot": "bucket-4",
+        "prefix": "QA/Mixed Case/Ready to Save/"
+      },
+      "label": "Ready to Save",
+      "hidden": false,
+      "quick": false,
+      "order": 19,
+      "visibilityMode": "all"
+    }
+  ],
+  "depth": [],
+  "preferences": {
+    "show": {
+      "simple": false,
+      "nested": true,
+      "depth": false,
+      "flat": false
+    },
+    "providerVisibility": {
+      "cloudflare": true,
+      "google-drive": true,
+      "dropbox": true,
+      "onedrive": true
+    },
+    "placement": {
+      "cloudflare": "direct"
+    },
+    "defaultTarget": null
+  }
+}

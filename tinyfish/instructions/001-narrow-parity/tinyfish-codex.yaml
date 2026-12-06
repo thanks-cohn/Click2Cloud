@@ -1,0 +1,77 @@
+# TinyFish-Codex format — declarative specification, not a TinyFish SDK request
+campaign: NARROW-PARITY-001
+status: NOT_RUN
+runtime_sha: e4e780fe75459e76b57df8896e38a87fbc642e92
+manifest: narrow-only.json
+route_table: routes.json
+manual_reference: README.md
+budget: owner-approved only
+execution:
+  gui_adapter: TinyFish if native capability proven; otherwise authorized Windows desktop adapter
+  prerequisites:
+    - disposable authorized Chrome QA profile
+    - installed Shelf baseline passes on pinned package
+    - existing four QA buckets and approved HTTPS fixture origin
+    - explicit approval before metered TinyFish execution
+    - owner manual receipts captured before GUI parity judgement
+  prohibited:
+    - bypass managed browser policy or OAuth
+    - substitute API/DOM/dispatcher invocation for required native menu input
+    - create buckets or change public access
+    - write outside QA targets or use production data
+    - change product runtime, publish, or merge Main
+steps:
+  - step: N001
+    open: Chrome QA profile and ReDown Shelf
+    find: Cloudflare provider card
+    action: verify connected authorized account; hand off OAuth if needed
+    verify: exact QA identity; record baseline counters and History
+  - step: N002
+    find: Portable Menu Manifests > Import Menu Manifest
+    action: native click; select narrow-only.json using file picker
+    verify: staged 0 Simple / 20 Narrow / 0 Depth; four buckets; live state not changed
+  - step: N003
+    find: Account Mapping and Import choices
+    action: select authorized account for each slot; select Restore saved menu and preferences; click Check / refresh bindings and preview changes
+    verify: 20/20 exact locations ready; record ancestor readiness; no remote provisioning
+  - step: N004
+    find: Apply imported menu
+    action: click and approve local confirmation in disposable profile
+    verify: CURRENT committed; native acknowledgement; no silent partial activation
+  - step: N005
+    open: Shelf, then close it and focus approved fixture page
+    verify: exact 20 Narrow configured targets; no Simple/Depth configured actions; record ancestor and built-in actions separately
+  - step: N006
+    foreach: routes.json in declared order
+    open: approved fixture page
+    find: image by exact route ID / asset name
+    action: actual native right-click
+    select_menu: resolve exact bucket and all visible ancestor labels to the route prefix; reject ambiguity; native hover/click terminal save exactly once
+    verify:
+      - original action/receipt correlated to exact route and native input
+      - independent provider readback exact bucket, prefix, object key and source SHA-256
+      - no duplicate or misroute across QA targets
+      - one appropriate success notice and one History row; applicable documented counter delta
+      - record actual path, timings and before/after evidence
+  - step: N007
+    action: normal Chrome restart in same QA profile
+    verify: same durable Narrow configuration and native menu
+  - step: N008
+    foreach: one Inbox per bucket, in route-table bucket order
+    find: repeat-1.png through repeat-4.png respectively
+    action: repeat actual native right-click and exact terminal selection
+    verify: same independent oracle as N006
+  - step: N009
+    action: compare owner and GUI receipts using normalized outcome contract; no hidden retries
+    verify: actual input and expected effects, not equal response strings
+  - step: N010
+    action: map existing Python lab and trusted production API operations for each proven GUI step
+    verify: method/schema/route, authorization and consent, state effects, independent readback, and whether each is controlled, live, or unmapped
+  - step: N011
+    action: execute existing equivalent paths on independently reset QA fixtures where authorized
+    verify: compare owner/GUI/Python/API using the same oracle; do not equate synthetic callback with native input
+report:
+  statuses: [PASS, FAIL, BLOCKED, NOT_RUN]
+  require_per_case: [route_id, adapter, runtime_sha, initial_state, actual_input, visible_menu_path, source_sha256, target_identity, object_key, readback_sha256, history_delta, notice_count, applicable_counter_delta, verdict, evidence]
+  normalization: only run IDs, timestamps, operation IDs and explicitly declared unique filename differences; never normalize bucket, prefix, bytes, cardinality, authorization or consent
+  next: propose minimal reusable command only after evidence; no new CLI implementation in this pilot
