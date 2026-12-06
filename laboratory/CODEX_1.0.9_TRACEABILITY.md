@@ -25,3 +25,8 @@ Read [Rule-to-API traceability and notification consistency](RULE_API_AND_NOTIFI
 ## Binding supplement — STI-VERSION and transfer API inventory
 
 Follow [Versioned feature, API and transfer provenance](../docs/engineering-vision/VERSIONED_FEATURE_API_PROVENANCE.md). Explicitly audit/map current upload and download API/CLI/bridge/UI routes across providers, modes and actual independent verification; expose limitations and smallest proposed gaps. Version every feature, rule, method and route with Git-backed introduced, last implementation, last contract change and last verified version/commit (separate unknowns). This branch targets 1.0.9 / 3.35.9; do not imply product bump changes API protocol 3+1.1 or individual method history. Link concise per-method provenance to existing API reference and rule/API rows; preserve schema checks and historical records. Include version lookup/impact tasks in STI benchmark. No additional runtime machinery or broad transfer/lab rewrite.
+
+
+## Binding supplement — normalized chronological references
+
+Follow [Versioning system and linear reference chronology](../docs/engineering-vision/VERSIONING_SYSTEM.md). Build the historical original-label → normalized reference version (NRV) crosswalk from actual evidence. Preserve original labels, exact Git identity and branch lineage. The second number is a chronological numeric reference, not a replacement release or API protocol identity; it may differ entirely from the original label. Link every feature/API provenance row to both labels where verified. Validate chronology, uniqueness, numeric ordering, reproducibility and aliases; flag unknowns. Keep target actual candidate 1.0.9 unchanged.

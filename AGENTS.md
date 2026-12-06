@@ -59,3 +59,7 @@ Truth tables, logic/decision tables, routing tables and customer-facing rules ar
 ## Permanent version provenance and transfer API audit
 
 Every feature/rule/API method/route must have current applicability, introduced/last substantively implemented/last contract change/last verified product version and exact Git provenance, where verifiable. Keep protocol versions independent; document unknowns, never guess. Required upload/download API and Python crosswalk, independently verify actual routes and gaps. See [versioned feature, API and transfer provenance](docs/engineering-vision/VERSIONED_FEATURE_API_PROVENANCE.md). Maintain touched records in every future run. No runtime expansion solely for version metadata.
+
+## Permanent dual-version chronology rule
+
+Preserve original labels alongside a separately assigned normalized reference version (NRV) based on verified chronological lineage. Follow [Versioning system](docs/engineering-vision/VERSIONING_SYSTEM.md). Actual product, Chrome and API protocol identities remain distinct. Establish and validate the historical crosswalk during 1.0.9; maintain it in future runs. No guessed assignments or silent historical renumbering.

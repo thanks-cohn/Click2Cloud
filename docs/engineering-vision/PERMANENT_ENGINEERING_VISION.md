@@ -192,3 +192,5 @@ An individual request must not inadvertently undermine the standing vision. The 
 ## Permanent version provenance rule
 
 Features, customer rules and callable contracts must be versioned and traceable to actual implementation and test evidence. Record introduced, last substantively implemented, last contract change and last verified product version with exact Git provenance where supported; unknown is not a guessed version. Separate API protocol and product versions. Maintain explicit upload/download reachability and evidence. See [versioned feature, API and transfer provenance](VERSIONED_FEATURE_API_PROVENANCE.md). No runtime overhead merely to record history.
+
+The [versioning system](VERSIONING_SYSTEM.md) additionally requires the original historical label to remain intact beside a normalized chronological reference version (NRV), with reproducible ordering, exact commit identity, lineage and correction aliases. Do not confuse normalized references with actual releases or API protocols.

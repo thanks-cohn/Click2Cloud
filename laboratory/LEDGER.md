@@ -112,3 +112,5 @@ Map validation checked JSON schema shape, all 13 unique IDs and decision referen
 
 
 - Owner STI-VERSION clarification: versioned feature/rule/API/route provenance (introduced, last substantive implementation, last contract change, last verified; independent product/protocol identities) and explicit current upload/download API/CLI/UI/bridge crosswalk and verification. Existing registry/schema fingerprint check and transfer owners inspected. Branch targets 1.0.9; no runtime bump or verified per-method chronology yet. Documentation only; actual extraction and tests OPEN.
+
+- Owner dual-version clarification: original historical labels preserved alongside separate normalized numeric chronological references (NRV), even when the reference differs from the original numbering entirely. Versioning system and crosswalk requirements added; historical extraction and allocations OPEN, no runtime changes.
