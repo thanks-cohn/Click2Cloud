@@ -1,0 +1,10 @@
+test_active_revision_and_inherited_denominators (__main__.QueryTests.test_active_revision_and_inherited_denominators) ... ok
+test_bidirectional_edges_distinguish_sources_and_proposals (__main__.QueryTests.test_bidirectional_edges_distinguish_sources_and_proposals) ... ok
+test_exact_ambiguous_absent_and_bounded (__main__.QueryTests.test_exact_ambiguous_absent_and_bounded) ... ok
+test_exact_reference_impact_and_synthetic_staleness (__main__.QueryTests.test_exact_reference_impact_and_synthetic_staleness) ... ok
+test_retrieval_returns_side_effecting_command_as_data (__main__.QueryTests.test_retrieval_returns_side_effecting_command_as_data) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.627s
+
+OK

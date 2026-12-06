@@ -245,3 +245,7 @@ The frame probe initially failed on a hidden overflow-menu item and retained tha
 ### Agent-native campaign 001 — retrieval and route evidence
 
 Broad lexical search did not reliably distinguish an API method from its Python availability or a journey locator from actual executed proof. The offline query returns typed results with runtime and knowledge identities. The new API probe initially omitted response authorization from its expected path, then checked all three stages and passed 13 cases across eight methods. No transport or installed parity follows from the direct fixture. [Access guide](../laboratory/agent-native/ACCESS.md)
+
+### Agent-native campaign 001 — measurement and closeout
+
+Exact aliases retrieved both historically missed fixed-cue tasks. The raw comparisons record revision and limits. Fixture success still leaves installed N07, the reported Screenshots flash, the future invitation and physical/live gates open. The readiness evaluator retains first failures and distinguishes qualified artifacts, owner authorization and launch. [Evidence and next steps](../laboratory/agent-native/CAMPAIGN-001.md)

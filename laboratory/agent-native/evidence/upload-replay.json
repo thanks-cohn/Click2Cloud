@@ -1,0 +1,17 @@
+{
+  "state": "PASS",
+  "evidenceClass": "chromium-indexeddb-worker-local-provider-fixture",
+  "chromium": "155.0.8059.79",
+  "files": 3,
+  "verified": 3,
+  "receiptRows": 3,
+  "shelfClosedBeforeDispatch": true,
+  "history": [
+    {
+      "name": "Chosen",
+      "total": 3,
+      "status": "verified"
+    }
+  ],
+  "elapsedAfterCloseMs": 559
+}

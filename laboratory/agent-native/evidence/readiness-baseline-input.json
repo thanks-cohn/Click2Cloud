@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "policyId": "redown-rri-0.1-provisional",
+  "policySha256": "c65b0a8489b01e3f1ed139af61bba35b827a96de61911f2ebcffa62927fee810",
+  "sourceRevision": "deadeed78990e575a176eb30af06b02936d2f271",
+  "artifactSha256": "ad99a7497444ebdd8fcf0d9533555c06319e908aa93021efb8a5b574cca81392",
+  "evaluatedAt": "2026-12-06T10:09:00Z",
+  "environments": [
+    {
+      "id": "linux-controlled",
+      "osFamily": "linux",
+      "browserFamily": "chromium",
+      "tier": "controlled",
+      "osVersion": "Debian 13 x86_64",
+      "browserVersion": "155.0.8059.79",
+      "profileMode": "isolated-source-and-browser-fixtures"
+    }
+  ],
+  "attempts": [
+    {
+      "testId": "artifact-identity",
+      "status": "pass",
+      "observedAt": "2026-12-06T08:46:00Z",
+      "environmentId": "linux-controlled",
+      "runId": "001-artifact-identity",
+      "attemptId": "001-artifact-identity-1",
+      "sequence": 1,
+      "priorAttemptId": null,
+      "sourceRevision": "deadeed78990e575a176eb30af06b02936d2f271",
+      "artifactSha256": "ad99a7497444ebdd8fcf0d9533555c06319e908aa93021efb8a5b574cca81392",
+      "evidenceSha256": "ab0340f4595d595cc4c744114386cce6f720cf9db91908c84427dd6f8c606fcb",
+      "evidenceRef": "package-self.json"
+    },
+    {
+      "testId": "maintained-suites",
+      "status": "pass",
+      "observedAt": "2026-12-06T08:37:50Z",
+      "environmentId": "linux-controlled",
+      "runId": "001-maintained-suites",
+      "attemptId": "001-maintained-suites-1",
+      "sequence": 1,
+      "priorAttemptId": null,
+      "sourceRevision": "deadeed78990e575a176eb30af06b02936d2f271",
+      "artifactSha256": "ad99a7497444ebdd8fcf0d9533555c06319e908aa93021efb8a5b574cca81392",
+      "evidenceSha256": "d8f7db9b60b6c2f0a783cab19abd3b87e3084525ac9fee933b1ae8bb18584f2c",
+      "evidenceRef": "full-attempt1.txt.gz"
+    },
+    {
+      "testId": "script-oracles",
+      "status": "blocked",
+      "observedAt": "2026-12-06T08:49:40Z",
+      "environmentId": "linux-controlled",
+      "runId": "001-script-oracles",
+      "attemptId": "001-script-oracles-1",
+      "sequence": 1,
+      "priorAttemptId": null,
+      "sourceRevision": "deadeed78990e575a176eb30af06b02936d2f271",
+      "artifactSha256": "ad99a7497444ebdd8fcf0d9533555c06319e908aa93021efb8a5b574cca81392",
+      "evidenceSha256": "4c015ac00707c7a714d25537e3065da2a45089ea07283540e9ec27ac76ac89ce",
+      "evidenceRef": "graft-installed-attempt1.txt"
+    }
+  ],
+  "ownerAttestations": []
+}

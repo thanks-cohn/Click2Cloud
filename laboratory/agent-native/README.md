@@ -62,3 +62,11 @@ node laboratory/agent-native/trusted-api-probe.mjs $runtime > trusted-api.json
 git -C $runtime status --short --untracked-files=all
 git worktree remove $runtime
 ```
+
+## Continue Campaign 001
+
+Read the [phase and safeguard handoff](CAMPAIGN-001.md#campaign-closeout), then select a runnable item in the [risk-sorted continuation queue](continuation.json). The result is controlled research and package identity evidence. Qualification is open.
+
+- Use `query.py resolve "Classic fallback"` for an indexed exact phrase. The [STI trial](STI-001.md) documents the results and their limits.
+- See the [readiness policy and evaluator](READINESS.md) for artifact-bound gates and owner acceptance.
+- See [lab and continuity preparation](LAB.md) for the environment schema and isolated runner.

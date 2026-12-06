@@ -1,0 +1,37 @@
+{
+  "previous": {
+    "knowledgeInputSha256": "bdb44ab31a7b2f4058e81855a855c2787b914aabe31187078fd30a5e7a6f6d23",
+    "knowledgeRevision": "9d6663715fb2cc18234f7526e5fdf001e88b8a0a",
+    "records": [],
+    "schemaVersion": 1,
+    "status": "no-match",
+    "studiedRuntimeRevision": "deadeed78990e575a176eb30af06b02936d2f271",
+    "total": 0,
+    "truncated": false
+  },
+  "current": {
+    "knowledgeInputSha256": "723feb2d5c45045e734545aeae8e28030385316116cd5dbc0ba60cb0dd450f3b",
+    "knowledgeRevision": "56f74637b89b988172e9efab912b14d256c6148d",
+    "records": [
+      {
+        "authority": "laboratory/agent-native/diagnostic-anchors.tsv",
+        "candidatePaths": [],
+        "condition": "No admitted active rule matches the current URL and logical command after virgin/one-off selection.",
+        "id": "SCREENSHOT_NO_MATCHING_RULES",
+        "next_step": "Inspect screenshotRulesV1; compare website and command; no fallback output.",
+        "owner": "src/screenshot/capture.mjs",
+        "status": "source-and-controlled-case",
+        "symbol": "createScreenshotCapture",
+        "test": "tests/screenshot.test.mjs",
+        "type": "diagnostic"
+      }
+    ],
+    "schemaVersion": 1,
+    "status": "ok",
+    "studiedRuntimeRevision": "deadeed78990e575a176eb30af06b02936d2f271",
+    "total": 1,
+    "truncated": false
+  },
+  "sameRuntime": true,
+  "knowledgeFingerprintChanged": true
+}

@@ -1,0 +1,13 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 8000ms exceeded.
+Call log:
+  - waiting for getByRole('heading', { name: 'All Your Clouds. One Place.' }) to be visible
+
+    at /workspace/scratch/redown-001/runtime/scripts/test-release-0320-browser.mjs:71:72 {
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.1
