@@ -45,7 +45,11 @@ try{
     onMessage:{addListener:fn=>messages.add(fn),removeListener:fn=>messages.delete(fn)},
     async sendMessage(message){
      if(message.channel==='queue-history-scan')return {ok:true,records:[]};
-     if(message.channel==='redown-basic-v1')return {ok:true,value:{ready:false,connected:false,reason:'AUTH_REQUIRED'}};
+     if(message.channel==='redown-basic-v1'){
+      if(globalThis.fixtureStillOpen&&message.op==='auth.connect')return {ok:false,error:{code:'AUTH_CONNECTING',
+       message:'Chrome still owns the previous sign-in window.',nextAction:'Close the previous sign-in window, then press Connect again.'}};
+      return {ok:true,value:{ready:false,connected:false,reason:'AUTH_REQUIRED'}};
+     }
      if(message.channel==='redown-local-downloads')return {ok:true,data:{rows:[],total:0,page:1,pages:1}};
      if(message.channel==='engine'){
       const {invoke}=await import('/tests/product-browser-host.mjs');
@@ -145,6 +149,10 @@ try{
    await action.locator('button').press('Enter');
    await action.waitFor({state:'hidden'});
   }
+  await send({channel:'remote-result',result:{kind:'save',state:'failed',operationId:'cloudflare-auth',code:'AUTH_REQUIRED'}});
+  await action.getByText('Authorize to Save!',{exact:true}).waitFor();
+  await action.locator('button').press('Enter');
+  await action.waitFor({state:'hidden'});
   await send({channel:'screenshot-result',operationId:'fresh-screenshot',state:'uploading',total:1});
   await action.getByText('Screenshot Captured.',{exact:true}).waitFor();
   await page.locator('input[name=screenshotCaptured]').uncheck();
@@ -161,6 +169,19 @@ try{
   await visit('settings');
   assert.equal(await page.locator('select[name=debugPopupChoice]').inputValue(),'false');
   assert.deepEqual(await read(firstCloud),{state:'dismissed'});
+  await page.evaluate(()=>{window.fixtureStillOpen=true;});
+  const connect=page.locator('.remote-provider[data-provider=google] [data-connect]');
+  const footer=page.locator('#footer-notice');
+  await visit('remotes');
+  await connect.click();
+  await footer.getByText('Still Open!',{exact:true}).waitFor();
+  await visit('settings');
+  await page.locator('input[name=stillOpen]').uncheck();
+  await save();
+  await visit('remotes');
+  await connect.click();
+  await page.locator('.remote-provider[data-provider=google] [data-feedback][data-code=AUTH_CONNECTING]').waitFor({state:'attached'});
+  assert(await footer.isHidden());
   evidence.checks.shelfNotifications='Saved inheritance and explicit ON/OFF; active dismissal, deduplication, provider authorization, screenshot opt-out, one-shots and isolated sample';
  }
  await visit('history');
@@ -171,6 +192,7 @@ try{
   dock:form.parentElement.id,
   page:form.querySelector('input').valueAsNumber,
   total:form.querySelector('[data-pages]').textContent.trim(),
+  printedTotal:getComputedStyle(form.querySelector('[data-pages]'),'::after').content,
  }));
  if(baseline)await page.waitForFunction(()=>getComputedStyle(document.querySelector('#history-pagination-dock')).opacity==='0');
  evidence.checks.pager=await readPager();
@@ -178,6 +200,7 @@ try{
  assert.equal(evidence.checks.pager.total,'/ 4');
  assert.equal(evidence.checks.pager.visible,!baseline);
  if(!baseline){
+  assert.equal(evidence.checks.pager.printedTotal.replaceAll('"','').replace(/\s+/g,' ').trim(),'OF 4');
   const pager=page.locator('.queue-pager');
   const next=page.getByRole('button',{name:'Next page',exact:true});
   const manage=page.locator('#manage');
@@ -217,6 +240,21 @@ try{
   assert.equal(await page.locator('[data-record-id]').count(),0);
   await query.fill('site:example.test');
   await page.getByText('42 results',{exact:true}).waitFor();
+  await query.fill('');
+  await page.getByText('83 results',{exact:true}).waitFor();
+  await visit('settings');
+  const themes=await page.locator('#appearance option').evaluateAll(options=>options.filter(option=>!option.disabled).map(option=>option.value));
+  for(const theme of themes){
+   await page.locator('#appearance').selectOption(theme);
+   await visit('history');
+   await page.getByText('83 results',{exact:true}).waitFor();
+   const pager=await readPager();
+   assert(pager.visible&&pager.pointer==='auto'&&pager.total==='/ 4',theme);
+   await visit('settings');
+  }
+  await page.locator('#appearance').selectOption('onyx-arcade');
+  await visit('history');
+  evidence.checks.pagerThemes=themes;
  }
  if(process.env.C2C_GRAFT_ARTWORK==='1'){
   await query.fill('');
@@ -328,6 +366,9 @@ try{
     await preview.scrollIntoViewIfNeeded();
     const thumb=card.locator('.history-thumbnail');
     await thumb.locator('img').waitFor();
+    const reads=()=>page.evaluate(()=>window.productFixture.calls.filter(entry=>entry.operation==='readChunk'&&entry.input.key==='gallery-fixture.png').length);
+    const initialReads=await reads();
+    assert(initialReads>0);
     for(let cycle=0;cycle<3;cycle++){
      await thumb.click();
      const gallery=page.getByRole('dialog',{name:'History image preview'});
@@ -338,6 +379,18 @@ try{
      await gallery.waitFor({state:'detached'});
      assert.equal(await motion.count(),0);
     }
+    assert.equal(await reads(),initialReads);
+    evidence.checks.gallery={cycles:3,initialReads,additionalReads:0};
+    await page.route('**/places-between-cloudflare-motion.svg',route=>route.abort());
+    const failure=page.waitForEvent('requestfailed',request=>request.url().endsWith('/places-between-cloudflare-motion.svg'));
+    await main.evaluate(node=>node.scrollTop=2000);
+    await failure;
+    await motion.first().waitFor({state:'detached'});
+    assert.equal(await motion.count(),0);
+    await page.unroute('**/places-between-cloudflare-motion.svg');
+    await main.evaluate(node=>node.scrollTop=4000);
+    await motion.filter({visible:true}).first().waitFor();
+    evidence.checks.motionLoadFailure='Black after failed image request, visible motion recovered on later viewport entry';
    }
    evidence.checks.artwork={during,scrollCounts,beforeActivity,afterActivity:await metrics(),fonts};
    assert.deepEqual(stillRequests,[]);

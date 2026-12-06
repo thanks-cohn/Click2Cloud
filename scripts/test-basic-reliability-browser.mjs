@@ -132,7 +132,8 @@ async function verifyInteractive(page){
   await connect.click();
   await page.clock.fastForward(119000);
   assert.equal(await feedback.getAttribute('data-code'),null);
-  assert.equal(await connect.getAttribute('aria-disabled'),'true');
+  assert.equal(await connect.textContent(),'Connecting…');
+  assert.equal(await connect.getAttribute('aria-disabled'),null);
   await page.evaluate(()=>basicLifecycle.finishInteractive({ok:true,value:{ready:true,connected:true}}));
   await googleCard.getByRole('button',{name:'Connected',exact:true}).waitFor();
   assert.equal(await feedback.getAttribute('data-code'),null);

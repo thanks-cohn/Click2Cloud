@@ -225,6 +225,7 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
   const list=root.querySelector('[data-history-records]'),notice=root.querySelector('[data-history-notice]');
   const form=root.querySelector('form'),input=form.querySelector('input'),find=root.querySelector('[data-history-find]');
   const singlePage=root.querySelector('.queue-single-page');
+  const pageCount=form.querySelector('[data-pages]');
   let page=state.page??1, pages=1, total=0, generation=0, cardScope, cards, lastSignature, debounce, reading, editingPage=false;
   const unsubscribe=metadataPreference?.subscribe(value=>cards?.setVisibility(value));
   const groupState=new Map(), cardDisclosures=new Map(), receiptFeedback=new Map();
@@ -328,7 +329,9 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
       notice.textContent=text+timer+(service.accountingPending?' · Some receipts are awaiting reconciliation.':'');
       paintPager();
       input.max=String(pages);
-      form.querySelector('[data-pages]').textContent='/ '+pages.toLocaleString();
+      const formattedPages=pages.toLocaleString();
+      pageCount.textContent='/ '+formattedPages;
+      pageCount.dataset.total=formattedPages;
       form.querySelector('[data-first]').disabled=form.querySelector('[data-prev]').disabled=page<=1;
       form.querySelector('[data-last]').disabled=form.querySelector('[data-next]').disabled=page>=pages;
       const signature=JSON.stringify([prefs,page,result.items.map(row=>[row.recordId,row.updatedAt,row.status,canRead(row)])]);
