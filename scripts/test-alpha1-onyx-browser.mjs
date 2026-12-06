@@ -234,7 +234,7 @@ try{
     window.welcomeClose=root.querySelector('button');
     window.welcomeDismissed=false;
     const {createShelfNotifications}=await import('/extension/shelf-notifications.mjs');
-    createShelfNotifications(document).showFooter('Provider detail fixture');
+    createShelfNotifications(document,{preferences:{confirmed:true,value:{},subscribe(){}}}).showFooter('Provider detail fixture');
    });
    const welcome=(await page.evaluateHandle(()=>window.welcomeClose)).asElement();
    bare(await welcome.evaluate(inspect));
@@ -630,16 +630,12 @@ try{
   assert.deepEqual((await page.evaluate(()=>window.fixtureGoTo)).slice(-2),['google','google']);
   checks.push({gate:'Basic GO TO fallback, original two-action animation, and exact completed download bytes',state:'PASS'});
 
-  const dock=page.locator('#history-pagination-dock');
+  const dock=page.locator('#manage-slot .queue-pager');
   await page.locator('#main').evaluate(node=>node.scrollTop=0);
-  const box=await dock.boundingBox();
-  assert(box?.height>0);
-  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
-  await page.waitForTimeout(450);
-  assert.equal(await dock.getAttribute('data-revealed'),null);
-  await page.waitForFunction(()=>document.querySelector('#history-pagination-dock').hasAttribute('data-revealed'));
+  assert(await dock.isVisible());
+  assert.equal(await dock.evaluate(node=>getComputedStyle(node).pointerEvents),'auto');
   await dock.getByRole('button',{name:'Next page'}).click();
-  await page.waitForFunction(()=>document.querySelector('#history-pagination-dock input').value==='02');
+  await page.waitForFunction(()=>document.querySelector('#manage-slot .queue-pager input').value==='02');
   assert.equal(await dock.getByRole('spinbutton').inputValue(),'02');
   await dock.getByRole('spinbutton').fill('1');
   await dock.getByRole('spinbutton').press('Enter');
@@ -647,7 +643,7 @@ try{
   await page.locator('[data-history-find]').fill('fixture-35');
   await page.locator('[data-record-id=alpha-35]').waitFor();
   assert.equal(await page.locator('[data-record-id]').count(),1);
-  checks.push({gate:'History dwell, editable counter, pagination and current search',state:'PASS'});
+  checks.push({gate:'History footer hit target, editable counter, pagination and current search',state:'PASS'});
 
   await navigate('explorer');
   const files=page.locator('#files');

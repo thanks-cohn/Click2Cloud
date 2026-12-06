@@ -211,39 +211,6 @@ export function mountLiveJobs(parent,{service,openRemotes,inspectReceipt,screens
   return {refresh};
 }
 
-// The transparent overlay cannot capture the pointer while hidden. Observe
-// the shell instead, and reveal only after a continuous one-second dwell.
-function bindHistoryPaginationReveal(dock,main,content,signal){
-  const shell=main?.parentElement;
-  if(!shell)return;
-  let hovered=false, dwellComplete=false, dwellTimer;
-  const sync=()=>{
-    const atBottom=main.scrollHeight-main.clientHeight-main.scrollTop<=2;
-    dock.toggleAttribute('data-revealed',atBottom||dwellComplete);
-  };
-  const clearHover=()=>{
-    clearTimeout(dwellTimer);dwellTimer=undefined;
-    hovered=false;dwellComplete=false;sync();
-  };
-  const pointerMove=event=>{
-    if(event.pointerType==='touch')return;
-    const r=dock.getBoundingClientRect();
-    const inside=r.height>0&&event.clientX>=r.left&&event.clientX<=r.right&&
-      event.clientY>=r.top-6&&event.clientY<=shell.getBoundingClientRect().bottom;
-    if(!inside){if(hovered)clearHover();return;}
-    if(hovered)return;
-    hovered=true;
-    dwellTimer=setTimeout(()=>{dwellComplete=hovered;sync();},1000);
-  };
-  shell.addEventListener('pointermove',pointerMove,{passive:true,signal});
-  shell.addEventListener('pointerleave',clearHover,{signal});
-  main.addEventListener('scroll',sync,{passive:true,signal});
-  const resize=new ResizeObserver(sync);
-  resize.observe(main);resize.observe(content);resize.observe(dock);
-  signal.addEventListener('abort',()=>{clearTimeout(dwellTimer);resize.disconnect();},{once:true});
-  sync();
-}
-
 export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRead,playMedia,loadingVisual,revealPreference,signal,metadataPreference,rename,renameError,state={page:1}}) {
   const root=element('section');
   root.className='card queue-archive';
@@ -262,28 +229,17 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
   const unsubscribe=metadataPreference?.subscribe(value=>cards?.setVisibility(value));
   const groupState=new Map(), cardDisclosures=new Map(), receiptFeedback=new Map();
   const main=parent.closest('#main');
-  const inlinePager=document.createComment('History pagination');
-  form.before(inlinePager);
-  const dock=element('div');dock.id='history-pagination-dock';
-  const onyx=()=>!!main&&document.documentElement.dataset.aesthetic==='onyx';
-  function positionPager(){
-    if(onyx()){
-      if(!dock.isConnected){main.after(dock);dock.append(form);}
-    }else if(dock.isConnected){
-      inlinePager.after(form);
-      dock.remove();
-    }
+  const footer=main?.parentElement.querySelector(':scope > #manage-slot');
+  const onyx=()=>document.documentElement.dataset.aesthetic==='onyx';
+  function paintPager(){
     if(!editingPage)input.value=onyx()?String(page).padStart(2,'0'):String(page);
     form.hidden=pages<=1&&(!onyx()||!total);
     singlePage.hidden=onyx()||pages>1||!total;
   }
-  if(main){
-    bindHistoryPaginationReveal(dock,main,parent,signal);
-    const theme=new MutationObserver(positionPager);
-    theme.observe(document.documentElement,{attributeFilter:['data-aesthetic']});
-    signal.addEventListener('abort',()=>{theme.disconnect();dock.remove();},{once:true});
-    positionPager();
-  }
+  footer?.prepend(singlePage,form);
+  const theme=new MutationObserver(paintPager);
+  theme.observe(document.documentElement,{attributeFilter:['data-aesthetic']});
+  signal.addEventListener('abort',()=>{theme.disconnect();form.remove();singlePage.remove();},{once:true});
   const urlDisclosures=state.urlDisclosures??=new Map();
   list.addEventListener('click',event=>{
     const summary=event.target.closest('summary');
@@ -357,6 +313,9 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
       if(signal.aborted||ticket!==generation)return;
       const prefs=service.preferences, query=find.value.trim().toLowerCase();
       const range=historyInterval(prefs);
+      const rangeKey=JSON.stringify([range,prefs.timer]);
+      if(state.rangeKey!==undefined&&state.rangeKey!==rangeKey)page=1;
+      state.rangeKey=rangeKey;
       if(prefs.timer!=='off')range.from=Math.max(range.from??0,Date.now()-VISIBILITY_MS);
       const result=await service.store.page({page,...range,query,signal:requestSignal});
       if(signal.aborted||ticket!==generation||cards?.previewOpen||list.querySelector('input:not([type=range]):focus'))return;
@@ -365,7 +324,7 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
         query&&!result.rangeEmpty?'No saved files match your search.':'No saves in this display range.';
       const timer=prefs.timer==='off'?'':' · 15-minute '+(prefs.timer==='delete'?'Delete':'Hide');
       notice.textContent=text+timer+(service.accountingPending?' · Some receipts are awaiting reconciliation.':'');
-      positionPager();
+      paintPager();
       input.max=String(pages);
       form.querySelector('[data-pages]').textContent='/ '+pages.toLocaleString();
       form.querySelector('[data-first]').disabled=form.querySelector('[data-prev]').disabled=page<=1;

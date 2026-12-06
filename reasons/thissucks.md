@@ -146,3 +146,7 @@ The [release ledger](../laboratory/LEDGER.md) records the source audit and basel
 ### Graft-2 notification repair (N01–N06)
 
 One saved visual-feedback record now determines automatic popup admission and cleanup across Shelf, top-frame and OS surfaces. Debug inheritance stays unset across unrelated saves. Presentation has no authority over transfer outcomes or diagnostic recording. See the [release ledger](../laboratory/LEDGER.md) for the focused matrix and the baseline wording and Storage Full asset failures.
+
+### Graft-2 pagination repair (P01)
+
+The 83-result baseline had four pages in the store and a zero-opacity, noninteractive dock on screen. The original form now occupies normal layout in the existing footer beside Manage. The [release ledger](../laboratory/LEDGER.md) records the measured result and the managed Chromium restriction on installed verification.

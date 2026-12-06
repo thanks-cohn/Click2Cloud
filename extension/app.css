@@ -460,6 +460,12 @@ dialog:has([data-gallery]) .dialog-body{gap:10px;padding:12px clamp(8px,2.5vw,20
 .queue-calendar summary{cursor:pointer;margin-block:6px}
 .queue-pager{display:flex;align-items:center;justify-content:center;gap:clamp(2px,1vw,6px);margin-block-start:12px;white-space:nowrap;font-size:.86rem}
 .queue-pager[hidden],.queue-single-page[hidden]{display:none}
+#manage-slot>.queue-pager,#manage-slot>.queue-single-page{margin:0 auto;pointer-events:auto;min-inline-size:0}
+#manage-slot>.queue-pager{flex:1 1 auto}
+@media(max-width:360px){
+ #manage-slot:has(>.queue-pager:not([hidden])) #manage{inline-size:36px;justify-content:center;padding:0}
+ #manage-slot:has(>.queue-pager:not([hidden])) #manage span{display:none}
+}
 .queue-pager button:not(.sr-only){display:grid;place-items:center;flex:none;inline-size:32px;block-size:32px;padding:0}
 .queue-pager label{display:flex;align-items:center;gap:4px;margin:0;min-inline-size:0}
 .queue-pager input{inline-size:clamp(3em,13vw,6.5em);min-inline-size:0;margin:0!important;padding-inline:4px;text-align:center;appearance:textfield}
