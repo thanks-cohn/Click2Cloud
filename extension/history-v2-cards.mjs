@@ -415,9 +415,11 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     if(previewAccessDenied.has(code)){
       group.classList.add('history-preview-unavailable');
       group.append(unavailableImageArtwork(record?.provider));
-      if(['AUTH_REQUIRED','AUTH_SIGNED_OUT','AUTH_ACCOUNT_CHANGED','AUTH_REVOKED','PROVIDER_AUTH_REVOKED','RECONNECT_REQUIRED','REAUTH_REQUIRED','WRONG_ACCOUNT'].includes(code))
-        group.append(node('span','To log in','history-unavailable-login-title'));
-      feedback.classList.add('history-unavailable-copy');
+      const caption=node('span','Come Back','history-unavailable-login-title');
+      caption.setAttribute('aria-hidden','true');
+      group.append(caption);
+      group.title=feedback.textContent;
+      feedback.classList.add('history-unavailable-access-detail');
       slot.dataset.accessUnavailable='';
     }
     group.append(feedback);
