@@ -49,3 +49,7 @@ Keep the same artwork footprint with a plain CSS #000 background. New or reopene
 ### See You Soon / Geist Pixel subtitle — owner refinement
 
 Replace the visible heading with `See You Soon`, retaining Rubik Broken Fax. Keep the provider-specific `Log in to <provider>` subtitle, now using the locally bundled official Geist Pixel Square regular WOFF2 face (28,540 bytes; SIL OFL notice included). Square selected as the conventional pixel shape; preserve 13px size, 1.42 line-height, theme contrast and system-font fallback. No network font request, new dependency, preview/gallery, authentication, animation budget, timer or storage change. Existing standing Codex regression instruction remains in force. Upstream: https://github.com/vercel/geist-font; font blob 02cd121c51af45ed4873e6996477a9b25a46f0cc. Actual browser typography, fit and performance remain pending.
+
+### Next release — four open owner regressions
+
+See `laboratory/CODEX_GRAFT_2_RELEASE.md` on dedicated Codex branch. Notification Settings integration, anchored Image/Media disclosure and Cluddy flash, visible History pagination (owner reports 83 results/no controls), and explicit site: search with filename-only default are release gates. No runtime fix yet. Onyx hover/scroll-end reveal is a possible cause, not confirmed. Preserve protected artwork and runtime invariants.
