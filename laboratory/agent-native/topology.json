@@ -1262,6 +1262,44 @@
         ],
         "reason": "The caller holds an active capture slot until the injected notification promise settles; receipt checkpoint precedes the await.",
         "nextStep": "Replay against an authorized installed browser to measure its actual message boundary. Any future fix requires separate production authorization."
+      },
+      {
+        "actor": "extension/queue-settings.mjs",
+        "kind": "invokes",
+        "object": "extension/queue-service.mjs",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "extension/queue-settings.mjs",
+            159,
+            "await service.update(patch)"
+          ],
+          [
+            "extension/queue-service.mjs",
+            43,
+            "async function update(patch)"
+          ]
+        ],
+        "reason": "Current History display setting saves through Queue service, including the distinct Host URL selection."
+      },
+      {
+        "actor": "extension/history-v2-cards.mjs",
+        "kind": "reads",
+        "object": "state:queueHistoryViewV1",
+        "resolution": "possible",
+        "witnesses": [
+          [
+            "extension/history-v2-cards.mjs",
+            933,
+            "urls.open=preferences.hostUrlDefault"
+          ],
+          [
+            "extension/queue-service.mjs",
+            4,
+            "queueHistoryViewV1"
+          ]
+        ],
+        "reason": "Cards consume the injected preference. The Queue service owns persistence and the initial value."
       }
     ]
   }

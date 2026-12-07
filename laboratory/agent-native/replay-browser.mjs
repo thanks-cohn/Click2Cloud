@@ -10,10 +10,13 @@ const cases = {
   shelf: 'test-graft-2-browser.mjs',
   artwork: 'test-graft-2-browser.mjs',
   'history-url': 'test-screenshot-history-url-browser.mjs',
+  'history-url-current': 'test-screenshot-history-url-browser.mjs',
 };
 if (!runtimeArg || !outputArg || !Object.hasOwn(cases, scenario)) {
-  throw Error('Usage: node replay-browser.mjs <graft-3-checkout> <new-output-directory> <shelf|artwork|history-url>');
+  throw Error('Usage: node replay-browser.mjs <graft-3-checkout> <new-output-directory> <shelf|artwork|history-url|history-url-current>');
 }
+const currentHistory = scenario === 'history-url-current';
+const historyFixture = currentHistory || scenario === 'history-url';
 const runtime = resolve(runtimeArg);
 const output = resolve(outputArg);
 const git = (...args) => execFileSync('git', args, { cwd: runtime, encoding: 'utf8' }).trim();
@@ -44,7 +47,7 @@ const visit = `async name => {
 }`;
 try {
   const pageErrors = "page.on('pageerror', error => evidence.errors.push(error.message));";
-  const existingObserver = scenario === 'history-url' ? pageErrors :
+  const existingObserver = historyFixture ? pageErrors :
     "page.on('pageerror',error=>evidence.errors.push(error.message));";
   replaceOnce(existingObserver, existingObserver + `
     evidence.fixtureTransport ??= [];
@@ -60,10 +63,10 @@ try {
     page.on('console', message => {
       if (message.type() === 'error' && message.text().includes('module')) record({error:message.text()});
     });`, 'record bounded fixture HTTP/module failures');
-  const mimeEntry = scenario === 'history-url' ? "{'.html': 'text/html'," : "{'.js':'text/javascript',";
+  const mimeEntry = historyFixture ? "{'.html': 'text/html'," : "{'.js':'text/javascript',";
   replaceOnce(mimeEntry, "{'.json':'application/json'," + mimeEntry.slice(1),
     'serve JSON module assets with application/json in the fixture HTTP server');
-  if (scenario === 'history-url') {
+  if (historyFixture) {
     replaceOnce("await page.locator('#theme:enabled').waitFor();",
       "await page.waitForFunction(() => !!window.productFixture);",
       'wait for the fixture host after load instead of the retired #theme selector');
@@ -73,6 +76,50 @@ try {
       "await visit('history');", 'enter History through its visible/current header placement');
     replaceOnce("await page.getByRole('button', {name: 'More', exact: true}).click();\n  await page.getByRole('menuitem', {name: 'Settings', exact: true}).click();",
       "await visit('settings');", 'honor Settings placement in either header location');
+    if (currentHistory) {
+      // Use the same seed, CURRENT owner and HTTP/browser fixture. Run only the current display contract.
+      replaceOnce("async sendMessage(message) {", `async sendMessage(message) {
+        if (message.channel === 'queue-history-scan') {
+          if (message.source !== 'current') return {ok:true,records:[],malformed:0};
+          const {currentReceipt}=await import('/src/queue/receipts.mjs');
+          const rows=await window.productFixture.current.readRemoteResults();
+          return {ok:true,records:rows.flatMap(row=>currentReceipt(row)),malformed:0};
+        }`, 'route the current Queue History scan through actual CURRENT and receipt projector');
+      const first = source.indexOf('  const {captured, legacy} = operationIds;');
+      const last = source.lastIndexOf('} catch (error) {');
+      if (first < 0 || last <= first) throw Error('Legacy fixture acceptance section changed');
+      notes.push('run the current Default Host URL presentation and persistence assertions; older export assertions retain their original failure');
+      source = source.slice(0, first) + `
+        const cfg = page.locator('[data-host-url-default]');
+        const disclosure = () => page.locator('[data-history-url="urls"]')
+          .filter({has:page.locator('[data-url-field="hostUrl"] a', {hasText:hostPageURL})}).first();
+        await visit('settings');
+        await cfg.waitFor();
+        assert.equal(await cfg.inputValue(),'collapsed');
+        await visit('history');
+        await disclosure().waitFor();
+        assert.equal(await disclosure().evaluate(node=>node.open),false);
+        await disclosure().locator('summary').click();
+        assert.equal(await disclosure().locator('[data-url-field="hostUrl"] a').getAttribute('href'),hostPageURL);
+        assert.equal(await disclosure().evaluate(node=>node.open),true);
+        await disclosure().locator('summary').click();
+        await visit('settings');
+        await cfg.selectOption('expanded');
+        await page.getByText('History display preferences saved.',{exact:true}).waitFor();
+        const saved=await page.evaluate(async()=>(await chrome.storage.local.get('queueHistoryViewV1')).queueHistoryViewV1);
+        assert.equal(saved.hostUrlDefault,'expanded');
+        await context.close();
+        await launch();
+        await openShelf();
+        await visit('history');
+        await disclosure().waitFor();
+        assert.equal(await disclosure().evaluate(node=>node.open),true);
+        assert.equal(await disclosure().locator('[data-url-field="hostUrl"] a').getAttribute('href'),hostPageURL);
+        assert.deepEqual(evidence.errors,[]);
+        evidence.checks.push('current Host URL default, explicit open/close, persisted change and reopen');
+        evidence.result='PASS';
+      ` + source.slice(last);
+    }
   } else {
     replaceOnce(
       `assert.equal(await action.locator('.capture-quote').textContent(),"This one's going in the cringe collection.");`,

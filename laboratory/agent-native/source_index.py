@@ -389,6 +389,37 @@ def fact(model, row):
     return value
 
 
+
+def compare_ids(before, after):
+    """Compare two named snapshots, including unique stable IDs that moved."""
+    def references(model):
+        if model["schemaVersion"] != 1:
+            raise ValueError("unsupported source index schema")
+        refs = {row[0]: row for row in model["facts"]}
+        if len(refs) != len(model["facts"]):
+            raise ValueError("duplicate IDs in source index snapshot")
+        families = Counter(key.split(".", 1)[0] for key in refs)
+        return refs, families
+
+    old, old_families = references(before)
+    new, new_families = references(after)
+    changes = []
+    for key in sorted(old.keys() | new.keys()):
+        left, right = old.get(key), new.get(key)
+        precise = max(old_families[key.split(".", 1)[0]], new_families[key.split(".", 1)[0]]) == 1
+        first = location(before["files"][left[3]], left[4]) if left else None
+        second = location(after["files"][right[3]], right[4]) if right else None
+        if left and right:
+            if first == second:
+                continue
+            change = ("moved" if first["path"] != second["path"] else "reanchored") if precise else "review-ordinal"
+        else:
+            change = "invalidated" if left else "introduced"
+        item = left or right
+        changes.append({"id": key, "kind": item[1], "name": item[2], "change": change,
+                        "before": first, "after": second, "uniqueFingerprint": precise})
+    return changes
+
 def coverage(model):
     states = Counter()
     kinds = defaultdict(Counter)

@@ -285,3 +285,7 @@ The reviewed route crosswalk preserves Basic and Local programmatic gaps without
 ### Screenshot operation admission after delayed presentation
 
 On graft-3 the runner awaits its notification callback in `src/screenshot/capture.mjs:47` and releases the active slot in `finally` at line 240. The controlled probe independently reopened both completed output files and found a third capture blocked with `SCREENSHOT_BUSY` until the first two callbacks settled. Installed transport reach and timing remain unknown. Any fix requires separate authorization and must preserve receipts, byte verification, native permissions and notification behavior.
+
+### Distinct capture delivery records
+
+The Local receipt is a Downloads record and a verified Queue job with archive admission disabled. In a mixed capture, the Basic delivery gets its own verified Queue job and retained History row, and is the only output retained in the cloud CURRENT result. The controlled probe reopened both output files and read both stores after completion. [Accounting receipt](../laboratory/agent-native/evidence/campaign-005/screenshot-accounting.json)

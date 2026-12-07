@@ -101,6 +101,8 @@ function extract(path, source, inventory, classic) {
       register(node.id, bindingEnv, {
         function: simple && fn(node.init),
         literal: simple && parent.kind === 'const' ? stringLiteral(node.init) : null,
+        alias: simple && parent.kind === 'const' ? identifier(node.init) : null,
+        env: bindingEnv,
       });
       for (const name of names(node.id)) add('declaration', name, node.id, owner, { signature: parent.kind });
     }
@@ -121,8 +123,16 @@ function extract(path, source, inventory, classic) {
   }
 
   function constant(node, env) {
-    const binding = lookup(env, identifier(node));
-    return stringLiteral(node) ?? (!binding?.reassigned ? binding?.literal : null) ?? null;
+    const literal = stringLiteral(node);
+    if (literal !== null) return literal;
+    const seen = new Set();
+    let binding = lookup(env, identifier(node));
+    while (binding && !binding.reassigned && !seen.has(binding)) {
+      if (binding.literal !== null && binding.literal !== undefined) return binding.literal;
+      seen.add(binding);
+      binding = binding.alias ? lookup(binding.env, binding.alias) : null;
+    }
+    return null;
   }
 
   function reference(kind, name, node, owner, target = resolve(name)) {

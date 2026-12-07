@@ -209,3 +209,7 @@ Added the [current engineering reference](agent-native/REFERENCE.md), 28 reviewe
 ## Agent-native Campaign 005 — falsification and browser replay
 
 The research-only Chromium replay diagnosed fixture MIME and retired selector/quote expectations. Adapted Shelf and History artwork checks passed with controlled browser ports. The original Host URL harness remains open on its retired Settings control. The optional presentation probe falsified strict screenshot admission isolation with a delayed terminal notification callback after verified bytes and receipt. Details and raw results are in [Campaign 005](agent-native/CAMPAIGN-005.md#e--trials-and-verification).
+
+## Agent-native Campaign 005 — post-handoff verification
+
+Controlled mixed and Local-only screenshot accounting passed with actual CURRENT, Queue/History and local download owners and independently reopened PNG bytes. Current Host URL display and persisted preference passed in the adapted Chromium HTTP fixture. Existing legacy export and physical acceptance gates remain open. [Evidence and commands](agent-native/CAMPAIGN-005.md#post-handoff-checkpoint)

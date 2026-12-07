@@ -1,0 +1,20 @@
+{
+  "adjustments": [
+    "record bounded fixture HTTP/module failures",
+    "serve JSON module assets with application/json in the fixture HTTP server",
+    "wait for the fixture host after load instead of the retired #theme selector",
+    "reuse the current header overflow action",
+    "enter History through its visible/current header placement",
+    "honor Settings placement in either header location",
+    "route the current Queue History scan through actual CURRENT and receipt projector",
+    "run the current Default Host URL presentation and persistence assertions; older export assertions retain their original failure"
+  ],
+  "error": null,
+  "evidenceClass": "HTTP fixture with synthetic Chrome/provider boundaries",
+  "exitCode": 0,
+  "originalScript": "scripts/test-screenshot-history-url-browser.mjs",
+  "originalSha256": "c94095340c4d25648295f1e8061bc10c04d81a775f8ae79679438424aa5c6c73",
+  "replaySha256": "e71ee16efd1e5035282386df31c3e36f46859f1ae156a40f9e2ef3160e704f71",
+  "runtimeRevision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+  "scenario": "history-url-current"
+}

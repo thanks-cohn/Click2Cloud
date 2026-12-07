@@ -13,6 +13,7 @@ python3 -B laboratory/agent-native/query.py current related extension/screenshot
 python3 -B laboratory/agent-native/query.py current fixtures CURRENT-CONFIG
 python3 -B laboratory/agent-native/query.py current conformance N08
 python3 -B laboratory/agent-native/query.py current unresolved --path extension/background.mjs --limit 10
+python3 -B laboratory/agent-native/query.py current unresolved --reviewed
 ```
 
 PowerShell uses the same arguments with `py -3.12 -B` or the installed Python 3.12+ interpreter. For concise human output, put `--format text` immediately after `current`. JSON is the default. Query names and paths are exact. Supply `--type` or `--path` when symbols collide. Use `--limit` and `--offset` to page results. A result includes the graft-3 revision, knowledge fingerprint, and source blobs or columns where applicable. Exit 0 indicates a completed query, 1 a missing match or unsuccessful proof, 2 usage or ambiguity, and 3 stale or invalid evidence.
@@ -76,6 +77,8 @@ The JSON route records specify each reviewed operation's input, output, gate, si
 
 Run `current verify --runtime <graft-3-checkout> --claim SS-ROUTE-002` for the exact controlled capture and output-byte oracle. `HISTORY-RECEIPT-003` reads a retained remote result through the actual dispatcher and a separate raw store observation. The two probes establish separate obligations. Integrated installed screenshot capture, verified provider effect and corresponding Queue/History render on the same journey remain open.
 
+Run `node laboratory/agent-native/screenshot-accounting-probe.mjs <graft-3-checkout>` to verify Local-only and mixed paths with the actual screenshot background, CURRENT, Local download and Queue/History owners. The controlled probe independently reopens PNG files, raw CURRENT and the archive. Local-only produced one verified Queue job and zero History rows. The mixed capture produced two verified Queue jobs and only the Basic cloud delivery in CURRENT and History.
+
 ## Notifications and optional presentation
 
 | Case | Source rule and acceptance evidence |
@@ -93,6 +96,8 @@ Run `current conformance N08` and `current conformance REDOWN-NOTICE-ISOLATION` 
 ## History navigation and artwork
 
 History opens through its visible Shelf button, More, or the current Chrome shortcut binding. [Navigation owner](../../extension/navigation.mjs) migrates, orders and fits destinations. [Shelf show](../../extension/app.mjs#L838) owns visit transitions. [History cards](../../extension/history-v2-cards.mjs) and [the viewport scene budget](../../extension/history-preview-unavailable.mjs) own artwork-related lifecycle. [App CSS](../../extension/app.css#L131) applies Rubik Broken Fax to the reconnect title and Geist Pixel to the provider subtitle. Use the reverse graph on the changed font or on the navigation module before touching a caller.
+
+The current **Default Host URL** preference is `queueHistoryViewV1.hostUrlDefault`. Use `current access HISTORY-HOST-URL` for its exact owner and test. The targeted HTTP replay verifies the link from the retained record, explicit disclosure, persisted selection and reopen across a Chromium restart. The historical export matrix still needs migration to the current Queue export surface.
 
 The [owner artwork requirement](../GRAFT-2-AESTHETIC.md#final-owner-direction--black-or-animation-active-contract) permits a plain black frame or existing provider motion. Reduced motion remains black. New scrolling entries stay black while currently visible motion can retain identity. Peak mounted or loading count is three, with one cancellable 250 ms settle timer. The controlled unit suite checks the gate, load/error, teardown and stale callbacks. The adapted HTTP replay passed the integrated artwork assertions after repairing the fixture JSON MIME and retiring an obsolete preview quote expectation in the research wrapper. The original failures remain in the evidence. Physical and installed acceptance remain open.
 
@@ -137,6 +142,8 @@ python3 -B laboratory/agent-native/test_source_index.py -v
 ```
 
 Rebuild reads Git blobs after validating the protected worktree and checks the registry export digest against the verified package member. Validation rejects duplicate or dangling records, conflicting revision, stale worktree, and mismatched structural identifiers. Rebuild writes deterministic gzip. Refreshing for a future runtime requires an explicitly authorized new pin and a new normal baseline. Review exact change paths and changed witnesses, compare invalidated IDs, recheck operation and evidence applicability, and regenerate in an isolated branch. A candidate CI gate can run the three commands above and require zero generated diff; no workflow changes are needed for local use.
+
+Run `python3 -B laboratory/agent-native/query.py current id-diff <before-index.json.gz> <after-index.json.gz>` to compare two explicit snapshots. It reports introduced and invalidated IDs, moved or re-anchored unique IDs, and ambiguous ordinal identities. Each egress reports both runtime revisions and marks the result as snapshot comparison. Query spans use one-based lines/columns with exclusive ends. JavaScript columns use UTF-16 units, and HTML/CSS columns use Unicode character positions.
 
 [Campaign status and limitations](CAMPAIGN-005.md) · [Handoff](../CAMPAIGN-005-HANDOFF.md) · [Standing engineering vision](../../docs/engineering-vision/AGENT_NATIVE_ENGINEERING_VISION.md)
 

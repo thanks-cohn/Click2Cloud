@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PIN = "deadeed78990e575a176eb30af06b02936d2f271"
 SOURCE_ROOTS = ("src", "extension", "right2cloud-module/src")
 PROTECTED = (*SOURCE_ROOTS, "scripts", "tests", "package.json", "package-lock.json",
-             ".github", "wrangler.toml")
+             ".github", "wrangler.toml", ".gitattributes")
 GENERATED = "src/build-info.mjs"
 EXPECTED_EXTRAS = {"manifest.json", "api-tools.json"}
 

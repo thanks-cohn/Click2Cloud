@@ -1373,10 +1373,17 @@
             "command": "node --test --test-concurrency=1 tests/storage-full.test.mjs",
             "scope": "Local disk-full attribution and retry classification",
             "evidenceClass": "controlled fixture"
+          },
+          {
+            "path": "laboratory/agent-native/screenshot-accounting-probe.mjs",
+            "command": "node laboratory/agent-native/screenshot-accounting-probe.mjs <graft-3-checkout>",
+            "scope": "Two captures, Local-only and mixed; direct CURRENT readback, verified Queue/History projection and reopened Local and Basic fixture PNGs",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/screenshot-accounting.json",
+            "evidenceClass": "controlled fixture"
           }
         ],
         "requirements": [],
-        "evidenceStatus": "source-reviewed",
+        "evidenceStatus": "PASS controlled",
         "evidenceClass": "source-reviewed",
         "contract": "laboratory/agent-native/REFERENCE.md#operation-reference",
         "accessGap": {
@@ -1446,6 +1453,13 @@
             "scope": "Controlled screenshot runner; missing artwork, rejected render, malformed quote, delayed port and independent disk readback",
             "evidenceClass": "controlled fixture",
             "evidence": "laboratory/agent-native/evidence/campaign-005/notification-isolation.json"
+          },
+          {
+            "path": "laboratory/agent-native/screenshot-accounting-probe.mjs",
+            "command": "node laboratory/agent-native/screenshot-accounting-probe.mjs <graft-3-checkout>",
+            "scope": "Two captures, Local-only and mixed; direct CURRENT readback, verified Queue/History projection and reopened Local and Basic fixture PNGs",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/screenshot-accounting.json",
+            "evidenceClass": "controlled fixture"
           }
         ],
         "requirements": [
@@ -1548,6 +1562,13 @@
             "scope": "Controlled source/runtime proof with scripted external ports",
             "claim": "HISTORY-RECEIPT-003",
             "evidence": "laboratory/agent-native/evidence/campaign-005/controlled.json",
+            "evidenceClass": "controlled fixture"
+          },
+          {
+            "path": "laboratory/agent-native/screenshot-accounting-probe.mjs",
+            "command": "node laboratory/agent-native/screenshot-accounting-probe.mjs <graft-3-checkout>",
+            "scope": "Two captures, Local-only and mixed; direct CURRENT readback, verified Queue/History projection and reopened Local and Basic fixture PNGs",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/screenshot-accounting.json",
             "evidenceClass": "controlled fixture"
           }
         ],
@@ -1788,7 +1809,8 @@
         ],
         "requirements": [
           "N08",
-          "REDOWN-NOTICE-ISOLATION"
+          "REDOWN-NOTICE-ISOLATION",
+          "N07"
         ],
         "evidenceStatus": "PARTIAL",
         "evidenceClass": "source-reviewed",
@@ -2072,6 +2094,52 @@
         "evidenceStatus": "source-reviewed",
         "evidenceClass": "source-reviewed",
         "contract": "laboratory/agent-native/REFERENCE.md#operation-reference"
+      },
+      {
+        "id": "HISTORY-HOST-URL",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "history",
+          "shelf",
+          "queue"
+        ],
+        "owner": {
+          "path": "extension/queue-settings.mjs",
+          "symbol": "Default Host URL",
+          "line": 25
+        },
+        "relatedOwners": [
+          {
+            "path": "extension/queue-service.mjs",
+            "symbol": "queueHistoryViewV1",
+            "line": 4
+          },
+          {
+            "path": "extension/history-v2-cards.mjs",
+            "symbol": "urls.open=preferences.hostUrlDefault",
+            "line": 933
+          }
+        ],
+        "access": "browser-mediated",
+        "invocation": "Shelf → Settings → History → Default Host URL → Collapsed or Expanded",
+        "input": "Exact persisted display preference. Explicit per-card URLs disclosure continues to use current navigation lifecycle.",
+        "output": "Saved queueHistoryViewV1.hostUrlDefault and a rendered Host URL link from the retained record.",
+        "prerequisites": "Trusted Shelf and existing History receipt with authorized sanitized host context.",
+        "behaviorAndLimits": "The current display preference is separate from the legacy CURRENT boolean and export service. Refresh/reopen projects the selected default; missing host context remains unavailable.",
+        "methods": [],
+        "requirements": [],
+        "evidenceStatus": "PASS controlled",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#history-navigation-and-artwork",
+        "fixtures": [
+          {
+            "path": "laboratory/agent-native/replay-browser.mjs",
+            "command": "node laboratory/agent-native/replay-browser.mjs <graft-3-checkout> <new-output-dir> history-url-current",
+            "scope": "HTTP fixture verifies current Host URL Setting, real Queue projection, exact href and browser restart; synthetic Chrome/provider",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/history-url-current.json",
+            "evidenceClass": "controlled fixture"
+          }
+        ]
       }
     ],
     "requirements": [
@@ -2125,6 +2193,22 @@
           "HISTORY-ARTWORK"
         ],
         "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba"
+      },
+      {
+        "id": "N07",
+        "authority": "AGENTS.md",
+        "requirement": "Observe notice delivery through the supported Chrome lifecycle while preserving committed ON/OFF choices.",
+        "evidenceStatus": "BLOCKED installed",
+        "tests": [
+          "scripts/test-shelf-extension.mjs",
+          "scripts/test-graft-2-browser.mjs"
+        ],
+        "gap": "Graft-3 installed Shelf blocked by administrator. Prior report at 9a5337d3 has a pre-existing-tab miss and a new-tab success; refresh/root cause remain open.",
+        "operations": [
+          "NOTIFY-DELIVERY"
+        ],
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "evidence": "laboratory/agent-native/evidence/campaign-005/installed-shelf.json"
       }
     ],
     "featureAdditions": {

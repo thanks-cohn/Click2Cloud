@@ -1,0 +1,73 @@
+{
+  "build": {
+    "apiVersion": "3+1.1",
+    "extensionVersion": "3.35.9",
+    "productVersion": "1.0.9",
+    "releaseStage": "Alpha 1",
+    "remoteProtocol": "click2cloud-remote-2",
+    "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+    "sourceDigest": "df5dd1ebc8ea4870aa56e76de8fc7599a9b37a86fff48e29a226a058ed11ce61",
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI"
+  },
+  "evidenceClass": "controlled screenshot background, CURRENT, Queue/History and download owner; fake IndexedDB, browser and Basic delivery ports",
+  "fixtureSha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+  "localOnly": {
+    "captureCount": 1,
+    "cloudDiscoveryCalls": 0,
+    "historyRows": 0,
+    "localFile": {
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "size": 290
+    },
+    "queueRows": [
+      {
+        "operationId": "5dd62af4-f0b1-4361-99e8-a5eea901dd8b",
+        "outputId": "df45f73a-f956-4780-aba3-f154968a6f00-1",
+        "provider": "local",
+        "sourceApi": "local-save",
+        "status": "verified"
+      }
+    ],
+    "rawCurrentExists": false
+  },
+  "mixed": {
+    "archive": [
+      {
+        "operationId": "a88d2af0-911e-43a3-b5f4-9c9d994bb91c",
+        "outputId": "5a257e31-d036-4c79-9bb5-d11f523d7c00-2",
+        "provider": "google",
+        "sourceApi": "screenshot",
+        "status": "verified"
+      }
+    ],
+    "captureCount": 1,
+    "cloudDiscoveryCalls": 1,
+    "localFile": {
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "size": 290
+    },
+    "queueRows": [
+      {
+        "operationId": "a88d2af0-911e-43a3-b5f4-9c9d994bb91c",
+        "outputId": "5a257e31-d036-4c79-9bb5-d11f523d7c00-2",
+        "provider": "google",
+        "sourceApi": "screenshot",
+        "status": "verified"
+      },
+      {
+        "operationId": "a88d2af0-911e-43a3-b5f4-9c9d994bb91c",
+        "outputId": "5a257e31-d036-4c79-9bb5-d11f523d7c00-1",
+        "provider": "local",
+        "sourceApi": "local-save",
+        "status": "verified"
+      }
+    ],
+    "rawCurrentProvider": "google",
+    "remoteFixtureFile": {
+      "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+      "size": 290
+    }
+  },
+  "runtimeRevision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+  "status": "PASS"
+}

@@ -242,7 +242,12 @@ def revised_source_impact(model, args):
 
 
 def text_result(result):
-    print(f"{result['status']} · {result['studiedRuntimeRevision']}")
+    if "beforeRuntimeRevision" in result:
+        print(f"{result['status']} · explicit snapshots · "
+              f"{result['beforeRuntimeRevision']} → {result['afterRuntimeRevision']}")
+        print(json.dumps(result["changes"], sort_keys=True))
+    else:
+        print(f"{result['status']} · {result['studiedRuntimeRevision']}")
     if "total" in result:
         print(f"{len(result['records'])}/{result['total']} at offset {result['offset']}"
               + (" · more results" if result["truncated"] else ""))
@@ -255,10 +260,28 @@ def text_result(result):
             location = row["source"]
             print(f"{row.get('kind', row.get('type'))} {row.get('name', row.get('id'))} "
                   f"{location['path']}:{location['span'][0]}")
+            if "schema" in row:
+                required = ", ".join(row["schema"]["inputSchema"].get("required", [])) or "none"
+                print(f"  {row['schema']['scope']} scope · required parameters {required}")
+        elif "invocation" in row:
+            owner = row["owner"]
+            locator = owner["path"] + (":" + str(owner["line"]) if owner.get("line") else "")
+            print(f"{row['id']} · {row['access']} · {locator}")
+            print(f"  {row['invocation']}")
+            print(f"  {row['prerequisites']}")
+        elif "requirement" in row:
+            print(f"{row['id']} · {row['evidenceStatus']} · {row['authority']}")
+            print(f"  {row['requirement']}")
+        elif "command" in row and "operation" in row:
+            print(f"{row['operation']} · {row['evidenceClass']}")
+            print(f"  {row['command']}")
         elif "edge" in row:
             edge = row["edge"]
             print(f"{row['direction']} {edge['actor']} {edge['kind']} {edge['object']} "
                   f"[{edge.get('resolution', 'unknown')}]")
+        elif row.get("resolution") == "unresolved" and row.get("nextStep"):
+            print(f"{row['actor']} → {row['object']}")
+            print(f"  {row['nextStep']}")
         elif "path" in row and row.get("class"):
             print(f"{row['class']} {row['path']}")
         else:
@@ -277,7 +300,7 @@ def setup(parser):
     verification = commands.add_parser("verify", help="run existing isolated proofs against an exact graft-3 build")
     verification.add_argument("--runtime", required=True, type=Path)
     verification.add_argument("--claim", help="select one exact claim ID")
-    for action in ("get", "callers", "related", "access", "fixtures", "conformance", "inventory", "unresolved", "impact"):
+    for action in ("get", "callers", "related", "access", "fixtures", "conformance", "inventory", "unresolved", "impact", "id-diff"):
         command = commands.add_parser(action)
         command.add_argument("--limit", type=int, choices=range(1, 51), default=12, metavar="1..50")
         command.add_argument("--offset", type=int, default=0)
@@ -294,14 +317,15 @@ def setup(parser):
             command.add_argument("--prefix", default="")
             command.add_argument("--class", dest="file_class", choices=FILE_CLASSES, default="any")
         if action == "unresolved":
-            command.add_argument("--kind", choices=sorted(source.RELATIONS))
+            command.add_argument("--kind", choices=sorted(source.RELATIONS | {"unknown"}))
+            command.add_argument("--reviewed", action="store_true", help="show manually reviewed external boundaries")
         if action == "related":
             command.add_argument("--direction", choices=("both", "dependencies", "dependents"), default="both")
         if action in {"related", "impact"}:
             command.add_argument("--depth", type=int, choices=range(1, 5), default=1)
-        if action == "impact":
-            command.add_argument("before")
-            command.add_argument("after")
+        if action in {"impact", "id-diff"}:
+            command.add_argument("before", type=Path if action == "id-diff" else str)
+            command.add_argument("after", type=Path if action == "id-diff" else str)
 
 
 def run(args):
@@ -314,7 +338,14 @@ def run(args):
                           historicalRuntimeRevision=topology.PIN, domains=sorted(feature_profile()),
                           examples=["get getHistoryPreferences --type api", "get history --type feature",
                                     "related extension/history-preview-unavailable.mjs --direction dependents",
-                                    "unresolved --path extension/background.mjs", "access", "fixtures", "coverage"])
+                                    "unresolved --path extension/background.mjs", "unresolved --reviewed",
+                                    "access", "fixtures", "coverage"])
+        elif action == "id-diff":
+            before, after = map(source.read_index, (args.before, args.after))
+            changes = source.compare_ids(before, after)
+            result.update(paged(changes, args, scope="explicit snapshot comparison", currentApplicability=False,
+                                beforeRuntimeRevision=before["runtimeRevision"], afterRuntimeRevision=after["runtimeRevision"],
+                                changes=dict(Counter(row["change"] for row in changes))))
         else:
             model = source.rebuild() if action == "rebuild" else source.read_index()
             stale = source.freshness(model)
@@ -398,6 +429,12 @@ def resolve(args, result, model):
                 and args.file_class in {"any", row[1]}]
     elif action == "get":
         rows, status = exact(model, access, operations, args)
+    elif action == "unresolved" and args.reviewed:
+        selected = [edge for edge in graph(model)["edges"] if edge.get("evidenceClass") == "source-reviewed"
+                    and edge["resolution"] == "unresolved" and (not args.path or args.path == edge["actor"])
+                    and (not args.kind or args.kind == edge["kind"])]
+        result.update(paged(selected, args, unknownCount=len(selected), scope="reviewed external boundaries"))
+        return 0
     elif action in {"unresolved", "callers"}:
         picked = []
         for row in model["facts"]:

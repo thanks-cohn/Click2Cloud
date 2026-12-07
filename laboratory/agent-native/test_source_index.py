@@ -71,6 +71,9 @@ class SourceIndexTests(unittest.TestCase):
             first.write_text(
                 """import {send} from './port.mjs';
 const label = "this.commentOnly()";
+const stateKey = "syntheticConfiguration";
+const keyAlias = stateKey;
+chrome.storage.local.get(keyAlias);
 function known() { return label; }
 function shadow(send, receivers, key) {
   // fakeImport('./missing.mjs'); ghost();
@@ -94,6 +97,8 @@ send();
             self.assertTrue(any(row[1] == "dynamic-import" and row[6] == "unresolved" for row in before["facts"]))
             self.assertTrue(any(row[1] == "event-listen" and row[6] == "unresolved" for row in before["facts"]))
             self.assertTrue(any(row[1] == "computed-member" and row[6] == "unresolved" for row in before["facts"]))
+            self.assertTrue(any(row[1:3] == ["state-read", "syntheticConfiguration"] and row[6] == "possible"
+                                for row in before["facts"]))
             self.assertEqual(source.changed_paths(root, pin), [])
             original = first.read_bytes()
             def assert_rejected(paths):
@@ -126,6 +131,10 @@ send();
             self.assertEqual(source.changed_paths(root, pin), ["src/alpha.mjs", "src/renamed.mjs"])
             anchor = lambda model: next(row[0] for row in model["facts"] if row[1:3] == ["symbol", "known"])
             self.assertEqual(anchor(before), anchor(after))
+            moved_id = next(row for row in source.compare_ids(before, after) if row["id"] == anchor(before))
+            self.assertEqual(moved_id["change"], "moved")
+            self.assertEqual(moved_id["before"]["path"], "src/alpha.mjs")
+            self.assertEqual(moved_id["after"]["path"], "src/renamed.mjs")
             before_ids = {row[0] for row in before["facts"]}
             moved.write_bytes(original.replace(b"function known()", b"function renamed()"))
             self.git(root, "add", "src")
@@ -133,6 +142,14 @@ send();
             newer = source.index_model(root, self.git(root, "rev-parse", "HEAD"), {})
             invalidated = before_ids - {row[0] for row in newer["facts"]}
             self.assertIn(anchor(before), invalidated)
+            before_path, after_path = root / "before.json.gz", root / "after.json.gz"
+            source.write_index(before_path, before)
+            source.write_index(after_path, newer)
+            delta = self.run_query("id-diff", str(before_path), str(after_path), "--limit", "50")
+            self.assertFalse(delta["currentApplicability"])
+            self.assertEqual(delta["beforeRuntimeRevision"], pin)
+            self.assertTrue(any(row["id"] == anchor(before) and row["change"] == "invalidated"
+                                for row in delta["records"]))
 
     def test_dangling_or_duplicate_fact_rejected(self):
         data = self.model | {"facts": self.model["facts"].copy()}
@@ -163,6 +180,10 @@ send();
         self.assertEqual(topology.load()["runtimeRevision"], topology.PIN)
         self.assertNotEqual(topology.PIN, source.PIN)
         self.run_query("impact", topology.PIN, source.PIN, code=3)
+        frontier = self.run_query("unresolved", "--reviewed", "--path", "src/chrome/save-notice.mjs")
+        self.assertEqual(frontier["unknownCount"], 1)
+        self.assertIn("nextStep", frontier["records"][0])
+        self.assertIn("blob", frontier["records"][0]["sourceLocators"][0])
 
 
 if __name__ == "__main__":
