@@ -1,0 +1,37 @@
+/* Scoped production graft from ani-lab Revision 6 (db6604d3f25bb053f09b54792bd0ce8157cae44d).
+   The existing attention surface owns position, size and layering. */
+:root #feedback-stack>#footer-notice.attention-notice.oh-cloud-notice{
+ --attention-text:#79412c;container-type:inline-size;overflow:hidden;
+ border:3px solid #fff0b4;outline:2px solid #b5522c;border-radius:12px;
+ padding:6px 13px 6px 8px;color:#543023;background:#ffd48a;
+ box-shadow:0 5px 0 #80432b,0 10px 20px #0004;
+}
+#footer-notice.oh-cloud-notice::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.48;background:repeating-linear-gradient(0deg,transparent 0 3px,#fff2ca 3px 4px,transparent 4px 8px),linear-gradient(145deg,#fff6d3 0 30%,#ffd48a 30% 57%,#ffb466 57% 74%,#f59a50 74%);pointer-events:none}
+#footer-notice.oh-cloud-notice::after{content:"";position:absolute;inset:7px;border:1px solid #fff6dc;border-radius:6px;z-index:-1;pointer-events:none}
+#footer-notice.oh-cloud-notice .oh-cloud-body{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:6px;align-items:center;min-width:0;text-align:center}
+#footer-notice.oh-cloud-notice .oh-cloud-art{min-width:0;display:grid;place-items:center;justify-self:start;width:100%}
+#footer-notice.oh-cloud-notice .oh-cloud-mascot{width:100%;height:auto;max-height:132px;object-fit:contain;transform-origin:center;animation:redown-oh-cloud-cluddy-shake 2.8s infinite}
+#footer-notice.oh-cloud-notice .oh-cloud-copy{min-width:0;text-align:center}
+#footer-notice.oh-cloud-notice .oh-cloud-headline{font:1000 clamp(15px,6.9cqi,30px)/1.25 'Arial Black',Impact,system-ui,sans-serif;letter-spacing:-.7px;margin:0 0 3px;padding:13px 0 4px;color:#ff6900;-webkit-text-stroke:0;text-shadow:none;overflow-wrap:normal}
+#footer-notice.oh-cloud-notice .oh-cloud-word{display:inline-block;white-space:nowrap}
+#footer-notice.oh-cloud-notice .oh-cloud-letter{display:inline-block;transform-origin:50% 85%;position:relative;isolation:isolate;color:#ff6900;-webkit-text-fill-color:#ff6900;-webkit-text-stroke:2.5px #ffff00;paint-order:stroke fill;text-shadow:none;animation:redown-oh-cloud-goofy-letter 3.2s ease-in-out infinite;animation-delay:calc(var(--i) * 135ms)}
+#footer-notice.oh-cloud-notice .oh-cloud-letter::before{content:attr(data-letter);position:absolute;inset:0;transform:translateY(4px);z-index:-1;color:#6a267e;-webkit-text-fill-color:#6a267e;-webkit-text-stroke:4px #6a267e;paint-order:stroke fill;pointer-events:none}
+#footer-notice.oh-cloud-notice .oh-cloud-sub{font:650 clamp(10px,3.2cqi,13px)/1.3 system-ui,sans-serif;color:#633c28;margin:3px auto 7px}
+#footer-notice.oh-cloud-notice button.oh-cloud-reconnect{border:2px solid #8d4229;border-radius:6px;background:#fff4c8;color:#6c3625;font:900 clamp(10px,3.3cqi,13px) system-ui,sans-serif;letter-spacing:.8px;padding:5px 12px;box-shadow:0 3px #bf6337;cursor:pointer;min-block-size:25px}
+#footer-notice.oh-cloud-notice button.oh-cloud-reconnect:active{transform:translateY(2px);box-shadow:0 1px #bf6337}
+#footer-notice.oh-cloud-notice>button{color:#79412c}
+#footer-notice.oh-cloud-notice button:focus-visible{outline:2px solid #79412c;outline-offset:2px}
+@keyframes redown-oh-cloud-goofy-letter{0%,34%,100%{transform:scale(1)}10%{transform:translateY(-8px) scale(1.55,1.9) rotate(-7deg)}17%{transform:translateY(-7px) scale(1.48,1.78) rotate(5deg)}25%{transform:scale(.95,.85)}29%{transform:translateY(-2px) scale(1.1,1.14)}}
+@keyframes redown-oh-cloud-cluddy-shake{0%,22%,100%{transform:none}4%{transform:translateX(-10px) rotate(-6deg)}8%{transform:translateX(10px) rotate(6deg)}12%{transform:translateX(-8px) rotate(-5deg)}16%{transform:translateX(7px) rotate(4deg)}19%{transform:translateX(-3px) rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){#footer-notice.oh-cloud-notice .oh-cloud-letter,#footer-notice.oh-cloud-notice .oh-cloud-mascot{animation:none}}
+
+/* Approved Where did you go? presentation: footer only; provider card untouched. */
+#footer-notice.where-did-you-go-notice .oh-cloud-copy{display:flex;flex-direction:column;align-items:center;gap:7px}
+#footer-notice.where-did-you-go-notice .oh-cloud-headline{padding:12px 0 6px;line-height:1.65}
+#footer-notice.where-did-you-go-notice .oh-cloud-reconnect{margin-block-end:12px}
+#footer-notice.where-did-you-go-notice .oh-cloud-word{margin-inline:3px}
+#footer-notice.where-did-you-go-notice .oh-cloud-letter{transform-origin:center;animation:redown-lonely-drift var(--drift-time) ease-in-out infinite;animation-delay:var(--drift-delay)}
+#footer-notice.where-did-you-go-notice .oh-cloud-mascot{animation:redown-sad-cluddy 5.8s ease-in-out infinite}
+@keyframes redown-lonely-drift{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(var(--dx),var(--dy)) rotate(var(--tilt))}}
+@keyframes redown-sad-cluddy{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(5px) rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){#footer-notice.where-did-you-go-notice .oh-cloud-letter,#footer-notice.where-did-you-go-notice .oh-cloud-mascot{animation:none}}

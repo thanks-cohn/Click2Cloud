@@ -1,3 +1,4 @@
+import {selectScreenshotQuote} from './screenshot-quotes.mjs';
 // Reversible presentation adapter. Never owns a save, credential, timer or notification identity.
 const labels=Object.freeze({google:'Google Drive',onedrive:'OneDrive',dropbox:'Dropbox',cloudflare:'Cloudflare R2'});
 const codes=new Set(['AUTH_CANCELLED','AUTH_REQUIRED','AUTH_REVOKED','AUTH_SCOPE_REQUIRED','AUTH_SIGNED_OUT','REAUTH_REQUIRED','TOKEN_EXPIRED','AUTHORIZATION_REVOKED','OAUTH_CANCELLED','OAUTH_CANCELLED_OR_UNAVAILABLE','INSUFFICIENT_SCOPE','PROVIDER_AUTH_POLICY_DENIED','AUTH_SESSION_CHANGED']);
@@ -53,6 +54,8 @@ export function cloudflareMessageAuthorization(value){
 }
 export function createAttentionPresentation(document,{enabled=true}={}){
  const mounted=new WeakMap();
+ const captureQuotes=new WeakMap();
+ let previousCaptureQuote;
  const assets={};
  for(const [kind,file] of [['attention','cluddy-attention.png'],['still-open','cluddy-still-open.png'],['capture','cluddy-screenshot.png']]){
   try{if(enabled){const image=document.createElement('img');image.src=new URL('./icons/'+file,import.meta.url).href;assets[kind]=image;}}catch{}
@@ -99,7 +102,10 @@ export function createAttentionPresentation(document,{enabled=true}={}){
    const copy=node('div','attention-copy');copy.append(node('h2','attention-title',notice.preview?'Sample · '+detail.title:detail.title));
    if(capture){
     const subtitle=node('p','attention-body capture-subtitle');
-    const quote=node('span','capture-quote',"This one's going in the cringe collection.");
+    let selected=captureQuotes.get(notice);
+    if(selected===undefined){selected=selectScreenshotQuote(Math.random,undefined,previousCaptureQuote);captureQuotes.set(notice,selected);}
+    previousCaptureQuote=selected;
+    const quote=node('span','capture-quote',selected);
     const progress=node('span','capture-progress',detail.body==='Saving screenshot to Local…'?'Saving…':'Uploading…');
     // The existing live region retains the complete original progress message.
     quote.setAttribute('aria-hidden','true');progress.setAttribute('aria-label',detail.body);

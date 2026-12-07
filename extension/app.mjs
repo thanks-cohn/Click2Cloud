@@ -109,7 +109,7 @@ import {createShelfNotifications,shelfNoticeText} from './shelf-notifications.mj
 import {createExplorerImageClipboard} from './explorer-image-clipboard.mjs';
 import {installExplorerMarquee} from './explorer-marquee.mjs';
 import {installDetailsColumns} from './explorer-details-columns.mjs';
-const notifications=createShelfNotifications(document,{preferences:visualFeedback});
+const notifications=createShelfNotifications(document,{preferences:visualFeedback,onReconnect:()=>login()});
 mountWelcome({storage:chrome.storage,preferences:visualFeedback});
 mountFirstCloudTutorial({preferences:visualFeedback});
 const operationFeedback=createExplorerOperationFeedback(document,notifications);
@@ -183,7 +183,7 @@ const status=(s,{attention,noticeKey,authorization}={})=>{const el=$('#status');
   if(saved)notifications.showFooter(value.replace(' · External backup unavailable',''),noticeKey);
   else if(view==='explorer'){
    const inline=$('#listing-state');if(inline)inline.textContent=value;
-   if(!explorerReconnectNotified){explorerReconnectNotified=true;notifications.showFooter(value);}
+   if(!explorerReconnectNotified){explorerReconnectNotified=true;notifications.showReconnect(value);}
   }
   return;
  }el.dataset.diagnostic='';el.dataset.code='';if(/^\d+ items|^Ready ·|^Saved \d+/.test(value)){el.hidden=true;el.textContent='';return;}const raw=/^[A-Z][A-Z0-9_]+$/.test(value);if(raw){el.dataset.code=value;el.dataset.diagnostic=value;}if(value.startsWith('Click2Cloud could not start'))el.dataset.diagnostic=value;el.textContent=raw?(names[value]??'The operation could not be completed. Inspect the relevant panel for details.'):value.startsWith('Click2Cloud could not start')?'Click2Cloud could not start. Your saved data was kept. Use Retry or inspect engine diagnostics.':value==='OK'?'The operation could not be confirmed.':value;syncDiagnosticNotice();quietFeedback(value,attention,noticeKey,authorization);};
@@ -416,7 +416,7 @@ async function connections() {
    historyUI.invalidatePreviewAccess('cloudflare',record=>
     priorAccounts.has(record.destination?.account)!==nextAccounts.has(record.destination?.account));
   const changed=before!==JSON.stringify([connection.state,connection.accounts]);
-  if(connection.state==='CONNECTED'){reconnectNeeded=false;explorerReconnectNotified=false;}
+  if(connection.state==='CONNECTED'){reconnectNeeded=false;explorerReconnectNotified=false;notifications.clearReconnect();maybeWelcomeHome(connection);}
   if(reconnectCodes.has(connection.diagnostic?.code)||connection.state==='DISCONNECTED'&&connection.identityVerified)reconnectNeeded=true;
   renderConnection();
   imageReader.clear();clearThumbnails();
@@ -499,8 +499,16 @@ function showTrueRemoteWelcome(accountId,sessionId){
  welcome.showModal();
 }
 let cloudflareLoginIntent=0;
+let welcomeHomeIntent=null;
+function maybeWelcomeHome(result){
+ if(welcomeHomeIntent!==cloudflareLoginIntent||result?.state!=='CONNECTED')return;
+ welcomeHomeIntent=null;
+ notifications.clearReconnect();
+ notifications.showWelcomeHome();
+}
 async function login(selector='#login',params={}) {
   const intent=++cloudflareLoginIntent,viewAtClick=viewEpoch;
+  welcomeHomeIntent=connection?.state==='CONNECTED'?null:intent;
   const button=$(selector);
   if(button&&!params.verifyOnly)button.textContent='Connecting…';
   status('Complete the provider sign-in to connect Cloudflare.');
@@ -510,8 +518,9 @@ async function login(selector='#login',params={}) {
     const result=await pending;
     if(intent!==cloudflareLoginIntent)return;
     cloudflareState=result.initialization??null;
+    maybeWelcomeHome(result);
     status(result.state==='CONNECTED'?(cloudflareState?.state==='blocked'?'Cloudflare connected · '+(names[cloudflareState.code]??cloudflareState.code):'Cloudflare connected.'):result.state==='VERIFYING'?'Authorization received; account verification pending.':'Cloudflare sign-in is still in progress.');
-  }catch(error){if(intent===cloudflareLoginIntent)status(error.message,{authorization:cloudflareAuthorization(error.code,error.outcome)});}
+  }catch(error){if(intent===cloudflareLoginIntent){welcomeHomeIntent=null;status(error.message,{authorization:cloudflareAuthorization(error.code,error.outcome)});}}
   finally{
     clearTimeout(refresh);
     if(intent===cloudflareLoginIntent){
@@ -2357,11 +2366,18 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
    if(message.windowId!=null&&id!==message.windowId)return;
    const text=screenshotFeedback(message),progress=$('#screenshot-capture-status');
    if(progress)progress.textContent=text;
+   // Local downloads own their Success notification on durable completion; do not flash an intermediate capture popup.
+   if(message.local===true&&['uploading','pending'].includes(message.state))return;
    if(message.recorded&&message.state==='confirmed'&&message.confirmed>0&&message.confirmed===message.total){
     notifications.clearMatching(`screenshot:${message.operationId}:uploading:undefined`);
     return;
    }
    if(message.storageFullDestinations?.length)return; // Dedicated Storage Full owns this popup.
+   // Only the exact Cloudflare screenshot destination-unavailable feedback gets the sad reconnect presentation.
+   if(text==='Cloudflare R2 is unavailable. Check Remotes.'&&message.code==='SCREENSHOT_DESTINATION_UNAVAILABLE'){
+    notifications.showUnavailableReconnect(text,message.operationId?`screenshot:${message.operationId}:${message.state}:${message.confirmed}`:null);
+    return;
+   }
    notifications.show(text,{
     error:message.state!=='uploading'&&(!message.confirmed||message.retryable>0||message.recorded===false),
     authorization:screenshotAuthorization(message),

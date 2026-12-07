@@ -1,5 +1,7 @@
 import {notificationAllowed} from '../src/aesthetic/visual-feedback.mjs';
 import {createAttentionPresentation,authorizationDetails,screenshotCaptureNotice} from './attention-notification.mjs';
+import {createOhCloudPresentation} from './oh-cloud-notification.mjs';
+import {createWelcomeHomePresentation} from './welcome-home-notification.mjs';
 const LIMIT = 128;
 const SESSION_KEY = 'redownShelfNoticeIdsV1';
 export const shelfNoticeText = text => String(text??'').replace(/(?:\s*·\s*)?Review the current panel or History for details\./g,'').trim();
@@ -21,14 +23,14 @@ export function createTransientNotice({paint, seen = new Set(), remember = () =>
     notice.expiresAt=notice.holdUntil;
     notice.timer=setTimeout(()=>{if(current===notice)clear();},remaining);
   }
-  function show(text, {error = false, key = null, explorer = false, authorization, capture=false, category, preview=false, onlyIfBranded=false, duration = error ? 9000 : 5000} = {}) {
+  function show(text, {error = false, key = null, explorer = false, authorization, capture=false, category, preview=false, onlyIfBranded=false, duration = error ? 9000 : 5000, reconnect=false,sadReconnect=false} = {}) {
     if (!text || (key !== null && seen.has(key))) return;
     record(key);
     clearTimeout(current?.timer);
-    const notice = {text, error, explorer, key, category, preview, onlyIfBranded, expiresAt:clock()+duration,...(authorization?{authorization}:{}),...(capture?{capture:true,holdUntil:clock()+captureHoldMs}:{})};
+    const notice = {text, error, explorer, key, category, preview, onlyIfBranded, expiresAt:reconnect?Infinity:clock()+duration,reconnect,sadReconnect,...(authorization?{authorization}:{}),...(capture?{capture:true,holdUntil:clock()+captureHoldMs}:{})};
     current = notice;
     const dismiss = () => { if (current === notice) clear(); };
-    notice.timer = setTimeout(dismiss,capture?Math.max(duration,captureHoldMs):duration);
+    if(!reconnect)notice.timer = setTimeout(dismiss,capture?Math.max(duration,captureHoldMs):duration);
     if(paint(notice)===false){clear();return;}
     return dismiss;
   }
@@ -52,8 +54,10 @@ function noticeId(key) {
   return (hash >>> 0).toString(36);
 }
 
-export function createShelfNotifications(document,{preferences,attentionEnabled=true}={}) {
+export function createShelfNotifications(document,{preferences,attentionEnabled=true,onReconnect}={}) {
   const presenter=createAttentionPresentation(document,{enabled:attentionEnabled});
+  const ohCloud=createOhCloudPresentation(document);
+  const welcomeHome=createWelcomeHomePresentation(document);
   const banner = document.getElementById('action-feedback');
   const message = document.getElementById('action-feedback-text');
   const live = document.getElementById('action-feedback-live');
@@ -77,7 +81,18 @@ export function createShelfNotifications(document,{preferences,attentionEnabled=
       notice.branded=false;
       if(!notice.preview&&(notice.onlyIfBranded||!allowed(notice.category,true)))controller().clear();
     };
-    const branded=presenter.paint(surface,text,notice,()=>controller().clear(),onBrandFailure);
+    let branded;
+    welcomeHome.restore(surface,text);
+    if(notice?.category==='welcomeHome'){
+      presenter.restore(surface,text);ohCloud.restore(surface,text);
+      branded=welcomeHome.paint(surface,text,notice.text);
+    }else if(notice?.reconnect){
+      presenter.restore(surface,text);
+      branded=ohCloud.paint(surface,text,()=>{if(controller().current!==notice)return;controller().clear();onReconnect?.();},{sad:notice.sadReconnect===true});
+    }else{
+      ohCloud.restore(surface,text);
+      branded=presenter.paint(surface,text,notice,()=>controller().clear(),onBrandFailure);
+    }
     if(notice){
       notice.branded=branded;
       if(!notice.preview&&!branded&&(notice.onlyIfBranded||!allowed(notice.category,true)))return false;
@@ -145,10 +160,14 @@ export function createShelfNotifications(document,{preferences,attentionEnabled=
   window.addEventListener('focus',footerNotices.expire);
   document.addEventListener('visibilitychange', () => {
     footerNotices.expire();
-    if (document.hidden) notices.clear();
+    if (document.hidden){notices.clear();if(footerNotices.current?.reconnect)footerNotices.clear();}
   });
   return {
     show(text,options){return show(notices,text,options);},
+    showWelcomeHome(){return show(footerNotices,welcomeHome.nextQuote(),{category:'welcomeHome',duration:10000});},
+    showUnavailableReconnect(text,key=null){if(typeof onReconnect==='function')return show(footerNotices,text,{key,category:'connectionLost',reconnect:true,sadReconnect:true});},
+    showReconnect(text){if(typeof onReconnect==='function')return show(footerNotices,text,{category:'connectionLost',reconnect:true,onlyIfBranded:false});},
+    clearReconnect(){if(footerNotices.current?.reconnect)footerNotices.clear();},
     showFooter(text,key=null,options){return show(footerNotices,text,{...options,duration:10000,key:key===null?null:'footer:'+key});},
     preview(text,{footer:useFooter=false,...options}={}){
       if([notices,footerNotices].some(controller=>controller.current&&!controller.current.preview))return;

@@ -1,0 +1,47 @@
+// Approved ani-lab donor f12cf418fae18306ceae380a4bab19b1e15084a5. Static CSS-only paths.
+const drift=[["0","-17","-7","8.80","-0.00"],["10","13","7","9.35","-0.65"],["-15","-1","-7","9.90","-1.30"],["12","-10","7","10.45","-0.00"],["-3","17","-7","8.80","-0.65"],["-8","-14","7","9.35","-1.30"],["14","4","-7","9.90","-0.00"],["-13","8","7","10.45","-0.65"],["5","-16","-7","8.80","-1.30"],["6","16","7","9.35","-0.00"],["-14","-7","-7","9.90","-0.65"],["14","-5","7","10.45","-1.30"],["-8","15","-7","8.80","-0.00"],["-3","-17","7","9.35","-0.65"]];
+const driftKeys=['--dx','--dy','--tilt','--drift-time','--drift-delay'];
+const driftUnits=['px','px','deg','s','s'];
+// Ani-lab Revision 6 (db6604d3f25bb053f09b54792bd0ce8157cae44d). Presentation only; the Shelf owns authentication and dismissal.
+export function createOhCloudPresentation(document){
+ const mounted=new WeakMap();
+ function restore(surface,text){
+  const content=mounted.get(surface);
+  if(!content)return;
+  content.remove();mounted.delete(surface);
+  surface.classList.remove('attention-notice','oh-cloud-notice','where-did-you-go-notice');
+  text.hidden=false;
+ }
+ function paint(surface,text,reconnect,{sad=false}={}){
+  restore(surface,text);
+  const node=(tag,cls,value)=>{const el=document.createElement(tag);el.className=cls;if(value!==undefined)el.textContent=value;return el;};
+  const content=node('div','oh-cloud-body');
+  const art=node('div','oh-cloud-art');
+  const image=node('img','oh-cloud-mascot');image.alt='';image.width=180;image.height=132;
+  image.addEventListener('error',()=>{image.hidden=true;},{once:true});
+  image.src=new URL(sad?'./icons/cluddy-where-did-you-go.png':'./icons/cloud-mascot-connection-lost.png',import.meta.url).href;
+  art.append(image);
+  const copy=node('div','oh-cloud-copy');
+  const title=node('h2','oh-cloud-headline');title.setAttribute('aria-label','What in Cloudnation?!');
+  if(sad)title.setAttribute('aria-label','Where did you go?');
+  let index=0;
+  for(const word of (sad?['Where','did','you','go?']:['What','in','Cloudnation?!'])){
+   const group=node('span','oh-cloud-word');group.setAttribute('aria-hidden','true');
+   if(index)title.append(document.createTextNode(' '));
+   for(const letter of word){
+    const glyph=node('span','oh-cloud-letter',letter);glyph.dataset.letter=letter;glyph.style.setProperty('--i',String(index));
+    if(sad){const values=drift[index];for(let j=0;j<driftKeys.length;j++)glyph.style.setProperty(driftKeys[j],values[j]+driftUnits[j]);}
+    index++;group.append(glyph);
+   }
+   title.append(group);
+  }
+  const sub=node('p','oh-cloud-sub','Connection Interrupted');
+  const button=node('button','oh-cloud-reconnect','RECONNECT');button.type='button';
+  button.addEventListener('click',reconnect,{once:true});
+  copy.append(title);if(!sad)copy.append(sub);copy.append(button);content.append(art,copy);
+  surface.classList.add('attention-notice','oh-cloud-notice');if(sad)surface.classList.add('where-did-you-go-notice');
+  surface.prepend(content);mounted.set(surface,content);text.hidden=true;
+  return true;
+ }
+ return {paint,restore};
+}
