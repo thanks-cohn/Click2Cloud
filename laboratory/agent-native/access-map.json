@@ -1439,6 +1439,13 @@
             "command": "node --test --test-concurrency=1 tests/screenshot.test.mjs",
             "scope": "Canonical background routing, receipt identity and output verification",
             "evidenceClass": "controlled fixture"
+          },
+          {
+            "path": "laboratory/agent-native/notification-isolation-probe.mjs",
+            "command": "node laboratory/agent-native/notification-isolation-probe.mjs <graft-3-checkout>",
+            "scope": "Controlled screenshot runner; missing artwork, rejected render, malformed quote, delayed port and independent disk readback",
+            "evidenceClass": "controlled fixture",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/notification-isolation.json"
           }
         ],
         "requirements": [
@@ -1770,6 +1777,13 @@
             "command": "node --test --test-concurrency=1 tests/shelf-notifications.test.mjs tests/oh-cloud-notification.test.mjs",
             "scope": "Notice lifecycle and R2 presentation settings",
             "evidenceClass": "controlled fixture"
+          },
+          {
+            "path": "laboratory/agent-native/notification-isolation-probe.mjs",
+            "command": "node laboratory/agent-native/notification-isolation-probe.mjs <graft-3-checkout>",
+            "scope": "Controlled screenshot runner; missing artwork, rejected render, malformed quote, delayed port and independent disk readback",
+            "evidenceClass": "controlled fixture",
+            "evidence": "laboratory/agent-native/evidence/campaign-005/notification-isolation.json"
           }
         ],
         "requirements": [
@@ -1987,6 +2001,77 @@
           "priority": "P0",
           "proposedFollowOn": "Any later extension must be explicitly authorized; add only scoped operations to existing session and canonical domain owner."
         }
+      },
+      {
+        "id": "NATIVE-MENU",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "menus",
+          "api",
+          "worker"
+        ],
+        "owner": {
+          "path": "src/chrome/registrar.mjs",
+          "symbol": "export function createChromeRegistrar",
+          "line": 48
+        },
+        "relatedOwners": [],
+        "access": "browser-and-trusted",
+        "invocation": "Chrome managed context menu → ReDown; trusted preview and inspect query available with current scope",
+        "input": "Exact desired generation, applied generation, item and source context.",
+        "output": "Actual Chrome acknowledgement, stale/incomplete registration or routed intent.",
+        "prerequisites": "Trusted local caller for inspection; real Chrome native registration and authorized source/target for gesture.",
+        "behaviorAndLimits": "Simple/Narrow/Depth/Flat share canonical generation. Retry stale identity only after verifying new acknowledgement.",
+        "methods": [
+          "previewNativeMenu",
+          "inspectMenuTree",
+          "inspectNativeACK",
+          "reconcileNativeMenu",
+          "dispatchSave"
+        ],
+        "fixtures": [
+          {
+            "path": "tests/native-menu-lifecycle.test.mjs",
+            "command": "node --test tests/native-menu-lifecycle.test.mjs",
+            "scope": "Fixture Chrome callbacks and generation/dispatcher gates",
+            "evidenceClass": "controlled fixture"
+          }
+        ],
+        "requirements": [],
+        "evidenceStatus": "source-reviewed",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#operation-reference"
+      },
+      {
+        "id": "WHOLE-CLOUD-OUTLINE",
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "features": [
+          "current",
+          "worker",
+          "explorer"
+        ],
+        "owner": {
+          "path": "src/api/whole-cloud.mjs",
+          "symbol": "export function createWholeCloudJobs",
+          "line": 4
+        },
+        "relatedOwners": [],
+        "access": "browser-and-trusted",
+        "invocation": "Shelf Settings Recovery Mode or existing trusted Whole Cloud method",
+        "input": "Exact provider/account/connection identity and approved cadence.",
+        "output": "Resumable read-only bucket/key outline state, cursor progress or partial/blocked state.",
+        "prerequisites": "Current grant for the exact Cloudflare account; appropriately authorized backup target.",
+        "behaviorAndLimits": "Bounded pages and repeated-cursor detection prevent falsely complete output. Provider grant loss pauses the run; stop persists account intent.",
+        "methods": [
+          "inspectWholeCloudJobs",
+          "enableWholeCloudJob",
+          "disableWholeCloudJob"
+        ],
+        "fixtures": [],
+        "requirements": [],
+        "evidenceStatus": "source-reviewed",
+        "evidenceClass": "source-reviewed",
+        "contract": "laboratory/agent-native/REFERENCE.md#operation-reference"
       }
     ],
     "requirements": [
@@ -2009,13 +2094,14 @@
         "id": "REDOWN-NOTICE-ISOLATION",
         "authority": "AGENTS.md",
         "requirement": "Optional notification and presentation availability must not control operation truth or underlying operational effects.",
-        "evidenceStatus": "PARTIAL",
+        "evidenceStatus": "FAIL controlled at screenshot admission boundary",
         "tests": [
           "tests/shelf-notifications.test.mjs",
           "tests/screenshot.test.mjs",
-          "tests/storage-full.test.mjs"
+          "tests/storage-full.test.mjs",
+          "laboratory/agent-native/notification-isolation-probe.mjs"
         ],
-        "gap": "No complete graft-3 paired fault matrix across all operational owners.",
+        "gap": "Two delayed synthetic presentation promises hold both screenshot runner slots after delivery/receipt. Installed Chrome message wait and other owner matrices remain open.",
         "operations": [
           "SCREENSHOT-CAPTURE",
           "NOTIFY-SETTINGS",
@@ -2023,7 +2109,8 @@
           "NOTIFY-RECONNECT",
           "DIAGNOSTICS"
         ],
-        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba"
+        "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+        "evidence": "laboratory/agent-native/evidence/campaign-005/notification-isolation.json"
       },
       {
         "id": "GRAFT2-HISTORY-ARTWORK",

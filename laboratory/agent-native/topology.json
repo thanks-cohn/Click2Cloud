@@ -1237,6 +1237,31 @@
         ],
         "reason": "Controlled readback covers established-missing classification; browser eviction/termination cause is external.",
         "nextStep": "On isolated browser storage reproduce loss with approved profile and record storage estimate, last good ledger and reopen evidence."
+      },
+      {
+        "actor": "src/screenshot/capture.mjs",
+        "kind": "awaits",
+        "object": "external:screenshot-notification-port",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "src/screenshot/capture.mjs",
+            47,
+            "await notify(job,{recorded,readOnly})"
+          ],
+          [
+            "src/screenshot/capture.mjs",
+            240,
+            "active.delete(ids.operationId)"
+          ],
+          [
+            "src/screenshot/capture.mjs",
+            10,
+            "const maxActiveScreenshots=2"
+          ]
+        ],
+        "reason": "The caller holds an active capture slot until the injected notification promise settles; receipt checkpoint precedes the await.",
+        "nextStep": "Replay against an authorized installed browser to measure its actual message boundary. Any future fix requires separate production authorization."
       }
     ]
   }

@@ -43,6 +43,26 @@ const visit = `async name => {
   await button.click();
 }`;
 try {
+  const pageErrors = "page.on('pageerror', error => evidence.errors.push(error.message));";
+  const existingObserver = scenario === 'history-url' ? pageErrors :
+    "page.on('pageerror',error=>evidence.errors.push(error.message));";
+  replaceOnce(existingObserver, existingObserver + `
+    evidence.fixtureTransport ??= [];
+    const record = message => { if (evidence.fixtureTransport.length < 16) evidence.fixtureTransport.push(message); };
+    page.on('response', response => {
+      const url = new URL(response.url());
+      if (url.hostname === '127.0.0.1' && !response.ok()) record({path:url.pathname,status:response.status()});
+    });
+    page.on('requestfailed', request => {
+      const url = new URL(request.url());
+      if (url.hostname === '127.0.0.1') record({path:url.pathname,error:request.failure()?.errorText});
+    });
+    page.on('console', message => {
+      if (message.type() === 'error' && message.text().includes('module')) record({error:message.text()});
+    });`, 'record bounded fixture HTTP/module failures');
+  const mimeEntry = scenario === 'history-url' ? "{'.html': 'text/html'," : "{'.js':'text/javascript',";
+  replaceOnce(mimeEntry, "{'.json':'application/json'," + mimeEntry.slice(1),
+    'serve JSON module assets with application/json in the fixture HTTP server');
   if (scenario === 'history-url') {
     replaceOnce("await page.locator('#theme:enabled').waitFor();",
       "await page.waitForFunction(() => !!window.productFixture);",
@@ -54,6 +74,11 @@ try {
     replaceOnce("await page.getByRole('button', {name: 'More', exact: true}).click();\n  await page.getByRole('menuitem', {name: 'Settings', exact: true}).click();",
       "await visit('settings');", 'honor Settings placement in either header location');
   } else {
+    replaceOnce(
+      `assert.equal(await action.locator('.capture-quote').textContent(),"This one's going in the cringe collection.");`,
+      `const {quotes}=JSON.parse(await readFile(join(extension,'extension/screenshot-quotes.json'),'utf8'));
+      assert(quotes.includes(await action.locator('.capture-quote').textContent()), 'preview quote must be in the packaged pool');`,
+      'qualify the preview against the pinned quote library instead of a retired literal');
     replaceOnce('const visit=name=>page.locator(`header [data-view=${name}]`).click();',
       'const visit=' + visit + ';', 'open the real More menu before visiting a hidden header entry');
   }

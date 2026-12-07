@@ -107,9 +107,12 @@ def main():
     report = {"schemaVersion": 1, "studiedRuntimeRevision": args.baseline_revision, "expectedMembers": len(expected)}
     for label in ("baseline", "candidate"):
         report[label], files = load_package(getattr(args, label), expected)
-        if label == "baseline" and args.member_hashes:
-            member_hashes = {name: sha256((args.baseline / name).read_bytes()).hexdigest()
-                             for name in sorted(files)}
+        raw_hashes = {name: sha256((getattr(args, label) / name).read_bytes()).hexdigest() for name in sorted(files)}
+        if label == "baseline":
+            member_hashes = raw_hashes
+        else:
+            report["rawByteDifferences"] = sorted(name for name in member_hashes.keys() | raw_hashes.keys()
+                                                  if member_hashes.get(name) != raw_hashes.get(name))
         revision = args.baseline_revision if label == "baseline" else args.candidate_revision
         if report[label].get("build", {}).get("revision") != revision:
             report[label]["errors"].append("embedded revision differs from requested Git identity")

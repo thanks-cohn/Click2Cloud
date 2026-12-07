@@ -1,0 +1,10 @@
+{
+  "checks": [],
+  "chromium": "156.0.8078.79",
+  "errors": [],
+  "failure": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#history-expand-screenshot-host-url') to be visible\u001b[22m\n\n    at settings (<graft-3-checkout>/node_modules/campaign-005-browser-6JONaX/replay.mjs:99:61)\n    at async file://<graft-3-checkout>/node_modules/campaign-005-browser-6JONaX/replay.mjs:130:3",
+  "fixtureTransport": [],
+  "matrix": [],
+  "result": "FAIL",
+  "scope": "Chromium and disposable persistent IndexedDB with provider fixtures"
+}

@@ -205,3 +205,7 @@ The graft-3 reference now indexes 2,882 tracked paths, 316 independently checked
 ## Agent-native Campaign 005 — operation routes
 
 Added the [current engineering reference](agent-native/REFERENCE.md), 28 reviewed route groups, source-witnessed edge slices and three standing requirements with explicit evidence status. A fresh graft-3 run passed all 12 registered assertions. Exact scoped Python native loopback and its failure-injection case passed with zero live Cloudflare writes. Installed Chromium declined unpacked extension loading under administrator policy.
+
+## Agent-native Campaign 005 — falsification and browser replay
+
+The research-only Chromium replay diagnosed fixture MIME and retired selector/quote expectations. Adapted Shelf and History artwork checks passed with controlled browser ports. The original Host URL harness remains open on its retired Settings control. The optional presentation probe falsified strict screenshot admission isolation with a delayed terminal notification callback after verified bytes and receipt. Details and raw results are in [Campaign 005](agent-native/CAMPAIGN-005.md#e--trials-and-verification).

@@ -1,0 +1,271 @@
+{
+  "artifacts": [
+    {
+      "bytes": 611,
+      "file": "build-input-blobs.txt",
+      "sha256": "6b94ffc37c41cd37e441ed427a27b2ab2f0b20c6c7aced2eaf701c1c1e194b98"
+    },
+    {
+      "bytes": 343,
+      "evidenceClass": "detached checkout Git index and independent esbuild resolver",
+      "file": "census-cross-checks.json",
+      "sha256": "ed249a602bf609754fe890f4ced93c6a13c1a1f1c9daead595fd6ac4a3d107b8",
+      "status": "PASS"
+    },
+    {
+      "bytes": 19247,
+      "command": "python3 -B laboratory/agent-native/query.py current verify --runtime <graft-3-checkout>",
+      "file": "controlled.json",
+      "pass": 12,
+      "sha256": "3e62f74cfa392b3ddf1d971555cc5d492a1fb74bac677cae971a4e4cf5e47982",
+      "status": "PASS",
+      "total": 12
+    },
+    {
+      "bytes": 242,
+      "command": "python3 -B laboratory/agent-native/test_source_index.py -v",
+      "file": "current-query.log.gz",
+      "pass": 5,
+      "sha256": "53e61f45602a34d7bd8c4d8e70715f15fefd0e1b08dfeb121e766b7eb5869c55",
+      "status": "PASS",
+      "total": 5
+    },
+    {
+      "bytes": 31350,
+      "command": "npm run test:focused",
+      "file": "focused.log.gz",
+      "pass": 825,
+      "sha256": "9481937ff9d44671bef9409c7ad4c91ae1321fb7eaa93358f56311c5539d98f7",
+      "status": "FAIL",
+      "total": 826
+    },
+    {
+      "bytes": 39474,
+      "command": "npm test",
+      "file": "full.log.gz",
+      "pass": 1062,
+      "sha256": "066ff31d12b65987c128990ee81928a5f3851d29bf4a1e90eb1b9c1e18fadef6",
+      "status": "FAIL",
+      "total": 1063
+    },
+    {
+      "bytes": 747,
+      "file": "graft-artwork-adaptation.json",
+      "sha256": "9f27a98ff8a109a142f7f9fe8010b05e9bf178a2118f09688e73e83a852b14b2"
+    },
+    {
+      "bytes": 1661,
+      "command": "C2C_GRAFT_ARTWORK=1 C2C_GRAFT_EVIDENCE=<output> node scripts/test-graft-2-browser.mjs",
+      "file": "graft-artwork-original.json",
+      "sha256": "b7101ea68393d81bc38c2f73bd3f2611b539f8fec220ba0d40848186df778217",
+      "status": "FAIL"
+    },
+    {
+      "bytes": 2745,
+      "command": "node laboratory/agent-native/replay-browser.mjs <graft-3-checkout> <output> artwork",
+      "file": "graft-artwork-replay.json",
+      "sha256": "6eebb633f6c5b2ab08f8714e4c7e08b71ff259002fda82133040c474cd89b8d7",
+      "status": "PASS"
+    },
+    {
+      "bytes": 863,
+      "file": "graft-history-url-adaptation.json",
+      "sha256": "cb87dddfa1d5026157c1478bce6d5a369cac278b0c4eb9968d5ff4ec15be2dca"
+    },
+    {
+      "bytes": 573,
+      "command": "node laboratory/agent-native/replay-browser.mjs <graft-3-checkout> <output> history-url",
+      "file": "graft-history-url-replay.json",
+      "sha256": "04b56a8d6bf1f4d3709912bc623868bbf59b984d36991c08c33acab5adc9d842",
+      "status": "FAIL"
+    },
+    {
+      "bytes": 1661,
+      "command": "C2C_GRAFT_EVIDENCE=<output> node scripts/test-graft-2-browser.mjs",
+      "file": "graft-http-original.json",
+      "sha256": "b7101ea68393d81bc38c2f73bd3f2611b539f8fec220ba0d40848186df778217",
+      "status": "FAIL"
+    },
+    {
+      "bytes": 1982,
+      "file": "graft-mime-diagnostic.json",
+      "sha256": "de3f15c7468540dea1ece1d8f850ab5f6b604deeb1dea65ddff3d2f4d579d812"
+    },
+    {
+      "bytes": 745,
+      "file": "graft-shelf-adaptation.json",
+      "sha256": "827d6dc9c7237635121737c27aa939cbd435954e0a6e470fe22c8351f0ea1181"
+    },
+    {
+      "bytes": 1255,
+      "command": "node laboratory/agent-native/replay-browser.mjs <graft-3-checkout> <output> shelf",
+      "file": "graft-shelf-replay.json",
+      "sha256": "2bfe8d20fa5b88c849fabc9b4d4feea69592880c79e2a5243ccf6e73444ab4fe",
+      "status": "PASS"
+    },
+    {
+      "bytes": 518,
+      "command": "C2C_HISTORY_URL_EVIDENCE=<output> node scripts/test-screenshot-history-url-browser.mjs",
+      "file": "history-url-original.json",
+      "sha256": "a08624e544c07422ec50c4ad6bb91aaea17a99e667fce5ef56799f46b37b236c",
+      "status": "FAIL"
+    },
+    {
+      "bytes": 908,
+      "command": "C2C_HEADLESS=1 C2C_SHELF_EVIDENCE_DIR=<output> npm run test:shelf:extension",
+      "file": "installed-shelf.json",
+      "sha256": "48d914193f3d507ede0745e50de5db1a28c5214d7cc095f15d9e4cf2bfdccd66",
+      "status": "BLOCKED"
+    },
+    {
+      "bytes": 833,
+      "command": "python3 -B -m unittest discover -s laboratory/agent-native -p 'test_*.py' -v",
+      "file": "legacy-query.log.gz",
+      "pass": 26,
+      "runtimeRevision": "deadeed78990e575a176eb30af06b02936d2f271",
+      "sha256": "cc1ba683606b97754974dcd31a1841ee9f5484e7a33d24277809df431189841f",
+      "status": "PASS",
+      "total": 26
+    },
+    {
+      "bytes": 823,
+      "file": "notification-isolation-first.json",
+      "sha256": "120130e0604c02130dc0748940d6676c16146e8c5df61755bca572d7a9a62cff"
+    },
+    {
+      "bytes": 2527,
+      "case": "Two delayed presentation promises retain capture slots after verified effects.",
+      "command": "node laboratory/agent-native/notification-isolation-probe.mjs <graft-3-checkout>",
+      "file": "notification-isolation.json",
+      "sha256": "fd626ed8e6132f678efd1b541320c57cb1ebda704db23f43d3ee8618d63f4def",
+      "status": "FAIL"
+    },
+    {
+      "bytes": 2149,
+      "file": "package-graft3-sync.json",
+      "sha256": "3b8de1c7edaddd001389c08e1eab11675a55da082e0e897d3e6c55e7a2525542"
+    },
+    {
+      "bytes": 30857,
+      "file": "package-members.sha256",
+      "sha256": "0f1382ad4ca3e7a554d5eb383c939f10b583ccf1c38b526f8b96fa59839a4161"
+    },
+    {
+      "bytes": 2180,
+      "file": "package-milestone-a.json",
+      "sha256": "1ff595703fad5b4472f3f23dc2a6db4a4ee6d5bc9d9d8d082068dd51ff6d83b0"
+    },
+    {
+      "bytes": 2180,
+      "file": "package-milestone-bc.json",
+      "sha256": "0362a54de8653c0c8a9b09961164ff620e4833219e1b81561828f23ccf9c9d04"
+    },
+    {
+      "bytes": 2236,
+      "evidenceClass": "normal builds and raw/normalized hashes",
+      "file": "package-milestone-d.json",
+      "sha256": "4ebc46328a29098de34ca09ae3bcc9738d90906885dc7342baaa5b9cb1038be2",
+      "status": "PASS"
+    },
+    {
+      "bytes": 2180,
+      "file": "package-request.json",
+      "sha256": "9c168ede73364a7eac5177a0938d26b07dd7c30c217b44b2d825e3ae08c9be1a"
+    },
+    {
+      "bytes": 2844,
+      "command": "REDOWN_OWNER_FIXTURE_FILES=4 REDOWN_RELIABILITY_FAULTS=1 node scripts/verify-python-lab.mjs",
+      "evidenceClass": "local workerd/R2 and Python native loopback",
+      "file": "python-faults.json",
+      "sha256": "ea09a2835e9bcb74f8f4fc28e495958c4db1980e34011dff3ef93e155e6d502d",
+      "status": "PASS"
+    },
+    {
+      "bytes": 4503,
+      "command": "REDOWN_OWNER_FIXTURE_FILES=3 node scripts/verify-python-lab.mjs",
+      "evidenceClass": "local workerd/R2 and Python native loopback",
+      "file": "python-loopback.json",
+      "sha256": "8dc0b5126b0c3a1fc153a1edd961fbb032ceb620ccbddfa45ab2ef716049227d",
+      "status": "PASS"
+    },
+    {
+      "bytes": 1260,
+      "command": "PYTHONPATH=11.25.2026/live-python-lab/python python3 -B -m unittest discover -s 11.25.2026/live-python-lab/python/tests -v",
+      "file": "python-retry.log.gz",
+      "pass": 29,
+      "sha256": "76df8d0fb79ad2fae4871582e78d74475351b9c675434c41bbc33cac5dc94825",
+      "skipped": 2,
+      "status": "PASS",
+      "total": 31
+    },
+    {
+      "bytes": 736,
+      "command": "python3 -B -m unittest discover -s 11.25.2026/live-python-lab/python/tests -v",
+      "file": "python.log.gz",
+      "note": "First harness run lacked the CLI import path. Retried with PYTHONPATH.",
+      "sha256": "0dcfe4ba42e66a7b5bab73e76a0d041fecbc04ec8c74b5e781702add5c82a955",
+      "status": "FAIL"
+    },
+    {
+      "bytes": 5285,
+      "command": "python3 -B laboratory/agent-native/campaign-005-benchmark.py <request-checkout>",
+      "file": "retrieval.json.gz",
+      "sha256": "870e7a0e73d10ccc1e4dc9e2364cfda7d8bcd9710f4bfcd50a121c46cd7a42d9",
+      "status": "PARTIAL"
+    },
+    {
+      "bytes": 3055,
+      "file": "source-coverage.json",
+      "sha256": "eed977640979efff1d0061764fe9cbdcb6ebd596a2d6ffcd2e29f3bbbce9df90"
+    },
+    {
+      "bytes": 1590235,
+      "file": "source-index.json.gz",
+      "sha256": "c4af587e79254e6c92e7cd70c6a90fdbe020a0511dee96002d7805ab95c8d4a9"
+    },
+    {
+      "bytes": 6483,
+      "command": "node --test --test-concurrency=1 tests/history-unavailable-scenes.test.mjs tests/graft-2-notification-settings.test.mjs tests/shelf-notifications.test.mjs tests/oh-cloud-notification.test.mjs tests/storage-full.test.mjs tests/screenshot.test.mjs tests/persistence.test.mjs tests/current-recovery.test.mjs tests/basic-auth.test.mjs",
+      "file": "targeted.log.gz",
+      "pass": 167,
+      "sha256": "335442d5c626d064e0a803f662a8b99389adf5d9d89506523d6f7fb83f4532b4",
+      "status": "PASS",
+      "total": 167
+    },
+    {
+      "bytes": 446,
+      "command": "python3 -B laboratory/agent-native/query.py current validate",
+      "file": "validation.json",
+      "sha256": "6ba8251954746628d61ab33f07cbcbd63bdda3c56b3d87829957fdf488e7272c",
+      "status": "PASS"
+    },
+    {
+      "bytes": 497,
+      "command": "python3 -B laboratory/agent-native/query.py current verify --runtime <request-checkout> --claim SS-ROUTE-002",
+      "file": "wrong-runtime.json",
+      "sha256": "e5387729ed898ed51cd4205987c61823d8dc367960ed626d6df0b12944442e7a",
+      "status": "BLOCKED"
+    }
+  ],
+  "environment": {
+    "chromium": "156.0.8078.79",
+    "git": "2.52.0",
+    "node": "24.22.1",
+    "npm": "11.9.0",
+    "os": "Linux x86-64",
+    "python": "3.12.14"
+  },
+  "freshContextReviewer": "NOT RUN",
+  "liveProvider": "NOT RUN",
+  "measurements": {
+    "focusedCpuSeconds": 37.75,
+    "focusedWallSeconds": 83.295,
+    "fullCpuSeconds": 42.682,
+    "fullWallSeconds": 97.641,
+    "retrievalWallCpuRss": "tracked by arm and task in retrieval.json.gz"
+  },
+  "physicalWindows": "NOT RUN",
+  "rebuildSha256": "c4af587e79254e6c92e7cd70c6a90fdbe020a0511dee96002d7805ab95c8d4a9",
+  "runtimeRevision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+  "schemaVersion": 1
+}

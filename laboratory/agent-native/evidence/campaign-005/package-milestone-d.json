@@ -1,0 +1,63 @@
+{
+  "baseline": {
+    "apiRegistry": {
+      "methods": 82,
+      "version": "3+1.1"
+    },
+    "build": {
+      "apiVersion": "3+1.1",
+      "extensionVersion": "3.35.9",
+      "productVersion": "1.0.9",
+      "releaseStage": "Alpha 1",
+      "remoteProtocol": "click2cloud-remote-2",
+      "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+      "sourceDigest": "df5dd1ebc8ea4870aa56e76de8fc7599a9b37a86fff48e29a226a058ed11ce61",
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI"
+    },
+    "errors": [],
+    "generatedBuildInfoSha256": "c6e795547ac5351a862d3a1441f098823f4297b8f226e0e048c7ba20c33eaf78",
+    "manifest": {
+      "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+      "version": "3.35.9",
+      "version_name": "1.0.9"
+    },
+    "members": 316,
+    "normalizedTreeSha256": "40ef6e715840c713113bbcac7528d3d8bdb1fb6a7506dab46bd484b84c0f9bd9",
+    "packageTreeSha256": "4e0ff91273653bdb16b49590ef07a2bee1616fcf918aa7aada281ac0988d8577"
+  },
+  "candidate": {
+    "apiRegistry": {
+      "methods": 82,
+      "version": "3+1.1"
+    },
+    "build": {
+      "apiVersion": "3+1.1",
+      "extensionVersion": "3.35.9",
+      "productVersion": "1.0.9",
+      "releaseStage": "Alpha 1",
+      "remoteProtocol": "click2cloud-remote-2",
+      "revision": "e8c8e7fa065df62271f27124184793580b9c2fcb",
+      "sourceDigest": "df5dd1ebc8ea4870aa56e76de8fc7599a9b37a86fff48e29a226a058ed11ce61",
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI"
+    },
+    "errors": [],
+    "generatedBuildInfoSha256": "041cc5b80cb4ae2eca30f746120c1340d3b9ee6c3d75469250859ea6893d456f",
+    "manifest": {
+      "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+      "version": "3.35.9",
+      "version_name": "1.0.9"
+    },
+    "members": 316,
+    "normalizedTreeSha256": "40ef6e715840c713113bbcac7528d3d8bdb1fb6a7506dab46bd484b84c0f9bd9",
+    "packageTreeSha256": "7ffb1941c4b9c3db62fbc6815eba344160ef90a161ed8ed555acacd8d652dca3"
+  },
+  "expectedMembers": 316,
+  "normalizedByteDifferences": [],
+  "protectedPathsChanged": [],
+  "rawByteDifferences": [
+    "src/build-info.mjs"
+  ],
+  "schemaVersion": 1,
+  "status": "PASS",
+  "studiedRuntimeRevision": "6107d8e55616c37c2c842c9dc07ffff0812cddba"
+}

@@ -1,0 +1,12 @@
+{
+  "errors": [],
+  "extractorSha256": "49cf1b4c6892acd93d38c3eda74efd4df0ca416b223414120b92748199d90755",
+  "facts": 51459,
+  "indexBytes": 1590235,
+  "knowledgeInputSha256": "9cd5f802f39b5aaa047d2abed9b053ba03e4ddf6a27420a2d60144f5e42fd9ef",
+  "knowledgeRevision": "e8c8e7fa065df62271f27124184793580b9c2fcb",
+  "parsedFiles": 240,
+  "schemaVersion": 1,
+  "status": "ok",
+  "studiedRuntimeRevision": "6107d8e55616c37c2c842c9dc07ffff0812cddba"
+}

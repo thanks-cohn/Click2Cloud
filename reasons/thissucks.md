@@ -281,3 +281,7 @@ The existing historical query uses a different runtime. Campaign 005 adds a graf
 ### Graft-3 operational access
 
 The reviewed route crosswalk preserves Basic and Local programmatic gaps without expanding trusted scope. Installed Chromium reports `UNPACKED_EXTENSION_DISABLED_BY_ADMINISTRATOR`. Existing controlled HTTP browser fixtures timed out during Shelf startup or settings navigation, before screenshot URL or artwork assertions. Preserve first attempts and separate component results. [Reference](../laboratory/agent-native/REFERENCE.md)
+
+### Screenshot operation admission after delayed presentation
+
+On graft-3 the runner awaits its notification callback in `src/screenshot/capture.mjs:47` and releases the active slot in `finally` at line 240. The controlled probe independently reopened both completed output files and found a third capture blocked with `SCREENSHOT_BUSY` until the first two callbacks settled. Installed transport reach and timing remain unknown. Any fix requires separate authorization and must preserve receipts, byte verification, native permissions and notification behavior.

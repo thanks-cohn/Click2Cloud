@@ -47,3 +47,29 @@ The legacy commands still present their original schema and historical runtime i
 [Engineering reference](REFERENCE.md) provides the documentation entry point for getting started, owner and call lookup, provider boundaries, operational commands, error and recovery semantics, presentation rules and maintenance. Current operation and requirement records extend [access-map.json](access-map.json). The reviewed graft-3 section of [topology.json](topology.json) records source witnesses for the screenshot fan-out, remote and Local accounting, History navigation/artwork, preference and renderer flow, Python pairing boundary, and external unknowns. The current source census derives the reverse and bounded impact views from those facts and the mechanically extracted edges.
 
 The installed Shelf run stopped at the Chromium administrator restriction. The full and focused suites retain the same inherited workings mismatch at graft-3. The latest controlled package and scoped proofs are tracked separately in this campaign's evidence.
+
+## E · Trials and verification
+
+| Trial | Status and exact scope |
+| --- | --- |
+| Source index and current query | **PASS** on five regression groups. The 12 hand-reviewed source sites are present. Synthetic comment/string, shadowed function, computed-member, listener and import controls preserve uncertainty. Changed, deleted, renamed and staged synthetic paths exit 3 with no current records. An unchanged moved declaration keeps its ID. A renamed declaration invalidates its prior ID. |
+| Historical query compatibility | **PASS**, 26 historical tests against the matching historical research tree `de40f9695eb98753c0537628fe689fe864256b43` with the current compatibility tooling. |
+| Graft-3 proofs | **PASS**, 12/12 registered controlled assertions. Wrong-revision input was **BLOCKED** before probing. Python 29/31 with 2 platform skips. Two local workerd/R2 campaigns passed, including a distinct reopened-file sink for existing keys and injected publication/ACK failures. |
+| Existing regression suite | **FAIL**, 1,062/1,063 full and 825/826 focused. Both fail `tests/workings.test.mjs:11` at the same inherited tracked working-source inventory comparison on the frozen graft-3 tree. Targeted current auth, persistence, notification, screenshot and scene checks passed 167/167. |
+| Graft-3 Shelf and History artwork | **PASS** for the adapted Linux Chromium HTTP fixtures. Original fixtures failed before assertions because they served JSON modules as binary. The research replay adds the JSON MIME type, follows actual nav overflow and uses pinned quote pool membership for a retired quote string. The artwork branch reached gallery/disclosure, scroll, fonts, motion-load failure and teardown assertions. |
+| Integrated screenshot Host URL | **FAIL** in the legacy HTTP harness. With JSON MIME corrected and the obsolete boot selector removed, it reaches the Settings step and fails at the retired checkbox. The current Shelf has a distinct `queueHistoryViewV1.hostUrlDefault` selector and queue export surface; further fixture migration remains open. |
+| Optional presentation | **FAIL** for strict isolation at the controlled screenshot admission boundary. Four normal/fault modes delivered exact bytes and retained a confirmed receipt. Two delayed synthetic callback promises held both active slots after disk and receipt completion. The third capture returned `SCREENSHOT_BUSY`, and capture resumed after the callbacks settled. This reproduces a source-owned runner dependency. Installed Chrome message behavior remains open. |
+| Installed and physical | **BLOCKED** by Chromium administrator policy for installed Shelf. Physical Windows and live providers **NOT RUN**. [Acceptance recipe](REFERENCE.md#installed-and-physical-acceptance) |
+| Fresh-context review | **NOT RUN**. The independent checks are source witnesses, package/registry checks, alternative import resolver, raw store/disk oracles and deterministic negative controls. |
+
+Use `node laboratory/agent-native/replay-browser.mjs <graft-3-checkout> <new-output-dir> artwork` for the adapted fixture. Use `node laboratory/agent-native/notification-isolation-probe.mjs <graft-3-checkout>` for the known failing delay case. Its exit 1 accompanies structured observed output. The Chromium condition does not substitute for installed physical acceptance.
+
+The [retrieval trial](evidence/campaign-005/retrieval.json.gz) repeats five fixed tasks three times per arm on the same graft-3 shipping tree. Each arm uses a 24 KiB output limit per trial. The ground truth is 24 independently read source locations per repetition. Legacy lookup returns historical clues without current line locators. Literal source search receives fixed needles, so its complete witness result measures lookup cost under given cues, without measuring navigation, interpretation or proof execution.
+
+| Arm | Exact witnesses | Text hints | Total output | Median wall / CPU | Peak RSS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ordinary Git source search | 72/72 | 72/72 | 61,770 B | 41 / 99 ms | 33,988 KiB |
+| Inherited query | 0/72 | 15/72 | 45,222 B | 198 / 198 ms | 19,480 KiB |
+| Current query | 57/72 | 51/72 | 133,374 B | 565 / 564 ms | 74,776 KiB |
+
+The current query reached 6/6 notification loci, 5/5 navigation and typography loci, 4/6 screenshot loci, 2/3 trusted invocation loci, and 2/4 storage/auth loci per repetition. It also supplied route context and fixture commands. It used more time and output than either comparator. The [source-index tests](test_source_index.py) independently exercise the sixth task, stale-index rejection and ID invalidation. Clone the request revision into a detached worktree and run `python3 -B laboratory/agent-native/campaign-005-benchmark.py <request-checkout>` on Linux to repeat the retrieval comparison.

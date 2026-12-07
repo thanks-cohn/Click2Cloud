@@ -1,11 +1,16 @@
 """Tests for source census and bounded lookup, with an isolated Git fixture."""
 
+import argparse
+from contextlib import redirect_stdout
+from hashlib import sha256
+import io
 import json
 from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 import current_reference
 import source_index as source
@@ -91,16 +96,31 @@ send();
             self.assertTrue(any(row[1] == "computed-member" and row[6] == "unresolved" for row in before["facts"]))
             self.assertEqual(source.changed_paths(root, pin), [])
             original = first.read_bytes()
+            def assert_rejected(paths):
+                self.assertEqual(source.changed_paths(root, pin), paths)
+                model = before | {"packageHashListSha256": sha256(source.PACKAGE_LIST.read_bytes()).hexdigest()}
+                original_freshness = source.freshness
+                output = io.StringIO()
+                args = argparse.Namespace(action="coverage", format="json")
+                with (patch.object(source, "PIN", pin), patch.object(source, "read_index", return_value=model),
+                      patch.object(source, "freshness", side_effect=lambda item: original_freshness(item, root)),
+                      redirect_stdout(output)):
+                    self.assertEqual(current_reference.run(args), 3)
+                value = json.loads(output.getvalue())
+                self.assertEqual(value["status"], "stale")
+                self.assertEqual(value["errors"], paths)
+                self.assertNotIn("records", value)
+
             first.write_bytes(original + b'\n// modified\n')
-            self.assertEqual(source.changed_paths(root, pin), ["src/alpha.mjs"])
+            assert_rejected(["src/alpha.mjs"])
             first.unlink()
-            self.assertEqual(source.changed_paths(root, pin), ["src/alpha.mjs"])
+            assert_rejected(["src/alpha.mjs"])
             moved = root / "src/renamed.mjs"
             moved.write_bytes(original)
-            self.assertEqual(source.changed_paths(root, pin), ["src/alpha.mjs", "src/renamed.mjs"])
+            assert_rejected(["src/alpha.mjs", "src/renamed.mjs"])
             self.git(root, "add", "-A")
             # A staged rename remains stale until a deliberate source repin.
-            self.assertEqual(source.changed_paths(root, pin), ["src/alpha.mjs", "src/renamed.mjs"])
+            assert_rejected(["src/alpha.mjs", "src/renamed.mjs"])
             self.git(root, "commit", "-qm", "move synthetic module")
             after = source.index_model(root, self.git(root, "rev-parse", "HEAD"), {})
             self.assertEqual(source.changed_paths(root, pin), ["src/alpha.mjs", "src/renamed.mjs"])
