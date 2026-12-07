@@ -64,3 +64,34 @@ Python suite with PYTHONPATH set
 Ran 31 tests in 4.133s
 OK (skipped=2)
 PART2_REPLAY seed=3372 cases=1024 selection=all
+
+PDF integration before preserving image error precedence, full
+ℹ tests 1084
+ℹ pass 1083
+ℹ fail 1
+ℹ duration_ms 183411.611626
+
+PDF integration before preserving image error precedence, focused
+ℹ tests 839
+ℹ pass 838
+ℹ fail 1
+ℹ duration_ms 174573.381291
+
+Exact shipping source with repaired image guard, full
+ℹ tests 1084
+ℹ pass 1084
+ℹ fail 0
+ℹ duration_ms 204547.430622
+
+Concurrent full and focused suites shared the Recorder ZIP fixture path, focused
+ℹ tests 839
+ℹ pass 837
+ℹ fail 2
+ℹ duration_ms 167793.511
+Recorder ZIP shared-file CRC mismatch. Sequential run passed.
+
+Independent sequential rerun, focused
+ℹ tests 839
+ℹ pass 839
+ℹ fail 0
+ℹ duration_ms 130689.157758

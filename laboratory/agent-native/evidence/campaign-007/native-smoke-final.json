@@ -1,0 +1,467 @@
+{
+  "evidenceClass": "python-native-loopback-workerd-r2-fixture",
+  "sourceRevision": "db93a10e30e644edaf75bcc1150b6115d3d0ffce",
+  "extensionVersion": "3.35.11",
+  "remoteCloudflareWrites": 0,
+  "checks": [
+    {
+      "name": "native invocation and extension sender fences",
+      "state": "PASS"
+    },
+    {
+      "name": "Campaign 007 upload-only smoke with independent final object SHA-256",
+      "state": "PASS",
+      "attempts": {
+        "upload": 8
+      },
+      "benchmark": {
+        "activeTransferMs": 25670,
+        "bytesPerSecond": 441132.1311,
+        "bytesWithinWindow": 11374592,
+        "cutoffReached": false,
+        "distinctCompletionsAfterWindow": 0,
+        "filesPerMinute": 18.6155,
+        "filesWithinWindow": 8,
+        "independentSha256WithinWindow": 8,
+        "latencyMsP50": 1402,
+        "latencyMsP95": 12927,
+        "measuredMs": 25785,
+        "measuredTransferPhaseMs": 25785,
+        "metric": "production-confirmed uploads",
+        "mode": "upload",
+        "plannedFiles": 8,
+        "preparationMs": 441,
+        "result": "PASS",
+        "windowBasis": "post-admission-transfer",
+        "windowSeconds": 30
+      },
+      "environment": {
+        "architecture": "x86_64",
+        "commit": "db93a10e30e644edaf75bcc1150b6115d3d0ffce",
+        "engineVersion": "3+1.1",
+        "evidenceClass": "python-native-loopback-workerd-r2-fixture",
+        "extensionVersion": "3.35.11",
+        "platform": "Linux",
+        "platformRelease": "6.18.64",
+        "protocol": "1.0.0",
+        "python": "3.12.14",
+        "runnerVersion": "0.3.32.6",
+        "sdkVersion": "0.3.32.6",
+        "sourceDigest": "e8d84be530c9e64e66ee0188be1c7d1aff619a3165e8a55304a1bf91f836cd54"
+      },
+      "fixtureManifestSha256": "23f7b98ba90b982afad699da719f3e2d24f8c157302c94754367a77e18c14736",
+      "fixtureSeed": 7,
+      "localReopenedSha256": {
+        "bytes": 0,
+        "files": 0
+      },
+      "mismatchedPaths": [],
+      "mode": "upload",
+      "outcomes": {
+        "PASS": 8
+      },
+      "plannedBytes": 11374592,
+      "plannedFiles": 8,
+      "policy": {
+        "audit": {
+          "operations": 24,
+          "providerRequests": 9,
+          "seconds": 30,
+          "trafficBytes": 2162688
+        },
+        "benchmarkSeconds": 60,
+        "budget": {
+          "diskBytes": 8388608,
+          "files": 10,
+          "operations": 48,
+          "providerRequests": 2681,
+          "seconds": 90,
+          "trafficBytes": 142921728
+        },
+        "costMicros": 200000,
+        "execution": "timed",
+        "inactivitySeconds": 120,
+        "requestSeconds": 30,
+        "transferSeconds": 300,
+        "uploadSeconds": 300,
+        "verificationSeconds": 300
+      },
+      "remoteReadSha256": {
+        "bytes": 11374592,
+        "files": 8
+      },
+      "resources": {
+        "end": {
+          "anonymousResidentBytes": 11378688,
+          "availablePhysicalBytes": 6863290368,
+          "freeDiskBytes": 1080467456,
+          "peakWorkingSetBytes": 17399808,
+          "workingSetBytes": 16416768
+        },
+        "localDiskReserveBytes": 4194304,
+        "minimumObserved": {
+          "availablePhysicalBytes": 6863290368,
+          "freeDiskBytes": 1080467456
+        },
+        "peakObserved": {
+          "anonymousResidentBytes": 11378688,
+          "peakWorkingSetBytes": 17399808,
+          "workingSetBytes": 16416768
+        },
+        "physicalAndCommitReserveBytes": 33554432,
+        "sampleCount": 4,
+        "sampleIntervalSeconds": 5,
+        "start": {
+          "anonymousResidentBytes": 11374592,
+          "availablePhysicalBytes": 7470080000,
+          "freeDiskBytes": 1130905600,
+          "peakWorkingSetBytes": 16359424,
+          "workingSetBytes": 16359424
+        }
+      },
+      "result": "PASS",
+      "schema": "redown.campaign-007-qualification/1",
+      "sizeDistribution": {
+        "0": 1,
+        "4096": 1,
+        "32768": 1,
+        "65536": 1,
+        "262144": 1,
+        "524288": 1,
+        "2097152": 1,
+        "8388608": 1
+      },
+      "terminationReason": "COMPLETED",
+      "uploadFinalSha256": {
+        "bytes": 11374592,
+        "files": 8
+      },
+      "usage": {
+        "audit": {
+          "operations": 1,
+          "providerRequests": 1,
+          "trafficBytes": 1954
+        },
+        "modeledCostMicros": 1871,
+        "session": {
+          "files": 8,
+          "operations": 17,
+          "providerRequests": 113,
+          "trafficBytes": 56874914
+        },
+        "transfer": {
+          "files": 8,
+          "operations": 16,
+          "providerRequests": 112,
+          "trafficBytes": 56872960
+        }
+      },
+      "window": "d27f21da-7d52-4b01-89a5-af5d620406d3"
+    },
+    {
+      "name": "Campaign 007 round-trip smoke with independent remote and reopened local SHA-256",
+      "state": "PASS",
+      "attempts": {
+        "upload": 8
+      },
+      "benchmark": {
+        "activeTransferMs": 24784,
+        "bytesPerSecond": 458301.7849,
+        "bytesWithinWindow": 11374592,
+        "cutoffReached": false,
+        "distinctCompletionsAfterWindow": 0,
+        "filesPerMinute": 19.34,
+        "filesWithinWindow": 8,
+        "independentSha256WithinWindow": 8,
+        "latencyMsP50": 1370,
+        "latencyMsP95": 11377,
+        "measuredMs": 24819,
+        "measuredTransferPhaseMs": 24819,
+        "metric": "independently verified upload/download pairs",
+        "mode": "round-trip",
+        "plannedFiles": 8,
+        "preparationMs": 421,
+        "result": "PASS",
+        "windowBasis": "post-admission-transfer",
+        "windowSeconds": 30
+      },
+      "environment": {
+        "architecture": "x86_64",
+        "commit": "db93a10e30e644edaf75bcc1150b6115d3d0ffce",
+        "engineVersion": "3+1.1",
+        "evidenceClass": "python-native-loopback-workerd-r2-fixture",
+        "extensionVersion": "3.35.11",
+        "platform": "Linux",
+        "platformRelease": "6.18.64",
+        "protocol": "1.0.0",
+        "python": "3.12.14",
+        "runnerVersion": "0.3.32.6",
+        "sdkVersion": "0.3.32.6",
+        "sourceDigest": "e8d84be530c9e64e66ee0188be1c7d1aff619a3165e8a55304a1bf91f836cd54"
+      },
+      "fixtureManifestSha256": "23f7b98ba90b982afad699da719f3e2d24f8c157302c94754367a77e18c14736",
+      "fixtureSeed": 7,
+      "localReopenedSha256": {
+        "bytes": 11374592,
+        "files": 8
+      },
+      "mismatchedPaths": [],
+      "mode": "round-trip",
+      "outcomes": {
+        "PASS": 8
+      },
+      "plannedBytes": 11374592,
+      "plannedFiles": 8,
+      "policy": {
+        "audit": {
+          "operations": 24,
+          "providerRequests": 9,
+          "seconds": 30,
+          "trafficBytes": 2162688
+        },
+        "benchmarkSeconds": 60,
+        "budget": {
+          "diskBytes": 8388608,
+          "files": 10,
+          "operations": 48,
+          "providerRequests": 2681,
+          "seconds": 90,
+          "trafficBytes": 142921728
+        },
+        "costMicros": 200000,
+        "execution": "timed",
+        "inactivitySeconds": 120,
+        "requestSeconds": 30,
+        "transferSeconds": 300,
+        "uploadSeconds": 300,
+        "verificationSeconds": 300
+      },
+      "remoteReadSha256": {
+        "bytes": 11374592,
+        "files": 8
+      },
+      "resources": {
+        "end": {
+          "anonymousResidentBytes": 11591680,
+          "availablePhysicalBytes": 7879241728,
+          "freeDiskBytes": 1050587136,
+          "peakWorkingSetBytes": 17444864,
+          "workingSetBytes": 16637952
+        },
+        "localDiskReserveBytes": 4194304,
+        "minimumObserved": {
+          "availablePhysicalBytes": 6942261248,
+          "freeDiskBytes": 1050587136
+        },
+        "peakObserved": {
+          "anonymousResidentBytes": 11591680,
+          "peakWorkingSetBytes": 17444864,
+          "workingSetBytes": 16637952
+        },
+        "physicalAndCommitReserveBytes": 33554432,
+        "sampleCount": 4,
+        "sampleIntervalSeconds": 5,
+        "start": {
+          "anonymousResidentBytes": 11366400,
+          "availablePhysicalBytes": 6942261248,
+          "freeDiskBytes": 1078718464,
+          "peakWorkingSetBytes": 16351232,
+          "workingSetBytes": 16351232
+        }
+      },
+      "result": "PASS",
+      "schema": "redown.campaign-007-qualification/1",
+      "sizeDistribution": {
+        "0": 1,
+        "4096": 1,
+        "32768": 1,
+        "65536": 1,
+        "262144": 1,
+        "524288": 1,
+        "2097152": 1,
+        "8388608": 1
+      },
+      "terminationReason": "COMPLETED",
+      "uploadFinalSha256": {
+        "bytes": 11374592,
+        "files": 8
+      },
+      "usage": {
+        "audit": {
+          "operations": 1,
+          "providerRequests": 1,
+          "trafficBytes": 1954
+        },
+        "modeledCostMicros": 1871,
+        "session": {
+          "files": 8,
+          "operations": 17,
+          "providerRequests": 113,
+          "trafficBytes": 56874914
+        },
+        "transfer": {
+          "files": 8,
+          "operations": 16,
+          "providerRequests": 112,
+          "trafficBytes": 56872960
+        }
+      },
+      "window": "c8f23eff-2b8a-41e9-bad2-c537c0735af6"
+    },
+    {
+      "name": "Campaign 007 download-only smoke with pre-existing corpus and zero transfer writes",
+      "state": "PASS",
+      "attempts": {
+        "download": 8
+      },
+      "benchmark": {
+        "activeTransferMs": 9199,
+        "bytesPerSecond": 1219926.2119,
+        "bytesWithinWindow": 11374592,
+        "cutoffReached": false,
+        "distinctCompletionsAfterWindow": 0,
+        "filesPerMinute": 51.4801,
+        "filesWithinWindow": 8,
+        "independentSha256WithinWindow": 0,
+        "latencyMsP50": 484,
+        "latencyMsP95": 5212,
+        "measuredMs": 9324,
+        "measuredTransferPhaseMs": 9324,
+        "metric": "completed downloads",
+        "mode": "download",
+        "plannedFiles": 8,
+        "preparationMs": 710,
+        "result": "PASS",
+        "windowBasis": "post-admission-transfer",
+        "windowSeconds": 30
+      },
+      "environment": {
+        "architecture": "x86_64",
+        "commit": "db93a10e30e644edaf75bcc1150b6115d3d0ffce",
+        "engineVersion": "3+1.1",
+        "evidenceClass": "python-native-loopback-workerd-r2-fixture",
+        "extensionVersion": "3.35.11",
+        "platform": "Linux",
+        "platformRelease": "6.18.64",
+        "protocol": "1.0.0",
+        "python": "3.12.14",
+        "runnerVersion": "0.3.32.6",
+        "sdkVersion": "0.3.32.6",
+        "sourceDigest": "e8d84be530c9e64e66ee0188be1c7d1aff619a3165e8a55304a1bf91f836cd54"
+      },
+      "fixtureManifestSha256": "23f7b98ba90b982afad699da719f3e2d24f8c157302c94754367a77e18c14736",
+      "fixtureSeed": 7,
+      "localReopenedSha256": {
+        "bytes": 11374592,
+        "files": 8
+      },
+      "mismatchedPaths": [],
+      "mode": "download",
+      "outcomes": {
+        "PASS": 8
+      },
+      "plannedBytes": 11374592,
+      "plannedFiles": 8,
+      "policy": {
+        "audit": {
+          "operations": 0,
+          "providerRequests": 0,
+          "seconds": 0,
+          "trafficBytes": 0
+        },
+        "benchmarkSeconds": 90,
+        "budget": {
+          "diskBytes": 8388608,
+          "files": 0,
+          "operations": 10,
+          "providerRequests": 80,
+          "seconds": 90,
+          "trafficBytes": 28151808
+        },
+        "costMicros": 200000,
+        "execution": "timed",
+        "inactivitySeconds": 120,
+        "requestSeconds": 30,
+        "transferSeconds": 300,
+        "uploadSeconds": 300,
+        "verificationSeconds": 300
+      },
+      "remoteReadSha256": {
+        "bytes": 11374592,
+        "files": 8
+      },
+      "resources": {
+        "end": {
+          "anonymousResidentBytes": 11296768,
+          "availablePhysicalBytes": 8381267968,
+          "freeDiskBytes": 1023885312,
+          "peakWorkingSetBytes": 17272832,
+          "workingSetBytes": 16322560
+        },
+        "localDiskReserveBytes": 4194304,
+        "minimumObserved": {
+          "availablePhysicalBytes": 7978508288,
+          "freeDiskBytes": 1023885312
+        },
+        "peakObserved": {
+          "anonymousResidentBytes": 11317248,
+          "peakWorkingSetBytes": 17272832,
+          "workingSetBytes": 16322560
+        },
+        "physicalAndCommitReserveBytes": 33554432,
+        "sampleCount": 3,
+        "sampleIntervalSeconds": 5,
+        "start": {
+          "anonymousResidentBytes": 11317248,
+          "availablePhysicalBytes": 7978508288,
+          "freeDiskBytes": 1034207232,
+          "peakWorkingSetBytes": 16285696,
+          "workingSetBytes": 16285696
+        }
+      },
+      "result": "PASS",
+      "schema": "redown.campaign-007-qualification/1",
+      "sizeDistribution": {
+        "0": 1,
+        "4096": 1,
+        "32768": 1,
+        "65536": 1,
+        "262144": 1,
+        "524288": 1,
+        "2097152": 1,
+        "8388608": 1
+      },
+      "terminationReason": "COMPLETED",
+      "uploadFinalSha256": {
+        "bytes": 0,
+        "files": 0
+      },
+      "usage": {
+        "audit": {
+          "operations": 0,
+          "providerRequests": 0,
+          "trafficBytes": 0
+        },
+        "modeledCostMicros": 396,
+        "readAttempts": 8,
+        "session": {
+          "files": 0,
+          "operations": 9,
+          "providerRequests": 25,
+          "trafficBytes": 11375954
+        },
+        "sessionReadAttempts": 8,
+        "transfer": {
+          "files": 0,
+          "operations": 8,
+          "providerRequests": 24,
+          "trafficBytes": 11374592
+        }
+      },
+      "window": "2d51e5c2-2d1c-49f8-9655-6649813f295d",
+      "transferWrites": 0
+    }
+  ],
+  "packageSourceDigest": "e8d84be530c9e64e66ee0188be1c7d1aff619a3165e8a55304a1bf91f836cd54",
+  "state": "PASS"
+}

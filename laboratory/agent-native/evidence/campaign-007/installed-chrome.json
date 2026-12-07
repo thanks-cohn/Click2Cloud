@@ -1,0 +1,11 @@
+{
+  "schema": "redown.campaign-007-installed/1",
+  "tier": "installed-chromium",
+  "state": "OPEN",
+  "shippingSourceRevision": "db93a10e30e644edaf75bcc1150b6115d3d0ffce",
+  "browser": "155.0.8059.79",
+  "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+  "path": "extension/app.html",
+  "reason": "net::ERR_BLOCKED_BY_CLIENT",
+  "command": "C2C_GRAFT_INSTALLED=1 node scripts/test-graft-2-browser.mjs"
+}

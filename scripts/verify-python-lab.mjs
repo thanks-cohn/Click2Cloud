@@ -1,6 +1,6 @@
 // Owner-runnable native protocol and local workerd/R2 integration. No Cloudflare access.
 import assert from 'node:assert/strict';
-import {execFileSync,spawn} from 'node:child_process';
+import {spawn} from 'node:child_process';
 import {createHash,randomUUID} from 'node:crypto';
 import {appendFileSync,openAsBlob} from 'node:fs';
 import {cp,mkdir,mkdtemp,open,readFile,readdir,rm,statfs,writeFile} from 'node:fs/promises';
@@ -35,8 +35,7 @@ await mkdir(evidenceRoot,{recursive:true});
 const temp=await mkdtemp(join(evidenceRoot,'native-'));
 const stateRoot=join(temp,'state'),spoolRoot=join(temp,'opfs');
 const childEnv={...process.env,REDOWN_LAB_STATE_DIR:stateRoot};
-const sourceRevision=execFileSync('git',['rev-parse','HEAD'],{cwd:repository,encoding:'utf8'}).trim();
-const report={evidenceClass:'python-native-loopback-workerd-r2-fixture',sourceRevision,
+const report={evidenceClass:'python-native-loopback-workerd-r2-fixture',sourceRevision:BUILD_INFO.revision,
  extensionVersion:BUILD_INFO.extensionVersion,remoteCloudflareWrites:0,checks:[]};
 const evidence=join(temp,'fixture-summary.json');
 const faults=process.env.REDOWN_RELIABILITY_FAULTS==='1';
