@@ -1,0 +1,54 @@
+{
+  "class": "PACKAGED_FILES_IN_CHROMIUM_WITH_BROWSER_AND_PROVIDER_FIXTURES",
+  "version": "1.0.11",
+  "reference": false,
+  "checks": [
+    {
+      "gate": "Full incremental inert UTF-8 with split code point, long line and backward scroll",
+      "state": "PASS",
+      "prefix": "<img",
+      "split": "旅\n",
+      "suffix": "LAST-LINE",
+      "length": 2078886,
+      "nodes": 32,
+      "bottom": 54765,
+      "top": 0,
+      "wide": true,
+      "images": 0,
+      "elapsedMs": 1534,
+      "heapBeforeBytes": 8629664,
+      "heapAfterBytes": 20090088
+    },
+    {
+      "gate": "Text limits, invalid UTF-8, changed identity, access loss and cancellation",
+      "state": "PASS"
+    },
+    {
+      "gate": "Shelf video expansion, restoration, same node and no extra provider reads",
+      "name": "fixture-video.webm",
+      "width": 800,
+      "height": 600,
+      "history": false,
+      "state": "PASS"
+    },
+    {
+      "gate": "Shelf video expansion, restoration, same node and no extra provider reads",
+      "name": "fixture-portrait.mp4",
+      "width": 320,
+      "height": 800,
+      "history": false,
+      "state": "PASS"
+    },
+    {
+      "gate": "Shelf video expansion, restoration, same node and no extra provider reads",
+      "name": "fixture-portrait.mp4",
+      "width": 320,
+      "height": 800,
+      "history": true,
+      "state": "PASS"
+    }
+  ],
+  "errors": [],
+  "browser": "155.0.8059.79",
+  "result": "PASS"
+}

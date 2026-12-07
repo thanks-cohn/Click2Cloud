@@ -1,12 +1,15 @@
 // The packaged Shelf, browser layout and IndexedDB are real. Chrome extension
 // endpoints and provider traffic are isolated fixtures for this run.
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {createServer} from 'node:http';
 import {mkdir,readFile,writeFile,mkdtemp,rm} from 'node:fs/promises';
 import {basename,extname,join,resolve,sep} from 'node:path';
 import {chromium} from 'playwright-core';
 
-const root = resolve('dist/click2cloud'), out = resolve(process.env.C2C_0328_EVIDENCE ?? 'work/0328/browser');
+const root = resolve(process.env.C2C_0328_BUILD??'dist/click2cloud'), out = resolve(process.env.C2C_0328_EVIDENCE ?? 'work/0328/browser');
+const pickerJourney=process.env.C2C_CAMPAIGN_PICKERS==='1';
 const baseline = process.env.C2C_BASELINE_BUILD && resolve(process.env.C2C_BASELINE_BUILD);
 const types = {'.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.svg':'image/svg+xml'};
 const server = createServer(async (req,res) => {
@@ -49,7 +52,8 @@ function installFixture(manifest) {
   });
   const event = listeners => ({addListener:listener=>listeners.add(listener),removeListener:listener=>listeners.delete(listener)});
   const target = {provider:'cloudflare',connectionId:'cloudflare:fixture-account',accountId:'fixture-account',bucketName:'fixture-bucket',prefix:''};
-  const project = {connection:'DISCONNECTED',ready:new Set(),photos:new Map(),r2Keys:new Map(),operations:[],active:0,peak:0,aborts:0,footerAcks:0};
+  const campaign=new URLSearchParams(location.search).has('campaignPickers');
+  const project = {connection:campaign?'CONNECTED':'DISCONNECTED',ready:new Set(),photos:new Map(),r2Keys:new Map(),operations:[],active:0,peak:0,aborts:0,footerAcks:0};
   let basic;
   async function basicFixture() {
     if (basic) return basic;
@@ -83,11 +87,84 @@ function installFixture(manifest) {
     return basic;
   }
   const success = data => ({state:'completed',version:'3+1.1',data});
+  const pickerOwners=()=>project.pickerOwners??=Promise.all([
+    import('/src/chrome/local-upload-service.mjs'),import('/src/chrome/local-download-service.mjs'),
+    import('/src/explorer/index.mjs'),import('/src/cloudflare/wire.mjs'),import('/src/persistence/current-store.mjs'),
+    import('/tests/product-browser-host.mjs')
+  ]).then(([{createLocalUploadService,uploadReadScopes},{createLocalDownloads},{createClick2CloudFileApi},
+   {remoteDestination},{createCurrentStore}])=>{
+    const {r2Objects}=productFixture,current=createCurrentStore(),staging=new Map(),etag='fixture-r2-etag',version='fixture-version';
+    const metadata=(key,size)=>({bucketName:target.bucketName,key,size,version,etag,displayName:key.split('/').at(-1),folder:false});
+    const request=async(path,options={})=>{
+      options.signal?.throwIfAborted();
+      const url=new URL(path,location.origin),suffix=url.pathname.split('/objects/')[1];
+      if(suffix){
+        const key=decodeURIComponent(suffix);
+        if(options.method==='PUT'){
+          staging.set(key,new Uint8Array(await options.body.arrayBuffer()));return Response.json({success:true});
+        }
+        const bytes=project.photos.get(key)??staging.get(key);
+        return bytes?new Response(bytes,{headers:{etag:'"'+etag+'"','content-length':String(bytes.length)}}):new Response(null,{status:404});
+      }
+      const prefix=url.searchParams.get('prefix')??'';
+      const objects=[...project.photos,...staging].filter(([key])=>key.startsWith(prefix)).map(([key,bytes])=>metadata(key,bytes.length));
+      return Response.json({success:true,result:{objects}});
+    };
+    const authority=async()=>({sessionId:'picker-fixture',accounts:[{id:target.accountId}],scopes:uploadReadScopes});
+    const makeFileApi=()=>createClick2CloudFileApi({send:async()=>{throw Error('Unexpected signed mutation');},http:{request,boundedFetch:fetch}});
+    const upload=createLocalUploadService({assertConnected:()=>{},oauth:{authority,request},current,boundedFetch:fetch,
+      lookup:async()=>({prefixScope:''}),checkPrepared:()=>({state:'READY'}),remote:{status:async()=>({state:'READY'})},
+      async runFileUpload(input,options){
+        const result=await upload.run(input,options);
+        if(result.state!=='completed')project.operations.push(['upload-provider-result',result.state,result.code??null,result.error??null]);
+        return result;
+      },
+      async executeFileMessage(message,options){
+        await options.beforeDispatch?.();
+        const [{key,destinationKey}]=message.entries,bytes=staging.get(key);
+        if(!bytes||message.conflict!=='skip'||project.photos.has(destinationKey))throw Error('Unexpected fixture publication');
+        staging.delete(key);project.photos.set(destinationKey,bytes);
+        r2Objects.set(target.bucketName+':'+destinationKey,metadata(destinationKey,bytes.length));
+        const pieces=destinationKey.split('/');
+        for(let index=2;index<pieces.length;index++){
+          const folder=pieces.slice(0,index).join('/')+'/';
+          r2Objects.set(target.bucketName+':'+folder,{bucketName:target.bucketName,key:folder,size:0,displayName:pieces[index-1],folder:true});
+        }
+        project.operations.push(['provider-commit',destinationKey]);
+        return {state:'completed',ok:true,completed:1,operationId:message.operationId,receipt:{key:destinationKey,etag,version,
+          operationId:message.operationId,size:bytes.length,destination:remoteDestination({...target,prefix:message.destination.prefix})}};
+      }
+    });
+    const download=createLocalDownloads({current,authority,makeFileApi,onFailure:error=>{project.pickerError=error.message;},onReceipt:receipt=>{
+      for(const listener of runtimeListeners)listener({channel:'local-download-changed',receipt},{id:'fixture'});
+    }});
+    project.pickerFiles=new Map();
+    project.exportRequests=[];
+    globalThis.showSaveFilePicker=async({suggestedName})=>{
+      const root=await navigator.storage.getDirectory(),handle=await root.getFileHandle(suggestedName,{create:true});
+      project.pickerFiles.set(suggestedName,handle);return handle;
+    };
+    return {upload,download};
+  });
   const batchFixture=()=>project.batchFixture??=Promise.all([
     import('/src/chrome/local-upload-batch.mjs'),import('/src/chrome/local-upload-files.mjs')
-  ]).then(([{createLocalUploadBatches},{uploadBatchJournal,takeLocalUpload}])=>createLocalUploadBatches({
+  ]).then(async([{createLocalUploadBatches},{uploadBatchJournal,takeLocalUpload}])=>createLocalUploadBatches({
     journal:uploadBatchJournal,
+    ...(campaign?{
+      dispatchStored:async(...input)=>{
+        try{
+          const {upload}=await pickerOwners(),result=await upload.dispatchStored(...input);
+          project.operations.push(['durable-file',result.state,result.code??null]);
+          return result;
+        }catch(error){
+          project.operations.push(['durable-file-error',error.code??null,error.message]);
+          throw error;
+        }
+      },
+      validatePlan:(...input)=>pickerOwners().then(({upload})=>upload.validatePlan(...input)),
+    }:{}),
     async checkDestination(source){
+      if(campaign)return (await pickerOwners()).upload.checkDestination(source);
       if(!project.uploadWritable)throw Object.assign(Error('Fixture write access unavailable.'),{code:'WORKER_UNAVAILABLE'});
       return {source};
     },
@@ -122,7 +199,10 @@ function installFixture(manifest) {
         },
         postMessage(message){
           if(message.ping)return;
-          if(message.cancel){controller?.abort();return;}
+          if(message.cancel){
+            if(campaign&&batchId)void batchFixture().then(engine=>engine.cancelDurable(batchId));
+            controller?.abort();return;
+          }
           const reply=value=>send({requestId:message.requestId,...value});
           controller=new AbortController();
           const current=controller;
@@ -132,12 +212,26 @@ function installFixture(manifest) {
               project.operations.push(['upload-check',message.source]);
               return engine.check(message.source,current.signal);
             }
-            if(message.inspect)return engine.inspect(message,current.signal);
+            if(message.inspect){
+              const result=await engine.inspect(message,current.signal);
+              if(campaign&&result.batch)project.operations.push(['upload-inspect',result.batch.phase,result.batch.counts]);
+              return result;
+            }
             if(message.reconcile)return engine.reconcile(message,current.signal);
             if(message.begin||message.resume){
               batchId=message.batchId;
               project.operations.push(['upload-begin',message.source]);
-              return engine[message.resume?'resume':'begin'](message,current.signal,lease);
+              const result=await engine[message.resume?'resume':'begin']({...message,origin:{windowId:1}},current.signal,lease);
+              if(campaign)project.operations.push(['upload-admission',result.state,result.code??null,result.error??null]);
+              if(campaign&&message.selectionId&&result.state==='completed'){
+                const {uploadBatchJournal}=await import('/src/chrome/local-upload-files.mjs');
+                const jobs=await uploadBatchJournal.runnable();
+                project.operations.push(['upload-runnable',jobs.length]);
+                for(const job of jobs)
+                  void engine.driveDurable(job,batch=>project.operations.push(['upload-drive',batch.phase,batch.counts]))
+                    .catch(error=>{project.pickerError=error.message;});
+              }
+              return result;
             }
             if(message.stop)return {state:'completed',batch:await engine.stop(batchId,{code:message.code},lease)};
             return engine.step(message,current,progress=>reply({progress}),lease);
@@ -148,6 +242,19 @@ function installFixture(manifest) {
       };
     },
     async sendMessage(message) {
+      if(campaign&&message.channel==='redown-local-download'){
+        const {download}=await pickerOwners();
+        if(message.action==='admit'){
+          const input=message.input;
+          project.exportRequests.push({requestedName:input.requestedName,name:input.initialFile.name,
+            entry:input.entry?.key,selection:input.entries?.map(entry=>entry.key),prefix:input.source.prefix});
+          const row=await download.admit(input);
+          void download.drive(row).catch(error=>{project.pickerError=error.message;});
+          return {ok:true,data:row};
+        }
+        if(message.action==='list')return {ok:true,data:await download.list()};
+        if(message.action==='cancel')return {ok:true,data:await download.cancel(message.jobId)};
+      }
       if (message.channel==='redown-basic-v1') {
         const {op,input} = message;
         project.operations.push([op,input.provider ?? input.id]);
@@ -251,7 +358,7 @@ try {
   page.on('pageerror',error=>report.errors.push(error.message));
   page.setDefaultTimeout(8000);
   await page.addInitScript(installFixture,manifest);
-  const app = url => page.goto(`${origin}${url}/extension/app.html?fixturePerformance=1`);
+  const app = url => page.goto(`${origin}${url}/extension/app.html?fixturePerformance=1${pickerJourney?'&campaignPickers=1':''}`);
   const shot = async name => {await page.screenshot({path:join(out,name+'.png')});report.screenshots.push(name+'.png');};
   const btn = name => page.getByRole('button',{name,exact:true});
   const cloudflare = page.locator('.remote-cloudflare');
@@ -263,6 +370,115 @@ try {
       return control && control.offsetWidth>0 && Math.abs(control.offsetWidth-container.offsetWidth)<=1;
     },name);
   };
+  if(pickerJourney){
+    await app('');
+    await page.locator('#theme:enabled').waitFor();
+    await btn('Connected · Open File Explorer').click();
+    const files=page.locator('#files'),row=name=>files.getByText(name,{exact:true});
+    await row('projects').dblclick();
+    const openUpload=async()=>{
+      await page.getByRole('button',{name:'More Explorer actions'}).click();
+      await btn('Upload').click();
+    };
+    const choose=async(control,paths)=>{
+      const [chooser]=await Promise.all([page.waitForEvent('filechooser'),btn(control).click()]);
+      await chooser.setFiles(paths);
+    };
+    const folderRoot=await mkdtemp(join(out,'campaign-picker-'));
+    try{
+      const single=join(folderRoot,'Single'),one=join(folderRoot,'First'),two=join(folderRoot,'Second');
+      await Promise.all([join(single,'旅行'),one,two].map(path=>mkdir(path,{recursive:true})));
+      await Promise.all([
+        writeFile(join(single,'旅行','nested.txt'),'single-folder'),
+        writeFile(join(one,'same.txt'),'first-folder'),
+        writeFile(join(two,'same.txt'),'second-folder')
+      ]);
+      await openUpload();
+      await choose('Upload files',[
+        {name:'file-a.txt',mimeType:'text/plain',buffer:Buffer.from('file alpha')},
+        {name:'file-b.txt',mimeType:'text/plain',buffer:Buffer.from('file beta')}
+      ]);
+      await page.getByText(/2 of 2 files verified/).waitFor();
+      await row('file-b.txt').waitFor();
+      await openUpload();
+      await choose('Upload folder',single);
+      await page.getByText(/1 of 1 files verified/).waitFor();
+      await row('Single').waitFor();
+      await openUpload();await choose('Upload multiple folders',one);await choose('Add another folder',two);
+      await page.getByText(/2 folders · 2 files queued/).waitFor();
+      await btn('Start upload').click();
+      await page.waitForFunction(()=>releaseFixture.photos.has('projects/Second/same.txt'));
+      const expected={
+        'projects/file-a.txt':'file alpha','projects/file-b.txt':'file beta',
+        'projects/Single/旅行/nested.txt':'single-folder','projects/First/same.txt':'first-folder','projects/Second/same.txt':'second-folder'
+      };
+      const hash=text=>createHash('sha256').update(text).digest('hex');
+      const saved=await page.evaluate(async()=>{
+        const hex=buffer=>Array.from(new Uint8Array(buffer),byte=>byte.toString(16).padStart(2,'0')).join('');
+        return Object.fromEntries(await Promise.all([...releaseFixture.photos].map(async([name,bytes])=>
+          [name,hex(await crypto.subtle.digest('SHA-256',bytes))])));
+      });
+      assert.deepEqual(saved,Object.fromEntries(Object.entries(expected).map(([name,value])=>[name,hash(value)])));
+      pass('File, single-folder and multi-folder pickers use durable production upload, with independent provider-byte checks',{sha256:saved});
+      const download=async name=>{
+        await row(name).click({button:'right'});
+        await page.locator('#context').getByRole('menuitem',{name:'Download',exact:true}).click();
+        await page.getByText('Complete · file size verified',{exact:true}).waitFor();
+        await page.locator('#cancel-export').click();
+        return page.evaluate(async()=>{
+          const request=releaseFixture.exportRequests.at(-1),handle=releaseFixture.pickerFiles.get(request.name);
+          return {...request,bytes:[...new Uint8Array(await (await handle.getFile()).arrayBuffer())]};
+        });
+      };
+      const savedFiles=[];
+      for(const name of ['file-a.txt','file-a (1).txt','file-a (2).txt','file-a (3).txt']){
+        const saved=await download('file-a.txt'),sha256=hash(Buffer.from(saved.bytes));
+        assert.equal(saved.requestedName,'file-a.txt');assert.equal(saved.name,name);
+        assert.equal(sha256,hash('file alpha'));
+        savedFiles.push({name,sha256});
+      }
+      await row('file-a.txt').click();
+      await row('file-b.txt').click({modifiers:['Control']});
+      const selection=await download('file-a.txt');
+      const folder=await download('Single');
+      const archives=[];
+      for(const [item,expectedMembers] of [[selection,{'files/file-a.txt':'file alpha','files/file-b.txt':'file beta'}],
+        [folder,{'files/旅行/nested.txt':'single-folder'}]]){
+        const archive=join(folderRoot,item.name);
+        await writeFile(archive,Buffer.from(item.bytes));
+        const {members,receipts}=JSON.parse(execFileSync('python3',['-c',`
+import hashlib, json, sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    files = [name for name in archive.namelist() if not name.endswith("/")]
+    receipt_names = [name for name in files if name.startswith("_click2cloud/RRReceipt-")]
+    print(json.dumps({
+        "members": {name: hashlib.sha256(archive.read(name)).hexdigest()
+                    for name in files if name not in receipt_names},
+        "receipts": [json.loads(archive.read(name)) for name in receipt_names]
+    }))
+`,archive],{encoding:'utf8'}));
+        assert.deepEqual(members,Object.fromEntries(Object.entries(expectedMembers).map(([name,value])=>[name,hash(value)])));
+        if(item===folder){
+          assert.equal(receipts.length,1);
+          const [receipt]=receipts;
+          assert.equal(receipt.schema,'click2cloud.directory-download/1');
+          assert.equal(receipt.complete,true);assert.equal(receipt.stats.written,1);
+          assert.equal(receipt.outputName,item.name);
+          assert.equal(receipt.source.prefix,'projects/Single/');
+          assert.deepEqual(receipt.objects.map(row=>row.key),['projects/Single/旅行/nested.txt']);
+        }else assert.deepEqual(receipts,[]);
+        archives.push({name:item.name,sha256:hash(Buffer.from(item.bytes)),members,directoryReceipts:receipts.length});
+      }
+      pass('Single and numbered file saves plus selection and folder ZIPs through durable download and browser OPFS',{files:savedFiles,archives});
+      assert.deepEqual(report.errors,[]);
+      report.result='PASS';
+    }finally{
+      if(report.result!=='PASS')report.pickerObservation=await page.evaluate(()=>({error:releaseFixture.pickerError??null,
+        operations:releaseFixture.operations, status:document.querySelector('#download-progress')?.textContent??null,
+        upload:document.querySelector('#explorer-upload-status')?.textContent??null})).catch(()=>null);
+      await rm(folderRoot,{recursive:true,force:true});
+    }
+  }else{
   if (baseline) {
     await app('/baseline');
     await page.locator('#theme:enabled').waitFor();
@@ -1214,6 +1430,7 @@ try {
   pass('Trusted browser coordinates, fixed webpage endpoints, frame offsets, reduced motion and burst cleanup');
   assert.deepEqual(report.errors,[]);
   report.result='PASS';
+  }
 } catch(error) {
   report.error=error.stack;
   process.exitCode=1;

@@ -1,0 +1,168 @@
+{
+  "evidenceClass": "python-native-loopback-workerd-r2-fixture",
+  "sourceRevision": "8acf2a9a3719d5516a487be90525f939deafbef0",
+  "extensionVersion": "3.35.11",
+  "remoteCloudflareWrites": 0,
+  "checks": [
+    {
+      "name": "native invocation and extension sender fences",
+      "state": "PASS"
+    },
+    {
+      "name": "Owner campaign uses native framing, production Worker/R2, independent location audit and durable queue",
+      "state": "PASS",
+      "files": 3,
+      "bytes": 1008,
+      "elapsedMs": 2831,
+      "receiptSummary": {
+        "metric": "production-confirmed uploads",
+        "mode": "upload",
+        "windowSeconds": 2400,
+        "measuredMs": 2150,
+        "result": "PASS",
+        "cutoffReached": false,
+        "plannedFiles": 3,
+        "filesWithinWindow": 3,
+        "bytesWithinWindow": 1008,
+        "independentSha256WithinWindow": 0,
+        "distinctCompletionsAfterWindow": 0,
+        "activeTransferMs": 1503,
+        "filesPerMinute": 83.7209,
+        "bytesPerSecond": 468.8372,
+        "latencyMsP50": 519,
+        "latencyMsP95": 624
+      },
+      "publicationWrites": 3,
+      "stagingPuts": 3,
+      "independentContentGets": 0,
+      "audit": {
+        "state": "PASS",
+        "completeScopedListing": true,
+        "matchedCount": 3,
+        "observedUniqueCount": 3,
+        "stagingBytes": 0,
+        "independentContentHashPerformedByAudit": false
+      },
+      "usage": {
+        "transfer": {
+          "files": 3,
+          "trafficBytes": 4032,
+          "providerRequests": 33,
+          "operations": 3
+        },
+        "audit": {
+          "trafficBytes": 984,
+          "providerRequests": 1,
+          "operations": 1
+        },
+        "session": {
+          "files": 3,
+          "trafficBytes": 5016,
+          "providerRequests": 34,
+          "operations": 4
+        },
+        "modeledCostMicros": 307
+      }
+    },
+    {
+      "name": "Download-only under a read-write grant verifies original keys with zero new PUT or publication calls",
+      "state": "PASS",
+      "files": 3,
+      "bytes": 1008,
+      "reads": 3,
+      "verified": 3
+    },
+    {
+      "name": "Timed cutoff preserves pending work; read-write continuation keeps exact keys and does not replay publications",
+      "state": "PASS",
+      "before": 1,
+      "final": 12,
+      "additionalPublicationWrites": 11
+    },
+    {
+      "name": "A lost production acknowledgement is reconciled with zero replay reserve",
+      "state": "PASS",
+      "confirmed": 1,
+      "replayReserve": 0,
+      "publicationWrites": 1
+    },
+    {
+      "name": "Two lost status responses leave a durable fence until read-only recovery in the same campaign",
+      "state": "PASS",
+      "initialUncertain": 1,
+      "recovered": 1,
+      "writeContinuationRejected": true,
+      "additionalPublicationWrites": 0
+    },
+    {
+      "name": "Expected inventory mismatch blocks writes until explicitly admitted for diagnostics",
+      "state": "PASS",
+      "expected": 2,
+      "eligible": 1,
+      "writesBeforeDiagnostic": 0,
+      "transfer": "PASS",
+      "location": "PASS",
+      "combined": "FAIL",
+      "workload": "FAIL"
+    },
+    {
+      "name": "Round-trip campaign preserves the exact owned path and independently reopens the saved file",
+      "state": "PASS",
+      "independentSha256": 1,
+      "retainedDisk": "PASS"
+    },
+    {
+      "name": "A freshly authorized read-only grant can independently audit the exact original campaign",
+      "state": "PASS",
+      "matched": 3,
+      "additionalPublicationWrites": 0
+    },
+    {
+      "name": "A separate read-only selection freezes existing remote keys and verifies reopened local files",
+      "state": "PASS",
+      "matched": 6,
+      "independentFixtureFiles": [
+        {
+          "path": "empty.bin",
+          "localPath": "empty.bin",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "nested/two.txt",
+          "localPath": "nested/two.txt",
+          "size": 3,
+          "sha256": "3fc4ccfe745870e2c0d99f71f30ff0656c8dedd41cc1d7d3d376b0dbe685e2f3"
+        },
+        {
+          "path": "one.txt",
+          "localPath": "one.txt",
+          "size": 3,
+          "sha256": "7692c3ad3540bb803c020b3aee66cd8887123234ea0c6e7143c0add73ff431ed"
+        },
+        {
+          "path": "nested/Report.txt",
+          "localPath": "nested/Report.txt",
+          "size": 13,
+          "sha256": "206e7b4e54dae30693979c0f2fb9aa306aa04e65d336f0e9008c4f4c98ccdc1c"
+        },
+        {
+          "path": "nested/report.txt",
+          "localPath": "nested/report (2).txt",
+          "size": 18,
+          "sha256": "a8ea8fbef119345a14b5ded2c42df114698a59e09b4760dc9d01aa68e55f625b"
+        },
+        {
+          "path": "nested/report (1).txt",
+          "localPath": "nested/report (1).txt",
+          "size": 23,
+          "sha256": "0acd3643e61e1713a5a24ddf3eb6de0be65fb12801bcaeacbd128a6cf0106e79"
+        }
+      ],
+      "reopenedDiskHashes": 6,
+      "additionalPublicationWrites": 0
+    }
+  ],
+  "packageSourceDigest": "1b235228e07d44c8009db0aac4c42e29a69295c9fb2cbf7b8ee0d3c0e84c2172",
+  "state": "PASS"
+}

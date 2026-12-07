@@ -1,0 +1,40 @@
+{
+  "tier": "controlled",
+  "attempts": [
+    {
+      "fixture": "pdf-shipping",
+      "result": "FAIL",
+      "cause": "PasswordException carries a numeric code and needs lookup by name",
+      "failureSummary": "locator.waitFor: Timeout 9000ms exceeded."
+    },
+    {
+      "fixture": "campaign-pickers-4",
+      "result": "FAIL",
+      "cause": "Controlled host initialized a different CURRENT database than the Shelf download store",
+      "failureSummary": "locator.waitFor: Timeout 8000ms exceeded."
+    },
+    {
+      "fixture": "campaign-pickers-6",
+      "result": "FAIL",
+      "cause": "Provider seam omitted the destination binding expected by the shared receipt validator",
+      "failureSummary": "locator.waitFor: Timeout 8000ms exceeded."
+    },
+    {
+      "fixture": "campaign-pickers-7",
+      "result": "FAIL",
+      "cause": "Expected fixture omitted the established ZIP files/ prefix",
+      "failureSummary": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:"
+    },
+    {
+      "fixture": "campaign-pickers-final",
+      "result": "FAIL",
+      "cause": "Expected fixture omitted the directory archive receipt",
+      "failureSummary": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:"
+    }
+  ],
+  "reruns": [
+    "pdf-shelf.json",
+    "explorer-pickers.json",
+    "documents-final.json"
+  ]
+}

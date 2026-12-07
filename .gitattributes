@@ -18,3 +18,4 @@
 /right2cloud-module/src/**/*.css text eol=lf
 # Never apply newline transformations to fingerprinted binary assets.
 *.png -text
+/tests/fixtures/campaign-007-encrypted.pdf binary

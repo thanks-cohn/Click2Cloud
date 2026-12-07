@@ -1,0 +1,31 @@
+{
+  "class": "PACKAGED_FILES_IN_CHROMIUM_WITH_BROWSER_AND_PROVIDER_FIXTURES",
+  "version": "1.0.11",
+  "reference": false,
+  "checks": [
+    {
+      "gate": "Every PDF page, backward scroll, true pixel rendering, narrow and wide zoom",
+      "state": "PASS",
+      "pages": 18,
+      "firstRenderMs": 1866,
+      "firstRenderRanges": 18,
+      "fixtureBytes": 1157678,
+      "fixtureSha256": "0730895bd6905db887e668aa551873c595e8e10426ddf630f0089d0cb7d407ef",
+      "peakCanvases": 2,
+      "peakCanvasPixels": 162810,
+      "heapBeforeBytes": 12274716,
+      "heapFirstRenderBytes": 19169644,
+      "heapAfterCloseBytes": 23125232
+    },
+    {
+      "gate": "PDF failure, source binding, cancellation, switch, worker cleanup, CSP and inert actions",
+      "state": "PASS",
+      "external": [],
+      "dialogs": []
+    }
+  ],
+  "errors": [],
+  "browser": "155.0.8059.79",
+  "result": "PASS",
+  "shippingSourceRevision": "db93a10e30e644edaf75bcc1150b6115d3d0ffce"
+}

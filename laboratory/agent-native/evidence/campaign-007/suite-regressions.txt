@@ -1,0 +1,66 @@
+Baseline full
+✖ routing, OAuth, onboarding or Explorer source changes require a current workings update (10.252468ms)
+ℹ tests 1078
+ℹ pass 1077
+ℹ fail 1
+✖ routing, OAuth, onboarding or Explorer source changes require a current workings update (10.252468ms)
+
+Baseline focused
+✖ routing, OAuth, onboarding or Explorer source changes require a current workings update (9.438049ms)
+ℹ tests 836
+ℹ pass 835
+ℹ fail 1
+✖ routing, OAuth, onboarding or Explorer source changes require a current workings update (9.438049ms)
+
+Version checks
+ℹ tests 10
+ℹ pass 10
+ℹ fail 0
+
+Candidate initial full
+✖ ratchet-owner-invariant-failure-map-is-exhaustive-and-source-owned (65.905012ms)
+✖ routing, OAuth, onboarding or Explorer source changes require a current workings update (1.841471ms)
+ℹ tests 1084
+ℹ pass 1082
+ℹ fail 2
+✖ ratchet-owner-invariant-failure-map-is-exhaustive-and-source-owned (65.905012ms)
+✖ routing, OAuth, onboarding or Explorer source changes require a current workings update (1.841471ms)
+
+Qualified source full
+✖ routing, OAuth, onboarding or Explorer source changes require a current workings update (5.257484ms)
+ℹ tests 1084
+ℹ pass 1083
+ℹ fail 1
+✖ routing, OAuth, onboarding or Explorer source changes require a current workings update (5.257484ms)
+
+Qualified source focused
+✖ routing, OAuth, onboarding or Explorer source changes require a current workings update (5.362435ms)
+ℹ tests 839
+ℹ pass 838
+ℹ fail 1
+✖ routing, OAuth, onboarding or Explorer source changes require a current workings update (5.362435ms)
+
+R2 numbered signed publication
+ℹ tests 15
+ℹ pass 15
+ℹ fail 0
+
+Onyx tests
+ℹ tests 17
+ℹ pass 17
+ℹ fail 0
+
+Owner focused
+ℹ tests 60
+ℹ pass 60
+ℹ fail 0
+
+Current workings and ratchet
+ℹ tests 10
+ℹ pass 10
+ℹ fail 0
+
+Python suite with PYTHONPATH set
+Ran 31 tests in 4.133s
+OK (skipped=2)
+PART2_REPLAY seed=3372 cases=1024 selection=all

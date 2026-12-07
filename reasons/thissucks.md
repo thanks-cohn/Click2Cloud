@@ -335,3 +335,13 @@ Baseline `5da8f5b8b1f0b970e33ff53562d7071f57bfb837`. Owner screenshot reports Co
 ### Campaign 007 incorporation — setup retry presentation
 
 Owner authorized incorporation of 1.0.10 correction `761746444393465a97e02afbdc4145c0d57fc2ce` before execution. Exact production/test contents transplanted; original baseline ancestry and 26 decisions retained. Fifth owner-directed regression gate added. Presentation only: hide generic retry text, preserve setup retry machinery, readiness, explicit actions, errors and diagnostics. No new runtime changes beyond the transplanted correction. Build/tests/physical rendering not executed; independent qualification required.
+
+## Campaign 007 — ReDown 1.0.11 Alpha 1
+
+The Click2Cloud campaign delivered candidate changes on its dedicated branch. The starting source is `d82902fe4e1ab608644efc1b4fc0b64d471f9d0a` and the exact shipping qualification source is `db93a10e30e644edaf75bcc1150b6115d3d0ffce`. The first version commit exposed one additional active version consumer in the full suite, the reliability ratchet map. Its derived version and the active workings fingerprints were brought up to date. Historical evidence remains pinned.
+
+The campaign reproduced an oversized R2 stream reaching the output sink before mismatch detection, and a compact search opener displacing Refresh. It fenced excess bytes at the shared stream boundary and gave Refresh priority. Shelf uploads now record the requested and allocated keys before the existing non-replacing Worker publication, with a truthful conflict if an external writer wins the final slot. The owner decisions and original transfer proof remain auditable in the [change register](../laboratory/CAMPAIGN_007_ACCESS.json) and [behavior record](../laboratory/CAMPAIGN_007_BEHAVIOR.md).
+
+The owner approved the local PDF.js renderer after a controlled safety and resource evaluation. The package keeps the worker and display module local. The file size ceiling reflects the observed full set of 18 range reads before the first render. The image size error precedence initially regressed in the shared helper and was restored. [PDF evidence](../laboratory/CAMPAIGN_007_PDF.md)
+
+The minute-35 handoff was late. The installed Chromium restriction blocked actual MV3 acceptance in this environment. Controlled native, Chromium and workerd evidence, remaining filesystem and PDF gates, matched resource observations and exact reproduction commands are linked in the [handoff](../laboratory/CODEX_CAMPAIGN_007_HANDOFF.md) and [runbook](../laboratory/CODEX_CAMPAIGN_007_RUNBOOK.md).

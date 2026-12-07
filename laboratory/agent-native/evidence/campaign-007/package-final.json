@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 1,
+  "status": "PASS",
+  "baseline": {
+    "build": {
+      "extensionVersion": "3.35.10",
+      "productVersion": "1.0.10",
+      "releaseStage": "Alpha 1",
+      "revision": "d82902fe4e1ab608644efc1b4fc0b64d471f9d0a",
+      "sourceDigest": "b169d6e29028c8762bcbc9d5eff75d8ad7e061133cc8e18e870fb1ee930a880e",
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "members": 316,
+    "bytes": 26657182,
+    "packageTreeSha256": "4005b7c7444b80a3755f908ec318ced1b44057229dfac1f4e29b04f235968fe6"
+  },
+  "candidate": {
+    "build": {
+      "extensionVersion": "3.35.11",
+      "productVersion": "1.0.11",
+      "releaseStage": "Alpha 1",
+      "revision": "db93a10e30e644edaf75bcc1150b6115d3d0ffce",
+      "sourceDigest": "e8d84be530c9e64e66ee0188be1c7d1aff619a3165e8a55304a1bf91f836cd54",
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "members": 320,
+    "bytes": 28429257,
+    "packageTreeSha256": "72e54171c41874364df7acfed84a5d55e515271c45cb1f58e28656d39bef4156"
+  },
+  "changedFiles": [
+    ".gitattributes",
+    "11.25.2026/live-python-lab/python/redown_live_lab/cli.py",
+    "11.25.2026/live-python-lab/python/redown_live_lab/download_output.py",
+    "11.25.2026/live-python-lab/python/redown_live_lab/location_audit.py",
+    "11.25.2026/live-python-lab/python/redown_live_lab/owner_campaign.py",
+    "11.25.2026/live-python-lab/python/redown_live_lab/runner.py",
+    "docs/evidence/reliability-ratchet/system-map.json",
+    "extension/app.css",
+    "extension/app.html",
+    "extension/app.mjs",
+    "extension/background.mjs",
+    "extension/explorer-exports.mjs",
+    "extension/explorer-layout.mjs",
+    "extension/first-cloud-state.mjs",
+    "extension/manifest.json",
+    "extension/pdf-preview.mjs",
+    "extension/saved-media-player.mjs",
+    "extension/theme-first-paint.js",
+    "laboratory/CODEX_CAMPAIGN_007_HANDOFF.md",
+    "laboratory/agent-native/campaign-006-snapshot.py",
+    "laboratory/agent-native/campaign-007-snapshot.py",
+    "laboratory/agent-native/notification-isolation-006.mjs",
+    "laboratory/agent-native/notification-resource.mjs",
+    "laboratory/agent-native/source_index.py",
+    "laboratory/campaign-007-transfer.py",
+    "package-lock.json",
+    "package.json",
+    "scripts/build-extension.mjs",
+    "scripts/test-0328-browser.mjs",
+    "scripts/test-alpha1-onyx-browser.mjs",
+    "scripts/test-filename-search-browser.mjs",
+    "scripts/test-graft-2-browser.mjs",
+    "scripts/verify-python-lab.mjs",
+    "src/aesthetic/host.mjs",
+    "src/api/service.mjs",
+    "src/build-info.mjs",
+    "src/chrome/local-download-service.mjs",
+    "src/chrome/local-upload-batch.mjs",
+    "src/chrome/local-upload-plan.mjs",
+    "src/chrome/local-upload-service.mjs",
+    "src/chrome/python-lab/session.mjs",
+    "src/explorer/file-api.mjs",
+    "src/explorer/image-preview.mjs",
+    "src/explorer/r2-adapter.mjs",
+    "src/explorer/vendor/pdfjs/LICENSE",
+    "src/explorer/vendor/pdfjs/pdf.min.mjs",
+    "src/explorer/vendor/pdfjs/pdf.worker.min.mjs",
+    "src/persistence/current-store.mjs",
+    "src/persistence/recovery-manifest.mjs",
+    "src/queue/zip.mjs",
+    "tests/aesthetic.test.mjs",
+    "tests/alpha1-build.test.mjs",
+    "tests/explorer-upload.test.mjs",
+    "tests/first-cloud-notification.test.mjs",
+    "tests/restoration-files.test.mjs"
+  ],
+  "changedPackageMembers": [
+    "extension/app.css",
+    "extension/app.html",
+    "extension/app.mjs",
+    "extension/background.mjs",
+    "extension/explorer-exports.mjs",
+    "extension/explorer-layout.mjs",
+    "extension/first-cloud-state.mjs",
+    "extension/manifest.json",
+    "extension/pdf-preview.mjs",
+    "extension/saved-media-player.mjs",
+    "extension/theme-first-paint.js",
+    "manifest.json",
+    "src/aesthetic/host.mjs",
+    "src/api/service.mjs",
+    "src/build-info.mjs",
+    "src/chrome/local-download-service.mjs",
+    "src/chrome/local-upload-batch.mjs",
+    "src/chrome/local-upload-plan.mjs",
+    "src/chrome/local-upload-service.mjs",
+    "src/chrome/python-lab/session.mjs",
+    "src/explorer/file-api.mjs",
+    "src/explorer/image-preview.mjs",
+    "src/explorer/r2-adapter.mjs",
+    "src/explorer/vendor/pdfjs/LICENSE",
+    "src/explorer/vendor/pdfjs/pdf.min.mjs",
+    "src/explorer/vendor/pdfjs/pdf.worker.min.mjs",
+    "src/persistence/current-store.mjs",
+    "src/persistence/recovery-manifest.mjs",
+    "src/queue/zip.mjs"
+  ],
+  "memberHashes": {
+    "extension/app.css": {
+      "baseline": "284c262651dd284775e01cbce0696aea214505629b85022011ceffd6d4f635c4",
+      "candidate": "9a352f7be82a4d5e6d5da9504dafc55116b3de552c755de1a0ce04febc89d2db"
+    },
+    "extension/app.html": {
+      "baseline": "2020758066c6a555f4044fb77cbfd3e5d4f12e4f288f19ad1c435664f622a208",
+      "candidate": "0ccdfffc3baa935ea36ecf1a7c87be126e6c316f52bef79da543c369f17ce740"
+    },
+    "extension/app.mjs": {
+      "baseline": "9c98249af2c389b32d9683c0dd89fb79075a719a324fc35befb53108546dfbe4",
+      "candidate": "7b8b57abf7c7f2237cef9cb5d3b5f19af99f43d34af7a72fbca075456630eb9c"
+    },
+    "extension/background.mjs": {
+      "baseline": "7971d03c105876e511fd4b1c9a3480e5205db4ebd36e3ce3e0066547919e9c3f",
+      "candidate": "80fb99ede047891bb5525cdcec747662ee0576885163203792f161974d4fb2e5"
+    },
+    "extension/explorer-exports.mjs": {
+      "baseline": "fbd091e41beedd975d46da5004b86dfe73f7cd6abf9cc3f7d80c6adfe8f6feb1",
+      "candidate": "6b69a91f03fef4bbb86e67c615670081dc969d138dc06c880fd253e08ae36326"
+    },
+    "extension/explorer-layout.mjs": {
+      "baseline": "cf3256d6568bb9558077513ae72c415aa35aa929ac29bbb459a84cba3f985565",
+      "candidate": "7b2642e048611fb0d2e6e05a77b09f2ad5c92e899f4861082f4b4a86701135f5"
+    },
+    "extension/first-cloud-state.mjs": {
+      "baseline": "49d89eff7743ded2117d5e0ed756ddef776253070e536c2ee77462e7deaed5d9",
+      "candidate": "cb902b74281f921ff797c73bfe23aa3c885d75bf620ea69ae5f85b804b8565e1"
+    },
+    "extension/manifest.json": {
+      "baseline": "1c7801702df351b566cda2e6a9e7292f32d108900048cd2600a067ad0dd0a1f4",
+      "candidate": "e13e405c83c89cc868238d79d014200b6cdb653512d3ac8ff75f0152731ba33a"
+    },
+    "extension/pdf-preview.mjs": {
+      "baseline": null,
+      "candidate": "c86a9bbe2ca5f34038108b20ca102856a868814f2e74bf89d17c2627d039213e"
+    },
+    "extension/saved-media-player.mjs": {
+      "baseline": "27984cb45a150411c71e0bebda37c709f1be4a36e9122cc2f0a38b24116942a4",
+      "candidate": "54a23d683783fbdcaf6fae9e395262195cf38aeaf531427058650b4f7374e95c"
+    },
+    "extension/theme-first-paint.js": {
+      "baseline": "5036690d36e9a928572679967ace19b3709ce432f5564f01436fe1f1b5755204",
+      "candidate": "ce5cdf968a5d733cb84bf0fca46521691aa3b7fbead0131c2de283fa1f0f3c00"
+    },
+    "manifest.json": {
+      "baseline": "1c7801702df351b566cda2e6a9e7292f32d108900048cd2600a067ad0dd0a1f4",
+      "candidate": "e13e405c83c89cc868238d79d014200b6cdb653512d3ac8ff75f0152731ba33a"
+    },
+    "src/aesthetic/host.mjs": {
+      "baseline": "fdff76078bd5aca44ba669d95fda9fb016c3d69e72d22a25cfdbbc66d044be35",
+      "candidate": "bc21bb880eb1aecbaaf995df69fd7892feafe90cea1571f302f8701db23d8096"
+    },
+    "src/api/service.mjs": {
+      "baseline": "e2d088f9d1c6b1a8ec6437bbf280679a3515603f6e3d5cc427ab38106f15dadb",
+      "candidate": "01e61929fb1a52a5d2b577f01db066b81ef061e152f1095cbf64399c0bdc0052"
+    },
+    "src/build-info.mjs": {
+      "baseline": "5ad8da174b3d44ecfe518b55c72d934992c09a6a8752996beea35067196fe9bc",
+      "candidate": "26803e7359cef6e6910008dafa06203afcd73138d1bd803d2ce0ad61c2bd0fc3"
+    },
+    "src/chrome/local-download-service.mjs": {
+      "baseline": "680a8c497003326681ef697461b65633ab20eafc5c2f94faf727504d79756697",
+      "candidate": "55b463270d45d8aa2502f927dd4929acdebfc9dbb51b3ba0b169b31f122c2980"
+    },
+    "src/chrome/local-upload-batch.mjs": {
+      "baseline": "9e34e18a3cd59b64053ea0052ed2ab0ae53b44f0d0c4dab7b1bdb0ffa41e043b",
+      "candidate": "50845432eac86d3880cf3f5d84848e901cf5dcd3d5259b9045a9133a54a2b66f"
+    },
+    "src/chrome/local-upload-plan.mjs": {
+      "baseline": "c0f92da5446664b031eace10acbd431990585220fa35f533d6933c530ccfe667",
+      "candidate": "8497782d59ed5737eef53da3d28833f4f43c225520a285f6cd7b3272cf81a756"
+    },
+    "src/chrome/local-upload-service.mjs": {
+      "baseline": "07760a980d8095f9643d4b44ed14dcefaf20253cec6dd5ffc1eff82db7a8f736",
+      "candidate": "29db4657515f6f07c8d6dcb905a57e28caa10977d86d9f0977e1e3f0077ed9ff"
+    },
+    "src/chrome/python-lab/session.mjs": {
+      "baseline": "915c6ae7384775515fc756e1503f06bd29138ccfc70d8f249aaf48aee1778e66",
+      "candidate": "7e1f6c4e02bcc9b79acc3aceac6790dd99c979dc2c0f3a11c66423fdf7e597e9"
+    },
+    "src/explorer/file-api.mjs": {
+      "baseline": "dee757ac9dded4895e96c1936634efd420a73f09160f1eb17d09ea5e22c4e4d1",
+      "candidate": "25c5e2d57f445d91104b92daa64b415ec21191670e2d9d557d8f67265dd190b6"
+    },
+    "src/explorer/image-preview.mjs": {
+      "baseline": "61540ee9f09aa986e2ddbb32bf370c1d08e13ee55f54e8f177fb01b0661df16b",
+      "candidate": "f40b6a9ad5390db341ef15b78969460f6c13647aea4bb0a8ce3961083c701488"
+    },
+    "src/explorer/r2-adapter.mjs": {
+      "baseline": "71479d32b611583baae47300dc5e40dfc090ab6859dcb26508cb1b0a24bf32d9",
+      "candidate": "65a7bae481d923ad6d4e1811bc7704a0c7f430ee67d531a3e70c03484bfd1e25"
+    },
+    "src/explorer/vendor/pdfjs/LICENSE": {
+      "baseline": null,
+      "candidate": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    },
+    "src/explorer/vendor/pdfjs/pdf.min.mjs": {
+      "baseline": null,
+      "candidate": "3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440"
+    },
+    "src/explorer/vendor/pdfjs/pdf.worker.min.mjs": {
+      "baseline": null,
+      "candidate": "1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa"
+    },
+    "src/persistence/current-store.mjs": {
+      "baseline": "b4b414894b98af394a0e2c6e85c1f32fedcc38e2f2322a2eee5f332aa5393980",
+      "candidate": "045e443c174ff8866535eee078a96976a995397dc480a619955b38f5b791305d"
+    },
+    "src/persistence/recovery-manifest.mjs": {
+      "baseline": "b33136b690e692080633691c46d2a1bff43f6f62eaf123b21661cf5ae8c742a4",
+      "candidate": "c9203063d207538812ee253bf0a286b7ec998e7739174bea57022f26d5ec0d92"
+    },
+    "src/queue/zip.mjs": {
+      "baseline": "a29724b0f8cace8e6a5b00fd0bbff05cbfeb1a2778495a2cf5a2f7c3cacb89c8",
+      "candidate": "2e12ddfa8464e73d0f10cab4dd78109975a4445dc716ec6672631c122c54c4a5"
+    }
+  },
+  "sourceIndex": {
+    "parsedFiles": 241,
+    "textInputs": 22,
+    "facts": 52049,
+    "apiMethods": 82,
+    "extractorSha256": "43f3932b43e00baa3f6269409f183c98a3d51ca7a669184c5fdc8eae66e0935e",
+    "syntaxCandidateCount": 247,
+    "literalCandidateCount": 610,
+    "unresolvedSyntaxCount": 64
+  }
+}

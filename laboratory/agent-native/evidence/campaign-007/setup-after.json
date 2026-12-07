@@ -1,0 +1,15 @@
+{
+  "class": "PACKAGED_FILES_IN_CHROMIUM_WITH_BROWSER_AND_PROVIDER_FIXTURES",
+  "version": "1.0.11",
+  "reference": false,
+  "checks": [
+    {
+      "gate": "Providers retry text, actionable guidance, terminal readiness and Debug settings",
+      "expectedSuppression": true,
+      "state": "PASS"
+    }
+  ],
+  "errors": [],
+  "browser": "155.0.8059.79",
+  "result": "PASS"
+}

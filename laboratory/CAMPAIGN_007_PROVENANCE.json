@@ -1,0 +1,437 @@
+{
+  "schemaVersion": 1,
+  "referencePredecessor": {
+    "id": "repair-109",
+    "nrv": "0.1.890",
+    "commit": "be70f58ff281bd06b69f342f80fae965db506c0d",
+    "record": "1.0.9/milestones.tsv"
+  },
+  "ordering": "Selected direct ancestry checkpoints, incrementing the established reference range by ten. Commit dates are Git metadata.",
+  "branch": "codex/redown-campaign-007-transfers-and-explorer",
+  "milestones": [
+    {
+      "id": "version-110",
+      "nrv": "0.1.900",
+      "originalLabel": "ReDown 1.0.10 Alpha 1",
+      "commit": "981fbb29b7ace1644dc92748d892ceb7f62cbf9f",
+      "parents": [
+        "12cc4b7ab2d4d13dc65374a104fdb5752cd5ad7a"
+      ],
+      "gitCommitDate": "2026-12-06T23:51:37-06:00",
+      "evidence": "https://github.com/thanks-cohn/Click2Cloud/commit/981fbb29b7ace1644dc92748d892ceb7f62cbf9f",
+      "productVersion": "1.0.10",
+      "chromeVersion": "3.35.10",
+      "stage": "Alpha 1",
+      "trustedAPI": "3+1.1",
+      "pythonNativeProtocol": "1.0.0",
+      "remoteProtocol": "click2cloud-remote-2",
+      "releaseState": "unreleased",
+      "publishedAt": null,
+      "qualification": "checkpoint"
+    },
+    {
+      "id": "campaign-007-fork",
+      "nrv": "0.1.910",
+      "originalLabel": "ReDown 1.0.10 Alpha 1 · Owner Explorer search",
+      "commit": "5da8f5b8b1f0b970e33ff53562d7071f57bfb837",
+      "parents": [
+        "e79034160eb30f51d967e0606690c830d3b7cfbc"
+      ],
+      "gitCommitDate": "2026-12-07T03:18:16-06:00",
+      "evidence": "https://github.com/thanks-cohn/Click2Cloud/commit/5da8f5b8b1f0b970e33ff53562d7071f57bfb837",
+      "productVersion": "1.0.10",
+      "chromeVersion": "3.35.10",
+      "stage": "Alpha 1",
+      "trustedAPI": "3+1.1",
+      "pythonNativeProtocol": "1.0.0",
+      "remoteProtocol": "click2cloud-remote-2",
+      "releaseState": "unreleased",
+      "publishedAt": null,
+      "qualification": "checkpoint"
+    },
+    {
+      "id": "campaign-007-start",
+      "nrv": "0.1.920",
+      "originalLabel": "ReDown 1.0.10 Alpha 1 · Campaign 007 starting ref",
+      "commit": "d82902fe4e1ab608644efc1b4fc0b64d471f9d0a",
+      "parents": [
+        "2be11efb5d0ef93176befd330dfc35fac9f0453a"
+      ],
+      "gitCommitDate": "2026-12-07T04:10:37-06:00",
+      "evidence": "https://github.com/thanks-cohn/Click2Cloud/commit/d82902fe4e1ab608644efc1b4fc0b64d471f9d0a",
+      "productVersion": "1.0.10",
+      "chromeVersion": "3.35.10",
+      "stage": "Alpha 1",
+      "trustedAPI": "3+1.1",
+      "pythonNativeProtocol": "1.0.0",
+      "remoteProtocol": "click2cloud-remote-2",
+      "releaseState": "unreleased",
+      "publishedAt": null,
+      "qualification": "checkpoint"
+    },
+    {
+      "id": "version-111",
+      "nrv": "0.1.930",
+      "originalLabel": "ReDown 1.0.11 Alpha 1",
+      "commit": "8c65c7ef6ac3a66141c38a75c6cec0b4cd4dfd05",
+      "parents": [
+        "d82902fe4e1ab608644efc1b4fc0b64d471f9d0a"
+      ],
+      "gitCommitDate": "2026-12-07T04:34:38-06:00",
+      "evidence": "https://github.com/thanks-cohn/Click2Cloud/commit/8c65c7ef6ac3a66141c38a75c6cec0b4cd4dfd05",
+      "productVersion": "1.0.11",
+      "chromeVersion": "3.35.11",
+      "stage": "Alpha 1",
+      "trustedAPI": "3+1.1",
+      "pythonNativeProtocol": "1.0.0",
+      "remoteProtocol": "click2cloud-remote-2",
+      "releaseState": "unreleased",
+      "publishedAt": null,
+      "qualification": "checkpoint"
+    },
+    {
+      "id": "r2-first",
+      "nrv": "0.1.940",
+      "originalLabel": "ReDown 1.0.11 Alpha 1 · R2-first onboarding",
+      "commit": "e0e5b0d01bc4ef18a6eca66eb4dfc7064a04af4d",
+      "parents": [
+        "8c65c7ef6ac3a66141c38a75c6cec0b4cd4dfd05"
+      ],
+      "gitCommitDate": "2026-12-07T04:35:46-06:00",
+      "evidence": "https://github.com/thanks-cohn/Click2Cloud/commit/e0e5b0d01bc4ef18a6eca66eb4dfc7064a04af4d",
+      "productVersion": "1.0.11",
+      "chromeVersion": "3.35.11",
+      "stage": "Alpha 1",
+      "trustedAPI": "3+1.1",
+      "pythonNativeProtocol": "1.0.0",
+      "remoteProtocol": "click2cloud-remote-2",
+      "releaseState": "unreleased",
+      "publishedAt": null,
+      "qualification": "checkpoint"
+    },
+    {
+      "id": "shared-transfer",
+      "nrv": "0.1.950",
+      "originalLabel": "ReDown 1.0.11 Alpha 1 · R2 transfer proof",
+      "commit": "74a2123ce896eadd5c087a0c6cdbe1f6db684bed",
+      "parents": [
+        "e0e5b0d01bc4ef18a6eca66eb4dfc7064a04af4d"
+      ],
+      "gitCommitDate": "2026-12-07T04:37:52-06:00",
+      "evidence": "https://github.com/thanks-cohn/Click2Cloud/commit/74a2123ce896eadd5c087a0c6cdbe1f6db684bed",
+      "productVersion": "1.0.11",
+      "chromeVersion": "3.35.11",
+      "stage": "Alpha 1",
+      "trustedAPI": "3+1.1",
+      "pythonNativeProtocol": "1.0.0",
+      "remoteProtocol": "click2cloud-remote-2",
+      "releaseState": "unreleased",
+      "publishedAt": null,
+      "qualification": "checkpoint"
+    },
+    {
+      "id": "text-reader",
+      "nrv": "0.1.960",
+      "originalLabel": "ReDown 1.0.11 Alpha 1 · Explorer UTF-8 preview",
+      "commit": "95b9733aa52b7387c1dfd847686d112a9dc2c2ac",
+      "parents": [
+        "74a2123ce896eadd5c087a0c6cdbe1f6db684bed"
+      ],
+      "gitCommitDate": "2026-12-07T04:41:01-06:00",
+      "evidence": "https://github.com/thanks-cohn/Click2Cloud/commit/95b9733aa52b7387c1dfd847686d112a9dc2c2ac",
+      "productVersion": "1.0.11",
+      "chromeVersion": "3.35.11",
+      "stage": "Alpha 1",
+      "trustedAPI": "3+1.1",
+      "pythonNativeProtocol": "1.0.0",
+      "remoteProtocol": "click2cloud-remote-2",
+      "releaseState": "unreleased",
+      "publishedAt": null,
+      "qualification": "checkpoint"
+    },
+    {
+      "id": "shelf-video",
+      "nrv": "0.1.970",
+      "originalLabel": "ReDown 1.0.11 Alpha 1 · Shelf video",
+      "commit": "6463463f8872daf1013e98bebc330dba3da8be48",
+      "parents": [
+        "199f7b5e058fefef4669b9cc37ee3f6165543595"
+      ],
+      "gitCommitDate": "2026-12-07T06:35:36-06:00",
+      "evidence": "https://github.com/thanks-cohn/Click2Cloud/commit/6463463f8872daf1013e98bebc330dba3da8be48",
+      "productVersion": "1.0.11",
+      "chromeVersion": "3.35.11",
+      "stage": "Alpha 1",
+      "trustedAPI": "3+1.1",
+      "pythonNativeProtocol": "1.0.0",
+      "remoteProtocol": "click2cloud-remote-2",
+      "releaseState": "unreleased",
+      "publishedAt": null,
+      "qualification": "checkpoint"
+    },
+    {
+      "id": "onyx-only",
+      "nrv": "0.1.980",
+      "originalLabel": "ReDown 1.0.11 Alpha 1 · Onyx Arcade",
+      "commit": "c5b87ac1a4cfc740fbdc715b7796f42947c7799e",
+      "parents": [
+        "6463463f8872daf1013e98bebc330dba3da8be48"
+      ],
+      "gitCommitDate": "2026-12-07T06:38:56-06:00",
+      "evidence": "https://github.com/thanks-cohn/Click2Cloud/commit/c5b87ac1a4cfc740fbdc715b7796f42947c7799e",
+      "productVersion": "1.0.11",
+      "chromeVersion": "3.35.11",
+      "stage": "Alpha 1",
+      "trustedAPI": "3+1.1",
+      "pythonNativeProtocol": "1.0.0",
+      "remoteProtocol": "click2cloud-remote-2",
+      "releaseState": "unreleased",
+      "publishedAt": null,
+      "qualification": "checkpoint"
+    },
+    {
+      "id": "compact-search",
+      "nrv": "0.1.990",
+      "originalLabel": "ReDown 1.0.11 Alpha 1 · Compact search",
+      "commit": "4fd33d4ec02e8c07d7025f72997c0025dd33e02c",
+      "parents": [
+        "0f0fc845812c087297161a2af36927a06044edc2"
+      ],
+      "gitCommitDate": "2026-12-07T06:47:14-06:00",
+      "evidence": "https://github.com/thanks-cohn/Click2Cloud/commit/4fd33d4ec02e8c07d7025f72997c0025dd33e02c",
+      "productVersion": "1.0.11",
+      "chromeVersion": "3.35.11",
+      "stage": "Alpha 1",
+      "trustedAPI": "3+1.1",
+      "pythonNativeProtocol": "1.0.0",
+      "remoteProtocol": "click2cloud-remote-2",
+      "releaseState": "unreleased",
+      "publishedAt": null,
+      "qualification": "checkpoint"
+    },
+    {
+      "id": "numbered-upload",
+      "nrv": "0.1.1000",
+      "originalLabel": "ReDown 1.0.11 Alpha 1 · Numbered upload",
+      "commit": "a90851e2da93bf3d931e3edc79064795f5ec3545",
+      "parents": [
+        "4fd33d4ec02e8c07d7025f72997c0025dd33e02c"
+      ],
+      "gitCommitDate": "2026-12-07T06:47:14-06:00",
+      "evidence": "https://github.com/thanks-cohn/Click2Cloud/commit/a90851e2da93bf3d931e3edc79064795f5ec3545",
+      "productVersion": "1.0.11",
+      "chromeVersion": "3.35.11",
+      "stage": "Alpha 1",
+      "trustedAPI": "3+1.1",
+      "pythonNativeProtocol": "1.0.0",
+      "remoteProtocol": "click2cloud-remote-2",
+      "releaseState": "unreleased",
+      "publishedAt": null,
+      "qualification": "checkpoint"
+    },
+    {
+      "id": "local-download",
+      "nrv": "0.1.1010",
+      "originalLabel": "ReDown 1.0.11 Alpha 1 · Read-only local naming",
+      "commit": "c2b63c22f0eb912c752351fb6a646023cd44c858",
+      "parents": [
+        "a90851e2da93bf3d931e3edc79064795f5ec3545"
+      ],
+      "gitCommitDate": "2026-12-07T06:52:54-06:00",
+      "evidence": "https://github.com/thanks-cohn/Click2Cloud/commit/c2b63c22f0eb912c752351fb6a646023cd44c858",
+      "productVersion": "1.0.11",
+      "chromeVersion": "3.35.11",
+      "stage": "Alpha 1",
+      "trustedAPI": "3+1.1",
+      "pythonNativeProtocol": "1.0.0",
+      "remoteProtocol": "click2cloud-remote-2",
+      "releaseState": "unreleased",
+      "publishedAt": null,
+      "qualification": "checkpoint"
+    },
+    {
+      "id": "campaign-007-qualified-source",
+      "nrv": "0.1.1020",
+      "originalLabel": "ReDown 1.0.11 Alpha 1 · Controlled verification source",
+      "commit": "8acf2a9a3719d5516a487be90525f939deafbef0",
+      "parents": [
+        "7c9b2ad1968442aefcf3f315b11d6988988cade2"
+      ],
+      "gitCommitDate": "2026-12-07T06:52:54-06:00",
+      "evidence": "https://github.com/thanks-cohn/Click2Cloud/commit/8acf2a9a3719d5516a487be90525f939deafbef0",
+      "productVersion": "1.0.11",
+      "chromeVersion": "3.35.11",
+      "stage": "Alpha 1",
+      "trustedAPI": "3+1.1",
+      "pythonNativeProtocol": "1.0.0",
+      "remoteProtocol": "click2cloud-remote-2",
+      "releaseState": "unreleased",
+      "publishedAt": null,
+      "qualification": "controlled; see receipts"
+    },
+    {
+      "id": "pdf-preview",
+      "nrv": "0.1.1030",
+      "originalLabel": "ReDown 1.0.11 Alpha 1 · Approved Explorer PDF preview",
+      "commit": "9561c3cbefd24b10a540e9c1f1aeb83608a31e44",
+      "parents": [
+        "8acf2a9a3719d5516a487be90525f939deafbef0"
+      ],
+      "gitCommitDate": "2026-12-07T07:13:10-06:00",
+      "evidence": "https://github.com/thanks-cohn/Click2Cloud/commit/9561c3cbefd24b10a540e9c1f1aeb83608a31e44",
+      "productVersion": "1.0.11",
+      "chromeVersion": "3.35.11",
+      "stage": "Alpha 1",
+      "trustedAPI": "3+1.1",
+      "pythonNativeProtocol": "1.0.0",
+      "remoteProtocol": "click2cloud-remote-2",
+      "releaseState": "unreleased",
+      "publishedAt": null,
+      "qualification": "checkpoint"
+    },
+    {
+      "id": "campaign-007-pdf-qualified-source",
+      "nrv": "0.1.1040",
+      "originalLabel": "ReDown 1.0.11 Alpha 1 · Candidate shipping source",
+      "commit": "db93a10e30e644edaf75bcc1150b6115d3d0ffce",
+      "parents": [
+        "9561c3cbefd24b10a540e9c1f1aeb83608a31e44"
+      ],
+      "gitCommitDate": "2026-12-07T07:16:32-06:00",
+      "evidence": "https://github.com/thanks-cohn/Click2Cloud/commit/db93a10e30e644edaf75bcc1150b6115d3d0ffce",
+      "productVersion": "1.0.11",
+      "chromeVersion": "3.35.11",
+      "stage": "Alpha 1",
+      "trustedAPI": "3+1.1",
+      "pythonNativeProtocol": "1.0.0",
+      "remoteProtocol": "click2cloud-remote-2",
+      "releaseState": "unreleased",
+      "publishedAt": null,
+      "qualification": "controlled"
+    }
+  ],
+  "touchedFeaturesAndRoutes": [
+    {
+      "name": "readFileChunk",
+      "type": "scoped-api",
+      "owner": "r2 adapter",
+      "firstObserved": null,
+      "lastImplementation": "text-reader",
+      "lastContractChange": "text-reader",
+      "lastVerified": "campaign-007-qualified-source",
+      "acceptanceTier": "controlled",
+      "firstPublication": null
+    },
+    {
+      "name": "Explorer TXT",
+      "type": "feature",
+      "owner": "Shelf reader",
+      "firstObserved": "text-reader",
+      "lastImplementation": "text-reader",
+      "lastContractChange": "text-reader",
+      "lastVerified": "campaign-007-qualified-source",
+      "acceptanceTier": "controlled",
+      "firstPublication": null
+    },
+    {
+      "name": "Shelf video",
+      "type": "feature",
+      "owner": "Saved media player",
+      "firstObserved": null,
+      "lastImplementation": "shelf-video",
+      "lastContractChange": "shelf-video",
+      "lastVerified": "campaign-007-qualified-source",
+      "acceptanceTier": "controlled",
+      "firstPublication": null
+    },
+    {
+      "name": "Onyx Arcade only",
+      "type": "policy",
+      "owner": "Shelf preference host",
+      "firstObserved": "onyx-only",
+      "lastImplementation": "onyx-only",
+      "lastContractChange": "onyx-only",
+      "lastVerified": "campaign-007-qualified-source",
+      "acceptanceTier": "controlled",
+      "firstPublication": null
+    },
+    {
+      "name": "First Cloud R2-first consumed",
+      "type": "rule",
+      "owner": "First Cloud tracker",
+      "firstObserved": "r2-first",
+      "lastImplementation": "r2-first",
+      "lastContractChange": "r2-first",
+      "lastVerified": "campaign-007-qualified-source",
+      "acceptanceTier": "controlled",
+      "firstPublication": null
+    },
+    {
+      "name": "Upload files and folders",
+      "type": "route",
+      "owner": "R2 local upload service",
+      "firstObserved": null,
+      "lastImplementation": "numbered-upload",
+      "lastContractChange": "numbered-upload",
+      "lastVerified": "campaign-007-qualified-source",
+      "acceptanceTier": "controlled",
+      "firstPublication": null
+    },
+    {
+      "name": "Python upload and exact retry",
+      "type": "route",
+      "owner": "Native relay and R2 local upload service",
+      "firstObserved": null,
+      "lastImplementation": "shared-transfer",
+      "lastContractChange": null,
+      "lastVerified": "campaign-007-qualified-source",
+      "acceptanceTier": "controlled",
+      "firstPublication": null
+    },
+    {
+      "name": "Python download selection",
+      "type": "route",
+      "owner": "Native relay, R2 adapter and local output planner",
+      "firstObserved": null,
+      "lastImplementation": "local-download",
+      "lastContractChange": "local-download",
+      "lastVerified": "campaign-007-qualified-source",
+      "acceptanceTier": "controlled",
+      "firstPublication": null
+    },
+    {
+      "name": "Explorer Search control",
+      "type": "route",
+      "owner": "Explorer layout",
+      "firstObserved": null,
+      "lastImplementation": "compact-search",
+      "lastContractChange": "compact-search",
+      "lastVerified": "campaign-007-qualified-source",
+      "acceptanceTier": "controlled",
+      "firstPublication": null
+    },
+    {
+      "name": "Cloudflare setup retry presentation",
+      "type": "rule",
+      "owner": "Cloudflare status presenter",
+      "firstObserved": null,
+      "lastImplementation": "campaign-007-start",
+      "lastContractChange": "campaign-007-start",
+      "lastVerified": "campaign-007-qualified-source",
+      "acceptanceTier": "controlled",
+      "firstPublication": null
+    },
+    {
+      "name": "Explorer render-only PDF preview",
+      "type": "route",
+      "owner": "Shelf PDF preview and authenticated readFileChunk",
+      "firstObserved": "pdf-preview",
+      "lastImplementation": "campaign-007-pdf-qualified-source",
+      "lastContractChange": "pdf-preview",
+      "lastVerified": "campaign-007-pdf-qualified-source",
+      "acceptanceTier": "controlled",
+      "firstPublication": null
+    }
+  ],
+  "evidence": "laboratory/agent-native/evidence/campaign-007/package-final.json"
+}

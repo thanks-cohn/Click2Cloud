@@ -1,0 +1,114 @@
+{
+  "csp": "script-src 'self'; object-src 'none'; connect-src 'self'; worker-src 'self'; base-uri 'none'",
+  "browser": "155.0.8059.79",
+  "state": "PASS",
+  "class": "controlled HTTP replay, no installed MV3 claim",
+  "fixtureBytes": 1157678,
+  "bytesRequested": 1157678,
+  "bytesRequestedBeforeFirstRender": 1157678,
+  "fixtureSHA256": "0730895bd6905db887e668aa551873c595e8e10426ddf630f0089d0cb7d407ef",
+  "errors": [],
+  "external": [],
+  "dialogs": [],
+  "pageCount": 18,
+  "pages": [
+    {
+      "position": 1,
+      "width": 432,
+      "height": 594,
+      "ink": 639
+    },
+    {
+      "position": 18,
+      "width": 432,
+      "height": 594,
+      "ink": 704
+    },
+    {
+      "position": 1,
+      "width": 648,
+      "height": 891,
+      "ink": 1703
+    }
+  ],
+  "ranges": [
+    [
+      0,
+      65536
+    ],
+    [
+      1114112,
+      1157678
+    ],
+    [
+      1048576,
+      1114112
+    ],
+    [
+      983040,
+      1048576
+    ],
+    [
+      917504,
+      983040
+    ],
+    [
+      851968,
+      917504
+    ],
+    [
+      786432,
+      851968
+    ],
+    [
+      720896,
+      786432
+    ],
+    [
+      655360,
+      720896
+    ],
+    [
+      589824,
+      655360
+    ],
+    [
+      524288,
+      589824
+    ],
+    [
+      458752,
+      524288
+    ],
+    [
+      393216,
+      458752
+    ],
+    [
+      327680,
+      393216
+    ],
+    [
+      262144,
+      327680
+    ],
+    [
+      196608,
+      262144
+    ],
+    [
+      131072,
+      196608
+    ],
+    [
+      65536,
+      131072
+    ]
+  ],
+  "counts": [
+    18,
+    18,
+    18,
+    18
+  ]
+}

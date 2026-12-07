@@ -50,3 +50,25 @@ The wrapper emits `redown.campaign-007-qualification/1` in the current receipt w
 | Resources and 2,700-second workload | OPEN. Preserve matched before/after resource receipts and exact package member reconciliation. |
 
 No Main merge, release, publication or provider mutation was performed. Keep any subsequent work on the same dedicated branch.
+
+## Post-handoff candidate
+
+The shipping source is `db93a10e30e644edaf75bcc1150b6115d3d0ffce`. The exact clean build has 320 members, 28,429,257 bytes and package-tree SHA-256 `72e54171c41874364df7acfed84a5d55e515271c45cb1f58e28656d39bef4156`. The source AST and package inventory agree on 241 parsed production files, 52,049 facts and 82 trusted API methods. ReDown remains 1.0.11 Alpha 1, Chrome 3.35.11. The installed ID, manifest authority, trusted API, remote protocol and Worker digest match their pinned contracts. Subsequent commits record evidence and tests for this shipping tree. [Exact package evidence](agent-native/evidence/campaign-007/package-final.json) · [Validated index](agent-native/evidence/campaign-007/source-index-db93a10e.json.gz) · [Version provenance](CAMPAIGN_007_PROVENANCE.json)
+
+### Transfers and accepted limits
+
+The controlled Shelf picker run confirmed Upload files, Upload folder, Upload multiple folders, single Download, three numbered save suggestions, selection ZIP and recursive folder ZIP. It independently checked provider bytes, reopened each local output, hashed every ZIP payload and verified the recursive directory receipt. The signed workerd/R2 fixture separately confirmed numbered remote publication, occupied names, an external publication race and persisted allocation retry. The three native directional smokes each independently verified 8 files and 11,374,592 bytes through the actual native framing. The download-only fixture observed zero writes. Native exact-key upload plans retain their sealed destination contract. Installed Windows picker collisions, native Chrome pairing, live provider limits and the broader retained-files matrix remain open. [Shelf picker](agent-native/evidence/campaign-007/explorer-pickers.json) · [Native smoke](agent-native/evidence/campaign-007/native-smoke.json) · [Controlled faults](agent-native/evidence/campaign-007/native-faults.json) · [Read-only native collisions](agent-native/evidence/campaign-007/native-collisions.json)
+
+Explorer TXT scrolls the full supported UTF-8 object through verified 64 KiB reads, up to 2 MiB. The owner authorized locally packaged PDF.js 6.5.438 and the candidate includes its render-only worker, bounded scrolling and zoom with Download. Chromium rendered all 18 pages in the fixture. Explorer and History video use one player with verified play state, seek, volume, same media node and zero extra reads across expansion. Onyx Arcade cold paint passed the ten combinations of finish and color mode. [Documents and video](agent-native/evidence/campaign-007/documents-final.json) · [PDF qualification](CAMPAIGN_007_PDF.md) · [Cold paint](agent-native/evidence/campaign-007/first-paint.json)
+
+### Five owner-directed checks
+
+| Owner change | Controlled evidence and verdict |
+|---|---|
+| `1f4aeb8` Local feedback | Focused presentation and screenshot fixture tests exercised neutral pending/unknown, failed/partial and remote warning paths, authoritative progress and saved notification choices. |
+| `3a2d4ce` first Cloudflare greeting | The serialized tracker and packaged History/onboarding replay cover eligibility, suppression and no resurrection after an R2-first connection. Durable R2-first and Basic-first cases are exercised separately. |
+| `e790341` First Cloud rectangle | The actual capture and Success renderers covered 24 size, placement, mode and width cases. Basic pending tutorial restored when eligible. The R2-first one-shot remained consumed. |
+| `5da8f5b8` compact Search | A direct nested SVG click opened the single search field. Refresh priority, More overflow, Escape, resize/split, Enter-only search, scoped cache and pagination passed in Light and Dark. |
+| `76174644` setup retry sentence | Exact initial import was checked by stable patch ID. Paired pre-patch and candidate fixtures passed both Debug states, temporary retry, inactive R2, terminal failure and readiness. The original import left the retry scheduler, provider authority, Worker and transfer sources byte-identical. |
+
+The inherited #22 guard passed the controlled byte fixture with both optional acknowledgments pending. Capture released both slots and a third capture completed. Issue #22 remains open for owner acceptance. Installed Chrome rejected the extension URL with `ERR_BLOCKED_BY_CLIENT`, so actual installed pairing, PDF and desktop resource proof remain open. No live grant or disposable prefix, request, time, storage or cost budget was supplied. Controlled resource observations remain inconclusive for installed and physical attribution. [Owner regression evidence](CAMPAIGN_007_ACCESS.json) · [Behavior and acceptance matrix](CAMPAIGN_007_BEHAVIOR.md) · [Operator runbook](CODEX_CAMPAIGN_007_RUNBOOK.md)

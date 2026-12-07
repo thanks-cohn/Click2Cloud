@@ -1,0 +1,102 @@
+{
+  "evidenceClass": "python-native-loopback-workerd-r2-fixture",
+  "sourceRevision": "d82902fe4e1ab608644efc1b4fc0b64d471f9d0a",
+  "extensionVersion": "3.35.10",
+  "remoteCloudflareWrites": 0,
+  "checks": [
+    {
+      "name": "native invocation and extension sender fences",
+      "state": "PASS"
+    },
+    {
+      "name": "Owner campaign uses native framing, production Worker/R2, independent location audit and durable queue",
+      "state": "PASS",
+      "files": 8,
+      "bytes": 283633,
+      "elapsedMs": 10524,
+      "receiptSummary": {
+        "metric": "production-confirmed uploads",
+        "mode": "upload",
+        "windowSeconds": 2400,
+        "measuredMs": 9098,
+        "result": "PASS",
+        "cutoffReached": false,
+        "plannedFiles": 8,
+        "filesWithinWindow": 8,
+        "bytesWithinWindow": 283633,
+        "independentSha256WithinWindow": 0,
+        "distinctCompletionsAfterWindow": 0,
+        "activeTransferMs": 6927,
+        "filesPerMinute": 52.7588,
+        "bytesPerSecond": 31175.3133,
+        "latencyMsP50": 639,
+        "latencyMsP95": 931
+      },
+      "publicationWrites": 8,
+      "stagingPuts": 8,
+      "independentContentGets": 0,
+      "audit": {
+        "state": "PASS",
+        "completeScopedListing": true,
+        "matchedCount": 8,
+        "observedUniqueCount": 8,
+        "stagingBytes": 0,
+        "independentContentHashPerformedByAudit": false
+      },
+      "usage": {
+        "transfer": {
+          "files": 10,
+          "trafficBytes": 1138520,
+          "providerRequests": 104,
+          "operations": 13
+        },
+        "audit": {
+          "trafficBytes": 2297,
+          "providerRequests": 1,
+          "operations": 1
+        },
+        "session": {
+          "files": 10,
+          "trafficBytes": 1140817,
+          "providerRequests": 105,
+          "operations": 14
+        },
+        "modeledCostMicros": 963
+      }
+    },
+    {
+      "name": "Precommit transport failure reuses owned staging; postcommit failure reconciles after a lost status response",
+      "state": "PASS",
+      "precommitBytes": 997,
+      "precommitTransportFaults": 1,
+      "postcommitTransportFaults": 1,
+      "reconciliationTransportFaults": 1,
+      "uploadRetries": 2,
+      "uniqueVerifiedNotifications": 8,
+      "stagingBytes": 0
+    },
+    {
+      "name": "Injected 502 and lost acknowledgement preserve each unique logical transfer",
+      "state": "PASS",
+      "files": 8,
+      "upload502": 1,
+      "postPublicationLostAck": 1,
+      "download502": 1,
+      "diskSha256Files": 8,
+      "lostLocalAcknowledgementsRecovered": 1,
+      "r2Puts": 8,
+      "workerWrites": 8,
+      "providerReads": 8,
+      "stagingBytes": 0
+    },
+    {
+      "name": "Download-only under a read-write grant verifies original keys with zero new PUT or publication calls",
+      "state": "PASS",
+      "files": 8,
+      "bytes": 283633,
+      "reads": 8,
+      "verified": 8
+    }
+  ],
+  "state": "PASS"
+}

@@ -1,9 +1,11 @@
 // Render real package files with disposable IndexedDB and explicit browser/provider fixtures.
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {createServer} from 'node:http';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {extname, join, resolve, sep} from 'node:path';
 import {chromium} from 'playwright-core';
+import {pdfFixture} from '../tests/fixtures/campaign-007-pdf.mjs';
 
 const packageRoot=resolve(process.env.C2C_ALPHA_BUILD??'dist/click2cloud');
 const output=resolve(process.env.C2C_ALPHA_EVIDENCE??'work/alpha1-onyx');
@@ -17,6 +19,7 @@ const assets=Object.fromEntries(await Promise.all(Object.entries({
  'fixture-audio.wav':'tests/fixtures/saved-media/tone.wav',
  'fixture-video.webm':'tests/fixtures/saved-media/pattern.webm',
  'fixture-video-2.mp4':'tests/fixtures/saved-media/pattern.mp4',
+ 'fixture-portrait.mp4':'tests/fixtures/saved-media/pattern-portrait.mp4',
  'fixture-basic.mp3':'tests/fixtures/saved-media/tone.mp3',
 }).map(async([name,path])=>[name,Array.from(await readFile(path))])));
 const checks=[];
@@ -32,6 +35,8 @@ const server=createServer(async(request,response)=>{
   if(!file.startsWith(base+sep))return response.writeHead(404).end();
   const content=await readFile(file);
   response.setHeader('Content-Type',mime[extname(file)]??'application/octet-stream');
+  if(journey==='campaign-007-pdf')
+   response.setHeader('Content-Security-Policy',manifest.content_security_policy.extension_pages);
   response.end(content);
  }catch{response.writeHead(404).end();}
 });
@@ -144,7 +149,7 @@ try{
  const load=async({hold=false}={})=>{
   await page.goto(origin+'/extension/app.html?fixturePerformance=1'+(hold?'&holdTheme=1':''),{waitUntil:hold?'commit':'load'});
  };
- if(!reference&&!['first-paint','campaign-007-documents'].includes(journey)){
+ if(!reference&&!['first-paint','campaign-007-documents','campaign-007-setup','campaign-007-pdf'].includes(journey)){
   // Freeze the bounded fail-open timer while the two delayed reads are exercised.
   const time=Date.now();
   await page.clock.install({time:new Date(time)});
@@ -174,18 +179,155 @@ try{
   await target.waitForFunction(id=>document.querySelector('#shell').dataset.view===id,id);
  }
 
- if(journey==='campaign-007-documents'){
-  await page.evaluate(media=>{
+ if(journey==='campaign-007-setup'){
+  const expectedSuppression=process.env.C2C_CAMPAIGN_GENERIC_RETRY==='before'?false:true;
+  const generic='Cloudflare is waiting to retry setup.';
+  await navigate('remotes');
+  const settle=async result=>{
+   await page.evaluate(result=>fixtureNotify({channel:'cloudflare-initialization-result',result}),result);
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  };
+  for(const debug of [false,true]){
+   await page.evaluate(debug=>chrome.storage.local.set({uiDebugMode:debug}),debug);
+   await settle({state:'pending',code:'TRANSIENT_API_FAILURE',retrying:true,nativeSaveReady:false});
+   assert.equal((await page.locator('#main').textContent()).includes(generic),!expectedSuppression);
+   assert.equal((await page.locator('#status').textContent()).includes(generic),!expectedSuppression);
+   assert.equal((await page.locator('#main').textContent()).includes('Ready for right-click'),false);
+   await settle({state:'blocked',code:'R2_CONFIRMED_INACTIVE',retrying:true,nativeSaveReady:false});
+   await page.getByText(/Enable R2 for the selected account/).first().waitFor();
+   await settle({state:'blocked',code:'TRANSIENT_API_FAILURE',retrying:false,nativeSaveReady:false});
+   await page.getByText(/Cloudflare could not be reached/).first().waitFor();
+   await settle({state:'completed',code:'CLOUDFLARE_READY',retrying:false,nativeSaveReady:true});
+   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Cloudflare is ready to save.'));
+   assert.equal((await page.evaluate(()=>productFixture.oauth.status())).state,'CONNECTED');
+  }
+  checks.push({gate:'Providers retry text, actionable guidance, terminal readiness and Debug settings',
+   expectedSuppression,state:'PASS'});
+ }else if(journey==='campaign-007-pdf'){
+  const sample=pdfFixture(18),tiny=pdfFixture(1,{padding:0});
+  const pdfs={
+   'pages.pdf':sample,'large-page.pdf':pdfFixture(1,{pageWidth:5000,padding:0}),
+   'too-many.pdf':pdfFixture(65,{padding:0}),'oversized.pdf':Buffer.alloc(0),
+   'invalid.pdf':Buffer.from('%PDF-1.7\nbroken'),'password.pdf':await readFile('tests/fixtures/campaign-007-encrypted.pdf'),
+   'changed.pdf':sample,'offline.pdf':sample,'protected.pdf':sample,'slow.pdf':sample,'tiny.pdf':tiny,
+  };
+  const external=[],dialogs=[],workers=new Set();
+  context.on('request',request=>{if(!request.url().startsWith(origin+'/'))external.push(request.url());});
+  page.on('dialog',async item=>{dialogs.push(item.message());await item.dismiss();});
+  page.on('worker',worker=>{
+   workers.add(worker);worker.on('close',()=>workers.delete(worker));
+  });
+  await page.evaluate(files=>{
+   window.c007Reads=[];window.c007Cancelled=[];window.c007Violations=[];
+   addEventListener('securitypolicyviolation',event=>c007Violations.push({directive:event.violatedDirective,url:event.blockedURI}));
+   window.fixtureImageData=Object.fromEntries(Object.entries(files)
+    .map(([key,value])=>[key,Uint8Array.from(atob(value),char=>char.charCodeAt(0))]));
+   const {r2Objects,target,setReady}=productFixture;
+   for(const [key,bytes] of Object.entries(fixtureImageData))
+    r2Objects.set(target.bucketName+':'+key,{bucketName:target.bucketName,key,displayName:key,folder:false,
+     etag:'fixture-preview',size:key==='oversized.pdf'?2*1024*1024+1:bytes.length});
+   setReady(target.bucketName);
+  },Object.fromEntries(Object.entries(pdfs).map(([key,buffer])=>[key,buffer.toString('base64')])));
+  await navigate('explorer');
+  const open=key=>page.locator('#files').getByText(key,{exact:true}).dblclick();
+  const close=()=>page.getByRole('button',{name:'Close',exact:true}).click();
+  const scroll=page.getByRole('region',{name:'PDF pages'});
+  const canvas=number=>page.locator(`[data-page="${number}"] canvas`);
+  const countReads=key=>page.evaluate(key=>c007Reads.filter(row=>row.key===key).length,key);
+  const session=await context.newCDPSession(page);
+  await session.send('Performance.enable');
+  const heap=async()=> (await session.send('Performance.getMetrics')).metrics.find(({name})=>name==='JSHeapUsedSize').value;
+  const before=await heap(),start=Date.now();
+  await page.setViewportSize({width:320,height:760});
+  await open('pages.pdf');
+  await canvas(1).waitFor();
+  const firstRenderMs=Date.now()-start,firstRenderRanges=await countReads('pages.pdf'),after=await heap();
+  assert.equal(workers.size,1);
+  assert([...workers].every(worker=>worker.url()===origin+'/src/explorer/vendor/pdfjs/pdf.worker.min.mjs'));
+  const pageNumbers=[...Array.from({length:18},(_,i)=>i+1),1];
+  let peakCanvases=0,peakCanvasPixels=0;
+  for(const number of pageNumbers){
+   await scroll.evaluate((node,n)=>{node.scrollTop+=node.querySelector(`[data-page="${n}"]`).getBoundingClientRect().top-node.getBoundingClientRect().top;},number);
+   await canvas(number).waitFor();
+   const stats=await canvas(number).evaluate(el=>{
+    const bytes=el.getContext('2d').getImageData(0,0,el.width,el.height).data;
+    let ink=0;for(let i=0;i<bytes.length;i+=4)if(bytes[i]<60&&bytes[i+3]>200)ink++;
+    const canvases=[...document.querySelectorAll('#preview-pdf canvas')];
+    return {ink,count:canvases.length,pixels:canvases.reduce((sum,c)=>sum+c.width*c.height,0)};
+   });
+   assert(stats.ink>20&&stats.count<=4&&stats.pixels<=8*1024*1024);
+   peakCanvases=Math.max(peakCanvases,stats.count);peakCanvasPixels=Math.max(peakCanvasPixels,stats.pixels);
+  }
+  const narrow=await canvas(1).evaluate(el=>el.width);
+  assert(narrow<320);
+  await page.getByRole('button',{name:'Zoom in',exact:true}).click();
+  await page.getByRole('button',{name:'Zoom in',exact:true}).click();
+  assert.equal(await page.getByLabel('PDF zoom').textContent(),'150%');
+  assert(await canvas(1).evaluate(el=>el.width)>narrow);
+  assert(await scroll.evaluate(node=>node.scrollWidth>node.clientWidth));
+  await page.screenshot({path:join(output,'pdf-narrow-zoom.png')});
+  await page.setViewportSize({width:920,height:880});
+  await page.waitForFunction(narrow=>document.querySelector('[data-page="1"] canvas')?.width>narrow*2,narrow);
+  assert.equal(await page.locator('#preview-pdf a, iframe, embed, object').count(),0);
+  assert(await page.getByRole('button',{name:'Download',exact:true}).isVisible());
+  await close();assert.equal(await page.locator('#preview-pdf canvas').count(),0);
+  await expectWorkersClosed();
+  checks.push({gate:'Every PDF page, backward scroll, true pixel rendering, narrow and wide zoom',state:'PASS',
+   pages:18,firstRenderMs,firstRenderRanges,fixtureBytes:sample.length,fixtureSha256:createHash('sha256').update(sample).digest('hex'),
+   peakCanvases,peakCanvasPixels,heapBeforeBytes:before,heapFirstRenderBytes:after,heapAfterCloseBytes:await heap()});
+  for(const [key,notice,code] of [
+   ['oversized.pdf','up to 2 MiB'],['too-many.pdf','up to 64 pages'],['large-page.pdf','supported preview dimensions'],
+   ['invalid.pdf','could not be previewed'],['password.pdf','password protected'],
+   ['changed.pdf','could not be previewed','OBJECT_CHANGED'],['offline.pdf','could not be previewed','NETWORK_UNAVAILABLE'],
+   ['protected.pdf','could not be previewed','AUTH_REQUIRED'],
+  ]){
+   await page.evaluate(([key,code])=>window.c007Failure={key,code},[key,code]);
+   await open(key);await page.getByRole('alert').filter({hasText:notice}).waitFor();
+   assert.equal(await page.locator('#preview-pdf canvas').count(),0);
+   assert(await page.getByRole('button',{name:'Download',exact:true}).isVisible());
+   await close();await expectWorkersClosed();
+  }
+  assert.equal(await countReads('oversized.pdf'),0);
+  await page.evaluate(()=>{window.c007Hold={key:'slow.pdf',promise:new Promise(resolve=>window.c007Release=resolve)};});
+  await open('slow.pdf');
+  await page.waitForFunction(()=>c007Reads.some(row=>row.key==='slow.pdf'&&row.offset===65536));
+  await close();
+  await page.waitForFunction(()=>c007Reads.some(row=>row.key==='slow.pdf'&&row.id&&c007Cancelled.includes(row.id)));
+  await open('tiny.pdf');await page.evaluate(()=>window.c007Release());
+  await canvas(1).waitFor();assert.equal(await page.locator('#preview-pdf .pdf-page').count(),1);
+  await close();await expectWorkersClosed();
+  assert.deepEqual(external,[]);assert.deepEqual(dialogs,[]);
+  assert.deepEqual(await page.evaluate(()=>window.c007Violations),[]);
+  checks.push({gate:'PDF failure, source binding, cancellation, switch, worker cleanup, CSP and inert actions',state:'PASS',
+   external,dialogs});
+  async function expectWorkersClosed(){
+   for(let attempt=0;attempt<25&&workers.size;attempt++)await new Promise(resolve=>setTimeout(resolve,40));
+   assert.equal(workers.size,0);
+  }
+ }else if(journey==='campaign-007-documents'){
+  await page.evaluate(async media=>{
    window.c007Reads=[];window.c007Cancelled=[];
    const encoder=new TextEncoder(),first='<img src=x onerror="window.inertPreviewFailed=true">\n';
    const body=first+'a'.repeat(65535-first.length)+'旅\n'+('x'.repeat(510)+'\n').repeat(3940)+'LAST-LINE';
    window.fixtureImageData={...media,'read.txt':encoder.encode(body),'empty.txt':new Uint8Array(),
     'oversized.txt':new Uint8Array(0),'bad.txt':Uint8Array.of(255),'changed.txt':encoder.encode(body),
     'protected.txt':encoder.encode(body),'slow.txt':encoder.encode(body)};
-   const {r2Objects,target}=productFixture;
+   const {r2Objects,target,current,setReady}=productFixture;
    for(const [key,bytes] of Object.entries(window.fixtureImageData))
     r2Objects.set(target.bucketName+':'+key,{bucketName:target.bucketName,key,displayName:key,folder:false,
      etag:'fixture-preview',size:key==='oversized.txt'?2*1024*1024+1:bytes.length});
+   const key='fixture-portrait.mp4',size=media[key].length,operationId='fixture-c007-video',now=Date.now();
+   const destination={...target,provider:'cloudflare-r2'};
+   setReady(target.bucketName);
+   await current.recordRemoteResult({kind:'save',operationId,state:'verified',proofKind:'independent-head-version-size',
+    destination,receipt:{key,size,etag:'fixture-preview',destination}});
+   const {createHistoryStore}=await import('/src/queue/store.mjs');
+   const store=createHistoryStore();
+   await store.reconcile([{schemaVersion:1,recordId:'c007-history-video',sourceRecordId:operationId,kind:'save',
+    provider:'cloudflare',status:'verified',terminal:true,sortAt:now,updatedAt:now,requestedAt:now,terminalAt:now,
+    filename:key,etag:'fixture-preview',bytes:size,destination:{account:target.accountId,connection:target.connectionId,
+     bucket:target.bucketName,key}}]);
+   await store.close();
   },Object.fromEntries(Object.entries(assets).filter(([name])=>/\.(webm|mp4)$/.test(name))));
   await navigate('explorer');
   const open=key=>page.locator('#files').getByText(key,{exact:true}).dblclick();
@@ -230,15 +372,20 @@ try{
   await open('empty.txt');await page.evaluate(()=>window.c007Release());
   await page.getByText('This text file is empty.').waitFor();assert(await text.isHidden());await close();
   checks.push({gate:'Text limits, invalid UTF-8, changed identity, access loss and cancellation',state:'PASS'});
-  for(const [name,width,height] of [['fixture-video.webm',800,600],['fixture-video-2.mp4',320,800]]){
-   await page.setViewportSize({width,height});await open(name);
+  for(const [name,width,height,history] of [['fixture-video.webm',800,600,false],['fixture-portrait.mp4',320,800,false],['fixture-portrait.mp4',320,800,true]]){
+   await page.setViewportSize({width,height});
+   if(history){
+    await navigate('history');
+    await page.locator('[data-record-id=c007-history-video]').getByRole('button',{name:'Play '+name}).click();
+   }else await open(name);
    const video=page.locator('video');
    await page.waitForFunction(()=>document.querySelector('video')?.readyState>=1);
    const beforeExpand=await page.evaluate(key=>c007Reads.filter(row=>row.key===key).length,name);
    const original=await video.evaluate(el=>{
     window.c007Video=el;el.currentTime=el.duration/3;el.volume=.27;el.muted=true;el.playbackRate=.8;
-    return {src:el.src,time:el.currentTime};
+    return {src:el.src,time:el.currentTime,portrait:el.videoHeight>el.videoWidth};
    });
+   assert.equal(original.portrait,name==='fixture-portrait.mp4');
    for(let cycle=0;cycle<2;cycle++){
     const expand=page.getByRole('button',{name:'Expand video',exact:true});
     await expand.click();
@@ -254,10 +401,16 @@ try{
     if(cycle===0)await page.keyboard.press('Escape');else await restore.click();
     assert(await expand.isVisible());assert.equal(await expand.evaluate(el=>el===document.activeElement),true);
    }
+   await video.evaluate(async el=>{el.loop=true;await el.play();});
+   await page.getByRole('button',{name:'Expand video',exact:true}).click();
+   await page.setViewportSize({width:width+30,height:height-100});
+   assert(await video.evaluate(el=>el===c007Video&&!el.paused&&el.controls&&el.volume===.27&&el.playbackRate===.8));
+   await page.keyboard.press('Escape');
+   assert(await video.evaluate(el=>el===c007Video&&!el.paused));
    assert.equal(await page.evaluate(key=>c007Reads.filter(row=>row.key===key).length,name),beforeExpand);
    await page.keyboard.press('Escape');await video.waitFor({state:'detached'});
    assert(await page.evaluate(()=>!c007Video.hasAttribute('src')&&c007Video.paused));
-   checks.push({gate:'Shelf video expansion, restoration, same node and no extra provider reads',name,width,height,state:'PASS'});
+   checks.push({gate:'Shelf video expansion, restoration, same node and no extra provider reads',name,width,height,history,state:'PASS'});
   }
  }else if(journey==='1'){
   const result=await page.evaluate(async bytes=>(await import('/tests/fixtures/screenshot-ui-journey.mjs')).firstScreenshotJourney(bytes),screenshotBytes);
@@ -373,7 +526,8 @@ try{
  }else if(journey==='first-paint'){
   evidence.firstPaint=[];
   const cdp=await context.newCDPSession(page);
-  for(const [theme,finishes] of Object.entries({dark:{onyx:'13171e',platinum:'e8edf3',gunmetal:'30363e',obsidian:'101113',azure:'101d2d'},light:{onyx:'e8edf3',platinum:'e8edf3',gunmetal:'e8edf3',obsidian:'e8edf3',azure:'e8edf3'}})){
+  const defaultDark=await page.locator('html').getAttribute('data-aesthetic-variant')==='onyx-arcade'?'050608':'13171e';
+  for(const [theme,finishes] of Object.entries({dark:{onyx:defaultDark,platinum:'e8edf3',gunmetal:'30363e',obsidian:'101113',azure:'101d2d'},light:{onyx:'e8edf3',platinum:'e8edf3',gunmetal:'e8edf3',obsidian:'e8edf3',azure:'e8edf3'}})){
    if(await page.locator('html').getAttribute('data-theme')!==theme){
     await page.locator('#theme').click();
     await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,theme);
