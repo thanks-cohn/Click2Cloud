@@ -1,0 +1,164 @@
+{
+  "schema": "redown.customer-journey-proposal/1",
+  "status": "illustrative-not-executable",
+  "fixtureCatalog": [
+    {
+      "id": "IMAGE-001",
+      "revision": "TBD",
+      "path": "/fixtures/IMAGE-001.png",
+      "filename": "IMAGE-001.png",
+      "mediaType": "image/png",
+      "bytes": null,
+      "sha256": null,
+      "selector": "[data-fixture-id='IMAGE-001']",
+      "expandedSelector": "[data-expanded-fixture='IMAGE-001'] img",
+      "note": "Create/freeze synthetic asset and actual hash during implementation."
+    }
+  ],
+  "journeys": [
+    {
+      "id": "RC-001",
+      "title": "All modes to Simple-only via actual customer controls",
+      "preconditions": {
+        "manifestFixture": "ALL-MODES",
+        "accountScope": "approved-disposable-or-controlled",
+        "expectedModes": [
+          "simple",
+          "narrow",
+          "depth"
+        ],
+        "desktopRequired": true
+      },
+      "steps": [
+        {
+          "action": "open-fixture",
+          "target": "IMAGE-001",
+          "layer": "dom"
+        },
+        {
+          "action": "expand-image",
+          "target": "IMAGE-001",
+          "waitFor": "expanded-image-ready",
+          "layer": "dom"
+        },
+        {
+          "action": "right-click-image",
+          "target": "IMAGE-001",
+          "layer": "desktop",
+          "coordinate": "calibrated-measured-element-center"
+        },
+        {
+          "action": "verify-native-menu",
+          "layer": "native-observation",
+          "expectedModes": [
+            "simple",
+            "narrow",
+            "depth"
+          ]
+        },
+        {
+          "action": "dismiss-menu",
+          "layer": "desktop"
+        },
+        {
+          "action": "open-manage-destinations",
+          "layer": "installed-ui"
+        },
+        {
+          "action": "set-mode",
+          "target": "narrow",
+          "enabled": false,
+          "layer": "installed-ui"
+        },
+        {
+          "action": "set-mode",
+          "target": "depth",
+          "enabled": false,
+          "layer": "installed-ui"
+        },
+        {
+          "action": "verify-committed-modes",
+          "layer": "authorized-api",
+          "expectedModes": [
+            "simple"
+          ]
+        },
+        {
+          "action": "return-to-expanded-fixture",
+          "target": "IMAGE-001",
+          "layer": "dom"
+        },
+        {
+          "action": "right-click-image",
+          "target": "IMAGE-001",
+          "layer": "desktop"
+        },
+        {
+          "action": "verify-native-menu",
+          "layer": "native-observation",
+          "expectedModes": [
+            "simple"
+          ],
+          "absentModes": [
+            "narrow",
+            "depth"
+          ],
+          "note": "Unrelated allowed Local/Basic entries not counted."
+        },
+        {
+          "action": "choose-configured-test-destination",
+          "target": "SIMPLE-TEST",
+          "layer": "desktop"
+        },
+        {
+          "action": "verify-effect",
+          "layer": "independent-readback",
+          "oracle": "fixture-catalog-sha256",
+          "expectedOutputCount": 1,
+          "requireReceipt": true,
+          "forbidUnintendedWrites": true
+        }
+      ],
+      "onUnexpected": "stop-and-record",
+      "cleanup": "approved-disposable-resources-only"
+    },
+    {
+      "id": "MF-002",
+      "title": "Missing feasible locations — create after approval",
+      "preconditions": {
+        "manifestFixture": "MISSING-LOCATIONS",
+        "scope": "approved-disposable-or-controlled"
+      },
+      "steps": [
+        {
+          "action": "upload-manifest",
+          "layer": "installed-ui",
+          "target": "MISSING-LOCATIONS"
+        },
+        {
+          "action": "verify-creation-dialog",
+          "layer": "installed-ui",
+          "requireExactPlan": true,
+          "requireCostDisclosure": true
+        },
+        {
+          "action": "confirm-exact-plan",
+          "layer": "human-or-approved-scoped-host",
+          "requiresExplicitApproval": true
+        },
+        {
+          "action": "verify-created-and-applied",
+          "layer": "independent-readback",
+          "requireNativeAck": true,
+          "forbidUnintendedWrites": true
+        },
+        {
+          "action": "replay-same-intent",
+          "layer": "authorized-api",
+          "expectDuplicateResources": 0
+        }
+      ],
+      "onUnexpected": "stop-and-record"
+    }
+  ]
+}
