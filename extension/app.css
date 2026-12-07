@@ -688,7 +688,7 @@ body>.loading-visual:has(.cloudy-loader[data-floating]){position:fixed;inset:aut
 :root[data-redown-notice-size=small]{--redown-notice-max-width:253px}
 :root[data-redown-notice-size=standard]{--redown-notice-max-width:338px}
 :root[data-redown-notice-position=center]{--redown-notice-inset:50% 0 auto;--redown-notice-margin:0 auto;--redown-notice-transform:translateY(-50%)}
-#feedback-stack>:is(#action-feedback,#footer-notice).attention-notice:not(.still-open-notice):not([hidden]){
+#feedback-stack>:is(#action-feedback,#footer-notice,.first-cloud-notice).attention-notice:not(.still-open-notice):not([hidden]){
  position:fixed;inset:var(--redown-notice-inset);margin:var(--redown-notice-margin);
  transform:var(--redown-notice-transform);animation:none;
  width:var(--redown-notice-width);height:var(--redown-notice-height);
@@ -704,7 +704,9 @@ body>.loading-visual:has(.cloudy-loader[data-floating]){position:fixed;inset:aut
 :root:not(:has(dialog:modal)):has(#feedback-stack>:is(#action-feedback,#footer-notice).attention-notice:not(.still-open-notice):not([hidden])){--redown-success-visibility:hidden}
 
 /* First Cloud tutorial: persistent Shelf notice, approved one-shot keycap press. */
-#feedback-stack>.first-cloud-notice{min-block-size:min(174px,45dvh);max-block-size:45dvh}
+/* First Cloud shares the existing rectangle; covering it does not dismiss its one-shot state. */
+:root:has([data-redown-success-host]) #feedback-stack>.first-cloud-notice,
+#feedback-stack:has(>:is(#action-feedback,#footer-notice).attention-notice:not(.still-open-notice):not([hidden]))>.first-cloud-notice{visibility:hidden;pointer-events:none}
 .first-cloud-notice .attention-content{grid-template-columns:88px minmax(0,1fr)}
 .first-cloud-notice .attention-body{min-block-size:0}
 .first-cloud-art{width:88px;height:88px;display:grid;place-items:center;animation:redown-still-hop .95s .12s both}
@@ -732,3 +734,14 @@ body>.loading-visual:has(.cloudy-loader[data-floating]){position:fixed;inset:aut
 .first-cloud-keys{flex-wrap:nowrap;white-space:nowrap}
 .first-cloud-keys>*{flex:0 0 auto}
 @media(max-width:330px){.first-cloud-keys{gap:4px}.first-cloud-keys kbd{font-size:15px;padding:4px 7px}.first-cloud-plus{font-size:12px}}
+
+/* Compact First Cloud content without changing the shared outer dimensions. */
+:root[data-redown-notice-size=small] #feedback-stack>.first-cloud-notice{padding:7px 19px 7px 7px}
+:root[data-redown-notice-size=small] .first-cloud-notice .attention-content{grid-template-columns:60px minmax(0,1fr);gap:3px 7px}
+:root[data-redown-notice-size=small] .first-cloud-notice .attention-copy{display:contents}
+:root[data-redown-notice-size=small] .first-cloud-notice .attention-title{grid-column:1/-1;grid-row:1;font-size:15px;margin:0}
+:root[data-redown-notice-size=small] .first-cloud-art{grid-column:1;grid-row:2/4;width:60px;height:60px}
+:root[data-redown-notice-size=small] .first-cloud-notice .attention-body{grid-column:2;grid-row:2;font-size:12px;line-height:1.2}
+:root[data-redown-notice-size=small] .first-cloud-keys{grid-column:2;grid-row:3;gap:4px;margin:0}
+:root[data-redown-notice-size=small] .first-cloud-keys kbd{font-size:13px;padding:2px 6px}
+:root[data-redown-notice-size=small] .first-cloud-error{grid-column:1/-1}

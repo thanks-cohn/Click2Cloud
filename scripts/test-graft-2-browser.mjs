@@ -187,7 +187,29 @@ try{
   await action.waitFor({state:'hidden'});
   await set({[welcome]:true,[firstCloud]:{state:'pending',provider:'onedrive'}});
   await page.locator('[data-welcome-live]').waitFor({state:'attached'});
-  await page.locator('[data-first-cloud-live]').waitFor();
+  const firstCloudNotice=page.locator('[data-first-cloud-live]');
+  await firstCloudNotice.waitFor();
+  const originalVisual=await read(key);
+  for(const size of ['small','standard','large'])for(const position of ['center','bottom-right']){
+   await set({[key]:{...originalVisual,notificationSize:size,notificationPosition:position,screenshotCaptured:true}});
+   await page.waitForFunction(({size,position})=>document.documentElement.dataset.redownNoticeSize===size&&document.documentElement.dataset.redownNoticePosition===position,{size,position});
+   const before=await firstCloudNotice.boundingBox();
+   assert(before,'First Cloud visible before capture');
+   await send({channel:'screenshot-result',operationId:'first-cloud-geometry-'+size+'-'+position,state:'uploading',total:1});
+   await action.getByText('Screenshot Captured.',{exact:true}).waitFor();
+   const capture=await action.boundingBox();
+   for(const field of ['x','y','width','height'])assert(Math.abs(before[field]-capture[field])<=1,'shared First Cloud/capture '+field+' '+size+' '+position);
+   assert.equal(await firstCloudNotice.evaluate(el=>getComputedStyle(el).visibility),'hidden');
+   assert.deepEqual(await read(firstCloud),{state:'pending',provider:'onedrive'});
+   await action.locator('button').click();
+   await firstCloudNotice.waitFor();
+   await page.evaluate(()=>{const host=document.createElement('div');host.setAttribute('data-redown-success-host','');document.body.append(host);});
+   assert.equal(await firstCloudNotice.evaluate(el=>getComputedStyle(el).visibility),'hidden');
+   await page.evaluate(()=>document.querySelector('[data-redown-success-host]')?.remove());
+   await firstCloudNotice.waitFor();
+  }
+  await set({[key]:originalVisual});
+  evidence.checks.firstCloudFootprint='Three sizes, both positions, capture rectangle equality and reversible Success occlusion; pending tutorial state unchanged.';
   await page.locator('input[name=welcome]').uncheck();
   await page.locator('input[name=firstCloud]').uncheck();
   await save();
