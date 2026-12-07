@@ -20,3 +20,9 @@ test('Oh Cloud replaces the exact footer presentation and reuses login',()=>{
  const image=readFileSync(new URL('../extension/icons/cloud-mascot-connection-lost.png',import.meta.url));
  assert.equal(image.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
 });
+
+test('Connection lost headline uses the selected cloud pun',()=>{
+ const source=read('extension/oh-cloud-notification.mjs');
+ assert.ok(source.includes("title.setAttribute('aria-label','What in Cloudnation?!')"));
+ assert.ok(source.includes("['What','in','Cloudnation?!']"));
+});

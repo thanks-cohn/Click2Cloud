@@ -18,9 +18,9 @@ export function createOhCloudPresentation(document){
   image.src=new URL('./icons/cloud-mascot-connection-lost.png',import.meta.url).href;
   art.append(image);
   const copy=node('div','oh-cloud-copy');
-  const title=node('h2','oh-cloud-headline');title.setAttribute('aria-label','OH, CLOUD!');
+  const title=node('h2','oh-cloud-headline');title.setAttribute('aria-label','What in Cloudnation?!');
   let index=0;
-  for(const word of ['OH,','CLOUD!']){
+  for(const word of ['What','in','Cloudnation?!']){
    const group=node('span','oh-cloud-word');group.setAttribute('aria-hidden','true');
    if(index)title.append(document.createTextNode(' '));
    for(const letter of word){
