@@ -23,10 +23,10 @@ test('fresh installation is armed until verified first cloud; Local, failed or u
  await f.storage.set({[firstCloudKey]:{state:'dismissed'}});
  await f.tracker.observe();await f.tracker.arm();assert.deepEqual(f.state(),{state:'dismissed'});
 });
-test('pending persists through worker restart and all four providers are supported',async()=>{
- for(const provider of ['google','dropbox','onedrive','cloudflare']){
+test('each Basic-first tutorial survives worker restart and a later R2 connection',async()=>{
+ for(const provider of ['google','dropbox','onedrive']){
   const f=fixture({state:'armed'});f.entries([entry(provider)]);await f.tracker.observe();
-  const next=fixture(f.state());await next.tracker.observe();
+  const next=fixture(f.state());next.entries([entry('cloudflare'),entry(provider)]);await next.tracker.observe();
   assert.equal(pendingFirstCloud(next.state()),provider);assert.equal(next.writes(),0);
  }
  assert.equal(pendingFirstCloud({state:'pending',provider:'local'}),null);
@@ -37,4 +37,30 @@ test('failure to persist pending does not fabricate a completed tutorial state',
  const tracker=createFirstCloudTracker({storage,connections:async()=>[entry('google')]});
  await assert.rejects(tracker.observe());assert.deepEqual(state,{state:'armed'});
  fail=false;await tracker.observe();assert.equal(pendingFirstCloud(state),'google');
+});
+
+test('R2 first consumes the tutorial across simultaneous observations, later Basic and restart',async()=>{
+ const f=fixture();await f.tracker.arm();
+ f.entries([entry('cloudflare',false)]);await f.tracker.observe();
+ assert.deepEqual(f.state(),{state:'armed'});
+ f.entries([entry('cloudflare'),entry('dropbox')]);
+ await Promise.all([f.tracker.observe(),f.tracker.observe()]);
+ assert.deepEqual(f.state(),{state:'dismissed'});assert.equal(f.writes(),2);
+ const next=fixture(f.state());next.entries([entry('google')]);
+ await next.tracker.observe();await next.tracker.arm();
+ assert.equal(pendingFirstCloud(next.state()),null);assert.equal(next.writes(),0);
+});
+test('legacy pending R2 is ineligible before hydration and retired without inferring current connections',async()=>{
+ const pending={state:'pending',provider:'cloudflare'};
+ assert.equal(pendingFirstCloud(pending),null);
+ const f=fixture(pending);f.entries([entry('onedrive')]);
+ await Promise.all([f.tracker.observe(),f.tracker.observe()]);
+ assert.deepEqual(f.state(),{state:'dismissed'});assert.equal(f.reads(),0);assert.equal(f.writes(),1);
+});
+test('unavailable R2 migration storage never makes the legacy tutorial eligible',async()=>{
+ const saved={state:'pending',provider:'cloudflare'};
+ const storage={get:async()=>({[firstCloudKey]:saved}),set:async()=>{throw Error('unavailable');}};
+ const tracker=createFirstCloudTracker({storage,connections:async()=>assert.fail('no connection inference')});
+ await assert.rejects(tracker.observe(),/unavailable/);
+ assert.equal(pendingFirstCloud(saved),null);
 });

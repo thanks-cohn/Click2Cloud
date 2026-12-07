@@ -185,6 +185,11 @@ try{
   await page.locator('input[name=screenshotCaptured]').uncheck();
   await save();
   await action.waitFor({state:'hidden'});
+  await set({[firstCloud]:{state:'pending',provider:'cloudflare'}});
+  assert.equal(await page.locator('[data-first-cloud-live]').count(),0);
+  await page.reload();
+  await visit('settings');
+  assert.equal(await page.locator('[data-first-cloud-live]').count(),0);
   await set({[welcome]:true,[firstCloud]:{state:'pending',provider:'onedrive'}});
   await page.locator('[data-welcome-live]').waitFor({state:'attached'});
   const firstCloudNotice=page.locator('[data-first-cloud-live]');
