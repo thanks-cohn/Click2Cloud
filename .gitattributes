@@ -5,6 +5,7 @@
 /src/**/*.json text eol=lf
 /src/**/*.html text eol=lf
 /src/**/*.css text eol=lf
+/src/explorer/vendor/pdfjs/LICENSE text eol=lf
 /extension/**/*.mjs text eol=lf
 /extension/**/*.js text eol=lf
 /extension/**/*.json text eol=lf

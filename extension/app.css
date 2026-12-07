@@ -538,6 +538,11 @@ dialog[data-file-preview]:not([data-immersive]) .dialog-head button {flex:none;m
 :root:not([data-aesthetic=standard]) #programmatic-access {display:none}
 #explorer-upload-progress{inline-size:clamp(64px,15vw,120px);block-size:8px;accent-color:var(--accent)}
 #preview-text{max-inline-size:100%;max-block-size:min(55vh,480px);overflow:auto;white-space:pre;overscroll-behavior:contain}
+.pdf-controls{display:flex;align-items:center;justify-content:center;gap:8px;margin-block:0 8px}
+.pdf-controls output{min-inline-size:5ch;text-align:center}
+.pdf-scroll{display:flex;flex-direction:column;gap:12px;max-block-size:min(55vh,510px);overflow:auto;overscroll-behavior:contain;background:var(--bg);padding-block:4px;margin-block-end:10px}
+.pdf-page{display:grid;place-items:center;flex:none;align-self:safe center;background:white}
+.pdf-page canvas{display:block}
 
 /* One stable media surface for both the loading and ready phases. */
 .saved-media-player{min-inline-size:0}

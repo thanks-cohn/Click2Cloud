@@ -395,7 +395,7 @@ function dialog(title,body,footer='',debugOnly=false,filePreview=false) {
   marquee?.cancel();
   const wasOpen=$('#dialog').open,focusedId=$('#dialog').contains(document.activeElement)?document.activeElement.id:null;
   $('#dialog').toggleAttribute('data-debug-only-dialog',debugOnly);
-  if(!filePreview&&$('#preview-text')){previewAbort?.abort();previewEpoch++;}
+  if(!filePreview&&$('#preview-text,#preview-pdf')){previewAbort?.abort();previewEpoch++;}
   $('#dialog').toggleAttribute('data-file-preview',filePreview);
   hideContext();if(!body.includes('data-gallery')){$('#dialog').removeAttribute('data-immersive');immersiveView?.dispose();immersiveView=null;}if(gallery&&!body.includes('data-gallery')){stopGalleryVisual();gallery=null;galleryReturnKey=null;previewAbort?.abort();}$('#dialog-content').innerHTML=`<div class="dialog-head"><h2 id="dialog-title">${esc(title)}</h2><button id="close-dialog" aria-label="Close">×</button></div><div class="dialog-body">${body}</div>${footer}`;
   listen('#close-dialog','click',closeDialog);if(!$('#dialog').open)$('#dialog').showModal();else if(wasOpen){const previous=focusedId&&document.getElementById(focusedId);(previous&&!previous.disabled?previous:$('#close-dialog')).focus({preventScroll:true});}
@@ -1300,6 +1300,34 @@ async function previewText(captured,entry,controller,ticket,started){
   state.setAttribute('role','alert');
  }
 }
+const pdfPreviewMarkup='<section id="preview-pdf" hidden><div class="pdf-controls"><button type="button" aria-label="Zoom out">−</button><output aria-label="PDF zoom">100%</output><button type="button" aria-label="Zoom in">+</button></div><div class="pdf-scroll" role="region" aria-label="PDF pages" tabindex="0"></div></section>';
+const pdfPreviewMessages={
+ PDF_SIZE_LIMIT:'PDF preview supports files up to 2 MiB. Use Download for this document.',
+ PDF_PAGE_LIMIT:'PDF preview supports up to 64 pages. Use Download for this document.',
+ PDF_PAGE_SIZE:'A page exceeds the supported preview dimensions. Use Download for this document.',
+ PDF_RANGE_LIMIT:'This PDF needs more reads than the preview supports. Use Download for this document.',
+ PDF_PREVIEW_TIMEOUT:'PDF preview timed out. Use Download or try again.',
+ PDF_WORKER_UNAVAILABLE:'The PDF renderer is unavailable. Use Download for this document.',
+ PDF_UNSUPPORTED_FORM:'PDF forms require a PDF reader. Use Download for this document.',
+ PasswordException:'This PDF is password protected. Use Download to open it in a PDF reader.'
+};
+async function previewPdf(captured,entry,controller,ticket,started){
+ const root=$('#preview-pdf'),state=$('#preview-state');
+ const showError=error=>{
+  if(controller.signal.aborted||ticket!==previewEpoch||!root.isConnected)return;
+  state.hidden=false;
+  state.textContent=pdfPreviewMessages[error.code]??pdfPreviewMessages[error.name]??
+   'This PDF could not be previewed. Check access or use Download to open the full document.';
+  state.setAttribute('role','alert');
+ };
+ try{
+  const {mountPdfPreview}=await import('./pdf-preview.mjs');
+  if(controller.signal.aborted||ticket!==previewEpoch)return;
+  await mountPdfPreview({root,state,source:captured,entry,signal:controller.signal,
+   read:(params,signal)=>api('readFileChunk',params,{quiet:true,signal,cancelRange:true,reconnect:false}),
+   onReady:()=>paintTrace('preview-ready',started),onError:showError});
+ }catch(error){showError(error);}
+}
 async function openEntry(e){
  if(e.folder)return navigate({...source,prefix:e.key});
  const target=structuredClone(source);
@@ -1318,11 +1346,11 @@ async function openEntry(e){
   });
  }
  const continuing=!!(isImage(e)&&immersiveView&&$('#dialog').open&&$('[data-gallery]'));
- stopGalleryVisual();previewAbort?.abort();const controller=new AbortController();previewAbort=controller;const ticket=++previewEpoch,captured=structuredClone(source),started=performance.now(),image=isImage(e),text=isTextPreview(e.key);
+ stopGalleryVisual();previewAbort?.abort();const controller=new AbortController();previewAbort=controller;const ticket=++previewEpoch,captured=structuredClone(source),started=performance.now(),image=isImage(e),text=isTextPreview(e.key),pdf=/\.pdf$/i.test(e.key);
  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
  if(image){selectGalleryEntry(e,captured);}else{gallery=null;galleryReturnKey=null;}
  const body=image?`<section data-gallery>${galleryControls(e)}<div class="image-frame"><p id="preview-state" role="status">Loading image…</p><img class="preview" alt="File preview" hidden><p id="preview-error" role="alert" hidden></p></div></section>`:
-  '<p id="preview-state" role="status">Loading preview…</p>'+(text?'<pre id="preview-text" tabindex="0" aria-label="Text preview" hidden></pre>':'');
+  '<p id="preview-state" role="status">Loading preview…</p>'+(text?'<pre id="preview-text" tabindex="0" aria-label="Text preview" hidden></pre>':pdf?pdfPreviewMarkup:'');
  const zoomControls='<div class="immersive-controls"><button type="button" disabled>Fit</button><label><span class="sr-only">Zoom relative to Fit</span><input type="range" min="100" max="400" step="1" value="100" disabled></label><output>100%</output></div>';
  const actions=(image?'<button id="immersive-view" disabled>Immersive View</button>':'')+'<button id="download-stream">Download</button>' +(image&&explorerExports.options.tags?'<button id="preview-tags">Add Tags</button>':'');
  if(continuing){
@@ -1346,7 +1374,8 @@ async function openEntry(e){
  if(image){bindInlineRename(e,captured,ticket);void startGalleryVisual($('.image-frame'),ticket,controller.signal);}
  if(!image){
   if(text)return previewText(captured,e,controller,ticket,started);
-  $('#preview-state').textContent=/\.pdf$/i.test(e.key)?'Use Download to open this PDF in a PDF reader.':'Inline preview unavailable for this type.';
+  if(pdf)return previewPdf(captured,e,controller,ticket,started);
+  $('#preview-state').textContent='Inline preview unavailable for this type.';
   return;
  }
  try{

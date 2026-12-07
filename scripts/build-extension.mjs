@@ -23,6 +23,18 @@ if(!chromeVersion.test(sourceManifest.version)||sourceManifest.version!==release
 await assertWorkerImports({root:fileURLToPath(root)});
 await rm(output,{recursive:true,force:true});await mkdir(output,{recursive:true});
 for(const dir of ['src','extension'])await cp(new URL(dir,root),new URL(dir,output),{recursive:true});
+const pdfjs={ // pdfjs-dist 6.5.438, unmodified Apache-2.0 distribution.
+ 'LICENSE':'0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594',
+ 'pdf.min.mjs':'3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440',
+ 'pdf.worker.min.mjs':'1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa'
+};
+const pdfDirectory=new URL('src/explorer/vendor/pdfjs/',output);
+if(Object.keys(pdfjs).sort().join()!==(await readdir(pdfDirectory)).sort().join())
+ throw Error('PDFJS_MEMBERS_INVALID');
+for(const [name,sha256] of Object.entries(pdfjs)){
+ if(createHash('sha256').update(await readFile(new URL(name,pdfDirectory))).digest('hex')!==sha256)
+  throw Error('PDFJS_MEMBER_INVALID: '+name);
+}
 // Fail packaging rather than ship a Depth manager with missing scoped styles.
 const depthCss=await readFile(new URL('extension/depth-destinations.css',output),'utf8');
 if(!depthCss.includes('.depth-destinations')||!(await readFile(new URL('extension/app.html',output),'utf8')).includes('href="depth-destinations.css"'))throw Error('DEPTH_STYLES_MISSING');

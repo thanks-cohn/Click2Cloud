@@ -78,7 +78,7 @@ def blobs(root, requests):
 
 def classify(path):
     suffix = PurePosixPath(path).suffix.lower()
-    if path.startswith(("src/basic/vendor/", "src/chrome/python-lab/vendor/")):
+    if path.startswith(("src/basic/vendor/", "src/chrome/python-lab/vendor/", "src/explorer/vendor/")):
         return "shipping-vendor"
     if path.startswith(COPIED):
         return ("shipping-code" if suffix in JS else "shipping-contract" if suffix == ".ts" else
