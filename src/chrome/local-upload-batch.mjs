@@ -167,7 +167,7 @@ export function createLocalUploadBatches({journal,checkDestination,validatePlan,
       const owner={token};
       leases.set(batchId,owner);
       try{
-        const plan=await planLocalUpload({source,files:items,mode,signal,isolateInvalid:!!selectionId});
+        const plan=await planLocalUpload({source,files:items,mode,signal,isolateInvalid:!!selectionId,numberCollisions:mode!=='mixed'});
         const batch={id:batchId,target:plan.target,mode,total:plan.total,phase:'preparing',
           ...(Number.isInteger(origin?.windowId)?{origin:{windowId:origin.windowId}}:{}),
           startedAt:clock(),updatedAt:clock(),processed:0,uploaded:0,renamed:0,inFlight:null,
@@ -229,10 +229,12 @@ export function createLocalUploadBatches({journal,checkDestination,validatePlan,
       const owner={batch,busy:true,token};
       leases.set(batchId,owner);
       try{
-        const selection=await planLocalUpload({source:target,files:items,mode:batch.mode,signal});
+        const selection=await planLocalUpload({source:target,files:items,mode:batch.mode,signal,numberCollisions:batch.mode!=='mixed'});
         const prior=(await journal.detail(batchId)).items;
         const original=new Map(prior.map(item=>[item.key,item.size]));
         const selected=new Map(selection.items.map((item,index)=>[item.key,index]));
+        if(original.size!==prior.length||selected.size!==selection.items.length)
+          throw uploadError('UPLOAD_RESELECT_MISMATCH','Same-name files can resume only from their original stored selection. Inspect the receipts before starting a new upload.');
         const order=prior.slice(batch.processed).map(item=>selected.get(item.key));
         if(order.some(index=>index===undefined)||selection.items.some(item=>original.get(item.key)!==item.size))
           throw uploadError('UPLOAD_RESELECT_MISMATCH','Select the same folders or all remaining files with their original paths and sizes.');

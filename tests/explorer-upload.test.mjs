@@ -77,6 +77,8 @@ test('local selection planning preserves Unicode paths, duplicate basenames, zer
   for(const path of ['../outside.txt','chosen//name.txt','/absolute.txt','chosen/.redown/../bad.txt','root/back\\slash.txt','root/'+ '旅'.repeat(343)+'.bin'])
     await assert.rejects(planLocalUpload({source,files:[file(path)],mode:'folder'}),{code:'UPLOAD_PATH_INVALID'});
   await assert.rejects(planLocalUpload({source,files:[files[0],files[0]],mode:'folder'}),{code:'UPLOAD_DUPLICATE_PATH'});
+  const duplicatePlan=await planLocalUpload({source,files:[files[0],files[0]],mode:'folder',numberCollisions:true});
+  assert.deepEqual(duplicatePlan.items.map((item)=>item.key),[plan.items[0].key,plan.items[0].key]);
   await assert.rejects(planLocalUpload({source,files:{length:maximumUploadFiles+1},mode:'folder'}),{code:'UPLOAD_BATCH_LIMIT'});
   const many=Array.from({length:400},(_,index)=>file('chosen/sub/'+index));
   let yields=0;

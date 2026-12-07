@@ -1,5 +1,5 @@
 import {providerDefaults,validatePreferences,resolveOptions} from './configuration.mjs';
-import {location,key,prefix,name,entry,objectETag,matchesUploadReceipt} from './file-api.mjs';
+import {location,key,prefix,name,entry,objectETag,matchesUploadReceipt,numberedFilename} from './file-api.mjs';
 export function previewType(objectKey){
   const ext=objectKey.split('.').pop().toLowerCase();
   const types={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',avif:'image/avif',mp4:'video/mp4',webm:'video/webm',mp3:'audio/mpeg',ogg:'audio/ogg',wav:'audio/wav',pdf:'application/pdf',txt:'text/plain',json:'text/plain',md:'text/plain',csv:'text/plain'};
@@ -216,16 +216,35 @@ export function createR2Adapter({send=message=>chrome.runtime.sendMessage(messag
     copy:(input,o)=>transfer('copy',input,o),move:(input,o)=>transfer('move',input,o),
     rename:({source,entry:e,newName,conflict='keep'},o)=>message('cfRenameEntry',{source:location(source),entry:entry(e),newName:name(newName),conflict},o),
     delete:({source,entries},o)=>message('cfDeleteObjects',{source:location(source),entries:entries.map(entry)},o),
-    async upload({source,file,key:k,conflict='keep',stagingPrefix='.redown-beta-uploads/',retryStage,recordStage},options={}) {
+    async upload({source,file,key:k,conflict='keep',stagingPrefix='.redown-beta-uploads/',retryStage,recordStage,allocatedKey,recordAllocation},options={}) {
       options=resolveOptions('upload',{},options);const {signal,onProgress}=options;
       const l=location(source);key(k);
       if(!file || !Number.isSafeInteger(file.size)||file.size<0)throw Error('Choose a local file.');
-      if(!['skip','keep','replace'].includes(conflict))throw Error('Choose a conflict policy.');
+      if(!['skip','keep','replace','numbered'].includes(conflict))throw Error('Choose a conflict policy.');
+      const parent=k.slice(0,k.lastIndexOf('/')+1),requestedName=name(k.slice(parent.length));
+      const stagingDirectory=prefix(stagingPrefix)+(options.operationId??crypto.randomUUID())+'/';
+      const numbered=conflict==='numbered';
+      if(numbered){
+        if(typeof recordAllocation!=='function')throw readError('UPLOAD_ALLOCATION_CHECKPOINT_REQUIRED');
+        if(allocatedKey){
+          if(allocatedKey.slice(0,allocatedKey.lastIndexOf('/')+1)!==parent)throw readError('UPLOAD_PATH_INVALID');
+          k=key(allocatedKey);
+          if((await stat({source:l,key:k},options)).object)return {state:'partial',code:'FILE_CONFLICT'};
+        }else{
+          for(let index=0;index<64;index++){
+            const candidate=index?numberedFilename(requestedName,index):requestedName;
+            try{k=key(parent+candidate);key(stagingDirectory+candidate);}
+            catch{throw Object.assign(Error('This numbered filename is too long for the selected Cloudflare folder.'),{code:'UPLOAD_PATH_INVALID'});}
+            if(!(await stat({source:l,key:k},options)).object)break;
+            if(index===63)throw Object.assign(Error('No available filename was found in the first 64 candidates. Choose a different filename.'),{code:'UPLOAD_NUMBERED_NAMES_EXHAUSTED'});
+          }
+          await recordAllocation(k);
+        }
+      }
       // A unique temporary key keeps the original untouched until the proven
       // Worker conditionally commits the final destination. Never replay PUT.
       if(conflict==='skip' && (await stat({source:l,key:k},options)).object)return {state:'partial',code:'FILE_CONFLICT',conflicts:[{destinationKey:k,status:'conflict'}]};
-      const parent=k.slice(0,k.lastIndexOf('/')+1),leaf=name(k.slice(parent.length));
-      const stagingDirectory=prefix(stagingPrefix)+(options.operationId??crypto.randomUUID())+'/';
+      const leaf=name(k.slice(parent.length));
       const staging=key(stagingDirectory+leaf);
       let attempted=false,errorPhase='staging';
       try {
@@ -259,7 +278,7 @@ export function createR2Adapter({send=message=>chrome.runtime.sendMessage(messag
         errorPhase='commit-admission';
         signal?.throwIfAborted();onProgress?.({phase:'committing',bytes:file.size,totalBytes:file.size});
         // destinationKey is exact, so a folder upload retains every component.
-        const result=await message('cfTransferObjects',{operation:'move',source:{...l,prefix:stagingDirectory},destination:{...l,prefix:parent},entries:[{key:staging,folder:false,destinationKey:k}],conflict},options);
+        const result=await message('cfTransferObjects',{operation:'move',source:{...l,prefix:stagingDirectory},destination:{...l,prefix:parent},entries:[{key:staging,folder:false,destinationKey:k}],conflict:numbered?'skip':conflict},options);
         if(result.errors?.length || result.conflicts?.length || result.partialMove)return {...result,recoveryKey:staging};
         const committed=result.receipt ?? result.results?.[0], finalKey=committed?.key??committed?.destinationKey;
         if(result.completed!==1||committed?.size!==file.size||typeof finalKey!=='string'||

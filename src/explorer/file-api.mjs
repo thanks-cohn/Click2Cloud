@@ -19,6 +19,12 @@ export function prefix(value) { return value ? (key(value).endsWith('/') ? value
 export function name(value) {
   key(value);if(value!==value.trim())throw Error('Leading or trailing spaces in new names are not supported by the existing provider route.');if(value.includes('/') || !value.trim())throw Error('Enter one file or folder name, without slashes.');return value;
 }
+export function numberedFilename(leaf,index) {
+  const dot=leaf.lastIndexOf('.'),stem=dot>0?leaf.slice(0,dot):leaf,extension=dot>0?leaf.slice(dot):'';
+  const existing=/^(.*) \(([1-9]\d*)\)$/.exec(stem);
+  const next=existing?Number(existing[2])+index:NaN;
+  return Number.isSafeInteger(next)?existing[1]+' ('+next+')'+extension:stem+' ('+index+')'+extension;
+}
 export function entry(value) { return {key:key(value.key),folder:value.folder===true,displayName:value.displayName}; }
 // Match the existing signed Worker's keep policy without accepting a receipt
 // for another path or operation. The Worker owns conditional publication.

@@ -82,6 +82,7 @@ export function createLocalDownloads({current,authority,makeFileApi,allowExport=
   const job={schema:'redown.local-download/1',...downloadJob(clock(),jobId),source,entries,
    mode,layout:single&&mode==='original'?'file':single&&mode==='tags'&&!forceCompanion&&canEmbedTags(entries[0])?'tagged-png':'archive',
    recursive:!entries,forceCompanion,name:initialFile.name,state:'queued',initialFile:{...fileIdentity(initialFile)},authorityId,
+   ...(typeof input.requestedName==='string'&&input.requestedName.length<=1024&&!/[\\/\x00-\x1f\x7f]/.test(input.requestedName)?{requestedName:input.requestedName}:{}),
    expiresAt:clock()+lifetime,updatedAt:clock(),attempts:0,nextRetryAt:null,
    automaticReceipt:(await receiptEnabled().catch(()=>false))===true};
   return changed(await current.admitDownload(job));

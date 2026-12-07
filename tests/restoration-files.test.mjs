@@ -99,6 +99,7 @@ test('Make Default leaves the existing destination untouched if exact readiness 
 });
 
 test('local files and nested folder uploads use production signed commits and independently preserve R2 inventory and bytes',async()=>{
+ const {createHash}=await import('node:crypto');
  const {localUploadKey,planLocalUpload}=await import('../src/chrome/local-upload-plan.mjs');
  const code=(await build({entryPoints:['src/cloudflare/worker.mjs'],bundle:true,write:false,format:'esm',platform:'browser'})).outputFiles[0].text;
  const secret='synthetic-local-uploads-only';
@@ -109,15 +110,11 @@ test('local files and nested folder uploads use production signed commits and in
   const url=(await mf.ready).origin,bucket=await mf.getR2Bucket('STORAGE');
   const destination={...target,prefix:'root/Chosen target/'};
   const oauth={authority:async()=>({sessionId:'upload-session',accounts:[{id:'a'}]})};
-  let putCount=0,interruptCommit=false;
+  let putCount=0,interruptCommit=false,raceKey;
   const remote=createRemoteTransport({oauth,lookup:async()=>({state:'ready',protocol:PROTOCOL,accountId:'a',bucketName:'bucket',
    url:'https://uploads.fixture.workers.dev',secret}),fetch:(u,o)=>mf.dispatchFetch(url+new URL(u).pathname,o),pollIntervalMs:5});
   const execute=createFileTransport({remote});
-  const api=createClick2CloudFileApi({send:async(...args)=>{
-   const result=await execute(...args);
-   if(interruptCommit)throw Error('Fixture dropped final response after remote commit');
-   return result;
-  },http:{boundedFetch:fetch,request:async(path,options={})=>{
+  oauth.request=async(path,options={})=>{
    const request=new URL(path,'https://r2.fixture.invalid'), encoded=request.pathname.split('/objects/')[1];
    if(options.method==='PUT'){
     assert(options.body instanceof File);
@@ -129,7 +126,13 @@ test('local files and nested folder uploads use production signed commits and in
    }
    const {objects}=await bucket.list({prefix:request.searchParams.get('prefix')??''});
    return Response.json({success:true,result:{objects}});
-  }}});
+  };
+  const api=createClick2CloudFileApi({send:async(...args)=>{
+   if(raceKey){await bucket.put(raceKey,'external writer');raceKey=null;}
+   const result=await execute(...args);
+   if(interruptCommit)throw Error('Fixture dropped final response after remote commit');
+   return result;
+  },http:{boundedFetch:fetch,request:oauth.request}});
   function file(name,bytes,relative){
    return Object.defineProperty(new File([bytes],name),'webkitRelativePath',{value:relative});
   }
@@ -164,5 +167,56 @@ test('local files and nested folder uploads use production signed commits and in
   assert.equal(putCount,5);
   assert.deepEqual((await bucket.list()).objects.map(object=>object.key).sort(),[...expected.keys()].sort());
   for(const [key,wanted] of expected)assert.deepEqual(Buffer.from(await (await bucket.get(key)).arrayBuffer()),wanted);
+
+  interruptCommit=false;
+  const parent=destination.prefix+'旅行/A/',requested=parent+'report.txt';
+  await bucket.put(requested,'original');await bucket.put(parent+'report (1).txt','previous copy');
+  const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+  for(let index=2;index<5;index++){
+   const final=parent+`report (${index}).txt`,operationId=crypto.randomUUID(),content='fresh copy '+index;
+   let allocated;
+   const result=await api.run('upload',{source:destination,file:file('report.txt',content),key:requested,
+    stagingPrefix:'root/.redown-beta-uploads/',conflict:'numbered',recordAllocation:async key=>{allocated=key;}},{operationId});
+   assert.equal(result.state,'completed',JSON.stringify(result));
+   assert.equal(allocated,final);
+   assert.equal(result.data.receipt.key,final);
+   assert.equal(result.data.receipt.operationId,operationId);
+   assert.equal(digest(Buffer.from(await (await bucket.get(final)).arrayBuffer())),digest(content));
+  }
+  assert.equal(await (await bucket.get(requested)).text(),'original');
+  assert.equal(await (await bucket.get(parent+'report (1).txt')).text(),'previous copy');
+  const occupied=parent+'report (5).txt';raceKey=occupied;
+  const raced=await api.run('upload',{source:destination,file:file('report.txt','must not overwrite'),key:requested,
+   stagingPrefix:'root/.redown-beta-uploads/',conflict:'numbered',recordAllocation:async key=>assert.equal(key,occupied)});
+  assert.equal(raced.state,'partial',JSON.stringify(raced));
+  assert.equal(await (await bucket.get(occupied)).text(),'external writer');
+  assert.equal(await bucket.get(parent+'report (6).txt'),null);
+  const resumed=await api.run('upload',{source:destination,file:file('report.txt','retry'),key:requested,
+   stagingPrefix:'root/.redown-beta-uploads/',conflict:'numbered',allocatedKey:occupied,
+   recordAllocation:async()=>assert.fail('A retry cannot allocate another name')});
+  assert.equal(resumed.state,'partial');
+  assert.equal(await bucket.get(parent+'report (6).txt'),null);
+
+  await import('fake-indexeddb/auto');
+  const {createCurrentStore}=await import('../src/persistence/current-store.mjs');
+  const {createLocalUploadService,uploadReadScopes}=await import('../src/chrome/local-upload-service.mjs');
+  const current=createCurrentStore({dbName:'numbered-uploads'});
+  oauth.authority=async()=>({sessionId:'upload-session',accounts:[{id:'a'}],scopes:uploadReadScopes});
+  const service=createLocalUploadService({assertConnected:()=>{},oauth,remote,current,
+   runFileUpload:(input,options)=>service.run(input,options),executeFileMessage:execute});
+  try{
+   const local=file('report.txt','original customer bytes','旅行/A/report.txt');
+   const item={relativePath:local.webkitRelativePath,key:requested,name:local.name,size:local.size};
+   const ticket=crypto.randomUUID(),batchId=crypto.randomUUID();
+   const batch={id:batchId,target:destination,sessionId:'upload-session',stagingPrefix:'root/.redown-beta-uploads/'};
+   const result=await service.dispatchStored({staged:{file:local,lastModified:local.lastModified,...item},
+    item,ticket,batchId,index:0,mode:'folder'},batch,new AbortController());
+   assert.equal(result.state,'completed',JSON.stringify(result));
+   const saved=await current.readRemoteResult(ticket);
+   assert.equal(saved.localUpload.key,requested);
+   assert.equal(saved.localUpload.allocatedKey,parent+'report (6).txt');
+   assert.equal(result.receipt.key,saved.localUpload.allocatedKey);
+   assert.equal(digest(Buffer.from(await (await bucket.get(result.receipt.key)).arrayBuffer())),digest('original customer bytes'));
+  }finally{await current.close();}
  }finally{await mf.dispose();}
 });
