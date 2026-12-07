@@ -222,3 +222,15 @@
   box-shadow:none;
  }
 }
+
+/* G12-A06 — bare header utility icons, not navigation chips. */
+:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade] .app-header :is(#header-more,#theme),
+:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade] .app-header :is(#header-more,#theme):is(:hover,:active,[aria-expanded=true]){
+ background:transparent;
+ border:0;
+ border-radius:0;
+ box-shadow:none;
+}
+:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade] .app-header :is(#header-more,#theme):hover:not(:disabled){
+ color:var(--focus);
+}
