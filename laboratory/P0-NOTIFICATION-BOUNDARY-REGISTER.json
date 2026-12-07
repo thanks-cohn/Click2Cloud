@@ -183,7 +183,7 @@
           "command": "node --test --test-name-pattern=REDOWN-NOTICE-ISOLATION tests/basic-core.test.mjs",
           "result": "FAIL",
           "tier": "controlled",
-          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/additional-before.log"
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/additional-before.txt"
         }
       ],
       "status": "CONFIRMED"
@@ -247,7 +247,7 @@
           "command": "node --test --test-name-pattern=REDOWN-NOTICE-ISOLATION tests/explorer-upload.test.mjs",
           "result": "FAIL",
           "tier": "controlled",
-          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/additional-before.log"
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/additional-before.txt"
         }
       ],
       "status": "CONFIRMED"

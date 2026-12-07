@@ -1,0 +1,30 @@
+✖ REDOWN-NOTICE-ISOLATION: Basic saved-attempt messages cannot retain provider slots (46.2357ms)
+✖ REDOWN-NOTICE-ISOLATION: a pending batch notice cannot hold a verified receipt download or batch slot (4006.12181ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 1
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4400.591505
+
+✖ failing tests:
+
+test at tests/basic-core.test.mjs:535:1
+✖ REDOWN-NOTICE-ISOLATION: Basic saved-attempt messages cannot retain provider slots (46.2357ms)
+  Error: Two saves for this provider are already running.
+      at fail (file:///workspace/scratch/campaign-006/candidate/src/basic/lib/common.js:13:24)
+      at Object.start (file:///workspace/scratch/campaign-006/candidate/src/basic/lib/coordinator.js:396:15)
+      at TestContext.<anonymous> (file:///workspace/scratch/campaign-006/candidate/tests/basic-core.test.mjs:559:33)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:541:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    code: 'RESOURCE_BUSY',
+    nextAction: 'Wait for a save to finish, then try again.'
+  }
+
+test at tests/explorer-upload.test.mjs:149:1
+✖ REDOWN-NOTICE-ISOLATION: a pending batch notice cannot hold a verified receipt download or batch slot (4006.12181ms)
+  'test timed out after 4000ms'

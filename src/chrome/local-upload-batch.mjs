@@ -4,6 +4,7 @@ import {retryableTransferCode,transferOutcomeClass,transferRetryDelay} from './t
 import {planLocalUpload,uploadId,uploadError} from './local-upload-plan.mjs';
 
 const sameTarget=(a,b)=>targetKey(a)===targetKey(b);
+const maxActiveBatches=2;
 const terminal=new Set(['verified','failed','cancelled','unconfirmed']);
 const validCode=(value,fallback)=>/^[A-Z][A-Z0-9_]{1,79}$/.test(value??'')?value:fallback;
 const fileCodes={verified:'LOCAL_UPLOAD_VERIFIED',failed:'LOCAL_UPLOAD_FAILED',skipped:'LOCAL_UPLOAD_SKIPPED',
@@ -39,6 +40,7 @@ export function uploadBatchReceipt({batch,items,outcomes},version){
 export function createLocalUploadBatches({journal,checkDestination,validatePlan,dispatch,dispatchStored,reconcile,notify,
     receiptEnabled,selectionReceiptPolicy,downloadReceipt,readReceiptDelivery,showUploadHistory,historyChanged,observe=()=>{},version,clock=Date.now,locks=globalThis.navigator?.locks}){
   const leases=new Map();
+  let pendingNotices=0;
   const publicState=batch=>{
     if(!batch)return null;
     const {inFlight,historyGroups,authorizedSessionId,...snapshot}=batch;
@@ -68,16 +70,25 @@ export function createLocalUploadBatches({journal,checkDestination,validatePlan,
         group.candidates.push({operationId:flight.ticket,key:proof.key,size:proof.size,etag:proof.etag,version:proof.version});
     }
   }
-  async function effect(batch,field,action){
+  async function receiptEffect(batch,action){
     try{
-      const state=await action();
-      batch[field]=state;
+      batch.receiptDownload=await action();
       await save(batch);
     }catch{
-      batch[field]=field==='notification'?{state:'failed'}:'failed';
+      batch.receiptDownload='failed';
       await save(batch).catch(()=>{});
-      observe(field==='notification'?'CUSTOM_NOTICE_OUTCOME_UNAVAILABLE':'UPLOAD_RECEIPT_DOWNLOAD_FAILED',batch.id);
+      observe('UPLOAD_RECEIPT_DOWNLOAD_FAILED',batch.id);
     }
+  }
+  function offerNotice({id,origin,finishedAt}){
+    // A late observation may update its own receipt field only.
+    void Promise.resolve().then(()=>notify(id,origin)).then(
+      state=>journal.recordNotification(id,finishedAt,state??{state:'failed'}),
+      ()=>{
+        try{observe('CUSTOM_NOTICE_OUTCOME_UNAVAILABLE',id);}catch{}
+        return journal.recordNotification(id,finishedAt,{state:'failed'});
+      }
+    ).catch(()=>observe('CUSTOM_NOTICE_OUTCOME_UNAVAILABLE',id)).finally(()=>{pendingNotices--;}).catch(()=>{});
   }
   async function finish(batch,phase,code,outcome,publish){
     if(terminal.has(batch.phase))return;
@@ -85,20 +96,20 @@ export function createLocalUploadBatches({journal,checkDestination,validatePlan,
     delete batch.durableRunnable;
     batch.code=code;
     batch.finishedAt=clock();
-    // Reserve at-most-once effects durably before crossing the Chrome boundary.
-    batch.notification={state:phase==='verified'?'dispatching':'ineligible'};
     let receiptGate;
     try{receiptGate=batch.receiptPolicy?.qualifies?{mode:'automatic',batchId:batch.id}:await receiptEnabled();}catch{observe('UPLOAD_RECEIPT_PREFERENCE_UNAVAILABLE',batch.id);}
+    const offer=phase==='verified'&&pendingNotices<maxActiveBatches;
+    if(offer)pendingNotices++;
+    batch.notification={state:phase!=='verified'?'ineligible':offer?'dispatching':'suppressed-overload'};
     batch.receiptDownload=receiptGate?'dispatching':'off';
-    await save(batch,outcome);
+    try{await save(batch,outcome);}
+    catch(error){if(offer)pendingNotices--;throw error;}
+    // Both effects follow their durable at-most-once reservation.
+    if(offer)offerNotice(batch);
     publish?.();
 
-    if(phase==='verified'){
-      // A failed or absent renderer acknowledgement belongs to this one attempt.
-      await effect(batch,'notification',async()=>await notify(batch.id,batch.origin));
-    }
     if(receiptGate){
-      await effect(batch,'receiptDownload',async()=>{
+      await receiptEffect(batch,async()=>{
         if(receiptGate.mode!=='automatic'&&await receiptEnabled()!==receiptGate)return 'disabled';
         const detail=await journal.detail(batch.id);
         return downloadReceipt(uploadBatchReceipt(detail,version),receiptGate);
@@ -147,7 +158,7 @@ export function createLocalUploadBatches({journal,checkDestination,validatePlan,
       return {state:'completed'};
     },
     async begin({source,batchId,mode,items,origin,selectionId},signal,token){
-      if(!uploadId(batchId)||leases.has(batchId)||leases.size>=2)
+      if(!uploadId(batchId)||leases.has(batchId)||leases.size>=maxActiveBatches)
         throw uploadError('RESOURCE_BUSY','Two upload batches may run at a time.');
       if(selectionId!==undefined&&(!uploadId(selectionId)||!dispatchStored))
         throw uploadError('UPLOAD_BATCH_INVALID','The stored selection is invalid.');
@@ -211,7 +222,7 @@ export function createLocalUploadBatches({journal,checkDestination,validatePlan,
       const target=normalizeTarget(source);
       const batch=await journal.get(batchId);
       if(!batch||!sameTarget(batch.target,target)||batch.phase!=='paused'||batch.inFlight||
-         leases.has(batchId)||leases.size>=2)
+         leases.has(batchId)||leases.size>=maxActiveBatches)
         throw uploadError('UPLOAD_BATCH_INVALID','This upload is not ready for reselection.');
       if(!Array.isArray(items)||!items.length)
         throw uploadError('UPLOAD_SELECTION_EMPTY','Select the original files or folders again.');
@@ -378,7 +389,7 @@ export function createLocalUploadBatches({journal,checkDestination,validatePlan,
   async function driveDurable(candidate,onProgress){
       const id=candidate.id;
       let owner=leases.get(id);
-      if(owner?.driving||owner?.busy||!owner&&leases.size>=2)return;
+      if(owner?.driving||owner?.busy||!owner&&leases.size>=maxActiveBatches)return;
       if(!owner){
         owner={token:{},batch:candidate};
         leases.set(id,owner);

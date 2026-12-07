@@ -183,6 +183,8 @@ test('REDOWN-NOTICE-ISOLATION: a pending batch notice cannot hold a verified rec
     }
     assert.equal((await run(batches[2])).batch.phase,'verified');
     assert.equal(downloads.length,3);
+    assert.equal((await journal.get(batches[2].batchId)).notification.state,'suppressed-overload');
+    assert.equal(reports.length,2);
   }finally{
     release({state:'rendered'});
     await Promise.allSettled(first);

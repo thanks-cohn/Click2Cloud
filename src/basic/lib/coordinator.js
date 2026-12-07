@@ -20,7 +20,7 @@ export function createCoordinator({
   adapters,
   destinations,
   acquire = acquireSource,
-  notify = () => {},
+  notify: reportAttempt = () => {},
   observe = () => {},
   intents,
   onVerified = () => {},
@@ -52,8 +52,9 @@ export function createCoordinator({
       if(row)try{void Promise.resolve(observe(row)).catch(()=>{});}catch{}
     }
   }
-  async function publish(attempt) {
-    try { await notify(attempt); } catch {}
+  function publish(attempt) {
+    // The attempt event carries authoritative status. A Shelf reply is observational.
+    passiveObservation(reportAttempt, attempt);
     return attempt;
   }
   async function execute(input, id, {native = false, resume, interactive = native, onAccepted, retry}, job) {
@@ -156,7 +157,7 @@ export function createCoordinator({
           record("AWAITING_AUTH", "Pending", {code: info.code, cause: info.message,
             authorizationMs: elapsed(authorizationStarted)});
           keepWaiting = true;
-          return await publish(a);
+          return publish(a);
         }
         grant = await waitFor(auth.authorizationAfterConnect?.(provider) ?? verify());
         // Interactive sign-in is provider-local. Rejoin the existing transfer
@@ -194,7 +195,7 @@ export function createCoordinator({
         if (!canWait || error.code !== "SOURCE_PERMISSION_REQUIRED") throw error;
         await park("AWAITING_SOURCE", error, grant.identity);
         keepWaiting = true;
-        return await publish(a);
+        return publish(a);
       }
       signal.throwIfAborted();
       if (retained && pendingExpired(retained, now())) throw expired();
@@ -442,7 +443,7 @@ export function createCoordinator({
         retryable:expiresAt!==undefined,retryExpiresAt:expiresAt});
       await intents?.remove(provider,id).catch(()=>{});
       event(result,'CANCELLED','Cancelled',{failedStage:row.state,code:result.code,cause:result.message});
-      await publish(result);
+      publish(result);
       return {state:result.state==='CANCELLED'?'cancelled':'finished'};
     }finally{cancelling.delete(id);}
   }
@@ -469,7 +470,7 @@ export function createCoordinator({
         if(row?.provider===provider&&WAITING.has(row.state)){
           const result=await store.finish(row.id,{state:'FAILED',...safeError(expired()),resumeUntil:undefined});
           event(result,'FAILED','Failure',{failedStage:row.state,code:result.code,cause:result.message});
-          await publish(result);
+          publish(result);
         }
         await intents.remove(provider,intent.id);
       }finally{cancelling.delete(intent.id);}

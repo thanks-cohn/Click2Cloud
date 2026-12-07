@@ -223,7 +223,11 @@ export const uploadBatchJournal=Object.freeze({
         const old=current.result;
         if(old?.processed>batch.processed)return;
         if(old?.cancelRequested)batch.cancelRequested=true;
-        if(!outcome){batches.put(batch);putHistoryProjection(tx,batch);return;}
+        if(!outcome){
+          const stored=batch.notification?.state==='dispatching'&&old?.finishedAt===batch.finishedAt&&
+            old?.notification&&old.notification.state!=='dispatching'?{...batch,notification:old.notification}:batch;
+          batches.put(stored);putHistoryProjection(tx,batch);return;
+        }
         const key=[batch.id,outcome.index],existing=outcomes.get(key);
         existing.onsuccess=guard(()=>{
           if(existing.result)return;
@@ -231,6 +235,16 @@ export const uploadBatchJournal=Object.freeze({
           batches.put(batch);
           putHistoryProjection(tx,batch);
         });
+      });
+    });
+  },
+  recordNotification(id,finishedAt,notification){
+    return batchTransaction(['batches'],'readwrite',(tx,_done,guard)=>{
+      const batches=tx.objectStore('batches'),request=batches.get(id);
+      request.onsuccess=guard(()=>{
+        const batch=request.result;
+        if(batch?.phase==='verified'&&batch.finishedAt===finishedAt&&batch.notification?.state==='dispatching')
+          batches.put({...batch,notification});
       });
     });
   },
