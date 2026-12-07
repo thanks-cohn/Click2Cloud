@@ -198,3 +198,27 @@
   :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) #shell[data-view=remotes] :is(.remote-provider,.remote-cloudflare){transform:none;transition:none}
  }
 }
+
+/* G12-A05 — Submerged Moonlight rails, shared by the two dark graft finishes.
+   Paint-only gradients; no pseudo-elements, image requests, motion or hit-test layers.
+   Keep the finish-specific chip backgrounds and lettering independent of the rails. */
+@media (forced-colors: none){
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) .app-header{
+  background-color:#102c3d;
+  background-image:
+   linear-gradient(115deg,transparent 19%,#90dff51b 24%,transparent 34%,transparent 44%,#b1ecff24 49%,#59aec50c 57%,transparent 64%),
+   radial-gradient(ellipse at 48% -10%,#8bd9f04d,transparent 65%),
+   linear-gradient(180deg,#254d60,#102c3d 56%,#101e2c);
+  border-block-end-color:transparent;
+  box-shadow:none;
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) #shell:not([data-view=explorer])>#manage-slot{
+  background-color:#102c3d;
+  background-image:
+   linear-gradient(295deg,transparent 19%,#90dff51b 24%,transparent 34%,transparent 44%,#b1ecff24 49%,#59aec50c 57%,transparent 64%),
+   radial-gradient(ellipse at 52% 110%,#8bd9f04d,transparent 65%),
+   linear-gradient(180deg,#101e2c,#16374a 75%,#254d60);
+  border-block-start-color:transparent;
+  box-shadow:none;
+ }
+}
