@@ -13,7 +13,7 @@ import {distribution, measureAlternating, pairedOverhead} from '../../scripts/pe
 const BASELINE='497b6669ea1571702d39ef8dcb5ad0019719233b';
 const script=fileURLToPath(import.meta.url);
 const fixture='tests/fixtures/images/picture.png';
-const workloads=['idle','local-on','local-off','local-debug-off','held-result','rejected-result'];
+const workloads=['idle','local-on','local-off','local-debug-off','held-result','rejected-result','chromium-console'];
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const load=(root,path)=>import(pathToFileURL(join(root,path)).href);
 const withoutP99=({p99,...rest})=>rest.samples>=100?{...rest,p99}:rest;
@@ -178,7 +178,11 @@ const {positionals,values}=parseArgs({allowPositionals:true,options:{
   'interval-ms':{type:'string',default:'25'},'timeout-ms':{type:'string',default:'12000'}
 }});
 if(positionals[0]==='trial'){
-  console.log(JSON.stringify(await trial(JSON.parse(positionals[1]))));
+  const input=JSON.parse(positionals[1]);
+  const result=input.workload==='chromium-console'?
+    await (await import('./notification-browser-sample.mjs')).sampleConsoleBrowser(input):await trial(input);
+  console.log(JSON.stringify({...result,cpuPercentOneCore:(result.cpuUserUs+result.cpuSystemUs)/result.wallMs/10,
+    cpuPercentAvailableCores:(result.cpuUserUs+result.cpuSystemUs)/result.wallMs/10/availableParallelism()}));
 }else{
   const [baselineArg,candidateArg]=positionals;
   assert(positionals.length===2&&values.out&&values['candidate-revision'],
@@ -193,6 +197,8 @@ if(positionals[0]==='trial'){
     intervalMs:bounded('interval-ms',20,1000),timeoutMs:bounded('timeout-ms',1000,30000),workload:values.workload};
   assert(workloads.includes(options.workload),workloads.join(', '));
   assert.equal(values['baseline-revision'],BASELINE);
+  const chromiumConsole=options.workload==='chromium-console';
+  if(chromiumConsole)assert(options.count<=24&&options.cycles<=4,'Chromium workload supports at most 24 notices and four cycles');
   const [baseline,candidate]=[resolve(baselineArg),resolve(candidateArg)];
   const [baselineBuild,candidateBuild]=await Promise.all([
     packageIdentity(baseline,BASELINE),packageIdentity(candidate,values['candidate-revision'])]);
@@ -223,7 +229,7 @@ if(positionals[0]==='trial'){
   }));
   const report={schemaVersion:1,kind:'redown.notification-resource',runId:randomUUID(),recordedAt:new Date().toISOString(),
     platform:{platform:platform(),release:release(),arch:arch(),availableCores:availableParallelism(),osReportedCores:cpus().length,
-      cpuModel:cpus()[0]?.model,node:process.version,browser:'UNAVAILABLE: controlled Node-only Chrome ports'},
+      cpuModel:cpus()[0]?.model,node:process.version,browser:chromiumConsole?'Chromium HTTP page with controlled extension transport':'UNAVAILABLE: controlled Node-only Chrome ports'},
     status:complete?'MEASURED':'FAIL',resourceGate:'INCONCLUSIVE',options,workloadSha256:hash(JSON.stringify(options)),
     baseline:baselineBuild,candidate:candidateBuild,method:{trials:'rotating order, fresh child process per trial; warmup rows retained',
       cpu:'process.cpuUsage user/system, microseconds; percentage normalized to one and available cores',
@@ -231,9 +237,16 @@ if(positionals[0]==='trial'){
       memory:'process.memoryUsage bytes, sampled child RSS and V8 heap, external and ArrayBuffer; no GC forced',
       observer:'on adds interval sampling; all trials sample at phase boundaries, with raw timestamps',
       limits:'one fixture PNG per completed operation, no real account writes; disk readbacks are reopened and temporary files removed'},
+    ...(chromiumConsole?{chromiumMethod:{cpu:'CDP cumulative seconds per PID plus process identity; never aggregate without matched samples',
+      memory:'Linux sampled RSS/PSS per exposed Chrome PID and /proc start identity, sparse if a process disappears',
+      renderer:'CDP page JS heap, DOM nodes, JS listeners, layout and task time; HTTP fixture, no extension worker',
+      latency:'monotonic submission to visible locator check, includes synthetic messaging and driver overhead'}}:{}),
     units:{wall:'ms',cpu:'us',rss:'bytes',heap:'bytes',rate:'ops/s',cpuUtilization:'percent'},
     elapsedIncludingChildStartupMs:Object.fromEntries(Object.entries(elapsed).map(([key,data])=>[key,withoutP99(data)])),
-    summary,raw,unavailable:['browser process tree, PSS and GPU','actual browser renderer/extension worker heaps',
+    summary,...(chromiumConsole?{browserPresentationLatencyMs:Object.fromEntries(Object.entries(samples).map(([key,rows])=>
+      [key,roundDistribution(rows.flatMap(row=>row.consolePresentation?.latenciesMs??[]))]))}:{}),
+    raw,unavailable:chromiumConsole?['installed extension worker and native notification','physical Windows and installed update',
+      'actual operational bytes for renderer-only workload','Windows per-process RAM from this CDP adapter']:['browser process tree, PSS and GPU','actual browser renderer/extension worker heaps',
       'physical Windows and installed update','browser mounted elements and decode costs for these Node workloads']};
   await writeFile(resolve(values.out),JSON.stringify(report,null,2)+'\n',{flag:'wx'});
   console.log(JSON.stringify({status:report.status,resourceGate:report.resourceGate,runId:report.runId,out:resolve(values.out)}));

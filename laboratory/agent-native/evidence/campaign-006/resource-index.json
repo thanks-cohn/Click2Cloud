@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "appendOnlyRuns": [
+    {
+      "runId": "5a62864a-bfc7-40f6-acc6-23564d46090e",
+      "workload": "held-result",
+      "recordedAt": "2026-12-07T07:48:55.173Z",
+      "artifact": "1038-held-result.json.gz",
+      "sha256": "7de7b3c81eaea1c48ccccea9759282498431b9f7850cef2d20cb5db75f2c8a05",
+      "uncompressedBytes": 117711,
+      "status": "MEASURED",
+      "resourceGate": "INCONCLUSIVE",
+      "revision": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "packageTreeSha256": "29da60cd175317db44deae2c0d7dbad7b316fccdfc12c32092566cc63d5a190b",
+      "measuredTrials": 16
+    },
+    {
+      "runId": "8446dcad-cb18-4354-8702-08402cab6201",
+      "workload": "idle",
+      "recordedAt": "2026-12-07T07:48:12.336Z",
+      "artifact": "1038-idle.json.gz",
+      "sha256": "0256d368072e9bcf33f5bce79bb3aa5b7f5710f16e69c4c4166ba748ffc7f6b9",
+      "uncompressedBytes": 96758,
+      "status": "MEASURED",
+      "resourceGate": "INCONCLUSIVE",
+      "revision": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "packageTreeSha256": "29da60cd175317db44deae2c0d7dbad7b316fccdfc12c32092566cc63d5a190b",
+      "measuredTrials": 16
+    },
+    {
+      "runId": "112f4e3d-e705-4471-addb-2af62ec3e443",
+      "workload": "local-debug-off",
+      "recordedAt": "2026-12-07T07:48:44.815Z",
+      "artifact": "1038-local-debug-off.json.gz",
+      "sha256": "242d08c26d7b3f3c160a6831ae7257094737e14744a5c4d4e5299150e5e601a5",
+      "uncompressedBytes": 148419,
+      "status": "MEASURED",
+      "resourceGate": "INCONCLUSIVE",
+      "revision": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "packageTreeSha256": "29da60cd175317db44deae2c0d7dbad7b316fccdfc12c32092566cc63d5a190b",
+      "measuredTrials": 16
+    },
+    {
+      "runId": "0e1aef1f-45c9-468a-a0ac-845ed5fccdf6",
+      "workload": "local-off",
+      "recordedAt": "2026-12-07T07:48:34.055Z",
+      "artifact": "1038-local-off.json.gz",
+      "sha256": "9ff5d742e38310a9bd87bf94fe3886990cd5fa086dfb99edd916b1f4af8c22f3",
+      "uncompressedBytes": 146769,
+      "status": "MEASURED",
+      "resourceGate": "INCONCLUSIVE",
+      "revision": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "packageTreeSha256": "29da60cd175317db44deae2c0d7dbad7b316fccdfc12c32092566cc63d5a190b",
+      "measuredTrials": 16
+    },
+    {
+      "runId": "1ffa0374-da4f-4308-972b-e643e2b1ce94",
+      "workload": "local-on",
+      "recordedAt": "2026-12-07T07:48:23.126Z",
+      "artifact": "1038-local-on.json.gz",
+      "sha256": "f5f74fde40bb4171227cef01baa5b01d8d29fe209d459a7ad6db387feac5be57",
+      "uncompressedBytes": 148574,
+      "status": "MEASURED",
+      "resourceGate": "INCONCLUSIVE",
+      "revision": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "packageTreeSha256": "29da60cd175317db44deae2c0d7dbad7b316fccdfc12c32092566cc63d5a190b",
+      "measuredTrials": 16
+    },
+    {
+      "runId": "b769a436-b08e-4157-bf99-60a3ec81b1f4",
+      "workload": "rejected-result",
+      "recordedAt": "2026-12-07T07:49:05.960Z",
+      "artifact": "1038-rejected-result.json.gz",
+      "sha256": "1add5bf9de21dfc4914b79f8166796c16f2af03d8327b63100c8ce4bba344b5d",
+      "uncompressedBytes": 148393,
+      "status": "MEASURED",
+      "resourceGate": "INCONCLUSIVE",
+      "revision": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "packageTreeSha256": "29da60cd175317db44deae2c0d7dbad7b316fccdfc12c32092566cc63d5a190b",
+      "measuredTrials": 16
+    },
+    {
+      "runId": "b56d16c4-b377-498f-82a6-7554ada0095c",
+      "workload": "chromium-console",
+      "recordedAt": "2026-12-07T07:54:25.651Z",
+      "artifact": "1038-chromium-smoke.json.gz",
+      "sha256": "5414ac6788ca3b7716209b8fdb617d3e992de4b01f040ca47c893ce55abebaea",
+      "uncompressedBytes": 266759,
+      "status": "MEASURED",
+      "resourceGate": "INCONCLUSIVE",
+      "revision": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "packageTreeSha256": "29da60cd175317db44deae2c0d7dbad7b316fccdfc12c32092566cc63d5a190b",
+      "measuredTrials": 8,
+      "methodStatus": "smoke before final per-PID summary"
+    },
+    {
+      "runId": "2c1168e1-caca-41ce-affd-ebaa01f1a932",
+      "workload": "chromium-console",
+      "recordedAt": "2026-12-07T07:55:51.610Z",
+      "artifact": "1038-chromium-console.json.gz",
+      "sha256": "4e18e573d4649853458e2e168992bbb5d9bc010889819c8cefedf4af5c01278a",
+      "uncompressedBytes": 1509226,
+      "status": "MEASURED",
+      "resourceGate": "INCONCLUSIVE",
+      "revision": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "packageTreeSha256": "29da60cd175317db44deae2c0d7dbad7b316fccdfc12c32092566cc63d5a190b",
+      "measuredTrials": 16,
+      "methodStatus": "selected repeat with PID creation identity"
+    }
+  ]
+}

@@ -124,7 +124,7 @@
           "evidenceRef": "laboratory/agent-native/evidence/campaign-006/baseline-isolation.json"
         }
       ],
-      "status": "CONFIRMED"
+      "status": "VERIFIED_CONTROLLED"
     },
     {
       "id": "C006-P0-02",
@@ -186,7 +186,7 @@
           "evidenceRef": "laboratory/agent-native/evidence/campaign-006/additional-before.txt"
         }
       ],
-      "status": "CONFIRMED"
+      "status": "VERIFIED_CONTROLLED"
     },
     {
       "id": "C006-P0-03",
@@ -250,7 +250,7 @@
           "evidenceRef": "laboratory/agent-native/evidence/campaign-006/additional-before.txt"
         }
       ],
-      "status": "CONFIRMED"
+      "status": "VERIFIED_CONTROLLED"
     },
     {
       "id": "C006-P0-05",
@@ -354,6 +354,174 @@
           "evidenceRef": "laboratory/agent-native/evidence/campaign-006/attention-auth-after.txt"
         }
       ]
+    },
+    {
+      "id": "C006-R01",
+      "severity": "P1",
+      "owner": {
+        "path": "src/chrome/save-notice.mjs",
+        "symbol": "submit, deliver",
+        "baselineLines": [
+          151,
+          175,
+          193,
+          214
+        ]
+      },
+      "before": "Distinct offers and coalesced work accumulate behind unresolved dependencies.",
+      "after": "Eight outstanding offers, eight unresolved Chrome deliveries, one coalescer and active notice per window. Explicit overflow and no backlog.",
+      "predictedRegressions": [
+        "wrong window or stale claim",
+        "active rendered notice displaced by overflow",
+        "coalescing starvation"
+      ],
+      "tests": [
+        {
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/bounded-offer-first-candidate.txt"
+        },
+        {
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/console-1038.txt"
+        }
+      ],
+      "status": "VERIFIED_CONTROLLED"
+    },
+    {
+      "id": "C006-S01",
+      "severity": "P1",
+      "owner": {
+        "path": "extension/console-save-notice.js",
+        "symbol": "loadArtwork and receive",
+        "baselineLines": [
+          274,
+          296,
+          298
+        ]
+      },
+      "before": "Failed Cloud artwork decodes Classic automatically; several Shelf presenters substitute plain content.",
+      "after": "Claimed fail ends offer and records failure. Explicit Classic stays ordinary; failure and selected artwork remain separate.",
+      "predictedRegressions": [
+        "working explicit Classic suppressed by Debug OFF",
+        "late asset revives stopped notice",
+        "lost inline state"
+      ],
+      "tests": [
+        {
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/console-1038.txt"
+        },
+        {
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/shelf-artwork-1038.json"
+        }
+      ],
+      "status": "VERIFIED_CONTROLLED"
+    },
+    {
+      "id": "C006-S02",
+      "severity": "P1",
+      "owner": {
+        "path": "extension/background.mjs",
+        "symbol": "showCloudflareInitialization",
+        "baselineLines": [
+          225,
+          229,
+          235
+        ]
+      },
+      "before": "Native debug creates wait for preference readiness and can survive OFF\u2192ON in flight.",
+      "after": "One preference-gated native slot and stale-create clear.",
+      "predictedRegressions": [
+        "native failure propagates into retry",
+        "stale creation left visible"
+      ],
+      "tests": [
+        {
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/candidate-full-summary.txt"
+        }
+      ],
+      "status": "PARTIAL_NATIVE_OS_OPEN"
+    },
+    {
+      "id": "C006-S03",
+      "severity": "P1",
+      "owner": {
+        "path": "extension/shelf-notifications.mjs",
+        "symbol": "show, preview",
+        "baselineLines": [
+          139,
+          151,
+          175
+        ]
+      },
+      "before": "Legacy successful configuration footer uses technical default; samples can share a live key or reconnect handler.",
+      "after": "Stable ordinary configuration success type, canonical Settings, sample dedupe and action isolated.",
+      "predictedRegressions": [
+        "ordinary success classified as debug",
+        "sample mutates live state",
+        "missing inline configuration result"
+      ],
+      "tests": [
+        {
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/shelf-artwork-1038.json"
+        }
+      ],
+      "status": "PARTIAL_CONFIGURATION_BROWSER_OPEN"
+    },
+    {
+      "id": "C006-P0-04",
+      "severity": "P0",
+      "owner": {
+        "path": "extension/app.mjs",
+        "symbol": "showTrueRemoteWelcome",
+        "baselineLines": [
+          470,
+          495,
+          499
+        ]
+      },
+      "before": "Optional browser modal blocks Shelf controls; each dismissal can ask for setup wake.",
+      "after": "Nonmodal notice with deliberate Start Saving action, ordinary dismissal and independent durable wake.",
+      "predictedRegressions": [
+        "focus shifts",
+        "required consent disappears",
+        "modal competes with required gesture"
+      ],
+      "tests": [
+        {
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/welcome-baseline-modal.json"
+        },
+        {
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/welcome-candidate-1038.json"
+        }
+      ],
+      "status": "VERIFIED_CONTROLLED"
+    },
+    {
+      "id": "C006-R02",
+      "severity": "P1",
+      "owner": {
+        "path": "extension/preparation-notice.mjs",
+        "symbol": "mountPreparationReceiver",
+        "baselineLines": [
+          19,
+          27,
+          34
+        ]
+      },
+      "before": "Dormant fixture receiver can overlap reads and replace mount failure with a plain popup.",
+      "after": "One pending refresh bit and one read; dismiss stale/failed visuals. Active production caller not found.",
+      "predictedRegressions": [
+        "loading regression in shared visual",
+        "stale/hidden page resource retention",
+        "priority no longer restores eligible work"
+      ],
+      "tests": [
+        {
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/candidate-full-summary.txt"
+        },
+        {
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/shelf-artwork-1038.json"
+        }
+      ],
+      "status": "PARTIAL_DORMANT_ROUTE"
     }
   ],
   "shippingChanges": [
@@ -361,145 +529,193 @@
       "path": "extension/app.css",
       "id": "C006-P0-04",
       "symbols": "#true-remote-welcome",
-      "change": "Place the same artwork in a fixed nonmodal Shelf notice."
+      "change": "Place the same artwork in a fixed nonmodal Shelf notice.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "extension/app.mjs",
       "id": "C006-P0-04",
       "symbols": "showTrueRemoteWelcome, status, screenshot/Cloudflare listeners",
-      "change": "Nonmodal Welcome, keep explicit authorized recovery and classify legacy configuration success."
+      "change": "Nonmodal Welcome, keep explicit authorized recovery and classify legacy configuration success.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "extension/background.mjs",
       "id": "C006-S02",
       "symbols": "observeNotice, initializationNotice, consumeDisabledOnboarding",
-      "change": "Use one owner-gated native debug lane and existing diagnosic route; keep retry and result events independent."
+      "change": "Use one owner-gated native debug lane and existing diagnosic route; keep retry and result events independent.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "extension/console-save-notice.js",
       "id": "C006-S01",
       "symbols": "loadArtwork, console message receiver",
-      "change": "Suppress failed artwork, keep explicit Classic, return duplicate outcome and recheck deadline."
+      "change": "Suppress failed artwork, keep explicit Classic, return duplicate outcome and recheck deadline.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "extension/first-cloud-notification.mjs",
       "id": "C006-S01",
       "symbols": "mountFirstCloudTutorial, renderFirstCloud",
-      "change": "Use unified type; suppress failed artwork without changing first verified cloud truth."
+      "change": "Use unified type; suppress failed artwork without changing first verified cloud truth.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "extension/notification-previews.mjs",
       "id": "C006-S03",
       "symbols": "mountNotificationPreviews",
-      "change": "Use existing sample disposal and clear Welcome animation on replacement."
+      "change": "Use existing sample disposal and clear Welcome animation on replacement.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "extension/oh-cloud-notification.mjs",
       "id": "C006-S01",
       "symbols": "createOhCloudPresentation.paint",
-      "change": "Report late artwork failure only for the currently mounted notice."
+      "change": "Report late artwork failure only for the currently mounted notice.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "extension/preparation-notice.mjs",
       "id": "C006-R02",
       "symbols": "mountPreparationReceiver",
-      "change": "Coalesce snapshot reads, withdraw on clear before a stale response and suppress mount failure."
+      "change": "Coalesce snapshot reads, withdraw on clear before a stale response and suppress mount failure.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "extension/screenshot-background.mjs",
       "id": "C006-P0-01",
       "symbols": "send, reportResult",
-      "change": "Preserve inline result fields, publish first, then invite optional quota rendering."
+      "change": "Preserve inline result fields, publish first, then invite optional quota rendering.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "extension/shelf-notifications.mjs",
       "id": "C006-S03",
       "symbols": "createShelfNotifications.show, paint, preview",
-      "change": "Classify plain success and diagnostic notices, suppress branded render failure, and fence samples from live state/actions."
+      "change": "Classify plain success and diagnostic notices, suppress branded render failure, and fence samples from live state/actions.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "extension/storage-full-notification.mjs",
       "id": "C006-S01",
       "symbols": "renderStorageFull",
-      "change": "Remove failed samples; live renderer validates artwork before display."
+      "change": "Remove failed samples; live renderer validates artwork before display.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "extension/welcome-home-notification.mjs",
       "id": "C006-S01",
       "symbols": "createWelcomeHomePresentation.paint",
-      "change": "Report late artwork failure only for the current greeting."
+      "change": "Report late artwork failure only for the current greeting.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "extension/welcome-notification.mjs",
       "id": "C006-S01",
       "symbols": "renderWelcome, mountWelcome",
-      "change": "Use unified type, dispose pending animation timeout and suppress failed artwork."
+      "change": "Use unified type, dispose pending animation timeout and suppress failed artwork.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "src/aesthetic/visual-feedback.mjs",
       "id": "C006-S03",
       "symbols": "notificationTypes, notificationEligible",
-      "change": "Add stable kind IDs to the existing preference owner and admission policy."
+      "change": "Add stable kind IDs to the existing preference owner and admission policy.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "src/auth/cloudflare-oauth.mjs",
       "id": "C006-P0-06",
       "symbols": "createCloudflareOAuth.finishCallback",
-      "change": "Invoke existing connected hook without awaiting its optional reply; preserve credential/session fences."
+      "change": "Invoke existing connected hook without awaiting its optional reply; preserve credential/session fences.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "src/basic/lib/coordinator.js",
       "id": "C006-P0-02",
       "symbols": "publish, cancel, expirePending",
-      "change": "Use existing passive observation for the required mixed attempt event."
+      "change": "Use existing passive observation for the required mixed attempt event.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "src/chrome/local-upload-batch.mjs",
       "id": "C006-P0-03",
       "symbols": "finish, offerNotice, receiptEffect",
-      "change": "Bound optional outcome updates separately from batch slots and receipt delivery."
+      "change": "Bound optional outcome updates separately from batch slots and receipt delivery.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "src/chrome/local-upload-files.mjs",
       "id": "C006-P0-03",
       "symbols": "uploadBatchJournal.save, recordNotification",
-      "change": "Fence the single existing presentation field from late and stale whole-batch writes."
+      "change": "Fence the single existing presentation field from late and stale whole-batch writes.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "src/chrome/preparation-notice.mjs",
       "id": "C006-R02",
       "symbols": "createPreparationNotice",
-      "change": "Bound dormant fixture begin contexts and coalesce foreground tab lookup."
+      "change": "Bound dormant fixture begin contexts and coalesce foreground tab lookup.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "src/chrome/provider-panel.mjs",
       "id": "C006-P0-05",
       "symbols": "createShelfAttention.attend, manual",
-      "change": "Keep Chrome opening and session checkpoints; detach badge and Shelf reply."
+      "change": "Keep Chrome opening and session checkpoints; detach badge and Shelf reply.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "src/chrome/save-notice.mjs",
       "id": "C006-R01",
       "symbols": "createClosedShelfSaveNotice.offer, locate, custom, createInitializationNotice",
-      "change": "Bound discovery/queue/transport; retain surface claims and reject failed renderer substitutions."
+      "change": "Bound discovery/queue/transport; retain surface claims and reject failed renderer substitutions.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "src/explorer/loading-visuals/cloudy.mjs",
       "id": "C006-R02",
       "symbols": "mountCloudy.fail",
-      "change": "Expose failure to preparation; preserve existing Loading and Settings visual paths."
+      "change": "Expose failure to preparation; preserve existing Loading and Settings visual paths.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "src/glaciaring/catalog.mjs",
       "id": "C006-R01",
       "symbols": "REASON_CODES",
-      "change": "Add existing-recorder reason for bounded overflow without new telemetry."
+      "change": "Add existing-recorder reason for bounded overflow without new telemetry.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     },
     {
       "path": "src/screenshot/capture.mjs",
       "id": "C006-P0-01",
       "symbols": "createScreenshotCapture, finish, publishResult",
-      "change": "Checkpoint and release before result acknowledgement."
+      "change": "Checkpoint and release before result acknowledgement.",
+      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
     }
   ],
   "decisionCrosswalk": [
@@ -592,6 +808,578 @@
       "repairRevision": "b747e852",
       "status": "VERIFIED_CONTROLLED",
       "evidence": "laboratory/agent-native/evidence/campaign-006/additional-after.txt"
+    }
+  ],
+  "reviewedSourceRevision": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+  "census": {
+    "baseline": {
+      "astCandidates": 231,
+      "literalCandidateLines": 571,
+      "unresolvedAst": 62
+    },
+    "candidate": {
+      "astCandidates": 246,
+      "literalCandidateLines": 598,
+      "unresolvedAst": 64
+    },
+    "shippingJsParsed": 240,
+    "manifestHtmlCssInputs": 22,
+    "packageMembers": 316,
+    "operationalApiMethods": 82,
+    "method": "Historical extractor, separate exact candidate Git tree and artifact; literal corroboration. Candidate sites are not one-to-one with rendered types.",
+    "evidence": "laboratory/agent-native/evidence/campaign-006/census-1038.json.gz",
+    "status": "PARTIAL"
+  },
+  "notificationCatalog": [
+    {
+      "id": "verified-save",
+      "classification": "ordinary",
+      "preferences": [
+        "notificationMaster",
+        "notifications"
+      ],
+      "owner": {
+        "path": "src/chrome/save-notice.mjs",
+        "symbol": "offer"
+      },
+      "relatedOwners": [
+        "extension/console-save-notice.js",
+        "extension/background.mjs"
+      ],
+      "routes": [
+        {
+          "kind": "presentation-only",
+          "eligibility": "src/aesthetic/visual-feedback.mjs#notificationEligible",
+          "invocation": "offer"
+        }
+      ],
+      "policy": {
+        "unconfirmed": "suppress",
+        "committedOff": "suppress-and-withdraw",
+        "failed": "suppress",
+        "manualSample": "separate explicit Settings adapter where available"
+      },
+      "verification": "controlled Chromium and mixed Local byte/receipt",
+      "physical": "OPEN"
+    },
+    {
+      "id": "configuration-saved",
+      "classification": "ordinary",
+      "preferences": [
+        "notificationMaster",
+        "notifications"
+      ],
+      "owner": {
+        "path": "extension/app.mjs",
+        "symbol": "status"
+      },
+      "relatedOwners": [
+        "extension/shelf-notifications.mjs"
+      ],
+      "routes": [
+        {
+          "kind": "presentation-only",
+          "eligibility": "src/aesthetic/visual-feedback.mjs#notificationEligible",
+          "invocation": "status"
+        }
+      ],
+      "policy": {
+        "unconfirmed": "suppress",
+        "committedOff": "suppress-and-withdraw",
+        "failed": "suppress",
+        "manualSample": "separate explicit Settings adapter where available"
+      },
+      "verification": "canonical preference matrix and source; separate browser negative OPEN",
+      "physical": "OPEN"
+    },
+    {
+      "id": "storage-full",
+      "classification": "ordinary",
+      "preferences": [
+        "notificationMaster",
+        "storageFull"
+      ],
+      "owner": {
+        "path": "src/screenshot/storage-notices.mjs",
+        "symbol": "screenshotStorageFailures"
+      },
+      "relatedOwners": [
+        "extension/storage-full-notification.mjs",
+        "src/chrome/save-notice.mjs",
+        "src/chrome/local-save-downloads.mjs"
+      ],
+      "routes": [
+        {
+          "kind": "presentation-only",
+          "eligibility": "src/aesthetic/visual-feedback.mjs#notificationEligible",
+          "invocation": "screenshotStorageFailures"
+        }
+      ],
+      "policy": {
+        "unconfirmed": "suppress",
+        "committedOff": "suppress-and-withdraw",
+        "failed": "suppress",
+        "manualSample": "separate explicit Settings adapter where available"
+      },
+      "verification": "controlled Local physical-like error and stored state",
+      "physical": "OPEN"
+    },
+    {
+      "id": "welcome",
+      "classification": "ordinary",
+      "preferences": [
+        "notificationMaster",
+        "welcome"
+      ],
+      "owner": {
+        "path": "extension/welcome-notification.mjs",
+        "symbol": "mountWelcome"
+      },
+      "relatedOwners": [
+        "extension/app.mjs"
+      ],
+      "routes": [
+        {
+          "kind": "presentation-only",
+          "eligibility": "src/aesthetic/visual-feedback.mjs#notificationEligible",
+          "invocation": "mountWelcome"
+        }
+      ],
+      "policy": {
+        "unconfirmed": "suppress",
+        "committedOff": "suppress-and-withdraw",
+        "failed": "suppress",
+        "manualSample": "separate explicit Settings adapter where available"
+      },
+      "verification": "controlled browser active OFF and manual sample",
+      "physical": "OPEN"
+    },
+    {
+      "id": "true-remote-welcome",
+      "classification": "ordinary",
+      "preferences": [
+        "notificationMaster",
+        "welcome"
+      ],
+      "owner": {
+        "path": "extension/app.mjs",
+        "symbol": "showTrueRemoteWelcome"
+      },
+      "relatedOwners": [
+        "extension/background.mjs",
+        "extension/app.css"
+      ],
+      "routes": [
+        {
+          "kind": "presentation-only",
+          "eligibility": "src/aesthetic/visual-feedback.mjs#notificationEligible",
+          "invocation": "showTrueRemoteWelcome"
+        }
+      ],
+      "policy": {
+        "unconfirmed": "suppress",
+        "committedOff": "suppress-and-withdraw",
+        "failed": "suppress",
+        "manualSample": "separate explicit Settings adapter where available"
+      },
+      "verification": "controlled browser focus, navigation and master",
+      "physical": "OPEN"
+    },
+    {
+      "id": "first-cloud",
+      "classification": "ordinary",
+      "preferences": [
+        "notificationMaster",
+        "firstCloud"
+      ],
+      "owner": {
+        "path": "extension/first-cloud-notification.mjs",
+        "symbol": "mountFirstCloudTutorial"
+      },
+      "relatedOwners": [
+        "extension/first-cloud-state.mjs"
+      ],
+      "routes": [
+        {
+          "kind": "presentation-only",
+          "eligibility": "src/aesthetic/visual-feedback.mjs#notificationEligible",
+          "invocation": "mountFirstCloudTutorial"
+        }
+      ],
+      "policy": {
+        "unconfirmed": "suppress",
+        "committedOff": "suppress-and-withdraw",
+        "failed": "suppress",
+        "manualSample": "separate explicit Settings adapter where available"
+      },
+      "verification": "controlled browser one-shot master and category",
+      "physical": "OPEN"
+    },
+    {
+      "id": "screenshot-captured",
+      "classification": "ordinary",
+      "preferences": [
+        "notificationMaster",
+        "screenshotCaptured"
+      ],
+      "owner": {
+        "path": "extension/attention-notification.mjs",
+        "symbol": "screenshotCaptureNotice"
+      },
+      "relatedOwners": [
+        "extension/app.mjs",
+        "extension/shelf-notifications.mjs"
+      ],
+      "routes": [
+        {
+          "kind": "presentation-only",
+          "eligibility": "src/aesthetic/visual-feedback.mjs#notificationEligible",
+          "invocation": "screenshotCaptureNotice"
+        }
+      ],
+      "policy": {
+        "unconfirmed": "suppress",
+        "committedOff": "suppress-and-withdraw",
+        "failed": "suppress",
+        "manualSample": "separate explicit Settings adapter where available"
+      },
+      "verification": "controlled browser active OFF and isolated sample; canonical result guards independently",
+      "physical": "OPEN"
+    },
+    {
+      "id": "authorize-to-save",
+      "classification": "ordinary",
+      "preferences": [
+        "notificationMaster",
+        "authorizeToSave"
+      ],
+      "owner": {
+        "path": "extension/attention-notification.mjs",
+        "symbol": "authorizationDetails"
+      },
+      "relatedOwners": [
+        "extension/basic-provider-cards.mjs",
+        "extension/shelf-notifications.mjs"
+      ],
+      "routes": [
+        {
+          "kind": "presentation-only",
+          "eligibility": "src/aesthetic/visual-feedback.mjs#notificationEligible",
+          "invocation": "authorizationDetails"
+        }
+      ],
+      "policy": {
+        "unconfirmed": "suppress",
+        "committedOff": "suppress-and-withdraw",
+        "failed": "suppress",
+        "manualSample": "separate explicit Settings adapter where available"
+      },
+      "verification": "controlled browser master/category and Debug OFF",
+      "physical": "OPEN"
+    },
+    {
+      "id": "still-open",
+      "classification": "ordinary",
+      "preferences": [
+        "notificationMaster",
+        "stillOpen"
+      ],
+      "owner": {
+        "path": "extension/attention-notification.mjs",
+        "symbol": "authorizationDetails"
+      },
+      "relatedOwners": [
+        "extension/basic-provider-cards.mjs",
+        "extension/shelf-notifications.mjs"
+      ],
+      "routes": [
+        {
+          "kind": "presentation-only",
+          "eligibility": "src/aesthetic/visual-feedback.mjs#notificationEligible",
+          "invocation": "authorizationDetails"
+        }
+      ],
+      "policy": {
+        "unconfirmed": "suppress",
+        "committedOff": "suppress-and-withdraw",
+        "failed": "suppress",
+        "manualSample": "separate explicit Settings adapter where available"
+      },
+      "verification": "controlled browser exact AUTH_CONNECTING, active category",
+      "physical": "OPEN"
+    },
+    {
+      "id": "connection-lost",
+      "classification": "ordinary",
+      "preferences": [
+        "notificationMaster",
+        "connectionLost"
+      ],
+      "owner": {
+        "path": "extension/shelf-notifications.mjs",
+        "symbol": "showReconnect"
+      },
+      "relatedOwners": [
+        "extension/oh-cloud-notification.mjs",
+        "extension/app.mjs"
+      ],
+      "routes": [
+        {
+          "kind": "presentation-only",
+          "eligibility": "src/aesthetic/visual-feedback.mjs#notificationEligible",
+          "invocation": "showReconnect"
+        }
+      ],
+      "policy": {
+        "unconfirmed": "suppress",
+        "committedOff": "suppress-and-withdraw",
+        "failed": "suppress",
+        "manualSample": "separate explicit Settings adapter where available"
+      },
+      "verification": "unit presenter, exact screenshot source; saved OFF visible route OPEN",
+      "physical": "OPEN"
+    },
+    {
+      "id": "welcome-home",
+      "classification": "ordinary",
+      "preferences": [
+        "notificationMaster",
+        "welcomeHome"
+      ],
+      "owner": {
+        "path": "extension/app.mjs",
+        "symbol": "maybeWelcomeHome"
+      },
+      "relatedOwners": [
+        "extension/welcome-home-notification.mjs"
+      ],
+      "routes": [
+        {
+          "kind": "presentation-only",
+          "eligibility": "src/aesthetic/visual-feedback.mjs#notificationEligible",
+          "invocation": "maybeWelcomeHome"
+        }
+      ],
+      "policy": {
+        "unconfirmed": "suppress",
+        "committedOff": "suppress-and-withdraw",
+        "failed": "suppress",
+        "manualSample": "separate explicit Settings adapter where available"
+      },
+      "verification": "canonical policy controlled; reconnect presentation OPEN",
+      "physical": "OPEN"
+    },
+    {
+      "id": "shelf-diagnostic",
+      "classification": "debug",
+      "preferences": [
+        "notificationMaster",
+        "debugPopups"
+      ],
+      "owner": {
+        "path": "extension/shelf-notifications.mjs",
+        "symbol": "show"
+      },
+      "relatedOwners": [
+        "extension/app.mjs",
+        "extension/explorer-operation-feedback.mjs",
+        "extension/basic-provider-cards.mjs"
+      ],
+      "routes": [
+        {
+          "kind": "presentation-only",
+          "eligibility": "src/aesthetic/visual-feedback.mjs#notificationEligible",
+          "invocation": "show"
+        }
+      ],
+      "policy": {
+        "unconfirmed": "suppress",
+        "committedOff": "suppress-and-withdraw",
+        "failed": "suppress",
+        "manualSample": "separate explicit Settings adapter where available"
+      },
+      "verification": "controlled policy and Shelf status; detailed triggers PARTIAL",
+      "physical": "OPEN"
+    },
+    {
+      "id": "preparing-worker",
+      "classification": "debug",
+      "preferences": [
+        "notificationMaster",
+        "debugPopups"
+      ],
+      "owner": {
+        "path": "src/chrome/preparation-notice.mjs",
+        "symbol": "begin"
+      },
+      "relatedOwners": [
+        "extension/preparation-notice.mjs",
+        "src/explorer/loading-visuals/cloudy.mjs"
+      ],
+      "routes": [
+        {
+          "kind": "presentation-only",
+          "eligibility": "src/aesthetic/visual-feedback.mjs#notificationEligible",
+          "invocation": "begin"
+        }
+      ],
+      "policy": {
+        "unconfirmed": "suppress",
+        "committedOff": "suppress-and-withdraw",
+        "failed": "suppress",
+        "manualSample": "separate explicit Settings adapter where available"
+      },
+      "verification": "unit fixture only; production begin caller not found",
+      "physical": "OPEN"
+    },
+    {
+      "id": "initialization-paused",
+      "classification": "debug",
+      "preferences": [
+        "notificationMaster",
+        "debugPopups"
+      ],
+      "owner": {
+        "path": "src/chrome/save-notice.mjs",
+        "symbol": "createInitializationNotice"
+      },
+      "relatedOwners": [
+        "extension/background.mjs"
+      ],
+      "routes": [
+        {
+          "kind": "presentation-only",
+          "eligibility": "src/aesthetic/visual-feedback.mjs#notificationEligible",
+          "invocation": "createInitializationNotice"
+        }
+      ],
+      "policy": {
+        "unconfirmed": "suppress",
+        "committedOff": "suppress-and-withdraw",
+        "failed": "suppress",
+        "manualSample": "separate explicit Settings adapter where available"
+      },
+      "verification": "controlled Chrome API stub; native OS visibility BLOCKED",
+      "physical": "OPEN"
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "required.screenshot-result",
+      "path": "extension/screenshot-background.mjs",
+      "symbol": "reportResult",
+      "reason": "Required authoritative status independent of separately eligible popup.",
+      "guard": "tests/screenshot.test.mjs"
+    },
+    {
+      "id": "required.basic-attempt",
+      "path": "src/basic/host.mjs",
+      "symbol": "redown-basic-attempt",
+      "reason": "Required saved attempt projections; acknowledgement is passive.",
+      "guard": "tests/basic-core.test.mjs"
+    },
+    {
+      "id": "required.shelf-attention",
+      "path": "src/chrome/provider-panel.mjs",
+      "symbol": "attend",
+      "reason": "Chrome open and persisted routing remain required; its mixed event consumer cannot block return.",
+      "guard": "tests/nov07-auth-shelf.test.mjs"
+    },
+    {
+      "id": "required.receipt-download",
+      "path": "src/chrome/local-upload-receipt-download.mjs",
+      "symbol": "uploadReceiptGate",
+      "reason": "Separate explicit receipt preference controls a browser download, never a popup toggle.",
+      "guard": "tests/explorer-upload.test.mjs"
+    },
+    {
+      "id": "required.oauth-consent",
+      "path": "src/auth/cloudflare-oauth.mjs",
+      "symbol": "connect",
+      "reason": "The existing verified provider/user-owned grants and browser consent are protected.",
+      "guard": "tests/oauth-v3p1.test.mjs"
+    },
+    {
+      "id": "legacy.native-success",
+      "path": "src/chrome/save-notice.mjs",
+      "symbol": "clearStaleNative",
+      "reason": "The native legacy success ID is only cleared; no native success creates remain.",
+      "guard": "tests/release-0327.test.mjs"
+    },
+    {
+      "id": "sample.settings",
+      "path": "extension/notification-previews.mjs",
+      "symbol": "mountNotificationPreviews",
+      "reason": "Explicit user request, uses existing style, no receipt/settings mutation or real action.",
+      "guard": "scripts/test-graft-2-browser.mjs"
+    },
+    {
+      "id": "inline.diagnostic",
+      "path": "extension/app.mjs",
+      "symbol": "syncDiagnosticNotice",
+      "reason": "Debug Mode inspection and ordinary authoritative inline state are not automatic popups.",
+      "guard": "tests/graft-2-notification-settings.test.mjs"
+    }
+  ],
+  "nonShippingChanges": [
+    {
+      "paths": [
+        "tests/screenshot.test.mjs",
+        "tests/basic-core.test.mjs",
+        "tests/explorer-upload.test.mjs",
+        "tests/nov07-auth-shelf.test.mjs"
+      ],
+      "purpose": "Permanent provider, receipt, auth and readback isolation guards.",
+      "predictedRegression": "Fault injection must not hang the suite or alter actual consent and contention assertions.",
+      "observed": "Controlled negative and positive evidence retained."
+    },
+    {
+      "paths": [
+        "tests/release-0327.test.mjs",
+        "tests/graft-2-notification-settings.test.mjs",
+        "tests/where-did-you-go-notification.test.mjs",
+        "tests/cloudflare-setup-ui.test.mjs",
+        "scripts/test-console-save-notice-browser.mjs",
+        "scripts/test-graft-2-browser.mjs"
+      ],
+      "purpose": "Stored Settings, bounded offers, visible nonmodal behavior and owner-approved renderer changes.",
+      "predictedRegression": "Adaptation could weaken existing visibility, focus and artwork tests.",
+      "observed": "Existing assertions preserved except superseded fallback/modal behavior, tested both sides."
+    },
+    {
+      "paths": [
+        "tests/alpha1-build.test.mjs",
+        "docs/evidence/reliability-ratchet/system-map.json"
+      ],
+      "purpose": "Synchronize active pinned version and source-derived registered diagnostic reason.",
+      "predictedRegression": "Artifact regeneration could alter unrelated rules.",
+      "observed": "Only version and diagnostic reason changed. Version/ratchet passed."
+    },
+    {
+      "paths": [
+        "laboratory/agent-native/notification-isolation-006.mjs",
+        "laboratory/agent-native/campaign-006-snapshot.py",
+        "laboratory/agent-native/notification-resource.mjs",
+        "laboratory/agent-native/notification-browser-sample.mjs"
+      ],
+      "purpose": "Exact revision fixtures, scoped source/package census, and opt-in reusable CPU/RAM/latency samples.",
+      "predictedRegression": "Old pin weakened, unacceptable fixture scope or observer contention.",
+      "observed": "Historical probe unchanged; exact new identity, matched fixture and separate observer variants verified."
+    },
+    {
+      "paths": [
+        "laboratory/P0-NOTIFICATION-BOUNDARY-REGISTER.json",
+        "laboratory/P0-NOTIFICATION-BOUNDARY-REFERENCE.md",
+        "laboratory/P0-NOTIFICATION-BOUNDARY-HANDOFF.md",
+        "laboratory/P0-NOTIFICATION-RESOURCE.md",
+        "laboratory/LEDGER.md",
+        "laboratory/agent-native/REFERENCE.md",
+        "reasons/thissucks.md",
+        "laboratory/agent-native/evidence/campaign-006/"
+      ],
+      "purpose": "Source, rule, changes, evidence, commands and continuation record.",
+      "predictedRegression": "Mixing pinned historical and candidate evidence.",
+      "observed": "Exact revisions and evidence tier recorded on all major runs."
     }
   ]
 }

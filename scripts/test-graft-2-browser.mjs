@@ -194,6 +194,28 @@ try{
   await connect.click();
   await page.locator('.remote-provider[data-provider=google] [data-feedback][data-code=AUTH_CONNECTING]').waitFor({state:'attached'});
   assert(await footer.isHidden());
+  await visit('settings');
+  await page.locator('input[name=welcome]').check();
+  await save();
+  await visit('remotes');
+  const welcomeDialog=page.locator('#true-remote-welcome');
+  const remotesButton=page.locator('header [data-view=remotes]');
+  await remotesButton.focus();
+  await send({channel:'cloudflare-welcome',accountId:'fixture-welcome',sessionId:'fixture-session',windowId:1});
+  await welcomeDialog.waitFor();
+  assert.equal(await welcomeDialog.evaluate(dialog=>dialog.matches(':modal')),false);
+  assert.equal(await remotesButton.evaluate(button=>button===document.activeElement),true);
+  await visit('settings');
+  await welcomeDialog.waitFor({state:'detached'});
+  await master.uncheck();
+  await save();
+  await visit('remotes');
+  await send({channel:'cloudflare-welcome',accountId:'fixture-welcome-off',sessionId:'fixture-session',windowId:1});
+  assert.equal(await welcomeDialog.count(),0);
+  await visit('settings');
+  await master.check();
+  await save();
+  evidence.checks.optionalWelcome='Visible nonmodal Welcome preserves focus and navigation. Committed master OFF suppresses a fresh occurrence.';
   evidence.checks.shelfNotifications='Saved inheritance and explicit ON/OFF; active dismissal, deduplication, provider authorization, screenshot opt-out, one-shots and isolated sample';
  }
  await visit('history');
