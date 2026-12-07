@@ -176,7 +176,12 @@ export function createShelfNotifications(document,{preferences,attentionEnabled=
   });
   return {
     show(text,options){return show(notices,text,options);},
-    showWelcomeHome(){if(allowed('welcome-home'))return show(footerNotices,welcomeHome.nextQuote(),{kind:'welcome-home',duration:10000});},
+    showWelcomeHome(){
+      if(!allowed('welcome-home'))return;
+      const quote=welcomeHome.nextQuote();
+      if(!quote){onFailure();return;}
+      return show(footerNotices,quote,{kind:'welcome-home',duration:10000});
+    },
     showUnavailableReconnect(text,key=null){if(typeof onReconnect==='function')return show(footerNotices,text,{key,kind:'connection-lost',reconnect:true,sadReconnect:true});},
     showReconnect(text){if(typeof onReconnect==='function')return show(footerNotices,text,{kind:'connection-lost',reconnect:true,onlyIfBranded:false});},
     clearReconnect(){if(footerNotices.current?.reconnect)footerNotices.clear();},

@@ -241,7 +241,8 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
    * @param {{type:'verified-save'|'storage-full', provider:keyof typeof providers,
    *   id:string, distinct?:boolean, origin?:{tabId?:number,windowId?:number}}} input
    */
-  function offer({type,provider,id,distinct=false,origin}) {
+  function offer(input) {
+    const {type,provider,id,distinct=false,origin}=input??{};
     if(!Object.hasOwn(versions,type)||!Object.hasOwn(providers,provider)||typeof id!=='string'||!id)
       return {state:'invalid'};
     if(seen.has(id))return {state:'duplicate'};

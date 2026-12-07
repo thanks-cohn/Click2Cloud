@@ -23,8 +23,8 @@ export const noticeSwitches = Object.freeze({
 const defaultDebugPopups = true;
 
 export function notificationAllowed(preference, category, diagnosticFallback = false) {
-  const {confirmed,value} = preference;
-  return confirmed === true && value.notificationMaster !== false &&
+  const {confirmed,value} = preference??{};
+  return confirmed === true && value != null && typeof value === 'object' && value.notificationMaster !== false &&
     (!category || value[category] !== false) &&
     (category && !diagnosticFallback || value.debugPopups !== false);
 }

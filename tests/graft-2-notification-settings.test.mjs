@@ -111,3 +111,17 @@ test('native initialization admits once and clears a late create across saved De
  await tick();
  assert.deepEqual(events.map(([event])=>event),['create','clear','resolved','clear','create','resolved']);
 });
+
+test('malformed optional notice input fails closed without a submission or a greeting error',async()=>{
+ const {createClosedShelfSaveNotice}=await import('../src/chrome/save-notice.mjs');
+ const {createWelcomeHomePresentation}=await import('../extension/welcome-home-notification.mjs');
+ const preferences=createVisualFeedbackPreference({local:{async get(){return {};}}});
+ await preferences.ready;
+ const presenter=createClosedShelfSaveNotice({chrome:{runtime:{},tabs:{query:()=>assert.fail('Malformed payload must not reach Chrome')}},
+  preferences,isClosed:async()=>true});
+ assert.equal(presenter.offer(null).state,'invalid');
+ assert.equal(presenter.offer({type:'verified-save',provider:'google'}).state,'invalid');
+ assert.equal(notificationEligible(null,'verified-save'),false);
+ for(const quotes of [null,[],['',null,1]])assert.equal(createWelcomeHomePresentation({}, {quotes}).nextQuote(),undefined);
+ assert.equal(createWelcomeHomePresentation({}, {quotes:['Welcome back!']}).nextQuote(),'Welcome back!');
+});
