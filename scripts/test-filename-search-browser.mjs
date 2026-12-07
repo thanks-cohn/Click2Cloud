@@ -9,13 +9,16 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright-core';
 
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
+const extension = resolve(process.env.C2C_FILENAME_BUILD ?? join(root,'dist/click2cloud'));
 const out = process.env.C2C_FILENAME_BROWSER_EVIDENCE ?? await mkdtemp(join(tmpdir(), 'c2c-filename-browser-'));
 const results = [], errors = [], measurements = {};
 const server = createServer(async (request,response) => {
   try {
-    const path = resolve(root, '.' + new URL(request.url, 'http://fixture').pathname);
-    if (!path.startsWith(root + '/')) return response.writeHead(403).end();
-    response.setHeader('Content-Type', {'.mjs':'text/javascript','.html':'text/html','.css':'text/css','.png':'image/png'}[extname(path)] ?? 'application/octet-stream');
+    const pathname = new URL(request.url, 'http://fixture').pathname;
+    const base = pathname.startsWith('/tests/') ? root : extension;
+    const path = resolve(base, '.' + pathname);
+    if (!path.startsWith(base + '/')) return response.writeHead(403).end();
+    response.setHeader('Content-Type', {'.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.html':'text/html','.css':'text/css','.png':'image/png','.svg':'image/svg+xml'}[extname(path)] ?? 'application/octet-stream');
     response.end(await readFile(path));
   } catch {
     response.writeHead(404).end();
@@ -147,12 +150,12 @@ async function assertClear() {
 }
 
 async function browseLayout() {
-  for (const [index, appearance] of ['standard','minimal'].entries()) {
+  for (const [index, mode] of ['light','dark'].entries()) {
     await page.locator('#header-more').click();
     await nav('settings');
-    await page.locator('#appearance').selectOption(appearance);
+    await page.locator('#setting-theme').selectOption(mode);
     await page.evaluate(enabled => chrome.storage.local.set({uiDebugMode:enabled}),index % 2 === 1);
-    await page.waitForFunction(id => document.documentElement.dataset.aesthetic === id,appearance);
+    await page.waitForFunction(mode => document.documentElement.dataset.aestheticVariant === 'onyx-arcade' && document.documentElement.dataset.theme === mode,mode);
     await explorer();
     await page.locator('#toolbar-splitter').press('Home');
     await waitValue('#toolbar-splitter','1');
@@ -173,7 +176,7 @@ async function browseLayout() {
           assert(await moreMenu().isVisible());
           const searchButton=page.locator('#open-filename-search');
           if(!await searchButton.isVisible())await moreMenu().click();
-          await searchButton.click();
+          await searchButton.locator('svg').click();
           await searchInput().waitFor();
           assert(await searchInput().evaluate(el=>el===document.activeElement),'direct click focuses search without shortcut');
           assert.equal(await requestCount(),0,'opening search does not submit a query');
@@ -211,7 +214,7 @@ async function browseLayout() {
         assert(width-theme.x-theme.width >= 6 && Math.abs(theme.y+theme.height/2-remotes.y-remotes.height/2)<=5);
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         assert.equal(await requestCount(),0,'layout caused a search API call');
-        await shot(`${appearance}-${width}-${rows}-rows`);
+        await shot(`${mode}-${width}-${rows}-rows`);
         await page.locator('#toolbar-splitter').press(rows==='1'?'ArrowDown':'Home');
       }
       await waitValue('#toolbar-splitter','1');
@@ -435,7 +438,7 @@ try {
   const context = await browser.newContext({viewport:{width:1280,height:760},reducedMotion:'reduce'});
   await addFixture(context);
   page = await open(context);
-  await gate('responsive search, header and keyboard shortcuts in all aesthetics at 320, 360 and 1280px',browseLayout);
+  await gate('responsive search, header and keyboard shortcuts in Onyx Arcade Light and Dark at 320, 360 and 1280px',browseLayout);
   await gate('Enter-only search, complete provider paging, result continuation, Unicode and warm IndexedDB reuse',coldAndWarm);
   await gate('persisted cache after reload, simultaneous Shelf tabs, account isolation and programmatic File API',() => persisted(context));
   await gate('search result folder navigation, exact scope, mkdir invalidation and Go to path',scopeAndMutation);

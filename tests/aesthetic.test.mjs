@@ -193,3 +193,40 @@ test('Golden Age uses varied image heights and a bounded, ordered window at each
  await next.host.apply({id:'onyx'});assert.equal(next.root.dataset.aestheticVariant,undefined);
  await next.host.apply({id:'minimal'});assert.equal(next.root.dataset.onyxFinish,undefined);
  });
+
+test('Shelf defaults to Onyx Arcade and migrates every legacy or unknown ID while preserving other preferences',async()=>{
+ const previous=[undefined,'high-polish','minimal','standard',...themePackages.map(theme=>theme.id),'unknown'];
+ for(const id of previous){
+  const values={[AESTHETIC_PREFERENCE_KEY]:id&&{...pref(id),onyxFinish:'azure',nostalgiaStyle:'heroine'},
+   [PALETTE_PREFERENCE_KEY]:pref('amethyst'),[BUSY_CURSOR_PREFERENCE_KEY]:pref('ring'),
+   routing:{target:'fixture'},notifications:{master:false},screenshots:{configured:true}};
+  const unchanged=structuredClone(values);
+  const {host,root,writes}=fixture(values,{onlyOnyxArcade:true});
+  await host.restore();await host.restore();
+  assert.deepEqual(host.list(),[{id:'onyx-arcade',name:'Onyx Arcade'}]);
+  assert.equal(root.dataset.aesthetic,'onyx');
+  assert.equal(root.dataset.aestheticVariant,'onyx-arcade');
+  assert.equal(root.dataset.onyxFinish,id?'azure':'onyx');
+  assert.equal(root.dataset.theme,'light');assert.equal(root.dataset.busyCursor,'ring');
+  assert.equal(root.dataset.nostalgiaStyle,undefined);
+  assert.equal(writes.length,Number(!!id&&id!=='onyx-arcade'));
+  if(writes.length)assert.deepEqual(writes[0],{[AESTHETIC_PREFERENCE_KEY]:{...pref('onyx-arcade'),onyxFinish:'azure'}});
+  for(const key of [PALETTE_PREFERENCE_KEY,BUSY_CURSOR_PREFERENCE_KEY,'routing','notifications','screenshots'])
+   assert.deepEqual(values[key],unchanged[key]);
+  assert.equal((await host.apply({id:'standard',persist:false})).id,'onyx-arcade');
+  assert.equal((await host.applyPalette('amethyst')).error,'PALETTE_UNAVAILABLE');
+ }
+});
+
+test('Shelf keeps Onyx Arcade when preference reads and writes fail and uses basic styling if the stylesheet is unavailable',async()=>{
+ const unavailable={get:async()=>{throw Error('read');},set:async()=>{throw Error('write');}};
+ const {host,root}=fixture({}, {storage:unavailable,onlyOnyxArcade:true});
+ assert.equal((await host.restore()).error,'PREFERENCE_READ_FAILED');
+ assert.equal((await host.applyOnyxFinish('gunmetal')).error,'PREFERENCE_WRITE_FAILED');
+ assert.equal(root.dataset.onyxFinish,'gunmetal');
+ assert.equal(root.dataset.aestheticVariant,'onyx-arcade');
+ root.ownerDocument={defaultView:{getComputedStyle:()=>({getPropertyValue:()=>''})}};
+ assert.equal((await host.apply({persist:false})).error,'PACKAGE_UNAVAILABLE');
+ assert.equal(root.dataset.aesthetic,'minimal');
+ assert.deepEqual(host.list().map(theme=>theme.id),['onyx-arcade']);
+});

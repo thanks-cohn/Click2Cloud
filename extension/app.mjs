@@ -22,30 +22,26 @@ import {replaceRemotesMarkup} from './replace-remotes.mjs';
 import {createBasicDiagnosticsExport} from './basic-diagnostics-export.mjs';
 import {wireImmersiveView} from './immersive-view.mjs';
 import {createScreenshotPage,screenshotFeedback,screenshotFeedbackIsError,screenshotRequest} from './screenshot-page.mjs';
-import {AESTHETIC_PREFERENCE_KEY,PALETTE_PREFERENCE_KEY,createAestheticHost} from '../src/aesthetic/host.mjs';
+import {AESTHETIC_PREFERENCE_KEY,createAestheticHost} from '../src/aesthetic/host.mjs';
 const shelfRoot=document.documentElement;
-const {aesthetic:initialAppearance='onyx',onyxFinish:initialFinish,nostalgiaStyle:initialStyle}=shelfRoot.dataset;
-const aesthetic=createAestheticHost({root:shelfRoot,storage:chrome.storage?.local});
-void aesthetic.apply({id:shelfRoot.dataset.aestheticVariant??initialAppearance,finish:initialFinish,style:initialStyle,persist:false});
+const initialFinish=shelfRoot.dataset.onyxFinish;
+const aesthetic=createAestheticHost({root:shelfRoot,storage:chrome.storage?.local,onlyOnyxArcade:true});
+void aesthetic.apply({finish:initialFinish,persist:false});
 chrome.storage.onChanged?.addListener((changes,area)=>{
- if(area==='local'&&(changes[AESTHETIC_PREFERENCE_KEY]||changes[PALETTE_PREFERENCE_KEY]))
+ if(area==='local'&&changes[AESTHETIC_PREFERENCE_KEY])
   void aesthetic.restore().then(()=>{rememberFeedbackAccent();void rememberShelfPaint();});
 });
 const aestheticReady=aesthetic.restore().finally(()=>document.dispatchEvent(new Event('redown-aesthetic-ready')));
 // Keep a paint hint only when the current presentation agrees with durable preferences.
 async function rememberShelfPaint(){
  try{
-  const saved=await chrome.storage.local.get([AESTHETIC_PREFERENCE_KEY,PALETTE_PREFERENCE_KEY]);
-  const appearance=saved[AESTHETIC_PREFERENCE_KEY],palette=saved[PALETTE_PREFERENCE_KEY];
-  const {onyxFinish:finish,nostalgiaStyle:style,theme}=shelfRoot.dataset;
-  const id=aesthetic.getActive().id;
-  const savedId=appearance?.id==='high-polish'?'minimal':appearance?.id??'onyx';
-  if(!state||aesthetic.getActive().error||state.product.theme!==theme||savedId!==id||
-   shelfRoot.dataset.aesthetic==='onyx'&&finish!==(appearance?.onyxFinish??'onyx')||
-   id==='nostalgia'&&appearance?.nostalgiaStyle&&style!==appearance.nostalgiaStyle||
-   ['minimal','frames'].includes(id)&&palette&&palette.id!==aesthetic.getPalette())return;
-  const background=getComputedStyle(shelfRoot.dataset.aesthetic==='onyx'?document.querySelector('.app-header'):shelfRoot).getPropertyValue('--bg').trim();
-  if(/^#[\da-f]{6}$/i.test(background))localStorage.setItem('redownShelfPaintV1',JSON.stringify({id,finish,style,theme,background}));
+  const saved=(await chrome.storage.local.get(AESTHETIC_PREFERENCE_KEY))[AESTHETIC_PREFERENCE_KEY];
+  const {onyxFinish:finish,theme}=shelfRoot.dataset;
+  const {id,error}=aesthetic.getActive();
+  if(!state||error||state.product.theme!==theme||id!=='onyx-arcade'||
+    (saved?.id??id)!==id||(saved?.onyxFinish??'onyx')!==finish)return;
+  const background=getComputedStyle(document.querySelector('.app-header')).getPropertyValue('--bg').trim();
+  if(/^#[\da-f]{6}$/i.test(background))localStorage.setItem('redownShelfPaintV1',JSON.stringify({id,finish,theme,background}));
  }catch{}
 }
 const visualFeedback=createVisualFeedbackPreference(chrome.storage);
@@ -2139,7 +2135,7 @@ async function renderSettings(){
   ]);if(view!=='settings')return;stopVisualFeedbackSettings?.();stopLoadingPreviewSettings?.();const policy=state.product.recovery;
   const favoriteProviders=[['google-drive','Google Drive'],['onedrive','OneDrive'],['dropbox','Dropbox'],['cloudflare','Cloudflare R2']];
   const providerMenuOptions=[['google-drive','Google Drive'],['dropbox','Dropbox'],['onedrive','OneDrive'],['cloudflare','Cloudflare']];
-  $('#main').innerHTML=`<section class="page"><h1>Settings</h1><div class="card"><h2>Aesthetic</h2><div class="settings-row"><label for="appearance">Theme</label><select id="appearance">${aesthetic.list().map(theme=>'<option value="'+esc(theme.id)+'">'+esc(theme.name)+'</option>').join('')}</select></div><fieldset id="aesthetic-palette" class="palette-settings"><legend>Color and Typography</legend><div class="palette-options">${aesthetic.listPalettes().map(({id,name,preview})=>`<label class="palette-choice"><input type="radio" name="aesthetic-palette" value="${esc(id)}"><span class="palette-swatch" aria-hidden="true" style="--swatch-light:${preview.light};--swatch-dark:${preview.dark}"></span><span>${esc(name)}</span></label>`).join('')}</div><div data-palette-preview aria-label="Palette preview"><h3 id="palette-preview-name"></h3><p>Folder names and descriptions</p><button type="button" disabled>Example control</button></div></fieldset><div class="settings-row" id="nostalgia-style-row" hidden><label for="nostalgia-style">Nostalgia Style</label><select id="nostalgia-style">${aesthetic.listNostalgiaStyles().map(({id,name})=>'<option value="'+esc(id)+'">'+esc(name)+'</option>').join('')}</select></div><div class="settings-row" id="onyx-finish-row" hidden><label for="onyx-finish">Onyx Finish</label><select id="onyx-finish">${aesthetic.listOnyxFinishes().map(({id,name})=>'<option value="'+esc(id)+'">'+esc(name)+'</option>').join('')}</select></div><p id="aesthetic-status" role="status"></p><div class="settings-row"><label for="setting-theme">Color mode</label><select id="setting-theme"><option value="dark">Dark</option><option value="light">Light</option></select></div></div><div class="card" data-loading-settings><h2>Loading Visuals</h2><p class="muted">Up to 8 MiB per visual, stored locally. Reduced motion uses a still frame.</p>${loadingVisualControls('Gallery','loading-visual',visual)}${loadingVisualControls('History','history-loading-visual',historyVisual)}</div><div class="card" id="right-click-settings"><h2>Right-Click Menu</h2><p class="muted">Choose which cloud providers appear in Chrome's right-click menu. Turning one off keeps its account, files and saved destinations.</p>${providerMenuOptions.map(([provider,name])=>`<label class="settings-row"><span>${name}</span><input type="checkbox" data-provider-visible="${provider}" ${state.product.providerVisibility?.[provider]!==false?'checked':''} aria-label="Show ${name} in Chrome right-click menu"></label>`).join('')}</div>${manifestCard}${screenshotManifestCard}<div class="card"><h2>Favorite Cloud</h2><p class="muted">A personal marker for future use. It does not change saves or menus.</p>${favoriteProviders.map(([provider,name])=>`<label><input type="checkbox" data-favorite="${provider}" ${state.product.favorites.some(id=>id==='provider:'+provider||provider==='cloudflare'&&id.startsWith('cloudflare:'))?'checked':''}> ${name}</label>`).join('')}</div><div id="settings-recovery" class="card"><h2>Recovery Mode</h2><p class="muted">External storage: ${esc(recovery.state)}. Automatic Windows known-folder storage requires a native companion.</p><label>Cadence <select id="cadence"><option value="weekly">Weekly · Monday</option><option value="daily">Daily</option></select></label><label><input type="checkbox" id="simple-recovery" ${policy.simple?'checked':''}> Simple Recovery</label><label><input type="checkbox" id="narrow-recovery" ${policy.nested?'checked':''}> Narrow Recovery</label><details><summary>Bucket Recovery Crawl</summary><p class="muted">Recovery depth is independent of Chrome display depth. Expand accounts in File Explorer to discover buckets.</p>${bucketTargets.map((b,i)=>{const policy=state.product.recovery.buckets.find(p=>p.target.accountId===b.accountId&&p.target.bucketName===b.bucketName);return `<label><input data-recovery="${i}" type="checkbox" ${policy?.enabled?'checked':''}> ${esc(b.bucketName)} <input type="number" min="1" data-crawl-depth="${i}" aria-label="Recovery depth for ${esc(b.bucketName)}" value="${policy?.depth??10}"></label>`;}).join('')}</details><label>Windows Backup Location <select id="backup-location"><option value="automatic">Automatic · Local AppData</option><option value="documents">Documents</option></select></label><p class="muted">Windows locations are unavailable without a native companion. A user-authorized external folder can be attached separately.</p><button id="choose-backup">Choose external backup folder</button><button id="backup-now">Back up now</button><button id="restore">Restore My Right-Click Menu</button></div><div id="settings-whole-cloud" class="card"><h2>Save Whole Cloud</h2><p class="muted">Read-only bucket/key outline. Starts only when explicitly enabled and external storage is authorized. Lost authorization quietly pauses the job.</p>${(connection?.accounts??[]).map((a,i)=>`<label><input type="checkbox" data-whole="${i}"> Cloudflare · ${esc(a.name)}</label>`).join('')||'<p class="muted">No connected supported accounts.</p>'}<button id="enable-whole">Enable selected accounts</button><button id="stop-whole">Stop selected accounts</button><button id="whole-status">Inspect jobs</button><pre id="jobs"></pre></div><div id="settings-connection" class="card" data-debug-only hidden><h2>Connection</h2><p id="oauth-redirect-uri" class="muted wrap-text">${esc(connection?.redirectUri??'')}</p><button id="disconnect" ${!connection?.authenticated&&connection?.state!=='CONNECTED'?'disabled':''}>Disconnect Cloudflare</button></div><div class="card" id="programmatic-access"><h2>Programmatic Access</h2><p class="muted">The V3+1 API powers these controls. Agent execution requires a separate local grant scoped to methods, accounts, and expiry. No public endpoint or active MCP connection.</p><button id="capabilities">Inspect API capabilities</button><pre id="api-info"></pre></div><p class="muted product-version">ReDown ${esc(BUILD_INFO.productVersion)} · ${esc(BUILD_INFO.releaseStage)}</p></section>`;
+  $('#main').innerHTML=`<section class="page"><h1>Settings</h1><div class="card" id="aesthetic-settings"><h2>Onyx Arcade</h2><div class="settings-row" id="onyx-finish-row"><label for="onyx-finish">Onyx Finish</label><select id="onyx-finish">${aesthetic.listOnyxFinishes().map(({id,name})=>'<option value="'+esc(id)+'">'+esc(name)+'</option>').join('')}</select></div><p id="aesthetic-status" role="status"></p><div class="settings-row"><label for="setting-theme">Color mode</label><select id="setting-theme"><option value="dark">Dark</option><option value="light">Light</option></select></div></div><div class="card" data-loading-settings><h2>Loading Visuals</h2><p class="muted">Up to 8 MiB per visual, stored locally. Reduced motion uses a still frame.</p>${loadingVisualControls('Gallery','loading-visual',visual)}${loadingVisualControls('History','history-loading-visual',historyVisual)}</div><div class="card" id="right-click-settings"><h2>Right-Click Menu</h2><p class="muted">Choose which cloud providers appear in Chrome's right-click menu. Turning one off keeps its account, files and saved destinations.</p>${providerMenuOptions.map(([provider,name])=>`<label class="settings-row"><span>${name}</span><input type="checkbox" data-provider-visible="${provider}" ${state.product.providerVisibility?.[provider]!==false?'checked':''} aria-label="Show ${name} in Chrome right-click menu"></label>`).join('')}</div>${manifestCard}${screenshotManifestCard}<div class="card"><h2>Favorite Cloud</h2><p class="muted">A personal marker for future use. It does not change saves or menus.</p>${favoriteProviders.map(([provider,name])=>`<label><input type="checkbox" data-favorite="${provider}" ${state.product.favorites.some(id=>id==='provider:'+provider||provider==='cloudflare'&&id.startsWith('cloudflare:'))?'checked':''}> ${name}</label>`).join('')}</div><div id="settings-recovery" class="card"><h2>Recovery Mode</h2><p class="muted">External storage: ${esc(recovery.state)}. Automatic Windows known-folder storage requires a native companion.</p><label>Cadence <select id="cadence"><option value="weekly">Weekly · Monday</option><option value="daily">Daily</option></select></label><label><input type="checkbox" id="simple-recovery" ${policy.simple?'checked':''}> Simple Recovery</label><label><input type="checkbox" id="narrow-recovery" ${policy.nested?'checked':''}> Narrow Recovery</label><details><summary>Bucket Recovery Crawl</summary><p class="muted">Recovery depth is independent of Chrome display depth. Expand accounts in File Explorer to discover buckets.</p>${bucketTargets.map((b,i)=>{const policy=state.product.recovery.buckets.find(p=>p.target.accountId===b.accountId&&p.target.bucketName===b.bucketName);return `<label><input data-recovery="${i}" type="checkbox" ${policy?.enabled?'checked':''}> ${esc(b.bucketName)} <input type="number" min="1" data-crawl-depth="${i}" aria-label="Recovery depth for ${esc(b.bucketName)}" value="${policy?.depth??10}"></label>`;}).join('')}</details><label>Windows Backup Location <select id="backup-location"><option value="automatic">Automatic · Local AppData</option><option value="documents">Documents</option></select></label><p class="muted">Windows locations are unavailable without a native companion. A user-authorized external folder can be attached separately.</p><button id="choose-backup">Choose external backup folder</button><button id="backup-now">Back up now</button><button id="restore">Restore My Right-Click Menu</button></div><div id="settings-whole-cloud" class="card"><h2>Save Whole Cloud</h2><p class="muted">Read-only bucket/key outline. Starts only when explicitly enabled and external storage is authorized. Lost authorization quietly pauses the job.</p>${(connection?.accounts??[]).map((a,i)=>`<label><input type="checkbox" data-whole="${i}"> Cloudflare · ${esc(a.name)}</label>`).join('')||'<p class="muted">No connected supported accounts.</p>'}<button id="enable-whole">Enable selected accounts</button><button id="stop-whole">Stop selected accounts</button><button id="whole-status">Inspect jobs</button><pre id="jobs"></pre></div><div id="settings-connection" class="card" data-debug-only hidden><h2>Connection</h2><p id="oauth-redirect-uri" class="muted wrap-text">${esc(connection?.redirectUri??'')}</p><button id="disconnect" ${!connection?.authenticated&&connection?.state!=='CONNECTED'?'disabled':''}>Disconnect Cloudflare</button></div><div class="card" id="programmatic-access"><h2>Programmatic Access</h2><p class="muted">The V3+1 API powers these controls. Agent execution requires a separate local grant scoped to methods, accounts, and expiry. No public endpoint or active MCP connection.</p><button id="capabilities">Inspect API capabilities</button><pre id="api-info"></pre></div><p class="muted product-version">ReDown ${esc(BUILD_INFO.productVersion)} · ${esc(BUILD_INFO.releaseStage)}</p></section>`;
   navigationPlacement.mount($('#main .page'));
   basicCards.mountMenuSettings($('#right-click-settings'));
   mountQueueSettings($('#main .page'),queueService);
@@ -2189,12 +2185,12 @@ async function renderSettings(){
    catch(error){e.target.checked=confirmExplorerDelete;throw error;}
   });
 
-  const appearance=$('#appearance'),palettes=$('#aesthetic-palette'),appearanceStatus=$('#aesthetic-status');
+  const appearance=$('#aesthetic-settings'),appearanceStatus=$('#aesthetic-status'),onyxFinish=$('#onyx-finish');
   const cursorSetting=document.createElement('div');
   cursorSetting.className='settings-row';
   cursorSetting.innerHTML='<label for="busy-cursor-style">Busy Cursor Style</label><select id="busy-cursor-style">'+
    aesthetic.listBusyCursors().map(({id,name})=>'<option value="'+esc(id)+'">'+esc(name)+'</option>').join('')+'</select>';
-  appearance.closest('.settings-row').after(cursorSetting);
+  $('#onyx-finish-row').after(cursorSetting);
   const busyCursor=cursorSetting.querySelector('select');
   busyCursor.value=aesthetic.getBusyCursor();
   busyCursor.onchange=async()=>{
@@ -2202,37 +2198,23 @@ async function renderSettings(){
    busyCursor.value=result.id;
    appearanceStatus.textContent=result.error?'Busy cursor changed for this session. The preference could not be saved.':'';
   };
-  stopVisualFeedbackSettings=mountVisualFeedbackSettings(appearance.closest('.card'),visualFeedback,notifications);
-  const nostalgiaStyle=$('#nostalgia-style'),onyxFinish=$('#onyx-finish');
-  function syncAppearance(){
-   appearance.value=aesthetic.getActive().id;
-   palettes.hidden=!['minimal','frames'].includes(appearance.value);
-   $('#nostalgia-style-row').hidden=appearance.value!=='nostalgia';
-   nostalgiaStyle.value=aesthetic.getNostalgiaStyle()??'';
-   $('#onyx-finish-row').hidden=!['onyx','onyx-arcade'].includes(appearance.value);
-   onyxFinish.value=aesthetic.getOnyxFinish();
-   $('#palette-preview-name').textContent=aesthetic.listPalettes().find(palette=>palette.id===aesthetic.getPalette())?.name??'';
-   for(const option of palettes.querySelectorAll('input'))option.checked=option.value===aesthetic.getPalette();
-  }
+  stopVisualFeedbackSettings=mountVisualFeedbackSettings(appearance,visualFeedback,notifications);
+  onyxFinish.value=aesthetic.getOnyxFinish();
   let appearanceChange=0;
-  async function showAppearanceResult(pending){
-   const ticket=++appearanceChange,styleHadFocus=document.activeElement===nostalgiaStyle;
-   syncAppearance();
+  onyxFinish.onchange=async event=>{
+   const ticket=++appearanceChange,pending=aesthetic.applyOnyxFinish(event.target.value);
+   onyxFinish.value=aesthetic.getOnyxFinish();
    navigationPlacement.fit();
    rememberFeedbackAccent();
-   if(styleHadFocus&&$('#nostalgia-style-row').hidden)appearance.focus();
    const {error}=await pending;
    if(ticket!==appearanceChange)return;
    if(!error)void rememberShelfPaint();
-   appearanceStatus.textContent=error==='PREFERENCE_WRITE_FAILED'?'Appearance changed for this session. The preference could not be saved.':
-    error?'Appearance unavailable. Showing Minimal.':'';
-  }
-  appearance.onchange=event=>showAppearanceResult(aesthetic.apply({id:event.target.value}));
-  nostalgiaStyle.onchange=event=>showAppearanceResult(aesthetic.applyNostalgiaStyle(event.target.value));
-  onyxFinish.onchange=event=>showAppearanceResult(aesthetic.applyOnyxFinish(event.target.value));
-  palettes.onchange=event=>showAppearanceResult(aesthetic.applyPalette(event.target.value));
-  syncAppearance();
-  if(aesthetic.getActive().error)appearanceStatus.textContent='Saved appearance unavailable. Showing '+(appearance.selectedOptions[0]?.textContent??'the available theme')+'.';
+   appearanceStatus.textContent=error==='PREFERENCE_WRITE_FAILED'?'Onyx Finish changed for this session. The preference could not be saved.':
+    error?'Onyx Arcade is unavailable. Using basic Shelf styling.':'';
+  };
+  const aestheticError=aesthetic.getActive().error;
+  if(aestheticError)appearanceStatus.textContent=aestheticError==='PACKAGE_UNAVAILABLE'?
+   'Onyx Arcade is unavailable. Using basic Shelf styling.':'The saved appearance could not be loaded or updated.';
   $('#setting-theme').value=state.product.theme;$('#cadence').value=policy.cadence;$('#backup-location').value=policy.location;
   listen('#setting-theme','change',e=>change({type:'setTheme',theme:e.target.value}));
   $$('[data-provider-visible]').forEach(input=>input.onchange=async()=>{try{await change({type:'setProviderMenuVisibility',provider:input.dataset.providerVisible,visible:input.checked});}catch(e){input.checked=!input.checked;status(e.message);}});

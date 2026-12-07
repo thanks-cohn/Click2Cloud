@@ -102,7 +102,7 @@ try{
   await button.click();
  };
  await visit('settings');
- await page.locator('#appearance').selectOption('onyx-arcade');
+ if(baseline)await page.locator('#appearance').selectOption('onyx-arcade');
  await page.waitForFunction(()=>document.documentElement.dataset.aestheticVariant==='onyx-arcade');
  const master=page.locator('input[name=notificationMaster]');
  evidence.checks.notificationMasterCount=await master.count();
@@ -335,18 +335,18 @@ try{
   await query.fill('');
   await page.getByText('83 results',{exact:true}).waitFor();
   await visit('settings');
-  const themes=await page.locator('#appearance option').evaluateAll(options=>options.filter(option=>!option.disabled).map(option=>option.value));
-  for(const theme of themes){
-   await page.locator('#appearance').selectOption(theme);
+  const modes=['light','dark'];
+  for(const mode of modes){
+   await page.locator('#setting-theme').selectOption(mode);
+   await page.waitForFunction(mode=>document.documentElement.dataset.theme===mode,mode);
    await visit('history');
    await page.getByText('83 results',{exact:true}).waitFor();
    const pager=await readPager();
-   assert(pager.visible&&pager.pointer==='auto'&&pager.total==='/ 4',theme);
+   assert(pager.visible&&pager.pointer==='auto'&&pager.total==='/ 4',mode);
    await visit('settings');
   }
-  await page.locator('#appearance').selectOption('onyx-arcade');
   await visit('history');
-  evidence.checks.pagerThemes=themes;
+  evidence.checks.pagerOnyxArcadeModes=modes;
  }
  if(process.env.C2C_GRAFT_ARTWORK==='1'){
   await query.fill('');
