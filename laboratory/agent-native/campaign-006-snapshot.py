@@ -18,7 +18,7 @@ NOTICE = re.compile(r"notif|notice|popup|toast|screenshot-result|redown-basic-at
 PACKAGE = runpy.run_path(str(source.HERE / "package-check.py"))
 
 
-def exact_package(root, revision):
+def exact_package(root, revision, product_version="1.0.10", chrome_version="3.35.10"):
     if source.identity(root, "HEAD") != revision or source.git("status", "--porcelain", "-uall", root=root):
         raise ValueError("Use the clean checkout at the expected exact commit")
     if source.changed_paths(root, revision):
@@ -47,8 +47,8 @@ def exact_package(root, revision):
     if (build["revision"], build["productVersion"], build["extensionVersion"], build["releaseStage"],
             build["apiVersion"], build["remoteProtocol"], build["sourceDigest"],
             manifest["version"], manifest["version_name"], api["version"]) != (
-            revision, "1.0.10", "3.35.10", "Alpha 1", "3+1.1", "click2cloud-remote-2", digest.hexdigest(),
-            "3.35.10", "1.0.10", "3+1.1"):
+            revision, product_version, chrome_version, "Alpha 1", "3+1.1", "click2cloud-remote-2", digest.hexdigest(),
+            chrome_version, product_version, "3+1.1"):
         raise ValueError("Build identity or independently recomputed source digest differs")
     hashes = {name: sha256(data).hexdigest() for name, data in raw.items()}
     return raw, hashes, {"build": build, "members": len(raw), "bytes": sum(map(len, raw.values())),

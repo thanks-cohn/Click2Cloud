@@ -1,4 +1,4 @@
-// Opt-in bounded resource qualification against two exact, clean 1.0.10 builds.
+// Opt-in bounded resource qualification against two exact, clean builds.
 import assert from 'node:assert/strict';
 import {execFile, execFileSync} from 'node:child_process';
 import {createHash, randomUUID} from 'node:crypto';
@@ -26,8 +26,10 @@ async function packageIdentity(root,expected){
   assert.equal(git('status','--porcelain','-uall'),'','use an exact clean worktree');
   const directory=join(root,'dist/click2cloud');
   const {BUILD_INFO:build}=await load(root,'dist/click2cloud/src/build-info.mjs');
+  const product=JSON.parse(git('show',expected+':package.json'));
+  const manifest=JSON.parse(git('show',expected+':extension/manifest.json'));
   assert.deepEqual([build.revision,build.productVersion,build.extensionVersion,build.releaseStage],
-    [expected,'1.0.10','3.35.10','Alpha 1']);
+    [expected,product.version,manifest.version,'Alpha 1']);
   const members=(await readdir(directory,{recursive:true,withFileTypes:true}))
     .filter(entry=>entry.isFile()).map(entry=>relative(directory,join(entry.parentPath,entry.name)).replaceAll('\\','/')).sort();
   const digest=createHash('sha256'),sourceDigest=createHash('sha256');
@@ -221,12 +223,11 @@ if(positionals[0]==='trial'){
     count:bounded('count',1,64),cycles:bounded('cycles',1,6),idleMs:bounded('idle-ms',150,2000),
     intervalMs:bounded('interval-ms',20,1000),timeoutMs:bounded('timeout-ms',1000,30000),workload:values.workload};
   assert(workloads.includes(options.workload),workloads.join(', '));
-  assert.equal(values['baseline-revision'],BASELINE);
   const chromiumConsole=options.workload==='chromium-console';
   if(chromiumConsole)assert(options.count<=24&&options.cycles<=4,'Chromium workload supports at most 24 notices and four cycles');
   const [baseline,candidate]=[resolve(baselineArg),resolve(candidateArg)];
   const [baselineBuild,candidateBuild]=await Promise.all([
-    packageIdentity(baseline,BASELINE),packageIdentity(candidate,values['candidate-revision'])]);
+    packageIdentity(baseline,values['baseline-revision']),packageIdentity(candidate,values['candidate-revision'])]);
   assert.equal(baselineBuild.fixtureSha256,candidateBuild.fixtureSha256);
   const variants={baselineObserverOff:{root:baseline,observer:false},baselineObserverOn:{root:baseline,observer:true},
     candidateObserverOff:{root:candidate,observer:false},candidateObserverOn:{root:candidate,observer:true}};
@@ -241,7 +242,7 @@ if(positionals[0]==='trial'){
   }});
   const samples=Object.fromEntries(Object.keys(variants).map(key=>[key,raw.filter(row=>row.key===key&&row.iteration>=0)]));
   const expected=key=>options.workload==='idle'?0:options.workload==='held-result'?
-    options.cycles*(key.startsWith('baseline')?2:3):options.count*options.cycles;
+    options.cycles*(key.startsWith('baseline')&&values['baseline-revision']===BASELINE?2:3):options.count*options.cycles;
   const complete=raw.every(sample=>sample.status==='MEASURED'&&sample.completed===expected(sample.key));
   const metrics=['wallMs','cpuUserUs','cpuSystemUs','cpuPercentOneCore','cpuPercentAvailableCores',
     'throughputOpsPerSecond','peakRssBytes','heapRetainedBytes'];

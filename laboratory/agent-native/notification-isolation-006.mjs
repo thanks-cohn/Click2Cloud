@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 
 const runtime = resolve(process.argv[2] ?? '.');
 const pin = process.argv[3];
-if (!/^[0-9a-f]{40}$/.test(pin ?? '')) throw Error('Supply the expected exact 1.0.10 commit as the second argument');
+if (!/^[0-9a-f]{40}$/.test(pin ?? '')) throw Error('Supply the expected exact source commit as the second argument');
 const git = (...args) => execFileSync('git', args, { cwd: runtime, encoding: 'utf8' }).trim();
 if (git('rev-parse', 'HEAD') !== pin || git('status', '--porcelain', '--untracked-files=all')) {
   throw Error('Use the clean runtime checkout at the expected revision');
@@ -18,8 +18,8 @@ if (git('rev-parse', 'HEAD') !== pin || git('status', '--porcelain', '--untracke
 const load = path => import(pathToFileURL(join(runtime, path)).href);
 const { BUILD_INFO } = await load('dist/click2cloud/src/build-info.mjs');
 assert.equal(BUILD_INFO.revision, pin);
-assert.equal(BUILD_INFO.productVersion, '1.0.10');
-assert.equal(BUILD_INFO.extensionVersion, '3.35.10');
+assert.equal(BUILD_INFO.productVersion,JSON.parse(git('show',pin+':package.json')).version);
+assert.equal(BUILD_INFO.extensionVersion,JSON.parse(git('show',pin+':extension/manifest.json')).version);
 const { createScreenshotCapture } = await load('src/screenshot/capture.mjs');
 const { createScreenshotRules } = await load('src/screenshot/rules.mjs');
 const { selectScreenshotQuote } = await load('extension/screenshot-quotes.mjs');

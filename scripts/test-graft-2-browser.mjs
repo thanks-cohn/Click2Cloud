@@ -24,7 +24,13 @@ try{
     const root=pathname.startsWith('/tests/')?resolve('.'):extension;
     const file=resolve(root,'.'+pathname);
     if(!file.startsWith(root+sep))return response.writeHead(404).end();
-    const bytes=await readFile(file);
+    let bytes=await readFile(file);
+    if(!baseline&&pathname==='/extension/console-save-notice.js'){
+     // Supply the Shelf address in the HTTP fixture while retaining its real renderer.
+     const originCheck="location.protocol === 'chrome-extension:' && location.pathname === '/extension/app.html'";
+     assert(bytes.includes(originCheck));
+     bytes=Buffer.from(bytes.toString().replace(originCheck,"location.pathname === '/extension/app.html'"));
+    }
     response.writeHead(200,{'Content-Type':types[extname(file)]??'application/octet-stream'}).end(bytes);
    }catch{response.writeHead(404).end();}
   });
@@ -39,11 +45,18 @@ try{
  evidence.browser=context.browser().version();
  if(!installed)await context.addInitScript(()=>{
   const listeners=new Set(),messages=new Set();
+  const attachShadow=Element.prototype.attachShadow;
+  Element.prototype.attachShadow=function(options){
+   const root=attachShadow.call(this,options);
+   if(this.hasAttribute('data-redown-success-host'))globalThis.fixtureSaveShadow=root;
+   return root;
+  };
   const read=()=>JSON.parse(localStorage.getItem('graft-browser-preferences')??'{}');
   globalThis.chrome={
    runtime:{id:'graft-fixture',getURL:path=>new URL(path,location.origin).href,
     onMessage:{addListener:fn=>messages.add(fn),removeListener:fn=>messages.delete(fn)},
     async sendMessage(message){
+     if(message.channel==='redown-console-save')return message.claim===true&&message.windowId===1;
      if(message.channel==='queue-history-scan')return {ok:true,records:[]};
      if(message.channel==='redown-basic-v1'){
       if(message.op==='history.get'&&message.input.id==='graft-basic')
@@ -69,9 +82,9 @@ try{
       .map(([key,value])=>[key,{oldValue:before[key],newValue:value}]));
      for(const listener of listeners)listener(changes,'local');
     }},onChanged:{addListener:fn=>listeners.add(fn),removeListener:fn=>listeners.delete(fn)}},
-   windows:{getCurrent:async()=>({id:1})},commands:{getAll:async()=>[]}
+   tabs:{getCurrent:async()=>undefined},windows:{getCurrent:async()=>({id:1})},commands:{getAll:async()=>[]}
   };
-  globalThis.fixtureNotify=message=>messages.forEach(fn=>fn(message,{id:'graft-fixture'}));
+  globalThis.fixtureNotify=message=>messages.forEach(fn=>fn(message,{id:'graft-fixture'},()=>{}));
   globalThis.fixtureVisualReadFailed=new URLSearchParams(location.search).has('failedVisualRead');
  });
  const page=await context.newPage();
@@ -195,12 +208,17 @@ try{
   const firstCloudNotice=page.locator('[data-first-cloud-live]');
   await firstCloudNotice.waitFor();
   const originalVisual=await read(key);
-  for(const size of ['small','standard','large'])for(const position of ['center','bottom-right']){
+  const geometry=[];
+  for(const color of ['light','dark'])for(const width of [320,500]){
+   await page.setViewportSize({width,height:680});
+   await page.evaluate(color=>document.documentElement.dataset.theme=color,color);
+   for(const size of ['small','standard','large'])for(const position of ['center','bottom-right']){
    await set({[key]:{...originalVisual,notificationSize:size,notificationPosition:position,screenshotCaptured:true}});
    await page.waitForFunction(({size,position})=>document.documentElement.dataset.redownNoticeSize===size&&document.documentElement.dataset.redownNoticePosition===position,{size,position});
    const before=await firstCloudNotice.boundingBox();
    assert(before,'First Cloud visible before capture');
-   await send({channel:'screenshot-result',operationId:'first-cloud-geometry-'+size+'-'+position,state:'uploading',total:1});
+   const token=['footprint',color,width,size,position].join('-');
+   await send({channel:'screenshot-result',operationId:'capture-'+token,state:'uploading',total:1});
    await action.getByText('Screenshot Captured.',{exact:true}).waitFor();
    const capture=await action.boundingBox();
    for(const field of ['x','y','width','height'])assert(Math.abs(before[field]-capture[field])<=1,'shared First Cloud/capture '+field+' '+size+' '+position);
@@ -208,13 +226,25 @@ try{
    assert.deepEqual(await read(firstCloud),{state:'pending',provider:'onedrive'});
    await action.locator('button').click();
    await firstCloudNotice.waitFor();
-   await page.evaluate(()=>{const host=document.createElement('div');host.setAttribute('data-redown-success-host','');document.body.append(host);});
+   await send({channel:'redown-console-save',id:token,token,surface:'shelf',windowId:1,provider:'local',
+    deliverBy:Date.now()+5000,style:'cloud',size,position});
+   const success=page.locator('[data-redown-success-host]');await success.waitFor();
+   const bounds=await success.boundingBox();
+   for(const field of ['x','y','width','height'])assert(Math.abs(before[field]-bounds[field])<=1,'shared First Cloud/Success '+field+' '+token);
+   assert(bounds.x>=0&&bounds.x+bounds.width<=width&&bounds.y>=0&&bounds.y+bounds.height<=680,token);
+   assert(await success.evaluate(host=>{
+    const button=window.fixtureSaveShadow.querySelector('button'),r=button.getBoundingClientRect();
+    return r.width>=28&&r.height>=28&&window.fixtureSaveShadow.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===button;
+   }),token);
    assert.equal(await firstCloudNotice.evaluate(el=>getComputedStyle(el).visibility),'hidden');
-   await page.evaluate(()=>document.querySelector('[data-redown-success-host]')?.remove());
+   await page.evaluate(()=>window.fixtureSaveShadow.querySelector('button').click());
+   await success.waitFor({state:'detached'});
    await firstCloudNotice.waitFor();
+   geometry.push({color,width,size,position,bounds});
+   }
   }
   await set({[key]:originalVisual});
-  evidence.checks.firstCloudFootprint='Three sizes, both positions, capture rectangle equality and reversible Success occlusion; pending tutorial state unchanged.';
+  evidence.checks.firstCloudFootprint=geometry;
   await page.locator('input[name=welcome]').uncheck();
   await page.locator('input[name=firstCloud]').uncheck();
   await save();
