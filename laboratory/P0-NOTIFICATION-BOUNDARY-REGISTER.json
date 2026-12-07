@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "assignment": "campaign-006",
+  "baselineRevision": "497b6669ea1571702d39ef8dcb5ad0019719233b",
+  "inventoryScope": "Incremental active notification boundary witnesses and changes. Open census and coverage are tracked in the handoff.",
+  "entries": [
+    {
+      "id": "C006-P0-01",
+      "issue": 22,
+      "decisionIds": ["C006-I1", "C006-I2", "C006-I4", "C006-I6"],
+      "severity": "P0",
+      "customerAction": "Capture, retry or reconcile a screenshot",
+      "owner": {"path": "src/screenshot/capture.mjs", "symbol": "createScreenshotCapture", "baselineLines": [21, 44, 47, 239, 240, 242, 262, 263], "stateAuthority": "terminal receipt checkpoint and two-entry active capture set"},
+      "introduced": "18f09cbb3cf9696f9c6fd060bc06ca4606a5bd50",
+      "callers": [
+        {"path": "extension/screenshot-background.mjs", "symbol": "createScreenshotBackground", "baselineLines": [79, 118, 131]},
+        {"path": "extension/background.mjs", "symbol": "screenshotHost", "baselineLines": [554, 555, 556, 557]}
+      ],
+      "consumers": [
+        {"path": "extension/app.mjs", "symbol": "screenshot-result listener", "baselineLines": [2364, 2368, 2375, 2381]},
+        {"path": "extension/screenshot-page.mjs", "symbol": "refreshDefault", "baselineLines": [585, 588, 589]},
+        {"path": "src/screenshot/storage-notices.mjs", "symbol": "screenshotStorageFailures", "baselineLines": [5, 10]},
+        {"path": "src/chrome/save-notice.mjs", "symbol": "storageFull"}
+      ],
+      "edge": {"direction": "renderer/message acknowledgement to operation", "type": "await plus finally release", "classification": "mixed", "resource": "active screenshot slot", "impact": "A delayed acknowledgement blocks completion and subsequent admissions after persisted authoritative outcome."},
+      "before": "The runner awaits a mixed result/presentation callback after terminal checkpoint while retaining the slot.",
+      "routes": [{"kind": "internal-module", "entry": "createScreenshotCapture.start/retry", "contractRef": "src/screenshot/capture.mjs", "prerequisites": "Existing gesture, provider authorization and receipt rules apply."}],
+      "protectedBoundaries": ["Terminal checkpoint before result", "Existing browser consent, capture bytes, provider writes, retry/readback and two genuine in-flight slots", "screenshot-result channel, fields and inline consumers", "No storage or operational protocol change"],
+      "proposedMinimalExtension": "Release the slot after terminal checkpoint, then issue the existing result event once without waiting for a consumer reply. Keep quota-derived result fields and optional Storage Full submission distinct.",
+      "predictedRegressions": ["Terminal event accidentally removed, duplicated, or issued before checkpoint", "Retry/read-only reconciliation emits a new Storage Full popup", "Real capture contention admits a third in-flight operation", "Renderer failure prevents inline status or leaks originating tab listeners", "Legacy internal harness expecting notify must use the matching entry point"],
+      "mitigation": "If regressions occur, repair the result adapter or per-path cleanup rather than restoring renderer acknowledgement on the operation.",
+      "tests": [{"command": "node laboratory/agent-native/notification-isolation-006.mjs ../baseline 497b6669ea1571702d39ef8dcb5ad0019719233b", "result": "FAIL", "tier": "controlled filesystem byte readback and receipt", "evidenceRef": "laboratory/agent-native/evidence/campaign-006/baseline-isolation.json"}],
+      "status": "CONFIRMED"
+    }
+  ]
+}

@@ -213,3 +213,7 @@ The research-only Chromium replay diagnosed fixture MIME and retired selector/qu
 ## Agent-native Campaign 005 — post-handoff verification
 
 Controlled mixed and Local-only screenshot accounting passed with actual CURRENT, Queue/History and local download owners and independently reopened PNG bytes. Current Host URL display and persisted preference passed in the adapted Chromium HTTP fixture. Existing legacy export and physical acceptance gates remain open. [Evidence and commands](agent-native/CAMPAIGN-005.md#post-handoff-checkpoint)
+
+## Campaign 006 — P0 notification boundary extraction
+
+Pinned start `497b6669ea1571702d39ef8dcb5ad0019719233b`. Campaign 005 `current orient` and `current validate` passed in the clean detached `12cc4b7ab2d4d13dc65374a104fdb5752cd5ad7a` reference. Baseline 1.0.10 Alpha 1 build passed. [Baseline isolation](agent-native/evidence/campaign-006/baseline-isolation.json) reproduced #22 with two persisted, independently reopened 290-byte PNGs and a third `SCREENSHOT_BUSY` until the pending callbacks released. The [change register](P0-NOTIFICATION-BOUNDARY-REGISTER.json) records the exact introduced edge, protected result consumers, repair and predicted regressions before editing. Ordinary branch pushes trigger deterministic CI. Main-only package/publication and the unrelated Python branch workflow are outside this checkpoint.

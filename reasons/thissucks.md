@@ -289,3 +289,7 @@ On graft-3 the runner awaits its notification callback in `src/screenshot/captur
 ### Distinct capture delivery records
 
 The Local receipt is a Downloads record and a verified Queue job with archive admission disabled. In a mixed capture, the Basic delivery gets its own verified Queue job and retained History row, and is the only output retained in the cloud CURRENT result. The controlled probe reopened both output files and read both stores after completion. [Accounting receipt](../laboratory/agent-native/evidence/campaign-005/screenshot-accounting.json)
+
+## Campaign 006 — issue #22 baseline
+
+Two terminal screenshot receipts and reopened PNGs coexist with two occupied operation slots while the mixed result callback awaits a runtime reply. The third valid screenshot returns `SCREENSHOT_BUSY`. Both capture and retry call the same finish path. Preserve persisted truth, Shelf inline and connection-refresh events, and the two-live-operation cap while moving presentation and reply waits out of slot ownership. See the [source and impact register](../laboratory/P0-NOTIFICATION-BOUNDARY-REGISTER.json) and [pinned failing receipt](../laboratory/agent-native/evidence/campaign-006/baseline-isolation.json).
