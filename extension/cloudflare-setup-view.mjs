@@ -25,3 +25,10 @@ export function selectedSetupCode(readiness,requestedCode){
  if(['SETUP_APPROVAL_REQUIRED','SETUP_APPROVAL_RECORD_MISSING','WORKER_UPGRADE_APPROVAL_REQUIRED','WORKER_BUILD_MISMATCH','CAPABILITY_DENIED','WORKER_SIGNING_RENEWAL_APPROVAL_REQUIRED','WORKER_DESTINATION_SCOPE_REQUIRED','SETUP_PROBE_REQUIRES_INSPECTION','WORKER_PREPARATION_UNCERTAIN','SETUP_IN_PROGRESS'].includes(requestedCode))return requestedCode;
  return readiness?.code??readiness?.worker?.code??requestedCode??readiness?.state;
 }
+
+// Automatic retry progress is not an actionable customer-facing setup message.
+// Keep explicit inactive-R2 guidance and every non-retrying terminal outcome.
+// This predicate never alters setup state, retry scheduling or diagnostics.
+export function setupRetryFeedback(result){
+ return !result?.retrying||result.code==='R2_CONFIRMED_INACTIVE';
+}
