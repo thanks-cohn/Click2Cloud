@@ -7,29 +7,249 @@
     {
       "id": "C006-P0-01",
       "issue": 22,
-      "decisionIds": ["C006-I1", "C006-I2", "C006-I4", "C006-I6"],
+      "decisionIds": [
+        "C006-I1",
+        "C006-I2",
+        "C006-I4",
+        "C006-I6"
+      ],
       "severity": "P0",
       "customerAction": "Capture, retry or reconcile a screenshot",
-      "owner": {"path": "src/screenshot/capture.mjs", "symbol": "createScreenshotCapture", "baselineLines": [21, 44, 47, 239, 240, 242, 262, 263], "stateAuthority": "terminal receipt checkpoint and two-entry active capture set"},
+      "owner": {
+        "path": "src/screenshot/capture.mjs",
+        "symbol": "createScreenshotCapture",
+        "baselineLines": [
+          21,
+          44,
+          47,
+          239,
+          240,
+          242,
+          262,
+          263
+        ],
+        "stateAuthority": "terminal receipt checkpoint and two-entry active capture set"
+      },
       "introduced": "18f09cbb3cf9696f9c6fd060bc06ca4606a5bd50",
       "callers": [
-        {"path": "extension/screenshot-background.mjs", "symbol": "createScreenshotBackground", "baselineLines": [79, 118, 131]},
-        {"path": "extension/background.mjs", "symbol": "screenshotHost", "baselineLines": [554, 555, 556, 557]}
+        {
+          "path": "extension/screenshot-background.mjs",
+          "symbol": "createScreenshotBackground",
+          "baselineLines": [
+            79,
+            118,
+            131
+          ]
+        },
+        {
+          "path": "extension/background.mjs",
+          "symbol": "screenshotHost",
+          "baselineLines": [
+            554,
+            555,
+            556,
+            557
+          ]
+        }
       ],
       "consumers": [
-        {"path": "extension/app.mjs", "symbol": "screenshot-result listener", "baselineLines": [2364, 2368, 2375, 2381]},
-        {"path": "extension/screenshot-page.mjs", "symbol": "refreshDefault", "baselineLines": [585, 588, 589]},
-        {"path": "src/screenshot/storage-notices.mjs", "symbol": "screenshotStorageFailures", "baselineLines": [5, 10]},
-        {"path": "src/chrome/save-notice.mjs", "symbol": "storageFull"}
+        {
+          "path": "extension/app.mjs",
+          "symbol": "screenshot-result listener",
+          "baselineLines": [
+            2364,
+            2368,
+            2375,
+            2381
+          ]
+        },
+        {
+          "path": "extension/screenshot-page.mjs",
+          "symbol": "refreshDefault",
+          "baselineLines": [
+            585,
+            588,
+            589
+          ]
+        },
+        {
+          "path": "src/screenshot/storage-notices.mjs",
+          "symbol": "screenshotStorageFailures",
+          "baselineLines": [
+            5,
+            10
+          ]
+        },
+        {
+          "path": "src/chrome/save-notice.mjs",
+          "symbol": "storageFull"
+        }
       ],
-      "edge": {"direction": "renderer/message acknowledgement to operation", "type": "await plus finally release", "classification": "mixed", "resource": "active screenshot slot", "impact": "A delayed acknowledgement blocks completion and subsequent admissions after persisted authoritative outcome."},
+      "edge": {
+        "direction": "renderer/message acknowledgement to operation",
+        "type": "await plus finally release",
+        "classification": "mixed",
+        "resource": "active screenshot slot",
+        "impact": "A delayed acknowledgement blocks completion and subsequent admissions after persisted authoritative outcome."
+      },
       "before": "The runner awaits a mixed result/presentation callback after terminal checkpoint while retaining the slot.",
-      "routes": [{"kind": "internal-module", "entry": "createScreenshotCapture.start/retry", "contractRef": "src/screenshot/capture.mjs", "prerequisites": "Existing gesture, provider authorization and receipt rules apply."}],
-      "protectedBoundaries": ["Terminal checkpoint before result", "Existing browser consent, capture bytes, provider writes, retry/readback and two genuine in-flight slots", "screenshot-result channel, fields and inline consumers", "No storage or operational protocol change"],
+      "routes": [
+        {
+          "kind": "internal-module",
+          "entry": "createScreenshotCapture.start/retry",
+          "contractRef": "src/screenshot/capture.mjs",
+          "prerequisites": "Existing gesture, provider authorization and receipt rules apply."
+        }
+      ],
+      "protectedBoundaries": [
+        "Terminal checkpoint before result",
+        "Existing browser consent, capture bytes, provider writes, retry/readback and two genuine in-flight slots",
+        "screenshot-result channel, fields and inline consumers",
+        "No storage or operational protocol change"
+      ],
       "proposedMinimalExtension": "Release the slot after terminal checkpoint, then issue the existing result event once without waiting for a consumer reply. Keep quota-derived result fields and optional Storage Full submission distinct.",
-      "predictedRegressions": ["Terminal event accidentally removed, duplicated, or issued before checkpoint", "Retry/read-only reconciliation emits a new Storage Full popup", "Real capture contention admits a third in-flight operation", "Renderer failure prevents inline status or leaks originating tab listeners", "Legacy internal harness expecting notify must use the matching entry point"],
+      "predictedRegressions": [
+        "Terminal event accidentally removed, duplicated, or issued before checkpoint",
+        "Retry/read-only reconciliation emits a new Storage Full popup",
+        "Real capture contention admits a third in-flight operation",
+        "Renderer failure prevents inline status or leaks originating tab listeners",
+        "Legacy internal harness expecting notify must use the matching entry point"
+      ],
       "mitigation": "If regressions occur, repair the result adapter or per-path cleanup rather than restoring renderer acknowledgement on the operation.",
-      "tests": [{"command": "node laboratory/agent-native/notification-isolation-006.mjs ../baseline 497b6669ea1571702d39ef8dcb5ad0019719233b", "result": "FAIL", "tier": "controlled filesystem byte readback and receipt", "evidenceRef": "laboratory/agent-native/evidence/campaign-006/baseline-isolation.json"}],
+      "tests": [
+        {
+          "command": "node laboratory/agent-native/notification-isolation-006.mjs ../baseline 497b6669ea1571702d39ef8dcb5ad0019719233b",
+          "result": "FAIL",
+          "tier": "controlled filesystem byte readback and receipt",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/baseline-isolation.json"
+        }
+      ],
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "C006-P0-02",
+      "severity": "P0",
+      "owner": {
+        "path": "src/basic/lib/coordinator.js",
+        "symbol": "createCoordinator.publish",
+        "baselineLines": [
+          55,
+          56,
+          373,
+          390,
+          445,
+          472,
+          521
+        ]
+      },
+      "introduced": "38a8ff82ae44d7373019a20e3f53fb555fbdbe64",
+      "callers": [
+        {
+          "path": "src/basic/host.mjs",
+          "symbol": "durable",
+          "baselineLines": [
+            57,
+            60
+          ]
+        }
+      ],
+      "consumers": [
+        {
+          "path": "extension/app.mjs",
+          "symbol": "redown-basic-attempt listener",
+          "baselineLines": [
+            2406,
+            2410
+          ]
+        }
+      ],
+      "before": "Terminal attempt and bytes are durable, but a pending mixed result message holds each provider slot and can delay cancellation or expiry.",
+      "edge": {
+        "type": "await",
+        "resource": "per-provider running map and cancellation fence",
+        "classification": "mixed",
+        "impact": "two completed saves reject third with RESOURCE_BUSY"
+      },
+      "proposedMinimalExtension": "Keep the required published attempt and diagnostic/queue oracles. Use existing passive observation to issue the attempt event exactly once without awaiting Shelf reply.",
+      "predictedRegressions": [
+        "lost attempt/status event",
+        "reordered persistence or consent",
+        "third genuinely active save admitted",
+        "failure or cancellation changes diagnostic truth"
+      ],
+      "mitigation": "Restore the message adapter without awaiting renderer acknowledgement.",
+      "tests": [
+        {
+          "command": "node --test --test-name-pattern=REDOWN-NOTICE-ISOLATION tests/basic-core.test.mjs",
+          "result": "FAIL",
+          "tier": "controlled",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/additional-before.log"
+        }
+      ],
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "C006-P0-03",
+      "severity": "P0",
+      "owner": {
+        "path": "src/chrome/local-upload-batch.mjs",
+        "symbol": "createLocalUploadBatches.finish",
+        "baselineLines": [
+          72,
+          89,
+          98,
+          101
+        ]
+      },
+      "introduced": "c488a95f2e815dde1f12364379ab45d0d324cecf",
+      "callers": [
+        {
+          "path": "extension/background.mjs",
+          "symbol": "local upload composition",
+          "baselineLines": [
+            897,
+            899,
+            918
+          ]
+        }
+      ],
+      "consumers": [
+        {
+          "path": "src/chrome/local-upload-files.mjs",
+          "symbol": "uploadBatchJournal.save"
+        },
+        {
+          "path": "src/chrome/save-notice.mjs",
+          "symbol": "savedBatch"
+        },
+        {
+          "path": "src/chrome/local-upload-receipt-download.mjs",
+          "symbol": "uploadReceiptGate"
+        }
+      ],
+      "before": "Verified batch lease and authorized receipt download wait for the optional success acknowledgement.",
+      "edge": {
+        "type": "await",
+        "resource": "two batch leases and durable receipt dispatch",
+        "classification": "optional",
+        "impact": "step and receipt request time out with held presentation"
+      },
+      "proposedMinimalExtension": "Keep terminal and at-most-once checkpoints before effects. Offer once without awaiting presentation. Bound outstanding optional batch receipt updates by the existing two-live-batch count, and merge updates to the existing notification field without overwriting authoritative fields or redispatching.",
+      "predictedRegressions": [
+        "duplicate download or notice after restart",
+        "late outcome overwrites receipt delivery/status",
+        "in-flight data retained",
+        "existing rendered evidence lost"
+      ],
+      "mitigation": "Retain durable dispatch reservation and single-field transaction. Keep required receipt routing independently accessible.",
+      "tests": [
+        {
+          "command": "node --test --test-name-pattern=REDOWN-NOTICE-ISOLATION tests/explorer-upload.test.mjs",
+          "result": "FAIL",
+          "tier": "controlled",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/additional-before.log"
+        }
+      ],
       "status": "CONFIRMED"
     }
   ]

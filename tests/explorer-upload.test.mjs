@@ -146,6 +146,49 @@ test('durable batch emits one success after the last verified file and resumes o
   assert.equal(receipt.notification.state,'rendered');
 });
 
+test('REDOWN-NOTICE-ISOLATION: a pending batch notice cannot hold a verified receipt download or batch slot', {timeout:4000},async()=>{
+  await import('fake-indexeddb/auto');
+  const {uploadBatchJournal:journal}=await import('../src/chrome/local-upload-files.mjs');
+  const {createLocalUploadBatches}=await import('../src/chrome/local-upload-batch.mjs');
+  const reports=[],downloads=[],objects=new Map();
+  let release,reached;
+  const held=new Promise(resolve=>{release=resolve;});
+  const pairReady=new Promise(resolve=>{reached=resolve;});
+  const service=createLocalUploadBatches({journal,checkDestination:async()=>({}),version:'3.35.10',
+    async dispatch({item,ticket}){
+      const bytes=Buffer.from('PNG');
+      assert.equal(bytes.length,item.size);
+      objects.set(ticket,bytes);
+      return {state:'completed',receipt:{key:item.key,size:bytes.length,etag:'fixture-etag',operationId:ticket}};
+    },
+    notify(id){reports.push(id);if(reports.length===2)reached();return held;},
+    receiptEnabled:async()=>true,
+    async downloadReceipt(receipt){downloads.push(receipt);return 'download-requested';}
+  });
+  const batches=Array.from({length:3},(_,index)=>({batchId:crypto.randomUUID(),ticket:crypto.randomUUID(),owner:{},
+    items:[{name:'proof-'+index+'.txt',size:3}]}));
+  async function run({batchId,ticket,owner,items}){
+    await service.begin({source,batchId,mode:'files',items},undefined,owner);
+    return service.step({source,batchId,index:0,ticket},new AbortController(),undefined,owner);
+  }
+  const first=batches.slice(0,2).map(run);
+  try{
+    await pairReady;
+    const completed=await Promise.all(first);
+    assert(completed.every(result=>result.batch.phase==='verified'));
+    for(const {batchId,ticket} of batches.slice(0,2)){
+      assert.equal((await journal.get(batchId)).phase,'verified');
+      assert.equal(downloads.find(receipt=>receipt.batchId===batchId).files[0].operationId,ticket);
+      assert.deepEqual(objects.get(ticket),Buffer.from('PNG'));
+    }
+    assert.equal((await run(batches[2])).batch.phase,'verified');
+    assert.equal(downloads.length,3);
+  }finally{
+    release({state:'rendered'});
+    await Promise.allSettled(first);
+  }
+});
+
 test('receipt downloads are gated by the same active Debug opt-in and retain one JSON filename',async()=>{
   const {uploadReceiptPreferenceKey}=await import('../src/chrome/debug-preference.mjs');
   const {downloadUploadReceipt,uploadReceiptGate}=await import('../src/chrome/local-upload-receipt-download.mjs');

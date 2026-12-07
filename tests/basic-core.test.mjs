@@ -532,6 +532,44 @@ test("request ID cannot be reused with changed provider/source during execution 
   assert.equal((await store.counter()).count, 1);
   store.close();
 });
+test("REDOWN-NOTICE-ISOLATION: Basic saved-attempt messages cannot retain provider slots", { timeout: 4000 }, async () => {
+  const store = await fresh();
+  const files = new Map(), sent = [];
+  let release, reached;
+  const held = new Promise(resolve => { release = resolve; });
+  const pairReady = new Promise(resolve => { reached = resolve; });
+  const service = coordinator(store, {
+    adapters: { google: { async upload({bytes}) {
+      const id = 'fixture-object-' + files.size;
+      files.set(id, Uint8Array.from(bytes));
+      return {id, provider: 'google', name: acquired.filename, size: bytes.length, confirmed: true};
+    } } },
+    notify(attempt) {
+      sent.push(attempt);
+      if (sent.length === 2) reached();
+      return held;
+    },
+  });
+  const first = [service.start(input), service.start(input)];
+  try {
+    await pairReady;
+    for (const attempt of sent) {
+      assert.equal((await store.getAttempt(attempt.id)).state, 'SAVED');
+    }
+    const third = await service.start(input);
+    assert.equal(third.state, 'SAVED');
+    assert.equal((await store.counter()).count, 3);
+    assert.equal(sent.length, 3);
+    for (const bytes of files.values()) assert.deepEqual(bytes, acquired.bytes);
+    assert.equal(files.size, 3);
+    assert((await Promise.all(first)).every(attempt => attempt.state === 'SAVED'));
+  } finally {
+    release();
+    await Promise.allSettled(first);
+    store.close();
+  }
+});
+
 test("diagnostic storage failures surface warning while core save succeeds", async () => {
   const store = await fresh();
   let notified;
