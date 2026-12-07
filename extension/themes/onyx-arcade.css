@@ -40,7 +40,7 @@
  }
 }
 
-/* Deep Space Sapphire — default dark Arcade finish only.
+/* Graphite and baby blue — default dark Arcade finish only.
    Recolor existing Onyx surfaces, without changing layout or behavior.
    Named finishes and light mode retain their original palettes. */
 @media (forced-colors: none){
@@ -49,21 +49,21 @@
   --arcade-inner:#9bdcff;
  }
  :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) :is(#shell[data-view=remotes],#shell[data-view=queue],#shell[data-view=history],.app-header,#shell:not([data-view=explorer])>#manage-slot){
-  --bg:#050608;
-  --panel:#101b2b;
-  --raised:#1b2d45;
-  --text:#edf5ff;
-  --muted:#a5b9d0;
-  --line:#304760;
-  --accent:#75c4ff;
-  --primary-text:#071422;
-  --selected:#1c3550;
-  --focus:#9bdcff;
-  --onyx-heading:#a6cfff;
-  --onyx-blue:#68bcff;
-  --onyx-nav:#0d1725;
-  --onyx-highlight:#a8d6ff0c;
-  --onyx-icon:#213650;
+  --bg:#191b22;
+  --panel:#292c34;
+  --raised:#343944;
+  --text:#edf0f5;
+  --muted:#a5b1c1;
+  --line:#3b4350;
+  --accent:#83b9dd;
+  --primary-text:#141c26;
+  --selected:#29475e;
+  --focus:#b1deff;
+  --onyx-heading:#b4d8f1;
+  --onyx-blue:#83b9dd;
+  --onyx-nav:#242730;
+  --onyx-highlight:#a8d6ff08;
+  --onyx-icon:#293f58;
   --onyx-subtitle:#b0c7e0;
  }
  /* The shell rails frame the nearly black canvas; existing two-line
@@ -83,5 +83,44 @@
  }
  :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #shell[data-view=remotes] .remote-provider[data-onyx-connected]{
   --onyx-action-outline:#629fce;
+ }
+}
+
+/* .12 graft — the approved Steam-style blue chips, without a resting outline.
+   Shared palette tokens keep the header and Manage Destinations in agreement.
+   Keep native focus-visible, disabled state, hit targets, overflow and navigation. */
+@media (forced-colors: none){
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])){
+  --graft-chip:#253b4d;
+  --graft-chip-ink:#91c9ed;
+  --graft-chip-active:#365c78;
+  --graft-chip-active-ink:#b1deff;
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) .app-header nav>button,
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #manage{
+  color:var(--graft-chip-ink);
+  background:var(--graft-chip);
+  border-color:transparent;
+  border-radius:2px;
+  box-shadow:none;
+  text-shadow:none;
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) .app-header nav>button:hover:not(:disabled),
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) .app-header nav>button:is(.active,[aria-current=page]),
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) .app-header nav>button:is(.active,[aria-current=page]):hover:not(:disabled),
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #manage:hover:not(:disabled),
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #manage:active:not(:disabled){
+  background:var(--graft-chip-active);
+  color:var(--graft-chip-active-ink);
+  border-color:transparent;
+  box-shadow:none;
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) :is(.app-header nav>button,#manage):focus-visible{
+  outline:2px solid var(--graft-chip-active-ink);
+  outline-offset:-2px;
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #manage svg{color:inherit}
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #shell[data-view=remotes] .remote-provider-actions>button:is([data-connect],[data-go]){
+  color:var(--graft-chip-ink);
  }
 }
