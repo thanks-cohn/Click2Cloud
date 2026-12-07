@@ -21,7 +21,7 @@ import {createBasicProviderCards} from './basic-provider-cards.mjs';
 import {replaceRemotesMarkup} from './replace-remotes.mjs';
 import {createBasicDiagnosticsExport} from './basic-diagnostics-export.mjs';
 import {wireImmersiveView} from './immersive-view.mjs';
-import {createScreenshotPage,screenshotFeedback,screenshotRequest} from './screenshot-page.mjs';
+import {createScreenshotPage,screenshotFeedback,screenshotFeedbackIsError,screenshotRequest} from './screenshot-page.mjs';
 import {AESTHETIC_PREFERENCE_KEY,PALETTE_PREFERENCE_KEY,createAestheticHost} from '../src/aesthetic/host.mjs';
 const shelfRoot=document.documentElement;
 const {aesthetic:initialAppearance='onyx',onyxFinish:initialFinish,nostalgiaStyle:initialStyle}=shelfRoot.dataset;
@@ -2386,7 +2386,7 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
     return;
    }
    notifications.show(text,{
-    error:message.state!=='uploading'&&(!message.confirmed||message.retryable>0||message.recorded===false),
+    error:screenshotFeedbackIsError(message),
     authorization:screenshotAuthorization(message),
     key:message.operationId?`screenshot:${message.operationId}:${message.state}:${message.confirmed}`:undefined
    });

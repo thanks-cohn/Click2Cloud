@@ -22,6 +22,7 @@ import {createRecorderHost} from '../src/recorder/host.mjs';
 import {exportComplete} from '../src/recorder/export.mjs';
 import {fixtureTarget,fixtureSecret,fixtureSession,localScreenshotWorker} from './fixtures/screenshot-worker.mjs';
 import {createScreenshotBackground} from '../extension/screenshot-background.mjs';
+import {screenshotFeedback,screenshotFeedbackIsError} from '../extension/screenshot-page.mjs';
 import {retainedScreenshotOutput,matchScreenshotObject} from '../src/history/screenshot-output.mjs';
 
 const folder=prefix=>({...fixtureTarget,prefix});
@@ -1403,4 +1404,17 @@ test('successful screenshot diagnostics and budget edits retire virgin eligibili
   assert.deepEqual(await rules.change('prove-default',{target:{provider:'google',accountId:'demo',location:'redown-folder'},
    current:()=>true}),configured);
  }
+});
+
+
+test('Local unresolved screenshot feedback is neutral, not a premature failure or success',()=>{
+ for(const state of ['pending','unknown']){
+  const message={local:true,state,confirmed:0,total:1,recorded:false};
+  assert.equal(screenshotFeedback(message),'You can check your screenshot in Downloads.');
+  assert.equal(screenshotFeedbackIsError(message),false);
+ }
+ assert.equal(screenshotFeedbackIsError({local:true,state:'failed',confirmed:0,total:1}),true);
+ assert.equal(screenshotFeedbackIsError({local:true,state:'partial',confirmed:1,total:2,retryable:1}),true);
+ assert.equal(screenshotFeedbackIsError({local:false,state:'unknown',confirmed:0,total:1}),true);
+ assert.equal(screenshotFeedback({local:true,state:'confirmed',confirmed:1,total:1}),'Screenshot saved to Downloads.');
 });

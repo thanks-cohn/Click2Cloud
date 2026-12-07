@@ -56,11 +56,16 @@ const screenshotMessages={
  SCOPE_UNAUTHORIZED:'This Cloudflare account is unavailable or unauthorized.'
 };
 export const screenshotMessage=(code,fallback)=>screenshotMessages[code]??fallback;
+// Presentation severity only: an unresolved Local download is not a confirmed failure.
+export function screenshotFeedbackIsError({local,state,confirmed,retryable,recorded}){
+ if(local===true&&['pending','unknown'].includes(state))return false;
+ return state!=='uploading'&&(!confirmed||retryable>0||recorded===false);
+}
 export function screenshotFeedback({state,confirmed,total,retryable,code,recorded,transient,destinations=[],storageFullDestinations=[],local,hasLocal}){
  if(local){
   if(state==='uploading')return 'Saving screenshot to Local…';
   if(confirmed===total&&confirmed>0)return 'Screenshot saved to Downloads.';
-  if(['pending','unknown','partial'].includes(state))return 'Check Downloads for the screenshot status.';
+  if(['pending','unknown','partial'].includes(state))return 'You can check your screenshot in Downloads.';
   return screenshotMessage(code,'The screenshot could not be saved. Check Downloads for any attempted files.');
  }
  if(state==='uploading')return `Screenshot captured. Uploading to ${total} ${total===1?'folder':'folders'}…`;
