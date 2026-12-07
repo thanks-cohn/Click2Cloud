@@ -1,0 +1,14 @@
+PASS: the Local screenshot and right-click producers render their chosen Success style exactly once after a simulated Chrome completion.
+{"case":"active-classic-category-off","fixtureWithdrawMs":3}
+{"case":"active-classic-master-off","fixtureWithdrawMs":5}
+PASS: explicit Classic renders with debug OFF. A failed Cloud asset emits no substitute. Success and master OFF withdraw the active notice without replay.
+PASS: five identical Local operations preserve target, bytes, Chrome dispatch and durable completion across Settings choices.
+{"case":"slow-cloud","debugPopupChoice":false,"outcome":"rendered","cloudLoads":1,"classicLoads":0}
+{"case":"failed-during-offer","debugPopupChoice":false,"outcome":"failed","cloudLoads":1,"classicLoads":0}
+{"case":"failed-after-artwork-deadline","debugPopupChoice":false,"outcome":"failed","cloudLoads":1,"classicLoads":0}
+{"case":"category-off-during-load","debugPopupChoice":false,"outcome":"suppressed","cloudLoads":1,"classicLoads":0}
+{"case":"slow-cloud","debugPopupChoice":true,"outcome":"rendered","cloudLoads":1,"classicLoads":0}
+{"case":"failed-during-offer","debugPopupChoice":true,"outcome":"failed","cloudLoads":1,"classicLoads":0}
+{"case":"failed-after-artwork-deadline","debugPopupChoice":true,"outcome":"failed","cloudLoads":1,"classicLoads":0}
+{"case":"category-off-during-load","debugPopupChoice":true,"outcome":"suppressed","cloudLoads":1,"classicLoads":0}
+PASS: palettes, approved timings, narrow viewport, both positions, three sizes, baseline Large geometry, hover, keyboard dismissal, reduced motion, deduplication and expiry in Chromium.

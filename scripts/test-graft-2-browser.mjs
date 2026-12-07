@@ -145,6 +145,21 @@ try{
   assert.equal(await read(welcome),false);
   assert.deepEqual(await read(firstCloud),{state:'dismissed'});
   await action.locator('button').click();
+  const sampleState=await read(key);
+  for(let cycle=0;cycle<8;cycle++){
+   await page.locator('button[data-preview=welcome]').click();
+   await page.locator('[data-notification-sample]').waitFor({state:'attached'});
+   assert.equal(await page.locator('[data-notification-sample]').count(),1);
+   await page.locator('button[data-preview=screenshot-capture]').click();
+   await action.getByText('Sample · Screenshot Captured.',{exact:true}).waitFor();
+   assert.equal(await page.locator('[data-notification-sample]').count(),1);
+   await action.locator('button').click();
+   assert.equal(await page.locator('[data-notification-sample]').count(),0);
+  }
+  assert.deepEqual(await read(key),sampleState);
+  assert.equal(await read(welcome),false);
+  assert.deepEqual(await read(firstCloud),{state:'dismissed'});
+  evidence.checks.sampleCycles=8;
   await master.check();
   await page.locator('input[name=authorizeToSave]').uncheck();
   await save();
@@ -216,6 +231,17 @@ try{
   await master.check();
   await save();
   evidence.checks.optionalWelcome='Visible nonmodal Welcome preserves focus and navigation. Committed master OFF suppresses a fresh occurrence.';
+  await page.locator('select[name=debugPopupChoice]').selectOption('true');
+  await save();
+  const shelfDiagnostic={channel:'shelf-history-feedback',windowId:1,code:'SHELF_CLOSE_UNAVAILABLE'};
+  await send(shelfDiagnostic);
+  await action.getByText('Use the Shelf close button in this version of Chrome.').waitFor();
+  await page.locator('select[name=debugPopupChoice]').selectOption('false');
+  await save();
+  await action.waitFor({state:'hidden'});
+  await send(shelfDiagnostic);
+  assert(await action.isHidden());
+  evidence.checks.shelfDiagnostic='Plain technical feedback renders with Debug ON and is withdrawn on committed Debug OFF.';
   evidence.checks.shelfNotifications='Saved inheritance and explicit ON/OFF; active dismissal, deduplication, provider authorization, screenshot opt-out, one-shots and isolated sample';
  }
  await visit('history');

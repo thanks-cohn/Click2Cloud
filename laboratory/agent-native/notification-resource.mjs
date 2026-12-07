@@ -13,7 +13,7 @@ import {distribution, measureAlternating, pairedOverhead} from '../../scripts/pe
 const BASELINE='497b6669ea1571702d39ef8dcb5ad0019719233b';
 const script=fileURLToPath(import.meta.url);
 const fixture='tests/fixtures/images/picture.png';
-const workloads=['idle','local-on','local-off','local-debug-off','held-result','rejected-result','chromium-console'];
+const workloads=['idle','local-on','local-off','local-debug-off','held-result','rejected-result','mixed-route','stalled-renderer','chromium-console'];
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const load=(root,path)=>import(pathToFileURL(join(root,path)).href);
 const withoutP99=({p99,...rest})=>rest.samples>=100?{...rest,p99}:rest;
@@ -61,15 +61,26 @@ async function trial({root,workload,observer,count,cycles,idleMs,intervalMs}){
     const changes=Object.fromEntries(Object.entries(values).map(([key,newValue])=>[key,{newValue}]));
     for(const listener of subscribers)listener(changes,'local');
   }},onChanged:{addListener:listener=>subscribers.add(listener)}};
-  const rules=createScreenshotRules({storage:storage.local,authorizeTarget:async target=>assert.deepEqual(target,{provider:'local'})});
-  await rules.change('select-default',{target:{provider:'local'},expectedRepresentative:null});
+  const rules=createScreenshotRules({storage:storage.local,authorizeTarget:async target=>{
+    assert(['local','cloudflare'].includes(target.provider));
+    return target;
+  }});
+  const mixed=workload==='mixed-route';
+  const localTarget={provider:'local'};
+  const targets=mixed?[localTarget,(await load(root,'tests/fixtures/screenshot-worker.mjs')).fixtureTarget]:[localTarget];
+  if(mixed)await rules.change('save',{name:'Mixed resource fixture',websites:[],destinations:targets});
+  else await rules.change('select-default',{target:localTarget,expectedRepresentative:null});
   const preference=createVisualFeedbackPreference(storage);
   await preference.ready;
   await preference.update(value=>({...value,notificationMaster:workload!=='local-off',debugPopupChoice:workload!=='local-debug-off'}));
   let renders=0,stops=0,running=0,peakRunning=0,required=0,reportsInPair=0,releaseHeld,seenPair,requiresReadback=0;
+  let renderOffers=0,verifiedFiles=0,releaseRenderer;
+  const stalledRenderer=workload==='stalled-renderer'?new Promise(resolve=>{releaseRenderer=resolve;}):null;
   const chrome={
     runtime:{async sendMessage(message){
       if(message.stop){stops++;return false;}
+      renderOffers++;
+      if(stalledRenderer)return stalledRenderer;
       renders++;
       if(issued.has(message.id))presentationLatencyMs.push(performance.now()-issued.get(message.id));
       return true;
@@ -86,7 +97,7 @@ async function trial({root,workload,observer,count,cycles,idleMs,intervalMs}){
     required++;
     const id=job.plan.operationId;
     issued.set(id,performance.now());
-    presenter.saved('local',id);
+    presenter.saved(mixed?'cloudflare':'local',id);
     if(workload==='rejected-result')return Promise.reject(Error('controlled result recipient failure'));
     if(workload==='held-result'&&reportsInPair<2){
       if(++reportsInPair===2)seenPair();
@@ -94,12 +105,16 @@ async function trial({root,workload,observer,count,cycles,idleMs,intervalMs}){
     }
   }
   const runner=createScreenshotCapture({chrome,rules,notify:report,reportResult:report,
-    uploader:{async deliver({output,image,operationId}){
+    retryCache:{async store(){},async remove(){}},
+    uploader:{async connections(){return targets.map(target=>({target}));},
+      bind:plan=>plan.outputs.map(({target})=>({target})),
+      async deliver({output,image,operationId}){
       peakRunning=Math.max(peakRunning,++running);
       try{
         const destination=join(directory,output.outputId+'.png');
         await writeFile(destination,Buffer.from(await image.arrayBuffer()),{flag:'wx'});
-        files.set(operationId,destination);
+        if(!files.has(operationId))files.set(operationId,new Map());
+        files.get(operationId).set(output.outputId,destination);
         return {outputId:output.outputId,state:'confirmed'};
       }finally{running--;}
     }},
@@ -139,18 +154,28 @@ async function trial({root,workload,observer,count,cycles,idleMs,intervalMs}){
     }
     assert.equal(files.size,requiresReadback);
     assert.equal(required,files.size);
-    for(const [id,path] of files){
-      assert.equal(rows.get(id)?.state,'confirmed');
-      assert.equal(rows.get(id)?.captured.sha256,hash(png));
-      assert.deepEqual(await readFile(path),png);
+    for(const [id,outputs] of files){
+      const receipt=rows.get(id);
+      assert.equal(receipt?.state,'confirmed');
+      assert.equal(receipt.captured.sha256,hash(png));
+      assert.equal(outputs.size,targets.length);
+      assert.deepEqual(receipt.plan.outputs.map(({target})=>target.provider).sort(),targets.map(target=>target.provider).sort());
+      for(const output of receipt.outputs){
+        assert.equal(output.state,'confirmed');
+        assert.deepEqual(await readFile(outputs.get(output.outputId)),png);
+        verifiedFiles++;
+      }
     }
-    if(workload==='local-off'||workload==='idle')assert.equal(renders,0);
+    if(workload==='local-off'||workload==='idle'||stalledRenderer)assert.equal(renders,0);
+    if(stalledRenderer)assert.ok(renderOffers>0);
     await preference.update(value=>({...value,notificationMaster:false}));
+    releaseRenderer?.(false);
     await delay(0);
     assert.equal(chrome.tabs.onActivated.listeners.size,0);
   }catch(error){exitFailure=error.message;}
   finally{
     clearInterval(sampler);
+    releaseRenderer?.(false);
     await rm(directory,{recursive:true,force:true});
   }
   sample('teardown');
@@ -164,10 +189,10 @@ async function trial({root,workload,observer,count,cycles,idleMs,intervalMs}){
     cpuPercentAvailableCores:(cpuUs.user+cpuUs.system)/wallMs/10/availableParallelism(),
     throughputOpsPerSecond:completed.length*1000/wallMs,
     operations,completed:completed.length,terminalAndReleaseMs:roundDistribution(completed.map(item=>item.terminalAndReleaseMs)),
-    independentReadbacks:files.size,fixtureBytesPerImage:png.length,cumulativeFixtureBytes:files.size*png.length,
+    independentReadbacks:verifiedFiles,fixtureBytesPerImage:png.length,cumulativeFixtureBytes:verifiedFiles*png.length,
     peakRssBytes:Math.max(...samples.map(sample=>sample.rss)),heapRetainedBytes:samples.at(-1).heapUsed,
     samples,sampledIntervals:samples.filter(sample=>sample.phase==='interval').length,
-    presentation:{renders,stops,codes,latencyMs:presentationLatencyMs},requiredResults:required,peakFixtureWriterTasks:peakRunning,
+    presentation:{renderOffers,renders,stops,codes,latencyMs:presentationLatencyMs},requiredResults:required,peakFixtureWriterTasks:peakRunning,
     diskAvailableBytes:disk?disk.bavail*disk.bsize:null,tabListenersAfter:chrome.tabs.onActivated.listeners.size};
 }
 

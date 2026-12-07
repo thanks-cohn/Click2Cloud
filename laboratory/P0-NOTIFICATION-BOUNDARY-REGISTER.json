@@ -522,6 +522,43 @@
         }
       ],
       "status": "PARTIAL_DORMANT_ROUTE"
+    },
+    {
+      "id": "C006-S04",
+      "severity": "P1",
+      "owner": {
+        "path": "src/chrome/save-notice.mjs",
+        "symbol": "offer"
+      },
+      "consumers": [
+        {
+          "path": "extension/shelf-notifications.mjs",
+          "symbol": "showWelcomeHome"
+        },
+        {
+          "path": "extension/app.mjs",
+          "symbol": "maybeWelcomeHome/login"
+        }
+      ],
+      "before": "Null programmatic offer throws, and a fault-injected quote JSON without a usable array throws during login-result presentation.",
+      "after": "Malformed payload returns invalid before Chrome. Missing preference view fails closed. Invalid quotes suppress the optional greeting and record existing Shelf failure evidence.",
+      "predictedRegressions": [
+        "valid greeting changes",
+        "bounded notice skipped after confirmed Settings",
+        "new exception leaks into login after auth commit"
+      ],
+      "tests": [
+        {
+          "result": "FAIL_BEFORE",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/malformed-b6-before.txt"
+        },
+        {
+          "result": "PASS",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/malformed-after.txt"
+        }
+      ],
+      "repairRevision": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "status": "VERIFIED_CONTROLLED"
     }
   ],
   "shippingChanges": [
@@ -530,192 +567,204 @@
       "id": "C006-P0-04",
       "symbols": "#true-remote-welcome",
       "change": "Place the same artwork in a fixed nonmodal Shelf notice.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json"
     },
     {
       "path": "extension/app.mjs",
       "id": "C006-P0-04",
       "symbols": "showTrueRemoteWelcome, status, screenshot/Cloudflare listeners",
       "change": "Nonmodal Welcome, keep explicit authorized recovery and classify legacy configuration success.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json"
     },
     {
       "path": "extension/background.mjs",
       "id": "C006-S02",
       "symbols": "observeNotice, initializationNotice, consumeDisabledOnboarding",
       "change": "Use one owner-gated native debug lane and existing diagnosic route; keep retry and result events independent.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json"
     },
     {
       "path": "extension/console-save-notice.js",
       "id": "C006-S01",
       "symbols": "loadArtwork, console message receiver",
       "change": "Suppress failed artwork, keep explicit Classic, return duplicate outcome and recheck deadline.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json"
     },
     {
       "path": "extension/first-cloud-notification.mjs",
       "id": "C006-S01",
       "symbols": "mountFirstCloudTutorial, renderFirstCloud",
       "change": "Use unified type; suppress failed artwork without changing first verified cloud truth.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json"
     },
     {
       "path": "extension/notification-previews.mjs",
       "id": "C006-S03",
       "symbols": "mountNotificationPreviews",
       "change": "Use existing sample disposal and clear Welcome animation on replacement.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json"
     },
     {
       "path": "extension/oh-cloud-notification.mjs",
       "id": "C006-S01",
       "symbols": "createOhCloudPresentation.paint",
       "change": "Report late artwork failure only for the currently mounted notice.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json"
     },
     {
       "path": "extension/preparation-notice.mjs",
       "id": "C006-R02",
       "symbols": "mountPreparationReceiver",
       "change": "Coalesce snapshot reads, withdraw on clear before a stale response and suppress mount failure.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json"
     },
     {
       "path": "extension/screenshot-background.mjs",
       "id": "C006-P0-01",
       "symbols": "send, reportResult",
       "change": "Preserve inline result fields, publish first, then invite optional quota rendering.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json"
     },
     {
       "path": "extension/shelf-notifications.mjs",
       "id": "C006-S03",
       "symbols": "createShelfNotifications.show, paint, preview",
       "change": "Classify plain success and diagnostic notices, suppress branded render failure, and fence samples from live state/actions.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json",
+      "followupChanges": [
+        "C006-S04"
+      ]
     },
     {
       "path": "extension/storage-full-notification.mjs",
       "id": "C006-S01",
       "symbols": "renderStorageFull",
       "change": "Remove failed samples; live renderer validates artwork before display.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json"
     },
     {
       "path": "extension/welcome-home-notification.mjs",
       "id": "C006-S01",
       "symbols": "createWelcomeHomePresentation.paint",
       "change": "Report late artwork failure only for the current greeting.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json",
+      "followupChanges": [
+        "C006-S04"
+      ]
     },
     {
       "path": "extension/welcome-notification.mjs",
       "id": "C006-S01",
       "symbols": "renderWelcome, mountWelcome",
       "change": "Use unified type, dispose pending animation timeout and suppress failed artwork.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json"
     },
     {
       "path": "src/aesthetic/visual-feedback.mjs",
       "id": "C006-S03",
       "symbols": "notificationTypes, notificationEligible",
       "change": "Add stable kind IDs to the existing preference owner and admission policy.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json",
+      "followupChanges": [
+        "C006-S04"
+      ]
     },
     {
       "path": "src/auth/cloudflare-oauth.mjs",
       "id": "C006-P0-06",
       "symbols": "createCloudflareOAuth.finishCallback",
       "change": "Invoke existing connected hook without awaiting its optional reply; preserve credential/session fences.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json"
     },
     {
       "path": "src/basic/lib/coordinator.js",
       "id": "C006-P0-02",
       "symbols": "publish, cancel, expirePending",
       "change": "Use existing passive observation for the required mixed attempt event.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json"
     },
     {
       "path": "src/chrome/local-upload-batch.mjs",
       "id": "C006-P0-03",
       "symbols": "finish, offerNotice, receiptEffect",
       "change": "Bound optional outcome updates separately from batch slots and receipt delivery.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json"
     },
     {
       "path": "src/chrome/local-upload-files.mjs",
       "id": "C006-P0-03",
       "symbols": "uploadBatchJournal.save, recordNotification",
       "change": "Fence the single existing presentation field from late and stale whole-batch writes.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json"
     },
     {
       "path": "src/chrome/preparation-notice.mjs",
       "id": "C006-R02",
       "symbols": "createPreparationNotice",
       "change": "Bound dormant fixture begin contexts and coalesce foreground tab lookup.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json"
     },
     {
       "path": "src/chrome/provider-panel.mjs",
       "id": "C006-P0-05",
       "symbols": "createShelfAttention.attend, manual",
       "change": "Keep Chrome opening and session checkpoints; detach badge and Shelf reply.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json"
     },
     {
       "path": "src/chrome/save-notice.mjs",
       "id": "C006-R01",
       "symbols": "createClosedShelfSaveNotice.offer, locate, custom, createInitializationNotice",
       "change": "Bound discovery/queue/transport; retain surface claims and reject failed renderer substitutions.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json",
+      "followupChanges": [
+        "C006-S04"
+      ]
     },
     {
       "path": "src/explorer/loading-visuals/cloudy.mjs",
       "id": "C006-R02",
       "symbols": "mountCloudy.fail",
       "change": "Expose failure to preparation; preserve existing Loading and Settings visual paths.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json"
     },
     {
       "path": "src/glaciaring/catalog.mjs",
       "id": "C006-R01",
       "symbols": "REASON_CODES",
       "change": "Add existing-recorder reason for bounded overflow without new telemetry.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json"
     },
     {
       "path": "src/screenshot/capture.mjs",
       "id": "C006-P0-01",
       "symbols": "createScreenshotCapture, finish, publishResult",
       "change": "Checkpoint and release before result acknowledgement.",
-      "verifiedRuntime": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
-      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-1038.json"
+      "verifiedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "scopeEvidence": "laboratory/agent-native/evidence/campaign-006/package-80fb.json"
     }
   ],
   "decisionCrosswalk": [
@@ -808,9 +857,15 @@
       "repairRevision": "b747e852",
       "status": "VERIFIED_CONTROLLED",
       "evidence": "laboratory/agent-native/evidence/campaign-006/additional-after.txt"
+    },
+    {
+      "id": "C006-P0-01",
+      "repairRevision": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+      "status": "VERIFIED_CONTROLLED",
+      "evidence": "laboratory/agent-native/evidence/campaign-006/isolation-80fb.json"
     }
   ],
-  "reviewedSourceRevision": "1038ef58db7cae9e086f98f04cd8aa70a6314308",
+  "reviewedSourceRevision": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
   "census": {
     "baseline": {
       "astCandidates": 231,
@@ -827,7 +882,7 @@
     "packageMembers": 316,
     "operationalApiMethods": 82,
     "method": "Historical extractor, separate exact candidate Git tree and artifact; literal corroboration. Candidate sites are not one-to-one with rendered types.",
-    "evidence": "laboratory/agent-native/evidence/campaign-006/census-1038.json.gz",
+    "evidence": "laboratory/agent-native/evidence/campaign-006/census-80fb.json.gz",
     "status": "PARTIAL"
   },
   "notificationCatalog": [
@@ -1319,6 +1374,19 @@
       "symbol": "syncDiagnosticNotice",
       "reason": "Debug Mode inspection and ordinary authoritative inline state are not automatic popups.",
       "guard": "tests/graft-2-notification-settings.test.mjs"
+    },
+    {
+      "id": "depth.result-observation",
+      "path": "src/modes/depth/native-click.mjs",
+      "symbol": "createDepthNativeClick/createDepthFeedback",
+      "reason": "Durable Depth record and optional debug/status feedback are detached after run; uiDebugMode controls detail, underlying Shelf popup uses its own saved Debug Popups rule. The message acknowledgement cannot hold the operation. A stalled callback in the detached detail path remains a profiling target.",
+      "guard": "tests/depth-p0-click.test.mjs and tests/debug-preference.test.mjs"
+    },
+    {
+      "id": "ordinary.inline-and-controls",
+      "path": "extension/screenshot-page.mjs",
+      "symbol": "shortcutSetup",
+      "reason": "Browser shortcut help, connection controls, local job status, navigation disclosures, and user-requested previews are document regions or explicit actions rather than automatically displayed popup notices."
     }
   ],
   "nonShippingChanges": [
@@ -1381,5 +1449,1115 @@
       "predictedRegression": "Mixing pinned historical and candidate evidence.",
       "observed": "Exact revisions and evidence tier recorded on all major runs."
     }
-  ]
+  ],
+  "dynamicMemberReview": {
+    "reviewedRuntime": "80fbb5f13c72b5ca2d04120b93b55393fc344ad5",
+    "entries": [
+      {
+        "factId": "49e2574e589719725786",
+        "source": {
+          "blob": "5ebe5e72ed10719cfd468e2a55ec433db066861c",
+          "path": "extension/app.mjs",
+          "span": [
+            174,
+            3,
+            174,
+            178
+          ]
+        },
+        "symbol": "notifications.show",
+        "ownerRef": "extension/shelf-notifications.mjs#createShelfNotifications",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Passes classified Shelf presentation state or clears existing state. Required inline status and browser action keep their independent owner."
+      },
+      {
+        "factId": "7e2df67a83ec8c9c24db",
+        "source": {
+          "blob": "5ebe5e72ed10719cfd468e2a55ec433db066861c",
+          "path": "extension/app.mjs",
+          "span": [
+            176,
+            42,
+            176,
+            96
+          ]
+        },
+        "symbol": "notifications.show",
+        "ownerRef": "extension/shelf-notifications.mjs#createShelfNotifications",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Passes classified Shelf presentation state or clears existing state. Required inline status and browser action keep their independent owner."
+      },
+      {
+        "factId": "91f194ebb6daaabc7822",
+        "source": {
+          "blob": "5ebe5e72ed10719cfd468e2a55ec433db066861c",
+          "path": "extension/app.mjs",
+          "span": [
+            184,
+            12,
+            184,
+            127
+          ]
+        },
+        "symbol": "notifications.showFooter",
+        "ownerRef": "extension/shelf-notifications.mjs#createShelfNotifications",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Passes classified Shelf presentation state or clears existing state. Required inline status and browser action keep their independent owner."
+      },
+      {
+        "factId": "86c7dfca85145b95fa2a",
+        "source": {
+          "blob": "5ebe5e72ed10719cfd468e2a55ec433db066861c",
+          "path": "extension/app.mjs",
+          "span": [
+            187,
+            66,
+            187,
+            100
+          ]
+        },
+        "symbol": "notifications.showReconnect",
+        "ownerRef": "extension/shelf-notifications.mjs#createShelfNotifications",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Passes classified Shelf presentation state or clears existing state. Required inline status and browser action keep their independent owner."
+      },
+      {
+        "factId": "9a283f767d4a58a1a7ec",
+        "source": {
+          "blob": "5ebe5e72ed10719cfd468e2a55ec433db066861c",
+          "path": "extension/app.mjs",
+          "span": [
+            420,
+            92,
+            420,
+            122
+          ]
+        },
+        "symbol": "notifications.clearReconnect",
+        "ownerRef": "extension/shelf-notifications.mjs#createShelfNotifications",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Passes classified Shelf presentation state or clears existing state. Required inline status and browser action keep their independent owner."
+      },
+      {
+        "factId": "ac722c0cae5dff91ab5a",
+        "source": {
+          "blob": "5ebe5e72ed10719cfd468e2a55ec433db066861c",
+          "path": "extension/app.mjs",
+          "span": [
+            513,
+            2,
+            513,
+            32
+          ]
+        },
+        "symbol": "notifications.clearReconnect",
+        "ownerRef": "extension/shelf-notifications.mjs#createShelfNotifications",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Passes classified Shelf presentation state or clears existing state. Required inline status and browser action keep their independent owner."
+      },
+      {
+        "factId": "b728f565a8fdb7cc218c",
+        "source": {
+          "blob": "5ebe5e72ed10719cfd468e2a55ec433db066861c",
+          "path": "extension/app.mjs",
+          "span": [
+            514,
+            2,
+            514,
+            33
+          ]
+        },
+        "symbol": "notifications.showWelcomeHome",
+        "ownerRef": "extension/shelf-notifications.mjs#createShelfNotifications",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Passes classified Shelf presentation state or clears existing state. Required inline status and browser action keep their independent owner."
+      },
+      {
+        "factId": "d8d5af6adb2324ba3962",
+        "source": {
+          "blob": "5ebe5e72ed10719cfd468e2a55ec433db066861c",
+          "path": "extension/app.mjs",
+          "span": [
+            637,
+            80,
+            637,
+            123
+          ]
+        },
+        "symbol": "notifications.showFooter",
+        "ownerRef": "extension/shelf-notifications.mjs#createShelfNotifications",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Passes classified Shelf presentation state or clears existing state. Required inline status and browser action keep their independent owner."
+      },
+      {
+        "factId": "3966c88719207938771f",
+        "source": {
+          "blob": "5ebe5e72ed10719cfd468e2a55ec433db066861c",
+          "path": "extension/app.mjs",
+          "span": [
+            845,
+            320,
+            845,
+            341
+          ]
+        },
+        "symbol": "notifications.clear",
+        "ownerRef": "extension/shelf-notifications.mjs#createShelfNotifications",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Passes classified Shelf presentation state or clears existing state. Required inline status and browser action keep their independent owner."
+      },
+      {
+        "factId": "71eb31bcdfa1e23dfc8b",
+        "source": {
+          "blob": "5ebe5e72ed10719cfd468e2a55ec433db066861c",
+          "path": "extension/app.mjs",
+          "span": [
+            1719,
+            2,
+            1719,
+            53
+          ]
+        },
+        "symbol": "operationFeedback.notify",
+        "ownerRef": "extension/explorer-operation-feedback.mjs#createExplorerOperationFeedback",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Passes classified Shelf presentation state or clears existing state. Required inline status and browser action keep their independent owner."
+      },
+      {
+        "factId": "c858ab3e4bd68b94efeb",
+        "source": {
+          "blob": "5ebe5e72ed10719cfd468e2a55ec433db066861c",
+          "path": "extension/app.mjs",
+          "span": [
+            1724,
+            48,
+            1724,
+            83
+          ]
+        },
+        "symbol": "operationFeedback.notify",
+        "ownerRef": "extension/explorer-operation-feedback.mjs#createExplorerOperationFeedback",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Passes classified Shelf presentation state or clears existing state. Required inline status and browser action keep their independent owner."
+      },
+      {
+        "factId": "19455e218c508d201f1b",
+        "source": {
+          "blob": "5ebe5e72ed10719cfd468e2a55ec433db066861c",
+          "path": "extension/app.mjs",
+          "span": [
+            1725,
+            31,
+            1725,
+            114
+          ]
+        },
+        "symbol": "operationFeedback.notify",
+        "ownerRef": "extension/explorer-operation-feedback.mjs#createExplorerOperationFeedback",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Passes classified Shelf presentation state or clears existing state. Required inline status and browser action keep their independent owner."
+      },
+      {
+        "factId": "b582fc34a007cda5b57a",
+        "source": {
+          "blob": "5ebe5e72ed10719cfd468e2a55ec433db066861c",
+          "path": "extension/app.mjs",
+          "span": [
+            2357,
+            4,
+            2357,
+            194
+          ]
+        },
+        "symbol": "notifications.show",
+        "ownerRef": "extension/shelf-notifications.mjs#createShelfNotifications",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Passes classified Shelf presentation state or clears existing state. Required inline status and browser action keep their independent owner."
+      },
+      {
+        "factId": "3522fa70db3a3aaf8b51",
+        "source": {
+          "blob": "5ebe5e72ed10719cfd468e2a55ec433db066861c",
+          "path": "extension/app.mjs",
+          "span": [
+            2379,
+            5,
+            2379,
+            89
+          ]
+        },
+        "symbol": "notifications.clearMatching",
+        "ownerRef": "extension/shelf-notifications.mjs#createShelfNotifications",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Passes classified Shelf presentation state or clears existing state. Required inline status and browser action keep their independent owner."
+      },
+      {
+        "factId": "3f86283658d0bc23911f",
+        "source": {
+          "blob": "5ebe5e72ed10719cfd468e2a55ec433db066861c",
+          "path": "extension/app.mjs",
+          "span": [
+            2385,
+            5,
+            2385,
+            148
+          ]
+        },
+        "symbol": "notifications.showUnavailableReconnect",
+        "ownerRef": "extension/shelf-notifications.mjs#createShelfNotifications",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Passes classified Shelf presentation state or clears existing state. Required inline status and browser action keep their independent owner."
+      },
+      {
+        "factId": "75b766300e317bd9e88d",
+        "source": {
+          "blob": "5ebe5e72ed10719cfd468e2a55ec433db066861c",
+          "path": "extension/app.mjs",
+          "span": [
+            2388,
+            4,
+            2392,
+            6
+          ]
+        },
+        "symbol": "notifications.show",
+        "ownerRef": "extension/shelf-notifications.mjs#createShelfNotifications",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Passes classified Shelf presentation state or clears existing state. Required inline status and browser action keep their independent owner."
+      },
+      {
+        "factId": "ec40ab387fe73e7e7f8f",
+        "source": {
+          "blob": "5ebe5e72ed10719cfd468e2a55ec433db066861c",
+          "path": "extension/app.mjs",
+          "span": [
+            2417,
+            4,
+            2417,
+            273
+          ]
+        },
+        "symbol": "notifications.show",
+        "ownerRef": "extension/shelf-notifications.mjs#createShelfNotifications",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Passes classified Shelf presentation state or clears existing state. Required inline status and browser action keep their independent owner."
+      },
+      {
+        "factId": "88e96552345bce9e832f",
+        "source": {
+          "blob": "5ebe5e72ed10719cfd468e2a55ec433db066861c",
+          "path": "extension/app.mjs",
+          "span": [
+            2450,
+            4,
+            2450,
+            76
+          ]
+        },
+        "symbol": "notifications.clearMatching",
+        "ownerRef": "extension/shelf-notifications.mjs#createShelfNotifications",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Passes classified Shelf presentation state or clears existing state. Required inline status and browser action keep their independent owner."
+      },
+      {
+        "factId": "88e96552345bce9e832f.2",
+        "source": {
+          "blob": "5ebe5e72ed10719cfd468e2a55ec433db066861c",
+          "path": "extension/app.mjs",
+          "span": [
+            2455,
+            4,
+            2455,
+            76
+          ]
+        },
+        "symbol": "notifications.clearMatching",
+        "ownerRef": "extension/shelf-notifications.mjs#createShelfNotifications",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Passes classified Shelf presentation state or clears existing state. Required inline status and browser action keep their independent owner."
+      },
+      {
+        "factId": "d642aed195f4e2fe9314",
+        "source": {
+          "blob": "8009b561bee8d3400a8b16aa8975ea410aa108dd",
+          "path": "extension/background.mjs",
+          "span": [
+            115,
+            22,
+            115,
+            49
+          ]
+        },
+        "symbol": "preparationNotice.repaint",
+        "ownerRef": "src/chrome/preparation-notice.mjs#createPreparationNotice",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Composition supplies the verified-save, native debug or preparation presenter. Provider, receipt, setup and connection results retain their owners."
+      },
+      {
+        "factId": "e6fc2050e2ab4aa6ef8a",
+        "source": {
+          "blob": "8009b561bee8d3400a8b16aa8975ea410aa108dd",
+          "path": "extension/background.mjs",
+          "span": [
+            138,
+            9,
+            138,
+            108
+          ]
+        },
+        "symbol": "saveNotice.storageFull",
+        "ownerRef": "src/chrome/save-notice.mjs and src/chrome/preparation-notice.mjs",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Composition supplies the verified-save, native debug or preparation presenter. Provider, receipt, setup and connection results retain their owners."
+      },
+      {
+        "factId": "bff4b92fc75588ba0175",
+        "source": {
+          "blob": "8009b561bee8d3400a8b16aa8975ea410aa108dd",
+          "path": "extension/background.mjs",
+          "span": [
+            143,
+            4,
+            143,
+            97
+          ]
+        },
+        "symbol": "saveNotice.saved",
+        "ownerRef": "src/chrome/save-notice.mjs and src/chrome/preparation-notice.mjs",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Composition supplies the verified-save, native debug or preparation presenter. Provider, receipt, setup and connection results retain their owners."
+      },
+      {
+        "factId": "a535f91af04b4b8ea391",
+        "source": {
+          "blob": "8009b561bee8d3400a8b16aa8975ea410aa108dd",
+          "path": "extension/background.mjs",
+          "span": [
+            150,
+            2,
+            150,
+            56
+          ]
+        },
+        "symbol": "saveNotice.saved",
+        "ownerRef": "src/chrome/save-notice.mjs and src/chrome/preparation-notice.mjs",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Composition supplies the verified-save, native debug or preparation presenter. Provider, receipt, setup and connection results retain their owners."
+      },
+      {
+        "factId": "ea4e5635edb298bac9dd",
+        "source": {
+          "blob": "8009b561bee8d3400a8b16aa8975ea410aa108dd",
+          "path": "extension/background.mjs",
+          "span": [
+            154,
+            8,
+            154,
+            60
+          ]
+        },
+        "symbol": "saveNotice.storageFull",
+        "ownerRef": "src/chrome/save-notice.mjs and src/chrome/preparation-notice.mjs",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Composition supplies the verified-save, native debug or preparation presenter. Provider, receipt, setup and connection results retain their owners."
+      },
+      {
+        "factId": "5659dd553d796acadf03",
+        "source": {
+          "blob": "8009b561bee8d3400a8b16aa8975ea410aa108dd",
+          "path": "extension/background.mjs",
+          "span": [
+            172,
+            18,
+            172,
+            55
+          ]
+        },
+        "symbol": "saveNotice.shelfOpened",
+        "ownerRef": "src/chrome/save-notice.mjs and src/chrome/preparation-notice.mjs",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Composition supplies the verified-save, native debug or preparation presenter. Provider, receipt, setup and connection results retain their owners."
+      },
+      {
+        "factId": "5d2af26a156222bc36d8",
+        "source": {
+          "blob": "8009b561bee8d3400a8b16aa8975ea410aa108dd",
+          "path": "extension/background.mjs",
+          "span": [
+            172,
+            95,
+            172,
+            122
+          ]
+        },
+        "symbol": "preparationNotice.repaint",
+        "ownerRef": "src/chrome/preparation-notice.mjs#createPreparationNotice",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Composition supplies the verified-save, native debug or preparation presenter. Provider, receipt, setup and connection results retain their owners."
+      },
+      {
+        "factId": "b10d8dcfcd6995d34718",
+        "source": {
+          "blob": "8009b561bee8d3400a8b16aa8975ea410aa108dd",
+          "path": "extension/background.mjs",
+          "span": [
+            173,
+            108,
+            173,
+            133
+          ]
+        },
+        "symbol": "preparationNotice.clear",
+        "ownerRef": "src/chrome/preparation-notice.mjs#createPreparationNotice",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Composition supplies the verified-save, native debug or preparation presenter. Provider, receipt, setup and connection results retain their owners."
+      },
+      {
+        "factId": "78a5b005a4aac790febd",
+        "source": {
+          "blob": "8009b561bee8d3400a8b16aa8975ea410aa108dd",
+          "path": "extension/background.mjs",
+          "span": [
+            224,
+            62,
+            224,
+            87
+          ]
+        },
+        "symbol": "preparationNotice.clear",
+        "ownerRef": "src/chrome/preparation-notice.mjs#createPreparationNotice",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Composition supplies the verified-save, native debug or preparation presenter. Provider, receipt, setup and connection results retain their owners."
+      },
+      {
+        "factId": "692d1a23e49fbc09ce6e",
+        "source": {
+          "blob": "8009b561bee8d3400a8b16aa8975ea410aa108dd",
+          "path": "extension/background.mjs",
+          "span": [
+            328,
+            4,
+            328,
+            112
+          ]
+        },
+        "symbol": "initializationNotice.show",
+        "ownerRef": "src/chrome/save-notice.mjs#createInitializationNotice",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Composition supplies the verified-save, native debug or preparation presenter. Provider, receipt, setup and connection results retain their owners."
+      },
+      {
+        "factId": "654a70d8ce8b0a061922",
+        "source": {
+          "blob": "8009b561bee8d3400a8b16aa8975ea410aa108dd",
+          "path": "extension/background.mjs",
+          "span": [
+            343,
+            69,
+            343,
+            129
+          ]
+        },
+        "symbol": "saveNotice.saved",
+        "ownerRef": "src/chrome/save-notice.mjs and src/chrome/preparation-notice.mjs",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Composition supplies the verified-save, native debug or preparation presenter. Provider, receipt, setup and connection results retain their owners."
+      },
+      {
+        "factId": "30be270510c2ca21da47",
+        "source": {
+          "blob": "8009b561bee8d3400a8b16aa8975ea410aa108dd",
+          "path": "extension/background.mjs",
+          "span": [
+            350,
+            8,
+            350,
+            68
+          ]
+        },
+        "symbol": "saveNotice.storageFull",
+        "ownerRef": "src/chrome/save-notice.mjs and src/chrome/preparation-notice.mjs",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Composition supplies the verified-save, native debug or preparation presenter. Provider, receipt, setup and connection results retain their owners."
+      },
+      {
+        "factId": "7f562162d864eff1019c",
+        "source": {
+          "blob": "8009b561bee8d3400a8b16aa8975ea410aa108dd",
+          "path": "extension/background.mjs",
+          "span": [
+            543,
+            36,
+            543,
+            86
+          ]
+        },
+        "symbol": "saveNotice.saved",
+        "ownerRef": "src/chrome/save-notice.mjs and src/chrome/preparation-notice.mjs",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Composition supplies the verified-save, native debug or preparation presenter. Provider, receipt, setup and connection results retain their owners."
+      },
+      {
+        "factId": "db4c5564b41b052a0c04",
+        "source": {
+          "blob": "8009b561bee8d3400a8b16aa8975ea410aa108dd",
+          "path": "extension/background.mjs",
+          "span": [
+            544,
+            38,
+            544,
+            94
+          ]
+        },
+        "symbol": "saveNotice.storageFull",
+        "ownerRef": "src/chrome/save-notice.mjs and src/chrome/preparation-notice.mjs",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Composition supplies the verified-save, native debug or preparation presenter. Provider, receipt, setup and connection results retain their owners."
+      },
+      {
+        "factId": "c1906a5fea1c39949b06",
+        "source": {
+          "blob": "8009b561bee8d3400a8b16aa8975ea410aa108dd",
+          "path": "extension/background.mjs",
+          "span": [
+            1140,
+            5,
+            1140,
+            56
+          ]
+        },
+        "symbol": "preparationNotice.snapshot",
+        "ownerRef": "src/chrome/preparation-notice.mjs#createPreparationNotice",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Composition supplies the verified-save, native debug or preparation presenter. Provider, receipt, setup and connection results retain their owners."
+      },
+      {
+        "factId": "b9ea861c570801049e3e",
+        "source": {
+          "blob": "9fe2c87c3b55a5e6f6d9811a26b96be709d7aae5",
+          "path": "extension/basic-provider-cards.mjs",
+          "span": [
+            48,
+            7,
+            48,
+            104
+          ]
+        },
+        "symbol": "notifyDetails",
+        "ownerRef": "extension/app.mjs#notifyDetails",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Optional branded or legacy detail alongside the provider card status and accessible text."
+      },
+      {
+        "factId": "2aea6ce180a56bf16a64",
+        "source": {
+          "blob": "5441338760dc1c12a14e59c545446eccc3eee8f9",
+          "path": "extension/explorer-operation-feedback.mjs",
+          "span": [
+            28,
+            3,
+            28,
+            18
+          ]
+        },
+        "symbol": "clearNotice",
+        "ownerRef": "extension/shelf-notifications.mjs#createShelfNotifications",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Optional status presentation and the returned visual disposer."
+      },
+      {
+        "factId": "49b37e6bfc2106be68be",
+        "source": {
+          "blob": "5441338760dc1c12a14e59c545446eccc3eee8f9",
+          "path": "extension/explorer-operation-feedback.mjs",
+          "span": [
+            29,
+            15,
+            29,
+            73
+          ]
+        },
+        "symbol": "notifications.show",
+        "ownerRef": "extension/shelf-notifications.mjs#createShelfNotifications",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Optional status presentation and the returned visual disposer."
+      },
+      {
+        "factId": "0f710b6ee467c53da8f0",
+        "source": {
+          "blob": "a77d1954510fe9bddd5ecc4f9d086774c08123fd",
+          "path": "extension/notification-previews.mjs",
+          "span": [
+            19,
+            12,
+            19,
+            95
+          ]
+        },
+        "symbol": "notifications.preview",
+        "ownerRef": "extension/shelf-notifications.mjs#preview",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Explicit Settings sample; no production actions or notification enablement changes."
+      },
+      {
+        "factId": "1fe7a585532345babc42",
+        "source": {
+          "blob": "a77d1954510fe9bddd5ecc4f9d086774c08123fd",
+          "path": "extension/notification-previews.mjs",
+          "span": [
+            22,
+            12,
+            22,
+            206
+          ]
+        },
+        "symbol": "notifications.preview",
+        "ownerRef": "extension/shelf-notifications.mjs#preview",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Explicit Settings sample; no production actions or notification enablement changes."
+      },
+      {
+        "factId": "e3198188302947b59c7f",
+        "source": {
+          "blob": "a77d1954510fe9bddd5ecc4f9d086774c08123fd",
+          "path": "extension/notification-previews.mjs",
+          "span": [
+            25,
+            12,
+            25,
+            181
+          ]
+        },
+        "symbol": "notifications.preview",
+        "ownerRef": "extension/shelf-notifications.mjs#preview",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Explicit Settings sample; no production actions or notification enablement changes."
+      },
+      {
+        "factId": "a0d4ab4ba23d2f602742",
+        "source": {
+          "blob": "8a0585d99bc9ab8340486317e6c6e13500c64d9e",
+          "path": "extension/screenshot-page.mjs",
+          "span": [
+            381,
+            3,
+            381,
+            42
+          ]
+        },
+        "symbol": "notice.append",
+        "ownerRef": "extension/screenshot-page.mjs#shortcutSetup",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Inline browser-shortcut Settings instruction, dismisses only the existing offer state."
+      },
+      {
+        "factId": "c46844f69b899a839b5f",
+        "source": {
+          "blob": "9fcc36026d3d37a189623d56f3df342bcdbabcb7",
+          "path": "extension/shelf-notifications.mjs",
+          "span": [
+            138,
+            76,
+            138,
+            102
+          ]
+        },
+        "symbol": "notices.interruptCapture",
+        "ownerRef": "extension/shelf-notifications.mjs#createTransientNotice",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Local renderer controllers own mounted state, timeouts, expiry and cancellation."
+      },
+      {
+        "factId": "f05b7e56871c61f7d272",
+        "source": {
+          "blob": "9fcc36026d3d37a189623d56f3df342bcdbabcb7",
+          "path": "extension/shelf-notifications.mjs",
+          "span": [
+            169,
+            89,
+            169,
+            111
+          ]
+        },
+        "symbol": "notices.hoverDismiss",
+        "ownerRef": "extension/shelf-notifications.mjs#createTransientNotice",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Local renderer controllers own mounted state, timeouts, expiry and cancellation."
+      },
+      {
+        "factId": "487ac75fa2cda666b431",
+        "source": {
+          "blob": "9fcc36026d3d37a189623d56f3df342bcdbabcb7",
+          "path": "extension/shelf-notifications.mjs",
+          "span": [
+            174,
+            5,
+            174,
+            27
+          ]
+        },
+        "symbol": "footerNotices.expire",
+        "ownerRef": "extension/shelf-notifications.mjs#createTransientNotice",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Local renderer controllers own mounted state, timeouts, expiry and cancellation."
+      },
+      {
+        "factId": "7d1479473c56aa799247",
+        "source": {
+          "blob": "9fcc36026d3d37a189623d56f3df342bcdbabcb7",
+          "path": "extension/shelf-notifications.mjs",
+          "span": [
+            175,
+            26,
+            175,
+            41
+          ]
+        },
+        "symbol": "notices.clear",
+        "ownerRef": "extension/shelf-notifications.mjs#createTransientNotice",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Local renderer controllers own mounted state, timeouts, expiry and cancellation."
+      },
+      {
+        "factId": "57170e6395ebbb0a7eb3",
+        "source": {
+          "blob": "9fcc36026d3d37a189623d56f3df342bcdbabcb7",
+          "path": "extension/shelf-notifications.mjs",
+          "span": [
+            175,
+            78,
+            175,
+            99
+          ]
+        },
+        "symbol": "footerNotices.clear",
+        "ownerRef": "extension/shelf-notifications.mjs#createTransientNotice",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Local renderer controllers own mounted state, timeouts, expiry and cancellation."
+      },
+      {
+        "factId": "1cef4f155a2d608daa22",
+        "source": {
+          "blob": "9fcc36026d3d37a189623d56f3df342bcdbabcb7",
+          "path": "extension/shelf-notifications.mjs",
+          "span": [
+            187,
+            58,
+            187,
+            79
+          ]
+        },
+        "symbol": "footerNotices.clear",
+        "ownerRef": "extension/shelf-notifications.mjs#createTransientNotice",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Local renderer controllers own mounted state, timeouts, expiry and cancellation."
+      },
+      {
+        "factId": "ccb38c5340a5ee59113b",
+        "source": {
+          "blob": "9fcc36026d3d37a189623d56f3df342bcdbabcb7",
+          "path": "extension/shelf-notifications.mjs",
+          "span": [
+            193,
+            31,
+            193,
+            67
+          ]
+        },
+        "symbol": "notices.clearMatching",
+        "ownerRef": "extension/shelf-notifications.mjs#createTransientNotice",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Local renderer controllers own mounted state, timeouts, expiry and cancellation."
+      },
+      {
+        "factId": "a4b880ea4b5b77007ab0",
+        "source": {
+          "blob": "9fcc36026d3d37a189623d56f3df342bcdbabcb7",
+          "path": "extension/shelf-notifications.mjs",
+          "span": [
+            194,
+            13,
+            194,
+            28
+          ]
+        },
+        "symbol": "notices.clear",
+        "ownerRef": "extension/shelf-notifications.mjs#createTransientNotice",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Local renderer controllers own mounted state, timeouts, expiry and cancellation."
+      },
+      {
+        "factId": "fb9eb8b162d9735efb11",
+        "source": {
+          "blob": "9fcc36026d3d37a189623d56f3df342bcdbabcb7",
+          "path": "extension/shelf-notifications.mjs",
+          "span": [
+            194,
+            29,
+            194,
+            50
+          ]
+        },
+        "symbol": "footerNotices.clear",
+        "ownerRef": "extension/shelf-notifications.mjs#createTransientNotice",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Local renderer controllers own mounted state, timeouts, expiry and cancellation."
+      },
+      {
+        "factId": "6580182556013843dc6a",
+        "source": {
+          "blob": "16161e14db0cba7fe06e388bc958f28790e648a7",
+          "path": "extension/welcome-notification.mjs",
+          "span": [
+            62,
+            20,
+            62,
+            55
+          ]
+        },
+        "symbol": "notice.classList.remove",
+        "ownerRef": "extension/welcome-notification.mjs#renderWelcome",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Local animation node cleanup."
+      },
+      {
+        "factId": "ad0b1c672df8718be1c6",
+        "source": {
+          "blob": "f2a2b7b811abcd54b79ef888dba02bba0864b782",
+          "path": "src/aesthetic/visual-feedback.mjs",
+          "span": [
+            54,
+            82,
+            54,
+            105
+          ]
+        },
+        "symbol": "notificationTypes",
+        "ownerRef": "src/aesthetic/visual-feedback.mjs#notificationTypes",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Frozen own-key lookup projects the existing Settings owner."
+      },
+      {
+        "factId": "442fe4c33219c7d6cd27",
+        "source": {
+          "blob": "e7d4973f0af9915194ce9cd7d32f0a8f9aa2736f",
+          "path": "src/chrome/local-save-downloads.mjs",
+          "span": [
+            197,
+            24,
+            197,
+            39
+          ]
+        },
+        "symbol": "noticeSession",
+        "ownerRef": "extension/background.mjs#localNoticeSession",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Local projected origin metadata callback; sync throws are contained and the download proceeds regardless."
+      },
+      {
+        "factId": "bbbc24daafa89e7dc8dd",
+        "source": {
+          "blob": "54b715de2a0d8cb0537812ff59f92314f6b332c0",
+          "path": "src/chrome/local-upload-batch.mjs",
+          "span": [
+            85,
+            37,
+            85,
+            54
+          ]
+        },
+        "symbol": "notify",
+        "ownerRef": "src/chrome/save-notice.mjs#savedBatch and src/chrome/local-upload-files.mjs#recordNotification",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Presentation-only result patch, separately bounded from authoritative batch lease and receipt."
+      },
+      {
+        "factId": "4bf62553b9af8617bc71",
+        "source": {
+          "blob": "54b715de2a0d8cb0537812ff59f92314f6b332c0",
+          "path": "src/chrome/local-upload-batch.mjs",
+          "span": [
+            86,
+            14,
+            86,
+            79
+          ]
+        },
+        "symbol": "journal.recordNotification",
+        "ownerRef": "src/chrome/save-notice.mjs#savedBatch and src/chrome/local-upload-files.mjs#recordNotification",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Presentation-only result patch, separately bounded from authoritative batch lease and receipt."
+      },
+      {
+        "factId": "e719bafbc07be0a92984",
+        "source": {
+          "blob": "54b715de2a0d8cb0537812ff59f92314f6b332c0",
+          "path": "src/chrome/local-upload-batch.mjs",
+          "span": [
+            89,
+            16,
+            89,
+            74
+          ]
+        },
+        "symbol": "journal.recordNotification",
+        "ownerRef": "src/chrome/save-notice.mjs#savedBatch and src/chrome/local-upload-files.mjs#recordNotification",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Presentation-only result patch, separately bounded from authoritative batch lease and receipt."
+      },
+      {
+        "factId": "4f1cf5638905cedcfc57",
+        "source": {
+          "blob": "b066b0f5e73fefc96a59ebf21b65a1f75db34ef2",
+          "path": "src/chrome/local-upload-service.mjs",
+          "span": [
+            227,
+            82,
+            227,
+            90
+          ]
+        },
+        "symbol": "notify",
+        "ownerRef": "src/chrome/local-upload-service.mjs#capacityWaiters",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Exclude from the notification boundary. The dynamic function wakes actual upload-capacity waiters, without a renderer."
+      },
+      {
+        "factId": "4b90dec0b9aa72801756",
+        "source": {
+          "blob": "4642aa83dae53b94bc7a20936aa6a6741c980a93",
+          "path": "src/chrome/provider-panel.mjs",
+          "span": [
+            25,
+            110,
+            25,
+            131
+          ]
+        },
+        "symbol": "notify",
+        "ownerRef": "extension/background.mjs#attention",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Badge refresh observer, separate from the required Chrome Shelf opening and persisted route."
+      },
+      {
+        "factId": "4b90dec0b9aa72801756.2",
+        "source": {
+          "blob": "4642aa83dae53b94bc7a20936aa6a6741c980a93",
+          "path": "src/chrome/provider-panel.mjs",
+          "span": [
+            26,
+            288,
+            26,
+            309
+          ]
+        },
+        "symbol": "notify",
+        "ownerRef": "extension/background.mjs#attention",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Badge refresh observer, separate from the required Chrome Shelf opening and persisted route."
+      },
+      {
+        "factId": "0f2fe8d4c1a80ab04ad8",
+        "source": {
+          "blob": "4642aa83dae53b94bc7a20936aa6a6741c980a93",
+          "path": "src/chrome/provider-panel.mjs",
+          "span": [
+            29,
+            287,
+            29,
+            327
+          ]
+        },
+        "symbol": "notify",
+        "ownerRef": "extension/background.mjs#attention",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Badge refresh observer, separate from the required Chrome Shelf opening and persisted route."
+      },
+      {
+        "factId": "d6826d573d0d75ed0783",
+        "source": {
+          "blob": "24f05ba9bdf9cc4cfdf92cae1a0477a5c3ab4a6c",
+          "path": "src/chrome/save-notice.mjs",
+          "span": [
+            26,
+            32,
+            26,
+            77
+          ]
+        },
+        "symbol": "chrome.notifications.clear",
+        "ownerRef": "src/chrome/save-notice.mjs plus Chrome notifications API",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Existing local release function or Chrome-owned native popup boundary. Real OS behavior remains open."
+      },
+      {
+        "factId": "71ddd9a2cc5c71ced89c",
+        "source": {
+          "blob": "24f05ba9bdf9cc4cfdf92cae1a0477a5c3ab4a6c",
+          "path": "src/chrome/save-notice.mjs",
+          "span": [
+            63,
+            5,
+            63,
+            24
+          ]
+        },
+        "symbol": "notice.released",
+        "ownerRef": "src/chrome/save-notice.mjs plus Chrome notifications API",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Existing local release function or Chrome-owned native popup boundary. Real OS behavior remains open."
+      },
+      {
+        "factId": "664ecdad237e2f806b39",
+        "source": {
+          "blob": "24f05ba9bdf9cc4cfdf92cae1a0477a5c3ab4a6c",
+          "path": "src/chrome/save-notice.mjs",
+          "span": [
+            281,
+            31,
+            281,
+            64
+          ]
+        },
+        "symbol": "chrome.notifications.clear",
+        "ownerRef": "src/chrome/save-notice.mjs plus Chrome notifications API",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Existing local release function or Chrome-owned native popup boundary. Real OS behavior remains open."
+      },
+      {
+        "factId": "1400bed0d1b087a5d117",
+        "source": {
+          "blob": "24f05ba9bdf9cc4cfdf92cae1a0477a5c3ab4a6c",
+          "path": "src/chrome/save-notice.mjs",
+          "span": [
+            294,
+            34,
+            295,
+            95
+          ]
+        },
+        "symbol": "chrome.notifications.create",
+        "ownerRef": "src/chrome/save-notice.mjs plus Chrome notifications API",
+        "classification": "SOURCE_REVIEWED",
+        "ruling": "Existing local release function or Chrome-owned native popup boundary. Real OS behavior remains open."
+      }
+    ],
+    "syntaxCandidateStatus": "The original extractor marks these 64 member calls unresolved. Reviewed binding/disposition is separate; physical and per-trigger acceptance remain open.",
+    "literalOnlyPaths": [
+      "extension/app.css",
+      "extension/oh-cloud-notification.css",
+      "extension/oh-cloud-notification.mjs",
+      "extension/storage-full-notification.mjs",
+      "extension/themes/onyx.css",
+      "extension/themes/selects.css",
+      "extension/welcome-home-notification.css",
+      "extension/welcome-home-notification.mjs",
+      "src/basic/lib/coordinator.js",
+      "src/glaciaring/catalog.mjs",
+      "src/screenshot/capture.mjs",
+      "src/screenshot/storage-notices.mjs"
+    ],
+    "literalPaths": 43,
+    "astPaths": 31
+  }
 }
