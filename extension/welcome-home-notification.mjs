@@ -1,5 +1,11 @@
 // Presentation only. Existing Shelf owns lifetime and preferences.
 import quotesData from './welcome-home-quotes.json' with {type:'json'};
+// Reuse the existing per-account onboarding marker. Unknown first-use state is not a returning greeting.
+export function returningTrueRemoteGreeting(result,readSeen,firstWelcome=false){
+ if(firstWelcome||result?.state!=='CONNECTED'||!Array.isArray(result.accounts)||!result.accounts.length)return false;
+ try{return result.accounts.every(account=>typeof account?.id==='string'&&account.id.length>0&&!!readSeen(account.id));}
+ catch{return false;}
+}
 export function createWelcomeHomePresentation(document,{quotes=quotesData?.quotes}={}){
  const mounted=new WeakMap();let previous;
  function nextQuote(){

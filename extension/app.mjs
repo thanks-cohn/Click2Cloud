@@ -106,6 +106,7 @@ import {ancestors,scopeKey,targetKey} from '../src/core/menu-identity.mjs';
 import {createDebugPreference,uploadReceiptPreferenceKey} from '../src/chrome/debug-preference.mjs';
 import {createExplorerOperationFeedback} from './explorer-operation-feedback.mjs';
 import {createShelfNotifications,shelfNoticeText} from './shelf-notifications.mjs';
+import {returningTrueRemoteGreeting} from './welcome-home-notification.mjs';
 import {createExplorerImageClipboard} from './explorer-image-clipboard.mjs';
 import {installExplorerMarquee} from './explorer-marquee.mjs';
 import {installDetailsColumns} from './explorer-details-columns.mjs';
@@ -474,6 +475,8 @@ function showTrueRemoteWelcome(accountId,sessionId){
  const key='trueRemoteWelcome:'+accountId;
  if($('#true-remote-welcome')||!visualFeedback.confirmed)return;
  try{if(localStorage.getItem(key))return;}catch{/* The popup is optional. */}
+ // A first-use notice may be dismissed before the connected reply arrives.
+ if(welcomeHomeIntent?.id===cloudflareLoginIntent)welcomeHomeIntent.firstWelcome=true;
  if(!notificationEligible(visualFeedback,'true-remote-welcome')){
   try{localStorage.setItem(key,'seen');}catch{}
   return;
@@ -508,14 +511,16 @@ function showTrueRemoteWelcome(accountId,sessionId){
 let cloudflareLoginIntent=0;
 let welcomeHomeIntent=null;
 function maybeWelcomeHome(result){
- if(welcomeHomeIntent!==cloudflareLoginIntent||result?.state!=='CONNECTED')return;
+ if(welcomeHomeIntent?.id!==cloudflareLoginIntent||result?.state!=='CONNECTED')return;
+ const {firstWelcome}=welcomeHomeIntent;
  welcomeHomeIntent=null;
  notifications.clearReconnect();
- notifications.showWelcomeHome();
+ if(returningTrueRemoteGreeting(result,accountId=>localStorage.getItem('trueRemoteWelcome:'+accountId),firstWelcome||!!$('#true-remote-welcome')))
+  notifications.showWelcomeHome();
 }
 async function login(selector='#login',params={}) {
   const intent=++cloudflareLoginIntent,viewAtClick=viewEpoch;
-  welcomeHomeIntent=connection?.state==='CONNECTED'?null:intent;
+  welcomeHomeIntent=connection?.state==='CONNECTED'?null:{id:intent,firstWelcome:false};
   const button=$(selector);
   if(button&&!params.verifyOnly)button.textContent='Connecting…';
   status('Complete the provider sign-in to connect Cloudflare.');
