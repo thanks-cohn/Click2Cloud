@@ -86,7 +86,7 @@ test('Capture replaces existing progress notice and restores original fallback',
  }
  const {document,surface,text}=fixture(),p=createAttentionPresentation(document);let closed=false;
  assert.equal(p.paint(surface,text,n,()=>closed=true),true);assert.equal(text.hidden,true);assert.equal(surface.classes.has('capture-notice'),true);
- const content=surface.children[0];assert.equal(content.children[1].children[0].textContent,'Screenshot Captured.');assert.ok([...quoteLibrary.curated,...quoteLibrary.general].includes(content.children[1].children[1].children[0].textContent));assert.equal(content.children[1].children[1].children[1].textContent,'Uploading…');
+ const content=surface.children[0];assert.equal(content.children[1].children[0].textContent,'Screenshot Captured.');assert.ok(quoteLibrary.quotes.includes(content.children[1].children[1].children[0].textContent));assert.equal(content.children[1].children[1].children[1].textContent,'Uploading…');
  assert.match(content.children[0].children[0].children[1].src,/cluddy-screenshot\.png$/);
  assert.equal(p.paint(surface,text,n,()=>closed=true),true);assert.equal(surface.children[0],content);
  content.children[0].children[0].children[1].error();
@@ -96,13 +96,24 @@ test('Capture replaces existing progress notice and restores original fallback',
  p.paint(surface,text,null,()=>{});assert.equal(text.hidden,false);
 });
 
-test('Screenshot quote pools are weighted independently and tolerate empty pools',()=>{
- assert.equal(quoteLibrary.curated.length,20);
- assert.equal(selectScreenshotQuote(()=>0),quoteLibrary.curated[0]);
- const sequence=[0.5,0];assert.equal(selectScreenshotQuote(()=>sequence.shift()),quoteLibrary.general[0]);
- assert.equal(selectScreenshotQuote(()=>0,{curated:[],general:['General']}),'General');
- assert.equal(selectScreenshotQuote(()=>0.9,{curated:['Curated'],general:[] }),'Curated');
+test('Screenshot quotes have equal intervals, exclude the previous quote, and tolerate empty pools',()=>{
+ assert.equal(quoteLibrary.quotes.length,40);
+ for(let i=0;i<40;i++)assert.equal(selectScreenshotQuote(()=>(i+0.5)/40),quoteLibrary.quotes[i]);
+ const previous=quoteLibrary.quotes[10],eligible=quoteLibrary.quotes.filter(q=>q!==previous);
+ for(let i=0;i<39;i++)assert.equal(selectScreenshotQuote(()=>(i+0.5)/39,undefined,previous),eligible[i]);
+ assert.equal(selectScreenshotQuote(()=>0,{quotes:['A','A','B']},'A'),'B');
+ assert.equal(selectScreenshotQuote(()=>0,{quotes:['A']},'A'),'A');
  assert.equal(selectScreenshotQuote(()=>0,{}),"This one's going in the cringe collection.");
+});
+test('Consecutive new capture notifications never repeat a quote',()=>{
+ const {document,surface,text}=fixture(),p=createAttentionPresentation(document);
+ let previous;
+ for(let i=0;i<100;i++){
+  const n={text:'Saving screenshot to Local…',capture:true,key:'capture-'+i};
+  assert.equal(p.paint(surface,text,n,()=>{}),true);
+  const selected=surface.children[0].children[1].children[1].children[0].textContent;
+  assert.notEqual(selected,previous);previous=selected;
+ }
 });
 test('A capture quote survives repaint after restoration',()=>{
  const {document,surface,text}=fixture(),p=createAttentionPresentation(document);

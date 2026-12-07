@@ -1,6 +1,5 @@
 {
-  "curatedProbability": 0.5,
-  "curated": [
+  "quotes": [
     "The lore deepens.",
     "No one will believe you.",
     "An unfortunate day for the internet.",
@@ -20,9 +19,7 @@
     "I'm beginning to notice a pattern.",
     "Interesting use of cloud storage.",
     "We're doing that now, huh...",
-    "What a terrible day to have eyes."
-  ],
-  "general": [
+    "What a terrible day to have eyes.",
     "This one's going in the cringe collection.",
     "Another moment preserved.",
     "A little piece of the internet.",

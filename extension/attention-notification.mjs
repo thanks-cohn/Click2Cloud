@@ -55,6 +55,7 @@ export function cloudflareMessageAuthorization(value){
 export function createAttentionPresentation(document,{enabled=true}={}){
  const mounted=new WeakMap();
  const captureQuotes=new WeakMap();
+ let previousCaptureQuote;
  const assets={};
  for(const [kind,file] of [['attention','cluddy-attention.png'],['still-open','cluddy-still-open.png'],['capture','cluddy-screenshot.png']]){
   try{if(enabled){const image=document.createElement('img');image.src=new URL('./icons/'+file,import.meta.url).href;assets[kind]=image;}}catch{}
@@ -102,7 +103,8 @@ export function createAttentionPresentation(document,{enabled=true}={}){
    if(capture){
     const subtitle=node('p','attention-body capture-subtitle');
     let selected=captureQuotes.get(notice);
-    if(selected===undefined){selected=selectScreenshotQuote();captureQuotes.set(notice,selected);}
+    if(selected===undefined){selected=selectScreenshotQuote(Math.random,undefined,previousCaptureQuote);captureQuotes.set(notice,selected);}
+    previousCaptureQuote=selected;
     const quote=node('span','capture-quote',selected);
     const progress=node('span','capture-progress',detail.body==='Saving screenshot to Local…'?'Saving…':'Uploading…');
     // The existing live region retains the complete original progress message.
