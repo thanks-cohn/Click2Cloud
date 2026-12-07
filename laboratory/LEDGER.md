@@ -193,3 +193,7 @@ The [checkpoint](agent-native/CAMPAIGN-002.md) links a before-bound screenshot t
 ## Agent-native campaign 003 — verification and handoff
 
 [Campaign 003](agent-native/CAMPAIGN-003.md#preservation-and-next-frontier) retained 12/12 controlled obligations, 26/26 research tests, 825/825 focused and 1,054/1,054 full product checks. Exact checkout `0235d4ba` matched all 306 normalized package members against `deadeed7`. The deterministic and fresh-agent studies retained retrieval wins, misses and costs. The next native gate is the installed Shelf baseline. The alternate receipt reconciliation path is the next offline candidate. Readiness remains U/open.
+
+## Agent-native Campaign 005 — baseline
+
+The request revision `34652a60d96dec0b77e664c60f30bc523171906c` and synchronized runtime `d2dda49245b12fad1a15a895c4709c3c2907d163` matched graft-3 `6107d8e55616c37c2c842c9dc07ffff0812cddba` in protected source and all 316 normalized unpacked package members. The only raw differences are the embedded build revision. [Baseline, census definitions and evidence](agent-native/CAMPAIGN-005.md). Campaign 004 remains historical.

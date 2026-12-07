@@ -1,0 +1,9 @@
+{
+  "name": "redown-research-parser",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Development-only syntax parser for the pinned ReDown reference",
+  "dependencies": {
+    "acorn": "8.15.0"
+  }
+}

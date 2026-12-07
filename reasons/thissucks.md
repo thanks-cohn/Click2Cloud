@@ -269,3 +269,7 @@ The cold-worker path compares retained native acknowledgement and obtains curren
 ### Agent-native campaign 003 — measured handoff
 
 The broader graph made CURRENT and native callback dependencies retrievable, with additional witness-file reads and output bytes. Exact fixed-cue Git search was cheaper and often more complete. The fresh-agent fixture showed which paths transferred and where alternate receipt semantics mattered. Retain the fixed-cue misses, installed blocker and physical/live gaps. [Measured costs and preservation](../laboratory/agent-native/CAMPAIGN-003.md#coverage-and-computational-yield)
+
+## Campaign 005 baseline
+
+Campaign 005 pins graft-3 `6107d8e55616c37c2c842c9dc07ffff0812cddba` on isolated `codex/redown-campaign-005`. Build and protected-input checks matched the synchronized and request revisions. The historical source and installed-browser evidence retain their original revisions. [Evidence and plan](../laboratory/agent-native/CAMPAIGN-005.md)

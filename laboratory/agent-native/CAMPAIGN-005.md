@@ -1,0 +1,33 @@
+# Campaign 005 engineering reference
+
+[Owner assignment](../CODEX_AGENT_NATIVE_CAMPAIGN_005.md) · [Research index](README.md) · [Evidence directory](evidence/campaign-005/)
+
+## A · Frozen baseline and integration plan
+
+| Identity | Git commit |
+| --- | --- |
+| Request on `codex/redown-agent-native-qualification` | `34652a60d96dec0b77e664c60f30bc523171906c` |
+| Synchronized runtime | `d2dda49245b12fad1a15a895c4709c3c2907d163` |
+| Graft-3 source and package oracle | `6107d8e55616c37c2c842c9dc07ffff0812cddba` |
+| Campaigns 001–003 historical runtime | `deadeed78990e575a176eb30af06b02936d2f271` |
+
+Execution uses an isolated worktree on `codex/redown-campaign-005`. The request and synchronized revisions each match the graft-3 protected inputs. All three built normally on Linux x86-64 with Node 24.22.1, npm 11.9.0, Python 3.12.14 and Git 2.52.0. Each build contains 316 members. The only raw byte differences are the embedded revision in generated `src/build-info.mjs`. Comparing the other members and that file with only the revision field normalized gives SHA-256 `40ef6e715840c713113bbcac7528d3d8bdb1fb6a7506dab46bd484b84c0f9bd9`. Product 1.0.9 Alpha 1 and Chrome 3.35.9 retain trusted API 3+1.1 (82 methods), Python protocol 1.0.0 and remote protocol `click2cloud-remote-2`.
+
+[Build inputs](evidence/campaign-005/build-input-blobs.txt) · [Raw member hashes](evidence/campaign-005/package-members.sha256) · [Synchronized build check](evidence/campaign-005/package-graft3-sync.json) · [Request build check](evidence/campaign-005/package-request.json)
+
+[Campaign 001](CAMPAIGN-001.md) established the atlas and access reference. [Campaign 002](CAMPAIGN-002.md) reviewed the screenshot slice. [Campaign 003](CAMPAIGN-003.md) retained 12 historical controlled obligations and reported installed Chromium blocked by policy. None of those receipts qualify the graft-3 runtime. [Campaign 004](../CODEX_AGENT_NATIVE_CAMPAIGN_004.md) is an archived assignment. Its proposed bridge expansion is outside Campaign 005 authority. The existing package and publication workflow triggers are Main or manual. The generic test workflow can run on branch pushes; this branch is kept local.
+
+### Denominators defined before extraction
+
+| Universe | Independent census and score |
+| --- | --- |
+| Tracked baseline | NUL-delimited recursive Git tree compared with the detached baseline checkout's Git index. Each path gets a class, with explicit exclusions. |
+| Shipping source and package | 314 blobs under `src/`, `extension/` and `right2cloud-module/src/`. Compare with the actual verified 316 output members. `manifest.json` and `api-tools.json` are build additions. The shipped `src/build-info.mjs` is generated from source and exact build identity. |
+| Source facts | All Acorn AST nodes in packaged first-party JS/MJS matching declared syntax selectors. Track parser errors, out-of-language sources and independent literal or manually reviewed checks. Source facts and human-reviewed contract semantics are separate. |
+| Access and fixtures | 82 methods distributed in `api-tools.json` cross-checked against the source declaration and docs check. Count known nonregistry routes separately. Whole-product operation denominator remains unknown until the browser/UI, native transports and provider/effect variants are reconciled. |
+| Relationships | One site per AST expression per applicable kind. Resolve only supported targets, keep possible and unresolved sites, and count them separately. Relationships outside the supported syntax, especially indirect dynamic callbacks, have an unknown total. |
+| Outcome proof | Count invoked and independently verified outcomes per exact receipt, fixture and runtime. Registration, source review, and package comparison do not qualify outcomes. |
+
+The root builder and lockfile already contain esbuild. It can cross-check imports but does not expose a declaration/call AST. Browser globals, property dispatch, shadowing, comments and template substitutions make text-only extraction insufficient. The isolated [parser package](parser/package-lock.json) pins Acorn 8.15.0, MIT, one package with no dependencies, about 576 KiB installed in this environment, and no paid services. It is used only to rebuild research facts. Git, Python and the existing query remain sufficient to read generated facts.
+
+Extend the current query and topology traversal with a graft-3 view. Preserve the historical view and all existing commands. Keep atlas and state for curated ownership, access-map for reviewed routes/evidence, topology for reviewed edges, and generate only mechanical facts. Use one orientation page and the existing Python lab and proof instruments. Verify package boundaries at each checkpoint.

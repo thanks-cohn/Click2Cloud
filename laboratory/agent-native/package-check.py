@@ -12,12 +12,14 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 PIN = "deadeed78990e575a176eb30af06b02936d2f271"
 SOURCE_ROOTS = ("src", "extension", "right2cloud-module/src")
+PROTECTED = (*SOURCE_ROOTS, "scripts", "tests", "package.json", "package-lock.json",
+             ".github", "wrangler.toml")
 GENERATED = "src/build-info.mjs"
 EXPECTED_EXTRAS = {"manifest.json", "api-tools.json"}
 
 
-def source_tree():
-    output = subprocess.check_output(["git", "ls-tree", "-rz", PIN, "--", *SOURCE_ROOTS], cwd=ROOT)
+def source_tree(revision=PIN):
+    output = subprocess.check_output(["git", "ls-tree", "-rz", revision, "--", *SOURCE_ROOTS], cwd=ROOT)
     result = {}
     for raw in output.split(b"\0"):
         if raw:
@@ -53,6 +55,7 @@ def load_package(package, expected):
     files = {path.relative_to(package).as_posix(): path.read_bytes()
              for path in package.rglob("*") if path.is_file()}
     exact_hash = tree_digest(files)
+    generated_hash = sha256(files.get(GENERATED, b"")).hexdigest()
     errors = preflight(files, expected)
     if errors:
         return {"errors": errors, "members": len(files), "packageTreeSha256": exact_hash}, files
@@ -83,6 +86,7 @@ def load_package(package, expected):
     files[GENERATED] = json.dumps(info, sort_keys=True, separators=(",", ":")).encode()
     return {"errors": errors, "members": len(files), "packageTreeSha256": exact_hash,
             "normalizedTreeSha256": tree_digest(files), "build": precise_metadata,
+            "generatedBuildInfoSha256": generated_hash,
             "manifest": {"version": manifest["version"], "version_name": manifest["version_name"],
                          "extensionId": extension_id},
             "apiRegistry": {"version": api["version"], "methods": len(api["tools"])}}, files
@@ -93,13 +97,20 @@ def main():
     parser.add_argument("baseline", type=Path)
     parser.add_argument("candidate", type=Path)
     parser.add_argument("--candidate-revision", required=True)
+    parser.add_argument("--baseline-revision", default=PIN, help="exact Git revision of the baseline build")
+    parser.add_argument("--protect-worktree", action="store_true",
+                        help="also compare protected worktree inputs against the baseline Git tree")
+    parser.add_argument("--member-hashes", type=Path, help="write raw baseline member SHA-256 values on PASS")
     args = parser.parse_args()
-    expected = source_tree()
+    expected = source_tree(args.baseline_revision)
     expected.update({"manifest.json": expected["extension/manifest.json"], "api-tools.json": None})
-    report = {"schemaVersion": 1, "studiedRuntimeRevision": PIN, "expectedMembers": len(expected)}
+    report = {"schemaVersion": 1, "studiedRuntimeRevision": args.baseline_revision, "expectedMembers": len(expected)}
     for label in ("baseline", "candidate"):
         report[label], files = load_package(getattr(args, label), expected)
-        revision = PIN if label == "baseline" else args.candidate_revision
+        if label == "baseline" and args.member_hashes:
+            member_hashes = {name: sha256((args.baseline / name).read_bytes()).hexdigest()
+                             for name in sorted(files)}
+        revision = args.baseline_revision if label == "baseline" else args.candidate_revision
         if report[label].get("build", {}).get("revision") != revision:
             report[label]["errors"].append("embedded revision differs from requested Git identity")
         if label == "baseline":
@@ -107,8 +118,18 @@ def main():
         else:
             report["normalizedByteDifferences"] = sorted(
                 name for name in set(baseline) | set(files) if baseline.get(name) != files.get(name))
+    protected = []
+    if args.protect_worktree:
+        commands = (["diff", "--name-only", "-z", args.baseline_revision, "--", *PROTECTED],
+                    ["ls-files", "--others", "-z", "--", *PROTECTED])
+        protected = sorted({path for command in commands for path in subprocess.check_output(
+            ["git", *command], cwd=ROOT, encoding="utf-8").split("\x00") if path})
+        report["protectedPathsChanged"] = protected
     report["status"] = ("FAIL" if report["baseline"]["errors"] or report["candidate"]["errors"]
-                        or report["normalizedByteDifferences"] else "PASS")
+                        or report["normalizedByteDifferences"] or protected else "PASS")
+    if report["status"] == "PASS" and args.member_hashes:
+        args.member_hashes.write_text("".join(f"{value}  {name}\n"
+                                             for name, value in member_hashes.items()), encoding="utf-8", newline="\n")
     print(json.dumps(report, indent=2, sort_keys=True))
     return int(report["status"] != "PASS")
 
