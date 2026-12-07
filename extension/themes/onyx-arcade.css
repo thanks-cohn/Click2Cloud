@@ -166,3 +166,34 @@
   box-shadow:0 3px 8px #0004;
  }
 }
+
+/* G12-A03 — subtle elevation of provider cards, with finish-specific moonlight.
+   Keep the existing card grid transition and all interactive descendants. */
+@media (forced-colors: none){
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])){
+  --graft-hover-shadow:0 8px 18px #0006,0 3px 16px #38aaff42;
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark][data-onyx-finish=midnight-violet]{
+  --graft-hover-shadow:0 8px 18px #0009,0 3px 18px #b49aff42;
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) #shell[data-view=remotes] :is(.remote-provider,.remote-cloudflare){
+  transition:transform 180ms ease,grid-template-columns .62s var(--onyx-motion-ease,ease),border-color .4s ease,box-shadow 220ms ease;
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) #shell[data-view=remotes] :is(.remote-provider,.remote-cloudflare):has(:focus-visible){
+  box-shadow:var(--graft-hover-shadow);
+ }
+ @media (hover:hover) and (pointer:fine){
+  :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) #shell[data-view=remotes] :is(.remote-provider,.remote-cloudflare):hover{
+   box-shadow:var(--graft-hover-shadow);
+  }
+ }
+ @media (prefers-reduced-motion:no-preference){
+  :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) #shell[data-view=remotes] :is(.remote-provider,.remote-cloudflare):has(:focus-visible){transform:translateY(-3px)}
+  @media (hover:hover) and (pointer:fine){
+   :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) #shell[data-view=remotes] :is(.remote-provider,.remote-cloudflare):hover{transform:translateY(-3px)}
+  }
+ }
+ @media (prefers-reduced-motion:reduce){
+  :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) #shell[data-view=remotes] :is(.remote-provider,.remote-cloudflare){transform:none;transition:none}
+ }
+}
