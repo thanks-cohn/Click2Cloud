@@ -13,7 +13,7 @@ import sys
 import time
 import uuid
 
-from .download_output import verify_disk
+from .download_output import numbered_output_path, verify_disk
 from .errors import LabError
 from .evidence import Journal, atomic_bytes, atomic_document, document, environment, exclusive, stamp
 from .fixtures import content_type
@@ -207,7 +207,7 @@ def valid_sha(value):
 def matches_copy_path(plan, row, relative, window_id=None):
     if not isinstance(relative, str):
         return False
-    suffix = '/'.join(row['scenarioId'].split('/')[:3] + [row['remotePath']])
+    suffix = '/'.join(row['scenarioId'].split('/')[:3] + [row.get('localPath', row['remotePath'])])
     if plan.get('selectionInventoryDigest'):
         return relative == 'retained-downloads/' + suffix
     root, _, remaining = relative.partition('/')
@@ -1233,6 +1233,13 @@ def discover_selection(args, client, caps, root, run_id):
 def freeze_selection(root, run_id, caps, selection_digest, observed, args):
     prefix = caps['prefix']
     issues, empty, rows, names, directories = [], [], [], set(), {}
+    remote_paths = [item['key'][len(prefix):] for item in observed if not item['staging']]
+    requested = {name_key(path) for path in remote_paths}
+    folder_names = set()
+    for path in remote_paths:
+        parts = path.split('/')
+        folder_names.update(name_key('/'.join(parts[:index])) for index in range(1, len(parts)))
+    visited = set()
     for item in sorted(observed, key=lambda entry: entry['key']):
         path, size = item['key'][len(prefix):], item['size']
         if item['staging']:
@@ -1245,19 +1252,31 @@ def freeze_selection(root, run_id, caps, selection_digest, observed, args):
             folded = name_key(path)
             parts = path.split('/')
             parents = ['/'.join(parts[:index]) for index in range(1, len(parts))]
-            if (folded in names or folded in directories or
-                    any(name_key(parent) in names or directories.get(name_key(parent), parent) != parent for parent in parents)):
+            if (path in visited or
+                    any(directories.get(name_key(parent), parent) != parent for parent in parents)):
                 raise LabError('DOWNLOAD_PATH_COLLISION')
+            visited.add(path)
             if not item['etag'] or size > MAX_FILE_BYTES:
                 raise LabError('OBJECT_IDENTITY_UNAVAILABLE' if not item['etag'] else 'PRODUCTION_FILE_SIZE_LIMIT')
+            local = path
+            if folded in names or folded in folder_names:
+                for index in range(1, 64):
+                    candidate = numbered_output_path(path, index)
+                    signature = name_key(candidate)
+                    if signature not in requested and signature not in folder_names and signature not in names:
+                        local = candidate
+                        break
+                else:
+                    raise LabError('DOWNLOAD_NUMBERED_NAMES_EXHAUSTED')
         except LabError as error:
             issues.append({'path': path, 'kind': 'file', 'state': 'FAIL', 'code': error.code})
             continue
-        names.add(folded)
+        names.add(name_key(local))
         directories.update((name_key(parent), parent) for parent in parents)
         row_id = str(uuid.uuid5(uuid.UUID(run_id), path))
         scenario = 'owner/1/transfer/' + row_id
         rows.append({'id': row_id, 'kind': 'remote', 'path': path, 'remotePath': path, 'expectedKey': prefix + path,
+                     **({'localPath': local} if local != path else {}),
                      'scenarioId': scenario, 'operationId': operation_id(run_id, scenario, 'read'), 'sha256': None,
                      'sizeBytes': size, 'remoteIdentity': {key: item[key] for key in ('etag', 'version')}})
     target = {key: caps[key] for key in ('scopeId', 'provider', 'accountId', 'bucketName', 'prefix')} | {'campaignId': run_id}

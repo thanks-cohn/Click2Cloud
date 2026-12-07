@@ -2,12 +2,24 @@
 import errno
 import hashlib
 import os
+import re
 import stat
 import tempfile
 from pathlib import Path
 
 from .errors import LabError
 from .inventory import chunks, linked, name_key, ordinary_directory, relative_path
+
+
+def numbered_output_path(relative, index):
+    """Allocate a distinct filename in the same logical directory."""
+    parent, _, leaf = relative.rpartition('/')
+    dot = leaf.rfind('.')
+    stem, suffix = (leaf[:dot], leaf[dot:]) if dot > 0 else (leaf, '')
+    existing = re.fullmatch(r'(.*) \(([1-9][0-9]{0,13})\)', stem)
+    if existing:
+        stem, index = existing[1], int(existing[2]) + index
+    return relative_path('/'.join(filter(None, (parent, f'{stem} ({index}){suffix}'))))
 
 
 def prepare_output(root, relative):

@@ -214,7 +214,7 @@ class Scheduler:
     def read(self, scenario, row, timeout, receipt, retain):
         self.stop()
         id_ = operation_id(self.run_id, scenario, 'read')
-        relative = '/'.join(scenario.split('/')[:3] + [row['remotePath']])
+        relative = '/'.join(scenario.split('/')[:3] + [row.get('localPath', row['remotePath'])])
         self.journal.append('downloadIntent', scenarioId=scenario, operationId=id_,
                             key=self.prefix + row['remotePath'], size=row['sizeBytes'], sha256=row['sha256'],
                             etag=(receipt or {}).get('etag'), version=(receipt or {}).get('version'),

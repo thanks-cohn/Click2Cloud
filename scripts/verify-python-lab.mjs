@@ -531,19 +531,20 @@ try{
     {matched:ownerCount,additionalPublicationWrites:0});
    await lab.ui('end');
    const preexisting='other/read-only-fixture/';
-   const originals=new Map([['empty.bin',''],['nested/two.txt','two'],['one.txt','one']]);
+   const originals=new Map([['empty.bin',''],['nested/two.txt','two'],['one.txt','one'],
+    ['nested/Report.txt','original case'],['nested/report.txt','case-distinct file'],['nested/report (1).txt','existing numeric suffix']]);
    await Promise.all([...originals].map(([path,content])=>bucket.put(preexisting+path,content)));
-   const selected=await bind('read-only',null,{readSelection:{prefix:preexisting,maxReadAttempts:5},
+   const selected=await bind('read-only',null,{readSelection:{prefix:preexisting,maxReadAttempts:originals.size+2},
     ceilings:{...campaignDefaults,files:0},minutes:75});
    await cli(['pair','--code',selected.pairCode]);
    const priorPuts=r2Puts,priorWrites=workerWrites;
-   const downloadOnly=await cli(['download-selection','--output','preexisting','--expect-files','3','--retain-downloads',
+   const downloadOnly=await cli(['download-selection','--output','preexisting','--expect-files',String(originals.size),'--retain-downloads',
     '--inventory-requests','10','--inventory-traffic-bytes','65536','--execution-seconds','120','--live','--approve-cost-usd','1']);
    assert.equal(downloadOnly.target.prefix,preexisting);
-   assert.equal(downloadOnly.downloadStatesInWindow.PASS,3);
-   assert.equal(downloadOnly.usage.readAttempts,3);
+   assert.equal(downloadOnly.downloadStatesInWindow.PASS,originals.size);
+   assert.equal(downloadOnly.usage.readAttempts,originals.size);
    assert.equal(downloadOnly.benchmark.independentSha256WithinWindow,0);
-   assert.equal((await cli(['check-downloads','--run',downloadOnly.receiptBundle])).checkedFiles,3);
+   assert.equal((await cli(['check-downloads','--run',downloadOnly.receiptBundle])).checkedFiles,originals.size);
    // Compare the reopened disk directly with the known pre-existing fixture,
    // independently of hashes and paths supplied by the transfer receipt.
    const retained=join(downloadOnly.receiptBundle,'retained-downloads','owner','1','transfer');
@@ -551,14 +552,15 @@ try{
    assert.equal(paths.length,originals.size);
    const independent=[];
    for(const [path,content] of originals){
-    const bytes=await readFile(join(retained,path));
+    const localPath=path==='nested/report.txt'?'nested/report (2).txt':path;
+    const bytes=await readFile(join(retained,localPath));
     assert.equal(bytes.length,Buffer.byteLength(content));
     assert.equal(sha(bytes),sha(content));
-    independent.push({path,size:bytes.length,sha256:sha(bytes)});
+    independent.push({path,localPath,size:bytes.length,sha256:sha(bytes)});
    }
    assert.equal(r2Puts,priorPuts);assert.equal(workerWrites,priorWrites);
    receipt('A separate read-only selection freezes existing remote keys and verifies reopened local files',
-    {matched:3,independentFixtureFiles:independent,reopenedDiskHashes:3,additionalPublicationWrites:0});
+    {matched:originals.size,independentFixtureFiles:independent,reopenedDiskHashes:originals.size,additionalPublicationWrites:0});
   }
   report.state='PASS';
  }else{

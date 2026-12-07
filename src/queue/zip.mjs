@@ -62,7 +62,7 @@ export async function withHistoryDownload(filename, write, {signal, download} = 
 
 export async function saveDownload(url, filename, signal, expectedBytes) {
   signal?.throwIfAborted();
-  const id = await chrome.downloads.download({url, filename});
+  const id = await chrome.downloads.download({url, filename, conflictAction:'uniquify'});
   await new Promise((resolve, reject) => {
     function finish(error) {
       chrome.downloads.onChanged.removeListener(onChange);
