@@ -17,9 +17,18 @@
       "command": "python3 -B laboratory/agent-native/query.py current verify --runtime <graft-3-checkout>",
       "file": "controlled.json",
       "pass": 12,
-      "sha256": "3e62f74cfa392b3ddf1d971555cc5d492a1fb74bac677cae971a4e4cf5e47982",
+      "sha256": "68f2b142c346155d2054575731a6d75fe697db840bb8f58725116a198276a02d",
       "status": "PASS",
       "total": 12
+    },
+    {
+      "bytes": 241,
+      "command": "python3 -B laboratory/agent-native/test_source_index.py -v",
+      "file": "current-query-final.log.gz",
+      "pass": 5,
+      "sha256": "8f5965f86241f173ba9c9401afd384b94517e0b3ca32dbb02b841f03d90eb451",
+      "status": "PASS",
+      "total": 5
     },
     {
       "bytes": 242,
@@ -104,6 +113,19 @@
       "status": "PASS"
     },
     {
+      "bytes": 1095,
+      "evidenceClass": "HTTP fixture adaptation",
+      "file": "history-url-current-adaptation.json",
+      "sha256": "83e33b77e1c81b3ce8954d4fe516dd550bc8f564c95217651572feaa630569a8"
+    },
+    {
+      "bytes": 294,
+      "command": "node laboratory/agent-native/replay-browser.mjs <graft-3-checkout> <new-output-dir> history-url-current",
+      "file": "history-url-current.json",
+      "sha256": "64d1cacd086380a5c40f696d43d342c43e7749f5eb53a0e6cbf7a35da33642ad",
+      "status": "PASS"
+    },
+    {
       "bytes": 518,
       "command": "C2C_HISTORY_URL_EVIDENCE=<output> node scripts/test-screenshot-history-url-browser.mjs",
       "file": "history-url-original.json",
@@ -141,6 +163,13 @@
       "status": "FAIL"
     },
     {
+      "bytes": 2236,
+      "evidenceClass": "normal build and raw/normalized hash comparison",
+      "file": "package-final-implementation.json",
+      "sha256": "9ecadf857708af01185400e93e9762f2a3c3b5b833d1bffbaa4c51cc48c1cceb",
+      "status": "PASS"
+    },
+    {
       "bytes": 2149,
       "file": "package-graft3-sync.json",
       "sha256": "3b8de1c7edaddd001389c08e1eab11675a55da082e0e897d3e6c55e7a2525542"
@@ -172,6 +201,13 @@
       "evidenceClass": "normal build and raw/normalized hash comparison",
       "file": "package-milestone-e.json",
       "sha256": "4c8c2755cc823d60bd7cdf1977ad654ea6c4e7414a1adbfedcefa32caca48051",
+      "status": "PASS"
+    },
+    {
+      "bytes": 2236,
+      "evidenceClass": "normal build and raw/normalized hash comparison",
+      "file": "package-minute35.json",
+      "sha256": "ede36f50a4e989502651471176c5530ca6232043badbb43511a6c1df8dea4c14",
       "status": "PASS"
     },
     {
@@ -214,6 +250,13 @@
       "status": "FAIL"
     },
     {
+      "bytes": 5283,
+      "command": "python3 -B laboratory/agent-native/campaign-005-benchmark.py <request-checkout>",
+      "file": "retrieval-final.json.gz",
+      "sha256": "fee309b389bcec05b2aa824b682122875a704ed6b307269004f9615c97e84a1c",
+      "status": "PARTIAL"
+    },
+    {
       "bytes": 5285,
       "command": "python3 -B laboratory/agent-native/campaign-005-benchmark.py <request-checkout>",
       "file": "retrieval.json.gz",
@@ -221,14 +264,28 @@
       "status": "PARTIAL"
     },
     {
-      "bytes": 3055,
-      "file": "source-coverage.json",
-      "sha256": "eed977640979efff1d0061764fe9cbdcb6ebd596a2d6ffcd2e29f3bbbce9df90"
+      "bytes": 1313,
+      "file": "screenshot-accounting-first.json",
+      "note": "Draft raw reader opened absent CURRENT instead of observing absence. Corrected in probe implementation.",
+      "sha256": "280844558c575eea32787184bd68c9de6580ba99bd5468a2f58c25fb6b2f6f1a",
+      "status": "FAIL"
     },
     {
-      "bytes": 1590235,
+      "bytes": 2368,
+      "command": "node laboratory/agent-native/screenshot-accounting-probe.mjs <graft-3-checkout>",
+      "file": "screenshot-accounting.json",
+      "sha256": "d6867aabbba81d9e1cfb1ef23b54bd4d6e275f967a79cc532b8d44390fe986a8",
+      "status": "PASS"
+    },
+    {
+      "bytes": 3055,
+      "file": "source-coverage.json",
+      "sha256": "6c4fe186f209136a90827812fc33af4f3386331c89968514503c4e6d73c77e4d"
+    },
+    {
+      "bytes": 1590242,
       "file": "source-index.json.gz",
-      "sha256": "c4af587e79254e6c92e7cd70c6a90fdbe020a0511dee96002d7805ab95c8d4a9"
+      "sha256": "978ffb27bacbf695cf3b8f3eaf8b727f0a5cbca6f4a56a1b902c56b5e3e4d3b0"
     },
     {
       "bytes": 6483,
@@ -244,6 +301,13 @@
       "evidenceClass": "Linux wall/CPU/peak-RSS measurements",
       "file": "tool-costs.json",
       "sha256": "a1f0b05497181c61b6452ffbe56fea6e75deb9f7968a00ef4c8990595e032ec8",
+      "status": "PASS"
+    },
+    {
+      "bytes": 405,
+      "command": "python3 -B laboratory/agent-native/query.py current validate",
+      "file": "validation-final.json",
+      "sha256": "43757cbd84a8cd2a7529d87d370a127ba34400c9b160d5a190f1f06118146a3e",
       "status": "PASS"
     },
     {
@@ -270,7 +334,9 @@
     "python": "3.12.14"
   },
   "freshContextReviewer": "NOT RUN",
+  "implementationRevision": "0fcbbe420554f42feba88e44ef65802ea44cc19e",
   "liveProvider": "NOT RUN",
+  "mandatoryHandoffRevision": "479829d66bf9666f2202d224e69d7ceae55f8737",
   "measurements": {
     "focusedCpuSeconds": 37.75,
     "focusedWallSeconds": 83.295,
@@ -279,7 +345,7 @@
     "retrievalWallCpuRss": "tracked by arm and task in retrieval.json.gz"
   },
   "physicalWindows": "NOT RUN",
-  "rebuildSha256": "c4af587e79254e6c92e7cd70c6a90fdbe020a0511dee96002d7805ab95c8d4a9",
+  "rebuildSha256": "978ffb27bacbf695cf3b8f3eaf8b727f0a5cbca6f4a56a1b902c56b5e3e4d3b0",
   "runtimeRevision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
   "schemaVersion": 1
 }
