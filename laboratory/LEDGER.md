@@ -201,3 +201,7 @@ The request revision `34652a60d96dec0b77e664c60f30bc523171906c` and synchronized
 ## Agent-native Campaign 005 — source census and query
 
 The graft-3 reference now indexes 2,882 tracked paths, 316 independently checked package members, all 241 first-party JavaScript inputs and the complete 82-method trusted registry. Git index and esbuild independently agreed on the path count and 160-module worker closure. New current lookup, traversal and staleness controls pass in isolated fixtures. The full and focused product suites each report the inherited right-click workings inventory mismatch at graft-3. See [Campaign 005](agent-native/CAMPAIGN-005.md).
+
+## Agent-native Campaign 005 — operation routes
+
+Added the [current engineering reference](agent-native/REFERENCE.md), 28 reviewed route groups, source-witnessed edge slices and three standing requirements with explicit evidence status. A fresh graft-3 run passed all 12 registered assertions. Exact scoped Python native loopback and its failure-injection case passed with zero live Cloudflare writes. Installed Chromium declined unpacked extension loading under administrator policy.

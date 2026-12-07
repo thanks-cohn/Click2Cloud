@@ -3,6 +3,7 @@
 from collections import Counter, defaultdict
 from hashlib import sha256
 import json
+from pathlib import Path
 import subprocess
 
 import source_index as source
@@ -27,7 +28,10 @@ def feature_profile():
     import csv
 
     with (source.HERE / "atlas.tsv").open(encoding="utf-8", newline="") as stream:
-        return {row["id"]: row for row in csv.DictReader(stream, delimiter="\t")}
+        historical = {row["id"]: row | {"revisionApplicability": "orientation from historical atlas",
+                                       "historicalRevision": topology.PIN}
+                      for row in csv.DictReader(stream, delimiter="\t")}
+    return historical | owned().get("featureAdditions", {})
 
 
 def owned():
@@ -41,6 +45,11 @@ def reviewed():
 
 
 def known_operations(model, access):
+    fixtures = defaultdict(list)
+    for entry in access["entries"]:
+        for method in entry.get("methods", []):
+            fixtures[method].extend(row | {"linkedOperation": entry["id"]} for row in entry.get("fixtures", []))
+    invoked = set(access.get("apiInvokedByCurrentProofs", []))
     return {entry["id"]: entry for entry in access["entries"]} | {
         row["name"]: {"id": row["name"], "evidenceClass": "static-contract",
                       "owner": {"path": "src/api/service.mjs", "symbol": "createEngineApi"},
@@ -48,7 +57,9 @@ def known_operations(model, access):
                       "contract": "src/api/service.d.ts",
                       "invocation": "await api.invoke({version: '3+1.1', method, params}, actor)",
                       "prerequisites": "Canonical host with method scope and applicable target/sender authority",
-                      "evidenceStatus": "NOT RUN for this exact method unless a linked fixture states otherwise"}
+                      "fixtures": fixtures.get(row["name"], []),
+                      "evidenceStatus": ("invoked in registered controlled proofs" if row["name"] in invoked
+                                         else "NOT RUN in the registered method-specific proof set")}
         for row in model["apiRegistry"]
     }
 
@@ -72,8 +83,7 @@ def exact(model, access, operations, args):
     if not kind or kind == "feature":
         profile = feature_profile().get(term)
         if profile:
-            existing.append({"type": "feature", **profile, "revisionApplicability": "orientation from historical atlas",
-                             "historicalRevision": topology.PIN,
+            existing.append({"type": "feature", **profile,
                              "currentOperations": [row["id"] for row in access["entries"] if term in row["features"]]})
     if not kind or kind in {"operation", "api"}:
         operation = operations.get(term)
@@ -89,11 +99,23 @@ def exact(model, access, operations, args):
         by_name = [row for row in model["facts"] if (row[0] == term or row[2] == term)
                    and (allowed is None or row[1] in allowed)
                    and (not args.path or model["files"][row[3]][0] == args.path)]
-        existing.extend({"type": "fact", **source.fact(model, row)} for row in by_name)
+        facts = [{"type": "fact", **source.fact(model, row)} for row in by_name]
+        if kind == "state":
+            import csv
+
+            with (source.HERE / "state.tsv").open(encoding="utf-8", newline="") as stream:
+                ownership = next((row for row in csv.DictReader(stream, delimiter="\t") if row["id"] == term), None)
+            if ownership:
+                candidate = {"type": "state-owner", **ownership, "historicalRevision": topology.PIN,
+                             "revisionApplicability": "curated ownership orientation"}
+                if not args.path or args.path == ownership["owner"]:
+                    existing.append(candidate)
+        existing.extend(facts)
     if not existing and not kind and not args.path and term.casefold() in access["aliases"]:
         return [{"type": "alias", "id": term, "targets": access["aliases"][term.casefold()]}], "alias"
     kinds = {row["type"] for row in existing}
-    return existing, "ambiguous" if len(kinds) > 1 or len(existing) > 1 and kind == "symbol" else "ok"
+    ambiguous = (not kind and len(kinds) > 1) or kind == "symbol" and len(existing) > 1
+    return existing, "ambiguous" if ambiguous else "ok"
 
 
 def graph(model):
@@ -123,9 +145,13 @@ def graph(model):
     manual = reviewed()
     if manual["runtimeRevision"] != source.PIN:
         raise ValueError("Reviewed topology uses a different runtime")
+    files = {record[0]: record for record in model["files"]}
     for row in manual["edges"]:
         actor, kind, endpoint = topology.edge_key(row)
-        edges[(actor, kind, endpoint, row["resolution"])] = row | {"evidenceClass": "source-reviewed"}
+        locators = [{"path": path, "line": line, "blob": files[path][4], "literal": literal}
+                    for path, line, literal in row["witnesses"]]
+        edges[(actor, kind, endpoint, row["resolution"])] = row | {
+            "evidenceClass": "source-reviewed", "sourceLocators": locators}
         known.update((actor, endpoint))
     for actor, count in unresolved.items():
         edges[(actor, "unknown", "unresolved syntax sites", "unresolved")] = {
@@ -147,6 +173,9 @@ def validate_access(model, access, operations, root=source.ROOT):
     if len(ids) != len(set(ids)) or len(subjects) != len(model["apiRegistry"]) + len(access["entries"]):
         errors.append("duplicate access, requirement or API IDs")
     features = set(feature_profile())
+    api_names = {row["name"] for row in model["apiRegistry"]}
+    if set(access.get("apiInvokedByCurrentProofs", [])) - api_names:
+        errors.append("invoked API method missing from the current registry")
     for entry in access["entries"]:
         for key, allowed in (("features", features), ("requirements", requirements), ("methods", subjects)):
             if set(entry.get(key, [])) - allowed:
@@ -161,8 +190,10 @@ def validate_access(model, access, operations, root=source.ROOT):
             elif anchor.get("line") and not check_line(root, anchor["path"], anchor["line"], anchor["symbol"]):
                 errors.append(f"{entry['id']}: missing locator {anchor}")
     for entry in access["requirements"]:
-        if not (root / entry["authority"]).is_file() or set(entry.get("operations", [])) - subjects:
-            errors.append(f"{entry['id']}: dangling requirement authority or operation")
+        backrefs = {operation["id"] for operation in access["entries"] if entry["id"] in operation["requirements"]}
+        if (not (root / entry["authority"]).is_file() or set(entry["operations"]) != backrefs
+                or any(not (root / path).is_file() for path in entry.get("tests", []))):
+            errors.append(f"{entry['id']}: dangling requirement authority, test or operation")
     for alias, targets in access["aliases"].items():
         if not targets or any(key not in subjects | requirements | features for key in targets):
             errors.append("dangling alias " + alias)
@@ -243,6 +274,9 @@ def setup(parser):
     commands = parser.add_subparsers(dest="action", required=True)
     for action in ("orient", "coverage", "validate", "rebuild"):
         commands.add_parser(action)
+    verification = commands.add_parser("verify", help="run existing isolated proofs against an exact graft-3 build")
+    verification.add_argument("--runtime", required=True, type=Path)
+    verification.add_argument("--claim", help="select one exact claim ID")
     for action in ("get", "callers", "related", "access", "fixtures", "conformance", "inventory", "unresolved", "impact"):
         command = commands.add_parser(action)
         command.add_argument("--limit", type=int, choices=range(1, 51), default=12, metavar="1..50")
@@ -292,7 +326,7 @@ def run(args):
                 knowledge = sha256()
                 for path in (source.INDEX, topology.DATA, source.HERE / "access-map.json", source.HERE / "atlas.tsv",
                              source.HERE / "state.tsv", source.HERE / "query.py", source.HERE / "topology.py",
-                             source.HERE / "current_reference.py"):
+                             source.HERE / "current_reference.py", source.HERE / "claims.py"):
                     knowledge.update(path.name.encode() + b"\0" + path.read_bytes() + b"\0")
                 result.update(extractorSha256=model["extractorSha256"],
                               knowledgeRevision=source.identity(source.ROOT, "HEAD"),
@@ -324,11 +358,21 @@ def resolve(args, result, model):
             result["status"] = "invalid"
             return 3
         return 0
+    if action == "verify":
+        from claims import verify
+
+        outcome = verify(topology.load(), args.runtime, args.claim, graft3=True)
+        result.update(outcome)
+        return {"PASS": 0, "invalid": 3}.get(outcome["status"], 1)
     if action == "coverage":
         result.update(source.coverage(model))
         entries = access["entries"]
+        result["reviewedRelationships"] = dict(Counter(row["resolution"] for row in reviewed()["edges"]))
         result["access"] = {
             "registryAndReviewedRoutes": len(operations),
+            "trustedRegistryCallableByContract": len(model["apiRegistry"]),
+            "trustedRegistryInvokedInRegisteredControlledProofs": len(access.get("apiInvokedByCurrentProofs", [])),
+            "installedOrLiveProofs": 0,
             "routeClasses": dict(Counter(entry["access"] for entry in entries)),
             "reviewedNonregistryOrCrossCutting": len(entries),
             "withFixtureRecipe": sum(bool(entry.get("fixtures")) for entry in entries),

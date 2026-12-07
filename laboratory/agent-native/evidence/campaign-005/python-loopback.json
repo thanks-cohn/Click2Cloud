@@ -1,0 +1,147 @@
+{
+  "checks": [
+    {
+      "name": "native invocation and extension sender fences",
+      "state": "PASS"
+    },
+    {
+      "audit": {
+        "completeScopedListing": true,
+        "independentContentHashPerformedByAudit": false,
+        "matchedCount": 3,
+        "observedUniqueCount": 3,
+        "stagingBytes": 0,
+        "state": "PASS"
+      },
+      "bytes": 1008,
+      "elapsedMs": 2633,
+      "files": 3,
+      "independentContentGets": 0,
+      "name": "Owner campaign uses native framing, production Worker/R2, independent location audit and durable queue",
+      "publicationWrites": 3,
+      "receiptBundle": "<graft-3-checkout>/lab-local/verification/native-dvqfDt/lab-local/runs/owner-fixture/1a4c461b-35b6-402a-a85e-50d6ff70568b",
+      "receiptSummary": {
+        "activeTransferMs": 1469,
+        "bytesPerSecond": 479.5433,
+        "bytesWithinWindow": 1008,
+        "cutoffReached": false,
+        "distinctCompletionsAfterWindow": 0,
+        "filesPerMinute": 85.6327,
+        "filesWithinWindow": 3,
+        "independentSha256WithinWindow": 0,
+        "latencyMsP50": 517,
+        "latencyMsP95": 597,
+        "measuredMs": 2102,
+        "metric": "production-confirmed uploads",
+        "mode": "upload",
+        "plannedFiles": 3,
+        "result": "PASS",
+        "windowSeconds": 2400
+      },
+      "stagingPuts": 3,
+      "state": "PASS",
+      "usage": {
+        "audit": {
+          "operations": 1,
+          "providerRequests": 1,
+          "trafficBytes": 984
+        },
+        "modeledCostMicros": 307,
+        "session": {
+          "files": 3,
+          "operations": 4,
+          "providerRequests": 34,
+          "trafficBytes": 5016
+        },
+        "transfer": {
+          "files": 3,
+          "operations": 3,
+          "providerRequests": 33,
+          "trafficBytes": 4032
+        }
+      }
+    },
+    {
+      "bytes": 1008,
+      "files": 3,
+      "name": "Download-only under a read-write grant verifies original keys with zero new PUT or publication calls",
+      "reads": 3,
+      "state": "PASS",
+      "verified": 3
+    },
+    {
+      "additionalPublicationWrites": 10,
+      "before": 2,
+      "final": 12,
+      "name": "Timed cutoff preserves pending work; read-write continuation keeps exact keys and does not replay publications",
+      "state": "PASS"
+    },
+    {
+      "confirmed": 1,
+      "name": "A lost production acknowledgement is reconciled with zero replay reserve",
+      "publicationWrites": 1,
+      "replayReserve": 0,
+      "state": "PASS"
+    },
+    {
+      "additionalPublicationWrites": 0,
+      "initialUncertain": 1,
+      "name": "Two lost status responses leave a durable fence until read-only recovery in the same campaign",
+      "recovered": 1,
+      "state": "PASS",
+      "writeContinuationRejected": true
+    },
+    {
+      "combined": "FAIL",
+      "eligible": 1,
+      "expected": 2,
+      "location": "PASS",
+      "name": "Expected inventory mismatch blocks writes until explicitly admitted for diagnostics",
+      "state": "PASS",
+      "transfer": "PASS",
+      "workload": "FAIL",
+      "writesBeforeDiagnostic": 0
+    },
+    {
+      "independentSha256": 1,
+      "name": "Round-trip campaign preserves the exact owned path and independently reopens the saved file",
+      "retainedDisk": "PASS",
+      "state": "PASS"
+    },
+    {
+      "additionalPublicationWrites": 0,
+      "matched": 3,
+      "name": "A freshly authorized read-only grant can independently audit the exact original campaign",
+      "state": "PASS"
+    },
+    {
+      "additionalPublicationWrites": 0,
+      "independentFixtureFiles": [
+        {
+          "path": "empty.bin",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        },
+        {
+          "path": "nested/two.txt",
+          "sha256": "3fc4ccfe745870e2c0d99f71f30ff0656c8dedd41cc1d7d3d376b0dbe685e2f3",
+          "size": 3
+        },
+        {
+          "path": "one.txt",
+          "sha256": "7692c3ad3540bb803c020b3aee66cd8887123234ea0c6e7143c0add73ff431ed",
+          "size": 3
+        }
+      ],
+      "matched": 3,
+      "name": "A separate read-only selection freezes existing remote keys and verifies reopened local files",
+      "reopenedDiskHashes": 3,
+      "state": "PASS"
+    }
+  ],
+  "evidenceClass": "python-native-loopback-workerd-r2-fixture",
+  "extensionVersion": "3.35.9",
+  "remoteCloudflareWrites": 0,
+  "sourceRevision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+  "state": "PASS"
+}

@@ -137,9 +137,13 @@ def retained_passes(graph, report, claim_ids):
     return passed
 
 
-def verify(graph, runtime, claim_id=None):
+def verify(graph, runtime, claim_id=None, *, graft3=False):
     runtime = runtime.resolve()
-    errors = topology.validate(graph)
+    if graft3:
+        # Expected values are inherited hypotheses. The original runtime edges remain historical.
+        errors = topology.validate_claims(graph["claims"], {topology.edge_key(row) for row in graph["edges"]})
+    else:
+        errors = topology.validate(graph)
     if errors:
         return {"status": "invalid", "reason": "invalid obligations", "errors": errors, "claims": {}}
     selected = [claim for claim in graph["claims"] if claim_id is None or claim["id"] == claim_id]
@@ -148,10 +152,13 @@ def verify(graph, runtime, claim_id=None):
     runner_path = topology.HERE / "run-controlled.py"
     runner = runpy.run_path(str(runner_path))
     try:
-        package = runner["check_runtime"](runtime)
-        checkpoint = json.loads((topology.HERE / "evidence/package-checkpoint.json").read_text(encoding="utf-8"))
-        if package["packageTreeSha256"] != checkpoint["baseline"]["packageTreeSha256"]:
-            raise ValueError("exact package tree digest differs from the frozen baseline")
+        if graft3:
+            package = current_package(runtime)
+        else:
+            package = runner["check_runtime"](runtime)
+            checkpoint = json.loads((topology.HERE / "evidence/package-checkpoint.json").read_text(encoding="utf-8"))
+            if package["packageTreeSha256"] != checkpoint["baseline"]["packageTreeSha256"]:
+                raise ValueError("exact package tree digest differs from the frozen baseline")
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         return {"status": "BLOCKED", "reason": str(error),
                 "claims": dict.fromkeys((claim["id"] for claim in selected), "NOT RUN")}
@@ -171,7 +178,8 @@ def verify(graph, runtime, claim_id=None):
             attempt = runner["run_probe"](runtime, output, test_id, script.name)
             stdout = (output / attempt["stdoutPath"]).read_bytes()
             stderr = (output / attempt["stderrPath"]).read_bytes()
-        status, observation, reason = check_observation(attempt, stdout, test_id, package["build"], fixture_digest)
+        check = current_observation if graft3 else check_observation
+        status, observation, reason = check(attempt, stdout, test_id, package["build"], fixture_digest)
         if digest(script.read_bytes()) != probe_digest or fixture and digest(fixture.read_bytes()) != fixture_digest:
             status, reason = "FAIL", "probe or fixture changed during execution"
         receipts[test_id] = attempt | {
@@ -189,5 +197,46 @@ def verify(graph, runtime, claim_id=None):
                                           "obligationSha256": digest(canonical(claim))}
     verdicts = set(results.values())
     status = "FAIL" if "FAIL" in verdicts else "PASS" if verdicts == {"PASS"} else "BLOCKED"
+    if graft3:
+        implementation["observationBindingSha256"] = digest(getsource(current_observation).encode())
+        implementation["expectationOriginRevision"] = topology.PIN
     return {"status": status, "package": package, "claims": results, "obligations": obligations,
             "receipts": receipts, **implementation}
+
+
+def current_package(runtime):
+    """Require a pristine, exactly built graft-3 checkout before invoking probes."""
+    import source_index as source
+
+    actual = source.identity(runtime, "HEAD")
+    if actual != source.PIN or source.git("status", "--porcelain", "--untracked-files=all", root=runtime):
+        raise ValueError("use the clean detached graft-3 checkout and its normal package")
+    if source.changed_paths(runtime, source.PIN):
+        raise ValueError("graft-3 protected files or checkout flags differ")
+    package_check = runpy.run_path(str(topology.HERE / "package-check.py"))
+    expected = package_check["source_tree"](source.PIN)
+    expected.update({"manifest.json": expected["extension/manifest.json"], "api-tools.json": None})
+    package, _ = package_check["load_package"](runtime / "dist/click2cloud", expected)
+    report = json.loads((source.INDEX.parent / "package-graft3-sync.json").read_text(encoding="utf-8"))
+    if package["errors"] or package["packageTreeSha256"] != report["baseline"]["packageTreeSha256"]:
+        raise ValueError("artifact differs from the verified graft-3 package")
+    return package
+
+
+def current_observation(attempt, stdout, test_id, package, fixture_digest):
+    """Check fresh receipt, attempt, artifact and fixture before using the inherited oracle."""
+    try:
+        raw = json.loads(stdout)
+    except (ValueError, UnicodeError):
+        return "FAIL" if attempt["exitCode"] is not None else "NOT RUN", None, "missing structured result"
+    checks = (
+        attempt["exitCode"] == 0 and attempt["status"] == "pass",
+        isinstance(raw, dict),
+        attempt["testId"] == test_id,
+        attempt["stdoutSha256"] == digest(stdout),
+    )
+    if (not all(checks) or raw.get("testId") != test_id or raw.get("status") != "PASS"
+            or not attempt["attemptId"] or raw.get("attemptId") != attempt["attemptId"]
+            or raw.get("build") != package or raw.get("fixtureSha256") != fixture_digest):
+        return "FAIL", None, "attempt, output, artifact or fixture identity mismatch"
+    return "PASS", raw, None

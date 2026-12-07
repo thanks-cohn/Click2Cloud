@@ -9,6 +9,7 @@ from pathlib import Path, PurePosixPath
 import posixpath
 import re
 import subprocess
+from tempfile import NamedTemporaryFile
 
 import topology
 
@@ -77,7 +78,7 @@ def blobs(root, requests):
 
 def classify(path):
     suffix = PurePosixPath(path).suffix.lower()
-    if path.startswith("src/basic/vendor/"):
+    if path.startswith(("src/basic/vendor/", "src/chrome/python-lab/vendor/")):
         return "shipping-vendor"
     if path.startswith(COPIED):
         return ("shipping-code" if suffix in JS else "shipping-contract" if suffix == ".ts" else
@@ -122,7 +123,11 @@ def changed_paths(root, revision, scope=PROTECTED):
 
 def read_index(path=INDEX):
     with gzip.open(path, "rt", encoding="utf-8") as stream:
-        return json.load(stream)
+        model = json.load(stream)
+    checksum = model.pop("payloadSha256", None)
+    if checksum != sha256(encode(model)).hexdigest():
+        raise ValueError("index payload integrity differs; run rebuild")
+    return model
 
 
 def encode(data):
@@ -130,13 +135,21 @@ def encode(data):
 
 
 def write_index(path, data):
-    payload = encode(data)
-    # GzipFile omits filename with filename="" and makes the bytes reproducible.
-    staged = path.with_suffix(path.suffix + ".tmp")
-    with staged.open("wb") as stream:
-        with gzip.GzipFile(filename="", mode="wb", fileobj=stream, mtime=0, compresslevel=6) as zipped:
-            zipped.write(payload)
-    staged.replace(path)
+    payload = encode(data | {"payloadSha256": sha256(encode(data)).hexdigest()})
+    # Omit filename and timestamp for deterministic bytes, and use a private staging path.
+    with NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        staged = Path(stream.name)
+        try:
+            with gzip.GzipFile(filename="", mode="wb", fileobj=stream, mtime=0, compresslevel=6) as zipped:
+                zipped.write(payload)
+        except BaseException:
+            stream.close()
+            staged.unlink(missing_ok=True)
+            raise
+    try:
+        staged.replace(path)
+    finally:
+        staged.unlink(missing_ok=True)
 
 
 class Page(HTMLParser):
@@ -358,6 +371,21 @@ def fact(model, row):
     value = dict(zip(FACT_COLUMNS, row, strict=True))
     value["source"] = location(model["files"][value.pop("file")], value.pop("span"))
     value["evidenceClass"] = "static-source"
+    if value["resolution"] == "unresolved":
+        kind = value["kind"]
+        if kind.startswith(("channel", "method", "event")):
+            impact, step = ("Producer/consumer or dispatch reach is incomplete.",
+                            "Inspect receiver registration and scoped message or event producers.")
+        elif kind.startswith("state-"):
+            impact, step = ("State ownership or write/read impact is incomplete.",
+                            "Trace the receiver and key through its storage adapter or transaction.")
+        elif kind in {"imports", "dynamic-import", "resource", "re-exports"}:
+            impact, step = ("Load-time or asset dependencies may be missing.",
+                            "Resolve the specifier through the owner, manifest or controlled loader trace.")
+        else:
+            impact, step = ("Call, control or error propagation can extend beyond the graph.",
+                            "Inspect lexical binding, injected receiver and caller; verify with a controlled trace if needed.")
+        value.update(impact=impact, nextStep=step)
     return value
 
 

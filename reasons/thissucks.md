@@ -277,3 +277,7 @@ Campaign 005 pins graft-3 `6107d8e55616c37c2c842c9dc07ffff0812cddba` on isolated
 ### Graft-3 census and verification gap
 
 The existing historical query uses a different runtime. Campaign 005 adds a graft-3 view with explicit stale rejection, source locators, typed relationships and separate unresolved counts. The baseline full and focused suites both failed the pre-existing historical workings coverage comparison at `tests/workings.test.mjs:11`; retain the unchanged regression check and require a separate reconciliation of that fixture.
+
+### Graft-3 operational access
+
+The reviewed route crosswalk preserves Basic and Local programmatic gaps without expanding trusted scope. Installed Chromium reports `UNPACKED_EXTENSION_DISABLED_BY_ADMINISTRATOR`. Existing controlled HTTP browser fixtures timed out during Shelf startup or settings navigation, before screenshot URL or artwork assertions. Preserve first attempts and separate component results. [Reference](../laboratory/agent-native/REFERENCE.md)

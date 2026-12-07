@@ -1,5 +1,11 @@
 # Click2Cloud — V3+1 /scaffold Chrome Product
 
+## Current engineering entry point
+
+ReDown 1.0.9 Alpha 1 is an unreleased Chrome MV3 extension. Campaign 005 studies the pinned graft-3 runtime. Start with the [engineering quickstart](laboratory/agent-native/REFERENCE.md#getting-started), [product architecture](laboratory/agent-native/REFERENCE.md#product-architecture), [version status](laboratory/agent-native/REFERENCE.md#version-and-authority), and [reference index](laboratory/agent-native/README.md). [AGENTS.md](AGENTS.md) states the current authorizations and production boundaries.
+
+## Historical project context
+
 > **FINAL RELEASE-SCOPE DOCUMENTS — November 20, 2026:**
 > - **[0.3.21 FINAL Codex request](next-codex/NEXT_RUN_DEDUPLICATED_CODE_AUDIT_AND_RULES_2026-11-19.md)** — current, clean, authoritative next run: screenshot feature, Search/Get URL fixes, Bit o' Polish five palettes, Minimal UI cleanup, History shortcut, Destinations polish and tests. **NO Auto-Reroute**.
 > - **[0.3.21 FINAL Screenshot Logic](screenshot-logic-final/README.md)** and **[exact test matrix](screenshot-logic-final/TEST_MATRIX.md)** — one Chrome screenshot signal driven by BOTH Alt+Q and Ctrl+Shift+Y defaults; ordinary website→R2-folder cards; one capture/upload; additive Worker fan-out, dedup and receipts. This REPLACES the historical `/screenshot-logic/` directory.

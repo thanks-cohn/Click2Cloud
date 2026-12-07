@@ -655,5 +655,589 @@
         ]
       ]
     }
-  ]
+  ],
+  "graft3": {
+    "runtimeRevision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+    "edges": [
+      {
+        "actor": "extension/background.mjs",
+        "kind": "dispatches",
+        "object": "extension/screenshot-background.mjs",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "extension/background.mjs",
+            572,
+            "else try{screenshotHost().onCommand"
+          ],
+          [
+            "extension/background.mjs",
+            554,
+            "const screenshotHost=()=>screenshots??=createScreenshotBackground"
+          ]
+        ],
+        "reason": "Actual Chrome command signal splits History, Explorer search and screenshot routes."
+      },
+      {
+        "actor": "extension/screenshot-background.mjs",
+        "kind": "invokes",
+        "object": "src/screenshot/capture.mjs",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "extension/screenshot-background.mjs",
+            79,
+            "const runner=createScreenshotCapture"
+          ],
+          [
+            "extension/screenshot-background.mjs",
+            219,
+            "void runner.start(command,tab)"
+          ]
+        ],
+        "reason": "Canonical runner is constructed with the routing and record callbacks."
+      },
+      {
+        "actor": "src/screenshot/capture.mjs",
+        "kind": "reads",
+        "object": "src/screenshot/rules.mjs",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "src/screenshot/capture.mjs",
+            176,
+            "await rules.read()"
+          ],
+          [
+            "extension/screenshot-background.mjs",
+            78,
+            "const rules=createScreenshotRules"
+          ]
+        ],
+        "reason": "Rule snapshot is read before capture plan resolution."
+      },
+      {
+        "actor": "extension/screenshot-background.mjs",
+        "kind": "invokes",
+        "object": "src/chrome/local-save-downloads.mjs",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "extension/screenshot-background.mjs",
+            40,
+            "await localSaves.screenshot"
+          ],
+          [
+            "extension/background.mjs",
+            131,
+            "const localSaves=createLocalSaveDownloads"
+          ]
+        ],
+        "reason": "Local output goes through the existing owned Chrome download route."
+      },
+      {
+        "actor": "extension/screenshot-background.mjs",
+        "kind": "invokes",
+        "object": "src/basic/host.mjs",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "extension/screenshot-background.mjs",
+            51,
+            "return basic.deliver(input)"
+          ],
+          [
+            "extension/background.mjs",
+            554,
+            "basic:basic.screenshot,localSaves"
+          ],
+          [
+            "src/basic/host.mjs",
+            122,
+            "screenshot:createBasicScreenshotTransport"
+          ]
+        ],
+        "reason": "Basic delivery dispatches using its own verified provider binding."
+      },
+      {
+        "actor": "src/basic/lib/screenshot.js",
+        "kind": "dispatches",
+        "object": "src/basic/providers/index.js",
+        "resolution": "possible",
+        "witnesses": [
+          [
+            "src/basic/lib/screenshot.js",
+            28,
+            "const adapter=adapters[target.provider]"
+          ],
+          [
+            "src/basic/host.mjs",
+            27,
+            "const adapters = createAdapters"
+          ]
+        ],
+        "reason": "Receiver selects Google, OneDrive or Dropbox at execution time; source checks and scope are provider-dependent."
+      },
+      {
+        "actor": "src/basic/lib/screenshot.js",
+        "kind": "invokes",
+        "object": "src/basic/lib/auth.js",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "src/basic/lib/screenshot.js",
+            12,
+            "auth.screenshotAuthorization"
+          ],
+          [
+            "src/basic/host.mjs",
+            29,
+            "const auth = createAuth"
+          ]
+        ],
+        "reason": "Scoped auth for Basic screenshot targets is independent of Cloudflare."
+      },
+      {
+        "actor": "extension/screenshot-background.mjs",
+        "kind": "invokes",
+        "object": "src/persistence/current-store.mjs",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "extension/screenshot-background.mjs",
+            81,
+            "if(job.localOnly)return;"
+          ],
+          [
+            "extension/screenshot-background.mjs",
+            90,
+            "const saved=await current.recordRemoteResult"
+          ],
+          [
+            "src/persistence/current-store.mjs",
+            546,
+            "recordRemoteResult:async"
+          ]
+        ],
+        "reason": "Local-only writes bypass remote CURRENT. A mixed job removes Local outputs before this write."
+      },
+      {
+        "actor": "extension/screenshot-background.mjs",
+        "kind": "invokes",
+        "object": "extension/background.mjs",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "extension/screenshot-background.mjs",
+            96,
+            "observeResult?.(saved)"
+          ],
+          [
+            "extension/background.mjs",
+            557,
+            "observeResult:row=>accountQueueReceipt(currentReceipt,row)"
+          ]
+        ],
+        "reason": "Remote CURRENT result is projected to Queue/History through the injected accounting callback."
+      },
+      {
+        "actor": "src/chrome/local-save-downloads.mjs",
+        "kind": "invokes",
+        "object": "extension/background.mjs",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "extension/background.mjs",
+            131,
+            "observe:row=>accountQueueReceipt(localSaveReceipt,row)"
+          ],
+          [
+            "src/chrome/local-save-downloads.mjs",
+            120,
+            "function changed(row)"
+          ]
+        ],
+        "reason": "Local downloads use an independent projection, including observed Chrome completion."
+      },
+      {
+        "actor": "extension/background.mjs",
+        "kind": "projects",
+        "object": "src/queue/receipts.mjs",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "extension/background.mjs",
+            557,
+            "observeResult:row=>accountQueueReceipt(currentReceipt,row)"
+          ],
+          [
+            "extension/background.mjs",
+            131,
+            "observe:row=>accountQueueReceipt(localSaveReceipt,row)"
+          ],
+          [
+            "src/queue/receipts.mjs",
+            90,
+            "export function localSaveReceipt"
+          ],
+          [
+            "src/queue/receipts.mjs",
+            50,
+            "export function currentReceipt"
+          ]
+        ],
+        "reason": "The two receipt projectors model different source and result identities."
+      },
+      {
+        "actor": "extension/background.mjs",
+        "kind": "invokes",
+        "object": "src/queue/store.mjs",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "extension/background.mjs",
+            102,
+            "await queueHistory.reconcile(records)"
+          ],
+          [
+            "extension/background.mjs",
+            93,
+            "const queueHistory=createHistoryStore();"
+          ]
+        ],
+        "reason": "Shared store receives projector output; an absent Shelf or pending presentation does not prevent accounting."
+      },
+      {
+        "actor": "extension/queue-page.mjs",
+        "kind": "projects",
+        "object": "src/queue/store.mjs",
+        "resolution": "possible",
+        "witnesses": [
+          [
+            "extension/queue-page.mjs",
+            214,
+            "export function mountHistoryV2"
+          ],
+          [
+            "src/queue/store.mjs",
+            87,
+            "export function createHistoryStore"
+          ]
+        ],
+        "reason": "History and Queue render projections; the runtime service port has independent replay and filtering."
+      },
+      {
+        "actor": "operation:SCREENSHOT-CAPTURE",
+        "kind": "participates",
+        "object": "extension/screenshot-background.mjs",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "extension/screenshot-background.mjs",
+            11,
+            "export function createScreenshotBackground"
+          ]
+        ],
+        "reason": "Chrome and trusted Shelf invoke their existing handlers."
+      },
+      {
+        "actor": "operation:NAV-HISTORY",
+        "kind": "participates",
+        "object": "extension/navigation.mjs",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "extension/navigation.mjs",
+            12,
+            "export const navigationPreferenceKey"
+          ]
+        ],
+        "reason": "Placement and overflow use persisted navigation preference."
+      },
+      {
+        "actor": "extension/app.mjs",
+        "kind": "invokes",
+        "object": "extension/navigation.mjs",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "extension/app.mjs",
+            2261,
+            "const navigationPlacement=installNavigation"
+          ],
+          [
+            "extension/navigation.mjs",
+            12,
+            "export const navigationPreferenceKey"
+          ]
+        ],
+        "reason": "Shelf attaches the placement owner."
+      },
+      {
+        "actor": "extension/app.mjs",
+        "kind": "invokes",
+        "object": "extension/queue-page.mjs",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "extension/app.mjs",
+            737,
+            "const historyUI=createHistoryArchive"
+          ],
+          [
+            "extension/app.mjs",
+            850,
+            "if(next==='history'){historyUI.mount"
+          ],
+          [
+            "extension/queue-page.mjs",
+            406,
+            "export function createHistoryArchive"
+          ]
+        ],
+        "reason": "Shelf show hands the main mount to History."
+      },
+      {
+        "actor": "extension/history-v2-cards.mjs",
+        "kind": "invokes",
+        "object": "extension/history-preview-unavailable.mjs",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "extension/history-v2-cards.mjs",
+            186,
+            "const unavailableScenes=createUnavailableSceneBudget("
+          ],
+          [
+            "extension/history-preview-unavailable.mjs",
+            51,
+            "export function createUnavailableSceneBudget"
+          ]
+        ],
+        "reason": "History cards integrate the viewport and gallery motion budget."
+      },
+      {
+        "actor": "extension/app.css",
+        "kind": "uses-resource",
+        "object": "extension/fonts/GeistPixel-Square.woff2",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "extension/app.css",
+            134,
+            "./fonts/GeistPixel-Square.woff2"
+          ]
+        ],
+        "reason": "Dedicated unavailable subtitle face; renderer chooses the matching class."
+      },
+      {
+        "actor": "extension/app.css",
+        "kind": "uses-resource",
+        "object": "extension/fonts/RubikBrokenFax-Regular.ttf",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "extension/app.css",
+            131,
+            "./fonts/RubikBrokenFax-Regular.ttf"
+          ]
+        ],
+        "reason": "Dedicated unavailable title face."
+      },
+      {
+        "actor": "extension/background.mjs",
+        "kind": "invokes",
+        "object": "src/chrome/save-notice.mjs",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "extension/background.mjs",
+            141,
+            "saveNotice.saved('local','local:'+row.id"
+          ],
+          [
+            "extension/background.mjs",
+            353,
+            "function onVerifiedCurrent"
+          ],
+          [
+            "src/chrome/save-notice.mjs",
+            6,
+            "export function createClosedShelfSaveNotice"
+          ]
+        ],
+        "reason": "Verified Local/remote callbacks hand off optional presentation separately from persistence."
+      },
+      {
+        "actor": "src/chrome/save-notice.mjs",
+        "kind": "reads",
+        "object": "src/aesthetic/visual-feedback.mjs",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "src/chrome/save-notice.mjs",
+            22,
+            "const enabled = event => notificationAllowed"
+          ],
+          [
+            "src/aesthetic/visual-feedback.mjs",
+            25,
+            "export function notificationAllowed"
+          ]
+        ],
+        "reason": "Saved preference confirms admission and can retire an active offer."
+      },
+      {
+        "actor": "src/chrome/save-notice.mjs",
+        "kind": "dispatches",
+        "object": "extension/console-save-notice.js",
+        "resolution": "possible",
+        "witnesses": [
+          [
+            "src/chrome/save-notice.mjs",
+            3,
+            "const channel = 'redown-console-save'"
+          ],
+          [
+            "src/chrome/save-notice.mjs",
+            36,
+            "chrome.tabs.sendMessage(notice.tabId,payload"
+          ],
+          [
+            "extension/console-save-notice.js",
+            12,
+            "redown-console-save"
+          ]
+        ],
+        "reason": "Content script must exist in exact current tab/frame. Claim result and actual renderer readiness require installed evidence."
+      },
+      {
+        "actor": "extension/shelf-notifications.mjs",
+        "kind": "dispatches",
+        "object": "extension/app.mjs",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "extension/shelf-notifications.mjs",
+            91,
+            "onReconnect?.()"
+          ],
+          [
+            "extension/app.mjs",
+            112,
+            "onReconnect:()=>login()"
+          ],
+          [
+            "extension/app.mjs",
+            509,
+            "async function login("
+          ]
+        ],
+        "reason": "Eligible actionable notice forwards to the existing authenticated login UI."
+      },
+      {
+        "actor": "extension/app.mjs",
+        "kind": "dispatches",
+        "object": "src/auth/cloudflare-oauth.mjs",
+        "resolution": "possible",
+        "witnesses": [
+          [
+            "extension/app.mjs",
+            509,
+            "async function login("
+          ],
+          [
+            "extension/app.mjs",
+            515,
+            "const pending=api('loginBegin',params)"
+          ],
+          [
+            "src/auth/cloudflare-oauth.mjs",
+            47,
+            "export function createCloudflareOAuth"
+          ]
+        ],
+        "reason": "Consent travels via existing engine host; actual active Chrome modal and account response are external."
+      },
+      {
+        "actor": "operation:PYTHON-LAB",
+        "kind": "participates",
+        "object": "src/chrome/python-lab/session.mjs",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "src/chrome/python-lab/session.mjs",
+            76,
+            "export function createPythonLab"
+          ],
+          [
+            "extension/background.mjs",
+            852,
+            "const pythonLab=createPythonLab"
+          ]
+        ],
+        "reason": "Scoped native messages delegate to the current extension owner."
+      },
+      {
+        "actor": "extension/screenshot-background.mjs",
+        "kind": "unknown",
+        "object": "external:actual-screenshot-bindings",
+        "resolution": "unresolved",
+        "witnesses": [
+          [
+            "extension/background.mjs",
+            569,
+            "chrome.commands?.onCommand?.addListener"
+          ]
+        ],
+        "reason": "Browser profile owns installed key binding and callback. A declared default is insufficient.",
+        "nextStep": "On an approved disposable profile, record chrome://extensions/shortcuts and compare native capture with the exact output receipts."
+      },
+      {
+        "actor": "src/chrome/save-notice.mjs",
+        "kind": "unknown",
+        "object": "external:pre-existing-tab-renderer",
+        "resolution": "unresolved",
+        "witnesses": [
+          [
+            "src/chrome/save-notice.mjs",
+            36,
+            "chrome.tabs.sendMessage(notice.tabId,payload"
+          ]
+        ],
+        "reason": "A tab present during update can have a missing or invalid renderer. N07 remains a historical symptom.",
+        "nextStep": "Compare an existing, refreshed and newly opened fixture tab before and after ordinary installed update; keep permission and outcome evidence."
+      },
+      {
+        "actor": "extension/history-preview-unavailable.mjs",
+        "kind": "unknown",
+        "object": "external:physical-viewport-pressure",
+        "resolution": "unresolved",
+        "witnesses": [
+          [
+            "extension/history-preview-unavailable.mjs",
+            51,
+            "export function createUnavailableSceneBudget"
+          ]
+        ],
+        "reason": "Fake clocks and synthetic visibility cannot establish integrated layout retention or physical resource behavior.",
+        "nextStep": "Run the History artwork acceptance matrix including reduced motion, renderer failure and sustained physical Windows/Chrome profiling."
+      },
+      {
+        "actor": "src/persistence/current-store.mjs",
+        "kind": "unknown",
+        "object": "external:physical-indexeddb-eviction",
+        "resolution": "unresolved",
+        "witnesses": [
+          [
+            "src/persistence/current-store.mjs",
+            66,
+            "async function loadState(stores)"
+          ]
+        ],
+        "reason": "Controlled readback covers established-missing classification; browser eviction/termination cause is external.",
+        "nextStep": "On isolated browser storage reproduce loss with approved profile and record storage estimate, last good ledger and reopen evidence."
+      }
+    ]
+  }
 }
