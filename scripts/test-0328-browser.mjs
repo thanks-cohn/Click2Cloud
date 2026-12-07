@@ -464,19 +464,36 @@ try {
   assert.equal(await page.locator('#files').getByText('cancelled.txt',{exact:true}).count(),0);
   assert.equal(await page.evaluate(()=>releaseFixture.operations.filter(([op])=>op==='batch-notice').length),2);
   await page.evaluate(()=>{
-    const key='projects/preview.yml',text='<img src=x onerror="window.inertPreviewFailed=true">\n'+'key: '+ 'a'.repeat(4000)+'\n'.repeat(400);
+    const key='projects/preview.yml',first='<img src=x onerror="window.inertPreviewFailed=true">\n';
+    const text=first+'a'.repeat(65535-first.length)+'旅\n'+('x'.repeat(510)+'\n').repeat(3940)+'LAST-LINE';
     const bytes=new TextEncoder().encode(text);
     releaseFixture.photos.set(key,bytes);
-    productFixture.r2Objects.set('fixture-bucket:'+key,{bucketName:'fixture-bucket',key,size:bytes.length,etag:'fixture-etag',displayName:'preview.yml',folder:false});
+    productFixture.r2Objects.set('fixture-bucket:'+key,{bucketName:'fixture-bucket',key,size:bytes.length,etag:'fixture-r2-etag',displayName:'preview.yml',folder:false});
   });
   await btn('Refresh').click();
+  const textStarted=Date.now();
   await page.locator('#files').getByText('preview.yml',{exact:true}).dblclick();
   const textPreview=page.locator('#preview-text');
   await textPreview.waitFor();
-  assert.match(await textPreview.textContent(),/^<img/);
+  await page.waitForFunction(()=>document.querySelector('#preview-text')?.lastChild?.textContent.endsWith('LAST-LINE'));
+  const documentResult=await textPreview.evaluate(el=>{
+    const all=el.textContent;
+    el.scrollTop=el.scrollHeight;
+    const bottom=el.scrollTop;
+    el.scrollTop=0;
+    return {first:all.slice(0,4),boundary:all.slice(65535,65537),last:all.slice(-9),
+      characters:all.length,nodes:el.childNodes.length,overflow:el.scrollWidth>el.clientWidth,bottom,top:el.scrollTop};
+  });
+  assert.equal(documentResult.first,'<img');
+  assert.equal(documentResult.boundary,'旅\n');
+  assert.equal(documentResult.last,'LAST-LINE');
   assert.equal(await textPreview.locator('img').count(),0);
-  assert(await textPreview.evaluate(el=>el.scrollWidth>el.clientWidth&&el.scrollHeight>el.clientHeight));
+  assert(documentResult.overflow&&documentResult.bottom>0&&documentResult.top===0);
+  assert(documentResult.nodes<=32);
   assert.equal(await page.evaluate(()=>window.inertPreviewFailed),undefined);
+  const textReads=await page.evaluate(()=>releaseFixture.operations.filter(([op,key])=>op==='readFileChunk'&&key==='projects/preview.yml').length);
+  assert.equal(textReads,32);
+  report.textDocument={...documentResult,ranges:textReads,elapsedMs:Date.now()-textStarted};
   await page.locator('#dialog .dialog-head button').click();
   const longPreviewName='Unbroken'+ 'abcdefghij'.repeat(15)+'.bin';
   await page.evaluate(name=>{

@@ -999,7 +999,7 @@ chrome.runtime.onConnect?.addListener(port=>{
   });
  });
 });
-const activeTextReads=new Map();
+const activePreviewReads=new Map();
 chrome.runtime.onMessage.addListener((message,sender,respond)=>{
   if(message?.channel===labChannel){
     if(!appSenderDecision(chrome.runtime,sender).accepted){respond({ok:false,code:'LAB_SENDER_DENIED'});return false;}
@@ -1176,19 +1176,19 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
   if(!senderDecision.accepted){respond({version:'3+1.1',state:'blocked',code:'UNTRUSTED_APP_SENDER',diagnostic:{stage:'sender-validation',reason:senderDecision.reason}});return false;}
   const readOwner=sender.documentId??sender.tab?.id??sender.url;
   if(uploadId(message.cancelReadId)){
-    activeTextReads.get(JSON.stringify([readOwner,message.cancelReadId]))?.abort();
+    activePreviewReads.get(JSON.stringify([readOwner,message.cancelReadId]))?.abort();
     respond(null);
     return false;
   }
   let readKey,readController;
-  if(message.method==='readFile'&&message.params?.textPreview&&uploadId(message.readId)){
+  if((message.method==='readFile'&&message.params?.textPreview||message.method==='readFileChunk')&&uploadId(message.readId)){
     readKey=JSON.stringify([readOwner,message.readId]);
-    if(activeTextReads.size>=4||activeTextReads.has(readKey)){
+    if(activePreviewReads.size>=4||activePreviewReads.has(readKey)){
       respond({version:'3+1.1',state:'blocked',code:'RESOURCE_BUSY'});
       return false;
     }
     readController=new AbortController();
-    activeTextReads.set(readKey,readController);
+    activePreviewReads.set(readKey,readController);
   }
   // Returning literal true keeps Chrome's response channel alive across startup
   // and async API work. Every accepted request settles through this one owner.
@@ -1200,7 +1200,7 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
   storageAccess.then(async()=>{
     try{const result=await api.invoke({version:message.version,method:message.method,params:message.params},'gui',{signal:readController?.signal,windowId:sender.tab?.windowId??(Number.isInteger(message.windowId)?message.windowId:undefined)});return result&&typeof result==='object'&&typeof result.state==='string'?result:failed('ENGINE_RESPONSE_INVALID','invoke');}
     catch(error){return failed('ENGINE_INVOCATION_FAILED','invoke',error);}
-  },error=>failed('STORAGE_ACCESS_UNAVAILABLE','credential-storage',error)).then(respond).finally(()=>{if(readKey)activeTextReads.delete(readKey);});return true;
+  },error=>failed('STORAGE_ACCESS_UNAVAILABLE','credential-storage',error)).then(respond).finally(()=>{if(readKey)activePreviewReads.delete(readKey);});return true;
 });
 chrome.action.onClicked.addListener(tab=>{void attention.manual(tab);});
 void chrome.sidePanel?.setOptions({path:'extension/app.html',enabled:true}).catch(()=>{});

@@ -656,7 +656,7 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,readB
           if(s.provider!=='cloudflare'||s.connectionId!=='cloudflare:'+s.accountId)fail('SCOPE_UNAUTHORIZED');
           const a=await oauth.status();if(a.state!=='CONNECTED'||!a.accounts.some(x=>x.id===s.accountId))fail('AUTH_REQUIRED');
           if((method==='readFile'&&(params.entry.folder||!params.entry.key.startsWith(s.prefix)))||(method==='readFileChunk'&&!params.key.startsWith(s.prefix)))fail('SOURCE_SCOPE_MISMATCH');
-          if(method==='readFileChunk')data=await fileApi.run('readChunk',params);
+          if(method==='readFileChunk')data=await fileApi.run('readChunk',params,signal?{signal}:undefined);
           else if(method==='readFile') {
             const preview=params.textPreview;
             if(preview)signal?.throwIfAborted();

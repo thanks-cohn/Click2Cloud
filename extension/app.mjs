@@ -72,7 +72,7 @@ import {mountPreparationReceiver} from './preparation-notice.mjs';
 const loadingPreferences=createLoadingPreferences(chrome.storage);
 import {loadingMedia,LOADING_MEDIA_MAX_BYTES} from '../src/explorer/loading-visual-config.mjs';
 import {levelHidden} from '../src/modes/nested/index.mjs';
-import {isImage,galleryStep,createImageReader} from '../src/explorer/image-preview.mjs';
+import {isImage,galleryStep,createImageReader,readPreviewBytes} from '../src/explorer/image-preview.mjs';
 import {installExplorerLayout} from './explorer-layout.mjs';
 import {wireExplorerUpload} from './explorer-upload.mjs';
 import {dividerCycleKey,normalizeDividerMode} from '../src/explorer/layout.mjs';
@@ -246,10 +246,10 @@ const listingReader=createListingReader(async(t,cursor,signal,fresh)=>{
  if(r.state!=='completed')throw Error(names[r.code]??r.code??'Provider listing unavailable.');
  return r.data;
 },{ttlMs:0,maxPages:0});
-async function api(method,params={}, {quiet=false,readTimeout=0,signal,reconnect=true}={}) {
+async function api(method,params={}, {quiet=false,readTimeout=0,signal,reconnect=true,cancelRange=false}={}) {
   signal?.throwIfAborted();
   let result,timer,abort;
-  const readId=signal&&method==='readFile'&&params.textPreview?crypto.randomUUID():undefined;
+  const readId=signal&&(method==='readFile'&&params.textPreview||method==='readFileChunk'&&cancelRange)?crypto.randomUUID():undefined;
   try{
    const sent=chrome.runtime.sendMessage({channel:'engine',version:'3+1.1',method,params,...(method==='loginBegin'&&!params.verifyOnly?{windowId:await shelfWindow}:{}),...(readId?{readId}:{})});
    const pending=[sent];
@@ -272,7 +272,7 @@ const savedMediaPlayer=createSavedMediaPlayer({
  dialog:(title,content)=>dialog(title,content,'',false,true),
  closeDialog,api,report:message=>status(message,{attention:true})
 });
-window.addEventListener('pagehide',()=>{dismissTrueRemoteWelcome?.();savedMediaPlayer.reset();});
+window.addEventListener('pagehide',()=>{dismissTrueRemoteWelcome?.();savedMediaPlayer.reset();previewAbort?.abort();});
 const shortcuts=installShortcuts({
  invoke:(method,params)=>api(method,params,{quiet:true}),
  context:()=>({view,activeDirectory:!!source&&connection?.state==='CONNECTED'}),
@@ -399,6 +399,7 @@ function dialog(title,body,footer='',debugOnly=false,filePreview=false) {
   marquee?.cancel();
   const wasOpen=$('#dialog').open,focusedId=$('#dialog').contains(document.activeElement)?document.activeElement.id:null;
   $('#dialog').toggleAttribute('data-debug-only-dialog',debugOnly);
+  if(!filePreview&&$('#preview-text')){previewAbort?.abort();previewEpoch++;}
   $('#dialog').toggleAttribute('data-file-preview',filePreview);
   hideContext();if(!body.includes('data-gallery')){$('#dialog').removeAttribute('data-immersive');immersiveView?.dispose();immersiveView=null;}if(gallery&&!body.includes('data-gallery')){stopGalleryVisual();gallery=null;galleryReturnKey=null;previewAbort?.abort();}$('#dialog-content').innerHTML=`<div class="dialog-head"><h2 id="dialog-title">${esc(title)}</h2><button id="close-dialog" aria-label="Close">×</button></div><div class="dialog-body">${body}</div>${footer}`;
   listen('#close-dialog','click',closeDialog);if(!$('#dialog').open)$('#dialog').showModal();else if(wasOpen){const previous=focusedId&&document.getElementById(focusedId);(previous&&!previous.disabled?previous:$('#close-dialog')).focus({preventScroll:true});}
@@ -849,7 +850,7 @@ function markCurrentSearchStale(){
 let stopVisualFeedbackSettings,stopLoadingPreviewSettings;
 async function show(next){if(next==='download-jobs'&&!debugMode)return;if(view==='settings'&&next!=='settings'){stopVisualFeedbackSettings?.();stopVisualFeedbackSettings=undefined;stopLoadingPreviewSettings?.();stopLoadingPreviewSettings=undefined;}if(next!==view){dismissTrueRemoteWelcome?.();savedMediaPlayer.close();notifications.clear();basicCards.clearSuccesses();}if(next!=='history')historyUI.stop();if(next!=='queue')queuePage.stop();if(next!=='screenshot')screenshotUI.stop();const ticket=++viewEpoch;if(view==='explorer'&&next!=='explorer'){
  explorerScroll=$('#files')?.scrollTop??0;
-}if(next!=='remotes')restoreConnection();if(next!=='explorer'){marquee?.cancel();clearDropFolder();finishSearchIntent();explorerUpload?.invalidate();explorerLayoutUI?.hide();stopThumbnailJobs();if(gallery)closeDialog();}view=next;void shelfView('view',next).catch(()=>{});$('#shell').dataset.view=next;$('#main').inert=false;hideContext();$$('header [data-view]').forEach(button=>{
+}if(next!=='remotes')restoreConnection();if(next!=='explorer'){marquee?.cancel();clearDropFolder();finishSearchIntent();explorerUpload?.invalidate();explorerLayoutUI?.hide();stopThumbnailJobs();if(gallery||$('#dialog').open&&$('#preview-text'))closeDialog();}view=next;void shelfView('view',next).catch(()=>{});$('#shell').dataset.view=next;$('#main').inert=false;hideContext();$$('header [data-view]').forEach(button=>{
  const active=button.dataset.view===next;
  button.classList.toggle('active',active);
  if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
@@ -1270,6 +1271,39 @@ function bindGalleryArrows(){
 }
 function galleryControls(e){return `<div class="gallery-controls"><button id="gallery-previous" class="gallery-arrow" title="Previous file" aria-label="Previous file" aria-keyshortcuts="ArrowLeft" ${!explorerGalleryStep(e.key,-1)?'disabled':''}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15.25 5.5 8.75 12l6.5 6.5"/></svg></button><span class="sr-only" role="status">${cursor?'More files may be loaded in Explorer.':''}</span><button id="gallery-next" class="gallery-arrow" title="Next file" aria-label="Next file" aria-keyshortcuts="ArrowRight" ${!explorerGalleryStep(e.key,1)?'disabled':''}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8.75 5.5 15.25 12l-6.5 6.5"/></svg></button></div>`;}
 function moveGallery(direction){if(!gallery)return;const next=explorerGalleryStep(gallery.key,direction);if(next)void openEntry(next).catch(e=>status(imageMessage(e.code)));}
+const textDocumentLimit=2*1024*1024;
+const textDocumentMessage=code=>({
+ PREVIEW_SIZE_LIMIT:'Text preview supports UTF-8 documents up to 2 MiB. Use Download for the full file.',
+ TEXT_ENCODING_UNSUPPORTED:'This file could not be decoded as UTF-8. Use Download to open it in another encoding.'
+}[code]??names[code]??'This document could not be read. Check access or use Download.');
+async function previewText(captured,entry,controller,ticket,started){
+ const state=$('#preview-state'),preview=$('#preview-text');
+ const deadline=AbortSignal.timeout(120000),signal=AbortSignal.any([controller.signal,deadline]);
+ const current=()=>ticket===previewEpoch&&!controller.signal.aborted&&preview.isConnected&&targetKey(captured)===targetKey(source);
+ const decoder=new TextDecoder('utf-8',{fatal:true});
+ const append=(bytes,stream)=>{
+  let text;
+  try{text=decoder.decode(bytes,{stream});}
+  catch{throw Object.assign(Error(),{code:'TEXT_ENCODING_UNSUPPORTED'});}
+  if(text&&current()){preview.hidden=false;preview.append(document.createTextNode(text));}
+ };
+ try{
+  if(entry.size>textDocumentLimit)throw Object.assign(Error(),{code:'PREVIEW_SIZE_LIMIT'});
+  const result=await readPreviewBytes(params=>api('readFileChunk',params,{quiet:true,signal,cancelRange:true}),
+   {source:captured,key:entry.key,size:entry.size,etag:entry.etag||undefined},
+   {limit:textDocumentLimit,signal,concurrency:1,onChunk:bytes=>append(bytes,true)});
+  if(!current())return;
+  append(undefined,false);
+  if(result.total===0)state.textContent='This text file is empty.';
+  else state.hidden=true;
+  paintTrace('preview-ready',started);
+ }catch(error){
+  if(!current())return;
+  preview.replaceChildren();preview.hidden=true;
+  state.textContent=textDocumentMessage(deadline.aborted?'ENGINE_READ_TIMEOUT':error.code);
+  state.setAttribute('role','alert');
+ }
+}
 async function openEntry(e){
  if(e.folder)return navigate({...source,prefix:e.key});
  const target=structuredClone(source);
@@ -1291,7 +1325,8 @@ async function openEntry(e){
  stopGalleryVisual();previewAbort?.abort();const controller=new AbortController();previewAbort=controller;const ticket=++previewEpoch,captured=structuredClone(source),started=performance.now(),image=isImage(e),text=isTextPreview(e.key);
  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
  if(image){selectGalleryEntry(e,captured);}else{gallery=null;galleryReturnKey=null;}
- const body=image?`<section data-gallery>${galleryControls(e)}<div class="image-frame"><p id="preview-state" role="status">Loading image…</p><img class="preview" alt="File preview" hidden><p id="preview-error" role="alert" hidden></p></div></section>`:'<p id="preview-state" role="status">Loading preview…</p>';
+ const body=image?`<section data-gallery>${galleryControls(e)}<div class="image-frame"><p id="preview-state" role="status">Loading image…</p><img class="preview" alt="File preview" hidden><p id="preview-error" role="alert" hidden></p></div></section>`:
+  '<p id="preview-state" role="status">Loading preview…</p>'+(text?'<pre id="preview-text" tabindex="0" aria-label="Text preview" hidden></pre>':'');
  const zoomControls='<div class="immersive-controls"><button type="button" disabled>Fit</button><label><span class="sr-only">Zoom relative to Fit</span><input type="range" min="100" max="400" step="1" value="100" disabled></label><output>100%</output></div>';
  const actions=(image?'<button id="immersive-view" disabled>Immersive View</button>':'')+'<button id="download-stream">Download</button>' +(image&&explorerExports.options.tags?'<button id="preview-tags">Add Tags</button>':'');
  if(continuing){
@@ -1313,28 +1348,17 @@ async function openEntry(e){
  $('#download-stream').onclick=()=>{void downloadEntry(e).catch(error=>status(error.message));};
  paintTrace('preview-feedback',started);
  if(image){bindInlineRename(e,captured,ticket);void startGalleryVisual($('.image-frame'),ticket,controller.signal);}
- if(!image&&!text){$('#preview-state').textContent='Inline preview unavailable for this type.';return;}
+ if(!image){
+  if(text)return previewText(captured,e,controller,ticket,started);
+  $('#preview-state').textContent=/\.pdf$/i.test(e.key)?'Use Download to open this PDF in a PDF reader.':'Inline preview unavailable for this type.';
+  return;
+ }
  try{
-  const result=image?await imageReader.load(captured,e,{limit:providerDefaults.previewMaxBytes,signal:controller.signal}):await api('readFile',{source:captured,entry:{key:e.key,folder:false},textPreview:{
-   ...(e.etag?{etag:e.etag}:{}),...(Number.isSafeInteger(e.size)?{size:e.size}:{})
-  }},{quiet:true,signal:controller.signal});
+  const result=await imageReader.load(captured,e,{limit:providerDefaults.previewMaxBytes,signal:controller.signal});
   if(ticket!==previewEpoch||targetKey(captured)!==targetKey(source)||controller.signal.aborted)return;
-  if(image){const url=URL.createObjectURL(result.blob);previewUrl=url;const img=$('img.preview');img.src=url;try{await img.decode();if(!img.naturalWidth||!img.naturalHeight)throw Error();}catch{throw Object.assign(Error(),{code:'IMAGE_DECODE_FAILED'});}if(ticket!==previewEpoch||controller.signal.aborted)return;const disposeLoading=stopLoadingVisual;stopLoadingVisual=null;delete img.parentElement.dataset.loading;img.hidden=false;$('#preview-state').hidden=true;immersiveView?.ready();revealImage(img.parentElement,img,{...loadingPreferences.reveal(),signal:controller.signal,disposeLoading});}
-  else{
-   if(result.state!=='completed'||!Array.isArray(result.data?.bytes))throw Object.assign(Error(),{code:result.code});
-   const preview=document.createElement('pre');
-   preview.id='preview-text';preview.tabIndex=0;
-   preview.setAttribute('aria-label','Text preview');
-   preview.textContent=new TextDecoder().decode(Uint8Array.from(result.data.bytes));
-   $('#preview-state').replaceWith(preview);
-   if(result.data.truncated){
-    const note=document.createElement('p');
-    note.textContent='Showing the first 512 KiB. Download the full file for all contents.';
-    preview.after(note);
-   }
-  }
+  const url=URL.createObjectURL(result.blob);previewUrl=url;const img=$('img.preview');img.src=url;try{await img.decode();if(!img.naturalWidth||!img.naturalHeight)throw Error();}catch{throw Object.assign(Error(),{code:'IMAGE_DECODE_FAILED'});}if(ticket!==previewEpoch||controller.signal.aborted)return;const disposeLoading=stopLoadingVisual;stopLoadingVisual=null;delete img.parentElement.dataset.loading;img.hidden=false;$('#preview-state').hidden=true;immersiveView?.ready();revealImage(img.parentElement,img,{...loadingPreferences.reveal(),signal:controller.signal,disposeLoading});
   paintTrace('preview-ready',started);
- }catch(error){if(ticket!==previewEpoch||controller.signal.aborted)return;if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}stopGalleryVisual();const message=imageMessage(error.code);if(image){immersiveView.unavailable();$('#preview-state').hidden=true;const alert=$('#preview-error');alert.hidden=false;alert.textContent=message;alert.dataset.code=error.code??'FILE_READ_FAILED';$('img.preview').hidden=true;}else{$('#preview-state').textContent=message;$('#preview-state').setAttribute('role','alert');}}
+ }catch(error){if(ticket!==previewEpoch||controller.signal.aborted)return;if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}stopGalleryVisual();immersiveView.unavailable();$('#preview-state').hidden=true;const alert=$('#preview-error');alert.hidden=false;alert.textContent=imageMessage(error.code);alert.dataset.code=error.code??'FILE_READ_FAILED';$('img.preview').hidden=true;}
 }
 const fileLeaf=entry=>entry.key.replace(/\/$/,'').split('/').at(-1);
 const renameExtension=name=>name.lastIndexOf('.')>0?name.slice(name.lastIndexOf('.')):'';
