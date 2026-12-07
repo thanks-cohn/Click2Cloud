@@ -97,10 +97,10 @@ test('Capture replaces existing progress notice and restores original fallback',
 });
 
 test('Screenshot quotes have equal intervals, exclude the previous quote, and tolerate empty pools',()=>{
- assert.equal(quoteLibrary.quotes.length,42);
- for(let i=0;i<42;i++)assert.equal(selectScreenshotQuote(()=>(i+0.5)/42),quoteLibrary.quotes[i]);
+ assert.equal(quoteLibrary.quotes.length,22);
+ for(let i=0;i<22;i++)assert.equal(selectScreenshotQuote(()=>(i+0.5)/22),quoteLibrary.quotes[i]);
  const previous=quoteLibrary.quotes[10],eligible=quoteLibrary.quotes.filter(q=>q!==previous);
- for(let i=0;i<41;i++)assert.equal(selectScreenshotQuote(()=>(i+0.5)/41,undefined,previous),eligible[i]);
+ for(let i=0;i<21;i++)assert.equal(selectScreenshotQuote(()=>(i+0.5)/21,undefined,previous),eligible[i]);
  assert.equal(selectScreenshotQuote(()=>0,{quotes:['A','A','B']},'A'),'B');
  assert.equal(selectScreenshotQuote(()=>0,{quotes:['A']},'A'),'A');
  assert.equal(selectScreenshotQuote(()=>0,{}),"This one's going in the cringe collection.");
