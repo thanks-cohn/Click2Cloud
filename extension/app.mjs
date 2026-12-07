@@ -416,7 +416,7 @@ async function connections() {
    historyUI.invalidatePreviewAccess('cloudflare',record=>
     priorAccounts.has(record.destination?.account)!==nextAccounts.has(record.destination?.account));
   const changed=before!==JSON.stringify([connection.state,connection.accounts]);
-  if(connection.state==='CONNECTED'){reconnectNeeded=false;explorerReconnectNotified=false;notifications.clearReconnect();}
+  if(connection.state==='CONNECTED'){reconnectNeeded=false;explorerReconnectNotified=false;notifications.clearReconnect();maybeWelcomeHome(connection);}
   if(reconnectCodes.has(connection.diagnostic?.code)||connection.state==='DISCONNECTED'&&connection.identityVerified)reconnectNeeded=true;
   renderConnection();
   imageReader.clear();clearThumbnails();
@@ -499,8 +499,16 @@ function showTrueRemoteWelcome(accountId,sessionId){
  welcome.showModal();
 }
 let cloudflareLoginIntent=0;
+let welcomeHomeIntent=null;
+function maybeWelcomeHome(result){
+ if(welcomeHomeIntent!==cloudflareLoginIntent||result?.state!=='CONNECTED')return;
+ welcomeHomeIntent=null;
+ notifications.clearReconnect();
+ notifications.showWelcomeHome();
+}
 async function login(selector='#login',params={}) {
   const intent=++cloudflareLoginIntent,viewAtClick=viewEpoch;
+  welcomeHomeIntent=connection?.state==='CONNECTED'?null:intent;
   const button=$(selector);
   if(button&&!params.verifyOnly)button.textContent='Connecting…';
   status('Complete the provider sign-in to connect Cloudflare.');
@@ -510,8 +518,9 @@ async function login(selector='#login',params={}) {
     const result=await pending;
     if(intent!==cloudflareLoginIntent)return;
     cloudflareState=result.initialization??null;
+    maybeWelcomeHome(result);
     status(result.state==='CONNECTED'?(cloudflareState?.state==='blocked'?'Cloudflare connected · '+(names[cloudflareState.code]??cloudflareState.code):'Cloudflare connected.'):result.state==='VERIFYING'?'Authorization received; account verification pending.':'Cloudflare sign-in is still in progress.');
-  }catch(error){if(intent===cloudflareLoginIntent)status(error.message,{authorization:cloudflareAuthorization(error.code,error.outcome)});}
+  }catch(error){if(intent===cloudflareLoginIntent){welcomeHomeIntent=null;status(error.message,{authorization:cloudflareAuthorization(error.code,error.outcome)});}}
   finally{
     clearTimeout(refresh);
     if(intent===cloudflareLoginIntent){

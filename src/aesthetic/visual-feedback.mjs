@@ -18,6 +18,7 @@ export const noticeSwitches = Object.freeze({
   authorizeToSave:'Authorize to Save',
   stillOpen:'Still Open',
   connectionLost:'Oh, Cloud!',
+  welcomeHome:'Welcome Home!',
 });
 const defaultDebugPopups = true;
 

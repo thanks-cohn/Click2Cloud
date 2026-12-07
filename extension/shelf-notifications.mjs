@@ -1,6 +1,7 @@
 import {notificationAllowed} from '../src/aesthetic/visual-feedback.mjs';
 import {createAttentionPresentation,authorizationDetails,screenshotCaptureNotice} from './attention-notification.mjs';
 import {createOhCloudPresentation} from './oh-cloud-notification.mjs';
+import {createWelcomeHomePresentation} from './welcome-home-notification.mjs';
 const LIMIT = 128;
 const SESSION_KEY = 'redownShelfNoticeIdsV1';
 export const shelfNoticeText = text => String(text??'').replace(/(?:\s*·\s*)?Review the current panel or History for details\./g,'').trim();
@@ -56,6 +57,7 @@ function noticeId(key) {
 export function createShelfNotifications(document,{preferences,attentionEnabled=true,onReconnect}={}) {
   const presenter=createAttentionPresentation(document,{enabled:attentionEnabled});
   const ohCloud=createOhCloudPresentation(document);
+  const welcomeHome=createWelcomeHomePresentation(document);
   const banner = document.getElementById('action-feedback');
   const message = document.getElementById('action-feedback-text');
   const live = document.getElementById('action-feedback-live');
@@ -80,7 +82,11 @@ export function createShelfNotifications(document,{preferences,attentionEnabled=
       if(!notice.preview&&(notice.onlyIfBranded||!allowed(notice.category,true)))controller().clear();
     };
     let branded;
-    if(notice?.reconnect){
+    welcomeHome.restore(surface,text);
+    if(notice?.category==='welcomeHome'){
+      presenter.restore(surface,text);ohCloud.restore(surface,text);
+      branded=welcomeHome.paint(surface,text,notice.text);
+    }else if(notice?.reconnect){
       presenter.restore(surface,text);
       branded=ohCloud.paint(surface,text,()=>{if(controller().current!==notice)return;controller().clear();onReconnect?.();});
     }else{
@@ -158,6 +164,7 @@ export function createShelfNotifications(document,{preferences,attentionEnabled=
   });
   return {
     show(text,options){return show(notices,text,options);},
+    showWelcomeHome(){return show(footerNotices,welcomeHome.nextQuote(),{category:'welcomeHome',duration:10000});},
     showReconnect(text){if(typeof onReconnect==='function')return show(footerNotices,text,{category:'connectionLost',reconnect:true,onlyIfBranded:false});},
     clearReconnect(){if(footerNotices.current?.reconnect)footerNotices.clear();},
     showFooter(text,key=null,options){return show(footerNotices,text,{...options,duration:10000,key:key===null?null:'footer:'+key});},
