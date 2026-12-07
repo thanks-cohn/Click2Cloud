@@ -95,8 +95,9 @@ export function installExplorerLayout({read,save,onResize,onMoreOpened,readCycle
   const [refresh]=navigation.slice(-1),base=navigation.slice(0,-1),primary=[],extra=[];
   for(const node of base){if(!fits(primary,node))break;primary.push(node);}
   const searchable=!pinned&&width(searchControl)<=available;
-  const firstSearch=searchable&&primary.length===base.length&&fits(primary,searchControl);
-  if(fits(firstSearch?[...primary,searchControl]:primary,refresh))primary.push(refresh);
+  const baseComplete=primary.length===base.length;
+  if(fits(primary,refresh))primary.push(refresh);
+  const firstSearch=searchable&&baseComplete&&fits(primary,searchControl);
   if(firstSearch)primary.push(searchControl);
   const remaining=[...(searchable&&!firstSearch?[searchControl]:[]),...secondary].filter(node=>width(node)<=available);
   maxRows=Math.max(2,Math.min(7,1+remaining.length));
