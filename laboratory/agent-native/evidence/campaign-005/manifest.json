@@ -168,6 +168,13 @@
       "status": "PASS"
     },
     {
+      "bytes": 2236,
+      "evidenceClass": "normal build and raw/normalized hash comparison",
+      "file": "package-milestone-e.json",
+      "sha256": "4c8c2755cc823d60bd7cdf1977ad654ea6c4e7414a1adbfedcefa32caca48051",
+      "status": "PASS"
+    },
+    {
       "bytes": 2180,
       "file": "package-request.json",
       "sha256": "9c168ede73364a7eac5177a0938d26b07dd7c30c217b44b2d825e3ae08c9be1a"
@@ -231,6 +238,13 @@
       "sha256": "335442d5c626d064e0a803f662a8b99389adf5d9d89506523d6f7fb83f4532b4",
       "status": "PASS",
       "total": 167
+    },
+    {
+      "bytes": 987,
+      "evidenceClass": "Linux wall/CPU/peak-RSS measurements",
+      "file": "tool-costs.json",
+      "sha256": "a1f0b05497181c61b6452ffbe56fea6e75deb9f7968a00ef4c8990595e032ec8",
+      "status": "PASS"
     },
     {
       "bytes": 446,

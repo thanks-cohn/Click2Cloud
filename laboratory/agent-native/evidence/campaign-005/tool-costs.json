@@ -1,0 +1,50 @@
+[
+  {
+    "measurement": "index-rebuild",
+    "command": [
+      "python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "current",
+      "rebuild"
+    ],
+    "stdoutBytes": 405,
+    "stderrBytes": 0,
+    "exit": 0,
+    "wallMs": 3656.156,
+    "cpuMs": 4586.964,
+    "peakRssKiB": 369012
+  },
+  {
+    "measurement": "index-validate",
+    "command": [
+      "python3",
+      "-B",
+      "laboratory/agent-native/query.py",
+      "current",
+      "validate"
+    ],
+    "stdoutBytes": 405,
+    "stderrBytes": 0,
+    "exit": 0,
+    "wallMs": 392.662,
+    "cpuMs": 394.168,
+    "peakRssKiB": 74708
+  },
+  {
+    "measurement": "stale-control",
+    "command": [
+      "python3",
+      "-B",
+      "laboratory/agent-native/test_source_index.py",
+      "SourceIndexTests.test_negative_controls_and_stale_change_delete_rename",
+      "-v"
+    ],
+    "stdoutBytes": 0,
+    "stderrBytes": 240,
+    "exit": 0,
+    "wallMs": 679.469,
+    "cpuMs": 688.663,
+    "peakRssKiB": 79792
+  }
+]
