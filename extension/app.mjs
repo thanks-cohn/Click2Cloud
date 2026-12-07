@@ -80,7 +80,7 @@ import {installShortcuts} from './shortcut-settings.mjs';
 import {createExplorerExports} from './explorer-exports.mjs';
 import {createSavedMediaPlayer} from './saved-media-player.mjs';
 import {explorerMediaObject,savedMediaType} from '../src/explorer/saved-media.mjs';
-import {selectedSetupReady,selectedSetupLabel,selectedSetupCode} from './cloudflare-setup-view.mjs';
+import {selectedSetupReady,selectedSetupLabel,selectedSetupCode,setupRetryFeedback} from './cloudflare-setup-view.mjs';
 let fileClipboard=null;
 const fileClipboardKey='explorerClipboardV1';
 let clipboardChanged=false;
@@ -579,7 +579,7 @@ function workerUpdateMarkup(readiness){
  return readiness?.target&&['WORKER_UPGRADE_APPROVAL_REQUIRED','WORKER_BUILD_MISMATCH'].includes(code)?'<p>Update code in the existing Worker and verify readback. Keep this bucket, destination and saved setup approval. Cloudflare usage may be billed.</p><button id="update-worker">Update existing Worker</button>':'';
 }
 function setupStatusMarkup(){
- if(cloudflareState?.retrying&&cloudflareState.code!=='R2_CONFIRMED_INACTIVE')return '<p role="status">Cloudflare is waiting to retry setup.</p>';
+ if(!setupRetryFeedback(cloudflareState))return '';
  const code=cloudflareState?.code;
  if(!code||['CLOUDFLARE_READY','READY'].includes(code)||reconnectCodes.has(code))return '';
  const text=names[code]??readinessNames[code];
@@ -2427,7 +2427,8 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
   if(view==='remotes'&&result?.code){
    cloudflareState={...result,selectedReady:result.nativeSaveReady};
    renderRemotes();
-   status(result.retrying?'Cloudflare is waiting to retry setup.':result.state==='completed'?(result.nativeSaveReady?'Cloudflare is ready to save.':'Cloudflare storage is prepared.'):names[result.code]??result.code);
+   if(setupRetryFeedback(result))status(result.state==='completed'?(result.nativeSaveReady?'Cloudflare is ready to save.':'Cloudflare storage is prepared.'):names[result.code]??result.code);
+   else if($('#status').textContent==='Cloudflare is waiting to retry setup.')status('');
   }
   return;
  }

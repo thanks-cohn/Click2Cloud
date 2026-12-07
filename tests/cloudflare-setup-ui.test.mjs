@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {selectedSetupReady,selectedSetupLabel,selectedSetupCode} from '../extension/cloudflare-setup-view.mjs';
+import {selectedSetupReady,selectedSetupLabel,selectedSetupCode,setupRetryFeedback} from '../extension/cloudflare-setup-view.mjs';
 
 const target={provider:'cloudflare',connectionId:'cloudflare:owner',accountId:'owner',bucketName:'depth-b',prefix:'selected/leaf/'};
 function evidence(){return {readiness:{state:'READY',target,fromCache:false,worker:{state:'READY',proof:'same-bucket-write-and-current-scoped-capability',destination:target,checkedAt:Date.now()}},native:{pending:false,acknowledgedGeneration:34,desired:{generation:34,rows:[{role:'save',actionKind:'save',enabled:true,visible:true,target}]}}};}
@@ -35,4 +35,11 @@ test('True Remote welcome visual graft preserves artwork, avoids an input-blocki
  assert.ok(css.includes("url('icons/welcome-paper.svg')"));
  assert.ok(css.includes('#true-remote-welcome .true-remote-mascot{'));
  assert.ok(css.includes('@media(prefers-reduced-motion:reduce){#true-remote-welcome .true-remote-mascot{animation:none!important}}'));
+});
+
+test('background setup retry progress is silent; actionable inactive R2 and terminal outcomes remain',()=>{
+ for(const code of ['CLOUDFLARE_PREPARING','SETUP_IN_PROGRESS','TRANSIENT_API_FAILURE','TRANSPORT_UNAVAILABLE'])assert.equal(setupRetryFeedback({retrying:true,code}),false);
+ assert.equal(setupRetryFeedback({retrying:true,code:'R2_CONFIRMED_INACTIVE'}),true);
+ for(const code of ['CLOUDFLARE_READY','SETUP_APPROVAL_REQUIRED','SETUP_RESUME_REQUIRED','R2_CONFIRMED_INACTIVE','TRANSPORT_UNAVAILABLE'])assert.equal(setupRetryFeedback({retrying:false,code}),true);
+ assert.equal(setupRetryFeedback(null),true);
 });
