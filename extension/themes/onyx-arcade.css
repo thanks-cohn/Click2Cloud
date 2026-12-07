@@ -234,3 +234,36 @@
 :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade] .app-header :is(#header-more,#theme):hover:not(:disabled){
  color:var(--focus);
 }
+
+/* G12-A07 — one-pixel directional moonlit edge, stronger on interaction.
+   Layered backgrounds paint inside the existing border; no geometry or overlays. */
+@media (forced-colors: none){
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])){
+  --graft-card-edge:linear-gradient(145deg,#91c9ed99 0%,#427d9f55 32%,#151921 76%,#5086a24d 100%);
+  --graft-card-edge-lit:linear-gradient(145deg,#83d6ed 0%,#468cb3b3 38%,#29445a 76%,#69b8d899 100%);
+  --graft-card-focus:#83d6ed;
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark][data-onyx-finish=midnight-violet]{
+  --graft-card-edge:linear-gradient(145deg,#b9b6ed99 0%,#777ba955 32%,#14151b 76%,#9692d34d 100%);
+  --graft-card-edge-lit:linear-gradient(145deg,#b7b0f1 0%,#8175c8b3 38%,#3a345a 76%,#a39ce299 100%);
+  --graft-card-focus:#b7b0f1;
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) #shell[data-view=remotes] :is(.remote-provider,.remote-cloudflare){
+  --graft-edge-paint:var(--graft-card-edge);
+  border-color:transparent;
+  background:linear-gradient(145deg,var(--onyx-highlight),transparent 75%) padding-box,
+   linear-gradient(var(--panel),var(--panel)) padding-box,
+   var(--graft-edge-paint) border-box;
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) #shell[data-view=remotes] :is(.remote-provider,.remote-cloudflare):focus-within{
+  --graft-edge-paint:var(--graft-card-edge-lit);
+  border-color:transparent;
+ }
+ @media (hover:hover) and (pointer:fine){
+  :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) #shell[data-view=remotes] :is(.remote-provider,.remote-cloudflare):hover{--graft-edge-paint:var(--graft-card-edge-lit)}
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) #shell[data-view=remotes] :is(.remote-provider,.remote-cloudflare):has(:focus-visible){
+  outline:2px solid var(--graft-card-focus);
+  outline-offset:2px;
+ }
+}
