@@ -273,3 +273,7 @@ The broader graph made CURRENT and native callback dependencies retrievable, wit
 ## Campaign 005 baseline
 
 Campaign 005 pins graft-3 `6107d8e55616c37c2c842c9dc07ffff0812cddba` on isolated `codex/redown-campaign-005`. Build and protected-input checks matched the synchronized and request revisions. The historical source and installed-browser evidence retain their original revisions. [Evidence and plan](../laboratory/agent-native/CAMPAIGN-005.md)
+
+### Graft-3 census and verification gap
+
+The existing historical query uses a different runtime. Campaign 005 adds a graft-3 view with explicit stale rejection, source locators, typed relationships and separate unresolved counts. The baseline full and focused suites both failed the pre-existing historical workings coverage comparison at `tests/workings.test.mjs:11`; retain the unchanged regression check and require a separate reconciliation of that fixture.

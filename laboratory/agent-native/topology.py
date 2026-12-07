@@ -20,7 +20,9 @@ STATE_ACCESS = {"reads": r"storage\.get\((\w+)\)", "writes": r"storage\.set\(\{\
 
 
 def load():
-    return json.loads(DATA.read_text(encoding="utf-8"))
+    data = json.loads(DATA.read_text(encoding="utf-8"))
+    # Keep historical consumers and claim hashes on their original schema and revision.
+    return {key: value for key, value in data.items() if key != "graft3"}
 
 
 def edge_key(edge):
@@ -191,7 +193,7 @@ def describe(graph, origin, direction, depth, offset, limit):
         dependent, dependency = (obj, actor) if kind == "writes" else (actor, obj)
         links["dependencies"][dependent].append((dependency, edge))
         links["dependents"][dependency].append((dependent, edge))
-    if origin not in nodes:
+    if origin not in nodes and origin not in graph.get("nodeIds", ()):
         return None
 
     rows, boundaries, depth_cut = [], {}, False
@@ -217,7 +219,7 @@ def describe(graph, origin, direction, depth, offset, limit):
     # Unknowns are first-class paged results, rather than an unbounded side channel.
     rows.extend({"direction": "unknown", "edge": edge} for edge in boundaries.values())
     return {"origin": origin, "depth": depth, "depthBound": depth_cut, "offset": offset,
-            "total": len(rows), "unknownCount": len(boundaries), "truncated": offset + limit < len(rows),
+            "total": len(rows), "unknownCount": sum(edge.get("siteCount", 1) for edge in boundaries.values()), "truncated": offset + limit < len(rows),
             "records": rows[offset:offset + limit]}
 
 

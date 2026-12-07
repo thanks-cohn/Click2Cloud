@@ -1,0 +1,16 @@
+{
+  "gitIndex": {
+    "detachedLsFiles": 2882,
+    "differences": [],
+    "indexed": 2882
+  },
+  "runtimeRevision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+  "status": "PASS",
+  "workerImports": {
+    "esbuildReachable": 160,
+    "esbuildViolations": [],
+    "missingFromIndex": [],
+    "onlyInIndex": [],
+    "staticReachable": 160
+  }
+}

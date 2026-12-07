@@ -197,3 +197,7 @@ The [checkpoint](agent-native/CAMPAIGN-002.md) links a before-bound screenshot t
 ## Agent-native Campaign 005 — baseline
 
 The request revision `34652a60d96dec0b77e664c60f30bc523171906c` and synchronized runtime `d2dda49245b12fad1a15a895c4709c3c2907d163` matched graft-3 `6107d8e55616c37c2c842c9dc07ffff0812cddba` in protected source and all 316 normalized unpacked package members. The only raw differences are the embedded build revision. [Baseline, census definitions and evidence](agent-native/CAMPAIGN-005.md). Campaign 004 remains historical.
+
+## Agent-native Campaign 005 — source census and query
+
+The graft-3 reference now indexes 2,882 tracked paths, 316 independently checked package members, all 241 first-party JavaScript inputs and the complete 82-method trusted registry. Git index and esbuild independently agreed on the path count and 160-module worker closure. New current lookup, traversal and staleness controls pass in isolated fixtures. The full and focused product suites each report the inherited right-click workings inventory mismatch at graft-3. See [Campaign 005](agent-native/CAMPAIGN-005.md).

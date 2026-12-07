@@ -173,7 +173,9 @@ def envelope():
     for path in inputs:
         fingerprint.update(path.relative_to(ROOT).as_posix().encode())
         fingerprint.update(b"\x00" + path.read_bytes() + b"\x00")
+    applicable = not git("diff", "--name-only", PIN, "--", *RUNTIME_ROOTS).strip()
     return {"schemaVersion": 1, "studiedRuntimeRevision": PIN,
+            "runtimeApplicability": "matching" if applicable else "historical-only; use query.py current for graft-3",
             "knowledgeRevision": git("rev-parse", "HEAD").strip(),
             "knowledgeInputSha256": fingerprint.hexdigest()}
 
@@ -358,6 +360,9 @@ def emit(value, code):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
+    import current_reference
+
+    current_reference.setup(sub.add_parser("current", help="query or rebuild the graft-3 reference"))
     sub.add_parser("orient").add_argument("--brief", action="store_true", help="show only domain identifiers and labels")
     for name in ("coverage", "validate"):
         sub.add_parser(name)
@@ -393,6 +398,10 @@ def main():
     impact.add_argument("--depth", type=int, choices=range(1, 5), default=1)
     impact.add_argument("--offset", type=int, default=0)
     args = parser.parse_args()
+    if args.command == "current":
+        if getattr(args, "offset", 0) < 0:
+            parser.error("--offset must be nonnegative")
+        return current_reference.run(args)
     if args.command in {"inventory", "related", "impact"} and args.offset < 0:
         parser.error("--offset must be nonnegative")
     if args.command == "related":
