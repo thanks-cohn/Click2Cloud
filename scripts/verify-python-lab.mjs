@@ -40,6 +40,7 @@ const report={evidenceClass:'python-native-loopback-workerd-r2-fixture',sourceRe
 const evidence=join(temp,'fixture-summary.json');
 const faults=process.env.REDOWN_RELIABILITY_FAULTS==='1';
 const ownerCount=Number(process.env.REDOWN_OWNER_FIXTURE_FILES??0);
+const campaign007=process.argv[2]==='--campaign-007';
 const children=new Set();
 let worker,lab,executeFault=null,r2Puts=0,workerWrites=0,providerReads=0,current,history;
 let stageFaults=0,publicationFaults=0,readFaults=0;
@@ -49,17 +50,20 @@ await mkdir(stateRoot,{mode:0o700});
 await mkdir(spoolRoot);
 
 function receipt(name,data={}){report.checks.push({name,state:'PASS',...data});}
-function pythonCommand(module,argv,stdio='pipe') {
- const setup='import runpy,sys; sys.path.insert(0, sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name="__main__")';
- const child=spawn(python,[...pythonArguments,'-c',setup,pythonRoot,module,...argv],
+function pythonProcess(args,role,stdio='pipe') {
+ const child=spawn(python,[...pythonArguments,...args],
   {env:childEnv,cwd:temp,stdio,windowsHide:true});
  const registry=process.env.REDOWN_FIXTURE_PROFILE_REGISTRY;
  if(registry&&child.pid)try{
-  appendFileSync(registry,JSON.stringify({pid:child.pid,role:module.endsWith('.native_host')?'python-native-host':'python-cli'})+'\n');
+  appendFileSync(registry,JSON.stringify({pid:child.pid,role})+'\n');
  }catch{report.resourceRoleRegistrationFailures=(report.resourceRoleRegistrationFailures??0)+1;}
  children.add(child);
  child.once('close',()=>children.delete(child));
  return child;
+}
+function pythonCommand(module,argv,stdio='pipe') {
+ const setup='import runpy,sys; sys.path.insert(0, sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name="__main__")';
+ return pythonProcess(['-c',setup,pythonRoot,module,...argv],module.endsWith('.native_host')?'python-native-host':'python-cli',stdio);
 }
 function childResult(child) {
  return new Promise((resolve,reject)=>{
@@ -275,7 +279,47 @@ try{
    http:{boundedFetch:fetch,request(path,options){beforeRequest();return oauth.request(path,{...options,expectedSession});}}}),
   spoolDirectory:async()=>opfs()
  });
- if(ownerCount){
+ if(campaign007){
+  const wrapper=join(repository,'laboratory','campaign-007-transfer.py');
+  const corpus=join(temp,'campaign-007-corpus'),manifest=join(corpus,'manifest.json');
+  const call=async(args,expected=0)=>{
+   const response=await childResult(pythonProcess(['-B',wrapper,...args],'python-cli'));
+   assert.equal(response.code,expected,response.stdout+'\n'+response.stderr);
+   return response.stdout;
+  };
+  await call(['prepare',corpus]);
+  const fixture=JSON.parse(await readFile(manifest,'utf8'));
+  const select=async(mode,extra={})=>{
+   const session=await bind(mode,null,{ceilings:campaignDefaults,minutes:15,...extra});
+   await cli(['pair','--code',session.pairCode]);
+  };
+  async function qualify(mode){
+   const value=JSON.parse(await call(['run',mode,'--manifest',manifest,'--output','c007-'+mode,
+    '--live','--approve-cost-usd','0.20']));
+   const result=JSON.parse(await readFile(value.qualification,'utf8'));
+   const expected={files:fixture.files.length,bytes:fixture.bytes};
+   assert.equal(result.result,'PASS');
+   assert.equal(result.benchmark.windowBasis,'post-admission-transfer');
+   assert.deepEqual(result.remoteReadSha256,expected);
+   if(mode!=='download')assert.deepEqual(result.uploadFinalSha256,expected);
+   if(mode!=='upload')assert.deepEqual(result.localReopenedSha256,expected);
+   return result;
+  }
+  await select('read-write');
+  receipt('Campaign 007 upload-only smoke with independent final object SHA-256',await qualify('upload'));
+  await lab.ui('end');
+  await select('read-write');
+  receipt('Campaign 007 round-trip smoke with independent remote and reopened local SHA-256',await qualify('round-trip'));
+  await lab.ui('end');
+  const prefix='other/campaign-007-read-only/';
+  for(const {path} of fixture.files)await bucket.put(prefix+path,await readFile(join(corpus,'input',path)));
+  const priorPuts=r2Puts,priorWrites=workerWrites;
+  await select('read-only',{readSelection:{prefix,maxReadAttempts:fixture.files.length+2},ceilings:{...campaignDefaults,files:0}});
+  const result=await qualify('download');
+  assert.equal(r2Puts,priorPuts);assert.equal(workerWrites,priorWrites);
+  receipt('Campaign 007 download-only smoke with pre-existing corpus and zero transfer writes',{...result,transferWrites:0});
+  report.state='PASS';
+ }else if(ownerCount){
   assert(Number.isSafeInteger(ownerCount)&&ownerCount>0);
   const initial=await bind('read-write',null,{ceilings:campaignDefaults,minutes:75});
   await cli(['pair','--code',initial.pairCode]);

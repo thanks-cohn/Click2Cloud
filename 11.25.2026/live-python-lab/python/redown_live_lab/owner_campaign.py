@@ -398,12 +398,16 @@ def options_budget(args, caps, plan, rows, mode, output):
     budget = {key: value + (audit.get(key, 0) if key != 'seconds' else 0) for key, value in required.items()}
     if args.execution == 'timed' and mode not in ('download', 'audit') and args.benchmark_seconds <= 0:
         raise LabError('INVALID_CAMPAIGN_TIME')
+    active_window = getattr(args, 'active_transfer_window', False)
+    provider_window = budget['seconds'] - audit['seconds']
+    if active_window and (args.execution != 'timed' or args.benchmark_seconds >= provider_window):
+        raise LabError('CAMPAIGN_ACTIVE_WINDOW_REQUIRES_SETUP_HEADROOM')
     if (not is_audit and budget['seconds'] <= audit['seconds'] or budget['seconds'] <= 0 or
             any(not 1 <= value <= args.transfer_seconds for value in (args.inactivity_seconds, args.request_seconds,
                   args.upload_seconds, args.verification_seconds)) or not 1 <= args.request_seconds <= 30):
         raise LabError('INVALID_CAMPAIGN_TIMEOUTS', {'controlRequestMaximumSeconds': 30})
     policy = {'budget': budget, 'audit': audit, 'execution': 'audit' if is_audit else args.execution,
-              'benchmarkSeconds': args.benchmark_seconds, 'transferSeconds': args.transfer_seconds,
+              'benchmarkSeconds': provider_window if active_window else args.benchmark_seconds, 'transferSeconds': args.transfer_seconds,
               'inactivitySeconds': args.inactivity_seconds, 'requestSeconds': args.request_seconds,
               'uploadSeconds': args.upload_seconds, 'verificationSeconds': args.verification_seconds,
               'costMicros': approved_cost(args.approve_cost_usd)}
@@ -654,7 +658,7 @@ def reconcile_attempt(client, row, journal, result, attempt):
             'precommitRetrySafe': False, 'reconciliationState': status['state'], 'reconciliationCode': status.get('queryError')}
 
 
-def benchmark(plan, events, args, mode, elapsed_ms):
+def benchmark(plan, events, args, mode, elapsed_ms, start_ms=0):
     cutoff = args.benchmark_seconds * 1000
     selected = {row['scenarioId']: row for row in plan['inventory']}
     counted, late, independent = {}, set(), set()
@@ -663,7 +667,9 @@ def benchmark(plan, events, args, mode, elapsed_ms):
         row = selected.get(event.get('scenarioId'))
         if not row:
             continue
-        elapsed = event['elapsedMs']
+        elapsed = event['elapsedMs'] - start_ms
+        if elapsed < 0:
+            continue
         readback = event.get('readback') or {}
         hash_value = readback.get('clientSha256')
         verified = (event['event'] == 'result' and event['state'] == 'PASS' and valid_sha(hash_value) and
@@ -681,6 +687,7 @@ def benchmark(plan, events, args, mode, elapsed_ms):
         if event['event'] == 'result':
             durations.append(event.get('durationMs', 0))
     durations.sort()
+    elapsed_ms = max(0, elapsed_ms - start_ms)
     time_ms = min(cutoff, elapsed_ms)
     total = sum(counted.values())
     return {'metric': {'upload': 'production-confirmed uploads', 'download': 'completed downloads',
@@ -792,15 +799,18 @@ def execute_window(args, client, caps, root, plan, source, mode, started, window
     last_download_states = dict(states)
     provider_deadline = None
     transfer_end_ms = None
+    active_window = getattr(args, 'active_transfer_window', False)
+    active_start_ms = None
     if not errors and not already_delivered:
         try:
             # Re-observe remaining grant time at admission on the extension side.
             preparation_ms = round((time.monotonic() - started) * 1000)
+            admission_preparation_ms = 0 if active_window else preparation_ms
             if selection:
                 admission = client.query('admitReadSelection', runId=plan['campaignId'], phase='download',
                                          inventoryDigest=selection,
                                          readFiles=max(1, len(candidates) + preflight['reservedRetriesPerDirection']),
-                                         policy=policy, preparationMs=preparation_ms)
+                                         policy=policy, preparationMs=admission_preparation_ms)
             else:
                 bindings = frozen_files(plan)
                 file_hasher = hashlib.sha256()
@@ -808,7 +818,7 @@ def execute_window(args, client, caps, root, plan, source, mode, started, window
                     file_hasher.update(canonical(row) + b'\n')
                 admission = client.query('admitCampaign', runId=plan['campaignId'], mode=mode, digest=plan['resolvedDigest'],
                                          fileDigest=file_hasher.hexdigest(), fileCount=len(bindings),
-                                         policy=policy, preparationMs=preparation_ms)
+                                         policy=policy, preparationMs=admission_preparation_ms)
             if admission.get('prefix') != plan['target']['prefix'] or admission.get('budget') != policy['budget']:
                 raise LabError('CAMPAIGN_BINDING_MISMATCH')
             journal.append('admitted', admission=admission, preparationMs=preparation_ms)
@@ -825,6 +835,15 @@ def execute_window(args, client, caps, root, plan, source, mode, started, window
                 recover(client, plan, prior, journal, reset_noncommit=(mode == 'continue'))
             prior = publication_outcomes(plan, journal.rows())
             progress['productionConfirmedFiles'] = sum(item.get('productionConfirmed', False) for item in prior.values())
+            if active_window:
+                active_start = time.monotonic()
+                active_end = active_start + args.benchmark_seconds
+                if active_end > scheduler.end:
+                    raise LabError('CAMPAIGN_ACTIVE_WINDOW_REQUIRES_SETUP_HEADROOM')
+                scheduler.end = active_end
+                admission_end = active_end - 1.0
+                active_start_ms = round((active_start - started) * 1000)
+                journal.append('activeTransferWindowStarted', targetSeconds=args.benchmark_seconds)
             retries = CampaignRetries(scheduler, journal, preflight['reservedRetriesPerDirection'], admission_end)
 
             def execute_attempt(row, entry, attempt, file_deadline):
@@ -981,8 +1000,13 @@ def execute_window(args, client, caps, root, plan, source, mode, started, window
     verified = sum(latest.get(row['operationId'], {}).get('independentSha256Verified', False) for row in planned)
     window_mode = 'download' if read_mode else 'audit' if audit_only else plan['operationMode']
     elapsed_ms = round((time.monotonic() - started) * 1000)
+    score_end_ms = elapsed_ms if transfer_end_ms is None else transfer_end_ms
+    score_start_ms = 0 if not active_window else score_end_ms if active_start_ms is None else active_start_ms
     score = benchmark(plan, (event for event in journal.rows() if event.get('windowId') == window_id),
-                      args, window_mode, elapsed_ms if transfer_end_ms is None else transfer_end_ms)
+                      args, window_mode, score_end_ms, score_start_ms)
+    if active_window:
+        score.update(windowBasis='post-admission-transfer', preparationMs=active_start_ms,
+                     measuredTransferPhaseMs=max(0, score_end_ms - score_start_ms))
     document(window / 'benchmark.json', score)
     location = audit['locationVerdict'] if audit else {'status': 'NOT_TESTED', 'reasonCodes': ['NO_LOCATION_AUDIT']}
     retain = args.retain_downloads if read_mode else plan['retainDownloads'] and not audit_only
@@ -1070,6 +1094,8 @@ def execute_window(args, client, caps, root, plan, source, mode, started, window
                             '--upload-seconds', str(args.upload_seconds), '--verification-seconds', str(args.verification_seconds)))
             if args.admit_partial:
                 command.append('--admit-partial')
+            if active_window:
+                command.append('--active-transfer-window')
             if action == 'continue-campaign' and (root / 'cancel.request').exists():
                 command.append('--clear-cancel')
             if action == 'continue-campaign' and count_mismatch and count_override:
