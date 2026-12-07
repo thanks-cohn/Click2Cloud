@@ -276,3 +276,49 @@
   outline-offset:2px;
  }
 }
+
+/* G12-A09 — Explorer-only baby-blue interaction palette.
+   Preserve virtualized geometry, thumbnail surfaces and selection semantics. */
+@media (forced-colors: none){
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #shell[data-view=explorer]{
+  --accent:#83b9dd;
+  --selected:#29475e;
+  --focus:#b1deff;
+  --graft-file-hover:#527b98;
+  --graft-file-selected:#91c9ed;
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #shell[data-view=explorer] #files.grid .file-tile:hover>div{
+  border-color:var(--graft-file-hover);
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #shell[data-view=explorer] #files.grid .file-tile[aria-selected=true]>div{
+  background:var(--selected);
+  border-color:var(--graft-file-selected);
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #shell[data-view=explorer] #files tbody tr[data-index][aria-selected=true]{
+  background:var(--selected);
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #shell[data-view=explorer] #files .file-tile:focus-visible,
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #shell[data-view=explorer] #files tbody tr[data-index]:focus-visible{
+  outline-color:var(--focus);
+  outline-offset:-2px;
+ }
+ /* Match the neighboring toolbar buttons, with no persistent accent fill
+    or pink/outer focus stripe. Keyboard focus remains inset and visible. */
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #shell[data-view=explorer] #open-filename-search{
+  background:var(--panel);
+  border-color:var(--line);
+  box-shadow:none;
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #shell[data-view=explorer] #open-filename-search:hover:not(:disabled){
+  background:var(--raised);
+  border-color:var(--line);
+  box-shadow:none;
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #shell[data-view=explorer] #open-filename-search:focus:not(:focus-visible){
+  outline:none;
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #shell[data-view=explorer] #open-filename-search:focus-visible{
+  outline:2px solid var(--focus);
+  outline-offset:-2px;
+ }
+}
