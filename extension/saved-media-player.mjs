@@ -53,9 +53,9 @@ export function createSavedMediaPlayer({dialog,closeDialog,api,report}) {
    <div data-media-surface>${video?'':audioControls}</div>
    ${navigation?.markup??''}
    <div class="saved-media-actions"><button type="button" data-media-resume hidden>Prepare playback</button>
-   <button type="button" data-media-immersive>Immersive View</button>
+   <button type="button" data-media-immersive>${video?'Expand video':'Immersive View'}</button>
    <button type="button" data-media-download disabled>Download</button></div>
-   <button type="button" id="exit-immersive" data-exit-immersive aria-label="Exit Immersive View">×</button>
+   <button type="button" id="exit-immersive" data-exit-immersive aria-label="${video?'Restore video view':'Exit Immersive View'}" title="${video?'Restore video view (Esc)':'Exit Immersive View (Esc)'}">×</button>
   </section>`);
   const root=document.querySelector('[data-saved-media]'),frame=root.closest('dialog');
   const status=root.querySelector('[data-media-status]'),surface=root.querySelector('[data-media-surface]');

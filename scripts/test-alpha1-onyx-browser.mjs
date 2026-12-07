@@ -21,7 +21,7 @@ const assets=Object.fromEntries(await Promise.all(Object.entries({
 }).map(async([name,path])=>[name,Array.from(await readFile(path))])));
 const checks=[];
 const errors=[];
-const mime={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.png':'image/png','.svg':'image/svg+xml'};
+const mime={'.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.html':'text/html','.css':'text/css','.png':'image/png','.svg':'image/svg+xml'};
 const screenshotBytes=Array.from(await readFile('tests/fixtures/images/picture.png'));
 await mkdir(output,{recursive:true});
 const server=createServer(async(request,response)=>{
@@ -94,6 +94,13 @@ try{
      if(message.channel==='screenshot'&&message.method==='read')return {state:'completed',data:{rules:[],revision:0}};
      if(message.channel==='screenshot'&&message.method==='destinations')return {state:'completed',data:[]};
      if(message.channel!=='engine')return null;
+     if(window.c007Reads&&message.cancelReadId){window.c007Cancelled.push(message.cancelReadId);return null;}
+     if(window.c007Reads&&message.method==='readFileChunk'){
+      const {key,offset}=message.params;
+      window.c007Reads.push({key,offset,id:message.readId});
+      if(key===window.c007Hold?.key&&offset===65536)await window.c007Hold.promise;
+      if(key===window.c007Failure?.key&&offset===65536)return {state:'failed',code:window.c007Failure.code};
+     }
      const {invoke}=await import('/tests/product-browser-host.mjs');
      if(message.method==='getConfiguration'&&window.alphaHoldColor)await window.alphaHoldColor;
      return invoke({version:message.version,method:message.method,params:message.params});
@@ -137,7 +144,7 @@ try{
  const load=async({hold=false}={})=>{
   await page.goto(origin+'/extension/app.html?fixturePerformance=1'+(hold?'&holdTheme=1':''),{waitUntil:hold?'commit':'load'});
  };
- if(!reference&&journey!=='first-paint'){
+ if(!reference&&!['first-paint','campaign-007-documents'].includes(journey)){
   // Freeze the bounded fail-open timer while the two delayed reads are exercised.
   const time=Date.now();
   await page.clock.install({time:new Date(time)});
@@ -167,7 +174,92 @@ try{
   await target.waitForFunction(id=>document.querySelector('#shell').dataset.view===id,id);
  }
 
- if(journey==='1'){
+ if(journey==='campaign-007-documents'){
+  await page.evaluate(media=>{
+   window.c007Reads=[];window.c007Cancelled=[];
+   const encoder=new TextEncoder(),first='<img src=x onerror="window.inertPreviewFailed=true">\n';
+   const body=first+'a'.repeat(65535-first.length)+'旅\n'+('x'.repeat(510)+'\n').repeat(3940)+'LAST-LINE';
+   window.fixtureImageData={...media,'read.txt':encoder.encode(body),'empty.txt':new Uint8Array(),
+    'oversized.txt':new Uint8Array(0),'bad.txt':Uint8Array.of(255),'changed.txt':encoder.encode(body),
+    'protected.txt':encoder.encode(body),'slow.txt':encoder.encode(body)};
+   const {r2Objects,target}=productFixture;
+   for(const [key,bytes] of Object.entries(window.fixtureImageData))
+    r2Objects.set(target.bucketName+':'+key,{bucketName:target.bucketName,key,displayName:key,folder:false,
+     etag:'fixture-preview',size:key==='oversized.txt'?2*1024*1024+1:bytes.length});
+  },Object.fromEntries(Object.entries(assets).filter(([name])=>/\.(webm|mp4)$/.test(name))));
+  await navigate('explorer');
+  const open=key=>page.locator('#files').getByText(key,{exact:true}).dblclick();
+  const close=()=>page.locator('#dialog .dialog-head button').click();
+  const text=page.locator('#preview-text');
+  const session=await context.newCDPSession(page);
+  await session.send('Performance.enable');
+  const heap=async()=> (await session.send('Performance.getMetrics')).metrics.find(({name})=>name==='JSHeapUsedSize').value;
+  const before=await heap(),start=Date.now();
+  await open('read.txt');
+  await page.waitForFunction(()=>document.querySelector('#preview-text')?.lastChild?.textContent.endsWith('LAST-LINE'));
+  const textResult=await text.evaluate(el=>{
+   const value=el.textContent;
+   el.scrollTop=el.scrollHeight;const bottom=el.scrollTop;el.scrollTop=0;
+   return {prefix:value.slice(0,4),split:value.slice(65535,65537),suffix:value.slice(-9),length:value.length,
+    nodes:el.childNodes.length,bottom,top:el.scrollTop,wide:el.scrollWidth>el.clientWidth,images:el.querySelectorAll('img').length};
+  });
+  assert.equal(textResult.prefix,'<img');assert.equal(textResult.split,'旅\n');assert.equal(textResult.suffix,'LAST-LINE');
+  assert(textResult.nodes<=32&&textResult.bottom>0&&textResult.top===0&&textResult.wide&&textResult.images===0);
+  assert.equal(await page.evaluate(()=>window.inertPreviewFailed),undefined);
+  assert.equal(await page.evaluate(()=>window.c007Reads.filter(row=>row.key==='read.txt').length),32);
+  checks.push({gate:'Full incremental inert UTF-8 with split code point, long line and backward scroll',state:'PASS',
+   ...textResult,elapsedMs:Date.now()-start,heapBeforeBytes:before,heapAfterBytes:await heap()});
+  await close();
+  for(const [key,notice] of [['empty.txt','This text file is empty.'],['oversized.txt','up to 2 MiB'],['bad.txt','could not be decoded as UTF-8']]){
+   await open(key);await page.getByText(notice,{exact:key==='empty.txt'}).waitFor();
+   assert(await page.getByRole('button',{name:'Download',exact:true}).isVisible());await close();
+  }
+  assert.equal(await page.evaluate(()=>window.c007Reads.some(row=>row.key==='oversized.txt')),false);
+  for(const [key,code,notice] of [['changed.txt','OBJECT_CHANGED','object changed'],['protected.txt','AUTH_REQUIRED','Log in to browse']]){
+   await page.evaluate(([key,code])=>window.c007Failure={key,code},[key,code]);
+   await open(key);await page.getByRole('alert').filter({hasText:notice}).waitFor();
+   assert(await text.isHidden());assert.equal(await text.textContent(),'');await close();
+  }
+  await page.evaluate(()=>{
+   window.c007Hold={key:'slow.txt',promise:new Promise(resolve=>window.c007Release=resolve)};
+  });
+  await open('slow.txt');
+  await page.waitForFunction(()=>c007Reads.some(row=>row.key==='slow.txt'&&row.offset===65536));
+  await close();
+  await page.waitForFunction(()=>c007Reads.some(row=>row.key==='slow.txt'&&row.id&&c007Cancelled.includes(row.id)));
+  await open('empty.txt');await page.evaluate(()=>window.c007Release());
+  await page.getByText('This text file is empty.').waitFor();assert(await text.isHidden());await close();
+  checks.push({gate:'Text limits, invalid UTF-8, changed identity, access loss and cancellation',state:'PASS'});
+  for(const [name,width,height] of [['fixture-video.webm',800,600],['fixture-video-2.mp4',320,800]]){
+   await page.setViewportSize({width,height});await open(name);
+   const video=page.locator('video');
+   await page.waitForFunction(()=>document.querySelector('video')?.readyState>=1);
+   const beforeExpand=await page.evaluate(key=>c007Reads.filter(row=>row.key===key).length,name);
+   const original=await video.evaluate(el=>{
+    window.c007Video=el;el.currentTime=el.duration/3;el.volume=.27;el.muted=true;el.playbackRate=.8;
+    return {src:el.src,time:el.currentTime};
+   });
+   for(let cycle=0;cycle<2;cycle++){
+    const expand=page.getByRole('button',{name:'Expand video',exact:true});
+    await expand.click();
+    const restore=page.getByRole('button',{name:'Restore video view'});
+    assert(await restore.isVisible());assert.equal(await restore.evaluate(el=>el===document.activeElement),true);
+    assert(await page.locator('#dialog-title').isHidden());assert(await page.locator('[data-media-download]').isHidden());
+    const shown=await video.evaluate(el=>({rect:el.getBoundingClientRect().toJSON(),same:el===c007Video,
+     time:el.currentTime,src:el.src,controls:el.controls,paused:el.paused,volume:el.volume,mute:el.muted,rate:el.playbackRate,
+     fit:getComputedStyle(el).objectFit,fullscreen:!!document.fullscreenElement}));
+    assert(shown.same&&shown.controls&&shown.paused&&shown.mute&&!shown.fullscreen&&shown.fit==='contain');
+    assert.equal(shown.src,original.src);assert.equal(shown.time,original.time);assert.equal(shown.volume,.27);assert.equal(shown.rate,.8);
+    assert(shown.rect.height>height*.8&&shown.rect.width>=width-2);
+    if(cycle===0)await page.keyboard.press('Escape');else await restore.click();
+    assert(await expand.isVisible());assert.equal(await expand.evaluate(el=>el===document.activeElement),true);
+   }
+   assert.equal(await page.evaluate(key=>c007Reads.filter(row=>row.key===key).length,name),beforeExpand);
+   await page.keyboard.press('Escape');await video.waitFor({state:'detached'});
+   assert(await page.evaluate(()=>!c007Video.hasAttribute('src')&&c007Video.paused));
+   checks.push({gate:'Shelf video expansion, restoration, same node and no extra provider reads',name,width,height,state:'PASS'});
+  }
+ }else if(journey==='1'){
   const result=await page.evaluate(async bytes=>(await import('/tests/fixtures/screenshot-ui-journey.mjs')).firstScreenshotJourney(bytes),screenshotBytes);
   assert.equal(result.saved.length,2);
   assert(result.saved.every(row=>row.matches));
@@ -651,7 +743,7 @@ try{
   await videoRow.waitFor();
   await videoRow.dblclick();
   await page.locator('[data-saved-media] video').waitFor();
-  await page.getByRole('button',{name:'Immersive View',exact:true}).click();
+  await page.getByRole('button',{name:'Expand video',exact:true}).click();
   const moved=[];
   for(const expected of ['fixture-video-2.mp4','fixture-image.png','fixture-audio.wav']){
    const title=await page.locator('#dialog-title').textContent();

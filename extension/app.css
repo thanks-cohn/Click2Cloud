@@ -548,9 +548,15 @@ dialog[data-file-preview]:not([data-immersive]) .dialog-head button {flex:none;m
 .saved-media-player audio{inline-size:100%}
 .saved-media-actions{display:flex;flex-wrap:wrap;gap:6px}
 [data-immersive] .saved-media-player{display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:100%;padding:8px}
-[data-immersive] .saved-media-player video{max-block-size:65dvh}
 [data-immersive] .saved-media-player audio{display:none}
 #dialog[data-immersive] .saved-media-player .gallery-controls{display:flex}
+#dialog[data-immersive]:has(.saved-media-player[data-video]) #dialog-content{height:100%;max-height:none}
+#dialog[data-immersive]:has(.saved-media-player[data-video]) .dialog-head{display:none}
+#dialog[data-immersive]:has(.saved-media-player[data-video]) .dialog-body{flex:1;min-block-size:0;overflow:hidden}
+#dialog[data-immersive] .saved-media-player[data-video]{height:100%;min-block-size:0;padding:0;gap:0}
+#dialog[data-immersive] .saved-media-player[data-video] [data-media-surface]{flex:1;aspect-ratio:auto;max-block-size:none;min-block-size:0}
+#dialog[data-immersive] .saved-media-player[data-video] [data-media-status]{position:absolute;inset:6px 48px auto 12px;z-index:1;margin:0;pointer-events:none}
+#dialog[data-immersive] .saved-media-player[data-video] :is([data-media-download],.saved-media-actions:not(:has([data-media-resume]:not([hidden])))){display:none}
 [data-neon-audio]:not([hidden]){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 [data-neon-audio] output{font-variant-numeric:tabular-nums}
 .neon-seek{position:relative;display:flex;align-items:center;flex:1 0 min(120px,50%);min-block-size:34px}
