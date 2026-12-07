@@ -154,7 +154,7 @@ test('REDOWN-NOTICE-ISOLATION: a pending batch notice cannot hold a verified rec
   let release,reached;
   const held=new Promise(resolve=>{release=resolve;});
   const pairReady=new Promise(resolve=>{reached=resolve;});
-  const service=createLocalUploadBatches({journal,checkDestination:async()=>({}),version:'3.35.10',
+  const service=createLocalUploadBatches({journal,checkDestination:async()=>({}),version:'3.35.11',
     async dispatch({item,ticket}){
       const bytes=Buffer.from('PNG');
       assert.equal(bytes.length,item.size);
