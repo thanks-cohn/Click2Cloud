@@ -1,3 +1,5 @@
+import {passiveObservation} from '../core/boundary-observation.mjs';
+
 const appPath='extension/app.html';
 const isShelfPath=path=>typeof path==='string'&&path.split('#')[0].replace(/^\//,'')===appPath;
 
@@ -20,11 +22,11 @@ export function createShelfAttention({chrome,preference=()=>true,notify=async()=
   const id=context?.id??++serial;if(id<serial&&context)return {state:'superseded'};serial=Math.max(serial,id);
   const request={provider,view,code,...(target?{target}:{}),opening:{state:'not-requested'}};last=request;await chrome.storage.session.set({shelfAttention:request});
   let outcome;
-  if(preference()!==true){outcome={state:'badge-only',code:'AUTO_ATTENTION_DISABLED'};await notify(provider,code);}
-  else {if(context?.opening)outcome=await context.opening;else{let windowId=context?.windowId;if(!Number.isInteger(windowId)){try{windowId=(await chrome.windows.getLastFocused()).id;}catch{}}outcome=await open(context?.tabId,windowId);}if(outcome.state!=='opened')await notify(provider,code);}
-  if(id!==serial)return {state:'superseded'};last={...request,opening:outcome};await chrome.storage.session.set({shelfAttention:last});try{await chrome.runtime.sendMessage({channel:'shelf-attention'});}catch{}return outcome;
+  if(preference()!==true){outcome={state:'badge-only',code:'AUTO_ATTENTION_DISABLED'};passiveObservation(()=>notify(provider,code));}
+  else {if(context?.opening)outcome=await context.opening;else{let windowId=context?.windowId;if(!Number.isInteger(windowId)){try{windowId=(await chrome.windows.getLastFocused()).id;}catch{}}outcome=await open(context?.tabId,windowId);}if(outcome.state!=='opened')passiveObservation(()=>notify(provider,code));}
+  if(id!==serial)return {state:'superseded'};last={...request,opening:outcome};await chrome.storage.session.set({shelfAttention:last});passiveObservation(()=>chrome.runtime.sendMessage({channel:'shelf-attention'}));return outcome;
  }
- return Object.freeze({gesture,context:info=>gestures.get(info),attend,read:async()=>last??(await chrome.storage.session.get('shelfAttention')).shelfAttention??null,manual(tab){const outcome=open(tab?.id,tab?.windowId);void outcome.then(r=>{if(r.state!=='opened')void notify('cloudflare','SHELF_OPEN_FAILED');});return outcome;}});
+ return Object.freeze({gesture,context:info=>gestures.get(info),attend,read:async()=>last??(await chrome.storage.session.get('shelfAttention')).shelfAttention??null,manual(tab){const outcome=open(tab?.id,tab?.windowId);void outcome.then(r=>{if(r.state!=='opened')passiveObservation(()=>notify('cloudflare','SHELF_OPEN_FAILED'));});return outcome;}});
 }
 
 export const shelfHistoryCommand='shelf.history.toggle';

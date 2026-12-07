@@ -40,7 +40,7 @@ import {createPythonLab,labChannel} from '../src/chrome/python-lab/session.mjs';
 import {createRightClickObservation} from '../src/chrome/python-lab/right-click.mjs';
 import {sourceFromClick} from '../right2cloud-module/src/index.mjs';
 import {createChromeRegistrar} from '../src/chrome/registrar.mjs';
-import {operationIdentity} from '../src/core/boundary-observation.mjs';
+import {operationIdentity,passiveObservation} from '../src/core/boundary-observation.mjs';
 import {createCurrentStore} from '../src/persistence/current-store.mjs';
 import {createEngine} from '../src/core/engine.mjs';
 import {createEngineApi,toolRegistry} from '../src/api/service.mjs';
@@ -724,7 +724,7 @@ const oauthForApi={...oauth,connect:setupConsent=>{
   }finally{
     const accounts=status.accounts??[];
     await Promise.all((accounts.length?accounts.map(a=>({provider:'cloudflare',accountId:a.id})):[{provider:'cloudflare'}]).map(scope=>fileApi.invalidateDirectorySearch(scope,{purge:true})));
-    revoking=false;scheduleNative('NATIVE_DISCONNECT');try{await chrome.runtime.sendMessage({channel:'connection-changed'});}catch{}
+    revoking=false;scheduleNative('NATIVE_DISCONNECT');passiveObservation(()=>chrome.runtime.sendMessage({channel:'connection-changed'}));
   }
 }};
 const recoveryCrawl=createRecoveryCrawl({fileApi,recovery,isAuthorized:async t=>{const s=await oauth.status();return s.state==='CONNECTED'&&s.accounts.some(a=>a.id===t.accountId)&&t.connectionId==='cloudflare:'+t.accountId;}});

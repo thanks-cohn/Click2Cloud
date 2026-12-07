@@ -251,6 +251,109 @@
         }
       ],
       "status": "CONFIRMED"
+    },
+    {
+      "id": "C006-P0-05",
+      "severity": "P0",
+      "owner": {
+        "path": "src/chrome/provider-panel.mjs",
+        "symbol": "createShelfAttention.attend",
+        "baselineLines": [
+          23,
+          24,
+          25
+        ]
+      },
+      "callers": [
+        {
+          "path": "extension/background.mjs",
+          "symbol": "attention.attend"
+        },
+        {
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "openShelf"
+        }
+      ],
+      "consumers": [
+        {
+          "path": "extension/app.mjs",
+          "symbol": "shelf-attention message"
+        }
+      ],
+      "before": "Saved attention operation waits for badge observer and Shelf reply.",
+      "edge": {
+        "type": "await",
+        "classification": "mixed",
+        "resource": "committed attention result and native action return",
+        "impact": "completion withheld by either passive consumer"
+      },
+      "after": "Existing badge refresh and Shelf event are issued passively. Required browser gesture and storage remain awaited.",
+      "predictedRegressions": [
+        "lost Shelf refresh",
+        "wrong gesture ordering",
+        "badge disabled changes underlying outcome"
+      ],
+      "status": "VERIFIED_CONTROLLED",
+      "tests": [
+        {
+          "result": "FAIL_BASELINE",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/shelf-attention-negative.txt"
+        },
+        {
+          "result": "PASS",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/attention-auth-after.txt"
+        }
+      ]
+    },
+    {
+      "id": "C006-P0-06",
+      "severity": "P0",
+      "owner": {
+        "path": "src/auth/cloudflare-oauth.mjs",
+        "symbol": "finishCallback",
+        "baselineLines": [
+          158,
+          159,
+          160,
+          161
+        ]
+      },
+      "callers": [
+        {
+          "path": "extension/background.mjs",
+          "symbol": "createCloudflareOAuth.onConnected"
+        }
+      ],
+      "consumers": [
+        {
+          "path": "extension/app.mjs",
+          "symbol": "cloudflare-welcome and connection-changed"
+        }
+      ],
+      "before": "Verified login returns after a callback that can include optional Welcome. Sign-out also awaits its Shelf event after revoking and invalidating.",
+      "edge": {
+        "type": "await",
+        "classification": "mixed",
+        "resource": "authorized login/sign-out terminal response",
+        "impact": "notification recipient can retain terminal return"
+      },
+      "after": "Keep synchronous cache invalidation, identity and gesture checkpoints. Publish connected observation and sign-out message without waiting for a receiver.",
+      "predictedRegressions": [
+        "duplicate exchange",
+        "lost or stale verified identity",
+        "late Shelf wake after revoked consent"
+      ],
+      "status": "PARTIAL",
+      "tests": [
+        {
+          "result": "FAIL_BASELINE",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/oauth-negative.txt"
+        },
+        {
+          "result": "PASS_LOGIN_CONTROLLED_SIGNOUT_FULL_COMPOSITION_OPEN",
+          "evidenceRef": "laboratory/agent-native/evidence/campaign-006/attention-auth-after.txt"
+        }
+      ]
     }
   ],
   "shippingChanges": [
@@ -339,6 +442,12 @@
       "change": "Add stable kind IDs to the existing preference owner and admission policy."
     },
     {
+      "path": "src/auth/cloudflare-oauth.mjs",
+      "id": "C006-P0-06",
+      "symbols": "createCloudflareOAuth.finishCallback",
+      "change": "Invoke existing connected hook without awaiting its optional reply; preserve credential/session fences."
+    },
+    {
       "path": "src/basic/lib/coordinator.js",
       "id": "C006-P0-02",
       "symbols": "publish, cancel, expirePending",
@@ -361,6 +470,12 @@
       "id": "C006-R02",
       "symbols": "createPreparationNotice",
       "change": "Bound dormant fixture begin contexts and coalesce foreground tab lookup."
+    },
+    {
+      "path": "src/chrome/provider-panel.mjs",
+      "id": "C006-P0-05",
+      "symbols": "createShelfAttention.attend, manual",
+      "change": "Keep Chrome opening and session checkpoints; detach badge and Shelf reply."
     },
     {
       "path": "src/chrome/save-notice.mjs",
