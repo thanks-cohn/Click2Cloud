@@ -457,6 +457,45 @@ try{
   checks.push({gate:'Existing selector, committed default and independent PNG delivery',state:'PASS',
    requested:'local',actual:candidate?'local':'cloudflare',automatic:compared.automatic,discovery:compared.discovery,
    operation:compared.result.results[0],localOutputs:compared.result.saved,remoteOutputs:compared.result.remote});
+ }else if(journey==='bare-header-icons'){
+  const checkBare=async selector=>{
+   const result=await page.locator(selector).evaluate(element=>{
+    const style=getComputedStyle(element),r=element.getBoundingClientRect();
+    return {background:style.backgroundColor,image:style.backgroundImage,shadow:style.boxShadow,width:r.width,height:r.height};
+   });
+   assert.deepEqual([result.background,result.image,result.shadow],['rgba(0, 0, 0, 0)','none','none'],selector);
+   assert(result.width>=24&&result.height>=24,selector+' hit area');
+  };
+  for(const width of [320,800]){
+   await page.setViewportSize({width,height:800});
+   for(const finish of ['onyx','midnight-violet']){
+    await navigate('settings');
+    await page.locator('#onyx-finish').selectOption(finish);
+    await page.waitForFunction(f=>document.documentElement.dataset.onyxFinish===f,finish);
+    for(const selector of ['#header-more','#theme']){
+     await page.mouse.move(0,0);
+     await checkBare(selector);
+     await page.locator(selector).hover();
+     await checkBare(selector);
+     await page.mouse.down();
+     await checkBare(selector);
+     await page.mouse.up();
+     if(selector==='#header-more'){
+      await page.locator('#header-menu').waitFor({state:'visible'});
+      await checkBare(selector);
+      await page.keyboard.press('Escape');
+     }else{
+      await page.locator('#theme:enabled').waitFor();
+      await checkBare(selector);
+      if(await page.locator('html').getAttribute('data-theme')==='light'){
+       await page.locator('#theme').click();
+       await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
+      }
+     }
+    }
+   }
+  }
+  checks.push({gate:'Bare header utility icons at rest, hover, press and open menu',state:'PASS'});
  }else if(journey==='graft-surfaces'){
   const inspect=element=>{
    const style=getComputedStyle(element),rect=element.getBoundingClientRect();

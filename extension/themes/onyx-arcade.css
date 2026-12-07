@@ -223,16 +223,25 @@
  }
 }
 
-/* G12-A06 — bare header utility icons, not navigation chips. */
-:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade] .app-header :is(#header-more,#theme),
-:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade] .app-header :is(#header-more,#theme):is(:hover,:active,[aria-expanded=true]){
- background:transparent;
- border:0;
+/* G12-A06 / A08 — bare utility glyphs in every state, not navigation chips.
+   Deliberate narrowly scoped important paint reset. Preserve hit area and focus. */
+:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade] .app-header .header-controls :is(button#header-more,button#theme){
+ appearance:none;
+ background:none!important;
+ border-color:transparent!important;
  border-radius:0;
- box-shadow:none;
+ box-shadow:none!important;
 }
-:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade] .app-header :is(#header-more,#theme):hover:not(:disabled){
+:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade] .app-header .header-controls :is(.header-more,button#header-more>span,button#theme>svg){
+ background:none!important;
+ box-shadow:none!important;
+}
+:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade] .app-header .header-controls :is(button#header-more,button#theme):hover:not(:disabled){
  color:var(--focus);
+}
+:root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade] .app-header .header-controls :is(button#header-more,button#theme):focus-visible{
+ outline:2px solid var(--focus);
+ outline-offset:-2px;
 }
 
 /* G12-A07 — one-pixel directional moonlit edge, stronger on interaction.
