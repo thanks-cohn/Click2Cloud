@@ -96,8 +96,8 @@
   --graft-chip-active:#365c78;
   --graft-chip-active-ink:#b1deff;
  }
- :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) .app-header nav>button,
- :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #manage{
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) .app-header nav>button,
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) #manage{
   color:var(--graft-chip-ink);
   background:var(--graft-chip);
   border-color:transparent;
@@ -105,22 +105,64 @@
   box-shadow:none;
   text-shadow:none;
  }
- :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) .app-header nav>button:hover:not(:disabled),
- :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) .app-header nav>button:is(.active,[aria-current=page]),
- :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) .app-header nav>button:is(.active,[aria-current=page]):hover:not(:disabled),
- :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #manage:hover:not(:disabled),
- :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #manage:active:not(:disabled){
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) .app-header nav>button:hover:not(:disabled),
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) .app-header nav>button:is(.active,[aria-current=page]),
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) .app-header nav>button:is(.active,[aria-current=page]):hover:not(:disabled),
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) #manage:hover:not(:disabled),
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) #manage:active:not(:disabled){
   background:var(--graft-chip-active);
   color:var(--graft-chip-active-ink);
   border-color:transparent;
   box-shadow:none;
  }
- :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) :is(.app-header nav>button,#manage):focus-visible{
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) :is(.app-header nav>button,#manage):focus-visible{
   outline:2px solid var(--graft-chip-active-ink);
   outline-offset:-2px;
  }
- :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #manage svg{color:inherit}
- :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],:not([data-onyx-finish])) #shell[data-view=remotes] .remote-provider-actions>button:is([data-connect],[data-go]){
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) #manage svg{color:inherit}
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark]:is([data-onyx-finish=onyx],[data-onyx-finish=midnight-violet],:not([data-onyx-finish])) #shell[data-view=remotes] .remote-provider-actions>button:is([data-connect],[data-go]){
   color:var(--graft-chip-ink);
+ }
+}
+
+/* G12-A02 — Midnight Violet. Existing Onyx blue and other finishes are unchanged.
+   Palette only: preserve layout, artwork, handlers, preferences and focus. */
+@media (forced-colors: none){
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark][data-onyx-finish=midnight-violet]{
+  --graft-chip:#383c46;
+  --graft-chip-ink:#cbd1dc;
+  --graft-chip-active:#483478;
+  --graft-chip-active-ink:#e1d5ff;
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark][data-onyx-finish=midnight-violet] :is(#shell,.app-header,#shell:not([data-view=explorer])>#manage-slot){
+  --bg:#09090b;
+  --panel:#383c46;
+  --raised:#454956;
+  --text:#edf0f5;
+  --muted:#aeb6c5;
+  --line:#505564;
+  --accent:#c8b6ff;
+  --primary-text:#16131e;
+  --selected:#483478;
+  --focus:#e1d5ff;
+  --onyx-heading:#cbd1dc;
+  --onyx-blue:#83b9dd;
+  --onyx-nav:#151e27;
+  --onyx-highlight:transparent;
+  --onyx-icon:#454956;
+  --onyx-subtitle:#cbd1dc;
+  --frame:var(--onyx-nav);
+  --frame-focus:var(--focus);
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark][data-onyx-finish=midnight-violet] .app-header,
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark][data-onyx-finish=midnight-violet] #shell:not([data-view=explorer])>#manage-slot{
+  background:var(--onyx-nav);
+  border-color:transparent;
+  box-shadow:none;
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark][data-onyx-finish=midnight-violet] #shell{background:var(--bg);color:var(--text)}
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark][data-onyx-finish=midnight-violet] #shell>main{background:var(--bg)}
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark][data-onyx-finish=midnight-violet] #shell[data-view=remotes] :is(.remote-provider,.remote-cloudflare){
+  box-shadow:0 3px 8px #0004;
  }
 }

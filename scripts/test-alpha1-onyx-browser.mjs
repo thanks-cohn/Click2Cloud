@@ -526,8 +526,8 @@ try{
  }else if(journey==='first-paint'){
   evidence.firstPaint=[];
   const cdp=await context.newCDPSession(page);
-  const defaultDark=await page.locator('html').getAttribute('data-aesthetic-variant')==='onyx-arcade'?'050608':'13171e';
-  for(const [theme,finishes] of Object.entries({dark:{onyx:defaultDark,platinum:'e8edf3',gunmetal:'30363e',obsidian:'101113',azure:'101d2d'},light:{onyx:'e8edf3',platinum:'e8edf3',gunmetal:'e8edf3',obsidian:'e8edf3',azure:'e8edf3'}})){
+  const defaultDark=await page.locator('html').getAttribute('data-aesthetic-variant')==='onyx-arcade'?'191b22':'13171e';
+  for(const [theme,finishes] of Object.entries({dark:{onyx:defaultDark,platinum:'e8edf3',gunmetal:'30363e',obsidian:'101113',azure:'101d2d','midnight-violet':'09090b'},light:{onyx:'e8edf3',platinum:'e8edf3',gunmetal:'e8edf3',obsidian:'e8edf3',azure:'e8edf3','midnight-violet':'e8edf3'}})){
    if(await page.locator('html').getAttribute('data-theme')!==theme){
     await page.locator('#theme').click();
     await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,theme);

@@ -230,3 +230,18 @@ test('Shelf keeps Onyx Arcade when preference reads and writes fail and uses bas
  assert.equal(root.dataset.aesthetic,'minimal');
  assert.deepEqual(host.list().map(theme=>theme.id),['onyx-arcade']);
 });
+
+test('Midnight Violet is an optional persisted Onyx Arcade finish; original Onyx stays default',async()=>{
+ const values={}, first=fixture(values);
+ await first.host.restore();
+ await first.host.apply({id:'onyx-arcade',finish:'onyx'});
+ assert.equal(first.root.dataset.onyxFinish,'onyx');
+ assert(first.host.listOnyxFinishes().some(item=>item.id==='midnight-violet'&&item.name==='Midnight Violet'));
+ await first.host.applyOnyxFinish('midnight-violet');
+ assert.equal(first.root.dataset.onyxFinish,'midnight-violet');
+ assert.equal(values[AESTHETIC_PREFERENCE_KEY].onyxFinish,'midnight-violet');
+ const restored=fixture(values);await restored.host.restore();
+ assert.equal(restored.root.dataset.onyxFinish,'midnight-violet');
+ await restored.host.applyOnyxFinish('onyx');
+ assert.equal(values[AESTHETIC_PREFERENCE_KEY].onyxFinish,'onyx');
+});

@@ -5,7 +5,7 @@ export const AESTHETIC_PREFERENCE_KEY='aestheticPreferenceV1';
 export const PALETTE_PREFERENCE_KEY='aestheticPalettePreferenceV1';
 export const BUSY_CURSOR_PREFERENCE_KEY='aestheticBusyCursorV1';
 const isOnyx=id=>id===onyx.id||id===onyxArcade.id;
-const onyxFinishes=['onyx','platinum','gunmetal','obsidian','azure'];
+const onyxFinishes=['onyx','platinum','gunmetal','obsidian','azure','midnight-violet'];
 export const onyxArcadePreference=finish=>({schemaVersion:1,id:onyxArcade.id,onyxFinish:onyxFinishes.includes(finish)?finish:onyx.id});
 const colorNames=['background','surface','raised','text','muted','border','accent','selection','focus'];
 const fontRoles=['heading','body','control'];
@@ -159,7 +159,7 @@ export function createAestheticHost({root,storage,packages=themePackages,busyPac
   listNostalgiaStyles:()=>styles.map(({id,name})=>({id,name})),
   getNostalgiaStyle:()=>nostalgiaStyle,
   applyNostalgiaStyle:style=>apply({id:'nostalgia',style}),
-  listOnyxFinishes:()=>onyxFinishes.map(id=>({id,name:id[0].toUpperCase()+id.slice(1)})),
+  listOnyxFinishes:()=>onyxFinishes.map(id=>({id,name:id==='midnight-violet'?'Midnight Violet':id[0].toUpperCase()+id.slice(1)})),
   getOnyxFinish:()=>onyxFinish,
   applyOnyxFinish:finish=>apply({id:isOnyx(active)?active:onyx.id,finish}),
   listBusyCursors:()=>[...cursors.values()].map(({id,name})=>({id,name})),

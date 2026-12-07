@@ -8,7 +8,7 @@
   if(cached==='light'||cached==='dark')root.dataset.theme=cached;
   const hint=JSON.parse(localStorage.getItem('redownShelfPaintV1'));
   if(hint?.id==='onyx-arcade'&&hint.theme===root.dataset.theme&&
-     ['onyx','platinum','gunmetal','obsidian','azure'].includes(hint.finish)&&/^#[\da-f]{6}$/i.test(hint.background)){
+     ['onyx','platinum','gunmetal','obsidian','azure','midnight-violet'].includes(hint.finish)&&/^#[\da-f]{6}$/i.test(hint.background)){
    root.dataset.onyxFinish=hint.finish;
    root.style.setProperty('--shelf-first-paint',hint.background);
   }
