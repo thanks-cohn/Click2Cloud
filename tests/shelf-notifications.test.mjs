@@ -105,3 +105,15 @@ test('capture holds for three seconds on early confirmation or Success, but not 
  capture('five');notices.interruptCapture();assert.equal(displayed,null);
  capture('six');tick(3000);notices.clearCapture();assert.equal(displayed,null);
 });
+
+
+test('reconnect notice persists without a timer and clears without affecting later notices',t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ let now=0,displayed;
+ const notices=createTransientNotice({clock:()=>now,paint:n=>{displayed=n;}});
+ const dismiss=notices.show('Reconnect to browse. Saved locations are preserved.',{reconnect:true,category:'connectionLost'});
+ assert.equal(displayed.expiresAt,Infinity);assert.equal(displayed.reconnect,true);
+ now=60000;t.mock.timers.tick(60000);notices.expire();assert(displayed);
+ notices.show('Saved.',{duration:10000});dismiss();assert.equal(displayed.text,'Saved.');
+ t.mock.timers.tick(10000);assert.equal(displayed,null);
+});

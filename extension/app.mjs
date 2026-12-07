@@ -109,7 +109,7 @@ import {createShelfNotifications,shelfNoticeText} from './shelf-notifications.mj
 import {createExplorerImageClipboard} from './explorer-image-clipboard.mjs';
 import {installExplorerMarquee} from './explorer-marquee.mjs';
 import {installDetailsColumns} from './explorer-details-columns.mjs';
-const notifications=createShelfNotifications(document,{preferences:visualFeedback});
+const notifications=createShelfNotifications(document,{preferences:visualFeedback,onReconnect:()=>login()});
 mountWelcome({storage:chrome.storage,preferences:visualFeedback});
 mountFirstCloudTutorial({preferences:visualFeedback});
 const operationFeedback=createExplorerOperationFeedback(document,notifications);
@@ -183,7 +183,7 @@ const status=(s,{attention,noticeKey,authorization}={})=>{const el=$('#status');
   if(saved)notifications.showFooter(value.replace(' · External backup unavailable',''),noticeKey);
   else if(view==='explorer'){
    const inline=$('#listing-state');if(inline)inline.textContent=value;
-   if(!explorerReconnectNotified){explorerReconnectNotified=true;notifications.showFooter(value);}
+   if(!explorerReconnectNotified){explorerReconnectNotified=true;notifications.showReconnect(value);}
   }
   return;
  }el.dataset.diagnostic='';el.dataset.code='';if(/^\d+ items|^Ready ·|^Saved \d+/.test(value)){el.hidden=true;el.textContent='';return;}const raw=/^[A-Z][A-Z0-9_]+$/.test(value);if(raw){el.dataset.code=value;el.dataset.diagnostic=value;}if(value.startsWith('Click2Cloud could not start'))el.dataset.diagnostic=value;el.textContent=raw?(names[value]??'The operation could not be completed. Inspect the relevant panel for details.'):value.startsWith('Click2Cloud could not start')?'Click2Cloud could not start. Your saved data was kept. Use Retry or inspect engine diagnostics.':value==='OK'?'The operation could not be confirmed.':value;syncDiagnosticNotice();quietFeedback(value,attention,noticeKey,authorization);};
@@ -416,7 +416,7 @@ async function connections() {
    historyUI.invalidatePreviewAccess('cloudflare',record=>
     priorAccounts.has(record.destination?.account)!==nextAccounts.has(record.destination?.account));
   const changed=before!==JSON.stringify([connection.state,connection.accounts]);
-  if(connection.state==='CONNECTED'){reconnectNeeded=false;explorerReconnectNotified=false;}
+  if(connection.state==='CONNECTED'){reconnectNeeded=false;explorerReconnectNotified=false;notifications.clearReconnect();}
   if(reconnectCodes.has(connection.diagnostic?.code)||connection.state==='DISCONNECTED'&&connection.identityVerified)reconnectNeeded=true;
   renderConnection();
   imageReader.clear();clearThumbnails();
