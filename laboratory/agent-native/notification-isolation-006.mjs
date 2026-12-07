@@ -59,7 +59,7 @@ async function host(notify) {
       files.set(operationId, destination);
       return { outputId: output.outputId, state: 'confirmed' };
     } },
-    notify,
+    notify, reportResult: notify,
     record(snapshot) { records.set(snapshot.plan.operationId, structuredClone(snapshot)); },
   });
   async function readback(id) {
@@ -102,16 +102,23 @@ try {
     return gate;
   });
   const held = [runner.start(command, tab), runner.start(command, tab)];
+  let settled = 0;
+  for (const capture of held) void capture.then(() => { settled++; });
   try {
     await Promise.race([bothWaiting, delay(2000).then(() => { throw Error('fixture did not reach both notification ports'); })]);
     const finishedEffects = await Promise.all(waiting.map(readback));
     const third = await runner.start(command, tab);
+    const thirdEffect = third.state === 'confirmed' ? await readback(third.plan.operationId) : undefined;
     const delayed = { name: 'two-delayed-presentation-ports', status: third.code === 'SCREENSHOT_BUSY' ? 'FAIL' : 'PASS',
-      finishedEffects, thirdState: third.state, thirdCode: third.code, filesBeforeRelease: files.size };
+      finishedEffects, thirdState: third.state, thirdCode: third.code, thirdEffect, settledBeforeRelease: settled, filesBeforeRelease: files.size };
     cases.push(delayed);
     if (delayed.status === 'FAIL') {
       assert.equal(files.size, 2);
       result.finding = 'A pending notification promise retains each active screenshot slot after receipt and delivery finish.';
+    } else {
+      assert.equal(settled, 2);
+      assert.equal(files.size, 3);
+      assert.ok(thirdEffect);
     }
   } finally {
     release();

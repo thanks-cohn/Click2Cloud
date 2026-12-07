@@ -293,3 +293,5 @@ The Local receipt is a Downloads record and a verified Queue job with archive ad
 ## Campaign 006 — issue #22 baseline
 
 Two terminal screenshot receipts and reopened PNGs coexist with two occupied operation slots while the mixed result callback awaits a runtime reply. The third valid screenshot returns `SCREENSHOT_BUSY`. Both capture and retry call the same finish path. Preserve persisted truth, Shelf inline and connection-refresh events, and the two-live-operation cap while moving presentation and reply waits out of slot ownership. See the [source and impact register](../laboratory/P0-NOTIFICATION-BOUNDARY-REGISTER.json) and [pinned failing receipt](../laboratory/agent-native/evidence/campaign-006/baseline-isolation.json).
+
+The repaired boundary is checkpoint, release, then result message and optional quota offer. The result channel is still required for inline Shelf status and screenshot connection refresh. Controlled regression coverage exercises actual background capture, retry and read-only reconcile with a held result acknowledgement and independently verified PNGs. The existing true contention fixture remains in the focused suite.

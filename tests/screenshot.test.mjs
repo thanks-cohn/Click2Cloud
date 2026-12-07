@@ -425,6 +425,79 @@ test('Screenshot completion and retry send Shelf and History results without des
  assert.equal(saved.size,3);
  assert.deepEqual(notices,[]);
 });
+test('REDOWN-NOTICE-ISOLATION: terminal screenshot acknowledgements cannot own capture, retry or reconcile slots', {timeout:10000},async()=>{
+ for(const method of ['capture','retry','reconcile']){
+  const browser=browserFixture(),rows=new Map(),settings={},messages=[];
+  const cache=cacheFixture();
+  let seed=method!=='capture',report,quotaNotices=0,release;
+  const held=new Promise(resolve=>{release=resolve;});
+  const provider=directFixture(({call})=>{
+   if(!call.path.includes('/objects'))return Response.json({success:true,result:{name:fixtureTarget.bucketName}});
+   if(seed&&call.method===(method==='retry'?'PUT':'GET'))
+    return Response.json({success:false,errors:[{code:10000}]},{status:403});
+  });
+  const local={get:async key=>({[key]:settings[key]}),set:async update=>Object.assign(settings,structuredClone(update))};
+  Object.assign(browser.chrome,{storage:{local},runtime:{sendMessage(message){
+   if(message.channel!=='screenshot-result'||message.state==='uploading')return Promise.resolve();
+   messages.push(message);
+   report?.(message);
+   return seed?Promise.resolve():held;
+  }}});
+  const host=createScreenshotBackground({chrome:browser.chrome,oauth:provider.oauth,screenshotConnections:fixtureConnections,
+   retryCache:cache,current:{recordRemoteResult:async row=>rows.set(row.operationId,structuredClone(row)),
+    readRemoteResult:async id=>structuredClone(rows.get(id))},fileApi:{noteRemoteWrite(){}},
+   onStorageFull(){quotaNotices++;return held;}});
+  await host.request('save',{name:'Isolation',websites:[],destinations:[folder('isolation/')]});
+  function observeNext(count){
+   const observed=[];
+   return new Promise(resolve=>{report=event=>{observed.push(event);if(observed.length===count)resolve(observed);};});
+  }
+  function start(count){
+   const observed=observeNext(count);
+   for(let i=0;i<count;i++)host.onCommand(screenshotCommands[0],browser.tab);
+   return observed;
+  }
+  function verify(event){
+   assert.equal(event.state,'confirmed',method);
+   assert.equal(event.recorded,true);
+   const receipt=rows.get(event.operationId).screenshot;
+   assert.equal(receipt.state,'confirmed');
+   assert.ok(receipt.finishedAt);
+   const [output]=receipt.outputs;
+   assert.equal(output.checksum,bytesHash);
+   const [plan]=receipt.plan.outputs;
+   const saved=[...provider.objects].find(([path])=>decodeURIComponent(path).endsWith('/'+plan.key))?.[1];
+   assert.deepEqual(saved,png);
+  }
+  let work=[];
+  try{
+   let pair;
+   if(seed){
+    const seeds=await start(2);
+    assert(seeds.every(event=>event.recorded&&event.state!=='confirmed'&&!event.transient));
+    seed=false;
+    const observed=observeNext(2);
+    work=seeds.map(({operationId})=>host.request(method,{operationId}));
+    pair=await observed;
+    if(method==='reconcile')assert.equal(provider.calls.filter(call=>call.method==='PUT').length,2);
+   }else pair=await start(2);
+   pair.forEach(verify);
+   const [third]=await start(1);
+   verify(third);
+   if(work.length)assert.deepEqual((await Promise.all(work)).map(job=>job.state),['confirmed','confirmed']);
+   assert.equal(new Set([...pair,third].map(event=>event.operationId)).size,3);
+   assert.equal(provider.objects.size,3);
+   assert.equal(cache.files.size,0);
+   assert.equal(quotaNotices,0);
+   assert.equal(messages.length,method==='capture'?3:5);
+   assert.equal(browser.chrome.tabs.onActivated.size(),0);
+  }finally{
+   release();
+   await Promise.allSettled(work);
+  }
+ }
+});
+
 function directRunner(fixture,targetRules,options={}){
  const {browser=browserFixture(),receipts=store(),cache=cacheFixture(),dedup=true,record}=options;
  const runner=createScreenshotCapture({chrome:browser.chrome,rules:{read:async()=>({revision:1,dedup,rules:targetRules})},

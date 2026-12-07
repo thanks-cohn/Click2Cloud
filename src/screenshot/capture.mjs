@@ -18,7 +18,7 @@ export function screenshotAggregate(outputs){
  return outputs.every(item=>item.state==='blocked')?'blocked':'failed';
 }
 
-export function createScreenshotCapture({chrome,rules,uploader,retryCache,record,read,notify=()=>{},progress=()=>{},outputSettled=()=>{},transient=()=>{}}){
+export function createScreenshotCapture({chrome,rules,uploader,retryCache,record,read,reportResult=()=>{},progress=()=>{},outputSettled=()=>{},transient=()=>{}}){
  const active=new Set();
  let lastFeedbackCode,lastFeedbackAt=0;
  function trace(job,stage,outcome,details={}){
@@ -41,11 +41,13 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
   checkpoints.set(job,next);
   return next;
  }
- async function finish(job,{readOnly=false}={}){
+ function finish(job){
   job.finishedAt=now();
-  const recorded=await checkpoint(job);
-  try{await notify(job,{recorded,readOnly});}catch{}
-  return job;
+  return checkpoint(job);
+ }
+ function publishResult(job,recorded,readOnly=false){
+  // The receiver may render a notice. Its reply cannot own the capture slot.
+  try{void Promise.resolve(reportResult(job,{recorded,readOnly})).catch(()=>{});}catch{}
  }
  async function deliver(job,image,{retry=false,bindings,readOnly=false}={}){
   const {plan,captured}=job;
@@ -165,7 +167,7 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
   const observe=(stage,outcome,details)=>trace(job,stage,outcome,details);
   observe('COMMAND_RECEIVED','ok',{commandId});
   active.add(ids.operationId);
-  let source;
+  let source,recorded;
   try{
    // Observe the gesture's tab before reading preferences or connection metadata.
    let tabError;
@@ -236,15 +238,18 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
     observe('FAILED',job.state,{code:job.code,failureStage:job.failureStage,browserError:error?.browserError});
     job.outputs=job.outputs.map(output=>output.state==='confirmed'?output:{...output,state:job.state,code:job.code,failureStage:job.failureStage,at:now()});
    }
-   return await finish(job);
+   recorded=await finish(job);
   }finally{source?.close();active.delete(ids.operationId);}
+  publishResult(job,recorded);
+  return job;
  }
  async function retry(operationId,{readOnly=false}={}){
   if(active.has(operationId))throw screenshotError('SCREENSHOT_IN_PROGRESS');
   if(active.size>=maxActiveScreenshots)throw screenshotError('SCREENSHOT_BUSY');
   active.add(operationId);
+  let job,recorded;
   try{
-   const job=await read(operationId);
+   job=await read(operationId);
    if(!job?.captured||job.state==='confirmed'||job.outputs.every(output=>['confirmed','coalesced'].includes(output.state)||!readOnly&&output.recoverable===false))
     throw screenshotError('SCREENSHOT_RETRY_UNAVAILABLE');
    job.trace??=[];
@@ -259,8 +264,10 @@ export function createScreenshotCapture({chrome,rules,uploader,retryCache,record
    if(rules.read)job.diagnosticsEnabled=(await rules.read().catch(()=>({}))).diagnosticsEnabled??job.diagnosticsEnabled;
    await deliver(job,image,{retry:true,readOnly});
    if(job.state==='confirmed')delete job.code;
-   return await finish(job,{readOnly});
+   recorded=await finish(job);
   }finally{active.delete(operationId);}
+  publishResult(job,recorded,readOnly);
+  return job;
  }
  return {start,retry};
 }
