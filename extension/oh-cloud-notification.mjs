@@ -28,7 +28,7 @@ export function createOhCloudPresentation(document){
    }
    title.append(group);
   }
-  const sub=node('p','oh-cloud-sub','Connection interrupted.');sub.append(document.createElement('br'),document.createTextNode('Your saved locations are safe.'));
+  const sub=node('p','oh-cloud-sub','Connection Interrupted');
   const button=node('button','oh-cloud-reconnect','RECONNECT');button.type='button';
   button.addEventListener('click',reconnect,{once:true});
   copy.append(title,sub,button);content.append(art,copy);
