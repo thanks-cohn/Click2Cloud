@@ -259,3 +259,18 @@ test('ordinary upload receipt qualification is opt-in and uses strict independen
   assert.equal(qualifyUploadReceipt({folders:true},'folder',selection(4_000,0)).reason,'category-enabled');
   assert.throws(()=>qualifyUploadReceipt({...policy,countEnabled:false,sizeEnabled:false},'files',selection(3,10)));
 });
+
+test('shared R2 download refuses excess streamed bytes before handing them to either local sink',async()=>{
+  const packets=[Uint8Array.of(1,2),Uint8Array.of(3,4)];
+  const consumed=[];
+  const api=createClick2CloudFileApi({send:async()=>assert.fail('unexpected provider operation'),http:{
+    boundedFetch:fetch,request:async()=>new Response(new ReadableStream({pull(controller){
+      if(packets.length)controller.enqueue(packets.shift());else controller.close();
+    }}),{headers:{etag:'"pinned"'}})
+  }});
+  const result=await api.run('readStream',{source,key,etag:'pinned',expectedSize:3},
+    {onChunk:async bytes=>consumed.push(...bytes)});
+  assert.equal(result.state,'failed');
+  assert.equal(result.code,'OBJECT_CHANGED');
+  assert.deepEqual(consumed,[1,2]);
+});

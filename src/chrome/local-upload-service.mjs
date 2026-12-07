@@ -1,12 +1,13 @@
 import {targetKey,normalizeTarget} from '../core/menu-identity.mjs';
 import {remoteDestination} from '../cloudflare/wire.mjs';
 import {fileOperationTarget} from '../cloudflare/file-transport.mjs';
-import {key as objectKey} from '../explorer/file-api.mjs';
+import {key as objectKey,matchesUploadReceipt} from '../explorer/file-api.mjs';
 import {createClick2CloudFileApi} from '../explorer/index.mjs';
 import {claimLocalUpload,releaseLocalUpload,takeLocalUpload} from './local-upload-files.mjs';
 import {localUploadKey,uploadError} from './local-upload-plan.mjs';
 
-export const uploadReadScopes = Object.freeze(['workers-r2.read','workers-r2.write','workers-r2-bucket-item.read','workers-r2-bucket-item.write']);
+export const r2ReadScopes = Object.freeze(['workers-r2.read','workers-r2-bucket-item.read']);
+export const uploadReadScopes = Object.freeze([...r2ReadScopes,'workers-r2.write','workers-r2-bucket-item.write']);
 export const uploadCode = (value, fallback) => /^[A-Z][A-Z0-9_]{1,79}$/.test(value??'') ? value : fallback;
 
 // Shared Cloudflare upload owner. Only the host supplies authenticated provider
@@ -95,11 +96,9 @@ export function createLocalUploadService({assertConnected,oauth,lookup,checkPrep
  }
  function uploadReceipt(job,result){
   const receipt=result?.receipt;
-  if(result?.state!=='completed'||result.completed!==1||receipt?.operationId!==job.id||
-     receipt.size!==job.size||!receipt.etag||!receipt.version||typeof receipt.key!=='string')return null;
-  const parent=job.key.slice(0,job.key.lastIndexOf('/')+1),leaf=job.key.slice(parent.length),dot=leaf.lastIndexOf('.');
-  const alternate=parent+(dot>0?leaf.slice(0,dot):leaf)+'-'+job.id+(dot>0?leaf.slice(dot):'');
-  if(receipt.key!==job.key&&(job.mode!=='files'||receipt.key!==alternate))return null;
+  if(result?.state!=='completed'||result.completed!==1||
+     !matchesUploadReceipt(receipt,job.key,job.size,job.id,job.mode==='files'))return null;
+  const parent=job.key.slice(0,job.key.lastIndexOf('/')+1);
   const expected=remoteDestination({...job.source,prefix:parent});
   const actual=receipt.destination;
   if(!actual||Object.keys(expected).some(field=>expected[field]!==actual[field]))return null;

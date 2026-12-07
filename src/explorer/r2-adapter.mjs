@@ -1,5 +1,5 @@
 import {providerDefaults,validatePreferences,resolveOptions} from './configuration.mjs';
-import {location,key,prefix,name,entry,objectETag} from './file-api.mjs';
+import {location,key,prefix,name,entry,objectETag,matchesUploadReceipt} from './file-api.mjs';
 export function previewType(objectKey){
   const ext=objectKey.split('.').pop().toLowerCase();
   const types={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',avif:'image/avif',mp4:'video/mp4',webm:'video/webm',mp3:'audio/mpeg',ogg:'audio/ogg',wav:'audio/wav',pdf:'application/pdf',txt:'text/plain',json:'text/plain',md:'text/plain',csv:'text/plain'};
@@ -262,12 +262,9 @@ export function createR2Adapter({send=message=>chrome.runtime.sendMessage(messag
         const result=await message('cfTransferObjects',{operation:'move',source:{...l,prefix:stagingDirectory},destination:{...l,prefix:parent},entries:[{key:staging,folder:false,destinationKey:k}],conflict},options);
         if(result.errors?.length || result.conflicts?.length || result.partialMove)return {...result,recoveryKey:staging};
         const committed=result.receipt ?? result.results?.[0], finalKey=committed?.key??committed?.destinationKey;
-        const dot=leaf.lastIndexOf('.'),stem=dot>0?leaf.slice(0,dot):leaf,extension=dot>0?leaf.slice(dot):'';
-        const alternate=parent+stem+'-'+result.operationId+extension;
         if(result.completed!==1||committed?.size!==file.size||typeof finalKey!=='string'||
           finalKey.slice(0,finalKey.lastIndexOf('/')+1)!==parent||conflict!=='keep'&&finalKey!==k||
-          result.receipt&&(!committed.etag||!committed.version||!result.operationId||
-            committed.operationId!==result.operationId||finalKey!==k&&finalKey!==alternate))
+          result.receipt&&!matchesUploadReceipt(committed,k,file.size,result.operationId,conflict==='keep'))
           throw Error('Final upload destination was not confirmed.');
         return {...result,key:finalKey,verification:'byte-for-byte staging read-back and provider final copy receipt; not independent final SHA-256'};
       }catch(error){
@@ -340,6 +337,7 @@ export function createR2Adapter({send=message=>chrome.runtime.sendMessage(messag
           if(part.done){ended=true;break;}
           const value=capped?part.value.subarray(0,maxBytes-size):part.value;
           extra=part.value.length>value.length;
+          if(expectedSize!==undefined&&size+part.value.length>expectedSize)throw readError('OBJECT_CHANGED');
           await onChunk(value);
           size+=value.length;
         }

@@ -20,6 +20,16 @@ export function name(value) {
   key(value);if(value!==value.trim())throw Error('Leading or trailing spaces in new names are not supported by the existing provider route.');if(value.includes('/') || !value.trim())throw Error('Enter one file or folder name, without slashes.');return value;
 }
 export function entry(value) { return {key:key(value.key),folder:value.folder===true,displayName:value.displayName}; }
+// Match the existing signed Worker's keep policy without accepting a receipt
+// for another path or operation. The Worker owns conditional publication.
+export function matchesUploadReceipt(receipt,requestedKey,size,operationId,keepBoth=false) {
+  if(!receipt||receipt.operationId!==operationId||!operationId||receipt.size!==size||!receipt.etag||!receipt.version)return false;
+  if(receipt.key===requestedKey)return true;
+  if(!keepBoth)return false;
+  const start=requestedKey.lastIndexOf('/')+1,leaf=requestedKey.slice(start),dot=leaf.lastIndexOf('.');
+  const split=dot>0?start+dot:requestedKey.length;
+  return receipt.key===requestedKey.slice(0,split)+'-'+operationId+requestedKey.slice(split);
+}
 const methods=['readChunk','listRaw','readStream','connectionStatus','connect','disconnect','accounts','buckets','list','stat','upload','download','mkdir','copy','move','rename','delete','remoteIngest','preview','publicUrls','createBucket','profiles','prepareBucket','transferHistory','archiveEntries','archiveEntryUrl','extractArchiveEntry','inspect'];
 export function createFileApi(adapter) {
   let preferences={},policy=null;

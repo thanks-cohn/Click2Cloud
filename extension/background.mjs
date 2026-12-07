@@ -65,7 +65,7 @@ import {sourceURL} from '../src/cloudflare/public-address.mjs';
 import {levelHidden} from '../src/modes/nested/index.mjs';
 import {uploadError,uploadId} from '../src/chrome/local-upload-plan.mjs';
 import {createCloudflareSaveContinuity} from '../src/chrome/cloudflare-save-continuity.mjs';
-import {createLocalUploadService,uploadCode} from '../src/chrome/local-upload-service.mjs';
+import {createLocalUploadService,uploadCode,r2ReadScopes} from '../src/chrome/local-upload-service.mjs';
 import {observeReceiptDelivery,receiptDataURL} from '../src/chrome/receipt-delivery.mjs';
 import {createLocalDownloads,downloadReceiptPreferenceKey,localDownloadChannel} from '../src/chrome/local-download-service.mjs';
 import {createLocalSaveDownloads,localDownloadsChannel} from '../src/chrome/local-save-downloads.mjs';
@@ -805,7 +805,7 @@ async function recordDownloadReceipt(job){
 }
 const localDownloads=createLocalDownloads({current,authority:setupOauth.authority,
  makeFileApi:expectedSession=>createClick2CloudFileApi({send,http:{boundedFetch:fetch,
-  request:(path,options)=>setupOauth.request(path,{...options,expectedSession,requiredScopes:['workers-r2.read','workers-r2-bucket-item.read'],
+  request:(path,options)=>setupOauth.request(path,{...options,expectedSession,requiredScopes:r2ReadScopes,
    onSend:()=>{assertConnected();options.signal?.throwIfAborted();}})}}),
  allowExport:async mode=>exportOptions((await chrome.storage.local.get(exportPreferenceKey))[exportPreferenceKey])[mode],
  receiptEnabled:async()=>((await chrome.storage.local.get(downloadReceiptPreferenceKey))[downloadReceiptPreferenceKey]===true),
@@ -849,7 +849,7 @@ const pythonLab=createPythonLab({runtime:chrome.runtime,storage:chrome.storage.l
  // fences. The relay never owns either OAuth or signed Worker credentials.
  fileApi:(expectedSession,beforeRequest)=>createClick2CloudFileApi({send,http:{
   request:(path,options)=>{beforeRequest();return setupOauth.request(path,{...options,expectedSession,
-   requiredScopes:['workers-r2.read','workers-r2-bucket-item.read']});},
+   requiredScopes:r2ReadScopes});},
   boundedFetch:fetch
  }})
 });

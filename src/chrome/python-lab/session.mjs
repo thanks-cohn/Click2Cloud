@@ -1,8 +1,8 @@
 import {sha256} from './vendor/sha256.mjs';
 import {localUploadKey,maximumObjectBytes,uploadId,uploadError} from '../local-upload-plan.mjs';
 import {retryableTransferCode} from '../transfer-outcome.mjs';
-import {uploadCode} from '../local-upload-service.mjs';
-import {objectETag,key as objectKey,name} from '../../explorer/file-api.mjs';
+import {uploadCode,r2ReadScopes} from '../local-upload-service.mjs';
+import {objectETag,key as objectKey,name,matchesUploadReceipt} from '../../explorer/file-api.mjs';
 import {normalizeTarget,normalizePrefix,targetKey as accountTargetKey} from '../../core/menu-identity.mjs';
 import {chunkBytes,decodeFrame,encodeFrame,labError,labSpoolDirectory,openLabSpool,utf8Length,validHash} from './spool.mjs';
 import {boundedLabStep,createLabReport,describeLabFailure,diagnosticCode} from './diagnostics.mjs';
@@ -22,7 +22,6 @@ export const limits=Object.freeze({
 export const unsupported=Object.freeze(['copy','move','rename','delete','mkdir','search','preview','publicUrl',
  'trueRemoteSave','parallelTransfers','failureInjection','providerJobReattach']);
 const maximums=[limits.maxFiles,limits.maxTrafficBytes,limits.maxDiskBytes,limits.maxProviderRequests,limits.maxOperations,limits.maxRunSeconds];
-const readScopes=['workers-r2.read','workers-r2-bucket-item.read'];
 const estimateStorage=()=>globalThis.navigator?.storage?.estimate?.();
 const opfsAvailable=()=>typeof globalThis.navigator?.storage?.getDirectory==='function';
 const probeOpfs=()=>globalThis.navigator.storage.getDirectory();
@@ -68,7 +67,7 @@ function identity(object,expected) {
   modifiedAt:typeof object.last_modified==='string'?object.last_modified.slice(0,80):null};
 }
 function cleanReceipt(receipt,key,size,id) {
- if(!receipt||receipt.key!==key||receipt.size!==size||receipt.operationId!==id||!receipt.etag||!receipt.version)
+ if(!matchesUploadReceipt(receipt,key,size,id))
   throw labError('UPLOAD_RECEIPT_MISMATCH');
  return {key,size,operationId:id,etag:objectETag(receipt.etag),version:String(receipt.version).slice(0,256)};
 }
@@ -174,7 +173,7 @@ export function createPythonLab({runtime,storage,diagnosticStorage,build,authori
   const auth=await authority();
   if(expectedSession!==undefined&&auth.sessionId!==expectedSession)throw labError('AUTH_SESSION_CHANGED');
   if(!auth.accounts.some(account=>account.id===target.accountId))throw labError('SCOPE_UNAUTHORIZED');
-  if(!readScopes.every(scope=>auth.scopes?.includes(scope))||
+  if(!r2ReadScopes.every(scope=>auth.scopes?.includes(scope))||
    mode==='read-write'&&!['workers-r2.write','workers-r2-bucket-item.write'].every(scope=>auth.scopes?.includes(scope)))
    throw labError('INSUFFICIENT_SCOPE');
   return auth;
