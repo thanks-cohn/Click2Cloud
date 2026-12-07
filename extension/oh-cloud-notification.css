@@ -27,7 +27,8 @@
 
 /* Approved Where did you go? presentation: footer only; provider card untouched. */
 #footer-notice.where-did-you-go-notice .oh-cloud-copy{display:flex;flex-direction:column;align-items:center;gap:7px}
-#footer-notice.where-did-you-go-notice .oh-cloud-headline{padding:20px 0 18px;line-height:1.65}
+#footer-notice.where-did-you-go-notice .oh-cloud-headline{padding:12px 0 6px;line-height:1.65}
+#footer-notice.where-did-you-go-notice .oh-cloud-reconnect{margin-block-end:12px}
 #footer-notice.where-did-you-go-notice .oh-cloud-word{margin-inline:3px}
 #footer-notice.where-did-you-go-notice .oh-cloud-letter{transform-origin:center;animation:redown-lonely-drift var(--drift-time) ease-in-out infinite;animation-delay:var(--drift-delay)}
 #footer-notice.where-did-you-go-notice .oh-cloud-mascot{animation:redown-sad-cluddy 5.8s ease-in-out infinite}
