@@ -171,6 +171,14 @@ async function browseLayout() {
           }
           assert(!await searchInput().isVisible(),'compact toolbar shows squeezed search field');
           assert(await moreMenu().isVisible());
+          const searchButton=page.locator('#open-filename-search');
+          if(!await searchButton.isVisible())await moreMenu().click();
+          await searchButton.click();
+          await searchInput().waitFor();
+          assert(await searchInput().evaluate(el=>el===document.activeElement),'direct click focuses search without shortcut');
+          assert.equal(await requestCount(),0,'opening search does not submit a query');
+          await searchInput().press('Escape');
+          assert(await searchInput().isHidden());
           await moreMenu().focus();
           await page.keyboard.press('Control+Shift+F7');
           await searchInput().waitFor();

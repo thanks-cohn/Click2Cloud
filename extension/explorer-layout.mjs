@@ -90,7 +90,7 @@ export function installExplorerLayout({read,save,onResize,onMoreOpened,readCycle
   const gap=parseFloat(commandStyle.columnGap),compactWidth=parseFloat(commandStyle.getPropertyValue('--navigation-width'));
   for(const node of [...navigation,...secondary])if(!widths.has(node))widths.set(node,Math.max(34,node.scrollWidth+2));
   const searchControl=dismissed?opener:search;
-  const width=node=>node===opener?82:node===search?parseFloat(commandStyle.getPropertyValue('--filename-search-min')):navigation.includes(node)&&compactWidth?compactWidth:widths.get(node);
+  const width=node=>node===opener?(compactWidth||34):node===search?parseFloat(commandStyle.getPropertyValue('--filename-search-min')):navigation.includes(node)&&compactWidth?compactWidth:widths.get(node);
   const fits=(items,node)=>items.reduce((total,item)=>total+width(item)+gap,0)+width(node)<=available;
   const [refresh]=navigation.slice(-1),base=navigation.slice(0,-1),primary=[],extra=[];
   for(const node of base){if(!fits(primary,node))break;primary.push(node);}
@@ -112,15 +112,18 @@ export function installExplorerLayout({read,save,onResize,onMoreOpened,readCycle
     row.push(node);extra.push(node);
    }
   }
+  // When the full field cannot fit, expose its existing direct opener instead.
+  const compactOpener=!pinned&&!dismissed&&!primary.includes(search)&&!extra.includes(search);
+  if(compactOpener&&fits(primary,opener))primary.push(opener);
   const visible=extra.length&&primary.length?[...primary,rowBreak,...extra]:[...primary,...extra];
   if(!dismissed&&!pinned&&!visible.includes(search)&&(revealed||search.contains(focused)||input.value)){
    pinned=true;returnFocus??=more;searchPanel.append(search);
    layout();if(search.contains(focused))focused.focus({preventScroll:true});
    return;
   }
-  if(dismissed&&!searchPanel.contains(search))searchPanel.append(search);
+  if((dismissed||compactOpener)&&!searchPanel.contains(search))searchPanel.append(search);
   if(pinned&&searchPanel.hidden){searchPanel.hidden=false;searchPanel.showPopover?.();}
-  const hidden=nodes.filter(node=>!visible.includes(node)&&(node!==search&&node!==opener||!pinned&&node===searchControl));
+  const hidden=nodes.filter(node=>!visible.includes(node)&&(node!==search&&node!==opener||!pinned&&node===(compactOpener?opener:searchControl)));
   place(commands,visible);place(overflow,[...hidden,...moreActions]);
   toolbar.style.setProperty('--command-rows',rows);bar.setAttribute('aria-valuenow',String(rows));bar.setAttribute('aria-valuemax',String(maxRows));if(focused&&document.activeElement!==focused){if(overflow.contains(focused)&&overflow.hidden)more.focus({preventScroll:true});else focused.focus({preventScroll:true});}positionMore();onResize();
  }
@@ -152,7 +155,7 @@ export function installExplorerLayout({read,save,onResize,onMoreOpened,readCycle
  more.onclick=()=>{overflow.hidden?openMore():closeMore();};
  const escape=e=>{if(e.key==='Escape'&&!e.defaultPrevented&&!overflow.hidden){e.preventDefault();closeMore();more.focus({preventScroll:true});}};
  overflow.addEventListener('keydown',escape);more.addEventListener('keydown',e=>{escape(e);if(e.key==='ArrowDown'){e.preventDefault();openMore();}});
- overflow.addEventListener('click',e=>{if(e.target.closest('button')&&e.target!==opener){const focused=overflow.contains(document.activeElement);closeMore();if(focused)more.focus({preventScroll:true});}});
+ overflow.addEventListener('click',e=>{if(e.target.closest('button')&&e.target.closest('button')!==opener){const focused=overflow.contains(document.activeElement);closeMore();if(focused)more.focus({preventScroll:true});}});
  document.addEventListener('pointerdown',e=>{if(!toolbar.contains(e.target)&&!overflow.contains(e.target))closeMore();});
  document.addEventListener('focusin',e=>{if(!toolbar.contains(e.target)&&!overflow.contains(e.target))closeMore();});
  window.addEventListener('resize',schedule);window.visualViewport?.addEventListener('resize',schedule);document.addEventListener('scroll',positionMore,true);
