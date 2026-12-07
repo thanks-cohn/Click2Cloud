@@ -1,3 +1,5 @@
+import quoteLibrary from '../extension/screenshot-quotes.json' with {type:'json'};
+import {selectScreenshotQuote} from '../extension/screenshot-quotes.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {authorizationDetails,screenshotCaptureNotice,screenshotAuthorization,cloudflareAuthorization,cloudflareMessageAuthorization,createAttentionPresentation} from '../extension/attention-notification.mjs';
@@ -84,7 +86,7 @@ test('Capture replaces existing progress notice and restores original fallback',
  }
  const {document,surface,text}=fixture(),p=createAttentionPresentation(document);let closed=false;
  assert.equal(p.paint(surface,text,n,()=>closed=true),true);assert.equal(text.hidden,true);assert.equal(surface.classes.has('capture-notice'),true);
- const content=surface.children[0];assert.equal(content.children[1].children[0].textContent,'Screenshot Captured.');assert.equal(content.children[1].children[1].children[0].textContent,"This one's going in the cringe collection.");assert.equal(content.children[1].children[1].children[1].textContent,'Uploading…');
+ const content=surface.children[0];assert.equal(content.children[1].children[0].textContent,'Screenshot Captured.');assert.ok([...quoteLibrary.curated,...quoteLibrary.general].includes(content.children[1].children[1].children[0].textContent));assert.equal(content.children[1].children[1].children[1].textContent,'Uploading…');
  assert.match(content.children[0].children[0].children[1].src,/cluddy-screenshot\.png$/);
  assert.equal(p.paint(surface,text,n,()=>closed=true),true);assert.equal(surface.children[0],content);
  content.children[0].children[0].children[1].error();
@@ -92,4 +94,22 @@ test('Capture replaces existing progress notice and restores original fallback',
  for(const patch of [{capture:false},{error:true},{text:'Screenshot saved to Downloads.'},{text:'Storage Full: Dropbox.'}])assert.equal(p.paint(surface,text,{...n,...patch},()=>{}),false);
  assert.equal(p.paint(surface,text,{...n,text:'Saving screenshot to Local…'},()=>closed=true),true);assert.equal(surface.children[0].children[1].children[1].children[1].textContent,'Saving…');surface.children.at(-1).onclick();assert.equal(closed,true);
  p.paint(surface,text,null,()=>{});assert.equal(text.hidden,false);
+});
+
+test('Screenshot quote pools are weighted independently and tolerate empty pools',()=>{
+ assert.equal(quoteLibrary.curated.length,20);
+ assert.equal(selectScreenshotQuote(()=>0),quoteLibrary.curated[0]);
+ const sequence=[0.5,0];assert.equal(selectScreenshotQuote(()=>sequence.shift()),quoteLibrary.general[0]);
+ assert.equal(selectScreenshotQuote(()=>0,{curated:[],general:['General']}),'General');
+ assert.equal(selectScreenshotQuote(()=>0.9,{curated:['Curated'],general:[] }),'Curated');
+ assert.equal(selectScreenshotQuote(()=>0,{}),"This one's going in the cringe collection.");
+});
+test('A capture quote survives repaint after restoration',()=>{
+ const {document,surface,text}=fixture(),p=createAttentionPresentation(document);
+ const n={text:'Saving screenshot to Local…',capture:true,key:'quote-stable'};
+ assert.equal(p.paint(surface,text,n,()=>{}),true);
+ const quote=surface.children[0].children[1].children[1].children[0].textContent;
+ p.restore(surface,text);
+ assert.equal(p.paint(surface,text,n,()=>{}),true);
+ assert.equal(surface.children[0].children[1].children[1].children[0].textContent,quote);
 });
