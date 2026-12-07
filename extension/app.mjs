@@ -2366,6 +2366,8 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
    if(message.windowId!=null&&id!==message.windowId)return;
    const text=screenshotFeedback(message),progress=$('#screenshot-capture-status');
    if(progress)progress.textContent=text;
+   // Local downloads own their Success notification on durable completion; do not flash an intermediate capture popup.
+   if(message.local===true&&['uploading','pending'].includes(message.state))return;
    if(message.recorded&&message.state==='confirmed'&&message.confirmed>0&&message.confirmed===message.total){
     notifications.clearMatching(`screenshot:${message.operationId}:uploading:undefined`);
     return;
