@@ -58,11 +58,10 @@ export async function mountPdfPreview({root,state,read,source,entry,signal,onRea
    active.throwIfAborted();
    const result=await read({source,key:entry.key,offset,length,...(etag?{etag}:{})},active);
    active.throwIfAborted();
-   return previewRange(result,offset,{length,etag,total,knownSize:entry.size});
+   return previewRange(result,offset,{length,etag,total,knownSize:entry.size,maxTotal:byteLimit,limitCode:'PDF_SIZE_LIMIT'});
   };
   const open=async()=>{
    const initial=await readRange(0,chunkLength,entry.etag?objectETag(entry.etag):undefined);
-   if(initial.total>byteLimit)throw failure('PDF_SIZE_LIMIT');
    if(!initial.total)throw failure('PDF_INVALID');
    let queue=Promise.resolve(),readBudget=2*byteLimit,readsRemaining=64;
    class Ranges extends PDFDataRangeTransport {
