@@ -103,7 +103,7 @@ test('Screenshot quotes have equal intervals, exclude the previous quote, and to
  for(let i=0;i<21;i++)assert.equal(selectScreenshotQuote(()=>(i+0.5)/21,undefined,previous),eligible[i]);
  assert.equal(selectScreenshotQuote(()=>0,{quotes:['A','A','B']},'A'),'B');
  assert.equal(selectScreenshotQuote(()=>0,{quotes:['A']},'A'),'A');
- assert.equal(selectScreenshotQuote(()=>0,{}),"This one's going in the cringe collection.");
+ assert.equal(selectScreenshotQuote(()=>0,{}),"Yoink");
 });
 test('Consecutive new capture notifications never repeat a quote',()=>{
  const {document,surface,text}=fixture(),p=createAttentionPresentation(document);
