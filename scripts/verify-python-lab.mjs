@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {createHash,randomUUID} from 'node:crypto';
 import {appendFileSync,openAsBlob} from 'node:fs';
-import {cp,mkdir,mkdtemp,open,readFile,readdir,rm,writeFile} from 'node:fs/promises';
+import {cp,mkdir,mkdtemp,open,readFile,readdir,rm,statfs,writeFile} from 'node:fs/promises';
 import {createConnection} from 'node:net';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -40,7 +40,8 @@ const report={evidenceClass:'python-native-loopback-workerd-r2-fixture',sourceRe
 const evidence=join(temp,'fixture-summary.json');
 const faults=process.env.REDOWN_RELIABILITY_FAULTS==='1';
 const ownerCount=Number(process.env.REDOWN_OWNER_FIXTURE_FILES??0);
-const campaign007=process.argv[2]==='--campaign-007';
+const sustained007=process.argv[2]==='--campaign-007-sustained';
+const campaign007=process.argv[2]==='--campaign-007'||sustained007;
 const children=new Set();
 let worker,lab,executeFault=null,r2Puts=0,workerWrites=0,providerReads=0,current,history;
 let stageFaults=0,publicationFaults=0,readFaults=0;
@@ -270,7 +271,10 @@ try{
  });
  const revision=(await childResult(spawn('git',['rev-parse','HEAD'],{cwd:repository}))).stdout.trim();
  report.sourceRevision=revision;
- lab=createPythonLab({runtime,storage,build:{...BUILD_INFO,revision,labEvidenceClass:report.evidenceClass},
+ const packageInfo=(await import(pathToFileURL(resolve('dist/click2cloud/src/build-info.mjs'))).catch(()=>null))?.BUILD_INFO;
+ const built=packageInfo?.revision===revision?packageInfo:BUILD_INFO;
+ if(built.sourceDigest)report.packageSourceDigest=built.sourceDigest;
+ lab=createPythonLab({runtime,storage,build:{...built,revision,labEvidenceClass:report.evidenceClass},
   permission:async()=>true,opfsCapability:()=>true,
   authority:oauth.authority,buckets:async()=>({buckets:[{name:bucketName}],cursor:''}),
   checkBucket:async()=>true,workerPrefix:async()=>plan.prefixScope,checkUpload:service.checkDestination,
@@ -287,10 +291,16 @@ try{
    assert.equal(response.code,expected,response.stdout+'\n'+response.stderr);
    return response.stdout;
   };
-  await call(['prepare',corpus]);
+  if(sustained007){
+   // The 1,400-file corpus, emulator objects and retained copies can each
+   // reach 2 GB. Leave at least 512 MiB for other local files and journaling.
+   const disk=await statfs(temp);
+   assert(disk.bavail*disk.bsize>=6_600_000_000,'Sustained fixture needs 6.6 GB of free disk');
+  }
+  await call(['prepare',corpus,...(sustained007?['--files','1400']:[])]);
   const fixture=JSON.parse(await readFile(manifest,'utf8'));
   const select=async(mode,extra={})=>{
-   const session=await bind(mode,null,{ceilings:campaignDefaults,minutes:15,...extra});
+   const session=await bind(mode,null,{ceilings:campaignDefaults,minutes:sustained007?75:15,...extra});
    await cli(['pair','--code',session.pairCode]);
   };
   async function qualify(mode){
@@ -306,19 +316,30 @@ try{
    return result;
   }
   await select('read-write');
-  receipt('Campaign 007 upload-only smoke with independent final object SHA-256',await qualify('upload'));
-  await lab.ui('end');
-  await select('read-write');
-  receipt('Campaign 007 round-trip smoke with independent remote and reopened local SHA-256',await qualify('round-trip'));
-  await lab.ui('end');
-  const prefix='other/campaign-007-read-only/';
-  for(const {path} of fixture.files)await bucket.put(prefix+path,await readFile(join(corpus,'input',path)));
-  const priorPuts=r2Puts,priorWrites=workerWrites;
-  await select('read-only',{readSelection:{prefix,maxReadAttempts:fixture.files.length+2},ceilings:{...campaignDefaults,files:0}});
-  const result=await qualify('download');
-  assert.equal(r2Puts,priorPuts);assert.equal(workerWrites,priorWrites);
-  receipt('Campaign 007 download-only smoke with pre-existing corpus and zero transfer writes',{...result,transferWrites:0});
-  report.state='PASS';
+  if(sustained007){
+   const response=await childResult(pythonProcess(['-B',wrapper,'run','round-trip','--manifest',manifest,
+    '--output','c007-sustained','--profile','sustained','--live','--approve-cost-usd','5'],'python-cli'));
+   const value=JSON.parse(response.stdout);
+   if(!value.qualification)throw Error(response.stdout+'\n'+response.stderr);
+   const result=JSON.parse(await readFile(value.qualification,'utf8'));
+   report.checks.push({name:'Campaign 007 sustained controlled mixed transfer window',...result});
+   report.state=result.result;
+   if(report.state!=='PASS')process.exitCode=2;
+  }else{
+   receipt('Campaign 007 upload-only smoke with independent final object SHA-256',await qualify('upload'));
+   await lab.ui('end');
+   await select('read-write');
+   receipt('Campaign 007 round-trip smoke with independent remote and reopened local SHA-256',await qualify('round-trip'));
+   await lab.ui('end');
+   const prefix='other/campaign-007-read-only/';
+   for(const {path} of fixture.files)await bucket.put(prefix+path,await readFile(join(corpus,'input',path)));
+   const priorPuts=r2Puts,priorWrites=workerWrites;
+   await select('read-only',{readSelection:{prefix,maxReadAttempts:fixture.files.length+2},ceilings:{...campaignDefaults,files:0}});
+   const result=await qualify('download');
+   assert.equal(r2Puts,priorPuts);assert.equal(workerWrites,priorWrites);
+   receipt('Campaign 007 download-only smoke with pre-existing corpus and zero transfer writes',{...result,transferWrites:0});
+   report.state='PASS';
+  }
  }else if(ownerCount){
   assert(Number.isSafeInteger(ownerCount)&&ownerCount>0);
   const initial=await bind('read-write',null,{ceilings:campaignDefaults,minutes:75});

@@ -99,8 +99,19 @@ def verify(root, manifest_path):
     coverage_complete = not mismatches and count == len(expected) and (not retained or disk_count == count)
     window = benchmark.get('measuredTransferPhaseMs')
     sustained = benchmark['windowSeconds'] == 2700
-    result = ('FAIL' if mismatches else 'OPEN' if sustained and (window is None or window < 2700000)
-              else 'PASS' if (coverage_complete and summary['status'] == 'PASS') else 'PARTIAL')
+    if mismatches:
+        result = 'FAIL'
+    elif sustained:
+        pending = summary['statusCounts'].get('PENDING', 0)
+        terminal = summary['terminationReason']
+        complete_before_cutoff = terminal == 'COMPLETED' and window is not None and window >= 2700000
+        reached_deadline = terminal == 'CAMPAIGN_TRANSFER_DEADLINE' and benchmark['cutoffReached']
+        result = ('PASS' if (complete_before_cutoff or reached_deadline and pending)
+                  and count and (not retained or disk_count == count)
+                  and not any(summary['statusCounts'].get(state) for state in ('UNCERTAIN', 'FAIL', 'CANCELLED'))
+                  else 'OPEN')
+    else:
+        result = 'PASS' if coverage_complete and summary['status'] == 'PASS' else 'PARTIAL'
     evidence = {'schema': 'redown.campaign-007-qualification/1', 'result': result, 'mode': mode,
                 'fixtureManifestSha256': hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
                 'fixtureSeed': manifest['seed'], 'sizeDistribution': manifest['sizeDistribution'],
