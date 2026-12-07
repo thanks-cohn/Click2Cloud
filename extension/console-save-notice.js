@@ -11,13 +11,13 @@
   const duration = 10000;
   const channel = 'redown-console-save';
   const seen = new Set(), stopped = new Set();
-  const assets = {classic:chrome.runtime.getURL('extension/icons/redown-console-r.png'),cloud:chrome.runtime.getURL('extension/icons/success-cloud-mascot.png')};
+  const assets = {classic:chrome.runtime.getURL('extension/icons/redown-console-r.png'),cloud:chrome.runtime.getURL('extension/icons/success-cloud-mascot.png'),storageFull:chrome.runtime.getURL('extension/icons/storage-full.png')};
   const isApp = location.protocol === 'chrome-extension:' && location.pathname === '/extension/app.html';
   const imageReady = new Map();
   let current;
   let preparationModule;
   if(!isApp)chrome.runtime.onMessage.addListener((message,sender)=>{
-    if(sender.id!==chrome.runtime.id||message?.channel!=='redown-preparation-notice'||!message.refresh)return;
+    if(sender.id!==chrome.runtime.id||message?.channel!=='redown-preparation-notice'||!message.refresh||message.clear)return;
     preparationModule??=import(chrome.runtime.getURL('extension/preparation-notice.mjs')).then(module=>{
       module.mountPreparationReceiver();
       if(current)document.dispatchEvent(new CustomEvent('redown-priority-notice',{detail:true}));
@@ -265,14 +265,16 @@
       if (isApp && !matches(await target)) return;
 
       if (stopped.has(token)||document.hidden||Date.now()>=deliverBy) return false;
-      if (seen.has(id)) return true;
+      if (seen.has(id)) return 'duplicate';
       // Claim while the addressed document is ready to receive the offer.
       // Artwork decoding and painting are acknowledged separately.
       const claim=options=>chrome.runtime.sendMessage({channel,claim:true,token,windowId:message.windowId,...options});
       if(!await claim())return false;
       if(message.storageFull===true){
+        if(!await loadArtwork('storageFull'))return false;
         const {renderStorageFull}=await import(chrome.runtime.getURL('extension/storage-full-notification.mjs'));
-        if(stopped.has(token)||document.hidden||!await claim({confirm:true})||stopped.has(token)||document.hidden)return false;
+        if(stopped.has(token)||document.hidden||!await claim({confirm:true})||
+          stopped.has(token)||document.hidden||Date.now()>=deliverBy)return false;
         current?.();
         if(isApp)document.dispatchEvent(new Event('redown-live-operation-notice'));
         const host=renderStorageFull({preview:false,onDismiss:()=>{
@@ -291,15 +293,11 @@
         if(seen.size>128)seen.delete(seen.values().next().value);
         return true;
       }
-      let style=message.style==='cloud'?'cloud':'classic';
-      if(stopped.has(token)||document.hidden)return false;
-      const fallback=!await loadArtwork(style);
-      if(fallback){
-        if(style!=='cloud'||!await claim({confirm:true,fallback:true})||!await loadArtwork('classic'))return false;
-        style='classic';
-      }
-      if(stopped.has(token)||document.hidden||!await claim({confirm:true})||stopped.has(token)||document.hidden)return false;
-      return seen.has(id) || reveal({...message,style});
+      const style=message.style==='cloud'?'cloud':'classic';
+      if(stopped.has(token)||document.hidden||!await loadArtwork(style))return false;
+      if(stopped.has(token)||document.hidden||!await claim({confirm:true})||
+        stopped.has(token)||document.hidden||Date.now()>=deliverBy)return false;
+      return seen.has(id)?'duplicate':reveal({...message,style});
     })().then(result=>{if(result!==undefined)respond(result);},()=>respond(false));
     return true;
   });

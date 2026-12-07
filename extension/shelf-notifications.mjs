@@ -1,4 +1,4 @@
-import {notificationAllowed} from '../src/aesthetic/visual-feedback.mjs';
+import {notificationEligible} from '../src/aesthetic/visual-feedback.mjs';
 import {createAttentionPresentation,authorizationDetails,screenshotCaptureNotice} from './attention-notification.mjs';
 import {createOhCloudPresentation} from './oh-cloud-notification.mjs';
 import {createWelcomeHomePresentation} from './welcome-home-notification.mjs';
@@ -23,11 +23,11 @@ export function createTransientNotice({paint, seen = new Set(), remember = () =>
     notice.expiresAt=notice.holdUntil;
     notice.timer=setTimeout(()=>{if(current===notice)clear();},remaining);
   }
-  function show(text, {error = false, key = null, explorer = false, authorization, capture=false, category, preview=false, onlyIfBranded=false, duration = error ? 9000 : 5000, reconnect=false,sadReconnect=false} = {}) {
+  function show(text, {error = false, key = null, explorer = false, authorization, capture=false, category, kind, preview=false, duration = error ? 9000 : 5000, reconnect=false,sadReconnect=false} = {}) {
     if (!text || (key !== null && seen.has(key))) return;
     record(key);
     clearTimeout(current?.timer);
-    const notice = {text, error, explorer, key, category, preview, onlyIfBranded, expiresAt:reconnect?Infinity:clock()+duration,reconnect,sadReconnect,...(authorization?{authorization}:{}),...(capture?{capture:true,holdUntil:clock()+captureHoldMs}:{})};
+    const notice = {text, error, explorer, key, category, kind, preview, expiresAt:reconnect?Infinity:clock()+duration,reconnect,sadReconnect,...(authorization?{authorization}:{}),...(capture?{capture:true,holdUntil:clock()+captureHoldMs}:{})};
     current = notice;
     const dismiss = () => { if (current === notice) clear(); };
     if(!reconnect)notice.timer = setTimeout(dismiss,capture?Math.max(duration,captureHoldMs):duration);
@@ -54,7 +54,7 @@ function noticeId(key) {
   return (hash >>> 0).toString(36);
 }
 
-export function createShelfNotifications(document,{preferences,attentionEnabled=true,onReconnect}={}) {
+export function createShelfNotifications(document,{preferences,attentionEnabled=true,onReconnect,onFailure=()=>{}}={}) {
   const presenter=createAttentionPresentation(document,{enabled:attentionEnabled});
   const ohCloud=createOhCloudPresentation(document);
   const welcomeHome=createWelcomeHomePresentation(document);
@@ -72,30 +72,37 @@ export function createShelfNotifications(document,{preferences,attentionEnabled=
   const remember = keys => {
       try { window.sessionStorage.setItem(SESSION_KEY, JSON.stringify([...keys])); } catch {}
   };
-  const allowed=(category,fallback)=>notificationAllowed(preferences,category,fallback);
+  const allowed=kind=>notificationEligible(preferences,kind);
   let prioritizingError=false;
   function paint(surface,text,notice,controller){
     text.textContent=notice?.text??'';
     const onBrandFailure=()=>{
       if(controller().current!==notice)return;
-      notice.branded=false;
-      if(!notice.preview&&(notice.onlyIfBranded||!allowed(notice.category,true)))controller().clear();
+      onFailure();
+      controller().clear();
     };
     let branded;
     welcomeHome.restore(surface,text);
-    if(notice?.category==='welcomeHome'){
+    if(notice?.kind==='welcome-home'){
       presenter.restore(surface,text);ohCloud.restore(surface,text);
-      branded=welcomeHome.paint(surface,text,notice.text);
+      branded=welcomeHome.paint(surface,text,notice.text,onBrandFailure);
     }else if(notice?.reconnect){
       presenter.restore(surface,text);
-      branded=ohCloud.paint(surface,text,()=>{if(controller().current!==notice)return;controller().clear();onReconnect?.();},{sad:notice.sadReconnect===true});
+      branded=ohCloud.paint(surface,text,()=>{
+        if(controller().current!==notice)return;
+        controller().clear();
+        if(!notice.preview)onReconnect?.();
+      },{sad:notice.sadReconnect===true,onFailure:onBrandFailure});
     }else{
       ohCloud.restore(surface,text);
       branded=presenter.paint(surface,text,notice,()=>controller().clear(),onBrandFailure);
     }
     if(notice){
       notice.branded=branded;
-      if(!notice.preview&&!branded&&(notice.onlyIfBranded||!allowed(notice.category,true)))return false;
+      if(!notice.preview&&!branded&&notice.kind!=='shelf-diagnostic'&&notice.kind!=='configuration-saved'){
+        onFailure();
+        return false;
+      }
     }
     surface.hidden=!notice;
     if(notice?.preview){
@@ -128,28 +135,33 @@ export function createShelfNotifications(document,{preferences,attentionEnabled=
   const footerNotices = createTransientNotice({seen,remember,paint(notice){
     if(!notice&&live.textContent===footerText.textContent)live.textContent='';
     if(!paint(footer,footerText,notice,()=>footerNotices))return false;
-    if(notice?.branded&&!notice.preview&&notice.category==='authorizeToSave')notices.interruptCapture();
+    if(notice?.branded&&!notice.preview&&notice.kind==='authorize-to-save')notices.interruptCapture();
   }});
   preferences.subscribe(()=>{
     for(const controller of [notices,footerNotices]){
       const notice=controller.current;
-      if(notice&&!notice.preview&&!allowed(notice.category,!notice.branded))controller.clear();
+      if(notice&&!notice.preview&&!allowed(notice.kind))controller.clear();
     }
   });
-  function show(controller,text,{key=null,preview=false,onlyIfBranded=false,...options}={}){
-    const visible=shelfNoticeText(text);
-    if(!visible||document.hidden)return;
-    const capture=options.capture===true||screenshotCaptureNotice(key,visible,options);
-    const detail=authorizationDetails(options.authorization,visible);
-    const category=options.category??(capture?'screenshotCaptured':detail?.kind==='still-open'?'stillOpen':detail?'authorizeToSave':undefined);
-    const identity=key===null?null:noticeId(key);
-    if(!preview&&!allowed(category)){
-      controller.record(identity);
-      return;
+  function show(controller,text,{key=null,preview=false,onlyIfBranded=false,kind,...options}={}){
+    try{
+      const visible=shelfNoticeText(text);
+      if(!visible||document.hidden)return;
+      const capture=options.capture===true||screenshotCaptureNotice(key,visible,options);
+      const detail=authorizationDetails(options.authorization,visible);
+      kind??=capture?'screenshot-captured':detail?.kind==='still-open'?'still-open':detail?'authorize-to-save':'shelf-diagnostic';
+      const identity=preview||key===null?null:noticeId(key);
+      if(!preview&&!allowed(kind)){
+        controller.record(identity);
+        return;
+      }
+      if(onlyIfBranded&&(!detail||!presenter.ready(options.authorization,visible)))return;
+      if(!preview)document.dispatchEvent(new window.Event('redown-live-operation-notice'));
+      return controller.show(visible,{...options,capture,kind,key:identity,preview});
+    }catch{
+      try{controller.clear();}catch{}
+      onFailure();
     }
-    if(onlyIfBranded&&(!detail||!presenter.ready(options.authorization,visible)))return;
-    if(!preview)document.dispatchEvent(new window.Event('redown-live-operation-notice'));
-    return controller.show(visible,{...options,capture,category,key:identity,preview,onlyIfBranded});
   }
   // Keep error and unrelated feedback intact; only retire the capture progress.
   document.addEventListener('redown-success-presented',notices.clearCapture);
@@ -164,9 +176,9 @@ export function createShelfNotifications(document,{preferences,attentionEnabled=
   });
   return {
     show(text,options){return show(notices,text,options);},
-    showWelcomeHome(){return show(footerNotices,welcomeHome.nextQuote(),{category:'welcomeHome',duration:10000});},
-    showUnavailableReconnect(text,key=null){if(typeof onReconnect==='function')return show(footerNotices,text,{key,category:'connectionLost',reconnect:true,sadReconnect:true});},
-    showReconnect(text){if(typeof onReconnect==='function')return show(footerNotices,text,{category:'connectionLost',reconnect:true,onlyIfBranded:false});},
+    showWelcomeHome(){if(allowed('welcome-home'))return show(footerNotices,welcomeHome.nextQuote(),{kind:'welcome-home',duration:10000});},
+    showUnavailableReconnect(text,key=null){if(typeof onReconnect==='function')return show(footerNotices,text,{key,kind:'connection-lost',reconnect:true,sadReconnect:true});},
+    showReconnect(text){if(typeof onReconnect==='function')return show(footerNotices,text,{kind:'connection-lost',reconnect:true,onlyIfBranded:false});},
     clearReconnect(){if(footerNotices.current?.reconnect)footerNotices.clear();},
     showFooter(text,key=null,options){return show(footerNotices,text,{...options,duration:10000,key:key===null?null:'footer:'+key});},
     preview(text,{footer:useFooter=false,...options}={}){

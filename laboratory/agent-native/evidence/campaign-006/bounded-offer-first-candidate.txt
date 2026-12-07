@@ -1,0 +1,41 @@
+✔ all catalog stages retain every critical fault outcome; no first-fault early stop (23.308965ms)
+✔ misleading green parent does not hide child, cascade or independent sibling (3.331544ms)
+✔ missing, in-flight, stale generation, epoch, evictions, dependencies, drops and restart stay visible (2.441307ms)
+✔ disabled/throwing instrumentation is fail-open without inventing health (3.296388ms)
+✔ future provider boundary registration requires safe source manifest, preserves vocabulary (3.470865ms)
+✔ API denies unknown/expired grants, sender spoofing and write methods (7.583079ms)
+✔ API paginates immutable complete available traces and scoped menu aliases; no private strings exported (7.515896ms)
+✔ export grant distinct from debug read grant; bounded errors and cursor scopes are safe (1.161197ms)
+✔ source manifest anchors exist and all source-defined typed codes remain in the vocabulary (39.595147ms)
+✔ desired/generated/ACK/observed states and omissions differ independently, without invented proof (4.602869ms)
+✔ external skipped checks and unobservable mandatory boundaries cannot be healthy (0.903497ms)
+✔ fixture authorized simulation resolves selected aliases without disclosing routes or granting live authority (8.950488ms)
+✔ one green native ACK cannot conceal an entirely absent child checkpoint (0.849163ms)
+✔ failure storms paginate every available gap and keep each authorized export inside its actual byte cap (140.303117ms)
+✔ unrepresentable revision metadata is a visible diagnostic gap instead of silent correlation (1.085549ms)
+✔ a green checkpoint on another operation cannot conceal a declared absent checkpoint (1.015713ms)
+✔ aggregate current ACK cannot conceal missing failed uncertain or stale per-item proof; extra generated rows stay visible (2.585899ms)
+✔ Old placement objects keep their order and all registered Main placements (2.7327ms)
+✔ History V2 defaults to hiding unavailable rows, composes independent provider choices and leaves legacy untouched (2.600145ms)
+✔ All three Basic providers resolve retained previews through history.get without a provider read or indexed base64 (9.742795ms)
+✔ Basic screenshot preview validates the complete receipt binding and original digest before display (58.023014ms)
+✔ Live provider previews use exact saved IDs and bound grants with no source URL or provider writes (7.265557ms)
+✔ Preview reads cap size and concurrent requests and can be cancelled only by the initiating Shelf (9.465826ms)
+✔ Dropbox missing-scope History can recover a confirmed image without resuming a save (2.929226ms)
+✔ Projectile speeds have distinct bounded distributions and burst intensity decays on accepted clicks only (5.899798ms)
+✔ Closed-Shelf notices coalesce verified outcomes and clear only the stale REDOWN success ID (343.150575ms)
+✔ Verified save notices select one surface and report an unavailable custom renderer (498.313783ms)
+✔ Success preferences gate every surface and preserve saved subordinate values (1456.02202ms)
+✔ A claimed renderer with a lost acknowledgement never duplicates delivery and suppression is window scoped (1034.955777ms)
+✔ The delivery engine follows a Shelf opening to the custom Shelf surface (187.246344ms)
+✔ each window claims its own custom notice, and an unrelated window cannot claim it (202.036924ms)
+✔ REDOWN-NOTICE-ISOLATION: saved preferences fail closed without waiting or replaying a cold offer (2.713489ms)
+✔ REDOWN-NOTICE-ISOLATION: stalled renderer offers are bounded, never replayed and recover when browser work settles (654.529142ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5024.739858

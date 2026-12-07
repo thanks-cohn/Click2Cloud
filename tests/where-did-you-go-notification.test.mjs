@@ -6,8 +6,8 @@ test('sad reconnect is scoped to the exact screenshot failure and reuses the foo
  const app=read('extension/app.mjs'),shelf=read('extension/shelf-notifications.mjs');
  assert.ok(app.includes("text==='Cloudflare R2 is unavailable. Check Remotes.'&&message.code==='SCREENSHOT_DESTINATION_UNAVAILABLE'"));
  assert.ok(app.includes('notifications.showUnavailableReconnect(text,'));
- assert.ok(shelf.includes("category:'connectionLost',reconnect:true,sadReconnect:true"));
- assert.ok(shelf.includes('onReconnect?.();},{sad:notice.sadReconnect===true}'));
+ assert.ok(shelf.includes("kind:'connection-lost',reconnect:true,sadReconnect:true"));
+ assert.ok(shelf.includes('if(!notice.preview)onReconnect?.();'));
  assert.ok(app.includes('onReconnect:()=>login()'));
 });
 test('approved artwork and distinct CSS-only animations are packaged',()=>{

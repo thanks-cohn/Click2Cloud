@@ -12,13 +12,13 @@ export function createOhCloudPresentation(document){
   surface.classList.remove('attention-notice','oh-cloud-notice','where-did-you-go-notice');
   text.hidden=false;
  }
- function paint(surface,text,reconnect,{sad=false}={}){
+ function paint(surface,text,reconnect,{sad=false,onFailure=()=>{}}={}){
   restore(surface,text);
   const node=(tag,cls,value)=>{const el=document.createElement(tag);el.className=cls;if(value!==undefined)el.textContent=value;return el;};
   const content=node('div','oh-cloud-body');
   const art=node('div','oh-cloud-art');
   const image=node('img','oh-cloud-mascot');image.alt='';image.width=180;image.height=132;
-  image.addEventListener('error',()=>{image.hidden=true;},{once:true});
+  image.addEventListener('error',()=>{if(mounted.get(surface)===content)onFailure();},{once:true});
   image.src=new URL(sad?'./icons/cluddy-where-did-you-go.png':'./icons/cloud-mascot-connection-lost.png',import.meta.url).href;
   art.append(image);
   const copy=node('div','oh-cloud-copy');

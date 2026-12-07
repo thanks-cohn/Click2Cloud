@@ -1,8 +1,8 @@
-import {notificationAllowed} from '../src/aesthetic/visual-feedback.mjs';
+import {notificationEligible} from '../src/aesthetic/visual-feedback.mjs';
 import {firstCloudKey,firstCloudLabels,pendingFirstCloud} from './first-cloud-state.mjs';
 
 // Same Shelf feedback stack and approved theme surfaces; no timeout.
-export function renderFirstCloud({provider='google',onDismiss=()=>{},document=globalThis.document,preview=false}={}){
+export function renderFirstCloud({provider='google',onDismiss=()=>{},onFailure=()=>{},document=globalThis.document,preview=false}={}){
  const label=firstCloudLabels[provider];
  if(!label)return null;
  const stack=document.getElementById('feedback-stack');
@@ -16,7 +16,7 @@ export function renderFirstCloud({provider='google',onDismiss=()=>{},document=gl
  const art=node('div','first-cloud-art');art.setAttribute('aria-hidden','true');
  const image=node('img','first-cloud-mascot');image.alt='';
  image.src=new URL('./icons/cluddy-first-cloud.png',import.meta.url).href;
- image.addEventListener('error',()=>{image.hidden=true;},{once:true});art.append(image);
+ image.addEventListener('error',()=>{if(host.isConnected){host.remove();onFailure();}},{once:true});art.append(image);
  const copy=node('div','attention-copy');
  const keys=node('div','first-cloud-keys');keys.setAttribute('aria-label','Alt plus Q');
  const plus=node('span','first-cloud-plus','+');plus.setAttribute('aria-hidden','true');
@@ -43,7 +43,7 @@ export function mountFirstCloudTutorial({chrome=globalThis.chrome,document=globa
  }
  function sync(){
   const next=pendingFirstCloud(pending);
-  const allowed=notificationAllowed(preferences,'firstCloud');
+  const allowed=notificationEligible(preferences,'first-cloud');
   if(allowed&&next===provider&&host?.isConnected)return;
   host?.remove();host=undefined;provider=next;
   if(!next||!preferences.confirmed)return;
@@ -54,7 +54,10 @@ export function mountFirstCloudTutorial({chrome=globalThis.chrome,document=globa
   }
   // A live tutorial supersedes a sample without dismissing or writing its state.
   document.querySelector('.first-cloud-notice:not([data-first-cloud-live])')?.remove();
-  host=renderFirstCloud({provider:next,document,onDismiss:()=>dismiss(next)});
+  host=renderFirstCloud({provider:next,document,onDismiss:()=>dismiss(next),onFailure:()=>{
+   pending=undefined;
+   void dismiss(next).catch(()=>{});
+  }});
  }
  const changed=(changes,area)=>{
   if(area==='local'&&Object.hasOwn(changes,firstCloudKey)){revision++;pending=changes[firstCloudKey].newValue;sync();}

@@ -4,24 +4,39 @@ export function createPreparationNotice({chrome,isClosed,allowed}){
  const operations=new Map();
  const appURL=chrome.runtime.getURL('extension/app.html');
  let lastPage;
- let serial=0;
+ let serial=0,looking=false;
  const post=(promise)=>{try{void Promise.resolve(promise()).catch(()=>{});}catch{}};
  const activeTab=async()=>(await chrome.tabs.query({active:true,lastFocusedWindow:true}))[0];
  function repaint(){
-  const ticket=++serial;
+  serial++;
+  const message={channel:preparationNoticeChannel,refresh:true};
+  if(!operations.size){
+   const clear={...message,clear:true};
+   if(Number.isInteger(lastPage))post(()=>chrome.tabs.sendMessage(lastPage,clear,{frameId:0}));
+   lastPage=undefined;
+   post(()=>chrome.runtime.sendMessage(clear));
+   return;
+  }
+  if(looking)return;
+  looking=true;
+  const ticket=serial;
   post(async()=>{
-   const tab=operations.size?await activeTab():null;
-   if(ticket!==serial)return;
-   const next=tab?.id;
-   const message={channel:preparationNoticeChannel,refresh:true};
-   if(Number.isInteger(lastPage)&&lastPage!==next)post(()=>chrome.tabs.sendMessage(lastPage,message,{frameId:0}));
-   lastPage=next;
-   if(Number.isInteger(next))post(()=>chrome.tabs.sendMessage(next,message,{frameId:0}));
-   post(()=>chrome.runtime.sendMessage(message));
+   try{
+    const tab=await activeTab();
+    if(ticket!==serial)return;
+    const next=tab?.id;
+    if(Number.isInteger(lastPage)&&lastPage!==next)post(()=>chrome.tabs.sendMessage(lastPage,{...message,clear:true},{frameId:0}));
+    lastPage=next;
+    if(Number.isInteger(next))post(()=>chrome.tabs.sendMessage(next,message,{frameId:0}));
+    post(()=>chrome.runtime.sendMessage(message));
+   }finally{
+    looking=false;
+    if(ticket!==serial&&operations.size)repaint();
+   }
   });
  }
  function begin(scope){
-  if(!allowed())return ()=>{};
+  if(!allowed()||operations.size>=8)return ()=>{};
   const token=crypto.randomUUID();
   operations.set(token,scope);
   repaint();
@@ -29,7 +44,7 @@ export function createPreparationNotice({chrome,isClosed,allowed}){
  }
  async function snapshot(sender,windowId){
   if(sender.id!==chrome.runtime.id||!allowed()||!operations.size)return null;
-  const app=sender.url===appURL;
+  const ticket=serial,app=sender.url===appURL;
   const tab=await activeTab();
   if(!tab||!Number.isInteger(tab.windowId))return null;
   const closed=await isClosed(tab.windowId);
@@ -38,7 +53,7 @@ export function createPreparationNotice({chrome,isClosed,allowed}){
   }else if(app){
    if(closed||windowId!==tab.windowId)return null;
   }else if(!closed||sender.frameId!==0||sender.tab?.id!==tab.id||!/^https?:\/\//i.test(sender.url??''))return null;
-  if(!allowed())return null;
+  if(ticket!==serial||!allowed())return null;
   const entry=[...operations].find(([,scope])=>scope.windowId==null||scope.windowId===tab.windowId);
   return entry?.[0]??null;
  }

@@ -252,5 +252,231 @@
       ],
       "status": "CONFIRMED"
     }
+  ],
+  "shippingChanges": [
+    {
+      "path": "extension/app.css",
+      "id": "C006-P0-04",
+      "symbols": "#true-remote-welcome",
+      "change": "Place the same artwork in a fixed nonmodal Shelf notice."
+    },
+    {
+      "path": "extension/app.mjs",
+      "id": "C006-P0-04",
+      "symbols": "showTrueRemoteWelcome, status, screenshot/Cloudflare listeners",
+      "change": "Nonmodal Welcome, keep explicit authorized recovery and classify legacy configuration success."
+    },
+    {
+      "path": "extension/background.mjs",
+      "id": "C006-S02",
+      "symbols": "observeNotice, initializationNotice, consumeDisabledOnboarding",
+      "change": "Use one owner-gated native debug lane and existing diagnosic route; keep retry and result events independent."
+    },
+    {
+      "path": "extension/console-save-notice.js",
+      "id": "C006-S01",
+      "symbols": "loadArtwork, console message receiver",
+      "change": "Suppress failed artwork, keep explicit Classic, return duplicate outcome and recheck deadline."
+    },
+    {
+      "path": "extension/first-cloud-notification.mjs",
+      "id": "C006-S01",
+      "symbols": "mountFirstCloudTutorial, renderFirstCloud",
+      "change": "Use unified type; suppress failed artwork without changing first verified cloud truth."
+    },
+    {
+      "path": "extension/notification-previews.mjs",
+      "id": "C006-S03",
+      "symbols": "mountNotificationPreviews",
+      "change": "Use existing sample disposal and clear Welcome animation on replacement."
+    },
+    {
+      "path": "extension/oh-cloud-notification.mjs",
+      "id": "C006-S01",
+      "symbols": "createOhCloudPresentation.paint",
+      "change": "Report late artwork failure only for the currently mounted notice."
+    },
+    {
+      "path": "extension/preparation-notice.mjs",
+      "id": "C006-R02",
+      "symbols": "mountPreparationReceiver",
+      "change": "Coalesce snapshot reads, withdraw on clear before a stale response and suppress mount failure."
+    },
+    {
+      "path": "extension/screenshot-background.mjs",
+      "id": "C006-P0-01",
+      "symbols": "send, reportResult",
+      "change": "Preserve inline result fields, publish first, then invite optional quota rendering."
+    },
+    {
+      "path": "extension/shelf-notifications.mjs",
+      "id": "C006-S03",
+      "symbols": "createShelfNotifications.show, paint, preview",
+      "change": "Classify plain success and diagnostic notices, suppress branded render failure, and fence samples from live state/actions."
+    },
+    {
+      "path": "extension/storage-full-notification.mjs",
+      "id": "C006-S01",
+      "symbols": "renderStorageFull",
+      "change": "Remove failed samples; live renderer validates artwork before display."
+    },
+    {
+      "path": "extension/welcome-home-notification.mjs",
+      "id": "C006-S01",
+      "symbols": "createWelcomeHomePresentation.paint",
+      "change": "Report late artwork failure only for the current greeting."
+    },
+    {
+      "path": "extension/welcome-notification.mjs",
+      "id": "C006-S01",
+      "symbols": "renderWelcome, mountWelcome",
+      "change": "Use unified type, dispose pending animation timeout and suppress failed artwork."
+    },
+    {
+      "path": "src/aesthetic/visual-feedback.mjs",
+      "id": "C006-S03",
+      "symbols": "notificationTypes, notificationEligible",
+      "change": "Add stable kind IDs to the existing preference owner and admission policy."
+    },
+    {
+      "path": "src/basic/lib/coordinator.js",
+      "id": "C006-P0-02",
+      "symbols": "publish, cancel, expirePending",
+      "change": "Use existing passive observation for the required mixed attempt event."
+    },
+    {
+      "path": "src/chrome/local-upload-batch.mjs",
+      "id": "C006-P0-03",
+      "symbols": "finish, offerNotice, receiptEffect",
+      "change": "Bound optional outcome updates separately from batch slots and receipt delivery."
+    },
+    {
+      "path": "src/chrome/local-upload-files.mjs",
+      "id": "C006-P0-03",
+      "symbols": "uploadBatchJournal.save, recordNotification",
+      "change": "Fence the single existing presentation field from late and stale whole-batch writes."
+    },
+    {
+      "path": "src/chrome/preparation-notice.mjs",
+      "id": "C006-R02",
+      "symbols": "createPreparationNotice",
+      "change": "Bound dormant fixture begin contexts and coalesce foreground tab lookup."
+    },
+    {
+      "path": "src/chrome/save-notice.mjs",
+      "id": "C006-R01",
+      "symbols": "createClosedShelfSaveNotice.offer, locate, custom, createInitializationNotice",
+      "change": "Bound discovery/queue/transport; retain surface claims and reject failed renderer substitutions."
+    },
+    {
+      "path": "src/explorer/loading-visuals/cloudy.mjs",
+      "id": "C006-R02",
+      "symbols": "mountCloudy.fail",
+      "change": "Expose failure to preparation; preserve existing Loading and Settings visual paths."
+    },
+    {
+      "path": "src/glaciaring/catalog.mjs",
+      "id": "C006-R01",
+      "symbols": "REASON_CODES",
+      "change": "Add existing-recorder reason for bounded overflow without new telemetry."
+    },
+    {
+      "path": "src/screenshot/capture.mjs",
+      "id": "C006-P0-01",
+      "symbols": "createScreenshotCapture, finish, publishResult",
+      "change": "Checkpoint and release before result acknowledgement."
+    }
+  ],
+  "decisionCrosswalk": [
+    {
+      "id": "C006-I1",
+      "assignmentSection": "\u00a71",
+      "requirement": "Operations remain independent of optional presentation and acknowledgements."
+    },
+    {
+      "id": "C006-I2",
+      "assignmentSection": "\u00a72",
+      "requirement": "Inventory ordinary, debug, fallback, legacy, sample and required boundaries in both directions."
+    },
+    {
+      "id": "C006-I3",
+      "assignmentSection": "\u00a73",
+      "requirement": "Retain source-linked, queryable notice decision rules and distinguish policy from observed behavior."
+    },
+    {
+      "id": "C006-I4",
+      "assignmentSection": "\u00a74",
+      "requirement": "Use committed Settings, fail closed if preference is unknown and isolate explicit preview actions."
+    },
+    {
+      "id": "C006-I5",
+      "assignmentSection": "\u00a75",
+      "requirement": "Implement one minimal presentation contract using existing owners, lifecycle and consent routes."
+    },
+    {
+      "id": "C006-I6",
+      "assignmentSection": "\u00a76\u20137",
+      "requirement": "Verify independently on exact builds, retain failing controls and historical freshness guards."
+    },
+    {
+      "id": "C006-I7",
+      "assignmentSection": "\u00a78, \u00a710",
+      "requirement": "Track every scoped edit and risk, hand off at minute 35, push only the dedicated branch."
+    },
+    {
+      "id": "C006-F1",
+      "assignmentSection": "\u00a79",
+      "requirement": "Use existing opt-in measurement tooling with versioned reusable commands and no production instrumentation."
+    },
+    {
+      "id": "C006-F2",
+      "assignmentSection": "\u00a75\u20136",
+      "requirement": "Bound retained presentation work; suppress excess without pending backlog, eviction or operational delay."
+    },
+    {
+      "id": "C006-F3",
+      "assignmentSection": "\u00a79",
+      "requirement": "Compare exact builds, matched work and observer controls for CPU, RAM and latency."
+    },
+    {
+      "id": "C006-F4",
+      "assignmentSection": "\u00a79",
+      "requirement": "Investigate attributable overhead, correct confirmed avoidable in-scope costs, and decline inconclusive acceptance."
+    },
+    {
+      "id": "C006-F5",
+      "assignmentSection": "\u00a79",
+      "requirement": "Support short bounded configurable stress, repeated idle recovery and explicit cleanup."
+    },
+    {
+      "id": "C006-F6",
+      "assignmentSection": "\u00a79",
+      "requirement": "Append interoperable evidence with identities, units, raw samples and compatible-run methodology."
+    },
+    {
+      "id": "C006-F7",
+      "assignmentSection": "\u00a78\u201310",
+      "requirement": "Preserve unrelated regressions and physical gaps with evidence, mitigation and explicit gates."
+    }
+  ],
+  "reviewedEvidence": [
+    {
+      "id": "C006-P0-01",
+      "repairRevision": "b4a1c1ab678a41a2b2e002134be3b5ce19dcfe40",
+      "status": "VERIFIED_CONTROLLED",
+      "evidence": "laboratory/agent-native/evidence/campaign-006/screenshot-repair-isolation.json"
+    },
+    {
+      "id": "C006-P0-02",
+      "repairRevision": "b747e852",
+      "status": "VERIFIED_CONTROLLED",
+      "evidence": "laboratory/agent-native/evidence/campaign-006/additional-after.txt"
+    },
+    {
+      "id": "C006-P0-03",
+      "repairRevision": "b747e852",
+      "status": "VERIFIED_CONTROLLED",
+      "evidence": "laboratory/agent-native/evidence/campaign-006/additional-after.txt"
+    }
   ]
 }

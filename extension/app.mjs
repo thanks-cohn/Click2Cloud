@@ -15,7 +15,7 @@ import {mountPythonLabSettings} from './python-lab-settings.mjs';
 import {createHistoryV2Preference} from './history-v2-preferences.mjs';
 import {mountWelcome} from './welcome-notification.mjs';
 import {mountFirstCloudTutorial} from './first-cloud-notification.mjs';
-import {createVisualFeedbackPreference,feedbackAccentKey,notificationAllowed} from '../src/aesthetic/visual-feedback.mjs';
+import {createVisualFeedbackPreference,feedbackAccentKey,notificationEligible} from '../src/aesthetic/visual-feedback.mjs';
 import {paintProviderUploadProgress} from './onyx-provider-progress.mjs';
 import {createBasicProviderCards} from './basic-provider-cards.mjs';
 import {replaceRemotesMarkup} from './replace-remotes.mjs';
@@ -109,7 +109,7 @@ import {createShelfNotifications,shelfNoticeText} from './shelf-notifications.mj
 import {createExplorerImageClipboard} from './explorer-image-clipboard.mjs';
 import {installExplorerMarquee} from './explorer-marquee.mjs';
 import {installDetailsColumns} from './explorer-details-columns.mjs';
-const notifications=createShelfNotifications(document,{preferences:visualFeedback,onReconnect:()=>login()});
+const notifications=createShelfNotifications(document,{preferences:visualFeedback,onReconnect:()=>login(),onFailure:()=>shelfBreadcrumb('exception')});
 mountWelcome({storage:chrome.storage,preferences:visualFeedback});
 mountFirstCloudTutorial({preferences:visualFeedback});
 const operationFeedback=createExplorerOperationFeedback(document,notifications);
@@ -125,8 +125,9 @@ function shelfBreadcrumb(event){
 for(const event of ['error','unhandledrejection'])window.addEventListener(event,()=>shelfBreadcrumb('exception'));
 shelfBreadcrumb('started');
 const connectionElement=$('#connection');
-const shelfWindow=chrome.windows?.getCurrent?Promise.resolve().then(()=>chrome.windows.getCurrent()).then(w=>w.id).catch(()=>null):Promise.resolve(null);
-mountPreparationReceiver({windowId:shelfWindow});
+let shelfWindowId;
+const shelfWindow=chrome.windows?.getCurrent?Promise.resolve().then(()=>chrome.windows.getCurrent()).then(w=>shelfWindowId=w.id).catch(()=>null):Promise.resolve(null);
+mountPreparationReceiver({windowId:shelfWindow,onFailure:()=>shelfBreadcrumb('exception')});
 const shelfView=async(method,next,sequence)=>{
  const windowId=await shelfWindow;
  if(!Number.isInteger(windowId))return null;
@@ -180,7 +181,7 @@ const status=(s,{attention,noticeKey,authorization}={})=>{const el=$('#status');
  const value=shelfNoticeText(s);
  const saved=/^Saved · (?:Chrome menu acknowledged|Ready for right-click)(?: · External backup unavailable)?$/.test(value);
  if(saved||value===reconnectBrowseNotice){
-  if(saved)notifications.showFooter(value.replace(' · External backup unavailable',''),noticeKey);
+  if(saved)notifications.showFooter(value.replace(' · External backup unavailable',''),noticeKey,{kind:'configuration-saved'});
   else if(view==='explorer'){
    const inline=$('#listing-state');if(inline)inline.textContent=value;
    if(!explorerReconnectNotified){explorerReconnectNotified=true;notifications.showReconnect(value);}
@@ -270,7 +271,7 @@ const savedMediaPlayer=createSavedMediaPlayer({
  dialog:(title,content)=>dialog(title,content,'',false,true),
  closeDialog,api,report:message=>status(message,{attention:true})
 });
-window.addEventListener('pagehide',()=>savedMediaPlayer.reset());
+window.addEventListener('pagehide',()=>{dismissTrueRemoteWelcome?.();savedMediaPlayer.reset();});
 const shortcuts=installShortcuts({
  invoke:(method,params)=>api(method,params,{quiet:true}),
  context:()=>({view,activeDirectory:!!source&&connection?.state==='CONNECTED'}),
@@ -467,12 +468,13 @@ function renderConnection(){
   listen('#cancel-login','click',async()=>{cloudflareLoginIntent++;await api('loginCancel');await connections();});listen('#browse','click',()=>show('explorer'));
   listen('#check-connection','click',connections);
 }
-// Dismissal can resume the same durable setup. Closing the Shelf leaves it to the background.
+let dismissTrueRemoteWelcome;
+// An explicit Start Saving gesture may wake the same already authorized setup.
 function showTrueRemoteWelcome(accountId,sessionId){
  const key='trueRemoteWelcome:'+accountId;
  if($('#true-remote-welcome')||!visualFeedback.confirmed)return;
  try{if(localStorage.getItem(key))return;}catch{/* The popup is optional. */}
- if(!notificationAllowed(visualFeedback,'welcome')){
+ if(!notificationEligible(visualFeedback,'true-remote-welcome')){
   try{localStorage.setItem(key,'seen');}catch{}
   return;
  }
@@ -483,20 +485,25 @@ function showTrueRemoteWelcome(accountId,sessionId){
   '<div class="dialog-body"><img class="true-remote-mascot" src="icons/true-remote-mascot.png" width="1536" height="1024" alt="" decoding="async"><p>Right-click a file on a webpage and choose Cloudflare to save it directly to your cloud.</p></div>'+
   '<div class="dialog-foot"><button type="button">Skip</button><button type="button" class="primary">Start Saving</button></div>';
  let dismissed=false;
- const dismiss=(resume=true)=>{
+ const dismiss=(resume=false)=>{
   if(dismissed)return;
   dismissed=true;
+  dismissTrueRemoteWelcome=undefined;
   unsubscribe();
   if(resume)void chrome.runtime.sendMessage({channel:'shelf-preparation',accountId,sessionId}).catch(()=>{});
   try{localStorage.setItem(key,'seen');}catch{/* Only the presentation preference is affected. */}
   welcome.close();
   welcome.remove();
  };
- const unsubscribe=visualFeedback.subscribe(()=>{if(!notificationAllowed(visualFeedback,'welcome'))dismiss(false);});
- for(const button of welcome.querySelectorAll('button'))button.addEventListener('click',()=>dismiss());
- welcome.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
+ const unsubscribe=visualFeedback.subscribe(()=>{if(!notificationEligible(visualFeedback,'true-remote-welcome'))dismiss(false);});
+ for(const button of welcome.querySelectorAll('button'))
+  button.addEventListener('click',()=>dismiss(button.classList.contains('primary')));
+ welcome.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();dismiss();}});
  document.body.append(welcome);
- welcome.showModal();
+ // Opening an optional notice must not move focus or make other controls inert.
+ welcome.querySelector('img').addEventListener('error',()=>{shelfBreadcrumb('exception');dismiss();},{once:true});
+ dismissTrueRemoteWelcome=dismiss;
+ welcome.setAttribute('open','');
 }
 let cloudflareLoginIntent=0;
 let welcomeHomeIntent=null;
@@ -835,7 +842,7 @@ function markCurrentSearchStale(){
  renderFiles();
 }
 let stopVisualFeedbackSettings,stopLoadingPreviewSettings;
-async function show(next){if(next==='download-jobs'&&!debugMode)return;if(view==='settings'&&next!=='settings'){stopVisualFeedbackSettings?.();stopVisualFeedbackSettings=undefined;stopLoadingPreviewSettings?.();stopLoadingPreviewSettings=undefined;}if(next!==view){savedMediaPlayer.close();notifications.clear();basicCards.clearSuccesses();}if(next!=='history')historyUI.stop();if(next!=='queue')queuePage.stop();if(next!=='screenshot')screenshotUI.stop();const ticket=++viewEpoch;if(view==='explorer'&&next!=='explorer'){
+async function show(next){if(next==='download-jobs'&&!debugMode)return;if(view==='settings'&&next!=='settings'){stopVisualFeedbackSettings?.();stopVisualFeedbackSettings=undefined;stopLoadingPreviewSettings?.();stopLoadingPreviewSettings=undefined;}if(next!==view){dismissTrueRemoteWelcome?.();savedMediaPlayer.close();notifications.clear();basicCards.clearSuccesses();}if(next!=='history')historyUI.stop();if(next!=='queue')queuePage.stop();if(next!=='screenshot')screenshotUI.stop();const ticket=++viewEpoch;if(view==='explorer'&&next!=='explorer'){
  explorerScroll=$('#files')?.scrollTop??0;
 }if(next!=='remotes')restoreConnection();if(next!=='explorer'){marquee?.cancel();clearDropFolder();finishSearchIntent();explorerUpload?.invalidate();explorerLayoutUI?.hide();stopThumbnailJobs();if(gallery)closeDialog();}view=next;void shelfView('view',next).catch(()=>{});$('#shell').dataset.view=next;$('#main').inert=false;hideContext();$$('header [data-view]').forEach(button=>{
  const active=button.dataset.view===next;
@@ -2421,10 +2428,8 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
  }
  if(['cloudflare-initial-destination','cloudflare-welcome'].includes(message?.channel)&&
     typeof message.accountId==='string'&&typeof message.sessionId==='string'){
-  void Promise.all([shelfWindow,visualFeedback.ready]).then(([windowId])=>{
-   if(view==='remotes'&&(message.windowId===undefined||message.windowId===windowId))
-    showTrueRemoteWelcome(message.accountId,message.sessionId);
-  });
+  if(view==='remotes'&&(message.windowId===undefined||message.windowId===shelfWindowId))
+   showTrueRemoteWelcome(message.accountId,message.sessionId);
   return;
  }
  if(message?.channel==='shelf-opened'){const intent=viewEpoch;void shelfWindow.then(id=>{if(id!==null&&id===message.windowId&&intent===viewEpoch){closeDialog();return show('remotes');}}).catch(e=>status(e.message));return;}

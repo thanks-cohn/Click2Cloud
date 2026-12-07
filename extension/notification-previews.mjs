@@ -28,8 +28,10 @@ export function mountNotificationPreviews(parent,preference,settings,notificatio
    const detail={provider:'google',style:button.dataset.preview==='success-cloud'?'cloud':'classic',position:p.notificationPosition,size:p.notificationSize,hover:p.notificationHover};
    document.dispatchEvent(new CustomEvent('redown-preview-success',{detail}));
    if(typeof detail.dispose==='function')dispose=detail.dispose;
+  }else if(button.dataset.preview==='welcome'){
+   dispose=renderWelcome({preview:true}).dispose;
   }else{
-   const host=button.dataset.preview==='welcome'?renderWelcome({preview:true}):renderStorageFull();
+   const host=renderStorageFull();
    dispose=()=>host.remove();
   }
  };

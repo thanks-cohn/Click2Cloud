@@ -17,7 +17,7 @@ await mkdir(out,{recursive:true});
 let context,server;
 try{
  if(!installed){
-  const types={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.ttf':'font/ttf'};
+  const types={'.json':'application/json','.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.ttf':'font/ttf'};
   server=createServer(async(request,response)=>{
    try{
     const pathname=new URL(request.url,'http://fixture').pathname;
@@ -96,7 +96,11 @@ try{
   await store.close();
   await chrome.storage.local.set({shelfNavigationPlacementV1:{history:'main',settings:'main'}});
  });
- const visit=name=>page.locator(`header [data-view=${name}]`).click();
+ const visit=async name=>{
+  const button=page.locator(`header [data-view=${name}]`);
+  if(!await button.isVisible())await page.locator('#header-more').click();
+  await button.click();
+ };
  await visit('settings');
  await page.locator('#appearance').selectOption('onyx-arcade');
  await page.waitForFunction(()=>document.documentElement.dataset.aestheticVariant==='onyx-arcade');
@@ -136,7 +140,8 @@ try{
   assert(await action.isHidden());
   await page.locator('button[data-preview=screenshot-capture]').click();
   await action.getByText('Sample · Screenshot Captured.',{exact:true}).waitFor();
-  assert.equal(await action.locator('.capture-quote').textContent(),"This one's going in the cringe collection.");
+  const {quotes}=JSON.parse(await readFile(join(extension,'extension/screenshot-quotes.json'),'utf8'));
+  assert(quotes.includes(await action.locator('.capture-quote').textContent()),'preview quote belongs to the packaged pool');
   assert.equal(await read(welcome),false);
   assert.deepEqual(await read(firstCloud),{state:'dismissed'});
   await action.locator('button').click();

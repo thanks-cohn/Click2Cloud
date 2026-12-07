@@ -1,7 +1,7 @@
 // Independent, install-only welcome; never participates in save or authorization.
-import {notificationAllowed} from '../src/aesthetic/visual-feedback.mjs';
+import {notificationEligible} from '../src/aesthetic/visual-feedback.mjs';
 export const welcomeKey='redownWelcomePendingV1';
-export function renderWelcome({onDismiss=()=>{},preview=false}={}){
+export function renderWelcome({onDismiss=()=>{},onFailure=()=>{},preview=false}={}){
  const host=document.createElement('div');
  host.style.cssText='all:initial;position:fixed;inset:auto 8px 12px auto;width:min(422px,calc(100vw - 16px));z-index:2147483646;pointer-events:none';
  if(preview)host.dataset.notificationSample='';
@@ -51,25 +51,30 @@ export function renderWelcome({onDismiss=()=>{},preview=false}={}){
 @media(prefers-reduced-motion:reduce){.notice,.notice *, .notice::before,.notice::after,.notice *::before,.notice *::after{animation:none!important;transition:none!important}.intro-frame,.intro-flash,.title-shine{display:none!important}.notice.entering{background:#1648b9;border-color:#14dfff}}
 </style><section class="notice entering" aria-label="Welcome to ReDown"><div class="sky" aria-hidden="true"></div><div class="intro-frame" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect class="trace" x="1" y="1" width="98" height="98" rx="4" ry="10" pathLength="100"/><rect class="runner" x="1" y="1" width="98" height="98" rx="4" ry="10" pathLength="100"/></svg></div><div class="intro-flash" aria-hidden="true"></div><div class="mascot-stage"><img class="mascot" src="icons/welcome-mascot.png" alt=""></div><div class="copy"><div class="title-stage"><svg viewBox="0 0 340 90" role="img" aria-label="Welcome!"><g font-family="Arial Black, Arial, sans-serif" font-weight="1000" font-size="53" letter-spacing="-2" text-anchor="middle" paint-order="stroke" stroke-linejoin="round"><g fill="#0049E7" stroke="#0049E7" stroke-width="4"><text x="175" y="70">WELCOME!</text><text x="173" y="68">WELCOME!</text><text x="171" y="66">WELCOME!</text><text x="169" y="64">WELCOME!</text></g><text x="166" y="61" fill="#00C83C" stroke="#FFDD00" stroke-width="5">WELCOME!</text></g></svg><span class="title-shine" aria-hidden="true"></span></div><div class="lines"><p>Thank you for trying ReDown!</p><p>Enjoy your new way to save the web.</p></div></div><button type="button" aria-label="Dismiss welcome notification">×</button></section>`;
  if(preview)shadow.querySelector('.notice').setAttribute('aria-label','Sample · Welcome to ReDown');
- shadow.querySelector('button').addEventListener('click',()=>{host.remove();onDismiss();});
+ let timer;
+ const dispose=()=>{clearTimeout(timer);host.remove();};
+ shadow.querySelector('button').addEventListener('click',()=>{dispose();onDismiss();});
+ shadow.querySelector('.mascot').addEventListener('error',()=>{
+  if(host.isConnected){dispose();onFailure();}
+ },{once:true});
  document.body.append(host);
  const notice=shadow.querySelector('.notice');
  const finish=()=>{notice.classList.remove('entering');shadow.querySelector('.intro-frame')?.remove();shadow.querySelector('.intro-flash')?.remove();};
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();else setTimeout(finish,2500);
- return host;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();else timer=setTimeout(finish,2500);
+ return {dispose};
 }
 export function mountWelcome({storage,preferences}){
  let host,pending=false,revision=0;
  function dismiss(){
   pending=false;
-  host?.remove();host=undefined;
+  host?.dispose();host=undefined;
   void storage.local.set({[welcomeKey]:false}).catch(()=>{});
  }
  function sync(){
-  if(!pending){host?.remove();host=undefined;return;}
+  if(!pending){host?.dispose();host=undefined;return;}
   if(!preferences.confirmed)return;
-  if(!notificationAllowed(preferences,'welcome')){dismiss();return;}
-  if(!host)host=renderWelcome({onDismiss:dismiss});
+  if(!notificationEligible(preferences,'welcome')){dismiss();return;}
+  if(!host)host=renderWelcome({onDismiss:dismiss,onFailure:dismiss});
  }
  const changed=(changes,area)=>{
   if(area!=='local'||!Object.hasOwn(changes,welcomeKey))return;
@@ -77,5 +82,7 @@ export function mountWelcome({storage,preferences}){
  };
  storage.onChanged?.addListener(changed);
  preferences.subscribe(sync);
+ window.addEventListener('pagehide',()=>{host?.dispose();host=undefined;});
+ window.addEventListener('pageshow',sync);
  void storage.local.get(welcomeKey).then(saved=>{if(!revision){pending=saved[welcomeKey]===true;sync();}}).catch(()=>{});
 }

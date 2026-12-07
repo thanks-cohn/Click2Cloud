@@ -29,9 +29,9 @@ import {attachFilenameSearch} from '../src/explorer/search-file-api.mjs';
 import {createShelfAttention,createShelfHistoryToggle,shelfHistoryCommand,shelfExplorerSearchCommand} from '../src/chrome/provider-panel.mjs';
 import {createDailyBadge} from '../src/chrome/daily-badge.mjs';
 import {storageFull} from '../src/chrome/storage-full.mjs';
-import {createClosedShelfSaveNotice} from '../src/chrome/save-notice.mjs';
+import {createClosedShelfSaveNotice,createInitializationNotice} from '../src/chrome/save-notice.mjs';
 import {createPreparationNotice,preparationNoticeChannel} from '../src/chrome/preparation-notice.mjs';
-import {notificationAllowed,createVisualFeedbackPreference} from '../src/aesthetic/visual-feedback.mjs';
+import {notificationEligible,createVisualFeedbackPreference} from '../src/aesthetic/visual-feedback.mjs';
 import {createProjectileFeedback} from '../src/aesthetic/projectile.mjs';
 import {screenshotShortcutSetupKey} from '../src/chrome/command-bindings.mjs';
 import {appSenderDecision} from '../src/chrome/trusted-sender.mjs';
@@ -116,9 +116,11 @@ const shelfHistory=createShelfHistoryToggle({chrome,
  feedback:(windowId,code)=>{
  void chrome.runtime.sendMessage({channel:'shelf-history-feedback',windowId,code}).catch(()=>{});
 }});
-const preparationNotice=createPreparationNotice({chrome,isClosed:shelfHistory.isClosed,allowed:()=>notificationAllowed(visualFeedback)});
-const saveNotice=createClosedShelfSaveNotice({chrome,preferences:visualFeedback,isClosed:shelfHistory.isClosed,
- observe:code=>diagnostics.emit({stage:'chrome.save-notice',outcome:code==='CUSTOM_NOTICE_RENDERED'?'ok':'failed',code,operationId:operationIdentity()})});
+const preparationNotice=createPreparationNotice({chrome,isClosed:shelfHistory.isClosed,allowed:()=>notificationEligible(visualFeedback,'preparing-worker')});
+const observeNotice=code=>diagnostics.emit({stage:'chrome.save-notice',
+ outcome:code==='CUSTOM_NOTICE_RENDERED'?'ok':code==='CUSTOM_NOTICE_OVERLOAD'?'skipped':'failed',code,operationId:operationIdentity()});
+const saveNotice=createClosedShelfSaveNotice({chrome,preferences:visualFeedback,isClosed:shelfHistory.isClosed,observe:observeNotice});
+const initializationNotice=createInitializationNotice({chrome,preferences:visualFeedback,observe:observeNotice});
 // Window and tab IDs are scoped to one browser session, including worker restarts.
 const localNoticeSessionKey='redownLocalNoticeSessionV1';
 let localNoticeSession;
@@ -218,23 +220,9 @@ const initializationRetryable=new Set([
  'CLOUDFLARE_RESPONSE_INVALID','SERVICE_UNAVAILABLE','BUCKET_CREATE_UNCONFIRMED','SETUP_PROBE_REQUIRES_INSPECTION',
  'R2_CONFIRMED_INACTIVE','READINESS_RECONCILE_REQUIRED','READINESS_WRITE_UNVERIFIED','SETUP_COMPLETION_PENDING','WORKERS_SUBDOMAIN_UNAVAILABLE'
 ]);
-function clearCloudflareInitialization(){
- try{void chrome.notifications?.clear?.('cloudflare-initialization').catch(()=>{});}catch{}
-}
 visualFeedback.subscribe(()=>{
- if(notificationAllowed(visualFeedback))return;
- preparationNotice.clear();
- clearCloudflareInitialization();
+ if(!notificationEligible(visualFeedback,'preparing-worker'))preparationNotice.clear();
 });
-function showCloudflareInitialization(title,message){
- void visualFeedback.ready.then(async()=>{
-  if(!notificationAllowed(visualFeedback))return;
-  await chrome.notifications?.create('cloudflare-initialization',{
-   type:'basic',iconUrl:chrome.runtime.getURL('extension/icons/redown-success-48.png'),title,message
-  });
-  if(!notificationAllowed(visualFeedback))clearCloudflareInitialization();
- }).catch(()=>{});
-}
 async function ensureInitializationAlarm(){
  if(!chrome.alarms?.get)return;
  const saved=(await chrome.storage.local.get(cloudflareInitializationRetry))[cloudflareInitializationRetry];
@@ -337,7 +325,7 @@ async function resumeInitialization(){
   // Chrome's optional notice follows the committed retry decision. The Shelf
   // receives the same result regardless of notification permissions or policy.
   if(!nativeSaveReady&&!retrying&&result.state!=='completed'&&result.code!=='NO_PENDING_SETUP')
-   showCloudflareInitialization('Cloudflare setup paused','Check Cloudflare in ReDown Remotes for the next step.');
+   initializationNotice.show('Cloudflare setup paused','Check Cloudflare in ReDown Remotes for the next step.');
   void chrome.runtime.sendMessage({channel:'cloudflare-initialization-result',result:{
    state:needsAck?'pending':result.state,code:stopCode,stage:result.stage,retrying,nativeSaveReady
   }}).catch(()=>{});
@@ -1268,8 +1256,8 @@ async function nativeReady(){
 const welcomePendingKey='redownWelcomePendingV1';
 function consumeDisabledOnboarding(changes){
  if(!visualFeedback.confirmed)return;
- const keys=[!notificationAllowed(visualFeedback,'welcome')&&welcomePendingKey,
-  !notificationAllowed(visualFeedback,'firstCloud')&&firstCloudKey].filter(key=>key&&(!changes||changes[key]));
+ const keys=[!notificationEligible(visualFeedback,'welcome')&&welcomePendingKey,
+  !notificationEligible(visualFeedback,'first-cloud')&&firstCloudKey].filter(key=>key&&(!changes||changes[key]));
  if(!keys.length)return;
  void chrome.storage.local.get(keys).then(saved=>{
   const retired={};

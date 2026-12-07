@@ -35,7 +35,7 @@ function sheetFor(win){
 }
 
 // Shared by pre-sized preview surfaces, the local Settings demo and Worker feedback.
-export function mountCloudy(parent,{appearance='mono',full=false,floating=false,immediate=false,label='Loading',progress=null,announce=false}={}){
+export function mountCloudy(parent,{appearance='mono',full=false,floating=false,immediate=false,label='Loading',progress=null,announce=false,onFailure}={}){
  const doc=parent.ownerDocument,win=doc.defaultView;
  const selected=Object.hasOwn(appearances,appearance)?appearances[appearance]:appearances.mono;
  const usingConsole=selected.mount===consoleScene,usingMonochrome=selected.mount===monochrome;
@@ -71,7 +71,7 @@ export function mountCloudy(parent,{appearance='mono',full=false,floating=false,
   for(const child of [...screen.children])if(child!==caption&&child!==bar)child.remove();
  }
  function fail(){
-  failed=true;stop();discardScene();plain('Loading');host.dataset.failed='';
+  failed=true;stop();discardScene();plain('Loading');host.dataset.failed='';onFailure?.();
  }
  function update({label:nextLabel=label,progress:nextProgress=progress}={}){
   labelText=String(nextLabel).replace(/[.…]+$/,'');

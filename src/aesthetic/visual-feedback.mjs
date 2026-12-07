@@ -29,6 +29,31 @@ export function notificationAllowed(preference, category, diagnosticFallback = f
     (category && !diagnosticFallback || value.debugPopups !== false);
 }
 
+// Stable presentation types. Null denotes a technical notice without a customer category.
+export const notificationTypes = Object.freeze({
+  'verified-save':'notifications',
+  'configuration-saved':'notifications',
+  'storage-full':'storageFull',
+  'welcome':'welcome',
+  'true-remote-welcome':'welcome',
+  'first-cloud':'firstCloud',
+  'screenshot-captured':'screenshotCaptured',
+  'authorize-to-save':'authorizeToSave',
+  'still-open':'stillOpen',
+  'connection-lost':'connectionLost',
+  'welcome-home':'welcomeHome',
+  'shelf-diagnostic':null,
+  'preparing-worker':null,
+  'initialization-paused':null,
+});
+
+/** @param {ReturnType<typeof createVisualFeedbackPreference>} preference
+ * @param {keyof typeof notificationTypes} type
+ */
+export function notificationEligible(preference, type) {
+  return Object.hasOwn(notificationTypes,type) && notificationAllowed(preference,notificationTypes[type]);
+}
+
 export const flightDurations = Object.freeze({slow:850,normal:475,fast:250});
 const colorModes = ['random','theme'];
 
