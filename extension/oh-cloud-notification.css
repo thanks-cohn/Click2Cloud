@@ -24,3 +24,13 @@
 @keyframes redown-oh-cloud-goofy-letter{0%,34%,100%{transform:scale(1)}10%{transform:translateY(-8px) scale(1.55,1.9) rotate(-7deg)}17%{transform:translateY(-7px) scale(1.48,1.78) rotate(5deg)}25%{transform:scale(.95,.85)}29%{transform:translateY(-2px) scale(1.1,1.14)}}
 @keyframes redown-oh-cloud-cluddy-shake{0%,22%,100%{transform:none}4%{transform:translateX(-10px) rotate(-6deg)}8%{transform:translateX(10px) rotate(6deg)}12%{transform:translateX(-8px) rotate(-5deg)}16%{transform:translateX(7px) rotate(4deg)}19%{transform:translateX(-3px) rotate(-2deg)}}
 @media(prefers-reduced-motion:reduce){#footer-notice.oh-cloud-notice .oh-cloud-letter,#footer-notice.oh-cloud-notice .oh-cloud-mascot{animation:none}}
+
+/* Approved Where did you go? presentation: footer only; provider card untouched. */
+#footer-notice.where-did-you-go-notice .oh-cloud-copy{display:flex;flex-direction:column;align-items:center;gap:7px}
+#footer-notice.where-did-you-go-notice .oh-cloud-headline{padding:20px 0 18px;line-height:1.65}
+#footer-notice.where-did-you-go-notice .oh-cloud-word{margin-inline:3px}
+#footer-notice.where-did-you-go-notice .oh-cloud-letter{transform-origin:center;animation:redown-lonely-drift var(--drift-time) ease-in-out infinite;animation-delay:var(--drift-delay)}
+#footer-notice.where-did-you-go-notice .oh-cloud-mascot{animation:redown-sad-cluddy 5.8s ease-in-out infinite}
+@keyframes redown-lonely-drift{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(var(--dx),var(--dy)) rotate(var(--tilt))}}
+@keyframes redown-sad-cluddy{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(5px) rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){#footer-notice.where-did-you-go-notice .oh-cloud-letter,#footer-notice.where-did-you-go-notice .oh-cloud-mascot{animation:none}}

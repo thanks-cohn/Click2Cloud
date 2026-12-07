@@ -23,11 +23,11 @@ export function createTransientNotice({paint, seen = new Set(), remember = () =>
     notice.expiresAt=notice.holdUntil;
     notice.timer=setTimeout(()=>{if(current===notice)clear();},remaining);
   }
-  function show(text, {error = false, key = null, explorer = false, authorization, capture=false, category, preview=false, onlyIfBranded=false, duration = error ? 9000 : 5000, reconnect=false} = {}) {
+  function show(text, {error = false, key = null, explorer = false, authorization, capture=false, category, preview=false, onlyIfBranded=false, duration = error ? 9000 : 5000, reconnect=false,sadReconnect=false} = {}) {
     if (!text || (key !== null && seen.has(key))) return;
     record(key);
     clearTimeout(current?.timer);
-    const notice = {text, error, explorer, key, category, preview, onlyIfBranded, expiresAt:reconnect?Infinity:clock()+duration,reconnect,...(authorization?{authorization}:{}),...(capture?{capture:true,holdUntil:clock()+captureHoldMs}:{})};
+    const notice = {text, error, explorer, key, category, preview, onlyIfBranded, expiresAt:reconnect?Infinity:clock()+duration,reconnect,sadReconnect,...(authorization?{authorization}:{}),...(capture?{capture:true,holdUntil:clock()+captureHoldMs}:{})};
     current = notice;
     const dismiss = () => { if (current === notice) clear(); };
     if(!reconnect)notice.timer = setTimeout(dismiss,capture?Math.max(duration,captureHoldMs):duration);
@@ -88,7 +88,7 @@ export function createShelfNotifications(document,{preferences,attentionEnabled=
       branded=welcomeHome.paint(surface,text,notice.text);
     }else if(notice?.reconnect){
       presenter.restore(surface,text);
-      branded=ohCloud.paint(surface,text,()=>{if(controller().current!==notice)return;controller().clear();onReconnect?.();});
+      branded=ohCloud.paint(surface,text,()=>{if(controller().current!==notice)return;controller().clear();onReconnect?.();},{sad:notice.sadReconnect===true});
     }else{
       ohCloud.restore(surface,text);
       branded=presenter.paint(surface,text,notice,()=>controller().clear(),onBrandFailure);
@@ -165,6 +165,7 @@ export function createShelfNotifications(document,{preferences,attentionEnabled=
   return {
     show(text,options){return show(notices,text,options);},
     showWelcomeHome(){return show(footerNotices,welcomeHome.nextQuote(),{category:'welcomeHome',duration:10000});},
+    showUnavailableReconnect(text,key=null){if(typeof onReconnect==='function')return show(footerNotices,text,{key,category:'connectionLost',reconnect:true,sadReconnect:true});},
     showReconnect(text){if(typeof onReconnect==='function')return show(footerNotices,text,{category:'connectionLost',reconnect:true,onlyIfBranded:false});},
     clearReconnect(){if(footerNotices.current?.reconnect)footerNotices.clear();},
     showFooter(text,key=null,options){return show(footerNotices,text,{...options,duration:10000,key:key===null?null:'footer:'+key});},

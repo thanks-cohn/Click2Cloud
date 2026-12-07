@@ -2371,6 +2371,11 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
     return;
    }
    if(message.storageFullDestinations?.length)return; // Dedicated Storage Full owns this popup.
+   // Only the exact Cloudflare screenshot destination-unavailable feedback gets the sad reconnect presentation.
+   if(text==='Cloudflare R2 is unavailable. Check Remotes.'&&message.code==='SCREENSHOT_DESTINATION_UNAVAILABLE'){
+    notifications.showUnavailableReconnect(text,message.operationId?`screenshot:${message.operationId}:${message.state}:${message.confirmed}`:null);
+    return;
+   }
    notifications.show(text,{
     error:message.state!=='uploading'&&(!message.confirmed||message.retryable>0||message.recorded===false),
     authorization:screenshotAuthorization(message),
