@@ -93,17 +93,18 @@ export function wireExplorerUpload({runtime,button,choices,availability,picker,f
     panel.hidden=false;panel.removeAttribute('data-receipt');
     dismissButton.hidden=true;
   }
+  function receiptIdle(item){
+    return item?.available&&!item.dismissed&&!item.busy&&!panel.hidden&&panel.isConnected&&
+      !document.hidden&&!panel.matches(':hover')&&!panel.contains(document.activeElement);
+  }
   function updateReceiptTimer(){
     const item=receiptView;
-    if(!item?.available||item.dismissed||item.busy||panel.hidden||!panel.isConnected||
-       document.hidden||panel.matches(':hover')||panel.contains(document.activeElement)){
-      pauseReceipt();return;
-    }
+    if(!receiptIdle(item)){pauseReceipt();return;}
     if(receiptTimer!==undefined)return;
     item.started=performance.now();
     receiptTimer=setTimeout(()=>{
       pauseReceipt();
-      if(receiptView===item)void dismissReceipt(item);
+      if(receiptView===item&&receiptIdle(item))void dismissReceipt(item);
     },item.remaining);
   }
   async function dismissReceipt(item){
@@ -187,7 +188,7 @@ export function wireExplorerUpload({runtime,button,choices,availability,picker,f
     const generation=++restoreGeneration;
     let transport;
     const item=receiptView;
-    if(item&&reconcile){item.busy=true;pauseReceipt();}
+    if(item&&reconcile){item.busy=(item.busy??0)+1;pauseReceipt();}
     try{
       transport=uploadConnection(runtime);
       const result=await transport.request(reconcile?{reconcile:true,source,batchId:recovered.id}:{inspect:true,source,...(batchId?{batchId}:{})});
@@ -201,7 +202,7 @@ export function wireExplorerUpload({runtime,button,choices,availability,picker,f
       else if(reconcile)status.textContent=result.error??'Cloudflare could not reconcile this upload.';
     }catch(error){
       if(reconcile&&generation===restoreGeneration)status.textContent=error.message;
-    }finally{transport?.close();if(item&&reconcile){item.busy=false;updateReceiptTimer();}}
+    }finally{transport?.close();if(item&&reconcile){item.busy--;updateReceiptTimer();}}
   }
   function invalidate(){
     const next=checking;
@@ -337,7 +338,7 @@ export function wireExplorerUpload({runtime,button,choices,availability,picker,f
   receiptButton.onclick=async()=>{
     if(!receiptBatch)return;
     const captured=receiptBatch,item=receiptView;
-    if(item){item.busy=true;pauseReceipt();}
+    if(item){item.busy=(item.busy??0)+1;pauseReceipt();}
     receiptButton.disabled=true;
     try{
       await withUploadReceipt(runtime,captured,'download');
@@ -345,7 +346,7 @@ export function wireExplorerUpload({runtime,button,choices,availability,picker,f
     }catch{
       if(receiptView===item)status.textContent='Chrome could not download the receipt. The upload evidence remains available.';
     }finally{
-      if(item)item.busy=false;
+      if(item)item.busy--;
       receiptButton.disabled=false;updateReceiptTimer();
     }
   };

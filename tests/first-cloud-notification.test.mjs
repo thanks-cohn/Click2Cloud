@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {firstCloudKey,createFirstCloudTracker,pendingFirstCloud} from '../extension/first-cloud-state.mjs';
+import {firstCloudKey,createFirstCloudTracker,pendingFirstCloud,returningAuthentication} from '../extension/first-cloud-state.mjs';
 const entry=(provider,connected=true)=>({target:{provider},connected});
 function fixture(initial){
  let state=initial,entries=[],reads=0,writes=0;
@@ -65,4 +65,14 @@ test('unavailable R2 migration storage never makes the legacy tutorial eligible'
  const tracker=createFirstCloudTracker({storage,connections:async()=>assert.fail('no connection inference')});
  await assert.rejects(tracker.observe(),/unavailable/);
  assert.equal(pendingFirstCloud(saved),null);
+});
+test('a late first-connection snapshot cannot produce a returning greeting',()=>{
+ const startedAt=120;
+ for(const state of ['pending','awaiting-true-remote','dismissed']){
+  assert.equal(returningAuthentication({state},[{connectedAt:startedAt}],startedAt),false);
+  assert.equal(returningAuthentication({state},[],startedAt),true);
+ }
+ assert.equal(returningAuthentication({state:'armed'},[],startedAt),false);
+ assert.equal(returningAuthentication(undefined,[{connectedAt:null}],startedAt),true);
+ assert.equal(returningAuthentication({state:'pending'},[{connectedAt:100},{connectedAt:125}],startedAt),true);
 });

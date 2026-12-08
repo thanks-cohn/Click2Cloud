@@ -5,6 +5,13 @@ const pendingR2=value=>value?.state==='pending'&&value.provider==='cloudflare'&&
 export function pendingFirstCloud(value){
  return value?.state==='pending'&&!pendingR2(value)&&Object.hasOwn(firstCloudLabels,value.provider)?value.provider:null;
 }
+export function returningAuthentication(tutorial,connections,startedAt){
+ const hadVerifiedConnection=connections.some(entry=>entry.connectedAt==null||entry.connectedAt<startedAt);
+ if(hadVerifiedConnection)return true;
+ // A late read can already include the attempt that advanced the tutorial.
+ return !connections.some(entry=>entry.connectedAt>=startedAt)&&
+  ['pending','dismissed','awaiting-true-remote'].includes(tutorial?.state);
+}
 export function createFirstCloudTracker({storage,connections}){
  let tail=Promise.resolve();
  function serial(work){const task=tail.then(work);tail=task.catch(()=>{});return task;}

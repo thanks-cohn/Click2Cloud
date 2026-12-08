@@ -10,7 +10,7 @@ import {createHistoryStore,HISTORY_CLEANUP_ALARM,QUEUE_CLEANUP_ALARM} from '../s
 import {basicReceipt,currentReceipt,folderUploadReceipts,localDownloadReceipt,localSaveReceipt} from '../src/queue/receipts.mjs';
 import {BASIC_CHANNEL, basicMenuProvider, createBasicHost} from '../src/basic/host.mjs';
 import {createScreenshotConnections,screenshotConnectionKeys} from '../src/screenshot/connections.mjs';
-import {createFirstCloudTracker,firstCloudKey,pendingFirstCloud} from './first-cloud-state.mjs';
+import {createFirstCloudTracker,firstCloudKey,pendingFirstCloud,returningAuthentication} from './first-cloud-state.mjs';
 import {basicDestinationKeys} from '../src/basic/lib/destinations.js';
 import {createScreenshotBackground} from './screenshot-background.mjs';
 import {exportOptions,exportPreferenceKey} from '../src/explorer/export-preferences.mjs';
@@ -181,12 +181,12 @@ function authOrigin(message,sender){
 }
 function beginAuthentication(provider,origin,run,expected){
  if(authAttempts.has(provider))return null;
- const attempt={id:crypto.randomUUID(),cancelled:false};
+ const attempt={id:crypto.randomUUID(),cancelled:false,startedAt:Date.now()};
  authAttempts.set(provider,attempt);
  let returning=false;
  // Presentation evidence is optional and never delays the sign-in operation.
  void Promise.all([chrome.storage.local.get(firstCloudKey),screenshotConnections.connected()]).then(([stored,connections])=>{
-  returning=['pending','dismissed','awaiting-true-remote'].includes(stored[firstCloudKey]?.state)||connections.length>0;
+  returning=returningAuthentication(stored[firstCloudKey],connections,attempt.startedAt);
  }).catch(()=>{});
  attempt.reply=Promise.resolve().then(run).then(reply=>{
   const status=provider==='cloudflare'?reply.data:reply.value;

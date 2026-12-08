@@ -388,3 +388,7 @@ The provider camera uses the same verified screenshot-default writer as Screensh
 ### ReDown 1.0.12 stabilization S07 follow-up
 
 A marker publication that races another writer can be unconfirmed even when its conditional key write succeeded. Check the prefix after publishing and issue exact-parent refresh only after verified outcome and inventory invalidation. See [S07 follow-up](../delta.md#s07s09-follow-up).
+
+### ReDown 1.0.12 stabilization final runtime review
+
+Fence late first-login presentation by verified connection chronology, hold idle receipt dismissal while any receipt action is in flight, and register the exact numbered-folder diagnostic. The active reconnect assertion follows the addressed notice into the same Cloudflare login route. [Change and evidence](../delta.md#s04--s06--s07--final-review-of-races-and-diagnostics).
