@@ -340,7 +340,9 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     immersive.loading();
     dialog.querySelector('[data-prev]').disabled=index===0;
     dialog.querySelector('[data-next]').disabled=index===rows.length-1;
-    feedback.textContent='Loading image…';
+    const loadingStatus=dialog.querySelector('[data-preview-loading-status]');
+    feedback.textContent='';
+    loadingStatus.textContent='Loading image…';
     const frame=image.parentElement;
     let stopArtwork,loading=true;
     function cancelArtwork(){stopArtwork?.();stopArtwork=undefined;}
@@ -361,7 +363,8 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       local.throwIfAborted();
       loading=false;
       image.hidden=false;immersive.ready();
-      feedback.textContent=loaded.retained?'':loaded.label??'';
+      loadingStatus.textContent='';
+      feedback.textContent=loaded.retained||loaded.label==='Live image from the provider'?'':loaded.label??'';
       if(!thumbnail)revealImage(frame,image,{...revealPreference?.(),signal:local,disposeLoading:stopArtwork});
       else cancelArtwork();
     } catch(error) {
@@ -369,6 +372,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       if(!local.aborted){
         if(previewUrl)URL.revokeObjectURL(previewUrl);
         previewUrl=undefined;image.removeAttribute('src');
+        loadingStatus.textContent='';
         immersive.unavailable();feedback.textContent=previewMessage(error);
         const retry=previewRetry(record,error,feedback,()=>void showImage(index),()=>!local.aborted);
         if(retry){retry.dataset.galleryPreviewRetry='';dialog.querySelector('.gallery-actions').prepend(retry);}
@@ -384,7 +388,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     dialog.dataset.filePreview='';
     dialog.setAttribute('aria-label','History image preview');
     dialog.innerHTML='<div class="dialog-head"><h2 data-preview-title></h2><button type="button" data-close>Close</button></div>'+
-      '<div class="dialog-body gallery-body"><p role="status"></p><div class="image-frame"><img class="preview" alt="" hidden></div>'+
+      '<div class="dialog-body gallery-body"><p role="status"></p><span class="sr-only" role="status" data-preview-loading-status></span><div class="image-frame"><img class="preview" alt="" hidden></div>'+
       '<div class="gallery-controls"><button type="button" data-prev aria-label="Previous image">←</button><button type="button" data-next aria-label="Next image">→</button></div></div>'+
       '<div class="dialog-foot gallery-actions"><button type="button" data-enter-immersive disabled>Immersive View</button></div>'+
       '<button type="button" data-exit-immersive aria-label="Exit Immersive View">×</button>'+
