@@ -33,3 +33,12 @@ const health = await invoke('getEngineHealth');
 Separate owners handle native menus, Chrome screenshots and user picker/permission prompts, Local browser records, the Basic provider channel, and scoped native Python. `fileAction` allows its closed list of file mutations. File picker staging and bulk/local publication traverse their current browser handlers. All 82 registry methods have scope and owner dispositions. The bridge-analogue column only calls out bounded equivalents with a different envelope and grant; the bridge accepts zero registry methods as direct RPCs. A cue in an existing family test is not proof a particular operation succeeded on any physical provider.
 
 `npm run check:api-docs` validates exact methods, scope, schema fingerprints and examples. `npm run test:api` and `npm run test:engine-api` exercise bounded trusted-host paths; [transfer commands](TRANSFERS.md#reproduce-the-controlled-evidence) run independently. Installed Chrome and OAuth require a browser session with a valid user grant.
+
+## new-13 related callers
+
+| User action | Existing entry point and rule |
+|---|---|
+| Provider-card screenshot camera or top Screenshots selection | Trusted Shelf `screenshot/select-default` with current `expectedRepresentative`. `src/screenshot/rules.mjs` commits explicit selection and rejects a changed representative. `src/screenshot/connections.mjs` supplies exact requested and effective locations. N13-05 uses the same selector and verifies canonical readback. |
+| Download upload receipt in the verified completion presentation | Existing `redown-local-upload` port inspection with current batch ID and detail, followed by the original manual download gate. N13-08 moves the existing control and adds a presentation-only X. |
+
+[Current evidence and qualification boundaries](../delta.md)
