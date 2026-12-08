@@ -35,3 +35,56 @@
 @keyframes redown-lonely-drift{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(var(--dx),var(--dy)) rotate(var(--tilt))}}
 @keyframes redown-sad-cluddy{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(5px) rotate(-2deg)}}
 @media(prefers-reduced-motion:reduce){#footer-notice.where-did-you-go-notice .oh-cloud-letter,#footer-notice.where-did-you-go-notice .oh-cloud-mascot{animation:none}}
+
+/* Owner-selected ani-lab Variant 1, donor 8142b8ce4110854591258a033f7adbc9cce40254. Existing footer owns position, size and lifecycle. */
+:root #feedback-stack>#footer-notice.attention-notice.onedrive-disconnected-notice{
+ --attention-text:#b4d6f2;container-type:inline-size;overflow:hidden;border:2px solid #70c9ff;outline:2px solid #314a83;border-radius:12px;
+ padding:13px;background:#101b2f;color:#eef7ff;box-shadow:0 5px 0 #091323,0 10px 20px #0004;
+}
+#footer-notice.onedrive-disconnected-notice .onedrive-disconnected-body{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:8px;align-items:center;min-width:0;text-align:center}
+#footer-notice.onedrive-disconnected-notice .onedrive-drift-track{position:relative;min-width:0;overflow:hidden;min-height:112px}
+#footer-notice.onedrive-disconnected-notice .onedrive-drift-mascot{position:absolute;left:0;top:0;display:block;width:58%;height:auto;max-height:115px;object-fit:contain;transform-origin:center;offset-path:ellipse(19% 19% at 50% 50%);offset-path:shape(from 39% 32%, curve to 69% 48% with 51% 24% / 69% 34%, curve to 53% 69% with 69% 61% / 64% 69%, curve to 31% 50% with 42% 69% / 31% 61%, curve to 39% 32% with 31% 39% / 30% 38%, close);offset-anchor:center;offset-rotate:0deg;offset-distance:0%;transform:rotate(5deg);animation:redown-onedrive-skid-path 5.2s infinite,redown-onedrive-skid-torque 5.2s infinite,redown-onedrive-edge-impact 5.2s infinite}
+#footer-notice.onedrive-disconnected-notice .oh-cloud-copy{min-width:0;text-align:center;padding-right:8px}
+#footer-notice.onedrive-disconnected-notice .onedrive-disconnected-headline{margin:0;font:900 clamp(17px,7.6cqi,27px)/1.12 system-ui,sans-serif;letter-spacing:-.7px;color:#a9e1ff;text-shadow:0 2px #183e76}
+#footer-notice.onedrive-disconnected-notice .onedrive-disconnected-provider,#footer-notice.onedrive-disconnected-notice .onedrive-disconnected-sub{display:block}
+#footer-notice.onedrive-disconnected-notice .onedrive-disconnected-provider{font-size:1.12em}
+#footer-notice.onedrive-disconnected-notice .onedrive-disconnected-sub{font-size:.70em;font-weight:750;letter-spacing:0;margin-top:4px;color:#d4edff}
+#footer-notice.onedrive-disconnected-notice button.onedrive-disconnected-reconnect{display:block;margin:9px auto 0;padding:6px 18px;border:1px solid #a9e1ff;border-radius:6px;background:#214f88;color:#fff;font:bold 13px system-ui;cursor:pointer;box-shadow:0 2px #102d59}
+#footer-notice.onedrive-disconnected-notice button.onedrive-disconnected-reconnect:active{transform:translateY(1px)}
+#footer-notice.onedrive-disconnected-notice button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+:root[data-redown-notice-size=small] #footer-notice.onedrive-disconnected-notice .onedrive-drift-track{min-height:92px}
+:root[data-redown-notice-size=large] #footer-notice.onedrive-disconnected-notice .onedrive-drift-track{min-height:132px}
+@keyframes redown-onedrive-skid-path{
+  0%{offset-distance:0%;animation-timing-function:cubic-bezier(.38,.20,.62,.80)}
+  33%{offset-distance:33%;animation-timing-function:cubic-bezier(.38,.20,.62,.80)}
+  57%{offset-distance:57%;animation-timing-function:cubic-bezier(.38,.20,.62,.80)}
+  83%{offset-distance:83%;animation-timing-function:cubic-bezier(.38,.20,.62,.80)}
+  100%{offset-distance:100%}
+}
+/* Rotation continues through each edge contact, then briefly overcorrects. */
+@keyframes redown-onedrive-skid-torque{
+  0%{transform:rotate(5deg);animation-timing-function:ease-in-out}
+  28%{transform:rotate(19deg);animation-timing-function:ease-out}
+  36%{transform:rotate(-22deg);animation-timing-function:ease-in-out}
+  52%{transform:rotate(-9deg);animation-timing-function:ease-in-out}
+  60%{transform:rotate(18deg);animation-timing-function:ease-out}
+  78%{transform:rotate(11deg);animation-timing-function:ease-in-out}
+  86%{transform:rotate(-13deg);animation-timing-function:ease-out}
+  100%{transform:rotate(5deg)}
+}
+/* Brief squash and damped shudder layered on the curved trajectory.
+   Use the independent scale/translate properties so the path never resets. */
+@keyframes redown-onedrive-edge-impact{
+  0%,32%,41%,56%,65%,82%,91%,100%{scale:1;translate:0 0;animation-timing-function:ease-in-out}
+  34%{scale:.90 1.04;translate:-2px 0;animation-timing-function:ease-out}
+  36%{scale:1.04 .98;translate:-4px 1px;animation-timing-function:ease-in-out}
+  38%{scale:.98 1.02;translate:-1px -1px;animation-timing-function:ease-out}
+  58%{scale:1.04 .91;translate:0 -2px;animation-timing-function:ease-out}
+  60%{scale:.98 1.04;translate:1px -4px;animation-timing-function:ease-in-out}
+  62%{scale:1.01 .98;translate:-1px -1px;animation-timing-function:ease-out}
+  84%{scale:.91 1.04;translate:2px 0;animation-timing-function:ease-out}
+  86%{scale:1.03 .98;translate:4px -1px;animation-timing-function:ease-in-out}
+  88%{scale:.98 1.01;translate:1px 1px;animation-timing-function:ease-out}
+}
+
+@media(prefers-reduced-motion:reduce){#footer-notice.onedrive-disconnected-notice .onedrive-drift-mascot{animation:none}}

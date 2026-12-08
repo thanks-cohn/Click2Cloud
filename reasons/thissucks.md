@@ -345,3 +345,6 @@ The campaign reproduced an oversized R2 stream reaching the output sink before m
 The owner approved the local PDF.js renderer after a controlled safety and resource evaluation. The package keeps the worker and display module local. The file size ceiling reflects the observed full set of 18 range reads before the first render. The image size error precedence initially regressed in the shared helper and was restored. [PDF evidence](../laboratory/CAMPAIGN_007_PDF.md)
 
 The minute-35 handoff was late. The installed Chromium restriction blocked actual MV3 acceptance in this environment. Controlled native, Chromium and workerd evidence, remaining filesystem and PDF gates, matched resource observations and exact reproduction commands are linked in the [handoff](../laboratory/CODEX_CAMPAIGN_007_HANDOFF.md) and [runbook](../laboratory/CODEX_CAMPAIGN_007_RUNBOOK.md).
+
+## 1.0.12 G12-A10 — OneDrive screenshot reconnect presentation
+Owner selected ani-lab Variant 1. See [G12-A10](../laboratory/GRAFT_1.0.12.md#g12-a10--onedrive-disconnected-screenshot-reconnect-owner-approved-variant-1) for exact trigger, protected boundaries and open verification. Existing provider Connect handler is reused; no transfer/auth change. Source-only connector checkpoint, build and installed tests OPEN.

@@ -23,11 +23,11 @@ export function createTransientNotice({paint, seen = new Set(), remember = () =>
     notice.expiresAt=notice.holdUntil;
     notice.timer=setTimeout(()=>{if(current===notice)clear();},remaining);
   }
-  function show(text, {error = false, key = null, explorer = false, authorization, capture=false, category, kind, preview=false, duration = error ? 9000 : 5000, reconnect=false,sadReconnect=false} = {}) {
+  function show(text, {error = false, key = null, explorer = false, authorization, capture=false, category, kind, preview=false, duration = error ? 9000 : 5000, reconnect=false,sadReconnect=false,reconnectProvider='cloudflare'} = {}) {
     if (!text || (key !== null && seen.has(key))) return;
     record(key);
     clearTimeout(current?.timer);
-    const notice = {text, error, explorer, key, category, kind, preview, expiresAt:reconnect?Infinity:clock()+duration,reconnect,sadReconnect,...(authorization?{authorization}:{}),...(capture?{capture:true,holdUntil:clock()+captureHoldMs}:{})};
+    const notice = {text, error, explorer, key, category, kind, preview, expiresAt:reconnect?Infinity:clock()+duration,reconnect,sadReconnect,reconnectProvider,...(authorization?{authorization}:{}),...(capture?{capture:true,holdUntil:clock()+captureHoldMs}:{})};
     current = notice;
     const dismiss = () => { if (current === notice) clear(); };
     if(!reconnect)notice.timer = setTimeout(dismiss,capture?Math.max(duration,captureHoldMs):duration);
@@ -54,7 +54,7 @@ function noticeId(key) {
   return (hash >>> 0).toString(36);
 }
 
-export function createShelfNotifications(document,{preferences,attentionEnabled=true,onReconnect,onFailure=()=>{}}={}) {
+export function createShelfNotifications(document,{preferences,attentionEnabled=true,onReconnect,onOneDriveReconnect,onFailure=()=>{}}={}) {
   const presenter=createAttentionPresentation(document,{enabled:attentionEnabled});
   const ohCloud=createOhCloudPresentation(document);
   const welcomeHome=createWelcomeHomePresentation(document);
@@ -91,8 +91,9 @@ export function createShelfNotifications(document,{preferences,attentionEnabled=
       branded=ohCloud.paint(surface,text,()=>{
         if(controller().current!==notice)return;
         controller().clear();
-        if(!notice.preview)onReconnect?.();
-      },{sad:notice.sadReconnect===true,onFailure:onBrandFailure});
+        if(notice.reconnectProvider==='onedrive'){if(!notice.preview)onOneDriveReconnect?.();}
+        else if(!notice.preview)onReconnect?.();
+      },{sad:notice.sadReconnect===true,provider:notice.reconnectProvider,onFailure:onBrandFailure});
     }else{
       ohCloud.restore(surface,text);
       branded=presenter.paint(surface,text,notice,()=>controller().clear(),onBrandFailure);
@@ -184,7 +185,8 @@ export function createShelfNotifications(document,{preferences,attentionEnabled=
     },
     showUnavailableReconnect(text,key=null){if(typeof onReconnect==='function')return show(footerNotices,text,{key,kind:'connection-lost',reconnect:true,sadReconnect:true});},
     showReconnect(text){if(typeof onReconnect==='function')return show(footerNotices,text,{kind:'connection-lost',reconnect:true,onlyIfBranded:false});},
-    clearReconnect(){if(footerNotices.current?.reconnect)footerNotices.clear();},
+    showOneDriveReconnect(text,key=null){if(typeof onOneDriveReconnect==='function')return show(footerNotices,text,{key,kind:'connection-lost',reconnect:true,reconnectProvider:'onedrive'});},
+    clearReconnect(provider='cloudflare'){if(footerNotices.current?.reconnect&&footerNotices.current.reconnectProvider===provider)footerNotices.clear();},
     showFooter(text,key=null,options){return show(footerNotices,text,{...options,duration:10000,key:key===null?null:'footer:'+key});},
     preview(text,{footer:useFooter=false,...options}={}){
       if([notices,footerNotices].some(controller=>controller.current&&!controller.current.preview))return;

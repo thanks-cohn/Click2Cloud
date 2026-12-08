@@ -9,12 +9,28 @@ export function createOhCloudPresentation(document){
   const content=mounted.get(surface);
   if(!content)return;
   content.remove();mounted.delete(surface);
-  surface.classList.remove('attention-notice','oh-cloud-notice','where-did-you-go-notice');
+  surface.classList.remove('attention-notice','oh-cloud-notice','where-did-you-go-notice','onedrive-disconnected-notice');
   text.hidden=false;
  }
- function paint(surface,text,reconnect,{sad=false,onFailure=()=>{}}={}){
+ function paint(surface,text,reconnect,{sad=false,provider='cloudflare',onFailure=()=>{}}={}){
   restore(surface,text);
   const node=(tag,cls,value)=>{const el=document.createElement(tag);el.className=cls;if(value!==undefined)el.textContent=value;return el;};
+  if(provider==='onedrive'){
+   const content=node('div','oh-cloud-body onedrive-disconnected-body');
+   const art=node('div','oh-cloud-art onedrive-drift-track');
+   const image=node('img','onedrive-drift-mascot');image.alt='';image.width=128;image.height=117;
+   image.addEventListener('error',()=>{if(mounted.get(surface)===content)onFailure();},{once:true});
+   image.src=new URL('./icons/onedrive-drift-mascot.webp',import.meta.url).href;art.append(image);
+   const copy=node('div','oh-cloud-copy');
+   const title=node('h2','onedrive-disconnected-headline');
+   title.append(node('span','onedrive-disconnected-provider','OneDrive'),node('span','onedrive-disconnected-sub','Disconnected'));
+   const button=node('button','onedrive-disconnected-reconnect','Reconnect');button.type='button';
+   button.addEventListener('click',reconnect,{once:true});
+   copy.append(title,button);content.append(art,copy);
+   surface.classList.add('attention-notice','onedrive-disconnected-notice');
+   surface.prepend(content);mounted.set(surface,content);text.hidden=true;
+   return true;
+  }
   const content=node('div','oh-cloud-body');
   const art=node('div','oh-cloud-art');
   const image=node('img','oh-cloud-mascot');image.alt='';image.width=180;image.height=132;

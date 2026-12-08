@@ -317,5 +317,5 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       });
     }
   }
-  return {mount, mountMenuSettings, onStatus, onAttempt, showRecovery, clearSuccesses(){for (const card of cards.values()) clearSuccess(card);}};
+  return {mount, mountMenuSettings, onStatus, onAttempt, showRecovery, connect(provider){return cards.get(provider)?.connect.onclick?.();}, clearSuccesses(){for (const card of cards.values()) clearSuccess(card);}};
 }

@@ -106,7 +106,7 @@ import {returningTrueRemoteGreeting} from './welcome-home-notification.mjs';
 import {createExplorerImageClipboard} from './explorer-image-clipboard.mjs';
 import {installExplorerMarquee} from './explorer-marquee.mjs';
 import {installDetailsColumns} from './explorer-details-columns.mjs';
-const notifications=createShelfNotifications(document,{preferences:visualFeedback,onReconnect:()=>login(),onFailure:()=>shelfBreadcrumb('exception')});
+const notifications=createShelfNotifications(document,{preferences:visualFeedback,onReconnect:()=>login(),onOneDriveReconnect:()=>{if(view!=='remotes')void show('remotes').catch(()=>{});void basicCards.connect('onedrive');},onFailure:()=>shelfBreadcrumb('exception')});
 mountWelcome({storage:chrome.storage,preferences:visualFeedback});
 mountFirstCloudTutorial({preferences:visualFeedback});
 const operationFeedback=createExplorerOperationFeedback(document,notifications);
@@ -2420,6 +2420,11 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
     return;
    }
    if(message.storageFullDestinations?.length)return; // Dedicated Storage Full owns this popup.
+   // The selected OneDrive destination is unavailable; keep the existing result/receipt and replace only its notification.
+   if(text==='OneDrive is unavailable. Check Remotes.'&&message.code==='SCREENSHOT_DESTINATION_UNAVAILABLE'){
+    notifications.showOneDriveReconnect(text,message.operationId?`screenshot:${message.operationId}:${message.state}:${message.confirmed}`:null);
+    return;
+   }
    // Only the exact Cloudflare screenshot destination-unavailable feedback gets the sad reconnect presentation.
    if(text==='Cloudflare R2 is unavailable. Check Remotes.'&&message.code==='SCREENSHOT_DESTINATION_UNAVAILABLE'){
     notifications.showUnavailableReconnect(text,message.operationId?`screenshot:${message.operationId}:${message.state}:${message.confirmed}`:null);
@@ -2440,6 +2445,7 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
  }
  if(message?.channel==='redown-basic-status'){
   basicCards.onStatus(message.status);
+  if(message.status?.provider==='onedrive'&&message.status.ready===true&&message.status.connected===true)notifications.clearReconnect('onedrive');
   if(['READY','AUTH_REQUIRED','AUTH_SIGNED_OUT','AUTH_REVOKED','AUTH_SCOPE_REQUIRED','AUTH_ACCOUNT_CHANGED'].includes(message.status?.reason)){
    const provider=message.status.provider;
    const denied=message.status.ready!==true;
