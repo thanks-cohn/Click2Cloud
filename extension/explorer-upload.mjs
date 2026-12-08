@@ -1,5 +1,5 @@
 import {downloadUploadReceiptBlob} from '../src/chrome/local-upload-receipt-download.mjs';
-import {discardLocalUpload,discardUploadSelection,localUploadPort,persistUploadSelection,stageLocalUpload} from '../src/chrome/local-upload-files.mjs';
+import {discardLocalUpload,discardUploadSelection,localUploadPort,persistUploadSelection,stageLocalUpload,uploadBatchJournal} from '../src/chrome/local-upload-files.mjs';
 import {maximumUploadFiles} from '../src/chrome/local-upload-plan.mjs';
 import {normalizeTarget,targetKey} from '../src/core/menu-identity.mjs';
 
@@ -59,10 +59,86 @@ const ttl=30_000;
 const terminal=new Set(['verified','failed','cancelled','unconfirmed']);
 const targetLabel=target=>target.bucketName+'/'+target.prefix;
 const sameTarget=(a,b)=>!!a&&!!b&&targetKey(a)===targetKey(b);
+export async function withUploadReceipt(runtime,batch,action){
+  const client=uploadConnection(runtime);
+  try{
+    const source=batch.target,batchId=batch.id;
+    if(action==='check'){
+      const result=await client.request({reconcile:true,source,batchId});
+      if(!result.batch)throw Error(result.error??'The upload could not be checked.');
+      return result.batch;
+    }
+    const {receipt}=await client.request({inspect:true,source,batchId,detail:true});
+    if(!receipt)throw Error('The receipt is unavailable.');
+    if(action==='download')await downloadUploadReceiptBlob(chrome,{
+      text:JSON.stringify(receipt,null,2)+'\n',batchId,gate:{mode:'manual',batchId}
+    });
+    return receipt;
+  }finally{client.close();}
+}
 export function wireExplorerUpload({runtime,button,choices,availability,picker,folderPicker,status,bar,cancel,
-    addFolder,startFolders,reconcileButton,resumeButton,receiptButton,readTarget,windowId,closeMenu,refresh}){
+    addFolder,startFolders,reconcileButton,resumeButton,receiptButton,panel,dismissButton,returnFocus,readTarget,windowId,closeMenu,refresh}){
   let checked,checking,picking,collecting,active,recovered,receiptBatch,inspectTimer,restoreGeneration=0;
   const current=target=>sameTarget(readTarget(),target);
+  let receiptView,receiptTimer;
+  function pauseReceipt(){
+    clearTimeout(receiptTimer);receiptTimer=undefined;
+    if(receiptView?.started!==undefined){
+      receiptView.remaining=Math.max(0,receiptView.remaining-(performance.now()-receiptView.started));
+      receiptView.started=undefined;
+    }
+  }
+  function resetReceipt(){
+    pauseReceipt();receiptView=undefined;
+    panel.hidden=false;panel.removeAttribute('data-receipt');
+    dismissButton.hidden=true;
+  }
+  function updateReceiptTimer(){
+    const item=receiptView;
+    if(!item?.available||item.dismissed||item.busy||panel.hidden||!panel.isConnected||
+       document.hidden||panel.matches(':hover')||panel.contains(document.activeElement)){
+      pauseReceipt();return;
+    }
+    if(receiptTimer!==undefined)return;
+    item.started=performance.now();
+    receiptTimer=setTimeout(()=>{
+      pauseReceipt();
+      if(receiptView===item)void dismissReceipt(item);
+    },item.remaining);
+  }
+  async function dismissReceipt(item){
+    if(receiptView!==item||!item.available||item.dismissed)return;
+    const restoreFocus=panel.contains(document.activeElement);
+    pauseReceipt();item.dismissed=true;panel.hidden=true;
+    if(restoreFocus)returnFocus?.focus({preventScroll:true});
+    try{await uploadBatchJournal.dismissReceipt(item.id);}
+    catch{
+      if(receiptView!==item)return;
+      item.dismissed=false;item.available=false;
+      panel.hidden=false;dismissButton.hidden=true;
+      status.textContent+=' The receipt dismissal could not be saved.';
+    }
+  }
+  function presentReceipt(batch,explicit){
+    if(receiptView?.id===batch.id&&!explicit){updateReceiptTimer();return;}
+    pauseReceipt();
+    const item=receiptView={id:batch.id,remaining:15_000};
+    panel.hidden=true;panel.setAttribute('data-receipt','');
+    dismissButton.hidden=true;
+    void uploadBatchJournal.receiptPresentation(batch.id).catch(()=>({available:false})).then(state=>{
+      if(receiptView!==item)return;
+      item.available=state.available;item.dismissed=state.dismissed&&!explicit;
+      panel.hidden=item.dismissed;dismissButton.hidden=!item.available;
+      updateReceiptTimer();
+    });
+  }
+  dismissButton.onclick=()=>{if(receiptView)void dismissReceipt(receiptView);};
+  panel.addEventListener('pointerenter',updateReceiptTimer);
+  panel.addEventListener('pointerleave',updateReceiptTimer);
+  panel.addEventListener('focusin',updateReceiptTimer);
+  panel.addEventListener('focusout',()=>queueMicrotask(updateReceiptTimer));
+  document.addEventListener('visibilitychange',updateReceiptTimer);
+
   const fresh=()=>current(checked?.target)&&checked.expires>Date.now();
   function menu(show){
     choices.hidden=!show;
@@ -79,7 +155,8 @@ export function wireExplorerUpload({runtime,button,choices,availability,picker,f
     if(button.disabled)menu(false);
     if(!readTarget())showReadiness('Choose a folder in a connected Cloudflare account.',true);
   }
-  function showBatch(batch,issue=''){
+  function showBatch(batch,issue='',explicit=false){
+    if(!current(batch.target))return;
     const {counts,total,processed,uploaded,phase}=batch;
     bar.hidden=false;
     bar.max=total;
@@ -89,6 +166,8 @@ export function wireExplorerUpload({runtime,button,choices,availability,picker,f
     recovered=phase==='paused'?batch:null;
     receiptBatch=terminal.has(phase)||phase==='paused'?batch:null;
     receiptButton.hidden=!receiptBatch;
+    if(receiptBatch)presentReceipt(batch,explicit);
+    else resetReceipt();
     const caption=phase==='verifying'?(`Verifying ${counts.verified}/${total} · ${uploaded} uploaded`):
       phase==='ready'||phase==='uploading'?(`Uploading ${processed}/${total} processed · ${counts.verified} verified`):
       phase==='preparing'?'Preparing upload…':`${counts.verified} of ${total} files verified.`;
@@ -102,17 +181,19 @@ export function wireExplorerUpload({runtime,button,choices,availability,picker,f
       batch.renamed?`${batch.renamed} saved with separate names to keep existing files.`:'']:null;
     status.textContent=[caption,`Destination ${targetLabel(batch.target)}.`,...(notes??[]),issue].filter(Boolean).join(' ');
   }
-  async function inspect({reconcile=false}={}){
+  async function inspect({reconcile=false,batchId,explicit=false}={}){
     const source=readTarget();
     if(!source||active||picking||collecting||reconcile&&!recovered)return;
     const generation=++restoreGeneration;
     let transport;
+    const item=receiptView;
+    if(item&&reconcile){item.busy=true;pauseReceipt();}
     try{
       transport=uploadConnection(runtime);
-      const result=await transport.request(reconcile?{reconcile:true,source,batchId:recovered.id}:{inspect:true,source});
+      const result=await transport.request(reconcile?{reconcile:true,source,batchId:recovered.id}:{inspect:true,source,...(batchId?{batchId}:{})});
       if(generation!==restoreGeneration||!current(source)||active||picking||collecting)return;
       if(result.batch){
-        showBatch(result.batch);
+        showBatch(result.batch,'',explicit);
         if(result.batch.durableRunnable==='yes'){
           clearTimeout(inspectTimer);inspectTimer=setTimeout(()=>void inspect(),750);
         }
@@ -120,11 +201,11 @@ export function wireExplorerUpload({runtime,button,choices,availability,picker,f
       else if(reconcile)status.textContent=result.error??'Cloudflare could not reconcile this upload.';
     }catch(error){
       if(reconcile&&generation===restoreGeneration)status.textContent=error.message;
-    }finally{transport?.close();}
+    }finally{transport?.close();if(item&&reconcile){item.busy=false;updateReceiptTimer();}}
   }
   function invalidate(){
     const next=checking;
-    clearTimeout(inspectTimer);
+    resetReceipt();clearTimeout(inspectTimer);
     checking=checked=undefined;
     next?.connection?.close();
     menu(false);
@@ -177,6 +258,7 @@ export function wireExplorerUpload({runtime,button,choices,availability,picker,f
     update();
   }
   function showCollection(issue=''){
+    resetReceipt();
     const count=collecting?.files.length??0;
     startFolders.hidden=addFolder.hidden=!collecting;
     cancel.hidden=!collecting;
@@ -254,16 +336,18 @@ export function wireExplorerUpload({runtime,button,choices,availability,picker,f
   };
   receiptButton.onclick=async()=>{
     if(!receiptBatch)return;
-    const captured=receiptBatch,client=uploadConnection(runtime);
+    const captured=receiptBatch,item=receiptView;
+    if(item){item.busy=true;pauseReceipt();}
     receiptButton.disabled=true;
     try{
-      const {receipt}=await client.request({inspect:true,source:captured.target,batchId:captured.id,detail:true});
-      if(!receipt)throw Error('The receipt is unavailable.');
-      await downloadUploadReceiptBlob(chrome,{text:JSON.stringify(receipt,null,2)+'\n',batchId:captured.id,
-        gate:{mode:'manual',batchId:captured.id}});
-      status.textContent='Upload receipt download requested.';
-    }catch{status.textContent='Chrome could not download the receipt. The upload evidence remains available.';}
-    finally{client.close();receiptButton.disabled=false;}
+      await withUploadReceipt(runtime,captured,'download');
+      if(receiptView===item)status.textContent='Upload receipt download requested.';
+    }catch{
+      if(receiptView===item)status.textContent='Chrome could not download the receipt. The upload evidence remains available.';
+    }finally{
+      if(item)item.busy=false;
+      receiptButton.disabled=false;updateReceiptTimer();
+    }
   };
   cancel.onclick=()=>{
     if(collecting){
@@ -284,7 +368,7 @@ export function wireExplorerUpload({runtime,button,choices,availability,picker,f
     const id=resumeId??crypto.randomUUID(),controller=new AbortController(),{signal}=controller;
     const batch={id,controller};
     active=batch;
-    restoreGeneration++;
+    resetReceipt();restoreGeneration++;
     update();
     cancel.hidden=false;cancel.disabled=false;
     reconcileButton.hidden=resumeButton.hidden=true;
@@ -353,6 +437,7 @@ export function wireExplorerUpload({runtime,button,choices,availability,picker,f
       catch{status.textContent+=' Refresh the folder to see the uploaded files.';}
     }
   }
-  window.addEventListener('pagehide',()=>{clearTimeout(inspectTimer);checking?.connection?.close();active?.connection?.close();});
+  window.addEventListener('pagehide',()=>{pauseReceipt();clearTimeout(inspectTimer);checking?.connection?.close();active?.connection?.close();});
+  window.addEventListener('pageshow',updateReceiptTimer);
   return {check,update,invalidate,inspect};
 }

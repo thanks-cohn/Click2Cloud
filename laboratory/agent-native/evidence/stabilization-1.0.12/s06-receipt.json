@@ -1,0 +1,18 @@
+{
+  "evidence": "Production Shelf and File API in Chromium with real IndexedDB, fixture R2 and Chrome runtime messaging",
+  "browser": "155.0.8059.79",
+  "results": [
+    {
+      "name": "upload receipt idle timing, focus pause, persistent dismissal and Queue access",
+      "state": "PASS"
+    }
+  ],
+  "errors": [],
+  "measurements": {
+    "uploadReceipt": {
+      "idleMs": 15025.891843000001,
+      "verifiedQueueExport": true,
+      "persistedAfterReload": true
+    }
+  }
+}

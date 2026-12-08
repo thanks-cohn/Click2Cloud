@@ -537,6 +537,9 @@ dialog[data-file-preview]:not([data-immersive]) .dialog-head button {flex:none;m
 #explorer-upload-choices > button {display:block;margin-block-start:4px}
 .history-record-url {display:block;max-inline-size:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :root:not([data-aesthetic=standard]) #programmatic-access {display:none}
+#explorer-upload-panel{display:contents}
+#explorer-upload-panel[data-receipt]{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:1 0 100%;padding:8px 38px 8px 8px}
+#dismiss-upload-receipt{position:absolute;inset-block-start:2px;inset-inline-end:2px;min-inline-size:28px;min-block-size:28px;padding:0}
 #explorer-upload-progress{inline-size:clamp(64px,15vw,120px);block-size:8px;accent-color:var(--accent)}
 #preview-text{max-inline-size:100%;max-block-size:min(55vh,480px);overflow:auto;white-space:pre;overscroll-behavior:contain}
 .pdf-controls{display:flex;align-items:center;justify-content:center;gap:8px;margin-block:0 8px}

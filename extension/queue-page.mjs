@@ -1,3 +1,5 @@
+import {uploadBatchJournal} from '../src/chrome/local-upload-files.mjs';
+import {withUploadReceipt} from './explorer-upload.mjs';
 import {VISIBILITY_MS} from '../src/queue/store.mjs';
 import {historyOrnamentPattern,createHistoryOrnament} from './history-card-ornament.mjs';
 import {historyCalendar,historyInterval} from '../src/queue/calendar.mjs';
@@ -371,6 +373,67 @@ export function mountHistoryV2(parent,{service,api,screenshotRequest,goTo,canRea
   return {refresh,invalidatePreviewAccess:(...args)=>cards?.invalidatePreviewAccess(...args)};
 }
 
+function mountUploadReceipts(parent,{signal,resumeUpload}){
+  if(!resumeUpload)return;
+  const section=element('details');section.className='card';
+  const summary=element('summary','Upload receipts');
+  const feedback=element('p');feedback.setAttribute('role','status');
+  const list=element('div');
+  const more=element('button','Load older upload receipts');
+  more.type='button';more.hidden=true;
+  section.append(summary,feedback,list,more);parent.append(section);
+  let before,reading=false;
+  async function load(append=false){
+    if(reading)return;
+    reading=true;more.disabled=true;
+    try{
+      const page=await uploadBatchJournal.receiptPage(append?before:undefined);
+      if(signal.aborted)return;
+      if(!append)list.replaceChildren();
+      for(const batch of page.items)list.append(render(batch));
+      before=page.before;more.hidden=!before;
+      feedback.textContent=list.childElementCount?'':'No upload receipts recorded.';
+    }catch{if(!signal.aborted)feedback.textContent='Upload receipts are unavailable. Reopen this section to retry.';}
+    finally{reading=false;more.disabled=false;}
+  }
+  function render(batch){
+    const row=element('article');
+    const title=element('strong',batch.target.bucketName+'/'+batch.target.prefix);
+    const state=element('p',batch.counts.verified+' of '+batch.total+' files verified · '+batch.phase);
+    row.append(title,state);
+    function action(label,run){
+      const button=element('button',label);button.type='button';
+      button.onclick=async()=>{
+        if(button.disabled)return;
+        button.disabled=true;
+        try{await run();}
+        catch(error){if(!signal.aborted)feedback.textContent=error.message;}
+        finally{button.disabled=false;}
+      };
+      row.append(button);
+    }
+    action('Inspect upload receipt',async()=>{
+      const receipt=await withUploadReceipt(chrome.runtime,batch,'inspect');
+      if(!signal.aborted)state.textContent=receipt.counts.verified+' of '+receipt.expectedCount+' files verified · '+receipt.status+
+        (receipt.code?' · '+receipt.code:'');
+    });
+    action('Download upload receipt',async()=>{
+      await withUploadReceipt(chrome.runtime,batch,'download');
+      if(!signal.aborted)feedback.textContent='Upload receipt download requested.';
+    });
+    if(batch.phase==='paused'){
+      if(batch.activeIndex!==null)action('Check upload receipt',async()=>{
+        await withUploadReceipt(chrome.runtime,batch,'check');
+        if(!signal.aborted)await load();
+      });
+      else action('Resume upload in Explorer',()=>resumeUpload(batch));
+    }
+    return row;
+  }
+  section.ontoggle=()=>{if(section.open)void load();};
+  more.onclick=()=>void load(true);
+}
+
 export function createQueuePage(options) {
   let scope;
   function stop(){scope?.abort();}
@@ -380,6 +443,7 @@ export function createQueuePage(options) {
     const {signal}=scope;
     const page=element('section');page.className='page queue-page';page.append(element('h1','Queue'));
     main.replaceChildren(page);
+    mountUploadReceipts(page,{...options,signal});
     const jobs=mountLiveJobs(page,{...options,signal});
 
     let update;

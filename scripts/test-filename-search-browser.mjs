@@ -74,7 +74,8 @@ async function addFixture(context) {
       return {state:'completed',data:{entries,cursor:next,folderExists:true}};
     };
     window.filenameInvoke = async ({version='3+1.1',method,params}) => (await import('/tests/product-browser-host.mjs')).invoke({version,method,params});
-    globalThis.chrome = {runtime:{id:'filename-fixture', onMessage:{addListener:fn => messages.add(fn)}, async sendMessage(message) {
+    globalThis.chrome = {runtime:{id:'filename-fixture', onMessage:{addListener:fn => messages.add(fn),removeListener:fn=>messages.delete(fn)}, async sendMessage(message) {
+      if(message.channel==='redown-preparation-notice')return null;
       if (message.channel === 'recorder') return {state:'completed'};
       window.filenameRequests.push(message);
       const result = await window.filenameInvoke(message);
@@ -451,12 +452,93 @@ async function blockedInventory() {
   } finally { await context.close(); }
 }
 
+async function receiptDismissal(context){
+  await context.addInitScript(()=>{
+    const listeners=()=>{const callbacks=new Set();return {
+      addListener:callback=>callbacks.add(callback),removeListener:callback=>callbacks.delete(callback),
+      dispatch:value=>callbacks.forEach(callback=>callback(value))
+    };};
+    chrome.runtime.connect=()=>{
+      const onMessage=listeners(),onDisconnect=listeners();
+      return {onMessage,onDisconnect,disconnect:()=>onDisconnect.dispatch(),async postMessage(message){
+        const {uploadBatchJournal}=await import('/src/chrome/local-upload-files.mjs');
+        const {uploadBatchReceipt}=await import('/src/chrome/local-upload-batch.mjs');
+        const id=message.batchId??localStorage.getItem('fixtureCurrentUpload');
+        const stored=id&&await uploadBatchJournal.get(id);
+        const batch=stored?{...stored,activeIndex:stored.inFlight?.index??null}:null;
+        const receipt=message.detail&&batch?uploadBatchReceipt(await uploadBatchJournal.detail(id),'3.35.12'):undefined;
+        onMessage.dispatch({requestId:message.requestId,state:'completed',batch,receipt});
+      }};
+    };
+    chrome.downloads={async download({url,filename}){
+      const receipt=await (await fetch(url)).json();
+      window.fixtureDownloadedReceipt={filename,receipt};
+      return 1;
+    }};
+  });
+  page=await open(context);
+  await explorer();
+  const add=async(phase,offset=0)=>page.evaluate(async({phase,offset})=>{
+    const {uploadBatchJournal}=await import('/src/chrome/local-upload-files.mjs');
+    const id=crypto.randomUUID(),at=Date.now()+offset,target=productFixture.target;
+    await uploadBatchJournal.create({id,phase,target,updatedAt:at,startedAt:at,total:81,processed:0,uploaded:0,
+      mode:'files',counts:{verified:0,failed:0,skipped:0,cancelled:0,unconfirmed:0}},[]);
+    localStorage.setItem('fixtureCurrentUpload',id);
+    return id;
+  },{phase,offset});
+  const panel=page.locator('#explorer-upload-panel'),dismiss=page.getByRole('button',{name:'Dismiss upload receipt'});
+  const reveal=async()=>{
+    await moreMenu().click();
+    await moreMenu().press('Escape');
+  };
+  const id=await add('paused');
+  await reveal();
+  await dismiss.waitFor();
+  await page.getByRole('button',{name:'Reselect for upload'}).focus();
+  // Keep focus beyond the entire idle interval. Move it away to start the real 15-second gate.
+  await page.waitForTimeout(15_200);
+  assert(await panel.isVisible());
+  await dismiss.click();
+  await panel.waitFor({state:'hidden'});
+  await page.reload();
+  await ready(page);
+  await explorer();
+  await reveal();
+  await page.waitForFunction(async id=>(await (await import('/src/chrome/local-upload-files.mjs')).uploadBatchJournal.receiptPresentation(id)).dismissed,id);
+  assert(await panel.isHidden());
+  await nav('queue');
+  await page.getByText('Upload receipts',{exact:true}).click();
+  await page.getByRole('button',{name:'Inspect upload receipt'}).click();
+  await page.getByRole('button',{name:'Download upload receipt'}).click();
+  await page.waitForFunction(id=>window.fixtureDownloadedReceipt?.receipt.batchId===id,id);
+  await page.getByRole('button',{name:'Resume upload in Explorer'}).click();
+  await page.getByRole('button',{name:'Reselect for upload'}).waitFor();
+  await page.locator('#files').focus();
+  const next=await add('verified',1);
+  await reveal();
+  await dismiss.waitFor();
+  await page.locator('#files').focus();
+  const start=performance.now();
+  await panel.waitFor({state:'hidden',timeout:18_000});
+  const duration=performance.now()-start;
+  assert(duration>=14_750&&duration<17_500,duration);
+  await page.waitForFunction(async id=>(await (await import('/src/chrome/local-upload-files.mjs')).uploadBatchJournal.receiptPresentation(id)).dismissed,next);
+  await add('uploading',2);
+  await reveal();
+  await page.getByText(/Uploading 0\/81 processed/).waitFor();
+  assert(await panel.isVisible());
+  assert(await dismiss.isHidden());
+  measurements.uploadReceipt={idleMs:duration,verifiedQueueExport:true,persistedAfterReload:true};
+}
+
 try {
   browser = await chromium.launch({executablePath:process.env.C2C_CHROME_EXECUTABLE ?? '/usr/bin/chromium',headless:true,args:['--no-sandbox']});
   const context = await browser.newContext({viewport:{width:1280,height:760},reducedMotion:'reduce'});
   await addFixture(context);
-  page = await open(context);
-  if(process.env.C2C_FOLDER_BASELINE==='1'){
+  if(process.env.C2C_UPLOAD_RECEIPT!=='1')page = await open(context);
+  if(process.env.C2C_UPLOAD_RECEIPT==='1'){
+    await gate('upload receipt idle timing, focus pause, persistent dismissal and Queue access',()=>receiptDismissal(context));
+  }else if(process.env.C2C_FOLDER_BASELINE==='1'){
     await explorer();
     await gate('baseline context mkdir updates the active query',scopeAndMutation);
   }else{

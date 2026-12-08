@@ -192,6 +192,43 @@ export const uploadBatchJournal=Object.freeze({
       });
     });
   },
+  receiptPage(before,limit=20){
+    return batchTransaction(['batches'],'readonly',(tx,done,guard)=>{
+      const items=[];
+      const bounds=before?IDBKeyRange.upperBound(before.at):null;
+      const read=tx.objectStore('batches').index('updatedAt').openCursor(bounds,'prev');
+      read.onsuccess=guard(()=>{
+        const cursor=read.result;
+        if(!cursor){done({items});return;}
+        if(before&&cursor.key===before.at&&cursor.primaryKey>=before.id){cursor.continue();return;}
+        const {id,target,phase,updatedAt,counts,total,inFlight}=cursor.value;
+        if(!['paused','verified','failed','cancelled','unconfirmed'].includes(phase)){cursor.continue();return;}
+        if(items.length===limit){
+          const last=items.at(-1);
+          done({items,before:{id:last.id,at:last.updatedAt}});return;
+        }
+        items.push({id,target,phase,updatedAt,counts,total,activeIndex:inFlight?.index??null});
+        cursor.continue();
+      });
+    });
+  },
+  receiptPresentation(id){
+    return batchTransaction(['batches','outcomes'],'readonly',(tx,done,guard)=>{
+      const batch=tx.objectStore('batches').getKey(id);
+      const dismissal=tx.objectStore('outcomes').get('receipt-dismissed:'+id);
+      dismissal.onsuccess=guard(()=>done({available:batch.result===id,dismissed:dismissal.result===true}));
+    });
+  },
+  dismissReceipt(id){
+    return batchTransaction(['batches','outcomes'],'readwrite',(tx,done,guard)=>{
+      const batch=tx.objectStore('batches').get(id);
+      batch.onsuccess=guard(()=>{
+        if(!batch.result)throw Error('Upload receipt is unavailable.');
+        tx.objectStore('outcomes').put(true,'receipt-dismissed:'+id);
+        done(true);
+      });
+    });
+  },
   get(id){
     return batchTransaction(['batches'],'readonly',(tx,done,guard)=>{
       const request=tx.objectStore('batches').get(id);

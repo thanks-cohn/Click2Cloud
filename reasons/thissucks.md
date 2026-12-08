@@ -368,3 +368,7 @@ The History image dialog announces loading without consuming a visible row, reta
 ### ReDown 1.0.12 stabilization S07
 
 More uses the existing signed R2 mkdir operation and creates numbered marker-backed folders. Existing explicit mkdir callers keep their original policy. The initiating Explorer view refreshes the verified parent listing and search together. See [folder behavior, limits and regression evidence](../delta.md#s07--verified-r2-folder-creation-and-current-directory-refresh).
+
+### ReDown 1.0.12 stabilization S06
+
+Explorer dismisses the receipt projection by actual upload batch ID. The Queue exposes the original journal and existing recovery operations so closing the projection cannot strand evidence or authorize another publication. See [receipt delta and timing evidence](../delta.md#s06--upload-receipt-presentation-and-queue-access).
