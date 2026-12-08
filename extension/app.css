@@ -521,6 +521,18 @@ body:has(#shell[data-view=history]) #dialog:has([data-saved-media]) #dialog-titl
  font-family:"ReDown Geist Pixel",var(--content-font,system-ui);
 }
 .queue-image-dialog[data-immersive] [data-close]{display:none}
+.queue-image-dialog .history-preview-unavailable-message{display:none}
+.queue-image-dialog[data-preview-unavailable] .image-frame{
+ display:grid;place-items:center;background:#000;color:#fff;
+}
+.queue-image-dialog[data-preview-unavailable] .history-preview-unavailable-message{
+ display:block;padding:8px;text-align:center;font-family:"ReDown Geist Pixel",monospace;
+}
+.queue-image-dialog[data-preview-unavailable] :is(.immersive-controls,[data-enter-immersive]){display:none}
+.queue-image-dialog[data-preview-unavailable] .gallery-body>[role=status]{order:1}
+.queue-image-dialog .history-unavailable-access-detail{
+ position:absolute;inline-size:1px;block-size:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
 
 .remotes-page > [role=status]:empty{display:none}
 

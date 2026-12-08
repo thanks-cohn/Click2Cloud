@@ -332,6 +332,8 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     dialog.querySelector('[data-gallery-preview-retry]')?.remove();
     image.hidden=true;
     dialog.removeAttribute('data-retained-preview');
+    dialog.removeAttribute('data-preview-unavailable');
+    feedback.classList.remove('history-unavailable-access-detail');
     image.onload=image.onerror=null;
     image.removeAttribute('src');
     if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -372,7 +374,12 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
         if(previewUrl)URL.revokeObjectURL(previewUrl);
         previewUrl=undefined;image.removeAttribute('src');
         immersive.unavailable();feedback.textContent=previewMessage(error);
-        const retry=previewRetry(record,error,feedback,()=>void showImage(index),()=>!local.aborted);
+        const code=error.code??error.message;
+        const consentRequired=code==='PREVIEW_READ_SCOPE_MISSING';
+        dialog.setAttribute('data-preview-unavailable','');
+        feedback.classList.toggle('history-unavailable-access-detail',
+          previewReconnect.has(code)||previewAccessGuidance.has(code)||consentRequired);
+        const retry=consentRequired?null:previewRetry(record,error,feedback,()=>void showImage(index),()=>!local.aborted);
         if(retry){retry.dataset.galleryPreviewRetry='';dialog.querySelector('.gallery-actions').prepend(retry);}
       }
     }
@@ -386,7 +393,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     dialog.dataset.filePreview='';
     dialog.setAttribute('aria-label','History image preview');
     dialog.innerHTML='<div class="dialog-head"><h2 data-preview-title></h2><button type="button" data-close>Close</button></div>'+
-      '<div class="dialog-body gallery-body"><p role="status"></p><div class="image-frame"><img class="preview" alt="" hidden></div>'+
+      '<div class="dialog-body gallery-body"><p role="status"></p><div class="image-frame"><img class="preview" alt="" hidden><span class="history-preview-unavailable-message" aria-hidden="true">Preview Unavailable</span></div>'+
       '<div class="gallery-controls"><button type="button" data-prev aria-label="Previous image">←</button><button type="button" data-next aria-label="Next image">→</button></div></div>'+
       '<div class="dialog-foot gallery-actions"><button type="button" data-enter-immersive disabled>Immersive View</button></div>'+
       '<button type="button" data-exit-immersive aria-label="Exit Immersive View">×</button>'+
