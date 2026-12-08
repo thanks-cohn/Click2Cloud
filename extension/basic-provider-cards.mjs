@@ -85,7 +85,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       const confirmed=expected?.ruleId===actual?.ruleId&&expected?.revision===actual?.revision&&
         destinations?.length===1&&screenshotTargetKey(destinations[0])===screenshotTargetKey(target)&&
         readback.defaultOrigin===undefined;
-      card.cameraFeedback.textContent=confirmed?'Default screenshot destination saved.':
+      card.cameraFeedback.textContent=confirmed?'':
         'Could not confirm this selection. Check the default in Screenshots.';
     }catch(error){
       card.cameraFeedback.textContent=screenshotMessage(error.code,'Could not confirm the default screenshot destination. Check Screenshots.');
