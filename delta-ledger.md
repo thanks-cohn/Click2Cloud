@@ -31,3 +31,6 @@ Owner requested reference purple text on charcoal blocks and cyan highlighted ta
 
 ## G4-06 — Midnight Violet tab correction (2026-12-08)
 Supersedes G4-05. Owner reverted its default purple text, charcoal replacement blocks and cyan highlight fill. Restore original Midnight Violet chip backgrounds (#383C46 resting, #483478 highlighted) and resting lettering (#CBD1DC); change only hovered/active header tab lettering to neon cyan #96F8F9. Remove G4-05 text-shadow and focus override. G4-04 purple header/footer retained. Onyx Arcade default and all other finishes unchanged. No runtime changes; installed appearance pending.
+
+## G4-07 — Restore original Midnight Violet lettering (2026-12-08)
+Owner rejected cyan highlighted lettering. Remove G4-06 override; restore original highlighted ink #E1D5FF and existing resting ink #CBD1DC. G4-04 solid purple header/footer retained. G4-05 and G4-06 tab modifications are fully reverted. Default Onyx Arcade and all other finishes unchanged. CSS-only; installed appearance pending.

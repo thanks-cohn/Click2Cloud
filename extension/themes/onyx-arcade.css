@@ -331,11 +331,3 @@
  }
 }
 
-/* G4-06 — Restore original Midnight Violet chips; cyan highlighted lettering only. */
-@media (forced-colors: none){
- :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark][data-onyx-finish=midnight-violet] .app-header nav>button:hover:not(:disabled),
- :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark][data-onyx-finish=midnight-violet] .app-header nav>button:is(.active,[aria-current=page]),
- :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark][data-onyx-finish=midnight-violet] .app-header nav>button:is(.active,[aria-current=page]):hover:not(:disabled){
-  color:#96f8f9;
- }
-}
