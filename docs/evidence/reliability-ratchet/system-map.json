@@ -1,5 +1,5 @@
 {
-  "productionSourceRevision": "1.0.6 candidate",
+  "productionSourceRevision": "88eac432d7e4439321139a74d7f5176371a81338",
   "generatedFrom": [
     "src/api/service.mjs:toolRegistry",
     "src/glaciaring/reliability.mjs",
@@ -8,7 +8,7 @@
   "description": {
     "version": 1,
     "build": {
-      "extensionVersion": "3.35.11",
+      "extensionVersion": "3.35.12",
       "apiVersion": "3+1.1"
     },
     "permissionPolicy": {
@@ -3307,7 +3307,8 @@
               "enum": [
                 "keep",
                 "skip",
-                "replace"
+                "replace",
+                "numbered"
               ]
             },
             "idempotencyKey": {
@@ -10697,6 +10698,7 @@
           "PREFERENCES_INVALID",
           "PREFERENCE_UNSUPPORTED",
           "FILE_SEARCH_UNAVAILABLE",
+          "FILE_CONFLICT_POLICY_INVALID",
           "WORKER_SOURCE_INTEGRITY_UPGRADE_REQUIRED"
         ],
         "coverage": "partial",
@@ -10787,6 +10789,7 @@
           "WORKER_CONNECTION_FAILED",
           "BATCH_CONCURRENCY_INVALID",
           "FILE_SEARCH_UNAVAILABLE",
+          "FILE_CONFLICT_POLICY_INVALID",
           "WORKER_SOURCE_INTEGRITY_UPGRADE_REQUIRED"
         ],
         "coverage": "partial",

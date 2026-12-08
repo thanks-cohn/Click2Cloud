@@ -1,0 +1,219 @@
+{
+  "result": "PASS",
+  "baseline": {
+    "build": {
+      "extensionVersion": "3.35.12",
+      "productVersion": "1.0.12",
+      "releaseStage": "Alpha 1",
+      "revision": "84e97b95c9d1a24a24c8c76aef744f3c23467c3d",
+      "sourceDigest": "dbbba537da033fd5760e3cf2f07b6df20cbd6554b218c70e596568d828c0302d",
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "members": 329,
+    "bytes": 33590840,
+    "packageTreeSha256": "17d25c19ae297b454056e4d515d3fd232ac6e28c68c3f191e1f7b499f2c53eef"
+  },
+  "candidate": {
+    "build": {
+      "extensionVersion": "3.35.12",
+      "productVersion": "1.0.12",
+      "releaseStage": "Alpha 1",
+      "revision": "88eac432d7e4439321139a74d7f5176371a81338",
+      "sourceDigest": "b588007db898350e4d193b37c577f64bf574c54ca71c35f87772babf73f11ae0",
+      "workerCodeDigest": "9VhaQHFHJki24IA2xVpg1zni112-k1q9NdBNpA_ITGU",
+      "apiVersion": "3+1.1",
+      "remoteProtocol": "click2cloud-remote-2"
+    },
+    "members": 330,
+    "bytes": 33632930,
+    "packageTreeSha256": "f0f1a0097d4fbcf2ef26e65ee57440bc4dcf7a2592246872b06914547703e84a"
+  },
+  "manifestChangedKeys": [
+    "web_accessible_resources"
+  ],
+  "newWebAccessiblePresentationResources": [
+    "extension/auth-notice-renderer.mjs",
+    "extension/icons/cloud-mascot-connection-lost.png",
+    "extension/icons/cluddy-where-did-you-go.png",
+    "extension/icons/dropbox-disconnected.png",
+    "extension/icons/dropbox-hello.webp",
+    "extension/icons/dropbox.png",
+    "extension/icons/google-drive-disconnected.png",
+    "extension/icons/google-drive.png",
+    "extension/icons/google-hello.webp",
+    "extension/icons/onedrive-drift-mascot.webp",
+    "extension/icons/onedrive-hello.webp",
+    "extension/icons/onedrive.png",
+    "extension/icons/welcome-home-cluddy.png",
+    "extension/oh-cloud-notification.css",
+    "extension/oh-cloud-notification.mjs",
+    "extension/provider-hello-notification.css",
+    "extension/provider-hello-notification.mjs",
+    "extension/welcome-home-notification.css",
+    "extension/welcome-home-notification.mjs",
+    "extension/welcome-home-quotes.json"
+  ],
+  "permissionsAndHostMatchesUnchanged": true,
+  "census": {
+    "parsedFiles": 243,
+    "textInputs": 23,
+    "facts": 53170,
+    "apiMethods": 82,
+    "extractorSha256": "43f3932b43e00baa3f6269409f183c98a3d51ca7a669184c5fdc8eae66e0935e",
+    "syntaxCandidateCount": 284,
+    "literalCandidateCount": 764,
+    "unresolvedSyntaxCount": 69
+  },
+  "changedPackageMembers": {
+    "api-tools.json": {
+      "before": "7d7a3038fb9dc472fba213c49e682e9deb53550eecc7e5ae54e2b8a63f9794b3",
+      "after": "0fb961b45ccadf154101e900c19e636e3e16709e0b7fc7f3b15e9987c05ff529"
+    },
+    "extension/app.css": {
+      "before": "9a352f7be82a4d5e6d5da9504dafc55116b3de552c755de1a0ce04febc89d2db",
+      "after": "8887c6aa28e00214b3bc7f0de9ce1da7aa9d6004f61360b46d7c31656fffd5f9"
+    },
+    "extension/app.mjs": {
+      "before": "40d0c93609a1eff855eb334fd7f4c524fcf94b0cb473836c4714007006c61fef",
+      "after": "e4794a3af1ab66544c457634e279d0d91d1d2428622e9b3ecd07067bc2e41240"
+    },
+    "extension/auth-notice-renderer.mjs": {
+      "before": null,
+      "after": "18fa0af42fdeaf127f2e94160ea1cdf67f2e1f36e6fabc7329fe0a853a0c7dcf"
+    },
+    "extension/background.mjs": {
+      "before": "80fb99ede047891bb5525cdcec747662ee0576885163203792f161974d4fb2e5",
+      "after": "b98b3c05ea747d7934f7118f1858e8efe9c50fe513b8d80e6c3ca289f7128408"
+    },
+    "extension/basic-provider-cards.mjs": {
+      "before": "6e3d8585b38eb581cab32f4a82139e7e76332f74e3b6f1bcb81a2a38e915996b",
+      "after": "6c9c568229fbd833c8de300f0ff2e464d5d086b81ae8358d9b08abdc687b7f01"
+    },
+    "extension/console-save-notice.js": {
+      "before": "bd3999a8803a74cff0ae0b526188703cf32523102d7e93dfd3bbffba9cffb372",
+      "after": "14d453d491516a8985951e0d5f7dc7e17780abc5b741df916b4c7f6e4dcd8c59"
+    },
+    "extension/explorer-layout.mjs": {
+      "before": "7b2642e048611fb0d2e6e05a77b09f2ad5c92e899f4861082f4b4a86701135f5",
+      "after": "0a3186341cfa0809e6d5e09e980f3dceeea8d75604a1f7a5ebb60503ce73655b"
+    },
+    "extension/explorer-upload.mjs": {
+      "before": "9426625b087ab2ba918d1ad988d2f728463d2bdf165fb049c62bed1238788273",
+      "after": "86df2ba252d73e5155935277e54dd525d3a3ee3f2702406e5374e71176538bda"
+    },
+    "extension/first-cloud-state.mjs": {
+      "before": "cb902b74281f921ff797c73bfe23aa3c885d75bf620ea69ae5f85b804b8565e1",
+      "after": "c381c86c4ca5b7bedb6b42e8d130c0dff132e238b2ddeb622d1a79e856a7cff1"
+    },
+    "extension/history-v2-cards.mjs": {
+      "before": "765914fe506a6f6240c539e3cdbe0e0e33e0dc0ae5ee6330e28e3421731746a4",
+      "after": "088bae5bf1dfabab0a87057802a9a3cafa86bc948c84dd6a9ba6006f9b70d06f"
+    },
+    "extension/manifest.json": {
+      "before": "b4efeeba098e524ff425e71aac428dafe3dbf173f342c214d8981a2d667d6500",
+      "after": "961f32015fbb668e5fc0a215de5d3a5f2246909c0ea24a5d67b4f072f0430085"
+    },
+    "extension/oh-cloud-notification.mjs": {
+      "before": "bf5dc7530ff9be4d7fd5fab07e45660884363cca6411029a123b2fe1056dc258",
+      "after": "b4ca5f8167a62738d2bead3ba31340265a140bb66153dcceab7cb7610e2dde72"
+    },
+    "extension/queue-page.mjs": {
+      "before": "28753fc755c98fff08449ac9c886fedd07cf1a07bf711692f2c45afe2c678f88",
+      "after": "961762985f6157e45865e45190ff8a14e4b60ffab6ec4577e389c86650090fb0"
+    },
+    "extension/saved-media-player.mjs": {
+      "before": "54a23d683783fbdcaf6fae9e395262195cf38aeaf531427058650b4f7374e95c",
+      "after": "6458d79e8ee8869b986bbdf0504503f5eeacf3404484fc25e28e4a1fba13f2e3"
+    },
+    "extension/screenshot-background.mjs": {
+      "before": "55e80aac49ab79b4a32075e892331ca47100c50a6662dcbe3dcd2b9ec3208214",
+      "after": "e469f94382f784cfaa83e090f62c21472f2052d7d0f819a87f6d3473166ab441"
+    },
+    "extension/screenshot-page.mjs": {
+      "before": "5d6789314ac7835f7918f9bd5814223ab8094bd71084daf38454efeac2e941a6",
+      "after": "07cc6238e00b705c79d12f5ca8ce2c072e53c8b0a4d271287fc6fc8509b04abf"
+    },
+    "extension/visual-feedback-settings.mjs": {
+      "before": "80925a0a31b0de5cbcc4d385de6fac2d531a7116985d56b451bb1d02d8b03295",
+      "after": "6db17e1ef68f97d25a64fa8e72830a9e30ddeb55403eb7cb455f92f9238f767c"
+    },
+    "manifest.json": {
+      "before": "b4efeeba098e524ff425e71aac428dafe3dbf173f342c214d8981a2d667d6500",
+      "after": "961f32015fbb668e5fc0a215de5d3a5f2246909c0ea24a5d67b4f072f0430085"
+    },
+    "src/aesthetic/visual-feedback.mjs": {
+      "before": "fc69ddd2c96f499f7187ccd58e6744004998925d7c6af5b267039d66c3bab0c2",
+      "after": "6df394bb6807735eb1fdf495e8deaa576507f13457257444a8d53e520e60d336"
+    },
+    "src/api/config.mjs": {
+      "before": "3459cd9355fdbba0c388368f6b76726ecbbd2ac54e697dc625d4c699c07d9a82",
+      "after": "29669fc0b2fdd0b5447fd1e6dff9f1ef708b057999e7a177936f26f686edea35"
+    },
+    "src/api/service.d.ts": {
+      "before": "50397c000d9e387cf6f9df3a049378924e836adda1018ad6a5836a73e90dcfa4",
+      "after": "c3885329d0415f8eb72722b11768d5d07a30d04b0b8fdf016c64e3889363fa59"
+    },
+    "src/api/service.mjs": {
+      "before": "01e61929fb1a52a5d2b577f01db066b81ef061e152f1095cbf64399c0bdc0052",
+      "after": "14caebb68a8df69860dab05486d54b1ac8e72900979b8e18d35258bdb7b4f01f"
+    },
+    "src/basic/host.mjs": {
+      "before": "0cab7910b189b74b122a28d17662dcfaac1b8c33ca3966686fc6b3bb906f6024",
+      "after": "a7d18b2378f6908fd4101c34e80a8aa5fd620b3b06189bfa22c890041878a42f"
+    },
+    "src/basic/lib/api.js": {
+      "before": "e6bdb29c8f6c1e282f345408385e99061a079de838d664882fb1e297a6dc3d7a",
+      "after": "baa304f5eedfe876635d8e16781323266ca74b7b3170f37801b9ede2ff4db93a"
+    },
+    "src/basic/lib/auth.js": {
+      "before": "f9c536389e0466f8ff80a5c2542b234f22bb6672e2c5f502bd190a1046c88454",
+      "after": "3625c36fbb41d405aa36b30fb8de2b9f99f1554ea2ec512d906822ea67ff9252"
+    },
+    "src/build-info.mjs": {
+      "before": "79ca1b85b05448d0ccfe7719c9470f603506e0535a143d74d06d219c3fca7a48",
+      "after": "020d03143fb98727b2a0548d4c004e2d7a659bce6708c77f36906e4b58a8af28"
+    },
+    "src/chrome/local-preference.mjs": {
+      "before": "cfbcc0fdb39cff4191b600d909636697a28d3b26c853a8f3246738eeafb243d9",
+      "after": "2f375bca24f243e30c04611a2c5eb2875021317d9d4e3cffb3f990a5d80d7721"
+    },
+    "src/chrome/local-upload-files.mjs": {
+      "before": "909a501dc34e1e4d63adcc1c60d7933faf70426edb1dc1fd2601c1fb254adb34",
+      "after": "db9f868586646642030557ed97df757a2124f95dad3369b1e67135753b7feecc"
+    },
+    "src/chrome/preparation-notice.mjs": {
+      "before": "89c8151ad45733f33052b818322059844455c7c6c068b6efb8b169e6c6983970",
+      "after": "3e763ef7b88dbd4e932e980481829533369ec57dd7ea3dbe418c58e5cf8ae00d"
+    },
+    "src/chrome/save-notice.mjs": {
+      "before": "aa491fb47c3a492347a9a52f21315f27a7c87cdb7f0a9ce3cff810377df9edb2",
+      "after": "ee47db6f60e193d61587fe8ef774ee285435526ae2c2a2a5963eb3f1b4791789"
+    },
+    "src/cloudflare/files.mjs": {
+      "before": "c4ae42b72be96a04c89f6c7d57cfb17e28a19fd8347b2d92ceefc6ce040122b2",
+      "after": "43b99d23a1763164c932eb57a561820d26e59b17d1c75be692e8b8621433567b"
+    },
+    "src/explorer/directory-search.mjs": {
+      "before": "7130d5060dc7d98f71146258222c6bf22b351544ae3bec17589692a3e05c29b5",
+      "after": "aaa7dcc391ef3954cc0c2b8f88b11556644f00a3ba8af7416ab6a5be6ec415e5"
+    },
+    "src/explorer/listing-view.mjs": {
+      "before": "42d79775715c5ebbd1a418b03faa9564191b149c58f932501abf64ed47129d48",
+      "after": "f52ed3a94d818b55b283e777580a451cea8ecb7ea58a41fdca1b2c032d2bf565"
+    },
+    "src/explorer/r2-adapter.mjs": {
+      "before": "65a7bae481d923ad6d4e1811bc7704a0c7f430ee67d531a3e70c03484bfd1e25",
+      "after": "98d460c597cee88f3dfac0c4a9947213247cb07ba59eb8266914d7df30e2fe92"
+    },
+    "src/explorer/search-file-api.mjs": {
+      "before": "9059f90323a7c6df761083af0817bbee7e08347f9fee50023e41478e222180bc",
+      "after": "6a94eaecf2f7470130dd14239e4cda3b842248beb510e9519bb643af9e4ac606"
+    },
+    "src/glaciaring/catalog.mjs": {
+      "before": "9ed709f900db46001d589d2f18f689bb7f5c563677970183fa882f0a2a50604f",
+      "after": "1562e53826d8d7ecd7fffdba6da7dda691966a617522f3ec76f8f3c2cd805096"
+    }
+  }
+}

@@ -392,3 +392,7 @@ A marker publication that races another writer can be unconfirmed even when its 
 ### ReDown 1.0.12 stabilization final runtime review
 
 Fence late first-login presentation by verified connection chronology, hold idle receipt dismissal while any receipt action is in flight, and register the exact numbered-folder diagnostic. The active reconnect assertion follows the addressed notice into the same Cloudflare login route. [Change and evidence](../delta.md#s04--s06--s07--final-review-of-races-and-diagnostics).
+
+### ReDown 1.0.12 stabilization qualification
+
+The two stale current mappings now reconcile with the reviewed source. Controlled browser and signed transfer receipts cover the independent checkpoints. The inherited product browser lookup and administrator restriction remain visible with their exact applicability. The open owner incident, native Windows and resource limits are listed with the [qualification results](../delta.md#s11--final-qualification-and-documentation-handoff).

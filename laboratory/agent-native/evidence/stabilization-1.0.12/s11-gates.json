@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "baselineRevision": "84e97b95c9d1a24a24c8c76aef744f3c23467c3d",
+  "reviewedSourceRevision": "88eac432d7e4439321139a74d7f5176371a81338",
+  "baseline": {
+    "full": {
+      "tests": 1100,
+      "pass": 1098,
+      "fail": 2,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "focused": {
+      "tests": 840,
+      "pass": 838,
+      "fail": 2,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "failingGates": [
+      "current workings source inventory",
+      "current reliability map extension version"
+    ],
+    "historicalSourceIndex": {
+      "tests": 5,
+      "failedSubtests": 7,
+      "errors": 1,
+      "reason": "Historical reference paths/positions are pinned to another revision"
+    }
+  },
+  "candidate": {
+    "full": {
+      "tests": 1107,
+      "pass": 1107,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "focused": {
+      "tests": 842,
+      "pass": 842,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "authAndDiagnostics": {
+      "tests": 131,
+      "pass": 131,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "installationBuild": "PASS",
+    "apiDocs": {
+      "methods": 82,
+      "shortcutCommands": 3
+    },
+    "operationMap": {
+      "rows": 11,
+      "checked": 11
+    }
+  },
+  "productBrowser": {
+    "command": "npm run test:browser",
+    "result": "INHERITED_FAIL",
+    "baselineAndCandidate": [
+      {
+        "gate": "installed-extension",
+        "state": "BLOCKED",
+        "code": "UNPACKED_EXTENSION_DISABLED_BY_ADMINISTRATOR"
+      },
+      {
+        "gate": "browser-run",
+        "state": "FAIL",
+        "reason": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('heading', { name: 'All Your Clouds. One Place.' }) to be visible"
+      }
+    ]
+  },
+  "independentEvidence": {
+    "sourceIndex": "s11-package-index.json",
+    "nativeTransfer": "s11-c007-transfer.json",
+    "actualInstalled": "s11-installed.json",
+    "controlledHistory": "s08-artwork.json",
+    "receiptVisibility": "s06-receipt-visibility.json",
+    "matchedResources": "s11-resources.json"
+  }
+}

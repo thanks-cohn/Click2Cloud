@@ -495,7 +495,7 @@ async function receiptDismissal(context){
   await reveal();
   await dismiss.waitFor();
   await page.getByRole('button',{name:'Reselect for upload'}).focus();
-  // Keep focus beyond the entire idle interval. Move it away to start the real 15-second gate.
+  // Keep focus beyond the entire idle interval before testing manual dismissal.
   await page.waitForTimeout(15_200);
   assert(await panel.isVisible());
   await dismiss.click();
@@ -528,7 +528,37 @@ async function receiptDismissal(context){
   await page.getByText(/Uploading 0\/81 processed/).waitFor();
   assert(await panel.isVisible());
   assert(await dismiss.isHidden());
-  measurements.uploadReceipt={idleMs:duration,verifiedQueueExport:true,persistedAfterReload:true};
+
+  // Advance the browser clock for the separate hover, background-tab and stale-timer checks.
+  await page.clock.install();
+  const guarded=await add('verified',3);
+  await reveal();
+  await dismiss.waitFor();
+  await dismiss.hover();
+  await page.clock.fastForward(16_000);
+  assert(await panel.isVisible());
+  await page.evaluate(()=>{
+    Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.locator('#files').hover();
+  await page.locator('#files').focus();
+  await page.clock.fastForward(16_000);
+  assert(await panel.isVisible());
+  await page.evaluate(()=>{
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.clock.fastForward(1_000);
+  assert(await panel.isVisible());
+  await nav('queue');
+  await page.getByText('Upload receipts',{exact:true}).waitFor();
+  await page.clock.fastForward(16_000);
+  const dismissedAfterNavigation=await page.evaluate(async id=>
+    (await (await import('/src/chrome/local-upload-files.mjs')).uploadBatchJournal.receiptPresentation(id)).dismissed,guarded);
+  assert.equal(dismissedAfterNavigation,false);
+  measurements.uploadReceipt={idleMs:duration,verifiedQueueExport:true,persistedAfterReload:true,
+    hoverPaused:true,simulatedHiddenTabPaused:true,navigationCancelledTimer:true};
 }
 
 try {

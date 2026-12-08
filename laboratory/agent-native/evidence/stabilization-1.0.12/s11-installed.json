@@ -1,0 +1,28 @@
+{
+  "time": "2026-12-08T06:41:41.959Z",
+  "sourceRevision": "88eac432d7e4439321139a74d7f5176371a81338",
+  "build": {
+    "extensionVersion": "3.35.12",
+    "productVersion": "1.0.12",
+    "releaseStage": "Alpha 1",
+    "revision": "88eac432d7e4439321139a74d7f5176371a81338",
+    "sourceDigest": "b588007db898350e4d193b37c577f64bf574c54ca71c35f87772babf73f11ae0",
+    "workerCodeDigest": "9VhaQHFHJki24IA2xVpg1zni112-k1q9NdBNpA_ITGU",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "evidenceClass": "REAL_UNPACKED_EXTENSION_GENUINE_SIDE_PANEL_REQUIRED",
+  "request": {
+    "channel": "engine",
+    "version": "3+1.1",
+    "method": "describeCapabilities",
+    "params": {}
+  },
+  "response": null,
+  "result": "BLOCKED",
+  "checks": [],
+  "policyBypassed": false,
+  "browser": "155.0.8059.79",
+  "platform": "linux",
+  "blocker": "UNPACKED_EXTENSION_DISABLED_BY_ADMINISTRATOR"
+}

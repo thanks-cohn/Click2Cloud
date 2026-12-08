@@ -87,6 +87,12 @@ export async function sampleConsoleBrowser({root,observer,count,cycles,idleMs,in
         return page.evaluate(message=>globalThis.offerConsoleNotice(message),message);
       }}},preferences:preference,isClosed:async()=>true,observe:code=>{diagnostics[code]=(diagnostics[code]??0)+1;}});
     const notice=page.getByRole('button',{name:'Dismiss save notification'});
+    // This workload measures Classic saves. Since G12-A18 savedBatch is a
+    // different expression with its own artwork and dismissal control.
+    const offerClassic=id=>{
+      const admission=presenter.offer({type:'verified-save',provider:'cloudflare',id,distinct:true});
+      return admission.completion??admission;
+    };
     const samples=[],latencies=[],started=performance.now(),cpu=process.cpuUsage();
     async function sample(phase){
       const atMs=performance.now()-started,driverMemory=process.memoryUsage();
@@ -106,7 +112,7 @@ export async function sampleConsoleBrowser({root,observer,count,cycles,idleMs,in
     for(let cycle=0;cycle<cycles;cycle++){
       for(let index=0;index<count;index++){
         const sentAt=performance.now();
-        const outcome=await presenter.savedBatch('resource-'+cycle+'-'+index);
+        const outcome=await offerClassic('resource-'+cycle+'-'+index);
         assert.equal(outcome.state,'rendered');
         assert.equal(await notice.count(),1);
         latencies.push(performance.now()-sentAt);
@@ -118,7 +124,7 @@ export async function sampleConsoleBrowser({root,observer,count,cycles,idleMs,in
       await sample('idle-ended');
     }
     await preference.update(value=>({...value,notificationMaster:false}));
-    assert.equal((await presenter.savedBatch('resource-off')).state,'suppressed');
+    assert.equal((await offerClassic('resource-off')).state,'suppressed');
     assert.equal(await notice.count(),0);
     clearInterval(timer);
     await inFlight;

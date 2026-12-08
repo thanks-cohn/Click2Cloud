@@ -74,3 +74,138 @@
 - `extension/explorer-upload.mjs` rechecks the visible/idle conditions when the timeout actually fires and holds the timer while any same-receipt check or download is still running. It retains the original receipt identity and dismissal journal. The Chromium rerun exercised dismissal at 15.017 seconds, focus pause, same-job reload suppression, active progress, a new batch, and exact Queue recovery and export.
 - `src/glaciaring/catalog.mjs` registers the closed `FILE_CONFLICT_POLICY_INVALID` reason already emitted by the numbered mkdir guard. Feedback preserves the typed diagnostic. `tests/oh-cloud-notification.test.mjs` now asserts the owner-approved addressed Explorer notice, canonical Cloudflare login and successful clear across the existing current route. It retains the original artwork and accessibility checks.
 - Focused auth, onboarding and diagnostics passed 131/131. Packaged Chromium passed all 64 switch/provider/surface cases and the original-intent and cancellation cases. [Receipt rerun](laboratory/agent-native/evidence/stabilization-1.0.12/s06-receipt-final.json).
+
+## S11 — Final qualification and documentation handoff
+
+The reviewed shipping source is `88eac432d7e4439321139a74d7f5176371a81338`. The final handoff commit adds static records and test harness changes after that pin. The shipping source digest is `b588007db898350e4d193b37c577f64bf574c54ca71c35f87772babf73f11ae0` and its Worker code digest is `9VhaQHFHJki24IA2xVpg1zni112-k1q9NdBNpA_ITGU`. The build is ReDown 1.0.12 Alpha 1, Chrome 3.35.12, extension ID `ajppphdiamdobknpamcheohmdbdbeoal`, API `3+1.1`, remote protocol `click2cloud-remote-2`. The independently recomputed runtime package tree is `f0f1a0097d4fbcf2ef26e65ee57440bc4dcf7a2592246872b06914547703e84a` with 330 members and 33,632,930 bytes. The exact baseline had 329 members and 33,590,840 bytes. The only manifest field changed is the existing web-accessible presentation resource list. Its host match patterns, all permissions, the extension key and packaged artwork bytes are unchanged. [Exact package and source-index results](laboratory/agent-native/evidence/stabilization-1.0.12/s11-package-index.json).
+
+| Gate | Result |
+| --- | --- |
+| Baseline Node | `npm test` 1098/1100 and `npm run test:focused` 838/840. Both inherited stale current workings hashes and reliability version data. |
+| Candidate Node, build and API | `npm test` 1107/1107, `npm run test:focused` 842/842, clean pinned install and unpacked build PASS, API docs 82 methods and 3 commands, checked operation map 11/11. |
+| Legacy product browser | The exact baseline and reviewed candidate both returned the administrator install denial and stopped at the same stale `All Your Clouds. One Place.` fixture heading lookup. The historical suite and expected assertion were retained. |
+| Candidate source index | 243 parsed inputs, 23 text inputs, 53,170 facts, 82 API definitions reconciled, no parse errors or duplicate fact IDs. The historical pinned reference run on the execution baseline had seven failing subtests and one error across five tests. Its historical pin remains intact. |
+| Receipt recheck | Actual Chromium timed the idle panel at 15.29 seconds. The test also checks focus, immediate dismissal, same-job reload and exact Queue recovery. A controlled browser clock exercised hover, the document's hidden event, and cancellation of a pending timer on navigation. |
+| Controlled History | The bounded packaged History artwork/scene case passed with provider animation budgets, teardown and existing unavailable-scene behavior. The separate G12-A13–A15 and compact video evidence stays linked under S09. |
+| C007-26 bounded transfer | `node scripts/verify-python-lab.mjs --campaign-007` passed upload, download and round-trip through actual local native message framing and signed workerd/R2. Each direction independently read back 8 files and 11,374,592 bytes. Download-only wrote zero objects. There were zero live Cloudflare writes. |
+| Installed Chrome | Both pins returned `UNPACKED_EXTENSION_DISABLED_BY_ADMINISTRATOR` on Linux Chromium 155.0.8059.79. The candidate used no policy bypass. Physical Windows Chrome, native notification visibility, genuine upgrade/restart, OAuth and live provider acceptance remain OPEN. |
+
+[Gate counts and inherited failures](laboratory/agent-native/evidence/stabilization-1.0.12/s11-gates.json) · [Receipt hover, visibility and navigation](laboratory/agent-native/evidence/stabilization-1.0.12/s06-receipt-visibility.json) · [History artwork](laboratory/agent-native/evidence/stabilization-1.0.12/s08-artwork.json) · [Native transfer](laboratory/agent-native/evidence/stabilization-1.0.12/s11-c007-transfer.json) · [Installed attempt](laboratory/agent-native/evidence/stabilization-1.0.12/s11-installed.json).
+
+- `README.md` points to the current branch authority, behavior and evidence. `1.0.9/RULE-API-REFERENCE.md` and `laboratory/agent-native/REFERENCE.md` link the current crosswalk from their pinned historical pages. `laboratory/STABILIZATION_1.0.12_ACCESS.json` gives current operation owners, routes, prior and current behaviors, revision provenance and evidence. `laboratory/STABILIZATION_1.0.12_BEHAVIOR.md` carries the finite truth table, guarded decisions and conflict register.
+- `11.2026/workings/right-click-workings.json` refreshes only the current implementation source, relevant operation coverage and the new crosswalk link. The current source inventory covers 312 files. `docs/evidence/reliability-ratchet/system-map.json` is derived from the current canonical registry, diagnostics catalog and build identity. The historical workings, rule, installation and campaign evidence retains its existing pins.
+- `scripts/test-filename-search-browser.mjs` adds the hover, hidden-document and stale-navigation receipt cases to the exact elapsed-time browser test. `laboratory/agent-native/notification-browser-sample.mjs` sends the existing ordinary Classic verified-save event during resource tests. A batch event deliberately selects That's ALOT! at both pinned 1.0.12 sources. The first benchmark attempt timed out on its Classic fixture assertion. The corrected benchmark exercises the same ordinary case on both pins, and separate G12-A18 coverage still tests the upload expression.
+- Remaining owner incidents: the 0/81 job needs its original journal receipt and provider state. Live R2 folder verification and the owner's previously missing search result remain OPEN. Physical Windows replay of the provider transition, install/upgrade, native popup suppression and previously open website lifetime remains OPEN. Arbitrary external R2 writers remain outside an atomic prefix claim. A paused job with uncertain publication remains recoverable through its original receipt without automatic retry.
+
+### Windows checkout and build
+
+From a clean Click2Cloud checkout with Node.js 22 or later, use Windows Command Prompt.
+
+```cmd
+git fetch origin refs/heads/codex/redown-1.0.12-notification-explorer-stabilization && git checkout --detach FETCH_HEAD && npm ci --ignore-scripts --no-audit --no-fund && npm run build:extension
+```
+
+Open `chrome://extensions` in a profile with unpacked extensions enabled. Use Load unpacked and select `dist\click2cloud`, or reload the existing unpacked installation that already uses that path. Verify Chrome version 3.35.12 and the listed extension ID. The final handoff reports its exact commit for a reproducible detached checkout.
+
+### Matched resource observations
+
+The bounded resource harness recorded 12 trials for each of Local notices ON, Local notices OFF, mixed Local/remote routes, and packaged Chromium ordinary notices. Each variant had three repetitions of four operations. The baseline fixture dependency installation corrected the initial mixed-route setup failure. The table lists median wall time with observer OFF and ON for each exact pin.
+
+| Workload | Baseline OFF/ON (ms) | Candidate OFF/ON (ms) |
+| --- | ---: | ---: |
+| Local notices ON | 258.78 / 244.84 | 246.96 / 269.88 |
+| Local notices OFF | 231.75 / 268.79 | 245.76 / 238.85 |
+| Mixed route | 217.27 / 214.39 | 215.44 / 216.43 |
+| Chromium ordinary notices | 770.78 / 874.63 | 681.79 / 834.29 |
+
+Chromium median notice latency was 14.82 / 36.00 ms on the baseline and 12.81 / 20.52 ms on the candidate for observer OFF/ON. The Chromium trial coordinator median peak RSS was 74.54 / 78.39 MiB on baseline and 74.36 / 81.16 MiB on candidate. The resource evidence preserves the separate sampled Chromium process peaks, CPU samples, throughput and fixture completion. Higher Local wall time in some variants and the observed coordinator RSS increase remain visible. Sample count, OS and transport scope leave the resource verdict INCONCLUSIVE. Installed Windows, low disk and sustained behavior remain OPEN. [Alternating matched resource receipts](laboratory/agent-native/evidence/stabilization-1.0.12/s11-resources.json).
+
+To rerun, build both pinned checkouts with their lockfiles and invoke `node laboratory/agent-native/notification-resource.mjs <baseline-checkout> <candidate-checkout> --baseline-revision 84e97b95c9d1a24a24c8c76aef744f3c23467c3d --candidate-revision 88eac432d7e4439321139a74d7f5176371a81338 --workload <workload> --trials 3 --warmup 0 --count 4 --cycles 1 --out <receipt.json>` from the stabilization checkout.
+
+### Reconciled Git inventory
+
+Compared to the exact execution baseline, the final tree has 57 modified paths and 24 added paths. Scope, rationale and regression evidence are linked under the stable decisions above.
+
+```text
+M	1.0.9/RULE-API-REFERENCE.md
+M	11.2026/workings/right-click-workings.json
+M	README.md
+A	delta.md
+M	docs/api/API-COMMAND-REFERENCE.md
+M	docs/evidence/reliability-ratchet/system-map.json
+M	docs/integration/REDOWN_BASIC_INTEGRATION.md
+M	extension/app.css
+M	extension/app.mjs
+A	extension/auth-notice-renderer.mjs
+M	extension/background.mjs
+M	extension/basic-provider-cards.mjs
+M	extension/console-save-notice.js
+M	extension/explorer-layout.mjs
+M	extension/explorer-upload.mjs
+M	extension/first-cloud-state.mjs
+M	extension/history-v2-cards.mjs
+M	extension/manifest.json
+M	extension/oh-cloud-notification.mjs
+M	extension/queue-page.mjs
+M	extension/saved-media-player.mjs
+M	extension/screenshot-background.mjs
+M	extension/screenshot-page.mjs
+M	extension/visual-feedback-settings.mjs
+A	laboratory/STABILIZATION_1.0.12_ACCESS.json
+A	laboratory/STABILIZATION_1.0.12_BEHAVIOR.md
+M	laboratory/agent-native/REFERENCE.md
+A	laboratory/agent-native/evidence/stabilization-1.0.12/s01-console.txt
+A	laboratory/agent-native/evidence/stabilization-1.0.12/s01-shelf.json
+A	laboratory/agent-native/evidence/stabilization-1.0.12/s02-s04-auth.json
+A	laboratory/agent-native/evidence/stabilization-1.0.12/s05-divider.json
+A	laboratory/agent-native/evidence/stabilization-1.0.12/s06-receipt-final.json
+A	laboratory/agent-native/evidence/stabilization-1.0.12/s06-receipt-visibility.json
+A	laboratory/agent-native/evidence/stabilization-1.0.12/s06-receipt.json
+A	laboratory/agent-native/evidence/stabilization-1.0.12/s07-folder-baseline.json
+A	laboratory/agent-native/evidence/stabilization-1.0.12/s07-folder.json
+A	laboratory/agent-native/evidence/stabilization-1.0.12/s08-artwork.json
+A	laboratory/agent-native/evidence/stabilization-1.0.12/s09-baseline-frames.json
+A	laboratory/agent-native/evidence/stabilization-1.0.12/s09-camera.json
+A	laboratory/agent-native/evidence/stabilization-1.0.12/s09-portrait.json
+A	laboratory/agent-native/evidence/stabilization-1.0.12/s09-views.json
+A	laboratory/agent-native/evidence/stabilization-1.0.12/s11-c007-transfer.json
+A	laboratory/agent-native/evidence/stabilization-1.0.12/s11-gates.json
+A	laboratory/agent-native/evidence/stabilization-1.0.12/s11-installed.json
+A	laboratory/agent-native/evidence/stabilization-1.0.12/s11-package-index.json
+A	laboratory/agent-native/evidence/stabilization-1.0.12/s11-resources.json
+M	laboratory/agent-native/notification-browser-sample.mjs
+M	reasons/thissucks.md
+M	scripts/test-alpha1-onyx-browser.mjs
+A	scripts/test-auth-notice-browser.mjs
+M	scripts/test-console-save-notice-browser.mjs
+M	scripts/test-filename-search-browser.mjs
+M	src/aesthetic/visual-feedback.mjs
+M	src/api/config.mjs
+M	src/api/service.d.ts
+M	src/api/service.mjs
+M	src/basic/host.mjs
+M	src/basic/lib/api.js
+M	src/basic/lib/auth.js
+M	src/chrome/local-preference.mjs
+M	src/chrome/local-upload-files.mjs
+M	src/chrome/preparation-notice.mjs
+M	src/chrome/save-notice.mjs
+M	src/cloudflare/files.mjs
+M	src/explorer/directory-search.mjs
+M	src/explorer/listing-view.mjs
+M	src/explorer/r2-adapter.mjs
+M	src/explorer/search-file-api.mjs
+M	src/glaciaring/catalog.mjs
+M	tests/basic-auth.test.mjs
+M	tests/dropbox-disconnected-notification.test.mjs
+M	tests/filename-search.test.mjs
+M	tests/first-cloud-notification.test.mjs
+M	tests/google-drive-disconnected-notification.test.mjs
+M	tests/graft-2-notification-settings.test.mjs
+M	tests/image-gallery.test.mjs
+M	tests/oh-cloud-notification.test.mjs
+M	tests/onedrive-disconnected-notification.test.mjs
+M	tests/provider-hello-notification.test.mjs
+M	tests/restoration-files.test.mjs
+M	tests/where-did-you-go-notification.test.mjs
+```

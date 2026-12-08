@@ -160,3 +160,8 @@ The isolated installed Linux run could not load unpacked extensions under the ad
 ### Campaign 006 candidate
 
 For the 1.0.10 notification boundary use the [rule and access reference](../P0-NOTIFICATION-BOUNDARY-REFERENCE.md), [impact and coverage register](../P0-NOTIFICATION-BOUNDARY-REGISTER.json), and [resource command and evidence contract](../P0-NOTIFICATION-RESOURCE.md). `python3 -B laboratory/agent-native/campaign-006-snapshot.py --help` exposes the separately validated candidate projection. `current` and its pinned Campaign 005 artifacts retain graft-3 applicability.
+
+
+### ReDown 1.0.12 stabilization
+
+For exact source and package identity, controlled verification and Windows installation, start with the [stabilization ledger](../../delta.md). The [operation map](../STABILIZATION_1.0.12_ACCESS.json) links browser, trusted Chrome IPC and canonical File API routes to their evidence. The existing candidate snapshot extractor validates a separate package/source index. The historical `current` query keeps the Campaign 005 pin and its original applicability.

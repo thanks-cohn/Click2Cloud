@@ -33,3 +33,8 @@ const health = await invoke('getEngineHealth');
 Separate owners handle native menus, Chrome screenshots and user picker/permission prompts, Local browser records, the Basic provider channel, and scoped native Python. `fileAction` allows its closed list of file mutations. File picker staging and bulk/local publication traverse their current browser handlers. All 82 registry methods have scope and owner dispositions. The bridge-analogue column only calls out bounded equivalents with a different envelope and grant; the bridge accepts zero registry methods as direct RPCs. A cue in an existing family test is not proof a particular operation succeeded on any physical provider.
 
 `npm run check:api-docs` validates exact methods, scope, schema fingerprints and examples. `npm run test:api` and `npm run test:engine-api` exercise bounded trusted-host paths; [transfer commands](TRANSFERS.md#reproduce-the-controlled-evidence) run independently. Installed Chrome and OAuth require a browser session with a valid user grant.
+
+
+## ReDown 1.0.12 stabilization
+
+The [1.0.12 behavior and authority crosswalk](../laboratory/STABILIZATION_1.0.12_BEHAVIOR.md) and [operation map](../laboratory/STABILIZATION_1.0.12_ACCESS.json) apply to this branch. This 1.0.9 reference keeps its original runtime pin and evidence.
