@@ -446,8 +446,8 @@ async function observeListing(source,result){
  for(const p of [source.prefix??'',...result.entries.filter(e=>e.folder).map(e=>e.key)])if(!s.folders.includes(p)){s.folders.push(p);changed=true;}
  if(changed){inventory.revision++;await chrome.storage.local.set({discoveredInventory:inventory}).catch(()=>{});}
 }
-const filenameApi=attachFilenameSearch(providerFileApi,{oauth,assertConnected,readFilePage:baseFileApi.run,onWrite(scopes){
- void chrome.runtime.sendMessage({channel:'filename-inventory-changed',scopes}).catch(()=>{});
+const filenameApi=attachFilenameSearch(providerFileApi,{oauth,assertConnected,readFilePage:baseFileApi.run,onWrite(scopes,details){
+ void chrome.runtime.sendMessage({channel:'filename-inventory-changed',scopes,...details}).catch(()=>{});
 }});
 const fileApi=Object.freeze({...filenameApi,async listDirectory(input,options){
  const result=await filenameApi.listDirectory(input,options);

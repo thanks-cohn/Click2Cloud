@@ -384,3 +384,7 @@ Authentication categories have their own committed choices and use the existing 
 ### ReDown 1.0.12 stabilization S09
 
 The provider camera uses the same verified screenshot-default writer as Screenshots. The Shelf commits the active view with its content, and ordinary Explorer portrait playback uses the same player while sizing to the decoded frame. See [inherited design delta](../delta.md#s09--inherited-camera-view-transitions-and-compact-portrait).
+
+### ReDown 1.0.12 stabilization S07 follow-up
+
+A marker publication that races another writer can be unconfirmed even when its conditional key write succeeded. Check the prefix after publishing and issue exact-parent refresh only after verified outcome and inventory invalidation. See [S07 follow-up](../delta.md#s07s09-follow-up).

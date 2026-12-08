@@ -590,7 +590,7 @@ export function createEngineApi({engine,current,fileApi,oauth,getInventory,readB
           const input={source:fileSource,...(!singleRename&&params.destination?{destination:d}:{}),...(params.entry?{entry:params.entry,entries:[params.entry]}:{}),...(params.name?{name:params.name,newName:params.name}:{}),conflict:singleRename?'skip':params.conflict??'keep'};
           const destination=remoteDestination(operationTarget);
           await current.recordRemoteResult?.({kind:'file-action',operationId,state:'pending',code:'FILE_ACTION_PENDING',destination});
-          data=await fileApi.run(params.action,createBucket?{accountId:s.accountId,name:params.name}:input,{operationId});
+          data=await fileApi.run(params.action,createBucket?{accountId:s.accountId,name:params.name}:input,{operationId,...(params.action==='mkdir'&&Number.isInteger(windowId)?{windowId}:{})});
           if(params.action==='rename'&&data.state!=='completed'&&!data.code&&data.data?.code)data={...data,code:data.data.code};
           const r=data.data,receipt=r?.receipt;
           if(singleRename&&data.state==='completed'&&(r?.code!=='FILE_ACTION_VERIFIED'||r.completed!==1||receipt?.key!==fileSource.prefix+params.name||

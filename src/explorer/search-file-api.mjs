@@ -119,15 +119,21 @@ export function attachFilenameSearch(fileApi,{oauth,store=createDirectoryInvento
       if(operation==='searchDirectoryNames')return readResult(()=>search.search(input,options));
       if(!mutations.has(operation))return fileApi.run(operation,input,options);
       // Malformed mutation intent must still be handled by the existing File API.
-      let write;
+      let write,result;
       try{
         const scopes=fileMutationScopes(operation,input);
         write=beginWrite(scopes);
-        if(write)onWrite(scopes);
+        if(write)onWrite(scopes,{windowId:options.windowId});
       }catch{}
       await write?.ready;
-      try{return await fileApi.run(operation,input,options);}
-      finally{await write?.finish();}
+      try{
+        result=await fileApi.run(operation,input,options);
+        return result;
+      }finally{
+        await write?.finish();
+        if(operation==='mkdir'&&result?.state==='completed'&&result.data?.code==='FOLDER_VERIFIED')
+          try{onWrite([normalizeTarget(input.source)],{windowId:options.windowId,verifiedMkdir:true});}catch{}
+      }
     },
     invalidateDirectorySearch:invalidate,
     noteRemoteWrite

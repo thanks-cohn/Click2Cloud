@@ -43,6 +43,11 @@ export async function runFileIntent(i,cap,{journal,readJournal,alive,progress}){
    if(!put&&numbered)continue;
    const head=await s.head(key);
    if(!put||!head||head.version!==put.version||head.size!==0||head.customMetadata?.operationId!==i.operationId)fail('FOLDER_CREATE_UNCONFIRMED');
+   if(numbered){
+    const listing=await s.list({prefix:candidate+'/',limit:2});
+    if(listing.truncated||listing.objects.length!==1||listing.objects[0].key!==key||await s.head(candidate))
+     fail('FOLDER_CREATE_UNCONFIRMED');
+   }
    return {state:'completed',code:'FOLDER_VERIFIED',completed:1,targetPrefix:candidate+'/'};
   }
   fail('FOLDER_NAME_ALLOCATION_LIMIT');

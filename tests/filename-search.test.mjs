@@ -92,3 +92,18 @@ test('stalled IndexedDB invalidations do not hold a verified native save or file
   await api.noteRemoteWrite({operationId:'save-123',state:'verified',destination:target});
   assert.equal((await api.run('mkdir',{source,name:'activity'})).state,'completed');
 });
+
+
+test('a verified folder publishes a committed refresh only for its exact parent after invalidation',async()=>{
+  const events=[];
+  const api=attachFilenameSearch({
+    capabilities:['mkdir'],
+    async run(){events.push('provider-verified');return {state:'completed',data:{code:'FOLDER_VERIFIED'}};}
+  },{
+    store:{async invalidate(scopes){events.push(['invalidate',scopes]);}},
+    onWrite(scopes,details){events.push(['notify',scopes,details]);}
+  });
+  await api.run('mkdir',{source,name:'Fresh'},{windowId:31});
+  assert.deepEqual(events.filter(event=>event[0]==='notify').at(-1),['notify',[source],{windowId:31,verifiedMkdir:true}]);
+  assert.deepEqual(events.at(-2),['invalidate',fileMutationScopes('mkdir',{source})]);
+});

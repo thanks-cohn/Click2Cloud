@@ -249,7 +249,8 @@ async function api(method,params={}, {quiet=false,readTimeout=0,signal,reconnect
   let result,timer,abort;
   const readId=signal&&(method==='readFile'&&params.textPreview||method==='readFileChunk'&&cancelRange)?crypto.randomUUID():undefined;
   try{
-   const sent=chrome.runtime.sendMessage({channel:'engine',version:'3+1.1',method,params,...(method==='loginBegin'&&!params.verifyOnly?{windowId:await shelfWindow}:{}),...(readId?{readId}:{})});
+   const sent=chrome.runtime.sendMessage({channel:'engine',version:'3+1.1',method,params,...(method==='loginBegin'&&!params.verifyOnly?{windowId:await shelfWindow}:
+    method==='fileAction'&&params.action==='mkdir'&&Number.isInteger(shelfWindowId)?{windowId:shelfWindowId}:{}),...(readId?{readId}:{})});
    const pending=[sent];
    if(readTimeout)pending.push(new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error(),{code:'ENGINE_READ_TIMEOUT'})),readTimeout);}));
    if(signal)pending.push(new Promise((_,reject)=>{abort=()=>{
@@ -1695,6 +1696,13 @@ function namedOperation(title,label,value,run,{bucket=false,singleRename=false}=
   }
  };
 }
+function refreshCreatedFolder(parent,{repaint=true}={}){
+ listingReader.invalidate(candidate=>targetKey(candidate)===targetKey(parent));
+ treeFolders.delete(targetKey(parent));
+ if(!repaint||view!=='explorer'||!source||targetKey(source)!==targetKey(parent))return;
+ const query=filenameSearch?.query;
+ return Promise.all([loadListing(),query&&searchDirectoryNames(query,{keepPrevious:true})]);
+}
 async function finishFileAction(action,params,approve=false,idempotencyKey){
  const navigation=navigationEpoch,viewAtStart=viewEpoch;
  const result=await presentOperation(action,async()=>{
@@ -1704,13 +1712,7 @@ async function finishFileAction(action,params,approve=false,idempotencyKey){
   return result;
  });
  if(action==='mkdir'){
-  const parent=params.source;
-  listingReader.invalidate(candidate=>targetKey(candidate)===targetKey(parent));
-  treeFolders.delete(targetKey(parent));
-  if(view==='explorer'&&viewAtStart===viewEpoch&&navigation===navigationEpoch&&source&&targetKey(source)===targetKey(parent)){
-   const query=filenameSearch?.query;
-   await Promise.all([loadListing(),query&&searchDirectoryNames(query,{keepPrevious:true})]);
-  }
+  await refreshCreatedFolder(params.source,{repaint:viewAtStart===viewEpoch&&navigation===navigationEpoch});
  }else{
   listingReader.invalidate();
   if(view==='explorer')await reloadCurrentDirectory();
@@ -2498,7 +2500,11 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
  if(message?.channel==='connection-changed'){savedMediaPlayer.close();explorerUpload?.invalidate();void (async()=>{const before=JSON.stringify([connection?.state,connection?.accounts]);listingReader.invalidate();await connections();if(view==='explorer'&&connection.state==='CONNECTED'&&before===JSON.stringify([connection.state,connection.accounts])&&source)await reloadCurrentDirectory();if(view==='remotes'&&$('#remotes-connection'))renderRemotes();})().catch(e=>status(e.message));return;}
  if(message?.channel==='engine-navigation'&&message.target){if(view!=='explorer')return;void navigate(message.target,true,true).catch(e=>status(e.message));return;}
  if(message?.channel==='filename-inventory-changed'){
-  if(source&&view==='explorer'&&message.scopes?.some(d=>scopeKey(source)===scopeKey(d)&&
+  if(Number.isInteger(message.windowId)&&message.windowId===shelfWindowId)return;
+  if(message.verifiedMkdir===true){
+   const [parent]=message.scopes??[];
+   if(parent)void refreshCreatedFolder(parent);
+  }else if(source&&view==='explorer'&&message.scopes?.some(d=>scopeKey(source)===scopeKey(d)&&
     (d.prefix===undefined||d.prefix===source.prefix||d.recursive&&source.prefix.startsWith(d.prefix))))markCurrentSearchStale();
   return;
  }

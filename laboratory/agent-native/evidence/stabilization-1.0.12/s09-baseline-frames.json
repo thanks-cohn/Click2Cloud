@@ -1,0 +1,10 @@
+{
+  "class": "PACKAGED_FILES_IN_CHROMIUM_WITH_BROWSER_AND_PROVIDER_FIXTURES",
+  "version": "1.0.12",
+  "reference": false,
+  "checks": [],
+  "errors": [],
+  "browser": "155.0.8059.79",
+  "result": "FAIL",
+  "failure": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   {\n+     current: 'All Your Clouds One Place',\n+     view: 'settings'\n+   },\n+   {\n+     current: 'All Your Clouds One Place',\n+     view: 'settings'\n+   },\n+   {\n+     current: 'All Your Clouds One Place',\n+     view: 'settings'\n+   },\n+   {\n+     current: 'All Your Clouds One Place',\n+     view: 'settings'\n+   },\n+   {\n+     current: 'All Your Clouds One Place',\n+     view: 'settings'\n+   },\n+   {\n+     current: 'All Your Clouds One Place',\n+     view: 'settings'\n+   },\n+   {\n+     current: 'All Your Clouds One Place',\n+     view: 'settings'\n+   },\n+   {\n+     current: 'All Your Clouds One Place',\n+     view: 'settings'\n+   },\n+   {\n+     current: 'All Your Clouds One Place',\n+     view: 'settings'\n+   },\n+   {\n+     current: 'All Your Clouds One Place',\n+     view: 'settings'\n+   },\n+   {\n+     current: 'All Your Clouds One Place',\n+     view: 'settings'\n+   },\n+   {\n+     current: 'All Your Clouds One Place',\n+     view: 'settings'\n+   },\n+   {\n+     current: 'All Your Clouds One Place',\n+     view: 'settings'\n+   },\n+   {\n+     current: 'All Your Clouds One Place',\n+     view: 'settings'\n+   },\n+   {\n+     current: 'All Your Clouds One Place',\n+     view: 'settings'\n+   },\n+   {\n+     current: 'All Your Clouds One Place',\n+     view: 'settings'\n+   },\n+   {\n+     current: 'All Your Clouds One Place',\n+     view: 'settings'\n+   }\n+ ]\n- []\n"
+}
