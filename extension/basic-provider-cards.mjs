@@ -12,7 +12,6 @@ const providers = [
 const actionTimeout = {
   'auth.connect': 300000,
   'auth.reconnect': 300000,
-  'auth.refresh': 45000,
   'providers.getStatus': 45000,
   'saves.resume': 120000,
 };
@@ -138,17 +137,17 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       <div class="remote-provider-actions">
         <button type="button" class="primary" data-connect>Connect</button>
         <button type="button" class="provider-logout" data-logout hidden aria-label="Log out of ${label}" title="Log out of ${label}">${providerLogoutLabel}</button>
-        <button type="button" data-refresh aria-label="Refresh ${label}" title="Refresh ${label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 8a7.5 7.5 0 0 1 12.4-2L20 9M4 15l2.1 3a7.5 7.5 0 0 0 12.4-2"/></svg></button>
+        <button type="button" data-screenshot-default disabled aria-label="Set ${label} as default screenshot destination" title="Screenshot destination shortcut (not yet wired)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h4l1.5-2.5h5L16 6.5h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
         <button type="button" data-go aria-label="GO TO ${label}"><svg class="onyx-browse-outline" aria-hidden="true" focusable="false" viewBox="0 0 92 44" width="92" height="44"><path d="M91.5 22 V8 A7.5 7.5 0 0 0 84 .5 H0"/><path d="M91.5 22 V36 A7.5 7.5 0 0 1 84 43.5 H0"/></svg><span class="legacy-go-label">GO TO</span><span class="onyx-browse-label"><span class="onyx-browse-word">BROWSE</span><span class="onyx-browse-symbol" aria-hidden="true"><svg class="onyx-folder-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 9h18"/></svg><svg class="onyx-folder-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 19V5a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v2"/><path d="M3 19l3-9h16l-3 9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span></span></button>
       </div>
       <button type="button" data-continue hidden>Continue save</button>`;
     const get = key => section.querySelector('[data-' + key + ']');
     const card = {
-      label, connect: get('connect'), refresh: get('refresh'), logout: get('logout'), caption:section.querySelector('.onyx-free-caption'), feedback: get('feedback'),
+      label, connect: get('connect'), screenshotDefault: get('screenshot-default'), logout: get('logout'), caption:section.querySelector('.onyx-free-caption'), feedback: get('feedback'),
       availability: get('availability'), navigation:get('navigation'), inline:get('inline-feedback'), meta:section.querySelector('.onyx-provider-meta'), continueSave: get('continue'), activity: get('activity'),
       operation: 'auth.connect', revision: 0, request: 0, attemptRevision: 0, active: 0,
     };
-    for(const control of [card.connect,card.refresh,get('go'),card.continueSave])control.setAttribute('aria-describedby','remote-provider-info-'+id);
+    for(const control of [card.connect,card.screenshotDefault,get('go'),card.continueSave])control.setAttribute('aria-describedby','remote-provider-info-'+id);
     cards.set(id, card);
     async function action(button, op, changesStatus = true) {
       if (button.getAttribute('aria-disabled') === 'true') return;
@@ -160,7 +159,6 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       const signingIn = op === 'auth.connect' || op === 'auth.reconnect';
       if (signingIn) card.connect.textContent = 'Connecting…';
       for (const control of buttons) control.setAttribute('aria-disabled', 'true');
-      if(button === card.refresh)card.refresh.setAttribute('aria-busy','true');
       const feedback = get(changesStatus ? 'feedback' : 'navigation');
       delete feedback.dataset.code;
       card.problem=false;
@@ -188,7 +186,6 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
         }
       } finally {
         for (const control of buttons) control.removeAttribute('aria-disabled');
-        if(button === card.refresh)card.refresh.removeAttribute('aria-busy');
         card.active--;
         paintActivity(card);
       }
@@ -196,7 +193,6 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       if (current() && op === 'auth.logout' && card.logout.hidden && document.activeElement === button) card.connect.focus();
     }
     card.connect.onclick = () => action(card.connect, card.operation);
-    card.refresh.onclick = () => action(card.refresh, 'auth.refresh');
     card.logout.onclick = () => action(card.logout, 'auth.logout');
     const go = get('go');
     go.onclick = () => action(go, 'providers.goTo', false);
