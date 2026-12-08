@@ -115,7 +115,14 @@ export function installExplorerLayout({read,save,onResize,onMoreOpened,readCycle
   }
   // When the full field cannot fit, expose its existing direct opener instead.
   const compactOpener=!pinned&&!dismissed&&!primary.includes(search)&&!extra.includes(search);
-  if(compactOpener&&fits(primary,opener))primary.push(opener);
+  if((compactOpener||dismissed&&!pinned)&&!primary.includes(opener)&&fits([],opener)){
+   // Keep search directly reachable, even when a persisted split squeezes
+   // the toolbar. Displaced navigation stays in the same More menu.
+   while(!fits(primary,opener))primary.pop();
+   const openerRow=extra.indexOf(opener);
+   if(openerRow!==-1)extra.splice(openerRow,1);
+   primary.push(opener);
+  }
   const visible=extra.length&&primary.length?[...primary,rowBreak,...extra]:[...primary,...extra];
   if(!dismissed&&!pinned&&!visible.includes(search)&&(revealed||search.contains(focused)||input.value)){
    pinned=true;returnFocus??=more;searchPanel.append(search);

@@ -151,6 +151,7 @@ async function assertClear() {
 
 async function browseLayout() {
   for (const [index, mode] of ['light','dark'].entries()) {
+    await page.waitForFunction(()=>!document.querySelector('#toolbar-splitter[aria-busy=true]'));
     await page.locator('#header-more').click();
     await nav('settings');
     await page.locator('#setting-theme').selectOption(mode);
@@ -175,7 +176,7 @@ async function browseLayout() {
           assert(!await searchInput().isVisible(),'compact toolbar shows squeezed search field');
           assert(await moreMenu().isVisible());
           const searchButton=page.locator('#open-filename-search');
-          if(!await searchButton.isVisible())await moreMenu().click();
+          assert(await searchButton.isVisible(),'compact search must be reachable without opening More');
           await searchButton.locator('svg').click();
           await searchInput().waitFor();
           assert(await searchInput().evaluate(el=>el===document.activeElement),'direct click focuses search without shortcut');
@@ -208,7 +209,15 @@ async function browseLayout() {
             assert(extra && extra.y > boxes[0].y,'+ Right Click is missing from the second row');
           }
         }
-        for (const item of ['#back','#forward','#up','#refresh','#toolbar-more']) assert(await page.locator(item).isVisible());
+        const navigation=['#back','#forward','#up','#refresh'];
+        const hiddenNavigation=[];
+        for(const item of navigation)if(!await page.locator(item).isVisible())hiddenNavigation.push(item);
+        if(hiddenNavigation.length){
+          assert(width<400,'wide toolbar displaced navigation');
+          await moreMenu().click();
+          for(const item of hiddenNavigation)assert(await page.locator(item).isVisible());
+          await moreMenu().press('Escape');
+        }
         const theme = await page.locator('#theme').boundingBox();
         const remotes = await page.locator('header [data-view=remotes]').boundingBox();
         const padding=await page.locator('.app-header').evaluate(header=>parseFloat(getComputedStyle(header).paddingRight));
