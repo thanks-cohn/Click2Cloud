@@ -1,3 +1,9 @@
+# ACTIVE new-13 recovery hold — 2026-12-08
+
+Owner rejected stabilization runtime 1ba5066c28a98105995fab4bf67f164852eae62a as COMPLETE FAILURE. Branch new-13 starts at original old .12 fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4. [Recovery archive and review register](previous-codex-ssiues/README.md) controls this branch. This is a documentation-only recovery checkpoint; no runtime edits, version changes, cherry-picks or old work-order execution until separately reviewed selective transfer authority. All earlier campaign-specific instructions below are historical; compatible permanent safeguards remain. Explicit Worker freeze: no changes to Worker sources/transitive packaged modules, code digest, protocol, deployment/provisioner behavior or live resources without separate explicit owner approval and compatibility evidence. Do not import rejected runtime, or delete the previous .13 branch before verified transfer. No release, publication or Main merge.
+
+---
+
 # AGENTS.md — ReDown agent-native qualification research
 
 ## Active owner-authorized 1.0.12 aesthetic graft
