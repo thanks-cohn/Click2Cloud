@@ -21,7 +21,7 @@ const actionTimeout = {
 };
 const failure = (code, message) => Object.assign(Error(message), {code});
 
-export function createBasicProviderCards({runtime, document, permissions, pulseEnabled = () => true, notifyDetails, onConnected, screenshotStorage}) {
+export function createBasicProviderCards({runtime, document, permissions, pulseEnabled = () => true, notifyDetails, onConnected, screenshotStorage, beginCluddyConfirmation}) {
   const stack = document.createElement('div');
   stack.className = 'remote-providers';
   const cards = new Map();
@@ -73,6 +73,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     if(cameraSaving)return;
     const target=cameraTarget(card.id);
     if(!target)return;
+    let cluddyConfirmed;try{cluddyConfirmed=beginCluddyConfirmation?.();}catch{}
     cameraSaving=true;
     card.screenshotDefault.setAttribute('aria-busy','true');
     card.cameraFeedback.textContent='';
@@ -85,6 +86,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       const confirmed=expected?.ruleId===actual?.ruleId&&expected?.revision===actual?.revision&&
         destinations?.length===1&&screenshotTargetKey(destinations[0])===screenshotTargetKey(target)&&
         readback.defaultOrigin===undefined;
+      if(confirmed)try{cluddyConfirmed?.();}catch{/* Optional presentation only. */}
       card.cameraFeedback.textContent=confirmed?'':
         'Could not confirm this selection. Check the default in Screenshots.';
     }catch(error){
@@ -235,6 +237,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       const current = () => !changesStatus || card.request === request;
       const buttons = button === card.connect ? [] : [button];
       const signingIn = op === 'auth.connect' || op === 'auth.reconnect';
+      let cluddyConfirmed;if(signingIn)try{cluddyConfirmed=beginCluddyConfirmation?.();}catch{}
       if (signingIn) card.connect.textContent = 'Connecting…';
       for (const control of buttons) control.setAttribute('aria-disabled', 'true');
       const feedback = get(changesStatus ? 'feedback' : 'navigation');
@@ -269,6 +272,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
         paintActivity(card);
       }
       if (completed) success(card);
+      if(signingIn&&completed&&current()&&stack.isConnected&&!document.hidden)try{cluddyConfirmed?.();}catch{/* Optional presentation only. */}
       // Presentation only: only a current explicit sign-in response, never status hydration, saves or a late failed attempt.
       if (helloVerified && current() && card.helloReady === true && stack.isConnected && !document.hidden) {
         try { onConnected?.(id); } catch { /* Optional feedback cannot fail the completed connection. */ }

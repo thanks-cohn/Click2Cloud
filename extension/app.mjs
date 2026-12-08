@@ -18,6 +18,7 @@ import {mountFirstCloudTutorial} from './first-cloud-notification.mjs';
 import {createVisualFeedbackPreference,feedbackAccentKey,notificationEligible} from '../src/aesthetic/visual-feedback.mjs';
 import {paintProviderUploadProgress} from './onyx-provider-progress.mjs';
 import {createBasicProviderCards} from './basic-provider-cards.mjs';
+import {createProviderCluddy} from './provider-cluddy.mjs';
 import {replaceRemotesMarkup} from './replace-remotes.mjs';
 import {createBasicDiagnosticsExport} from './basic-diagnostics-export.mjs';
 import {wireImmersiveView} from './immersive-view.mjs';
@@ -635,7 +636,9 @@ async function repairDestinations(){
  }finally{repairing=false;renderRepair();if(view==='remotes')renderRemotes();}
 }
 listen('#repair-me','click',repairDestinations);
+const providerCluddy=createProviderCluddy({document,enabled:()=>view==='remotes'});
 const basicCards=createBasicProviderCards({runtime:chrome.runtime,document,permissions:chrome.permissions,screenshotStorage:chrome.storage,
+ beginCluddyConfirmation:()=>{const epoch=viewEpoch;return ()=>{if(view==='remotes'&&epoch===viewEpoch)providerCluddy.confirm();};},
  pulseEnabled:()=>visualFeedback.value.cardPulse,onConnected:provider=>notifications.showProviderHello(provider),notifyDetails:(text,options)=>notifications.showFooter(text,null,options)});
 visualFeedback.subscribe(value=>{if(!value.cardPulse)basicCards.clearSuccesses();});
 const basicDiagnostics=createBasicDiagnosticsExport({runtime:chrome.runtime,confirm:message=>window.confirm(message)});
@@ -670,6 +673,7 @@ function renderRemotes(){
   listen('#open-explorer','click',async()=>{await show('explorer');});
   bindRecovery();
   renderRepair();
+  try{providerCluddy.attach($('#main > .remotes-page'));}catch{/* Presentation must never fail Remotes. */}
 }
 async function focusShelf({live=false}={}){
  const request=await api('inspectShelfAttention',{}, {quiet:true});shelfRequest=request;
@@ -846,7 +850,7 @@ function markCurrentSearchStale(){
 let stopVisualFeedbackSettings,stopLoadingPreviewSettings;
 async function show(next){if(next==='download-jobs'&&!debugMode)return;if(view==='settings'&&next!=='settings'){stopVisualFeedbackSettings?.();stopVisualFeedbackSettings=undefined;stopLoadingPreviewSettings?.();stopLoadingPreviewSettings=undefined;}if(next!==view){dismissTrueRemoteWelcome?.();savedMediaPlayer.close();notifications.clear();basicCards.clearSuccesses();}if(next!=='history')historyUI.stop();if(next!=='queue')queuePage.stop();if(next!=='screenshot')screenshotUI.stop();const ticket=++viewEpoch;if(view==='explorer'&&next!=='explorer'){
  explorerScroll=$('#files')?.scrollTop??0;
-}if(next!=='remotes')restoreConnection();if(next!=='explorer'){marquee?.cancel();clearDropFolder();finishSearchIntent();explorerUpload?.invalidate();explorerLayoutUI?.hide();stopThumbnailJobs();if(gallery||$('#dialog').open&&$('#preview-text'))closeDialog();}view=next;void shelfView('view',next).catch(()=>{});$('#shell').dataset.view=next;$('#main').inert=false;hideContext();$$('header [data-view]').forEach(button=>{
+}if(next!=='remotes'){providerCluddy.detach();restoreConnection();}if(next!=='explorer'){marquee?.cancel();clearDropFolder();finishSearchIntent();explorerUpload?.invalidate();explorerLayoutUI?.hide();stopThumbnailJobs();if(gallery||$('#dialog').open&&$('#preview-text'))closeDialog();}view=next;void shelfView('view',next).catch(()=>{});$('#shell').dataset.view=next;$('#main').inert=false;hideContext();$$('header [data-view]').forEach(button=>{
  const active=button.dataset.view===next;
  button.classList.toggle('active',active);
  if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
@@ -986,7 +990,7 @@ async function navigate(t,push=true,fromAPI=false){
   listingAbort?.abort();const started=performance.now(),same=source&&targetKey(source)===targetKey(t),ticket=++navigationEpoch;if(!same)resetFilenameSearch();listingEpoch++;previewEpoch++;if(!same){imageReader.clear();clearThumbnails();}hideContext();closeDialog();
   source=structuredClone(t);if(!same)explorerUpload?.invalidate();explorerAccountId=t.accountId;if(!same){selected.clear();focusIndex=0;anchor=0;}if(!same){entries=[];cursor='';}loading=true;listingError='';
   if(push&&(historyAt<0||targetKey(history[historyAt])!==targetKey(t))){history=history.slice(0,historyAt+1);history.push(source);historyAt=history.length-1;}
-  if(view!=='explorer'){view='explorer';renderConnection();$('#shell').dataset.view='explorer';$$('header [data-view]').forEach(button=>{const active=button.dataset.view===view;button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});}renderExplorer();if(!same){$('#files').scrollTop=0;void explorerUpload.inspect();}paintTrace('navigation-feedback',started);
+  if(view!=='explorer'){providerCluddy.detach();view='explorer';renderConnection();$('#shell').dataset.view='explorer';$$('header [data-view]').forEach(button=>{const active=button.dataset.view===view;button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});}renderExplorer();if(!same){$('#files').scrollTop=0;void explorerUpload.inspect();}paintTrace('navigation-feedback',started);
   try{if(!fromAPI)await api('navigateExplorer',{target:t},{quiet:true});if(ticket!==navigationEpoch)return;await loadListing();}catch(e){if(ticket===navigationEpoch){loading=false;listingError=e.message;status(e.message);renderFiles();}}
 }
 async function loadListing(more=false,fresh=false){

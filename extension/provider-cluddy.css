@@ -1,0 +1,12 @@
+/* Graft 4: scoped, noninteractive, no layout participation. */
+.remotes-page{position:relative;isolation:isolate}
+.cluddy-ambient{position:absolute;inset-inline:0;overflow:hidden;pointer-events:none;z-index:-1;contain:layout paint;user-select:none}
+.cluddy-outline,.cluddy-winner{position:absolute;display:block;pointer-events:none;user-select:none;background-color:var(--cluddy-ink,#8496b0);mask:var(--cluddy-mask) center/contain no-repeat;opacity:.19}
+.cluddy-outline[hidden],.cluddy-winner[hidden]{display:none}
+.cluddy-outline.cluddy-blue{--cluddy-ink:#78cfff;opacity:1}
+.cluddy-outline.cluddy-white{--cluddy-ink:#f5faff;opacity:1}
+.cluddy-winner{z-index:2;opacity:0;--cluddy-ink:#55ec76}
+.cluddy-winner.cluddy-green{opacity:1}
+:root[data-theme=light] .cluddy-outline.cluddy-white{--cluddy-ink:#b2c6e4}
+:root[data-theme=light] .cluddy-winner{--cluddy-ink:#168c44}
+@media(prefers-reduced-motion:reduce){.cluddy-ambient{display:none}}
