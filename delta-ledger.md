@@ -28,3 +28,6 @@ Owner sampled reference banner: dominant RGB 128,90,212 (#805AD4). Replace the s
 
 ## G4-05 — Midnight Violet navigation chips (2026-12-08)
 Owner requested reference purple text on charcoal blocks and cyan highlighted tabs with white text. Sample-derived colors: #805AD4, #20262D, #96F8F9. Scoped exclusively to dark Midnight Violet header navigation buttons, including hover and active states; subtle dark text shadow supports white lettering on bright cyan, but installed readability/contrast needs visual acceptance. Existing focus geometry and forced-colors behavior retained. No change to Manage Destinations chip, rails, content, default blue Onyx Arcade, light mode, or runtime. CSS-only; installed verification pending.
+
+## G4-06 — Midnight Violet tab correction (2026-12-08)
+Supersedes G4-05. Owner reverted its default purple text, charcoal replacement blocks and cyan highlight fill. Restore original Midnight Violet chip backgrounds (#383C46 resting, #483478 highlighted) and resting lettering (#CBD1DC); change only hovered/active header tab lettering to neon cyan #96F8F9. Remove G4-05 text-shadow and focus override. G4-04 purple header/footer retained. Onyx Arcade default and all other finishes unchanged. No runtime changes; installed appearance pending.
