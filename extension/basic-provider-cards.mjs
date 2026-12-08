@@ -1,7 +1,10 @@
 import {isVerifiedProviderHello} from './provider-hello-notification.mjs';
 import {authorizationDetails} from './attention-notification.mjs';
 import {WAITING, WEB_SOURCE_PERMISSIONS} from '../src/basic/save-protocol.mjs';
-import {basicLocations,basicLocationLabel} from '../src/basic/lib/destinations.js';
+import {basicDestinationKeys,basicLocations,basicLocationLabel,generalCloud,redownFolder} from '../src/basic/lib/destinations.js';
+import {screenshotMessage,screenshotRequest} from './screenshot-page.mjs';
+import {screenshotDefaultCard,screenshotPreference,screenshotRepresentative,screenshotTargetKey,visibleScreenshotRules} from '../src/screenshot/rules.mjs';
+import {screenshotConnectionKeys} from '../src/screenshot/connections.mjs';
 
 export const providerLogoutLabel = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m5-12 4 4-4 4m4-4H9"/></svg><span>Log out</span>`;
 
@@ -18,10 +21,80 @@ const actionTimeout = {
 };
 const failure = (code, message) => Object.assign(Error(message), {code});
 
-export function createBasicProviderCards({runtime, document, permissions, pulseEnabled = () => true, notifyDetails, onConnected}) {
+export function createBasicProviderCards({runtime, document, permissions, pulseEnabled = () => true, notifyDetails, onConnected, screenshotStorage}) {
   const stack = document.createElement('div');
   stack.className = 'remote-providers';
   const cards = new Map();
+  let cameraConfig, cameraChoices=[], cameraRevision=0, cameraSaving=false;
+  const cameraKeys=[screenshotPreference,...screenshotConnectionKeys,...basicDestinationKeys];
+  function cameraTarget(provider){
+    if(!cameraConfig)return null;
+    const current=screenshotDefaultCard(cameraConfig)?.destinations??[];
+    if(current.length>1)return null;
+    const configured=current[0]?.provider===provider?current:visibleScreenshotRules(cameraConfig)
+      .flatMap(rule=>rule.destinations.filter(target=>target.provider===provider));
+    const saved=new Map(configured.map(target=>[screenshotTargetKey(target),target]));
+    if(saved.size>1)return null;
+    const requested=saved.values().next().value;
+    const entries=cameraChoices.filter(({target,connected})=>target.provider===provider&&connected===true);
+    if(requested&&!requested.location){
+      // The existing Screenshots control retains legacy routes. Require the
+      // same exact identity and a confirmed General Cloud binding.
+      const bound=entries.filter(({target,effectiveDestination})=>target.location===generalCloud&&effectiveDestination&&
+        target.accountId===requested.accountId&&target.rootId===requested.rootId);
+      return bound.length===1?requested:null;
+    }
+    const matches=entries.filter(({target})=>requested?screenshotTargetKey(target)===screenshotTargetKey(requested):
+      target.location===redownFolder);
+    return matches.length===1&&matches[0].effectiveDestination?matches[0].target:null;
+  }
+  function paintCameras(){
+    const current=cameraConfig&&screenshotDefaultCard(cameraConfig)?.destinations;
+    for(const card of cards.values()){
+      const target=cameraTarget(card.id), control=card.screenshotDefault;
+      control.setAttribute('aria-pressed',String(current?.length===1&&current[0].provider===card.id));
+      control.disabled=!target;
+      control.setAttribute('aria-disabled',String(cameraSaving||!target));
+      control.title=target?'Set '+card.label+' as default screenshot destination':
+        'No unambiguous authorized screenshot destination';
+    }
+  }
+  async function readCameras(){
+    const ticket=++cameraRevision;
+    try{
+      const [config,choices]=await Promise.all([screenshotRequest('read'),screenshotRequest('destinations')]);
+      if(ticket===cameraRevision){cameraConfig=config;cameraChoices=choices;paintCameras();}
+    }catch{
+      if(ticket===cameraRevision){cameraChoices=[];paintCameras();}
+    }
+  }
+  async function saveCamera(card){
+    if(cameraSaving)return;
+    const target=cameraTarget(card.id);
+    if(!target)return;
+    cameraSaving=true;
+    card.screenshotDefault.setAttribute('aria-busy','true');
+    card.cameraFeedback.textContent='';
+    paintCameras();
+    try{
+      const saved=await screenshotRequest('select-default',{target,expectedRepresentative:screenshotRepresentative(cameraConfig)});
+      const readback=await screenshotRequest('read');
+      const destinations=screenshotDefaultCard(readback)?.destinations;
+      const expected=screenshotRepresentative(saved), actual=screenshotRepresentative(readback);
+      const confirmed=expected?.ruleId===actual?.ruleId&&expected?.revision===actual?.revision&&
+        destinations?.length===1&&screenshotTargetKey(destinations[0])===screenshotTargetKey(target)&&
+        readback.defaultOrigin===undefined;
+      card.cameraFeedback.textContent=confirmed?'Default screenshot destination saved.':
+        'Could not confirm this selection. Check the default in Screenshots.';
+    }catch(error){
+      card.cameraFeedback.textContent=screenshotMessage(error.code,'Could not confirm the default screenshot destination. Check Screenshots.');
+    }finally{
+      await readCameras();
+      cameraSaving=false;
+      card.screenshotDefault.removeAttribute('aria-busy');
+      paintCameras();
+    }
+  }
   stack.toggleAttribute('data-compact-feedback',typeof notifyDetails==='function');
   const compact = () => typeof notifyDetails==='function' && document.documentElement.dataset.aesthetic==='onyx';
   function paintActivity(card) {
@@ -139,18 +212,20 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       <div class="remote-provider-actions">
         <button type="button" class="primary" data-connect>Connect</button>
         <button type="button" class="provider-logout" data-logout hidden aria-label="Log out of ${label}" title="Log out of ${label}">${providerLogoutLabel}</button>
-        <button type="button" data-screenshot-default disabled aria-label="Set ${label} as default screenshot destination" title="Screenshot destination shortcut (not yet wired)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h4l1.5-2.5h5L16 6.5h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
+        <button type="button" data-screenshot-default disabled aria-label="Set ${label} as default screenshot destination" aria-pressed="false" title="Checking screenshot destination"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h4l1.5-2.5h5L16 6.5h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
         <button type="button" data-go aria-label="GO TO ${label}"><svg class="onyx-browse-outline" aria-hidden="true" focusable="false" viewBox="0 0 92 44" width="92" height="44"><path d="M91.5 22 V8 A7.5 7.5 0 0 0 84 .5 H0"/><path d="M91.5 22 V36 A7.5 7.5 0 0 1 84 43.5 H0"/></svg><span class="legacy-go-label">GO TO</span><span class="onyx-browse-label"><span class="onyx-browse-word">BROWSE</span><span class="onyx-browse-symbol" aria-hidden="true"><svg class="onyx-folder-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 9h18"/></svg><svg class="onyx-folder-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 19V5a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v2"/><path d="M3 19l3-9h16l-3 9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span></span></button>
       </div>
-      <button type="button" data-continue hidden>Continue save</button>`;
+      <button type="button" data-continue hidden>Continue save</button>
+      <p class="muted" data-camera-feedback role="status"></p>`;
     const get = key => section.querySelector('[data-' + key + ']');
     const card = {
-      id, label, connect: get('connect'), screenshotDefault: get('screenshot-default'), logout: get('logout'), caption:section.querySelector('.onyx-free-caption'), feedback: get('feedback'),
+      id, label, cameraFeedback:get('camera-feedback'), connect: get('connect'), screenshotDefault: get('screenshot-default'), logout: get('logout'), caption:section.querySelector('.onyx-free-caption'), feedback: get('feedback'),
       availability: get('availability'), navigation:get('navigation'), inline:get('inline-feedback'), meta:section.querySelector('.onyx-provider-meta'), continueSave: get('continue'), activity: get('activity'),
       operation: 'auth.connect', revision: 0, request: 0, attemptRevision: 0, active: 0,
     };
     for(const control of [card.connect,card.screenshotDefault,get('go'),card.continueSave])control.setAttribute('aria-describedby','remote-provider-info-'+id);
     cards.set(id, card);
+    card.screenshotDefault.onclick=()=>void saveCamera(card);
     async function action(button, op, changesStatus = true) {
       if (button.getAttribute('aria-disabled') === 'true') return;
       if (changesStatus) card.revision++;
@@ -241,9 +316,13 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     };
     stack.append(section);
   }
+  screenshotStorage?.onChanged?.addListener((changes,area)=>{
+    if(area==='local'&&stack.isConnected&&cameraKeys.some(key=>Object.hasOwn(changes,key)))void readCameras();
+  });
   let loaded = false;
   function mount(placeholder) {
     placeholder.replaceWith(stack);
+    if(screenshotStorage)void readCameras();
     if (loaded) { for(const card of cards.values())paintActivity(card); return; }
     loaded = true;
     for (const [id, card] of cards) {
