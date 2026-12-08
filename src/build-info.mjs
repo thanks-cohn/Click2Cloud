@@ -1,1 +1,1 @@
-export const BUILD_INFO=Object.freeze({extensionVersion:'3.35.12',productVersion:'1.0.12',releaseStage:'Alpha 1',revision:'source-checkout',sourceDigest:null,workerCodeDigest:null,apiVersion:'3+1.1',remoteProtocol:'click2cloud-remote-2'});
+export const BUILD_INFO=Object.freeze({extensionVersion:'3.35.13',productVersion:'1.0.13',releaseStage:'Alpha 1',revision:'source-checkout',sourceDigest:null,workerCodeDigest:null,apiVersion:'3+1.1',remoteProtocol:'click2cloud-remote-2'});
