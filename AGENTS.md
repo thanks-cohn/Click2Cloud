@@ -1,3 +1,9 @@
+# ACTIVE owner-authorized ReDown 1.0.12 stabilization assignment — 2026-12-07
+
+The latest owner request, [Notification, authentication, History and Explorer stabilization](laboratory/CODEX_1.0.12_STABILIZATION.md), is controlling. Implementation exclusively on `codex/redown-1.0.12-notification-explorer-stabilization` from its initial work-order HEAD; source graft branch is a documentation checkpoint only. This assignment supersedes incompatible older branch/version scope, presentation-only restriction, and the older universal master-OFF policy **only for the two newly independent Login Notifications and authentication Success Notifications categories**. All ordinary automatic notifications still honor ordinary master and category OFF. Latest owner directions in S00–S11 govern authentication, onboarding, safe original-operation resume, protected-page fallback (never open any page/tab/popup/Shelf), and new folder semantics. Historical instructions below remain preserved; do not execute their work orders or apply conflicting legacy behavior. All compatible permanent engineering/security/traceability/transfer/notification guards remain binding. Require root delta.md, separate regression-gated commits and honest OPEN evidence. No release, Main merge, other branch edits or publication.
+
+---
+
 # AGENTS.md — ReDown agent-native qualification research
 
 ## Active owner-authorized 1.0.12 aesthetic graft
