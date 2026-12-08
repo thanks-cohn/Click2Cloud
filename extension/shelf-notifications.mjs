@@ -54,7 +54,7 @@ function noticeId(key) {
   return (hash >>> 0).toString(36);
 }
 
-export function createShelfNotifications(document,{preferences,attentionEnabled=true,onReconnect,onOneDriveReconnect,onGoogleDriveReconnect,onFailure=()=>{}}={}) {
+export function createShelfNotifications(document,{preferences,attentionEnabled=true,onReconnect,onOneDriveReconnect,onGoogleDriveReconnect,onDropboxReconnect,onFailure=()=>{}}={}) {
   const presenter=createAttentionPresentation(document,{enabled:attentionEnabled});
   const ohCloud=createOhCloudPresentation(document);
   const welcomeHome=createWelcomeHomePresentation(document);
@@ -93,6 +93,7 @@ export function createShelfNotifications(document,{preferences,attentionEnabled=
         controller().clear();
         if(notice.reconnectProvider==='onedrive'){if(!notice.preview)onOneDriveReconnect?.();}
         else if(notice.reconnectProvider==='google'){if(!notice.preview)onGoogleDriveReconnect?.();}
+        else if(notice.reconnectProvider==='dropbox'){if(!notice.preview)onDropboxReconnect?.();}
         else if(!notice.preview)onReconnect?.();
       },{sad:notice.sadReconnect===true,provider:notice.reconnectProvider,onFailure:onBrandFailure});
     }else{
@@ -188,6 +189,7 @@ export function createShelfNotifications(document,{preferences,attentionEnabled=
     showReconnect(text){if(typeof onReconnect==='function')return show(footerNotices,text,{kind:'connection-lost',reconnect:true,onlyIfBranded:false});},
     showOneDriveReconnect(text,key=null){if(typeof onOneDriveReconnect==='function')return show(footerNotices,text,{key,kind:'connection-lost',reconnect:true,reconnectProvider:'onedrive'});},
     showGoogleDriveReconnect(text,key=null){if(typeof onGoogleDriveReconnect==='function')return show(footerNotices,text,{key,kind:'connection-lost',reconnect:true,reconnectProvider:'google'});},
+    showDropboxReconnect(text,key=null){if(typeof onDropboxReconnect==='function')return show(footerNotices,text,{key,kind:'connection-lost',reconnect:true,reconnectProvider:'dropbox'});},
     clearReconnect(provider='cloudflare'){if(footerNotices.current?.reconnect&&footerNotices.current.reconnectProvider===provider)footerNotices.clear();},
     showFooter(text,key=null,options){return show(footerNotices,text,{...options,duration:10000,key:key===null?null:'footer:'+key});},
     preview(text,{footer:useFooter=false,...options}={}){

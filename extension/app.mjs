@@ -106,7 +106,7 @@ import {returningTrueRemoteGreeting} from './welcome-home-notification.mjs';
 import {createExplorerImageClipboard} from './explorer-image-clipboard.mjs';
 import {installExplorerMarquee} from './explorer-marquee.mjs';
 import {installDetailsColumns} from './explorer-details-columns.mjs';
-const notifications=createShelfNotifications(document,{preferences:visualFeedback,onReconnect:()=>login(),onOneDriveReconnect:()=>{if(view!=='remotes')void show('remotes').catch(()=>{});void basicCards.connect('onedrive');},onGoogleDriveReconnect:()=>{if(view!=='remotes')void show('remotes').catch(()=>{});void basicCards.connect('google');},onFailure:()=>shelfBreadcrumb('exception')});
+const notifications=createShelfNotifications(document,{preferences:visualFeedback,onReconnect:()=>login(),onOneDriveReconnect:()=>{if(view!=='remotes')void show('remotes').catch(()=>{});void basicCards.connect('onedrive');},onGoogleDriveReconnect:()=>{if(view!=='remotes')void show('remotes').catch(()=>{});void basicCards.connect('google');},onDropboxReconnect:()=>{if(view!=='remotes')void show('remotes').catch(()=>{});void basicCards.connect('dropbox');},onFailure:()=>shelfBreadcrumb('exception')});
 mountWelcome({storage:chrome.storage,preferences:visualFeedback});
 mountFirstCloudTutorial({preferences:visualFeedback});
 const operationFeedback=createExplorerOperationFeedback(document,notifications);
@@ -2425,6 +2425,11 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
     notifications.showGoogleDriveReconnect(text,message.operationId?`screenshot:${message.operationId}:${message.state}:${message.confirmed}`:null);
     return;
    }
+   // Replace only the selected Dropbox screenshot destination-unavailable popup.
+   if(text==='Dropbox is unavailable. Check Remotes.'&&message.code==='SCREENSHOT_DESTINATION_UNAVAILABLE'){
+    notifications.showDropboxReconnect(text,message.operationId?`screenshot:${message.operationId}:${message.state}:${message.confirmed}`:null);
+    return;
+   }
    // The selected OneDrive destination is unavailable; keep the existing result/receipt and replace only its notification.
    if(text==='OneDrive is unavailable. Check Remotes.'&&message.code==='SCREENSHOT_DESTINATION_UNAVAILABLE'){
     notifications.showOneDriveReconnect(text,message.operationId?`screenshot:${message.operationId}:${message.state}:${message.confirmed}`:null);
@@ -2452,6 +2457,7 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
   basicCards.onStatus(message.status);
   if(message.status?.provider==='google'&&message.status.ready===true&&message.status.connected===true)notifications.clearReconnect('google');
   if(message.status?.provider==='onedrive'&&message.status.ready===true&&message.status.connected===true)notifications.clearReconnect('onedrive');
+  if(message.status?.provider==='dropbox'&&message.status.ready===true&&message.status.connected===true)notifications.clearReconnect('dropbox');
   if(['READY','AUTH_REQUIRED','AUTH_SIGNED_OUT','AUTH_REVOKED','AUTH_SCOPE_REQUIRED','AUTH_ACCOUNT_CHANGED'].includes(message.status?.reason)){
    const provider=message.status.provider;
    const denied=message.status.ready!==true;
