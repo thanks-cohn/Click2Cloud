@@ -9,12 +9,31 @@ export function createOhCloudPresentation(document){
   const content=mounted.get(surface);
   if(!content)return;
   content.remove();mounted.delete(surface);
-  surface.classList.remove('attention-notice','oh-cloud-notice','where-did-you-go-notice','onedrive-disconnected-notice');
+  surface.classList.remove('attention-notice','oh-cloud-notice','where-did-you-go-notice','onedrive-disconnected-notice','google-drive-disconnected-notice');
   text.hidden=false;
  }
  function paint(surface,text,reconnect,{sad=false,provider='cloudflare',onFailure=()=>{}}={}){
   restore(surface,text);
   const node=(tag,cls,value)=>{const el=document.createElement(tag);el.className=cls;if(value!==undefined)el.textContent=value;return el;};
+  if(provider==='google'){
+   const content=node('div','oh-cloud-body google-drive-disconnected-body');
+   const art=node('div','google-drive-disconnected-art');
+   const image=node('img','google-drive-disconnected-mascot');image.alt='';image.width=128;image.height=128;
+   // No grid, placeholder or broken-image flash while the packaged PNG loads.
+   image.addEventListener('load',()=>{if(mounted.get(surface)===content)image.classList.add('is-loaded');},{once:true});
+   image.addEventListener('error',()=>{if(mounted.get(surface)===content)onFailure();},{once:true});
+   art.append(image);
+   const copy=node('div','oh-cloud-copy');
+   const title=node('h2','google-drive-disconnected-headline');
+   title.append(node('span','google-drive-disconnected-provider','Google Drive'),node('span','google-drive-disconnected-sub','Disconnected'));
+   const button=node('button','google-drive-disconnected-reconnect','Reconnect');button.type='button';
+   button.addEventListener('click',reconnect,{once:true});
+   copy.append(title,button);content.append(art,copy);
+   surface.classList.add('attention-notice','google-drive-disconnected-notice');
+   surface.prepend(content);mounted.set(surface,content);text.hidden=true;
+   image.src=new URL('./icons/google-drive-disconnected.png',import.meta.url).href;
+   return true;
+  }
   if(provider==='onedrive'){
    const content=node('div','oh-cloud-body onedrive-disconnected-body');
    const art=node('div','oh-cloud-art onedrive-drift-track');

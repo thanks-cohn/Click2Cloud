@@ -348,3 +348,6 @@ The minute-35 handoff was late. The installed Chromium restriction blocked actua
 
 ## 1.0.12 G12-A10 — OneDrive screenshot reconnect presentation
 Owner selected ani-lab Variant 1. See [G12-A10](../laboratory/GRAFT_1.0.12.md#g12-a10--onedrive-disconnected-screenshot-reconnect-owner-approved-variant-1) for exact trigger, protected boundaries and open verification. Existing provider Connect handler is reused; no transfer/auth change. Source-only connector checkpoint, build and installed tests OPEN.
+
+## 1.0.12 G12-A11 — Google Drive screenshot reconnect presentation
+Owner approved Ani Lab v1. See [G12-A11](../laboratory/GRAFT_1.0.12.md#g12-a11--google-drive-disconnected-screenshot-reconnect-owner-approved-ani-lab-v1). Presentation only; existing provider action and notification boundaries preserved. Source-only checkpoint; build and installed acceptance OPEN.
