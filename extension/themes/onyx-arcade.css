@@ -330,3 +330,22 @@
   background:#805ad4;
  }
 }
+
+/* G4-05 — Midnight Violet navigation tabs only. Reference-derived colors. */
+@media (forced-colors: none){
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark][data-onyx-finish=midnight-violet] .app-header nav>button{
+  background:#20262d;
+  color:#805ad4;
+  text-shadow:none;
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark][data-onyx-finish=midnight-violet] .app-header nav>button:hover:not(:disabled),
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark][data-onyx-finish=midnight-violet] .app-header nav>button:is(.active,[aria-current=page]),
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark][data-onyx-finish=midnight-violet] .app-header nav>button:is(.active,[aria-current=page]):hover:not(:disabled){
+  background:#96f8f9;
+  color:#fff;
+  text-shadow:0 1px 2px #16434a,0 0 2px #16434a;
+ }
+ :root[data-aesthetic=onyx][data-aesthetic-variant=onyx-arcade][data-theme=dark][data-onyx-finish=midnight-violet] .app-header nav>button:focus-visible{
+  outline-color:#fff;
+ }
+}

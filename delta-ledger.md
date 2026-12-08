@@ -25,3 +25,6 @@ Owner screenshots showed overly regular rows in narrow gaps. Latest explicit ins
 
 ## G4-04 — Midnight Violet rails (2026-12-08)
 Owner sampled reference banner: dominant RGB 128,90,212 (#805AD4). Replace the shared blue gradient with this solid purple only on the dark Midnight Violet app header and visible Manage Destinations footer. No changes to default Onyx Arcade, light mode, other finishes, content, navigation chips, layout, or runtime. CSS-only override; installed visual acceptance pending.
+
+## G4-05 — Midnight Violet navigation chips (2026-12-08)
+Owner requested reference purple text on charcoal blocks and cyan highlighted tabs with white text. Sample-derived colors: #805AD4, #20262D, #96F8F9. Scoped exclusively to dark Midnight Violet header navigation buttons, including hover and active states; subtle dark text shadow supports white lettering on bright cyan, but installed readability/contrast needs visual acceptance. Existing focus geometry and forced-colors behavior retained. No change to Manage Destinations chip, rails, content, default blue Onyx Arcade, light mode, or runtime. CSS-only; installed verification pending.
