@@ -149,7 +149,7 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
       const delivery=Promise.resolve().then(()=>sendCustom(notice,{provider:event.provider,deliverBy:notice.deliverBy,
         position:preferences.value.notificationPosition, size:preferences.value.notificationSize,
         hover:preferences.value.notificationHover, style:preferences.value.notificationStyle,
-        ...(event.storageFull?{storageFull:true}:{})})).catch(error=>{
+        ...(event.storageFull?{storageFull:true}:{}), ...(event.uploadBatch?{uploadBatch:true}:{})})).catch(error=>{
           // An absent extension tab is normal surface discovery on closed Shelf.
           return /receiving end does not exist/i.test(error?.message??'')?undefined:deliveryFailed;
         }).finally(()=>{pendingDeliveries--;});
@@ -239,10 +239,10 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
 
   /**
    * @param {{type:'verified-save'|'storage-full', provider:keyof typeof providers,
-   *   id:string, distinct?:boolean, origin?:{tabId?:number,windowId?:number}}} input
+   *   id:string, distinct?:boolean, uploadBatch?:boolean, origin?:{tabId?:number,windowId?:number}}} input
    */
   function offer(input) {
-    const {type,provider,id,distinct=false,origin}=input??{};
+    const {type,provider,id,distinct=false,origin,uploadBatch=false}=input??{};
     if(!Object.hasOwn(versions,type)||!Object.hasOwn(providers,provider)||typeof id!=='string'||!id)
       return {state:'invalid'};
     if(seen.has(id))return {state:'duplicate'};
@@ -254,7 +254,7 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
     pendingOffers++;
     const {promise:completion,resolve}=Promise.withResolvers();
     const event={type,provider,id,version:versions[type],openAllowed:openAllowed(),sequence:++sequence,
-      distinct,storageFull:type==='storage-full',settle(outcome){pendingOffers--;resolve(outcome);}};
+      distinct,uploadBatch:uploadBatch===true&&type==='verified-save',storageFull:type==='storage-full',settle(outcome){pendingOffers--;resolve(outcome);}};
     void locate(event,origin).catch(()=>{
       observe('CUSTOM_NOTICE_DELIVERY_FAILED');
       event.settle({state:'failed'});
@@ -267,7 +267,7 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
   }
   return {offer,
     saved(provider,id,origin){offer({type:'verified-save',provider,id,origin});},
-    savedBatch(id,origin){return completion({type:'verified-save',provider:'cloudflare',id:'cloudflare-upload:'+id,distinct:true,origin});},
+    savedBatch(id,origin){return completion({type:'verified-save',provider:'cloudflare',id:'cloudflare-upload:'+id,distinct:true,uploadBatch:true,origin});},
     storageFull(provider,id,origin){return completion({type:'storage-full',provider,id:'storage-full:'+id,distinct:true,origin});},
     shelfOpened};
 }

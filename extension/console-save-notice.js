@@ -11,7 +11,7 @@
   const duration = 10000;
   const channel = 'redown-console-save';
   const seen = new Set(), stopped = new Set();
-  const assets = {classic:chrome.runtime.getURL('extension/icons/redown-console-r.png'),cloud:chrome.runtime.getURL('extension/icons/success-cloud-mascot.png'),storageFull:chrome.runtime.getURL('extension/icons/storage-full.png')};
+  const assets = {classic:chrome.runtime.getURL('extension/icons/redown-console-r.png'),cloud:chrome.runtime.getURL('extension/icons/success-cloud-mascot.png'),storageFull:chrome.runtime.getURL('extension/icons/storage-full.png'),upload:chrome.runtime.getURL('extension/icons/wow.png')};
   const isApp = location.protocol === 'chrome-extension:' && location.pathname === '/extension/app.html';
   const imageReady = new Map();
   let current;
@@ -54,8 +54,8 @@
       if(isApp)document.dispatchEvent(new Event('redown-live-success'));
     }else if(current)return false;
     let previewCurrent=true;
-    const cloud=style==='cloud';
-    const asset=assets[cloud?'cloud':'classic'];
+    const cloud=style==='cloud', upload=style==='upload';
+    const asset=assets[upload?'upload':cloud?'cloud':'classic'];
     const [name,color,width] = providers[provider];
     const noticeWidth = {small:253,standard:338,large:422}[size] ?? 422;
     const placement = position==='center'
@@ -90,8 +90,15 @@
       reward.style.border='2px solid #14dfff';
       reward.style.boxShadow='0 0 0 1px #0045ff,0 0 7px #38eaff,0 0 18px #0066ff88,inset 0 0 16px #060d4288,inset 0 1px 0 #dcfcff';
     }
-    if(size==='small')reward.style.padding='10px 10px 7px';
-    if(size==='standard')reward.style.padding='13px 13px 10px';
+    if(upload){
+      const scenery='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 110" shape-rendering="crispEdges" preserveAspectRatio="xMidYMid slice"><g fill="#f6fbff" opacity=".85"><path d="M0 19h12V11h19V5h21v8h14v6h12v7H0zM250 20h13V12h20V4h23v9h20v8h14v8h-90z"/><path d="M110 14h3v-4h4v4h4v4h-4v4h-4v-4h-3zM218 24h4v-4h4v4h4v4h-4v4h-4v-4h-4z"/></g><path fill="#8cc7b8" d="M0 88h20v-8h30v-8h28v8h20v8h38v-8h28v-8h30v8h28v8h44v-8h22v-8h32v8h20v30H0z"/><path fill="#bfd49c" d="M0 99h35v-5h42v5h38v-5h35v5h54v-5h35v5h22v11H0z"/></svg>';
+      reward.style.background='url("data:image/svg+xml,'+encodeURIComponent(scenery)+'") center/cover,linear-gradient(#bce5fb,#fff0b5)';
+      reward.style.border='2px solid #6fafd2';reward.style.boxShadow='0 0 0 1px #d8f2ff,0 5px #496c83,0 10px 22px #0006';
+      reward.style.color='#243c65';reward.style.containerType='inline-size';reward.style.minHeight='108px';reward.style.overflow='hidden';
+      reward.style.padding='8px 20px 8px 8px';
+    }
+    if(!upload&&size==='small')reward.style.padding='10px 10px 7px';
+    if(!upload&&size==='standard')reward.style.padding='13px 13px 10px';
     const close = document.createElement('button');
     close.type = 'button';
     close.setAttribute('aria-label','Dismiss save notification');
@@ -104,6 +111,11 @@
       <g transform="translate(112,15)"><text x="0" y="42" textLength="235" lengthAdjust="spacingAndGlyphs" font-family="Arial Black, Impact, Arial, sans-serif" font-weight="1000" font-size="43" fill="#ffe097">SUCCESS!</text></g>
       <g><rect x="112" y="77" width="${width}" height="25" rx="2" fill="${color}"/><text x="${112+width/2}" y="94" fill="#171717" font-family="system-ui" font-size="13" font-weight="bold" text-anchor="middle">${name}</text></g>
     </svg>`;
+    if(upload){
+      close.style.color='#364b85';close.setAttribute('aria-label','Dismiss upload notification');
+      visual.style.cssText='display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr);gap:9px;align-items:center;min-width:0;text-align:center';
+      visual.innerHTML='<img alt="" width="92" height="92" style="display:block;width:100%;height:auto;max-width:92px;max-height:92px;object-fit:contain;justify-self:center"><div style="min-width:0"><h2 style="font:900 clamp(19px,8cqi,29px)/1.1 Arial Black,Arial,sans-serif;color:#ffdd83;-webkit-text-stroke:2px #364b85;paint-order:stroke fill;text-shadow:0 2px #364b85;letter-spacing:-.04em;margin:0 0 7px;text-wrap:balance">That\'s ALOT!</h2><div data-upload-tag style="font:800 13px system-ui,sans-serif;color:#243c65">Files uploaded!</div></div>';
+    }
     if(cloud){
       const svg=visual.querySelector('svg');
       const ns='http://www.w3.org/2000/svg';
@@ -158,9 +170,9 @@
       animatedTitle.insertBefore(rim,face);
 
     }
-    const logo = visual.querySelector('image');
-    logo.setAttribute('href',asset);
-    const word = cloud?visual.querySelector('[data-cloud-title]'):visual.querySelector('text'), tag = visual.querySelector('rect').parentElement;
+    const logo = visual.querySelector(upload?'img':'image');
+    logo.setAttribute(upload?'src':'href',asset);
+    const word = visual.querySelector(upload?'h2':cloud?'[data-cloud-title]':'text'), tag = upload?visual.querySelector('[data-upload-tag]'):visual.querySelector('rect').parentElement;
     for (const element of [logo,word,tag]) element.style.transformBox = 'fill-box';
     logo.style.transformOrigin = word.style.transformOrigin = 'center';
     tag.style.transformOrigin = 'left center';
@@ -170,7 +182,7 @@
     track.append(timer);
     if(isApp)track.style.flexShrink='0';
     if(cloud){visual.style.position='relative';track.style.position='relative';timer.style.background='linear-gradient(90deg,#00e54d,#39dfff,#fff1a3)';close.style.color='#e8faff';}
-    reward.append(close,visual,track);
+    reward.append(close,visual);if(!upload)reward.append(track);
     shadow.append(reward);
     (isApp&&document.querySelector('dialog:modal')||document.documentElement).append(host);
 
@@ -210,7 +222,10 @@
     document.addEventListener('visibilitychange',checkExpiry);
     try {
       if (!reduced) {
-        if(cloud){
+        if(upload){
+          play(reward,[{opacity:0,transform:'translate(12px,16px) scale(.85)'},{opacity:1,transform:'translate(-2px,-3px) scale(1.015)',offset:.65},{opacity:1,transform:'none'}],{duration:420,fill:'both',easing:'cubic-bezier(.18,.82,.3,1)'});
+          play(logo,[{transform:'scale(.85)'},{transform:'translateY(-6px) scale(1.05)',offset:.36},{transform:'translateY(2px) scale(.97)',offset:.65},{transform:'none'}],{delay:100,duration:680,fill:'both'});
+        }else if(cloud){
           play(logo,[{opacity:0,transform:'translateY(14px) scale(.3) rotate(-12deg)'},{opacity:1,transform:'translateY(-10px) scale(1.12) rotate(5deg)',offset:.58},{opacity:1,transform:'translateY(3px) scale(.97)',offset:.8},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:900,fill:'both',easing:'cubic-bezier(.2,.75,.25,1)'});
           const stars=visual.querySelectorAll('g[aria-hidden=true] path');
           for(const [index,star] of [...stars].entries()){
@@ -225,13 +240,13 @@
           {opacity:1,transform:'perspective(500px) rotateY(0deg) rotateZ(0deg) scale(1)'}
         ],{duration:900,fill:'both',easing:'cubic-bezier(.2,.65,.25,1)'});
         if(cloud)play(word,[{opacity:0,transform:'scale(.82)'},{opacity:.4,transform:'scale(.94)',offset:.35},{opacity:1,transform:'scale(1)'}],{delay:650,duration:650,fill:'both',easing:'ease-out'});
-        else play(word,[{opacity:0,transform:'scale(.82)',letterSpacing:'3px'},
+        else if(!upload)play(word,[{opacity:0,transform:'scale(.82)',letterSpacing:'3px'},
           {opacity:.4,transform:'scale(.94)',letterSpacing:'1px',offset:.35},
           {opacity:1,transform:'scale(1)',letterSpacing:'0px'}],{delay:650,duration:650,fill:'both',easing:'ease-out'});
         play(tag,[{opacity:0,clipPath:'inset(0 100% 0 0)'},{opacity:1,clipPath:'inset(0 0 0 0)'}],{delay:1250,duration:240,fill:'both'});
-        play(reward,[{opacity:1},{opacity:0}],{delay:9200,duration:800,fill:'forwards',easing:'ease-in-out'});
+        if(!upload)play(reward,[{opacity:1},{opacity:0}],{delay:9200,duration:800,fill:'forwards',easing:'ease-in-out'});
       }
-      play(timer,[{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration,fill:'forwards'});
+      if(!upload)play(timer,[{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration,fill:'forwards'});
     } catch {
       dispose();
       return false;
@@ -293,7 +308,7 @@
         if(seen.size>128)seen.delete(seen.values().next().value);
         return true;
       }
-      const style=message.style==='cloud'?'cloud':'classic';
+      const style=message.uploadBatch===true?'upload':message.style==='cloud'?'cloud':'classic';
       if(stopped.has(token)||document.hidden||!await loadArtwork(style))return false;
       if(stopped.has(token)||document.hidden||!await claim({confirm:true})||
         stopped.has(token)||document.hidden||Date.now()>=deliverBy)return false;

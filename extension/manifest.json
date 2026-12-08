@@ -74,7 +74,7 @@
     "default_path": "extension/app.html"
   },
   "web_accessible_resources": [{
-    "resources": ["extension/icons/redown-console-r.png", "extension/icons/success-cloud-mascot.png",
+    "resources": ["extension/icons/redown-console-r.png", "extension/icons/success-cloud-mascot.png", "extension/icons/wow.png",
       "extension/preparation-notice.mjs", "extension/storage-full-notification.mjs", "extension/icons/storage-full.png", "src/chrome/preparation-notice.mjs",
       "src/explorer/loading-visuals/cloudy.mjs", "src/explorer/loading-visuals/cloudy-monochrome.mjs",
       "src/explorer/loading-visuals/cloudy-lcd.mjs", "src/explorer/loading-visuals/cloudy-console.mjs"],
