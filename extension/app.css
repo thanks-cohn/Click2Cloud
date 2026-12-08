@@ -516,6 +516,10 @@ dialog:has([data-gallery]) .dialog-body{gap:10px;padding:12px clamp(8px,2.5vw,20
 .history-thumbnail,.history-filename{padding:0;border:0;background:transparent;text-align:start;overflow-wrap:anywhere}
 .history-filename:hover{text-decoration:underline}
 .queue-image-dialog [data-preview-title]{min-inline-size:0;overflow-wrap:anywhere}
+.queue-image-dialog [data-preview-title],.queue-image-dialog [data-preview-title] button,
+body:has(#shell[data-view=history]) #dialog:has([data-saved-media]) #dialog-title{
+ font-family:"ReDown Geist Pixel",var(--content-font,system-ui);
+}
 .queue-image-dialog[data-immersive] [data-close]{display:none}
 
 .remotes-page > [role=status]:empty{display:none}
