@@ -115,8 +115,16 @@ export function installExplorerLayout({read,save,onResize,onMoreOpened,readCycle
   }
   // When the full field cannot fit, expose its existing direct opener instead.
   const compactOpener=!pinned&&!dismissed&&!primary.includes(search)&&!extra.includes(search);
-  if(compactOpener&&fits(primary,opener))primary.push(opener);
+  const needsOpener=(compactOpener||dismissed&&!pinned)&&!primary.includes(opener)&&!extra.includes(opener);
+  const separateOpener=needsOpener&&!fits(primary,opener);
+  if(needsOpener&&!separateOpener)primary.push(opener);
   const visible=extra.length&&primary.length?[...primary,rowBreak,...extra]:[...primary,...extra];
+  if(separateOpener){
+   // Keep the existing navigation and reserve a visible row for search.
+   const searchBreak=rowBreak.cloneNode();
+   searchBreak.dataset.searchRow='';
+   visible.push(searchBreak,opener);
+  }
   if(!dismissed&&!pinned&&!visible.includes(search)&&(revealed||search.contains(focused)||input.value)){
    pinned=true;returnFocus??=more;searchPanel.append(search);
    layout();if(search.contains(focused))focused.focus({preventScroll:true});
