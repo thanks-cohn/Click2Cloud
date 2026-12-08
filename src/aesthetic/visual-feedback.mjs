@@ -42,6 +42,7 @@ export const notificationTypes = Object.freeze({
   'still-open':'stillOpen',
   'connection-lost':'connectionLost',
   'welcome-home':'welcomeHome',
+  'provider-hello':'welcomeHome',
   'shelf-diagnostic':null,
   'preparing-worker':null,
   'initialization-paused':null,

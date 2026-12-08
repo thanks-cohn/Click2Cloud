@@ -636,7 +636,7 @@ async function repairDestinations(){
 }
 listen('#repair-me','click',repairDestinations);
 const basicCards=createBasicProviderCards({runtime:chrome.runtime,document,permissions:chrome.permissions,
- pulseEnabled:()=>visualFeedback.value.cardPulse,notifyDetails:(text,options)=>notifications.showFooter(text,null,options)});
+ pulseEnabled:()=>visualFeedback.value.cardPulse,onConnected:provider=>notifications.showProviderHello(provider),notifyDetails:(text,options)=>notifications.showFooter(text,null,options)});
 visualFeedback.subscribe(value=>{if(!value.cardPulse)basicCards.clearSuccesses();});
 const basicDiagnostics=createBasicDiagnosticsExport({runtime:chrome.runtime,confirm:message=>window.confirm(message)});
 let progressRevision=0;

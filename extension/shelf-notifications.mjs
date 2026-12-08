@@ -2,6 +2,7 @@ import {notificationEligible} from '../src/aesthetic/visual-feedback.mjs';
 import {createAttentionPresentation,authorizationDetails,screenshotCaptureNotice} from './attention-notification.mjs';
 import {createOhCloudPresentation} from './oh-cloud-notification.mjs';
 import {createWelcomeHomePresentation} from './welcome-home-notification.mjs';
+import {createProviderHelloPresentation,providerHelloExpressions} from './provider-hello-notification.mjs';
 const LIMIT = 128;
 const SESSION_KEY = 'redownShelfNoticeIdsV1';
 export const shelfNoticeText = text => String(text??'').replace(/(?:\s*·\s*)?Review the current panel or History for details\./g,'').trim();
@@ -23,11 +24,11 @@ export function createTransientNotice({paint, seen = new Set(), remember = () =>
     notice.expiresAt=notice.holdUntil;
     notice.timer=setTimeout(()=>{if(current===notice)clear();},remaining);
   }
-  function show(text, {error = false, key = null, explorer = false, authorization, capture=false, category, kind, preview=false, duration = error ? 9000 : 5000, reconnect=false,sadReconnect=false,reconnectProvider='cloudflare'} = {}) {
+  function show(text, {error = false, key = null, explorer = false, authorization, capture=false, category, kind, preview=false, duration = error ? 9000 : 5000, reconnect=false,sadReconnect=false,reconnectProvider='cloudflare',helloProvider} = {}) {
     if (!text || (key !== null && seen.has(key))) return;
     record(key);
     clearTimeout(current?.timer);
-    const notice = {text, error, explorer, key, category, kind, preview, expiresAt:reconnect?Infinity:clock()+duration,reconnect,sadReconnect,reconnectProvider,...(authorization?{authorization}:{}),...(capture?{capture:true,holdUntil:clock()+captureHoldMs}:{})};
+    const notice = {text, error, explorer, key, category, kind, preview, expiresAt:reconnect?Infinity:clock()+duration,reconnect,sadReconnect,reconnectProvider,helloProvider,...(authorization?{authorization}:{}),...(capture?{capture:true,holdUntil:clock()+captureHoldMs}:{})};
     current = notice;
     const dismiss = () => { if (current === notice) clear(); };
     if(!reconnect)notice.timer = setTimeout(dismiss,capture?Math.max(duration,captureHoldMs):duration);
@@ -58,6 +59,7 @@ export function createShelfNotifications(document,{preferences,attentionEnabled=
   const presenter=createAttentionPresentation(document,{enabled:attentionEnabled});
   const ohCloud=createOhCloudPresentation(document);
   const welcomeHome=createWelcomeHomePresentation(document);
+  const providerHello=createProviderHelloPresentation(document);
   const banner = document.getElementById('action-feedback');
   const message = document.getElementById('action-feedback-text');
   const live = document.getElementById('action-feedback-live');
@@ -83,7 +85,11 @@ export function createShelfNotifications(document,{preferences,attentionEnabled=
     };
     let branded;
     welcomeHome.restore(surface,text);
-    if(notice?.kind==='welcome-home'){
+    providerHello.restore(surface,text);
+    if(notice?.kind==='provider-hello'){
+      presenter.restore(surface,text);ohCloud.restore(surface,text);
+      branded=providerHello.paint(surface,text,notice.helloProvider,onBrandFailure);
+    }else if(notice?.kind==='welcome-home'){
       presenter.restore(surface,text);ohCloud.restore(surface,text);
       branded=welcomeHome.paint(surface,text,notice.text,onBrandFailure);
     }else if(notice?.reconnect){
@@ -175,10 +181,16 @@ export function createShelfNotifications(document,{preferences,attentionEnabled=
   window.addEventListener('focus',footerNotices.expire);
   document.addEventListener('visibilitychange', () => {
     footerNotices.expire();
-    if (document.hidden){notices.clear();if(footerNotices.current?.reconnect)footerNotices.clear();}
+    if (document.hidden){notices.clear();if(footerNotices.current?.reconnect||footerNotices.current?.kind==='provider-hello')footerNotices.clear();}
   });
   return {
     show(text,options){return show(notices,text,options);},
+    showProviderHello(provider){
+      if(!Object.hasOwn(providerHelloExpressions,provider)||!allowed('provider-hello'))return;
+      // Do not displace existing operational feedback or an unrelated reconnect notice.
+      if(notices.current||footerNotices.current)return;
+      return show(footerNotices,providerHelloExpressions[provider].name+' · '+providerHelloExpressions[provider].message,{kind:'provider-hello',helloProvider:provider,duration:10000});
+    },
     showWelcomeHome(){
       if(!allowed('welcome-home'))return;
       const quote=welcomeHome.nextQuote();

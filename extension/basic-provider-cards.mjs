@@ -1,3 +1,4 @@
+import {isVerifiedProviderHello} from './provider-hello-notification.mjs';
 import {authorizationDetails} from './attention-notification.mjs';
 import {WAITING, WEB_SOURCE_PERMISSIONS} from '../src/basic/save-protocol.mjs';
 import {basicLocations,basicLocationLabel} from '../src/basic/lib/destinations.js';
@@ -17,7 +18,7 @@ const actionTimeout = {
 };
 const failure = (code, message) => Object.assign(Error(message), {code});
 
-export function createBasicProviderCards({runtime, document, permissions, pulseEnabled = () => true, notifyDetails}) {
+export function createBasicProviderCards({runtime, document, permissions, pulseEnabled = () => true, notifyDetails, onConnected}) {
   const stack = document.createElement('div');
   stack.className = 'remote-providers';
   const cards = new Map();
@@ -104,6 +105,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
   function paint(card, status) {
     card.isReady = status.ready === true && status.connected === true;
     const authenticated = card.isReady && status.authorized !== false;
+    card.helloReady = isVerifiedProviderHello(card.id, status);
     const reconnect = status.phase === 'reconnect-needed';
     card.connect.textContent = authenticated ? 'Connected' : reconnect ? 'Reconnect' :
       status.phase === 'connecting' ? 'Connecting…' : status.connected ? 'Reconnect' : 'Connect';
@@ -143,7 +145,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       <button type="button" data-continue hidden>Continue save</button>`;
     const get = key => section.querySelector('[data-' + key + ']');
     const card = {
-      label, connect: get('connect'), screenshotDefault: get('screenshot-default'), logout: get('logout'), caption:section.querySelector('.onyx-free-caption'), feedback: get('feedback'),
+      id, label, connect: get('connect'), screenshotDefault: get('screenshot-default'), logout: get('logout'), caption:section.querySelector('.onyx-free-caption'), feedback: get('feedback'),
       availability: get('availability'), navigation:get('navigation'), inline:get('inline-feedback'), meta:section.querySelector('.onyx-provider-meta'), continueSave: get('continue'), activity: get('activity'),
       operation: 'auth.connect', revision: 0, request: 0, attemptRevision: 0, active: 0,
     };
@@ -165,7 +167,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       feedback.textContent = '';
       card.active++;
       clearSuccess(card);
-      let completed = false;
+      let completed = false, helloVerified = false;
       try {
         const result = await call(op, id);
         if (changesStatus && revision === card.revision) paint(card, result);
@@ -177,6 +179,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
         }
         completed = current() && (changesStatus ? result.ready === true && result.connected === true && card.isReady : result.opened === true)
           && !card.problem;
+        helloVerified = signingIn && completed && isVerifiedProviderHello(id,result) && card.helloReady === true;
       } catch (error) {
         if (current()) {
           card.problem=true;
@@ -190,6 +193,10 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
         paintActivity(card);
       }
       if (completed) success(card);
+      // Presentation only: only a current explicit sign-in response, never status hydration, saves or a late failed attempt.
+      if (helloVerified && current() && card.helloReady === true && stack.isConnected && !document.hidden) {
+        try { onConnected?.(id); } catch { /* Optional feedback cannot fail the completed connection. */ }
+      }
       if (current() && op === 'auth.logout' && card.logout.hidden && document.activeElement === button) card.connect.focus();
     }
     card.connect.onclick = () => action(card.connect, card.operation);
