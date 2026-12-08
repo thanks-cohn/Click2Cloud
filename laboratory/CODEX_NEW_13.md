@@ -104,6 +104,10 @@ Inspect 1785e711 and receipt-specific portions of 88eac432. Accessible small X u
 ### N13-09 — History image caption/loading (S08, G12-A13)
 Review e12d9ba0 and isolated caption hunk in 38c277ef. Remove only redundant visible “Loading image…” and “Live image from the provider” above ordinary History image preview; existing animation sole visible indicator; keep accessible status, no empty layout or flash, preserve real errors/retry, retrieval/cache/decode/cancel/cleanup, navigation, grid artwork/reduced motion. No unrelated provider read change.
 
+#### N13-09b — Explorer TXT preview wrapping (owner observation 2026-12-08)
+
+Owner successfully opened qa-seed.txt but its content is displayed as a single long horizontal line with a scrollbar. Original fd22de6f extension/app.css:540 sets #preview-text white-space:pre, max-inline-size:100%, max-block-size:min(55vh,480px), overflow:auto. Correct only the existing Explorer text preview presentation: preserve original newlines, indentation and whitespace, soft-wrap long lines at the available width (white-space:pre-wrap; overflow-wrap:anywhere, or equivalent scoped CSS), allow vertical scrolling in a comfortably tall viewport bounded by available Shelf/dialog height. Keep short files naturally sized and long files readable without routine horizontal scrolling. Preserve filename, Download, close/focus, selection/copy of original text, themes and responsive sizing. Do not insert hard newlines into content, truncate, change font unnecessarily, alter text decoding, range requests, ETag/identity validation, byte limits, provider reads, transfer or Worker machinery. Test a long unbroken line, paragraphs, indented text, narrow/wide Shelf, long document vertical scrolling, exact copied content, empty/error state and unchanged Download. Separate CSS-only checkpoint within Phase 6 after N13-09 caption work; no implication that B12 identity rejection is repaired. If CSS-only cannot achieve the layout safely, report before extending scope.
+
 ### N13-10 — History filename Geist Pixel (G12-A15)
 Review only relevant History CSS and minimal history marker in 38c277ef. Ordinary and immersive History preview filename uses existing Geist Pixel font, not all headings or Explorer labels; no font asset replacement, external requests, unrelated controls or playback changes.
 
@@ -128,7 +132,7 @@ Execute serially, with reviewed small commits and cumulative gates. Do not launc
 | 3 | N13-05 camera wiring | Existing writer and exact target; actual production Alt+Q; preserve auth, greeting callbacks and all lower rules |
 | 4 | N13-06 Cluddy confirmation | Verified-write-only presentation; visual approval OPEN if not confirmed; no writer/routing changes |
 | 5 | N13-07 divider/search then N13-08 receipt | Separate commits, shared Explorer layout planned once; receipt access before dismissal; no transfer/Worker/folder changes |
-| 6 | N13-09 caption/loading, N13-10 font, N13-11 compact portrait | Coordinate shared History/media/CSS plan, isolate each gate, preserve original preview/auth/expanded mode |
+| 6 | N13-09 caption/loading, N13-09b TXT wrapping, N13-10 font, N13-11 compact portrait | Coordinate shared History/media/CSS plan, isolate each gate, preserve original preview/auth/expanded mode |
 | 7a | N13-03 Settings/policy, with N13-13 ordinary OFF boundary | Use existing preference owner; committed ON/OFF/migration/preview tests; no general store rewrite. Protect existing presentation and actual auth |
 | 7b | N13-03 Reconnect action, supported surface delivery, original verified success sequence | Use original auth operation and post-login work; original card path unchanged; all provider and Shelf state journeys; if blocked, keep original route and report |
 | 7c | N13-13 isolated first-cloud sequence, then N13-02 Good to Go size | Separate commits; ordinary opt-out and first-use state; verify no unrelated sizing/lifecycle effects |
