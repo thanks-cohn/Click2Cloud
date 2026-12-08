@@ -45,18 +45,15 @@
 .remote-provider-actions [data-connect]{margin-inline-end:auto}
 .remote-provider>[data-continue]{grid-column:1/-1;justify-self:start}
 .remote-provider button{min-block-size:36px;max-inline-size:100%;padding-inline:8px;font-size:12px;white-space:normal;overflow-wrap:anywhere}
-.remote-provider-actions :is([data-refresh],[data-go],[data-connect]){white-space:nowrap}
-.remote-provider-actions [data-refresh]{display:grid;place-items:center;flex:none;inline-size:36px;block-size:36px;padding:0}
-.remote-provider-actions [data-refresh] svg{inline-size:17px;block-size:17px}
+.remote-provider-actions :is([data-screenshot-default],[data-go],[data-connect]){white-space:nowrap}
+.remote-provider-actions [data-screenshot-default]{display:grid;place-items:center;flex:none;inline-size:36px;block-size:36px;padding:0}
+.remote-provider-actions [data-screenshot-default] svg{inline-size:17px;block-size:17px}
 .remote-provider-actions [data-go]{flex:none}
 .remote-provider-actions [data-connect]{min-inline-size:0;overflow:hidden;text-overflow:ellipsis}
 .remote-provider button[data-authenticated],.remote-cloudflare button[data-authenticated]{border-color:#629b70}
-@media(hover:hover) and (pointer:fine){
- .remote-provider-actions [data-refresh]{opacity:0;pointer-events:none;transition:opacity .24s ease .55s}
- .remote-provider:is(:hover,:focus-within) [data-refresh],.remote-provider-actions [data-refresh][aria-busy=true]{
-  opacity:1;pointer-events:auto;transition-delay:0s
- }
-}
+/* Screenshot preference shortcut is persistent, not a hover-only refresh action. */
+.remote-provider-actions [data-screenshot-default]{opacity:1}
+.remote-provider-actions [data-screenshot-default][aria-pressed=true]{color:var(--focus)}
 .remote-provider-actions button[aria-disabled=true]{opacity:.58;cursor:progress}
 .remote-provider :is([data-feedback],[data-availability],[data-navigation]):empty{display:none}
 .remote-provider p{margin:0;font-size:12px}
