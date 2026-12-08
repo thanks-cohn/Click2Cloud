@@ -22,6 +22,8 @@ The archived files are preserved verbatim, including their former branch names a
 
 ## Recovery review register — no automatic transfer
 
+See [BUGS.md](BUGS.md) for the incident register and [active work order](../laboratory/CODEX_NEW_13.md) for current execution scope.
+
 The owner's requested outcomes remain to be reviewed individually against the original old .12. No rejected implementation is presumed safe, even if its unit or fixture tests passed.
 
 | Request family | Recovery disposition |
@@ -43,7 +45,7 @@ The owner's requested outcomes remain to be reviewed individually against the or
 
 - No change to Worker modules, their transitive dependencies, packaged Worker digest, wire protocol, provisioner behavior or deployed Workers without separate explicit owner approval. No live changes, deletion, reauthorization, scope expansion, credentials reset or data migration as part of this archival operation.
 - Pin the original runtime; verify code/package/Worker identities and actual installed Windows Chrome journeys. Prior simulated tests are not installed acceptance. Separate confirmed baseline bugs, rejected-only regressions and independent enhancements. Keep a per-change source/behavior/test/rollback register. Preserve actual known-good behavior, not the rejected candidate's implementation.
-- This checkpoint authorizes documentation and read-only comparison only. Await the owner's reviewed selective transfer order before runtime edits or version synchronization. A branch named new-13 does not itself constitute a built 1.0.13.
+- The controlling selective recovery request is now [CODEX_NEW_13.md](../laboratory/CODEX_NEW_13.md); follow it instead of historical instructions. A branch named new-13 does not itself constitute a built 1.0.13.
 - Keep previous branch codex/redown-1.0.13-preview-unavailable-reconnect until the selective transfer has been verified and deletion condition is met. Do not merge or force-push any branch. The rejected new .12 remains preserved as evidence, not a candidate.
 
 Archive copied without importing runtime modifications. Live build, selective transfer and deletion are not completed.
