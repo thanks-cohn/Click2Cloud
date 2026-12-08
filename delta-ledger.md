@@ -68,3 +68,7 @@ RAW snapshot 8f487116-3555-4740-a0d5-3c7019e1f15f: 43 retained basic attempts, 0
 
 ### Mandatory P0 forensic audit reference (2026-12-08)
 Read [Cloudflare root save readiness forensic audit](docs/engineering/p0-cloudflare-root-save-readiness-audit-2026-12-08.md) before implementing or qualifying the P0 repair. This is the separate source/evidence/qualification document for Codex: both original archive SHA-256s and verified member checks, overlapping snapshot treatment, all 43 sanitized attempts, context-specific cohorts, manifest hashes/semantics, exact Git diff and 16 Worker blob identities, source boundaries, open hypotheses, tests and stop conditions. Strong diagnostic result, not accepted fix. No raw archives or secrets committed. Audit only; runtime unchanged. Supersedes earlier abbreviated cohort descriptions where they omit the two video/page contexts. Codex must append new evidence and distinguish confirmed findings from hypotheses.
+
+
+### Graft-4 integration audit — 2026-12-08
+Status: AUDIT ONLY / HOLD FOR QUALIFICATION. See [integration risk audit](docs/engineering/graft-4-integration-risk-audit-2026-12-08.md) for 11 source/CI risk entries, baseline attribution, candidate asset inventory and qualification priorities. Original new-14 is obsolete; inherited work order retained solely as history. No runtime changes, implementation authority, test rerun or release authorization. CI remains red at audited candidate 98a17f7; existing baseline failures are distinguished from unverified graft-specific risks.
