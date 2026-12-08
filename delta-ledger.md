@@ -22,3 +22,6 @@ At least 20% of visible outline ink, not transparent image area, must peek throu
 
 ## G4-03 — Owner-installed visual refinement (2026-12-08)
 Owner screenshots showed overly regular rows in narrow gaps. Latest explicit instruction supersedes G4-02's partial-card peeking: outlines occupy exposed black page background only, never any portion behind provider cards. Allow decorative All Your Clouds / One Place and True Remote slogans to overlay masks, with reduced opacity beneath text even during flashes. Actual navigation and bottom controls remain outside field; green winner space is reserved as a hard obstacle. Full bounding-box fit in unoccluded background, minimum 4px separation, deterministic stagger and modest size variation; hide surplus rather than overlap. No auth or save changes. Added focused geometry test; installed appearance and actual tests remain unverified.
+
+## G4-04 — Midnight Violet rails (2026-12-08)
+Owner sampled reference banner: dominant RGB 128,90,212 (#805AD4). Replace the shared blue gradient with this solid purple only on the dark Midnight Violet app header and visible Manage Destinations footer. No changes to default Onyx Arcade, light mode, other finishes, content, navigation chips, layout, or runtime. CSS-only override; installed visual acceptance pending.
