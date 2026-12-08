@@ -1,3 +1,4 @@
+import {buildCluddyOpacityProfiles} from './build-cluddy-opacity.mjs';
 import {assertWorkerImports} from './mv3-import-policy.mjs';
 import {mkdir,rm,cp,copyFile,readFile,readdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -23,6 +24,7 @@ if(!chromeVersion.test(sourceManifest.version)||sourceManifest.version!==release
 await assertWorkerImports({root:fileURLToPath(root)});
 await rm(output,{recursive:true,force:true});await mkdir(output,{recursive:true});
 for(const dir of ['src','extension'])await cp(new URL(dir,root),new URL(dir,output),{recursive:true});
+await buildCluddyOpacityProfiles(new URL('extension/cluddy-outlines/',output));
 const pdfjs={ // pdfjs-dist 6.5.438, unmodified Apache-2.0 distribution.
  'LICENSE':'0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594',
  'pdf.min.mjs':'3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440',
