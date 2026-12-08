@@ -793,3 +793,5 @@ body>.loading-visual:has(.cloudy-loader[data-floating]){position:fixed;inset:aut
 :root[data-redown-notice-size=small] .first-cloud-keys{grid-column:2;grid-row:3;gap:4px;margin:0}
 :root[data-redown-notice-size=small] .first-cloud-keys kbd{font-size:13px;padding:2px 6px}
 :root[data-redown-notice-size=small] .first-cloud-error{grid-column:1/-1}
+
+[data-camera-feedback]:empty{display:none}

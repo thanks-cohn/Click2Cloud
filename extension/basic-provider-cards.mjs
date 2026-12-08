@@ -38,8 +38,9 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     const requested=saved.values().next().value;
     const entries=cameraChoices.filter(({target,connected})=>target.provider===provider&&connected===true);
     if(requested&&!requested.location){
-      // The existing Screenshots control retains legacy routes. Require the
-      // same exact identity and a confirmed General Cloud binding.
+      // Only a matching current default skips the writer's live authorization
+      // path for a legacy route. Keep that route on the existing Screenshots UI.
+      if(current[0]!==requested)return null;
       const bound=entries.filter(({target,effectiveDestination})=>target.location===generalCloud&&effectiveDestination&&
         target.accountId===requested.accountId&&target.rootId===requested.rootId);
       return bound.length===1?requested:null;
