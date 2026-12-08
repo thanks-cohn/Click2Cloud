@@ -380,3 +380,7 @@ Committed notification settings are read at final delivery so delayed storage ev
 ### ReDown 1.0.12 stabilization S02–S04
 
 Authentication categories have their own committed choices and use the existing verified notice delivery channel. Reconnect binds to the original request, preserves the provider's consent flow, and leaves the current page or Shelf view in place. The failed pre-capture screenshot has no retained payload, so the original publication is never replayed or rerouted. See [authentication delta](../delta.md#s02s04--independent-authentication-notifications-and-reconnect).
+
+### ReDown 1.0.12 stabilization S09
+
+The provider camera uses the same verified screenshot-default writer as Screenshots. The Shelf commits the active view with its content, and ordinary Explorer portrait playback uses the same player while sizing to the decoded frame. See [inherited design delta](../delta.md#s09--inherited-camera-view-transitions-and-compact-portrait).

@@ -91,6 +91,36 @@ export async function screenshotRequest(method,params={}){
  throw Object.assign(Error(result?.code??'SCREENSHOT_REQUEST_FAILED'),{code:result?.code,httpStatus:result?.httpStatus,providerCodes:result?.providerCodes,details:result?.details});
 }
 
+export function providerScreenshotDefaultState(config,connections){
+ const current=screenshotDefaultCard(config),selected=current?.destinations.length===1?current.destinations[0]:null;
+ const choices=new Map();
+ if(current?.destinations.length>1)return {selected,choices};
+ for(const provider of ['google','onedrive','dropbox']){
+  const available=connections.filter(entry=>entry.target.provider===provider&&entry.connected!==false);
+  const saved=selected?.provider===provider?[selected]:visibleScreenshotRules(config).flatMap(rule=>
+   rule.destinations.filter(target=>target.provider===provider));
+  const configured=new Map(saved.map(target=>[screenshotTargetKey(target),target]));
+  if(configured.size>1)continue;
+  const target=configured.size?[...configured.values()][0]:available.find(entry=>
+   entry.target.location===redownFolder&&entry.readiness==='ready')?.target;
+  if(target&&available.some(entry=>entry.target.accountId===target.accountId&&
+      (!target.rootId||entry.target.rootId===target.rootId)&&
+      (!target.location||entry.target.location===target.location)&&
+      (entry.target.location!==redownFolder||entry.readiness==='ready')))
+    choices.set(provider,target);
+ }
+ return {selected,choices};
+}
+
+export async function readProviderScreenshotDefault(){
+ const [config,connections]=await Promise.all([screenshotRequest('read'),screenshotRequest('destinations')]);
+ return {...providerScreenshotDefaultState(config,connections),representative:screenshotRepresentative(config)};
+}
+export async function selectDefaultScreenshot(target,expectedRepresentative){
+ return screenshotRequest('select-default',{target,expectedRepresentative});
+}
+export const providerScreenshotDefaultKeys=[screenshotPreference,...screenshotConnectionKeys,...basicDestinationKeys];
+
 export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccounts=()=>[]}){
  let mounted;
  function stop(){mounted?.stop();mounted=undefined;}
@@ -483,7 +513,7 @@ export function createScreenshotPage({api,dialog,closeDialog,esc,connectedAccoun
   async function saveDefault(target,expectedRepresentative){
    savingDefault=true;selection.disabled=true;applyFolder.disabled=true;saveInitialLocal.disabled=true;
    try{
-    const saved=await screenshotRequest('select-default',{target,expectedRepresentative});
+    const saved=await selectDefaultScreenshot(target,expectedRepresentative);
     editingCloudflare=false;
     render(saved);
     defaultStatus.textContent='Default destination saved.';

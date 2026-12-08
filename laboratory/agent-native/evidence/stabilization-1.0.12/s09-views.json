@@ -1,0 +1,19 @@
+{
+  "class": "PACKAGED_FILES_IN_CHROMIUM_WITH_BROWSER_AND_PROVIDER_FIXTURES",
+  "version": "1.0.12",
+  "reference": false,
+  "checks": [
+    {
+      "gate": "Shelf changes views atomically while Settings reads are held",
+      "frames": 266,
+      "state": "PASS"
+    },
+    {
+      "gate": "History loading announcement uses no visible row; live caption omitted; immersive filename font loaded",
+      "state": "PASS"
+    }
+  ],
+  "errors": [],
+  "browser": "155.0.8059.79",
+  "result": "PASS"
+}

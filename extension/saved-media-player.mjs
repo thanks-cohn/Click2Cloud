@@ -45,10 +45,10 @@ export function createSavedMediaPlayer({dialog,closeDialog,api,report}) {
   session.dispose();
  }
 
- function open({title,key,resolve,readBlob,download,loadingVisual,navigation,initiallyImmersive=false}){
+ function open({title,key,resolve,readBlob,download,loadingVisual,navigation,history=false,initiallyImmersive=false}){
   reset();
   const video=savedMediaType({key})?.startsWith('video/');
-  dialog(title,`<section class="saved-media-player" data-saved-media ${navigation?'data-gallery':''} ${video?'data-video':''}>
+  dialog(title,`<section class="saved-media-player" data-saved-media ${navigation?'data-gallery':''} ${video?'data-video':''} ${history?'data-history-media':''}>
    <p data-media-status role="status">Preparing playback…</p>
    <div data-media-surface>${video?'':audioControls}</div>
    ${navigation?.markup??''}
@@ -179,6 +179,10 @@ export function createSavedMediaPlayer({dialog,closeDialog,api,report}) {
     media.addEventListener('loadedmetadata',()=>{
      if(!stillCurrent())return;
      current.stopLoading?.();current.stopLoading=undefined;
+     if(video&&navigation&&media.videoWidth&&media.videoHeight>media.videoWidth){
+      root.setAttribute('data-portrait','');
+      surface.style.setProperty('--portrait-ratio',media.videoWidth+' / '+media.videoHeight);
+     }
      status.style.visibility='hidden';
     },{signal:controller.signal});
     media.addEventListener('error',()=>{

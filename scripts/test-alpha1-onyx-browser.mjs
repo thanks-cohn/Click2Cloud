@@ -57,6 +57,10 @@ try{
    ['onedrive',{connected:false,ready:false,reason:'AUTH_REQUIRED'}],
    ['dropbox',{connected:true,ready:false,reason:'AUTH_REQUIRED',message:'Sign in again to reach the original destination.'}]
   ]);
+  window.fixtureProviderStatus=(provider,status)=>{
+   providers.set(provider,status);
+   window.fixtureNotify({channel:'redown-basic-status',status:{provider,...status}});
+  };
   const storage=()=>JSON.parse(localStorage.getItem('alphaFixturePrefs')??'{}');
   const changes=(before,after)=>Object.fromEntries(Object.keys(after)
     .filter(key=>JSON.stringify(before[key])!==JSON.stringify(after[key]))
@@ -71,6 +75,12 @@ try{
     async sendMessage(message){
      if(message.channel==='redown-basic-v1'){
       const {provider}=message.input;
+      if(message.op==='history.get'&&window.stabilizationHistory?.attempts[message.input.id])
+       return {ok:true,value:window.stabilizationHistory.attempts[message.input.id]};
+      if(message.op==='history.readImagePreview'&&window.stabilizationHistory?.attempts[message.input.id]){
+       if(window.holdHistory&&message.input.id==='camera-history-2')await window.holdHistory;
+       return {ok:true,value:{mime:'image/png',preview:window.stabilizationHistory.preview}};
+      }
       if(message.op==='history.get'&&message.input.id==='fixture-9')return {ok:true,value:window.basicImageFixture};
       if(message.op==='history.stageDownload'){
        const {createHistoryDownloadReader}=await import('/src/basic/lib/history-download.js');
@@ -108,6 +118,7 @@ try{
      }
      const {invoke}=await import('/tests/product-browser-host.mjs');
      if(message.method==='getConfiguration'&&window.alphaHoldColor)await window.alphaHoldColor;
+     if(message.method==='getGalleryLoadingVisual'&&window.holdSettings)await window.holdSettings;
      return invoke({version:message.version,method:message.method,params:message.params});
     }},
    storage:{local:{
@@ -149,7 +160,7 @@ try{
  const load=async({hold=false}={})=>{
   await page.goto(origin+'/extension/app.html?fixturePerformance=1'+(hold?'&holdTheme=1':''),{waitUntil:hold?'commit':'load'});
  };
- if(!reference&&!['first-paint','campaign-007-documents','campaign-007-setup','campaign-007-pdf'].includes(journey)){
+ if(!reference&&!['first-paint','campaign-007-documents','campaign-007-setup','campaign-007-pdf','stabilization-camera','stabilization-views'].includes(journey)){
   // Freeze the bounded fail-open timer while the two delayed reads are exercised.
   const time=Date.now();
   await page.clock.install({time:new Date(time)});
@@ -179,7 +190,143 @@ try{
   await target.waitForFunction(id=>document.querySelector('#shell').dataset.view===id,id);
  }
 
- if(journey==='campaign-007-setup'){
+ if(journey==='stabilization-camera'){
+  const seed=()=>page.evaluate(async()=>{
+   const {createScreenshotRules}=await import('/src/screenshot/rules.mjs');
+   const targets=[
+    {provider:'google',accountId:'google-original',location:'general-cloud'},
+    {provider:'onedrive',accountId:'onedrive-original',rootId:'drive',location:'redown-folder'},
+    {provider:'dropbox',accountId:'dropbox-original',rootId:'root',location:'redown-folder'}
+   ];
+   const rules=createScreenshotRules({storage:chrome.storage.local,authorizeTarget:async target=>target});
+   if((await rules.read()).revision===0){
+    await rules.change('select-default',{target:{provider:'local'},expectedRepresentative:null});
+    await rules.change('save',{name:'Existing Google choice',websites:[],destinations:[targets[0]]});
+   }
+   window.cameraRequests=[];
+   window.screenshotJourney={request(method,params){
+    cameraRequests.push({method,params});
+    if(method==='read')return rules.read();
+    if(method==='destinations')return targets.map(target=>({target,connected:true,readiness:'ready'}));
+    if(window.failCameraWrite)throw Object.assign(Error(),{code:'FIXTURE_WRITE_FAILED'});
+    return rules.change(method,params);
+   }};
+   for(const {provider} of targets)window.fixtureProviderStatus(provider,{connected:true,authorized:true,ready:true});
+  });
+  await seed();
+  const camera=provider=>page.locator('.remote-provider[data-provider="'+provider+'"] [data-screenshot-default]');
+  await camera('google').press('Enter');
+  await page.waitForFunction(()=>document.querySelector('.remote-provider[data-provider=google] [data-screenshot-default]').getAttribute('aria-pressed')==='true');
+  const selected=await page.evaluate(async()=>{
+   const cfg=await screenshotJourney.request('read');
+   return cfg.rules.find(rule=>rule.ruleId===cfg.defaultRuleId);
+  });
+  assert.deepEqual(selected.destinations,[{provider:'google',accountId:'google-original',connectionId:'google:google-original',location:'general-cloud'}]);
+  assert.equal(await page.locator('#shell').getAttribute('data-view'),'remotes');
+  assert.equal(await page.locator('[data-screenshot-default][aria-pressed=true]').count(),1);
+  await page.evaluate(()=>{window.failCameraWrite=true;});
+  await camera('onedrive').press('Enter');
+  await page.locator('[data-provider=onedrive] [data-feedback]').filter({hasText:/Could not confirm/}).waitFor({state:'attached'});
+  assert.equal(await camera('google').getAttribute('aria-pressed'),'true');
+  await page.evaluate(()=>{window.failCameraWrite=false;});
+  await camera('dropbox').press('Enter');
+  await page.waitForFunction(()=>document.querySelector('.remote-provider[data-provider=dropbox] [data-screenshot-default]').getAttribute('aria-pressed')==='true');
+  await page.reload();await page.locator('#theme:enabled').waitFor();
+  await seed();
+  await page.waitForFunction(()=>document.querySelector('.remote-provider[data-provider=dropbox] [data-screenshot-default]').getAttribute('aria-pressed')==='true');
+  await page.evaluate(()=>window.fixtureProviderStatus('dropbox',{connected:false,ready:false,reason:'AUTH_SIGNED_OUT'}));
+  assert.equal(await camera('dropbox').getAttribute('aria-pressed'),'true');
+  assert(await camera('dropbox').isDisabled());
+  await navigate('screenshot');
+  await page.locator('[data-default-target]').selectOption('local');
+  await page.getByText('Default destination saved.',{exact:true}).waitFor();
+  await navigate('remotes');
+  await page.waitForFunction(()=>!document.querySelector('[data-screenshot-default][aria-pressed=true]'));
+  const writes=await page.evaluate(()=>cameraRequests.filter(item=>item.method==='select-default'));
+  assert.equal(writes.length,1);
+  assert.deepEqual(writes[0].params.target,{provider:'local'});
+  checks.push({gate:'Camera uses saved exact route, committed readback, logout, reload, and existing Screenshots writer',state:'PASS'});
+ }else if(journey==='stabilization-views'){
+  await page.evaluate(()=>{
+   window.badViewFrames=[];window.observedViewFrames=0;window.frameSampling=true;
+   const label={remotes:/All Your Clouds/i,history:/^History$/,settings:/^Settings$/,queue:/^Queue$/,
+     downloads:/^Downloads$/,screenshot:/^Screenshots$/};
+   function sample(){
+    if(!window.frameSampling)return;
+    const view=document.querySelector('#shell').dataset.view,main=document.querySelector('#main');
+    const current=main.querySelector('h1')?.textContent??'';
+    if(view!=='explorer'&&(!label[view]?.test(current)||main.querySelector('.remote-providers')&&view!=='remotes'))
+     badViewFrames.push({view,current});
+    if(view==='explorer'&&!main.querySelector('.explorer-shell')&&!/File Explorer/.test(current))badViewFrames.push({view,current});
+    observedViewFrames++;requestAnimationFrame(sample);
+   }
+   requestAnimationFrame(sample);
+  });
+  for(const finish of ['onyx','midnight-violet'])for(const theme of ['dark','light']){
+   await page.evaluate(async({finish,theme})=>{
+    const {AESTHETIC_PREFERENCE_KEY}=await import('/src/aesthetic/host.mjs');
+    await chrome.storage.local.set({[AESTHETIC_PREFERENCE_KEY]:{id:'onyx-arcade',onyxFinish:finish}});
+    const fixture=productFixture;
+    const snapshot=await fixture.current.read();
+    await fixture.api.invoke({version:'3+1.1',method:'commitConfigChange',
+     params:{expectedRevision:snapshot.product.revision,idempotencyKey:crypto.randomUUID(),changes:[{type:'setTheme',theme}]}},'gui');
+   },{finish,theme});
+   await page.setViewportSize({width:finish==='onyx'?350:800,height:740});
+   await navigate('remotes');
+   await page.evaluate(()=>{window.holdSettings=new Promise(resolve=>{window.resumeSettings=resolve;});});
+   await navigate('settings');
+   await page.evaluate(()=>new Promise(requestAnimationFrame));
+   await navigate('history');
+   await page.evaluate(()=>{window.resumeSettings();window.holdSettings=null;});
+   for(const view of ['remotes','history','queue','downloads','screenshot','explorer','remotes','history'])await navigate(view);
+  }
+  const frames=await page.evaluate(()=>{frameSampling=false;return {count:observedViewFrames,bad:badViewFrames};});
+  assert(frames.count>50);
+  assert.deepEqual(frames.bad,[]);
+  checks.push({gate:'Shelf changes views atomically while Settings reads are held',frames:frames.count,state:'PASS'});
+
+  await page.evaluate(async bytes=>{
+   const {encodePreview}=await import('/src/basic/lib/preview.mjs');
+   const {basicReceipt}=await import('/src/queue/receipts.mjs');
+   const {createHistoryStore}=await import('/src/queue/store.mjs');
+   const now=Date.now();
+   const attempts=Object.fromEntries([1,2].map(n=>{
+    const id='camera-history-'+n;
+    return [id,{id,provider:'google',state:'SAVED',confirmed:true,objectId:'image-'+n,filename:'Preview '+n+'.png',
+     mime:'image/png',bytes:bytes.length,destination:{accountId:'history-account'},createdAt:now-n,updatedAt:now-n}];
+   }));
+   window.stabilizationHistory={attempts,preview:encodePreview(Uint8Array.from(bytes),'image/png')};
+   const store=createHistoryStore();await store.reconcile(Object.values(attempts).flatMap(basicReceipt));await store.close();
+  },screenshotBytes);
+  await navigate('remotes');
+  await navigate('history');
+  const first=page.locator('[data-record-id="basic:google:camera-history-1"]');
+  const imageDisclosure=first.getByText('Image',{exact:true});
+  if(!await imageDisclosure.evaluate(node=>node.parentElement.open))await imageDisclosure.click();
+  await first.getByRole('button',{name:'Preview Preview 1.png'}).click();
+  const preview=page.locator('.queue-image-dialog');
+  await preview.locator('img.preview:not([hidden])').waitFor();
+  assert.equal(await preview.getByText('Live image from the provider',{exact:true}).count(),0);
+  await page.evaluate(()=>{window.holdHistory=new Promise(resolve=>{window.resumeHistory=resolve;});});
+  await preview.getByRole('button',{name:'Next image'}).click();
+  const announcement=preview.locator('[data-preview-loading-status]');
+  assert.equal(await announcement.textContent(),'Loading image…');
+  assert.equal(await announcement.evaluate(el=>getComputedStyle(el).position),'absolute');
+  assert.equal(await preview.locator('.gallery-body > p[role=status]').evaluate(el=>el.getBoundingClientRect().height),0);
+  await page.evaluate(()=>window.resumeHistory());
+  await preview.locator('img.preview:not([hidden])').waitFor();
+  await preview.getByRole('button',{name:'Immersive View'}).click();
+  const font=await preview.locator('[data-preview-title]').evaluate(async el=>{
+   const faces=await document.fonts.load('400 15px "ReDown Geist Pixel"');
+   return {font:getComputedStyle(el).fontFamily,loaded:faces.some(face=>face.status==='loaded')};
+  });
+  assert.match(font.font,/ReDown Geist Pixel/);
+  assert(font.loaded);
+  assert.equal(await preview.getByText('Live image from the provider',{exact:true}).count(),0);
+  await page.keyboard.press('Escape');await page.keyboard.press('Escape');
+  await preview.waitFor({state:'detached'});
+  checks.push({gate:'History loading announcement uses no visible row; live caption omitted; immersive filename font loaded',state:'PASS'});
+ }else if(journey==='campaign-007-setup'){
   const expectedSuppression=process.env.C2C_CAMPAIGN_GENERIC_RETRY==='before'?false:true;
   const generic='Cloudflare is waiting to retry setup.';
   await navigate('remotes');
@@ -386,6 +533,10 @@ try{
     return {src:el.src,time:el.currentTime,portrait:el.videoHeight>el.videoWidth};
    });
    assert.equal(original.portrait,name==='fixture-portrait.mp4');
+   if(original.portrait&&!history){
+    const compact=await video.evaluate(el=>el.getBoundingClientRect().toJSON());
+    assert(compact.height>compact.width,'ordinary Explorer portrait video needs a portrait frame');
+   }
    for(let cycle=0;cycle<2;cycle++){
     const expand=page.getByRole('button',{name:'Expand video',exact:true});
     await expand.click();
@@ -734,8 +885,8 @@ try{
   assert.match(await page.locator('[data-provider=dropbox] .remote-provider-info').textContent(),/Sign in again to reach the original destination\./);
   const logout=google.getByRole('button',{name:'Log out of Google Drive'});
   assert.equal(await logout.isVisible(),true);
-  const providerDock=async()=>google.locator('[data-logout],[data-refresh],[data-go]').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().toJSON()));
-  await page.waitForFunction(()=>getComputedStyle(document.querySelector('[data-provider=google] [data-refresh]')).opacity==='1');
+  const providerDock=async()=>google.locator('[data-logout],[data-screenshot-default],[data-go]').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().toJSON()));
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('[data-provider=google] [data-screenshot-default]')).opacity==='1');
   const positions=await providerDock();
   assert(positions[0].right<=positions[1].left&&positions[1].right<=positions[2].left);
   assert.equal(await logout.locator('span').evaluate(node=>getComputedStyle(node).opacity),'0');

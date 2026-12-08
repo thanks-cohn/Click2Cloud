@@ -1,6 +1,7 @@
 import {authorizationDetails} from './attention-notification.mjs';
 import {WAITING, WEB_SOURCE_PERMISSIONS} from '../src/basic/save-protocol.mjs';
 import {basicLocations,basicLocationLabel} from '../src/basic/lib/destinations.js';
+import {screenshotTargetKey} from '../src/screenshot/rules.mjs';
 
 export const providerLogoutLabel = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m5-12 4 4-4 4m4-4H9"/></svg><span>Log out</span>`;
 
@@ -17,12 +18,34 @@ const actionTimeout = {
 };
 const failure = (code, message) => Object.assign(Error(message), {code});
 
-export function createBasicProviderCards({runtime, document, permissions, pulseEnabled = () => true, notifyDetails, windowId}) {
+export function createBasicProviderCards({runtime, document, permissions, pulseEnabled = () => true, notifyDetails, windowId, screenshotDefaults}) {
   const stack = document.createElement('div');
   stack.className = 'remote-providers';
   const cards = new Map();
   stack.toggleAttribute('data-compact-feedback',typeof notifyDetails==='function');
   const compact = () => typeof notifyDetails==='function' && document.documentElement.dataset.aesthetic==='onyx';
+  let screenshotDefault,defaultRead=0,savingDefault=false;
+  function paintScreenshotDefault(card){
+    const selected=screenshotDefault?.selected?.provider===card.id;
+    const ready=screenshotDefault?.choices.has(card.id);
+    card.screenshotDefault.disabled=savingDefault||!ready||!card.isReady;
+    card.screenshotDefault.setAttribute('aria-pressed',String(selected));
+    card.screenshotDefault.title=selected?'Default screenshot destination':
+      ready?'Set '+card.label+' as default screenshot destination':'Choose an available destination in Screenshots.';
+  }
+  function refreshScreenshotDefault(){
+    if(!screenshotDefaults||!stack.isConnected)return;
+    const revision=++defaultRead;
+    void screenshotDefaults.read().then(result=>{
+      if(revision!==defaultRead)return;
+      screenshotDefault=result;
+      for(const card of cards.values())paintScreenshotDefault(card);
+    },()=>{
+      if(revision!==defaultRead)return;
+      if(screenshotDefault)screenshotDefault={...screenshotDefault,choices:new Map()};
+      for(const card of cards.values())paintScreenshotDefault(card);
+    });
+  }
   function paintActivity(card) {
     card.activity.textContent = card.timer ? 'Success!' : card.active ? 'Working…' :
       card.problem ? 'Needs attention' : '';
@@ -119,6 +142,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     card.availability.textContent = status.ready || !status.connected && ['AUTH_REQUIRED','AUTH_SIGNED_OUT','DISCONNECTED',undefined].includes(status.reason)
       ? '' : [status.message, status.nextAction].filter(Boolean).join(' ');
     paintActivity(card);
+    paintScreenshotDefault(card);
   }
   for (const [id, label, icon] of providers) {
     const section = document.createElement('section');
@@ -138,7 +162,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       <div class="remote-provider-actions">
         <button type="button" class="primary" data-connect>Connect</button>
         <button type="button" class="provider-logout" data-logout hidden aria-label="Log out of ${label}" title="Log out of ${label}">${providerLogoutLabel}</button>
-        <button type="button" data-screenshot-default disabled aria-label="Set ${label} as default screenshot destination" title="Screenshot destination shortcut (not yet wired)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h4l1.5-2.5h5L16 6.5h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
+        <button type="button" data-screenshot-default disabled aria-label="Set ${label} as default screenshot destination" aria-pressed="false" title="Choose an available destination in Screenshots."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h4l1.5-2.5h5L16 6.5h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
         <button type="button" data-go aria-label="GO TO ${label}"><svg class="onyx-browse-outline" aria-hidden="true" focusable="false" viewBox="0 0 92 44" width="92" height="44"><path d="M91.5 22 V8 A7.5 7.5 0 0 0 84 .5 H0"/><path d="M91.5 22 V36 A7.5 7.5 0 0 1 84 43.5 H0"/></svg><span class="legacy-go-label">GO TO</span><span class="onyx-browse-label"><span class="onyx-browse-word">BROWSE</span><span class="onyx-browse-symbol" aria-hidden="true"><svg class="onyx-folder-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 9h18"/></svg><svg class="onyx-folder-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 19V5a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v2"/><path d="M3 19l3-9h16l-3 9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span></span></button>
       </div>
       <button type="button" data-continue hidden>Continue save</button>`;
@@ -202,6 +226,28 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       if (completed) success(card);
       if (current() && op === 'auth.logout' && card.logout.hidden && document.activeElement === button) card.connect.focus();
     }
+    card.screenshotDefault.onclick=async()=>{
+      const selected=screenshotDefault?.choices.get(id);
+      if(!selected||savingDefault||card.screenshotDefault.disabled)return;
+      const expected=screenshotDefault.representative;
+      savingDefault=true;defaultRead++;
+      for(const current of cards.values())paintScreenshotDefault(current);
+      try{
+        await screenshotDefaults.select(selected,expected);
+        const readback=await screenshotDefaults.read();
+        if(!readback.selected||screenshotTargetKey(readback.selected)!==screenshotTargetKey(selected))
+          throw Error('SCREENSHOT_DEFAULT_WRITE_UNCONFIRMED');
+        screenshotDefault=readback;
+        card.feedback.textContent='Default screenshot destination saved.';
+      }catch{
+        card.feedback.textContent='Could not confirm the default screenshot destination. Check Screenshots and try again.';
+      }finally{
+        savingDefault=false;
+        for(const current of cards.values())paintScreenshotDefault(current);
+        paintActivity(card);
+        refreshScreenshotDefault();
+      }
+    };
     card.startConnect=()=>action(card.connect,card.operation);
     card.connect.onclick=async()=>{
       if(!card.signingIn)return card.startConnect();
@@ -258,6 +304,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
   let loaded = false;
   function mount(placeholder) {
     placeholder.replaceWith(stack);
+    refreshScreenshotDefault();
     if (loaded) { for(const card of cards.values())paintActivity(card); return; }
     loaded = true;
     for (const [id, card] of cards) {
@@ -286,6 +333,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       card.problem=false;
     }
     paint(card, status);
+    refreshScreenshotDefault();
   }
   function onAttempt(item) {
     const card = cards.get(item?.provider);
@@ -334,5 +382,5 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       });
     }
   }
-  return {mount, mountMenuSettings, onStatus, onAttempt, showRecovery, connect(provider){return cards.get(provider)?.startConnect();}, clearSuccesses(){for (const card of cards.values()) clearSuccess(card);}};
+  return {mount, mountMenuSettings, refreshScreenshotDefault, onStatus, onAttempt, showRecovery, connect(provider){return cards.get(provider)?.startConnect();}, clearSuccesses(){for (const card of cards.values()) clearSuccess(card);}};
 }
