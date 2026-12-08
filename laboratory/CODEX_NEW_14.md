@@ -1,3 +1,5 @@
+> **OBSOLETE / SUPERSEDED — 2026-12-08.** This branch and work order are historical only. Do not execute or submit them to Codex. The successor is [`graft-4`](https://github.com/thanks-cohn/Click2Cloud/tree/graft-4), subject to its consolidated audit and explicit execution authorization. Preserve this branch and the original qualified history; no runtime changes or merge authorized. The instructions below are retained solely as historical evidence.
+
 # ReDown 1.0.14 Alpha 1 — owner test findings (draft, narrow scope)
 
 ## Authority
