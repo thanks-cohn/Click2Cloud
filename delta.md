@@ -1,0 +1,9 @@
+# ReDown 1.0.12 stabilization delta
+
+## S00/S10/S11 — Baseline and authority
+
+- Execution pin `84e97b95c9d1a24a24c8c76aef744f3c23467c3d` on `codex/redown-1.0.12-notification-explorer-stabilization`; runtime graft `fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4`. Git diff between the pins contains only `AGENTS.md` and `laboratory/CODEX_1.0.12_STABILIZATION.md`. The latter controls the collisions listed under S00. Historical records retain their original authority and provenance.
+- Baseline `npm ci --ignore-scripts --no-audit --no-fund`, `npm run build:extension`, and `npm run check:api-docs` passed. Package 1.0.12 Alpha 1, Chrome 3.35.12, ID `ajppphdiamdobknpamcheohmdbdbeoal`, API 3+1.1, remote protocol `click2cloud-remote-2`. Source digest `dbbba537da033fd5760e3cf2f07b6df20cbd6554b218c70e596568d828c0302d`, Worker digest `ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI`. Digest of sorted relative package SHA-256 listing `dcb8a73ce5a7bb4501bab4f8d3302dec455babe64bf9dbc84fce69a13d8c4424`.
+- `C2C_HEADLESS=1 npm run test:shelf:extension` returned `UNPACKED_EXTENSION_DISABLED_BY_ADMINISTRATOR` on Linux Chromium 155.0.8059.79. Installed preference leakage reproduction, Windows Chrome, genuine Shelf, native notification visibility, and ordinary profile upgrade remain OPEN. Controlled browser runs use the packaged code, loopback fixtures and disposable profiles.
+- The historical agent-native source-index test reports mismatches on the exact baseline. The campaign will keep those historical pins and record candidate applicability separately.
+- Changed files at this checkpoint: added this ledger. No shipping sources, assets, dependencies, protocol, or package identity changed. See [work order](laboratory/CODEX_1.0.12_STABILIZATION.md), [graft evidence and OPEN items](laboratory/GRAFT_1.0.12.md), and [standing notification handoff](laboratory/P0-NOTIFICATION-BOUNDARY-HANDOFF.md).
