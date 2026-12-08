@@ -1,0 +1,500 @@
+{
+  "schemaVersion": 1,
+  "assignment": "laboratory/CODEX_1.0.12_STABILIZATION.md",
+  "baselineRevision": "84e97b95c9d1a24a24c8c76aef744f3c23467c3d",
+  "reviewedSourceRevision": "88eac432d7e4439321139a74d7f5176371a81338",
+  "version": {
+    "product": "1.0.12",
+    "extension": "3.35.12",
+    "api": "3+1.1",
+    "remote": "click2cloud-remote-2"
+  },
+  "inventoryScope": "Changed customer operations and protected boundaries for S01–S09. Historical introductions are recorded where demonstrable.",
+  "behavior": "laboratory/STABILIZATION_1.0.12_BEHAVIOR.md",
+  "entries": [
+    {
+      "id": "notification.ordinary",
+      "decisionIds": [
+        "S01"
+      ],
+      "customerAction": "Save and apply ordinary notification Settings",
+      "owner": {
+        "path": "src/aesthetic/visual-feedback.mjs",
+        "symbol": "createVisualFeedbackPreference",
+        "stateAuthority": "aestheticVisualFeedbackV1"
+      },
+      "callers": "extension/visual-feedback-settings.mjs; src/chrome/save-notice.mjs; extension/console-save-notice.js",
+      "routes": [
+        {
+          "kind": "trusted extension preference and addressed renderer",
+          "contractRef": "src/aesthetic/visual-feedback.mjs",
+          "entry": "notificationEligible; createVisualFeedbackPreference.read/update",
+          "prerequisites": "Current confirmed preference and addressed surface",
+          "sideEffects": "Optional admission, delivery and withdrawal only",
+          "before": "Storage event and cached render confirmation",
+          "after": "Committed readback, delayed confirmation fence and active withdrawal"
+        }
+      ],
+      "tests": [
+        {
+          "command": "node scripts/test-console-save-notice-browser.mjs",
+          "evidenceRef": "laboratory/agent-native/evidence/stabilization-1.0.12/s01-console.txt",
+          "result": "PASS",
+          "tier": "controlled packaged Chromium"
+        }
+      ],
+      "status": "PARTIAL",
+      "gap": "Native display and real worker restart OPEN. Local preference is internal and its diagnostic outputs remain available.",
+      "provenance": {
+        "introduced": null,
+        "earliestKnownApplicableRevision": "84e97b95c9d1a24a24c8c76aef744f3c23467c3d",
+        "lastSubstantiveChange": "685382738d7077ba5a4e03cd9e8b151423b0f9ee",
+        "lastContractChange": "685382738d7077ba5a4e03cd9e8b151423b0f9ee",
+        "lastVerifiedSource": "88eac432d7e4439321139a74d7f5176371a81338",
+        "evidenceTier": "Controlled Node or packaged Chromium. Installed Windows and live providers OPEN."
+      },
+      "conflictIds": [
+        "S01-STALE-CLAIM"
+      ]
+    },
+    {
+      "id": "auth.login-notice",
+      "decisionIds": [
+        "S02"
+      ],
+      "customerAction": "Receive a provider reconnection notice",
+      "owner": {
+        "path": "src/chrome/save-notice.mjs",
+        "symbol": "createClosedShelfSaveNotice",
+        "stateAuthority": "Canonical preference, opaque occurrence and document claims"
+      },
+      "callers": "extension/screenshot-background.mjs; extension/app.mjs; extension/console-save-notice.js",
+      "routes": [
+        {
+          "kind": "browser-mediated",
+          "contractRef": "src/chrome/save-notice.mjs",
+          "entry": "existing redown-console-save claim/release",
+          "prerequisites": "Exact scoped failure and committed Login switch",
+          "sideEffects": "Optional branded renderer; reserved per-window capacity",
+          "before": "Shelf footer and ordinary legacy auth keys",
+          "after": "Independent eligibility across a permitted page/app/Shelf"
+        }
+      ],
+      "tests": [
+        {
+          "command": "node scripts/test-auth-notice-browser.mjs",
+          "evidenceRef": "laboratory/agent-native/evidence/stabilization-1.0.12/s02-s04-auth.json",
+          "result": "PASS",
+          "tier": "controlled packaged Chromium"
+        }
+      ],
+      "status": "PARTIAL",
+      "gap": "Physical geometry and installed protected-surface lifecycle OPEN.",
+      "provenance": {
+        "introduced": null,
+        "earliestKnownApplicableRevision": "84e97b95c9d1a24a24c8c76aef744f3c23467c3d",
+        "lastSubstantiveChange": "1b5f6febde83c964754f081210a1122b09926bb2",
+        "lastContractChange": "1b5f6febde83c964754f081210a1122b09926bb2",
+        "lastVerifiedSource": "88eac432d7e4439321139a74d7f5176371a81338",
+        "evidenceTier": "Controlled Node or packaged Chromium. Installed Windows and live providers OPEN."
+      },
+      "conflictIds": [
+        "S02-LEGACY-OPT-OUT"
+      ]
+    },
+    {
+      "id": "auth.reconnect",
+      "decisionIds": [
+        "S03"
+      ],
+      "customerAction": "Explicitly reconnect the original provider",
+      "owner": {
+        "path": "extension/background.mjs",
+        "symbol": "reconnectFromNotice",
+        "stateAuthority": "Basic auth owner or Cloudflare OAuth owner; scoped active user attempt"
+      },
+      "callers": "extension/auth-notice-renderer.mjs; src/chrome/save-notice.mjs",
+      "routes": [
+        {
+          "kind": "browser/user-mediated",
+          "contractRef": "docs/integration/REDOWN_BASIC_INTEGRATION.md",
+          "entry": "trusted BASIC_CHANNEL auth.reconnect/cancel; engine loginBegin/loginCancel",
+          "prerequisites": "Opaque resolved claim, original account, user activation and provider consent",
+          "sideEffects": "Sign-in result only; the pre-capture screenshot requires new user action",
+          "before": "Shelf card navigation and onclick delegation",
+          "after": "Authenticated original action, actionable cancel, no Shelf navigation"
+        }
+      ],
+      "tests": [
+        {
+          "command": "node scripts/test-auth-notice-browser.mjs",
+          "evidenceRef": "laboratory/agent-native/evidence/stabilization-1.0.12/s02-s04-auth.json",
+          "result": "PASS",
+          "tier": "controlled packaged Chromium"
+        }
+      ],
+      "status": "PARTIAL",
+      "gap": "Real consent windows, account changes during live dialogs, installed restart OPEN.",
+      "provenance": {
+        "introduced": null,
+        "earliestKnownApplicableRevision": "84e97b95c9d1a24a24c8c76aef744f3c23467c3d",
+        "lastSubstantiveChange": "1b5f6febde83c964754f081210a1122b09926bb2",
+        "lastContractChange": "1b5f6febde83c964754f081210a1122b09926bb2",
+        "lastVerifiedSource": "88eac432d7e4439321139a74d7f5176371a81338",
+        "evidenceTier": "Controlled Node or packaged Chromium. Installed Windows and live providers OPEN."
+      },
+      "conflictIds": [
+        "S03-SOURCE-REPLAY"
+      ]
+    },
+    {
+      "id": "auth.success",
+      "decisionIds": [
+        "S04"
+      ],
+      "customerAction": "Receive a verified returning login greeting",
+      "owner": {
+        "path": "extension/background.mjs",
+        "symbol": "beginAuthentication",
+        "stateAuthority": "Verified provider reply, prior-cloud evidence and independent saved choice"
+      },
+      "callers": "src/chrome/save-notice.mjs; extension/first-cloud-state.mjs; extension/auth-notice-renderer.mjs",
+      "routes": [
+        {
+          "kind": "browser-mediated",
+          "contractRef": "src/aesthetic/visual-feedback.mjs",
+          "entry": "notificationEligible/provider-hello/welcome-home",
+          "prerequisites": "Current explicit completed sign-in and returning cloud. Onboarding uses its ordinary gates.",
+          "sideEffects": "One optional provider greeting. R2-first durable onboarding waits for True Remote.",
+          "before": "Ordinary Welcome Home/master and attached Shelf view",
+          "after": "Independent auth Success; original palettes and timing"
+        }
+      ],
+      "tests": [
+        {
+          "command": "node scripts/test-auth-notice-browser.mjs",
+          "evidenceRef": "laboratory/agent-native/evidence/stabilization-1.0.12/s02-s04-auth.json",
+          "result": "PASS",
+          "tier": "controlled packaged Chromium"
+        }
+      ],
+      "status": "PARTIAL",
+      "gap": "Live return and real first-cloud install sequence OPEN.",
+      "provenance": {
+        "introduced": null,
+        "earliestKnownApplicableRevision": "84e97b95c9d1a24a24c8c76aef744f3c23467c3d",
+        "lastSubstantiveChange": "88eac432d7e4439321139a74d7f5176371a81338",
+        "lastContractChange": "1b5f6febde83c964754f081210a1122b09926bb2",
+        "lastVerifiedSource": "88eac432d7e4439321139a74d7f5176371a81338",
+        "evidenceTier": "Controlled Node or packaged Chromium. Installed Windows and live providers OPEN."
+      },
+      "conflictIds": [
+        "S04-ONBOARDING"
+      ]
+    },
+    {
+      "id": "explorer.layout",
+      "decisionIds": [
+        "S05"
+      ],
+      "customerAction": "Reach compact filename search",
+      "owner": {
+        "path": "extension/explorer-layout.mjs",
+        "symbol": "installExplorerLayout",
+        "stateAuthority": "CURRENT explorerLayout and local toolbar geometry"
+      },
+      "callers": "extension/app.mjs; src/api/config.mjs",
+      "routes": [
+        {
+          "kind": "host execute and browser-mediated focus",
+          "contractRef": "docs/api/API-COMMAND-REFERENCE.md",
+          "entry": "commitConfigChange/setExplorerLayout; explorer.focusSearch",
+          "prerequisites": "Existing trusted config revision or Shelf keyboard gesture",
+          "sideEffects": "Default geometry and same scoped search",
+          "before": "50% untouched default; magnifier could overflow",
+          "after": "46% untouched default; directly reachable magnifier"
+        }
+      ],
+      "tests": [
+        {
+          "command": "node scripts/test-filename-search-browser.mjs",
+          "evidenceRef": "laboratory/agent-native/evidence/stabilization-1.0.12/s05-divider.json",
+          "result": "PASS",
+          "tier": "controlled packaged Chromium"
+        }
+      ],
+      "status": "PARTIAL",
+      "gap": "Older recorded 50% has no provenance and remains preserved.",
+      "provenance": {
+        "introduced": null,
+        "earliestKnownApplicableRevision": "84e97b95c9d1a24a24c8c76aef744f3c23467c3d",
+        "lastSubstantiveChange": "ea813de1add2e8577db34d96b2476ab6a9bd0444",
+        "lastContractChange": "ea813de1add2e8577db34d96b2476ab6a9bd0444",
+        "lastVerifiedSource": "88eac432d7e4439321139a74d7f5176371a81338",
+        "evidenceTier": "Controlled Node or packaged Chromium. Installed Windows and live providers OPEN."
+      }
+    },
+    {
+      "id": "upload.receipt",
+      "decisionIds": [
+        "S06"
+      ],
+      "customerAction": "Dismiss, inspect, download or recover an upload receipt",
+      "owner": {
+        "path": "src/chrome/local-upload-files.mjs",
+        "symbol": "uploadBatchJournal",
+        "stateAuthority": "Original upload batch journal, manifests and outcomes"
+      },
+      "callers": "extension/explorer-upload.mjs; extension/queue-page.mjs; extension/background.mjs",
+      "routes": [
+        {
+          "kind": "trusted local upload port via UI",
+          "contractRef": "src/chrome/local-upload-batch.mjs",
+          "entry": "inspect; reconcile; resume",
+          "prerequisites": "Exact batch ID/destination, existing authorized recovery and OS download consent",
+          "sideEffects": "Presentation dismissal stored separately from authoritative batch state",
+          "before": "Persistent receipt projection in Explorer",
+          "after": "Queue keeps exact recovery and download after panel dismissal"
+        }
+      ],
+      "tests": [
+        {
+          "command": "C2C_UPLOAD_RECEIPT=1 node scripts/test-filename-search-browser.mjs",
+          "evidenceRef": "laboratory/agent-native/evidence/stabilization-1.0.12/s06-receipt-visibility.json",
+          "result": "PASS",
+          "tier": "controlled packaged Chromium"
+        }
+      ],
+      "status": "PARTIAL",
+      "gap": "Historical 0/81 journal, full browser restart and Windows download verification OPEN.",
+      "provenance": {
+        "introduced": null,
+        "earliestKnownApplicableRevision": "84e97b95c9d1a24a24c8c76aef744f3c23467c3d",
+        "lastSubstantiveChange": "88eac432d7e4439321139a74d7f5176371a81338",
+        "lastContractChange": "1785e711b730a485b5b20da5e08cdca222a5012e",
+        "lastVerifiedSource": "88eac432d7e4439321139a74d7f5176371a81338",
+        "evidenceTier": "Controlled Node or packaged Chromium. Installed Windows and live providers OPEN."
+      },
+      "conflictIds": [
+        "S06-INCIDENT-81"
+      ]
+    },
+    {
+      "id": "explorer.mkdir",
+      "decisionIds": [
+        "S07"
+      ],
+      "customerAction": "Create a numbered R2 folder",
+      "owner": {
+        "path": "src/cloudflare/files.mjs",
+        "symbol": "runFileIntent",
+        "stateAuthority": "Canonical signed Worker and provider listing, inventory search fence"
+      },
+      "callers": "extension/app.mjs; src/api/service.mjs; src/explorer/search-file-api.mjs; src/explorer/r2-adapter.mjs",
+      "routes": [
+        {
+          "kind": "trusted or scoped File API",
+          "contractRef": "docs/api/API-COMMAND-REFERENCE.md#fileaction",
+          "entry": "fileAction mkdir with optional conflict numbered; searchDirectoryNames",
+          "prerequisites": "Exact Cloudflare scope, write grant, confirmed dialog, and existing Worker preparation consent",
+          "sideEffects": "Conditional verified zero-byte marker and scoped inventory refresh",
+          "before": "Context/keyboard/API default mkdir; numbered More action absent",
+          "after": "More action validates and numbers, conditionally creates marker and rereads active matching view"
+        }
+      ],
+      "tests": [
+        {
+          "command": "node scripts/test-filename-search-browser.mjs",
+          "evidenceRef": "laboratory/agent-native/evidence/stabilization-1.0.12/s07-folder.json",
+          "result": "PASS",
+          "tier": "controlled packaged Chromium"
+        }
+      ],
+      "status": "PARTIAL",
+      "gap": "Workerd and fixture evidence only. Prefix allocation is non-atomic against independent writers; live qualification OPEN.",
+      "provenance": {
+        "introduced": null,
+        "earliestKnownApplicableRevision": "84e97b95c9d1a24a24c8c76aef744f3c23467c3d",
+        "lastSubstantiveChange": "9ae15a1b0a6144f1fa2cff3cf8f63144bd1240c2",
+        "lastContractChange": "9ae15a1b0a6144f1fa2cff3cf8f63144bd1240c2",
+        "lastVerifiedSource": "88eac432d7e4439321139a74d7f5176371a81338",
+        "evidenceTier": "Controlled Node or packaged Chromium. Installed Windows and live providers OPEN."
+      },
+      "conflictIds": [
+        "S07-PREFIX"
+      ]
+    },
+    {
+      "id": "history.preview",
+      "decisionIds": [
+        "S08",
+        "S09"
+      ],
+      "customerAction": "Preview a History image",
+      "owner": {
+        "path": "extension/history-v2-cards.mjs",
+        "symbol": "createHistoryCards",
+        "stateAuthority": "Existing History records, provider bindings, image reader and lifecycle"
+      },
+      "callers": "extension/queue-page.mjs; extension/app.css; extension/basic-history-preview.mjs",
+      "routes": [
+        {
+          "kind": "browser-mediated",
+          "contractRef": "extension/history-v2-cards.mjs",
+          "entry": "showImage; History preview controls",
+          "prerequisites": "Saved record and existing read authorization",
+          "sideEffects": "Visible loading visual and accessible announcement; exact bytes, caching, recovery remain the existing routes",
+          "before": "Visible loading line and provider caption",
+          "after": "Loading message uses no layout, caption removed and file title font scoped"
+        }
+      ],
+      "tests": [
+        {
+          "command": "C2C_ALPHA_JOURNEY=stabilization-views node scripts/test-alpha1-onyx-browser.mjs",
+          "evidenceRef": "laboratory/agent-native/evidence/stabilization-1.0.12/s09-views.json",
+          "result": "PASS",
+          "tier": "controlled packaged Chromium"
+        }
+      ],
+      "status": "PARTIAL",
+      "gap": "Installed font and low-disk behavior OPEN.",
+      "provenance": {
+        "introduced": null,
+        "earliestKnownApplicableRevision": "84e97b95c9d1a24a24c8c76aef744f3c23467c3d",
+        "lastSubstantiveChange": "e12d9ba01475f55530829ad09ef2eebd19801fb4",
+        "lastContractChange": "e12d9ba01475f55530829ad09ef2eebd19801fb4",
+        "lastVerifiedSource": "88eac432d7e4439321139a74d7f5176371a81338",
+        "evidenceTier": "Controlled Node or packaged Chromium. Installed Windows and live providers OPEN."
+      }
+    },
+    {
+      "id": "screenshot.default-camera",
+      "decisionIds": [
+        "S09"
+      ],
+      "customerAction": "Make a Basic provider the default screenshot destination",
+      "owner": {
+        "path": "extension/screenshot-page.mjs",
+        "symbol": "selectDefaultScreenshot",
+        "stateAuthority": "Existing screenshot settings rule and representative revision"
+      },
+      "callers": "extension/basic-provider-cards.mjs; extension/app.mjs; src/screenshot/rules.mjs",
+      "routes": [
+        {
+          "kind": "trusted Screenshot settings IPC",
+          "contractRef": "extension/screenshot-background.mjs",
+          "entry": "screenshot/select-default and read",
+          "prerequisites": "Existing eligible provider location, exact account/root, user decision and observed representative",
+          "sideEffects": "Explicit committed choice only; same rules resolve later captures",
+          "before": "New surface",
+          "after": "Enable camera for eligible exact choices and verify readback"
+        }
+      ],
+      "tests": [
+        {
+          "command": "C2C_ALPHA_JOURNEY=stabilization-camera node scripts/test-alpha1-onyx-browser.mjs",
+          "evidenceRef": "laboratory/agent-native/evidence/stabilization-1.0.12/s09-camera.json",
+          "result": "PASS",
+          "tier": "controlled packaged Chromium"
+        }
+      ],
+      "status": "PARTIAL",
+      "gap": "Ambiguous existing choices require the existing Screenshots selector. Actual Alt+Q on installed providers OPEN.",
+      "provenance": {
+        "introduced": null,
+        "earliestKnownApplicableRevision": "38c277efb38dbbeb54573157ed414e107b582adb",
+        "lastSubstantiveChange": "38c277efb38dbbeb54573157ed414e107b582adb",
+        "lastContractChange": "38c277efb38dbbeb54573157ed414e107b582adb",
+        "lastVerifiedSource": "88eac432d7e4439321139a74d7f5176371a81338",
+        "evidenceTier": "Controlled Node or packaged Chromium. Installed Windows and live providers OPEN."
+      }
+    },
+    {
+      "id": "shelf.view",
+      "decisionIds": [
+        "S09"
+      ],
+      "customerAction": "Switch Shelf views with a coherent frame",
+      "owner": {
+        "path": "extension/app.mjs",
+        "symbol": "show",
+        "stateAuthority": "Existing view identity, teardown and viewEpoch"
+      },
+      "callers": "Header navigation; Explorer navigation; Settings",
+      "routes": [
+        {
+          "kind": "browser-mediated",
+          "contractRef": "extension/app.mjs",
+          "entry": "show; navigate; renderSettings",
+          "prerequisites": "Active Shelf view and fixture or real supported configuration",
+          "sideEffects": "Dispose outgoing content and fence newer view against late reads",
+          "before": "Outgoing Remotes content could persist under a new Settings selector",
+          "after": "Coherent commit at animation frame boundaries"
+        }
+      ],
+      "tests": [
+        {
+          "command": "C2C_ALPHA_JOURNEY=stabilization-views node scripts/test-alpha1-onyx-browser.mjs",
+          "evidenceRef": "laboratory/agent-native/evidence/stabilization-1.0.12/s09-views.json",
+          "result": "PASS",
+          "tier": "controlled packaged Chromium"
+        }
+      ],
+      "status": "PARTIAL",
+      "gap": "Installed profile/physical frame capture OPEN.",
+      "provenance": {
+        "introduced": null,
+        "earliestKnownApplicableRevision": "84e97b95c9d1a24a24c8c76aef744f3c23467c3d",
+        "lastSubstantiveChange": "38c277efb38dbbeb54573157ed414e107b582adb",
+        "lastContractChange": "38c277efb38dbbeb54573157ed414e107b582adb",
+        "lastVerifiedSource": "88eac432d7e4439321139a74d7f5176371a81338",
+        "evidenceTier": "Controlled Node or packaged Chromium. Installed Windows and live providers OPEN."
+      },
+      "conflictIds": [
+        "S09-FRAMES"
+      ]
+    },
+    {
+      "id": "explorer.portrait",
+      "decisionIds": [
+        "S09"
+      ],
+      "customerAction": "Play portrait video in ordinary Explorer preview",
+      "owner": {
+        "path": "extension/saved-media-player.mjs",
+        "symbol": "open",
+        "stateAuthority": "Existing decoded metadata and active media session"
+      },
+      "callers": "extension/app.mjs; extension/app.css",
+      "routes": [
+        {
+          "kind": "browser-mediated view only",
+          "contractRef": "extension/saved-media-player.mjs",
+          "entry": "open; existing expanded video controls",
+          "prerequisites": "Actual portrait video metadata; existing read claim",
+          "sideEffects": "Ordinary Explorer aspect ratio only",
+          "before": "Fixed 16:9 compact frame",
+          "after": "Compact portrait geometry; same node and playback in expanded view"
+        }
+      ],
+      "tests": [
+        {
+          "command": "C2C_ALPHA_JOURNEY=campaign-007-documents node scripts/test-alpha1-onyx-browser.mjs",
+          "evidenceRef": "laboratory/agent-native/evidence/stabilization-1.0.12/s09-portrait.json",
+          "result": "PASS",
+          "tier": "controlled packaged Chromium"
+        }
+      ],
+      "status": "PARTIAL",
+      "gap": "Physical Chrome variants OPEN.",
+      "provenance": {
+        "introduced": null,
+        "earliestKnownApplicableRevision": "84e97b95c9d1a24a24c8c76aef744f3c23467c3d",
+        "lastSubstantiveChange": "38c277efb38dbbeb54573157ed414e107b582adb",
+        "lastContractChange": "38c277efb38dbbeb54573157ed414e107b582adb",
+        "lastVerifiedSource": "88eac432d7e4439321139a74d7f5176371a81338",
+        "evidenceTier": "Controlled Node or packaged Chromium. Installed Windows and live providers OPEN."
+      }
+    }
+  ]
+}
