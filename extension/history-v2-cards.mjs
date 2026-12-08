@@ -340,7 +340,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     immersive.loading();
     dialog.querySelector('[data-prev]').disabled=index===0;
     dialog.querySelector('[data-next]').disabled=index===rows.length-1;
-    feedback.textContent='Loading image…';
+    feedback.replaceChildren(node('span','Loading image…','history-image-caption'));
     const frame=image.parentElement;
     let stopArtwork,loading=true;
     function cancelArtwork(){stopArtwork?.();stopArtwork=undefined;}
@@ -361,7 +361,9 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
       local.throwIfAborted();
       loading=false;
       image.hidden=false;immersive.ready();
-      feedback.textContent=loaded.retained?'':loaded.label??'';
+      const caption=loaded.retained?'':loaded.label??'';
+      if(caption==='Live image from the provider')feedback.replaceChildren(node('span',caption,'history-image-caption'));
+      else feedback.textContent=caption;
       if(!thumbnail)revealImage(frame,image,{...revealPreference?.(),signal:local,disposeLoading:stopArtwork});
       else cancelArtwork();
     } catch(error) {
