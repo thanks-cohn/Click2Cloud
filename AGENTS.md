@@ -1,3 +1,5 @@
+> **AUTHORITY HOLD — 2026-12-08.** `new-14` and the inherited work order below are obsolete, not executable authority. `graft-4` is the successor candidate, NOT release-approved. Read the [Graft-4 integration risk audit](docs/engineering/graft-4-integration-risk-audit-2026-12-08.md), [delta ledger](delta-ledger.md), and [P0 forensic audit](docs/engineering/p0-cloudflare-root-save-readiness-audit-2026-12-08.md). A consolidated owner-authorized request must supersede these historical instructions before runtime work. Until then, audit/documentation only; no implementation, deployment, merge, or version bump.
+
 # ReDown — new-14 owner-test findings
 
 ## Authority
