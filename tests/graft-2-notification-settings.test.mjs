@@ -69,7 +69,8 @@ test('every unified notice type uses the real preference owner for master, categ
  for(const [kind,category] of Object.entries(notificationTypes)){
   assert.equal(notificationEligible(preference,kind),true);
   await preference.update(value=>({...value,notificationMaster:false}));
-  assert.equal(notificationEligible(preference,kind),false,kind);
+  const independent=['loginNotifications','authSuccessNotifications'].includes(category);
+  assert.equal(notificationEligible(preference,kind),independent,kind);
   await preference.update(value=>({...value,notificationMaster:true,debugPopupChoice:false}));
   assert.equal(notificationEligible(preference,kind),Boolean(category),kind);
   if(category){
@@ -165,4 +166,22 @@ test('invalid confirmed notification settings and false write acknowledgements f
  assert(!preference.confirmed);
  assert(!notificationEligible(preference,'shelf-diagnostic'));
  await assert.rejects(preference.read(),/UNCONFIRMED/);
+});
+
+
+test('Login and authentication Success switches keep the four independent rows across upgrade and ordinary master state',async()=>{
+ for(const master of [true,false])for(const loginNotifications of [true,false])for(const authSuccessNotifications of [true,false]){
+  const value={notificationMaster:master,notifications:false,debugPopups:false,connectionLost:false,welcomeHome:false,
+   notificationsWhileOpen:false,notificationSize:'small',notificationPosition:'center',loginNotifications,authSuccessNotifications};
+  const preference=createVisualFeedbackPreference({local:{async get(key){return {[key]:value};}}});
+  await preference.ready;
+  assert.equal(notificationEligible(preference,'connection-lost'),loginNotifications);
+  assert.equal(notificationEligible(preference,'provider-hello'),authSuccessNotifications);
+  assert.equal(notificationEligible(preference,'welcome-home'),authSuccessNotifications);
+  assert.equal(notificationEligible(preference,'verified-save'),false);
+ }
+ const upgraded=createVisualFeedbackPreference({local:{async get(key){return {[key]:{notificationMaster:false,connectionLost:false,welcomeHome:false}};}}});
+ await upgraded.ready;
+ assert.equal(notificationEligible(upgraded,'connection-lost'),true);
+ assert.equal(notificationEligible(upgraded,'provider-hello'),true);
 });

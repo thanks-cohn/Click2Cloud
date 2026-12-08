@@ -38,7 +38,7 @@ are `google`, `onedrive`, and `dropbox`.
 
 - `providers.list`, `providers.getStatus`, `providers.checkSaveReadiness`,
   `providers.goTo`
-- `auth.connect`, `auth.reconnect`, `auth.refresh`
+- `auth.connect`, `auth.reconnect`, `auth.refresh`, `auth.cancel`
 - `saves.start`, `saves.getAttempt`
 - `history.list`, `history.get`, `history.latestOutcome`, `history.delete`,
   `history.clear`, `counter.get`
@@ -47,6 +47,8 @@ are `google`, `onedrive`, and `dropbox`.
 - `settings.get`, `settings.update` for History page size and diagnostics retention
 - `diagnostics.list`, `diagnostics.getForAttempt`, `diagnostics.clear`,
   `diagnostics.exportZip`
+
+`auth.cancel` retires the current local sign-in attempt for the supplied provider and preserves a saved account. The result reports `cancelled` with `browserMayRemain` when Chrome may still own a dialog, or `settled` when the credential commit has started or there is no active attempt. Chrome controls its native dialog.
 
 New Basic History data and diagnostics stay available through their own API.
 The host's File API 3+1.1, tabs and Cloudflare History keep their existing

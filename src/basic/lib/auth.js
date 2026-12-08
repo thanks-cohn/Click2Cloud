@@ -158,6 +158,7 @@ export function createAuth({
     const pending = (slot.commit ?? Promise.resolve()).catch(() => {}).then(async () => {
       signal.throwIfAborted();
       if (slot.epoch !== ticket) throw changed();
+      if(replace&&slot.login?.ticket===ticket)slot.login.committing=true;
       await storage(() => chrome.storage.local.set({ [key(id)]: record }));
       if (replace && slot.epoch === ticket) slot.epoch++;
     });
@@ -559,6 +560,18 @@ export function createAuth({
   }
   const signedOut = () => fail("AUTH_SIGNED_OUT", "This provider is logged out of ReDown.",
     "Connect the saved account in Remotes.");
+  function cancelConnect(id){
+    valid(id);
+    const slot=slots[id],attempt=slot.login;
+    if(!attempt||attempt.committing)return {state:'settled'};
+    const browser=slot.browser;
+    const reason=fail('AUTH_CANCELLED','ReDown cancelled this sign-in attempt.');
+    retireLogin(slot,reason);
+    if(browser)void closeOwnedAuthPopup(chrome,browser.url,browser.settled);
+    slot.checked=undefined;
+    publish(unavailable(id,reason));
+    return {state:'cancelled',browserMayRemain:!!(browser||slot.googleBrowser)};
+  }
   async function logout(id) {
     valid(id);
     const slot = slots[id];
@@ -739,7 +752,7 @@ export function createAuth({
       ...(id === "onedrive" ? {scope: AUTH_SCOPES[id].join(" ")} : {}),
     }, undefined, signal);
   }
-  async function connect(id, previewIdentity, {restart = false} = {}) {
+  async function connect(id, previewIdentity, {restart = false,expectedIdentity} = {}) {
     valid(id);
     const slot = slots[id];
     if (slot.logout) {
@@ -777,6 +790,8 @@ export function createAuth({
       if (slot.epoch !== ticket) throw changed();
       rememberRecord(id, previous);
       const expected = previous?.identity;
+      if(expectedIdentity&&!identityMatches(id,expectedIdentity,expected))
+        throw fail('AUTH_ACCOUNT_CHANGED','The original saved provider account changed.');
       if(previewIdentity&&(id!=='dropbox'||!identityMatches(id,expected,previewIdentity)))
         throw fail('AUTH_ACCOUNT_CHANGED','This image belongs to a different Dropbox account or root.');
       let record, googleGrant;
@@ -845,7 +860,7 @@ export function createAuth({
     publish(unavailable("google",fail("AUTH_REVOKED","Google Drive rejected the current authorization.")));
     try{await browserCall("removeCachedAuthToken",{token:grant.accessToken});}catch{}
   }
-  return {status, snapshot, connect, reconnect: connect, logout, authorization, authorizationAfterConnect,rejectGoogleGrant,
+  return {status, snapshot, connect, reconnect: connect, cancelConnect, logout, authorization, authorizationAfterConnect,rejectGoogleGrant,
     token: async id => (await authorization(id)).accessToken,
     binding: id => slots[id]?.binding ?? null,
     async storedConnection(id) {

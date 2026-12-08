@@ -121,7 +121,7 @@ const preparationNotice=createPreparationNotice({chrome,isClosed:shelfHistory.is
  confirmAllowed:()=>visualFeedback.read().then(canShowPreparation,()=>false)});
 const observeNotice=code=>diagnostics.emit({stage:'chrome.save-notice',
  outcome:code==='CUSTOM_NOTICE_RENDERED'?'ok':code==='CUSTOM_NOTICE_OVERLOAD'?'skipped':'failed',code,operationId:operationIdentity()});
-const saveNotice=createClosedShelfSaveNotice({chrome,preferences:visualFeedback,isClosed:shelfHistory.isClosed,observe:observeNotice});
+const saveNotice=createClosedShelfSaveNotice({chrome,preferences:visualFeedback,isClosed:shelfHistory.isClosed,reconnect:reconnectFromNotice,observe:observeNotice});
 const initializationNotice=createInitializationNotice({chrome,preferences:visualFeedback,observe:observeNotice});
 // Window and tab IDs are scoped to one browser session, including worker restarts.
 const localNoticeSessionKey='redownLocalNoticeSessionV1';
@@ -170,14 +170,73 @@ async function readBasicDestinations(){
 }
 const screenshotConnections=createScreenshotConnections({chrome,trustedStorage,basicConnection:basic.screenshotConnection});
 const firstCloud=createFirstCloudTracker({storage:chrome.storage.local,connections:screenshotConnections.connected});
+// An explicit UI attempt may outlive its notification or the Shelf document.
+const authAttempts=new Map();
+const engineLogin=(method,windowId)=>api.invoke({version:'3+1.1',method,params:{}},'gui',{windowId});
+const explicitBasicLogin=message=>['auth.connect','auth.reconnect'].includes(message.op)&&
+ basicProviders.includes(message.input?.provider)&&Object.keys(message.input).length===1;
+function authOrigin(message,sender){
+ const windowId=sender.tab?.windowId??message.windowId;
+ return {windowId,...(Number.isInteger(sender.tab?.id)?{tabId:sender.tab.id}:{})};
+}
+function beginAuthentication(provider,origin,run,expected){
+ if(authAttempts.has(provider))return null;
+ const attempt={id:crypto.randomUUID(),cancelled:false};
+ authAttempts.set(provider,attempt);
+ let returning=false;
+ // Presentation evidence is optional and never delays the sign-in operation.
+ void Promise.all([chrome.storage.local.get(firstCloudKey),screenshotConnections.connected()]).then(([stored,connections])=>{
+  returning=['pending','dismissed','awaiting-true-remote'].includes(stored[firstCloudKey]?.state)||connections.length>0;
+ }).catch(()=>{});
+ attempt.reply=Promise.resolve().then(run).then(reply=>{
+  const status=provider==='cloudflare'?reply.data:reply.value;
+  const verified=provider==='cloudflare'?reply.state==='completed'&&status?.state==='CONNECTED':
+    reply.ok===true&&status?.provider===provider&&status.ready===true&&status.connected===true&&status.authorized===true&&status.reason==='READY';
+  const matched=!expected||provider!=='cloudflare'||status?.accounts?.some(account=>account.id===expected.accountId);
+  attempt.resultState=attempt.cancelled?'cancelled':verified?matched?'connected':'account-changed':
+   reply.error?.code==='AUTH_CANCELLED'||reply.code==='OAUTH_CANCELLED'?'cancelled':'unavailable';
+  if(attempt.resultState==='connected'){
+   if(!expected)saveNotice.clearLogin(provider,origin.windowId);
+   attempt.greeting=returning&&Number.isInteger(origin.windowId)&&notificationEligible(visualFeedback,
+    provider==='cloudflare'?'welcome-home':'provider-hello');
+   if(attempt.greeting)void saveNotice.authenticated(provider,attempt.id,origin);
+  }
+  return reply;
+ }).finally(()=>{if(authAttempts.get(provider)===attempt)authAttempts.delete(provider);});
+ return attempt;
+}
+async function cancelAuthentication(provider){
+ const attempt=authAttempts.get(provider);
+ if(attempt)attempt.cancelled=true;
+ if(provider!=='cloudflare')return basic.cancelConnect(provider);
+ const cancelled=await engineLogin('loginCancel');
+ return cancelled.state==='completed'?{state:'cancelled',browserMayRemain:true}:{state:'unavailable'};
+}
+function reconnectFromNotice(provider,origin,login){
+ const attempt=beginAuthentication(provider,origin??{},async()=>{
+  if(authAttempts.get(provider)?.cancelled)
+   return provider==='cloudflare'?{state:'cancelled',code:'OAUTH_CANCELLED'}:{ok:false,error:{code:'AUTH_CANCELLED'}};
+  if(provider==='cloudflare')return engineLogin('loginBegin',origin?.windowId);
+  const saved=(await readBasicDestinations()).find(target=>target.provider===provider);
+  if(login.target&&(!saved||saved.accountId!==login.target.accountId||login.target.rootId&&saved.rootId!==login.target.rootId))
+   return {ok:false,error:{code:'AUTH_ACCOUNT_CHANGED'}};
+  if(authAttempts.get(provider)?.cancelled)return {ok:false,error:{code:'AUTH_CANCELLED'}};
+  return {ok:true,value:await basic.connectForScreenshot(provider,[saved.accountId,...(saved.rootId?[saved.rootId]:[])])};
+ },login.target);
+ if(!attempt)return null;
+ return {
+  result:attempt.reply.then(reply=>({state:reply.error?.code==='AUTH_ACCOUNT_CHANGED'?'account-changed':attempt.resultState,greeting:attempt.greeting===true}),
+   error=>({state:attempt.cancelled||error.code==='AUTH_CANCELLED'?'cancelled':error.code==='AUTH_ACCOUNT_CHANGED'?'account-changed':'unavailable'})),
+  cancel:()=>authAttempts.get(provider)===attempt?cancelAuthentication(provider):{state:'settled'}
+ };
+}
 const attention=createShelfAttention({chrome,preference:()=>attentionPreference,
  onOpened:info=>{saveNotice.shelfOpened(info.windowId);const result=shelfHistory.opened(info);preparationNotice.repaint();return result;},notify:()=>{void dailyBadge.refresh();}});
 const oauth=createCloudflareOAuth({chrome,onStatus:s=>{connectionObservation=s;if(s.state==='DISCONNECTED')preparationNotice.clear();},
  resolveSetupAccount:accounts=>cloudflare.initializationAccount(accounts),
  onConnected:({sessionId})=>{
-  void firstCloud.observe().catch(()=>{});
   snapshots.clear();
-  void oauth.preparationContext().then(context=>{
+  void firstCloud.observe().catch(()=>{}).then(()=>oauth.preparationContext()).then(context=>{
    if(context?.sessionId===sessionId&&context.setupConsent?.accountId)
     return chrome.runtime.sendMessage({channel:'cloudflare-welcome',accountId:context.setupConsent.accountId,
      sessionId,windowId:context.setupConsent.windowId});
@@ -544,6 +603,7 @@ let screenshots;
 const screenshotHost=()=>screenshots??=createScreenshotBackground({chrome,oauth:setupOauth,current,fileApi,screenshotConnections,basic:basic.screenshot,localSaves,onVerified:onVerifiedCurrent,
  onConfirmed:(provider,id,origin)=>saveNotice.saved(provider,'screenshot:'+id,origin),
  onStorageFull:(provider,id,origin)=>saveNotice.storageFull(provider,'screenshot:'+id,origin),
+ onReconnect:(target,operationId,origin)=>saveNotice.login(target.provider,operationId,origin,{target,operationId,sad:true}),
  observeResult:row=>accountQueueReceipt(currentReceipt,row),historyUrls:async(method,output,params)=>{
  if(method==='history-connect-domain'){
   if(params.confirmed!==true)throw Object.assign(Error('CONFIRMATION_REQUIRED'),{code:'CONFIRMATION_REQUIRED'});
@@ -1009,10 +1069,32 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
     return true;
   }
   if(sender?.id===chrome.runtime.id&&sender.url===chrome.runtime.getURL('extension/mirror.html')){debugHost.request(message,sender).then(respond,()=>respond({state:'failed',code:'DEBUG_REQUEST_FAILED'}));return true;}
+  if(message?.channel==='redown-console-save'&&message.browseReconnect===true){
+    if(!appSenderDecision(chrome.runtime,sender).accepted)return false;
+    const origin=authOrigin(message,sender);
+    if(Number.isInteger(origin.windowId))void saveNotice.login('cloudflare',crypto.randomUUID(),origin,{sad:false});
+    return false;
+  }
   if(message?.channel===BASIC_CHANNEL){
-    basic.request(message,sender).then(respond,()=>respond({
+    const explicit=message.api===1&&appSenderDecision(chrome.runtime,sender).accepted;
+    const provider=message.input?.provider;
+    if(explicit&&['auth.cancel','auth.logout'].includes(message.op)&&authAttempts.has(provider))
+      authAttempts.get(provider).cancelled=true;
+    const login=explicit&&explicitBasicLogin(message);
+    const result=login?(beginAuthentication(provider,authOrigin(message,sender),()=>basic.request(message,sender))?.reply??
+      Promise.resolve({ok:false,error:{code:'AUTH_CONNECTING',message:'A sign-in is already in progress.'}})):basic.request(message,sender);
+    result.then(respond,()=>respond({
       ok:false,error:{code:'BASIC_HOST_FAILED',message:'The provider service could not respond. Reopen the Shelf and try again.'},
     }));
+    return true;
+  }
+  if(message?.channel==='redown-console-save'&&message.restoreWelcome===true){
+    if(!appSenderDecision(chrome.runtime,sender).accepted)return false;
+    void chrome.storage.local.get(firstCloudKey).then(async saved=>{
+      if(saved[firstCloudKey]?.state!=='awaiting-true-remote')return null;
+      const context=await oauth.preparationContext(),accountId=context?.setupConsent?.accountId;
+      return accountId?{accountId,sessionId:context.sessionId}:null;
+    }).then(respond,()=>respond(null));
     return true;
   }
   if(message?.channel==='shelf-breadcrumb'){
@@ -1145,8 +1227,14 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
   if(message?.channel==='shelf-preparation'){
     if(!appSenderDecision(chrome.runtime,sender).accepted||typeof message.accountId!=='string'||
        typeof message.sessionId!=='string')return false;
-    void restoreInitializationAlarm({accountId:message.accountId,expectedSession:message.sessionId})
-     .then(()=>respond(null),()=>respond(null));
+    const prepare=()=>restoreInitializationAlarm({accountId:message.accountId,expectedSession:message.sessionId});
+    const tutorial=async()=>{
+     const context=await oauth.preparationContext();
+     if(context?.sessionId===message.sessionId&&context.setupConsent?.accountId===message.accountId)
+      await firstCloud.afterTrueRemote();
+    };
+    if(message.tutorial===true)void tutorial().catch(()=>{});
+    void (message.prepare===false?Promise.resolve():prepare()).then(()=>respond(null),()=>respond(null));
     return true;
   }
   if(message?.channel==='shelf-history'){
@@ -1200,7 +1288,16 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
   const recoveryRequest=message.method==='recoverOperations'||message.method==='getEngineHealth'&&message.params?.view==='recovery';
   const storageAccess=recoveryRequest?Promise.resolve():trustedStorage();
   storageAccess.then(async()=>{
-    try{const result=await api.invoke({version:message.version,method:message.method,params:message.params},'gui',{signal:readController?.signal,windowId:sender.tab?.windowId??(Number.isInteger(message.windowId)?message.windowId:undefined)});return result&&typeof result==='object'&&typeof result.state==='string'?result:failed('ENGINE_RESPONSE_INVALID','invoke');}
+    try{
+      const origin=authOrigin(message,sender),invoke=()=>api.invoke({version:message.version,method:message.method,params:message.params},
+        'gui',{signal:readController?.signal,windowId:origin.windowId});
+      if(['loginCancel','disconnect'].includes(message.method)&&authAttempts.has('cloudflare'))
+        authAttempts.get('cloudflare').cancelled=true;
+      const login=message.method==='loginBegin'&&!message.params?.verifyOnly&&message.version==='3+1.1';
+      const result=await (login?(beginAuthentication('cloudflare',origin,invoke)?.reply??
+        {state:'blocked',version:'3+1.1',code:'OAUTH_WINDOW_ACTIVE'}):invoke());
+      return result&&typeof result==='object'&&typeof result.state==='string'?result:failed('ENGINE_RESPONSE_INVALID','invoke');
+    }
     catch(error){return failed('ENGINE_INVOCATION_FAILED','invoke',error);}
   },error=>failed('STORAGE_ACCESS_UNAVAILABLE','credential-storage',error)).then(respond).finally(()=>{if(readKey)activePreviewReads.delete(readKey);});return true;
 });

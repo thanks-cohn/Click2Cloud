@@ -604,6 +604,27 @@ test('Google Drive retires repeat-click waiters, releases timeout and fences lat
 });
 
 
+test('explicit Cancel fences a late Google browser response without signing out a saved account',async()=>{
+  const f=setup({id:'google',initial:true});
+  const started=Promise.withResolvers(),late=Promise.withResolvers();
+  f.chrome.identity.getAuthToken=()=>{started.resolve();return late.promise;};
+  const login=assert.rejects(f.auth.connect('google',undefined,{restart:true}),{code:'AUTH_CANCELLED'});
+  await started.promise;
+  const previous=structuredClone(f.store['redownRemoteBasicV1:auth:google']);
+  assert.deepEqual(f.auth.cancelConnect('google'),{state:'cancelled',browserMayRemain:true});
+  await login;
+  late.resolve({token:'retired',grantedScopes:AUTH_SCOPES.google});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(f.store['redownRemoteBasicV1:auth:google'],previous);
+  assert(!f.calls.some(call=>call.options?.headers?.Authorization==='Bearer retired'));
+});
+
+test('trusted screenshot reconnect rejects a changed Basic identity before opening OAuth',async()=>{
+  const f=setup({id:'dropbox',initial:true});
+  await assert.rejects(f.auth.connect('dropbox',undefined,{restart:true,expectedIdentity:['different-account']}),{code:'AUTH_ACCOUNT_CHANGED'});
+  assert.equal(f.popups.length,0);
+});
+
 test('Google folder preparation borrows the current login grant without consuming pending-save continuation', async () => {
   const f = setup({id:'google'});
   assert.equal((await f.auth.connect('google')).ready, true);

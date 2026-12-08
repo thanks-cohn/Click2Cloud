@@ -1,7 +1,7 @@
 // Independent onboarding state. No credential, destination, or save writer.
 export const firstCloudKey='redownFirstCloudTutorialV1';
 export const firstCloudLabels=Object.freeze({google:'Google Drive',dropbox:'Dropbox',onedrive:'OneDrive',cloudflare:'Cloudflare R2'});
-const pendingR2=value=>value?.state==='pending'&&value.provider==='cloudflare';
+const pendingR2=value=>value?.state==='pending'&&value.provider==='cloudflare'&&value.afterWelcome!==true;
 export function pendingFirstCloud(value){
  return value?.state==='pending'&&!pendingR2(value)&&Object.hasOwn(firstCloudLabels,value.provider)?value.provider:null;
 }
@@ -22,7 +22,7 @@ export function createFirstCloudTracker({storage,connections}){
   // Only the background writes armed/pending. Re-read before committing.
   if((await storage.get(firstCloudKey))[firstCloudKey]?.state!=='armed')return;
   const provider=first.target.provider;
-  await storage.set({[firstCloudKey]:provider==='cloudflare'?{state:'dismissed'}:{state:'pending',provider}});
+  await storage.set({[firstCloudKey]:{state:provider==='cloudflare'?'awaiting-true-remote':'pending',provider}});
  }
  return {
   arm:()=>serial(async()=>{
@@ -30,6 +30,11 @@ export function createFirstCloudTracker({storage,connections}){
     await storage.set({[firstCloudKey]:{state:'armed'}});
    await check();
   }),
-  observe:()=>serial(check)
+  observe:()=>serial(check),
+  afterTrueRemote:()=>serial(async()=>{
+   const saved=(await storage.get(firstCloudKey))[firstCloudKey];
+   if(saved?.state==='awaiting-true-remote'&&saved.provider==='cloudflare')
+    await storage.set({[firstCloudKey]:{state:'pending',provider:'cloudflare',afterWelcome:true}});
+  })
  };
 }

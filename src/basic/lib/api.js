@@ -16,6 +16,7 @@ export const CONTRACTS = Object.freeze({
   "auth.connect": { provider: "provider" },
   "auth.reconnect": { provider: "provider", previewId: "string?", downloadId:"string?", outputId: "string?" },
   "auth.refresh": { provider: "provider" },
+  "auth.cancel": { provider: "provider" },
   "auth.logout": { provider: "provider" },
   "saves.start": {
     provider: "provider",
@@ -190,9 +191,9 @@ export function createApi({auth, chrome, durable, destinations, afterAuth, previ
             throw fail('PREVIEW_RECORD_UNAVAILABLE','The confirmed Dropbox image record is unavailable.');
           previewIdentity=[row.destination.accountId,row.destination.namespace];
         }
-        const result = await auth[op === "auth.connect" ? "connect" : "reconnect"](input.provider,previewIdentity,{restart:!previewIdentity});
+        const result = await auth[op === "auth.connect" ? "connect" : "reconnect"](input.provider,previewIdentity,{restart:!previewIdentity,expectedIdentity:saveOptions?.expectedIdentity});
         if (result.ready&&!previewIdentity) {
-          const preparation=afterAuth?.(input.provider);
+          const preparation=afterAuth?.(input.provider,{resumePending:saveOptions?.resumePending!==false});
           if(input.provider==='google'){
             const folderPreparation=await preparation;
             const connection=folderPreparation?.failureCode==='AUTH_ACCOUNT_CHANGED'?await auth.snapshot(input.provider):result;
@@ -201,6 +202,8 @@ export function createApi({auth, chrome, durable, destinations, afterAuth, previ
         }
         return describe(result);
       }
+      case "auth.cancel":
+        return auth.cancelConnect(input.provider);
       case "auth.logout":
         return describe(await auth.logout(input.provider));
       case "auth.refresh":

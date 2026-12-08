@@ -1,5 +1,5 @@
 import {mountNotificationPreviews} from './notification-previews.mjs';
-import {feedbackSwitches,noticeSwitches} from '../src/aesthetic/visual-feedback.mjs';
+import {authNoticeSwitches,feedbackSwitches,noticeSwitches} from '../src/aesthetic/visual-feedback.mjs';
 
 export function mountVisualFeedbackSettings(parent, preference, notifications) {
   const section = document.createElement('section');
@@ -10,7 +10,10 @@ export function mountVisualFeedbackSettings(parent, preference, notifications) {
       ${Object.entries(noticeSwitches).map(([key,label])=>`<label class="settings-row">${label}<input type="checkbox" name="${key}"></label>`).join('')}
       <label class="settings-row">Show debug popups <select name="debugPopupChoice"><option value="default">Use default</option><option value="true">Yes</option><option value="false">No</option></select></label>
     </fieldset>
-    <fieldset data-success-settings><legend>Success Notifications</legend>
+    <fieldset><legend>Provider authentication</legend>
+      ${Object.entries(authNoticeSwitches).map(([key,label])=>`<label class="settings-row">${label}<input type="checkbox" name="${key}"></label>`).join('')}
+    </fieldset>
+    <fieldset data-success-settings><legend>Save Success Notifications</legend>
       <label class="settings-row">Show success notifications <select name="notifications"><option value="true">Yes</option><option value="false">No</option></select></label>
       <fieldset><legend>Success animation — choose your preferred style</legend><label class="settings-row"><span>Classic R</span><input type="radio" name="notificationStyle" value="classic"></label><label class="settings-row"><span>Cloud Celebration</span><input type="radio" name="notificationStyle" value="cloud"></label></fieldset>
       <label class="settings-row">Show while Shelf is open <select name="notificationsWhileOpen" data-notification-option><option value="true">Yes</option><option value="false">No</option></select></label>

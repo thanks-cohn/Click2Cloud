@@ -10,21 +10,29 @@ export const feedbackSwitches = Object.freeze({
   notifications:'Show success notifications',
 });
 export const noticeSwitches = Object.freeze({
-  notificationMaster:'Show notifications',
+  notificationMaster:'Show ordinary notifications',
   welcome:'Welcome',
   firstCloud:'Your First Cloud',
   screenshotCaptured:'Screenshot Captured',
   storageFull:'Storage Full',
   authorizeToSave:'Authorize to Save',
   stillOpen:'Still Open',
-  connectionLost:'Oh, Cloud!',
-  welcomeHome:'Welcome Home!',
+});
+const legacyAuthSwitches=['connectionLost','welcomeHome'];
+export const authNoticeSwitches=Object.freeze({
+  loginNotifications:'Login Notifications',
+  authSuccessNotifications:'Success Notifications'
+});
+const authNotices=Object.freeze({
+  'connection-lost':'loginNotifications',
+  'welcome-home':'authSuccessNotifications',
+  'provider-hello':'authSuccessNotifications'
 });
 const defaultDebugPopups = true;
 
 export function notificationAllowed(preference, category, diagnosticFallback = false) {
   const {confirmed,value} = preference??{};
-  if(category&&!Object.hasOwn(noticeSwitches,category)&&category!=='notifications')return false;
+  if(category&&!Object.hasOwn(noticeSwitches,category)&&category!=='notifications'&&!legacyAuthSwitches.includes(category))return false;
   return confirmed === true && value != null && typeof value === 'object' && value.notificationMaster !== false &&
     (!category || value[category] !== false) &&
     (category && !diagnosticFallback || value.debugPopups !== false);
@@ -41,9 +49,7 @@ export const notificationTypes = Object.freeze({
   'screenshot-captured':'screenshotCaptured',
   'authorize-to-save':'authorizeToSave',
   'still-open':'stillOpen',
-  'connection-lost':'connectionLost',
-  'welcome-home':'welcomeHome',
-  'provider-hello':'welcomeHome',
+  ...authNotices,
   'shelf-diagnostic':null,
   'preparing-worker':null,
   'initialization-paused':null,
@@ -53,6 +59,8 @@ export const notificationTypes = Object.freeze({
  * @param {keyof typeof notificationTypes} type
  */
 export function notificationEligible(preference, type) {
+  if(Object.hasOwn(authNotices,type))
+    return preference?.confirmed===true&&preference.value?.[authNotices[type]]===true;
   return Object.hasOwn(notificationTypes,type) && notificationAllowed(preference,notificationTypes[type]);
 }
 
@@ -61,7 +69,7 @@ const colorModes = ['random','theme'];
 
 export function normalizeVisualFeedback(value) {
   const flags = Object.fromEntries(Object.keys(feedbackSwitches).map(key => [key,value?.[key] !== false]));
-  const notices = Object.fromEntries(Object.keys(noticeSwitches).map(key => [key,value?.[key] !== false]));
+  const notices = Object.fromEntries([...Object.keys(noticeSwitches),...Object.keys(authNoticeSwitches),...legacyAuthSwitches].map(key => [key,value?.[key] !== false]));
   const debugPopupChoice = value?.debugPopupChoice ?? (typeof value?.debugPopups === 'boolean' ? value.debugPopups : 'default');
   return Object.freeze({...flags,...notices,
     debugPopupChoice:typeof debugPopupChoice === 'boolean' ? debugPopupChoice : 'default',
@@ -78,7 +86,7 @@ export function normalizeVisualFeedback(value) {
 
 function validateStoredFeedback(value){
   if(value===undefined)return;
-  const switches=[...Object.keys(noticeSwitches),'notifications','notificationsWhileOpen','notificationHover','debugPopups'];
+  const switches=[...Object.keys(noticeSwitches),...Object.keys(authNoticeSwitches),...legacyAuthSwitches,'notifications','notificationsWhileOpen','notificationHover','debugPopups'];
   if(!value||typeof value!=='object'||Array.isArray(value)||
      switches.some(key=>Object.hasOwn(value,key)&&typeof value[key]!=='boolean')||
      Object.hasOwn(value,'debugPopupChoice')&&value.debugPopupChoice!=='default'&&typeof value.debugPopupChoice!=='boolean')

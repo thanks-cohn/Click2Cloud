@@ -75,7 +75,7 @@ export function createBasicHost({chrome, trustedStorage, indexedDB = globalThis.
     opening = Promise.race([work, aborted]).finally(() => clearTimeout(timeout));
     return opening;
   }
-  const api = createApi({auth, chrome, durable, destinations, previewAdapters:adapters, readScreenshotOutput, afterAuth(provider) {
+  const api = createApi({auth, chrome, durable, destinations, previewAdapters:adapters, readScreenshotOutput, afterAuth(provider,{resumePending=true}={}) {
     // Graft experiment: as in REDOWN's original connect-and-prepare flow,
     // prepare Google Drive with the just-verified grant when still current.
     // Do not consume a pending save's existing continuation or alter other providers.
@@ -89,7 +89,7 @@ export function createBasicHost({chrome, trustedStorage, indexedDB = globalThis.
         failureCode:outcome.failureCode,httpStatus:outcome.httpStatus}:null;
     }).catch(error=>({state:'unavailable',preparationStage:'authorization-or-storage',
       failureCode:/^[A-Z][A-Z0-9_]{1,79}$/.test(error?.code??'')?error.code:'REDOWN_FOLDER_UNAVAILABLE'}));
-    void (async () => {
+    if(resumePending)void (async () => {
       if (!await intents.get(provider)) return;
       const {coordinator} = await durable();
       await coordinator.afterLogin(provider);
@@ -119,7 +119,9 @@ export function createBasicHost({chrome, trustedStorage, indexedDB = globalThis.
       return {count:0, complete:true};
     return (await durable()).store.verifiedCount(range);
   }
-  return {request:api.message,click,verifiedCount,screenshot:createBasicScreenshotTransport(auth,adapters,destinations),screenshotConnection:auth.screenshotConnection,
+  return {request:api.message,
+    connectForScreenshot:(provider,expectedIdentity)=>api.invoke('auth.reconnect',{provider},{resumePending:false,expectedIdentity}),
+    cancelConnect:auth.cancelConnect,click,verifiedCount,screenshot:createBasicScreenshotTransport(auth,adapters,destinations),screenshotConnection:auth.screenshotConnection,
     cancel:async (provider,id)=>(await durable()).coordinator.cancel(provider,id),
     cancelAll:async ()=>(await durable()).coordinator.cancelAll(),
     expirePending:()=>ready?.coordinator.expirePending(),

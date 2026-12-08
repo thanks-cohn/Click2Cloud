@@ -22,18 +22,16 @@ test('independent expression assignments and packaged artwork',()=>{
   assert.equal(b.subarray(0,4).toString(),'RIFF');assert.equal(b.subarray(8,12).toString(),'WEBP');
  }
 });
-test('existing welcome preference and master OFF gate automatic welcome expressions',()=>{
+test('committed auth Success preference gates the provider expression independently',()=>{
  const allowed=value=>notificationEligible({confirmed:true,value:normalizeVisualFeedback(value)},'provider-hello');
- assert.equal(allowed({}),true);assert.equal(allowed({notificationMaster:false}),false);assert.equal(allowed({welcomeHome:false}),false);
+ assert.equal(allowed({}),true);assert.equal(allowed({notificationMaster:false,welcomeHome:false}),true);assert.equal(allowed({authSuccessNotifications:false}),false);
  assert.equal(notificationEligible({confirmed:false,value:{}},'provider-hello'),false);
 });
-test('explicit auth action only; existing footer host and success reveal timing',()=>{
- const cards=read('extension/basic-provider-cards.mjs'),shelf=read('extension/shelf-notifications.mjs'),css=read('extension/provider-hello-notification.css');
- assert.equal((cards.match(/onConnected\?\.\(id\)/g)||[]).length,1);
- assert.ok(cards.includes('signingIn && completed && isVerifiedProviderHello(id,result)'));
- assert.ok(cards.includes('helloVerified && current() && card.helloReady === true'));
- assert.ok(shelf.includes("show(footerNotices,providerHelloExpressions[provider].name"));
- assert.ok(shelf.includes('if(notices.current||footerNotices.current)return'));
+test('explicit verified auth owns the shared greeting and preserves reveal timing',()=>{
+ const background=read('extension/background.mjs'),renderer=read('extension/auth-notice-renderer.mjs'),css=read('extension/provider-hello-notification.css');
+ assert.ok(background.includes("status.ready===true&&status.connected===true&&status.authorized===true&&status.reason==='READY'"));
+ assert.ok(background.includes("if(attempt.greeting)void saveNotice.authenticated(provider,attempt.id,origin)"));
+ assert.ok(renderer.includes('hello.paint(box,placeholder,provider,failed)'));
  assert.ok(css.includes('240ms 1250ms'));
  assert.ok(css.includes('prefers-reduced-motion'));
 });

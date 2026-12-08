@@ -102,11 +102,10 @@ import {ancestors,scopeKey,targetKey} from '../src/core/menu-identity.mjs';
 import {createDebugPreference,uploadReceiptPreferenceKey} from '../src/chrome/debug-preference.mjs';
 import {createExplorerOperationFeedback} from './explorer-operation-feedback.mjs';
 import {createShelfNotifications,shelfNoticeText} from './shelf-notifications.mjs';
-import {returningTrueRemoteGreeting} from './welcome-home-notification.mjs';
 import {createExplorerImageClipboard} from './explorer-image-clipboard.mjs';
 import {installExplorerMarquee} from './explorer-marquee.mjs';
 import {installDetailsColumns} from './explorer-details-columns.mjs';
-const notifications=createShelfNotifications(document,{preferences:visualFeedback,onReconnect:()=>login(),onOneDriveReconnect:()=>{if(view!=='remotes')void show('remotes').catch(()=>{});void basicCards.connect('onedrive');},onGoogleDriveReconnect:()=>{if(view!=='remotes')void show('remotes').catch(()=>{});void basicCards.connect('google');},onDropboxReconnect:()=>{if(view!=='remotes')void show('remotes').catch(()=>{});void basicCards.connect('dropbox');},onFailure:()=>shelfBreadcrumb('exception')});
+const notifications=createShelfNotifications(document,{preferences:visualFeedback,onFailure:()=>shelfBreadcrumb('exception')});
 mountWelcome({storage:chrome.storage,preferences:visualFeedback});
 mountFirstCloudTutorial({preferences:visualFeedback});
 const operationFeedback=createExplorerOperationFeedback(document,notifications);
@@ -181,7 +180,10 @@ const status=(s,{attention,noticeKey,authorization}={})=>{const el=$('#status');
   if(saved)notifications.showFooter(value.replace(' · External backup unavailable',''),noticeKey,{kind:'configuration-saved'});
   else if(view==='explorer'){
    const inline=$('#listing-state');if(inline)inline.textContent=value;
-   if(!explorerReconnectNotified){explorerReconnectNotified=true;notifications.showReconnect(value);}
+   if(!explorerReconnectNotified){
+    explorerReconnectNotified=true;
+    void shelfWindow.then(windowId=>chrome.runtime.sendMessage({channel:'redown-console-save',browseReconnect:true,windowId})).catch(()=>{});
+   }
   }
   return;
  }el.dataset.diagnostic='';el.dataset.code='';if(/^\d+ items|^Ready ·|^Saved \d+/.test(value)){el.hidden=true;el.textContent='';return;}const raw=/^[A-Z][A-Z0-9_]+$/.test(value);if(raw){el.dataset.code=value;el.dataset.diagnostic=value;}if(value.startsWith('Click2Cloud could not start'))el.dataset.diagnostic=value;el.textContent=raw?(names[value]??'The operation could not be completed. Inspect the relevant panel for details.'):value.startsWith('Click2Cloud could not start')?'Click2Cloud could not start. Your saved data was kept. Use Retry or inspect engine diagnostics.':value==='OK'?'The operation could not be confirmed.':value;syncDiagnosticNotice();quietFeedback(value,attention,noticeKey,authorization);};
@@ -415,7 +417,7 @@ async function connections() {
    historyUI.invalidatePreviewAccess('cloudflare',record=>
     priorAccounts.has(record.destination?.account)!==nextAccounts.has(record.destination?.account));
   const changed=before!==JSON.stringify([connection.state,connection.accounts]);
-  if(connection.state==='CONNECTED'){reconnectNeeded=false;explorerReconnectNotified=false;notifications.clearReconnect();maybeWelcomeHome(connection);}
+  if(connection.state==='CONNECTED'){reconnectNeeded=false;explorerReconnectNotified=false;}
   if(reconnectCodes.has(connection.diagnostic?.code)||connection.state==='DISCONNECTED'&&connection.identityVerified)reconnectNeeded=true;
   renderConnection();
   imageReader.clear();clearThumbnails();
@@ -471,11 +473,11 @@ let dismissTrueRemoteWelcome;
 function showTrueRemoteWelcome(accountId,sessionId){
  const key='trueRemoteWelcome:'+accountId;
  if($('#true-remote-welcome')||!visualFeedback.confirmed)return;
- try{if(localStorage.getItem(key))return;}catch{/* The popup is optional. */}
- // A first-use notice may be dismissed before the connected reply arrives.
- if(welcomeHomeIntent?.id===cloudflareLoginIntent)welcomeHomeIntent.firstWelcome=true;
+ const finishTutorial=prepare=>void chrome.runtime.sendMessage({channel:'shelf-preparation',accountId,sessionId,tutorial:true,prepare}).catch(()=>{});
+ try{if(localStorage.getItem(key)){finishTutorial(false);return;}}catch{/* The popup is optional. */}
  if(!notificationEligible(visualFeedback,'true-remote-welcome')){
   try{localStorage.setItem(key,'seen');}catch{}
+  finishTutorial(false);
   return;
  }
  const welcome=document.createElement('dialog');
@@ -490,7 +492,7 @@ function showTrueRemoteWelcome(accountId,sessionId){
   dismissed=true;
   dismissTrueRemoteWelcome=undefined;
   unsubscribe();
-  if(resume)void chrome.runtime.sendMessage({channel:'shelf-preparation',accountId,sessionId}).catch(()=>{});
+  finishTutorial(resume);
   try{localStorage.setItem(key,'seen');}catch{/* Only the presentation preference is affected. */}
   welcome.close();
   welcome.remove();
@@ -505,19 +507,11 @@ function showTrueRemoteWelcome(accountId,sessionId){
  dismissTrueRemoteWelcome=dismiss;
  welcome.setAttribute('open','');
 }
+void visualFeedback.ready.then(()=>chrome.runtime.sendMessage({channel:'redown-console-save',restoreWelcome:true}))
+ .then(welcome=>{if(welcome?.accountId&&welcome.sessionId)showTrueRemoteWelcome(welcome.accountId,welcome.sessionId);}).catch(()=>{});
 let cloudflareLoginIntent=0;
-let welcomeHomeIntent=null;
-function maybeWelcomeHome(result){
- if(welcomeHomeIntent?.id!==cloudflareLoginIntent||result?.state!=='CONNECTED')return;
- const {firstWelcome}=welcomeHomeIntent;
- welcomeHomeIntent=null;
- notifications.clearReconnect();
- if(returningTrueRemoteGreeting(result,accountId=>localStorage.getItem('trueRemoteWelcome:'+accountId),firstWelcome||!!$('#true-remote-welcome')))
-  notifications.showWelcomeHome();
-}
 async function login(selector='#login',params={}) {
   const intent=++cloudflareLoginIntent,viewAtClick=viewEpoch;
-  welcomeHomeIntent=connection?.state==='CONNECTED'?null:{id:intent,firstWelcome:false};
   const button=$(selector);
   if(button&&!params.verifyOnly)button.textContent='Connecting…';
   status('Complete the provider sign-in to connect Cloudflare.');
@@ -527,9 +521,8 @@ async function login(selector='#login',params={}) {
     const result=await pending;
     if(intent!==cloudflareLoginIntent)return;
     cloudflareState=result.initialization??null;
-    maybeWelcomeHome(result);
     status(result.state==='CONNECTED'?(cloudflareState?.state==='blocked'?'Cloudflare connected · '+(names[cloudflareState.code]??cloudflareState.code):'Cloudflare connected.'):result.state==='VERIFYING'?'Authorization received; account verification pending.':'Cloudflare sign-in is still in progress.');
-  }catch(error){if(intent===cloudflareLoginIntent){welcomeHomeIntent=null;status(error.message,{authorization:cloudflareAuthorization(error.code,error.outcome)});}}
+  }catch(error){if(intent===cloudflareLoginIntent){status(error.message,{authorization:cloudflareAuthorization(error.code,error.outcome)});}}
   finally{
     clearTimeout(refresh);
     if(intent===cloudflareLoginIntent){
@@ -636,7 +629,7 @@ async function repairDestinations(){
 }
 listen('#repair-me','click',repairDestinations);
 const basicCards=createBasicProviderCards({runtime:chrome.runtime,document,permissions:chrome.permissions,
- pulseEnabled:()=>visualFeedback.value.cardPulse,onConnected:provider=>notifications.showProviderHello(provider),notifyDetails:(text,options)=>notifications.showFooter(text,null,options)});
+ pulseEnabled:()=>visualFeedback.value.cardPulse,windowId:shelfWindow,notifyDetails:(text,options)=>notifications.showFooter(text,null,options)});
 visualFeedback.subscribe(value=>{if(!value.cardPulse)basicCards.clearSuccesses();});
 const basicDiagnostics=createBasicDiagnosticsExport({runtime:chrome.runtime,confirm:message=>window.confirm(message)});
 let progressRevision=0;
@@ -2440,26 +2433,7 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
     return;
    }
    if(message.storageFullDestinations?.length)return; // Dedicated Storage Full owns this popup.
-   // Replace only the selected Google Drive screenshot destination-unavailable popup.
-   if(text==='Google Drive is unavailable. Check Remotes.'&&message.code==='SCREENSHOT_DESTINATION_UNAVAILABLE'){
-    notifications.showGoogleDriveReconnect(text,message.operationId?`screenshot:${message.operationId}:${message.state}:${message.confirmed}`:null);
-    return;
-   }
-   // Replace only the selected Dropbox screenshot destination-unavailable popup.
-   if(text==='Dropbox is unavailable. Check Remotes.'&&message.code==='SCREENSHOT_DESTINATION_UNAVAILABLE'){
-    notifications.showDropboxReconnect(text,message.operationId?`screenshot:${message.operationId}:${message.state}:${message.confirmed}`:null);
-    return;
-   }
-   // The selected OneDrive destination is unavailable; keep the existing result/receipt and replace only its notification.
-   if(text==='OneDrive is unavailable. Check Remotes.'&&message.code==='SCREENSHOT_DESTINATION_UNAVAILABLE'){
-    notifications.showOneDriveReconnect(text,message.operationId?`screenshot:${message.operationId}:${message.state}:${message.confirmed}`:null);
-    return;
-   }
-   // Only the exact Cloudflare screenshot destination-unavailable feedback gets the sad reconnect presentation.
-   if(text==='Cloudflare R2 is unavailable. Check Remotes.'&&message.code==='SCREENSHOT_DESTINATION_UNAVAILABLE'){
-    notifications.showUnavailableReconnect(text,message.operationId?`screenshot:${message.operationId}:${message.state}:${message.confirmed}`:null);
-    return;
-   }
+   if(message.reconnectNotice===true)return; // The authenticated presenter owns this occurrence.
    notifications.show(text,{
     error:screenshotFeedbackIsError(message),
     authorization:screenshotAuthorization(message),
@@ -2475,9 +2449,6 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
  }
  if(message?.channel==='redown-basic-status'){
   basicCards.onStatus(message.status);
-  if(message.status?.provider==='google'&&message.status.ready===true&&message.status.connected===true)notifications.clearReconnect('google');
-  if(message.status?.provider==='onedrive'&&message.status.ready===true&&message.status.connected===true)notifications.clearReconnect('onedrive');
-  if(message.status?.provider==='dropbox'&&message.status.ready===true&&message.status.connected===true)notifications.clearReconnect('dropbox');
   if(['READY','AUTH_REQUIRED','AUTH_SIGNED_OUT','AUTH_REVOKED','AUTH_SCOPE_REQUIRED','AUTH_ACCOUNT_CHANGED'].includes(message.status?.reason)){
    const provider=message.status.provider;
    const denied=message.status.ready!==true;
@@ -2507,7 +2478,7 @@ chrome.runtime.onMessage?.addListener((message,sender)=>{
  }
  if(['cloudflare-initial-destination','cloudflare-welcome'].includes(message?.channel)&&
     typeof message.accountId==='string'&&typeof message.sessionId==='string'){
-  if(view==='remotes'&&(message.windowId===undefined||message.windowId===shelfWindowId))
+  if(message.windowId===undefined||message.windowId===shelfWindowId)
    showTrueRemoteWelcome(message.accountId,message.sessionId);
   return;
  }

@@ -1,4 +1,3 @@
-import {isVerifiedProviderHello} from './provider-hello-notification.mjs';
 import {authorizationDetails} from './attention-notification.mjs';
 import {WAITING, WEB_SOURCE_PERMISSIONS} from '../src/basic/save-protocol.mjs';
 import {basicLocations,basicLocationLabel} from '../src/basic/lib/destinations.js';
@@ -18,7 +17,7 @@ const actionTimeout = {
 };
 const failure = (code, message) => Object.assign(Error(message), {code});
 
-export function createBasicProviderCards({runtime, document, permissions, pulseEnabled = () => true, notifyDetails, onConnected}) {
+export function createBasicProviderCards({runtime, document, permissions, pulseEnabled = () => true, notifyDetails, windowId}) {
   const stack = document.createElement('div');
   stack.className = 'remote-providers';
   const cards = new Map();
@@ -71,8 +70,9 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
     }
   }
   async function call(op, provider, extra) {
-    const response = Promise.resolve().then(() =>
-      runtime.sendMessage({channel: 'redown-basic-v1', api: 1, op, input: {provider, ...extra}})).catch(() => {
+    const response = Promise.resolve().then(async () =>
+      runtime.sendMessage({channel: 'redown-basic-v1', api: 1, op, input: {provider, ...extra},
+        ...(['auth.connect','auth.reconnect'].includes(op)&&windowId?{windowId:await windowId}:{})})).catch(() => {
       throw failure('BASIC_MESSAGE_REJECTED', 'The provider service connection closed. Reopen the Shelf and try again.');
     });
     let timer;
@@ -105,7 +105,6 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
   function paint(card, status) {
     card.isReady = status.ready === true && status.connected === true;
     const authenticated = card.isReady && status.authorized !== false;
-    card.helloReady = isVerifiedProviderHello(card.id, status);
     const reconnect = status.phase === 'reconnect-needed';
     card.connect.textContent = authenticated ? 'Connected' : reconnect ? 'Reconnect' :
       status.phase === 'connecting' ? 'Connecting…' : status.connected ? 'Reconnect' : 'Connect';
@@ -159,7 +158,11 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       const current = () => !changesStatus || card.request === request;
       const buttons = button === card.connect ? [] : [button];
       const signingIn = op === 'auth.connect' || op === 'auth.reconnect';
-      if (signingIn) card.connect.textContent = 'Connecting…';
+      if(signingIn){
+        card.signingIn=true;
+        card.connect.textContent='Cancel';
+        card.connect.setAttribute('aria-label','Connecting '+card.label+'. Cancel sign-in');
+      }
       for (const control of buttons) control.setAttribute('aria-disabled', 'true');
       const feedback = get(changesStatus ? 'feedback' : 'navigation');
       delete feedback.dataset.code;
@@ -167,7 +170,7 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       feedback.textContent = '';
       card.active++;
       clearSuccess(card);
-      let completed = false, helloVerified = false;
+      let completed = false;
       try {
         const result = await call(op, id);
         if (changesStatus && revision === card.revision) paint(card, result);
@@ -179,7 +182,6 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
         }
         completed = current() && (changesStatus ? result.ready === true && result.connected === true && card.isReady : result.opened === true)
           && !card.problem;
-        helloVerified = signingIn && completed && isVerifiedProviderHello(id,result) && card.helloReady === true;
       } catch (error) {
         if (current()) {
           card.problem=true;
@@ -189,17 +191,29 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
         }
       } finally {
         for (const control of buttons) control.removeAttribute('aria-disabled');
+        if(signingIn){
+          card.signingIn=false;
+          card.connect.removeAttribute('aria-label');
+          if(card.connect.textContent==='Cancel')card.connect.textContent=card.isReady?'Connected':'Connect';
+        }
         card.active--;
         paintActivity(card);
       }
       if (completed) success(card);
-      // Presentation only: only a current explicit sign-in response, never status hydration, saves or a late failed attempt.
-      if (helloVerified && current() && card.helloReady === true && stack.isConnected && !document.hidden) {
-        try { onConnected?.(id); } catch { /* Optional feedback cannot fail the completed connection. */ }
-      }
       if (current() && op === 'auth.logout' && card.logout.hidden && document.activeElement === button) card.connect.focus();
     }
-    card.connect.onclick = () => action(card.connect, card.operation);
+    card.startConnect=()=>action(card.connect,card.operation);
+    card.connect.onclick=async()=>{
+      if(!card.signingIn)return card.startConnect();
+      if(card.cancelling)return;
+      card.cancelling=true;
+      try{
+        const result=await call('auth.cancel',id);
+        if(result.state==='cancelled'&&result.browserMayRemain)
+          card.feedback.textContent='Sign-in cancelled here. Close any remaining browser sign-in window.';
+      }catch(error){card.feedback.textContent=error.message;}
+      finally{card.cancelling=false;paintActivity(card);}
+    };
     card.logout.onclick = () => action(card.logout, 'auth.logout');
     const go = get('go');
     go.onclick = () => action(go, 'providers.goTo', false);
@@ -320,5 +334,5 @@ export function createBasicProviderCards({runtime, document, permissions, pulseE
       });
     }
   }
-  return {mount, mountMenuSettings, onStatus, onAttempt, showRecovery, connect(provider){return cards.get(provider)?.connect.onclick?.();}, clearSuccesses(){for (const card of cards.values()) clearSuccess(card);}};
+  return {mount, mountMenuSettings, onStatus, onAttempt, showRecovery, connect(provider){return cards.get(provider)?.startConnect();}, clearSuccesses(){for (const card of cards.values()) clearSuccess(card);}};
 }

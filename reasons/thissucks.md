@@ -376,3 +376,7 @@ Explorer dismisses the receipt projection by actual upload batch ID. The Queue e
 ### ReDown 1.0.12 stabilization S01
 
 Committed notification settings are read at final delivery so delayed storage events cannot authorize stale paint. Settings displays draft and save state, and active presentations have bounded cleanup. See [notification delta](../delta.md#s01--committed-notification-eligibility-and-late-delivery).
+
+### ReDown 1.0.12 stabilization S02–S04
+
+Authentication categories have their own committed choices and use the existing verified notice delivery channel. Reconnect binds to the original request, preserves the provider's consent flow, and leaves the current page or Shelf view in place. The failed pre-capture screenshot has no retained payload, so the original publication is never replayed or rerouted. See [authentication delta](../delta.md#s02s04--independent-authentication-notifications-and-reconnect).

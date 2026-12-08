@@ -1,32 +1,22 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
-import {createOhCloudPresentation} from '../extension/oh-cloud-notification.mjs';
-import {createTransientNotice} from '../extension/shelf-notifications.mjs';
 import {screenshotFeedback} from '../extension/screenshot-page.mjs';
-import {normalizeVisualFeedback,notificationAllowed} from '../src/aesthetic/visual-feedback.mjs';
+import {normalizeVisualFeedback,notificationEligible} from '../src/aesthetic/visual-feedback.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('Google Drive unavailable screenshot is the only new reconnect trigger',()=>{
  const message={state:'blocked',confirmed:0,total:1,code:'SCREENSHOT_DESTINATION_UNAVAILABLE',destinations:['Google Drive']};
  assert.equal(screenshotFeedback(message),'Google Drive is unavailable. Check Remotes.');
  for(const other of [{...message,destinations:['Dropbox']},{...message,destinations:['Google Drive','Dropbox']},{...message,code:'STORAGE_FULL'},{...message,state:'confirmed',confirmed:1}])assert.notEqual(screenshotFeedback(other),'Google Drive is unavailable. Check Remotes.');
- const app=read('extension/app.mjs');
- assert.ok(app.includes("text==='Google Drive is unavailable. Check Remotes.'&&message.code==='SCREENSHOT_DESTINATION_UNAVAILABLE'"));
- assert.ok(app.includes("basicCards.connect('google')"));
- assert.ok(app.includes("notifications.clearReconnect('google')"));
- assert.ok(read('extension/basic-provider-cards.mjs').includes('connect(provider){return cards.get(provider)?.connect.onclick?.();}'));
+ const source=read('extension/screenshot-background.mjs');
+ assert.ok(source.includes("code==='SCREENSHOT_DESTINATION_UNAVAILABLE'&&!job.captured&&destinations.length===1"));
+ assert.ok(source.includes('onReconnect(target,job.plan.operationId,job.plan.context)'));
+ assert.ok(read('extension/background.mjs').includes('basic.connectForScreenshot(provider,'));
 });
-test('reconnect uses existing category and provider-scoped identity',()=>{
- const allowed=options=>notificationAllowed({confirmed:true,value:normalizeVisualFeedback(options)},'connectionLost');
- assert.equal(allowed({debugPopups:false}),true);
- assert.equal(allowed({notificationMaster:false}),false);
- assert.equal(allowed({connectionLost:false}),false);
- let n;const controller=createTransientNotice({paint:value=>{n=value;}});
- controller.show('Google Drive unavailable',{reconnect:true,reconnectProvider:'google',kind:'connection-lost'});
- assert.equal(n.reconnectProvider,'google');assert.equal(n.expiresAt,Infinity);controller.clear();
- const shelf=read('extension/shelf-notifications.mjs');
- assert.ok(shelf.includes("if(!notice.preview)onGoogleDriveReconnect?.()"));
- assert.ok(shelf.includes("kind:'connection-lost',reconnect:true,reconnectProvider:'google'"));
+test('reconnect honors its committed Login switch independently',()=>{
+ const allowed=value=>notificationEligible({confirmed:true,value:normalizeVisualFeedback(value)},'connection-lost');
+ assert.equal(allowed({notificationMaster:false,connectionLost:false,debugPopups:false}),true);
+ assert.equal(allowed({loginNotifications:false}),false);
 });
 test('Google Drive mascot is local, hidden until load, and has no placeholder',()=>{
  const source=read('extension/oh-cloud-notification.mjs'),css=read('extension/oh-cloud-notification.css');

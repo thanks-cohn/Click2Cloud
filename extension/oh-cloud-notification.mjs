@@ -27,7 +27,7 @@ export function createOhCloudPresentation(document){
    const title=node('h2','google-drive-disconnected-headline');
    title.append(node('span','google-drive-disconnected-provider','Google Drive'),node('span','google-drive-disconnected-sub','Disconnected'));
    const button=node('button','google-drive-disconnected-reconnect','Reconnect');button.type='button';
-   button.addEventListener('click',reconnect,{once:true});
+   button.addEventListener('click',reconnect);
    copy.append(title,button);content.append(art,copy);
    surface.classList.add('attention-notice','google-drive-disconnected-notice');
    surface.prepend(content);mounted.set(surface,content);text.hidden=true;
@@ -46,7 +46,7 @@ export function createOhCloudPresentation(document){
    const title=node('h2','dropbox-disconnected-headline');
    title.append(node('span','dropbox-disconnected-provider','Dropbox'),node('span','dropbox-disconnected-sub','Disconnected'));
    const button=node('button','dropbox-disconnected-reconnect','Reconnect');button.type='button';
-   button.addEventListener('click',reconnect,{once:true});
+   button.addEventListener('click',reconnect);
    copy.append(title,button);content.append(art,copy);
    surface.classList.add('attention-notice','dropbox-disconnected-notice');
    surface.prepend(content);mounted.set(surface,content);text.hidden=true;
@@ -63,7 +63,7 @@ export function createOhCloudPresentation(document){
    const title=node('h2','onedrive-disconnected-headline');
    title.append(node('span','onedrive-disconnected-provider','OneDrive'),node('span','onedrive-disconnected-sub','Disconnected'));
    const button=node('button','onedrive-disconnected-reconnect','Reconnect');button.type='button';
-   button.addEventListener('click',reconnect,{once:true});
+   button.addEventListener('click',reconnect);
    copy.append(title,button);content.append(art,copy);
    surface.classList.add('attention-notice','onedrive-disconnected-notice');
    surface.prepend(content);mounted.set(surface,content);text.hidden=true;
@@ -91,7 +91,7 @@ export function createOhCloudPresentation(document){
   }
   const sub=node('p','oh-cloud-sub','Connection Interrupted');
   const button=node('button','oh-cloud-reconnect','RECONNECT');button.type='button';
-  button.addEventListener('click',reconnect,{once:true});
+  button.addEventListener('click',reconnect);
   copy.append(title);if(!sad)copy.append(sub);copy.append(button);content.append(art,copy);
   surface.classList.add('attention-notice','oh-cloud-notice');if(sad)surface.classList.add('where-did-you-go-notice');
   surface.prepend(content);mounted.set(surface,content);text.hidden=true;

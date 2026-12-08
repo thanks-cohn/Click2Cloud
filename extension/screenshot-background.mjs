@@ -8,7 +8,7 @@ import {createDirectScreenshotUpload} from '../src/cloudflare/screenshot-direct-
 import {screenshotProviderLabel} from '../src/screenshot/connections.mjs';
 import {retainedScreenshotOutput,matchScreenshotObject} from '../src/history/screenshot-output.mjs';
 
-export function createScreenshotBackground({chrome,oauth,current,fileApi,screenshotConnections,basic,localSaves,historyUrls,onVerified,onConfirmed,onStorageFull,observeResult,retryCache=createScreenshotRetryCache()}){
+export function createScreenshotBackground({chrome,oauth,current,fileApi,screenshotConnections,basic,localSaves,historyUrls,onVerified,onConfirmed,onStorageFull,onReconnect,observeResult,retryCache=createScreenshotRetryCache()}){
  const storage=chrome.storage.local;
  const r2=createDirectScreenshotUpload(oauth);
  function send(message){
@@ -125,8 +125,13 @@ export function createScreenshotBackground({chrome,oauth,current,fileApi,screens
    const retryable=job.outputs.filter(output=>job.cachedAt&&!job.originalUnavailable&&output.state!=='confirmed'&&output.recoverable).length;
    const code=job.code??(confirmed?undefined:job.outputs.find(output=>output.code)?.code);
    const destinations=job.plan.outputs.map(({target})=>screenshotProviderLabel(target.provider));
+   const reconnectNotice=!readOnly&&code==='SCREENSHOT_DESTINATION_UNAVAILABLE'&&!job.captured&&destinations.length===1&&!job.localOnly;
    send({channel:'screenshot-result',operationId:job.plan.operationId,windowId:job.plan.context?.windowId,
-    confirmed,total,state:job.state,code,recorded,retryable,destinations,storageFullDestinations,local:job.localOnly,hasLocal:job.localOnly||destinations.includes('Local')});
+    confirmed,total,state:job.state,code,recorded,retryable,destinations,reconnectNotice,storageFullDestinations,local:job.localOnly,hasLocal:job.localOnly||destinations.includes('Local')});
+   if(reconnectNotice&&onReconnect){
+    const {target}=job.plan.outputs[0];
+    try{void Promise.resolve(onReconnect(target,job.plan.operationId,job.plan.context)).catch(()=>{});}catch{}
+   }
    if(!readOnly&&full.length&&onStorageFull){
     const attempted=new Set(job.attempts.at(-1)?.outputIds??[]);
     for(const {provider,outputId} of full){

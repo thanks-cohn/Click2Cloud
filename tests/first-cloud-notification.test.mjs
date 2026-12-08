@@ -39,16 +39,18 @@ test('failure to persist pending does not fabricate a completed tutorial state',
  fail=false;await tracker.observe();assert.equal(pendingFirstCloud(state),'google');
 });
 
-test('R2 first consumes the tutorial across simultaneous observations, later Basic and restart',async()=>{
+test('R2 first waits for True Remote, then offers the tutorial once across observations and restart',async()=>{
  const f=fixture();await f.tracker.arm();
  f.entries([entry('cloudflare',false)]);await f.tracker.observe();
  assert.deepEqual(f.state(),{state:'armed'});
  f.entries([entry('cloudflare'),entry('dropbox')]);
  await Promise.all([f.tracker.observe(),f.tracker.observe()]);
- assert.deepEqual(f.state(),{state:'dismissed'});assert.equal(f.writes(),2);
+ assert.deepEqual(f.state(),{state:'awaiting-true-remote',provider:'cloudflare'});assert.equal(f.writes(),2);
  const next=fixture(f.state());next.entries([entry('google')]);
  await next.tracker.observe();await next.tracker.arm();
  assert.equal(pendingFirstCloud(next.state()),null);assert.equal(next.writes(),0);
+ await Promise.all([next.tracker.afterTrueRemote(),next.tracker.afterTrueRemote()]);
+ assert.equal(pendingFirstCloud(next.state()),'cloudflare');assert.equal(next.writes(),1);
 });
 test('legacy pending R2 is ineligible before hydration and retired without inferring current connections',async()=>{
  const pending={state:'pending',provider:'cloudflare'};

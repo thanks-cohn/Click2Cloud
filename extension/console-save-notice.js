@@ -14,13 +14,14 @@
   const assets = {classic:chrome.runtime.getURL('extension/icons/redown-console-r.png'),cloud:chrome.runtime.getURL('extension/icons/success-cloud-mascot.png'),storageFull:chrome.runtime.getURL('extension/icons/storage-full.png'),upload:chrome.runtime.getURL('extension/icons/wow.png')};
   const isApp = location.protocol === 'chrome-extension:' && location.pathname === '/extension/app.html';
   const imageReady = new Map();
-  let current;
+  let current,authCurrent;
+  let authRenderer;
   let preparationModule;
   if(!isApp)chrome.runtime.onMessage.addListener((message,sender)=>{
     if(sender.id!==chrome.runtime.id||message?.channel!=='redown-preparation-notice'||!message.refresh||message.clear)return;
     preparationModule??=import(chrome.runtime.getURL('extension/preparation-notice.mjs')).then(module=>{
       module.mountPreparationReceiver();
-      if(current)document.dispatchEvent(new CustomEvent('redown-priority-notice',{detail:true}));
+      if(current||authCurrent)document.dispatchEvent(new CustomEvent('redown-priority-notice',{detail:true}));
     }).catch(()=>{preparationModule=undefined;});
   });
   let appTarget;
@@ -263,6 +264,7 @@
     stopped.add(token);
     if(stopped.size>128)stopped.delete(stopped.values().next().value);
     if(current?.token===token)current();
+    if(authCurrent?.token===token)authCurrent();
   }
   function watch(token) {
     const port=chrome.runtime.connect?.({name:channel+':'+token});
@@ -292,8 +294,37 @@
       if (seen.has(id)) return 'duplicate';
       // Claim while the addressed document is ready to receive the offer.
       // Artwork decoding and painting are acknowledged separately.
-      const claim=options=>chrome.runtime.sendMessage({channel,claim:true,token,windowId:message.windowId,...options});
+      const auth=message.auth===true;
+      const request=options=>chrome.runtime.sendMessage({channel,token,windowId:message.windowId,...(auth?{auth}:{}),...options});
+      const claim=options=>request({claim:true,...options});
       if(!await claim())return false;
+      if(auth){
+        if(authCurrent||current||document.fullscreenElement||document.querySelector(':modal'))return false;
+        if(message.authKind!=='connection-lost'&&isApp&&document.querySelector('#true-remote-welcome,[data-first-cloud-live]'))return false;
+        authRenderer??=import(chrome.runtime.getURL('extension/auth-notice-renderer.mjs')).catch(error=>{authRenderer=undefined;throw error;});
+        const renderer=await authRenderer,kind=message.authKind;
+        const style=await renderer.authNoticeStyle(kind);
+        if(stopped.has(token)||document.hidden||!await claim({confirm:true})||
+           stopped.has(token)||document.hidden||Date.now()>=deliverBy)return false;
+        const port=watch(token);
+        let host,timer;
+        function dispose(){
+          if(authCurrent!==dispose)return;
+          authCurrent=undefined;clearTimeout(timer);host?.remove();
+          try{port?.disconnect();}catch{}
+          document.dispatchEvent(new CustomEvent('redown-priority-notice',{detail:{source:'auth-notice',active:false}}));
+        }
+        authCurrent=dispose;dispose.token=token;
+        try{host=renderer.renderAuthNotice({kind,provider,sad:message.sad,style,action:authAction=>request({authAction}),
+          dismiss:()=>{void request({dismiss:true}).catch(()=>{});dispose();}});}
+        catch{dispose();return false;}
+        if(!host){dispose();return false;}
+        if(kind!=='connection-lost')timer=setTimeout(dispose,duration);
+        document.dispatchEvent(new CustomEvent('redown-priority-notice',{detail:{source:'auth-notice',active:true}}));
+        seen.add(id);
+        if(seen.size>128)seen.delete(seen.values().next().value);
+        return true;
+      }
       if(message.storageFull===true){
         if(!await loadArtwork('storageFull'))return false;
         const {renderStorageFull}=await import(chrome.runtime.getURL('extension/storage-full-notification.mjs'));
@@ -336,5 +367,5 @@
     if(!detail||typeof detail!=='object'||!Object.hasOwn(providers,detail.provider))return;
     detail.dispose=reveal({provider:detail.provider,position:detail.position,size:detail.size,hover:detail.hover,style:detail.style,preview:true});
   });
-  window.addEventListener('pagehide',()=>current?.());
+  window.addEventListener('pagehide',()=>{current?.();authCurrent?.();});
 })();

@@ -2,14 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-test('sad reconnect is scoped to the exact screenshot failure and reuses the footer login action',()=>{
- const app=read('extension/app.mjs'),shelf=read('extension/shelf-notifications.mjs');
- assert.ok(app.includes("text==='Cloudflare R2 is unavailable. Check Remotes.'&&message.code==='SCREENSHOT_DESTINATION_UNAVAILABLE'"));
- assert.ok(app.includes('notifications.showUnavailableReconnect(text,'));
- assert.ok(shelf.includes("kind:'connection-lost',reconnect:true,sadReconnect:true"));
- assert.ok(shelf.includes('if(!notice.preview)onReconnect?.();'));
- assert.ok(app.includes('onReconnect:()=>login()'));
+test('sad reconnect uses the exact unavailable screenshot event and existing R2 login',()=>{
+ const source=read('extension/screenshot-background.mjs'),background=read('extension/background.mjs');
+ assert.ok(source.includes("code==='SCREENSHOT_DESTINATION_UNAVAILABLE'&&!job.captured&&destinations.length===1"));
+ assert.ok(background.includes("saveNotice.login(target.provider,operationId,origin,{target,operationId,sad:true})"));
+ assert.ok(background.includes("return engineLogin('loginBegin',origin?.windowId)"));
 });
+
 test('approved artwork and distinct CSS-only animations are packaged',()=>{
  const source=read('extension/oh-cloud-notification.mjs'),css=read('extension/oh-cloud-notification.css');
  assert.ok(source.includes("['Where','did','you','go?']"));
