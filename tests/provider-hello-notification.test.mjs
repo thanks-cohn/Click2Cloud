@@ -17,7 +17,7 @@ test('independent expression assignments and packaged artwork',()=>{
  assert.deepEqual(Object.values(providerHelloExpressions).map(e=>e.style),['sweet-meadow','blueberry','twilight']);
  assert.equal(new Set(Object.values(providerHelloExpressions).map(e=>e.art)).size,3);
  for(const e of Object.values(providerHelloExpressions)){
-  assert.equal(e.message,'Hello!');
+  assert.equal(e.message,'Good to Go!');
   const b=readFileSync(new URL('../extension/icons/'+e.art,import.meta.url));
   assert.equal(b.subarray(0,4).toString(),'RIFF');assert.equal(b.subarray(8,12).toString(),'WEBP');
  }

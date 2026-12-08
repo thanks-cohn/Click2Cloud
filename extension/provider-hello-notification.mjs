@@ -1,8 +1,8 @@
 // Optional presentation only. No provider calls, storage, or authentication authority.
 export const providerHelloExpressions=Object.freeze({
- google:Object.freeze({name:'Google Drive',message:'Hello!',style:'sweet-meadow',art:'google-hello.webp',icon:'google-drive.png'}),
- dropbox:Object.freeze({name:'Dropbox',message:'Hello!',style:'blueberry',art:'dropbox-hello.webp',icon:'dropbox.png'}),
- onedrive:Object.freeze({name:'OneDrive',message:'Hello!',style:'twilight',art:'onedrive-hello.webp',icon:'onedrive.png'})
+ google:Object.freeze({name:'Google Drive',message:'Good to Go!',style:'sweet-meadow',art:'google-hello.webp',icon:'google-drive.png'}),
+ dropbox:Object.freeze({name:'Dropbox',message:'Good to Go!',style:'blueberry',art:'dropbox-hello.webp',icon:'dropbox.png'}),
+ onedrive:Object.freeze({name:'OneDrive',message:'Good to Go!',style:'twilight',art:'onedrive-hello.webp',icon:'onedrive.png'})
 });
 export function isVerifiedProviderHello(provider,status){
  return Object.hasOwn(providerHelloExpressions,provider)&&status?.provider===provider&&status.ready===true&&status.connected===true&&status.authorized===true&&status.reason==='READY';
