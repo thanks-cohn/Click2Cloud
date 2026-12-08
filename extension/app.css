@@ -557,6 +557,12 @@ dialog[data-file-preview]:not([data-immersive]) .dialog-head button {flex:none;m
 .saved-media-player[data-video]{display:flex;flex-direction:column;gap:6px}
 .saved-media-player[data-video] [data-media-surface]{order:-1;aspect-ratio:16/9;background:#000;max-block-size:65dvh}
 .saved-media-player [data-media-surface]{position:relative;display:grid;align-content:center;min-block-size:54px;overflow:hidden}
+body:has(#shell[data-view=explorer]) #dialog:not([data-immersive]) .saved-media-player[data-portrait] [data-media-surface]:has(video){
+ --compact-video-height:min(58dvh,520px);
+ inline-size:min(100%,calc(var(--compact-video-height)*var(--portrait-ratio)));
+ max-block-size:var(--compact-video-height);min-block-size:0;aspect-ratio:var(--portrait-ratio);
+ align-self:center;
+}
 .saved-media-player video{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:contain}
 .saved-media-player audio{inline-size:100%}
 .saved-media-actions{display:flex;flex-wrap:wrap;gap:6px}

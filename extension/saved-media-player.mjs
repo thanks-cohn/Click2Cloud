@@ -178,6 +178,10 @@ export function createSavedMediaPlayer({dialog,closeDialog,api,report}) {
     media.preload='metadata';media.setAttribute('aria-label',title);
     media.addEventListener('loadedmetadata',()=>{
      if(!stillCurrent())return;
+     if(video&&navigation&&media.videoWidth>0&&media.videoWidth<media.videoHeight){
+      root.setAttribute('data-portrait','');
+      root.style.setProperty('--portrait-ratio',media.videoWidth/media.videoHeight);
+     }
      current.stopLoading?.();current.stopLoading=undefined;
      status.style.visibility='hidden';
     },{signal:controller.signal});
