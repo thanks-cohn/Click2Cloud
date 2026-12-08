@@ -1,6 +1,6 @@
 // Read-only projection of currently executing, authorized setup work.
 export const preparationNoticeChannel='redown-preparation-notice';
-export function createPreparationNotice({chrome,isClosed,allowed}){
+export function createPreparationNotice({chrome,isClosed,allowed,confirmAllowed=allowed}){
  const operations=new Map();
  const appURL=chrome.runtime.getURL('extension/app.html');
  let lastPage;
@@ -53,7 +53,7 @@ export function createPreparationNotice({chrome,isClosed,allowed}){
   }else if(app){
    if(closed||windowId!==tab.windowId)return null;
   }else if(!closed||sender.frameId!==0||sender.tab?.id!==tab.id||!/^https?:\/\//i.test(sender.url??''))return null;
-  if(ticket!==serial||!allowed())return null;
+  if(ticket!==serial||!allowed()||!await confirmAllowed()||ticket!==serial||!allowed())return null;
   const entry=[...operations].find(([,scope])=>scope.windowId==null||scope.windowId===tab.windowId);
   return entry?.[0]??null;
  }

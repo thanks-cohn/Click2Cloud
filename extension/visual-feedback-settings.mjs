@@ -26,10 +26,11 @@ export function mountVisualFeedbackSettings(parent, preference, notifications) {
   const feedback = section.querySelector('[role=status]'),save=section.querySelector('[data-save-feedback]');
   const draft=new Map();
   let saving=false;
+  const pendingMessage='Unsaved changes. Select Save visual feedback to apply them.';
   const preview=()=>({...preference.value,...Object.fromEntries(draft)});
   function paint() {
     const value=preview();
-    save.disabled=saving||!draft.size;
+    save.disabled=saving||!draft.size||!preference.confirmed;
     for (const control of controls) {
       const setting = value[control.name];
       if (control.type === 'radio') control.checked = control.value === setting;
@@ -45,15 +46,14 @@ export function mountVisualFeedbackSettings(parent, preference, notifications) {
       control.value==='true'||control.value==='false' ? control.value==='true' : control.value;
     if(!saving&&value===preference.value[control.name])draft.delete(control.name);
     else draft.set(control.name,value);
-    feedback.textContent='';
+    feedback.textContent=draft.size?pendingMessage:'';
     paint();
   };
   save.onclick=async()=>{
     const changes=Object.fromEntries(draft);
-    saving=true;paint();
+    saving=true;feedback.textContent='Saving visual feedback…';paint();
     try{
-      await preference.update(current=>({...current,...changes}));
-      const saved=await preference.read();
+      const saved=await preference.update(current=>({...current,...changes}));
       if(Object.entries(changes).some(([key,value])=>saved[key]!==value))throw Error('VISUAL_FEEDBACK_UNCONFIRMED');
       for(const [key,value] of Object.entries(changes))if(draft.get(key)===value)draft.delete(key);
       feedback.textContent=draft.size?'Saved. New edits are pending.':'Saved.';
@@ -63,7 +63,7 @@ export function mountVisualFeedbackSettings(parent, preference, notifications) {
   parent.append(section);
   const retry=document.createElement('button');
   retry.type='button';retry.textContent='Retry loading preferences';
-  retry.onclick=()=>void preference.read().then(()=>{feedback.textContent='';},()=>{feedback.textContent='Visual feedback preferences could not be read.';});
+  retry.onclick=()=>void preference.read().then(()=>{feedback.textContent=draft.size?pendingMessage:'';},()=>{feedback.textContent='Visual feedback preferences could not be read.';});
   const confirmation=document.createElement('div');
   confirmation.append(save,retry,feedback);
   const unsubscribe=preference.subscribe(()=>{retry.hidden=preference.confirmed;paint();});

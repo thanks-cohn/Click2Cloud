@@ -116,7 +116,9 @@ const shelfHistory=createShelfHistoryToggle({chrome,
  feedback:(windowId,code)=>{
  void chrome.runtime.sendMessage({channel:'shelf-history-feedback',windowId,code}).catch(()=>{});
 }});
-const preparationNotice=createPreparationNotice({chrome,isClosed:shelfHistory.isClosed,allowed:()=>notificationEligible(visualFeedback,'preparing-worker')});
+const canShowPreparation=()=>notificationEligible(visualFeedback,'preparing-worker');
+const preparationNotice=createPreparationNotice({chrome,isClosed:shelfHistory.isClosed,allowed:canShowPreparation,
+ confirmAllowed:()=>visualFeedback.read().then(canShowPreparation,()=>false)});
 const observeNotice=code=>diagnostics.emit({stage:'chrome.save-notice',
  outcome:code==='CUSTOM_NOTICE_RENDERED'?'ok':code==='CUSTOM_NOTICE_OVERLOAD'?'skipped':'failed',code,operationId:operationIdentity()});
 const saveNotice=createClosedShelfSaveNotice({chrome,preferences:visualFeedback,isClosed:shelfHistory.isClosed,observe:observeNotice});

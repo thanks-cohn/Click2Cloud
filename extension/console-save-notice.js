@@ -48,7 +48,7 @@
     return ready;
   }
 
-  function reveal({id,provider,token,position,size,hover,windowId,preview=false,style='classic'}) {
+  function reveal({id,provider,token,position,size,hover,windowId,port,preview=false,style='classic'}) {
     if(!preview){
       current?.();
       if(isApp)document.dispatchEvent(new Event('redown-live-success'));
@@ -196,7 +196,7 @@
       clearTimeout(expiry);
       for (const animation of animations) animation.cancel();
       host.remove();
-      if(!preview){current=undefined;document.dispatchEvent(new CustomEvent('redown-priority-notice',{detail:false}));}
+      if(!preview){current=undefined;try{port?.disconnect();}catch{}document.dispatchEvent(new CustomEvent('redown-priority-notice',{detail:false}));}
       document.removeEventListener('visibilitychange',checkExpiry);
     }
     function checkExpiry(){if(Date.now()>=expiresAt)dispose();}
@@ -259,12 +259,21 @@
     return true;
   }
 
+  function stop(token) {
+    stopped.add(token);
+    if(stopped.size>128)stopped.delete(stopped.values().next().value);
+    if(current?.token===token)current();
+  }
+  function watch(token) {
+    const port=chrome.runtime.connect?.({name:channel+':'+token});
+    port?.onDisconnect.addListener(()=>stop(token));
+    return port;
+  }
+
   chrome.runtime.onMessage.addListener((message,sender,respond) => {
     if (message?.channel !== channel || sender.id !== chrome.runtime.id) return;
     if (message.stop && typeof message.token==='string') {
-      stopped.add(message.token);
-      if(stopped.size>128)stopped.delete(stopped.values().next().value);
-      if(current?.token===message.token)current();
+      stop(message.token);
       return;
     }
     const {id,provider,deliverBy,token} = message;
@@ -290,6 +299,7 @@
         const {renderStorageFull}=await import(chrome.runtime.getURL('extension/storage-full-notification.mjs'));
         if(stopped.has(token)||document.hidden||!await claim({confirm:true})||
           stopped.has(token)||document.hidden||Date.now()>=deliverBy)return false;
+        const port=watch(token);
         current?.();
         if(isApp)document.dispatchEvent(new Event('redown-live-operation-notice'));
         const host=renderStorageFull({preview:false,onDismiss:()=>{
@@ -297,7 +307,7 @@
           void chrome.runtime.sendMessage({channel,dismiss:true,token,windowId:message.windowId}).catch(()=>{});
         }});
         const dispose=()=>{
-          clearTimeout(expiry);host.remove();
+          clearTimeout(expiry);host.remove();try{port?.disconnect();}catch{}
           if(current===dispose){current=undefined;document.dispatchEvent(new CustomEvent('redown-priority-notice',{detail:false}));}
         };
         dispose.token=token;
@@ -312,7 +322,11 @@
       if(stopped.has(token)||document.hidden||!await loadArtwork(style))return false;
       if(stopped.has(token)||document.hidden||!await claim({confirm:true})||
         stopped.has(token)||document.hidden||Date.now()>=deliverBy)return false;
-      return seen.has(id)?'duplicate':reveal({...message,style});
+      if(seen.has(id))return 'duplicate';
+      const port=watch(token);
+      let shown=false;
+      try{shown=reveal({...message,style,port});return shown;}
+      finally{if(!shown)try{port?.disconnect();}catch{}}
     })().then(result=>{if(result!==undefined)respond(result);},()=>respond(false));
     return true;
   });

@@ -14,12 +14,15 @@ import {createVisualFeedbackPreference} from '../src/aesthetic/visual-feedback.m
 const script=await readFile('dist/click2cloud/extension/console-save-notice.js');
 const art=await readFile('dist/click2cloud/extension/icons/redown-console-r.png');
 const cloudArt=await readFile('dist/click2cloud/extension/icons/success-cloud-mascot.png');
+const uploadArt=await readFile('dist/click2cloud/extension/icons/wow.png');
 const storageFull=await readFile('dist/click2cloud/extension/storage-full-notification.mjs');
 const storageFullArt=await readFile('dist/click2cloud/extension/icons/storage-full.png');
 const baseline=process.env.C2C_BASELINE_BUILD&&await readFile(join(process.env.C2C_BASELINE_BUILD,'extension/console-save-notice.js'));
 const server=createServer((request,response)=>{
   if(request.url==='/extension/console-save-notice.js'){
     response.writeHead(200,{'Content-Type':'text/javascript'}).end(script);
+  }else if(request.url==='/extension/icons/wow.png'){
+    response.writeHead(200,{'Content-Type':'image/png'}).end(uploadArt);
   }else if(request.url==='/extension/storage-full-notification.mjs'){
     response.writeHead(200,{'Content-Type':'text/javascript'}).end(storageFull);
   }else if(request.url==='/extension/icons/storage-full.png'){
@@ -195,14 +198,18 @@ try{
   assert.equal((await dispatcher.storageFull('local','disabled-category')).state,'suppressed');
   assert.equal(await exhausted.count(),0);
 
+  const ordinary=id=>{
+    const offered=dispatcher.offer({type:'verified-save',provider:'cloudflare',id,distinct:true});
+    return offered.completion??offered;
+  };
   await page.route('**/success-cloud-mascot.png',route=>route.abort());
   await page.reload();
   await page.evaluate(()=>{window.testProducerNotice=true;});
   await preferences.update(current=>({...current,notificationStyle:'cloud',debugPopupChoice:false}));
-  assert.equal((await dispatcher.savedBatch('failed-cloud-debug-off')).state,'failed');
+  assert.equal((await ordinary('failed-cloud-debug-off')).state,'failed');
   assert.equal(await notice.count(),0);
   await preferences.update(current=>({...current,notificationStyle:'classic'}));
-  assert.equal((await dispatcher.savedBatch('classic-debug-off')).state,'rendered');
+  assert.equal((await ordinary('classic-debug-off')).state,'rendered');
   assert.equal(await notice.count(),1);
   assert.match(await notice.evaluate(button=>button.parentElement.querySelector('image').getAttribute('href')), /redown-console-r\.png$/);
   await preferences.update(current=>({...current,debugPopupChoice:true}));
@@ -211,18 +218,26 @@ try{
   const categoryOffAt=performance.now();
   await preferences.update(current=>({...current,notifications:false}));
   await notice.waitFor({state:'detached'});
-  console.log(JSON.stringify({case:'active-classic-category-off',fixtureWithdrawMs:Math.round(performance.now()-categoryOffAt)}));
-  assert.equal((await dispatcher.savedBatch('disabled-success')).state,'suppressed');
   await preferences.update(current=>({...current,notifications:true}));
-  assert.equal((await dispatcher.savedBatch('disabled-success')).state,'duplicate');
-  assert.equal((await dispatcher.savedBatch('classic-before-master-off')).state,'rendered');
+  assert.equal((await dispatcher.savedBatch('verified-entire-job')).state,'rendered');
+  const upload=page.getByRole('button',{name:'Dismiss upload notification'});
+  await upload.waitFor();
+  assert.match(await upload.evaluate(button=>button.parentElement.textContent),/That's ALOT!/);
+  await upload.click();
+  assert.equal((await dispatcher.savedBatch('verified-entire-job')).state,'duplicate');
+  await preferences.update(current=>({...current,notifications:false}));
+  console.log(JSON.stringify({case:'active-classic-category-off',fixtureWithdrawMs:Math.round(performance.now()-categoryOffAt)}));
+  assert.equal((await ordinary('disabled-success')).state,'suppressed');
+  await preferences.update(current=>({...current,notifications:true}));
+  assert.equal((await ordinary('disabled-success')).state,'duplicate');
+  assert.equal((await ordinary('classic-before-master-off')).state,'rendered');
   const masterOffAt=performance.now();
   await preferences.update(current=>({...current,notificationMaster:false}));
   await notice.waitFor({state:'detached'});
   console.log(JSON.stringify({case:'active-classic-master-off',fixtureWithdrawMs:Math.round(performance.now()-masterOffAt)}));
-  assert.equal((await dispatcher.savedBatch('master-off-success')).state,'suppressed');
+  assert.equal((await ordinary('master-off-success')).state,'suppressed');
   await preferences.update(current=>({...current,notificationMaster:true,notificationStyle:'classic'}));
-  assert.equal((await dispatcher.savedBatch('classic-selected-debug-off')).state,'rendered');
+  assert.equal((await ordinary('classic-selected-debug-off')).state,'rendered');
   assert.match(await notice.evaluate(button=>button.parentElement.querySelector('image').getAttribute('href')), /redown-console-r\.png$/);
   await notice.click();
   console.log('PASS: explicit Classic renders with debug OFF. A failed Cloud asset emits no substitute. Success and master OFF withdraw the active notice without replay.');
@@ -281,11 +296,11 @@ try{
       await page.evaluate(()=>{window.testProducerNotice=true;});
       await preferences.update(value=>({...value,notifications:true,notificationMaster:true,notificationStyle:'cloud',debugPopupChoice}));
       const id=name+'-'+debugPopupChoice;
-      const result=await dispatcher.savedBatch(id);
+      const result=await ordinary(id);
       assert.equal(result.state,expected,id);
       await wait(130);
       assert.equal(await notice.count(),Number(expected==='rendered'),id);
-      assert.equal(offers.filter(offer=>offer.id==='cloudflare-upload:'+id).length,1);
+      assert.equal(offers.filter(offer=>offer.id===id).length,1);
       assert.equal(cloudLoads,1);
       assert.equal(classicLoads,0);
       console.log(JSON.stringify({case:name,debugPopupChoice,outcome:result.state,cloudLoads,classicLoads}));
@@ -294,6 +309,17 @@ try{
       await page.unroute(classicRoute);
     }
   }
+  await page.route('**/success-cloud-mascot.png',async route=>{
+    // A different context saves OFF without delivering onChanged yet.
+    stored.aestheticVisualFeedbackV1={...stored.aestheticVisualFeedbackV1,notificationMaster:false};
+    await route.continue();
+  });
+  await page.reload();
+  await page.evaluate(()=>{window.testProducerNotice=true;});
+  await preferences.update(value=>({...value,notificationMaster:true,notifications:true,notificationStyle:'cloud'}));
+  assert.equal((await ordinary('late-committed-master-off')).state,'suppressed');
+  assert.equal(await page.locator('[data-redown-success-host]').count(),0);
+  await page.unroute('**/success-cloud-mascot.png');
   await page.route('**/success-cloud-mascot.png',route=>route.abort());
 
   await page.reload();

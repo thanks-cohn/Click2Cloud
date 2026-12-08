@@ -106,10 +106,10 @@ test('native initialization admits once and clears a late create across saved De
  await preference.update(value=>({...value,debugPopupChoice:true}));
  release();
  await tick();
- assert.deepEqual(events.map(([event])=>event),['create','clear','resolved','clear']);
+ assert.deepEqual(events.map(([event])=>event),['clear','create','clear','resolved','clear']);
  assert.equal(native.show('New occurrence','Inspect Remotes').state,'admitted');
  await tick();
- assert.deepEqual(events.map(([event])=>event),['create','clear','resolved','clear','create','resolved']);
+ assert.deepEqual(events.map(([event])=>event),['clear','create','clear','resolved','clear','create','resolved']);
 });
 
 test('malformed optional notice input fails closed without a submission or a greeting error',async()=>{
@@ -124,4 +124,45 @@ test('malformed optional notice input fails closed without a submission or a gre
  assert.equal(notificationEligible(null,'verified-save'),false);
  for(const quotes of [null,[],['',null,1]])assert.equal(createWelcomeHomePresentation({}, {quotes}).nextQuote(),undefined);
  assert.equal(createWelcomeHomePresentation({}, {quotes:['Welcome back!']}).nextQuote(),'Welcome back!');
+});
+
+
+test('a committed opt-out wins the render confirmation even when its change event is delayed',async()=>{
+ const {createClosedShelfSaveNotice}=await import('../src/chrome/save-notice.mjs');
+ let saved={},listener,painted=0;
+ const preference=createVisualFeedbackPreference({local:{async get(key){return {[key]:saved};}}});
+ await preference.ready;
+ const chrome={runtime:{id:'fixture',getURL:path=>path,sendMessage:async()=>false,onMessage:{addListener:fn=>listener=fn}},
+  tabs:{query:async()=>[{id:7,windowId:2}],async sendMessage(id,message){
+   if(message.stop)return;
+   const sender={id:'fixture',frameId:0,tab:{id,windowId:2}};
+   const claim=confirm=>new Promise(resolve=>listener({...message,claim:true,confirm},sender,resolve));
+   assert.equal(await claim(false),true);
+   saved={notificationMaster:false};
+   if(await claim(true))painted++;
+   return !!painted;
+  }}};
+ const producer=createClosedShelfSaveNotice({chrome,preferences:preference,isClosed:async()=>true});
+ const notice=producer.offer({type:'verified-save',provider:'local',id:'delayed-change',distinct:true});
+ assert.equal((await notice.completion).state,'suppressed');
+ assert.equal(painted,0);
+ saved={notificationMaster:true};
+ await preference.read();
+ assert.equal(producer.offer({type:'verified-save',provider:'local',id:'delayed-change'}).state,'duplicate');
+});
+
+test('invalid confirmed notification settings and false write acknowledgements fail closed',async()=>{
+ let raw={notificationMaster:false},changed;
+ const preference=createVisualFeedbackPreference({
+  local:{async get(key){return {[key]:raw};},async set(){}},
+  onChanged:{addListener:listener=>changed=listener}
+ });
+ await preference.ready;
+ await assert.rejects(preference.update(value=>({...value,notificationMaster:true})),/UNCONFIRMED/);
+ assert(!notificationEligible(preference,'verified-save'));
+ raw={notificationMaster:'false'};
+ changed({[visualFeedbackKey]:{newValue:raw}},'local');
+ assert(!preference.confirmed);
+ assert(!notificationEligible(preference,'shelf-diagnostic'));
+ await assert.rejects(preference.read(),/UNCONFIRMED/);
 });

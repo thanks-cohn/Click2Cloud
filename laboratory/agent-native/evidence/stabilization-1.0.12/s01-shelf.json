@@ -1,0 +1,335 @@
+{
+  "baseline": false,
+  "installed": false,
+  "checks": {
+    "notificationMasterCount": 1,
+    "sampleCycles": 8,
+    "firstCloudFootprint": [
+      {
+        "color": "light",
+        "width": 320,
+        "size": "small",
+        "position": "center",
+        "bounds": {
+          "x": 33.5,
+          "y": 274,
+          "width": 253,
+          "height": 132
+        }
+      },
+      {
+        "color": "light",
+        "width": 320,
+        "size": "small",
+        "position": "bottom-right",
+        "bounds": {
+          "x": 59,
+          "y": 536,
+          "width": 253,
+          "height": 132
+        }
+      },
+      {
+        "color": "light",
+        "width": 320,
+        "size": "standard",
+        "position": "center",
+        "bounds": {
+          "x": 8,
+          "y": 273.34375,
+          "width": 304,
+          "height": 133.3125
+        }
+      },
+      {
+        "color": "light",
+        "width": 320,
+        "size": "standard",
+        "position": "bottom-right",
+        "bounds": {
+          "x": 8,
+          "y": 534.6875,
+          "width": 304,
+          "height": 133.3125
+        }
+      },
+      {
+        "color": "light",
+        "width": 320,
+        "size": "large",
+        "position": "center",
+        "bounds": {
+          "x": 8,
+          "y": 273.34375,
+          "width": 304,
+          "height": 133.3125
+        }
+      },
+      {
+        "color": "light",
+        "width": 320,
+        "size": "large",
+        "position": "bottom-right",
+        "bounds": {
+          "x": 8,
+          "y": 534.6875,
+          "width": 304,
+          "height": 133.3125
+        }
+      },
+      {
+        "color": "light",
+        "width": 500,
+        "size": "small",
+        "position": "center",
+        "bounds": {
+          "x": 123.5,
+          "y": 274,
+          "width": 253,
+          "height": 132
+        }
+      },
+      {
+        "color": "light",
+        "width": 500,
+        "size": "small",
+        "position": "bottom-right",
+        "bounds": {
+          "x": 239,
+          "y": 536,
+          "width": 253,
+          "height": 132
+        }
+      },
+      {
+        "color": "light",
+        "width": 500,
+        "size": "standard",
+        "position": "center",
+        "bounds": {
+          "x": 81,
+          "y": 268.1171875,
+          "width": 338,
+          "height": 143.765625
+        }
+      },
+      {
+        "color": "light",
+        "width": 500,
+        "size": "standard",
+        "position": "bottom-right",
+        "bounds": {
+          "x": 154,
+          "y": 524.234375,
+          "width": 338,
+          "height": 143.765625
+        }
+      },
+      {
+        "color": "light",
+        "width": 500,
+        "size": "large",
+        "position": "center",
+        "bounds": {
+          "x": 39,
+          "y": 255.2265625,
+          "width": 422,
+          "height": 169.546875
+        }
+      },
+      {
+        "color": "light",
+        "width": 500,
+        "size": "large",
+        "position": "bottom-right",
+        "bounds": {
+          "x": 70,
+          "y": 498.453125,
+          "width": 422,
+          "height": 169.546875
+        }
+      },
+      {
+        "color": "dark",
+        "width": 320,
+        "size": "small",
+        "position": "center",
+        "bounds": {
+          "x": 33.5,
+          "y": 274,
+          "width": 253,
+          "height": 132
+        }
+      },
+      {
+        "color": "dark",
+        "width": 320,
+        "size": "small",
+        "position": "bottom-right",
+        "bounds": {
+          "x": 59,
+          "y": 536,
+          "width": 253,
+          "height": 132
+        }
+      },
+      {
+        "color": "dark",
+        "width": 320,
+        "size": "standard",
+        "position": "center",
+        "bounds": {
+          "x": 8,
+          "y": 273.34375,
+          "width": 304,
+          "height": 133.3125
+        }
+      },
+      {
+        "color": "dark",
+        "width": 320,
+        "size": "standard",
+        "position": "bottom-right",
+        "bounds": {
+          "x": 8,
+          "y": 534.6875,
+          "width": 304,
+          "height": 133.3125
+        }
+      },
+      {
+        "color": "dark",
+        "width": 320,
+        "size": "large",
+        "position": "center",
+        "bounds": {
+          "x": 8,
+          "y": 273.34375,
+          "width": 304,
+          "height": 133.3125
+        }
+      },
+      {
+        "color": "dark",
+        "width": 320,
+        "size": "large",
+        "position": "bottom-right",
+        "bounds": {
+          "x": 8,
+          "y": 534.6875,
+          "width": 304,
+          "height": 133.3125
+        }
+      },
+      {
+        "color": "dark",
+        "width": 500,
+        "size": "small",
+        "position": "center",
+        "bounds": {
+          "x": 123.5,
+          "y": 274,
+          "width": 253,
+          "height": 132
+        }
+      },
+      {
+        "color": "dark",
+        "width": 500,
+        "size": "small",
+        "position": "bottom-right",
+        "bounds": {
+          "x": 239,
+          "y": 536,
+          "width": 253,
+          "height": 132
+        }
+      },
+      {
+        "color": "dark",
+        "width": 500,
+        "size": "standard",
+        "position": "center",
+        "bounds": {
+          "x": 81,
+          "y": 268.1171875,
+          "width": 338,
+          "height": 143.765625
+        }
+      },
+      {
+        "color": "dark",
+        "width": 500,
+        "size": "standard",
+        "position": "bottom-right",
+        "bounds": {
+          "x": 154,
+          "y": 524.234375,
+          "width": 338,
+          "height": 143.765625
+        }
+      },
+      {
+        "color": "dark",
+        "width": 500,
+        "size": "large",
+        "position": "center",
+        "bounds": {
+          "x": 39,
+          "y": 255.2265625,
+          "width": 422,
+          "height": 169.546875
+        }
+      },
+      {
+        "color": "dark",
+        "width": 500,
+        "size": "large",
+        "position": "bottom-right",
+        "bounds": {
+          "x": 70,
+          "y": 498.453125,
+          "width": 422,
+          "height": 169.546875
+        }
+      }
+    ],
+    "optionalWelcome": "Visible nonmodal Welcome preserves focus and navigation. Committed master OFF suppresses a fresh occurrence.",
+    "shelfDiagnostic": "Plain technical feedback renders with Debug ON and is withdrawn on committed Debug OFF.",
+    "shelfNotifications": "Saved inheritance and explicit ON/OFF; active dismissal, deduplication, provider authorization, screenshot opt-out, one-shots and isolated sample",
+    "pager": {
+      "visible": true,
+      "pointer": "auto",
+      "dock": "manage-slot",
+      "page": 1,
+      "total": "/ 4",
+      "printedTotal": "\"OF 4\""
+    },
+    "paginationSizes": [
+      25,
+      25,
+      25,
+      8
+    ],
+    "filenameMatches": "28 results",
+    "pagerOnyxArcadeModes": [
+      "light",
+      "dark"
+    ],
+    "coldPreferences": "Failed cold read left One-shot state untouched and mounted no popup; Settings retry confirmed saved OFF and retired both occurrences",
+    "stillRequests": []
+  },
+  "errors": [],
+  "browser": "155.0.8059.79",
+  "build": {
+    "extensionVersion": "3.35.12",
+    "productVersion": "1.0.12",
+    "releaseStage": "Alpha 1",
+    "revision": "1785e711b730a485b5b20da5e08cdca222a5012e",
+    "sourceDigest": "05dd86d1ab1a4c048faf9b44a3a08d194853f857c4d14cbd698de264f6203e9e",
+    "workerCodeDigest": "NYIEqiDwj5f1UgM98DOhMs6DAlk9ZZaRA7F88JAO-Gc",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "result": "PASS"
+}

@@ -372,3 +372,7 @@ More uses the existing signed R2 mkdir operation and creates numbered marker-bac
 ### ReDown 1.0.12 stabilization S06
 
 Explorer dismisses the receipt projection by actual upload batch ID. The Queue exposes the original journal and existing recovery operations so closing the projection cannot strand evidence or authorize another publication. See [receipt delta and timing evidence](../delta.md#s06--upload-receipt-presentation-and-queue-access).
+
+### ReDown 1.0.12 stabilization S01
+
+Committed notification settings are read at final delivery so delayed storage events cannot authorize stale paint. Settings displays draft and save state, and active presentations have bounded cleanup. See [notification delta](../delta.md#s01--committed-notification-eligibility-and-late-delivery).

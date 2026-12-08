@@ -24,6 +24,7 @@ const defaultDebugPopups = true;
 
 export function notificationAllowed(preference, category, diagnosticFallback = false) {
   const {confirmed,value} = preference??{};
+  if(category&&!Object.hasOwn(noticeSwitches,category)&&category!=='notifications')return false;
   return confirmed === true && value != null && typeof value === 'object' && value.notificationMaster !== false &&
     (!category || value[category] !== false) &&
     (category && !diagnosticFallback || value.debugPopups !== false);
@@ -75,7 +76,17 @@ export function normalizeVisualFeedback(value) {
   });
 }
 
+function validateStoredFeedback(value){
+  if(value===undefined)return;
+  const switches=[...Object.keys(noticeSwitches),'notifications','notificationsWhileOpen','notificationHover','debugPopups'];
+  if(!value||typeof value!=='object'||Array.isArray(value)||
+     switches.some(key=>Object.hasOwn(value,key)&&typeof value[key]!=='boolean')||
+     Object.hasOwn(value,'debugPopupChoice')&&value.debugPopupChoice!=='default'&&typeof value.debugPopupChoice!=='boolean')
+    throw Error('VISUAL_FEEDBACK_UNCONFIRMED');
+}
+
 export function createVisualFeedbackPreference(storage) {
   return createLocalPreference(storage,visualFeedbackKey,normalizeVisualFeedback,({debugPopupChoice,debugPopups,...stored}) =>
-    debugPopupChoice === 'default' ? stored : {...stored,debugPopups});
+    debugPopupChoice === 'default' ? stored : {...stored,debugPopups},
+    {validateStored:validateStoredFeedback,verifyWrite:true});
 }

@@ -54,6 +54,7 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
   function stop(notice) {
     if (notice.stopped) return;
     notice.stopped=true;
+    try{notice.port?.disconnect();}catch{}
     try { void Promise.resolve(sendCustom(notice,{stop:true})).catch(()=>{}); } catch {}
   }
   function clear(notice) {
@@ -129,19 +130,39 @@ export function createClosedShelfSaveNotice({chrome, preferences, isClosed, obse
       respond(false);
       return;
     }
-    // Claim and confirmation both use current saved Settings and the same offer.
-    const accepted = enabled(candidate.event) && !candidate.event.cancelled &&
-      (candidate.surface!=='shelf'||fitsOpenShelf(candidate.event)) && Date.now()<candidate.deliverBy;
-    if (accepted) {
-      candidate.claimed = true;
-      candidate.confirmed = message.confirm===true;
+    // Re-read the committed key just before the final render claim. Browser
+    // change events can lag the write and a failed read cannot authorize paint.
+    const confirm=message.confirm===true;
+    const grant=()=>{
+      const accepted = slot?.offer===candidate&&!candidate.confirmed&&candidate.claimed===confirm&&
+        enabled(candidate.event)&&!candidate.event.cancelled&&!candidate.stopped&&
+        (candidate.surface!=='shelf'||fitsOpenShelf(candidate.event))&&Date.now()<candidate.deliverBy;
+      if(accepted){candidate.claimed=true;candidate.confirmed=confirm;}
+      respond(accepted);
+    };
+    if(!confirm){grant();return;}
+    void preferences.read().then(grant,()=>respond(false));
+    return true;
+  });
+  chrome.runtime.onConnect?.addListener(port=>{
+    if(!port.name?.startsWith(channel+':'))return;
+    const token=port.name.slice(channel.length+1);
+    const sender=port.sender;
+    const slot=windows.get(sender?.tab?.windowId??Number(token.split(':',1)[0]));
+    const candidate=[slot?.offer,slot?.active].find(notice=>notice?.token===token);
+    if(sender?.id!==chrome.runtime.id||!candidate?.confirmed||candidate.stopped||
+       candidate.port||!addressed(candidate,{token},sender)){
+      port.disconnect();return;
     }
-    respond(accepted);
+    candidate.port=port;
+    port.onDisconnect.addListener(()=>{
+      if(candidate.port===port){candidate.port=undefined;clear(candidate);}
+    });
   });
 
   async function custom(event, slot, surface) {
     if(pendingDeliveries>=pendingLimit)return overload();
-    const notice = {event,slot,surface,tabId:event.tabId,windowId:event.windowId,token:crypto.randomUUID(),claimed:false,deliverBy:Date.now()+deliveryTimeoutMs};
+    const notice = {event,slot,surface,tabId:event.tabId,windowId:event.windowId,token:event.windowId+':'+crypto.randomUUID(),claimed:false,deliverBy:Date.now()+deliveryTimeoutMs};
     slot.offer = notice;
     pendingDeliveries++;
     let timer,result;
@@ -280,6 +301,7 @@ export function createInitializationNotice({chrome,preferences,observe=()=>{}}){
   function clear(){
     try {void Promise.resolve(chrome.notifications?.clear?.(id)).catch(()=>{});}catch{}
   }
+  clear();
   preferences.subscribe(()=>{
     if(permitted())return;
     version++;
@@ -291,8 +313,8 @@ export function createInitializationNotice({chrome,preferences,observe=()=>{}}){
     pending=true;
     const ticket=version;
     void Promise.resolve().then(()=>{
-      if(ticket===version)return chrome.notifications.create(id,{type:'basic',
-        iconUrl:chrome.runtime.getURL('extension/icons/redown-success-48.png'),title,message});
+      return preferences.read().then(()=>{if(ticket===version&&permitted())return chrome.notifications.create(id,{type:'basic',
+        iconUrl:chrome.runtime.getURL('extension/icons/redown-success-48.png'),title,message});});
     }).catch(()=>observe('CUSTOM_NOTICE_DELIVERY_FAILED')).finally(()=>{
       pending=false;
       if(ticket!==version)clear();
