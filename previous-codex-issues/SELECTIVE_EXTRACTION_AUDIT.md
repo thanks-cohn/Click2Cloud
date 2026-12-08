@@ -1,5 +1,7 @@
 # Rejected .12 selective extraction audit — 2026-12-08
 
+**CURRENT SCOPE OVERRIDE — new-13:** This is historical evidence only. Any imperative, “Active N13” row, former proposed remedy, test gate or implementation recommendation below is superseded by [the current work order](../laboratory/CODEX_NEW_13.md) and [AGENTS.md](../AGENTS.md). N13-03 Reconnect/success integration and N13-04 Local right-click are read-only investigations; N13-06 Cluddy is deferred. No new auth switches, adapter, delivery changes, Local checkbox/menu changes, persistent receipt dismissal, Worker recovery or folder feature. Other approved UI changes remain active only as described in the current work order. Developer rollback evidence is archived, not a production repair task. Do not execute this document as a work order or reopen all historical incidents.
+
 ## Authority and method
 Original old .12: fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4. Rejected new .12: 1ba5066c28a98105995fab4bf67f164852eae62a — **COMPLETE FAILURE** by owner disposition. Reviewed the GitHub comparison, actual production diff (34 changed runtime files under extension/ and src/), exact source at both pins, and relevant fixture harnesses. This is static source review, NOT installed reproduction, execution, or permission to revive old work orders. Active scope remains [CODEX_NEW_13.md](../laboratory/CODEX_NEW_13.md). No runtime imports, Worker changes, release, branch deletion, or new active feature assignments authorized by this report.
 
