@@ -1,5 +1,7 @@
 # COMPLETE FAILURE — REJECTED STABILIZATION RUNTIME
 
+**CURRENT SCOPE OVERRIDE — new-13:** This is historical evidence only. Any imperative, “Active N13” row, former proposed remedy, test gate or implementation recommendation below is superseded by [the current work order](../laboratory/CODEX_NEW_13.md) and [AGENTS.md](../AGENTS.md). N13-03 Reconnect/success integration and N13-04 Local right-click are read-only investigations; N13-06 Cluddy is deferred. No new auth switches, adapter, delivery changes, Local checkbox/menu changes, persistent receipt dismissal, Worker recovery or folder feature. Other approved UI changes remain active only as described in the current work order. Developer rollback evidence is archived, not a production repair task. Do not execute this document as a work order or reopen all historical incidents.
+
 Owner disposition, 2026-12-08: **New .12, 1ba5066c28a98105995fab4bf67f164852eae62a, is a COMPLETE FAILURE.** Reject it as a product candidate and as a recovery/runtime baseline. This label is the owner's acceptance decision; it does not assert that every individual feature was defective.
 
 | Reference | Disposition |
