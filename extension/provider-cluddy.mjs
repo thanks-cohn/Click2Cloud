@@ -44,38 +44,38 @@ export function outlineVisibility(box,profile,free){
  for(const [u,v,uw,vh,alpha] of profile.cells){const cell={x:x+u*w,y:y+v*h,w:uw*w,h:vh*h};if(coveredArea(cell,free)>=cell.w*cell.h-1e-7)visible+=alpha;}
  return visible/profile.total;
 }
-export function placeCluddyOutlines({width,height,free,assets,profiles}){
+// Place full image footprints only in the exposed page background. Decorative
+// slogans may overlay the outlines; no portion may extend behind a provider card.
+export function placeCluddyOutlines({width,height,free,assets,profiles,soft=[]}){
  let best=[];
- for(const size of [42,36,30,26,22,18]){
-  if(size>width||size>height)continue;
-  const candidates=[],seen=new Set(),gap=4;
-  function add(cx,cy){
-   const x=Math.round(Math.max(0,Math.min(width-size,cx-size/2))),y=Math.round(Math.max(0,Math.min(height-size,cy-size/2))),key=x+':'+y;
-   if(seen.has(key))return;seen.add(key);
-   const box={x,y,w:size,h:size},fraction=coveredArea(box,free)/(size*size);
-   if(fraction<.16)return;candidates.push({...box,fraction});
-  }
-  for(const r of free){
-   if(r.w<2||r.h<2)continue;
-   const horizontal=r.w>=r.h,length=horizontal?r.w:r.h,n=Math.max(1,Math.floor(length/(size+gap)));
-   const short=horizontal?r.h:r.w;
-   const offsets=short>=size?[short/2,Math.min(short/2,size*.42),Math.max(short/2,short-size*.42)]:[short/2];
-   for(let i=0;i<n;i++)for(const offset of offsets){const along=(i+.5)*length/n;add(horizontal?r.x+along:r.x+offset,horizontal?r.y+offset:r.y+along);}
-   if(r.w>=size&&r.h>=size){for(let y=r.y+size/2;y<=r.y+r.h-size/2;y+=size+gap)for(let x=r.x+size/2;x<=r.x+r.w-size/2;x+=size+gap)add(x,y);}
-  }
-  // Favor readable peeks and balanced spacing, with a stable order instead of shifting on each click.
+ const gap=4;
+ for(const base of [42,36,30,26,22,18]){
+  if(base>width||base>height)continue;
   const placed=[];
-  for(const asset of assets){
-   const profile=profiles[asset.id];if(!profile)continue;
-   const available=candidates.filter(p=>placed.every(q=>p.x+p.w+gap<=q.x||q.x+q.w+gap<=p.x||p.y+p.h+gap<=q.y||q.y+q.h+gap<=p.y));
-   available.sort((a,b)=>{
-    const score=p=>{const distance=placed.length?Math.min(...placed.map(q=>Math.hypot(p.x-q.x,p.y-q.y))):Math.hypot(p.x-width/2,p.y-height/2)*-.2;return Math.min(distance,3*size)+size*(1-Math.abs(p.fraction-.70));};
-    return score(b)-score(a)||a.y-b.y||a.x-b.x;
-   });
-   for(const p of available){
-    const visible=outlineVisibility(p,profile,free);
-    if(visible>=.22){placed.push({...p,id:asset.id,visible});break;}
+  for(let i=0;i<assets.length;i++){
+   const asset=assets[i],profile=profiles[asset.id];if(!profile)continue;
+   const size=Math.max(16,base+[0,-4,2,-2,4][i%5]);
+   if(size>width||size>height)continue;
+   const candidates=[],seen=new Set();
+   function add(cx,cy){
+    const x=Math.round(Math.max(0,Math.min(width-size,cx-size/2))),y=Math.round(Math.max(0,Math.min(height-size,cy-size/2))),key=x+':'+y;
+    if(seen.has(key))return;seen.add(key);
+    const box={x,y,w:size,h:size};
+    if(coveredArea(box,free)<size*size-1e-6)return;
+    if(placed.some(q=>!(box.x+box.w+gap<=q.x||q.x+q.w+gap<=box.x||box.y+box.h+gap<=q.y||q.y+q.h+gap<=box.y)))return;
+    const distance=placed.length?Math.min(...placed.map(q=>Math.hypot(box.x+size/2-q.x-q.w/2,box.y+size/2-q.y-q.h/2))):0;
+    const underText=soft.some(r=>overlapArea(box,r)>0);
+    // Stable jitter breaks uniform rows without moving during a flash.
+    const jitter=((Math.imul(x+13,73856093)^Math.imul(y+17,19349663)^Math.imul(i+1,83492791))>>>0)%1000/1000;
+    const score=Math.min(distance,base*3.5)+base*jitter*.75+(underText?0:base*.12);
+    candidates.push({...box,underText,score});
    }
+   const step=Math.max(5,Math.floor(size/3));
+   for(let y=size/2;y<=height-size/2;y+=step){const stagger=(Math.floor(y/step)%2)*step/2;for(let x=size/2;x<=width-size/2;x+=step)add(Math.min(width-size/2,x+stagger),y);}
+   // Include narrow exact-fit strips that the staggered lattice might miss.
+   for(const r of free){if(r.w<size||r.h<size)continue;for(let y=r.y+size/2;y<=r.y+r.h-size/2;y+=step)for(let x=r.x+size/2;x<=r.x+r.w-size/2;x+=step)add(x,y);}
+   candidates.sort((a,b)=>b.score-a.score||a.y-b.y||a.x-b.x);
+   for(const p of candidates){const visible=outlineVisibility(p,profile,free);if(visible>=.22){placed.push({...p,id:asset.id,visible});break;}}
   }
   if(placed.length>best.length)best=placed;
   if(best.length===assets.length)break;
@@ -94,18 +94,22 @@ export function createProviderCluddy({document,enabled=()=>true}){
   frame=0;if(!page?.isConnected||!field?.isConnected)return;
   const origin=page.getBoundingClientRect(),intro=page.querySelector('.remotes-intro'),last=page.querySelector('.remote-cloudflare'),heading=page.querySelector('.remotes-headline > span:first-child');
   if(!intro||!last||!heading||!origin.width)return;
-  const top=Math.ceil(intro.getBoundingClientRect().bottom-origin.top),bottom=Math.floor(last.getBoundingClientRect().bottom-origin.top),w=Math.floor(origin.width),h=Math.max(0,bottom-top);
+  const top=Math.max(0,Math.ceil(intro.getBoundingClientRect().top-origin.top)),bottom=Math.floor(last.getBoundingClientRect().bottom-origin.top),w=Math.floor(origin.width),h=Math.max(0,bottom-top);
   field.style.top=top+'px';field.style.height=h+'px';
-  const obstacles=[...page.children].flatMap(el=>el===field||el===winner||el===intro?[]:el.matches('.remote-providers')?[...el.children]:[el]).filter(el=>el.getClientRects().length).map(el=>{const r=rect(el.getBoundingClientRect(),origin);return {x:r.x-3,y:r.y-top-3,w:r.w+6,h:r.h+6};});
+  const obstacles=[...page.children].flatMap(el=>el===field||el===winner||el===intro||el.matches('.remote-interlude')?[]:el.matches('.remote-providers')?[...el.children]:[el]).filter(el=>el.getClientRects().length).map(el=>{const r=rect(el.getBoundingClientRect(),origin);return {x:r.x-3,y:r.y-top-3,w:r.w+6,h:r.h+6};});
+  // Allow the decorative heading and interlude, but reserve the final green icon.
+  // Text remains foreground and masks underneath it are deliberately subdued.
+  const range=document.createRange();range.selectNodeContents(heading);const r=range.getBoundingClientRect(),left=r.right-origin.left+5,space=w-left-3,icon=Math.min(34,Math.floor(space),Math.ceil(r.height));
+  const iconTop=r.top-origin.top+(r.height-icon)/2;
+  winner.hidden=icon<12;if(icon>=12){winner.style.left=left+'px';winner.style.top=iconTop+'px';winner.style.width=winner.style.height=icon+'px';obstacles.push({x:left-4,y:iconTop-top-4,w:icon+8,h:icon+8});}
+  const soft=[...page.querySelectorAll('.remotes-headline > span,.remote-interlude span')].flatMap(el=>{const range=document.createRange();range.selectNodeContents(el);return [...range.getClientRects()].map(r=>({x:r.left-origin.left-2,y:r.top-origin.top-top-2,w:r.width+4,h:r.height+4}));});
   const free=freeRects(w,h,obstacles);
   field.style.clipPath=free.length?'path("'+free.map(r=>`M${r.x} ${r.y}H${r.x+r.w}V${r.y+r.h}H${r.x}Z`).join(' ')+'")':'inset(50%)';
   // Wait for the packaged opacity profiles. No browser pixel processing.
-  const placed=profiles?placeCluddyOutlines({width:w,height:h,free,assets:CLUDDY_ASSETS,profiles}):[];
+  const placed=profiles?placeCluddyOutlines({width:w,height:h,free,assets:CLUDDY_ASSETS,profiles,soft}):[];
   const byId=new Map(placed.map(p=>[p.id,p]));visibleIds=placed.map(p=>p.id);
-  for(const [id,node] of nodes){const p=byId.get(id);node.hidden=!p;if(p){node.style.width=p.w+'px';node.style.height=p.h+'px';node.style.left=p.x+'px';node.style.top=p.y+'px';node.dataset.visibleFraction=p.visible.toFixed(3);}}
-  // Fixed final position: directly right of the actual first heading's text, with no layout shift.
-  const range=document.createRange();range.selectNodeContents(heading);const r=range.getBoundingClientRect(),left=r.right-origin.left+5,space=w-left-3,icon=Math.min(34,Math.floor(space),Math.ceil(r.height));
-  winner.hidden=icon<12;if(icon>=12){winner.style.left=left+'px';winner.style.top=(r.top-origin.top+(r.height-icon)/2)+'px';winner.style.width=winner.style.height=icon+'px';}
+  for(const [id,node] of nodes){const p=byId.get(id);node.hidden=!p;node.classList.toggle('cluddy-under-text',!!p?.underText);if(p){node.style.width=p.w+'px';node.style.height=p.h+'px';node.style.left=p.x+'px';node.style.top=p.y+'px';node.dataset.visibleFraction=p.visible.toFixed(3);}}
+
  }
  function queueLayout(){if(!frame)frame=win.requestAnimationFrame(layout);}
  function detach(){seq.cancel();observer?.disconnect();observer=null;if(frame)win.cancelAnimationFrame(frame);frame=0;field?.remove();winner?.remove();page=null;shown=null;visibleIds=[];}
