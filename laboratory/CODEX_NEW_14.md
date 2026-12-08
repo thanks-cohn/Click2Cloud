@@ -3,6 +3,8 @@
 ## Authority
 Work only on new-14, based on tested candidate 195790e263e96ea07c1c8ceeaaf54a16126f88fc (1.0.13 Alpha 1 / Chrome 3.35.13). This is the active .14 request; previous .13 work orders and pending features are historical, not automatic implementation authority. Owner is collecting installed test findings; do not begin implementation until separately instructed. Preserve .13 branch and working runtime. Repair, not reinvent.
 
+**Preliminary owner-authorized fix already applied:** N14-01a, commit 043df52d99099bfc327a0f8aba927f092566f40d, removes the visible success sentence for all three Basic cards. See [delta-ledger.md](../delta-ledger.md). Inspect and qualify this existing patch rather than reimplement it; do not reintroduce the message. Remaining selected-state styling and any actual error-layout issue are for later scoped review.
+
 ## N14-01 — Camera confirmation corrupts provider-card geometry
 Owner Windows Chrome evidence, 2026-12-08: Clicking the camera on the connected OneDrive card successfully displays "Default screenshot destination saved." as an ugly additional row, expanding the card. Clicking Logout while that text remains makes the card expand dramatically and the message wrap one character per line, obscuring the provider controls. This is installed visual evidence, not proof of an authentication failure. Exact underlying layout mechanism must be confirmed before editing.
 
