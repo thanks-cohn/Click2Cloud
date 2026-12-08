@@ -349,13 +349,21 @@ async function scopeAndMutation() {
   await page.locator('#up').click();
   await row('notes.txt').waitFor();
   await submit('proof folder');
-  await page.getByRole('treeitem',{name:/fixture-bucket/}).click({button:'right'});
-  await page.getByRole('menuitem',{name:'New Folder',exact:true}).click();
+  if(process.env.C2C_FOLDER_BASELINE==='1'){
+    await page.getByRole('treeitem',{name:/fixture-bucket/}).click({button:'right'});
+    await page.getByRole('menuitem',{name:'New Folder',exact:true}).click();
+  }else{
+    await page.setViewportSize({width:320,height:760});
+    await moreMenu().click();
+    const menu=page.locator('#toolbar-overflow');
+    assert.deepEqual(await menu.locator('#add-location, #new-folder').evaluateAll(items=>items.map(item=>item.textContent)),['+ Right Click','New Folder']);
+    await menu.getByRole('button',{name:'New Folder',exact:true}).press('Enter');
+  }
   await page.getByLabel('Folder name').fill('proof folder');
   await page.getByRole('dialog').getByRole('button',{name:'New Folder',exact:true}).click();
   await page.getByRole('dialog').waitFor({state:'hidden'});
-  await submit('proof folder');
   await row('proof folder').waitFor();
+  await page.setViewportSize({width:1280,height:760});
   assert(await page.evaluate(() => window.productFixture.r2Objects.has('fixture-bucket:proof folder/')));
   assert.deepEqual((await lastSearch()).result.data.entries.map(e => e.key),['proof folder/']);
   await assertClear();
@@ -448,13 +456,18 @@ try {
   const context = await browser.newContext({viewport:{width:1280,height:760},reducedMotion:'reduce'});
   await addFixture(context);
   page = await open(context);
-  await gate('responsive search, header and keyboard shortcuts in Onyx Arcade Light and Dark at 320, 360 and 1280px',browseLayout);
-  await gate('Enter-only search, complete provider paging, result continuation, Unicode and warm IndexedDB reuse',coldAndWarm);
-  await gate('persisted cache after reload, simultaneous Shelf tabs, account isolation and programmatic File API',() => persisted(context));
-  await gate('search result folder navigation, exact scope, mkdir invalidation and Go to path',scopeAndMutation);
-  await gate('external change refresh and honest stale offline results',freshness);
-  await gate('partial inventory and obsolete results after navigation during paging',incompleteAndCancelled);
-  await gate('blocked filename IndexedDB leaves ordinary listing and cloud search working',blockedInventory);
+  if(process.env.C2C_FOLDER_BASELINE==='1'){
+    await explorer();
+    await gate('baseline context mkdir updates the active query',scopeAndMutation);
+  }else{
+    await gate('responsive search, header and keyboard shortcuts in Onyx Arcade Light and Dark at 320, 360 and 1280px',browseLayout);
+    await gate('Enter-only search, complete provider paging, result continuation, Unicode and warm IndexedDB reuse',coldAndWarm);
+    await gate('persisted cache after reload, simultaneous Shelf tabs, account isolation and programmatic File API',() => persisted(context));
+    await gate('search result folder navigation, exact scope, mkdir invalidation and Go to path',scopeAndMutation);
+    await gate('external change refresh and honest stale offline results',freshness);
+    await gate('partial inventory and obsolete results after navigation during paging',incompleteAndCancelled);
+    await gate('blocked filename IndexedDB leaves ordinary listing and cloud search working',blockedInventory);
+  }
   assert.deepEqual(errors,[]);
 } catch (error) {
   results.push({name:'browser acceptance',state:'FAIL',message:error.message,stack:error.stack});

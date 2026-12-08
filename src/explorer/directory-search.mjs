@@ -92,7 +92,7 @@ export function createDirectorySearch({
     const rules = (Array.isArray(criteria) ? criteria : [criteria]).map(rule => ({...rule}));
     if (!rules.length) return Promise.resolve(0);
     const affected = scope => rules.some(rule => appliesTo(scope, rule));
-    pages.invalidate();
+    pages.invalidate(({source})=>affected(source));
     for (const task of active) if (affected(task.scope)) task.controller.abort(fail('SEARCH_SUPERSEDED'));
     for (const [key, saved] of transient) if (affected(saved.scope)) transient.delete(key);
     const key = JSON.stringify(rules.map(rule => [...scopeFields, 'prefix', 'recursive'].map(field => rule[field] ?? null)));

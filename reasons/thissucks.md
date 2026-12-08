@@ -364,3 +364,7 @@ Reserve toolbar space for the direct search action and give new Explorer layouts
 ### ReDown 1.0.12 stabilization S08 / G12-A13 / G12-A15
 
 The History image dialog announces loading without consuming a visible row, retains visible error feedback, and uses the bundled Geist Pixel face for the filename in both modes. The provider preview response remains available to existing module callers. See [History delta](../delta.md#s08--s09-g12-a13-and-g12-a15--history-image-preview).
+
+### ReDown 1.0.12 stabilization S07
+
+More uses the existing signed R2 mkdir operation and creates numbered marker-backed folders. Existing explicit mkdir callers keep their original policy. The initiating Explorer view refreshes the verified parent listing and search together. See [folder behavior, limits and regression evidence](../delta.md#s07--verified-r2-folder-creation-and-current-directory-refresh).

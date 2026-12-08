@@ -879,7 +879,7 @@ function saveExplorerLayout(value){
 }
 function renderExplorer(){
  restoreConnection();
- if(!explorerShell){explorerShell=document.createElement('section');explorerShell.className='explorer-shell';explorerShell.innerHTML=`<div id="explorer-commands" class="toolbar" aria-label="Explorer toolbar"><div id="command-items"><button id="back" aria-label="Back">←</button><button id="forward" aria-label="Forward">→</button><button id="up" aria-label="Up">↑</button><button id="refresh" aria-label="Refresh">⟳</button><form id="filename-search-form" role="search" aria-label="Current folder filenames"><input type="text" id="filename-search" aria-label="Search filenames" placeholder="Search filenames…" spellcheck="false" autocomplete="off" maxlength="1024"><button type="button" id="hide-filename-search" aria-label="Hide search">×</button></form><button id="open-filename-search" type="button" aria-label="Search filenames" title="Search filenames"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><select id="view-switch" aria-label="View"><option value="details">Details</option><option value="list">List</option><option value="grid">Grid</option></select><button id="add-location">+ Right Click</button></div><button id="toolbar-more" aria-label="More Explorer actions" aria-expanded="false" aria-controls="toolbar-overflow" hidden>More</button><div id="toolbar-overflow" role="group" aria-label="More Explorer actions" hidden></div><div id="explorer-more-actions" hidden><label id="go-to-path" for="location">Go to path<span class="address"><input id="location" aria-label="Address" spellcheck="false"><span id="location-display" aria-hidden="true"></span></span></label><button id="create-bucket">Create Bucket</button><div id="explorer-upload-control"><button type="button" id="explorer-upload" aria-describedby="explorer-upload-availability" aria-expanded="false" aria-controls="explorer-upload-choices" disabled>Upload</button><div id="explorer-upload-choices" role="group" aria-label="Upload options" hidden><button type="button" data-upload-kind="files" title="Existing files are kept; an uploaded copy may have a different name">Upload files</button><button type="button" data-upload-kind="folder" title="Empty folders are omitted and existing objects are skipped">Upload folder</button><button type="button" data-upload-kind="collect" title="Select multiple folders before starting">Upload multiple folders</button></div><span id="explorer-upload-availability" class="muted" role="status" hidden></span></div></div></div><div id="toolbar-splitter" role="separator" aria-label="Explorer toolbar height" aria-orientation="horizontal" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1" tabindex="0"></div><div id="suggestion"></div><div id="files" class="file-scroll" tabindex="0"></div><div class="toolbar"><span id="item-count" class="muted"></span><button id="more" hidden>Load more</button><span class="muted" id="listing-state" role="status"></span><button id="clear-search" hidden>Clear search</button><span id="explorer-operation-status" class="muted" role="status"></span><span id="explorer-upload-status" role="status"></span><progress id="explorer-upload-progress" aria-label="Verified upload files" hidden></progress><button type="button" id="add-upload-folder" hidden>Add another folder</button><button type="button" id="start-upload-folders" hidden>Start upload</button><button type="button" id="reconcile-upload-batch" hidden>Check upload receipt</button><button type="button" id="resume-upload-batch" hidden>Reselect for upload</button><button type="button" id="upload-receipt-export" hidden>Download upload receipt</button><button type="button" id="cancel-explorer-upload" hidden>Cancel upload</button></div><input id="explorer-upload-picker" type="file" multiple hidden><input id="explorer-upload-folder" type="file" webkitdirectory multiple hidden>`;
+ if(!explorerShell){explorerShell=document.createElement('section');explorerShell.className='explorer-shell';explorerShell.innerHTML=`<div id="explorer-commands" class="toolbar" aria-label="Explorer toolbar"><div id="command-items"><button id="back" aria-label="Back">←</button><button id="forward" aria-label="Forward">→</button><button id="up" aria-label="Up">↑</button><button id="refresh" aria-label="Refresh">⟳</button><form id="filename-search-form" role="search" aria-label="Current folder filenames"><input type="text" id="filename-search" aria-label="Search filenames" placeholder="Search filenames…" spellcheck="false" autocomplete="off" maxlength="1024"><button type="button" id="hide-filename-search" aria-label="Hide search">×</button></form><button id="open-filename-search" type="button" aria-label="Search filenames" title="Search filenames"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><select id="view-switch" aria-label="View"><option value="details">Details</option><option value="list">List</option><option value="grid">Grid</option></select><button id="add-location">+ Right Click</button></div><button id="toolbar-more" aria-label="More Explorer actions" aria-expanded="false" aria-controls="toolbar-overflow" hidden>More</button><div id="toolbar-overflow" role="group" aria-label="More Explorer actions" hidden></div><div id="explorer-more-actions" hidden><button type="button" id="new-folder">New Folder</button><label id="go-to-path" for="location">Go to path<span class="address"><input id="location" aria-label="Address" spellcheck="false"><span id="location-display" aria-hidden="true"></span></span></label><button id="create-bucket">Create Bucket</button><div id="explorer-upload-control"><button type="button" id="explorer-upload" aria-describedby="explorer-upload-availability" aria-expanded="false" aria-controls="explorer-upload-choices" disabled>Upload</button><div id="explorer-upload-choices" role="group" aria-label="Upload options" hidden><button type="button" data-upload-kind="files" title="Existing files are kept; an uploaded copy may have a different name">Upload files</button><button type="button" data-upload-kind="folder" title="Empty folders are omitted and existing objects are skipped">Upload folder</button><button type="button" data-upload-kind="collect" title="Select multiple folders before starting">Upload multiple folders</button></div><span id="explorer-upload-availability" class="muted" role="status" hidden></span></div></div></div><div id="toolbar-splitter" role="separator" aria-label="Explorer toolbar height" aria-orientation="horizontal" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1" tabindex="0"></div><div id="suggestion"></div><div id="files" class="file-scroll" tabindex="0"></div><div class="toolbar"><span id="item-count" class="muted"></span><button id="more" hidden>Load more</button><span class="muted" id="listing-state" role="status"></span><button id="clear-search" hidden>Clear search</button><span id="explorer-operation-status" class="muted" role="status"></span><span id="explorer-upload-status" role="status"></span><progress id="explorer-upload-progress" aria-label="Verified upload files" hidden></progress><button type="button" id="add-upload-folder" hidden>Add another folder</button><button type="button" id="start-upload-folders" hidden>Start upload</button><button type="button" id="reconcile-upload-batch" hidden>Check upload receipt</button><button type="button" id="resume-upload-batch" hidden>Reselect for upload</button><button type="button" id="upload-receipt-export" hidden>Download upload receipt</button><button type="button" id="cancel-explorer-upload" hidden>Cancel upload</button></div><input id="explorer-upload-picker" type="file" multiple hidden><input id="explorer-upload-folder" type="file" webkitdirectory multiple hidden>`;
   $('#main').replaceChildren(explorerShell);
   listen('#back','click',async()=>{if(historyAt>0)await navigate(history[--historyAt],false);});listen('#forward','click',async()=>{if(historyAt<history.length-1)await navigate(history[++historyAt],false);});
   listen('#up','click',navigateParent);listen('#refresh','click',refreshExplorerFolder);
@@ -899,6 +899,7 @@ function renderExplorer(){
   });
   listen('#create-bucket','click',createBucketGUI);
   listen('#add-location','click',()=>openPopup(selectedFolder()));
+  listen('#new-folder','click',()=>source&&fileActionGUI('mkdir',null,source,true));
   listen('#more','click',()=>filenameSearch?searchDirectoryNames(filenameSearch.query,{more:true}):loadListing(true));
   listen('#filename-search-form','submit',event=>{
    event.preventDefault();const query=$('#filename-search').value;
@@ -949,7 +950,7 @@ function renderExplorer(){
   });
   shortcuts.attachReferences();
  }else if(!explorerShell.isConnected){$('#main').replaceChildren(explorerShell);$('#files').scrollTop=explorerScroll;}
- $('#back').disabled=historyAt<=0;$('#forward').disabled=historyAt>=history.length-1;$('#up').disabled=!source?.prefix;$('#add-location').disabled=!source;explorerLayoutUI.setSearchAvailable(!!source&&connection.state==='CONNECTED');$('#view-switch').value=displayView();
+ $('#back').disabled=historyAt<=0;$('#forward').disabled=historyAt>=history.length-1;$('#up').disabled=!source?.prefix;$('#add-location').disabled=!source;$('#new-folder').disabled=source?.provider!=='cloudflare'||connection.state!=='CONNECTED';explorerLayoutUI.setSearchAvailable(!!source&&connection.state==='CONNECTED');$('#view-switch').value=displayView();
  $('#shell').dataset.view='explorer';explorerUpload.update();explorerLayoutUI?.refresh();renderAddress();renderFiles();focusPendingSearch();void suggestion();
 }
 function navigateParent(){
@@ -1677,20 +1678,31 @@ function namedOperation(title,label,value,run,{bucket=false,singleRename=false}=
   }catch(error){
    if(!form.isConnected||!$('#dialog').open)return;
    feedback.textContent=fileError(title,error);
-   button.disabled=singleRename&&renameUnconfirmed(error);
+   button.disabled=(singleRename||title==='New Folder')&&renameUnconfirmed(error);
    if(singleRename)input.readOnly=button.disabled;
   }
  };
 }
 async function finishFileAction(action,params,approve=false,idempotencyKey){
+ const navigation=navigationEpoch,viewAtStart=viewEpoch;
  const result=await presentOperation(action,async()=>{
   const result=await runFileAction(action,params,approve,idempotencyKey);
   if(!(result.data??result).code?.endsWith('_VERIFIED'))
    throw Object.assign(Error(),{code:(result.data??result).code??'FILE_ACTION_UNCONFIRMED'});
   return result;
  });
- listingReader.invalidate();
- if(view==='explorer')await reloadCurrentDirectory();
+ if(action==='mkdir'){
+  const parent=params.source;
+  listingReader.invalidate(candidate=>targetKey(candidate)===targetKey(parent));
+  treeFolders.delete(targetKey(parent));
+  if(view==='explorer'&&viewAtStart===viewEpoch&&navigation===navigationEpoch&&source&&targetKey(source)===targetKey(parent)){
+   const query=filenameSearch?.query;
+   await Promise.all([loadListing(),query&&searchDirectoryNames(query,{keepPrevious:true})]);
+  }
+ }else{
+  listingReader.invalidate();
+  if(view==='explorer')await reloadCurrentDirectory();
+ }
  return result;
 }
 function offerFilePreparation(title,run,detail){
@@ -1712,7 +1724,7 @@ async function createBucketGUI(){
   status('Bucket created and verified.');
  },{bucket:true});
 }
-async function fileActionGUI(action,entry,target=source){
+async function fileActionGUI(action,entry,target=source,numbered=false){
  const captured=structuredClone(target),params={source:captured,...(entry?{entry:{key:entry.key,folder:entry.folder}}:{})};
  if(action==='rename'&&!entry.folder){
   namedOperation('Rename','New name',fileLeaf(entry),name=>renameFile(entry,captured,name),{singleRename:true});
@@ -1723,7 +1735,7 @@ async function fileActionGUI(action,entry,target=source){
   const attempts=new Map();
   const run=(name,allow)=>{
    if(!attempts.has(name))attempts.set(name,crypto.randomUUID());
-   return finishFileAction(action,{...params,name},allow,attempts.get(name));
+   return finishFileAction(action,{...params,name,...(numbered?{conflict:'numbered'}:{})},allow,attempts.get(name));
   };
   const detail=action==='mkdir'?`To create this folder, Click2Cloud needs to prepare or update its private Worker for bucket ${captured.bucketName}. Cloudflare may charge for Worker and R2 usage. Continue to approve this setup and create the folder.`:undefined;
   namedOperation(title,action==='mkdir'?'Folder name':'New name',action==='rename'?(entry.displayName??entry.key.split('/').filter(Boolean).at(-1)):'',

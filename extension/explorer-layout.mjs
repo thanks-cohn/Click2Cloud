@@ -132,7 +132,9 @@ export function installExplorerLayout({read,save,onResize,onMoreOpened,readCycle
   if((dismissed||compactOpener)&&!searchPanel.contains(search))searchPanel.append(search);
   if(pinned&&searchPanel.hidden){searchPanel.hidden=false;searchPanel.showPopover?.();}
   const hidden=nodes.filter(node=>!visible.includes(node)&&(node!==search&&node!==opener||!pinned&&node===(compactOpener?opener:searchControl)));
-  place(commands,visible);place(overflow,[...hidden,...moreActions]);
+  const remainingActions=hidden.filter(node=>node.id!=='add-location');
+  const pair=hidden.find(node=>node.id==='add-location');
+  place(commands,visible);place(overflow,[...remainingActions,...(pair?[pair]:[]),...moreActions]);
   toolbar.style.setProperty('--command-rows',rows);bar.setAttribute('aria-valuenow',String(rows));bar.setAttribute('aria-valuemax',String(maxRows));if(focused&&document.activeElement!==focused){if(overflow.contains(focused)&&overflow.hidden)more.focus({preventScroll:true});else focused.focus({preventScroll:true});}positionMore();onResize();
  }
  const schedule=()=>{if(!frame)frame=requestAnimationFrame(layout);};

@@ -16,6 +16,27 @@ test('actual workerd/R2 through canonical File API: folder, copy, keep-both, ren
  let authorized=true,confirmed=true;const api=createEngineApi({engine:{},current,oauth,fileApi,authorize:async()=>authorized,confirm:async()=>confirmed});
  const call=async(action,p={})=>api.invoke({version:'3+1.1',method:'fileAction',params:{action,source:target,idempotencyKey:crypto.randomUUID(),...p}},'gui');
  let r=await call('mkdir',{name:'dest'});assert.equal(r.state,'completed',JSON.stringify(r));assert(await bucket.head('root/dest/.redown'));
+ const old=await bucket.head('root/dest/.redown');
+ assert.equal((await call('mkdir',{name:'dest'})).data.data.code,'FOLDER_ALREADY_EXISTS');
+ await bucket.put('root/Projects','existing file');
+ await bucket.put('root/Projects (1)/unrelated.txt','existing prefix');
+ const allocation={name:'Projects',conflict:'numbered'};
+ const allocations=await Promise.all([call('mkdir',allocation),call('mkdir',allocation)]);
+ assert.deepEqual(allocations.map(row=>row.data?.data?.targetPrefix).sort(),['root/Projects (2)/','root/Projects (3)/']);
+ for(const row of allocations){
+  const result=row.data.data;
+  assert.equal(result.code,'FOLDER_VERIFIED');
+  const marker=await bucket.get(result.targetPrefix+'.redown');
+  assert.equal((await marker.arrayBuffer()).byteLength,0);
+  assert.equal(marker.customMetadata.folder,'true');
+  assert.equal(marker.customMetadata.operationId,result.operationId);
+ }
+ assert.equal((await bucket.head('root/dest/.redown')).version,old.version);
+ assert.equal(await (await bucket.get('root/Projects')).text(),'existing file');
+ assert.equal(await (await bucket.get('root/Projects (1)/unrelated.txt')).text(),'existing prefix');
+ assert.equal((await call('mkdir',{name:'.redown',conflict:'numbered'})).code,'FILENAME_INVALID');
+ assert.equal((await call('mkdir',{name:'CON',conflict:'numbered'})).code,'FILENAME_INVALID');
+
  r=await call('copy',{entry:{key:'root/a.txt',folder:false},destination:{...target,prefix:'root/dest/'}});assert.equal(r.state,'completed',JSON.stringify(r));assert.equal(await (await bucket.get('root/dest/a.txt')).text(),'abc');assert.equal((await bucket.head('root/dest/a.txt')).customMetadata.original,'preserved');
  r=await call('copy',{entry:{key:'root/a.txt',folder:false},destination:{...target,prefix:'root/dest/'}});assert.equal(r.state,'completed',JSON.stringify(r));assert.equal((await bucket.list({prefix:'root/dest/a'})).objects.length,2);
  r=await call('copy',{entry:{key:'root/a.txt',folder:false},destination:{...target,prefix:'root/dest/'},conflict:'replace'});assert.equal(r.state,'completed',JSON.stringify(r));assert.equal(await (await bucket.get('root/dest/a.txt')).text(),'abc');

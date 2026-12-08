@@ -672,9 +672,9 @@ await invoke('readFile', {"source":{"provider":"cloudflare","connectionId":"clou
 
 ### fileAction
 
-<!-- method-contract {"name":"fileAction","scope":"execute","effectful":true,"status":"implemented","input":"2d78e6ef5aa44871e21d0b8e74215377eeb9825d8fde1829e4ac679581960276","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+<!-- method-contract {"name":"fileAction","scope":"execute","effectful":true,"status":"implemented","input":"c774455d84c739fd627c14406f8046fa0b8ad7b843894234046d1173f1ca092f","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
 
-Executes the selected mkdir, copy, move, rename, delete or createBucket action against exact authorized locations. Provide the action-specific entry, name or destination and choose a conflict policy where applicable.
+Executes the selected mkdir, copy, move, rename, delete or createBucket action against exact authorized locations. Provide the action-specific entry, name or destination and choose a conflict policy where applicable. For mkdir, `numbered` allocates an available name such as Folder (1) and conditionally creates a zero-byte marker. Other actions retain their existing policies.
 
 Single-file Rename stays in the selected object's parent folder. The existing signed Worker capability must match that folder and support Rename. An occupied name leaves both objects intact. Successful completion includes a receipt for the exact new key after the Worker verifies the copy and source removal.
 
@@ -682,7 +682,7 @@ Returns the File API outcome and an available provider receipt. Host confirmatio
 
 **Access and status** · `execute` · registry effectful `true` · implemented.
 
-**Input** · `action` ("mkdir" or "copy" or "move" or "rename" or "delete" or "createBucket"), `authorizeSetup?` (boolean), `source` (object), `destination?` (object), `entry?` (object), `name?` (string), `conflict?` ("keep" or "skip" or "replace"), `idempotencyKey` (string). A trailing `?` marks an optional field.
+**Input** · `action` ("mkdir" or "copy" or "move" or "rename" or "delete" or "createBucket"), `authorizeSetup?` (boolean), `source` (object), `destination?` (object), `entry?` (object), `name?` (string), `conflict?` ("keep" or "skip" or "replace" or "numbered"), `idempotencyKey` (string). A trailing `?` marks an optional field.
 
 ```js
 await invoke('fileAction', {"action":"rename","source":{"provider":"cloudflare","connectionId":"cloudflare:fixture","accountId":"fixture","bucketName":"test-bucket","prefix":"images/"},"entry":{"key":"images/example.png","folder":false},"name":"renamed.png","conflict":"skip","idempotencyKey":"fixture-rename"});
