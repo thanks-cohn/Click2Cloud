@@ -1,3 +1,5 @@
+> **HISTORICAL / SUPERSEDED — 2026-12-08.** The original `new-14` request is obsolete. Do not execute it. See the [Graft-4 integration risk audit](../docs/engineering/graft-4-integration-risk-audit-2026-12-08.md) and [delta ledger](../delta-ledger.md) for latest evidence and owner corrections. Consolidated execution authority is pending. Retained below for provenance.
+
 # ReDown 1.0.14 Alpha 1 — owner test findings (draft, narrow scope)
 
 ## Authority
