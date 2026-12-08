@@ -643,24 +643,8 @@ async function saveCloudflareDefault({accountId,sessionId,source,signal,onAccept
  return result.state==='verified'?{...result,state:'completed',completion:'verified'}:result;
 }
 async function prepareCloudflareSave(target,options){
- const saved=await readCurrent();
- if(targetKey(redownRoot(target.accountId))!==targetKey(target))return cloudflare.ensureSaveReady(target,options);
- let pending=await cloudflare.pendingInitialization(target.accountId,{target});
- if(!pending&&!saved.product.cloudflare.pending.includes(target.accountId))return cloudflare.ensureSaveReady(target,options);
- if(options.signal?.aborted||!await options.authorize())return {state:'blocked',code:'AUTHORIZATION_REVOKED'};
- if(!pending){
-  const admitted=await cloudflare.admitInitialization({reuseApprovalOnly:true,requestedAccountId:target.accountId});
-  if(admitted.state!=='pending')return admitted.state==='completed'?cloudflare.ensureSaveReady(target,options):admitted;
-  pending=await cloudflare.pendingInitialization(target.accountId,{target});
- }
- const result=pending?await api.resumeCloudflare(target.accountId,{
-  target,expectedSetupId:pending.idempotencyKey,expectedSession:options.expectedSession
- }):{state:'blocked',code:'NO_PENDING_SETUP'};
- if(result.code==='NO_PENDING_SETUP'){
-  const latest=await readCurrent();
-  if(!latest.product.cloudflare.pending.includes(target.accountId)&&cf_default(latest.product,target.accountId))return cloudflare.ensureSaveReady(target,options);
- }
- return result;
+ // DIAGNOSTIC ONLY: compare root saves with the normal exact-destination readiness path.
+ return cloudflare.ensureSaveReady(target,options);
 }
 async function isCurrentCloudflareRoute(target,entryId){
   await nativeReady();
