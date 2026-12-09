@@ -37,13 +37,17 @@ ROOT_CASES = {
 }
 
 
-def verify(path, instrument):
+def verify(path, instrument, *, version_aware=False):
     raw = (path / "raw.txt").read_bytes()
     receipt_raw = (path / "receipt.json").read_bytes()
     receipt = json.loads(receipt_raw)
     run_hash = sha256(raw).hexdigest()
     revision = receipt["revision"]
-    pins.protected_delta(revision)
+    if version_aware:
+        from campaign4 import protocol
+        protocol.protected_delta(revision)
+    else:
+        pins.protected_delta(revision)
     if (receipt["schemaVersion"] != 1 or receipt["instrument"] != instrument or receipt["exit"] != 0
             or receipt["outcome"] != "pass" or not receipt["restored"] or not receipt["disposableResourcesRemoved"]
             or not receipt["beforeSha256"] or receipt["beforeSha256"] != receipt["afterSha256"]

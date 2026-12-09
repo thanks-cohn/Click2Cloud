@@ -1,0 +1,51 @@
+{
+  "explorer": [
+    "cancellation during provider paging stops the subscriber and signals the outstanding R2 read",
+    "a changed OAuth authority cannot return a page or stale fallback",
+    "stalled IndexedDB invalidations do not hold a verified native save or file action open"
+  ],
+  "history": [
+    "History V2 defaults to hiding unavailable rows, composes independent provider choices and leaves legacy untouched",
+    "Basic screenshot preview validates the complete receipt binding and original digest before display"
+  ],
+  "local-save": [
+    "Chrome acceptance is pending and native completion, interruption and cancellation update one owned record",
+    "a worker restart before the download ID acknowledgment reconciles original ownership without another dispatch",
+    "A reused Chrome download ID cannot confirm a Local save without its ownership marker"
+  ],
+  "manifest-plan": [
+    "concurrent manifest preparation reconciles one lost probe acknowledgement for the exact reviewed scope",
+    "restart/resume reuses informed consent for the identical creation plan without requesting another confirmation",
+    "draft release and replacement refuse unresolved approved provisioning across restart",
+    "draft release retains ambiguous precommit journal and blocks replacement"
+  ],
+  "notices": [
+    "Verified save notices select one surface and report an unavailable custom renderer",
+    "A claimed renderer with a lost acknowledgement never duplicates delivery and suppression is window scoped",
+    "each window claims its own custom notice, and an unrelated window cannot claim it"
+  ],
+  "python-bridge": [
+    "permission denial and revocation are typed and do not create a grant",
+    "cancelled and stale native attempts cannot open a grant; pairing clock starts on ready",
+    "worker restart preserves only the diagnostic receipt and requires a new grant"
+  ],
+  "recorder": [
+    "B09/F08 1000 overlaps, exact terminal updates and independent full failure",
+    "B07/P07 extracting a field throws; cross epoch never invents click-to-verified",
+    "R07/R08/F08 single native listener dispatches 20/100/1000 times despite throwing/hung recorder"
+  ],
+  "screenshot-manifest": [
+    "invalid, canceled or stale requests leave every screenshot field intact"
+  ],
+  "settings-shortcuts": [
+    "canonical shortcut methods advertise UI and API commands and reject invalid or collided keys",
+    "shortcut storage serializes concurrent changes and keeps prior bindings on failure"
+  ],
+  "transfer": [
+    "ordinary folder admission freezes visibility and retry resumes the stable child ID",
+    "the same exact upload path has only one durable publication owner"
+  ],
+  "trusted-api": [
+    "trusted scoped grants bind hidden record identities, response accounts, expiry, revocation and approval"
+  ]
+}

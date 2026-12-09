@@ -1,0 +1,220 @@
+{
+  "provider-proof": [
+    "basic",
+    "basic-providers",
+    "Independent metadata or streamed byte readback precedes confirmation. A mismatch and ambiguous final response remain uncertain.",
+    [
+      "google: real byte payload and independent metadata/hash proof precede confirmation",
+      "dropbox: real byte payload and independent metadata/hash proof precede confirmation",
+      "onedrive: real byte payload and independent metadata/hash proof precede confirmation",
+      "google: absent server SHA256 falls back to exact streamed byte readback",
+      "google: wrong readback bytes remain uncertain",
+      "onedrive: final ambiguous commit is sent once and never automatically replayed"
+    ]
+  ],
+  "provider-restart": [
+    "authorization",
+    "basic-auth",
+    "A synthetic Google grant survives verified saves within one auth owner but remains absent after restart. Logout fences the preceding persisted grant.",
+    [
+      "provider logout fences the old grant, removes credentials and survives restart",
+      "Google connection grant survives repeated verified saves beyond five minutes",
+      "connection grant is not persisted across a new auth owner",
+      "Google Drive cancels and reconnects five times without a persistent or cross-provider lock"
+    ]
+  ],
+  "cloudflare-restart": [
+    "cloudflare",
+    "cloudflare-continuity",
+    "Restart retains exact operation and source, uncertain publication uses inspection, and cancellation does not cancel another save.",
+    [
+      "the exact authorized setup survives loss of the wake between admission and scheduling",
+      "transient readiness preserves the original source and operation across a new background instance",
+      "cancel before dispatch prevents one publication without stopping another save sharing preparation",
+      "ownership of an uncertain publication survives restart and uses inspection only"
+    ]
+  ],
+  "cloudflare-readback": [
+    "cloudflare",
+    "cloudflare-destination-recovery",
+    "Probe identity and inspected readiness are checked independently of attempted writes and the active target.",
+    [
+      "post-probe READY is mandatory and lost completion resumes by probe identity without writes",
+      "an uncertain readiness write is inspected on retry and never automatically replayed",
+      "a lost readiness write reply reconciles the original probe while a second preparation waits",
+      "same-bucket pre-probe sibling setup resumes its original bound target and then checks clicked capability"
+    ]
+  ],
+  "screenshot-routing": [
+    "screenshot",
+    "local-save-downloads",
+    "A synthetic PNG and right-click save are tracked to exact committed Local completion. The public path emits success once.",
+    [
+      "Local Success is emitted once on committed native completion, including delayed screenshots and right-click saves"
+    ]
+  ],
+  "native-registrar": [
+    "native",
+    "native-menu-lifecycle",
+    "Stub Chrome row state and dispatch authority are inspected through failed acknowledgements, cold activation and interrupted journals.",
+    [
+      "P0 lost create and rejected update preserve healthy rows and do not change dispatch authority",
+      "P0 twenty cold activations reuse existing IDs; stale cache and lost native rows recover without reset",
+      "P0 concurrent apply, interrupted journal, stale removals and CURRENT failure",
+      "native Local tail reorders only its own rows when providers append and survives a lost remove ACK"
+    ]
+  ],
+  "current-clear": [
+    "current",
+    "current-recovery",
+    "The selected obligations recheck revision after asynchronous preparation and require a real immutable restore preview.",
+    [
+      "C2C-PERSIST-3 queued native clear revalidates CURRENT after asynchronous prepare",
+      "C2C-PERSIST-6 canonical restore requires an immutable preview, schema rejects fabricated revision-only repairs"
+    ]
+  ],
+  "recovery-restart": [
+    "current",
+    "operational-recovery",
+    "Synthetic IndexedDB state keeps committed CURRENT and original preferences through partial recovery and retries.",
+    [
+      "committed recovery retains a partial outcome and retries without replacing CURRENT or replaying a transfer",
+      "partial loss keeps verified settings and invalidates configuration writes based on the lost revision",
+      "matching complete local journal restores the original preferences through normal validation"
+    ]
+  ],
+  "media-ranges": [
+    "media",
+    "saved-media",
+    "Range and ETag checks run on exact synthetic bytes. Wrong identity, incomplete data, and cancellation prevent playback.",
+    [
+      "History keeps the receipt ETag for every range and rejects a different account, key, or unverified result",
+      "ordered bounded ranges reconstruct every byte and never follow a source URL",
+      "incomplete, replaced or missing range identity cannot create playable bytes",
+      "size, weak identity, unsupported media and cancellation stop requests at their earliest boundary"
+    ]
+  ],
+  "history-reconcile": [
+    "transfers",
+    "queue-history-v2",
+    "Independent receipt projection, tombstones and batched/cursor equivalence are checked in synthetic IndexedDB.",
+    [
+      "verified screenshot outputs preserve distinct destination IDs and stop the placeholder job",
+      "late and replayed receipts cannot regress authoritative evidence or reorder renamed records",
+      "cap, Delete and Clear require consent; exact tombstones survive replay and admit newly observed older IDs",
+      "History keeps the same exact filters and bounded page results in batched and cursor scans"
+    ]
+  ],
+  "explorer-file-api": [
+    "explorer",
+    "universal-file-api",
+    "The extracted R2 listing adapter and explicit uncertain response contract are exercised using fixture transport.",
+    [
+      "Click2Cloud calls the extracted real R2 listing adapter via the universal operation API",
+      "Unimplemented operation does not fabricate a successful result",
+      "Ambiguous writes stay uncertain and never auto-replay during a batch",
+      "The API exposes partial responses and dispatch-time progress, not false completion"
+    ]
+  ],
+  "recorder-archive": [
+    "notifications",
+    "recorder-complete-export",
+    "Independent Node SHA-256 validates the digest stream. Truncation and interruption keep explicit incomplete status.",
+    [
+      "incremental archive digests match independent Node SHA-256 at block/padding boundaries",
+      "sparse rich sequence and rolling Basic evictions retain counts and explicit PARTIAL coverage",
+      "corrupt segment, stalled page, interrupted read and cancellation never produce complete archive",
+      "missing segment tail, unavailable Basic and unconfirmed ranges are PARTIAL with named gaps"
+    ]
+  ],
+  "shelf-boundary": [
+    "ui",
+    "shelf-message-boundary",
+    "Controlled Chrome sender context exercises optional metadata and extension/page provenance.",
+    [
+      "Chrome-authenticated Shelf identity does not depend on optional documentId",
+      "optional metadata never overrides extension/page provenance; malformed or conflicting metadata is denied"
+    ]
+  ],
+  "persistence-backup": [
+    "current",
+    "persistence",
+    "Encrypted backup is round-tripped through an independent decoder. Current failure is checked against a throwing diagnostic sink.",
+    [
+      "local encrypted backup retains schema, authenticates payload and requires a distinct explicit authorization",
+      "unavailable CURRENT reports a setup failure while throwing diagnostic sinks cannot mask the outcome"
+    ]
+  ],
+  "manifest-cohort": [
+    "manifest",
+    "portable-menu-manifest",
+    "Preparation, restart and release fences are joined using exact fixture operation scopes.",
+    [
+      "concurrent manifest preparation reconciles one lost probe acknowledgement for the exact reviewed scope",
+      "restart/resume reuses informed consent for the identical creation plan without requesting another confirmation",
+      "draft release and replacement refuse unresolved approved provisioning across restart",
+      "draft release retains ambiguous precommit journal and blocks replacement"
+    ]
+  ],
+  "local-restart": [
+    "native",
+    "local-save-downloads",
+    "Chrome mock ownership and durable Local receipt survive a lost ID acknowledgement across a restarted owner.",
+    [
+      "a worker restart before the download ID acknowledgment reconciles original ownership without another dispatch"
+    ]
+  ],
+  "local-interruption": [
+    "native",
+    "local-save-downloads",
+    "Synthetic Chrome completion, failed delivery and cancellation are read back from the owned Local receipt.",
+    [
+      "Chrome acceptance is pending and native completion, interruption and cancellation update one owned record"
+    ]
+  ],
+  "manifest-undo": [
+    "manifest",
+    "portable-menu-manifest",
+    "Apply receipt, revision and a failed precommit attempt are checked independently of published Undo state.",
+    [
+      "Undo requires the committed checkpoint receipt and current revision; later edits and inert failed-Apply checkpoint cannot overwrite live state"
+    ]
+  ],
+  "manifest-recovery": [
+    "manifest",
+    "portable-menu-manifest",
+    "After response loss the committed route and retry row are reused and competing request is rejected.",
+    [
+      "lost local commit reply resumes from durable receipt without duplicate routes; plan token reuse with another request is rejected"
+    ]
+  ],
+  "remotes-optional-ui": [
+    "ui",
+    "graft-4-cluddy",
+    "Injected module rejection or late loading cannot replace the current Remotes view. The fixture observes mounts, teardown and cleanup directly.",
+    [
+      "optional module rejection never blocks core attach, confirmation or navigation",
+      "optional module loaded after view exit cannot mount stale decorations",
+      "throwing optional renderer is quarantined and failure is reported once"
+    ]
+  ],
+  "explorer-layout": [
+    "settings",
+    "image-gallery",
+    "Default geometry, prior custom geometry and unchanged default target are read back independently across config serialization.",
+    [
+      "layout defaults migrate without data loss and canonical config validates persisted geometry",
+      "failed File API read propagates actual bounded code, never outer OK; schema rejects invalid layout"
+    ]
+  ],
+  "theme-migration": [
+    "settings",
+    "aesthetic",
+    "Stored preference migration and stale/failed writes are checked against original unrelated settings.",
+    [
+      "Onyx is the default, old choices restore deterministically and unrelated preferences survive",
+      "Late preference reads and failed writes preserve a newer session choice",
+      "Removed themes and removed or corrupt Nostalgia variants restore Minimal without preference writes"
+    ]
+  ]
+}

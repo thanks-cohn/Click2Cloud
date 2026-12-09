@@ -648,7 +648,8 @@ def dispatch(args, result, model, access, manual, records, docs, evidence, chang
             result.update(reference.paged(rows, args))
             return 0
     if action == "orient":
-        result.update(entrypoint="laboratory/agent-native/CAMPAIGN-III.md",
+        result.update(entrypoint="laboratory/agent-native/CAMPAIGN-IV.md",
+                      charter="self-sustaining-and-understanding-aspect/README.md",
                       contract="laboratory/agent-native/Script_belongs_here.md",
                       investigation="laboratory/agent-native/campaign2/ROUTES.md",
                       commands=["issues C2C-CF-PREPARING", "documents README.md", "get commitMenuManifest --type api",

@@ -76,12 +76,19 @@ def tree_digest(directory):
     return checksum.hexdigest()
 
 
-def selection(instrument, revision):
-    if instrument not in INSTRUMENTS:
+def selection(instrument, revision, reviewed=None, *, version_aware=False):
+    if instrument not in INSTRUMENTS and reviewed is None:
         raise ValueError("Instrument is outside the allowlist")
     if not re.fullmatch(r"[a-f0-9]{40}", revision) or source.identity(ROOT, revision) != revision:
         raise ValueError("Supply a full immutable revision")
-    pins.protected_delta(revision)
+    if reviewed is not None or version_aware:
+        from campaign4 import protocol
+        protocol.protected_delta(revision)
+    else:
+        pins.protected_delta(revision)
+    if reviewed is not None:
+        path, pattern = protocol.reviewed_selection(instrument, reviewed)
+        return [path], ["--test", "--test-isolation=none", "--test-reporter=tap", "--test-name-pattern", pattern, path]
     if instrument in SLICES:
         stem, pattern = SLICES[instrument]
         path = f"tests/{stem}.test.mjs"
@@ -94,9 +101,11 @@ def selection(instrument, revision):
     return ["containment.mjs"], ["tests/campaign-iii-probe.mjs"]
 
 
-def prepare(stage, instrument, revision, files):
+def prepare(stage, instrument, revision, files, *, tap):
     rows = extract.inventory(revision)
     scope = (*SCOPE, "codex/redown-3.35/manifests") if instrument == "screenshot-manifest" else SCOPE
+    if instrument == "remotes-optional-ui":
+        scope += ("scripts/build-cluddy-opacity.mjs",)
     paths = [path for path in rows if path in scope or path.startswith(tuple(item + "/" for item in scope))]
     if sum(rows[path][3] or 0 for path in paths) >= BUDGET["fixtureBytes"] or any(rows[path][1] != "blob" for path in paths):
         raise ValueError("Fixture Git inputs exceed the budget or contain non-blob objects")
@@ -123,7 +132,7 @@ def prepare(stage, instrument, revision, files):
     worker = stage / "laboratory/agent-native/campaign2/runner.py"
     worker.parent.mkdir(parents=True)
     shutil.copyfile(legacy.__file__, worker)
-    if instrument not in SLICES:
+    if not tap:
         script = (HERE / files[0]).read_text()
         if instrument == ROOT_PROFILE:
             owner = (stage / "extension/background.mjs").read_text()
@@ -134,7 +143,7 @@ def prepare(stage, instrument, revision, files):
     if instrument in CUSTOM:
         shutil.copyfile(HERE / files[1], stage / "tests/campaign-iii-fixture.mjs")
     return {"fakeIndexedDB": {"version": pin["version"], "lockIntegrity": pin["integrity"], "treeSha256": dependency_digest},
-            "reviewedFiles": {file: digest(((stage if instrument in SLICES else HERE) / file).read_bytes()) for file in files},
+            "reviewedFiles": {file: digest(((stage if tap else HERE) / file).read_bytes()) for file in files},
             "legacySandboxSha256": digest(Path(legacy.__file__).read_bytes())}
 
 
@@ -145,8 +154,9 @@ def limits():
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 
 
-def run(instrument, revision, evidence):
-    files, args = selection(instrument, revision)
+def run(instrument, revision, evidence, *, reviewed=None, version_aware=False):
+    files, args = selection(instrument, revision, reviewed, version_aware=version_aware)
+    tap = instrument in SLICES or reviewed is not None
     evidence = evidence.resolve(strict=True)
     if ROOT in (evidence, *evidence.parents) or any(evidence.iterdir()):
         raise ValueError("Supply an empty external evidence directory")
@@ -169,7 +179,7 @@ def run(instrument, revision, evidence):
             stage = Path(work)
             receipt["beforeSha256"] = None
             try:
-                receipt["inputs"] = prepare(stage, instrument, revision, files)
+                receipt["inputs"] = prepare(stage, instrument, revision, files, tap=tap)
                 receipt["beforeSha256"] = tree_digest(stage)
                 command = [bwrap, "--unshare-net", "--unshare-pid", "--die-with-parent",
                            "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib",
@@ -191,7 +201,7 @@ def run(instrument, revision, evidence):
                             os.killpg(child.pid, signal.SIGKILL)
                             child.wait()
                 text = output.read_text(errors="replace")
-                positive = re.search(r"^# pass [1-9][0-9]*$", text, re.MULTILINE) if instrument in SLICES else text.startswith(("{", "["))
+                positive = re.search(r"^# pass [1-9][0-9]*$", text, re.MULTILINE) if tap else text.startswith(("{", "["))
                 receipt["outcome"] = "pass" if receipt["exit"] == 0 and positive else "fixture-or-isolation-failed"
             except (OSError, ValueError, subprocess.SubprocessError, KeyboardInterrupt) as error:
                 receipt.update(outcome="timeout" if isinstance(error, subprocess.TimeoutExpired) else "incomplete",

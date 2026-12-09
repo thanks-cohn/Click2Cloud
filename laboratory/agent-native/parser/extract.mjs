@@ -62,7 +62,7 @@ function register(pattern, env, value) {
   for (const name of names(pattern)) stores(env, name, value);
 }
 
-function extract(path, source, inventory, classic) {
+function extract(path, source, inventory, classic, enrich) {
   const ast = parse(source, { ecmaVersion: 'latest', sourceType: classic.has(path) ? 'script' : 'module',
     locations: true });
   const facts = [], contexts = [], root = scope(null, 'module');
@@ -270,6 +270,55 @@ function extract(path, source, inventory, classic) {
       if (asset) reference('resource', asset, node, owner);
       else add('resource', null, node, owner, { state: 'unresolved', reason: 'computed module-relative URL' });
     }
+    if (enrich && node.type === 'MemberExpression' && node.computed && !propName(node)) {
+      const key = constant(node.property, env);
+      if (key !== null && /^[A-Za-z0-9_$.:/-]{1,96}$/.test(key)) {
+        add('computed-key-value', key, node, owner,
+          { reason: 'immutable lexical string; receiver and executed path remain unset' });
+      }
+    }
+    if (enrich && (node.type === 'CallExpression' || node.type === 'NewExpression')) {
+      const callee = unwrap(node.callee), method = propName(callee) ?? identifier(callee);
+      const args = node.arguments, receiver = memberPath(callee?.object);
+      if (['addEventListener', 'removeEventListener', 'addListener', 'removeListener', 'then', 'catch',
+           'finally', 'setTimeout', 'clearTimeout', 'setInterval', 'queueMicrotask', 'requestAnimationFrame'].includes(method)) {
+        const dom = method.endsWith('EventListener');
+        const callback = unwrap(args[dom ? 1 : 0]), binding = lookup(env, identifier(callback));
+        const event = dom ? constant(args[0], env) : receiver;
+        if (fn(callback) || (binding?.function && !binding.reassigned)) {
+          add('callback-binding', method, node, owner, { targets: [path],
+            reason: 'lexical inline or local function; actual scheduling remains unobserved' });
+        }
+        if (event && /^[A-Za-z0-9_.:-]{1,96}$/.test(event)) {
+          add('callback-port', event, node, owner, { state: 'possible',
+            targets: ['event:' + event], reason: 'literal event or port; runtime identity remains unobserved' });
+        }
+      }
+      if (['getElementById', 'querySelector', 'querySelectorAll', 'closest', 'matches'].includes(method)) {
+        const selector = constant(args[0], env);
+        if (selector && /^#?[A-Za-z_][A-Za-z0-9_-]{0,96}$/.test(selector)) {
+          add('dom-selector', method === 'getElementById' ? '#' + selector : selector, node, owner,
+            { state: 'possible', reason: 'literal selector; bound document and lifetime require review' });
+        }
+      }
+      if (['deleteDatabase', 'open', 'createObjectStore', 'objectStore', 'deleteObjectStore',
+           'transaction', 'createIndex', 'index', 'deleteIndex'].includes(method)) {
+        const first = args[0];
+        const keyNodes = first?.type === 'ArrayExpression' ? first.elements : [first];
+        for (const keyNode of keyNodes) {
+          const name = constant(keyNode, env);
+          if (name && /^[A-Za-z0-9_.:-]{1,96}$/.test(name)) {
+            add('storage-address', name, node, owner, { state: 'possible',
+              targets: ['state:' + name], reason: method + ': storage-like API; receiver proof required' });
+          }
+        }
+      }
+      if (['test', 'it', 'describe'].includes(method) && !receiver) {
+        const name = constant(args[0], env);
+        if (name && name.length <= 220) add('test-name', name, args[0], owner,
+          { state: 'possible', reason: 'literal fixture registration; selected execution has its own receipt' });
+      }
+    }
     if (node.type === 'MemberExpression' && node.computed && !propName(node)) {
       add('computed-member', memberPath(node.object), node, owner,
         { state: 'unresolved', reason: 'computed property identity needs data flow' });
@@ -315,7 +364,7 @@ const inventory = new Set(input.paths), classic = new Set(input.classic ?? []);
 const result = {};
 for (const [path, source] of Object.entries(input.sources)) {
   try {
-    result[path] = { facts: extract(path, source, inventory, classic) };
+    result[path] = { facts: extract(path, source, inventory, classic, input.enrich) };
   } catch (error) {
     if (!(error instanceof SyntaxError)) throw error;
     result[path] = { error: error.message };
