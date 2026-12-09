@@ -1,4 +1,3 @@
-import {buildCluddyOpacityProfiles} from './build-cluddy-opacity.mjs';
 import {assertWorkerImports} from './mv3-import-policy.mjs';
 import {mkdir,rm,cp,copyFile,readFile,readdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -24,7 +23,17 @@ if(!chromeVersion.test(sourceManifest.version)||sourceManifest.version!==release
 await assertWorkerImports({root:fileURLToPath(root)});
 await rm(output,{recursive:true,force:true});await mkdir(output,{recursive:true});
 for(const dir of ['src','extension'])await cp(new URL(dir,root),new URL(dir,output),{recursive:true});
-await buildCluddyOpacityProfiles(new URL('extension/cluddy-outlines/',output));
+// Optional art cannot prevent a core package from building. Keep degradation explicit.
+let cluddyQualification;
+try{
+ const {buildCluddyOpacityProfiles}=await import('./build-cluddy-opacity.mjs');
+ cluddyQualification=await buildCluddyOpacityProfiles(new URL('extension/cluddy-outlines/',output));
+}catch{
+ await rm(new URL('extension/cluddy-outlines/opacity-profiles.json',output),{force:true});
+ cluddyQualification={state:'DEGRADED',valid:0,eligible:0,failures:['CLUDDY_PROFILE_BUILD_FAILED']};
+}
+await writeFile(new URL('cluddy-qualification.json',output),JSON.stringify(cluddyQualification,null,2)+'\n');
+if(cluddyQualification.state!=='PASS')console.warn('CLUDDY_AESTHETIC_DEGRADED: inspect cluddy-qualification.json; release qualification must fail');
 const pdfjs={ // pdfjs-dist 6.5.438, unmodified Apache-2.0 distribution.
  'LICENSE':'0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594',
  'pdf.min.mjs':'3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440',

@@ -26,3 +26,11 @@ test('throwing optional renderer is quarantined and failure is reported once',as
 test('timer paint exceptions cancel sequence resources and never propagate',()=>{
  let faults=0,calls=0,id=0;const timers=new Map();const seq=createCluddySequence({paint(){if(++calls===2)throw Error('paint');},schedule(fn){timers.set(++id,fn);return id;},unschedule:key=>timers.delete(key),onFailure:()=>faults++});assert.equal(seq.request(),true);const key=[...timers.keys()].at(-1),fn=timers.get(key);timers.delete(key);assert.doesNotThrow(fn);assert.equal(faults,1);assert.equal(seq.active,false);assert.equal(timers.size,0);assert.equal(seq.request(),false);
 });
+
+import {buildCluddyOpacityProfiles} from '../scripts/build-cluddy-opacity.mjs';
+import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';import {join} from 'node:path';import {pathToFileURL} from 'node:url';
+test('optional malformed PNG yields explicit degraded profile report rather than a thrown build error',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'redown-cluddy-')),dir=pathToFileURL(root+'/');
+ try{await writeFile(new URL('pool.json',dir),JSON.stringify({assets:[{id:'bad',name:'bad.png'},{id:'absent',name:'missing.png'}],eligible:['bad']}));await writeFile(new URL('bad.png',dir),'broken');const report=await buildCluddyOpacityProfiles(dir);assert.equal(report.state,'DEGRADED');assert.deepEqual(report.failures,['bad','absent']);assert.equal(report.valid,0);assert.deepEqual(JSON.parse(await readFile(new URL('opacity-profiles.json',dir),'utf8')),{});}finally{await rm(root,{recursive:true,force:true});}
+});
