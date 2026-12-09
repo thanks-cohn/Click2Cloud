@@ -26,7 +26,10 @@ for(const dir of ['src','extension'])await cp(new URL(dir,root),new URL(dir,outp
 // Optional art cannot prevent a core package from building. Keep degradation explicit.
 let cluddyQualification;
 try{
- const {buildCluddyOpacityProfiles}=await import('./build-cluddy-opacity.mjs');
+ const [{buildCluddyOpacityProfiles},{CLUDDY_ASSETS,CLUDDY_ELIGIBLE}]=await Promise.all([import('./build-cluddy-opacity.mjs'),import('../extension/provider-cluddy.mjs')]);
+ const pool=await readJSON('extension/cluddy-outlines/pool.json');
+ if(JSON.stringify(pool.assets)!==JSON.stringify(CLUDDY_ASSETS)||JSON.stringify(pool.eligible)!==JSON.stringify(CLUDDY_ELIGIBLE))throw Error('CLUDDY_POOL_IDENTITY_MISMATCH');
+ if(!(await readFile(new URL('extension/provider-cluddy.css',output),'utf8')).includes('.cluddy-ambient'))throw Error('CLUDDY_STYLES_MISSING');
  cluddyQualification=await buildCluddyOpacityProfiles(new URL('extension/cluddy-outlines/',output));
 }catch{
  await rm(new URL('extension/cluddy-outlines/opacity-profiles.json',output),{force:true});

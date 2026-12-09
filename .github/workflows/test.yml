@@ -3,6 +3,25 @@ on:
   push:
   pull_request:
 jobs:
+  cluddy-aesthetic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build:extension
+      - run: npm run check:cluddy
+      - name: Retain aesthetic qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cluddy-aesthetic-qualification
+          path: dist/click2cloud/cluddy-qualification.json
+          if-no-files-found: warn
   windows-right-click-case-83:
     runs-on: windows-latest
     timeout-minutes: 18

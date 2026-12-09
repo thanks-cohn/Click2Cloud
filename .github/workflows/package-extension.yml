@@ -18,6 +18,8 @@ jobs:
           node-version: '22'
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build:extension
+      - name: Qualify optional Cluddy artwork for release
+        run: npm run check:cluddy
       - name: Validate unpacked layout
         run: |
           node --input-type=module <<'NODE'

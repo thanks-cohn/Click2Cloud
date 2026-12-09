@@ -18,7 +18,7 @@ export function pngOpacityProfile(png){
  return {width,height,total,cells};
 }
 export async function buildCluddyOpacityProfiles(directory){
- const pool=JSON.parse(await readFile(new URL('pool.json',directory),'utf8')),profiles={},failures=[];
+ const pool=JSON.parse(await readFile(new URL('pool.json',directory),'utf8')),profiles=Object.create(null),failures=[];
  if(new Set(pool.assets.map(a=>a.id)).size!==pool.assets.length||new Set(pool.assets.map(a=>a.name)).size!==pool.assets.length||pool.eligible.some(id=>!pool.assets.some(a=>a.id===id)))throw Error('CLUDDY_POOL_INVALID');
  for(const asset of pool.assets){try{if(!/^[\w .()-]+\.png$/i.test(asset.name))throw Error('CLUDDY_ASSET_NAME');profiles[asset.id]=pngOpacityProfile(await readFile(new URL(encodeURIComponent(asset.name),directory)));}catch{failures.push(asset.id);}}
  await writeFile(new URL('opacity-profiles.json',directory),JSON.stringify(profiles)+'\n');
