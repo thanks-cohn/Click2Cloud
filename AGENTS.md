@@ -6,3 +6,6 @@ The owner authorizes [Campaign I.2](laboratory/CODEX_GRAFT_4_CAMPAIGN_I2.md): na
 
 
 Mandatory owner addendum: execute §1A Base v4 divergence audit before low-risk repair decisions and refresh at final handoff. Compare actual execution candidate to exact Base v4, covering visual design, behavior, machinery and protected invariants; rank changes by operational impact, document dependencies/collisions and future guardrails. This is comparative investigation, not blanket permission to revert or repair high-risk machinery.
+
+
+Owner-authorized soft version exception: final I.2 candidate ReDown 1.0.14 Alpha 1 / Chrome 3.35.14 under §0A only. Synchronize current authoritative documentation and derived version/evidence metadata with actual source and package identity, preserve historic version claims and pins, keep API/protocol/schema/Worker/extension identity unchanged, and qualify the metadata-only commit. No release or version-driven machinery change. The carrier itself remains documentation-only.

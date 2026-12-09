@@ -8,3 +8,7 @@ Verify with `git rev-parse "base-v4^{commit}"` and `git show --no-patch base-v4`
 
 ## Required divergence and caution audit
 Campaign I.2 §1A requires comprehensive net and historical differences from Base v4 to the actual completed Campaign I and final I.2 product. Include aesthetics and operational changes, classify by machinery impact and evidence, preserve strong current improvements, identify inherited/rejected/new defects, and publish a source-linked change/guardrail register integrated into existing query knowledge. Base v4 remains a comparator, not a rollback target or authority to modify protected machinery. Preliminary Git comparison to Graft-4 runtime/build candidate 2b4c8861ef93c54c84653d714542aa8dc13f0cd2: 99 ahead, 0 behind, 85 net changed paths, Base v4 merge base; not the local Campaign I or final I.2 comparison. Recompute exact counts locally.
+
+
+## Campaign I.2 soft version identity
+The owner authorizes the final I.2 candidate label ReDown 1.0.14 Alpha 1 / Chrome 3.35.14, metadata-only and separately audited. This does not alter Base v4, prior .12/.13 evidence or the Campaign I input identity, certify a release, or authorize high-risk repairs. Use exact source/knowledge/artifact pins in every current reference; §0A governs synchronized documentation and version validation.
