@@ -107,3 +107,12 @@ test('the black frame survives scroll, gallery, failure, reduced motion and tear
   ctrl.abort();t.mock.timers.tick(1000);assertBlack(art);assertBlack(other);assertBlack(unknown);
  }finally{ctrl.abort();globalThis.window=prior.window;globalThis.document=prior.document;}
 });
+
+import {historyPreviewReconnectLabel} from '../extension/history-v2-cards.mjs';
+test('expanded unavailable History preview identifies only a provider that requires reconnect',()=>{
+ for(const [provider,name] of [['google','Google Drive'],['onedrive','OneDrive'],['dropbox','Dropbox'],['cloudflare','Cloudflare R2']]){
+  for(const code of ['AUTH_REQUIRED','AUTH_SIGNED_OUT','AUTH_REVOKED','PROVIDER_AUTH_REVOKED','RECONNECT_REQUIRED','REAUTH_REQUIRED'])assert.equal(historyPreviewReconnectLabel(provider,code),'Log Back Into '+name);
+  for(const code of ['IMAGE_DECODE_FAILED','PREVIEW_SIZE_LIMIT','PROVIDER_PERMISSION','WRONG_ACCOUNT','PREVIEW_TIMEOUT','PREVIEW_READ_SCOPE_MISSING'])assert.equal(historyPreviewReconnectLabel(provider,code),'');
+ }
+ assert.equal(historyPreviewReconnectLabel('local','AUTH_REQUIRED'),'');assert.equal(historyPreviewReconnectLabel('unknown','AUTH_REQUIRED'),'');
+});

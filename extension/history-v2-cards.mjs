@@ -67,6 +67,10 @@ const errorMessage = (error, fallback) => ({
   LOCAL_DISK_EXHAUSTED:'Free local storage before downloading.'
 })[error.code ?? error.message] ?? (error.name==='AbortError'?'Cancelled.':fallback);
 const previewReconnect=new Set(['AUTH_REQUIRED','AUTH_SIGNED_OUT','AUTH_REVOKED','PROVIDER_AUTH_REVOKED','RECONNECT_REQUIRED','REAUTH_REQUIRED']);
+export function historyPreviewReconnectLabel(provider,code){
+  return previewReconnect.has(code)&&Object.hasOwn(historyV2Providers,provider)
+    ? 'Log Back Into '+historyV2Providers[provider] : '';
+}
 const previewAccessGuidance=new Map([
   ['AUTH_ACCOUNT_CHANGED','Switch to the saved account.'],
   ['WRONG_ACCOUNT','Switch to the saved account.'],
@@ -333,6 +337,8 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     image.hidden=true;
     dialog.removeAttribute('data-retained-preview');
     dialog.removeAttribute('data-preview-unavailable');
+    const reconnectLabel=dialog.querySelector('[data-history-preview-reconnect]');
+    reconnectLabel.textContent='';reconnectLabel.hidden=true;
     feedback.classList.remove('history-unavailable-access-detail');
     image.onload=image.onerror=null;
     image.removeAttribute('src');
@@ -376,6 +382,8 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
         immersive.unavailable();feedback.textContent=previewMessage(error);
         const code=error.code??error.message;
         const consentRequired=code==='PREVIEW_READ_SCOPE_MISSING';
+        reconnectLabel.textContent=historyPreviewReconnectLabel(record.provider,code);
+        reconnectLabel.hidden=!reconnectLabel.textContent;
         dialog.setAttribute('data-preview-unavailable','');
         feedback.classList.toggle('history-unavailable-access-detail',
           previewReconnect.has(code)||previewAccessGuidance.has(code)||consentRequired);
@@ -393,7 +401,7 @@ export function createHistoryCards({api,screenshotRequest,goTo,canRead,playMedia
     dialog.dataset.filePreview='';
     dialog.setAttribute('aria-label','History image preview');
     dialog.innerHTML='<div class="dialog-head"><h2 data-preview-title></h2><button type="button" data-close>Close</button></div>'+
-      '<div class="dialog-body gallery-body"><p role="status"></p><div class="image-frame"><img class="preview" alt="" hidden><span class="history-preview-unavailable-message" aria-hidden="true">Preview Unavailable</span></div>'+
+      '<div class="dialog-body gallery-body"><p role="status"></p><div class="image-frame"><img class="preview" alt="" hidden><span class="history-preview-unavailable-message"><span>Preview Unavailable</span><span data-history-preview-reconnect hidden></span></span></div>'+
       '<div class="gallery-controls"><button type="button" data-prev aria-label="Previous image">←</button><button type="button" data-next aria-label="Next image">→</button></div></div>'+
       '<div class="dialog-foot gallery-actions"><button type="button" data-enter-immersive disabled>Immersive View</button></div>'+
       '<button type="button" data-exit-immersive aria-label="Exit Immersive View">×</button>'+

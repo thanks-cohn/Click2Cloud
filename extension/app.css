@@ -528,6 +528,10 @@ body:has(#shell[data-view=history]) #dialog:has([data-saved-media]) #dialog-titl
 .queue-image-dialog[data-preview-unavailable] .history-preview-unavailable-message{
  display:block;padding:8px;text-align:center;font-family:"ReDown Geist Pixel",monospace;
 }
+.queue-image-dialog .history-preview-unavailable-message>[data-history-preview-reconnect]:not([hidden]){
+ display:block;margin-block-start:6px;font-family:var(--content-font,system-ui);font-size:.85em;overflow-wrap:anywhere;
+}
+.queue-image-dialog .history-preview-unavailable-message>[hidden]{display:none}
 .queue-image-dialog[data-preview-unavailable] :is(.immersive-controls,[data-enter-immersive]){display:none}
 .queue-image-dialog[data-preview-unavailable] .gallery-body>[role=status]{order:1}
 .queue-image-dialog .history-unavailable-access-detail{
