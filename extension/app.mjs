@@ -691,6 +691,15 @@ async function focusShelf({live=false}={}){
    else if(repairableReadiness.has(request.code)&&repairableReadiness.has(cloudflareState?.code))repairTargets.set(key,request.target);
   }
  }
+ // A live Cloudflare authentication-blocked save uses the same presentation as Alt+Q.
+ // The underlying attention request, readiness result and save outcome remain untouched.
+ if(live&&shelfRequest===request&&request?.provider==='cloudflare'&&request.view!=='manage-destinations'&&
+    (request.target?!cloudflareState?.selectedReady&&(reconnectCodes.has(cloudflareState?.code)||cloudflareState?.code==='RECONNECT_REQUIRED'||reconnectCodes.has(request.code)||request.code==='LOGIN_REQUIRED'):request.code==='LOGIN_REQUIRED')){
+  if(view==='remotes'&&$('#remotes-connection'))renderRemotes();
+  status(''); // Do not expose the redundant technical footer, even in Debug Mode.
+  notifications.showUnavailableReconnect('Cloudflare R2 is unavailable. Check Remotes.');
+  return false;
+ }
  if(view==='remotes'&&$('#remotes-connection')){renderRemotes();if(live&&request)status(cloudflareState?.selectedReady?'Prepared and verified · the original click did not save. Make a new right-click for the selected destination.':'Not saved · '+(cloudflareState?.code??request.code??'ATTENTION_REQUIRED')+' · '+(names[cloudflareState?.code??request.code]??readinessNames[cloudflareState?.code??request.code]??'Inspect or prepare the selected destination below.'));}return false;
 }
 async function loadTree(initial=null){
