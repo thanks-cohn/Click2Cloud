@@ -1,0 +1,101 @@
+{
+  "authority": "994b52d02811efc60ea891248465bb84776d6aa3",
+  "authorityImport": "8aae60ee",
+  "checks": {
+    "base-v4": {
+      "sha256": "82734cb4264873b4c5e067ccd1529d99b2658b63a67128c5c2da8b0171d0b737",
+      "status": "ok"
+    },
+    "campaign-i": {
+      "sha256": "7375cbbd6356c16a5e7fd26cb1d7f5732af1c9e7bb7e39229b3d7793f329adde",
+      "status": "ok"
+    },
+    "campaign-i2": {
+      "sha256": "002d92700f69d61f8419ab6f66e2990c0b3ad7445fb82ba30851c566ae621c7e",
+      "status": "ok"
+    },
+    "campaign-research-tests": {
+      "artifact": "campaign-research-tests.log.gz",
+      "sha256": "3ad2165e9925e17e7c63967605cc630fb482af8cad4957395a55932eb278bb2a",
+      "testCount": 12
+    },
+    "combined-check": {
+      "cache": {
+        "newInputBytes": 4185188,
+        "parsedBlobs": 356,
+        "reusedBlobs": 0
+      },
+      "changed": [],
+      "seamCache": {
+        "inputBytes": 5171531,
+        "parsedPaths": 481,
+        "reusedPaths": 0
+      },
+      "seconds": 16.5855,
+      "semanticSha256": "b6ae5ec8a50c35fab918a68c5b0e77b631af283aebbe5d64196481cb89094df4",
+      "sha256": "e29f5e565fcac502046b0a7e10c47845666efd8f85f7ec787b5d270464839629",
+      "status": "ok"
+    },
+    "current": {
+      "sha256": "1eb6f5383acaa9c238c8d645cd2a6f2407535611f2a1a2a6d3317207fdd9c47a",
+      "status": "ok"
+    },
+    "current-research-tests": {
+      "artifact": "current-research-tests.log.gz",
+      "sha256": "d4fac9e1fadc0e95337a09948820773b570490c9ba13fe9ae8886c33d4c4e22e",
+      "testCount": 13
+    },
+    "legacy-baseline-tests": {
+      "artifact": "legacy-baseline-tests.log.gz",
+      "inheritedFailures": 13,
+      "sha256": "e5c185ff4d5909fdc79d87e944652980783bcc07b5207c41b102eafef5c2a214"
+    },
+    "manifest": {
+      "observations": [
+        "iii:manifest-readback",
+        "iii:manifest-replay"
+      ],
+      "sha256": "47f702c44fd6acd27395b6c543df8c684f12575323e3f9c1f0d23d01b9df945e",
+      "status": "ok"
+    },
+    "native": {
+      "observations": [
+        "iii:native-identity",
+        "iii:native-delivery"
+      ],
+      "sha256": "77c6d0158caa34eb170a056eeec6f87f002e14552eee96ed54d614da01c5577e",
+      "status": "ok"
+    }
+  },
+  "deliveryResolution": "Use git rev-parse HEAD at the final local handoff. The frozen ratchet report covers the named research checkpoint. Re-run ratchet.py with the final exact delivery SHA for the delivery census.",
+  "executionBranch": "codex/1.0.16-research-flywheel",
+  "incomingHandoff": "31217a69b6248d1ce11d0053720755f9783708c7",
+  "incomingRuntime": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+  "indexPayloadSha256": "3c6b00a923cd9a467a32d8bdbb8d252e124fe81ca620f8fcb31dc13fd6ec6554",
+  "knowledgeCheckpoint": "d6681445725d71eb6cb515cad8aad68b8dfc54d1",
+  "knowledgeInputsSha256": "f2a707aafe578a53fd41b76fe297a7db202854b2389d5cee4693d21363b8c90a",
+  "knowledgeVersion": "graft-4.knowledge.4",
+  "next": [
+    "II-B02",
+    "II-B01",
+    "II-B03-B04",
+    "II-B05",
+    "II-RELATIONSHIPS"
+  ],
+  "pendingIssueIntake": 201,
+  "schemaVersion": 1,
+  "scopeLimits": [
+    "installed Chrome",
+    "Windows native",
+    "live provider",
+    "strict archival recovery",
+    "two reviewed slices within incomplete mechanism tracing"
+  ],
+  "sourceRuntime": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
+  "sourceTree": "842cfd90db0d56655708fa6c48705dc595eff87a",
+  "verifiedPackages": {
+    "candidateMembers": 363,
+    "incomingMembers": 363,
+    "workerModules": 16
+  }
+}
