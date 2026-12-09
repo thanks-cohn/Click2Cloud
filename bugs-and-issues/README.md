@@ -1,0 +1,8 @@
+# ReDown — Bugs and issues
+**Status: canonical register entry point reserved for Campaign I; population/validation pending.** Source applicability will be established by the investigation. This directory is not yet a populated or qualified register and does not authorize fixes.
+
+[Whole-system investigation and knowledge consolidation request](../laboratory/CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md) defines the schema, stable IDs, evidence levels, status rules, versioning, generated views, traceability and migration. Codex must populate this root-level `bugs-and-issues/` hierarchy, integrate it with the existing agent-native query, and preserve historical material. The lowercase hyphenated path is intentional for portability.
+
+Historical inputs: [Issues_and_Bugs](../Issues_and_Bugs/README.md), [bugs](../bugs/), [P0 risk register](../P0-safety-risk-register.md), [delta ledger](../delta-ledger.md), [engineering integration audit](../docs/engineering/graft-4-integration-risk-audit-2026-12-08.md), [P0 forensic audit](../docs/engineering/p0-cloudflare-root-save-readiness-audit-2026-12-08.md). These are evidence, not current status or execution authority. Do not erase them. Classify applicability and accuracy separately: a document correct for its earlier version is historical-valid, not faulty merely because superseded. Errata and successor links must be evidence-backed. Preserve original dates, IDs, claims and immutable evidence. Current unresolved issues must not be closed without exact applicable evidence.
+
+[AGENTS.md](../AGENTS.md) governs scope. Permanent documentation/knowledge improvements are permitted; experimental product changes must be restored. No runtime repair or release authorized by this index.

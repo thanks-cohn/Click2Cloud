@@ -1,3 +1,5 @@
+> **SUPERSEDED AS A SEPARATE INVESTIGATION — 2026-12-08 CST:** Campaign I ([whole-system investigation and knowledge consolidation](CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md)) absorbs B01–B09 and all A items. This original document is retained as historical scope/evidence; no separate execution. Permanent high-risk repair remains deferred pending a new owner-authorized request informed by the investigation.
+
 # Codex request B — Graft-4 operational machinery forensic investigation
 Date: 2026-12-08 CST. Status: OWNER DIRECTED INVESTIGATION ONLY / NOT SUBMITTED. Purpose: gather evidence and navigate the next Codex repair request correctly, not implement permanent repairs. All B items are investigation-only. No permanent changes to runtime, API, test harness, build or CI policy. Temporary isolated experiments may be made solely to prove or disprove hypotheses and must be restored after testing. Do not execute request A or integrate its changes as part of B.
 

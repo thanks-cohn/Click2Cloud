@@ -1,3 +1,5 @@
+> **DEFERRED — 2026-12-08 CST:** Campaign I ([whole-system investigation and knowledge consolidation](CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md)) must run first. The previously approved low-risk implementation below is suspended as an execution order. Its A01–A08 requirements are investigation inputs only; revise against Campaign I evidence and obtain owner approval before any permanent repair. Preserve original work-order text as history.
+
 # Codex request A — Graft-4 isolated presentation and qualification
 Date: 2026-12-08 CST. Status: OWNER APPROVED FOR LIMITED CODEX EXECUTION / NOT SUBMITTED. Owner instruction: make the easy request happen, do not change everything, then audit and report defects, collisions and foreseeable problems. Execute only this narrowly bounded work order. Approval covers the isolated presentation, proven stale-test and generated-evidence corrections expressly enumerated here; no other questionnaire choice is assumed approved. Do not execute request B as part of A.
 
