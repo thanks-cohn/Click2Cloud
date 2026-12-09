@@ -172,15 +172,15 @@ await invoke('getMenuManifestDraft', {});
 
 ### previewMenuManifest
 
-<!-- method-contract {"name":"previewMenuManifest","scope":"configure","effectful":true,"status":"implemented","input":"6e8919ba2f9500523340d789aac018f27ad21de047469c4955f3a5af62b64c79","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
+<!-- method-contract {"name":"previewMenuManifest","scope":"configure","effectful":true,"status":"implemented","input":"630fcefda09c0de31566a78fe4873134e33dcd1c96ede2af54bb051f68e7c913","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
 
-Parses a portable manifest JSON, validates its format and stages a preview draft locally. Use this first before choosing account bindings or an import policy.
+Parses a portable manifest JSON, validates its format and stages a preview draft locally. The optional exact replaceDraftId permits replacement only after both drafts are authorized and previous effects are settled. Use this first before choosing account bindings or an import policy.
 
 Returns a draft ID, validation details and preview material. CURRENT and Chrome’s registered menu are outside this step.
 
 **Access and status** · `configure` · registry effectful `true` · implemented.
 
-**Input** · `json` (string). A trailing `?` marks an optional field.
+**Input** · `json` (string), `replaceDraftId?` (string). A trailing `?` marks an optional field.
 
 ```js
 await invoke('previewMenuManifest', {"json":"{\"kind\":\"click2cloud.menu-manifest\",\"schemaVersion\":1,\"purpose\":\"personal-restore\",\"exportedProductVersion\":\"0.3.20\",\"bindings\":[],\"simple\":[],\"narrow\":[],\"depth\":[],\"preferences\":{\"show\":{\"simple\":true,\"nested\":true,\"depth\":false,\"flat\":false},\"providerVisibility\":{\"google-drive\":true,\"dropbox\":true,\"onedrive\":true,\"cloudflare\":true},\"placement\":{},\"defaultTarget\":null}}"});
@@ -206,7 +206,7 @@ await invoke('inspectManifestBindings', {"draftId":"fixture-draft","mapping":{"f
 
 <!-- method-contract {"name":"discardMenuManifest","scope":"configure","effectful":true,"status":"implemented","input":"12baaba4b98115afe5946529b6b5963125c4e2873922b872bd38f9b36c31a2e1","output":"ab798735d15fe9391d3805665933d0e4638aa9aa17d91e9585c7345041947d79"} -->
 
-Discards the named import draft. Use it to abandon a staged import without applying its changes.
+Releases the named inactive import draft. Unsettled provisioning or commit evidence blocks release. Use it to abandon a staged import without applying its changes.
 
 Returns the discard outcome for that draft. It does not undo a committed import.
 

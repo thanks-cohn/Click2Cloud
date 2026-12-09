@@ -88,3 +88,22 @@ test('bounded Depth import discovery returns explicit incomplete coverage withou
 test('lost local commit reply resumes from durable receipt without duplicate routes; plan token reuse with another request is rejected',async()=>{const f=serviceFixture(),d=await stage(f),params=commitParams(d),commit=f.current.commitProduct;let lost=true;f.current.commitProduct=async o=>{const r=await commit(o);if(lost){lost=false;throw Object.assign(Error(),{code:'COMMIT_RESPONSE_LOST'});}return r;};assert.equal((await f.invoke('commitMenuManifest',params)).code,'COMMIT_RESPONSE_LOST');assert.equal(f.state.configs.simple.destinations.length,6);f.restart();const resumed=await f.invoke('commitMenuManifest',params);assert.equal(resumed.data.receipt.replayed,true);assert.equal(f.writes.length,1);assert.equal((await f.invoke('commitMenuManifest',{...params,partial:true})).code,'IDEMPOTENCY_CONFLICT');});
 
 test('restart/resume reuses informed consent for the identical creation plan without requesting another confirmation',async()=>{const f=serviceFixture();f.blocked=new Set(['click2cloud-qa-2']);f.locations.plan=async()=>[{target:qaRoot('click2cloud-qa-2'),workerName:'unchanged',prefixScope:'',prefixes:['']}];f.locations.create=async()=>({state:'uncertain',code:'SETUP_PROBE_REQUIRES_INSPECTION'});const d=await stage(f),first=await f.invoke('provisionMenuManifest',(({partial,...p})=>p)(commitParams(d)));assert.equal(first.data.draft.creationApproved,true);f.restart();const resumed=await f.invoke('inspectManifestBindings',{draftId:d.id});const again=await f.invoke('provisionMenuManifest',(({partial,...p})=>p)(commitParams(resumed.data)));assert.equal(again.state,'completed',JSON.stringify(again));assert.equal(f.confirmations,1);});
+
+
+test('valid import replaces only named inactive draft, keeps CURRENT and Undo',async()=>{
+ const f=serviceFixture(),first=await stage(f);await f.invoke('commitMenuManifest',commitParams(first));const undo=structuredClone(f.saved.undo),live=structuredClone(f.state);
+ const old=await stage(f),json=JSON.stringify(exportMenuManifest(qaFixture({extra:true})));
+ assert.equal((await f.invoke('previewMenuManifest',{json})).code,'MANIFEST_DRAFT_EXISTS');
+ assert.equal((await f.invoke('previewMenuManifest',{json,replaceDraftId:'stale'})).code,'MANIFEST_DRAFT_CHANGED');
+ assert.notEqual((await f.invoke('previewMenuManifest',{json:'{',replaceDraftId:old.id})).state,'completed');assert.equal(f.saved.draft.id,old.id);
+ const next=await f.invoke('previewMenuManifest',{json,replaceDraftId:old.id});assert.equal(next.state,'completed',JSON.stringify(next));assert.notEqual(next.data.id,old.id);assert.equal(next.data.preview,null);assert.deepEqual(f.saved.undo,undo);assert.deepEqual(f.state,live);
+ assert.equal((await f.invoke('inspectManifestBindings',{draftId:old.id})).code,'MANIFEST_DRAFT_CHANGED');
+ assert.equal((await f.invoke('discardMenuManifest',{draftId:next.data.id})).state,'completed');assert.equal(f.saved.draft,null);assert.deepEqual(f.saved.undo,undo);assert.deepEqual(f.state,live);
+});
+test('draft release and replacement refuse unresolved approved provisioning across restart',async()=>{
+ const f=serviceFixture();f.blocked=new Set(['click2cloud-qa-2']);f.locations.plan=async()=>[{target:qaRoot('click2cloud-qa-2'),workerName:'fixture',prefixScope:'',prefixes:['']}];f.locations.create=async()=>({state:'uncertain',code:'BUCKET_CREATE_REQUIRES_INSPECTION'});const d=await stage(f);const {partial,...p}=commitParams(d);await f.invoke('provisionMenuManifest',p);f.restart();
+ const before=structuredClone(f.saved),json=JSON.stringify(exportMenuManifest(qaFixture()));assert.equal((await f.invoke('discardMenuManifest',{draftId:d.id})).code,'MANIFEST_DRAFT_RECONCILIATION_REQUIRED');assert.equal((await f.invoke('previewMenuManifest',{json,replaceDraftId:d.id})).code,'MANIFEST_DRAFT_RECONCILIATION_REQUIRED');assert.deepEqual(f.saved,before);assert.equal(f.writes.length,0);
+});
+test('draft release retains ambiguous precommit journal and blocks replacement',async()=>{
+ const f=serviceFixture(),d=await stage(f),before=structuredClone(f.state);f.current.commitProduct=async()=>{throw Object.assign(Error(),{code:'COMMIT_RESPONSE_LOST'});};assert.equal((await f.invoke('commitMenuManifest',commitParams(d))).code,'COMMIT_RESPONSE_LOST');f.restart();const saved=structuredClone(f.saved);assert.equal((await f.invoke('discardMenuManifest',{draftId:d.id})).code,'MANIFEST_DRAFT_RECONCILIATION_REQUIRED');assert.deepEqual(f.saved,saved);assert.deepEqual(f.state,before);
+});

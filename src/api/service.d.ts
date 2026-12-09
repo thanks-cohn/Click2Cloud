@@ -50,7 +50,7 @@ export interface OperationalRecoveryStatus {
 export interface Methods {
  exportScreenshotManifest:{};validateScreenshotManifest:{json:string};
  applyScreenshotManifest:{json:string;expectedRevision:number;expectedSnapshot?:string;confirmed:true};
- exportMenuManifest:{};getMenuManifestDraft:{};previewMenuManifest:{json:string};discardMenuManifest:{draftId:string};
+ exportMenuManifest:{};getMenuManifestDraft:{};previewMenuManifest:{json:string;replaceDraftId?:string};discardMenuManifest:{draftId:string};
  inspectManifestBindings:{draftId:string;mapping?:Record<string,{accountId:string;connectionId:string}>;options?:{policy:'skip-identical'|'add-alongside'|'replace-selected'|'replace-all';replaceIds?:string[];applyPreferences?:boolean}};
  commitMenuManifest:ManifestDraftAction&{partial:boolean};provisionMenuManifest:ManifestDraftAction;undoMenuManifest:{expectedRevision:number;idempotencyKey:string};
  getHistoryPreferences:{};setHistoryPreferences:Omit<HistoryPreferences,'expandScreenshotHostURL'>&{expandScreenshotHostURL?:boolean};

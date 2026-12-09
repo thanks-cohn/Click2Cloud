@@ -14,6 +14,17 @@ export function createManifestService({current,readCurrent,store,locations,oauth
  const get=async(id)=>{const saved=await store.read();if(!saved.draft||saved.draft.id!==id)fail('MANIFEST_DRAFT_CHANGED');return saved;};
  const allTargets=w=>[...new Map([...w.simple,...w.nested,...w.depth,...(w.defaultTarget?[{target:w.defaultTarget}]:[])].map(r=>[targetKey(r.target),r.target])).values()];
  const authorized=async(actor,method,params,bindings)=>{if(await authorize({actor,method,params,scope:method==='provisionMenuManifest'?'provision':'configure',bindings})!==true)fail('PERMISSION_DENIED');};
+ // Release only settled drafts. The engine API serializes configure/provision work.
+ async function releaseDraft(saved,actor){
+  const d=saved.draft;
+  await authorized(actor,'discardMenuManifest',{draftId:d.id},{targets:allTargets(manifestTargets(d.manifest,d.mapping)),preferences:d.manifest.preferences.localPreferences});
+  if(d.approvedPlan&&(!d.progress||d.progress.length!==d.approvedPlan.length||d.progress.some(r=>r.state!=='completed')))fail('MANIFEST_DRAFT_RECONCILIATION_REQUIRED');
+  const u=saved.undo;
+  if(u&&(u.draftId===d.id||(!u.draftId&&!d.lastReceipt&&(d.preview?.expectedRevision===u.after-1||u.pendingPreferences)))){
+   const receipt=await current.findRetry(u.idempotencyKey);
+   if(!receipt||receipt.fingerprint!==u.fingerprint||u.pendingPreferences)fail('MANIFEST_DRAFT_RECONCILIATION_REQUIRED');
+  }
+ }
  const publicDraft=d=>d?copy({id:d.id,manifest:d.manifest,mapping:d.mapping,counts:manifestCounts(d.manifest),options:d.options,preview:d.preview??null,progress:d.progress??[],pending:d.pending??null,creationApproved:!!d.approvedPlan}):null;
  async function inspect(saved,{mapping,options}={},actor){
   const d=saved.draft,m=d.manifest;await authorized(actor,'inspectManifestBindings',{},allTargets(manifestTargets(m,d.mapping)));
@@ -41,12 +52,16 @@ export function createManifestService({current,readCurrent,store,locations,oauth
   if(method==='getMenuManifestDraft'){const s=await store.read();await authorized(actor,method,params,{draft:s.draft?allTargets(manifestTargets(s.draft.manifest,s.draft.mapping)):null,draftPreferences:s.draft?.manifest.preferences.localPreferences,undo:s.undo});return {draft:publicDraft(s.draft),undoAvailable:!!s.undo};}
   if(method==='previewMenuManifest'){
    const manifest=parseManifest(params.json),saved=await store.read();await authorized(actor,method,params,{targets:allTargets(manifestTargets(manifest)),preferences:manifest.preferences.localPreferences});
-   if(saved.draft)fail('MANIFEST_DRAFT_EXISTS');
+   if(params.replaceDraftId&&saved.draft?.id!==params.replaceDraftId)fail('MANIFEST_DRAFT_CHANGED');
+   if(saved.draft){
+    if(params.replaceDraftId!==saved.draft.id)fail('MANIFEST_DRAFT_EXISTS');
+    await releaseDraft(saved,actor);
+   }
    saved.draft={id:crypto.randomUUID(),manifest,mapping:{},options:{policy:'skip-identical',replaceIds:[],applyPreferences:false},preview:null};await store.write(saved);
    return publicDraft(saved.draft);
   }
   if(method==='discardMenuManifest'){
-   const s=await get(params.draftId);await authorized(actor,method,params,{targets:allTargets(manifestTargets(s.draft.manifest,s.draft.mapping)),preferences:s.draft.manifest.preferences.localPreferences});s.draft=null;await store.write(s);return {discarded:true};
+   const s=await get(params.draftId);await releaseDraft(s,actor);s.draft=null;await store.write(s);return {discarded:true};
   }
   if(method==='inspectManifestBindings')return inspect(await get(params.draftId),params,actor);
   if(method==='undoMenuManifest'){
@@ -122,7 +137,7 @@ export function createManifestService({current,readCurrent,store,locations,oauth
   const pendingPreferences=replaceAll?d.manifest.preferences.localPreferences:undefined;
   const priorPreferences=pendingPreferences?await preferences?.read():undefined;
   if(priorPreferences)await authorized(actor,method,params,priorPreferences);
-  saved.undo={...(priorPreferences?{preferences:priorPreferences,pendingPreferences}:{}),configuration:{product:state.product,configs:state.configs},after:state.product.revision+1,idempotencyKey:actor+':manifest:'+params.idempotencyKey,fingerprint};await store.write(saved);
+  saved.undo={draftId:d.id,...(priorPreferences?{preferences:priorPreferences,pendingPreferences}:{}),configuration:{product:state.product,configs:state.configs},after:state.product.revision+1,idempotencyKey:actor+':manifest:'+params.idempotencyKey,fingerprint};await store.write(saved);
   const receipt=await current.commitProduct({...candidate.configuration,expectedRevision:params.expectedRevision,idempotencyKey:actor+':manifest:'+params.idempotencyKey,fingerprint});
   let preferencesRestored=true;
   if(pendingPreferences){
