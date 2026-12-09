@@ -361,7 +361,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     import current_reference
+    from campaign2 import refresh
 
+    refresh.setup(sub.add_parser("campaign2", help="query and refresh Campaign II research"))
     current_reference.setup(sub.add_parser("current", help="query or rebuild the Campaign I.2 reference"), graft4=True)
     for name in ("base-v4", "campaign-i", "graft4"):
         current_reference.setup(sub.add_parser(name, help="query the exact historical profile"), graft4=True)
@@ -401,6 +403,8 @@ def main():
     impact.add_argument("--depth", type=int, choices=range(1, 5), default=1)
     impact.add_argument("--offset", type=int, default=0)
     args = parser.parse_args()
+    if args.command == "campaign2":
+        return refresh.run(args)
     if args.command in {"current", "graft3", "base-v4", "campaign-i", "graft4"}:
         if getattr(args, "offset", 0) < 0:
             parser.error("--offset must be nonnegative")

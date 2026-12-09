@@ -1,0 +1,856 @@
+{
+  "current orient": {
+    "exit": 0,
+    "seconds": 0.8875,
+    "sha256": "24b5882be5a08fc5a3d2f6136abbf27e5c355442585516e1c046db1b5d6eae54",
+    "result": {
+      "checkedAtUtc": "2026-12-09T05:23:49Z",
+      "commands": [
+        "issues C2C-CF-PREPARING",
+        "documents README.md",
+        "get commitMenuManifest --type api",
+        "related operation:MENU-MANIFEST --depth 2",
+        "versions",
+        "changes --snapshot final",
+        "unresolved --reviewed",
+        "coverage",
+        "validate"
+      ],
+      "contract": "laboratory/agent-native/CAMPAIGN-I2.md",
+      "entrypoint": "laboratory/agent-native/README.md",
+      "extractorSha256": "43f3932b43e00baa3f6269409f183c98a3d51ca7a669184c5fdc8eae66e0935e",
+      "generatorVersion": 2,
+      "investigation": "docs/engineering/graft-4-campaign-i2.md",
+      "knowledgeInputSha256": "8e67715f40dc989f5c4adae59041c6181d7fdbb9f7e72b2508e0102affd70757",
+      "knowledgeRevision": "631687132d2696c5873f1807e13451f9673e0603",
+      "knowledgeVersion": "graft-4.knowledge.2",
+      "runtimeBuildCandidate": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "schemaVersion": 1,
+      "status": "ok",
+      "studiedRuntimeRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+    },
+    "stderr": ""
+  },
+  "current validate": {
+    "exit": 0,
+    "seconds": 1.8656,
+    "sha256": "5ac7b6ef8568a0b106a0188329cff650283fa132e66884f099d7497db91150dd",
+    "result": {
+      "apiMethods": {
+        "denominator": 82,
+        "indexed": 82
+      },
+      "behavioralDenominatorReason": "Runtime receivers, injected callbacks, computed values, browser and provider behavior require independent resolution.",
+      "behavioralRelationshipDenominator": null,
+      "checkedAtUtc": "2026-12-09T05:23:49Z",
+      "copiedGitPaths": 359,
+      "countsByKind": {
+        "api-definition": {
+          "definite": 82
+        },
+        "browser-api": {
+          "possible": 300
+        },
+        "calls": {
+          "definite": 10480,
+          "unresolved": 17018
+        },
+        "channel-field": {
+          "possible": 50,
+          "unresolved": 5
+        },
+        "channel-send": {
+          "possible": 43,
+          "unresolved": 26
+        },
+        "channel-test": {
+          "possible": 34,
+          "unresolved": 10
+        },
+        "computed-member": {
+          "unresolved": 1304
+        },
+        "constructs": {
+          "definite": 21,
+          "unresolved": 1096
+        },
+        "declaration": {
+          "definite": 10823
+        },
+        "dynamic-import": {
+          "definite": 5,
+          "unresolved": 2
+        },
+        "entrypoint": {
+          "definite": 8
+        },
+        "error": {
+          "definite": 385
+        },
+        "event-emit": {
+          "possible": 17
+        },
+        "event-listen": {
+          "possible": 609,
+          "unresolved": 7
+        },
+        "event-remove": {
+          "possible": 74
+        },
+        "export": {
+          "definite": 823
+        },
+        "function": {
+          "definite": 3749
+        },
+        "imports": {
+          "definite": 616,
+          "unresolved": 2
+        },
+        "method-send": {
+          "possible": 4,
+          "unresolved": 5
+        },
+        "method-test": {
+          "possible": 190,
+          "unresolved": 2
+        },
+        "permission": {
+          "possible": 26
+        },
+        "re-exports": {
+          "definite": 10
+        },
+        "resource": {
+          "definite": 67,
+          "embedded": 4,
+          "unresolved": 10
+        },
+        "shortcut": {
+          "possible": 4
+        },
+        "state-delete": {
+          "possible": 2,
+          "unresolved": 5
+        },
+        "state-read": {
+          "possible": 72,
+          "unresolved": 47
+        },
+        "state-write": {
+          "possible": 71,
+          "unresolved": 38
+        },
+        "symbol": {
+          "definite": 3346
+        },
+        "throws": {
+          "possible": 918,
+          "unresolved": 436
+        },
+        "timer": {
+          "possible": 215
+        }
+      },
+      "currentOperations": 37,
+      "documentCounts": {
+        "accuracy": {
+          "MIXED": 15,
+          "PARTIAL": 50,
+          "UNVERIFIED": 2350,
+          "VERIFIED": 4
+        },
+        "applicability": {
+          "CURRENT": 19,
+          "DRAFT/PROPOSAL": 5,
+          "HISTORICAL_VALID": 37,
+          "OBSOLETE/NOT_APPLICABLE": 1,
+          "SUPERSEDED": 9,
+          "UNKNOWN/UNREVIEWED": 2348
+        },
+        "reviewDepth": {
+          "applicability review": 59,
+          "claim review": 12,
+          "inventory only": 2348
+        }
+      },
+      "evidenceRecords": 99,
+      "extractorSha256": "43f3932b43e00baa3f6269409f183c98a3d51ca7a669184c5fdc8eae66e0935e",
+      "generatorVersion": 2,
+      "inheritedOperationsWithUnresolvedOwner": [],
+      "issueCounts": {
+        "status": {
+          "blocked": 3,
+          "confirmed": 1,
+          "fix-present-unqualified": 8,
+          "investigating": 4,
+          "reported": 64,
+          "reproduced": 3
+        },
+        "subsystem": {
+          "0.3.24 risk intake": 10,
+          "Appearance": 4,
+          "Authorization": 3,
+          "CURRENT recovery": 1,
+          "Cloudflare readiness": 3,
+          "Explorer": 2,
+          "History": 1,
+          "Knowledge": 2,
+          "Legacy intake": 40,
+          "Manifest": 2,
+          "Native menu": 4,
+          "Notifications": 1,
+          "Packaging": 1,
+          "Qualification": 2,
+          "Recovery": 1,
+          "Save receipts": 1,
+          "Screenshot dispatch": 1,
+          "Screenshot settings": 1,
+          "Shelf startup": 2,
+          "Source intake": 1
+        },
+        "type": {
+          "defect": 39,
+          "documentation inconsistency": 2,
+          "evidence gap": 4,
+          "requirement": 21,
+          "risk": 14,
+          "test/fixture failure": 3
+        }
+      },
+      "knowledgeInputSha256": "8e67715f40dc989f5c4adae59041c6181d7fdbb9f7e72b2508e0102affd70757",
+      "knowledgeRevision": "631687132d2696c5873f1807e13451f9673e0603",
+      "knowledgeVersion": "graft-4.knowledge.2",
+      "missingInheritedWitnesses": [
+        [
+          "src/screenshot/capture.mjs",
+          "reads",
+          "src/screenshot/rules.mjs"
+        ],
+        [
+          "src/chrome/save-notice.mjs",
+          "reads",
+          "src/aesthetic/visual-feedback.mjs"
+        ],
+        [
+          "src/screenshot/capture.mjs",
+          "awaits",
+          "external:screenshot-notification-port"
+        ]
+      ],
+      "packageMembers": {
+        "denominator": 363,
+        "inventoried": 363
+      },
+      "parserFiles": {
+        "denominator": 243,
+        "errors": {},
+        "parsed": 243
+      },
+      "recheckedRelationshipWitnesses": 46,
+      "runtimeBuildCandidate": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "schemaVersion": 1,
+      "sourceFacts": 53061,
+      "status": "ok",
+      "studiedRuntimeRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "syntaxRelationshipSites": {
+        "definite": 11207,
+        "embedded": 4,
+        "possible": 2629,
+        "total": 33853,
+        "unresolved": 20013
+      },
+      "textResourceFiles": 24,
+      "trackedDirectories": 404,
+      "trackedPaths": {
+        "classification": {
+          "build-or-verification-tool": 100,
+          "deployment-or-lab-config": 1,
+          "documentation": 505,
+          "outside-extension-scope": 378,
+          "python-laboratory": 32,
+          "research": 386,
+          "retained-evidence": 1239,
+          "shipping-asset": 98,
+          "shipping-code": 243,
+          "shipping-contract": 2,
+          "shipping-reference": 9,
+          "shipping-vendor": 7,
+          "verification": 170
+        },
+        "denominator": 3170,
+        "inventoried": 3170
+      }
+    },
+    "stderr": ""
+  },
+  "current related state:menuManifestState.undo --direction dependents": {
+    "exit": 0,
+    "seconds": 0.9146,
+    "sha256": "f19c86744a91f6505fb452f6ff0c54b451b2e0cd206bfb4328435ba98ae7ac09",
+    "result": {
+      "checkedAtUtc": "2026-12-09T05:23:49Z",
+      "depth": 1,
+      "depthBound": false,
+      "extractorSha256": "43f3932b43e00baa3f6269409f183c98a3d51ca7a669184c5fdc8eae66e0935e",
+      "generatorVersion": 2,
+      "knowledgeInputSha256": "8e67715f40dc989f5c4adae59041c6181d7fdbb9f7e72b2508e0102affd70757",
+      "knowledgeRevision": "631687132d2696c5873f1807e13451f9673e0603",
+      "knowledgeVersion": "graft-4.knowledge.2",
+      "limit": 12,
+      "offset": 0,
+      "origin": "state:menuManifestState.undo",
+      "records": [],
+      "runtimeBuildCandidate": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "schemaVersion": 1,
+      "scope": "bounded static and reviewed path projection",
+      "status": "ok",
+      "studiedRuntimeRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "total": 0,
+      "truncated": false,
+      "unknownCount": 0
+    },
+    "stderr": ""
+  },
+  "base-v4 validate": {
+    "exit": 0,
+    "seconds": 0.4223,
+    "sha256": "82734cb4264873b4c5e067ccd1529d99b2658b63a67128c5c2da8b0171d0b737",
+    "result": {
+      "apiMethods": {
+        "denominator": 82,
+        "indexed": 82
+      },
+      "behavioralDenominatorReason": "Runtime receivers, injected callbacks, computed values, browser and provider behavior require independent resolution.",
+      "behavioralRelationshipDenominator": null,
+      "copiedGitPaths": 327,
+      "countsByKind": {
+        "api-definition": {
+          "definite": 82
+        },
+        "browser-api": {
+          "possible": 300
+        },
+        "calls": {
+          "definite": 10365,
+          "unresolved": 16744
+        },
+        "channel-field": {
+          "possible": 50,
+          "unresolved": 5
+        },
+        "channel-send": {
+          "possible": 43,
+          "unresolved": 26
+        },
+        "channel-test": {
+          "possible": 34,
+          "unresolved": 10
+        },
+        "computed-member": {
+          "unresolved": 1288
+        },
+        "constructs": {
+          "definite": 21,
+          "unresolved": 1086
+        },
+        "declaration": {
+          "definite": 10621
+        },
+        "dynamic-import": {
+          "definite": 4,
+          "unresolved": 2
+        },
+        "entrypoint": {
+          "definite": 8
+        },
+        "error": {
+          "definite": 385
+        },
+        "event-emit": {
+          "possible": 17
+        },
+        "event-listen": {
+          "possible": 604,
+          "unresolved": 7
+        },
+        "event-remove": {
+          "possible": 74
+        },
+        "export": {
+          "definite": 811
+        },
+        "function": {
+          "definite": 3665
+        },
+        "imports": {
+          "definite": 613,
+          "unresolved": 2
+        },
+        "method-send": {
+          "possible": 4,
+          "unresolved": 5
+        },
+        "method-test": {
+          "possible": 190,
+          "unresolved": 2
+        },
+        "permission": {
+          "possible": 26
+        },
+        "re-exports": {
+          "definite": 10
+        },
+        "resource": {
+          "definite": 66,
+          "embedded": 4,
+          "unresolved": 8
+        },
+        "shortcut": {
+          "possible": 4
+        },
+        "state-delete": {
+          "possible": 2,
+          "unresolved": 5
+        },
+        "state-read": {
+          "possible": 72,
+          "unresolved": 47
+        },
+        "state-write": {
+          "possible": 71,
+          "unresolved": 38
+        },
+        "symbol": {
+          "definite": 3292
+        },
+        "throws": {
+          "possible": 915,
+          "unresolved": 435
+        },
+        "timer": {
+          "possible": 213
+        }
+      },
+      "packageMembers": {
+        "denominator": 316,
+        "inventoried": 329
+      },
+      "parserFiles": {
+        "denominator": 242,
+        "errors": {},
+        "parsed": 242
+      },
+      "profile": "base-v4",
+      "scope": "historical source and recorded applicability",
+      "sourceFacts": 52276,
+      "status": "ok",
+      "studiedRuntimeRevision": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+      "syntaxRelationshipSites": {
+        "definite": 11087,
+        "embedded": 4,
+        "possible": 2619,
+        "total": 33420,
+        "unresolved": 19710
+      },
+      "textResourceFiles": 23,
+      "trackedPaths": {
+        "classification": {
+          "build-or-verification-tool": 98,
+          "deployment-or-lab-config": 1,
+          "documentation": 482,
+          "outside-extension-scope": 374,
+          "python-laboratory": 32,
+          "research": 345,
+          "retained-evidence": 1238,
+          "shipping-asset": 67,
+          "shipping-code": 242,
+          "shipping-contract": 2,
+          "shipping-reference": 9,
+          "shipping-vendor": 7,
+          "verification": 169
+        },
+        "denominator": 3066,
+        "inventoried": 3066
+      },
+      "tree": "e7d0098c263f8e10e93a6cf444acfb5a1fa1f1c7"
+    },
+    "stderr": ""
+  },
+  "campaign-i validate": {
+    "exit": 0,
+    "seconds": 0.336,
+    "sha256": "7375cbbd6356c16a5e7fd26cb1d7f5732af1c9e7bb7e39229b3d7793f329adde",
+    "result": {
+      "apiMethods": {
+        "denominator": 82,
+        "indexed": 82
+      },
+      "behavioralDenominatorReason": "Runtime receivers, injected callbacks, computed values, browser and provider behavior require independent resolution.",
+      "behavioralRelationshipDenominator": null,
+      "copiedGitPaths": 359,
+      "countsByKind": {
+        "api-definition": {
+          "definite": 82
+        },
+        "browser-api": {
+          "possible": 300
+        },
+        "calls": {
+          "definite": 10480,
+          "unresolved": 17018
+        },
+        "channel-field": {
+          "possible": 50,
+          "unresolved": 5
+        },
+        "channel-send": {
+          "possible": 43,
+          "unresolved": 26
+        },
+        "channel-test": {
+          "possible": 34,
+          "unresolved": 10
+        },
+        "computed-member": {
+          "unresolved": 1304
+        },
+        "constructs": {
+          "definite": 21,
+          "unresolved": 1096
+        },
+        "declaration": {
+          "definite": 10823
+        },
+        "dynamic-import": {
+          "definite": 5,
+          "unresolved": 2
+        },
+        "entrypoint": {
+          "definite": 8
+        },
+        "error": {
+          "definite": 385
+        },
+        "event-emit": {
+          "possible": 17
+        },
+        "event-listen": {
+          "possible": 609,
+          "unresolved": 7
+        },
+        "event-remove": {
+          "possible": 74
+        },
+        "export": {
+          "definite": 823
+        },
+        "function": {
+          "definite": 3749
+        },
+        "imports": {
+          "definite": 616,
+          "unresolved": 2
+        },
+        "method-send": {
+          "possible": 4,
+          "unresolved": 5
+        },
+        "method-test": {
+          "possible": 190,
+          "unresolved": 2
+        },
+        "permission": {
+          "possible": 26
+        },
+        "re-exports": {
+          "definite": 10
+        },
+        "resource": {
+          "definite": 67,
+          "embedded": 4,
+          "unresolved": 10
+        },
+        "shortcut": {
+          "possible": 4
+        },
+        "state-delete": {
+          "possible": 2,
+          "unresolved": 5
+        },
+        "state-read": {
+          "possible": 72,
+          "unresolved": 47
+        },
+        "state-write": {
+          "possible": 71,
+          "unresolved": 38
+        },
+        "symbol": {
+          "definite": 3346
+        },
+        "throws": {
+          "possible": 918,
+          "unresolved": 436
+        },
+        "timer": {
+          "possible": 215
+        }
+      },
+      "packageMembers": {
+        "denominator": 316,
+        "inventoried": 363
+      },
+      "parserFiles": {
+        "denominator": 243,
+        "errors": {},
+        "parsed": 243
+      },
+      "profile": "campaign-i",
+      "scope": "historical source and recorded applicability",
+      "sourceFacts": 53061,
+      "status": "ok",
+      "studiedRuntimeRevision": "964cd289e9df142099592e6313293e109e3cece3",
+      "syntaxRelationshipSites": {
+        "definite": 11207,
+        "embedded": 4,
+        "possible": 2629,
+        "total": 33853,
+        "unresolved": 20013
+      },
+      "textResourceFiles": 24,
+      "trackedPaths": {
+        "classification": {
+          "build-or-verification-tool": 100,
+          "deployment-or-lab-config": 1,
+          "documentation": 505,
+          "outside-extension-scope": 378,
+          "python-laboratory": 32,
+          "research": 384,
+          "retained-evidence": 1239,
+          "shipping-asset": 98,
+          "shipping-code": 243,
+          "shipping-contract": 2,
+          "shipping-reference": 9,
+          "shipping-vendor": 7,
+          "verification": 170
+        },
+        "denominator": 3168,
+        "inventoried": 3168
+      },
+      "tree": "e84e566ae782af1d3a4684f5c5baf524fe9804ab"
+    },
+    "stderr": ""
+  },
+  "current get previewMenuManifest --type api": {
+    "exit": 0,
+    "seconds": 1.0083,
+    "sha256": "351319e3ebc1d4672f080ae74455b00eef183894258e52aced9fec2fb854c516",
+    "result": {
+      "checkedAtUtc": "2026-12-09T05:23:49Z",
+      "extractorSha256": "43f3932b43e00baa3f6269409f183c98a3d51ca7a669184c5fdc8eae66e0935e",
+      "generatorVersion": 2,
+      "knowledgeInputSha256": "8e67715f40dc989f5c4adae59041c6181d7fdbb9f7e72b2508e0102affd70757",
+      "knowledgeRevision": "631687132d2696c5873f1807e13451f9673e0603",
+      "knowledgeVersion": "graft-4.knowledge.2",
+      "limit": 12,
+      "offset": 0,
+      "records": [
+        {
+          "access": "trusted-local-with-authority",
+          "contract": "src/api/service.d.ts",
+          "evidenceClass": "static-contract",
+          "evidenceStatus": "invoked in registered controlled proofs",
+          "fixtures": [
+            {
+              "evidenceClass": "test anchor; see attempt for execution",
+              "linkedOperation": "MENU-MANIFEST",
+              "path": "tests/portable-menu-manifest.test.mjs"
+            }
+          ],
+          "id": "previewMenuManifest",
+          "invocation": "await api.invoke({version: '3+1.1', method, params}, actor)",
+          "owner": {
+            "path": "src/api/service.mjs",
+            "symbol": "createEngineApi"
+          },
+          "prerequisites": "Canonical host with method scope and applicable target/sender authority",
+          "relatedOperations": [
+            "MENU-MANIFEST"
+          ],
+          "schema": {
+            "effectful": true,
+            "inputSchema": {
+              "additionalProperties": false,
+              "properties": {
+                "json": {
+                  "maxLength": 2097152,
+                  "minLength": 1,
+                  "multiline": true,
+                  "type": "string"
+                },
+                "replaceDraftId": {
+                  "maxLength": 8192,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "json"
+              ],
+              "type": "object"
+            },
+            "name": "previewMenuManifest",
+            "outputSchema": {
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "maxLength": 8192,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "data": {},
+                "diagnostic": {},
+                "receipt": {},
+                "state": {
+                  "enum": [
+                    "completed",
+                    "partial",
+                    "blocked",
+                    "failed",
+                    "uncertain",
+                    "cancelled"
+                  ]
+                },
+                "version": {
+                  "enum": [
+                    "3+1.1"
+                  ]
+                }
+              },
+              "required": [
+                "version",
+                "state",
+                "code"
+              ],
+              "type": "object"
+            },
+            "scope": "configure",
+            "transport": "trusted-local",
+            "version": "3+1.1"
+          },
+          "source": {
+            "blob": "aecc598d13603e8bc5b33d247ac55e4e06a9efee",
+            "path": "src/api/service.mjs",
+            "span": [
+              42,
+              2,
+              42,
+              136
+            ]
+          },
+          "type": "api"
+        }
+      ],
+      "runtimeBuildCandidate": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "schemaVersion": 1,
+      "status": "ok",
+      "studiedRuntimeRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "total": 1,
+      "truncated": false
+    },
+    "stderr": ""
+  },
+  "current unresolved --path src/manifest/service.mjs --limit 3": {
+    "exit": 0,
+    "seconds": 0.723,
+    "sha256": "fcaae7b9b351e0a6ac03a2eecd8aaea71fb849642497c1c2367dd54dfc38b131",
+    "result": {
+      "checkedAtUtc": "2026-12-09T05:23:49Z",
+      "extractorSha256": "43f3932b43e00baa3f6269409f183c98a3d51ca7a669184c5fdc8eae66e0935e",
+      "generatorVersion": 2,
+      "knowledgeInputSha256": "8e67715f40dc989f5c4adae59041c6181d7fdbb9f7e72b2508e0102affd70757",
+      "knowledgeRevision": "631687132d2696c5873f1807e13451f9673e0603",
+      "knowledgeVersion": "graft-4.knowledge.2",
+      "limit": 3,
+      "offset": 0,
+      "records": [
+        {
+          "evidenceClass": "static-source",
+          "id": "060fb38bb90279580830",
+          "impact": "Call, control or error propagation can extend beyond the graph.",
+          "kind": "calls",
+          "name": "chrome.storage.local.get",
+          "nextStep": "Inspect lexical binding, injected receiver and caller; verify with a controlled trace if needed.",
+          "reason": "receiver, callback, global or binding needs source review",
+          "resolution": "unresolved",
+          "source": {
+            "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
+            "path": "src/manifest/service.mjs",
+            "span": [
+              9,
+              59,
+              9,
+              104
+            ]
+          },
+          "symbol": "createManifestStore.(anonymous)",
+          "targets": []
+        },
+        {
+          "evidenceClass": "static-source",
+          "id": "2edb8ef4786effc6dfa4",
+          "impact": "Call, control or error propagation can extend beyond the graph.",
+          "kind": "calls",
+          "name": "chrome.storage.local.set",
+          "nextStep": "Inspect lexical binding, injected receiver and caller; verify with a controlled trace if needed.",
+          "reason": "receiver, callback, global or binding needs source review",
+          "resolution": "unresolved",
+          "source": {
+            "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
+            "path": "src/manifest/service.mjs",
+            "span": [
+              9,
+              136,
+              9,
+              187
+            ]
+          },
+          "symbol": "createManifestStore.(anonymous)",
+          "targets": []
+        },
+        {
+          "evidenceClass": "static-source",
+          "id": "3a35bb0b3f45a1b2af66",
+          "impact": "Call, control or error propagation can extend beyond the graph.",
+          "kind": "calls",
+          "name": "copy",
+          "nextStep": "Inspect lexical binding, injected receiver and caller; verify with a controlled trace if needed.",
+          "reason": "receiver, callback, global or binding needs source review",
+          "resolution": "unresolved",
+          "source": {
+            "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
+            "path": "src/manifest/service.mjs",
+            "span": [
+              10,
+              24,
+              10,
+              66
+            ]
+          },
+          "symbol": "createManifestStore.read",
+          "targets": []
+        }
+      ],
+      "runtimeBuildCandidate": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "schemaVersion": 1,
+      "scope": "unresolved syntax sites",
+      "status": "ok",
+      "studiedRuntimeRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "total": 136,
+      "truncated": true,
+      "unknownCount": 136
+    },
+    "stderr": ""
+  }
+}

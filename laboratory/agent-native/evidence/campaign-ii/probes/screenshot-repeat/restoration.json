@@ -1,0 +1,58 @@
+{
+  "after": {
+    "fixtureDependencyLinkPresent": false,
+    "generatedArtifactPresent": false,
+    "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+    "status": "",
+    "trackedBytesSha256": "4c6e694df52736a610299ef717a94c0a0f9c541fab8cf30eba21d6219cf29f16",
+    "trackedPaths": 3170,
+    "tree": "31436d15b58ffebc926b86bbed78f13c46f37458",
+    "treeListingSha256": "0519f9b12edfdc3efc45e0f742cf45f131630ba2da4d64ab0b295fc9cd4f1d20"
+  },
+  "before": {
+    "fixtureDependencyLinkPresent": false,
+    "generatedArtifactPresent": false,
+    "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+    "status": "",
+    "trackedBytesSha256": "4c6e694df52736a610299ef717a94c0a0f9c541fab8cf30eba21d6219cf29f16",
+    "trackedPaths": 3170,
+    "tree": "31436d15b58ffebc926b86bbed78f13c46f37458",
+    "treeListingSha256": "0519f9b12edfdc3efc45e0f742cf45f131630ba2da4d64ab0b295fc9cd4f1d20"
+  },
+  "differences": [],
+  "disposableResourcesRemoved": true,
+  "environment": {
+    "clock": "test-specific",
+    "locale": "C.UTF-8",
+    "machine": "x86_64",
+    "network": "Linux seccomp socket denial",
+    "node": "v24.22.1",
+    "profile": "synthetic, no browser",
+    "system": "Linux",
+    "timezone": "UTC"
+  },
+  "exit": 0,
+  "experimentalStatus": "?? tests/campaign-ii-temporary-probe.mjs\n",
+  "fixture": "fixture-c7ezn688",
+  "instrument": "screenshot",
+  "invocation": [
+    "--test",
+    "--test-isolation=none",
+    "--test-reporter=tap",
+    "--test-name-pattern",
+    "^(Both browser commands|committed cloud after remote authorization loss|Screenshot S02)",
+    "tests/campaign-ii-temporary-probe.mjs"
+  ],
+  "limits": {
+    "cpuSeconds": 25,
+    "outputBytes": 1048576,
+    "seconds": 30,
+    "v8OldSpaceMiB": 384
+  },
+  "outcome": "pass",
+  "rawSha256": "626722ba08de8cc8d927d8bacc916ecbbbd1707917a50f094d10ffc8918617be",
+  "restored": true,
+  "seconds": 0.2684,
+  "temporaryProbeSha256": "f06a6f1de12af9ee3afafbed2430572563dff6df1085a02a45e7da3ae175044a",
+  "tier": "controlled"
+}

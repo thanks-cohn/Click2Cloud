@@ -1,0 +1,1101 @@
+{
+  "schemaVersion": 1,
+  "reviewRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+  "capabilities": [
+    {
+      "id": "cap:manifest-undo",
+      "domain": "manifest",
+      "purpose": "Distinguish the private Undo preimage, durable Apply receipt and native follow-up.",
+      "owner": "Manifest service",
+      "entry": [
+        "src/manifest/service.mjs",
+        "export function createManifestService("
+      ],
+      "instrument": "manifest",
+      "scenario": "First Apply commits, second fails before CURRENT commit, then restart and first Undo.",
+      "deterministicControls": "Pinned fixture prefix, isolated in-memory stores and injected precommit failure.",
+      "callers": [
+        "trusted engine API",
+        "CURRENT commitProduct",
+        "Chrome storage.local through createManifestStore"
+      ],
+      "effects": "Updates only a synthetic private store and CURRENT fixture.",
+      "risk": "Low execution risk. No claim about uncertain or postcommit loss outside this fixture.",
+      "stages": [
+        {
+          "guard": "A reviewed Apply reaches the commit boundary",
+          "effect": "Persist the preimage in the private Undo slot before CURRENT.",
+          "anchor": [
+            "src/manifest/service.mjs",
+            "saved.undo={draftId:"
+          ],
+          "code": null
+        },
+        {
+          "guard": "CURRENT rejects the candidate",
+          "effect": "Prior durable receipt survives but the previous preimage can be displaced.",
+          "anchor": [
+            "src/manifest/service.mjs",
+            "const receipt=await current.commitProduct({...candidate.configuration"
+          ],
+          "code": null
+        },
+        {
+          "guard": "Undo invoked after restart",
+          "effect": "Require a durable matching Apply retry and exact current revision.",
+          "anchor": [
+            "src/manifest/service.mjs",
+            "if(!await current.findRetry(u.idempotencyKey)"
+          ],
+          "code": "REVISION_CONFLICT"
+        },
+        {
+          "guard": "Undo commit succeeds",
+          "effect": "Clear the private preimage and reconcile native rows separately.",
+          "anchor": [
+            "src/manifest/service.mjs",
+            "s.undo=null;await store.write(s);"
+          ],
+          "code": null
+        },
+        {
+          "guard": "CURRENT transaction commits",
+          "effect": "Persist the retry receipt with the authoritative product/configuration change.",
+          "anchor": [
+            "src/persistence/current-store.mjs",
+            "stores.state.put({id:'retry:'+idempotencyKey,value:receipt});", 245
+          ],
+          "code": null
+        }
+      ],
+      "links": [
+        "operation:MENU-MANIFEST",
+        "state:menuManifestState.undo",
+        "state:menuManifestState",
+        "state:product",
+        "requirement:REQ-DURABLE-APPLY",
+        "issue:C2C-MANIFEST-UNDO",
+        "evidence:EV-I2-UNDO"
+      ],
+      "test": [
+        "tests/portable-menu-manifest.test.mjs",
+        "lost local commit reply resumes from durable receipt"
+      ],
+      "gap": "II-B02",
+      "access": "synthetic fixture"
+    },
+    {
+      "id": "cap:manifest-plan",
+      "domain": "manifest",
+      "purpose": "Find plan consent, revocation, draft release and replay fences.",
+      "owner": "Manifest service",
+      "entry": [
+        "src/manifest/service.mjs",
+        "export function createManifestService("
+      ],
+      "instrument": null,
+      "scenario": "An unsettled approved plan remains after restart.",
+      "deterministicControls": "Use the existing bounded portable Manifest fixtures for future qualification.",
+      "callers": [
+        "trusted configure/provision host",
+        "Manifest private store",
+        "location adapter"
+      ],
+      "effects": "Source read. Provisioning requires exact authorization and consent.",
+      "risk": "High operational risk. Multiple actors or uncertain provider effects require separate qualification.",
+      "stages": [
+        {
+          "guard": "Approved actions have incomplete outcomes",
+          "effect": "Withhold draft release.",
+          "anchor": [
+            "src/manifest/service.mjs",
+            "if(creationUnsettled(d))fail('MANIFEST_DRAFT_RECONCILIATION_REQUIRED');",
+            22
+          ],
+          "code": "MANIFEST_DRAFT_RECONCILIATION_REQUIRED"
+        },
+        {
+          "guard": "The preview token differs",
+          "effect": "Reject commit before configuration changes.",
+          "anchor": [
+            "src/manifest/service.mjs",
+            "if(!p||params.previewToken!==p.token)"
+          ],
+          "code": "MANIFEST_PREVIEW_CHANGED"
+        },
+        {
+          "guard": "An exact retry fingerprint differs",
+          "effect": "Reject reuse of the operation identity.",
+          "anchor": [
+            "src/manifest/service.mjs",
+            "if(replay.fingerprint!==await digest(params))"
+          ],
+          "code": "IDEMPOTENCY_CONFLICT"
+        }
+      ],
+      "links": [
+        "operation:MENU-MANIFEST",
+        "requirement:REQ-EXACT-CREATION",
+        "issue:C2C-MANIFEST-PLAN",
+        "issue:C2C-MANIFEST-AUTH"
+      ],
+      "test": [
+        "tests/portable-menu-manifest.test.mjs",
+        "draft release and replacement refuse unresolved approved provisioning"
+      ],
+      "gap": "II-B03-B04",
+      "access": "source-only"
+    },
+    {
+      "id": "cap:cloudflare-root",
+      "domain": "cloudflare",
+      "purpose": "Compare ordinary readiness with the special exact-root setup path.",
+      "owner": "Background save preparation",
+      "entry": [
+        "extension/background.mjs",
+        "async function prepareCloudflareSave("
+      ],
+      "instrument": "cloudflare",
+      "scenario": "Exact root vs sibling, pending flag and pointer combinations, revocation.",
+      "deterministicControls": "Five cases with fixed synthetic identity, explicitly recorded stub calls and timestamps excluded.",
+      "callers": [
+        "Cloudflare saves prepare port",
+        "CURRENT product",
+        "onboarding pointer",
+        "reuse-only admission",
+        "ordinary readiness"
+      ],
+      "effects": "Reads synthetic setup state and calls only local stub ports.",
+      "risk": "Low fixture risk. Calling actual readiness could cross a provider boundary.",
+      "stages": [
+        {
+          "guard": "Target differs from exact account root",
+          "effect": "Delegate to ordinary readiness immediately.",
+          "anchor": [
+            "extension/background.mjs",
+            "if(targetKey(redownRoot(target.accountId))!==targetKey(target))"
+          ],
+          "code": null
+        },
+        {
+          "guard": "Exact root without pointer or product flag",
+          "effect": "Delegate to ordinary readiness.",
+          "anchor": [
+            "extension/background.mjs",
+            "if(!pending&&!saved.product.cloudflare.pending.includes(target.accountId))"
+          ],
+          "code": null
+        },
+        {
+          "guard": "Exact root with pending marker after revocation or abort",
+          "effect": "Block before reuse-only admission.",
+          "anchor": [
+            "extension/background.mjs",
+            "return {state:'blocked',code:'AUTHORIZATION_REVOKED'};",
+            650
+          ],
+          "code": "AUTHORIZATION_REVOKED"
+        },
+        {
+          "guard": "Product marker present and pointer absent",
+          "effect": "Try reuse-only admission and read pointer again.",
+          "anchor": [
+            "extension/background.mjs",
+            "const admitted=await cloudflare.admitInitialization({reuseApprovalOnly:true"
+          ],
+          "code": null
+        },
+        {
+          "guard": "Resume has no matching pending record",
+          "effect": "Ordinary readiness runs only if a fresh read clears pending and a default exists.",
+          "anchor": [
+            "extension/background.mjs",
+            "if(result.code==='NO_PENDING_SETUP'){"
+          ],
+          "code": "NO_PENDING_SETUP"
+        },
+        {
+          "guard": "Onboarding performs ordinary readiness",
+          "effect": "Delegate to the provider-capable path under the call-specific authority and session.",
+          "anchor": [
+            "src/cloudflare/onboarding.mjs",
+            "async function ensureSaveReady(target,"
+          ],
+          "code": null
+        }
+      ],
+      "links": [
+        "operation:CF-SAVE-PREPARE",
+        "state:product",
+        "issue:C2C-CF-PREPARING",
+        "evidence:EV-I2-ROOT"
+      ],
+      "test": null,
+      "gap": "II-B01",
+      "access": "synthetic fixture"
+    },
+    {
+      "id": "cap:current-ack",
+      "domain": "current",
+      "purpose": "Distinguish durable configuration, generation and native acknowledgement.",
+      "owner": "CURRENT",
+      "entry": [
+        "src/persistence/current-store.mjs",
+        "export function createCurrentStore("
+      ],
+      "instrument": null,
+      "scenario": "A recovered profile has comparable modes and receipts, yet acknowledgement must occur again.",
+      "deterministicControls": "Use isolated profile, exact archived writers, controlled generation and independent readback.",
+      "callers": [
+        "Manifest/recovery owners",
+        "IndexedDB",
+        "native registrar"
+      ],
+      "effects": "Source read only. Recovery and replay change only an authorized fixture.",
+      "risk": "High. Historical shape normalization and mixed-host recovery remain open.",
+      "stages": [
+        {
+          "guard": "A durable write starts",
+          "effect": "Validate revision and optional stored Cloudflare setup authority.",
+          "anchor": [
+            "src/persistence/current-store.mjs",
+            "if(previous.revision!==expectedRevision)fail('REVISION_CONFLICT');"
+          ],
+          "code": "REVISION_CONFLICT"
+        },
+        {
+          "guard": "A backup is restored",
+          "effect": "Reset applied generation to null in the restored boundary.",
+          "anchor": [
+            "src/persistence/current-store.mjs",
+            "generation:{desired:restored.generation.desired,applied:null}"
+          ],
+          "code": null
+        },
+        {
+          "guard": "Native startup disagrees with CURRENT and CURRENT is zero",
+          "effect": "Reject missing configuration instead of assuming a fresh state.",
+          "anchor": [
+            "extension/background.mjs",
+            "origin:'BACKGROUND_NATIVE_FENCE'"
+          ],
+          "code": "CONFIGURATION_RECORD_MISSING"
+        }
+      ],
+      "links": [
+        "operation:ANC-CURRENT-03",
+        "state:product",
+        "state:generation",
+        "issue:C2C-NATIVE-PARITY",
+        "evidence:EV-I2-RECOVERY"
+      ],
+      "test": [
+        "tests/current-recovery.test.mjs",
+        "queued native clear revalidates CURRENT"
+      ],
+      "gap": "II-B05",
+      "access": "source-only"
+    },
+    {
+      "id": "cap:native-save",
+      "domain": "native",
+      "purpose": "Check exact admitted destinations, unique operations and stable Chrome rows.",
+      "owner": "Chrome registrar and engine",
+      "entry": [
+        "src/chrome/registrar.mjs",
+        "export function createChromeRegistrar("
+      ],
+      "instrument": "native",
+      "scenario": "100, 500 and 1,000 synthetic native clicks resolve to the same expected target.",
+      "deterministicControls": "Injected Chrome API, fixed target, in-memory CURRENT, synthetic remote response. Check identities by uniqueness.",
+      "callers": [
+        "Chrome native row callbacks",
+        "engine.save",
+        "remote Save adapter"
+      ],
+      "effects": "Registers mock Chrome rows. No native host, Chrome profile or external writes.",
+      "risk": "Low fixture risk. Provider completion is an injected assertion boundary.",
+      "stages": [
+        {
+          "guard": "Save resolves eligible row in acknowledged generation",
+          "effect": "Resolve the exact target in a generation and authorize this target.",
+          "anchor": [
+            "src/core/engine.mjs",
+            "const authorizeTarget=spec?.rows.find"
+          ],
+          "code": null
+        },
+        {
+          "guard": "The selected remote route admits the operation",
+          "effect": "Dispatch the resolved target and generate an operation identity.",
+          "anchor": [
+            "src/core/engine.mjs",
+            "const out=await selectedRemote({target:resolved.action.target"
+          ],
+          "code": null
+        },
+        {
+          "guard": "Authority is checked again against current state",
+          "effect": "Fence stale generation or account changes.",
+          "anchor": [
+            "src/core/engine.mjs",
+            "acknowledgedGeneration:activeGeneration,authorizedTargets:latest.authorizedTargets"
+          ],
+          "code": null
+        }
+      ],
+      "links": [
+        "operation:ANC-NATIVE-03",
+        "operation:ANC-SAVE-03",
+        "state:generation",
+        "requirement:REQ-EXACT-NATIVE"
+      ],
+      "test": [
+        "tests/native-menu-lifecycle.test.mjs",
+        "100, 500 and 1000 native clicks"
+      ],
+      "gap": "II-NATIVE",
+      "access": "synthetic fixture"
+    },
+    {
+      "id": "cap:receipt-delivery",
+      "domain": "transfers",
+      "purpose": "Separate download request acknowledgement from durable delivery state.",
+      "owner": "Receipt delivery observer",
+      "entry": [
+        "src/chrome/receipt-delivery.mjs",
+        "export function observeReceiptDelivery("
+      ],
+      "instrument": "receipt",
+      "scenario": "Request once, reenter the same scope and operation, then reconstruct observer and record interruption.",
+      "deterministicControls": "Pinned fake-indexeddb and injected Chrome downloads.search. Status is read back through a fresh observer.",
+      "callers": [
+        "Chrome downloads adapter",
+        "CURRENT receipt delivery store",
+        "verification read-back"
+      ],
+      "effects": "Mutates simulated IndexedDB, never starts a Chrome download.",
+      "risk": "Low fixture risk. Physical filesystem and provider receipt are distinct.",
+      "stages": [
+        {
+          "guard": "A download reports status via Chrome",
+          "effect": "Resolve its stored receipt delivery by download ID.",
+          "anchor": [
+            "src/chrome/receipt-delivery.mjs",
+            "current.receiptDeliveryForDownload(delta.id)"
+          ],
+          "code": null
+        },
+        {
+          "guard": "Verification qualifies a saved History row",
+          "effect": "Project receipt status using the History verification predicate.",
+          "anchor": [
+            "src/history/verified-save.mjs",
+            "export function hasVerifiedSave("
+          ],
+          "code": null
+        }
+      ],
+      "links": [
+        "operation:ANC-HISTORY-03",
+        "requirement:REQ-RECEIPT"
+      ],
+      "test": [
+        "tests/part1-reliability.test.mjs",
+        "an accepted receipt download survives worker restart"
+      ],
+      "gap": "II-NATIVE",
+      "access": "synthetic fixture"
+    },
+    {
+      "id": "cap:screenshot-dispatch",
+      "domain": "screenshot",
+      "purpose": "Trace browser commands and frozen rule inputs without performing a real capture.",
+      "owner": "Screenshot background/runner",
+      "entry": [
+        "extension/screenshot-background.mjs",
+        "export function createScreenshotBackground("
+      ],
+      "instrument": "screenshot",
+      "scenario": "Two commands, an empty/admission plan, active-tab change, and a committed cloud action with authority loss.",
+      "deterministicControls": "Mock Chrome command and capture API, fixture PNG and transport, independent History or call/plan assertions.",
+      "callers": [
+        "Chrome command listener",
+        "capture plan",
+        "writer/History receipts"
+      ],
+      "effects": "Reads fixture PNG and runs in injected storage/transport only.",
+      "risk": "Low fixture risk. Physical shortcut arbitration and camera gallery stay unqualified.",
+      "stages": [
+        {
+          "guard": "Command arrives in Chrome background",
+          "effect": "Delegate recognized screenshot commands to the screenshot host.",
+          "anchor": [
+            "extension/background.mjs",
+            "screenshotHost().onCommand(command,tab)"
+          ],
+          "code": null
+        },
+        {
+          "guard": "Command belongs to the screenshot set",
+          "effect": "Admit a capture through the runner.",
+          "anchor": [
+            "extension/screenshot-background.mjs",
+            "onCommand(command,tab){if(screenshotCommands.includes(command))"
+          ],
+          "code": null
+        },
+        {
+          "guard": "Saved rules are read",
+          "effect": "Calculate a plan from saved rules and admitted context.",
+          "anchor": [
+            "src/screenshot/rules.mjs",
+            "export function capturePlan("
+          ],
+          "code": null
+        },
+        {
+          "guard": "Capture is ready to start",
+          "effect": "Use injected Chrome and uploader boundaries for delivery.",
+          "anchor": [
+            "src/screenshot/capture.mjs",
+            "export function createScreenshotCapture("
+          ],
+          "code": null
+        }
+      ],
+      "links": [
+        "operation:SS-SHORTCUT-01",
+        "operation:CAMERA-DESTINATION"
+      ],
+      "test": [
+        "tests/screenshot.test.mjs",
+        "Both browser commands dispatch one capture"
+      ],
+      "gap": "II-SCREENSHOT",
+      "access": "synthetic fixture"
+    },
+    {
+      "id": "cap:basic-adapters",
+      "domain": "basic",
+      "purpose": "Check existing Dropbox, OneDrive and Google adapter boundaries with synthetic fetch.",
+      "owner": "Basic adapters",
+      "entry": [
+        "src/basic/providers/index.js",
+        "export function createAdapters("
+      ],
+      "instrument": "basic",
+      "scenario": "Dropbox range completion, OneDrive aligned ranges, Google destination rejection.",
+      "deterministicControls": "Pin test file, injected fetch and bounded synthetic byte arrays.",
+      "callers": [
+        "Basic host",
+        "provider-specific synthetic fetch"
+      ],
+      "effects": "Emits fixture requests to an in-process responder.",
+      "risk": "Low fixture risk. Real ports, tokens and provider grants require separate authorization.",
+      "stages": [
+        {
+          "guard": "Host chooses provider adapter",
+          "effect": "Instantiate adapters with an injection boundary for fetch.",
+          "anchor": [
+            "src/basic/providers/index.js",
+            "export function createAdapters("
+          ],
+          "code": null
+        }
+      ],
+      "links": [],
+      "test": [
+        "tests/basic-providers.test.mjs",
+        "Google refuses untrusted session endpoint"
+      ],
+      "gap": "II-BASIC",
+      "access": "synthetic fixture"
+    },
+    {
+      "id": "cap:authentication",
+      "domain": "authorization",
+      "purpose": "Trace first login, reconnect, logout and issued scopes",
+      "owner": "Cloudflare OAuth",
+      "entry": [
+        "src/auth/cloudflare-oauth.mjs",
+        "export function createCloudflareOAuth("
+      ],
+      "instrument": null,
+      "scenario": "Source and historical evidence lookup",
+      "deterministicControls": "Immutable Git blob and uniquely located source text.",
+      "callers": [
+        "Use the pinned owner and existing access map."
+      ],
+      "effects": "Read source; production execution is outside this entry.",
+      "risk": "Low read risk. Effects require a separate fixture.",
+      "stages": [
+        {
+          "guard": "Source lookup",
+          "effect": "Trace first login, reconnect, logout and issued scopes",
+          "anchor": [
+            "src/auth/cloudflare-oauth.mjs",
+            "async function connect(scopes=registeredScopes"
+          ],
+          "code": null
+        }
+      ],
+      "links": [
+        "operation:ANC-AUTH-03"
+      ],
+      "test": null,
+      "gap": "II-AUTH",
+      "access": "source-only"
+    },
+    {
+      "id": "cap:explorer-search",
+      "domain": "explorer",
+      "purpose": "Inspect read-only search and cancellation boundary",
+      "owner": "Directory search",
+      "entry": [
+        "src/explorer/directory-search.mjs",
+        "export function createDirectorySearch("
+      ],
+      "instrument": null,
+      "scenario": "Source and historical evidence lookup",
+      "deterministicControls": "Immutable Git blob and uniquely located source text.",
+      "callers": [
+        "Use the pinned owner and existing access map."
+      ],
+      "effects": "Read source; production execution is outside this entry.",
+      "risk": "Low read risk. Effects require a separate fixture.",
+      "stages": [
+        {
+          "guard": "Source lookup",
+          "effect": "Inspect read-only search and cancellation boundary",
+          "anchor": [
+            "src/explorer/directory-search.mjs",
+            "function result(entries = [], options = {})"
+          ],
+          "code": null
+        }
+      ],
+      "links": [],
+      "test": null,
+      "gap": "II-EXPLORER",
+      "access": "source-only"
+    },
+    {
+      "id": "cap:notices",
+      "domain": "notifications",
+      "purpose": "Inspect Shelf save notice and recorder ownership",
+      "owner": "Shelf notice",
+      "entry": [
+        "src/chrome/save-notice.mjs",
+        "export function createClosedShelfSaveNotice("
+      ],
+      "instrument": null,
+      "scenario": "Source and historical evidence lookup",
+      "deterministicControls": "Immutable Git blob and uniquely located source text.",
+      "callers": [
+        "Use the pinned owner and existing access map."
+      ],
+      "effects": "Read source; production execution is outside this entry.",
+      "risk": "Low read risk. Effects require a separate fixture.",
+      "stages": [
+        {
+          "guard": "Source lookup",
+          "effect": "Inspect Shelf save notice and recorder ownership",
+          "anchor": [
+            "src/chrome/save-notice.mjs",
+            "export function createInitializationNotice("
+          ],
+          "code": null
+        }
+      ],
+      "links": [
+        "operation:SHELF-SAVE-STATUS",
+        "issue:C2C-SAVE-NOTICES",
+        "issue:C2C-CLUDDY-BOUNDARY"
+      ],
+      "test": null,
+      "gap": "II-B06-B07",
+      "access": "source-only"
+    },
+    {
+      "id": "cap:settings-shortcuts",
+      "domain": "settings",
+      "purpose": "Locate shortcut and preference persistence boundary",
+      "owner": "Shortcut store",
+      "entry": [
+        "src/api/shortcuts.mjs",
+        "export function createShortcutStore("
+      ],
+      "instrument": null,
+      "scenario": "Source and historical evidence lookup",
+      "deterministicControls": "Immutable Git blob and uniquely located source text.",
+      "callers": [
+        "Use the pinned owner and existing access map."
+      ],
+      "effects": "Read source; production execution is outside this entry.",
+      "risk": "Low read risk. Effects require a separate fixture.",
+      "stages": [
+        {
+          "guard": "Source lookup",
+          "effect": "Locate shortcut and preference persistence boundary",
+          "anchor": [
+            "src/api/shortcuts.mjs",
+            "export function resolveBindings("
+          ],
+          "code": null
+        }
+      ],
+      "links": [],
+      "test": null,
+      "gap": "II-SETTINGS",
+      "access": "source-only"
+    },
+    {
+      "id": "cap:trusted-api",
+      "domain": "api",
+      "purpose": "Find existing trusted API boundary and the reviewed access map",
+      "owner": "Engine API",
+      "entry": [
+        "src/api/service.mjs",
+        "export function createEngineApi("
+      ],
+      "instrument": null,
+      "scenario": "Source and historical evidence lookup",
+      "deterministicControls": "Immutable Git blob and uniquely located source text.",
+      "callers": [
+        "Use the pinned owner and existing access map."
+      ],
+      "effects": "Read source; production execution is outside this entry.",
+      "risk": "Low read risk. Effects require a separate fixture.",
+      "stages": [
+        {
+          "guard": "Source lookup",
+          "effect": "Find existing trusted API boundary and the reviewed access map",
+          "anchor": [
+            "src/api/service.mjs",
+            "export function createEngineApi("
+          ],
+          "code": null
+        }
+      ],
+      "links": [
+        "operation:ANC-AUTH-03"
+      ],
+      "test": null,
+      "gap": "II-API",
+      "access": "source-only"
+    },
+    {
+      "id": "cap:python-client",
+      "domain": "api",
+      "purpose": "Find archived Python client API definitions without connecting to a host",
+      "owner": "Python client",
+      "entry": [
+        "11.25.2026/live-python-lab/streaming-reference/clients/python/redown/client.py",
+        "class Client:"
+      ],
+      "instrument": null,
+      "scenario": "Source and historical evidence lookup",
+      "deterministicControls": "Immutable Git blob and uniquely located source text.",
+      "callers": [
+        "Use the pinned owner and existing access map."
+      ],
+      "effects": "Read source; production execution is outside this entry.",
+      "risk": "Low read risk. Effects require a separate fixture.",
+      "stages": [
+        {
+          "guard": "Source lookup",
+          "effect": "Find archived Python client API definitions without connecting to a host",
+          "anchor": [
+            "11.25.2026/live-python-lab/streaming-reference/clients/python/redown/client.py",
+            "class RedownError(RuntimeError):"
+          ],
+          "code": null
+        }
+      ],
+      "links": [],
+      "test": null,
+      "gap": "II-API",
+      "access": "source-only"
+    },
+    {
+      "id": "cap:packaging",
+      "domain": "packaging",
+      "purpose": "Find package assembly and compare exact artifact receipt",
+      "owner": "Extension build",
+      "entry": [
+        "scripts/build-extension.mjs",
+        "async function walk(path)"
+      ],
+      "instrument": null,
+      "scenario": "Source and historical evidence lookup",
+      "deterministicControls": "Immutable Git blob and uniquely located source text.",
+      "callers": [
+        "Use the pinned owner and existing access map."
+      ],
+      "effects": "Read source; production execution is outside this entry.",
+      "risk": "Low read risk. Effects require a separate fixture.",
+      "stages": [
+        {
+          "guard": "Source lookup",
+          "effect": "Find package assembly and compare exact artifact receipt",
+          "anchor": [
+            "scripts/build-extension.mjs",
+            "async function walk(path)"
+          ],
+          "code": null
+        }
+      ],
+      "links": [
+        "operation:CLUDDY-QUALIFICATION",
+        "issue:C2C-QUALIFICATION",
+        "requirement:REQ-CORE-PACKAGE"
+      ],
+      "test": null,
+      "gap": "II-B08-B09",
+      "access": "source-only"
+    },
+    {
+      "id": "cap:installed-chrome",
+      "domain": "native",
+      "purpose": "Qualify installer, native menu ACK and profile upgrade in permitted Chrome.",
+      "owner": "Chrome lifecycle",
+      "entry": [
+        "extension/background.mjs",
+        "for(const event of [chrome.runtime.onInstalled,chrome.runtime.onStartup])"
+      ],
+      "instrument": null,
+      "scenario": "Isolated installed profile; native shell, exact artifact and same-origin state.",
+      "deterministicControls": "Need owner-approved installed Chrome environment and native host fixture.",
+      "callers": [
+        "Chrome lifecycle",
+        "Windows native host"
+      ],
+      "effects": "Unavailable in this campaign. Browser-independent fixture alternatives are catalogued.",
+      "risk": "Requires installed-environment authorization. Managed policy was an inherited blocker.",
+      "stages": [],
+      "links": [
+        "issue:C2C-QUALIFICATION",
+        "evidence:EV-I2-QUALIFICATION"
+      ],
+      "test": null,
+      "gap": "II-B08-B09",
+      "access": "unavailable"
+    },
+    {
+      "id": "cap:restoration-control",
+      "domain": "packaging",
+      "purpose": "Observe a deliberate abort and independently verify tracked bytes.",
+      "owner": "Research runner",
+      "entry": [
+        "package.json",
+        "\"name\": \"click2cloud\""
+      ],
+      "instrument": "abort",
+      "scenario": "Append a single newline in a disposable tracked file; Node verifies socket denial and exits nonzero.",
+      "deterministicControls": "Fixed file edit, explicit seccomp profile and independent pre/post Git and byte digest.",
+      "callers": [
+        "research runner"
+      ],
+      "effects": "Disposable package metadata edit and temporary test file, both restored.",
+      "risk": "Local fixture only. Stop if a receipt shows differences.",
+      "stages": [],
+      "links": [],
+      "test": null,
+      "gap": "II-RESTORE",
+      "access": "synthetic fixture"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "recipe:manifest",
+      "question": "Why does Undo fail after a rejected Apply?",
+      "stages": [
+        "cap:manifest-undo"
+      ],
+      "preconditions": [
+        "Exact supported revision",
+        "Fresh disposable evidence directory per stage",
+        "Reviewed fixture and Linux process isolation"
+      ],
+      "gate": "Verify expected outcomes, raw hashes and a restored workspace before applying a reviewed finding.",
+      "composition": "Measure private preimage, CURRENT readback and durable retry independently."
+    },
+    {
+      "id": "recipe:readiness",
+      "question": "Does exact Cloudflare root use ordinary readiness?",
+      "stages": [
+        "cap:cloudflare-root"
+      ],
+      "preconditions": [
+        "Exact supported revision",
+        "Fresh disposable evidence directory per stage",
+        "Reviewed fixture and Linux process isolation"
+      ],
+      "gate": "Verify expected outcomes, raw hashes and a restored workspace before applying a reviewed finding.",
+      "composition": "Compare sibling, clean root and stale marker; keep provider calls as stubs."
+    },
+    {
+      "id": "recipe:native-receipt",
+      "question": "Where does native admission end and receipt delivery begin?",
+      "stages": [
+        "cap:native-save",
+        "cap:receipt-delivery"
+      ],
+      "preconditions": [
+        "Exact supported revision",
+        "Fresh disposable evidence directory per stage",
+        "Reviewed fixture and Linux process isolation"
+      ],
+      "gate": "Verify expected outcomes, raw hashes and a restored workspace before applying a reviewed finding.",
+      "composition": "Run each fixture independently. Their operation identities cannot be joined across runs."
+    },
+    {
+      "id": "recipe:screenshot",
+      "question": "Does a recognized shortcut double-dispatch or silently fall back?",
+      "stages": [
+        "cap:screenshot-dispatch"
+      ],
+      "preconditions": [
+        "Exact supported revision",
+        "Fresh disposable evidence directory per stage",
+        "Reviewed fixture and Linux process isolation"
+      ],
+      "gate": "Verify expected outcomes, raw hashes and a restored workspace before applying a reviewed finding.",
+      "composition": "Read command assertions and the authority-loss assertion before interpreting the capture result."
+    },
+    {
+      "id": "recipe:basic",
+      "question": "Which Basic adapter preserves the transport contract?",
+      "stages": [
+        "cap:basic-adapters"
+      ],
+      "preconditions": [
+        "Exact supported revision",
+        "Fresh disposable evidence directory per stage",
+        "Reviewed fixture and Linux process isolation"
+      ],
+      "gate": "Verify expected outcomes, raw hashes and a restored workspace before applying a reviewed finding.",
+      "composition": "Check each provider assertion separately; fixture transport is synthetic."
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim:ii-manifest-recovery",
+      "text": "The private preimage and the durable Apply receipt are distinct persistence authorities.",
+      "accuracy": "verified-source",
+      "authority": "historical proposal with rechecked source observation",
+      "document": [
+        "docs/engineering/graft-4-next-machinery-request.md",
+        "before `commitProduct`"
+      ],
+      "support": "Apply stages the preimage before the CURRENT commit.",
+      "source": [
+        "src/manifest/service.mjs",
+        "saved.undo={draftId:"
+      ]
+    },
+    {
+      "id": "claim:ii-root-ordinary",
+      "text": "Exact root and sibling take different readiness paths when setup is pending.",
+      "accuracy": "verified-source",
+      "authority": "historical proposal with rechecked source observation",
+      "document": [
+        "docs/engineering/graft-4-next-machinery-request.md",
+        "A sibling uses `ensureSaveReady` directly"
+      ],
+      "support": "Non-root delegates before reading a setup pointer.",
+      "source": [
+        "extension/background.mjs",
+        "if(targetKey(redownRoot(target.accountId))!==targetKey(target))"
+      ]
+    },
+    {
+      "id": "claim:ii-approval",
+      "text": "Postponed items require later separately authorized implementation and qualification.",
+      "accuracy": "owner-rule",
+      "authority": "owner rule",
+      "document": [
+        "codex/postponed/README.md",
+        "subsequent separately owner-authorized campaigns"
+      ],
+      "support": "Campaign II excludes product repairs.",
+      "source": [
+        "laboratory/CODEX_1_0_15_KNOWLEDGE_EXTRACTION.md",
+        "this campaign is exclusively system study"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "II-B02",
+      "domain": "manifest",
+      "severity": "critical",
+      "status": "open",
+      "nextAction": "Test first-ever Apply lost reply and undoAvailable, preferences, concurrent senders and downgrade with the exact historical preimage.",
+      "uncertainty": "Beyond the explicitly anchored source or controlled fixture; see linked scope.",
+      "dependencies": [],
+      "attempts": []
+    },
+    {
+      "id": "II-B01",
+      "domain": "cloudflare",
+      "severity": "critical",
+      "status": "open",
+      "nextAction": "Compare redacted exact root and sibling under a separately authorized matched cohort. Read actual setup pointer, product marker and ordinary readiness independently.",
+      "uncertainty": "Beyond the explicitly anchored source or controlled fixture; see linked scope.",
+      "dependencies": [],
+      "attempts": []
+    },
+    {
+      "id": "II-B03-B04",
+      "domain": "manifest",
+      "severity": "high",
+      "status": "open",
+      "nextAction": "Exercise two trusted hosts against one durable owner with exact plan revocation, ambiguous submission and restart. Obtain decision about release semantics.",
+      "uncertainty": "Beyond the explicitly anchored source or controlled fixture; see linked scope.",
+      "dependencies": [],
+      "attempts": []
+    },
+    {
+      "id": "II-B05",
+      "domain": "current",
+      "severity": "critical",
+      "status": "open",
+      "nextAction": "Replay matching historical writers and cross-host restore. Compare semantic account normalization and actual native ACK. Record both inherited red cells separately.",
+      "uncertainty": "Beyond the explicitly anchored source or controlled fixture; see linked scope.",
+      "dependencies": [],
+      "attempts": []
+    },
+    {
+      "id": "II-NATIVE",
+      "domain": "native",
+      "severity": "high",
+      "status": "open",
+      "nextAction": "Join an admitted operation through real native ACK and durable writer receipt in an approved installed fixture.",
+      "uncertainty": "Beyond the explicitly anchored source or controlled fixture; see linked scope.",
+      "dependencies": [],
+      "attempts": []
+    },
+    {
+      "id": "II-SCREENSHOT",
+      "domain": "screenshot",
+      "severity": "high",
+      "status": "open",
+      "nextAction": "Verify physical shortcut collisions, camera destination and gallery Next in a permitted isolated browser.",
+      "uncertainty": "Beyond the explicitly anchored source or controlled fixture; see linked scope.",
+      "dependencies": [],
+      "attempts": []
+    },
+    {
+      "id": "II-BASIC",
+      "domain": "basic",
+      "severity": "high",
+      "status": "open",
+      "nextAction": "Exercise three providers with synthetic continuation and cancellation across reload. Live qualification requires approval.",
+      "uncertainty": "Beyond the explicitly anchored source or controlled fixture; see linked scope.",
+      "dependencies": [],
+      "attempts": []
+    },
+    {
+      "id": "II-AUTH",
+      "domain": "authorization",
+      "severity": "high",
+      "status": "open",
+      "nextAction": "Replay first login, refresh race and same-account mismatch with deterministic fake OAuth and independent stored identity readback.",
+      "uncertainty": "Beyond the explicitly anchored source or controlled fixture; see linked scope.",
+      "dependencies": [],
+      "attempts": []
+    },
+    {
+      "id": "II-EXPLORER",
+      "domain": "explorer",
+      "severity": "medium",
+      "status": "open",
+      "nextAction": "Trace cancelled searches and pending transfers into explicit terminal History rows.",
+      "uncertainty": "Beyond the explicitly anchored source or controlled fixture; see linked scope.",
+      "dependencies": [],
+      "attempts": []
+    },
+    {
+      "id": "II-B06-B07",
+      "domain": "notifications",
+      "severity": "high",
+      "status": "open",
+      "nextAction": "Verify pending duplication and first cue under approved geometry, Debug and startup fixtures.",
+      "uncertainty": "Beyond the explicitly anchored source or controlled fixture; see linked scope.",
+      "dependencies": [],
+      "attempts": []
+    },
+    {
+      "id": "II-SETTINGS",
+      "domain": "settings",
+      "severity": "medium",
+      "status": "open",
+      "nextAction": "Qualify shortcut collision and preference migration across installed profiles.",
+      "uncertainty": "Beyond the explicitly anchored source or controlled fixture; see linked scope.",
+      "dependencies": [],
+      "attempts": []
+    },
+    {
+      "id": "II-API",
+      "domain": "api",
+      "severity": "high",
+      "status": "open",
+      "nextAction": "Trace trusted caller and scope through archived Python transport in loopback, with permission denial and no native registration.",
+      "uncertainty": "Beyond the explicitly anchored source or controlled fixture; see linked scope.",
+      "dependencies": [],
+      "attempts": []
+    },
+    {
+      "id": "II-B08-B09",
+      "domain": "packaging",
+      "severity": "high",
+      "status": "open",
+      "nextAction": "Obtain permitted installed Chrome and Windows. Re-run camera, gallery, recovery and provider gates independently.",
+      "uncertainty": "Beyond the explicitly anchored source or controlled fixture; see linked scope.",
+      "dependencies": [],
+      "attempts": []
+    },
+    {
+      "id": "II-RESTORE",
+      "domain": "packaging",
+      "severity": "low",
+      "status": "open",
+      "nextAction": "Keep the fail/timeout recovery procedure, inspect only the recorded owned fixture if interrupted externally.",
+      "uncertainty": "Beyond the explicitly anchored source or controlled fixture; see linked scope.",
+      "dependencies": [],
+      "attempts": []
+    },
+    {
+      "id": "II-DOC-INTAKE",
+      "domain": "general",
+      "severity": "medium",
+      "status": "open",
+      "nextAction": "Review unmapped candidates in EV-G4 documentation intake by source path, preserving issue IDs and observations.",
+      "uncertainty": "Beyond the explicitly anchored source or controlled fixture; see linked scope.",
+      "dependencies": [],
+      "attempts": []
+    },
+    {
+      "id": "II-RELATIONSHIPS",
+      "domain": "general",
+      "severity": "medium",
+      "status": "open",
+      "nextAction": "Triage unresolved computed keys and call sites by owner and add a witness only after independent resolution.",
+      "uncertainty": "Beyond the explicitly anchored source or controlled fixture; see linked scope.",
+      "dependencies": [],
+      "attempts": []
+    },
+    {
+      "id": "II-HISTORY",
+      "domain": "general",
+      "severity": "medium",
+      "status": "open",
+      "nextAction": "Review API/state/operation changes in pre-Base snapshots and establish tested intervals where valid.",
+      "uncertainty": "Beyond the explicitly anchored source or controlled fixture; see linked scope.",
+      "dependencies": [],
+      "attempts": []
+    }
+  ]
+}
