@@ -84,3 +84,7 @@ Runtime/build candidate 2b4c8861ef93c54c84653d714542aa8dc13f0cd2; see [follow-up
 
 ### Owner scope correction — 2026-12-08
 The owner requested an audit for Codex, not direct implementation by ChatGPT. The six implementation commits listed in the preceding entry were made because ChatGPT misunderstood the scope. Owner instructed not to revert them; this does not constitute qualification or implementation approval. See [independent Codex patch handoff](laboratory/GRAFT_4_CHATGPT_PATCH_HANDOFF.md) for exact commits, decisions, test results, outstanding defects and mandatory independent review. This correction supersedes prior authorization wording. No additional runtime changes.
+
+
+### Split Codex handoff — 2026-12-08 CST
+Owner directed separate risk-ranked work orders based on actual machinery impact: [A — low-risk presentation and qualification](laboratory/CODEX_GRAFT_4_LOW_RISK.md), [B — high-risk operational forensics](laboratory/CODEX_GRAFT_4_HIGH_RISK.md). Both prepared, not submitted. A proposed isolated changes only upon approval, escalate shared machinery; B investigation-only, temporary experiments restored, no permanent Cloudflare or Manifest repairs, no live effects without separate permission. Preserve the six existing provisional patches. Independent worktrees/branches, no merge or release. Outstanding questionnaire decisions are not assumed approved. Documentation-only split.
