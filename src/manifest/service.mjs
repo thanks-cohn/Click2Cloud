@@ -14,27 +14,29 @@ export function createManifestService({current,readCurrent,store,locations,oauth
  const get=async(id)=>{const saved=await store.read();if(!saved.draft||saved.draft.id!==id)fail('MANIFEST_DRAFT_CHANGED');return saved;};
  const allTargets=w=>[...new Map([...w.simple,...w.nested,...w.depth,...(w.defaultTarget?[{target:w.defaultTarget}]:[])].map(r=>[targetKey(r.target),r.target])).values()];
  const authorized=async(actor,method,params,bindings)=>{if(await authorize({actor,method,params,scope:method==='provisionMenuManifest'?'provision':'configure',bindings})!==true)fail('PERMISSION_DENIED');};
+ const creationUnsettled=d=>!!d.approvedPlan&&(!d.progress||d.progress.length!==d.approvedPlan.length||d.progress.some(r=>r.state!=='completed'));
  // Release only settled drafts. The engine API serializes configure/provision work.
  async function releaseDraft(saved,actor){
   const d=saved.draft;
   await authorized(actor,'discardMenuManifest',{draftId:d.id},{targets:allTargets(manifestTargets(d.manifest,d.mapping)),preferences:d.manifest.preferences.localPreferences});
-  if(d.approvedPlan&&(!d.progress||d.progress.length!==d.approvedPlan.length||d.progress.some(r=>r.state!=='completed')))fail('MANIFEST_DRAFT_RECONCILIATION_REQUIRED');
+  if(creationUnsettled(d))fail('MANIFEST_DRAFT_RECONCILIATION_REQUIRED');
   const u=saved.undo;
   if(u&&(u.draftId===d.id||(!u.draftId&&!d.lastReceipt&&(d.preview?.expectedRevision===u.after-1||u.pendingPreferences)))){
    const receipt=await current.findRetry(u.idempotencyKey);
    if(!receipt||receipt.fingerprint!==u.fingerprint||u.pendingPreferences)fail('MANIFEST_DRAFT_RECONCILIATION_REQUIRED');
   }
  }
- const publicDraft=d=>d?copy({id:d.id,manifest:d.manifest,mapping:d.mapping,counts:manifestCounts(d.manifest),options:d.options,preview:d.preview??null,progress:d.progress??[],pending:d.pending??null,creationApproved:!!d.approvedPlan}):null;
+ const publicDraft=d=>d?copy({id:d.id,manifest:d.manifest,mapping:d.mapping,counts:manifestCounts(d.manifest),options:d.options,preview:d.preview??null,progress:d.progress??[],pending:d.pending??null,creationApproved:!!d.approvedPlan,creationUnsettled:creationUnsettled(d),resumePlan:creationUnsettled(d)?d.approvedPlan:undefined}):null;
  async function inspect(saved,{mapping,options}={},actor){
   const d=saved.draft,m=d.manifest;await authorized(actor,'inspectManifestBindings',{},allTargets(manifestTargets(m,d.mapping)));
+  if(creationUnsettled(d)&&(mapping!==undefined||options!==undefined))fail('MANIFEST_DRAFT_RECONCILIATION_REQUIRED');
   if(mapping){const slots=new Set(m.bindings.map(b=>b.slot));if(Object.keys(mapping).some(k=>!slots.has(k)))fail('MANIFEST_MAPPING_INVALID');d.mapping=copy(mapping);}
   if(options)d.options=copy(options);
   const wanted=manifestTargets(m,d.mapping),targets=allTargets(wanted);
   await authorized(actor,'inspectManifestBindings',{},{targets,preferences:m.preferences.localPreferences});
   const results=await locations.inspect(targets),ancestorsWanted=[...new Map(wanted.nested.filter(r=>!r.hidden).flatMap(r=>['',...ancestors(r.target.prefix)].map(prefix=>({...r.target,prefix}))).map(t=>[targetKey(t),t])).values()].filter(t=>!targets.some(x=>targetKey(x)===targetKey(t)));
   const ancestorResults=await locations.inspect(ancestorsWanted);
-  const plan=await locations.plan(targets,results,d.preview?.creationPlan??d.approvedPlan??[]);
+  const plan=await locations.plan(targets,results,d.approvedPlan??d.preview?.creationPlan??[]);
   let state,currentError,candidate;try{state=await read();candidate=buildImportCandidate(state,m,d.mapping,new Set(results.filter(r=>r.ready).map(r=>targetKey(r.target))),d.options);}catch(e){currentError=e.code??'CONFIGURATION_UNAVAILABLE';}
   const token=crypto.randomUUID();
   d.preview={token,expectedRevision:state?.product.revision??null,currentError,results,ancestors:ancestorResults,creationPlan:plan,ready:results.filter(r=>r.ready).length,total:targets.length,changes:candidate?.changes??null,existing:state?{simple:state.configs.simple.destinations.length,narrow:state.configs.nested.destinations.length,depth:state.configs.depth.scopes.length,entries:Object.entries(state.configs).flatMap(([mode,c])=>(c.destinations??[]).map(r=>({mode,id:r.id,label:r.label??r.target.prefix??r.target.bucketName,target:r.target}))),defaultTarget:state.product.defaultTarget,show:state.product.show,providerVisibility:state.product.providerVisibility}:null};
@@ -104,15 +106,16 @@ export function createManifestService({current,readCurrent,store,locations,oauth
   const wanted=manifestTargets(d.manifest,d.mapping),targets=allTargets(wanted);
   await authorized(actor,method,params,{targets,prior:state,original:allTargets(manifestTargets(d.manifest)),preferences:d.manifest.preferences.localPreferences});
   if(method==='provisionMenuManifest'){
-   let plan=p.creationPlan;if(!plan.length)fail('MANIFEST_NO_FEASIBLE_CREATIONS');
+   let plan=p.creationPlan;const resuming=creationUnsettled(d);if(!plan.length&&!resuming)fail('MANIFEST_NO_FEASIBLE_CREATIONS');
    // The single informed GUI Yes (or host-owned agent approval) consumes this
    // exact preview. No per-resource or second setup confirmation is invoked.
-   if(d.approvedPlan){if(!plan.every(a=>d.approvedPlan.some(b=>targetKey(a.target)===targetKey(b.target)&&a.workerName===b.workerName&&a.prefixScope===b.prefixScope&&JSON.stringify(a.prefixes)===JSON.stringify(b.prefixes))))fail('MANIFEST_CREATION_PLAN_CHANGED');plan=d.approvedPlan;}
+   if(d.approvedPlan){if(!plan.every(a=>d.approvedPlan.some(b=>targetKey(a.target)===targetKey(b.target)&&a.workerName===b.workerName&&a.prefixScope===b.prefixScope&&JSON.stringify(a.prefixes)===JSON.stringify(b.prefixes))))fail('MANIFEST_CREATION_PLAN_CHANGED');plan=d.approvedPlan;
+    if(resuming&&!plan.every(a=>a.prefixes.every(prefix=>targets.some(t=>targetKey(t)===targetKey({...a.target,prefix})))))fail('MANIFEST_CREATION_PLAN_CHANGED');
+   }
    else if(await confirm({actor,method,params,bindings:plan})!==true)fail('CONFIRMATION_REQUIRED');
    const planId=await digest(plan);
-   d.approvedPlan=copy(plan);d.planId=planId;p.token=null;await store.write(saved);
+   d.approvedPlan=copy(plan);d.planId=planId;d.progress=[];p.token=null;await store.write(saved);
    const stillAuthorized=async()=>{const now=await get(d.id),live=await read();return live.product.revision===state.product.revision&&now.draft.planId===planId&&await authorize({actor,scope:'provision',method,params,bindings:{targets,plan}})===true;};
-   d.progress=[];
    for(const action of plan){
     let result;try{if(!await stillAuthorized())fail('AUTHORIZATION_REVOKED');result=await locations.create(action,planId,{stillAuthorized});}catch(e){result={state:'blocked',code:e.code??'MANIFEST_CREATION_FAILED',target:action.target};}
     d.progress.push(result);await store.write(saved);
@@ -121,6 +124,7 @@ export function createManifestService({current,readCurrent,store,locations,oauth
    return {draft:refreshed,creationResults:copy(d.progress),complete:refreshed.preview.ready===refreshed.preview.total,activation:'APPLY_REQUIRED'};
   }
   if(method!=='commitMenuManifest')fail('VERSION_OR_METHOD_UNSUPPORTED');
+  if(creationUnsettled(d))fail('MANIFEST_DRAFT_RECONCILIATION_REQUIRED');
   const fingerprint=await digest(params);
   const retry=await current.findRetry(actor+':manifest:'+params.idempotencyKey);
   if(retry){if(retry.fingerprint!==fingerprint)fail('IDEMPOTENCY_CONFLICT');return {configuration:state,receipt:{...retry,replayed:true},native:{state:'partial',code:'RECONCILE_NATIVE_MENU'}};}
