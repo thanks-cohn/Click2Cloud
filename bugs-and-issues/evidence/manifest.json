@@ -1,0 +1,600 @@
+{
+  "schemaVersion": 1,
+  "runtimeRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+  "checkedAtUtc": "2026-12-09T02:34:09Z",
+  "records": [
+    {
+      "id": "EV-ATTEMPTS",
+      "tier": "controlled",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "note": null,
+      "path": "laboratory/agent-native/evidence/graft-4/attempts.json",
+      "sha256": "3caf82eee6f4ecd6af0ee9d0cd4751905474951ae9792db43cc805631f10b707"
+    },
+    {
+      "id": "EV-AUDIT",
+      "tier": "source",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "note": null,
+      "path": "docs/engineering/graft-4-integration-risk-audit-2026-12-08.md",
+      "sha256": "b6436a1aab38d1970ea8cd4f5ea765462d62c02fd5b630aaab6a4db6708f127c"
+    },
+    {
+      "id": "EV-BROWSER-ADAPTED",
+      "path": "laboratory/agent-native/evidence/graft-4/browser-adapted.json",
+      "sha256": "e56ac1fa0577eb0f8b21d8ab29fd5239dfe91e06abba684cae49de306534f403",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "tier": "emulator",
+      "note": "Disposable HTTP/Chromium fixture; no installed extension. Experiment script diff is evidence only."
+    },
+    {
+      "id": "EV-CI",
+      "tier": "installed fixture",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "note": null,
+      "path": "laboratory/agent-native/evidence/graft-4/ci.json",
+      "sha256": "eb5c2834baed3433074545e972ad575c25760da19603e31ebe5c412eeb85aa0a"
+    },
+    {
+      "id": "EV-GH-1",
+      "tier": "reported",
+      "revision": null,
+      "note": "GitHub issue open in connector snapshot",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/1"
+    },
+    {
+      "id": "EV-GH-10",
+      "tier": "reported",
+      "revision": null,
+      "note": "GitHub issue open in connector snapshot",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/10"
+    },
+    {
+      "id": "EV-GH-11",
+      "tier": "reported",
+      "revision": null,
+      "note": "GitHub issue open in connector snapshot",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/11"
+    },
+    {
+      "id": "EV-GH-12",
+      "tier": "reported",
+      "revision": null,
+      "note": "GitHub issue open in connector snapshot",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/12"
+    },
+    {
+      "id": "EV-GH-13",
+      "tier": "reported",
+      "revision": null,
+      "note": "GitHub issue open in connector snapshot",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/13"
+    },
+    {
+      "id": "EV-GH-14",
+      "tier": "reported",
+      "revision": null,
+      "note": "GitHub issue open in connector snapshot",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/14"
+    },
+    {
+      "id": "EV-GH-15",
+      "tier": "reported",
+      "revision": null,
+      "note": "GitHub issue open in connector snapshot",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/15"
+    },
+    {
+      "id": "EV-GH-16",
+      "tier": "reported",
+      "revision": null,
+      "note": "GitHub issue open in connector snapshot",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/16"
+    },
+    {
+      "id": "EV-GH-17",
+      "tier": "reported",
+      "revision": null,
+      "note": "GitHub issue open in connector snapshot",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/17"
+    },
+    {
+      "id": "EV-GH-19",
+      "tier": "reported",
+      "revision": null,
+      "note": "GitHub issue open in connector snapshot",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/19"
+    },
+    {
+      "id": "EV-GH-2",
+      "tier": "reported",
+      "revision": null,
+      "note": "GitHub issue open in connector snapshot",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/2"
+    },
+    {
+      "id": "EV-GH-20",
+      "tier": "reported",
+      "revision": null,
+      "note": "GitHub issue open in connector snapshot",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/20"
+    },
+    {
+      "id": "EV-GH-22",
+      "tier": "reported",
+      "revision": null,
+      "note": "GitHub issue open in connector snapshot",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/22"
+    },
+    {
+      "id": "EV-GH-4",
+      "tier": "reported",
+      "revision": null,
+      "note": "GitHub issue open in connector snapshot",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/4"
+    },
+    {
+      "id": "EV-GH-9",
+      "tier": "reported",
+      "revision": null,
+      "note": "GitHub issue open in connector snapshot",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/issues/9"
+    },
+    {
+      "id": "EV-GITHUB",
+      "tier": "reported",
+      "revision": null,
+      "note": null,
+      "path": "laboratory/agent-native/evidence/graft-4/github-issue-intake.json",
+      "sha256": "92499aebbc41e488d218eebcf74b63307d2d3e162b203fccc6a1f2daa83adf21"
+    },
+    {
+      "id": "EV-HANDOFF",
+      "tier": "source",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "note": null,
+      "path": "laboratory/GRAFT_4_CHATGPT_PATCH_HANDOFF.md",
+      "sha256": "3855364fca693112d709b0af110b80bc2a083ef20cf33013a5cf9a1229b4d03c"
+    },
+    {
+      "id": "EV-ISSUE-INTAKE",
+      "tier": "source",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "path": "laboratory/agent-native/evidence/graft-4/issue-source-intake.json",
+      "sha256": "b0652694f12775af21d9d7b8b47f442886d011501e29c8a96c052b53462f6a9c",
+      "note": "Deterministic file-level intake leads with explicit unmapped cases."
+    },
+    {
+      "id": "EV-LEDGER",
+      "tier": "source",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "note": null,
+      "path": "delta-ledger.md",
+      "sha256": "7a7cf9528f4499e972bcdcc29f7e35218a0739c68371d73e3f0410dc71d6b8f8"
+    },
+    {
+      "id": "EV-LEGACY-00F7C96B71",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Bugs/P2_DEPTH_VISIBILITY_DELETE_BUTTONS_OVERSIZED_2026-11-13.md",
+      "sha256": "dd658706d40e49f6c4e45e2beaf23f19415e5aca34256f072259c3dfdede6076"
+    },
+    {
+      "id": "EV-LEGACY-03EBE63147",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Bugs/P1_WHOLE_CLOUD_CRAWLER_STALLED_CHECKPOINT_DISAGREEMENT_2026-11-15.md",
+      "sha256": "772c5c05312d583589b02cfc7f8ac8e37fa67fb66cc73dc88501eb9f54ff58ea"
+    },
+    {
+      "id": "EV-LEGACY-059D8E1A6D",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Bugs/P1_EXPLORER_IMAGE_PREVIEW_DISPLAYS_OK_INSTEAD_OF_IMAGE_2026-11-08.md",
+      "sha256": "73b860ed75cb0fc4ed573e3a855eb26dc357c952f233c595b45a3a3be3afe69a"
+    },
+    {
+      "id": "EV-LEGACY-0A2EFC3865",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Bugs/P1_EXPLORER_CONDENSED_TOOLBAR_NAVIGATION_ONLY_2026-11-09.md",
+      "sha256": "22eb0120abd105d932f7f25b311eaae9b5a62cc06f700f2448e7b8e3d50edbfa"
+    },
+    {
+      "id": "EV-LEGACY-0C85ED0C56",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Issues/P1_DAILY_CHROME_EXTENSION_ICON_BADGE_2026-11-19.md",
+      "sha256": "2c66743df01274435eca593864e4435c58789442c5645ee62fc43c23bb3b3585"
+    },
+    {
+      "id": "EV-LEGACY-0F280D767F",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Bugs/P0_DEPTH_NATIVE_MENU_CLICK_NO_SAVE_NO_VISIBLE_RESPONSE_2026-11-13.md",
+      "sha256": "10b456af26e55cf1d4f54fe893b9b263b96b9942a75362b0007c9e8d3df2ef1a"
+    },
+    {
+      "id": "EV-LEGACY-2F51DDEDA1",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Bugs/P2_DEPTH_SHOW_IN_CHROME_SWITCH_ALIGNMENT_2026-11-13.md",
+      "sha256": "070c349f4bddc0e167815cde671460e8e63872ada371b566f0135ed9745aa975"
+    },
+    {
+      "id": "EV-LEGACY-3B6968C69B",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Bugs/P0_POTENTIAL_FALSE_VERIFIED_SAVE_WRONG_DESTINATION_STATUS_CONFLICT_2026-11-17.md",
+      "sha256": "6966f01429202170dfa07a51985f017782b2a3f02590650d4b7c7f8ffb32f908"
+    },
+    {
+      "id": "EV-LEGACY-4B74F790C8",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Issues/P1_DEPTH_DESTINATIONS_MANAGER_NO_MAKE_DEFAULT_2026-11-09.md",
+      "sha256": "9279178a9d56a58a1c8245ce38039150397573e62ca2b74f95f89aac794b172e"
+    },
+    {
+      "id": "EV-LEGACY-4F2CCC9978",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Issues/P1_DESTINATIONS_MANAGER_COMPACT_DIVIDED_ROWS_NO_DIAGNOSTIC_BANNER_2026-11-09.md",
+      "sha256": "c9fb4ea396ebeeb7282185801fb358a28c2d5761852ef47a0a553ed7f43de0e5"
+    },
+    {
+      "id": "EV-LEGACY-523EC70DFE",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "P0-safety-risk-register.md",
+      "sha256": "bafe64f2f861bab4eae69dd665cbd0ed093d1dd19b199c4ea4b1df900073af6a"
+    },
+    {
+      "id": "EV-LEGACY-58665088BE",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Bugs/P1_DEPTH_DESTINATION_WORKER_SETUP_REQUIRED_2026-11-13.md",
+      "sha256": "fc33c3c8d641d3b014893e42b534414d85437a7745c73ef826b8e2eb8343bacc"
+    },
+    {
+      "id": "EV-LEGACY-695EAD15A6",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Issues/P1_EXPLORER_SINGLE_MANAGER_ADDRESS_FIELD_AND_GRID_VIEW_2026-11-07.md",
+      "sha256": "c3a3ffb30a5395a40648a014f0eafafb20d14fbde9747d91181da3a946a7dde4"
+    },
+    {
+      "id": "EV-LEGACY-6D18DD2B1A",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Issues/P1_MANAGE_DESTINATIONS_EXPLICIT_SAVE_BUTTON_2026-11-12.md",
+      "sha256": "a99826278bd70662780fda6d4430e508afea1ee1e6f567ed9e71f72a4b61e317"
+    },
+    {
+      "id": "EV-LEGACY-710165B6C2",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Issues/P1_MINIMAL_REMOTES_HIDE_SETUP_AND_DUPLICATE_CLOUDFLARE_TITLE_2026-11-19.md",
+      "sha256": "7b60067b40a3637808866f0ee8e8cf61b115d1cdde1a0dd49899640f1064ad4f"
+    },
+    {
+      "id": "EV-LEGACY-75997FD5F6",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Bugs/P0_SHELF_BOOT_LOGIN_FAILURE_REMOTES_FIRST_2026-11-08.md",
+      "sha256": "ca470858825a36036da3dcebcd3410fc994b7213d78ac731aece8977addb61a7"
+    },
+    {
+      "id": "EV-LEGACY-7AA65AB640",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/fixes-11202026.md",
+      "sha256": "b6806c0a0419027a0eb7cec3f0658f5ee5e0a2ab6d12234e562ac1f55b030d7f"
+    },
+    {
+      "id": "EV-LEGACY-7D49D46709",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Issues/P0_RIGHT_CLICK_INDEPENDENT_MODE_DISPLAY_AND_ROW_VISIBILITY_2026-11-09.md",
+      "sha256": "a14ed9f225fcbbd9b1bac0c737f33cf634abe211b55d40934ba1f52be6dd94de"
+    },
+    {
+      "id": "EV-LEGACY-807B341584",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Bugs/P0_CRITICAL_NARROW_BUCKET_ROOT_MISSING_FROM_NESTED_RIGHT_CLICK_MENU_2026-11-14.md",
+      "sha256": "a5a544fa2fec8bdcc1e25d1523723d29b595ef9ffabafaa52b7c514ecc772ad9"
+    },
+    {
+      "id": "EV-LEGACY-9A60176065",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Bugs/P0_DEPTH_SINGLE_BUCKET_BRANCH_AND_NESTING_MISSING_2026-11-09.md",
+      "sha256": "c0efd03e931f79879b0c1f196f7bc899c9bec40ad5cd9b0392d292099970c974"
+    },
+    {
+      "id": "EV-LEGACY-9D062C963C",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Bugs/P0_CONNECTED_BUT_EXPLORER_SETTINGS_CONFIG_RECORD_MISSING_2026-11-08.md",
+      "sha256": "b4fad9c3b8d52aac0b780cf3851e9f34b7672666fe45c6e882957a8ce73b35ce"
+    },
+    {
+      "id": "EV-LEGACY-A906245646",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Bugs/P1_EXPLORER_GRID_VIEW_HAS_NO_IMAGE_THUMBNAILS_2026-11-08.md",
+      "sha256": "81305974c308a16671b78a47f48045ecce1a8ecbb5ab86b5243091d8413a675b"
+    },
+    {
+      "id": "EV-LEGACY-ABA14BB46A",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Bugs/P0_FLAT_CLOUDFLARE_WRONG_BUCKET_IMAGES_2026-11-19.md",
+      "sha256": "be5a707e59274564ae1eb9e9e1e9f4ee9315ecffa604d39e3fa9e377d2de01f7"
+    },
+    {
+      "id": "EV-LEGACY-AE8E2C2228",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Bugs/P1_SIMPLE_DESTINATION_WORKER_SETUP_REQUIRED_AFTER_DEFAULT_2026-11-16.md",
+      "sha256": "cfba9e016fb3f8b8abae0a1cd87f8d52d24f20079076cc6a141879ae3c1f7f0a"
+    },
+    {
+      "id": "EV-LEGACY-B0C8975776",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Issues/P1_CLOUDFLARE_NARROW_BUCKET_LABEL_VISIBILITY_REDOWN_EXCEPTION_2026-11-13.md",
+      "sha256": "7f5a3dded5c5e4796bce3257c833077cf45191d01deea6dbcb6d8172379384cb"
+    },
+    {
+      "id": "EV-LEGACY-B5A8FFAE1D",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Bugs/P0_RIGHT_CLICK_SAVE_ACTION_GENERIC_OPERATION_FAILED_2026-11-12.md",
+      "sha256": "6d55923b858f336f6604dc8e4c75b38283b4ad2e12c08efe0d4ea9056d6cb757"
+    },
+    {
+      "id": "EV-LEGACY-BE8BA1F150",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Bugs/P0_EXPLORER_CONTEXT_MENU_LATENCY_AND_RESPONSIVENESS_2026-11-07.md",
+      "sha256": "0285cf49261fd75a5c5b84c909761ee38a25d51e13b3ccd4324837db673b595e"
+    },
+    {
+      "id": "EV-LEGACY-C54C1A695D",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Bugs/P1_NARROW_2D_DUPLICATE_ACCUMULATION_TRASH_UNRESPONSIVE_2026-11-13.md",
+      "sha256": "2afd73dd09b3f9eff2bf957e98ea57c364293757523d6ddc48e43f9244df907f"
+    },
+    {
+      "id": "EV-LEGACY-D0FBF4B8F3",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Issues/P1_GALLERY_PREVIEW_REMOVE_CAPTION_AND_DOUBLE_CLICK_RENAME_2026-11-18.md",
+      "sha256": "e6f55663b4ac9659cd75b915cd164a25312a9d664b0832f5c522084ddc82a13e"
+    },
+    {
+      "id": "EV-LEGACY-D35CC100E2",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Bugs/P1_FULL_SUITE_INTERMITTENT_DEPTH_GENERATION_AUTHORIZATION_2026-11-14.md",
+      "sha256": "a00fba650e26aa31f8e15639306373a04a42fc704f1a90176fd0f5080220f72b"
+    },
+    {
+      "id": "EV-LEGACY-D4B8034251",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Issues/P1_REMOTES_TAB_MUST_NOT_SHOW_EXPLORER_LEFT_NAVIGATION_PANEL_2026-11-08.md",
+      "sha256": "fd41a6ec47047f6c18784c8a35f691d4daecde17d339b041d1f9c5f61c64c9bc"
+    },
+    {
+      "id": "EV-LEGACY-DA0DAD2D52",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Issues/P1_DEBUG_DOWNLOADS_MORE_SECTION_2026-11-19.md",
+      "sha256": "7984828aaebc55963440dad4b420c2c530e407a22c8cfbcc5f813e5557a4c039"
+    },
+    {
+      "id": "EV-LEGACY-DE8C778349",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Bugs/P0_WHOLE_SHELF_EXPLORER_LATENCY_STUTTER_REDOWN_PARITY_PLUS_2026-11-08.md",
+      "sha256": "e5cfc73d8487ec10a1a08826e3ee1dadca9f5ecbb0c580900c9d1a9fea5f0d08"
+    },
+    {
+      "id": "EV-LEGACY-DF3DCF852D",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Bugs/P1_EXPLORER_FILENAME_SEARCH_HIDDEN_DESPITE_EXPANDED_TOOLBAR_SPACE_2026-11-18.md",
+      "sha256": "4e508c27940260636d4748d911da6741dba05515f75919cd4be384f3449b1716"
+    },
+    {
+      "id": "EV-LEGACY-E276E45F4D",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Issues/P1_EXPLORER_FILENAME_SEARCH_POPOUT_SHORTCUT_2026-11-18.md",
+      "sha256": "50a99d16f0b5974f33771578878dd17944a7d8fea587ea24920a83279c7d9370"
+    },
+    {
+      "id": "EV-LEGACY-E60C4314E8",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Issues/P1_USER_EDITABLE_KEYBOARD_SHORTCUTS_IN_SETTINGS_2026-11-19.md",
+      "sha256": "561a93570e49730c8bc6aae8b7498de576089aea684ad4ec52552815d494662f"
+    },
+    {
+      "id": "EV-LEGACY-E8F6F7BDD2",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/Issues/P1_DESTINATIONS_SHOW_IN_CHROME_CHECKBOX_ROW_2026-11-18.md",
+      "sha256": "2217b39b7d6b63ca088fb3207fc8595f46e39bf9fac0403c11eff630447985f2"
+    },
+    {
+      "id": "EV-LEGACY-EB3E83E1FD",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "Issues_and_Bugs/provider-connected-but-right-click-save-unauthorized.md",
+      "sha256": "58488cc9b5f2e3e06e2d429b0d0afcb24abbdca4d5dd8312ce0f3ced14b99892"
+    },
+    {
+      "id": "EV-LEGACY-F00CAB5127",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "bugs/CRITICAL/P0_EXPLORER_FILE_LEFT_CLICK_RIGHT_CLICK_FREEZES_UI_2026-11-06.md",
+      "sha256": "7b53b0d2d6e570e7e680541e998e585208e55f667f86408e6c18b7e6e7d67355"
+    },
+    {
+      "id": "EV-LEGACY-FC8DC37FE0",
+      "tier": "reported",
+      "revision": null,
+      "note": "Original byte-identical report. Its observation revision may be unknown.",
+      "path": "bugs/CRITICAL/P0_DESTINATION_PERSISTENCE_REAUTH_EXPLORER_STARTUP_2026-11-07.md",
+      "sha256": "79eca11dc202279b9a848e19e2d2606be440ffc11f9f86da5040c59d5c1392ee"
+    },
+    {
+      "id": "EV-LOOKUPS",
+      "path": "laboratory/agent-native/evidence/graft-4/lookups.json",
+      "sha256": "b957d9be81143430fc55a51b8cda467894f1ea1c00049bfa9133503e118cac12",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "tier": "source",
+      "note": null
+    },
+    {
+      "id": "EV-MANIFEST-AUTH",
+      "path": "laboratory/agent-native/evidence/graft-4/manifest-authorization.json",
+      "sha256": "fe5179b55e20fd98259bbeef5e5d5d592558cdf3353f07a93e964c805c066e6a",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "tier": "controlled",
+      "note": null
+    },
+    {
+      "id": "EV-MANIFEST-FIXTURE-DIFF",
+      "path": "laboratory/agent-native/evidence/graft-4/test-menu-manifest-browser.diff",
+      "sha256": "05082f57266be7f16afae446bd5b744066219d873b577fbe7b63a84e71a3e36a",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "tier": "emulator",
+      "note": "Disposable HTTP/Chromium fixture; no installed extension. Experiment script diff is evidence only."
+    },
+    {
+      "id": "EV-MANIFEST-UNDO",
+      "tier": "controlled",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "note": null,
+      "path": "laboratory/agent-native/evidence/graft-4/manifest-undo.json",
+      "sha256": "1824d18450d29f2226e49c6ea83d8e60a87825d8ffbae536897c3271f0fb5421"
+    },
+    {
+      "id": "EV-NOTICE-PROBE",
+      "tier": "controlled",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "note": null,
+      "path": "laboratory/agent-native/evidence/graft-4/notification-isolation.json",
+      "sha256": "025901518c99bc6054763f3fde415a20d1dd00c9a650aa5b1c5e6f1c8e1cb6b0"
+    },
+    {
+      "id": "EV-ORDER",
+      "tier": "source",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "note": null,
+      "path": "laboratory/CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md",
+      "sha256": "f1bbafd50a61d09fe029cc4faf3ca82948248fdc232645bdf0a750b8729cf0fa"
+    },
+    {
+      "id": "EV-PACKAGE",
+      "tier": "controlled",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "note": null,
+      "path": "laboratory/agent-native/evidence/graft-4/package.json",
+      "sha256": "8f02174544b86865700aaebae6dc32c7fb9de8bc9d072f6071978a8b690b8cd2"
+    },
+    {
+      "id": "EV-PACKAGE-FAULTS",
+      "path": "laboratory/agent-native/evidence/graft-4/package-faults.json",
+      "sha256": "54de5f8267a3ef540d1bb49c432036c3f7c73bd80dfd8eae8929c3aa9429c784",
+      "tier": "controlled",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "note": "Separate disposable worktree, tracked bytes restored. Failure at mandatory Depth stage may leave partial output; never usable as a build."
+    },
+    {
+      "id": "EV-RECOVERY-FIXTURE-DIFF",
+      "path": "laboratory/agent-native/evidence/graft-4/test-current-recovery-browser.diff",
+      "sha256": "ffe2d954e82c31071c3af48ede0cbf7b3ec51c09da72bdff76068e98bdda506b",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "tier": "emulator",
+      "note": "Disposable HTTP/Chromium fixture; no installed extension. Experiment script diff is evidence only."
+    },
+    {
+      "id": "EV-ROOT-HISTORY",
+      "tier": "owner hardware",
+      "revision": null,
+      "note": "Historical nonmatched cohorts. Exact revisions are in the audited document.",
+      "path": "docs/engineering/p0-cloudflare-root-save-readiness-audit-2026-12-08.md",
+      "sha256": "69582725ed65819cdaff3aaaac8fa62198fc9276439f0bbb12e3ec32643af0ed"
+    },
+    {
+      "id": "EV-ROOT-PROBE",
+      "tier": "controlled",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "note": null,
+      "path": "laboratory/agent-native/evidence/graft-4/root-preparation.json",
+      "sha256": "ca24a41a0ffb5794cf00b413247919048f7d000d435e0b220914c3b977026556"
+    },
+    {
+      "id": "EV-SCREENSHOT-GRAFT3",
+      "tier": "controlled",
+      "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+      "note": null,
+      "path": "laboratory/agent-native/evidence/campaign-005/notification-isolation.json",
+      "sha256": "fd626ed8e6132f678efd1b541320c57cb1ebda704db23f43d3ee8618d63f4def"
+    },
+    {
+      "id": "EV-SHELF-HTTP",
+      "path": "laboratory/agent-native/evidence/graft-4/shelf-http.json",
+      "sha256": "94cad56350db0635e65cf7b332ccabf458b8be9ddaec253b626460b540104e10",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "tier": "emulator",
+      "note": null
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "buildInfo": {
+    "extensionVersion": "3.35.13",
+    "productVersion": "1.0.13",
+    "releaseStage": "Alpha 1",
+    "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+    "sourceDigest": "eb7edeb62f9174a864e3f73ac1714c86099e42cbf72ea61d45c77c713cf2b157",
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "apiVersion": "3+1.1",
+    "remoteProtocol": "click2cloud-remote-2"
+  },
+  "packageMembers": 363,
+  "workerModules": [
+    {
+      "path": "src/cloudflare/worker.mjs",
+      "blob": "7978c65c1272cc92fefd1794644827791410a19f"
+    },
+    {
+      "path": "src/cloudflare/files.mjs",
+      "blob": "ab1e50e7e954e354ba7cb9e79806ddf8649c3455"
+    },
+    {
+      "path": "src/cloudflare/screenshot-wire.mjs",
+      "blob": "ec4c90f7bea4897007f78159aaf2fc38180623d1"
+    },
+    {
+      "path": "src/cloudflare/screenshot-worker.mjs",
+      "blob": "fbad438bb49260d7c93eb40cd06b06dbf334b54f"
+    },
+    {
+      "path": "src/cloudflare/wire.mjs",
+      "blob": "9c2fb8bb507be004b845c56bc1f7cc977c3d4d3a"
+    },
+    {
+      "path": "src/cloudflare/resources.mjs",
+      "blob": "e4981f7616095d14fdda3debc36ae7a6e8d70484"
+    },
+    {
+      "path": "src/cloudflare/writer-registry.mjs",
+      "blob": "28a06bbe60d8dd47c26449b2cee0f98b5183b218"
+    },
+    {
+      "path": "src/cloudflare/public-egress.mjs",
+      "blob": "c0b1f1b45f2b216093f9d8cdaba86f85692a5ad2"
+    },
+    {
+      "path": "src/cloudflare/public-address.mjs",
+      "blob": "1653829987f904f46dadf170f19c1f3460afb773"
+    },
+    {
+      "path": "right2cloud-module/src/cloudflare-worker.mjs",
+      "blob": "62c199c43cb336f090627a4a2215d3e2f3bb741c"
+    },
+    {
+      "path": "right2cloud-module/src/cloudflare-r2-writer.mjs",
+      "blob": "136c03c31fc2dead95363ea09b0f95164fee1dfc"
+    },
+    {
+      "path": "right2cloud-module/src/source-fetch.mjs",
+      "blob": "525c38b9534dfa2ab168eb2816c83b9e0feffe5d"
+    },
+    {
+      "path": "right2cloud-module/src/verification.mjs",
+      "blob": "ae03e4264ff5e001d138b21ecbfa7dad6bc8ffa4"
+    },
+    {
+      "path": "right2cloud-module/src/common.mjs",
+      "blob": "847e78f8fbbd536290706edadb687d2dabe0e8f6"
+    },
+    {
+      "path": "right2cloud-module/src/public-address.mjs",
+      "blob": "900e311edaf77d2f92ea89b37552d90cfdcd44cf"
+    },
+    {
+      "path": "right2cloud-module/src/provenance.mjs",
+      "blob": "dd0048ec2fde23a4979ff3b3643576aff162f89d"
+    }
+  ],
+  "workerBlobComparisonRevisions": [
+    "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+    "2b4c8861ef93c54c84653d714542aa8dc13f0cd2",
+    "195790e263e96ea07c1c8ceeaaf54a16126f88fc",
+    "4783343f4cdfda6d9fefa2d6e4fcfac702466982",
+    "b205c7c82828fa7a53111d10e6883937b1555549"
+  ]
+}

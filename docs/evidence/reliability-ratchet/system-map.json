@@ -8,7 +8,7 @@
   "description": {
     "version": 1,
     "build": {
-      "extensionVersion": "3.35.11",
+      "extensionVersion": "3.35.13",
       "apiVersion": "3+1.1"
     },
     "permissionPolicy": {
@@ -163,6 +163,11 @@
               "minLength": 1,
               "maxLength": 2097152,
               "multiline": true
+            },
+            "replaceDraftId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8192
             }
           },
           "required": [

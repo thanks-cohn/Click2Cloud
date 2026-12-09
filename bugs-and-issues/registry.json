@@ -1,0 +1,5089 @@
+{
+  "schemaVersion": 1,
+  "runtimeRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+  "knowledgeVersion": "graft-4.knowledge.1",
+  "records": [
+    {
+      "id": "C2C-AUTHORITY-DRIFT",
+      "schemaVersion": 1,
+      "title": "Historical current headings and approvals could trigger unauthorized implementation",
+      "type": "documentation inconsistency",
+      "status": "confirmed",
+      "subsystem": "Knowledge",
+      "impact": 4,
+      "severity": 4,
+      "priority": 4,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "source",
+      "confidence": "high",
+      "observed": "Pinned README calls Graft-3 current and contains older implementation orders; A historical body still says approved under a deferred banner.",
+      "expected": "Campaign I alone controls this session. Original files and conflicting historical claims remain auditable.",
+      "owners": [
+        {
+          "path": "README.md",
+          "symbol": "ReDown 1.0.9 Alpha 1",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "8e9b841d14e107e03476e352780d19f2df90ba35",
+          "span": [
+            5,
+            1,
+            5,
+            21
+          ]
+        },
+        {
+          "path": "laboratory/CODEX_GRAFT_4_LOW_RISK.md",
+          "symbol": "DEFERRED",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "3e0e3923912dfdd5f9c4943c4ba0632aafec084a",
+          "span": [
+            1,
+            5,
+            1,
+            13
+          ]
+        }
+      ],
+      "aliases": [
+        "A01",
+        "G4-A11"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-REFERENCE-DRIFT"
+      ],
+      "evidence": [
+        "EV-ORDER",
+        "EV-HANDOFF"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": "Version the entry points and catalog with claim-level errata, preserving original Git blobs and instructions.",
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "observationDate": "2026-12-08",
+      "reportSource": "EV-ORDER",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "confirmed",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "See evidence and linked fixture."
+    },
+    {
+      "id": "C2C-CAMERA-GEOMETRY",
+      "schemaVersion": 1,
+      "title": "Camera failure message can affect grid geometry; selected tint needs qualification",
+      "type": "defect",
+      "status": "reproduced",
+      "subsystem": "Screenshot settings",
+      "impact": 3,
+      "severity": 3,
+      "priority": 3,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "emulator",
+      "confidence": "high",
+      "observed": "All three Basic camera controls expanded their cards from 76 px to about 209.9 px at 280 px and about 115.2 px at 520 px after an injected failure. Saved Google remained pressed and computed camera color was rgb(203, 209, 220) in the tested Dark Midnight Violet fixture.",
+      "expected": "Keep cards stable during write failure and preserve accessible detail and committed pressed state. Verify owner-approved selected tint.",
+      "owners": [
+        {
+          "path": "extension/basic-provider-cards.mjs",
+          "symbol": "control.setAttribute('aria-pressed'",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
+          "span": [
+            56,
+            7,
+            56,
+            42
+          ]
+        },
+        {
+          "path": "extension/basic-provider-cards.mjs",
+          "symbol": "data-screenshot-default disabled",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
+          "span": [
+            218,
+            31,
+            218,
+            63
+          ]
+        }
+      ],
+      "aliases": [
+        "A04",
+        "G4-A05"
+      ],
+      "operations": [
+        "CAMERA-DESTINATION",
+        "SCREENSHOT-RULES"
+      ],
+      "requirements": [
+        "REQ-OWNER-PRESENTATION"
+      ],
+      "tests": [],
+      "related": [
+        "C2C-CLUDDY-PERFORMANCE"
+      ],
+      "evidence": [
+        "EV-AUDIT",
+        "EV-LEDGER",
+        "EV-SHELF-HTTP"
+      ],
+      "negativeAttempts": [
+        "Failure did not change pressed selection in six controlled HTTP cases. No live logout or provider account was used."
+      ],
+      "hypotheses": [],
+      "remedy": "Only correct demonstrated geometry or selected-state styling, keeping label, canonical writer and error content.",
+      "acceptance": "All Basic providers, logout overlap, intent state and grid rects across narrow/wide and themes.",
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "observationDate": "2026-12-08",
+      "reportSource": "EV-AUDIT",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "investigating",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        },
+        {
+          "status": "reproduced",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Packaged Shelf control geometry measured in six synthetic failure cases."
+        }
+      ],
+      "reproduction": "See evidence and linked fixture."
+    },
+    {
+      "id": "C2C-CF-PREPARING",
+      "schemaVersion": 1,
+      "title": "Exact Cloudflare root can be diverted into initialization while ordinary readiness would pass",
+      "type": "defect",
+      "status": "reproduced",
+      "subsystem": "Cloudflare readiness",
+      "impact": 10,
+      "severity": 10,
+      "priority": 10,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "controlled",
+      "confidence": "medium",
+      "observed": "Historical 8/19 vs 0/15 preparing; same 11 verified in both unmatched cohorts. Exact-function probe routes a synthetic marked root to NO_PENDING_SETUP while sibling uses ordinary readiness.",
+      "expected": "Preserve legitimate first setup and exact authorized readiness; reconcile stale state and submitted identity without fallback.",
+      "owners": [
+        {
+          "path": "extension/background.mjs",
+          "symbol": "async function prepareCloudflareSave",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+          "span": [
+            645,
+            1,
+            645,
+            37
+          ]
+        },
+        {
+          "path": "src/chrome/cloudflare-save-continuity.mjs",
+          "symbol": "export function createCloudflareSaveContinuity",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "d16a16863a38bd0e94c8435ef417508e7605bb8f",
+          "span": [
+            28,
+            1,
+            28,
+            47
+          ]
+        },
+        {
+          "path": "src/cloudflare/onboarding.mjs",
+          "symbol": "async function ensureSaveReady",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "1e3ff7c88675bbaca50dded843f32a783c4231a7",
+          "span": [
+            434,
+            2,
+            434,
+            32
+          ]
+        }
+      ],
+      "aliases": [
+        "B01",
+        "G4-A01"
+      ],
+      "operations": [
+        "CF-SAVE-PREPARE",
+        "R2-NATIVE-SAVE"
+      ],
+      "requirements": [
+        "REQ-EXACT-NATIVE",
+        "REQ-RECEIPT"
+      ],
+      "tests": [
+        "tests/cloudflare-continuity.test.mjs",
+        "tests/cloudflare-destination-recovery.test.mjs"
+      ],
+      "related": [
+        "C2C-NATIVE-PARITY",
+        "C2C-GH-17"
+      ],
+      "evidence": [
+        "EV-ROOT-HISTORY",
+        "EV-ROOT-PROBE",
+        "EV-ATTEMPTS"
+      ],
+      "negativeAttempts": [
+        "Revoked authority remains blocked in both isolated variants. Clean root and sibling agreed.",
+        "Twenty matched deliveries and actual readback unavailable."
+      ],
+      "hypotheses": [
+        "Stale init pointer or pending flag; synthetic support only.",
+        "Real permission, quota or readiness; continuity retains lastCode.",
+        "Prior .12 abort or Manifest import causation unproved."
+      ],
+      "remedy": "Consider reconciling a settled marker in the existing authorized setup/readiness owner after exact live-ready proof.",
+      "acceptance": "20 alternating exact-root/Study saves with independent readback, repeat after import and restart. Cover virgin setup, deny, quota, cancellation, wake and unknown submission.",
+      "residualRisk": "Installed frequency and cause remain unknown.",
+      "nextOwnerAction": "Authorize matched isolation and separately decide live qualification.",
+      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "observationDate": "2026-12-08",
+      "reportSource": "EV-ROOT-HISTORY",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reproduced",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "See evidence and linked fixture."
+    },
+    {
+      "id": "C2C-CLUDDY-BOUNDARY",
+      "schemaVersion": 1,
+      "title": "Optional Cluddy containment is partial and preference ownership is unsettled",
+      "type": "risk",
+      "status": "fix-present-unqualified",
+      "subsystem": "Shelf startup",
+      "impact": 7,
+      "severity": 7,
+      "priority": 7,
+      "impactReason": "A shared lifecycle or product qualification boundary is involved.",
+      "tier": "controlled",
+      "confidence": "medium",
+      "observed": "Lazy import stays outside core actions. Mounted visibility and reduced-motion listeners cancel sequences, and saved preference changes are subscribed. Card pulse AND notification master remains provisional.",
+      "expected": "Optional asset, RAF, timer, mount and renderer faults cannot impede critical operations or settings; preserve accepted concurrent cues.",
+      "owners": [
+        {
+          "path": "extension/replace-remotes.mjs",
+          "symbol": "export function createOptionalRemotesPresentation",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "8c61f758692a2676a65e8e2622c7704f4a90a132",
+          "span": [
+            30,
+            1,
+            30,
+            50
+          ]
+        },
+        {
+          "path": "extension/provider-cluddy.mjs",
+          "symbol": "export function createProviderCluddy",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "18078cf2c5171a87ec98820f8a08bf3647b49cec",
+          "span": [
+            91,
+            1,
+            91,
+            37
+          ]
+        }
+      ],
+      "aliases": [
+        "B07",
+        "G4-A03",
+        "G4-A04",
+        "G4-A07"
+      ],
+      "operations": [
+        "CLUDDY-PRESENTATION"
+      ],
+      "requirements": [
+        "REQ-PRESENTATION-ISOLATION"
+      ],
+      "tests": [
+        "tests/graft-4-cluddy.test.mjs"
+      ],
+      "related": [
+        "C2C-CLUDDY-PERFORMANCE",
+        "C2C-SAVE-NOTICES"
+      ],
+      "evidence": [
+        "EV-HANDOFF",
+        "EV-ATTEMPTS"
+      ],
+      "negativeAttempts": [
+        "No synchronous lazy-boundary failure in the targeted fixture. Static review refutes the historical absence of visibility, motion and preference listeners on this pin."
+      ],
+      "hypotheses": [
+        "A first committed cue can precede optional module/profile load. Resource cost, simultaneous cues and listener teardown under real content pressure remain open."
+      ],
+      "remedy": "Keep one optional controller. Consider cancel/revalidate within lifecycle only after preference and accessibility decisions.",
+      "acceptance": "Fault matrix including module/observer/RAF/timer teardown; core auth/save/receipt unaffected; settled animation preserved.",
+      "residualRisk": "Main-thread contention and cue races remain unmeasured.",
+      "nextOwnerAction": "Decide effect preference ownership and acceptable motion behavior.",
+      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "observationDate": "2026-12-08",
+      "reportSource": "EV-HANDOFF",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "fix-present-unqualified",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "See evidence and linked fixture."
+    },
+    {
+      "id": "C2C-CLUDDY-PACKAGE",
+      "schemaVersion": 1,
+      "title": "Core output survives optional palette failure with separate aesthetic gate",
+      "type": "risk",
+      "status": "fix-present-unqualified",
+      "subsystem": "Packaging",
+      "impact": 6,
+      "severity": 6,
+      "priority": 6,
+      "impactReason": "A shared lifecycle or product qualification boundary is involved.",
+      "tier": "controlled",
+      "confidence": "high",
+      "observed": "Unpacked package and gate passed; 29 masks, 16 eligible. Gate is invoked separately by the packaging workflow. Parser integrity does not establish browser decode or first-party policy for degraded distribution.",
+      "expected": "Core or manifest identity faults fail package. Optional art may degrade core operation while aesthetic release qualification remains red.",
+      "owners": [
+        {
+          "path": "scripts/build-extension.mjs",
+          "symbol": "let cluddyQualification",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "0d750ca31a030659b8617d3d01259097036238c9",
+          "span": [
+            27,
+            1,
+            27,
+            24
+          ]
+        },
+        {
+          "path": "scripts/check-cluddy-qualification.mjs",
+          "symbol": "QUALIFICATION",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "f446d2faffa5144dc3270a64760b5e7c1d3f5bb5",
+          "span": [
+            3,
+            121,
+            3,
+            134
+          ]
+        }
+      ],
+      "aliases": [
+        "B08",
+        "G4-A08"
+      ],
+      "operations": [
+        "CLUDDY-QUALIFICATION"
+      ],
+      "requirements": [
+        "REQ-CORE-PACKAGE"
+      ],
+      "tests": [
+        "tests/graft-4-cluddy.test.mjs"
+      ],
+      "related": [
+        "C2C-QUALIFICATION"
+      ],
+      "evidence": [
+        "EV-PACKAGE",
+        "EV-ATTEMPTS",
+        "EV-CI",
+        "EV-PACKAGE-FAULTS"
+      ],
+      "negativeAttempts": [
+        "Actual all-asset baseline and separate static gate passed.",
+        "Four optional input faults allowed a degraded core build with an independently failing aesthetic gate. Corrupt mandatory Depth CSS rejected the build."
+      ],
+      "hypotheses": [],
+      "remedy": "Keep current split; strengthen package-vs-browser evidence before any release policy change.",
+      "acceptance": "Corrupt/missing optional PNG/module/CSS degrades core but fails aesthetic gate; change core asset separately and prove it fails packaging.",
+      "residualRisk": "Browser decode and CI artifact promotion after failure remain separate.",
+      "nextOwnerAction": "Confirm which degraded artifact channels, if any, are legitimate.",
+      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "observationDate": "2026-12-08",
+      "reportSource": "EV-PACKAGE",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "fix-present-unqualified",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "See evidence and linked fixture."
+    },
+    {
+      "id": "C2C-CLUDDY-PERFORMANCE",
+      "schemaVersion": 1,
+      "title": "Cluddy placement and cue cost have no installed measurements",
+      "type": "evidence gap",
+      "status": "blocked",
+      "subsystem": "Appearance",
+      "impact": 4,
+      "severity": 4,
+      "priority": 4,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "source",
+      "confidence": "low",
+      "observed": "Packaged Shelf mounted and clipped one ambient field with 29 visible outlines at 280 and 520 CSS px in the HTTP sample. Source scans candidate coordinates and attaches a resize observer. No layout latency, memory or physical overlap threshold was measured.",
+      "expected": "Keep approved winner and ambient cues without overlap, needless observer/timer growth or input delay.",
+      "owners": [
+        {
+          "path": "extension/provider-cluddy.mjs",
+          "symbol": "export function createProviderCluddy",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "18078cf2c5171a87ec98820f8a08bf3647b49cec",
+          "span": [
+            91,
+            1,
+            91,
+            37
+          ]
+        },
+        {
+          "path": "extension/replace-remotes.mjs",
+          "symbol": "export function replaceRemotesMarkup",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "8c61f758692a2676a65e8e2622c7704f4a90a132",
+          "span": [
+            4,
+            1,
+            4,
+            37
+          ]
+        }
+      ],
+      "aliases": [
+        "A08",
+        "G4-A06"
+      ],
+      "operations": [
+        "CLUDDY-PRESENTATION"
+      ],
+      "requirements": [
+        "REQ-PRESENTATION-ISOLATION"
+      ],
+      "tests": [
+        "tests/graft-4-cluddy.test.mjs"
+      ],
+      "related": [
+        "C2C-CLUDDY-BOUNDARY"
+      ],
+      "evidence": [
+        "EV-AUDIT",
+        "EV-ATTEMPTS",
+        "EV-SHELF-HTTP"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": "Measure before changing behavior; preserve accepted visual/timing combination.",
+      "acceptance": "Paired pre-graft/current profiling with placement p95/max, long tasks, click latency, memory, timers and observer counts.",
+      "residualRisk": "Actual visible motion, physical DPI and input latency unknown.",
+      "nextOwnerAction": "Authorize or provide compatible installed fixture host.",
+      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "observationDate": "2026-12-08",
+      "reportSource": "EV-AUDIT",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "blocked",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "See evidence and linked fixture."
+    },
+    {
+      "id": "C2C-CURRENT-CROSS-VERSION",
+      "schemaVersion": 1,
+      "title": "Adapted Chromium CURRENT qualification has three cross-version/ratchet failures",
+      "type": "test/fixture failure",
+      "status": "reproduced",
+      "subsystem": "CURRENT recovery",
+      "impact": 8,
+      "severity": 8,
+      "priority": 8,
+      "impactReason": "A shared lifecycle or product qualification boundary is involved.",
+      "tier": "emulator",
+      "confidence": "medium",
+      "observed": "Two archived CURRENT runners rejected the supplied seed as INVALID_STATE; the ratchet baseline mixed-host recovery check hit a local state operation failure. Current positive persistence, fault and account fences reached their assertions.",
+      "expected": "Cross-version fixtures seed each archived schema on its own terms, preserving the intended upgrade and ratchet assertions; current supported recovery gates expose genuine symptoms.",
+      "owners": [
+        {
+          "path": "tests/current-recovery-browser.mjs",
+          "symbol": "C2C-PERSIST-performance-direct-read-before-after",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "872453aa22705b6899ad54f0e6b404643fdbd3de",
+          "span": [
+            102,
+            15,
+            102,
+            63
+          ]
+        },
+        {
+          "path": "tests/reliability-ratchet-browser.mjs",
+          "symbol": "ratchet-baseline-post-commit-reconcile-hides-durable-restoration",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "be0dc0ae7f8b15cd6e0f42b9e9347659c3de7683",
+          "span": [
+            11,
+            15,
+            11,
+            79
+          ]
+        }
+      ],
+      "aliases": [],
+      "operations": [
+        "CURRENT-CONFIG",
+        "CURRENT-RESTORE"
+      ],
+      "requirements": [
+        "REQ-DURABLE-APPLY"
+      ],
+      "tests": [
+        "tests/current-recovery-browser.mjs",
+        "tests/reliability-ratchet-browser.mjs"
+      ],
+      "related": [
+        "C2C-QUALIFICATION",
+        "C2C-MANIFEST-UNDO"
+      ],
+      "evidence": [
+        "EV-BROWSER-ADAPTED",
+        "EV-RECOVERY-FIXTURE-DIFF"
+      ],
+      "negativeAttempts": [
+        "Standalone same-profile SIGKILL/reopen skipped by runner after required gates went red."
+      ],
+      "hypotheses": [
+        "The first two failures occur in archived validators when using the current seed helper. The mixed ratchet failure is not attributed."
+      ],
+      "remedy": "Pin each baseline seed to its own source schema, preserve cross-version comparisons and independently diagnose the ratchet mixed-host failure.",
+      "acceptance": "Run original and adapted fixtures at exact package; identify baseline schema drift, stop assuming full crash/recovery qualification from component passes.",
+      "residualRisk": "Actual installed/restarted native profile and Windows acceptance unknown.",
+      "nextOwnerAction": "Approve qualified browser fixture and targeted CURRENT provenance review.",
+      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "observationDate": "2026-12-08",
+      "reportSource": "EV-BROWSER-ADAPTED",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reproduced",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "New constrained HTTP Chromium attempt; underlying cause is unresolved."
+        }
+      ],
+      "reproduction": "Run temporary archive path adaptation; check compact browser receipt for each attempted gate."
+    },
+    {
+      "id": "C2C-GH-1",
+      "schemaVersion": 1,
+      "title": "Feature: GitHub repository Download ZIP → verified direct-to-cloud save (free/premium quota)",
+      "type": "requirement",
+      "status": "reported",
+      "subsystem": "Source intake",
+      "impact": 3,
+      "severity": 3,
+      "priority": 3,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "Feature: GitHub repository Download ZIP → verified direct-to-cloud save (free/premium quota)",
+      "expected": "Use original issue for reproduction and acceptance; requalify due to unresolved source or artifact applicability.",
+      "owners": [],
+      "aliases": [
+        "https://github.com/thanks-cohn/Click2Cloud/issues/1"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-GH-1"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "UNKNOWN",
+      "observationDate": "2026-11-03T12:38:48Z",
+      "reportSource": "EV-GH-1",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-GH-10",
+      "schemaVersion": 1,
+      "title": "CRITICAL BUG: Cloudflare menu stays flat when Depth is the only selected option despite subdirectories",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Native menu",
+      "impact": 8,
+      "severity": 8,
+      "priority": 8,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "CRITICAL BUG: Cloudflare menu stays flat when Depth is the only selected option despite subdirectories",
+      "expected": "Use original issue for reproduction and acceptance; requalify due to unresolved source or artifact applicability.",
+      "owners": [],
+      "aliases": [
+        "https://github.com/thanks-cohn/Click2Cloud/issues/10"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-GH-10"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "UNKNOWN",
+      "observationDate": "2026-11-12T10:06:46Z",
+      "reportSource": "EV-GH-10",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-GH-11",
+      "schemaVersion": 1,
+      "title": "P2 UI: Depth Destinations Show in Chrome checkboxes wrap unevenly",
+      "type": "requirement",
+      "status": "reported",
+      "subsystem": "Appearance",
+      "impact": 2,
+      "severity": 2,
+      "priority": 2,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P2 UI: Depth Destinations Show in Chrome checkboxes wrap unevenly",
+      "expected": "Use original issue for reproduction and acceptance; requalify due to unresolved source or artifact applicability.",
+      "owners": [],
+      "aliases": [
+        "https://github.com/thanks-cohn/Click2Cloud/issues/11"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-GH-11"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "UNKNOWN",
+      "observationDate": "2026-11-13T12:10:48Z",
+      "reportSource": "EV-GH-11",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-GH-12",
+      "schemaVersion": 1,
+      "title": "P0 Depth: right-click destination entries clickable but no apparent save or feedback",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Native menu",
+      "impact": 8,
+      "severity": 8,
+      "priority": 8,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P0 Depth: right-click destination entries clickable but no apparent save or feedback",
+      "expected": "Use original issue for reproduction and acceptance; requalify due to unresolved source or artifact applicability.",
+      "owners": [],
+      "aliases": [
+        "https://github.com/thanks-cohn/Click2Cloud/issues/12"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-NATIVE-PARITY"
+      ],
+      "evidence": [
+        "EV-GH-12"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "UNKNOWN",
+      "observationDate": "2026-11-13T12:12:27Z",
+      "reportSource": "EV-GH-12",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-GH-13",
+      "schemaVersion": 1,
+      "title": "P1 OAuth persistence: diagnose repeated Cloudflare sign-in and target 7-day refresh continuity",
+      "type": "requirement",
+      "status": "reported",
+      "subsystem": "Authorization",
+      "impact": 7,
+      "severity": 7,
+      "priority": 7,
+      "impactReason": "A shared lifecycle or product qualification boundary is involved.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 OAuth persistence: diagnose repeated Cloudflare sign-in and target 7-day refresh continuity",
+      "expected": "Use original issue for reproduction and acceptance; requalify due to unresolved source or artifact applicability.",
+      "owners": [],
+      "aliases": [
+        "https://github.com/thanks-cohn/Click2Cloud/issues/13"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-GH-13"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "UNKNOWN",
+      "observationDate": "2026-11-14T21:09:54Z",
+      "reportSource": "EV-GH-13",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-GH-14",
+      "schemaVersion": 1,
+      "title": "P1: Explorer toolbar More popup hidden behind left file-tree pane",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Explorer",
+      "impact": 3,
+      "severity": 3,
+      "priority": 3,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1: Explorer toolbar More popup hidden behind left file-tree pane",
+      "expected": "Use original issue for reproduction and acceptance; requalify due to unresolved source or artifact applicability.",
+      "owners": [],
+      "aliases": [
+        "https://github.com/thanks-cohn/Click2Cloud/issues/14"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-RENAME-NEXT"
+      ],
+      "evidence": [
+        "EV-GH-14"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "UNKNOWN",
+      "observationDate": "2026-11-15T14:03:47Z",
+      "reportSource": "EV-GH-14",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-GH-15",
+      "schemaVersion": 1,
+      "title": "[CRITICAL][UNRESOLVED] Branch 1 toolbar/Dashboard icon sometimes fails to open Shelf; reinstall temporarily recovers",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Shelf startup",
+      "impact": 8,
+      "severity": 8,
+      "priority": 8,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "[CRITICAL][UNRESOLVED] Branch 1 toolbar/Dashboard icon sometimes fails to open Shelf; reinstall temporarily recovers",
+      "expected": "Use original issue for reproduction and acceptance; requalify due to unresolved source or artifact applicability.",
+      "owners": [],
+      "aliases": [
+        "https://github.com/thanks-cohn/Click2Cloud/issues/15"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-GH-15"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "UNKNOWN",
+      "observationDate": "2026-11-15T15:56:13Z",
+      "reportSource": "EV-GH-15",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-GH-16",
+      "schemaVersion": 1,
+      "title": "[P1] Custom Simple right-click destinations fail with WORKER_SETUP_REQUIRED even after Default/only-choice selection",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Cloudflare readiness",
+      "impact": 8,
+      "severity": 8,
+      "priority": 8,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "[P1] Custom Simple right-click destinations fail with WORKER_SETUP_REQUIRED even after Default/only-choice selection",
+      "expected": "Use original issue for reproduction and acceptance; requalify due to unresolved source or artifact applicability.",
+      "owners": [],
+      "aliases": [
+        "https://github.com/thanks-cohn/Click2Cloud/issues/16"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-CF-PREPARING"
+      ],
+      "evidence": [
+        "EV-GH-16"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "UNKNOWN",
+      "observationDate": "2026-11-16T21:17:34Z",
+      "reportSource": "EV-GH-16",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-GH-17",
+      "schemaVersion": 1,
+      "title": "[P0] Reported save success but file absent from selected destination; conflicting auth/native/source statuses",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Save receipts",
+      "impact": 10,
+      "severity": 10,
+      "priority": 10,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "[P0] Reported save success but file absent from selected destination; conflicting auth/native/source statuses",
+      "expected": "Use original issue for reproduction and acceptance; requalify due to unresolved source or artifact applicability.",
+      "owners": [],
+      "aliases": [
+        "https://github.com/thanks-cohn/Click2Cloud/issues/17"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-CF-PREPARING"
+      ],
+      "evidence": [
+        "EV-GH-17"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "UNKNOWN",
+      "observationDate": "2026-11-17T17:23:29Z",
+      "reportSource": "EV-GH-17",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-GH-19",
+      "schemaVersion": 1,
+      "title": "[P0 CRITICAL] Native right-click menu missing — must work immediately after login/reconnect",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Native menu",
+      "impact": 9,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "[P0 CRITICAL] Native right-click menu missing — must work immediately after login/reconnect",
+      "expected": "Use original issue for reproduction and acceptance; requalify due to unresolved source or artifact applicability.",
+      "owners": [],
+      "aliases": [
+        "https://github.com/thanks-cohn/Click2Cloud/issues/19"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-NATIVE-PARITY"
+      ],
+      "evidence": [
+        "EV-GH-19"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "UNKNOWN",
+      "observationDate": "2026-11-21T13:08:02Z",
+      "reportSource": "EV-GH-19",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-GH-2",
+      "schemaVersion": 1,
+      "title": "V3+1 Depth: full maximum-depth cloud index + daily/weekly JSON + recovery independent of Chrome",
+      "type": "requirement",
+      "status": "reported",
+      "subsystem": "Recovery",
+      "impact": 6,
+      "severity": 6,
+      "priority": 6,
+      "impactReason": "A shared lifecycle or product qualification boundary is involved.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "V3+1 Depth: full maximum-depth cloud index + daily/weekly JSON + recovery independent of Chrome",
+      "expected": "Use original issue for reproduction and acceptance; requalify due to unresolved source or artifact applicability.",
+      "owners": [],
+      "aliases": [
+        "https://github.com/thanks-cohn/Click2Cloud/issues/2"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-GH-2"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "UNKNOWN",
+      "observationDate": "2026-11-03T17:22:01Z",
+      "reportSource": "EV-GH-2",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-GH-20",
+      "schemaVersion": 1,
+      "title": "[P1 UI] Shelf header More overlaps theme toggle after resize — Emerald Forest",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Appearance",
+      "impact": 3,
+      "severity": 3,
+      "priority": 3,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "[P1 UI] Shelf header More overlaps theme toggle after resize — Emerald Forest",
+      "expected": "Use original issue for reproduction and acceptance; requalify due to unresolved source or artifact applicability.",
+      "owners": [],
+      "aliases": [
+        "https://github.com/thanks-cohn/Click2Cloud/issues/20"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-MIDNIGHT-RAILS"
+      ],
+      "evidence": [
+        "EV-GH-20"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "UNKNOWN",
+      "observationDate": "2026-11-21T13:09:31Z",
+      "reportSource": "EV-GH-20",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-GH-4",
+      "schemaVersion": 1,
+      "title": "P0 Codex — Zero-popup automatic redown first-use setup, preserve existing destinations (V1)",
+      "type": "requirement",
+      "status": "reported",
+      "subsystem": "Cloudflare readiness",
+      "impact": 8,
+      "severity": 8,
+      "priority": 8,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P0 Codex — Zero-popup automatic redown first-use setup, preserve existing destinations (V1)",
+      "expected": "Use original issue for reproduction and acceptance; requalify due to unresolved source or artifact applicability.",
+      "owners": [],
+      "aliases": [
+        "https://github.com/thanks-cohn/Click2Cloud/issues/4"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-CF-PREPARING"
+      ],
+      "evidence": [
+        "EV-GH-4"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "UNKNOWN",
+      "observationDate": "2026-11-07T12:46:06Z",
+      "reportSource": "EV-GH-4",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-GH-9",
+      "schemaVersion": 1,
+      "title": "Bug: Cloudflare verification popup takes too long to appear or complete",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Authorization",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "Bug: Cloudflare verification popup takes too long to appear or complete",
+      "expected": "Use original issue for reproduction and acceptance; requalify due to unresolved source or artifact applicability.",
+      "owners": [],
+      "aliases": [
+        "https://github.com/thanks-cohn/Click2Cloud/issues/9"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-GH-9"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "UNKNOWN",
+      "observationDate": "2026-11-12T09:56:59Z",
+      "reportSource": "EV-GH-9",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-HISTORY-REAUTH",
+      "schemaVersion": 1,
+      "title": "Expanded History preview reconnect guidance is present and partly qualified",
+      "type": "requirement",
+      "status": "fix-present-unqualified",
+      "subsystem": "History",
+      "impact": 2,
+      "severity": 2,
+      "priority": 2,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "controlled",
+      "confidence": "high",
+      "observed": "Helper routes six auth/reconnect codes to provider-specific text; non-auth preview failure retains generic handling. The focused History test passed.",
+      "expected": "Appropriate reconnect text for four saved providers, with consistent reopen/switch and no auth/read behavior change.",
+      "owners": [
+        {
+          "path": "extension/history-v2-cards.mjs",
+          "symbol": "export function historyPreviewReconnectLabel",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "c98432c477e10405408cbc57fb6842044727f73b",
+          "span": [
+            70,
+            1,
+            70,
+            45
+          ]
+        }
+      ],
+      "aliases": [
+        "A03"
+      ],
+      "operations": [
+        "HISTORY-REAUTH",
+        "HISTORY-READ"
+      ],
+      "requirements": [
+        "REQ-OWNER-PRESENTATION"
+      ],
+      "tests": [
+        "tests/history-unavailable-scenes.test.mjs"
+      ],
+      "related": [],
+      "evidence": [
+        "EV-HANDOFF",
+        "EV-ATTEMPTS"
+      ],
+      "negativeAttempts": [
+        "No evidence that label change fetches or authorizes media."
+      ],
+      "hypotheses": [],
+      "remedy": "Keep the existing patch pending installed visual acceptance.",
+      "acceptance": "Covered providers plus wrong-account, permission, decode, size, timeout; normal/immersive and switching.",
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "observationDate": "2026-12-08",
+      "reportSource": "EV-HANDOFF",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+        "fixed": "3c39c7df",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "fix-present-unqualified",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "See evidence and linked fixture."
+    },
+    {
+      "id": "C2C-LEGACY-00F7C96B71",
+      "schemaVersion": 1,
+      "title": "P2 — Depth Destinations Manager visibility and trash controls are oversized",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 3,
+      "severity": 3,
+      "priority": 3,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P2 — Depth Destinations Manager visibility and trash controls are oversized",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Bugs/P2_DEPTH_VISIBILITY_DELETE_BUTTONS_OVERSIZED_2026-11-13.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-00F7C96B71"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-13",
+      "reportSource": "EV-LEGACY-00F7C96B71",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-03EBE63147",
+      "schemaVersion": 1,
+      "title": "P1 BUG — Whole Cloud crawl stalls at zero object pages; live job and external checkpoint disagree",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 BUG — Whole Cloud crawl stalls at zero object pages; live job and external checkpoint disagree",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Bugs/P1_WHOLE_CLOUD_CRAWLER_STALLED_CHECKPOINT_DISAGREEMENT_2026-11-15.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-03EBE63147"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-15",
+      "reportSource": "EV-LEGACY-03EBE63147",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-059D8E1A6D",
+      "schemaVersion": 1,
+      "title": "P1 BUG — Shelf Explorer WebP preview displays “OK” instead of image",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 BUG — Shelf Explorer WebP preview displays “OK” instead of image",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Bugs/P1_EXPLORER_IMAGE_PREVIEW_DISPLAYS_OK_INSTEAD_OF_IMAGE_2026-11-08.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-059D8E1A6D"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-08",
+      "reportSource": "EV-LEGACY-059D8E1A6D",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-0A2EFC3865",
+      "schemaVersion": 1,
+      "title": "P1 — Explorer condensed toolbar must show only Back, Forward, Up, Refresh and More",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 — Explorer condensed toolbar must show only Back, Forward, Up, Refresh and More",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Bugs/P1_EXPLORER_CONDENSED_TOOLBAR_NAVIGATION_ONLY_2026-11-09.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-0A2EFC3865"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-09",
+      "reportSource": "EV-LEGACY-0A2EFC3865",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-0C85ED0C56",
+      "schemaVersion": 1,
+      "title": "P1 — Daily completed-download number on the EXISTING Chrome extension toolbar icon",
+      "type": "requirement",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 — Daily completed-download number on the EXISTING Chrome extension toolbar icon",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Issues/P1_DAILY_CHROME_EXTENSION_ICON_BADGE_2026-11-19.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-0C85ED0C56"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-19",
+      "reportSource": "EV-LEGACY-0C85ED0C56",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-0F280D767F",
+      "schemaVersion": 1,
+      "title": "P0 release blocker — Depth right-click entries can be clicked but appear to do nothing",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 9,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P0 release blocker — Depth right-click entries can be clicked but appear to do nothing",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Bugs/P0_DEPTH_NATIVE_MENU_CLICK_NO_SAVE_NO_VISIBLE_RESPONSE_2026-11-13.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-GH-12"
+      ],
+      "evidence": [
+        "EV-LEGACY-0F280D767F"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-13",
+      "reportSource": "EV-LEGACY-0F280D767F",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-2F51DDEDA1",
+      "schemaVersion": 1,
+      "title": "P2 UI bug — Depth Destinations: \"Show in Chrome\" controls split into an awkward extra row",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 3,
+      "severity": 3,
+      "priority": 3,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P2 UI bug — Depth Destinations: \"Show in Chrome\" controls split into an awkward extra row",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Bugs/P2_DEPTH_SHOW_IN_CHROME_SWITCH_ALIGNMENT_2026-11-13.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-GH-11"
+      ],
+      "evidence": [
+        "EV-LEGACY-2F51DDEDA1"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-13",
+      "reportSource": "EV-LEGACY-2F51DDEDA1",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-3B6968C69B",
+      "schemaVersion": 1,
+      "title": "P0 / release-blocking — Apparent save success, file absent from intended Cloudflare target",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 9,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P0 / release-blocking — Apparent save success, file absent from intended Cloudflare target",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Bugs/P0_POTENTIAL_FALSE_VERIFIED_SAVE_WRONG_DESTINATION_STATUS_CONFLICT_2026-11-17.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-GH-17"
+      ],
+      "evidence": [
+        "EV-LEGACY-3B6968C69B"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-17",
+      "reportSource": "EV-LEGACY-3B6968C69B",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-4B74F790C8",
+      "schemaVersion": 1,
+      "title": "P1 — Depth destinations must not offer Make Default in Destinations Manager",
+      "type": "requirement",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 — Depth destinations must not offer Make Default in Destinations Manager",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Issues/P1_DEPTH_DESTINATIONS_MANAGER_NO_MAKE_DEFAULT_2026-11-09.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-4B74F790C8"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-09",
+      "reportSource": "EV-LEGACY-4B74F790C8",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-4F2CCC9978",
+      "schemaVersion": 1,
+      "title": "P1 — Destinations Manager: compact separated rows; remove internal debug summary from pop-out",
+      "type": "requirement",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 — Destinations Manager: compact separated rows; remove internal debug summary from pop-out",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Issues/P1_DESTINATIONS_MANAGER_COMPACT_DIVIDED_ROWS_NO_DIAGNOSTIC_BANNER_2026-11-09.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-4F2CCC9978"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-09",
+      "reportSource": "EV-LEGACY-4F2CCC9978",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-523EC70DFE",
+      "schemaVersion": 1,
+      "title": "REDOWN 0.3.24 P0 safety risk register",
+      "type": "risk",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 9,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "REDOWN 0.3.24 P0 safety risk register",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "P0-safety-risk-register.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-523EC70DFE"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "UNKNOWN",
+      "reportSource": "EV-LEGACY-523EC70DFE",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-58665088BE",
+      "schemaVersion": 1,
+      "title": "P1 — Depth destination save blocked: WORKER_SETUP_REQUIRED (clicked entry unresolved)",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 — Depth destination save blocked: WORKER_SETUP_REQUIRED (clicked entry unresolved)",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Bugs/P1_DEPTH_DESTINATION_WORKER_SETUP_REQUIRED_2026-11-13.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-58665088BE"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-13",
+      "reportSource": "EV-LEGACY-58665088BE",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-695EAD15A6",
+      "schemaVersion": 1,
+      "title": "Click2Cloud Explorer UX issues — one Manage Destinations entry, standard location field, Grid view",
+      "type": "requirement",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "Click2Cloud Explorer UX issues — one Manage Destinations entry, standard location field, Grid view",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Issues/P1_EXPLORER_SINGLE_MANAGER_ADDRESS_FIELD_AND_GRID_VIEW_2026-11-07.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-695EAD15A6"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-07",
+      "reportSource": "EV-LEGACY-695EAD15A6",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-6D18DD2B1A",
+      "schemaVersion": 1,
+      "title": "P1 UX ISSUE — Add an explicit Save button in Manage Destinations",
+      "type": "requirement",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 UX ISSUE — Add an explicit Save button in Manage Destinations",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Issues/P1_MANAGE_DESTINATIONS_EXPLICIT_SAVE_BUTTON_2026-11-12.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-6D18DD2B1A"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-12",
+      "reportSource": "EV-LEGACY-6D18DD2B1A",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-710165B6C2",
+      "schemaVersion": 1,
+      "title": "P1 — Clean Minimal Remotes: hide selected-save setup and Save-unavailable warnings; one Cloudflare card heading",
+      "type": "requirement",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 — Clean Minimal Remotes: hide selected-save setup and Save-unavailable warnings; one Cloudflare card heading",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Issues/P1_MINIMAL_REMOTES_HIDE_SETUP_AND_DUPLICATE_CLOUDFLARE_TITLE_2026-11-19.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-710165B6C2"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-19",
+      "reportSource": "EV-LEGACY-710165B6C2",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-75997FD5F6",
+      "schemaVersion": 1,
+      "title": "P0 urgent: Shelf startup failure and blocked Cloudflare login (2026-11-08)",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 9,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P0 urgent: Shelf startup failure and blocked Cloudflare login (2026-11-08)",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Bugs/P0_SHELF_BOOT_LOGIN_FAILURE_REMOTES_FIRST_2026-11-08.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-75997FD5F6"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-08",
+      "reportSource": "EV-LEGACY-75997FD5F6",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-7AA65AB640",
+      "schemaVersion": 1,
+      "title": "Future fixes — November 20, 2026",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "Future fixes — November 20, 2026",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/fixes-11202026.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-7AA65AB640"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "UNKNOWN",
+      "reportSource": "EV-LEGACY-7AA65AB640",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-7D49D46709",
+      "schemaVersion": 1,
+      "title": "P0 — Right-click architecture: independent Simple/Narrow/Depth display and non-destructive visibility",
+      "type": "requirement",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 9,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P0 — Right-click architecture: independent Simple/Narrow/Depth display and non-destructive visibility",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Issues/P0_RIGHT_CLICK_INDEPENDENT_MODE_DISPLAY_AND_ROW_VISIBILITY_2026-11-09.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-7D49D46709"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-09",
+      "reportSource": "EV-LEGACY-7D49D46709",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-807B341584",
+      "schemaVersion": 1,
+      "title": "P0 CRITICAL — Narrow bucket-root save choice missing inside bucket submenu",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 9,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P0 CRITICAL — Narrow bucket-root save choice missing inside bucket submenu",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Bugs/P0_CRITICAL_NARROW_BUCKET_ROOT_MISSING_FROM_NESTED_RIGHT_CLICK_MENU_2026-11-14.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-807B341584"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-14",
+      "reportSource": "EV-LEGACY-807B341584",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-9A60176065",
+      "schemaVersion": 1,
+      "title": "P0 — Depth bucket nesting missing; composite right-click display must preserve all selected modes",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 9,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P0 — Depth bucket nesting missing; composite right-click display must preserve all selected modes",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Bugs/P0_DEPTH_SINGLE_BUCKET_BRANCH_AND_NESTING_MISSING_2026-11-09.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-9A60176065"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-09",
+      "reportSource": "EV-LEGACY-9A60176065",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-9D062C963C",
+      "schemaVersion": 1,
+      "title": "P0 — Connected Cloudflare, but Explorer AND Settings blocked by CONFIGURATION_RECORD_MISSING",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 9,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P0 — Connected Cloudflare, but Explorer AND Settings blocked by CONFIGURATION_RECORD_MISSING",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Bugs/P0_CONNECTED_BUT_EXPLORER_SETTINGS_CONFIG_RECORD_MISSING_2026-11-08.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-9D062C963C"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-08",
+      "reportSource": "EV-LEGACY-9D062C963C",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-A906245646",
+      "schemaVersion": 1,
+      "title": "P1 BUG — Click2Cloud Shelf Explorer Grid view has no image thumbnails",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 BUG — Click2Cloud Shelf Explorer Grid view has no image thumbnails",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Bugs/P1_EXPLORER_GRID_VIEW_HAS_NO_IMAGE_THUMBNAILS_2026-11-08.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-A906245646"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-08",
+      "reportSource": "EV-LEGACY-A906245646",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-ABA14BB46A",
+      "schemaVersion": 1,
+      "title": "P0 — Flat Cloudflare right-click saves go to `images` despite only new bucket being configured",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 9,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P0 — Flat Cloudflare right-click saves go to `images` despite only new bucket being configured",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Bugs/P0_FLAT_CLOUDFLARE_WRONG_BUCKET_IMAGES_2026-11-19.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-ABA14BB46A"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-19",
+      "reportSource": "EV-LEGACY-ABA14BB46A",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-AE8E2C2228",
+      "schemaVersion": 1,
+      "title": "P1 CRITICAL — New Simple destinations cannot save after Default/only-choice changes",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 CRITICAL — New Simple destinations cannot save after Default/only-choice changes",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Bugs/P1_SIMPLE_DESTINATION_WORKER_SETUP_REQUIRED_AFTER_DEFAULT_2026-11-16.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-GH-16"
+      ],
+      "evidence": [
+        "EV-LEGACY-AE8E2C2228"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-16",
+      "reportSource": "EV-LEGACY-AE8E2C2228",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-B0C8975776",
+      "schemaVersion": 1,
+      "title": "P1 ISSUE — Preserve non-redown R2 bucket labels under Cloudflare in Narrow/combined menu",
+      "type": "requirement",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 ISSUE — Preserve non-redown R2 bucket labels under Cloudflare in Narrow/combined menu",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Issues/P1_CLOUDFLARE_NARROW_BUCKET_LABEL_VISIBILITY_REDOWN_EXCEPTION_2026-11-13.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-B0C8975776"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-13",
+      "reportSource": "EV-LEGACY-B0C8975776",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-B5A8FFAE1D",
+      "schemaVersion": 1,
+      "title": "P0 investigation — + Right Click → Save reports DESTINATION_EXISTS, but UI hides the duplicate configuration conflict",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 9,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P0 investigation — + Right Click → Save reports DESTINATION_EXISTS, but UI hides the duplicate configuration conflict",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Bugs/P0_RIGHT_CLICK_SAVE_ACTION_GENERIC_OPERATION_FAILED_2026-11-12.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-B5A8FFAE1D"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-12",
+      "reportSource": "EV-LEGACY-B5A8FFAE1D",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-BE8BA1F150",
+      "schemaVersion": 1,
+      "title": "P0 BUG — Click2Cloud Explorer right-click menu is too slow; performance and responsiveness regression",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 9,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P0 BUG — Click2Cloud Explorer right-click menu is too slow; performance and responsiveness regression",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Bugs/P0_EXPLORER_CONTEXT_MENU_LATENCY_AND_RESPONSIVENESS_2026-11-07.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-BE8BA1F150"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-07",
+      "reportSource": "EV-LEGACY-BE8BA1F150",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-C54C1A695D",
+      "schemaVersion": 1,
+      "title": "P1 BUG — Narrow '2D' destinations accumulate; trash fails while Edit works",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 BUG — Narrow '2D' destinations accumulate; trash fails while Edit works",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Bugs/P1_NARROW_2D_DUPLICATE_ACCUMULATION_TRASH_UNRESPONSIVE_2026-11-13.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-C54C1A695D"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-13",
+      "reportSource": "EV-LEGACY-C54C1A695D",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-D0FBF4B8F3",
+      "schemaVersion": 1,
+      "title": "P1 — Preview/gallery cleanup and double-click filename rename",
+      "type": "requirement",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 — Preview/gallery cleanup and double-click filename rename",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Issues/P1_GALLERY_PREVIEW_REMOVE_CAPTION_AND_DOUBLE_CLICK_RENAME_2026-11-18.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-D0FBF4B8F3"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-18",
+      "reportSource": "EV-LEGACY-D0FBF4B8F3",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-D35CC100E2",
+      "schemaVersion": 1,
+      "title": "P1 — Full-suite intermittently fails Depth save: STALE_GENERATION / AUTHORIZATION_LOST",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 — Full-suite intermittently fails Depth save: STALE_GENERATION / AUTHORIZATION_LOST",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Bugs/P1_FULL_SUITE_INTERMITTENT_DEPTH_GENERATION_AUTHORIZATION_2026-11-14.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-D35CC100E2"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-14",
+      "reportSource": "EV-LEGACY-D35CC100E2",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-D4B8034251",
+      "schemaVersion": 1,
+      "title": "P1 UX — Remotes is its own screen; hide File Explorer's left folder navigation",
+      "type": "requirement",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 UX — Remotes is its own screen; hide File Explorer's left folder navigation",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Issues/P1_REMOTES_TAB_MUST_NOT_SHOW_EXPLORER_LEFT_NAVIGATION_PANEL_2026-11-08.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-D4B8034251"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-08",
+      "reportSource": "EV-LEGACY-D4B8034251",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-DA0DAD2D52",
+      "schemaVersion": 1,
+      "title": "P1 — Debug-only Downloads entry inside the Shelf's existing More menu",
+      "type": "requirement",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 — Debug-only Downloads entry inside the Shelf's existing More menu",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Issues/P1_DEBUG_DOWNLOADS_MORE_SECTION_2026-11-19.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-DA0DAD2D52"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-19",
+      "reportSource": "EV-LEGACY-DA0DAD2D52",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-DE8C778349",
+      "schemaVersion": 1,
+      "title": "P0 — Entire Shelf File Explorer is laggy/stuttery: REDOWN-informed, faster-than-REDOWN repair",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 9,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P0 — Entire Shelf File Explorer is laggy/stuttery: REDOWN-informed, faster-than-REDOWN repair",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Bugs/P0_WHOLE_SHELF_EXPLORER_LATENCY_STUTTER_REDOWN_PARITY_PLUS_2026-11-08.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-DE8C778349"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-08",
+      "reportSource": "EV-LEGACY-DE8C778349",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-DF3DCF852D",
+      "schemaVersion": 1,
+      "title": "P1 — Filename Search hidden in Explorer despite space in expanded toolbar",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 — Filename Search hidden in Explorer despite space in expanded toolbar",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Bugs/P1_EXPLORER_FILENAME_SEARCH_HIDDEN_DESPITE_EXPANDED_TOOLBAR_SPACE_2026-11-18.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-DF3DCF852D"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-18",
+      "reportSource": "EV-LEGACY-DF3DCF852D",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-E276E45F4D",
+      "schemaVersion": 1,
+      "title": "P1 — Dedicated keyboard shortcut to pop out and focus filename Search",
+      "type": "requirement",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 — Dedicated keyboard shortcut to pop out and focus filename Search",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Issues/P1_EXPLORER_FILENAME_SEARCH_POPOUT_SHORTCUT_2026-11-18.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-E276E45F4D"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-18",
+      "reportSource": "EV-LEGACY-E276E45F4D",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-E60C4314E8",
+      "schemaVersion": 1,
+      "title": "P1 — User-editable keyboard shortcuts live at the bottom of Settings, not Explorer More",
+      "type": "requirement",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 — User-editable keyboard shortcuts live at the bottom of Settings, not Explorer More",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Issues/P1_USER_EDITABLE_KEYBOARD_SHORTCUTS_IN_SETTINGS_2026-11-19.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-E60C4314E8"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-19",
+      "reportSource": "EV-LEGACY-E60C4314E8",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-E8F6F7BDD2",
+      "schemaVersion": 1,
+      "title": "P1 — Destinations dialogs: Show in Chrome heading above one aligned checkbox row",
+      "type": "requirement",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P1 — Destinations dialogs: Show in Chrome heading above one aligned checkbox row",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/Issues/P1_DESTINATIONS_SHOW_IN_CHROME_CHECKBOX_ROW_2026-11-18.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-E8F6F7BDD2"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-18",
+      "reportSource": "EV-LEGACY-E8F6F7BDD2",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-EB3E83E1FD",
+      "schemaVersion": 1,
+      "title": "Provider connected but right-click saves are unauthorized",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 5,
+      "severity": 5,
+      "priority": 5,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "Provider connected but right-click saves are unauthorized",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "Issues_and_Bugs/provider-connected-but-right-click-save-unauthorized.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-EB3E83E1FD"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "UNKNOWN",
+      "reportSource": "EV-LEGACY-EB3E83E1FD",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-F00CAB5127",
+      "schemaVersion": 1,
+      "title": "P0 — Click2Cloud Explorer freezes when clicking OR right-clicking a file",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 9,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P0 — Click2Cloud Explorer freezes when clicking OR right-clicking a file",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "bugs/CRITICAL/P0_EXPLORER_FILE_LEFT_CLICK_RIGHT_CLICK_FREEZES_UI_2026-11-06.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-F00CAB5127"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-06",
+      "reportSource": "EV-LEGACY-F00CAB5127",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-LEGACY-FC8DC37FE0",
+      "schemaVersion": 1,
+      "title": "P0 Critical — Saved destinations disappear after login; repeated redown setup approval; Explorer requires a second click",
+      "type": "defect",
+      "status": "reported",
+      "subsystem": "Legacy intake",
+      "impact": 9,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "P0 Critical — Saved destinations disappear after login; repeated redown setup approval; Explorer requires a second click",
+      "expected": "See original report; retest against an exact runtime before disposition.",
+      "owners": [],
+      "aliases": [
+        "bugs/CRITICAL/P0_DESTINATION_PERSISTENCE_REAUTH_EXPLORER_STARTUP_2026-11-07.md"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEGACY-FC8DC37FE0"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "2026-11-07",
+      "reportSource": "EV-LEGACY-FC8DC37FE0",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Current matching fixture and source identity are unavailable."
+    },
+    {
+      "id": "C2C-MANIFEST-AUTH",
+      "schemaVersion": 1,
+      "title": "Manifest replacement depends on old and new target permission; concurrent and revoked cases remain open",
+      "type": "evidence gap",
+      "status": "investigating",
+      "subsystem": "Authorization",
+      "impact": 9,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "controlled",
+      "confidence": "medium",
+      "observed": "Registry and existing fixtures preserve optional replaceDraftId. In a one-host two-actor race exactly one named replacement won and the other returned MANIFEST_DRAFT_CHANGED. Prior-draft authority denial preserved state. Mid-plan revocation blocked the next exact action.",
+      "expected": "Old callers remain accepted without an active draft. A stale competing UI or unauthorized caller cannot overwrite/release another draft or broaden provision scope.",
+      "owners": [
+        {
+          "path": "src/manifest/service.mjs",
+          "symbol": "async function releaseDraft",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
+          "span": [
+            19,
+            2,
+            19,
+            29
+          ]
+        },
+        {
+          "path": "src/api/service.mjs",
+          "symbol": "previewMenuManifest:",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "aecc598d13603e8bc5b33d247ac55e4e06a9efee",
+          "span": [
+            42,
+            2,
+            42,
+            22
+          ]
+        }
+      ],
+      "aliases": [
+        "B04"
+      ],
+      "operations": [
+        "MENU-MANIFEST"
+      ],
+      "requirements": [
+        "REQ-EXACT-CREATION"
+      ],
+      "tests": [
+        "tests/portable-menu-manifest.test.mjs"
+      ],
+      "related": [
+        "C2C-MANIFEST-PLAN",
+        "C2C-MANIFEST-UNDO"
+      ],
+      "evidence": [
+        "EV-HANDOFF",
+        "EV-ATTEMPTS",
+        "EV-MANIFEST-AUTH"
+      ],
+      "negativeAttempts": [
+        "Zero CURRENT commits in the scoped replacement and revocation probes.",
+        "No installed two-Shelf sender matrix."
+      ],
+      "hypotheses": [
+        "One host lane serializes work; whether all real Shelf instances use it needs installed trace."
+      ],
+      "remedy": "Retain scope checks and require evidence before any contract change.",
+      "acceptance": "Two independently scoped actors, exact draft CAS, revoke between plan actions, stale tab, replay at different actor and trusted sender boundaries.",
+      "residualRisk": "No installed two-Shelf grant matrix.",
+      "nextOwnerAction": "Review authorization and fixture matrix before permitting API changes.",
+      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "observationDate": "2026-12-08",
+      "reportSource": "EV-HANDOFF",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "investigating",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "See evidence and linked fixture."
+    },
+    {
+      "id": "C2C-MANIFEST-PLAN",
+      "schemaVersion": 1,
+      "title": "Exact-plan resumption conservatively fences release, including potentially side-effect-free denial",
+      "type": "risk",
+      "status": "fix-present-unqualified",
+      "subsystem": "Manifest",
+      "impact": 9,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "controlled",
+      "confidence": "high",
+      "observed": "Approved plan is unsettled unless every outcome is completed. Existing fixtures pass restart and exact-plan resume, even when fresh preview has no feasible creations and all routes appear ready. A blocked action can keep release fenced.",
+      "expected": "Ambiguous side effects stay fenced; independently proven no-side-effect cases can be distinguished from unknown creation before any release.",
+      "owners": [
+        {
+          "path": "src/manifest/service.mjs",
+          "symbol": "const creationUnsettled",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
+          "span": [
+            17,
+            2,
+            17,
+            25
+          ]
+        },
+        {
+          "path": "extension/manifest-panel.mjs",
+          "symbol": "Resume previous preparation",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "35c27f8af653917da384dd8c0ea0e36b54ff8db0",
+          "span": [
+            33,
+            430,
+            33,
+            457
+          ]
+        }
+      ],
+      "aliases": [
+        "B03",
+        "G4-A09"
+      ],
+      "operations": [
+        "MENU-MANIFEST"
+      ],
+      "requirements": [
+        "REQ-EXACT-CREATION"
+      ],
+      "tests": [
+        "tests/portable-menu-manifest.test.mjs"
+      ],
+      "related": [
+        "C2C-MANIFEST-UNDO",
+        "C2C-MANIFEST-AUTH"
+      ],
+      "evidence": [
+        "EV-HANDOFF",
+        "EV-ATTEMPTS",
+        "EV-BROWSER-ADAPTED",
+        "EV-MANIFEST-AUTH"
+      ],
+      "negativeAttempts": [
+        "Replacement and discard rejected for unresolved approved plan; exact resume remained reachable."
+      ],
+      "hypotheses": [
+        "Unsettled predicate cannot by itself distinguish conclusive rejection from remote submission uncertainty."
+      ],
+      "remedy": "Keep the existing fence; add narrower outcome provenance only after reconciliation tests establish a lossless way to release.",
+      "acceptance": "Legacy draft, denial before submission, lost reply, partial progress, changed target set, permission recheck and exact plan replay.",
+      "residualRisk": "Legacy and UI restart fidelity not established.",
+      "nextOwnerAction": "Decide whether conclusively side-effect-free plans need a release path.",
+      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "observationDate": "2026-12-08",
+      "reportSource": "EV-HANDOFF",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "fix-present-unqualified",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "See evidence and linked fixture."
+    },
+    {
+      "id": "C2C-MANIFEST-UNDO",
+      "schemaVersion": 1,
+      "title": "Rejected second Manifest Apply displaces earlier valid Undo",
+      "type": "defect",
+      "status": "reproduced",
+      "subsystem": "Manifest",
+      "impact": 10,
+      "severity": 10,
+      "priority": 10,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "controlled",
+      "confidence": "high",
+      "observed": "After Apply A succeeds, Apply B fails before CURRENT commit but its tentative preimage replaced the Undo slot. Earlier receipt and configuration survive; Undo fails after service restart.",
+      "expected": "The prior Undo remains recoverable until a newer CURRENT commit is proven. Ambiguous B remains separately fenced.",
+      "owners": [
+        {
+          "path": "src/manifest/service.mjs",
+          "symbol": "saved.undo={draftId:d.id",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
+          "span": [
+            144,
+            3,
+            144,
+            27
+          ]
+        },
+        {
+          "path": "src/manifest/service.mjs",
+          "symbol": "if(!await current.findRetry(u.idempotencyKey)",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
+          "span": [
+            71,
+            29,
+            71,
+            74
+          ]
+        },
+        {
+          "path": "extension/manifest-panel.mjs",
+          "symbol": "const apply=partial",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "35c27f8af653917da384dd8c0ea0e36b54ff8db0",
+          "span": [
+            43,
+            3,
+            43,
+            22
+          ]
+        }
+      ],
+      "aliases": [
+        "B02"
+      ],
+      "operations": [
+        "MENU-MANIFEST",
+        "CURRENT-CONFIG"
+      ],
+      "requirements": [
+        "REQ-DURABLE-APPLY"
+      ],
+      "tests": [
+        "tests/portable-menu-manifest.test.mjs"
+      ],
+      "related": [
+        "C2C-MANIFEST-PLAN",
+        "C2C-MANIFEST-AUTH"
+      ],
+      "evidence": [
+        "EV-MANIFEST-UNDO",
+        "EV-ATTEMPTS",
+        "EV-BROWSER-ADAPTED"
+      ],
+      "negativeAttempts": [
+        "No second config write in the probe; older CURRENT receipt survives."
+      ],
+      "hypotheses": [
+        "Single preimage slot is overwritten before CURRENT commit. Reproduced at original .13, prepatch and pinned Graft-4."
+      ],
+      "remedy": "Keep prior committed checkpoint alongside in-flight preimage; promote only when authoritative receipt matches. Stabilize exact retry identity across uncertain GUI response.",
+      "acceptance": "Restart before and after each store/commit/ACK boundary; prior Undo survives denied commit, while lost reply reconciles without duplicate mutations.",
+      "residualRisk": "Real Chrome storage transaction/restart and preference failures still need end-to-end proof.",
+      "nextOwnerAction": "Authorize confined Manifest journal repair after store-boundary design review.",
+      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "observationDate": "2026-12-08",
+      "reportSource": "EV-MANIFEST-UNDO",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reproduced",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "See evidence and linked fixture."
+    },
+    {
+      "id": "C2C-MIDNIGHT-RAILS",
+      "schemaVersion": 1,
+      "title": "Midnight Violet rail and original nav typography need current visual acceptance",
+      "type": "requirement",
+      "status": "investigating",
+      "subsystem": "Appearance",
+      "impact": 2,
+      "severity": 2,
+      "priority": 2,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "emulator",
+      "confidence": "high",
+      "observed": "HTTP-packaged Shelf exercised all six finishes, light/dark and three widths (36 cases). Dark Midnight Violet and Onyx used the same computed tab font and colors with distinct rail backgrounds. Special panes and installed results remain open.",
+      "expected": "Rails, original tabs, contrast and narrow width remain owner-approved across normal Shelf, Explorer and Manage Destinations.",
+      "owners": [
+        {
+          "path": "extension/themes/onyx-arcade.css",
+          "symbol": "[data-onyx-finish=midnight-violet] .app-header,",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "a08ac0c77c8483f708cb18bd17f4bcaecd10971b",
+          "span": [
+            157,
+            81,
+            157,
+            128
+          ]
+        }
+      ],
+      "aliases": [
+        "A02",
+        "G4-A10"
+      ],
+      "operations": [
+        "AESTHETIC-SETTINGS"
+      ],
+      "requirements": [],
+      "tests": [],
+      "related": [],
+      "evidence": [
+        "EV-LEDGER",
+        "EV-ATTEMPTS",
+        "EV-SHELF-HTTP"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": "No CSS edits until a specific visual regression reproduces.",
+      "acceptance": "Capture light/dark, all finishes, narrow/wide and special panes.",
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "observationDate": "2026-12-08",
+      "reportSource": "EV-LEDGER",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "blocked",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        },
+        {
+          "status": "investigating",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Loopback packaged Shelf result leaves special panes and installed UI open."
+        }
+      ],
+      "reproduction": "See evidence and linked fixture."
+    },
+    {
+      "id": "C2C-NATIVE-PARITY",
+      "schemaVersion": 1,
+      "title": "Imported and manually produced routes need native ACK, restart and readback parity",
+      "type": "evidence gap",
+      "status": "blocked",
+      "subsystem": "Native menu",
+      "impact": 8,
+      "severity": 8,
+      "priority": 8,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "installed fixture",
+      "confidence": "high",
+      "observed": "Pinned CI first-save gate passed its Simple/Narrow/Depth scenarios. Local installed runner never reached service worker; exact imported-vs-manual root/sibling matrix not executed.",
+      "expected": "Only current configured routes with valid native ACK and exact provider proof produce verified user-visible delivery.",
+      "owners": [
+        {
+          "path": "extension/background.mjs",
+          "symbol": "async function isCurrentCloudflareRoute",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+          "span": [
+            665,
+            1,
+            665,
+            40
+          ]
+        },
+        {
+          "path": "src/chrome/registrar.mjs",
+          "symbol": "export function createChromeRegistrar",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+          "span": [
+            48,
+            1,
+            48,
+            38
+          ]
+        }
+      ],
+      "aliases": [
+        "B05"
+      ],
+      "operations": [
+        "NATIVE-MENU",
+        "R2-NATIVE-SAVE",
+        "MENU-MANIFEST"
+      ],
+      "requirements": [
+        "REQ-EXACT-NATIVE",
+        "REQ-RECEIPT"
+      ],
+      "tests": [
+        "tests/portable-menu-manifest.test.mjs",
+        "tests/right-click-lab-initialization.test.mjs"
+      ],
+      "related": [
+        "C2C-CF-PREPARING",
+        "C2C-GH-19",
+        "C2C-GH-12"
+      ],
+      "evidence": [
+        "EV-CI",
+        "EV-ATTEMPTS"
+      ],
+      "negativeAttempts": [
+        "Three local Chromium first-save attempts had zero native clicks or writes."
+      ],
+      "hypotheses": [],
+      "remedy": "Preserve registrar and route owner. Add matched fixtures before choosing code changes.",
+      "acceptance": "Compare generations, exact menu rows, pending/ACK states, object bytes, restart and no silent fallback.",
+      "residualRisk": "Owner Windows and live-provider evidence remain unavailable.",
+      "nextOwnerAction": "Stage an approved fresh Chrome fixture host.",
+      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "observationDate": "2026-12-08",
+      "reportSource": "EV-CI",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "blocked",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "See evidence and linked fixture."
+    },
+    {
+      "id": "C2C-QUALIFICATION",
+      "schemaVersion": 1,
+      "title": "Full release qualification remains incomplete despite repaired reference drift",
+      "type": "evidence gap",
+      "status": "blocked",
+      "subsystem": "Qualification",
+      "impact": 7,
+      "severity": 7,
+      "priority": 7,
+      "impactReason": "A shared lifecycle or product qualification boundary is involved.",
+      "tier": "installed fixture",
+      "confidence": "high",
+      "observed": "Baseline 862/864 focused, 1117/1119 full. Final reference regeneration removes both documentation integrity failures. Exact baseline CI browser and unit jobs red.",
+      "expected": "Every qualification cell refers to an exact artifact, original evidence, environment and tested assertion.",
+      "owners": [
+        {
+          "path": "tests/final-focused.mjs",
+          "symbol": "graft-4-cluddy.test.mjs",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "eae58cd0802780c00876f844a5509a13fe2e21de",
+          "span": [
+            101,
+            17,
+            101,
+            40
+          ]
+        },
+        {
+          "path": ".github/workflows/test.yml",
+          "symbol": "windows-right-click-case-83:",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "1988663a109f422c736cf44ed217ecd873257b4d",
+          "span": [
+            25,
+            3,
+            25,
+            31
+          ]
+        }
+      ],
+      "aliases": [
+        "B09"
+      ],
+      "operations": [
+        "CLUDDY-QUALIFICATION",
+        "NATIVE-MENU"
+      ],
+      "requirements": [
+        "REQ-CORE-PACKAGE"
+      ],
+      "tests": [
+        "tests/workings.test.mjs",
+        "tests/reliability-ratchet.test.mjs"
+      ],
+      "related": [
+        "C2C-STALE-BROWSER",
+        "C2C-RENAME-NEXT",
+        "C2C-CLUDDY-PACKAGE"
+      ],
+      "evidence": [
+        "EV-ATTEMPTS",
+        "EV-CI",
+        "EV-BROWSER-ADAPTED"
+      ],
+      "negativeAttempts": [
+        "Baseline CI Case 83 and aesthetic gates passed at the pinned revision."
+      ],
+      "hypotheses": [],
+      "remedy": "Run supported local Chromium/Chrome cells in an allowed host, plus explicit Windows and owner evidence separately.",
+      "acceptance": "Repaired test-only assumptions preserve coverage, all remaining failed and blocked gates have an attributed observation.",
+      "residualRisk": "Release policy draft has no owner-approved acceptance.",
+      "nextOwnerAction": "Choose platform and artifact qualification matrix.",
+      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "observationDate": "2026-12-08",
+      "reportSource": "EV-ATTEMPTS",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "blocked",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "See evidence and linked fixture."
+    },
+    {
+      "id": "C2C-REFERENCE-DRIFT",
+      "schemaVersion": 1,
+      "title": "Workings and reliability description had stale generated source and API facts",
+      "type": "documentation inconsistency",
+      "status": "confirmed",
+      "subsystem": "Knowledge",
+      "impact": 3,
+      "severity": 3,
+      "priority": 3,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "controlled",
+      "confidence": "high",
+      "observed": "Pinned original reference fails both integrity tests. Current inventory and describeReliability sections were regenerated with product untouched.",
+      "expected": "Derived current inventories agree with canonical source; original historical sections retained.",
+      "owners": [
+        {
+          "path": "tests/workings.test.mjs",
+          "symbol": "source changes require a current workings update",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "d489edff657a1be42196e72c4a08eb3e5a1eb948",
+          "span": [
+            10,
+            46,
+            10,
+            94
+          ]
+        },
+        {
+          "path": "tests/reliability-ratchet.test.mjs",
+          "symbol": "stale ownership/invariant artifact",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "4731d6e9cf341610215337f9531a59cd2dd78886",
+          "span": [
+            6,
+            344,
+            6,
+            378
+          ]
+        }
+      ],
+      "aliases": [
+        "A06"
+      ],
+      "operations": [
+        "CURRENT-CONFIG"
+      ],
+      "requirements": [],
+      "tests": [
+        "tests/workings.test.mjs",
+        "tests/reliability-ratchet.test.mjs"
+      ],
+      "related": [
+        "C2C-QUALIFICATION"
+      ],
+      "evidence": [
+        "EV-ATTEMPTS",
+        "EV-PACKAGE"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": "Delivered documentation-only regeneration; continue to validate after source changes.",
+      "acceptance": "Original tests and immutable snapshots pass with exact inputs and no policy change.",
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "observationDate": "2026-12-08",
+      "reportSource": "EV-ATTEMPTS",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "confirmed",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "See evidence and linked fixture."
+    },
+    {
+      "id": "C2C-RENAME-NEXT",
+      "schemaVersion": 1,
+      "title": "Next image times out after installed preview rename",
+      "type": "test/fixture failure",
+      "status": "investigating",
+      "subsystem": "Explorer",
+      "impact": 6,
+      "severity": 6,
+      "priority": 6,
+      "impactReason": "A shared lifecycle or product qualification boundary is involved.",
+      "tier": "installed fixture",
+      "confidence": "low",
+      "observed": "Historical CI report reached rename and then timed out on Next image. Current local runner never loaded extension.",
+      "expected": "Renaming preview item retains collection identity and navigates to next actual image.",
+      "owners": [
+        {
+          "path": "scripts/test-rename-browser.mjs",
+          "symbol": "Next image",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "d912ce7326d28c4406fd47593dfa7b1eae2d25e9",
+          "span": [
+            426,
+            40,
+            426,
+            50
+          ]
+        }
+      ],
+      "aliases": [],
+      "operations": [
+        "R2-PUBLIC-AND-FILES"
+      ],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-STALE-BROWSER"
+      ],
+      "evidence": [
+        "EV-HANDOFF",
+        "EV-CI",
+        "EV-ATTEMPTS"
+      ],
+      "negativeAttempts": [
+        "CDP policy blocked local replay before rename."
+      ],
+      "hypotheses": [
+        "Could be collection invalidation, navigation state or harness; evidence insufficient."
+      ],
+      "remedy": "Keep original invariant and capture action/collection trace before proposing repair.",
+      "acceptance": "Actual mocked R2 rename/readback plus successful next/previous across re-render.",
+      "residualRisk": null,
+      "nextOwnerAction": "Enable qualified installed browser testing.",
+      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "observationDate": "2026-12-08",
+      "reportSource": "EV-HANDOFF",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "investigating",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "See evidence and linked fixture."
+    },
+    {
+      "id": "C2C-RISK-0324-01",
+      "schemaVersion": 1,
+      "title": "Manifest, Basic source loader",
+      "type": "risk",
+      "status": "reported",
+      "subsystem": "0.3.24 risk intake",
+      "impact": 7,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Original report assessed High. Repeated dialogs and dropped save intent. This is a historical intake rating.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "**Observed, high likelihood.** Optional web access and the generic transport failure produce a per-site action even when access is granted.",
+      "expected": "Declare required web access, preserve browser approval and withheld-site controls. Check each permitted origin before source work. Test denied, revoked, login/HTML and network cases separately.",
+      "owners": [],
+      "aliases": [
+        "P0-safety-risk-register.md#risk-row-1"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-LEGACY-523EC70DFE"
+      ],
+      "evidence": [
+        "EV-LEGACY-523EC70DFE"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "UNKNOWN",
+      "reportSource": "EV-LEGACY-523EC70DFE",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Historical table row. Current source applicability requires evidence."
+    },
+    {
+      "id": "C2C-RISK-0324-02",
+      "schemaVersion": 1,
+      "title": "Basic source URL and redirect handling",
+      "type": "risk",
+      "status": "reported",
+      "subsystem": "0.3.24 risk intake",
+      "impact": 7,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Original report assessed High. Widening access exposes private endpoints and credentials. This is a historical intake rating.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "**Source-confirmed, high severity.** Existing credentialed follow fetch lacks explicit private-address and per-hop guards.",
+      "expected": "Use credentialless acquisition, validate targets before fetching, bound redirects/bytes/time, reject uninspectable redirects and private/literal targets, and keep provider requests byte-only. Test restricted origins and cleanup under cancellation.",
+      "owners": [],
+      "aliases": [
+        "P0-safety-risk-register.md#risk-row-2"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-LEGACY-523EC70DFE"
+      ],
+      "evidence": [
+        "EV-LEGACY-523EC70DFE"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "UNKNOWN",
+      "reportSource": "EV-LEGACY-523EC70DFE",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Historical table row. Current source applicability requires evidence."
+    },
+    {
+      "id": "C2C-RISK-0324-03",
+      "schemaVersion": 1,
+      "title": "Basic coordinator and DB recovery",
+      "type": "risk",
+      "status": "reported",
+      "subsystem": "0.3.24 risk intake",
+      "impact": 8,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Original report assessed Critical. Lost intent, wrong target, duplicate cloud object or false success. This is a historical intake rating.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "**Source-confirmed, high likelihood.** Native AUTH_REQUIRED/website denial ends the gesture. Worker death after a final write can leave an ambiguous result.",
+      "expected": "Keep the canonical attempt ID and same coordinator. Fence provider account/root, bound waiting intents, distinguish pre-write interruption from an uncertain remote write, retain existing DB and enforce idempotent receipt commit. Test same-click resumption, interruption, duplicates and lost acknowledgments.",
+      "owners": [],
+      "aliases": [
+        "P0-safety-risk-register.md#risk-row-3"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-LEGACY-523EC70DFE"
+      ],
+      "evidence": [
+        "EV-LEGACY-523EC70DFE"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "UNKNOWN",
+      "reportSource": "EV-LEGACY-523EC70DFE",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Historical table row. Current source applicability requires evidence."
+    },
+    {
+      "id": "C2C-RISK-0324-04",
+      "schemaVersion": 1,
+      "title": "Browser OAuth and trusted storage",
+      "type": "risk",
+      "status": "reported",
+      "subsystem": "0.3.24 risk intake",
+      "impact": 7,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Original report assessed High. Auth outage or loss of a valid grant. This is a historical intake rating.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "**Reported, exact installed cause unknown.** Google silently returns or rejects, OneDrive callback can close without completion.",
+      "expected": "Retain registrations, staged grants and independent provider lanes. Classify browser, policy, callback, token, identity and storage failures. Test expiry, revoked grants, cancellation, concurrent sign-in and account mismatch.",
+      "owners": [],
+      "aliases": [
+        "P0-safety-risk-register.md#risk-row-4"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-LEGACY-523EC70DFE"
+      ],
+      "evidence": [
+        "EV-LEGACY-523EC70DFE"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "UNKNOWN",
+      "reportSource": "EV-LEGACY-523EC70DFE",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Historical table row. Current source applicability requires evidence."
+    },
+    {
+      "id": "C2C-RISK-0324-05",
+      "schemaVersion": 1,
+      "title": "Dropbox adapter and confirmation receipt",
+      "type": "risk",
+      "status": "reported",
+      "subsystem": "0.3.24 risk intake",
+      "impact": 7,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Original report assessed High. Verified write may be in a different account or app folder. This is a historical intake rating.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "**Reported.** User cannot locate apparently saved objects. Existing adapter reads back object, name and bytes.",
+      "expected": "Trace actual verified destination metadata with privacy guards, preserve upload path unless a defect reproduces, and expose evidence in local History/diagnostics. Test exact readback and wrong-root failure.",
+      "owners": [],
+      "aliases": [
+        "P0-safety-risk-register.md#risk-row-5"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-LEGACY-523EC70DFE"
+      ],
+      "evidence": [
+        "EV-LEGACY-523EC70DFE"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "UNKNOWN",
+      "reportSource": "EV-LEGACY-523EC70DFE",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Historical table row. Current source applicability requires evidence."
+    },
+    {
+      "id": "C2C-RISK-0324-06",
+      "schemaVersion": 1,
+      "title": "Native menu dispatch and worker startup",
+      "type": "risk",
+      "status": "reported",
+      "subsystem": "0.3.24 risk intake",
+      "impact": 8,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Original report assessed Critical. Shelf and all provider menus may stop working. This is a historical intake rating.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "**Known historical failure, medium likelihood.** Awaiting initialization, popup loops or repeated background work can lose native gestures or destabilize 4 GB systems.",
+      "expected": "Keep synchronous listeners and one registrar/worker. Conserve active-save and memory limits, run existing cold-start and browser fixture gates, and fail closed when storage is unhealthy.",
+      "owners": [],
+      "aliases": [
+        "P0-safety-risk-register.md#risk-row-6"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-LEGACY-523EC70DFE"
+      ],
+      "evidence": [
+        "EV-LEGACY-523EC70DFE"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "UNKNOWN",
+      "reportSource": "EV-LEGACY-523EC70DFE",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Historical table row. Current source applicability requires evidence."
+    },
+    {
+      "id": "C2C-RISK-0324-07",
+      "schemaVersion": 1,
+      "title": "Global toolbar accounting",
+      "type": "risk",
+      "status": "reported",
+      "subsystem": "0.3.24 risk intake",
+      "impact": 7,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Original report assessed High. Undercounts, migration double counts, replay or quota corrupts totals. This is a historical intake rating.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "**Source-confirmed, high likelihood.** The existing badge only reads host History and local download totals. Basic receipts never join the projection.",
+      "expected": "Base totals on durable proof, join Basic accounting by verified operation, keep historical baseline and guard concurrent/restarted/replayed receipts. Test old stores, deleted History, rollover and failures.",
+      "owners": [],
+      "aliases": [
+        "P0-safety-risk-register.md#risk-row-7"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-LEGACY-523EC70DFE"
+      ],
+      "evidence": [
+        "EV-LEGACY-523EC70DFE"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "UNKNOWN",
+      "reportSource": "EV-LEGACY-523EC70DFE",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Historical table row. Current source applicability requires evidence."
+    },
+    {
+      "id": "C2C-RISK-0324-08",
+      "schemaVersion": 1,
+      "title": "Toolbar icon/badge success sequence",
+      "type": "risk",
+      "status": "reported",
+      "subsystem": "0.3.24 risk intake",
+      "impact": 4,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Original report assessed Medium. False or stuck success indication and excess CPU. This is a historical intake rating.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "**Foreseeable.** Concurrent saves, late Chrome calls and worker interruption can overlap or strand green states.",
+      "expected": "Serialize bounded alternating stages using static artwork, reset on start/failure, coalesce overflow, and derive success solely from newly committed verified receipts. Test timings, mutual exclusion and restart restoration.",
+      "owners": [],
+      "aliases": [
+        "P0-safety-risk-register.md#risk-row-8"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-LEGACY-523EC70DFE"
+      ],
+      "evidence": [
+        "EV-LEGACY-523EC70DFE"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "UNKNOWN",
+      "reportSource": "EV-LEGACY-523EC70DFE",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Historical table row. Current source applicability requires evidence."
+    },
+    {
+      "id": "C2C-RISK-0324-09",
+      "schemaVersion": 1,
+      "title": "Shelf layout, API and version metadata",
+      "type": "risk",
+      "status": "reported",
+      "subsystem": "0.3.24 risk intake",
+      "impact": 7,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Original report assessed High. Inaccessible tabs or failed install. This is a historical intake rating.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "**Foreseeable.** Theme breakpoints, changed contracts or version drift can break navigation/render/upgrade.",
+      "expected": "Reuse Aesthetic tokens; test the theme and width matrix, keep Basic v1 and stored preferences compatible, and verify the packaged manifest/extension ID.",
+      "owners": [],
+      "aliases": [
+        "P0-safety-risk-register.md#risk-row-9"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-LEGACY-523EC70DFE"
+      ],
+      "evidence": [
+        "EV-LEGACY-523EC70DFE"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "UNKNOWN",
+      "reportSource": "EV-LEGACY-523EC70DFE",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Historical table row. Current source applicability requires evidence."
+    },
+    {
+      "id": "C2C-RISK-0324-10",
+      "schemaVersion": 1,
+      "title": "Actual Windows memory, disk and provider verification",
+      "type": "risk",
+      "status": "reported",
+      "subsystem": "0.3.24 risk intake",
+      "impact": 8,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Original report assessed Critical for alpha. This is a historical intake rating.",
+      "tier": "reported",
+      "confidence": "unknown",
+      "observed": "**Known evidence gap.** Managed Chromium runs fixture workflows only.",
+      "expected": "Measure bounded fixture resource use and quota failure, keep live acceptance open, and specify owner-console and installed profile checks.",
+      "owners": [],
+      "aliases": [
+        "P0-safety-risk-register.md#risk-row-10"
+      ],
+      "operations": [],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-LEGACY-523EC70DFE"
+      ],
+      "evidence": [
+        "EV-LEGACY-523EC70DFE"
+      ],
+      "negativeAttempts": [],
+      "hypotheses": [],
+      "remedy": null,
+      "acceptance": null,
+      "residualRisk": null,
+      "nextOwnerAction": null,
+      "applicability": "HISTORICAL",
+      "observationDate": "UNKNOWN",
+      "reportSource": "EV-LEGACY-523EC70DFE",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reported",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "Historical table row. Current source applicability requires evidence."
+    },
+    {
+      "id": "C2C-SAVE-NOTICES",
+      "schemaVersion": 1,
+      "title": "Duplicate save notice and stale pending lifecycle can share one operation",
+      "type": "defect",
+      "status": "investigating",
+      "subsystem": "Notifications",
+      "impact": 7,
+      "severity": 7,
+      "priority": 7,
+      "impactReason": "A shared lifecycle or product qualification boundary is involved.",
+      "tier": "source",
+      "confidence": "medium",
+      "observed": "Owner observed duplicate Saving remotely text and displaced footer. Source shows in-flow Debug status plus overlay. Pending clear is explicit for verified/storage-full; other branches need end-to-end controller evaluation.",
+      "expected": "A single operation gets correlated status without layout displacement; true failures and required attention stay accessible.",
+      "owners": [
+        {
+          "path": "extension/app.mjs",
+          "symbol": "function syncDiagnosticNotice",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+          "span": [
+            154,
+            1,
+            154,
+            30
+          ]
+        },
+        {
+          "path": "extension/app.mjs",
+          "symbol": "function saveNoticeKey",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+          "span": [
+            159,
+            1,
+            159,
+            23
+          ]
+        }
+      ],
+      "aliases": [
+        "A07",
+        "B06",
+        "G4-A02"
+      ],
+      "operations": [
+        "SHELF-SAVE-STATUS",
+        "NOTIFY-DELIVERY"
+      ],
+      "requirements": [
+        "REQ-PRESENTATION-ISOLATION"
+      ],
+      "tests": [
+        "tests/shelf-notifications.test.mjs"
+      ],
+      "related": [
+        "C2C-SCREENSHOT-SLOT"
+      ],
+      "evidence": [
+        "EV-AUDIT",
+        "EV-LEDGER"
+      ],
+      "negativeAttempts": [
+        "No installed geometry/terminal-matrix replay here."
+      ],
+      "hypotheses": [
+        "Two presentation channels are source-confirmed; late notices and missing IDs can be distinct defects."
+      ],
+      "remedy": "Try a presentation-layer fix for duplicates and geometry only; shared key/terminal semantics require B.",
+      "acceptance": "Debug on/off, Off/size/position, distinct concurrent operations, unknown/cancel/fail/verified terminal states and actionable diagnostics.",
+      "residualRisk": "Unverified installer/UI frequency.",
+      "nextOwnerAction": "Approve presentation-only A and reserve identity changes for B.",
+      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "observationDate": "2026-12-08",
+      "reportSource": "EV-AUDIT",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "investigating",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "See evidence and linked fixture."
+    },
+    {
+      "id": "C2C-SCREENSHOT-SLOT",
+      "schemaVersion": 1,
+      "title": "Historical screenshot slot leak is not reproduced by retained current fault matrix",
+      "type": "defect",
+      "status": "fix-present-unqualified",
+      "subsystem": "Screenshot dispatch",
+      "impact": 9,
+      "severity": 9,
+      "priority": 9,
+      "impactReason": "Direct risk to authority, exact delivery, durable recovery or release evidence.",
+      "tier": "controlled",
+      "confidence": "high",
+      "observed": "Graft-3 could retain both slots after verified delivery. Current capture owner posts optional reportResult without awaiting; the current probe checks absent, rejected and delayed presentation.",
+      "expected": "Optional presentation never owns admission or blocks durable delivery; real capacity and required consent persist.",
+      "owners": [
+        {
+          "path": "src/screenshot/capture.mjs",
+          "symbol": "function publishResult(job,recorded,readOnly=false)",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "40897d0bb276e6a823d10204ba784bbf93dd6f47",
+          "span": [
+            48,
+            2,
+            48,
+            53
+          ]
+        },
+        {
+          "path": "src/screenshot/capture.mjs",
+          "symbol": "const maxActiveScreenshots=2",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "40897d0bb276e6a823d10204ba784bbf93dd6f47",
+          "span": [
+            10,
+            1,
+            10,
+            29
+          ]
+        }
+      ],
+      "aliases": [
+        "GH-22",
+        "https://github.com/thanks-cohn/Click2Cloud/issues/22"
+      ],
+      "operations": [
+        "SCREENSHOT-CAPTURE",
+        "NOTIFY-DELIVERY"
+      ],
+      "requirements": [
+        "REQ-PRESENTATION-ISOLATION",
+        "REQ-RECEIPT"
+      ],
+      "tests": [
+        "tests/screenshot.test.mjs"
+      ],
+      "related": [
+        "C2C-SAVE-NOTICES"
+      ],
+      "evidence": [
+        "EV-SCREENSHOT-GRAFT3",
+        "EV-NOTICE-PROBE",
+        "EV-CI",
+        "EV-GH-22"
+      ],
+      "negativeAttempts": [
+        "Controlled current delayed presentation did not retain capacity; installed status remains open."
+      ],
+      "hypotheses": [],
+      "remedy": "Preserve the detached callback and extend official installed proof before changing lifecycle.",
+      "acceptance": "Installed paired notice ON/OFF and delayed/failed renderer with same readback, capture receipts, queue and capacity.",
+      "residualRisk": "GitHub report remains open; full installed matrix not qualified.",
+      "nextOwnerAction": "Decide closure only after independent artifact-bound acceptance.",
+      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "observationDate": "2026-12-08",
+      "reportSource": "EV-SCREENSHOT-GRAFT3",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "fix-present-unqualified",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "See evidence and linked fixture."
+    },
+    {
+      "id": "C2C-STALE-BROWSER",
+      "schemaVersion": 1,
+      "title": "Installed browser fixtures reference retired Settings and sign-out controls",
+      "type": "test/fixture failure",
+      "status": "confirmed",
+      "subsystem": "Qualification",
+      "impact": 4,
+      "severity": 4,
+      "priority": 4,
+      "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
+      "tier": "source",
+      "confidence": "high",
+      "observed": "Current app renders #aesthetic-settings and #onyx-finish, and Cloudflare connected button has aria-label Log out of Cloudflare. Old scripts wait on #appearance or Sign out.",
+      "expected": "Exercise actual Onyx finish/light-dark matrix and wait on current connected-state controls without changing behavior under test.",
+      "owners": [
+        {
+          "path": "scripts/test-redown-p1-installed-browser.mjs",
+          "symbol": "locator('#appearance')",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "87dd5310447794622013d7e1d6e5b4ede8dfd44a",
+          "span": [
+            36,
+            14,
+            36,
+            36
+          ]
+        },
+        {
+          "path": "extension/app.mjs",
+          "symbol": "aria-label=\"Log out of Cloudflare\"",
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+          "span": [
+            455,
+            224,
+            455,
+            258
+          ]
+        }
+      ],
+      "aliases": [
+        "A05"
+      ],
+      "operations": [
+        "AESTHETIC-SETTINGS"
+      ],
+      "requirements": [],
+      "tests": [],
+      "related": [
+        "C2C-RENAME-NEXT",
+        "C2C-QUALIFICATION"
+      ],
+      "evidence": [
+        "EV-HANDOFF",
+        "EV-CI",
+        "EV-ATTEMPTS"
+      ],
+      "negativeAttempts": [
+        "Local Chromium restrictions prevented reaching historical waits; attribution here is source plus prior CI reports."
+      ],
+      "hypotheses": [],
+      "remedy": "Replace obsolete locators and theme dimensions, preserving assertions and adding no timeouts or skips.",
+      "acceptance": "Real browser reaches original behavioral gates against current supported appearance settings.",
+      "residualRisk": null,
+      "nextOwnerAction": "Authorize test-only A separately.",
+      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "observationDate": "2026-12-08",
+      "reportSource": "EV-HANDOFF",
+      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "confirmed",
+          "knowledgeVersion": "graft-4.knowledge.1",
+          "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        }
+      ],
+      "reproduction": "See evidence and linked fixture."
+    }
+  ]
+}

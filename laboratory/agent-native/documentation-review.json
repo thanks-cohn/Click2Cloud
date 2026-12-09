@@ -1,0 +1,472 @@
+{
+  "documents": {
+    "1.0.9/RULE-API-REFERENCE.md": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "HISTORICAL_VALID",
+      "authority": "evidence",
+      "errata": [],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "1.0.9",
+      "reason": "Earlier API anchor/reference still useful with explicit source applicability.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "deadeed78990e575a176eb30af06b02936d2f271",
+      "successor": "laboratory/agent-native/GRAFT-4.md"
+    },
+    "11.2026/workings/right-click-workings.json": {
+      "accuracy": "MIXED",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [
+        {
+          "claimId": "right-click-workings-01",
+          "currentClaim": "The original integrity gate fails; current source hashes were regenerated from the canonical shipped roots.",
+          "evidencePath": "docs/engineering/graft-4-investigation.md",
+          "originalClaim": "The original current source hash inventory matches the Graft-4 candidate."
+        }
+      ],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "UNKNOWN",
+      "reason": "Current source section regenerated. Original immutable section retains its earlier applicability.",
+      "reviewDepth": "claim review",
+      "sourceApplicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "successor": null
+    },
+    "AGENTS.md": {
+      "accuracy": "VERIFIED",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "active owner rule/work order",
+      "errata": [],
+      "originalAuthority": "active owner rules",
+      "originalVersion": "UNKNOWN",
+      "reason": "Active boundary and non-authorizing investigation checkpoint.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "successor": null
+    },
+    "Issues_and_Bugs/README.md": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "SUPERSEDED",
+      "authority": "historical instruction",
+      "errata": [],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "UNKNOWN",
+      "reason": "Legacy report directory preserved, with file-level alias and no active register ownership.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "UNKNOWN",
+      "successor": "bugs-and-issues/README.md"
+    },
+    "P0-safety-risk-register.md": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "HISTORICAL_VALID",
+      "authority": "evidence",
+      "errata": [],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "0.3.24",
+      "reason": "Recorded 0.3.24 results retain original scope; current issue views are canonical.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "2b0c37fb0ff991ffd9bbc267236c656babc54b7d",
+      "successor": "bugs-and-issues/README.md"
+    },
+    "README.md": {
+      "accuracy": "MIXED",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [
+        {
+          "claimId": "README-01",
+          "currentClaim": "Exact Graft-4 product is 1.0.13; Campaign 005 remains historical.",
+          "evidencePath": "laboratory/agent-native/GRAFT-4.md",
+          "originalClaim": "ReDown 1.0.9 and Graft-3 are current."
+        },
+        {
+          "claimId": "README-02",
+          "currentClaim": "Read the active Campaign I scope and preserve the old requests as evidence.",
+          "evidencePath": "laboratory/CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md",
+          "originalClaim": "The old request is current, authoritative and executable."
+        },
+        {
+          "claimId": "README-03",
+          "currentClaim": "Pinned manifest is MV3 with ReDown background and Shelf entry points.",
+          "evidencePath": "extension/manifest.json",
+          "originalClaim": "The manifest is a Glaciaring diagnostic lab manifest."
+        }
+      ],
+      "originalAuthority": "older project handoffs and Campaign 005 navigation",
+      "originalVersion": "UNKNOWN",
+      "reason": "Entry point refreshed; original mission bodies remain historical.",
+      "reviewDepth": "claim review",
+      "sourceApplicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "successor": null
+    },
+    "bugs-and-issues/README.md": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "UNKNOWN",
+      "reason": "Current Campaign I navigation, structured data or bounded investigation.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "successor": null
+    },
+    "bugs-and-issues/evidence/manifest.json": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "UNKNOWN",
+      "reason": "Current Campaign I navigation, structured data or bounded investigation.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "successor": null
+    },
+    "bugs-and-issues/registry.json": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "UNKNOWN",
+      "reason": "Current Campaign I navigation, structured data or bounded investigation.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "successor": null
+    },
+    "bugs-and-issues/schema.json": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "UNKNOWN",
+      "reason": "Current Campaign I navigation, structured data or bounded investigation.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "successor": null
+    },
+    "delta-ledger.md": {
+      "accuracy": "MIXED",
+      "aliases": [],
+      "applicability": "HISTORICAL_VALID",
+      "authority": "evidence",
+      "errata": [
+        {
+          "claimId": "delta-ledger-01",
+          "currentClaim": "Later owner correction defers A and B implementation.",
+          "evidencePath": "laboratory/CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md",
+          "originalClaim": "Apply preliminary repairs under the originally split request."
+        }
+      ],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "UNKNOWN",
+      "reason": "Dated owner decisions and observations, superseded execution statements and current unresolved technical claims.",
+      "reviewDepth": "claim review",
+      "sourceApplicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "successor": "docs/engineering/graft-4-investigation.md"
+    },
+    "docs/api/API-COMMAND-REFERENCE.md": {
+      "accuracy": "VERIFIED",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "3+1.1",
+      "reason": "Passed API documentation check with 82 methods and 3 shortcuts at the pinned revision.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "successor": null
+    },
+    "docs/engineering/graft-4-integration-risk-audit-2026-12-08.md": {
+      "accuracy": "MIXED",
+      "aliases": [],
+      "applicability": "HISTORICAL_VALID",
+      "authority": "evidence",
+      "errata": [
+        {
+          "claimId": "graft-4-integration-risk-audit-2026-12-08-01",
+          "currentClaim": "The provisional patches added preference conjunction and constrained exact replacement; acceptance remains separate.",
+          "evidencePath": "docs/engineering/graft-4-investigation.md",
+          "originalClaim": "Ambient has no preference conjunction; Manifest exact replacement unimplemented in original audit."
+        }
+      ],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "UNKNOWN",
+      "reason": "Original claims bound to early candidate; explicit earlier cohort and follow-up updates retained.",
+      "reviewDepth": "claim review",
+      "sourceApplicability": "98a17f7e274404291306849a7c5dcea9ae93be3e",
+      "successor": "docs/engineering/graft-4-investigation.md"
+    },
+    "docs/engineering/graft-4-investigation.md": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "UNKNOWN",
+      "reason": "Current Campaign I navigation, structured data or bounded investigation.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "successor": null
+    },
+    "docs/engineering/graft-4-repair-requests.md": {
+      "accuracy": "PARTIAL",
+      "aliases": [
+        "draft A and B"
+      ],
+      "applicability": "DRAFT/PROPOSAL",
+      "authority": "proposal",
+      "errata": [],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "UNKNOWN",
+      "reason": "Candidate work orders and acceptance criteria awaiting owner authorization.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "successor": null
+    },
+    "docs/engineering/p0-cloudflare-root-save-readiness-audit-2026-12-08.md": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "HISTORICAL_VALID",
+      "authority": "evidence",
+      "errata": [],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "1.0.13",
+      "reason": "Retained nonmatched cohorts and isolated diagnostic diff. Actual causation remains open.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "b205c7c82828fa7a53111d10e6883937b1555549",
+      "successor": "docs/engineering/graft-4-investigation.md"
+    },
+    "docs/evidence/reliability-ratchet/system-map.json": {
+      "accuracy": "MIXED",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [
+        {
+          "claimId": "system-map-01",
+          "currentClaim": "The original gate fails. The regenerated description reflects current metadata and leaves original evidence classes unchanged.",
+          "evidencePath": "docs/engineering/graft-4-investigation.md",
+          "originalClaim": "The original reliability description matches the current typed registry."
+        }
+      ],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "UNKNOWN",
+      "reason": "Current description regenerated from the actual registry and invariant owners. Evidence classes and historical fields preserved.",
+      "reviewDepth": "claim review",
+      "sourceApplicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "successor": null
+    },
+    "laboratory/CODEX_AGENT_NATIVE_CAMPAIGN_005.md": {
+      "accuracy": "VERIFIED",
+      "aliases": [],
+      "applicability": "SUPERSEDED",
+      "authority": "historical instruction",
+      "errata": [],
+      "originalAuthority": "prior owner work order",
+      "originalVersion": "UNKNOWN",
+      "reason": "Its methods and scoped proof records are retained. Its order and runtime pin are historical.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+      "successor": "laboratory/CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md"
+    },
+    "laboratory/CODEX_GRAFT_4_HIGH_RISK.md": {
+      "accuracy": "MIXED",
+      "aliases": [],
+      "applicability": "SUPERSEDED",
+      "authority": "historical instruction",
+      "errata": [
+        {
+          "claimId": "CODEX_GRAFT_4_HIGH_RISK-01",
+          "currentClaim": "Campaign I alone has execution authority; draft follow-ups need approval.",
+          "evidencePath": "laboratory/CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md",
+          "originalClaim": "Run the separate A or B work order."
+        }
+      ],
+      "originalAuthority": "historical owner direction",
+      "originalVersion": "UNKNOWN",
+      "reason": "Assignments are investigation inputs; prior execution language is inactive.",
+      "reviewDepth": "claim review",
+      "sourceApplicability": "c239fd179e8e59e2048220b397518a729fdd314e",
+      "successor": "laboratory/CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md"
+    },
+    "laboratory/CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md": {
+      "accuracy": "VERIFIED",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "active owner rule/work order",
+      "errata": [],
+      "originalAuthority": "owner work order",
+      "originalVersion": "UNKNOWN",
+      "reason": "Exact owner-submitted campaign order and authorized scope.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "successor": null
+    },
+    "laboratory/CODEX_GRAFT_4_LOW_RISK.md": {
+      "accuracy": "MIXED",
+      "aliases": [],
+      "applicability": "SUPERSEDED",
+      "authority": "historical instruction",
+      "errata": [
+        {
+          "claimId": "CODEX_GRAFT_4_LOW_RISK-01",
+          "currentClaim": "Campaign I alone has execution authority; draft follow-ups need approval.",
+          "evidencePath": "laboratory/CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md",
+          "originalClaim": "Run the separate A or B work order."
+        }
+      ],
+      "originalAuthority": "historical owner direction",
+      "originalVersion": "UNKNOWN",
+      "reason": "Assignments are investigation inputs; prior execution language is inactive.",
+      "reviewDepth": "claim review",
+      "sourceApplicability": "c239fd179e8e59e2048220b397518a729fdd314e",
+      "successor": "laboratory/CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md"
+    },
+    "laboratory/CODEX_NEW_14.md": {
+      "accuracy": "MIXED",
+      "aliases": [],
+      "applicability": "OBSOLETE/NOT_APPLICABLE",
+      "authority": "historical instruction",
+      "errata": [],
+      "originalAuthority": "historical owner work order",
+      "originalVersion": "UNKNOWN",
+      "reason": "Explicitly obsolete as an order. Preserve underlying owner requests and evidence.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "edcbc6c44e64a4e73a674455fde94e2d6996bc0a",
+      "successor": "laboratory/CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md"
+    },
+    "laboratory/GRAFT_4_CHATGPT_PATCH_HANDOFF.md": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "HISTORICAL_VALID",
+      "authority": "evidence",
+      "errata": [],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "1.0.13",
+      "reason": "Exact six-patch lineage, earlier CI, scoped shortcomings and provisional status preserved.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "2b4c8861ef93c54c84653d714542aa8dc13f0cd2",
+      "successor": "docs/engineering/graft-4-investigation.md"
+    },
+    "laboratory/agent-native/GRAFT-4.md": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "UNKNOWN",
+      "reason": "Current Campaign I navigation, structured data or bounded investigation.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "successor": null
+    },
+    "laboratory/agent-native/READINESS.md": {
+      "accuracy": "VERIFIED",
+      "aliases": [],
+      "applicability": "DRAFT/PROPOSAL",
+      "authority": "proposal",
+      "errata": [],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "UNKNOWN",
+      "reason": "Draft evidence evaluator; no approval pins or promotion to owner release policy.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "UNKNOWN",
+      "successor": null
+    },
+    "laboratory/agent-native/README.md": {
+      "accuracy": "MIXED",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "UNKNOWN",
+      "reason": "Current orientation linked; original command recipes retain historical context.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "successor": null
+    },
+    "laboratory/agent-native/REFERENCE.md": {
+      "accuracy": "MIXED",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [
+        {
+          "claimId": "REFERENCE-01",
+          "currentClaim": "Graft-4 uses a freshly extracted current profile. Graft-3 proof uses the explicit graft3 profile.",
+          "evidencePath": "laboratory/agent-native/GRAFT-4.md",
+          "originalClaim": "Current source index uses Graft-3."
+        },
+        {
+          "claimId": "REFERENCE-02",
+          "currentClaim": "Historical result remains true for test scope; current controlled probe sees released slots.",
+          "evidencePath": "laboratory/agent-native/evidence/graft-4/notification-isolation.json",
+          "originalClaim": "Delayed optional presentation retains screenshot slots."
+        }
+      ],
+      "originalAuthority": "Graft-3 current reference",
+      "originalVersion": "1.0.9",
+      "reason": "Top entry links establish applicability; original Campaign 005 body and proof instructions are historical.",
+      "reviewDepth": "claim review",
+      "sourceApplicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "successor": null
+    },
+    "laboratory/agent-native/qualification-policy.json": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "DRAFT/PROPOSAL",
+      "authority": "proposal",
+      "errata": [],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "UNKNOWN",
+      "reason": "Provisional thresholds and environment floors remain historical policy inputs.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "UNKNOWN",
+      "successor": null
+    },
+    "right2cloud-module/API_CONTRACT.md": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "UNKNOWN/UNREVIEWED",
+      "authority": "evidence",
+      "errata": [],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "UNKNOWN",
+      "reason": "Relevant wire contract input. No claim-level conformance pass against every operation.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "UNKNOWN",
+      "successor": null
+    },
+    "src/api/service.d.ts": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "UNKNOWN",
+      "originalVersion": "3+1.1",
+      "reason": "Public declaration anchors and Manifest field checked. Full per-method behavioral proof is separate.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "successor": null
+    }
+  },
+  "runtimeRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+  "schemaVersion": 1
+}

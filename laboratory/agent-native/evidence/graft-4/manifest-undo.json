@@ -1,0 +1,34 @@
+{
+  "command": "node laboratory/agent-native/graft4-manifest-probe.mjs <disposable exact checkout>",
+  "scope": "Real createEngineApi and Manifest service with cloned fixture storage and injected second commit failure",
+  "observations": {
+    "2dcbcba4bb4a6b7801605cb47071bcdb940279b0": {
+      "apply": "completed",
+      "nextApply": "STORAGE_UNAVAILABLE",
+      "undoAfterRestart": "REVISION_CONFLICT",
+      "originalReceiptRetained": true,
+      "priorCheckpointDisplaced": true,
+      "configurationUnchangedByFailedApply": true,
+      "commitCount": 1
+    },
+    "195790e263e96ea07c1c8ceeaaf54a16126f88fc": {
+      "apply": "completed",
+      "nextApply": "STORAGE_UNAVAILABLE",
+      "undoAfterRestart": "REVISION_CONFLICT",
+      "originalReceiptRetained": true,
+      "priorCheckpointDisplaced": true,
+      "configurationUnchangedByFailedApply": true,
+      "commitCount": 1
+    },
+    "4783343f4cdfda6d9fefa2d6e4fcfac702466982": {
+      "apply": "completed",
+      "nextApply": "STORAGE_UNAVAILABLE",
+      "undoAfterRestart": "REVISION_CONFLICT",
+      "originalReceiptRetained": true,
+      "priorCheckpointDisplaced": true,
+      "configurationUnchangedByFailedApply": true,
+      "commitCount": 1
+    }
+  },
+  "limits": "No real IndexedDB restart, native registration or remote effects. The fixture restarts the service with preserved mock state."
+}

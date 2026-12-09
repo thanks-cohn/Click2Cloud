@@ -1,14 +1,17 @@
 # ReDown agent-native reference
 
-## Graft-3 engineering reference
-
-Start with the [quickstart and official reference](REFERENCE.md). It links product architecture, operation schemas and routes, providers, errors and recovery, proof commands and maintenance. [Campaign 005 evidence and coverage](CAMPAIGN-005.md) tracks exact source and package identity with scoped acceptance results.
+Start with the [Graft-4 engineering reference](REFERENCE.md), [documentation catalog](DOCUMENTATION.md) and [canonical issue register](../../bugs-and-issues/README.md).
 
 ```sh
 python3 -B laboratory/agent-native/query.py current orient
-python3 -B laboratory/agent-native/query.py current access PYTHON-LAB
-python3 -B laboratory/agent-native/query.py current coverage
+python3 -B laboratory/agent-native/query.py current get commitMenuManifest --type api
+python3 -B laboratory/agent-native/query.py current issues B02
+python3 -B laboratory/agent-native/query.py current validate
 ```
+
+[Contracts, coverage and maintenance](GRAFT-4.md) · [Investigation and evidence](../../docs/engineering/graft-4-investigation.md) · [Deferred repair proposals](../../docs/engineering/graft-4-repair-requests.md)
+
+The sections below retain the historical Campaigns 001–005 commands and provenance. Campaign 005 reference and proof commands are available via the `graft3` profile on the matching source checkout. The legacy top-level commands still study the earlier historical pin.
 
 ## Historical Campaigns 001–003
 

@@ -1,8 +1,17 @@
-# ReDown — Bugs and issues
-**Status: canonical register entry point reserved for Campaign I; population/validation pending.** Source applicability will be established by the investigation. This directory is not yet a populated or qualified register and does not authorize fixes.
+# ReDown bugs and issues
 
-[Whole-system investigation and knowledge consolidation request](../laboratory/CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md) defines the schema, stable IDs, evidence levels, status rules, versioning, generated views, traceability and migration. Codex must populate this root-level `bugs-and-issues/` hierarchy, integrate it with the existing agent-native query, and preserve historical material. The lowercase hyphenated path is intentional for portability.
+The [registry](registry.json) owns current disposition and historical intake for knowledge version `graft-4.knowledge.1`, runtime `2dcbcba4bb4a6b7801605cb47071bcdb940279b0`. Each case has one stable ID and a revision-specific applicability field. Impact reflects harm to core machinery. Severity, priority, observation tier and causal confidence are separate fields.
 
-Historical inputs: [Issues_and_Bugs](../Issues_and_Bugs/README.md), [bugs](../bugs/), [P0 risk register](../P0-safety-risk-register.md), [delta ledger](../delta-ledger.md), [engineering integration audit](../docs/engineering/graft-4-integration-risk-audit-2026-12-08.md), [P0 forensic audit](../docs/engineering/p0-cloudflare-root-save-readiness-audit-2026-12-08.md). These are evidence, not current status or execution authority. Do not erase them. Classify applicability and accuracy separately: a document correct for its earlier version is historical-valid, not faulty merely because superseded. Errata and successor links must be evidence-backed. Preserve original dates, IDs, claims and immutable evidence. Current unresolved issues must not be closed without exact applicable evidence.
+- [Open](views/OPEN.md) · [Release blockers and critical machinery](views/RELEASE-BLOCKERS.md) · [Machinery impact](views/RISK.md) · [Subsystems](views/SUBSYSTEM.md)
+- [Historical and resolved](views/HISTORICAL.md) · [Unverified or blocked](views/UNVERIFIED.md) · [Pending owner decisions](views/OWNER.md)
+- [Evidence manifest](evidence/manifest.json) · [Legacy aliases and transitions](history/aliases-and-transitions.json) · [Schema](schema.json)
 
-[AGENTS.md](../AGENTS.md) governs scope. Permanent documentation/knowledge improvements are permitted; experimental product changes must be restored. No runtime repair or release authorized by this index.
+```sh
+python3 -B laboratory/agent-native/query.py current issues B02
+python3 -B laboratory/agent-native/query.py current related issue:C2C-MANIFEST-UNDO --depth 2
+python3 -B laboratory/agent-native/query.py current evidence EV-MANIFEST-UNDO
+```
+
+Open source reports can coexist with a narrower current fix or a stronger reproduction. Historical GitHub state, owner wording and recorded fixture outcomes retain their original scope. The GitHub import saw 15 public-to-the-connector records and zero closed matches. It is a read-only snapshot. Local `bugs/` and `Issues_and_Bugs/` Markdown and the old P0 register are preserved. The old P0 register has aggregate and row-level intake records. The [issue-bearing source census](../laboratory/agent-native/evidence/graft-4/issue-source-intake.json) names remaining candidate files and mapping gaps. Comments and free-text incident tables still have unmapped claims. Related records preserve distinct symptoms until there is enough evidence for a duplicate disposition.
+
+To update a case, edit its canonical record and append a dated transition when disposition changes. Keep aliases and original evidence. Bind a verified-fix disposition to the tested artifact and environment. Rebuild and validate the generated views with the [maintenance recipe](../laboratory/agent-native/GRAFT-4.md#maintenance). Repair requests require the [owner’s current authorization](../AGENTS.md).

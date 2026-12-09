@@ -118,7 +118,7 @@ def exact(model, access, operations, args):
     return existing, "ambiguous" if ambiguous else "ok"
 
 
-def graph(model):
+def graph(model, manual=None, extra_edges=()):
     edges = {}
     unresolved = Counter()
     paths = {row[0] for row in model["files"]}
@@ -142,8 +142,9 @@ def graph(model):
                                                             **source.location(model["files"][file], span)}})
             edge["siteCount"] += 1
 
-    manual = reviewed()
-    if manual["runtimeRevision"] != source.PIN:
+    if manual is None:
+        manual = reviewed()
+    if manual["runtimeRevision"] != model["runtimeRevision"]:
         raise ValueError("Reviewed topology uses a different runtime")
     files = {record[0]: record for record in model["files"]}
     for row in manual["edges"]:
@@ -159,6 +160,10 @@ def graph(model):
             "resolution": "unresolved", "siteCount": count,
             "locate": "query.py current unresolved --path " + actor,
         }
+    for row in extra_edges:
+        actor, kind, endpoint = topology.edge_key(row)
+        edges[(actor, kind, endpoint, row["resolution"])] = row
+        known.update((actor, endpoint))
     return {"edges": list(edges.values()), "nodeIds": paths | known}
 
 
@@ -223,13 +228,13 @@ def check_line(root, path, line, literal):
     return 1 <= line <= len(lines) and literal in lines[line - 1]
 
 
-def revised_source_impact(model, args):
+def revised_source_impact(model, args, build_graph=graph):
     before = source.identity(source.ROOT, args.before)
     after = source.identity(source.ROOT, args.after)
-    comparable = not source.git("diff", "--name-only", source.PIN, before, "--", *source.PROTECTED)
+    comparable = not source.git("diff", "--name-only", model["runtimeRevision"], before, "--", *source.PROTECTED)
     change = source.git("diff", "--name-status", "-z", "--find-renames", before, after)
     changes = topology.changes_from_git(change.decode())
-    network = graph(model) if comparable else None
+    network = build_graph(model) if comparable else None
     records = []
     for row in changes[args.offset:args.offset + args.limit]:
         old = row.get("oldPath")
@@ -268,7 +273,8 @@ def text_result(result):
             locator = owner["path"] + (":" + str(owner["line"]) if owner.get("line") else "")
             print(f"{row['id']} · {row['access']} · {locator}")
             print(f"  {row['invocation']}")
-            print(f"  {row['prerequisites']}")
+            if row.get("prerequisites"):
+                print(f"  {row['prerequisites']}")
         elif "requirement" in row:
             print(f"{row['id']} · {row['evidenceStatus']} · {row['authority']}")
             print(f"  {row['requirement']}")
@@ -292,27 +298,34 @@ def text_result(result):
                 print(f"{key} {json.dumps(value, ensure_ascii=False, sort_keys=True)}")
 
 
-def setup(parser):
+def setup(parser, *, graft4=False):
     parser.add_argument("--format", choices=("json", "text"), default="json")
     commands = parser.add_subparsers(dest="action", required=True)
     for action in ("orient", "coverage", "validate", "rebuild"):
         commands.add_parser(action)
-    verification = commands.add_parser("verify", help="run existing isolated proofs against an exact graft-3 build")
+    verification = commands.add_parser("verify", help="run profile-specific verification against an exact build")
     verification.add_argument("--runtime", required=True, type=Path)
     verification.add_argument("--claim", help="select one exact claim ID")
-    for action in ("get", "callers", "related", "access", "fixtures", "conformance", "inventory", "unresolved", "impact", "id-diff"):
+    actions = ("get", "callers", "related", "access", "fixtures", "conformance", "inventory", "unresolved", "impact", "id-diff")
+    if graft4:
+        rebuild = commands.choices["rebuild"]
+        rebuild.add_argument("--check", action="store_true", help="compare a clean rebuild with committed outputs")
+        actions += ("issues", "documents", "evidence")
+    for action in actions:
         command = commands.add_parser(action)
         command.add_argument("--limit", type=int, choices=range(1, 51), default=12, metavar="1..50")
         command.add_argument("--offset", type=int, default=0)
         if action in {"get", "callers", "related"}:
             command.add_argument("id")
-        if action in {"access", "fixtures", "conformance"}:
+        if action in {"access", "fixtures", "conformance", "issues", "documents", "evidence"}:
             command.add_argument("id", nargs="?")
         if action in {"get", "callers", "unresolved"}:
             command.add_argument("--path", help="filter by exact source path")
         if action == "get":
-            command.add_argument("--type", choices=sorted(set(FACT_TYPES) |
-                                                        {"path", "api", "operation", "feature", "requirement", "fact"}))
+            types = set(FACT_TYPES) | {"path", "api", "operation", "feature", "requirement", "fact"}
+            if graft4:
+                types.update({"issue", "document", "evidence"})
+            command.add_argument("--type", choices=sorted(types))
         if action == "inventory":
             command.add_argument("--prefix", default="")
             command.add_argument("--class", dest="file_class", choices=FILE_CLASSES, default="any")
@@ -377,9 +390,10 @@ def run(args):
     return code
 
 
-def resolve(args, result, model):
+def resolve(args, result, model, *, access=None, build_graph=graph):
     action = args.action
-    access = owned()
+    if access is None:
+        access = owned()
     operations = known_operations(model, access)
     if action in {"rebuild", "validate"}:
         errors = source.validate(model) + validate_access(model, access, operations)
@@ -412,11 +426,11 @@ def resolve(args, result, model):
         }
         return 0
     if action == "impact":
-        value, code = revised_source_impact(model, args)
+        value, code = revised_source_impact(model, args, build_graph)
         result.update(value, status="ok" if code == 0 else "inapplicable")
         return code
     if action == "related":
-        network = graph(model)
+        network = build_graph(model)
         value = topology.describe(network, args.id, args.direction, args.depth, args.offset, args.limit)
         if value is None:
             result.update(paged([], args), status="no-match")
@@ -430,7 +444,7 @@ def resolve(args, result, model):
     elif action == "get":
         rows, status = exact(model, access, operations, args)
     elif action == "unresolved" and args.reviewed:
-        selected = [edge for edge in graph(model)["edges"] if edge.get("evidenceClass") == "source-reviewed"
+        selected = [edge for edge in build_graph(model)["edges"] if edge.get("evidenceClass") == "source-reviewed"
                     and edge["resolution"] == "unresolved" and (not args.path or args.path == edge["actor"])
                     and (not args.kind or args.kind == edge["kind"])]
         result.update(paged(selected, args, unknownCount=len(selected), scope="reviewed external boundaries"))

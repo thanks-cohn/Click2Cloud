@@ -2263,5 +2263,306 @@
         "CLOUDFLARE-AUTH"
       ]
     }
+  },
+  "graft4": {
+    "runtimeRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+    "entries": [
+      {
+        "id": "CF-SAVE-PREPARE",
+        "owner": {
+          "path": "extension/background.mjs",
+          "symbol": "async function prepareCloudflareSave"
+        },
+        "features": [
+          "worker",
+          "menus",
+          "auth"
+        ],
+        "requirements": [
+          "REQ-EXACT-NATIVE",
+          "REQ-RECEIPT"
+        ],
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/cloudflare-continuity.test.mjs",
+            "evidenceClass": "test anchor; see attempt for execution"
+          },
+          {
+            "path": "tests/cloudflare-destination-recovery.test.mjs",
+            "evidenceClass": "test anchor; see attempt for execution"
+          }
+        ],
+        "access": "native menu background callback; no generic RPC",
+        "invocation": "native menu background callback; no generic RPC",
+        "contract": "Exact account/bucket/prefix and current acknowledged route. Root setup checks may precede ordinary readiness. Submitted uncertainty reconciles by the original operation ID and Worker address.",
+        "evidenceClass": "source-reviewed",
+        "evidenceStatus": "See linked investigation and exact attempt"
+      },
+      {
+        "id": "MENU-MANIFEST",
+        "owner": {
+          "path": "src/manifest/service.mjs",
+          "symbol": "export function createManifestService"
+        },
+        "features": [
+          "menus",
+          "api",
+          "current"
+        ],
+        "requirements": [
+          "REQ-DURABLE-APPLY",
+          "REQ-EXACT-CREATION"
+        ],
+        "methods": [
+          "exportMenuManifest",
+          "getMenuManifestDraft",
+          "previewMenuManifest",
+          "inspectManifestBindings",
+          "discardMenuManifest",
+          "provisionMenuManifest",
+          "commitMenuManifest",
+          "undoMenuManifest"
+        ],
+        "fixtures": [
+          {
+            "path": "tests/portable-menu-manifest.test.mjs",
+            "evidenceClass": "test anchor; see attempt for execution"
+          }
+        ],
+        "access": "trusted-local scoped API or Shelf settings",
+        "invocation": "trusted-local scoped API or Shelf settings",
+        "contract": "Draft lives in chrome.storage.local. Apply requires preview token, CURRENT revision, authority and matching consent. Commit receipt/ACK/readback are separate. Retry keeps request key and fingerprint. Undo requires matching receipt and revision.",
+        "evidenceClass": "source-reviewed",
+        "evidenceStatus": "See linked investigation and exact attempt"
+      },
+      {
+        "id": "CLUDDY-PRESENTATION",
+        "owner": {
+          "path": "extension/replace-remotes.mjs",
+          "symbol": "export function createOptionalRemotesPresentation"
+        },
+        "features": [
+          "shelf",
+          "notifications"
+        ],
+        "requirements": [
+          "REQ-PRESENTATION-ISOLATION"
+        ],
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/graft-4-cluddy.test.mjs",
+            "evidenceClass": "test anchor; see attempt for execution"
+          }
+        ],
+        "access": "Shelf provider view, internal optional callback",
+        "invocation": "Shelf provider view, internal optional callback",
+        "contract": "Lazy attach, confirm and detach. Disabled, unavailable or failed decoration must release operational control. No destination write ownership.",
+        "evidenceClass": "source-reviewed",
+        "evidenceStatus": "See linked investigation and exact attempt"
+      },
+      {
+        "id": "CLUDDY-QUALIFICATION",
+        "owner": {
+          "path": "scripts/build-extension.mjs",
+          "symbol": "let cluddyQualification"
+        },
+        "features": [
+          "shelf"
+        ],
+        "requirements": [
+          "REQ-CORE-PACKAGE"
+        ],
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/graft-4-cluddy.test.mjs",
+            "evidenceClass": "test anchor; see attempt for execution"
+          }
+        ],
+        "access": "local build and npm run check:cluddy",
+        "invocation": "local build and npm run check:cluddy",
+        "contract": "Core output has a PASS or DEGRADED report. The separate check fails a degraded artifact. Browser decode and measured layout are independent gates.",
+        "evidenceClass": "source-reviewed",
+        "evidenceStatus": "See linked investigation and exact attempt"
+      },
+      {
+        "id": "SHELF-SAVE-STATUS",
+        "owner": {
+          "path": "extension/app.mjs",
+          "symbol": "function syncDiagnosticNotice"
+        },
+        "features": [
+          "notifications",
+          "shelf"
+        ],
+        "requirements": [
+          "REQ-PRESENTATION-ISOLATION"
+        ],
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/shelf-notifications.test.mjs",
+            "evidenceClass": "test anchor; see attempt for execution"
+          }
+        ],
+        "access": "Shelf result and diagnostic subscriber",
+        "invocation": "Shelf result and diagnostic subscriber",
+        "contract": "Display projects operation and reason. It does not verify writes. Pending and terminal lifecycle need correlated operation IDs and distinct attention semantics.",
+        "evidenceClass": "source-reviewed",
+        "evidenceStatus": "See linked investigation and exact attempt"
+      },
+      {
+        "id": "HISTORY-REAUTH",
+        "owner": {
+          "path": "extension/history-v2-cards.mjs",
+          "symbol": "export function historyPreviewReconnectLabel"
+        },
+        "features": [
+          "history",
+          "shelf"
+        ],
+        "requirements": [
+          "REQ-OWNER-PRESENTATION"
+        ],
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/history-unavailable-scenes.test.mjs",
+            "evidenceClass": "test anchor; see attempt for execution"
+          }
+        ],
+        "access": "Shelf expanded History preview",
+        "invocation": "Shelf expanded History preview",
+        "contract": "A saved provider label appears for reauthentication codes only. It does not change retrieval, authorization or redirects.",
+        "evidenceClass": "source-reviewed",
+        "evidenceStatus": "See linked investigation and exact attempt"
+      },
+      {
+        "id": "CAMERA-DESTINATION",
+        "owner": {
+          "path": "extension/basic-provider-cards.mjs",
+          "symbol": "control.setAttribute('aria-pressed'"
+        },
+        "features": [
+          "capture",
+          "basic"
+        ],
+        "requirements": [
+          "REQ-OWNER-PRESENTATION"
+        ],
+        "methods": [],
+        "fixtures": [
+          {
+            "path": "tests/graft-4-cluddy.test.mjs",
+            "evidenceClass": "test anchor; see attempt for execution"
+          }
+        ],
+        "access": "Shelf Remotes camera button",
+        "invocation": "Shelf Remotes camera button",
+        "contract": "Selection projection follows committed destination readback. Rules writer and target normalization own actual routing. Camera errors remain actionable.",
+        "evidenceClass": "source-reviewed",
+        "evidenceStatus": "See linked investigation and exact attempt"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "REQ-EXACT-NATIVE",
+        "title": "Exact authorized destination and acknowledged native generation",
+        "authority": "laboratory/CODEX_GRAFT_4_HIGH_RISK.md",
+        "operations": [
+          "CF-SAVE-PREPARE",
+          "NATIVE-MENU"
+        ],
+        "tests": [
+          "tests/cloudflare-continuity.test.mjs",
+          "tests/cloudflare-destination-recovery.test.mjs"
+        ]
+      },
+      {
+        "id": "REQ-RECEIPT",
+        "title": "Independent readback and one operation identity across reconciliation",
+        "authority": "laboratory/CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md",
+        "operations": [
+          "CF-SAVE-PREPARE",
+          "SCREENSHOT-CAPTURE"
+        ],
+        "tests": [
+          "tests/cloudflare-continuity.test.mjs",
+          "tests/screenshot.test.mjs"
+        ]
+      },
+      {
+        "id": "REQ-DURABLE-APPLY",
+        "title": "CURRENT receipt, native ACK, undo and remote verification are separate facts",
+        "authority": "laboratory/CODEX_GRAFT_4_HIGH_RISK.md",
+        "operations": [
+          "MENU-MANIFEST",
+          "CURRENT-CONFIG"
+        ],
+        "tests": [
+          "tests/portable-menu-manifest.test.mjs",
+          "tests/workings.test.mjs"
+        ]
+      },
+      {
+        "id": "REQ-EXACT-CREATION",
+        "title": "Additive defaults and informed exact-plan creation consent and recovery",
+        "authority": "laboratory/CODEX_GRAFT_4_HIGH_RISK.md",
+        "operations": [
+          "MENU-MANIFEST"
+        ],
+        "tests": [
+          "tests/portable-menu-manifest.test.mjs"
+        ]
+      },
+      {
+        "id": "REQ-PRESENTATION-ISOLATION",
+        "title": "Optional presentation cannot own operational completion or admission",
+        "authority": "laboratory/CODEX_AGENT_NATIVE_CAMPAIGN_005.md",
+        "operations": [
+          "CLUDDY-PRESENTATION",
+          "SHELF-SAVE-STATUS",
+          "SCREENSHOT-CAPTURE"
+        ],
+        "tests": [
+          "tests/graft-4-cluddy.test.mjs"
+        ]
+      },
+      {
+        "id": "REQ-CORE-PACKAGE",
+        "title": "Core package and aesthetic qualification remain independent gates",
+        "authority": "laboratory/CODEX_GRAFT_4_HIGH_RISK.md",
+        "operations": [
+          "CLUDDY-QUALIFICATION"
+        ],
+        "tests": [
+          "tests/graft-4-cluddy.test.mjs"
+        ]
+      },
+      {
+        "id": "REQ-OWNER-PRESENTATION",
+        "title": "Preserve the settled Shelf visuals, screenshot destination and History guidance",
+        "authority": "laboratory/CODEX_GRAFT_4_LOW_RISK.md",
+        "operations": [
+          "HISTORY-REAUTH",
+          "CAMERA-DESTINATION"
+        ],
+        "tests": [
+          "tests/history-unavailable-scenes.test.mjs"
+        ]
+      }
+    ],
+    "apiInvokedByCurrentProofs": [
+      "previewMenuManifest",
+      "inspectManifestBindings",
+      "getMenuManifestDraft",
+      "commitMenuManifest",
+      "undoMenuManifest",
+      "discardMenuManifest",
+      "exportMenuManifest",
+      "provisionMenuManifest"
+    ]
   }
 }

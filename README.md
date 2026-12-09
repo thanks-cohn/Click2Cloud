@@ -2,7 +2,10 @@
 
 ## Current engineering entry point
 
-ReDown 1.0.9 Alpha 1 is an unreleased Chrome MV3 extension. Campaign 005 studies the pinned graft-3 runtime. Start with the [engineering quickstart](laboratory/agent-native/REFERENCE.md#getting-started), [product architecture](laboratory/agent-native/REFERENCE.md#product-architecture), [version status](laboratory/agent-native/REFERENCE.md#version-and-authority), and [reference index](laboratory/agent-native/README.md). [AGENTS.md](AGENTS.md) states the current authorizations and production boundaries.
+ReDown Graft-4 studies product **1.0.13 Alpha 1**, Chrome extension **3.35.13**, pinned at `2dcbcba4bb4a6b7801605cb47071bcdb940279b0`. The investigation and knowledge release are available from the [engineering reference](laboratory/agent-native/REFERENCE.md), [investigation report](docs/engineering/graft-4-investigation.md) and [issue register](bugs-and-issues/README.md). [AGENTS.md](AGENTS.md) records the owner’s current scope and protected boundaries.
+
+> **Historical material below.** Earlier “current”, “authoritative” and “implement” wording records prior campaigns. Follow the current engineering entry point and owner instructions above.
+
 
 ## Historical project context
 

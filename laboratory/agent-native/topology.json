@@ -1302,5 +1302,114 @@
         "reason": "Cards consume the injected preference. The Queue service owns persistence and the initial value."
       }
     ]
+  },
+  "graft4": {
+    "runtimeRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+    "edges": [
+      {
+        "actor": "operation:CF-SAVE-PREPARE",
+        "kind": "participates",
+        "object": "extension/background.mjs",
+        "witnesses": [
+          [
+            "extension/background.mjs",
+            0,
+            "async function prepareCloudflareSave"
+          ]
+        ],
+        "resolution": "definite"
+      },
+      {
+        "actor": "extension/background.mjs",
+        "kind": "invokes",
+        "object": "src/cloudflare/onboarding.mjs",
+        "witnesses": [
+          [
+            "extension/background.mjs",
+            0,
+            "let pending=await cloudflare.pendingInitialization"
+          ]
+        ],
+        "resolution": "definite"
+      },
+      {
+        "actor": "src/chrome/cloudflare-save-continuity.mjs",
+        "kind": "participates",
+        "object": "operation:CF-SAVE-PREPARE",
+        "witnesses": [
+          [
+            "extension/background.mjs",
+            0,
+            "transport:remote,prepare:prepareCloudflareSave"
+          ]
+        ],
+        "resolution": "definite"
+      },
+      {
+        "actor": "src/manifest/service.mjs",
+        "kind": "writes",
+        "object": "state:menuManifestState",
+        "witnesses": [
+          [
+            "src/manifest/service.mjs",
+            0,
+            "save=value=>chrome.storage.local.set({menuManifestState:value})"
+          ]
+        ],
+        "resolution": "definite"
+      },
+      {
+        "actor": "src/manifest/service.mjs",
+        "kind": "invokes",
+        "object": "src/persistence/current-store.mjs",
+        "witnesses": [
+          [
+            "src/manifest/service.mjs",
+            0,
+            "const receipt=await current.commitProduct({...candidate.configuration"
+          ]
+        ],
+        "resolution": "definite"
+      },
+      {
+        "actor": "extension/manifest-panel.mjs",
+        "kind": "dispatches",
+        "object": "operation:MENU-MANIFEST",
+        "witnesses": [
+          [
+            "extension/manifest-panel.mjs",
+            0,
+            "api('commitMenuManifest'"
+          ]
+        ],
+        "resolution": "definite"
+      },
+      {
+        "actor": "operation:SCREENSHOT-CAPTURE",
+        "kind": "participates",
+        "object": "src/screenshot/rules.mjs",
+        "witnesses": [
+          [
+            "src/screenshot/rules.mjs",
+            0,
+            "export function capturePlan("
+          ]
+        ],
+        "resolution": "definite"
+      },
+      {
+        "actor": "operation:CLUDDY-PRESENTATION",
+        "kind": "participates",
+        "object": "extension/provider-cluddy.mjs",
+        "witnesses": [
+          [
+            "extension/app.mjs",
+            0,
+            "import('./provider-cluddy.mjs')"
+          ]
+        ],
+        "resolution": "definite"
+      }
+    ]
   }
 }

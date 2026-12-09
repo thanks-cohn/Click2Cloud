@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:redown:issues:1",
+  "title": "ReDown canonical issue registry",
+  "x-schemaVersion": 1,
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "runtimeRevision",
+    "records"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "runtimeRevision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "acceptance",
+          "aliases",
+          "applicability",
+          "confidence",
+          "evidence",
+          "expected",
+          "history",
+          "hypotheses",
+          "id",
+          "impact",
+          "impactReason",
+          "lastReviewedRevision",
+          "negativeAttempts",
+          "nextOwnerAction",
+          "observationDate",
+          "observed",
+          "operations",
+          "owners",
+          "priority",
+          "related",
+          "remedy",
+          "reportSource",
+          "reproduction",
+          "requirements",
+          "residualRisk",
+          "schemaVersion",
+          "severity",
+          "status",
+          "subsystem",
+          "tests",
+          "tier",
+          "title",
+          "type",
+          "versions"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "subsystem": {
+            "type": "string"
+          },
+          "impactReason": {
+            "type": "string"
+          },
+          "observed": {
+            "type": "string"
+          },
+          "expected": {
+            "type": "string"
+          },
+          "observationDate": {
+            "type": "string"
+          },
+          "reportSource": {
+            "type": "string"
+          },
+          "lastReviewedRevision": {
+            "type": "string"
+          },
+          "applicability": {
+            "type": "string"
+          },
+          "reproduction": {
+            "type": "string"
+          },
+          "remedy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "acceptance": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "residualRisk": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nextOwnerAction": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "impact": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "severity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "tests": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "related": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "negativeAttempts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "hypotheses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "type": {
+            "enum": [
+              "debt",
+              "defect",
+              "documentation inconsistency",
+              "evidence gap",
+              "requirement",
+              "risk",
+              "suspected defect",
+              "test/fixture failure"
+            ]
+          },
+          "status": {
+            "enum": [
+              "blocked",
+              "confirmed",
+              "deferred",
+              "duplicate",
+              "fix-present-unqualified",
+              "fix-proposed",
+              "investigating",
+              "not-reproduced",
+              "obsolete/not-applicable",
+              "reported",
+              "reproduced",
+              "verified-fixed"
+            ]
+          },
+          "tier": {
+            "enum": [
+              "controlled",
+              "emulator",
+              "installed fixture",
+              "live-provider",
+              "owner hardware",
+              "reported",
+              "source",
+              "unknown"
+            ]
+          },
+          "confidence": {
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "unknown"
+            ]
+          },
+          "schemaVersion": {
+            "const": 1
+          },
+          "successor": {
+            "type": "string"
+          },
+          "history": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "status",
+                "reason",
+                "sourceRevision",
+                "knowledgeVersion"
+              ]
+            }
+          },
+          "owners": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "symbol",
+                "blob",
+                "revision",
+                "span"
+              ]
+            }
+          },
+          "versions": {
+            "type": "object",
+            "required": [
+              "introduced",
+              "lastSeen",
+              "fixed",
+              "verified"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

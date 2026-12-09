@@ -26,7 +26,7 @@ class SourceIndexTests(unittest.TestCase):
         return source.git(*args, root=root).decode().strip()
 
     def run_query(self, *args, code=0):
-        result = subprocess.run([sys.executable, "-B", str(source.HERE / "query.py"), "current", *args],
+        result = subprocess.run([sys.executable, "-B", str(source.HERE / "query.py"), "graft3", *args],
                                 cwd=source.ROOT, encoding="utf-8", stdout=subprocess.PIPE, check=False)
         answer = json.loads(result.stdout)
         self.assertEqual(result.returncode, code, answer)
