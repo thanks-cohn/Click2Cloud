@@ -12,6 +12,10 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 REFERENCES = {"16": HERE.parent / "evidence/campaign-iii", "17": HERE.parent / "evidence/campaign-iv"}
+RECEIPT_HASHES = {
+    "16": "fd32f25865ea6786ab6d2518231e8c4d43ba9c92f1230492a5c0bca2a4f10323",
+    "17": "80771cf46f33f43c98c008949e864d05ea669e6bbe9585599989e8da50e913aa",
+}
 MIN_FREE = 128 * 1024**2
 MAX_BYTES = 128 * 1024**2
 MAX_MEMBERS = 400
@@ -35,16 +39,34 @@ def safe_directory(path):
         raise ValueError("Package root or subdirectory is a link or reparse point")
 
 
+def read_reference(path, checksum, limit):
+    size = safe_file(path)
+    if size > limit:
+        raise ValueError(f"Reference {path.name} exceeds its size limit")
+    with path.open("rb") as handle:
+        data = handle.read(limit + 1)
+    if len(data) != size:
+        raise ValueError(f"Reference {path.name} changed while reading")
+    canonical = data.replace(b"\r\n", b"\n")
+    if b"\r" in data and canonical.replace(b"\n", b"\r\n") != data:
+        raise ValueError(f"Reference {path.name} has inconsistent line endings")
+    digest = identity(canonical)
+    if checksum is not None and digest != checksum:
+        raise ValueError(f"Reference {path.name} differs. Expected SHA-256 {checksum}, observed {digest}")
+    return canonical
+
+
 def expected(reference):
-    receipt = json.loads((reference / "package.json").read_bytes())
-    raw = (reference / "package-members.sha256").read_bytes()
-    if identity(raw) != receipt["memberListSha256"]:
-        raise ValueError("Reference package manifest has changed")
+    safe_directory(reference.parent)
+    safe_directory(reference)
+    version = next((key for key, folder in REFERENCES.items() if reference == folder), None)
+    receipt = json.loads(read_reference(reference / "package.json", RECEIPT_HASHES.get(version), 64 * 1024))
+    raw = read_reference(reference / "package-members.sha256", receipt["memberListSha256"], 128 * 1024)
     members = {}
     for line in raw.decode("utf-8").splitlines():
         digest, path = line.split("  ", 1)
         parts = PurePosixPath(path)
-        if (path in members or parts.is_absolute() or any(part in {"..", "."} for part in parts.parts)
+        if (path in members or parts.is_absolute() or any(part in {"", "..", "."} for part in path.split("/"))
                 or not re.fullmatch(r"[0-9a-f]{64}", digest) or any(char in path for char in "\\:")):
             raise ValueError("Reference package contains an invalid path")
         members[path] = digest
@@ -55,6 +77,10 @@ def expected(reference):
 
 def preflight(package, reference):
     receipt, members = expected(reference)
+    return check_package(package, receipt, members)
+
+
+def check_package(package, receipt, members):
     safe_directory(package.parent)
     safe_directory(package)
     allowed_directories = {str(directory) for name in members for directory in PurePosixPath(name).parents}
@@ -72,10 +98,14 @@ def preflight(package, reference):
             if name not in members:
                 raise ValueError("Unexpected package member")
             actual_count += 1
-            total += safe_file(child)
+            size = safe_file(child)
+            total += size
             if total > MAX_BYTES or actual_count > MAX_MEMBERS:
                 raise ValueError("Package exceeds preflight budget")
-            data = child.read_bytes()
+            with child.open("rb") as handle:
+                data = handle.read(size + 1)
+            if len(data) != size:
+                raise ValueError("Package member changed while reading: " + name)
             if name == "src/build-info.mjs":
                 if not data.startswith(meta_prefix) or not data.endswith(b");\n"):
                     raise ValueError("Unexpected generated metadata format")
@@ -96,6 +126,10 @@ def preflight(package, reference):
 
 def make_plan(reference):
     receipt, members = expected(reference)
+    return describe_plan(receipt, members)
+
+
+def describe_plan(receipt, members):
     return {"scenario": "package-preflight", "supportedRuntime": receipt["buildInfo"]["revision"],
             "productVersion": receipt["buildInfo"]["productVersion"], "chromeExtensionVersion": receipt["buildInfo"]["extensionVersion"],
             "expectedMembers": len(members), "maxPackageBytes": MAX_BYTES, "minimumEvidenceDiskBytes": MIN_FREE,
@@ -106,16 +140,19 @@ def make_plan(reference):
 def collect(package, reference, out):
     row = {"schemaVersion": 1, "scenario": "package-preflight", "acquisition": "OWNER_RUN",
            "evidenceTier": "package-only", "platform": platform.system(),
-           "plan": make_plan(reference), "observations": None, "outcome": "BLOCKED", "reason": None}
+           "plan": None, "observations": None, "outcome": "BLOCKED", "reason": None}
     try:
-        row["observations"] = preflight(package, reference)
+        receipt, members = expected(reference)
+        row["plan"] = describe_plan(receipt, members)
+        row["observations"] = check_package(package, receipt, members)
         row["outcome"] = "PASS"
     except KeyboardInterrupt:
         row["reason"] = "Aborted by operator."
-    except ValueError as error:
+    except (ValueError, KeyError, TypeError, AttributeError) as error:
+        row["outcome"] = "FAIL"
         row["reason"] = str(error)[:240]
     except OSError:
-        row["reason"] = "Could not read the expected unpacked package."
+        row["reason"] = "Could not read the reference or expected unpacked package."
     with (out / "evidence.json").open("x", encoding="utf-8", newline="\n") as handle:
         json.dump(row, handle, sort_keys=True, indent=2)
         handle.write("\n")
@@ -168,7 +205,7 @@ def main():
         else:
             if args.evidence is not None:
                 raise ValueError("Collector creates a fresh external evidence directory automatically")
-            temp = Path(tempfile.gettempdir())
+            temp = Path(tempfile.gettempdir()).resolve()
             checkout = HERE.parents[2]
             if checkout in (temp, *temp.parents) or shutil.disk_usage(temp).free < MIN_FREE:
                 raise ValueError("Need 128 MiB free in a temporary directory outside the checkout")
@@ -176,6 +213,10 @@ def main():
             return 0 if collect(checkout / "dist/click2cloud", reference, out)["outcome"] == "PASS" else 1
         return 0
     except (OSError, KeyError, ValueError, TypeError) as error:
+        if args.action == "collect":
+            print(json.dumps({"schemaVersion": 1, "scenario": "package-preflight", "outcome": "BLOCKED",
+                              "reason": "Could not initialize or write evidence in the external temporary directory."}))
+            return 3
         parser.exit(3, str(error) + "\n")
 
 

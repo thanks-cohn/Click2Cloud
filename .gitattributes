@@ -19,3 +19,9 @@
 # Never apply newline transformations to fingerprinted binary assets.
 *.png -text
 /tests/fixtures/campaign-007-encrypted.pdf binary
+
+# Published package receipts and member lists are fingerprinted as LF text.
+/laboratory/agent-native/evidence/campaign-iii/package.json text eol=lf
+/laboratory/agent-native/evidence/campaign-iii/package-members.sha256 text eol=lf
+/laboratory/agent-native/evidence/campaign-iv/package.json text eol=lf
+/laboratory/agent-native/evidence/campaign-iv/package-members.sha256 text eol=lf

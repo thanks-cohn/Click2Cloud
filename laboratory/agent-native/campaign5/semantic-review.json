@@ -1,0 +1,2454 @@
+{
+  "batch": "V-01-provider-and-configuration",
+  "reviewerMethod": "Direct agent inspection of pinned source and connected callers, branches and fixture assertions",
+  "records": [
+    {
+      "id": "review:src/basic/lib/auth.js:contracts",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/auth.js",
+      "blob": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+      "lines": [
+        1,
+        77
+      ],
+      "unit": "contracts",
+      "meaning": "Defines provider scope/client contracts, bounded Chrome retry policy and API-shaped errors. Legacy scope matching ignores offline_access and normalizes Graph prefix and case. Browser errors are classified by ordered message patterns. An already-running Chrome consent flow gets a specific pending error before the general denial patterns.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "ca508809fe93eecf91a6cc03a09a57d9e76c047d"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:authentication"
+        },
+        {
+          "kind": "calls",
+          "target": "src/auth/chrome-auth-popup.mjs:closeOwnedAuthPopup"
+        },
+        {
+          "kind": "used-by",
+          "target": "iv:operation:basic-provider"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "provider-restart",
+        "google-lifetime"
+      ],
+      "open": "Browser-provided text and policy behavior need installed qualification.",
+      "next": "Browser-provided text and policy behavior need installed qualification. Run the exact provider-restart fixture or Campaign V google-lifetime scenario."
+    },
+    {
+      "id": "review:src/basic/lib/auth.js:bindings",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/auth.js",
+      "blob": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+      "lines": [
+        78,
+        98
+      ],
+      "unit": "bindings",
+      "meaning": "Account comparison requires exact indexed identity, except a legacy one-part Dropbox binding may acquire a home namespace. The screenshot projection requires a connected scoped record and provider-specific credential/root prerequisites. A definitive in-memory reason can suppress screenshot readiness while the durable record remains connected; AUTH_REQUIRED permits passive recovery.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "ca508809fe93eecf91a6cc03a09a57d9e76c047d"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:authentication"
+        },
+        {
+          "kind": "addresses",
+          "target": "redownRemoteBasicV1:auth:<provider>"
+        },
+        {
+          "kind": "used-by",
+          "target": "extension/background.mjs:readBasicDestinations"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "provider-restart",
+        "google-lifetime"
+      ],
+      "open": null,
+      "next": "Run the exact provider-restart fixture or Campaign V google-lifetime scenario."
+    },
+    {
+      "id": "review:src/basic/lib/auth.js:owner-storage",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/auth.js",
+      "blob": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+      "lines": [
+        99,
+        168
+      ],
+      "unit": "owner-storage",
+      "meaning": "Each auth owner creates isolated provider slots and generation tickets. It memoizes the trusted storage ACL promise, resets it on failure, and normalizes browser storage failures. A provider-local promise tail serializes writes, checks abort and epoch before commit, and increments the generation for credential replacement. Rejection of a preceding commit does not block later work.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "ca508809fe93eecf91a6cc03a09a57d9e76c047d"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:authentication"
+        },
+        {
+          "kind": "injected-by",
+          "target": "src/basic/host.mjs:createBasicHost"
+        },
+        {
+          "kind": "writes",
+          "target": "redownRemoteBasicV1:auth:<provider>"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "provider-restart",
+        "google-lifetime"
+      ],
+      "open": null,
+      "next": "Run the exact provider-restart fixture or Campaign V google-lifetime scenario."
+    },
+    {
+      "id": "review:src/basic/lib/auth.js:identity-proof",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/auth.js",
+      "blob": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+      "lines": [
+        169,
+        287
+      ],
+      "unit": "identity-proof",
+      "meaning": "Client configuration is checked before use. Provider requests omit ambient credentials, reject redirects and combine caller abort with a deadline. A 401 or 403 is AUTH_REVOKED with HTTP status for callers. Probe verifies Google permission ID, Dropbox account plus home namespace using the default root, or Graph account plus Drive root. An identity mismatch rejects before returning a grant.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "ca508809fe93eecf91a6cc03a09a57d9e76c047d"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:authentication"
+        },
+        {
+          "kind": "calls",
+          "target": "chrome.identity.getAuthToken"
+        },
+        {
+          "kind": "reads",
+          "target": "Google Drive files authorization identity"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "provider-restart",
+        "google-lifetime"
+      ],
+      "open": null,
+      "next": "Run the exact provider-restart fixture or Campaign V google-lifetime scenario."
+    },
+    {
+      "id": "review:src/basic/lib/auth.js:exchange",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/auth.js",
+      "blob": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+      "lines": [
+        288,
+        346
+      ],
+      "unit": "exchange",
+      "meaning": "Dropbox/OneDrive exchange posts an encoded token request using the configured client. It checks token, expiry and scopes; refresh denial becomes revoked and client registration failures are classified. Errors do not surface raw provider bodies. The browser-call adapter checks method presence and sanitizes rejected native requests.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "ca508809fe93eecf91a6cc03a09a57d9e76c047d"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:authentication"
+        },
+        {
+          "kind": "called-by",
+          "target": "src/basic/lib/auth.js:oauthToken"
+        },
+        {
+          "kind": "called-by",
+          "target": "src/basic/lib/auth.js:pkce"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "provider-restart",
+        "google-lifetime"
+      ],
+      "open": null,
+      "next": "Run the exact provider-restart fixture or Campaign V google-lifetime scenario."
+    },
+    {
+      "id": "review:src/basic/lib/auth.js:browser-lifetimes",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/auth.js",
+      "blob": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+      "lines": [
+        347,
+        407
+      ],
+      "unit": "browser-lifetimes",
+      "meaning": "Web OAuth records only a short-lived attempt marker in trusted session storage, rejects overlap and clears only the owning marker on completion. Google consent remains Chrome-owned and uncancellable. Its in-memory browser handle waits briefly for the old attempt and bounds when a fresh explicit connect may try again; abort releases the waiter rather than cancelling Chrome.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "ca508809fe93eecf91a6cc03a09a57d9e76c047d"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:authentication"
+        },
+        {
+          "kind": "writes",
+          "target": "redownRemoteBasicV1:pendingOAuth:<provider>"
+        },
+        {
+          "kind": "calls",
+          "target": "right2cloud-module/src/common.mjs:wait"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "provider-restart",
+        "google-lifetime"
+      ],
+      "open": null,
+      "next": "Run the exact provider-restart fixture or Campaign V google-lifetime scenario."
+    },
+    {
+      "id": "review:src/basic/lib/auth.js:google-token",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/auth.js",
+      "blob": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+      "lines": [
+        408,
+        472
+      ],
+      "unit": "google-token",
+      "meaning": "Reuses a current in-memory token or calls Chrome with the requested interactive flag, then checks Drive identity. Passive AUTH_REQUIRED gets three bounded retries after its initial read. A definitive account mismatch clears the matching owner's grant. Drive 401 evicts the cached token and rechecks once with a passive token; 403 exits without eviction. A successful retry still requires the expected identity.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "ca508809fe93eecf91a6cc03a09a57d9e76c047d"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:authentication"
+        },
+        {
+          "kind": "calls",
+          "target": "chrome.identity.removeCachedAuthToken"
+        },
+        {
+          "kind": "verified-by",
+          "target": "tests/basic-auth.test.mjs:698-743"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "provider-restart",
+        "google-lifetime"
+      ],
+      "open": null,
+      "next": "Run the exact provider-restart fixture or Campaign V google-lifetime scenario."
+    },
+    {
+      "id": "review:src/basic/lib/auth.js:oauth-refresh",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/auth.js",
+      "blob": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+      "lines": [
+        473,
+        505
+      ],
+      "unit": "oauth-refresh",
+      "meaning": "For other providers, renews a missing or near-expiry access token and persists rotation in the serialized slot before probe. A first 401 permits one renewal when none has happened. A verified legacy Dropbox identity can extend its saved binding.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "ca508809fe93eecf91a6cc03a09a57d9e76c047d"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:authentication"
+        },
+        {
+          "kind": "calls",
+          "target": "src/basic/lib/auth.js:exchange"
+        },
+        {
+          "kind": "writes",
+          "target": "redownRemoteBasicV1:auth:<provider>"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "provider-restart",
+        "google-lifetime"
+      ],
+      "open": null,
+      "next": "Run the exact provider-restart fixture or Campaign V google-lifetime scenario."
+    },
+    {
+      "id": "review:src/basic/lib/auth.js:flight-and-projection",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/auth.js",
+      "blob": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+      "lines": [
+        506,
+        559
+      ],
+      "unit": "flight-and-projection",
+      "meaning": "Shares work by slot name and captures generation plus AbortController. The public race releases callers on deadline, while ownership stays until underlying work settles. Login can be explicitly retired. Readiness fields project a persisted binding and current verification separately; network/cache/consent/identity failures have distinct reasons. Status callback exceptions cannot change the result.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "ca508809fe93eecf91a6cc03a09a57d9e76c047d"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:authentication"
+        },
+        {
+          "kind": "called-by",
+          "target": "src/basic/lib/auth.js:authorization"
+        },
+        {
+          "kind": "publishes",
+          "target": "redown-basic-status"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "provider-restart",
+        "google-lifetime"
+      ],
+      "open": null,
+      "next": "Run the exact provider-restart fixture or Campaign V google-lifetime scenario."
+    },
+    {
+      "id": "review:src/basic/lib/auth.js:logout",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/auth.js",
+      "blob": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+      "lines": [
+        560,
+        589
+      ],
+      "unit": "logout",
+      "meaning": "Explicit logout increments generation, retires sign-in, requests closure of a known Web OAuth popup, and drops cached grant/check. It queues a disabled, signed-out record behind earlier storage work, preserving account binding/scopes and screenshot connection time without credentials. Success publishes disconnected; a stale logout rejects after the write, and only the owner clears its promise slots.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "ca508809fe93eecf91a6cc03a09a57d9e76c047d"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:authentication"
+        },
+        {
+          "kind": "called-by",
+          "target": "src/basic/lib/api.js:auth.logout"
+        },
+        {
+          "kind": "writes",
+          "target": "redownRemoteBasicV1:auth:<provider>"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "provider-restart",
+        "google-lifetime"
+      ],
+      "open": null,
+      "next": "Run the exact provider-restart fixture or Campaign V google-lifetime scenario."
+    },
+    {
+      "id": "review:src/basic/lib/auth.js:authorization",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/auth.js",
+      "blob": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+      "lines": [
+        590,
+        660
+      ],
+      "unit": "authorization",
+      "meaning": "Validates owner, current generation, durable connection, scopes and account binding before using a shared check. Only same-generation, matching scoped Google grants may be reused and they still probe Drive. The returned grant's isCurrent closure additionally checks the Google token identity. Only the active observer can update screenshot readiness or drop the grant, and only definitive failures become screenshot unavailability.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "ca508809fe93eecf91a6cc03a09a57d9e76c047d"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:authentication"
+        },
+        {
+          "kind": "called-by",
+          "target": "src/basic/lib/screenshot.js"
+        },
+        {
+          "kind": "verified-by",
+          "target": "tests/basic-auth.test.mjs:671-782"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "provider-restart",
+        "google-lifetime"
+      ],
+      "open": "A new Chrome worker and actual installed profile are not observed.",
+      "next": "A new Chrome worker and actual installed profile are not observed. Run the exact provider-restart fixture or Campaign V google-lifetime scenario."
+    },
+    {
+      "id": "review:src/basic/lib/auth.js:status-cache",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/auth.js",
+      "blob": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+      "lines": [
+        661,
+        692
+      ],
+      "unit": "status-cache",
+      "meaning": "Status checks authorization, projects a Chrome-consent-pending reason when appropriate, and discards late publication after generation/check changed. A snapshot returns a completed ready cache entry for up to 30 seconds, or a negative entry for up to three seconds, during no active check. Refresh broadcasts the checked outcome through the returned API.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "ca508809fe93eecf91a6cc03a09a57d9e76c047d"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:authentication"
+        },
+        {
+          "kind": "called-by",
+          "target": "src/basic/lib/api.js:providers.getStatus"
+        },
+        {
+          "kind": "publishes",
+          "target": "redown-basic-status"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "provider-restart",
+        "google-lifetime"
+      ],
+      "open": null,
+      "next": "Run the exact provider-restart fixture or Campaign V google-lifetime scenario."
+    },
+    {
+      "id": "review:src/basic/lib/auth.js:pkce",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/auth.js",
+      "blob": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+      "lines": [
+        693,
+        741
+      ],
+      "unit": "pkce",
+      "meaning": "Web OAuth validates the extension-owned redirect and constrains callback origin/path, state multiplicity, fragment/credentials and code count. Uses random state and a challenge for the verifier. Dropbox asks for offline authorization and Graph sends the selected scopes. A callback error returns a mapped failure before exchange.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "ca508809fe93eecf91a6cc03a09a57d9e76c047d"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:authentication"
+        },
+        {
+          "kind": "calls",
+          "target": "src/basic/lib/auth.js:interactive"
+        },
+        {
+          "kind": "calls",
+          "target": "src/basic/lib/auth.js:exchange"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "provider-restart",
+        "google-lifetime"
+      ],
+      "open": null,
+      "next": "Run the exact provider-restart fixture or Campaign V google-lifetime scenario."
+    },
+    {
+      "id": "review:src/basic/lib/auth.js:connect",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/auth.js",
+      "blob": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+      "lines": [
+        742,
+        827
+      ],
+      "unit": "connect",
+      "meaning": "Waits behind logout, coalesces replacement attempts in a narrow window, and aborts replaced work. Before commit it verifies scope and account from the existing record, requires Web OAuth refresh eligibility and checks consent for a Dropbox preview. Google persists only binding/scopes plus readiness metadata. A committed replacement advances the epoch, clears prior screenshot failure and creates the five-second shortcut. Late Google failures publish only for the current generation.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "ca508809fe93eecf91a6cc03a09a57d9e76c047d"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:authentication"
+        },
+        {
+          "kind": "called-by",
+          "target": "src/basic/lib/api.js:auth.connect"
+        },
+        {
+          "kind": "writes",
+          "target": "redownRemoteBasicV1:auth:<provider>"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "provider-restart",
+        "google-lifetime"
+      ],
+      "open": null,
+      "next": "Run the exact provider-restart fixture or Campaign V google-lifetime scenario."
+    },
+    {
+      "id": "review:src/basic/lib/auth.js:continuation-and-screenshot",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/auth.js",
+      "blob": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+      "lines": [
+        828,
+        865
+      ],
+      "unit": "continuation-and-screenshot",
+      "meaning": "The five-second shortcut can be borrowed or consumed. Expiry falls back to full authorization, which may reuse the connection-owned in-memory grant without an application timer. A screenshot upload 401 against the still-current token clears readiness and evicts it best effort while leaving durable binding. Stored and live screenshot projections differ by an isCurrent fence.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "ca508809fe93eecf91a6cc03a09a57d9e76c047d",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "ca508809fe93eecf91a6cc03a09a57d9e76c047d"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:authentication"
+        },
+        {
+          "kind": "called-by",
+          "target": "src/basic/host.mjs:afterAuth"
+        },
+        {
+          "kind": "called-by",
+          "target": "src/basic/lib/coordinator.js:authorizationAfterConnect"
+        },
+        {
+          "kind": "called-by",
+          "target": "src/basic/lib/screenshot.js:rejectGoogleGrant"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "provider-restart",
+        "google-lifetime"
+      ],
+      "open": null,
+      "next": "Run the exact provider-restart fixture or Campaign V google-lifetime scenario."
+    },
+    {
+      "id": "review:src/basic/host.mjs:channel-and-click-source",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/host.mjs",
+      "blob": "0424ed9f9e39fa7eed5e01edd574b070a2103787",
+      "lines": [
+        1,
+        24
+      ],
+      "unit": "channel-and-click-source",
+      "meaning": "Defines the Basic channel and route-ID mapping. Click source accepts image/media src before link and page URL before tab URL; selection creates a descriptor, and later source acquisition owns permission and byte verification.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "0424ed9f9e39fa7eed5e01edd574b070a2103787",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "0424ed9f9e39fa7eed5e01edd574b070a2103787",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "0424ed9f9e39fa7eed5e01edd574b070a2103787"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "called-by",
+          "target": "extension/background.mjs:Basic native dispatch"
+        },
+        {
+          "kind": "calls",
+          "target": "src/basic/lib/source.js:acquireSource"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "provider-proof",
+        "provider-restart"
+      ],
+      "open": null,
+      "next": "Plan campaign4 provider-restart or provider-proof."
+    },
+    {
+      "id": "review:src/basic/host.mjs:host-owned-state",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/host.mjs",
+      "blob": "0424ed9f9e39fa7eed5e01edd574b070a2103787",
+      "lines": [
+        25,
+        77
+      ],
+      "unit": "host-owned-state",
+      "meaning": "Composes one Basic auth/destination/adapter/intent owner per host and broadcasts status. IndexedDB is opened and recovered lazily as a single flight. Timeout releases callers, while pending open remains owned until settlement. Failed recovery closes the store; only completed recovery publishes durable/coordinator handles.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "0424ed9f9e39fa7eed5e01edd574b070a2103787",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "0424ed9f9e39fa7eed5e01edd574b070a2103787",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "0424ed9f9e39fa7eed5e01edd574b070a2103787"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "creates",
+          "target": "src/basic/lib/auth.js:createAuth"
+        },
+        {
+          "kind": "creates",
+          "target": "src/basic/lib/store.js:openStore"
+        },
+        {
+          "kind": "publishes",
+          "target": "redown-basic-status"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "provider-proof",
+        "provider-restart"
+      ],
+      "open": null,
+      "next": "Plan campaign4 provider-restart or provider-proof."
+    },
+    {
+      "id": "review:src/basic/host.mjs:after-auth",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/host.mjs",
+      "blob": "0424ed9f9e39fa7eed5e01edd574b070a2103787",
+      "lines": [
+        78,
+        100
+      ],
+      "unit": "after-auth",
+      "meaning": "Connect can independently prepare a folder and resume an existing pending save. Google borrows the just-verified grant without consuming the pending-save shortcut; preparation rejects stale identity and returns sanitized status. Only Google Connect waits for preparation. A failed preparation can coexist with an authorized connection.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "0424ed9f9e39fa7eed5e01edd574b070a2103787",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "0424ed9f9e39fa7eed5e01edd574b070a2103787",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "0424ed9f9e39fa7eed5e01edd574b070a2103787"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "calls",
+          "target": "src/basic/lib/auth.js:authorizationAfterConnect"
+        },
+        {
+          "kind": "calls",
+          "target": "src/basic/lib/destinations.js:prepare"
+        },
+        {
+          "kind": "calls",
+          "target": "src/basic/lib/coordinator.js:afterLogin"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "provider-proof",
+        "provider-restart"
+      ],
+      "open": null,
+      "next": "Plan campaign4 provider-restart or provider-proof."
+    },
+    {
+      "id": "review:src/basic/host.mjs:host-facade",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/host.mjs",
+      "blob": "0424ed9f9e39fa7eed5e01edd574b070a2103787",
+      "lines": [
+        101,
+        128
+      ],
+      "unit": "host-facade",
+      "meaning": "Native click checks trusted storage then API admission, using exact target location or stored selection. Known terminal states project explicitly and ambiguous generic failures remain uncertain. verifiedCount avoids opening a missing database where enumeration is supported. Other exported functions forward to the single coordinator or store; expiration is a no-op before initialization.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "0424ed9f9e39fa7eed5e01edd574b070a2103787",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "0424ed9f9e39fa7eed5e01edd574b070a2103787",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "0424ed9f9e39fa7eed5e01edd574b070a2103787"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "calls",
+          "target": "src/basic/lib/api.js:saves.start"
+        },
+        {
+          "kind": "exposes",
+          "target": "src/basic/lib/screenshot.js:createBasicScreenshotTransport"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "provider-proof",
+        "provider-restart"
+      ],
+      "open": null,
+      "next": "Plan campaign4 provider-restart or provider-proof."
+    },
+    {
+      "id": "review:src/basic/lib/api.js:operation-contracts",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/api.js",
+      "blob": "e63b8272297c30817475183b412913f5be66cfa1",
+      "lines": [
+        1,
+        60
+      ],
+      "unit": "operation-contracts",
+      "meaning": "Contract table declares the separate Basic message API's allowed fields for provider, auth, save, History, settings and diagnostics operations. The trusted engine's 82-method inventory is a different dispatcher.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e63b8272297c30817475183b412913f5be66cfa1",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "e63b8272297c30817475183b412913f5be66cfa1",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e63b8272297c30817475183b412913f5be66cfa1"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "declares",
+          "target": "redown-basic-v1"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/basic/lib/api.js:validate"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "shelf-boundary",
+        "provider-proof"
+      ],
+      "open": null,
+      "next": "Plan campaign4 shelf-boundary and provider-proof."
+    },
+    {
+      "id": "review:src/basic/lib/api.js:input-validation",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/api.js",
+      "blob": "e63b8272297c30817475183b412913f5be66cfa1",
+      "lines": [
+        61,
+        104
+      ],
+      "unit": "input-validation",
+      "meaning": "Lookup uses own keys and rejects missing or non-object input, extra keys, invalid typed fields, blank identifiers and overly long values. Native save root binding requires a compatible provider/account. Missing message input defaults to an empty object only for API 1.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e63b8272297c30817475183b412913f5be66cfa1",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "e63b8272297c30817475183b412913f5be66cfa1",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e63b8272297c30817475183b412913f5be66cfa1"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "guards",
+          "target": "src/basic/lib/api.js:invoke"
+        },
+        {
+          "kind": "guards",
+          "target": "src/basic/lib/api.js:message"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "shelf-boundary",
+        "provider-proof"
+      ],
+      "open": null,
+      "next": "Plan campaign4 shelf-boundary and provider-proof."
+    },
+    {
+      "id": "review:src/basic/lib/api.js:destination-readback",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/api.js",
+      "blob": "e63b8272297c30817475183b412913f5be66cfa1",
+      "lines": [
+        105,
+        135
+      ],
+      "unit": "destination-readback",
+      "meaning": "Creates preview/download readers backed by the same durable attempt store. Provider status uses auth snapshot. Destination choices read a stored connection and account-bound folder readiness, and withhold an effective target when disconnected. Menu destination returns identity from stored connection alone.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e63b8272297c30817475183b412913f5be66cfa1",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "e63b8272297c30817475183b412913f5be66cfa1",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e63b8272297c30817475183b412913f5be66cfa1"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "calls",
+          "target": "src/basic/lib/auth.js:snapshot"
+        },
+        {
+          "kind": "calls",
+          "target": "src/basic/lib/auth.js:storedConnection"
+        },
+        {
+          "kind": "reads",
+          "target": "src/basic/lib/destinations.js"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "shelf-boundary",
+        "provider-proof"
+      ],
+      "open": null,
+      "next": "Plan campaign4 shelf-boundary and provider-proof."
+    },
+    {
+      "id": "review:src/basic/lib/api.js:provider-dispatch",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/api.js",
+      "blob": "e63b8272297c30817475183b412913f5be66cfa1",
+      "lines": [
+        136,
+        172
+      ],
+      "unit": "provider-dispatch",
+      "meaning": "Provider list checks all snapshots; status and destinations are separate projections. Menu location writes require the input account/root binding to match a fresh stored identity and return a readback; explicit destination preparation obtains an authorization grant. GoTo opens only the selected provider website.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e63b8272297c30817475183b412913f5be66cfa1",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "e63b8272297c30817475183b412913f5be66cfa1",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e63b8272297c30817475183b412913f5be66cfa1"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "dispatches",
+          "target": "providers.getStatus"
+        },
+        {
+          "kind": "dispatches",
+          "target": "providers.getDestinations"
+        },
+        {
+          "kind": "calls",
+          "target": "src/basic/lib/destinations.js:writeBasicMenuLocation"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "shelf-boundary",
+        "provider-proof"
+      ],
+      "open": null,
+      "next": "Plan campaign4 shelf-boundary and provider-proof."
+    },
+    {
+      "id": "review:src/basic/lib/api.js:auth-and-preview-dispatch",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/api.js",
+      "blob": "e63b8272297c30817475183b412913f5be66cfa1",
+      "lines": [
+        173,
+        216
+      ],
+      "unit": "auth-and-preview-dispatch",
+      "meaning": "Explicit Connect or Reconnect calls the authenticated owner, with constrained Dropbox file/screenshot provenance when requesting read consent. Regular successful Connect runs afterAuth, and Google includes bounded folder results with a refreshed projection on account change. Logout invokes the owner directly; preview and download requests forward a caller ownership handle.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e63b8272297c30817475183b412913f5be66cfa1",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "e63b8272297c30817475183b412913f5be66cfa1",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e63b8272297c30817475183b412913f5be66cfa1"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "dispatches",
+          "target": "auth.logout"
+        },
+        {
+          "kind": "calls",
+          "target": "src/basic/host.mjs:afterAuth"
+        },
+        {
+          "kind": "calls",
+          "target": "src/basic/lib/auth.js:connect"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "shelf-boundary",
+        "provider-proof"
+      ],
+      "open": null,
+      "next": "Plan campaign4 shelf-boundary and provider-proof."
+    },
+    {
+      "id": "review:src/basic/lib/api.js:durable-dispatch",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/api.js",
+      "blob": "e63b8272297c30817475183b412913f5be66cfa1",
+      "lines": [
+        217,
+        267
+      ],
+      "unit": "durable-dispatch",
+      "meaning": "Opens the shared store and coordinator only after matching non-durable branches. Save calls start, reconcile, pending or resume; History/counter/settings/diagnostics use durable store methods. Diagnostics export distinguishes unreadable storage from oversized export and sends Chrome a saveAs download for a generated diagnostic archive.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e63b8272297c30817475183b412913f5be66cfa1",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "e63b8272297c30817475183b412913f5be66cfa1",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e63b8272297c30817475183b412913f5be66cfa1"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "calls",
+          "target": "src/basic/lib/coordinator.js"
+        },
+        {
+          "kind": "calls",
+          "target": "src/basic/lib/store.js"
+        },
+        {
+          "kind": "calls",
+          "target": "chrome.downloads.download"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "shelf-boundary",
+        "provider-proof"
+      ],
+      "open": null,
+      "next": "Plan campaign4 shelf-boundary and provider-proof."
+    },
+    {
+      "id": "review:src/basic/lib/api.js:message-authority",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/basic/lib/api.js",
+      "blob": "e63b8272297c30817475183b412913f5be66cfa1",
+      "lines": [
+        268,
+        286
+      ],
+      "unit": "message-authority",
+      "meaning": "Checks browser-supplied Shelf identity before invoking the operation. Propagates documentId or URL as caller ownership where needed, returns typed success payload and sanitized errors. The in-process invoke entry is used by the native host with its own options.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e63b8272297c30817475183b412913f5be66cfa1",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "e63b8272297c30817475183b412913f5be66cfa1",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e63b8272297c30817475183b412913f5be66cfa1"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "guards",
+          "target": "redown-basic-v1"
+        },
+        {
+          "kind": "calls",
+          "target": "src/chrome/trusted-sender.mjs:trustedAppSender"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "shelf-boundary",
+        "provider-proof"
+      ],
+      "open": null,
+      "next": "Plan campaign4 shelf-boundary and provider-proof."
+    },
+    {
+      "id": "review:src/chrome/trusted-sender.mjs:sender-decision",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/chrome/trusted-sender.mjs",
+      "blob": "43760d4fec403b7421c31fbd9bbc61a18e16b524",
+      "lines": [
+        1,
+        12
+      ],
+      "unit": "sender-decision",
+      "meaning": "Uses Chrome sender rather than identifiers carried inside application messages. Requires exact same-extension ID and app URL with hash ignored, checks origin if supplied and rejects malformed document metadata, without requiring a documentId. Returns the reason-bearing decision and a separate boolean wrapper.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "43760d4fec403b7421c31fbd9bbc61a18e16b524",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "43760d4fec403b7421c31fbd9bbc61a18e16b524",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "43760d4fec403b7421c31fbd9bbc61a18e16b524"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:trusted-api"
+        },
+        {
+          "kind": "guards",
+          "target": "src/basic/lib/api.js:message"
+        },
+        {
+          "kind": "guards",
+          "target": "extension/background.mjs:onMessage"
+        },
+        {
+          "kind": "verified-by",
+          "target": "tests/shelf-message-boundary.test.mjs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "shelf-boundary"
+      ],
+      "open": null,
+      "next": "Plan campaign4 shelf-boundary."
+    },
+    {
+      "id": "review:src/auth/chrome-auth-popup.mjs:close-owned-popup",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/auth/chrome-auth-popup.mjs",
+      "blob": "db36842c509b7f157b6c49ecd331e744b4bb553a",
+      "lines": [
+        1,
+        23
+      ],
+      "unit": "close-owned-popup",
+      "meaning": "Only a uniquely identified popup with one tab and exact per-attempt URL can be closed. Missing capability, ambiguity, exception or a two-second settle timeout returns false. This helper serves Web OAuth; it is not the Google token waiter.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "db36842c509b7f157b6c49ecd331e744b4bb553a",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "db36842c509b7f157b6c49ecd331e744b4bb553a",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "db36842c509b7f157b6c49ecd331e744b4bb553a"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:authentication"
+        },
+        {
+          "kind": "called-by",
+          "target": "src/basic/lib/auth.js:connect"
+        },
+        {
+          "kind": "called-by",
+          "target": "src/basic/lib/auth.js:logout"
+        }
+      ],
+      "controlledEvidenceRoute": null,
+      "open": "No physical popup matching was inspected.",
+      "next": "No physical popup matching was inspected. Run the exact provider-restart fixture or Campaign V google-lifetime scenario."
+    },
+    {
+      "id": "review:extension/basic-provider-cards.mjs:card-owner",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "extension/basic-provider-cards.mjs",
+      "blob": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
+      "lines": [
+        1,
+        29
+      ],
+      "unit": "card-owner",
+      "meaning": "Builds one long-lived stack for Google, OneDrive and Dropbox, with separate status and camera requests. Imports the screenshot rules, account-bound destinations and gesture permission contract. Request timeouts are operation keyed.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "01c9d5e72ab5d7290ddd79e006f6d0f03f6f034e",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "9c9cef1efaee64878da999eeae1aea0d6841b3f0"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "created-by",
+          "target": "extension/app.mjs:basicCards"
+        },
+        {
+          "kind": "calls",
+          "target": "extension/screenshot-page.mjs:screenshotRequest"
+        }
+      ],
+      "controlledEvidenceRoute": null,
+      "open": null,
+      "next": "Inspect campaign4 provider-restart and remotes-optional-ui; installed behavior needs an isolated profile."
+    },
+    {
+      "id": "review:extension/basic-provider-cards.mjs:camera-selection",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "extension/basic-provider-cards.mjs",
+      "blob": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
+      "lines": [
+        30,
+        100
+      ],
+      "unit": "camera-selection",
+      "meaning": "Selects one unambiguous connected destination and handles a matching legacy current default separately. Camera reads are parallel and revision fenced. Only the camera click issues select-default; it sends an expected representative, then compares revision, rule ID and target on independent readback. Optional animation can fail without taking ownership of the transaction.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "01c9d5e72ab5d7290ddd79e006f6d0f03f6f034e",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "9c9cef1efaee64878da999eeae1aea0d6841b3f0"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "dispatches",
+          "target": "screenshot:destinations"
+        },
+        {
+          "kind": "dispatches",
+          "target": "screenshot:select-default"
+        }
+      ],
+      "controlledEvidenceRoute": null,
+      "open": "Trace the worker's screenshot destinations and legacy-selection owners end-to-end.",
+      "next": "Trace the worker's screenshot destinations and legacy-selection owners end-to-end. Inspect campaign4 provider-restart and remotes-optional-ui; installed behavior needs an isolated profile."
+    },
+    {
+      "id": "review:extension/basic-provider-cards.mjs:activity-visibility",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "extension/basic-provider-cards.mjs",
+      "blob": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
+      "lines": [
+        101,
+        148
+      ],
+      "unit": "activity-visibility",
+      "meaning": "Separates compact inline status from full accessible text and details notice. Deduplicates detail notices and saved pulses, suppresses them offscreen/hidden/active and honors reduced motion. Timer/animation cleanup repaints without changing provider state.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "01c9d5e72ab5d7290ddd79e006f6d0f03f6f034e",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "9c9cef1efaee64878da999eeae1aea0d6841b3f0"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "calls",
+          "target": "extension/attention-notification.mjs:authorizationDetails"
+        }
+      ],
+      "controlledEvidenceRoute": null,
+      "open": null,
+      "next": "Inspect campaign4 provider-restart and remotes-optional-ui; installed behavior needs an isolated profile."
+    },
+    {
+      "id": "review:extension/basic-provider-cards.mjs:messages-and-paint",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "extension/basic-provider-cards.mjs",
+      "blob": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
+      "lines": [
+        149,
+        199
+      ],
+      "unit": "messages-and-paint",
+      "meaning": "Sends Basic API 1 requests with a timer and validates shaped replies. Timeout/rejection reports transport failure but does not cancel the background operation. Paint requires ready plus connected and permitted authorization for Connected. A connected-but-unready result usually displays Reconnect, and logout visibility tracks connected independent of readiness.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "01c9d5e72ab5d7290ddd79e006f6d0f03f6f034e",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "9c9cef1efaee64878da999eeae1aea0d6841b3f0"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "dispatches",
+          "target": "providers.getStatus"
+        },
+        {
+          "kind": "projects",
+          "target": "src/basic/lib/auth.js:status"
+        }
+      ],
+      "controlledEvidenceRoute": null,
+      "open": null,
+      "next": "Inspect campaign4 provider-restart and remotes-optional-ui; installed behavior needs an isolated profile."
+    },
+    {
+      "id": "review:extension/basic-provider-cards.mjs:user-actions",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "extension/basic-provider-cards.mjs",
+      "blob": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
+      "lines": [
+        200,
+        323
+      ],
+      "unit": "user-actions",
+      "meaning": "Binds each card's controls and per-action ticket. Status updates outrank older replies; operation ticket fences feedback and follow-up notifications. Logout sends only from the explicit handler. Continue requests Chrome site access directly from the user gesture when required and resumes the exact pending ID; success requires a confirmed durable state.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "01c9d5e72ab5d7290ddd79e006f6d0f03f6f034e",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "9c9cef1efaee64878da999eeae1aea0d6841b3f0"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "dispatches",
+          "target": "auth.logout"
+        },
+        {
+          "kind": "dispatches",
+          "target": "saves.resume"
+        },
+        {
+          "kind": "calls",
+          "target": "chrome.permissions.request"
+        }
+      ],
+      "controlledEvidenceRoute": null,
+      "open": null,
+      "next": "Inspect campaign4 provider-restart and remotes-optional-ui; installed behavior needs an isolated profile."
+    },
+    {
+      "id": "review:extension/basic-provider-cards.mjs:mount-and-events",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "extension/basic-provider-cards.mjs",
+      "blob": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
+      "lines": [
+        324,
+        372
+      ],
+      "unit": "mount-and-events",
+      "meaning": "The storage listener refreshes camera queries only while attached and only on tracked local keys. First mount starts parallel status and pending queries with distinct fences. Remount refreshes cameras without repeating initial status; a fresh document creates a new cards owner. Broadcast status invalidates stale replies, and confirmed attempt events affect presentation.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "01c9d5e72ab5d7290ddd79e006f6d0f03f6f034e",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "9c9cef1efaee64878da999eeae1aea0d6841b3f0"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "dispatches",
+          "target": "providers.getStatus"
+        },
+        {
+          "kind": "listens-to",
+          "target": "redown-basic-status"
+        },
+        {
+          "kind": "listens-to",
+          "target": "redown-basic-attempt"
+        }
+      ],
+      "controlledEvidenceRoute": null,
+      "open": null,
+      "next": "Inspect campaign4 provider-restart and remotes-optional-ui; installed behavior needs an isolated profile."
+    },
+    {
+      "id": "review:extension/basic-provider-cards.mjs:menu-preference",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "extension/basic-provider-cards.mjs",
+      "blob": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
+      "lines": [
+        373,
+        408
+      ],
+      "unit": "menu-preference",
+      "meaning": "For each connected account, renders an allowlisted location selector. It captures account/root from the read, disables the control while writing and restores the last confirmed value on failure. A detached container suppresses late markup and errors.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "01c9d5e72ab5d7290ddd79e006f6d0f03f6f034e",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "9c9cef1efaee64878da999eeae1aea0d6841b3f0"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "dispatches",
+          "target": "settings.getMenuDestination"
+        },
+        {
+          "kind": "dispatches",
+          "target": "settings.setMenuDestination"
+        }
+      ],
+      "controlledEvidenceRoute": null,
+      "open": null,
+      "next": "Inspect campaign4 provider-restart and remotes-optional-ui; installed behavior needs an isolated profile."
+    },
+    {
+      "id": "review:extension/app.mjs:pagehide",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "extension/app.mjs",
+      "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+      "lines": [
+        266,
+        271
+      ],
+      "unit": "pagehide",
+      "meaning": "Creates the saved-media player and registers Shelf teardown of welcome, media and pending preview request. This callback contains no direct Basic logout send; indirect reset/cancel ownership and actual worker lifecycle are separate inquiries.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "0d98d8c7d494cd0108f69160fe20bd76d13744eb",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "52880c0d7b2c3ae3829957e67acddfc65056480c"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "listens-to",
+          "target": "window.pagehide"
+        },
+        {
+          "kind": "calls",
+          "target": "savedMediaPlayer.reset"
+        }
+      ],
+      "controlledEvidenceRoute": null,
+      "open": "Trace the reset and aborted preview through their owning modules.",
+      "next": "Trace the reset and aborted preview through their owning modules. Inspect remaining page lifecycle registrations and test in isolated Chrome."
+    },
+    {
+      "id": "review:extension/app.mjs:remotes-mount",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "extension/app.mjs",
+      "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+      "lines": [
+        637,
+        680
+      ],
+      "unit": "remotes-mount",
+      "meaning": "Constructs the Basic cards once with storage and presentation callbacks. Remotes markup replacement calls mount only when the slot needs mounting; cloud connection element and focus are restored separately. Optional decoration is loaded asynchronously and fenced by view epoch for confirmation.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "0d98d8c7d494cd0108f69160fe20bd76d13744eb",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "52880c0d7b2c3ae3829957e67acddfc65056480c"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "creates",
+          "target": "extension/basic-provider-cards.mjs:createBasicProviderCards"
+        },
+        {
+          "kind": "calls",
+          "target": "extension/replace-remotes.mjs:replaceRemotesMarkup"
+        }
+      ],
+      "controlledEvidenceRoute": null,
+      "open": null,
+      "next": "Inspect remaining page lifecycle registrations and test in isolated Chrome."
+    },
+    {
+      "id": "review:extension/app.mjs:basic-broadcast",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "extension/app.mjs",
+      "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+      "lines": [
+        2463,
+        2482
+      ],
+      "unit": "basic-broadcast",
+      "meaning": "Routes Basic status to cards, clears reconnect notice only for a verified ready/connected provider and invalidates affected cached preview permissions on a definitive readiness change. Attempt notifications reflect known failures or uncertainty; storage-full has a different notice path.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "0d98d8c7d494cd0108f69160fe20bd76d13744eb",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "52880c0d7b2c3ae3829957e67acddfc65056480c"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "listens-to",
+          "target": "redown-basic-status"
+        },
+        {
+          "kind": "listens-to",
+          "target": "redown-basic-attempt"
+        },
+        {
+          "kind": "calls",
+          "target": "extension/basic-provider-cards.mjs:onStatus"
+        }
+      ],
+      "controlledEvidenceRoute": null,
+      "open": null,
+      "next": "Inspect remaining page lifecycle registrations and test in isolated Chrome."
+    },
+    {
+      "id": "review:extension/background.mjs:basic-worker-owner",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "extension/background.mjs",
+      "blob": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+      "lines": [
+        146,
+        170
+      ],
+      "unit": "basic-worker-owner",
+      "meaning": "Top-level background activation creates a new Basic host and thus new in-memory auth slots. It feeds ready events into first-cloud and screenshot default completion. A separate read builds Basic destinations from durable connected records and a separate screenshot connection owner gets the live projection.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e43d1b3b51eb25d1c452fb91585722b71802255e"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:cloudflare-root"
+        },
+        {
+          "kind": "creates",
+          "target": "src/basic/host.mjs:createBasicHost"
+        },
+        {
+          "kind": "reads",
+          "target": "redownRemoteBasicV1:auth:<provider>"
+        },
+        {
+          "kind": "creates",
+          "target": "src/screenshot/connections.mjs:createScreenshotConnections"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "root-cohort",
+        "cloudflare-readback",
+        "cloudflare-restart"
+      ],
+      "open": null,
+      "next": "Plan campaign4 root-cohort, cloudflare-readback or cloudflare-restart."
+    },
+    {
+      "id": "review:extension/background.mjs:root-readiness",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "extension/background.mjs",
+      "blob": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+      "lines": [
+        645,
+        664
+      ],
+      "unit": "root-readiness",
+      "meaning": "Reads CURRENT, compares the exact target key with redownRoot, and sends sibling destinations through ordinary ensureSaveReady. The exact pending root checks signal and current authorization, then resumes a bound setup ID/session or reuses earlier approval. Only when the pointer has disappeared and CURRENT shows configured root does the NO_PENDING_SETUP case re-evaluate ordinary readiness.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e43d1b3b51eb25d1c452fb91585722b71802255e"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:cloudflare-root"
+        },
+        {
+          "kind": "called-by",
+          "target": "src/chrome/cloudflare-save-continuity.mjs"
+        },
+        {
+          "kind": "calls",
+          "target": "src/api/service.mjs:resumeCloudflare"
+        },
+        {
+          "kind": "verified-by",
+          "target": "tests/cloudflare-destination-recovery.test.mjs:42,153"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "root-cohort",
+        "cloudflare-readback",
+        "cloudflare-restart"
+      ],
+      "open": "A single physical root-versus-sibling native-to-save correlation is unverified.",
+      "next": "A single physical root-versus-sibling native-to-save correlation is unverified. Plan campaign4 root-cohort, cloudflare-readback or cloudflare-restart."
+    },
+    {
+      "id": "review:extension/background.mjs:route-ack",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "extension/background.mjs",
+      "blob": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+      "lines": [
+        665,
+        685
+      ],
+      "unit": "route-ack",
+      "meaning": "Checks native desired generation and product consistency, then requires the exact enabled/visible save row and a global or scoped acknowledgement. Injects this check and preparation into continuity alongside a wake-up alarm; engine entry rejects dispatch while disconnecting and separately checks source permission.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e43d1b3b51eb25d1c452fb91585722b71802255e"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:cloudflare-root"
+        },
+        {
+          "kind": "guards",
+          "target": "iv:operation:cloudflare-readiness"
+        },
+        {
+          "kind": "calls",
+          "target": "chrome.alarms.create"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "root-cohort",
+        "cloudflare-readback",
+        "cloudflare-restart"
+      ],
+      "open": null,
+      "next": "Plan campaign4 root-cohort, cloudflare-readback or cloudflare-restart."
+    },
+    {
+      "id": "review:extension/background.mjs:basic-message-handoff",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "extension/background.mjs",
+      "blob": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+      "lines": [
+        1002,
+        1015
+      ],
+      "unit": "basic-message-handoff",
+      "meaning": "One listener matches the Basic channel and keeps the response port open while the Basic API performs its sender check and dispatch. An unavailable host returns a typed fallback error. Other adjacent channels have distinct authority paths.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e43d1b3b51eb25d1c452fb91585722b71802255e"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:cloudflare-root"
+        },
+        {
+          "kind": "dispatches",
+          "target": "redown-basic-v1"
+        },
+        {
+          "kind": "calls",
+          "target": "src/basic/lib/api.js:message"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "root-cohort",
+        "cloudflare-readback",
+        "cloudflare-restart"
+      ],
+      "open": null,
+      "next": "Plan campaign4 root-cohort, cloudflare-readback or cloudflare-restart."
+    },
+    {
+      "id": "review:extension/background.mjs:activation-and-binding",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "extension/background.mjs",
+      "blob": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+      "lines": [
+        1270,
+        1298
+      ],
+      "unit": "activation-and-binding",
+      "meaning": "Startup schedules native reconciliation and only a genuine install initializes virgin screenshot/onboarding state. Local storage changes trigger first-cloud, default completion or native rebinding when derived identity changes. Top-level activation also attempts recoverable initialization and continuity work. This range never writes a Basic signed-out record.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e43d1b3b51eb25d1c452fb91585722b71802255e"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:cloudflare-root"
+        },
+        {
+          "kind": "listens-to",
+          "target": "chrome.runtime.onInstalled"
+        },
+        {
+          "kind": "listens-to",
+          "target": "chrome.storage.onChanged"
+        },
+        {
+          "kind": "reads",
+          "target": "redownRemoteBasicV1:auth:<provider>"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "root-cohort",
+        "cloudflare-readback",
+        "cloudflare-restart"
+      ],
+      "open": "Read other startup, profile and storage-recovery owners before ruling out indirect effects.",
+      "next": "Read other startup, profile and storage-recovery owners before ruling out indirect effects. Plan campaign4 root-cohort, cloudflare-readback or cloudflare-restart."
+    },
+    {
+      "id": "review:src/manifest/service.mjs:private-state-and-release",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/manifest/service.mjs",
+      "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
+      "lines": [
+        1,
+        29
+      ],
+      "unit": "private-state-and-release",
+      "meaning": "The Manifest store clones private state on load and save and defaults to no draft/Undo. Service authorization is scoped by method and computed target identities. An approved creation is unsettled until exact progress is complete. Draft release refuses a related staged Undo without the matching durable retry or while preference settlement is pending.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "992f5835dfc5410eb5af654bb356553ec7bb9d37",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "34966f538ec06bf521388d0ca357d690b57e44b5",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "34966f538ec06bf521388d0ca357d690b57e44b5"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:manifest-apply"
+        },
+        {
+          "kind": "owns",
+          "target": "menuManifestState"
+        },
+        {
+          "kind": "calls",
+          "target": "CURRENT.findRetry"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "manifest-readback",
+        "manifest-recovery",
+        "manifest-undo",
+        "manifest-undo-displacement"
+      ],
+      "open": null,
+      "next": "Plan campaign4 manifest-readback, manifest-recovery and manifest-undo, then campaign5 manifest-undo-displacement."
+    },
+    {
+      "id": "review:src/manifest/service.mjs:preview-and-draft",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/manifest/service.mjs",
+      "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
+      "lines": [
+        30,
+        68
+      ],
+      "unit": "preview-and-draft",
+      "meaning": "Inspect checks authorization against prior and requested bindings, freezes mapping/options while creation is unsettled, reads provider and ancestor readiness, then stores a preview token tied to current revision. Export checks readable state and preferences. Preview and discard require exact draft identity and safe release before private state changes.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "992f5835dfc5410eb5af654bb356553ec7bb9d37",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "34966f538ec06bf521388d0ca357d690b57e44b5",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "34966f538ec06bf521388d0ca357d690b57e44b5"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:manifest-apply"
+        },
+        {
+          "kind": "calls",
+          "target": "src/manifest/import-plan.mjs:buildImportCandidate"
+        },
+        {
+          "kind": "writes",
+          "target": "menuManifestState"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "manifest-readback",
+        "manifest-recovery",
+        "manifest-undo",
+        "manifest-undo-displacement"
+      ],
+      "open": null,
+      "next": "Plan campaign4 manifest-readback, manifest-recovery and manifest-undo, then campaign5 manifest-undo-displacement."
+    },
+    {
+      "id": "review:src/manifest/service.mjs:undo",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/manifest/service.mjs",
+      "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
+      "lines": [
+        69,
+        79
+      ],
+      "unit": "undo",
+      "meaning": "Undo requires a private preimage, a durable retry entry and both expected/post-Apply revision equality; then authorization and confirmation. It commits the old product/config with current revision, attempts to restore preferences, clears Undo, and reapplies native presentation. Preference restoration and native results remain separate.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "992f5835dfc5410eb5af654bb356553ec7bb9d37",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "34966f538ec06bf521388d0ca357d690b57e44b5",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "34966f538ec06bf521388d0ca357d690b57e44b5"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:manifest-apply"
+        },
+        {
+          "kind": "calls",
+          "target": "CURRENT.commitProduct"
+        },
+        {
+          "kind": "clears",
+          "target": "menuManifestState.undo"
+        },
+        {
+          "kind": "verified-by",
+          "target": "tests/portable-menu-manifest.test.mjs:75-78"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "manifest-readback",
+        "manifest-recovery",
+        "manifest-undo",
+        "manifest-undo-displacement"
+      ],
+      "open": null,
+      "next": "Plan campaign4 manifest-readback, manifest-recovery and manifest-undo, then campaign5 manifest-undo-displacement."
+    },
+    {
+      "id": "review:src/manifest/service.mjs:apply-replay-and-admission",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/manifest/service.mjs",
+      "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
+      "lines": [
+        80,
+        107
+      ],
+      "unit": "apply-replay-and-admission",
+      "meaning": "First lookup uses actor plus request ID and compares fingerprint, then authorizes current configuration. Matching pending preferences may be retried only at the recorded revision. Without a receipt, the exact draft, preview token and dual revision checks must still hold before applying against authorized old and new bindings.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "992f5835dfc5410eb5af654bb356553ec7bb9d37",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "34966f538ec06bf521388d0ca357d690b57e44b5",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "34966f538ec06bf521388d0ca357d690b57e44b5"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:manifest-apply"
+        },
+        {
+          "kind": "reads",
+          "target": "menuManifestState.undo.pendingPreferences"
+        },
+        {
+          "kind": "calls",
+          "target": "CURRENT.findRetry"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "manifest-readback",
+        "manifest-recovery",
+        "manifest-undo",
+        "manifest-undo-displacement"
+      ],
+      "open": null,
+      "next": "Plan campaign4 manifest-readback, manifest-recovery and manifest-undo, then campaign5 manifest-undo-displacement."
+    },
+    {
+      "id": "review:src/manifest/service.mjs:provision",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/manifest/service.mjs",
+      "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
+      "lines": [
+        108,
+        130
+      ],
+      "unit": "provision",
+      "meaning": "The exact creation plan gets one bound consent, retained across retries. It invalidates preview before effects, stores ordered progress and rechecks actor, plan identity and CURRENT revision around each creation. Result still requires Apply. Unknown or unsettled operations fail closed; the second commit retry lookup protects against a duplicate receipt.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "992f5835dfc5410eb5af654bb356553ec7bb9d37",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "34966f538ec06bf521388d0ca357d690b57e44b5",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "34966f538ec06bf521388d0ca357d690b57e44b5"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:manifest-apply"
+        },
+        {
+          "kind": "calls",
+          "target": "src/cloudflare/manifest-locations.mjs"
+        },
+        {
+          "kind": "writes",
+          "target": "menuManifestState"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "manifest-readback",
+        "manifest-recovery",
+        "manifest-undo",
+        "manifest-undo-displacement"
+      ],
+      "open": null,
+      "next": "Plan campaign4 manifest-readback, manifest-recovery and manifest-undo, then campaign5 manifest-undo-displacement."
+    },
+    {
+      "id": "review:src/manifest/service.mjs:apply-preimage",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/manifest/service.mjs",
+      "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
+      "lines": [
+        131,
+        160
+      ],
+      "unit": "apply-preimage",
+      "meaning": "Re-inspects current target readiness and checks Replace All/partial policies, target authorization and required confirmation. Writes a new singleton Undo preimage before CURRENT commit, allowing a failing second Apply to displace the first private Undo. Durable receipt and CURRENT win after commit even if final private write fails; preferences and native apply are subsequent effects.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "992f5835dfc5410eb5af654bb356553ec7bb9d37",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "34966f538ec06bf521388d0ca357d690b57e44b5",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "34966f538ec06bf521388d0ca357d690b57e44b5"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:manifest-apply"
+        },
+        {
+          "kind": "writes",
+          "target": "menuManifestState.undo"
+        },
+        {
+          "kind": "calls",
+          "target": "CURRENT.commitProduct"
+        },
+        {
+          "kind": "verified-by",
+          "target": "tests/portable-menu-manifest.test.mjs:79-88"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "manifest-readback",
+        "manifest-recovery",
+        "manifest-undo",
+        "manifest-undo-displacement"
+      ],
+      "open": "Check second Apply failure and real-store restart with the new fixture.",
+      "next": "Check second Apply failure and real-store restart with the new fixture. Plan campaign4 manifest-readback, manifest-recovery and manifest-undo, then campaign5 manifest-undo-displacement."
+    },
+    {
+      "id": "review:laboratory/agent-native/campaign4/owner_collect.py:reference-verifier",
+      "revision": "b224124b4ea9f8323110f4b7d04344648559f412",
+      "path": "laboratory/agent-native/campaign4/owner_collect.py",
+      "blob": "666d6df7058c1028711ce9fbbc6fa8f893c72e20",
+      "lines": [
+        1,
+        53
+      ],
+      "unit": "reference-verifier",
+      "meaning": "At the incoming handoff the collector compares the raw member list to its receipt before path parsing. Git CRLF conversion changes these raw bytes without changing the manifest's semantic content, and the old reference receipt itself was not independently pinned in the collector. Reference parse restricts digest syntax and path shape and checks exact count.",
+      "lineageBlobs": {
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "dce0d0a5d5b053fbc45a5e48071c01dcdd2832ee"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:packaging"
+        },
+        {
+          "kind": "reads",
+          "target": "laboratory/agent-native/evidence/campaign-iv/package-members.sha256"
+        },
+        {
+          "kind": "reads",
+          "target": "laboratory/agent-native/evidence/campaign-iv/package.json"
+        }
+      ],
+      "controlledEvidenceRoute": null,
+      "open": null,
+      "next": "Run Campaign V preflight newline controls against the exact .17 package."
+    },
+    {
+      "id": "review:laboratory/agent-native/campaign4/owner_collect.py:package-and-plan",
+      "revision": "b224124b4ea9f8323110f4b7d04344648559f412",
+      "path": "laboratory/agent-native/campaign4/owner_collect.py",
+      "blob": "666d6df7058c1028711ce9fbbc6fa8f893c72e20",
+      "lines": [
+        54,
+        104
+      ],
+      "unit": "package-and-plan",
+      "meaning": "Package walk checks allowed directories and members, denies symlink/reparse points and hardlinks for files, enforces count/bytes and compares exact member hashes except for generated build metadata revision. The embedded revision passes syntax only; normalized metadata includes the pinned extension source digest. Plan is bounded and desktop-free.",
+      "lineageBlobs": {
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "dce0d0a5d5b053fbc45a5e48071c01dcdd2832ee"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:packaging"
+        },
+        {
+          "kind": "called-by",
+          "target": "laboratory/agent-native/campaign4/owner_collect.py:collect"
+        }
+      ],
+      "controlledEvidenceRoute": null,
+      "open": null,
+      "next": "Run Campaign V preflight newline controls against the exact .17 package."
+    },
+    {
+      "id": "review:laboratory/agent-native/campaign4/owner_collect.py:collection-and-validation",
+      "revision": "b224124b4ea9f8323110f4b7d04344648559f412",
+      "path": "laboratory/agent-native/campaign4/owner_collect.py",
+      "blob": "666d6df7058c1028711ce9fbbc6fa8f893c72e20",
+      "lines": [
+        105,
+        151
+      ],
+      "unit": "collection-and-validation",
+      "meaning": "Incoming collect evaluates make_plan before its own exception guard, so reference mismatch escapes before evidence.json is written. Successful validation verifies shape, expected scope and metadata; it does not independently verify the remote machine or bind actual Git checkout identity.",
+      "lineageBlobs": {
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "dce0d0a5d5b053fbc45a5e48071c01dcdd2832ee"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:packaging"
+        },
+        {
+          "kind": "verified-by",
+          "target": "laboratory/agent-native/test_campaign4.py:test_owner_preflight_with_tiny_package"
+        }
+      ],
+      "controlledEvidenceRoute": null,
+      "open": null,
+      "next": "Run Campaign V preflight newline controls against the exact .17 package."
+    },
+    {
+      "id": "review:laboratory/agent-native/campaign4/owner_collect.py:cli",
+      "revision": "b224124b4ea9f8323110f4b7d04344648559f412",
+      "path": "laboratory/agent-native/campaign4/owner_collect.py",
+      "blob": "666d6df7058c1028711ce9fbbc6fa8f893c72e20",
+      "lines": [
+        152,
+        183
+      ],
+      "unit": "cli",
+      "meaning": "Allowlisted plan/collect/validate and .16/.17 references. Collect selects a fresh temporary directory outside the checkout and checks free disk. The incoming parent error handler emits plain stderr, which explains the missing owner bundle on the reported error path.",
+      "lineageBlobs": {
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "dce0d0a5d5b053fbc45a5e48071c01dcdd2832ee"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:packaging"
+        },
+        {
+          "kind": "reads",
+          "target": "dist/click2cloud"
+        }
+      ],
+      "controlledEvidenceRoute": null,
+      "open": null,
+      "next": "Run Campaign V preflight newline controls against the exact .17 package."
+    },
+    {
+      "id": "review:src/screenshot/connections.mjs:provider-catalog",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/screenshot/connections.mjs",
+      "blob": "3fcd3118909332c85d56baa8f41d697806c02366",
+      "lines": [
+        1,
+        15
+      ],
+      "unit": "provider-catalog",
+      "meaning": "Extends the Basic provider catalog with Cloudflare and Local. Builds the storage-change subscription keys from each Basic auth key plus the Cloudflare OAuth owner key. Label lookup may return undefined for an unknown provider.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "3fcd3118909332c85d56baa8f41d697806c02366",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "3fcd3118909332c85d56baa8f41d697806c02366",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "3fcd3118909332c85d56baa8f41d697806c02366"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:screenshot-dispatch"
+        },
+        {
+          "kind": "reads",
+          "target": "redownRemoteBasicV1:auth:<provider>"
+        },
+        {
+          "kind": "used-by",
+          "target": "extension/basic-provider-cards.mjs:cameraKeys"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "google-lifetime",
+        "screenshot-routing"
+      ],
+      "open": null,
+      "next": "Run campaign5 google-lifetime with camera read cases."
+    },
+    {
+      "id": "review:src/screenshot/connections.mjs:persisted-projection",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/screenshot/connections.mjs",
+      "blob": "3fcd3118909332c85d56baa8f41d697806c02366",
+      "lines": [
+        16,
+        42
+      ],
+      "unit": "persisted-projection",
+      "meaning": "Reads trusted local connection and destination metadata together, calls the injected Basic projection and constructs Cloudflare targets from the stored session. It carries readiness and isCurrent proof downstream without asking Chrome or provider to mint a token. Sorts unknown timestamps first, breaks ties by fixed provider order and target identity.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "3fcd3118909332c85d56baa8f41d697806c02366",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "3fcd3118909332c85d56baa8f41d697806c02366",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "3fcd3118909332c85d56baa8f41d697806c02366"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:screenshot-dispatch"
+        },
+        {
+          "kind": "called-by",
+          "target": "extension/screenshot-background.mjs:request"
+        },
+        {
+          "kind": "calls",
+          "target": "src/basic/lib/auth.js:screenshotConnection"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "google-lifetime",
+        "screenshot-routing"
+      ],
+      "open": null,
+      "next": "Run campaign5 google-lifetime with camera read cases."
+    },
+    {
+      "id": "review:src/screenshot/connections.mjs:binding-and-choices",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/screenshot/connections.mjs",
+      "blob": "3fcd3118909332c85d56baa8f41d697806c02366",
+      "lines": [
+        43,
+        64
+      ],
+      "unit": "binding-and-choices",
+      "meaning": "Binds each requested output independently by provider and account/root, with a narrow optional passive recovery lane. Choices enumerate each Basic logical location, omit unavailable effective targets, keep Cloudflare routes and add a Local target. Reading choices does not write config or create provider effects.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "3fcd3118909332c85d56baa8f41d697806c02366",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "3fcd3118909332c85d56baa8f41d697806c02366",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "3fcd3118909332c85d56baa8f41d697806c02366"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:screenshot-dispatch"
+        },
+        {
+          "kind": "calls",
+          "target": "src/basic/lib/auth.js:identityMatches"
+        },
+        {
+          "kind": "called-by",
+          "target": "extension/screenshot-background.mjs:request"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "google-lifetime",
+        "screenshot-routing"
+      ],
+      "open": null,
+      "next": "Run campaign5 google-lifetime with camera read cases."
+    },
+    {
+      "id": "review:src/screenshot/connections.mjs:physical-dedup",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/screenshot/connections.mjs",
+      "blob": "3fcd3118909332c85d56baa8f41d697806c02366",
+      "lines": [
+        65,
+        108
+      ],
+      "unit": "physical-dedup",
+      "meaning": "Projects each configured logical location to its effective destination after binding. Preserves explicit folder access failure, combines duplicate fallback/general outputs only for the same provider/account/root and more than one requested location, preserves requested target/rule provenance and maps real folder outputs to existing general fallback IDs.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "3fcd3118909332c85d56baa8f41d697806c02366",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "3fcd3118909332c85d56baa8f41d697806c02366",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "3fcd3118909332c85d56baa8f41d697806c02366"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:screenshot-dispatch"
+        },
+        {
+          "kind": "calls",
+          "target": "src/basic/lib/destinations.js:resolveBasicDestination"
+        },
+        {
+          "kind": "used-by",
+          "target": "cap:screenshot-dispatch"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "google-lifetime",
+        "screenshot-routing"
+      ],
+      "open": null,
+      "next": "Run campaign5 google-lifetime with camera read cases."
+    },
+    {
+      "id": "review:extension/replace-remotes.mjs:preserve-live-controls",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "extension/replace-remotes.mjs",
+      "blob": "8c61f758692a2676a65e8e2622c7704f4a90a132",
+      "lines": [
+        1,
+        28
+      ],
+      "unit": "preserve-live-controls",
+      "meaning": "Replaces initial Remotes markup if no live stack exists. On refresh, requires a valid slot in detached template, then replaces only siblings before and after the stack. Holding the original controls avoids discarding a pointer gesture during focus-driven refresh. Missing slot throws before removing siblings.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "3e6542e3ad4d10df2b00fd761be02c41501a4a30",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "8c61f758692a2676a65e8e2622c7704f4a90a132",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "8c61f758692a2676a65e8e2622c7704f4a90a132"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "called-by",
+          "target": "extension/app.mjs:renderRemotes"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "remotes-optional-ui"
+      ],
+      "open": null,
+      "next": "Plan campaign4 remotes-optional-ui."
+    },
+    {
+      "id": "review:extension/replace-remotes.mjs:optional-lifecycle",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "extension/replace-remotes.mjs",
+      "blob": "8c61f758692a2676a65e8e2622c7704f4a90a132",
+      "lines": [
+        29,
+        48
+      ],
+      "unit": "optional-lifecycle",
+      "meaning": "Coalesces lazy presentation load, attaches only to latest connected/enabled page, and detaches on exit. Invalid or throwing instance is quarantined once, failure reporting is best effort, and later presentation calls stay inert. Confirmation is scoped to a currently connected/enabled page.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "3e6542e3ad4d10df2b00fd761be02c41501a4a30",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "8c61f758692a2676a65e8e2622c7704f4a90a132",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "8c61f758692a2676a65e8e2622c7704f4a90a132"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "iv:operation:basic-provider"
+        },
+        {
+          "kind": "called-by",
+          "target": "extension/app.mjs:providerCluddy"
+        },
+        {
+          "kind": "verified-by",
+          "target": "tests/remotes-optional-ui.test.mjs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "remotes-optional-ui"
+      ],
+      "open": null,
+      "next": "Plan campaign4 remotes-optional-ui."
+    },
+    {
+      "id": "review:src/chrome/transfer-outcome.mjs:retry-class-and-delay",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/chrome/transfer-outcome.mjs",
+      "blob": "345fed99635588bd9784e3717989732c23cf4ca2",
+      "lines": [
+        1,
+        9
+      ],
+      "unit": "retry-class-and-delay",
+      "meaning": "Closed set marks explicit retryable codes. Delay uses exponential backoff with a cap before jitter and a floor from a nonnegative safe-integer Retry-After value. The default random source is replaceable for deterministic tests. Production caller bounds actual attempts.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "345fed99635588bd9784e3717989732c23cf4ca2",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "345fed99635588bd9784e3717989732c23cf4ca2",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "345fed99635588bd9784e3717989732c23cf4ca2"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:transfer-recovery"
+        },
+        {
+          "kind": "called-by",
+          "target": "src/chrome/local-download-service.mjs"
+        },
+        {
+          "kind": "called-by",
+          "target": "src/chrome/local-upload-batch.mjs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "transfer-outcomes"
+      ],
+      "open": null,
+      "next": "Run the campaign5 transfer-outcomes fixture and examine the upload and download retry owners."
+    },
+    {
+      "id": "review:src/chrome/transfer-outcome.mjs:terminal-class",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/chrome/transfer-outcome.mjs",
+      "blob": "345fed99635588bd9784e3717989732c23cf4ca2",
+      "lines": [
+        10,
+        22
+      ],
+      "unit": "terminal-class",
+      "meaning": "Projects result to a bounded reporting class, prioritizing verified, uncertain publication and cancellation over error code. HTTP 429 precedes general transient classification; revoked precedes generic auth. Storage/conflict signals precede partial/permanent fallback. Classification itself does not retry or mutate a job.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "345fed99635588bd9784e3717989732c23cf4ca2",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "345fed99635588bd9784e3717989732c23cf4ca2",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "345fed99635588bd9784e3717989732c23cf4ca2"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:transfer-recovery"
+        },
+        {
+          "kind": "called-by",
+          "target": "src/chrome/local-download-service.mjs"
+        },
+        {
+          "kind": "called-by",
+          "target": "src/chrome/local-upload-batch.mjs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "transfer-outcomes"
+      ],
+      "open": null,
+      "next": "Run the campaign5 transfer-outcomes fixture and examine the upload and download retry owners."
+    },
+    {
+      "id": "review:src/cloudflare/onboarding.mjs:pointer-read",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/cloudflare/onboarding.mjs",
+      "blob": "1e3ff7c88675bbaca50dded843f32a783c4231a7",
+      "lines": [
+        146,
+        160
+      ],
+      "unit": "pointer-read",
+      "meaning": "Resolves selected root only for a connected account. Pending setup reads an account pointer and then its exact operation, rejects mismatched ID, finished result, non-root or wrong target. A product pending marker alone cannot establish a usable operation pointer.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "1e3ff7c88675bbaca50dded843f32a783c4231a7",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "1e3ff7c88675bbaca50dded843f32a783c4231a7",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "1e3ff7c88675bbaca50dded843f32a783c4231a7"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:cloudflare-root"
+        },
+        {
+          "kind": "called-by",
+          "target": "extension/background.mjs:prepareCloudflareSave"
+        },
+        {
+          "kind": "reads",
+          "target": "CURRENT:initialization:<account>"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "root-cohort",
+        "cloudflare-readback",
+        "cloudflare-restart"
+      ],
+      "open": null,
+      "next": "Plan campaign4 root-cohort, cloudflare-readback and cloudflare-restart."
+    },
+    {
+      "id": "review:src/cloudflare/onboarding.mjs:admission",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/cloudflare/onboarding.mjs",
+      "blob": "1e3ff7c88675bbaca50dded843f32a783c4231a7",
+      "lines": [
+        161,
+        220
+      ],
+      "unit": "admission",
+      "meaning": "Derives authorized account and session, rejects ambiguous/foreign account, Local route and missing reusable approval. Preserves verified legacy routing using fenced CURRENT commits when needed. Existing approved work can be reused only for the same session, otherwise enrolls one exact root operation before invoking wake notification.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "1e3ff7c88675bbaca50dded843f32a783c4231a7",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "1e3ff7c88675bbaca50dded843f32a783c4231a7",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "1e3ff7c88675bbaca50dded843f32a783c4231a7"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:cloudflare-root"
+        },
+        {
+          "kind": "called-by",
+          "target": "extension/background.mjs:prepareCloudflareSave"
+        },
+        {
+          "kind": "calls",
+          "target": "CURRENT.admitCloudflareInitialization"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "root-cohort",
+        "cloudflare-readback",
+        "cloudflare-restart"
+      ],
+      "open": "Trace durable approval and pointer update in CURRENT.",
+      "next": "Trace durable approval and pointer update in CURRENT. Plan campaign4 root-cohort, cloudflare-readback and cloudflare-restart."
+    },
+    {
+      "id": "review:src/cloudflare/onboarding.mjs:resume",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/cloudflare/onboarding.mjs",
+      "blob": "1e3ff7c88675bbaca50dded843f32a783c4231a7",
+      "lines": [
+        244,
+        276
+      ],
+      "unit": "resume",
+      "meaning": "Refuses changed session and mismatched pending prerequisites. If the requested operation already completed, only the matching pointer, session, target and configured default permit result replay. A pending-only call never creates a new setup, and execution requires retained approval and a current expected revision.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "1e3ff7c88675bbaca50dded843f32a783c4231a7",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "1e3ff7c88675bbaca50dded843f32a783c4231a7",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "1e3ff7c88675bbaca50dded843f32a783c4231a7"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:cloudflare-root"
+        },
+        {
+          "kind": "called-by",
+          "target": "src/api/service.mjs:resumeCloudflare"
+        },
+        {
+          "kind": "calls",
+          "target": "src/cloudflare/onboarding.mjs:setupLocked"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "root-cohort",
+        "cloudflare-readback",
+        "cloudflare-restart"
+      ],
+      "open": null,
+      "next": "Plan campaign4 root-cohort, cloudflare-readback and cloudflare-restart."
+    },
+    {
+      "id": "review:src/cloudflare/onboarding.mjs:scoped-readiness",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/cloudflare/onboarding.mjs",
+      "blob": "1e3ff7c88675bbaca50dded843f32a783c4231a7",
+      "lines": [
+        425,
+        470
+      ],
+      "unit": "scoped-readiness",
+      "meaning": "Approval requires existing configured scope. Readiness uses an account-session plus exact route key, reauthorizes cached proof and shares same-key preparation with a small bound on transient retries. Checks signal, current session and caller authority after shared work. Only completed READY enters a bounded cache.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "1e3ff7c88675bbaca50dded843f32a783c4231a7",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "1e3ff7c88675bbaca50dded843f32a783c4231a7",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "1e3ff7c88675bbaca50dded843f32a783c4231a7"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:cloudflare-root"
+        },
+        {
+          "kind": "called-by",
+          "target": "extension/background.mjs:prepareCloudflareSave"
+        },
+        {
+          "kind": "calls",
+          "target": "src/cloudflare/onboarding.mjs:recoverDestination"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "root-cohort",
+        "cloudflare-readback",
+        "cloudflare-restart"
+      ],
+      "open": null,
+      "next": "Plan campaign4 root-cohort, cloudflare-readback and cloudflare-restart."
+    },
+    {
+      "id": "review:src/build-info.mjs:source-identity",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "path": "src/build-info.mjs",
+      "blob": "259d7e3111cb94995d8b2c12df522bafc5dd85a3",
+      "lines": [
+        1,
+        1
+      ],
+      "unit": "source-identity",
+      "meaning": "Exports immutable soft identity and API/protocol tags. Unpackaged source leaves revision and digests as sentinels. Build emits the checked-out Git revision and computes hashes over package inputs and ordered Worker source modules; the runtime soft version and extension identity are distinct.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "753925f36734ba9172d968ca27550e9c6f8b9f24",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "28710972d6bf91a0c2587d8fe03b1148d829f294",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "259d7e3111cb94995d8b2c12df522bafc5dd85a3"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:packaging"
+        },
+        {
+          "kind": "used-by",
+          "target": "scripts/build-extension.mjs"
+        },
+        {
+          "kind": "used-by",
+          "target": "extension/app.mjs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "package-preflight"
+      ],
+      "open": null,
+      "next": "Run the frozen .17 build and preflight-check."
+    }
+  ]
+}

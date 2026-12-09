@@ -364,10 +364,12 @@ def main():
     from campaign2 import refresh
     from campaign3 import discovery
     from campaign4 import views
+    from campaign5 import review
 
     refresh.setup(sub.add_parser("campaign2", help="query and refresh Campaign II research"))
     discovery.setup(sub.add_parser("campaign3", help="discover research seams and trace evidence"))
     views.setup(sub.add_parser("campaign4", help="investigate whole-project knowledge and qualification"))
+    review.setup(sub.add_parser("campaign5", help="inspect or resume direct semantic source review"))
     current_reference.setup(sub.add_parser("current", help="query or rebuild the current pinned reference"), graft4=True)
     for name in ("base-v4", "campaign-i", "campaign-i2", "campaign-iii", "graft4"):
         current_reference.setup(sub.add_parser(name, help="query the exact historical profile"), graft4=True)
@@ -409,6 +411,8 @@ def main():
     args = parser.parse_args()
     if args.command == "campaign4":
         return views.run(args)
+    if args.command == "campaign5":
+        return review.run(args)
     if args.command == "campaign3":
         return discovery.run(args)
     if args.command == "campaign2":
