@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceRevision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+  "sourceRevision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
   "families": [
     {
       "id": "MANIFEST-DRAFT",
@@ -560,7 +560,8 @@
         "AGENTS.md",
         "delta-ledger.md",
         "delta.md",
-        "reasons/thissucks.md"
+        "reasons/thissucks.md",
+        ".gitattributes"
       ],
       "prefixes": [
         "laboratory/",

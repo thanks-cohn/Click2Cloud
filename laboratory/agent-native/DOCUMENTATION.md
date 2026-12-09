@@ -1,10 +1,10 @@
 # Documentation catalog
 
-Generated view of the [versioned catalog](evidence/campaign-iv/documentation.json.gz).
+Generated view of the [versioned catalog](evidence/campaign-v/documentation.json.gz).
 
 Use the current query for individual documents or the full paginated census.
 
-2455 records. 81 have claim or applicability review.
+2463 records. 83 have claim or applicability review.
 
 | Document | Applicability | Accuracy | Authority |
 |---|---|---|---|
@@ -45,7 +45,8 @@ Use the current query for individual documents or the full paginated census.
 | [Campaign II owner work order](../../laboratory/CODEX_1_0_15_KNOWLEDGE_EXTRACTION.md) | CURRENT | VERIFIED | active owner rule/work order |
 | [Campaign 005 — ReDown unified engineering reference, discovery and verification](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/CODEX_AGENT_NATIVE_CAMPAIGN_005.md) | SUPERSEDED | VERIFIED | historical instruction |
 | [Campaign III — ReDown / Click2Cloud: compounding research infrastructure](../../laboratory/CODEX_CAMPAIGN_III_RESEARCH_FLYWHEEL.md) | CURRENT | VERIFIED | active owner rule/work order |
-| [Campaign IV — ReDown 1.0.17 Alpha 1: Knowledge production and self-sustaining understanding](../../laboratory/CODEX_CAMPAIGN_IV_KNOWLEDGE_PRODUCTION.md) | CURRENT | VERIFIED | active owner rule/work order |
+| [Campaign IV — ReDown 1.0.17 Alpha 1: Knowledge production and self-sustaining understanding](../../laboratory/CODEX_CAMPAIGN_IV_KNOWLEDGE_PRODUCTION.md) | HISTORICAL_VALID | VERIFIED | historical instruction |
+| [Campaign V — ReDown 1.0.18 Alpha 1: Semantic saturation, script entry points and repair-risk reduction](../../laboratory/CODEX_CAMPAIGN_V_SEMANTIC_RESEARCH.md) | CURRENT | VERIFIED | active owner rule/work order |
 | [Campaign I.2 — Bounded repairs, comparative forensics and engineering knowledge completion](../../laboratory/CODEX_GRAFT_4_CAMPAIGN_I2.md) | CURRENT | VERIFIED | active owner rule/work order |
 | [Codex request B — Graft-4 operational machinery forensic investigation](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/CODEX_GRAFT_4_HIGH_RISK.md) | SUPERSEDED | MIXED | historical instruction |
 | [Campaign I — Whole-system investigation and consolidated engineering knowledge](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md) | SUPERSEDED | MIXED | historical instruction |
@@ -61,7 +62,8 @@ Use the current query for individual documents or the full paginated census.
 | [Campaign I.2 engineering reference](../../laboratory/agent-native/CAMPAIGN-I2.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [Campaign II engineering reference](../../laboratory/agent-native/CAMPAIGN-II.md) | HISTORICAL_VALID | VERIFIED | evidence |
 | [Campaign III research guide](../../laboratory/agent-native/CAMPAIGN-III.md) | HISTORICAL_VALID | PARTIAL | current reference |
-| [Campaign IV research guide](../../laboratory/agent-native/CAMPAIGN-IV.md) | CURRENT | VERIFIED | current reference |
+| [Campaign IV research guide](../../laboratory/agent-native/CAMPAIGN-IV.md) | HISTORICAL_VALID | VERIFIED | current reference |
+| [Campaign V research and continuation](../../laboratory/agent-native/CAMPAIGN-V.md) | CURRENT | VERIFIED | current reference |
 | [ReDown Graft-4 engineering contracts](../../laboratory/agent-native/GRAFT-4.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [Physical lab and continuity preparation](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/agent-native/LAB.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [Owner Addendum 1 — behavior and implementation requirements](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/agent-native/OWNER-ADDENDUM.md) | HISTORICAL_VALID | PARTIAL | evidence |

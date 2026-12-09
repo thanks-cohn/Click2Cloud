@@ -87,6 +87,9 @@ def view(discovery):
     if "campaignIV" in discovery:
         lines.extend(["", "## Campaign IV evidence production", "",
                       "The [Campaign IV guide](CAMPAIGN-IV.md) links the coverage, acquisition and qualification views."])
+    if "campaignV" in discovery:
+        lines.extend(["", "## Campaign V direct review", "",
+                      "The [Campaign V guide](CAMPAIGN-V.md) links exact source reviews, unresolved relationships and reusable probes. Use `campaign5 catalog` for reviewed research entry points."])
     lines.extend(["", "| Discovery chain | Stages | Continuation |", "| --- | --- | --- |"])
     for row in discovery["chains"]:
         stages = " → ".join(f"`{stage['evidence']}`" for stage in row["stages"])

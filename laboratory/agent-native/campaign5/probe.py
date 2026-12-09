@@ -14,6 +14,7 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from campaign3 import probe
 from campaign4 import protocol
+from campaign5 import parity, review
 import source_index as source
 
 HERE = Path(__file__).resolve().parent
@@ -56,8 +57,15 @@ def read_witnesses(raw, scenario):
 
 
 def run(scenario, revision, output):
-    if scenario not in SCENARIOS or protocol.protected_delta(revision) not in {".16", ".17"}:
-        raise ValueError("Select an allowlisted scenario and a .16 or .17 protected revision")
+    if scenario not in SCENARIOS:
+        raise ValueError("Select an allowlisted scenario")
+    review.revision_pin(revision)
+    receipt = review.STORE / "package.json"
+    candidate = json.loads(receipt.read_bytes())["buildInfo"]["revision"] if receipt.is_file() else None
+    if revision == candidate:
+        parity.protected_identity(revision)
+    elif protocol.protected_delta(revision) not in {".16", ".17"}:
+        raise ValueError("Select a supported protected runtime version")
     output = protocol.external(output)
     if any(output.iterdir()):
         raise ValueError("Select a fresh external evidence directory")

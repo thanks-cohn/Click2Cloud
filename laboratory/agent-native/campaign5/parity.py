@@ -40,9 +40,9 @@ def digest_tree(root, rows):
     return digest.hexdigest()
 
 
-def audit(baseline, candidate, output):
-    revision = source.identity(candidate, "HEAD")
-    parent = source.git("rev-parse", revision + "^", root=candidate).decode().strip()
+def protected_identity(revision):
+    if source.identity(source.ROOT, revision) != revision:
+        raise ValueError("Provide the full immutable version commit")
     left, right = (extract.inventory(pin) for pin in (RUNTIME, revision))
     prefixes = tuple(item.rstrip("/") + "/" for item in pins.SCOPE)
     protected = {path for path in left.keys() | right.keys()
@@ -55,11 +55,8 @@ def audit(baseline, candidate, output):
         if after != before + RECEIPT_ATTRIBUTES or left[attributes][:2] != right[attributes][:2]:
             raise ValueError("Unexpected checkout attribute change")
         changed.remove(attributes)
-    commit_paths = set(source.git("diff-tree", "--no-commit-id", "--name-only", "-r", "-z",
-                                  parent, revision, root=candidate).decode().split("\0")[:-1])
-    if (source.identity(baseline, "HEAD") != RUNTIME or changed != pins.FIELDS.keys()
-            or commit_paths != changed):
-        raise ValueError("Expected the frozen .17 package and a standalone version-only .18 commit")
+    if changed != pins.FIELDS.keys():
+        raise ValueError("Unexpected protected paths for version-only .18: " + ", ".join(sorted(changed)))
     versions = []
     for path in sorted(changed):
         before = source.git("show", RUNTIME + ":" + path)
@@ -68,6 +65,17 @@ def audit(baseline, candidate, output):
             raise ValueError("Non-version bytes or mode changed: " + path)
         versions.append({"path":path,"mode":left[path][0],"beforeBlob":left[path][2],"afterBlob":right[path][2],
                          "literals":sum(pins.FIELDS[path])})
+    return left, right, versions
+
+
+def audit(baseline, candidate, output):
+    revision = source.identity(candidate, "HEAD")
+    parent = source.git("rev-parse", revision + "^", root=candidate).decode().strip()
+    left, right, versions = protected_identity(revision)
+    commit_paths = set(source.git("diff-tree", "--no-commit-id", "--name-only", "-r", "-z",
+                                  parent, revision, root=candidate).decode().split("\0")[:-1])
+    if source.identity(baseline, "HEAD") != RUNTIME or commit_paths != pins.FIELDS.keys():
+        raise ValueError("Expected the frozen .17 package and a standalone version-only .18 commit")
     receipt, original = owner_collect.expected(owner_collect.REFERENCES["17"])
     workers = receipt["workerModules"]
     if len(workers) != 16 or len({row["path"] for row in workers}) != 16:
@@ -108,7 +116,7 @@ def audit(baseline, candidate, output):
               "workerCodeDigest":new_build["workerCodeDigest"], "extensionId":extension_id,
               "baselinePackageListSha256":receipt["memberListSha256"],
               "candidatePackageListSha256":new_receipt["memberListSha256"],
-              "receiptOnlyAttributesChanged":left[attributes] != right[attributes]}
+              "receiptOnlyAttributesChanged":left[".gitattributes"] != right[".gitattributes"]}
     for name, data in (("protected-parity.json",source.encode(report)), ("package.json",source.encode(new_receipt)),
                        ("package-members.sha256",listing)):
         with (output / name).open("xb") as stream:

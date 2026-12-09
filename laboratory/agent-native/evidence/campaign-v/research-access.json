@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "canonicalIndex": "laboratory/agent-native/Script_belongs_here.index.json",
+  "routes": [
+    {
+      "id": "google-lifetime",
+      "mode": "AGENT_CONTROLLED",
+      "capabilities": [
+        "cap:authentication",
+        "cap:basic-adapters",
+        "cap:screenshot-dispatch"
+      ],
+      "issue": "C2C-RISK-0324-04",
+      "status": "OBSERVED",
+      "input": {
+        "scenario": "google-lifetime",
+        "revision": "exact protected .16/.17 or the qualified .18 runtime",
+        "output": "empty external directory"
+      },
+      "output": {
+        "schemaVersion": 1,
+        "files": [
+          "evidence.json",
+          "raw.txt"
+        ],
+        "scope": "Synthetic owners, status and destination choices. Installed Shelf lifecycle and verified save bytes are open."
+      },
+      "commands": {
+        "Linux": [
+          "python3",
+          "-B",
+          "laboratory/agent-native/campaign5/probe.py",
+          "google-lifetime",
+          "--revision",
+          "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+          "--output",
+          "<empty-external-directory>"
+        ]
+      },
+      "dependencies": [
+        "Linux",
+        "Bubblewrap",
+        "seccomp",
+        "Node >= 22",
+        "pinned fake-indexeddb"
+      ],
+      "oracle": "Independent storage readback plus counters on passive Chrome lookup, Drive identity probe and eviction.",
+      "restoration": "Read-only staged inputs, equal before/after digests, temporary directory removed.",
+      "artifact": "google-lifetime-17.json",
+      "next": "Run through the pinned fixture before relying on the scoped observations."
+    },
+    {
+      "id": "manifest-undo-displacement",
+      "mode": "AGENT_CONTROLLED",
+      "capabilities": [
+        "cap:manifest-undo",
+        "cap:current-ack"
+      ],
+      "issue": "C2C-MANIFEST-UNDO",
+      "status": "OBSERVED",
+      "input": {
+        "scenario": "manifest-undo-displacement",
+        "revision": "exact protected .16/.17 or the qualified .18 runtime",
+        "output": "empty external directory"
+      },
+      "output": {
+        "schemaVersion": 1,
+        "files": [
+          "evidence.json",
+          "raw.txt"
+        ],
+        "scope": "Actor A and actor B sequential controls, preference adapter and native result stub. Multi-actor overlap and physical ACK open."
+      },
+      "commands": {
+        "Linux": [
+          "python3",
+          "-B",
+          "laboratory/agent-native/campaign5/probe.py",
+          "manifest-undo-displacement",
+          "--revision",
+          "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+          "--output",
+          "<empty-external-directory>"
+        ]
+      },
+      "dependencies": [
+        "Linux",
+        "Bubblewrap",
+        "seccomp",
+        "Node >= 22",
+        "pinned fake-indexeddb"
+      ],
+      "oracle": "Separate IndexedDB connections verify CURRENT and exact retry rows before and after reopening the production store.",
+      "restoration": "Read-only staged inputs, equal before/after digests, temporary directory removed.",
+      "artifact": "manifest-undo-displacement-17.json",
+      "next": "Run through the pinned fixture before relying on the scoped observations.",
+      "gap": "II-B02"
+    },
+    {
+      "id": "transfer-outcomes",
+      "mode": "AGENT_CONTROLLED",
+      "capabilities": [
+        "cap:transfer-recovery"
+      ],
+      "issue": null,
+      "status": "OBSERVED",
+      "input": {
+        "scenario": "transfer-outcomes",
+        "revision": "exact protected .16/.17 or the qualified .18 runtime",
+        "output": "empty external directory"
+      },
+      "output": {
+        "schemaVersion": 1,
+        "files": [
+          "evidence.json",
+          "raw.txt"
+        ],
+        "scope": "Direct helper behavior. The caller\u2019s actual retry, cancellation and deadline require transfer fixtures."
+      },
+      "commands": {
+        "Linux": [
+          "python3",
+          "-B",
+          "laboratory/agent-native/campaign5/probe.py",
+          "transfer-outcomes",
+          "--revision",
+          "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+          "--output",
+          "<empty-external-directory>"
+        ]
+      },
+      "dependencies": [
+        "Linux",
+        "Bubblewrap",
+        "seccomp",
+        "Node >= 22",
+        "pinned fake-indexeddb"
+      ],
+      "oracle": "Fixed integer delay and expected outcome classes with deterministic jitter.",
+      "restoration": "Read-only staged inputs, equal before/after digests, temporary directory removed.",
+      "artifact": "transfer-outcomes-17.json",
+      "next": "Run through the pinned fixture before relying on the scoped observations."
+    },
+    {
+      "id": "package-preflight",
+      "mode": "OWNER_RUN",
+      "capabilities": [
+        "cap:packaging"
+      ],
+      "status": "RUNNABLE",
+      "input": {
+        "version": [
+          "16",
+          "17",
+          "18"
+        ],
+        "package": "dist/click2cloud from the selected build checkout"
+      },
+      "output": {
+        "files": [
+          "external temporary evidence.json"
+        ],
+        "scope": "Package bytes and embedded build metadata, shape validation for a returned report."
+      },
+      "commands": {
+        "Windows CMD": "py -3 laboratory\\agent-native\\campaign4\\owner_collect.py collect --version 18",
+        "Linux": "python3 -B laboratory/agent-native/campaign4/owner_collect.py collect --version 18"
+      },
+      "dependencies": [
+        "Python 3",
+        "matching prebuilt unpacked extension"
+      ],
+      "oracle": "Exact pinned receipt and independent per-member SHA-256.",
+      "restoration": "Read-only package source. Temp evidence is retained for review.",
+      "artifact": "preflight.json",
+      "next": "Windows execution and actual owner receipt bytes await a returned report."
+    },
+    {
+      "id": "cloudflare-root",
+      "mode": "AGENT_CONTROLLED",
+      "capabilities": [
+        "cap:cloudflare-root"
+      ],
+      "status": "OBSERVED",
+      "issue": "C2C-CF-PREPARING",
+      "commands": {
+        "Linux": [
+          "python3",
+          "-B",
+          "laboratory/agent-native/query.py",
+          "campaign4",
+          "plan",
+          "root-cohort",
+          "--revision",
+          "298ebf1884a470ef66878a64fc8454c97cf7fffd"
+        ]
+      },
+      "output": {
+        "scope": "Root/sibling seam and separate readiness, restart and receipt suites."
+      },
+      "artifact": "replays.zip",
+      "oracle": "Matched branch call trace and separate reviewed transport/continuity oracles.",
+      "next": "One correlated synthetic native-to-transport cohort. Real provider traffic requires OWNER_AUTHORIZATION.",
+      "gap": "II-B01"
+    },
+    {
+      "id": "installed-shelf17",
+      "mode": "AGENT_BLOCKED",
+      "capabilities": [
+        "cap:installed-chrome",
+        "cap:native-save"
+      ],
+      "status": "BLOCKED",
+      "blocker": "UNPACKED_EXTENSION_DISABLED_BY_ADMINISTRATOR",
+      "output": {
+        "scope": "Policy-block receipt, zero installed behavioral checks."
+      },
+      "commands": {
+        "Linux": "npm run test:shelf:extension, with C2C_SHELF_EVIDENCE_DIR set to an external directory"
+      },
+      "artifact": "installed-shelf-17.json",
+      "next": "An authorized isolated Chrome profile and platform where unpacked installation is permitted."
+    },
+    {
+      "id": "google-installed-lifetime",
+      "mode": "OWNER_AUTHORIZATION",
+      "capabilities": [
+        "cap:authentication",
+        "cap:basic-adapters"
+      ],
+      "status": "BLOCKED",
+      "issue": "C2C-RISK-0324-04",
+      "artifact": "REPAIR-DOSSIERS.md",
+      "next": "Obtain independent preserved/replaced worker and real save evidence only in an authorized isolated profile. Collect no raw credentials or account data."
+    }
+  ]
+}

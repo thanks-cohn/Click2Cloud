@@ -11,10 +11,12 @@ import stat
 import tempfile
 
 HERE = Path(__file__).resolve().parent
-REFERENCES = {"16": HERE.parent / "evidence/campaign-iii", "17": HERE.parent / "evidence/campaign-iv"}
+REFERENCES = {"16": HERE.parent / "evidence/campaign-iii", "17": HERE.parent / "evidence/campaign-iv",
+              "18": HERE.parent / "evidence/campaign-v"}
 RECEIPT_HASHES = {
     "16": "fd32f25865ea6786ab6d2518231e8c4d43ba9c92f1230492a5c0bca2a4f10323",
     "17": "80771cf46f33f43c98c008949e864d05ea669e6bbe9585599989e8da50e913aa",
+    "18": "3ff029cb6bdcc204f7356303dc042a9fb8416ca6c594346505c7097c65a357c2",
 }
 MIN_FREE = 128 * 1024**2
 MAX_BYTES = 128 * 1024**2

@@ -116,9 +116,26 @@ def candidates():
     model = views.load_json("extraction.json.gz")
     files = {row["path"]: row["blob"] for row in model["files"]}
     by_path = defaultdict(list)
+    seen = defaultdict(set)
+
+    def add(path, blob, ident, kind, name, span, owner):
+        key = (kind, name, tuple(span))
+        location = (path, blob)
+        if key not in seen[location]:
+            by_path[location].append([ident, kind, name, span, owner])
+            seen[location].add(key)
+
     for ident, path, kind, name, span, owner, *_ in model["facts"]:
         if kind in UNITS and span is not None and path in files:
-            by_path[path, files[path]].append([ident, kind, name, span, owner])
+            add(path, files[path], ident, kind, name, span, owner)
+    for path in (census.STORE / "source-index.json.gz", STORE / "source-index.json.gz"):
+        if not path.is_file():
+            continue
+        indexed = source.read_index(path)
+        for ident, kind, name, file_index, span, owner, *_ in indexed["facts"]:
+            file, _, _, _, blob, _ = indexed["files"][file_index]
+            if blob and kind in UNITS and span is not None:
+                add(file, blob, ident, kind, name, span, owner)
     return by_path
 
 
@@ -210,19 +227,25 @@ def coverage(model):
 
 def snapshot(revision, refresh=False):
     name = {RUNTIME: "runtime17", HANDOFF: "handoff17"}.get(revision)
+    inputs = (Path(__file__), REVIEWS, census.STORE / "extraction.json.gz",
+              census.STORE / "source-index.json.gz", STORE / "source-index.json.gz")
+    fingerprint = sha256(source.encode([sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+                                        for path in inputs])).hexdigest()
     if name and not refresh and (path := STORE / (name + "-review.json.gz")).is_file():
         with gzip.open(path, "rt", encoding="utf-8") as handle:
             model = json.load(handle)
         if (revision_pin(revision), census.git_hash(revision)) != (model["revision"], model["tree"]):
             raise ValueError("Frozen semantic review inventory does not match the selected Git tree")
-        if model["reviewSha256"] == sha256(REVIEWS.read_bytes()).hexdigest():
+        if model.get("reviewInputSha256") == fingerprint:
             return model
-    return inventory(revision) | {"reviewSha256": sha256(REVIEWS.read_bytes()).hexdigest()}
+    return inventory(revision) | {"reviewInputSha256": fingerprint}
 
 
 def setup(parser):
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("orient")
+    catalog = sub.add_parser("catalog")
+    catalog.add_argument("term", nargs="?")
     for name in ("units", "unresolved"):
         item = sub.add_parser(name)
         item.add_argument("term", nargs="?" if name == "unresolved" else None)
@@ -253,7 +276,13 @@ def run(args):
         if args.action == "orient":
             return views.emit({"authority": AUTHORITY, "runtime": RUNTIME, "handoff": HANDOFF,
                                "guide": "laboratory/agent-native/CAMPAIGN-V.md",
-                               "next": ["campaign5", "queue"], "baselineTag": pins.BASE_TAG}, True)
+                               "next": ["campaign5", "queue"], "researchAccess": ["campaign5", "catalog"],
+                               "baselineTag": pins.BASE_TAG}, True)
+        if args.action == "catalog":
+            data = json.loads((STORE / "research-access.json").read_bytes())
+            if args.term:
+                data["routes"] = [row for row in data["routes"] if args.term.casefold() in json.dumps(row).casefold()]
+            return views.emit(data, True)
         if args.action in {"units", "unresolved"}:
             if args.offset < 0:
                 raise ValueError("Offset must be nonnegative")

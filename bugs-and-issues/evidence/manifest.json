@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "runtimeRevision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+  "runtimeRevision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
   "checkedAtUtc": "2026-12-09T05:23:49Z",
   "records": [
     {
@@ -851,6 +851,46 @@
       "tier": "controlled",
       "sha256": "595f6abc08923b46326be28ae1819f58ab51eb5856a8d663ab986cced02e019c",
       "summary": "Version-only protected delta, unpacked package comparison and separate contained qualification gates."
+    },
+    {
+      "id": "EV-V-GOOGLE-LIFETIME",
+      "path": "laboratory/agent-native/evidence/campaign-v/google-lifetime-17.json",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "tier": "controlled",
+      "sha256": "dbc6bad6e32a0dfc5b7cbfb252503e4d8e215e8b7343488e22510c90e15f0110",
+      "summary": "Matched synthetic Chrome/Drive lifecycle controls separate passive readiness and durable account binding."
+    },
+    {
+      "id": "EV-V-MANIFEST-DISPLACEMENT",
+      "path": "laboratory/agent-native/evidence/campaign-v/manifest-undo-displacement-17.json",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "tier": "controlled",
+      "sha256": "aa7cb66f9cf5cc3111134d7f79cc38855c85d9bf8688f059481e9e13a91e1b04",
+      "summary": "Failed second Apply displaces earlier Undo while the prior CURRENT and durable retry survive reopen."
+    },
+    {
+      "id": "EV-V-PREFLIGHT",
+      "path": "laboratory/agent-native/evidence/campaign-v/preflight.json",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "tier": "controlled",
+      "sha256": "2ee5383c0528fb29269845ac88a06a1c2d98b3b90c7b0606bff74289b9a3b6d3",
+      "summary": "Verified LF/CRLF reference controls and exact 363-member .17 package. Linux simulation."
+    },
+    {
+      "id": "EV-V-INSTALLED-BLOCKED",
+      "path": "laboratory/agent-native/evidence/campaign-v/installed-shelf-17.json",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "tier": "controlled",
+      "sha256": "d80c04e3ac1ab899df31f5f396b87c499b15e401a32b531d4441c27476740e1f",
+      "summary": "Genuine installed Shelf check blocked by managed Chrome policy."
+    },
+    {
+      "id": "EV-V-GOOGLE-OWNER-REPORTS",
+      "path": "laboratory/CODEX_CAMPAIGN_V_SEMANTIC_RESEARCH.md",
+      "revision": "bc3cda74a02ff36f31bc0a68f4032efb5ee05d44",
+      "tier": "reported",
+      "sha256": "1a94d2d664a348031c41cb6eeef447c50a70d15dd3df0f08a324890b9f3e00a2",
+      "summary": "Separate owner reports after installing/reloading .17 and after closing the Shelf. Installed artifact, worker state and failed save remain unverified."
     }
   ]
 }

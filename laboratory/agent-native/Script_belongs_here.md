@@ -1,6 +1,6 @@
 # Script_belongs_here
 
-Runtime `298ebf1884a470ef66878a64fc8454c97cf7fffd` · knowledge `graft-4.knowledge.4`
+Runtime `7a8ca6c6582b84f324e2f1751048a42cc224450e` · knowledge `graft-4.knowledge.4`
 
 Find safe entry points and evidence for a source question. Runner authorization comes from the active work order.
 
@@ -132,6 +132,10 @@ Use the planner and evidence chains from the [Campaign III guide](CAMPAIGN-III.m
 ## Campaign IV evidence production
 
 The [Campaign IV guide](CAMPAIGN-IV.md) links the coverage, acquisition and qualification views.
+
+## Campaign V direct review
+
+The [Campaign V guide](CAMPAIGN-V.md) links exact source reviews, unresolved relationships and reusable probes. Use `campaign5 catalog` for reviewed research entry points.
 
 | Discovery chain | Stages | Continuation |
 | --- | --- | --- |

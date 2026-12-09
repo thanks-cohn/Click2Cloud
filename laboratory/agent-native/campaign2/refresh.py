@@ -202,13 +202,21 @@ def process(args, revision, versions):
         model.pop("payloadSha256")
         model["schemaVersion"] = 2
         model["discovery"] = discovery.build(model, seam_model)
-        if CURRENT_STORE.name == "campaign-iv":
+        if CURRENT_STORE.name in {"campaign-iv", "campaign-v"}:
             from campaign4 import protocol, views
 
             model["discovery"]["campaignIV"] = {
                 "authority": protocol.AUTHORITY, "guide": views.GUIDE, "charter": views.CHARTER,
                 "datasets": list(views.DATASETS), "evidenceWorkflow": "campaign4 orient",
                 "controlledHistory": protocol.RUNTIME,
+            }
+        if CURRENT_STORE.name == "campaign-v":
+            from campaign5 import review
+
+            model["discovery"]["campaignV"] = {
+                "authority": review.AUTHORITY, "guide": "laboratory/agent-native/CAMPAIGN-V.md",
+                "directReview": "campaign5 lookup", "queue": "campaign5 queue",
+                "researchAccess": "campaign5 catalog", "handoff": review.HANDOFF,
             }
         model["payloadSha256"] = extract.digest(source.encode(model))
         outputs[OUTPUTS["index"]] = source.encode(model)
