@@ -843,6 +843,14 @@
       "tier": "controlled",
       "sha256": "abd330488c5b56a6aacf88d131ae0dfeb5a351382f36cffbba69754f77dcd03d",
       "summary": "Exact version-only packaging, API, aesthetic and full/focused suite qualification. Installed and live proof remain separate."
+    },
+    {
+      "id": "EV-IV-QUALIFICATION",
+      "path": "laboratory/agent-native/evidence/campaign-iv/qualification.json",
+      "revision": "298ebf1884a470ef66878a64fc8454c97cf7fffd",
+      "tier": "controlled",
+      "sha256": "595f6abc08923b46326be28ae1819f58ab51eb5856a8d663ab986cced02e019c",
+      "summary": "Version-only protected delta, unpacked package comparison and separate contained qualification gates."
     }
   ]
 }
