@@ -6,6 +6,8 @@ When submitted by the owner, execute [Campaign II: 1.0.15 whole-system knowledge
 
 The preceding campaign authorities below are preserved historical context, not concurrent execution mandates. No Codex execution, release or deployment has been initiated by this request-carrier commit.
 
+The [Campaign II engineering reference](laboratory/agent-native/CAMPAIGN-II.md) records the exact build pin, query and refresh commands, and continuation.
+
 ---
 
 # ReDown Campaign I.2 authority (2026-12-08 CST)

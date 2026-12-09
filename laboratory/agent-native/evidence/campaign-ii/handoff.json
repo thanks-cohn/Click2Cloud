@@ -1,0 +1,86 @@
+{
+  "authorityRevision": "6f97ee28c19f0f654e44881b08ac217a7d3de7be",
+  "baseTag": "252441ac6583edc489160baa1cd4e6d11c070753",
+  "blockedCells": [
+    {
+      "gate": "installed Chrome and Windows/native",
+      "id": "II-B08-B09",
+      "reason": "Inherited managed installation policy blocker. Branded Chrome and permitted Windows native fixture unavailable in this executor.",
+      "status": "BLOCKED"
+    },
+    {
+      "gate": "live provider matched exact root and sibling",
+      "id": "II-B01",
+      "reason": "No owner-authorized live cohort in Campaign II.",
+      "status": "BLOCKED"
+    }
+  ],
+  "checkpointCommit": "d5901259ab12fa1d571cd4b8548bf98dc0af631b",
+  "completedNegativeControl": "II-RESTORE",
+  "completedStages": [
+    "pin verification and untouched baseline",
+    "four-path authority import",
+    "layered census and priority source routes",
+    "capability index and controlled experiment restoration",
+    "cache equivalence, checked knowledge indexes and version-specific queries",
+    "soft metadata commit and package parity",
+    "full and focused local qualification, continuity and red recovery rerun",
+    "owner-authorizable postponed queue"
+  ],
+  "executionBranch": "codex/1.0.15-knowledge-extraction",
+  "handoffRevision": "Resolve with git rev-parse HEAD on the authorized execution branch; a commit does not embed its own digest.",
+  "incomingRuntime": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+  "knowledgeInputs": "a0b724802d7f0cdf810791f568d532ed6abc4714bad8cbbe29c6df66ef10993d",
+  "knowledgeVersion": "graft-4.knowledge.3",
+  "nextPriorityGaps": [
+    "II-B02",
+    "II-B01",
+    "II-B03-B04",
+    "II-B05"
+  ],
+  "outputs": {
+    "HANDOFF.md": "301666298fc848a616ee4b0200bd79e14561f28295e4c2079ccde671a92bb36d",
+    "benchmarks.json": "1e20339828c277ce64b22110889a7ca4c473acbdb3bb38418f40f974864ce407",
+    "comparisons.json": "4b2058543a36ba2a2b4a485edb030d560f361a104806aa539a4404fbd398fa96",
+    "documentation.json.gz": "588a4220ab65a32e02f5b6892572fbabd87f17e82730685cd85f1e3fdd7f4dea",
+    "old-profile-restoration.json": "59ee463edc508bf1399062974e66ec53303ca38054cfd9050ca44cc284625a15",
+    "output-manifest.json": "3c980aacc87c4abef97d02997bfc18617689954651c9370900979fbc6f2f6846",
+    "package.json": "4a2064adf83d43b42afd716415d1ab35044129be180711932fe1cd1f4b02c6c8",
+    "protected-parity.json": "90e04a7a6b4b905d803913b34151b51f601537942c2256f8d43620faee2c7571",
+    "qualification.json": "db520423602657347efc37bbe44f91219f78cbed5ec2159ac1c5c16fddc8a1e8",
+    "source-index.json.gz": "605c0667ac5dccd5aa230e749d1b34918d371ec750264d9f0878703a1d509bea"
+  },
+  "redCells": [
+    "C2C-PERSIST-4-0.3.12-to-0.3.13-to-fixed-same-origin-upgrade",
+    "ratchet-baseline-post-commit-reconcile-hides-durable-restoration"
+  ],
+  "remainingGapIds": [
+    "II-API",
+    "II-AUTH",
+    "II-B01",
+    "II-B02",
+    "II-B03-B04",
+    "II-B05",
+    "II-B06-B07",
+    "II-B08-B09",
+    "II-BASIC",
+    "II-DOC-INTAKE",
+    "II-EXPLORER",
+    "II-HISTORY",
+    "II-NATIVE",
+    "II-RELATIONSHIPS",
+    "II-SCREENSHOT",
+    "II-SETTINGS"
+  ],
+  "remainingScope": [
+    "Claim-level review for 203 historical intake candidates",
+    "Complete static and dynamic relationship resolution, state and rule routes",
+    "Older release archaeology, explicit tested regression intervals and runtime tiers",
+    "Further authorized installed Chrome, Windows and live-provider qualification"
+  ],
+  "request": "e80dfc12cdc16fedc139b23e26616d86b75d230d",
+  "runtime": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+  "runtimeTree": "10fc537a90d1c56fd1a0377476db7c7529162faa",
+  "schemaVersion": 1,
+  "start": "631687132d2696c5873f1807e13451f9673e0603"
+}

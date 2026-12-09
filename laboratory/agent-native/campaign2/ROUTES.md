@@ -118,6 +118,28 @@ flowchart LR
 
 Continuation `II-EXPLORER`
 
+## cap:history-projection
+
+Distinguish durable history rows and their customer projection.
+
+Inspect the established boundary and select the exact local fixture in the next qualification run.
+
+| Condition | Effect | Signal | Source |
+| --- | --- | --- | --- |
+| History renders customer rows | Filter readiness and shadowed depth rows before rendering records. | — | [src/history/model.mjs:73](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/history/model.mjs#L73) |
+| A row is expected to show verified completion | Use the receipt verification predicate. | — | [src/history/verified-save.mjs:9](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/history/verified-save.mjs#L9) |
+
+```mermaid
+flowchart LR
+    entry["Conditional route"]
+    entry --> g1["History renders customer rows"]
+    g1 --> e1["Filter readiness and shadowed depth rows before rendering records."]
+    entry --> g2["A row is expected to show verified completion"]
+    g2 --> e2["Use the receipt verification predicate."]
+```
+
+Continuation `II-NATIVE`
+
 ## cap:installed-chrome
 
 Qualify installer, native menu ACK and profile upgrade in permitted Chrome.
@@ -129,6 +151,25 @@ Isolated installed profile; native shell, exact artifact and same-origin state.
 | — | No reviewed route stages | — | — |
 
 Continuation `II-B08-B09`
+
+## cap:local-save
+
+Find independent Local behavior without an R2 account.
+
+Inspect the established boundary and select the exact local fixture in the next qualification run.
+
+| Condition | Effect | Signal | Source |
+| --- | --- | --- | --- |
+| Native item has a Local provider action | Route the exact selected action to local download handling. | — | [extension/background.mjs:596](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/extension/background.mjs#L596) |
+
+```mermaid
+flowchart LR
+    entry["Conditional route"]
+    entry --> g1["Native item has a Local provider action"]
+    g1 --> e1["Route the exact selected action to local download handling."]
+```
+
+Continuation `II-NATIVE`
 
 ## cap:manifest-plan
 
@@ -249,6 +290,28 @@ flowchart LR
 
 Continuation `II-B08-B09`
 
+## cap:python-bridge
+
+Locate scoped native Python protocol and operation support.
+
+Inspect the established boundary and select the exact local fixture in the next qualification run.
+
+| Condition | Effect | Signal | Source |
+| --- | --- | --- | --- |
+| Caller selects the native lab transport | Match the native host identifier and its separate protocol. | — | [src/chrome/python-lab/session.mjs:13](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/chrome/python-lab/session.mjs#L13) |
+| Operation is listed unsupported | Treat the native lab surface as bounded. | — | [src/chrome/python-lab/session.mjs:22](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/chrome/python-lab/session.mjs#L22) |
+
+```mermaid
+flowchart LR
+    entry["Conditional route"]
+    entry --> g1["Caller selects the native lab transport"]
+    g1 --> e1["Match the native host identifier and its separate protocol."]
+    entry --> g2["Operation is listed unsupported"]
+    g2 --> e2["Treat the native lab surface as bounded."]
+```
+
+Continuation `II-API`
+
 ## cap:python-client
 
 Find archived Python client API definitions without connecting to a host
@@ -290,6 +353,25 @@ flowchart LR
 
 Continuation `II-NATIVE`
 
+## cap:recorder
+
+Find recorder host and distinguish its observations from operational receipts.
+
+Inspect the established boundary and select the exact local fixture in the next qualification run.
+
+| Condition | Effect | Signal | Source |
+| --- | --- | --- | --- |
+| Recorder host is constructed | Use provided recorder and explicit receipt reader seams. | — | [src/recorder/host.mjs:7](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/recorder/host.mjs#L7) |
+
+```mermaid
+flowchart LR
+    entry["Conditional route"]
+    entry --> g1["Recorder host is constructed"]
+    g1 --> e1["Use provided recorder and explicit receipt reader seams."]
+```
+
+Continuation `II-B06-B07`
+
 ## cap:restoration-control
 
 Observe a deliberate abort and independently verify tracked bytes.
@@ -330,6 +412,28 @@ flowchart LR
 
 Continuation `II-SCREENSHOT`
 
+## cap:screenshot-manifest
+
+Locate Manifest rule shape, version checks and atomic invalid-input coverage.
+
+Inspect the established boundary and select the exact local fixture in the next qualification run.
+
+| Condition | Effect | Signal | Source |
+| --- | --- | --- | --- |
+| Import has known fields and supported revision | Validate the closed manifest shape before normalization. | — | [src/screenshot/rules.mjs:138](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/screenshot/rules.mjs#L138) |
+| Legacy default is present | Normalize the authored default and preserve the explicit fields. | — | [src/screenshot/rules.mjs:160](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/screenshot/rules.mjs#L160) |
+
+```mermaid
+flowchart LR
+    entry["Conditional route"]
+    entry --> g1["Import has known fields and supported revision"]
+    g1 --> e1["Validate the closed manifest shape before normalization."]
+    entry --> g2["Legacy default is present"]
+    g2 --> e2["Normalize the authored default and preserve the explicit fields."]
+```
+
+Continuation `II-SCREENSHOT`
+
 ## cap:settings-shortcuts
 
 Locate shortcut and preference persistence boundary
@@ -348,6 +452,28 @@ flowchart LR
 ```
 
 Continuation `II-SETTINGS`
+
+## cap:transfer-recovery
+
+Locate durable batch states and retry classification.
+
+Inspect the established boundary and select the exact local fixture in the next qualification run.
+
+| Condition | Effect | Signal | Source |
+| --- | --- | --- | --- |
+| Local upload needs durable recovery | Resume from the batch recovery boundary. | — | [src/chrome/local-upload-batch.mjs:147](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/chrome/local-upload-batch.mjs#L147) |
+| A transfer supplies a status and code | Classify the outcome at the shared transfer boundary. | — | [src/chrome/transfer-outcome.mjs:11](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/chrome/transfer-outcome.mjs#L11) |
+
+```mermaid
+flowchart LR
+    entry["Conditional route"]
+    entry --> g1["Local upload needs durable recovery"]
+    g1 --> e1["Resume from the batch recovery boundary."]
+    entry --> g2["A transfer supplies a status and code"]
+    g2 --> e2["Classify the outcome at the shared transfer boundary."]
+```
+
+Continuation `II-NATIVE`
 
 ## cap:trusted-api
 

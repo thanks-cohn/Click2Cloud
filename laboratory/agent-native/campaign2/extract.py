@@ -36,13 +36,14 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
+@lru_cache(maxsize=1)
 def fingerprint():
     return digest(Path(__file__).read_bytes() + source.encode([MAX_BLOB, MAX_BATCH]))
 
 
 @lru_cache(maxsize=8)
-def inventory(revision):
-    data = source.git("ls-tree", "-rlz", revision)
+def inventory(revision, root=None):
+    data = source.git("ls-tree", "-rlz", revision, root=root or ROOT)
     result = {}
     for row in data.split(b"\0"):
         if row:
@@ -132,7 +133,7 @@ def domain_for(path):
 
 def plan(revision, package, selected=None):
     result = []
-    for path, (mode, kind, blob, size) in sorted(inventory(revision).items()):
+    for path, (mode, kind, blob, size) in sorted(inventory(revision, ROOT).items()):
         role, disposition, language, disposition_reason = classify(path, mode, size, package)
         domain = domain_for(path)
         if selected and selected != domain:
@@ -213,7 +214,7 @@ def pack(value):
 
 
 def file_diff(before, after):
-    left, right = inventory(before), inventory(after)
+    left, right = inventory(before, ROOT), inventory(after, ROOT)
     deleted, added = set(left) - set(right), set(right) - set(left)
     removed_blobs = defaultdict(list)
     added_blobs = defaultdict(list)

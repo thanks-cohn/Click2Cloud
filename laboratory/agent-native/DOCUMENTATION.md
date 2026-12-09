@@ -1,10 +1,10 @@
 # Documentation catalog
 
-Generated view of the [versioned catalog](evidence/graft-4-i2/documentation.json.gz).
+Generated view of the [versioned catalog](evidence/campaign-ii/documentation.json.gz).
 
 Use the current query for individual documents or the full paginated census.
 
-2419 records. 71 have claim or applicability review.
+2436 records. 75 have claim or applicability review.
 
 | Document | Applicability | Accuracy | Authority |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Use the current query for individual documents or the full paginated census.
 | [Version and implementation provenance](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/1.0.9/PROVENANCE.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [ReDown 1.0.9 Rule-to-API reference](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/1.0.9/RULE-API-REFERENCE.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [right-click-workings.json](../../11.2026/workings/right-click-workings.json) | CURRENT | MIXED | current reference |
-| [ReDown — current Codex authority (2026-12-08 CST)](../../AGENTS.md) | CURRENT | VERIFIED | active owner rule/work order |
+| [ReDown Campaign II authority](../../AGENTS.md) | CURRENT | VERIFIED | active owner rule/work order |
 | [Click2Cloud — Issues and Bugs](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/Issues_and_Bugs/README.md) | SUPERSEDED | PARTIAL | historical instruction |
 | [REDOWN 0.3.24 P0 safety risk register](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/P0-safety-risk-register.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [CRITICAL / P0 — Never equate GO TO with OAuth readiness; always expose independent Reconnect](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/Project_direction/CRITICAL_OAUTH_READINESS_SEPARATE_GO_TO_RECONNECT_2026-11-12.md) | HISTORICAL_VALID | PARTIAL | evidence |
@@ -22,6 +22,8 @@ Use the current query for individual documents or the full paginated census.
 | [manifest.json](../../bugs-and-issues/evidence/manifest.json) | CURRENT | PARTIAL | current reference |
 | [registry.json](../../bugs-and-issues/registry.json) | CURRENT | PARTIAL | current reference |
 | [schema.json](../../bugs-and-issues/schema.json) | CURRENT | PARTIAL | current reference |
+| [Original machinery draft](../../codex/postponed/CAMPAIGN_I2_MACHINERY_ORIGINAL.md) | DRAFT/PROPOSAL | PARTIAL | proposal |
+| [Mandatory resumption register](../../codex/postponed/README.md) | CURRENT | VERIFIED | active owner rule/work order |
 | [Screenshot Manifest v1](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/codex/redown-3.35/SCREENSHOT_MANIFEST_SCHEMA.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [new-14 delta ledger — owner-authorized preliminary corrections](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/delta-ledger.md) | HISTORICAL_VALID | MIXED | evidence |
 | [Aesthetic API 1.1 — implemented contract](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/docs/api/AESTHETIC_API_V1.md) | HISTORICAL_VALID | PARTIAL | evidence |
@@ -40,6 +42,7 @@ Use the current query for individual documents or the full paginated census.
 | [CODEX P0 — Fix CURRENT Loss and Build the Agent-Native Reliability Ratchet](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/docs/requests/CODEX_P0_CURRENT_LOSS_AGENT_NATIVE_RELIABILITY_RATCHET_2026-11-08.md) | SUPERSEDED | MIXED | historical instruction |
 | [CODEX P0 / ALPHA RELEASE BLOCKER — Forensic investigation, safe recovery, definitive repair and permanent regression protection for missing CURRENT](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/docs/requests/CODEX_P0_CURRENT_STATE_LOSS_FORENSIC_RECOVERY_HARDENING_2026-11-08.md) | SUPERSEDED | MIXED | historical instruction |
 | [Base v4 — protected positive reference](../../laboratory/BASE_V4_REFERENCE.md) | CURRENT | PARTIAL | current reference |
+| [Campaign II owner work order](../../laboratory/CODEX_1_0_15_KNOWLEDGE_EXTRACTION.md) | CURRENT | VERIFIED | active owner rule/work order |
 | [Campaign 005 — ReDown unified engineering reference, discovery and verification](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/CODEX_AGENT_NATIVE_CAMPAIGN_005.md) | SUPERSEDED | VERIFIED | historical instruction |
 | [Campaign I.2 — Bounded repairs, comparative forensics and engineering knowledge completion](../../laboratory/CODEX_GRAFT_4_CAMPAIGN_I2.md) | CURRENT | VERIFIED | active owner rule/work order |
 | [Codex request B — Graft-4 operational machinery forensic investigation](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/CODEX_GRAFT_4_HIGH_RISK.md) | SUPERSEDED | MIXED | historical instruction |
@@ -52,7 +55,8 @@ Use the current query for individual documents or the full paginated census.
 | [N13-03 authentication notification investigation](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/N13_AUTH_NOTIFICATION_INVESTIGATION.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [ReDown execution surfaces](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/agent-native/ACCESS.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [Campaign 005 engineering reference](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/agent-native/CAMPAIGN-005.md) | HISTORICAL_VALID | PARTIAL | evidence |
-| [Campaign I.2 engineering reference](../../laboratory/agent-native/CAMPAIGN-I2.md) | CURRENT | PARTIAL | current reference |
+| [Campaign I.2 engineering reference](../../laboratory/agent-native/CAMPAIGN-I2.md) | HISTORICAL_VALID | PARTIAL | evidence |
+| [Campaign II engineering reference](../../laboratory/agent-native/CAMPAIGN-II.md) | CURRENT | VERIFIED | current reference |
 | [ReDown Graft-4 engineering contracts](../../laboratory/agent-native/GRAFT-4.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [Physical lab and continuity preparation](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/agent-native/LAB.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [Owner Addendum 1 — behavior and implementation requirements](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/agent-native/OWNER-ADDENDUM.md) | HISTORICAL_VALID | PARTIAL | evidence |

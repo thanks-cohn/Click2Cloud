@@ -1,7 +1,7 @@
 # Base v4 change families
 
 Generated from the [canonical change-family index](change-families.json).
-Exact path and commit comparisons live in [versioned comparisons](evidence/graft-4-i2/comparisons.json).
+Exact path and commit comparisons live in [versioned comparisons](evidence/campaign-ii/comparisons.json).
 
 | Impact | Family | Scope and evidence | Disposition |
 |---:|---|---|---|
@@ -19,5 +19,5 @@ Exact path and commit comparisons live in [versioned comparisons](evidence/graft
 | 4 | SHELF-STYLING · Onyx finishes, rail colors and independent provider cues | source and matched Chromium Shelf captures | Preserve approved visuals, qualify outstanding Explorer/Manage and contrast separately. |
 | 3 | CAMERA-LAYOUT · I.2 full-width camera status row | controlled browser | I.2 repair present and loopback-qualified; installed qualification remains open. |
 | 3 | FIXTURE-COVERAGE · Browser selectors and retained qualification | source | Retain selector correction; installed fixture policy remains blocked. |
-| 2 | VERSION-IDENTITY · Product and Chrome identity metadata | source | I.2 soft identity only. |
+| 2 | VERSION-IDENTITY · Product and Chrome identity metadata | source | Separate soft identities for I.2 and Campaign II. |
 | 1 | KNOWLEDGE · Engineering authority, issue records and source evidence | source | Keep the current catalog and historical sources independently pinned. |

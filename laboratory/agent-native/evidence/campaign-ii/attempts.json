@@ -1,1 +1,1 @@
-{"schemaVersion":1,"attempts":["abort-qualified","basic-qualified","basic-repeat","cloudflare","manifest","native","receipt-repeat","screenshot","screenshot-repeat"]}
+{"attempts":["abort-candidate","abort-qualified","basic-candidate","basic-qualified","basic-repeat","cloudflare","cloudflare-candidate","manifest","manifest-candidate","native","native-candidate","receipt-candidate","receipt-repeat","screenshot","screenshot-candidate","screenshot-repeat"],"schemaVersion":1}

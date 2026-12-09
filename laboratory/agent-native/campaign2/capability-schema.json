@@ -4,7 +4,7 @@
   "x-schemaVersion": 1,
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "knowledgeVersion", "runtimeRevision", "runtimeTree", "reviewRevision", "authorityRevision", "inputsSha256", "records", "recipes", "relations", "claims", "gaps", "evidence", "payloadSha256"],
+  "required": ["schemaVersion", "knowledgeVersion", "runtimeRevision", "runtimeTree", "reviewRevision", "authorityRevision", "inputsSha256", "records", "recipes", "relations", "claims", "proposals", "gaps", "evidence", "payloadSha256"],
   "properties": {
     "schemaVersion": {"const": 1},
     "knowledgeVersion": {"type": "string"},
@@ -33,6 +33,7 @@
     "recipes": {"type": "array", "items": {"type": "object", "required": ["id", "stages", "preconditions", "gate", "composition", "status"]}},
     "relations": {"type": "array", "items": {"type": "object", "required": ["actor", "kind", "object", "resolution", "sourceLocators"]}},
     "claims": {"type": "array", "items": {"type": "object", "required": ["id", "authority", "accuracy", "text", "document", "source"]}},
+    "proposals": {"type": "array", "items": {"type": "object", "required": ["id", "domain", "status", "priority", "risk", "benefit", "evidence", "constraint", "related"]}},
     "gaps": {"type": "array", "items": {"type": "object", "required": ["id", "domain", "severity", "uncertainty", "attempts", "dependencies", "nextAction", "status", "revision"]}},
     "evidence": {"type": "array", "items": {"type": "object", "required": ["id", "revision", "tier", "sha256", "restorationSha256", "artifact", "outcome"]}}
   },

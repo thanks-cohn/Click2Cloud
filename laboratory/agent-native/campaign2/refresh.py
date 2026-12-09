@@ -21,9 +21,10 @@ OUTPUTS = {
     "index": caps.INDEX,
     "reference": caps.DOCUMENT,
     "routes": caps.ROUTES,
+    "intake": caps.EVIDENCE / "issue-intake.json.gz",
 }
 ACTIONS = ("orient", "capabilities", "instrument", "recipes", "routes", "decisions", "errors", "state",
-           "claims", "gaps", "evidence", "inventory", "facts", "diff", "impact", "plan", "refresh", "check")
+           "claims", "proposals", "gaps", "evidence", "intake", "inventory", "facts", "diff", "impact", "history", "plan", "refresh", "check")
 
 
 def setup(parser):
@@ -39,8 +40,12 @@ def setup(parser):
             command.add_argument("--cache", type=Path, help="optional external cache for per-blob extraction")
             command.add_argument("--full", action="store_true", help="ignore prior per-blob cache entries")
             command.add_argument("--dry-run", action="store_true", help="report input counts without writing")
+            command.add_argument("--legacy", action="store_true", help="also regenerate or check the original index")
         elif action in {"diff", "impact"}:
             command.add_argument("before")
+            command.add_argument("--level", choices=("path", "structure", "api", "operation", "state", "rule", "issue"), default="path")
+        elif action == "history":
+            command.add_argument("term")
         elif action != "orient":
             command.add_argument("term", nargs="?")
             command.add_argument("--exact", action="store_true")
@@ -61,7 +66,10 @@ def revision_of(selection, versions):
 def package_members(revision, versions):
     row = next((row for row in versions.values() if row["revision"] == revision and row.get("store")), None)
     if not row:
-        return set()
+        current = versions["current"]
+        if source.git("diff", "--name-only", current["revision"], revision, "--", *source.PROTECTED):
+            return set()
+        row = current
     path = source.HERE / row["store"] / "package-members.sha256"
     return {line.split("  ", 1)[1] for line in path.read_text().splitlines()}
 
@@ -104,6 +112,28 @@ def verify_outputs(result):
     return checkpoint
 
 
+def issue_intake():
+    path = source.HERE / "evidence/graft-4/issue-source-intake.json"
+    original = caps.read(path)
+    issue_ids = {row["id"] for row in caps.read(ROOT / "bugs-and-issues/registry.json")["records"]}
+    paths = extract.inventory(original["runtimeRevision"])
+    data = []
+    for row in original["items"]:
+        if paths[row["path"]][2] != row["blob"] or set(row["mappedRecords"]) - issue_ids:
+            raise ValueError("Issue intake witness or mapping changed: " + row["path"])
+        if not row["mappedRecords"]:
+            stable = extract.digest(row["path"].encode())[:16]
+            continuation = {"id": "II-DOC-" + stable, "domain": extract.domain_for(row["path"]),
+                            "status": "pending-claim-review", "scope": "II-DOC-INTAKE",
+                            "nextAction": "Review the matched source headings and establish a canonical issue mapping or disposition."}
+        else:
+            continuation = {"id": None, "domain": extract.domain_for(row["path"]),
+                            "status": "mapped-in-historical-intake"}
+        data.append(row | continuation | {"revision": original["runtimeRevision"]})
+    return {"schemaVersion": 1, "sourceSha256": extract.digest(path.read_bytes()),
+            "markdownDenominator": original["markdownDenominator"], "records": data}
+
+
 def process(args, revision, versions):
     start = time.perf_counter()
     package = package_members(revision, versions)
@@ -133,7 +163,8 @@ def process(args, revision, versions):
     model = caps.build(revision, authority)
     document, routes = caps.views(model)
     outputs = {OUTPUTS["inventory"]: extract.pack(inventory), OUTPUTS["index"]: source.encode(model),
-               OUTPUTS["reference"]: document, OUTPUTS["routes"]: routes}
+               OUTPUTS["reference"]: document, OUTPUTS["routes"]: routes,
+               OUTPUTS["intake"]: extract.pack(issue_intake())}
     checkpoint = manifest(outputs, revision, model, inventory)
     outputs[OUTPUTS["checkpoint"]] = source.encode(checkpoint)
     changed = [path for path, data in outputs.items() if not path.exists() or path.read_bytes() != data]
@@ -144,7 +175,16 @@ def process(args, revision, versions):
             atomic(path, outputs[path])
         if cache_path:
             atomic(cache_path, source.encode(cache))
-    return {"status": "ok", "changed": [path.relative_to(ROOT).as_posix() for path in changed],
+    legacy = None
+    if args.legacy:
+        invocation = ["python3", "-B", str(source.HERE / "query.py"), "current", "rebuild"]
+        if args.action == "check":
+            invocation.append("--check")
+        called = subprocess.run(invocation, cwd=ROOT, capture_output=True, timeout=90, check=False)
+        legacy = json.loads(called.stdout)
+        if called.returncode:
+            raise ValueError("Original index failed: " + "; ".join(legacy.get("errors", [])))
+    return {"status": "ok", "legacy": legacy, "changed": [path.relative_to(ROOT).as_posix() for path in changed],
             "coverage": coverage, "cache": stats, "capabilities": len(model["records"]), "gaps": len(model["gaps"]),
             "semanticSha256": extract.digest(source.encode(inventory)),
             "seconds": round(time.perf_counter() - start, 4)}, 0
@@ -179,6 +219,44 @@ def results(rows, args, *, select_rows=True, **metadata):
             {"ok": 0, "no-match": 1, "ambiguous": 2}[status])
 
 
+def semantic_compare(level, before, after, versions, model):
+    cache = {}
+    result = []
+    for revision in (before, after):
+        choice = next((row for row in versions.values() if row["revision"] == revision), {})
+        if level == "structure":
+            inventory, _ = extract.build(revision, package_members(revision, versions), cache=cache)
+            rows = {row["id"]: {key: row[key] for key in ("id", "kind", "name", "path", "span", "blob")}
+                    for row in inventory["facts"]}
+        elif level == "api" and choice.get("store"):
+            profile = source.read_index(source.HERE / choice["store"] / "source-index.json.gz")
+            rows = {row["name"]: row for row in profile["apiRegistry"]}
+        elif level == "issue" and choice.get("store"):
+            known = caps.read(ROOT / "bugs-and-issues/registry.json")["records"]
+            rows = {}
+            for item in known:
+                version = next((row for row in item.get("applicableVersions", []) if row["revision"] == revision), None)
+                if revision == model["runtimeRevision"] and item["applicability"] == revision:
+                    rows[item["id"]] = {"status": item["status"], "scope": "current registry applicability",
+                                        "lastReviewedRevision": item["lastReviewedRevision"]}
+                elif version:
+                    rows[item["id"]] = {key: version[key] for key in ("status", "detail")}
+        elif level in {"operation", "state", "rule"} and choice:
+            if level == "state":
+                rows = {row["object"] + "/" + row["kind"]: row for row in model["relations"]
+                        if all(caps.same_blob(witness, revision) for witness in row["sourceLocators"])}
+            else:
+                rows = {row["id"]: {"owner": row["entry"], "conditions": row["stages"]} for row in model["records"]
+                        if choice["id"] in row["applicability"]["sourceEquivalentVersions"]}
+        else:
+            return None
+        result.append(rows)
+    left, right = result
+    return [{"id": key, "before": left.get(key), "after": right.get(key),
+             "kind": "changed" if key in left and key in right else "only-indexed-before" if key in left else "only-indexed-after"}
+            for key in sorted(set(left) | set(right)) if left.get(key) != right.get(key)]
+
+
 def query(args, revision, versions):
     model = caps.load()
     checkpoint = verify_outputs(model)
@@ -192,8 +270,28 @@ def query(args, revision, versions):
         rows = extract.plan(revision, package_members(revision, versions))
         reply, status = results(rows, args)
         return meta | reply, status
+    if args.action == "history":
+        hits = [row for row in model["records"] if args.term in exact_fields(row)]
+        timeline = [{"id": row["id"], "sourceEquivalentVersions": row["applicability"]["sourceEquivalentVersions"],
+                     "testedRevisions": row["applicability"]["testedRevisions"], "evidence": row["validatedEvidence"]}
+                    for row in hits]
+        matches = [row for row in caps.read(ROOT / "bugs-and-issues/registry.json")["records"]
+                   if args.term in (row["id"], *row["aliases"])]
+        for row in matches:
+            timeline.append({"id": row["id"], "source": row["owners"], "versions": row["versions"],
+                             "recordedReproductions": row.get("applicableVersions", []), "evidence": row["evidence"]})
+        reply, status = results(timeline, args, select_rows=False)
+        return meta | reply, status
     if args.action in {"diff", "impact"}:
         before = revision_of(args.before, versions)
+        if args.level != "path":
+            rows = semantic_compare(args.level, before, revision, versions, model)
+            if rows is None:
+                return meta | {"status": "unsupported", "reason": "One revision lacks this indexed snapshot"}, 1
+            reply, status = results(rows, args)
+            reply.update(beforeRevision=before, level=args.level,
+                         scope="Indexed observations only. Unindexed records cannot establish absence or removal.")
+            return meta | reply, status
         rows = extract.file_diff(before, revision)
         for row in rows:
             row["domain"] = extract.domain_for(row["path"])
@@ -206,6 +304,10 @@ def query(args, revision, versions):
             reply.update(reach="direct reviewed source anchors only",
                          candidateTests=sorted({row["test"]["path"] for row in candidates if row["test"]}),
                          unresolved=sorted({row["gap"] for row in candidates}), retainFullSuite=True)
+        return meta | reply, status
+    if args.action == "intake":
+        data = json.loads(gzip.decompress(OUTPUTS["intake"].read_bytes()))
+        reply, status = results(data["records"], args)
         return meta | reply, status
     if args.action == "facts":
         if revision != model["runtimeRevision"]:
@@ -223,6 +325,7 @@ def query(args, revision, versions):
         "capabilities": rows, "instrument": [row for row in rows if row["instrument"]],
         "routes": rows, "recipes": model["recipes"] if revision == model["runtimeRevision"] else [],
         "claims": model["claims"] if revision == model["runtimeRevision"] else [],
+        "proposals": model["proposals"] if revision == model["runtimeRevision"] else [],
         "gaps": model["gaps"] if revision == model["runtimeRevision"] else [],
         "evidence": [row for row in model["evidence"] if row["revision"] == revision or revision == model["runtimeRevision"]],
         "state": [{"id": row["object"], "path": row["actor"], "domain": "manifest", **row} for row in model["relations"]

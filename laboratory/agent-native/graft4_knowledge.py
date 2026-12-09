@@ -21,6 +21,8 @@ VERSION_BY_ID = {row["id"]: row for row in VERSION_DATA["versions"]}
 PIN = VERSION_BY_ID["current"]["revision"]
 CANDIDATE = PIN
 CAMPAIGN_I = VERSION_BY_ID["campaign-i"]["revision"]
+CAMPAIGN_I2 = VERSION_BY_ID["campaign-i2"]["revision"]
+I2_STORE = HERE / VERSION_BY_ID["campaign-i2"]["store"]
 HISTORICAL_SOURCE = VERSION_BY_ID["graft-4-handoff"]["revision"]
 KNOWLEDGE_VERSION = VERSION_DATA["knowledgeVersion"]
 GENERATOR_VERSION = 2
@@ -48,7 +50,9 @@ CURRENT_PATHS = (
     "laboratory/agent-native/CAMPAIGN-I2.md", "laboratory/agent-native/version-catalog.json",
     "laboratory/agent-native/change-families.json", "docs/engineering/graft-4-campaign-i2.md",
     "docs/engineering/base-v4-divergence.md", "docs/engineering/graft-4-next-machinery-request.md",
-    "docs/api/API-COMMAND-REFERENCE.md",
+    "docs/api/API-COMMAND-REFERENCE.md", "laboratory/agent-native/CAMPAIGN-II.md",
+    "laboratory/CODEX_1_0_15_KNOWLEDGE_EXTRACTION.md", "codex/postponed/README.md",
+    "codex/postponed/CAMPAIGN_I2_MACHINERY_ORIGINAL.md",
 )
 APPLICABILITY = {"CURRENT", "HISTORICAL_VALID", "SUPERSEDED", "OBSOLETE/NOT_APPLICABLE", "DRAFT/PROPOSAL", "UNKNOWN/UNREVIEWED"}
 ACCURACY = {"VERIFIED", "PARTIAL", "UNVERIFIED", "FAULTY/CONTRADICTED", "STALE", "MIXED"}
@@ -159,13 +163,16 @@ def catalog_rows(model):
     review = read(REVIEW)
     overrides = review["documents"]
     originals = source.tree(ROOT, HISTORICAL_SOURCE)
-    pinned = {row[0]: row[4] for row in model["files"] if row[4] and doc_candidate(row[0])}
+    pinned = {row[0]: row[4] for row in model["files"] if row[4] and doc_candidate(row[0])
+              and not row[0].startswith(("laboratory/agent-native/evidence/campaign-ii/",
+                                         "laboratory/agent-native/Script_belongs_here",
+                                         "laboratory/agent-native/campaign2/"))}
     if any(path not in pinned and path not in CURRENT_PATHS for path in overrides):
         raise ValueError("Documentation review refers to a missing path")
     pinned.update({path: originals[path][2] for path in pinned.keys() & originals.keys()})
     retained = {row["path"]: row.get("revision") for row in read(EVIDENCE)["records"] if row.get("path")}
     for visual_manifest in ("visual.json", "explorer-visual.json"):
-        for batch in read(STORE / visual_manifest)["profiles"]:
+        for batch in read(I2_STORE / visual_manifest)["profiles"]:
             for shot in batch["captures"]:
                 retained[shot["path"]] = batch["revision"]
     text_paths = {path: blob for path, blob in pinned.items()
@@ -257,7 +264,7 @@ def check_source(locator, files):
     revision = locator["revision"]
     if revision == PIN:
         blob = entry[4] if entry else None
-    elif revision in {HISTORICAL_SOURCE, CAMPAIGN_I}:
+    elif revision in {HISTORICAL_SOURCE, CAMPAIGN_I, CAMPAIGN_I2}:
         blob = source.git("rev-parse", "--verify", revision + ":" + path).decode().strip()
     else:
         blob = None
@@ -303,7 +310,7 @@ def load_issues(model, evidence, access):
                 if any(not isinstance(item, str) or not item for item in value) or len(set(value)) != len(value):
                     raise ValueError("Malformed issue list: " + issue + " " + key)
         if (row["status"] not in STATUSES or row["type"] not in TYPES or row["tier"] not in TIERS
-                or row["lastReviewedRevision"] not in {PIN, HISTORICAL_SOURCE, CAMPAIGN_I} or row["applicability"] not in {PIN, "UNKNOWN", "HISTORICAL"}
+                or row["lastReviewedRevision"] not in {PIN, HISTORICAL_SOURCE, CAMPAIGN_I, CAMPAIGN_I2} or row["applicability"] not in {PIN, CAMPAIGN_I2, "UNKNOWN", "HISTORICAL"}
                 or row["confidence"] not in {"low", "medium", "high", "unknown"}
                 or any(type(row[key]) is not int or not 1 <= row[key] <= 10 for key in ("impact", "severity", "priority"))):
             raise ValueError("Invalid issue metadata: " + issue)
@@ -427,9 +434,9 @@ def reviewed_topology(model, access):
     if current["runtimeRevision"] != HISTORICAL_SOURCE:
         raise ValueError("Curated Graft-4 relationships use another runtime")
     additions = data["campaign-i2"]
-    if additions["runtimeRevision"] != PIN:
+    if additions["runtimeRevision"] != CAMPAIGN_I2:
         raise ValueError("Campaign I.2 relationship pin differs")
-    required = current["edges"] + (additions["edges"] if revision == PIN else [])
+    required = current["edges"] + (additions["edges"] if revision in {PIN, CAMPAIGN_I2} else [])
     for edge in data["graft3"]["edges"] + required:
         witnesses = []
         for path, number, literal in edge["witnesses"]:
@@ -529,7 +536,7 @@ def generated_views(records, docs, changes):
     ])
     review = [row for row in docs if row["reviewDepth"] != "inventory only"]
     navigation = [
-        "# Documentation catalog", "", "Generated view of the [versioned catalog](evidence/graft-4-i2/documentation.json.gz).",
+        "# Documentation catalog", "", f"Generated view of the [versioned catalog]({STORE.relative_to(HERE).as_posix()}/documentation.json.gz).",
         "", "Use the current query for individual documents or the full paginated census.", "",
         f"{len(docs)} records. {len(review)} have claim or applicability review.", "",
         "| Document | Applicability | Accuracy | Authority |", "|---|---|---|---|",
@@ -543,7 +550,7 @@ def generated_views(records, docs, changes):
     matrix = [
         "# Base v4 change families", "",
         "Generated from the [canonical change-family index](change-families.json).",
-        "Exact path and commit comparisons live in [versioned comparisons](evidence/graft-4-i2/comparisons.json).", "",
+        f"Exact path and commit comparisons live in [versioned comparisons]({STORE.relative_to(HERE).as_posix()}/comparisons.json).", "",
         "| Impact | Family | Scope and evidence | Disposition |", "|---:|---|---|---|",
     ]
     for item in changes:
@@ -637,8 +644,9 @@ def dispatch(args, result, model, access, manual, records, docs, evidence, chang
             result.update(reference.paged(rows, args))
             return 0
     if action == "orient":
-        result.update(entrypoint=reference.REFERENCE, contract="laboratory/agent-native/CAMPAIGN-I2.md",
-                      investigation="docs/engineering/graft-4-campaign-i2.md",
+        result.update(entrypoint="laboratory/agent-native/CAMPAIGN-II.md",
+                      contract="laboratory/agent-native/Script_belongs_here.md",
+                      investigation="laboratory/agent-native/campaign2/ROUTES.md",
                       commands=["issues C2C-CF-PREPARING", "documents README.md", "get commitMenuManifest --type api",
                                 "related operation:MENU-MANIFEST --depth 2", "versions", "changes --snapshot final",
                                 "unresolved --reviewed", "coverage", "validate"])
@@ -655,7 +663,11 @@ def dispatch(args, result, model, access, manual, records, docs, evidence, chang
         report_counts(result, model, records, docs, access, manual, evidence)
         return 0
     def build_graph(item):
-        return reference.graph(item, manual, extra_edges(item, records, access, docs, changes))
+        from campaign2 import capabilities
+
+        model = capabilities.load()
+        additions = extra_edges(item, records, access, docs, changes)
+        return reference.graph(item, manual, (*additions, *model["relations"]))
 
     return reference.resolve(args, result, model, access=access, build_graph=build_graph)
 
@@ -824,8 +836,9 @@ def run_historical(args):
             result.update(source.coverage(model))
         elif args.action in {"issues", "evidence", "documents"}:
             if args.action == "issues":
-                if label == "campaign-i":
-                    rows = json.loads(source.git("show", revision + ":bugs-and-issues/registry.json"))["records"]
+                if label in {"campaign-i", "campaign-i2"}:
+                    issues_revision = revision if label == "campaign-i" else "631687132d2696c5873f1807e13451f9673e0603"
+                    rows = json.loads(source.git("show", issues_revision + ":bugs-and-issues/registry.json"))["records"]
                 else:
                     rows = [row | {"versionApplicability": status, "status": status["status"],
                                    "applicability": revision, "observed": status["detail"]}
@@ -835,8 +848,9 @@ def run_historical(args):
                 rows = ([row for row in json.loads(source.git("show", revision + ":bugs-and-issues/evidence/manifest.json"))["records"]]
                         if label == "campaign-i" else
                         [row for row in load_evidence().values() if row.get("revision") == revision])
-            elif label == "campaign-i":
-                rows = source.read_index(HERE / "evidence/graft-4/documentation.json.gz")["documents"]
+            elif label in {"campaign-i", "campaign-i2"}:
+                catalog_store = HERE / "evidence/graft-4" if label == "campaign-i" else store
+                rows = source.read_index(catalog_store / "documentation.json.gz")["documents"]
             else:
                 rows = [{"id": "DOC-" + sha256(path.encode()).hexdigest()[:16], "path": path,
                          "originalBlob": blob, "originalRevision": revision, "type": doc_type(path),
@@ -847,8 +861,8 @@ def run_historical(args):
             result.update(reference.paged(rows, args), status="ok" if rows else "no-match",
                           absence="Unknown when no applicable record exists")
         elif args.action in {"get", "callers", "related", "access", "fixtures", "conformance", "inventory", "unresolved", "impact"}:
-            access = profiles(model) if label == "campaign-i" else {"entries": [], "requirements": [], "aliases": {}}
-            manual = reviewed_topology(model, access) if label == "campaign-i" else {"edges": []}
+            access = profiles(model) if label in {"campaign-i", "campaign-i2"} else {"entries": [], "requirements": [], "aliases": {}}
+            manual = reviewed_topology(model, access) if label in {"campaign-i", "campaign-i2"} else {"edges": []}
             code = reference.resolve(args, result, model, access=access,
                                      build_graph=lambda item: reference.graph(item, manual))
             result.setdefault("status", "ok" if code == 0 else "no-match")

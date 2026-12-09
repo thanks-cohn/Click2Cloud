@@ -1,6 +1,6 @@
 # Script_belongs_here
 
-Runtime `987fe3d4c228443814f7a1f2206c15a64f14d1fe` · knowledge `graft-4.knowledge.2`
+Runtime `6602927b5a40db3ca77ec33bb0a09e8f2689dc4d` · knowledge `graft-4.knowledge.3`
 
 Find safe entry points and evidence for a source question. Runner authorization comes from the active work order.
 
@@ -11,17 +11,23 @@ Find safe entry points and evidence for a source question. Runner authorization 
 | `cap:cloudflare-root` | cloudflare | synthetic fixture | existing-verified | [extension/background.mjs:645](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/extension/background.mjs#L645) |
 | `cap:current-ack` | current | source-only | existing-unverified | [src/persistence/current-store.mjs:21](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/persistence/current-store.mjs#L21) |
 | `cap:explorer-search` | explorer | source-only | existing-unverified | [src/explorer/directory-search.mjs:35](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/explorer/directory-search.mjs#L35) |
+| `cap:history-projection` | transfers | source-only | existing-unverified | [src/queue/store.mjs:87](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/queue/store.mjs#L87) |
 | `cap:installed-chrome` | native | unavailable | blocked | [extension/background.mjs:1270](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/extension/background.mjs#L1270) |
+| `cap:local-save` | native | source-only | existing-unverified | [src/chrome/local-save-downloads.mjs:117](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/chrome/local-save-downloads.mjs#L117) |
 | `cap:manifest-plan` | manifest | source-only | existing-unverified | [src/manifest/service.mjs:12](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/manifest/service.mjs#L12) |
 | `cap:manifest-undo` | manifest | synthetic fixture | existing-verified | [src/manifest/service.mjs:12](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/manifest/service.mjs#L12) |
 | `cap:native-save` | native | synthetic fixture | existing-verified | [src/chrome/registrar.mjs:48](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/chrome/registrar.mjs#L48) |
 | `cap:notices` | notifications | source-only | existing-unverified | [src/chrome/save-notice.mjs:10](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/chrome/save-notice.mjs#L10) |
 | `cap:packaging` | packaging | source-only | existing-unverified | [scripts/build-extension.mjs:58](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/scripts/build-extension.mjs#L58) |
+| `cap:python-bridge` | api | source-only | existing-unverified | [src/chrome/python-lab/session.mjs:75](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/chrome/python-lab/session.mjs#L75) |
 | `cap:python-client` | api | source-only | existing-unverified | [11.25.2026/live-python-lab/streaming-reference/clients/python/redown/client.py:27](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/11.25.2026/live-python-lab/streaming-reference/clients/python/redown/client.py#L27) |
 | `cap:receipt-delivery` | transfers | synthetic fixture | existing-verified | [src/chrome/receipt-delivery.mjs:19](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/chrome/receipt-delivery.mjs#L19) |
-| `cap:restoration-control` | packaging | synthetic fixture | existing-verified | [package.json:2](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/package.json#L2) |
+| `cap:recorder` | notifications | source-only | existing-unverified | [src/recorder/host.mjs:7](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/recorder/host.mjs#L7) |
+| `cap:restoration-control` | packaging | synthetic fixture | existing-unverified | [package.json:2](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/package.json#L2) |
 | `cap:screenshot-dispatch` | screenshot | synthetic fixture | existing-verified | [extension/screenshot-background.mjs:11](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/extension/screenshot-background.mjs#L11) |
+| `cap:screenshot-manifest` | screenshot | source-only | existing-unverified | [src/screenshot/rules.mjs:76](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/screenshot/rules.mjs#L76) |
 | `cap:settings-shortcuts` | settings | source-only | existing-unverified | [src/api/shortcuts.mjs:67](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/api/shortcuts.mjs#L67) |
+| `cap:transfer-recovery` | transfers | source-only | existing-unverified | [src/chrome/local-upload-batch.mjs:40](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/chrome/local-upload-batch.mjs#L40) |
 | `cap:trusted-api` | api | source-only | existing-unverified | [src/api/service.mjs:116](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/api/service.mjs#L116) |
 
 ## Recipes
@@ -65,6 +71,26 @@ Read command assertions and the authority-loss assertion before interpreting the
 Check each provider assertion separately; fixture transport is synthetic.
 
 `cap:basic-adapters`
+
+## Future entry points
+
+### 1. proposal:manifest-preimage-readback
+
+Observe private and durable checkpoint identity around Apply without relying on a closed-over mock.
+The controlled one-test reproduction independently found unchanged CURRENT, a retained receipt and displaced Undo.
+A non-shipping fake IndexedDB and synthetic Chrome storage harness first; any installed instrumentation needs separate approval.
+
+### 2. proposal:root-readiness-correlation
+
+Correlate exact root/sibling and readiness without logging account or object data.
+Five stub cases separated ordinary readiness, setup resume, missing pointer and revoked authority.
+Prefer the existing transport and onboarding injection seams. No new production API or live access without approval.
+
+### 3. proposal:native-ack-receipt-readback
+
+Connect admitted native gesture and actual Chrome generation to independent durable receipt.
+The 100/500/1,000 synthetic click cohorts and receipt interruption probe use separate operation identities.
+Keep actual Chrome native and Windows work separately authorized; retain injected generation continuity fixture.
 
 ## Query catalog
 

@@ -1,0 +1,187 @@
+{
+  "before": {
+    "base": {
+      "revision": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+      "tree": "e7d0098c263f8e10e93a6cf444acfb5a1fa1f1c7",
+      "treeListingSha256": "2e0b610d0eab58680d00f44411ce46764f10255e5402720f9fd324918ed0fd66",
+      "trackedBytesSha256": "a235fc5e586bf8405e4bf9fa48acd1f7ab94054854b339afb9f00bfc57040cac",
+      "trackedPaths": 3066,
+      "status": "",
+      "generatedArtifactPresent": false,
+      "fixtureDependencyLinkPresent": false
+    },
+    "incoming": {
+      "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "tree": "31436d15b58ffebc926b86bbed78f13c46f37458",
+      "treeListingSha256": "0519f9b12edfdc3efc45e0f742cf45f131630ba2da4d64ab0b295fc9cd4f1d20",
+      "trackedBytesSha256": "4c6e694df52736a610299ef717a94c0a0f9c541fab8cf30eba21d6219cf29f16",
+      "trackedPaths": 3170,
+      "status": "",
+      "generatedArtifactPresent": false,
+      "fixtureDependencyLinkPresent": false
+    },
+    "candidate": {
+      "revision": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "tree": "10fc537a90d1c56fd1a0377476db7c7529162faa",
+      "treeListingSha256": "8e9bf4b3451d4e8beae7c520c3bb7cd185408f0232b0d5e16c3b1b06fd8defbe",
+      "trackedBytesSha256": "174115c6368db1656a4c983e3e38a927334c9bf9f200cd1d7177a7c75e7c9998",
+      "trackedPaths": 3319,
+      "status": "",
+      "generatedArtifactPresent": false,
+      "fixtureDependencyLinkPresent": false
+    },
+    "baseline": {
+      "revision": "3805acbe1bce14db88077acf5d688fa83bf76b2e",
+      "tree": "8d6c936f66a36bc2e035bd350d1ab01a49bb5264",
+      "treeListingSha256": "1cd106b0310a62144d2f3431a4ee73115d8cd5ba6de264ce8c91a76405cc3f6b",
+      "trackedBytesSha256": "f0209845ef71ec823a8e88cc42cb71427eb8ce52a8125e49da9dfc1cf9e5f364",
+      "trackedPaths": 635,
+      "status": "",
+      "generatedArtifactPresent": false,
+      "fixtureDependencyLinkPresent": false
+    },
+    "v012": {
+      "revision": "0222969dd1e7d06fa551163f0ff409c8de054211",
+      "tree": "5a6286dead03e5089f53c9bc2c58d9f7edf57346",
+      "treeListingSha256": "8b01ab0dd7be805b13ca04956158ee4f31e8958052893b8a65ea5d0e5706a50b",
+      "trackedBytesSha256": "1c9ba518eeb5ae70a24b542994660d5124b624507d91b123fd0c9dcadbc11f14",
+      "trackedPaths": 589,
+      "status": "",
+      "generatedArtifactPresent": false,
+      "fixtureDependencyLinkPresent": false
+    },
+    "ratchet": {
+      "revision": "08703cdae38ebc2518a1df9de9b1b0775981dcab",
+      "tree": "09d4248362a03c14cd8f6bfd1747bf63c3680b53",
+      "treeListingSha256": "087c7f30fe4c6e7937a592bea9b91b603568644e1a43cd68e02197597d0092a5",
+      "trackedBytesSha256": "99a979f86114b095c51a60409c98c4236c1e10b846cff88660bc0d0ca678ed7c",
+      "trackedPaths": 690,
+      "status": "",
+      "generatedArtifactPresent": false,
+      "fixtureDependencyLinkPresent": false
+    },
+    "scope": {
+      "revision": "204d400611e8aa89f636afc3ea907bebdf933517",
+      "tree": "233834f220c0f1c1bdba4d742fb1a51b1e742bbd",
+      "treeListingSha256": "a752cc53a33d572f7fec945cfad200051e5f27107bbad66c69c95e05f51e2da2",
+      "trackedBytesSha256": "77367e43a22835d9e685b16dfa4fcd0aa67af53ae97b4b360ca9a6ab9dd70427",
+      "trackedPaths": 699,
+      "status": "",
+      "generatedArtifactPresent": false,
+      "fixtureDependencyLinkPresent": false
+    }
+  },
+  "after": {
+    "base": {
+      "revision": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+      "tree": "e7d0098c263f8e10e93a6cf444acfb5a1fa1f1c7",
+      "treeListingSha256": "2e0b610d0eab58680d00f44411ce46764f10255e5402720f9fd324918ed0fd66",
+      "trackedBytesSha256": "a235fc5e586bf8405e4bf9fa48acd1f7ab94054854b339afb9f00bfc57040cac",
+      "trackedPaths": 3066,
+      "status": "",
+      "generatedArtifactPresent": false,
+      "fixtureDependencyLinkPresent": false
+    },
+    "incoming": {
+      "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "tree": "31436d15b58ffebc926b86bbed78f13c46f37458",
+      "treeListingSha256": "0519f9b12edfdc3efc45e0f742cf45f131630ba2da4d64ab0b295fc9cd4f1d20",
+      "trackedBytesSha256": "4c6e694df52736a610299ef717a94c0a0f9c541fab8cf30eba21d6219cf29f16",
+      "trackedPaths": 3170,
+      "status": "",
+      "generatedArtifactPresent": false,
+      "fixtureDependencyLinkPresent": false
+    },
+    "candidate": {
+      "revision": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "tree": "10fc537a90d1c56fd1a0377476db7c7529162faa",
+      "treeListingSha256": "8e9bf4b3451d4e8beae7c520c3bb7cd185408f0232b0d5e16c3b1b06fd8defbe",
+      "trackedBytesSha256": "174115c6368db1656a4c983e3e38a927334c9bf9f200cd1d7177a7c75e7c9998",
+      "trackedPaths": 3319,
+      "status": "",
+      "generatedArtifactPresent": false,
+      "fixtureDependencyLinkPresent": false
+    },
+    "baseline": {
+      "revision": "3805acbe1bce14db88077acf5d688fa83bf76b2e",
+      "tree": "8d6c936f66a36bc2e035bd350d1ab01a49bb5264",
+      "treeListingSha256": "1cd106b0310a62144d2f3431a4ee73115d8cd5ba6de264ce8c91a76405cc3f6b",
+      "trackedBytesSha256": "f0209845ef71ec823a8e88cc42cb71427eb8ce52a8125e49da9dfc1cf9e5f364",
+      "trackedPaths": 635,
+      "status": "",
+      "generatedArtifactPresent": false,
+      "fixtureDependencyLinkPresent": false
+    },
+    "v012": {
+      "revision": "0222969dd1e7d06fa551163f0ff409c8de054211",
+      "tree": "5a6286dead03e5089f53c9bc2c58d9f7edf57346",
+      "treeListingSha256": "8b01ab0dd7be805b13ca04956158ee4f31e8958052893b8a65ea5d0e5706a50b",
+      "trackedBytesSha256": "1c9ba518eeb5ae70a24b542994660d5124b624507d91b123fd0c9dcadbc11f14",
+      "trackedPaths": 589,
+      "status": "",
+      "generatedArtifactPresent": false,
+      "fixtureDependencyLinkPresent": false
+    },
+    "ratchet": {
+      "revision": "08703cdae38ebc2518a1df9de9b1b0775981dcab",
+      "tree": "09d4248362a03c14cd8f6bfd1747bf63c3680b53",
+      "treeListingSha256": "087c7f30fe4c6e7937a592bea9b91b603568644e1a43cd68e02197597d0092a5",
+      "trackedBytesSha256": "99a979f86114b095c51a60409c98c4236c1e10b846cff88660bc0d0ca678ed7c",
+      "trackedPaths": 690,
+      "status": "",
+      "generatedArtifactPresent": false,
+      "fixtureDependencyLinkPresent": false
+    },
+    "scope": {
+      "revision": "204d400611e8aa89f636afc3ea907bebdf933517",
+      "tree": "233834f220c0f1c1bdba4d742fb1a51b1e742bbd",
+      "treeListingSha256": "a752cc53a33d572f7fec945cfad200051e5f27107bbad66c69c95e05f51e2da2",
+      "trackedBytesSha256": "77367e43a22835d9e685b16dfa4fcd0aa67af53ae97b4b360ca9a6ab9dd70427",
+      "trackedPaths": 699,
+      "status": "",
+      "generatedArtifactPresent": false,
+      "fixtureDependencyLinkPresent": false
+    }
+  },
+  "differences": {
+    "base": [],
+    "incoming": [],
+    "candidate": [],
+    "baseline": [],
+    "v012": [],
+    "ratchet": [],
+    "scope": []
+  },
+  "profileResiduals": [
+    "c2c-current-bfABYB",
+    "org.chromium.Chromium.Wo8BuE",
+    "org.chromium.Chromium.n1lWh5"
+  ],
+  "restored": false,
+  "attempts": {
+    "continuity": {
+      "exit": 1,
+      "seconds": 0.517,
+      "argv": [
+        "node",
+        "laboratory/agent-native/graft4-current-upgrade-probe.mjs",
+        "/workspace/Click2Cloud-campaign-ii-run/browser/isolated-bqcoylbr/base",
+        "/workspace/Click2Cloud-campaign-ii-run/browser/isolated-bqcoylbr/incoming",
+        "/workspace/Click2Cloud-campaign-ii-run/browser/isolated-bqcoylbr/candidate"
+      ],
+      "sha256": "c9c55399f8ec28844865ab28c670370d2f7ef6bc049f1912a945c8bd26300d83"
+    },
+    "strict": {
+      "exit": 1,
+      "seconds": 0.416,
+      "argv": [
+        "node",
+        "scripts/test-current-recovery-browser.mjs"
+      ],
+      "sha256": "acb61a5b61ea145087d8dbf8cc4c73525282c281f03923baee11f30d05bc6236"
+    }
+  },
+  "network": "127.0.0.1 fixture listener; external fallback sent to closed local proxy; Chromium background DNS disabled",
+  "tier": "controlled Chromium IndexedDB; no installed Chrome or live provider",
+  "browser": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)"
+}

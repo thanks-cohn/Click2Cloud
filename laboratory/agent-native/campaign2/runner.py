@@ -164,7 +164,10 @@ def run(instrument, revision, work):
     root = owned / "checkout"
     git(ROOT, "worktree", "add", "--quiet", "--detach", str(root), revision)
     before = snapshot(root)
+    (work / "before.json").write_text(json.dumps({"fixture": str(root), "instrument": instrument, "before": before},
+                                                 indent=2, sort_keys=True) + "\n")
     result = {"instrument": instrument, "before": before, "fixture": owned.name, "tier": "controlled",
+              "runnerSha256": sha(Path(__file__).read_bytes()),
               "limits": {"seconds": 30, "cpuSeconds": 25, "outputBytes": 1048576, "v8OldSpaceMiB": 384},
               "environment": {"node": subprocess.check_output([node, "--version"], text=True).strip(),
                               "system": platform.system(), "machine": platform.machine(),

@@ -26,6 +26,8 @@ RELATIONS = {
     "state:menuManifestState.undo": ("src/manifest/service.mjs", [
         ("writes", "saved.undo={draftId:"),
         ("reads", "const u=saved.undo;", 23),
+        ("reads", "const s=await store.read(),u=s.undo;"),
+        ("reads", "undo=saved?.undo;"),
         ("clears", "s.undo=null;await store.write(s);"),
     ]),
     "state:menuManifestState": ("src/manifest/service.mjs", [
@@ -101,9 +103,13 @@ def namespace():
 
 def knowledge_fingerprint():
     paths = [REVIEW, SCHEMA, ATTEMPTS, VERSIONS, Path(__file__), Path(extract.__file__), Path(runner.__file__),
-             HERE / "refresh.py", HERE / "manifest-probe.mjs", HERE / "root-probe.mjs",
+             HERE / "refresh.py", HERE / "manifest-probe.mjs", HERE / "root-probe.mjs", HERE / "browser_recovery.py",
              BASE / "access-map.json", ROOT / "bugs-and-issues/registry.json",
              ROOT / "bugs-and-issues/evidence/manifest.json"]
+    paths.extend((HERE / "pins.json", ROOT / "AGENTS.md",
+                  BASE / "evidence/graft-4/issue-source-intake.json"))
+    for item in read(ATTEMPTS)["attempts"]:
+        paths.extend(EVIDENCE / "probes" / item / name for name in ("restoration.json", "raw.txt"))
     return extract.digest(source.encode([(path.relative_to(ROOT).as_posix(), extract.digest(path.read_bytes()))
                                          for path in sorted(paths)]))
 
@@ -174,19 +180,25 @@ def build(revision, authority):
             row["status"] == "existing-verified" for row in stages) else "pending"})
     relations = []
     for state, (path, assertions) in RELATIONS.items():
+        grouped = {}
         for kind, literal, *line in assertions:
             witness = locator(baseline, [path, literal, *line])
             if same_blob(witness, revision):
-                relations.append({"actor": path, "kind": kind, "object": state, "resolution": "definite",
-                                  "evidenceClass": "source-reviewed", "sourceLocators": [witness]})
+                grouped.setdefault(kind, []).append(witness)
+        for kind, witnesses in grouped.items():
+            relations.append({"actor": path, "kind": kind, "object": state, "resolution": "definite",
+                              "evidenceClass": "source-reviewed", "sourceLocators": witnesses})
     claims = [row | {"document": locator(authority, row["document"]), "source": locator(
-        authority if row["accuracy"] == "owner-rule" else baseline, row["source"])} for row in raw["claims"]]
+        authority if row["accuracy"] == "owner-rule" or row.get("supportRevision") == "authority" else baseline, row["source"])} for row in raw["claims"]]
+    proposals = raw["proposals"]
+    if any(row["status"] != "proposed" or set(row["related"]) - (set(gaps) | set(by_id)) for row in proposals):
+        raise ValueError("Future capability proposal has an invalid status or link")
     evidence_keys = sorted(evidence)
     model = {"schemaVersion": 1, "knowledgeVersion": versions["knowledgeVersion"], "runtimeRevision": revision,
              "runtimeTree": source.git("rev-parse", revision + "^{tree}").decode().strip(),
              "reviewRevision": baseline, "authorityRevision": authority,
              "inputsSha256": knowledge_fingerprint(), "records": results, "recipes": recipes, "relations": relations,
-             "claims": claims, "gaps": sorted(gaps.values(), key=lambda row: row["id"]),
+             "claims": claims, "proposals": proposals, "gaps": sorted(gaps.values(), key=lambda row: row["id"]),
              "evidence": [evidence[key] for key in evidence_keys]}
     return model | {"payloadSha256": extract.digest(source.encode(model))}
 
@@ -235,6 +247,10 @@ def views(model):
     for recipe in model["recipes"]:
         human.extend([f"### {recipe['question']}", "", f"`{recipe['id']}` · {recipe['status']}", "",
                       recipe["composition"], "", " → ".join(f"`{stage}`" for stage in recipe["stages"]), ""])
+    human.extend(["## Future entry points", ""])
+    for proposal in model["proposals"]:
+        human.extend([f"### {proposal['priority']}. {proposal['id']}", "", proposal["benefit"],
+                      proposal["evidence"], proposal["constraint"], ""])
     human.extend(["## Query catalog", "", "```sh",
                   "python3 -B laboratory/agent-native/query.py campaign2 capabilities state:menuManifestState.undo",
                   "python3 -B laboratory/agent-native/query.py campaign2 capabilities --domain cloudflare",

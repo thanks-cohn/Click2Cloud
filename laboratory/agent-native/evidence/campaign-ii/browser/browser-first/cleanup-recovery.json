@@ -1,0 +1,19 @@
+{
+  "restored": true,
+  "trackedAndIndexMatched": true,
+  "noOwnedBrowserProfileProcess": true,
+  "deletedOwnedProfiles": [
+    "c2c-current-bfABYB",
+    "org.chromium.Chromium.Wo8BuE",
+    "org.chromium.Chromium.n1lWh5"
+  ],
+  "worktreesRemoved": [
+    "base",
+    "incoming",
+    "candidate",
+    "baseline",
+    "v012",
+    "ratchet",
+    "scope"
+  ]
+}

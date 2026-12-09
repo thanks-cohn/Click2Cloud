@@ -63,7 +63,8 @@
           "effect": "Persist the retry receipt with the authoritative product/configuration change.",
           "anchor": [
             "src/persistence/current-store.mjs",
-            "stores.state.put({id:'retry:'+idempotencyKey,value:receipt});", 245
+            "stores.state.put({id:'retry:'+idempotencyKey,value:receipt});",
+            245
           ],
           "code": null
         }
@@ -287,7 +288,9 @@
         "state:product",
         "state:generation",
         "issue:C2C-NATIVE-PARITY",
-        "evidence:EV-I2-RECOVERY"
+        "evidence:EV-I2-RECOVERY",
+        "evidence:EV-II-CURRENT-CONTINUITY",
+        "evidence:EV-II-CURRENT-STRICT"
       ],
       "test": [
         "tests/current-recovery.test.mjs",
@@ -804,6 +807,253 @@
       "test": null,
       "gap": "II-RESTORE",
       "access": "synthetic fixture"
+    },
+    {
+      "id": "cap:local-save",
+      "domain": "native",
+      "purpose": "Find independent Local behavior without an R2 account.",
+      "owner": "Chrome local downloads",
+      "entry": [
+        "src/chrome/local-save-downloads.mjs",
+        "export function createLocalSaveDownloads("
+      ],
+      "instrument": null,
+      "scenario": "Inspect the established boundary and select the exact local fixture in the next qualification run.",
+      "deterministicControls": "Immutable source blobs and uniquely identified owner anchors.",
+      "callers": [
+        "Chrome local downloads"
+      ],
+      "effects": "Read-only source review.",
+      "risk": "Low for source review. Controlled execution still needs a reviewed fixture.",
+      "stages": [
+        {
+          "guard": "Native item has a Local provider action",
+          "effect": "Route the exact selected action to local download handling.",
+          "anchor": [
+            "extension/background.mjs",
+            "if(action.providerAction==='local')return localSaveOutcome(await localSaves.click("
+          ],
+          "code": null
+        }
+      ],
+      "links": [
+        "operation:ANC-SAVE-03",
+        "requirement:REQ-EXACT-NATIVE"
+      ],
+      "test": null,
+      "gap": "II-NATIVE",
+      "access": "source-only"
+    },
+    {
+      "id": "cap:screenshot-manifest",
+      "domain": "screenshot",
+      "purpose": "Locate Manifest rule shape, version checks and atomic invalid-input coverage.",
+      "owner": "Screenshot rule owner",
+      "entry": [
+        "src/screenshot/rules.mjs",
+        "const defaults=()=>({schemaVersion:1,revision:0,dedup:true,rules:[]});"
+      ],
+      "instrument": null,
+      "scenario": "Inspect the established boundary and select the exact local fixture in the next qualification run.",
+      "deterministicControls": "Immutable source blobs and uniquely identified owner anchors.",
+      "callers": [
+        "Screenshot rule owner"
+      ],
+      "effects": "Read-only source review.",
+      "risk": "Low for source review. Controlled execution still needs a reviewed fixture.",
+      "stages": [
+        {
+          "guard": "Import has known fields and supported revision",
+          "effect": "Validate the closed manifest shape before normalization.",
+          "anchor": [
+            "src/screenshot/rules.mjs",
+            "manifestFields(manifest,['schemaVersion'"
+          ],
+          "code": null
+        },
+        {
+          "guard": "Legacy default is present",
+          "effect": "Normalize the authored default and preserve the explicit fields.",
+          "anchor": [
+            "src/screenshot/rules.mjs",
+            "return normalizeLegacyDefault({schemaVersion,dedup,diagnosticsEnabled"
+          ],
+          "code": null
+        }
+      ],
+      "links": [],
+      "test": [
+        "tests/screenshot-manifest.test.mjs",
+        "invalid, canceled or stale requests leave every screenshot field intact"
+      ],
+      "gap": "II-SCREENSHOT",
+      "access": "source-only"
+    },
+    {
+      "id": "cap:history-projection",
+      "domain": "transfers",
+      "purpose": "Distinguish durable history rows and their customer projection.",
+      "owner": "History IndexedDB",
+      "entry": [
+        "src/queue/store.mjs",
+        "export function createHistoryStore("
+      ],
+      "instrument": null,
+      "scenario": "Inspect the established boundary and select the exact local fixture in the next qualification run.",
+      "deterministicControls": "Immutable source blobs and uniquely identified owner anchors.",
+      "callers": [
+        "History IndexedDB"
+      ],
+      "effects": "Read-only source review.",
+      "risk": "Low for source review. Controlled execution still needs a reviewed fixture.",
+      "stages": [
+        {
+          "guard": "History renders customer rows",
+          "effect": "Filter readiness and shadowed depth rows before rendering records.",
+          "anchor": [
+            "src/history/model.mjs",
+            "export function customerRows("
+          ],
+          "code": null
+        },
+        {
+          "guard": "A row is expected to show verified completion",
+          "effect": "Use the receipt verification predicate.",
+          "anchor": [
+            "src/history/verified-save.mjs",
+            "export function hasVerifiedSave("
+          ],
+          "code": null
+        }
+      ],
+      "links": [
+        "operation:ANC-HISTORY-03",
+        "requirement:REQ-RECEIPT"
+      ],
+      "test": null,
+      "gap": "II-NATIVE",
+      "access": "source-only"
+    },
+    {
+      "id": "cap:transfer-recovery",
+      "domain": "transfers",
+      "purpose": "Locate durable batch states and retry classification.",
+      "owner": "Local upload owner",
+      "entry": [
+        "src/chrome/local-upload-batch.mjs",
+        "export function createLocalUploadBatches("
+      ],
+      "instrument": null,
+      "scenario": "Inspect the established boundary and select the exact local fixture in the next qualification run.",
+      "deterministicControls": "Immutable source blobs and uniquely identified owner anchors.",
+      "callers": [
+        "Local upload owner"
+      ],
+      "effects": "Read-only source review.",
+      "risk": "Low for source review. Controlled execution still needs a reviewed fixture.",
+      "stages": [
+        {
+          "guard": "Local upload needs durable recovery",
+          "effect": "Resume from the batch recovery boundary.",
+          "anchor": [
+            "src/chrome/local-upload-batch.mjs",
+            "async function recover(batch)"
+          ],
+          "code": null
+        },
+        {
+          "guard": "A transfer supplies a status and code",
+          "effect": "Classify the outcome at the shared transfer boundary.",
+          "anchor": [
+            "src/chrome/transfer-outcome.mjs",
+            "export function transferOutcomeClass(state,code)"
+          ],
+          "code": null
+        }
+      ],
+      "links": [
+        "requirement:REQ-RECEIPT"
+      ],
+      "test": null,
+      "gap": "II-NATIVE",
+      "access": "source-only"
+    },
+    {
+      "id": "cap:recorder",
+      "domain": "notifications",
+      "purpose": "Find recorder host and distinguish its observations from operational receipts.",
+      "owner": "Diagnostics host",
+      "entry": [
+        "src/recorder/host.mjs",
+        "export async function createRecorderHost("
+      ],
+      "instrument": null,
+      "scenario": "Inspect the established boundary and select the exact local fixture in the next qualification run.",
+      "deterministicControls": "Immutable source blobs and uniquely identified owner anchors.",
+      "callers": [
+        "Diagnostics host"
+      ],
+      "effects": "Read-only source review.",
+      "risk": "Low for source review. Controlled execution still needs a reviewed fixture.",
+      "stages": [
+        {
+          "guard": "Recorder host is constructed",
+          "effect": "Use provided recorder and explicit receipt reader seams.",
+          "anchor": [
+            "src/recorder/host.mjs",
+            "export async function createRecorderHost("
+          ],
+          "code": null
+        }
+      ],
+      "links": [
+        "requirement:REQ-PRESENTATION-ISOLATION"
+      ],
+      "test": null,
+      "gap": "II-B06-B07",
+      "access": "source-only"
+    },
+    {
+      "id": "cap:python-bridge",
+      "domain": "api",
+      "purpose": "Locate scoped native Python protocol and operation support.",
+      "owner": "Native Python lab",
+      "entry": [
+        "src/chrome/python-lab/session.mjs",
+        "export function createPythonLab("
+      ],
+      "instrument": null,
+      "scenario": "Inspect the established boundary and select the exact local fixture in the next qualification run.",
+      "deterministicControls": "Immutable source blobs and uniquely identified owner anchors.",
+      "callers": [
+        "Native Python lab"
+      ],
+      "effects": "Read-only source review.",
+      "risk": "Low for source review. Controlled execution still needs a reviewed fixture.",
+      "stages": [
+        {
+          "guard": "Caller selects the native lab transport",
+          "effect": "Match the native host identifier and its separate protocol.",
+          "anchor": [
+            "src/chrome/python-lab/session.mjs",
+            "export const labHostName="
+          ],
+          "code": null
+        },
+        {
+          "guard": "Operation is listed unsupported",
+          "effect": "Treat the native lab surface as bounded.",
+          "anchor": [
+            "src/chrome/python-lab/session.mjs",
+            "export const unsupported=Object.freeze"
+          ],
+          "code": null
+        }
+      ],
+      "links": [],
+      "test": null,
+      "gap": "II-API",
+      "access": "source-only"
     }
   ],
   "recipes": [
@@ -924,6 +1174,22 @@
         "laboratory/CODEX_1_0_15_KNOWLEDGE_EXTRACTION.md",
         "this campaign is exclusively system study"
       ]
+    },
+    {
+      "id": "claim:ii-historical-authority-conflict",
+      "text": "The archived reference described Campaign I.2 as current. Its authority label has expired.",
+      "accuracy": "contradicted-as-current",
+      "authority": "historical reference",
+      "document": [
+        "laboratory/agent-native/REFERENCE.md",
+        "Campaign I.2 is the current profile"
+      ],
+      "support": "The active Campaign II work order gives the current study mandate and isolates the historical authorities.",
+      "source": [
+        "laboratory/CODEX_1_0_15_KNOWLEDGE_EXTRACTION.md",
+        "take precedence over older directives"
+      ],
+      "supportRevision": "authority"
     }
   ],
   "gaps": [
@@ -965,7 +1231,10 @@
       "nextAction": "Replay matching historical writers and cross-host restore. Compare semantic account normalization and actual native ACK. Record both inherited red cells separately.",
       "uncertainty": "Beyond the explicitly anchored source or controlled fixture; see linked scope.",
       "dependencies": [],
-      "attempts": []
+      "attempts": [
+        "EV-II-CURRENT-CONTINUITY",
+        "EV-II-CURRENT-STRICT"
+      ]
     },
     {
       "id": "II-NATIVE",
@@ -1072,7 +1341,7 @@
       "domain": "general",
       "severity": "medium",
       "status": "open",
-      "nextAction": "Review unmapped candidates in EV-G4 documentation intake by source path, preserving issue IDs and observations.",
+      "nextAction": "Review pending claim units in the path-level queue generated from EV-ISSUE-INTAKE. Deduplicate only on exact evidence or explicit aliases.",
       "uncertainty": "Beyond the explicitly anchored source or controlled fixture; see linked scope.",
       "dependencies": [],
       "attempts": []
@@ -1096,6 +1365,52 @@
       "uncertainty": "Beyond the explicitly anchored source or controlled fixture; see linked scope.",
       "dependencies": [],
       "attempts": []
+    }
+  ],
+  "proposals": [
+    {
+      "id": "proposal:manifest-preimage-readback",
+      "domain": "manifest",
+      "status": "proposed",
+      "priority": 1,
+      "risk": "medium",
+      "benefit": "Observe private and durable checkpoint identity around Apply without relying on a closed-over mock.",
+      "evidence": "The controlled one-test reproduction independently found unchanged CURRENT, a retained receipt and displaced Undo.",
+      "constraint": "A non-shipping fake IndexedDB and synthetic Chrome storage harness first; any installed instrumentation needs separate approval.",
+      "related": [
+        "cap:manifest-undo",
+        "II-B02"
+      ]
+    },
+    {
+      "id": "proposal:root-readiness-correlation",
+      "domain": "cloudflare",
+      "status": "proposed",
+      "priority": 2,
+      "risk": "high",
+      "benefit": "Correlate exact root/sibling and readiness without logging account or object data.",
+      "evidence": "Five stub cases separated ordinary readiness, setup resume, missing pointer and revoked authority.",
+      "constraint": "Prefer the existing transport and onboarding injection seams. No new production API or live access without approval.",
+      "related": [
+        "cap:cloudflare-root",
+        "II-B01"
+      ]
+    },
+    {
+      "id": "proposal:native-ack-receipt-readback",
+      "domain": "native",
+      "status": "proposed",
+      "priority": 3,
+      "risk": "high",
+      "benefit": "Connect admitted native gesture and actual Chrome generation to independent durable receipt.",
+      "evidence": "The 100/500/1,000 synthetic click cohorts and receipt interruption probe use separate operation identities.",
+      "constraint": "Keep actual Chrome native and Windows work separately authorized; retain injected generation continuity fixture.",
+      "related": [
+        "cap:native-save",
+        "cap:receipt-delivery",
+        "II-NATIVE",
+        "II-B05"
+      ]
     }
   ]
 }

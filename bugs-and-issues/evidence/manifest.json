@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "runtimeRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+  "runtimeRevision": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
   "checkedAtUtc": "2026-12-09T05:23:49Z",
   "records": [
     {
@@ -779,6 +779,38 @@
       "tier": "reported",
       "revision": "UNKNOWN",
       "note": "Public issue lifecycle and seven comments classified using the connector. Exact runtime applicability remains unknown for reported incidents."
+    },
+    {
+      "id": "EV-II-QUALIFICATION",
+      "path": "laboratory/agent-native/evidence/campaign-ii/qualification.json",
+      "revision": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "tier": "controlled",
+      "sha256": "db520423602657347efc37bbe44f91219f78cbed5ec2159ac1c5c16fddc8a1e8",
+      "summary": "Campaign II qualification"
+    },
+    {
+      "id": "EV-II-PROTECTED",
+      "path": "laboratory/agent-native/evidence/campaign-ii/protected-parity.json",
+      "revision": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "tier": "source",
+      "sha256": "90e04a7a6b4b905d803913b34151b51f601537942c2256f8d43620faee2c7571",
+      "summary": "Campaign II protected"
+    },
+    {
+      "id": "EV-II-CURRENT-CONTINUITY",
+      "path": "laboratory/agent-native/evidence/campaign-ii/browser/browser/continuity.log",
+      "revision": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "tier": "controlled",
+      "sha256": "1d5ff2188aea357c9b63ece52ff0e43809798cb8f6449074d46a19f8bf901967",
+      "summary": "Campaign II current continuity"
+    },
+    {
+      "id": "EV-II-CURRENT-STRICT",
+      "path": "laboratory/agent-native/evidence/campaign-ii/browser/browser/browser.json",
+      "revision": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "tier": "controlled",
+      "sha256": "dd8629c654412886ac56c722c92377e6abe54fc9dc9b9d1a00d1f98805246253",
+      "summary": "Campaign II current strict"
     }
   ]
 }
