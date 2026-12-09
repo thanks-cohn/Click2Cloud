@@ -9237,7 +9237,7 @@
     "auditStatus": "SOURCE_VERIFIED",
     "sourceCommit": "db93a10e30e644edaf75bcc1150b6115d3d0ffce",
     "sourceFiles": {
-      "extension/aesthetic.css": "4f7b857b498b9930bb0041d22c3bd0f6c67f8045b2a9e8589f0227385f10dd29",
+      "extension/aesthetic.css": "66686d4d037e6102923e466fabd1981f258c777e5e48ae61a1b18904caf9ddd9",
       "extension/app.css": "94ef589fac5a8d8ea7e6217208f22dabbfa26f8e56ce864cd6b509608bf95f14",
       "extension/app.html": "976844f97578ad095f2628b065333417706305adfe6958d4873780e8641e099a",
       "extension/app.mjs": "954894fa66648f39826dd89d114968dabe25567c172f8c3155fae0d50fd70edc",
@@ -9384,7 +9384,7 @@
       "extension/themes/kawaii.css": "94cc7714c35063477609e8286f75cfc02fd810dc35675c0be3990bc46f055d8f",
       "extension/themes/oceania.css": "8aab28c7e58e9a3d74f215e02d7131d1297eb56e33bb51b7f7c462da56896e38",
       "extension/themes/onyx-arcade.css": "fd2570765f392b9a3133735f30b19d31f5fc1787af20f04e3dcdbc24ed3239e3",
-      "extension/themes/onyx.css": "c098e9c5eaea054d7fee17a3b80f299e84891efdae9c6be646a234ab1c9cc89f",
+      "extension/themes/onyx.css": "3a10a55718ce65badec3b8a9672fb90c51ead67ea7cc8ff9559ea0cbf931841e",
       "extension/themes/scrollbars.css": "fbbf0ea526af4577efe2e0fbca541223a040d38b4fcfd0a439ce2e9ed85d176e",
       "extension/themes/selects.css": "9c1f6e2f3a67af4fbea18a078a9d7262fa913a7163be8f1704c72843517f0133",
       "extension/upload-receipt-settings.mjs": "7dfe7f046b8163b54a933950b30ef5369265ac52ca384f052f66d2fbc93cccc2",
