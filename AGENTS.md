@@ -1,3 +1,9 @@
+# Campaign III — owner work order (2026-12-09 CST)
+
+When submitted by the owner, execute [Campaign III: compounding research infrastructure](laboratory/CODEX_CAMPAIGN_III_RESEARCH_FLYWHEEL.md) from the exact completed .15 handoff `31217a69b6248d1ce11d0053720755f9783708c7` on the separate execution branch specified there. Import only the three authorized request files from the pinned carrier; do not merge the carrier. The standing Base v4 delta ratchet below remains mandatory. Every future Codex run must inherit and measurably improve the reusable research foundation, within its own scope, or document why improvement was blocked. A diagnosis or repair must leave reproducible knowledge, not merely a patch. This is an offline research-only campaign; no runtime version bump, machinery repairs, live effects, release or merge. All earlier campaign mandates are historical. Preserve working behavior. Repair, not reinvent. Simple operations must not fail.
+
+---
+
 # Standing owner requirement — Base v4 delta ratchet (2026-12-09 CST)
 
 Every subsequent owner-authorized Codex work order must include and execute the applicable research obligations in [Base v4 divergence knowledge ratchet](laboratory/CODEX_STANDING_BASE_V4_DELTA.md). Pin the known-good .12 commit `fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4`, inventory the full net delta, and incrementally trace each difference and mechanism until all are accounted for. Carry forward the evidence, gaps and coverage counts into the next request. This request carrier adds a standing requirement only; Campaign II is completed and its historical execution authority below is not a new work order. No version bump, product repair, live operations or release is authorized by this addendum. Await the specific next owner-authorized campaign mandate.
