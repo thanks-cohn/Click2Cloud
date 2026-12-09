@@ -1,0 +1,797 @@
+{
+  "environment": "Chromium 156.0.8078.79, disposable Linux loopback, mocked Chrome and providers",
+  "command": "node laboratory/agent-native/graft4-shelf-probe.mjs <built checkout> --check-camera",
+  "baselineRevision": "964cd289e9df142099592e6313293e109e3cece3",
+  "baselineBuildNote": "Authority-only branch commit 8880984e had the same browser package inputs as Campaign I.",
+  "candidateRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+  "baseline": [
+    {
+      "width": 280,
+      "provider": "google",
+      "before": {
+        "height": 76,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": ""
+      },
+      "after": {
+        "height": 209.8670654296875,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      },
+      "settled": {
+        "height": 209.8670654296875,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      }
+    },
+    {
+      "width": 280,
+      "provider": "onedrive",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": ""
+      },
+      "after": {
+        "height": 209.80587768554688,
+        "pressed": "false",
+        "cameraColor": "rgb(237, 240, 245)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      },
+      "settled": {
+        "height": 209.8670654296875,
+        "pressed": "false",
+        "cameraColor": "rgb(237, 240, 245)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      }
+    },
+    {
+      "width": 280,
+      "provider": "dropbox",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": ""
+      },
+      "after": {
+        "height": 209.8670654296875,
+        "pressed": "false",
+        "cameraColor": "rgb(237, 240, 245)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      },
+      "settled": {
+        "height": 209.8670654296875,
+        "pressed": "false",
+        "cameraColor": "rgb(237, 240, 245)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      }
+    },
+    {
+      "width": 520,
+      "provider": "google",
+      "before": {
+        "height": 76,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": ""
+      },
+      "after": {
+        "height": 115.22486877441406,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      },
+      "settled": {
+        "height": 115.22486877441406,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      }
+    },
+    {
+      "width": 520,
+      "provider": "onedrive",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": ""
+      },
+      "after": {
+        "height": 115.13775634765625,
+        "pressed": "false",
+        "cameraColor": "rgb(237, 240, 245)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      },
+      "settled": {
+        "height": 115.224853515625,
+        "pressed": "false",
+        "cameraColor": "rgb(237, 240, 245)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      }
+    },
+    {
+      "width": 520,
+      "provider": "dropbox",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": ""
+      },
+      "after": {
+        "height": 115.05172729492188,
+        "pressed": "false",
+        "cameraColor": "rgb(237, 240, 245)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      },
+      "settled": {
+        "height": 115.224853515625,
+        "pressed": "false",
+        "cameraColor": "rgb(237, 240, 245)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots."
+      }
+    }
+  ],
+  "firstAttempts": [
+    "TimeoutError: page.waitForFunction: Timeout 8500ms exceeded.",
+    "AssertionError [ERR_ASSERTION]: dark/280/onedrive\n+ actual - expected\n\n+ 'rgb(237, 240, 245)'\n- 'rgb(203, 209, 220)'\n        ^\n"
+  ],
+  "failure": [
+    {
+      "theme": "dark",
+      "width": 280,
+      "provider": "google",
+      "before": {
+        "height": 76,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "after": {
+        "height": 141.78125,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 141.78125,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 280,
+      "provider": "onedrive",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "after": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 280,
+      "provider": "dropbox",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "after": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 520,
+      "provider": "google",
+      "before": {
+        "height": 76,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "after": {
+        "height": 104.59375,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 104.59375,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 520,
+      "provider": "onedrive",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "after": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 520,
+      "provider": "dropbox",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "after": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 280,
+      "provider": "google",
+      "before": {
+        "height": 76,
+        "pressed": "true",
+        "cameraColor": "rgb(22, 119, 236)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "after": {
+        "height": 141.78125,
+        "pressed": "true",
+        "cameraColor": "rgb(22, 119, 236)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 141.78125,
+        "pressed": "true",
+        "cameraColor": "rgb(22, 119, 236)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 280,
+      "provider": "onedrive",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "after": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 280,
+      "provider": "dropbox",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "after": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 520,
+      "provider": "google",
+      "before": {
+        "height": 76,
+        "pressed": "true",
+        "cameraColor": "rgb(22, 119, 236)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "after": {
+        "height": 104.59375,
+        "pressed": "true",
+        "cameraColor": "rgb(22, 119, 236)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 104.59375,
+        "pressed": "true",
+        "cameraColor": "rgb(22, 119, 236)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 520,
+      "provider": "onedrive",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "after": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 520,
+      "provider": "dropbox",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "after": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    }
+  ],
+  "logout": [
+    {
+      "theme": "dark",
+      "width": 280,
+      "provider": "google",
+      "signedOut": {
+        "height": 141.78125,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 280,
+      "provider": "onedrive",
+      "signedOut": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 280,
+      "provider": "dropbox",
+      "signedOut": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 520,
+      "provider": "google",
+      "signedOut": {
+        "height": 104.59375,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 520,
+      "provider": "onedrive",
+      "signedOut": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 520,
+      "provider": "dropbox",
+      "signedOut": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 280,
+      "provider": "google",
+      "signedOut": {
+        "height": 141.78125,
+        "pressed": "true",
+        "cameraColor": "rgb(22, 119, 236)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 280,
+      "provider": "onedrive",
+      "signedOut": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 280,
+      "provider": "dropbox",
+      "signedOut": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 520,
+      "provider": "google",
+      "signedOut": {
+        "height": 104.59375,
+        "pressed": "true",
+        "cameraColor": "rgb(22, 119, 236)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 520,
+      "provider": "onedrive",
+      "signedOut": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 520,
+      "provider": "dropbox",
+      "signedOut": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    }
+  ]
+}

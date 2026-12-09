@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "runtimeRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
-  "checkedAtUtc": "2026-12-09T02:36:57Z",
+  "runtimeRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+  "checkedAtUtc": "2026-12-09T05:23:49Z",
   "records": [
     {
       "id": "EV-ATTEMPTS",
@@ -619,6 +619,166 @@
       "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
       "tier": "emulator",
       "note": null
+    },
+    {
+      "id": "EV-I2-CAMERA",
+      "path": "laboratory/agent-native/evidence/graft-4-i2/camera.json",
+      "sha256": "446757759af973c56db3c1de3230d155f07c1ff02507aa91727642f509217e65",
+      "tier": "emulator",
+      "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "note": "Failure and logout geometry, committed highlight, visible status, no installed inference."
+    },
+    {
+      "id": "EV-I2-LOW-RISK",
+      "path": "laboratory/agent-native/evidence/graft-4-i2/low-risk.json",
+      "sha256": "395180ba62496e1ff084ece394f89f232957a5561eb0f3dd9d2f0af9220b7572",
+      "tier": "controlled",
+      "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "note": "Low-risk scope and mapping. The installed receipt is the attempt at the low-risk pre-version artifact."
+    },
+    {
+      "id": "EV-I2-ROOT",
+      "path": "laboratory/agent-native/evidence/graft-4-i2/root.json",
+      "sha256": "bf9f4e6cde1d3249485dcf915344fb5c39b665cd40456c5c41fe3479983a8fc5",
+      "tier": "controlled",
+      "revision": "797135bc0839c999b739824169ab50241477a406",
+      "note": "Six scenarios per exact function. Alternative is a historical diagnostic comparison."
+    },
+    {
+      "id": "EV-I2-UNDO",
+      "path": "laboratory/agent-native/evidence/graft-4-i2/undo.json",
+      "sha256": "b8e5330e81191d7c80b7a1d32596b8ab81ee8a4009f2a7f5006b8c9f4dde107f",
+      "tier": "controlled",
+      "revision": "797135bc0839c999b739824169ab50241477a406",
+      "note": "Boot and stored inputs are controlled. The temporary staging patch is discarded."
+    },
+    {
+      "id": "EV-I2-MANIFEST-STAGING-EXPERIMENT",
+      "path": "laboratory/agent-native/evidence/graft-4-i2/manifest-staging-experiment.diff",
+      "sha256": "042a44fba6d9f67f1eb66579d80ccb69fe8da2cc313a58aa1498ecee673bba5a",
+      "tier": "source",
+      "revision": "797135bc0839c999b739824169ab50241477a406",
+      "note": "Isolated experiment diff, removed from the execution tree."
+    },
+    {
+      "id": "EV-I2-RECOVERY-HISTORICAL-SEED-EXPERIMENT",
+      "path": "laboratory/agent-native/evidence/graft-4-i2/recovery-historical-seed-experiment.diff",
+      "sha256": "68b61c7aac8575b7b5de70c0946993e0c57f355f8b12699af92d5d8869b2085a",
+      "tier": "source",
+      "revision": "797135bc0839c999b739824169ab50241477a406",
+      "note": "Isolated experiment diff, removed from the execution tree."
+    },
+    {
+      "id": "EV-I2-RECOVERY-DIAGNOSTIC-EXPERIMENT",
+      "path": "laboratory/agent-native/evidence/graft-4-i2/recovery-diagnostic-experiment.diff",
+      "sha256": "75e01d973091546b21c0d658cd7814b295eb4667e2f6aa539c4bc2945039545d",
+      "tier": "source",
+      "revision": "797135bc0839c999b739824169ab50241477a406",
+      "note": "Isolated experiment diff, removed from the execution tree."
+    },
+    {
+      "id": "EV-I2-RECOVERY",
+      "path": "laboratory/agent-native/evidence/graft-4-i2/recovery.json",
+      "sha256": "c6637c5698ff649b732795b3df04f376578809d2a13dfd78d55ddd4185fc316b",
+      "tier": "emulator",
+      "revision": "797135bc0839c999b739824169ab50241477a406",
+      "note": "Exact archived hosts with a separate seed/diagnostic fixture experiment. No installed or real account access."
+    },
+    {
+      "id": "EV-I2-NOTICE",
+      "path": "laboratory/agent-native/evidence/graft-4-i2/notification.json",
+      "sha256": "0330cfd9998f7001cb5849fede0b912c4d1c160155c5726c27bb3af2290fc755",
+      "tier": "controlled",
+      "revision": "797135bc0839c999b739824169ab50241477a406",
+      "note": "Independent deterministic fixture PNG readback; no installed notice or provider proof."
+    },
+    {
+      "id": "EV-I2-PLACEMENT",
+      "path": "laboratory/agent-native/evidence/graft-4-i2/placement.json",
+      "sha256": "db9adb2d97a85692982673a5647c531aa313598e3e252e846127584f961db4c5",
+      "tier": "controlled",
+      "revision": "797135bc0839c999b739824169ab50241477a406",
+      "note": "Node repeat on the same source and common opacity profiles, no browser latency inference."
+    },
+    {
+      "id": "EV-I2-PACKAGE-FAULT",
+      "path": "laboratory/agent-native/evidence/graft-4-i2/package-fault.json",
+      "sha256": "f9d3ed3f083ffc231cb0028289816db492adee9fdfd7a4c770781ddbad9ea4e3",
+      "tier": "controlled",
+      "revision": "797135bc0839c999b739824169ab50241477a406",
+      "note": "Temporary malformed optional art in isolated worktree. Protected Worker bytes never edited."
+    },
+    {
+      "id": "EV-BASE-V4-PACKAGE",
+      "path": "laboratory/agent-native/evidence/base-v4/package.json",
+      "sha256": "c3bf14b4b37784fdca63f75661ccfcc455cfae4cca8ac80048090b8b9562837b",
+      "tier": "source",
+      "revision": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+      "note": "Canonical unpacked build member receipt."
+    },
+    {
+      "id": "EV-CAMPAIGN-I-PACKAGE",
+      "path": "laboratory/agent-native/evidence/campaign-i/package.json",
+      "sha256": "243953f0db3e71395ad1b1c2c7ba1cf149e3c70b9d24453c81890c81c4ade896",
+      "tier": "source",
+      "revision": "964cd289e9df142099592e6313293e109e3cece3",
+      "note": "Canonical unpacked build member receipt."
+    },
+    {
+      "id": "EV-I2-PACKAGE",
+      "path": "laboratory/agent-native/evidence/graft-4-i2/package.json",
+      "sha256": "c4c88fb65ab9754c5062def9e4fb0552f5e2429796ab71867bd3857cb9a5d3d6",
+      "tier": "source",
+      "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "note": "Canonical unpacked build member receipt."
+    },
+    {
+      "id": "EV-I2-PACKAGE-DELTA",
+      "path": "laboratory/agent-native/evidence/graft-4-i2/package-delta.json",
+      "sha256": "8026f6d91fb7ddb52b130d37b4b8a4eeffee9029b2740bb5ebba585bd58f6e50",
+      "tier": "source",
+      "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "note": "Builds compared by actual member SHA-256."
+    },
+    {
+      "id": "EV-I2-VISUAL",
+      "path": "laboratory/agent-native/evidence/graft-4-i2/visual.json",
+      "sha256": "ccce2afcb8f9cc463b2ba5a08c848beb614688dbe6fdf7ce4d7c1db04b5412b9",
+      "tier": "emulator",
+      "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "note": "Matched settings and Remotes captures plus computed rail/tab measurements. Explorer/Manage details are separate."
+    },
+    {
+      "id": "EV-I2-QUALIFICATION",
+      "path": "laboratory/agent-native/evidence/graft-4-i2/qualification.json",
+      "sha256": "b46ddbe8f56f11498c293af065d051dfede7279668944d5f82deb88fddc7401b",
+      "tier": "emulator",
+      "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "note": "Exact source unit/build and controlled browser qualification. Installed, physical and live cells are separate."
+    },
+    {
+      "id": "EV-I2-NOTICE-SHELF",
+      "path": "laboratory/agent-native/evidence/graft-4-i2/notification-shelf.json",
+      "sha256": "090bdd8bcff25849d547e9afed609d50f125f4564c4f14e55e5fcff0ad5e43e6",
+      "tier": "emulator",
+      "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "note": "Controlled Debug on/off and notice preference geometry. No receipt effect or per-operation identity inferred from visible strings."
+    },
+    {
+      "id": "EV-I2-EXPLORER-VISUAL",
+      "path": "laboratory/agent-native/evidence/graft-4-i2/explorer-visual.json",
+      "sha256": "9351b00e09eec6aedec7be49e0cc67e08fc9ba891bc8d8c0a5b4f5c553322e82",
+      "tier": "emulator",
+      "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "note": "Matched Explorer shell and Destinations dialog dimensions and rail colors."
+    },
+    {
+      "id": "EV-I2-GH-INTAKE",
+      "path": "laboratory/agent-native/evidence/graft-4-i2/github-intake.json",
+      "sha256": "1ce3cd901c4cf428a737f199da0bef662c7a57f56bc98d4c0020588b95509a7e",
+      "tier": "reported",
+      "revision": "UNKNOWN",
+      "note": "Public issue lifecycle and seven comments classified using the connector. Exact runtime applicability remains unknown for reported incidents."
     }
   ]
 }

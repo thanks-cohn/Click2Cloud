@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "runtimeRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
-  "knowledgeVersion": "graft-4.knowledge.1",
+  "runtimeRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+  "knowledgeVersion": "graft-4.knowledge.2",
   "records": [
     {
       "id": "C2C-AUTHORITY-DRIFT",
       "schemaVersion": 1,
       "title": "Historical current headings and approvals could trigger unauthorized implementation",
       "type": "documentation inconsistency",
-      "status": "confirmed",
+      "status": "fix-present-unqualified",
       "subsystem": "Knowledge",
       "impact": 4,
       "severity": 4,
@@ -34,7 +34,7 @@
         {
           "path": "laboratory/CODEX_GRAFT_4_LOW_RISK.md",
           "symbol": "DEFERRED",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "3e0e3923912dfdd5f9c4943c4ba0632aafec084a",
           "span": [
             1,
@@ -56,7 +56,8 @@
       ],
       "evidence": [
         "EV-ORDER",
-        "EV-HANDOFF"
+        "EV-HANDOFF",
+        "EV-I2-LOW-RISK"
       ],
       "negativeAttempts": [],
       "hypotheses": [],
@@ -64,10 +65,10 @@
       "acceptance": null,
       "residualRisk": null,
       "nextOwnerAction": null,
-      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "applicability": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "observationDate": "2026-12-08",
       "reportSource": "EV-ORDER",
-      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "versions": {
         "introduced": "UNKNOWN",
         "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
@@ -80,16 +81,40 @@
           "knowledgeVersion": "graft-4.knowledge.1",
           "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
           "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        },
+        {
+          "status": "fix-present-unqualified",
+          "reason": "Current entry points identify I.2 and keep Campaign I instructions historical. Broader historical claims remain under review.",
+          "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "knowledgeVersion": "graft-4.knowledge.2",
+          "date": "2026-12-08 CST"
         }
       ],
-      "reproduction": "See evidence and linked fixture."
+      "reproduction": "See evidence and linked fixture.",
+      "applicableVersions": [
+        {
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "status": "confirmed",
+          "detail": "Historical Campaign I source classification."
+        },
+        {
+          "revision": "964cd289e9df142099592e6313293e109e3cece3",
+          "status": "confirmed",
+          "detail": "Carried into completed Campaign I; see the historical profile."
+        },
+        {
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "status": "fix-present-unqualified",
+          "detail": "Current entry points identify I.2 and keep Campaign I instructions historical. Broader historical claims remain under review."
+        }
+      ]
     },
     {
       "id": "C2C-CAMERA-GEOMETRY",
       "schemaVersion": 1,
       "title": "Camera failure message can affect grid geometry; selected tint needs qualification",
       "type": "defect",
-      "status": "reproduced",
+      "status": "fix-present-unqualified",
       "subsystem": "Screenshot settings",
       "impact": 3,
       "severity": 3,
@@ -103,7 +128,7 @@
         {
           "path": "extension/basic-provider-cards.mjs",
           "symbol": "control.setAttribute('aria-pressed'",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
           "span": [
             56,
@@ -115,13 +140,25 @@
         {
           "path": "extension/basic-provider-cards.mjs",
           "symbol": "data-screenshot-default disabled",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
           "span": [
             218,
             31,
             218,
             63
+          ]
+        },
+        {
+          "path": "extension/aesthetic.css",
+          "symbol": ">[data-camera-feedback]{grid-column:1/-1}",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "blob": "4c8966e5c0cfa09bba04b965c5a74672bed9d170",
+          "span": [
+            47,
+            17,
+            47,
+            58
           ]
         }
       ],
@@ -136,14 +173,17 @@
       "requirements": [
         "REQ-OWNER-PRESENTATION"
       ],
-      "tests": [],
+      "tests": [
+        "laboratory/agent-native/graft4-shelf-probe.mjs"
+      ],
       "related": [
         "C2C-CLUDDY-PERFORMANCE"
       ],
       "evidence": [
         "EV-AUDIT",
         "EV-LEDGER",
-        "EV-SHELF-HTTP"
+        "EV-SHELF-HTTP",
+        "EV-I2-CAMERA"
       ],
       "negativeAttempts": [
         "Failure did not change pressed selection in six controlled HTTP cases. No live logout or provider account was used."
@@ -153,14 +193,14 @@
       "acceptance": "All Basic providers, logout overlap, intent state and grid rects across narrow/wide and themes.",
       "residualRisk": null,
       "nextOwnerAction": null,
-      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "applicability": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "observationDate": "2026-12-08",
       "reportSource": "EV-AUDIT",
-      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "versions": {
         "introduced": "UNKNOWN",
-        "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
-        "fixed": "UNKNOWN",
+        "lastSeen": "964cd289e9df142099592e6313293e109e3cece3",
+        "fixed": "cd8d6ee65ecc8dbd7691eca49f87455c5739b861",
         "verified": "UNKNOWN"
       },
       "history": [
@@ -175,9 +215,33 @@
           "knowledgeVersion": "graft-4.knowledge.1",
           "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
           "reason": "Packaged Shelf control geometry measured in six synthetic failure cases."
+        },
+        {
+          "status": "fix-present-unqualified",
+          "reason": "Full-width camera error keeps committed highlight, status text and the control row stable in 12 failures and 12 corresponding logouts. Error text still occupies a bounded row. Installed browser remains open.",
+          "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "knowledgeVersion": "graft-4.knowledge.2",
+          "date": "2026-12-08 CST"
         }
       ],
-      "reproduction": "See evidence and linked fixture."
+      "reproduction": "See evidence and linked fixture.",
+      "applicableVersions": [
+        {
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "status": "reproduced",
+          "detail": "Historical Campaign I source classification."
+        },
+        {
+          "revision": "964cd289e9df142099592e6313293e109e3cece3",
+          "status": "reproduced",
+          "detail": "Carried into completed Campaign I; see the historical profile."
+        },
+        {
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "status": "fix-present-unqualified",
+          "detail": "Full-width camera error keeps committed highlight, status text and the control row stable in 12 failures and 12 corresponding logouts. Error text still occupies a bounded row. Installed browser remains open."
+        }
+      ]
     },
     {
       "id": "C2C-CF-PREPARING",
@@ -198,7 +262,7 @@
         {
           "path": "extension/background.mjs",
           "symbol": "async function prepareCloudflareSave",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "e43d1b3b51eb25d1c452fb91585722b71802255e",
           "span": [
             645,
@@ -210,7 +274,7 @@
         {
           "path": "src/chrome/cloudflare-save-continuity.mjs",
           "symbol": "export function createCloudflareSaveContinuity",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "d16a16863a38bd0e94c8435ef417508e7605bb8f",
           "span": [
             28,
@@ -222,7 +286,7 @@
         {
           "path": "src/cloudflare/onboarding.mjs",
           "symbol": "async function ensureSaveReady",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "1e3ff7c88675bbaca50dded843f32a783c4231a7",
           "span": [
             434,
@@ -255,7 +319,8 @@
       "evidence": [
         "EV-ROOT-HISTORY",
         "EV-ROOT-PROBE",
-        "EV-ATTEMPTS"
+        "EV-ATTEMPTS",
+        "EV-I2-ROOT"
       ],
       "negativeAttempts": [
         "Revoked authority remains blocked in both isolated variants. Clean root and sibling agreed.",
@@ -270,10 +335,10 @@
       "acceptance": "20 alternating exact-root/Study saves with independent readback, repeat after import and restart. Cover virgin setup, deny, quota, cancellation, wake and unknown submission.",
       "residualRisk": "Installed frequency and cause remain unknown.",
       "nextOwnerAction": "Authorize matched isolation and separately decide live qualification.",
-      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "applicability": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "observationDate": "2026-12-08",
       "reportSource": "EV-ROOT-HISTORY",
-      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "versions": {
         "introduced": "UNKNOWN",
         "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
@@ -286,9 +351,38 @@
           "knowledgeVersion": "graft-4.knowledge.1",
           "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
           "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        },
+        {
+          "status": "reproduced",
+          "reason": "The exact root preparation function has identical bytes across all six lineage checkpoints. Controlled stale root versus sibling behavior reproduces. Installed causality remains unknown.",
+          "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "knowledgeVersion": "graft-4.knowledge.2",
+          "date": "2026-12-08 CST"
         }
       ],
-      "reproduction": "See evidence and linked fixture."
+      "reproduction": "See evidence and linked fixture.",
+      "applicableVersions": [
+        {
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "status": "reproduced",
+          "detail": "Historical Campaign I source classification."
+        },
+        {
+          "revision": "964cd289e9df142099592e6313293e109e3cece3",
+          "status": "reproduced",
+          "detail": "Carried into completed Campaign I; see the historical profile."
+        },
+        {
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "status": "reproduced",
+          "detail": "The exact root preparation function has identical bytes across all six lineage checkpoints. Controlled stale root versus sibling behavior reproduces. Installed causality remains unknown."
+        },
+        {
+          "revision": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+          "status": "investigating",
+          "detail": "Base v4 root function matches the controlled reproduction source; no installed assertion."
+        }
+      ]
     },
     {
       "id": "C2C-CLUDDY-BOUNDARY",
@@ -309,7 +403,7 @@
         {
           "path": "extension/replace-remotes.mjs",
           "symbol": "export function createOptionalRemotesPresentation",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "8c61f758692a2676a65e8e2622c7704f4a90a132",
           "span": [
             30,
@@ -321,7 +415,7 @@
         {
           "path": "extension/provider-cluddy.mjs",
           "symbol": "export function createProviderCluddy",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "18078cf2c5171a87ec98820f8a08bf3647b49cec",
           "span": [
             91,
@@ -352,7 +446,8 @@
       ],
       "evidence": [
         "EV-HANDOFF",
-        "EV-ATTEMPTS"
+        "EV-ATTEMPTS",
+        "EV-I2-NOTICE"
       ],
       "negativeAttempts": [
         "No synchronous lazy-boundary failure in the targeted fixture. Static review refutes the historical absence of visibility, motion and preference listeners on this pin."
@@ -364,10 +459,10 @@
       "acceptance": "Fault matrix including module/observer/RAF/timer teardown; core auth/save/receipt unaffected; settled animation preserved.",
       "residualRisk": "Main-thread contention and cue races remain unmeasured.",
       "nextOwnerAction": "Decide effect preference ownership and acceptable motion behavior.",
-      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "applicability": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "observationDate": "2026-12-08",
       "reportSource": "EV-HANDOFF",
-      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "versions": {
         "introduced": "UNKNOWN",
         "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
@@ -380,9 +475,33 @@
           "knowledgeVersion": "graft-4.knowledge.1",
           "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
           "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        },
+        {
+          "status": "fix-present-unqualified",
+          "reason": "Optional capture result callbacks can be absent, failing or held while fixture bytes and the next admission complete. First ambient cue and actual installed teardown remain open.",
+          "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "knowledgeVersion": "graft-4.knowledge.2",
+          "date": "2026-12-08 CST"
         }
       ],
-      "reproduction": "See evidence and linked fixture."
+      "reproduction": "See evidence and linked fixture.",
+      "applicableVersions": [
+        {
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "status": "fix-present-unqualified",
+          "detail": "Historical Campaign I source classification."
+        },
+        {
+          "revision": "964cd289e9df142099592e6313293e109e3cece3",
+          "status": "fix-present-unqualified",
+          "detail": "Carried into completed Campaign I; see the historical profile."
+        },
+        {
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "status": "fix-present-unqualified",
+          "detail": "Optional capture result callbacks can be absent, failing or held while fixture bytes and the next admission complete. First ambient cue and actual installed teardown remain open."
+        }
+      ]
     },
     {
       "id": "C2C-CLUDDY-PACKAGE",
@@ -403,7 +522,7 @@
         {
           "path": "scripts/build-extension.mjs",
           "symbol": "let cluddyQualification",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "0d750ca31a030659b8617d3d01259097036238c9",
           "span": [
             27,
@@ -415,7 +534,7 @@
         {
           "path": "scripts/check-cluddy-qualification.mjs",
           "symbol": "QUALIFICATION",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "f446d2faffa5144dc3270a64760b5e7c1d3f5bb5",
           "span": [
             3,
@@ -445,7 +564,8 @@
         "EV-PACKAGE",
         "EV-ATTEMPTS",
         "EV-CI",
-        "EV-PACKAGE-FAULTS"
+        "EV-PACKAGE-FAULTS",
+        "EV-I2-PACKAGE-FAULT"
       ],
       "negativeAttempts": [
         "Actual all-asset baseline and separate static gate passed.",
@@ -456,10 +576,10 @@
       "acceptance": "Corrupt/missing optional PNG/module/CSS degrades core but fails aesthetic gate; change core asset separately and prove it fails packaging.",
       "residualRisk": "Browser decode and CI artifact promotion after failure remain separate.",
       "nextOwnerAction": "Confirm which degraded artifact channels, if any, are legitimate.",
-      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "applicability": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "observationDate": "2026-12-08",
       "reportSource": "EV-PACKAGE",
-      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "versions": {
         "introduced": "UNKNOWN",
         "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
@@ -472,9 +592,33 @@
           "knowledgeVersion": "graft-4.knowledge.1",
           "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
           "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        },
+        {
+          "status": "fix-present-unqualified",
+          "reason": "Malformed optional artwork degraded the core build and failed the independent aesthetic gate. The restored build and gate passed.",
+          "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "knowledgeVersion": "graft-4.knowledge.2",
+          "date": "2026-12-08 CST"
         }
       ],
-      "reproduction": "See evidence and linked fixture."
+      "reproduction": "See evidence and linked fixture.",
+      "applicableVersions": [
+        {
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "status": "fix-present-unqualified",
+          "detail": "Historical Campaign I source classification."
+        },
+        {
+          "revision": "964cd289e9df142099592e6313293e109e3cece3",
+          "status": "fix-present-unqualified",
+          "detail": "Carried into completed Campaign I; see the historical profile."
+        },
+        {
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "status": "fix-present-unqualified",
+          "detail": "Malformed optional artwork degraded the core build and failed the independent aesthetic gate. The restored build and gate passed."
+        }
+      ]
     },
     {
       "id": "C2C-CLUDDY-PERFORMANCE",
@@ -495,7 +639,7 @@
         {
           "path": "extension/provider-cluddy.mjs",
           "symbol": "export function createProviderCluddy",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "18078cf2c5171a87ec98820f8a08bf3647b49cec",
           "span": [
             91,
@@ -507,7 +651,7 @@
         {
           "path": "extension/replace-remotes.mjs",
           "symbol": "export function replaceRemotesMarkup",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "8c61f758692a2676a65e8e2622c7704f4a90a132",
           "span": [
             4,
@@ -537,7 +681,8 @@
         "EV-AUDIT",
         "EV-ATTEMPTS",
         "EV-SHELF-HTTP",
-        "EV-CLUDDY-PLACEMENT"
+        "EV-CLUDDY-PLACEMENT",
+        "EV-I2-PLACEMENT"
       ],
       "negativeAttempts": [],
       "hypotheses": [],
@@ -545,10 +690,10 @@
       "acceptance": "Paired pre-graft/current profiling with placement p95/max, long tasks, click latency, memory, timers and observer counts.",
       "residualRisk": "Actual visible motion, physical DPI and input latency unknown.",
       "nextOwnerAction": "Authorize or provide compatible installed fixture host.",
-      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "applicability": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "observationDate": "2026-12-08",
       "reportSource": "EV-AUDIT",
-      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "versions": {
         "introduced": "UNKNOWN",
         "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
@@ -561,9 +706,33 @@
           "knowledgeVersion": "graft-4.knowledge.1",
           "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
           "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        },
+        {
+          "status": "blocked",
+          "reason": "The paired same-source Node placement probe measures CPU work. Live browser stutter, long tasks and observer growth remain unqualified.",
+          "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "knowledgeVersion": "graft-4.knowledge.2",
+          "date": "2026-12-08 CST"
         }
       ],
-      "reproduction": "See evidence and linked fixture."
+      "reproduction": "See evidence and linked fixture.",
+      "applicableVersions": [
+        {
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "status": "blocked",
+          "detail": "Historical Campaign I source classification."
+        },
+        {
+          "revision": "964cd289e9df142099592e6313293e109e3cece3",
+          "status": "blocked",
+          "detail": "Carried into completed Campaign I; see the historical profile."
+        },
+        {
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "status": "blocked",
+          "detail": "The paired same-source Node placement probe measures CPU work. Live browser stutter, long tasks and observer growth remain unqualified."
+        }
+      ]
     },
     {
       "id": "C2C-CURRENT-CROSS-VERSION",
@@ -584,7 +753,7 @@
         {
           "path": "tests/current-recovery-browser.mjs",
           "symbol": "C2C-PERSIST-performance-direct-read-before-after",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "872453aa22705b6899ad54f0e6b404643fdbd3de",
           "span": [
             102,
@@ -596,7 +765,7 @@
         {
           "path": "tests/reliability-ratchet-browser.mjs",
           "symbol": "ratchet-baseline-post-commit-reconcile-hides-durable-restoration",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "be0dc0ae7f8b15cd6e0f42b9e9347659c3de7683",
           "span": [
             11,
@@ -624,7 +793,9 @@
       ],
       "evidence": [
         "EV-BROWSER-ADAPTED",
-        "EV-RECOVERY-FIXTURE-DIFF"
+        "EV-RECOVERY-FIXTURE-DIFF",
+        "EV-I2-RECOVERY",
+        "EV-I2-QUALIFICATION"
       ],
       "negativeAttempts": [
         "Standalone same-profile SIGKILL/reopen skipped by runner after required gates went red."
@@ -636,10 +807,10 @@
       "acceptance": "Run original and adapted fixtures at exact package; identify baseline schema drift, stop assuming full crash/recovery qualification from component passes.",
       "residualRisk": "Actual installed/restarted native profile and Windows acceptance unknown.",
       "nextOwnerAction": "Approve qualified browser fixture and targeted CURRENT provenance review.",
-      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "applicability": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "observationDate": "2026-12-08",
       "reportSource": "EV-BROWSER-ADAPTED",
-      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "versions": {
         "introduced": "UNKNOWN",
         "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
@@ -652,9 +823,33 @@
           "knowledgeVersion": "graft-4.knowledge.1",
           "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
           "reason": "New constrained HTTP Chromium attempt; underlying cause is unresolved."
+        },
+        {
+          "status": "reproduced",
+          "reason": "Archive-native seed repairs the direct-read fixture. Strict upgrade comparison still finds defaultAccounts added. Mixed-host historical restore stops at unavailable preview before commit.",
+          "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "knowledgeVersion": "graft-4.knowledge.2",
+          "date": "2026-12-08 CST"
         }
       ],
-      "reproduction": "Run temporary archive path adaptation; check compact browser receipt for each attempted gate."
+      "reproduction": "Run temporary archive path adaptation; check compact browser receipt for each attempted gate.",
+      "applicableVersions": [
+        {
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "status": "reproduced",
+          "detail": "Historical Campaign I source classification."
+        },
+        {
+          "revision": "964cd289e9df142099592e6313293e109e3cece3",
+          "status": "reproduced",
+          "detail": "Carried into completed Campaign I; see the historical profile."
+        },
+        {
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "status": "reproduced",
+          "detail": "Archive-native seed repairs the direct-read fixture. Strict upgrade comparison still finds defaultAccounts added. Mixed-host historical restore stops at unavailable preview before commit."
+        }
+      ]
     },
     {
       "id": "C2C-GH-1",
@@ -838,7 +1033,8 @@
         "C2C-NATIVE-PARITY"
       ],
       "evidence": [
-        "EV-GH-12"
+        "EV-GH-12",
+        "EV-I2-GH-INTAKE"
       ],
       "negativeAttempts": [],
       "hypotheses": [],
@@ -1050,7 +1246,8 @@
         "C2C-CF-PREPARING"
       ],
       "evidence": [
-        "EV-GH-16"
+        "EV-GH-16",
+        "EV-I2-GH-INTAKE"
       ],
       "negativeAttempts": [],
       "hypotheses": [],
@@ -1104,7 +1301,8 @@
         "C2C-CF-PREPARING"
       ],
       "evidence": [
-        "EV-GH-17"
+        "EV-GH-17",
+        "EV-I2-GH-INTAKE"
       ],
       "negativeAttempts": [],
       "hypotheses": [],
@@ -1417,7 +1615,7 @@
         {
           "path": "extension/history-v2-cards.mjs",
           "symbol": "export function historyPreviewReconnectLabel",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "c98432c477e10405408cbc57fb6842044727f73b",
           "span": [
             70,
@@ -1443,7 +1641,8 @@
       "related": [],
       "evidence": [
         "EV-HANDOFF",
-        "EV-ATTEMPTS"
+        "EV-ATTEMPTS",
+        "EV-I2-LOW-RISK"
       ],
       "negativeAttempts": [
         "No evidence that label change fetches or authorizes media."
@@ -1453,10 +1652,10 @@
       "acceptance": "Covered providers plus wrong-account, permission, decode, size, timeout; normal/immersive and switching.",
       "residualRisk": null,
       "nextOwnerAction": null,
-      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "applicability": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "observationDate": "2026-12-08",
       "reportSource": "EV-HANDOFF",
-      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "versions": {
         "introduced": "UNKNOWN",
         "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
@@ -1469,9 +1668,33 @@
           "knowledgeVersion": "graft-4.knowledge.1",
           "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
           "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        },
+        {
+          "status": "fix-present-unqualified",
+          "reason": "The expanded label helper keeps four recognized providers and distinguishes unrelated errors. Browser reopen/switch and immersive cells remain open.",
+          "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "knowledgeVersion": "graft-4.knowledge.2",
+          "date": "2026-12-08 CST"
         }
       ],
-      "reproduction": "See evidence and linked fixture."
+      "reproduction": "See evidence and linked fixture.",
+      "applicableVersions": [
+        {
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "status": "fix-present-unqualified",
+          "detail": "Historical Campaign I source classification."
+        },
+        {
+          "revision": "964cd289e9df142099592e6313293e109e3cece3",
+          "status": "fix-present-unqualified",
+          "detail": "Carried into completed Campaign I; see the historical profile."
+        },
+        {
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "status": "fix-present-unqualified",
+          "detail": "The expanded label helper keeps four recognized providers and distinguishes unrelated errors. Browser reopen/switch and immersive cells remain open."
+        }
+      ]
     },
     {
       "id": "C2C-LEGACY-00F7C96B71",
@@ -3580,7 +3803,7 @@
         {
           "path": "src/manifest/service.mjs",
           "symbol": "async function releaseDraft",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
           "span": [
             19,
@@ -3592,7 +3815,7 @@
         {
           "path": "src/api/service.mjs",
           "symbol": "previewMenuManifest:",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "aecc598d13603e8bc5b33d247ac55e4e06a9efee",
           "span": [
             42,
@@ -3621,7 +3844,8 @@
       "evidence": [
         "EV-HANDOFF",
         "EV-ATTEMPTS",
-        "EV-MANIFEST-AUTH"
+        "EV-MANIFEST-AUTH",
+        "EV-I2-UNDO"
       ],
       "negativeAttempts": [
         "Zero CURRENT commits in the scoped replacement and revocation probes.",
@@ -3634,10 +3858,10 @@
       "acceptance": "Two independently scoped actors, exact draft CAS, revoke between plan actions, stale tab, replay at different actor and trusted sender boundaries.",
       "residualRisk": "No installed two-Shelf grant matrix.",
       "nextOwnerAction": "Review authorization and fixture matrix before permitting API changes.",
-      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "applicability": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "observationDate": "2026-12-08",
       "reportSource": "EV-HANDOFF",
-      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "versions": {
         "introduced": "UNKNOWN",
         "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
@@ -3650,9 +3874,33 @@
           "knowledgeVersion": "graft-4.knowledge.1",
           "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
           "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        },
+        {
+          "status": "investigating",
+          "reason": "Controlled same-host named-replacement race continues to fence prior-draft scope and mid-plan revocation. Independent Chrome sender and cross-host coordination remain open.",
+          "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "knowledgeVersion": "graft-4.knowledge.2",
+          "date": "2026-12-08 CST"
         }
       ],
-      "reproduction": "See evidence and linked fixture."
+      "reproduction": "See evidence and linked fixture.",
+      "applicableVersions": [
+        {
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "status": "investigating",
+          "detail": "Historical Campaign I source classification."
+        },
+        {
+          "revision": "964cd289e9df142099592e6313293e109e3cece3",
+          "status": "investigating",
+          "detail": "Carried into completed Campaign I; see the historical profile."
+        },
+        {
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "status": "investigating",
+          "detail": "Controlled same-host named-replacement race continues to fence prior-draft scope and mid-plan revocation. Independent Chrome sender and cross-host coordination remain open."
+        }
+      ]
     },
     {
       "id": "C2C-MANIFEST-PLAN",
@@ -3673,7 +3921,7 @@
         {
           "path": "src/manifest/service.mjs",
           "symbol": "const creationUnsettled",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
           "span": [
             17,
@@ -3685,7 +3933,7 @@
         {
           "path": "extension/manifest-panel.mjs",
           "symbol": "Resume previous preparation",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "35c27f8af653917da384dd8c0ea0e36b54ff8db0",
           "span": [
             33,
@@ -3716,7 +3964,8 @@
         "EV-HANDOFF",
         "EV-ATTEMPTS",
         "EV-BROWSER-ADAPTED",
-        "EV-MANIFEST-AUTH"
+        "EV-MANIFEST-AUTH",
+        "EV-I2-UNDO"
       ],
       "negativeAttempts": [
         "Replacement and discard rejected for unresolved approved plan; exact resume remained reachable."
@@ -3728,10 +3977,10 @@
       "acceptance": "Legacy draft, denial before submission, lost reply, partial progress, changed target set, permission recheck and exact plan replay.",
       "residualRisk": "Legacy and UI restart fidelity not established.",
       "nextOwnerAction": "Decide whether conclusively side-effect-free plans need a release path.",
-      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "applicability": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "observationDate": "2026-12-08",
       "reportSource": "EV-HANDOFF",
-      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "versions": {
         "introduced": "UNKNOWN",
         "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
@@ -3744,9 +3993,33 @@
           "knowledgeVersion": "graft-4.knowledge.1",
           "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
           "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        },
+        {
+          "status": "fix-present-unqualified",
+          "reason": "The same-host race and revoked-plan negative cases were repeated. Conservative ambiguous state and exact approved plan are preserved.",
+          "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "knowledgeVersion": "graft-4.knowledge.2",
+          "date": "2026-12-08 CST"
         }
       ],
-      "reproduction": "See evidence and linked fixture."
+      "reproduction": "See evidence and linked fixture.",
+      "applicableVersions": [
+        {
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "status": "fix-present-unqualified",
+          "detail": "Historical Campaign I source classification."
+        },
+        {
+          "revision": "964cd289e9df142099592e6313293e109e3cece3",
+          "status": "fix-present-unqualified",
+          "detail": "Carried into completed Campaign I; see the historical profile."
+        },
+        {
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "status": "fix-present-unqualified",
+          "detail": "The same-host race and revoked-plan negative cases were repeated. Conservative ambiguous state and exact approved plan are preserved."
+        }
+      ]
     },
     {
       "id": "C2C-MANIFEST-UNDO",
@@ -3767,7 +4040,7 @@
         {
           "path": "src/manifest/service.mjs",
           "symbol": "saved.undo={draftId:d.id",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
           "span": [
             144,
@@ -3779,7 +4052,7 @@
         {
           "path": "src/manifest/service.mjs",
           "symbol": "if(!await current.findRetry(u.idempotencyKey)",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
           "span": [
             71,
@@ -3791,7 +4064,7 @@
         {
           "path": "extension/manifest-panel.mjs",
           "symbol": "const apply=partial",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "35c27f8af653917da384dd8c0ea0e36b54ff8db0",
           "span": [
             43,
@@ -3821,7 +4094,8 @@
       "evidence": [
         "EV-MANIFEST-UNDO",
         "EV-ATTEMPTS",
-        "EV-BROWSER-ADAPTED"
+        "EV-BROWSER-ADAPTED",
+        "EV-I2-UNDO"
       ],
       "negativeAttempts": [
         "No second config write in the probe; older CURRENT receipt survives."
@@ -3833,12 +4107,12 @@
       "acceptance": "Restart before and after each store/commit/ACK boundary; prior Undo survives denied commit, while lost reply reconciles without duplicate mutations.",
       "residualRisk": "Real Chrome storage transaction/restart and preference failures still need end-to-end proof.",
       "nextOwnerAction": "Authorize confined Manifest journal repair after store-boundary design review.",
-      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "applicability": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "observationDate": "2026-12-08",
       "reportSource": "EV-MANIFEST-UNDO",
-      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "versions": {
-        "introduced": "UNKNOWN",
+        "introduced": "a3a672754156f88bb572bfb4275d1471f0ccb4a6",
         "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
         "fixed": "UNKNOWN",
         "verified": "UNKNOWN"
@@ -3849,9 +4123,38 @@
           "knowledgeVersion": "graft-4.knowledge.1",
           "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
           "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        },
+        {
+          "status": "reproduced",
+          "reason": "Base v4 independently reproduces the failed-second-Apply displacement. A temporary separate tentative preimage preserved Undo in the mocked store and was restored.",
+          "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "knowledgeVersion": "graft-4.knowledge.2",
+          "date": "2026-12-08 CST"
         }
       ],
-      "reproduction": "See evidence and linked fixture."
+      "reproduction": "See evidence and linked fixture.",
+      "applicableVersions": [
+        {
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "status": "reproduced",
+          "detail": "Historical Campaign I source classification."
+        },
+        {
+          "revision": "964cd289e9df142099592e6313293e109e3cece3",
+          "status": "reproduced",
+          "detail": "Carried into completed Campaign I; see the historical profile."
+        },
+        {
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "status": "reproduced",
+          "detail": "Base v4 independently reproduces the failed-second-Apply displacement. A temporary separate tentative preimage preserved Undo in the mocked store and was restored."
+        },
+        {
+          "revision": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+          "status": "reproduced",
+          "detail": "Base v4 reproduced the failed Undo in its own controlled fixture."
+        }
+      ]
     },
     {
       "id": "C2C-MIDNIGHT-RAILS",
@@ -3872,7 +4175,7 @@
         {
           "path": "extension/themes/onyx-arcade.css",
           "symbol": "[data-onyx-finish=midnight-violet] .app-header,",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "a08ac0c77c8483f708cb18bd17f4bcaecd10971b",
           "span": [
             157,
@@ -3895,7 +4198,9 @@
       "evidence": [
         "EV-LEDGER",
         "EV-ATTEMPTS",
-        "EV-SHELF-HTTP"
+        "EV-SHELF-HTTP",
+        "EV-I2-VISUAL",
+        "EV-I2-EXPLORER-VISUAL"
       ],
       "negativeAttempts": [],
       "hypotheses": [],
@@ -3903,10 +4208,10 @@
       "acceptance": "Capture light/dark, all finishes, narrow/wide and special panes.",
       "residualRisk": null,
       "nextOwnerAction": null,
-      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "applicability": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "observationDate": "2026-12-08",
       "reportSource": "EV-LEDGER",
-      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "versions": {
         "introduced": "UNKNOWN",
         "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
@@ -3925,9 +4230,33 @@
           "knowledgeVersion": "graft-4.knowledge.1",
           "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
           "reason": "Loopback packaged Shelf result leaves special panes and installed UI open."
+        },
+        {
+          "status": "investigating",
+          "reason": "Matched dark Midnight Violet purple header and unchanged selected-tab treatment on Shelf. Explorer header shows the same dark purple; at tested widths the Destinations dialog opened without horizontal overflow. Full contrast and installed states remain open.",
+          "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "knowledgeVersion": "graft-4.knowledge.2",
+          "date": "2026-12-08 CST"
         }
       ],
-      "reproduction": "See evidence and linked fixture."
+      "reproduction": "See evidence and linked fixture.",
+      "applicableVersions": [
+        {
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "status": "investigating",
+          "detail": "Historical Campaign I source classification."
+        },
+        {
+          "revision": "964cd289e9df142099592e6313293e109e3cece3",
+          "status": "investigating",
+          "detail": "Carried into completed Campaign I; see the historical profile."
+        },
+        {
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "status": "investigating",
+          "detail": "Matched dark Midnight Violet purple header and unchanged selected-tab treatment on Shelf. Explorer header shows the same dark purple; at tested widths the Destinations dialog opened without horizontal overflow. Full contrast and installed states remain open."
+        }
+      ]
     },
     {
       "id": "C2C-NATIVE-PARITY",
@@ -3948,7 +4277,7 @@
         {
           "path": "extension/background.mjs",
           "symbol": "async function isCurrentCloudflareRoute",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "e43d1b3b51eb25d1c452fb91585722b71802255e",
           "span": [
             665,
@@ -3960,7 +4289,7 @@
         {
           "path": "src/chrome/registrar.mjs",
           "symbol": "export function createChromeRegistrar",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "42a1fecad0cb6bea01c923a3450254703066a7e8",
           "span": [
             48,
@@ -3995,7 +4324,9 @@
         "EV-CI",
         "EV-ATTEMPTS",
         "EV-BROWSER-ADAPTED",
-        "EV-MANIFEST-TRACE-DIFF"
+        "EV-MANIFEST-TRACE-DIFF",
+        "EV-I2-RECOVERY",
+        "EV-I2-QUALIFICATION"
       ],
       "negativeAttempts": [
         "Three local Chromium first-save attempts had zero native clicks or writes.",
@@ -4006,10 +4337,10 @@
       "acceptance": "Compare generations, exact menu rows, pending/ACK states, object bytes, restart and no silent fallback.",
       "residualRisk": "Owner Windows and live-provider evidence remain unavailable.",
       "nextOwnerAction": "Stage an approved fresh Chrome fixture host.",
-      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "applicability": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "observationDate": "2026-12-08",
       "reportSource": "EV-CI",
-      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "versions": {
         "introduced": "UNKNOWN",
         "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
@@ -4022,9 +4353,33 @@
           "knowledgeVersion": "graft-4.knowledge.1",
           "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
           "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        },
+        {
+          "status": "blocked",
+          "reason": "Synthetic Chromium recovery uses fixture registration, with real native installation blocked by browser policy. Current lost/native states remain independent.",
+          "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "knowledgeVersion": "graft-4.knowledge.2",
+          "date": "2026-12-08 CST"
         }
       ],
-      "reproduction": "See evidence and linked fixture."
+      "reproduction": "See evidence and linked fixture.",
+      "applicableVersions": [
+        {
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "status": "blocked",
+          "detail": "Historical Campaign I source classification."
+        },
+        {
+          "revision": "964cd289e9df142099592e6313293e109e3cece3",
+          "status": "blocked",
+          "detail": "Carried into completed Campaign I; see the historical profile."
+        },
+        {
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "status": "blocked",
+          "detail": "Synthetic Chromium recovery uses fixture registration, with real native installation blocked by browser policy. Current lost/native states remain independent."
+        }
+      ]
     },
     {
       "id": "C2C-QUALIFICATION",
@@ -4045,7 +4400,7 @@
         {
           "path": "tests/final-focused.mjs",
           "symbol": "graft-4-cluddy.test.mjs",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "eae58cd0802780c00876f844a5509a13fe2e21de",
           "span": [
             101,
@@ -4057,7 +4412,7 @@
         {
           "path": ".github/workflows/test.yml",
           "symbol": "windows-right-click-case-83:",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "1988663a109f422c736cf44ed217ecd873257b4d",
           "span": [
             25,
@@ -4089,7 +4444,9 @@
       "evidence": [
         "EV-ATTEMPTS",
         "EV-CI",
-        "EV-BROWSER-ADAPTED"
+        "EV-BROWSER-ADAPTED",
+        "EV-I2-LOW-RISK",
+        "EV-I2-QUALIFICATION"
       ],
       "negativeAttempts": [
         "Baseline CI Case 83 and aesthetic gates passed at the pinned revision."
@@ -4099,10 +4456,10 @@
       "acceptance": "Repaired test-only assumptions preserve coverage, all remaining failed and blocked gates have an attributed observation.",
       "residualRisk": "Release policy draft has no owner-approved acceptance.",
       "nextOwnerAction": "Choose platform and artifact qualification matrix.",
-      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "applicability": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "observationDate": "2026-12-08",
       "reportSource": "EV-ATTEMPTS",
-      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "versions": {
         "introduced": "UNKNOWN",
         "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
@@ -4115,16 +4472,40 @@
           "knowledgeVersion": "graft-4.knowledge.1",
           "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
           "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        },
+        {
+          "status": "blocked",
+          "reason": "Base v4 is red on inherited map assertions. The Campaign I checkout completed 1,119 tests. Administrator policy blocked the installed Shelf fixture.",
+          "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "knowledgeVersion": "graft-4.knowledge.2",
+          "date": "2026-12-08 CST"
         }
       ],
-      "reproduction": "See evidence and linked fixture."
+      "reproduction": "See evidence and linked fixture.",
+      "applicableVersions": [
+        {
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "status": "blocked",
+          "detail": "Historical Campaign I source classification."
+        },
+        {
+          "revision": "964cd289e9df142099592e6313293e109e3cece3",
+          "status": "blocked",
+          "detail": "Carried into completed Campaign I; see the historical profile."
+        },
+        {
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "status": "blocked",
+          "detail": "Base v4 is red on inherited map assertions. The Campaign I checkout completed 1,119 tests. Administrator policy blocked the installed Shelf fixture."
+        }
+      ]
     },
     {
       "id": "C2C-REFERENCE-DRIFT",
       "schemaVersion": 1,
       "title": "Workings and reliability description had stale generated source and API facts",
       "type": "documentation inconsistency",
-      "status": "confirmed",
+      "status": "fix-present-unqualified",
       "subsystem": "Knowledge",
       "impact": 3,
       "severity": 3,
@@ -4138,7 +4519,7 @@
         {
           "path": "tests/workings.test.mjs",
           "symbol": "source changes require a current workings update",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "d489edff657a1be42196e72c4a08eb3e5a1eb948",
           "span": [
             10,
@@ -4150,7 +4531,7 @@
         {
           "path": "tests/reliability-ratchet.test.mjs",
           "symbol": "stale ownership/invariant artifact",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "4731d6e9cf341610215337f9531a59cd2dd78886",
           "span": [
             6,
@@ -4176,7 +4557,8 @@
       ],
       "evidence": [
         "EV-ATTEMPTS",
-        "EV-PACKAGE"
+        "EV-PACKAGE",
+        "EV-I2-LOW-RISK"
       ],
       "negativeAttempts": [],
       "hypotheses": [],
@@ -4184,10 +4566,10 @@
       "acceptance": "Original tests and immutable snapshots pass with exact inputs and no policy change.",
       "residualRisk": null,
       "nextOwnerAction": null,
-      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "applicability": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "observationDate": "2026-12-08",
       "reportSource": "EV-ATTEMPTS",
-      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "versions": {
         "introduced": "UNKNOWN",
         "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
@@ -4200,9 +4582,33 @@
           "knowledgeVersion": "graft-4.knowledge.1",
           "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
           "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        },
+        {
+          "status": "fix-present-unqualified",
+          "reason": "Regenerated current workings and reliability metadata through the existing generator. Catalog and higher-tier proofs have independent qualification.",
+          "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "knowledgeVersion": "graft-4.knowledge.2",
+          "date": "2026-12-08 CST"
         }
       ],
-      "reproduction": "See evidence and linked fixture."
+      "reproduction": "See evidence and linked fixture.",
+      "applicableVersions": [
+        {
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "status": "confirmed",
+          "detail": "Historical Campaign I source classification."
+        },
+        {
+          "revision": "964cd289e9df142099592e6313293e109e3cece3",
+          "status": "confirmed",
+          "detail": "Carried into completed Campaign I; see the historical profile."
+        },
+        {
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "status": "fix-present-unqualified",
+          "detail": "Regenerated current workings and reliability metadata through the existing generator. Catalog and higher-tier proofs have independent qualification."
+        }
+      ]
     },
     {
       "id": "C2C-RENAME-NEXT",
@@ -4223,7 +4629,7 @@
         {
           "path": "scripts/test-rename-browser.mjs",
           "symbol": "Next image",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "d912ce7326d28c4406fd47593dfa7b1eae2d25e9",
           "span": [
             426,
@@ -4257,7 +4663,7 @@
       "acceptance": "Actual mocked R2 rename/readback plus successful next/previous across re-render.",
       "residualRisk": null,
       "nextOwnerAction": "Enable qualified installed browser testing.",
-      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "applicability": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "observationDate": "2026-12-08",
       "reportSource": "EV-HANDOFF",
       "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
@@ -4275,7 +4681,19 @@
           "reason": "Campaign I disposition; lower-tier older states stay in original reports."
         }
       ],
-      "reproduction": "See evidence and linked fixture."
+      "reproduction": "See evidence and linked fixture.",
+      "applicableVersions": [
+        {
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "status": "investigating",
+          "detail": "Historical Campaign I source classification."
+        },
+        {
+          "revision": "964cd289e9df142099592e6313293e109e3cece3",
+          "status": "investigating",
+          "detail": "Carried into completed Campaign I; see the historical profile."
+        }
+      ]
     },
     {
       "id": "C2C-RISK-0324-01",
@@ -4836,7 +5254,7 @@
         {
           "path": "extension/app.mjs",
           "symbol": "function syncDiagnosticNotice",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
           "span": [
             154,
@@ -4848,7 +5266,7 @@
         {
           "path": "extension/app.mjs",
           "symbol": "function saveNoticeKey",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
           "span": [
             159,
@@ -4878,7 +5296,9 @@
       ],
       "evidence": [
         "EV-AUDIT",
-        "EV-LEDGER"
+        "EV-LEDGER",
+        "EV-I2-NOTICE",
+        "EV-I2-NOTICE-SHELF"
       ],
       "negativeAttempts": [
         "No installed geometry/terminal-matrix replay here."
@@ -4890,10 +5310,10 @@
       "acceptance": "Debug on/off, Off/size/position, distinct concurrent operations, unknown/cancel/fail/verified terminal states and actionable diagnostics.",
       "residualRisk": "Unverified installer/UI frequency.",
       "nextOwnerAction": "Approve presentation-only A and reserve identity changes for B.",
-      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "applicability": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "observationDate": "2026-12-08",
       "reportSource": "EV-AUDIT",
-      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "versions": {
         "introduced": "UNKNOWN",
         "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
@@ -4906,9 +5326,33 @@
           "knowledgeVersion": "graft-4.knowledge.1",
           "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
           "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        },
+        {
+          "status": "investigating",
+          "reason": "Debug status and floating presentations have unequal eligibility and lifecycle. Current controlled screenshot transfer remains independent of optional renderer completion.",
+          "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "knowledgeVersion": "graft-4.knowledge.2",
+          "date": "2026-12-08 CST"
         }
       ],
-      "reproduction": "See evidence and linked fixture."
+      "reproduction": "See evidence and linked fixture.",
+      "applicableVersions": [
+        {
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "status": "investigating",
+          "detail": "Historical Campaign I source classification."
+        },
+        {
+          "revision": "964cd289e9df142099592e6313293e109e3cece3",
+          "status": "investigating",
+          "detail": "Carried into completed Campaign I; see the historical profile."
+        },
+        {
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "status": "investigating",
+          "detail": "Debug status and floating presentations have unequal eligibility and lifecycle. Current controlled screenshot transfer remains independent of optional renderer completion."
+        }
+      ]
     },
     {
       "id": "C2C-SCREENSHOT-SLOT",
@@ -4929,7 +5373,7 @@
         {
           "path": "src/screenshot/capture.mjs",
           "symbol": "function publishResult(job,recorded,readOnly=false)",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "40897d0bb276e6a823d10204ba784bbf93dd6f47",
           "span": [
             48,
@@ -4941,7 +5385,7 @@
         {
           "path": "src/screenshot/capture.mjs",
           "symbol": "const maxActiveScreenshots=2",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "40897d0bb276e6a823d10204ba784bbf93dd6f47",
           "span": [
             10,
@@ -4973,7 +5417,8 @@
         "EV-SCREENSHOT-GRAFT3",
         "EV-NOTICE-PROBE",
         "EV-CI",
-        "EV-GH-22"
+        "EV-GH-22",
+        "EV-I2-NOTICE"
       ],
       "negativeAttempts": [
         "Controlled current delayed presentation did not retain capacity; installed status remains open."
@@ -4983,10 +5428,10 @@
       "acceptance": "Installed paired notice ON/OFF and delayed/failed renderer with same readback, capture receipts, queue and capacity.",
       "residualRisk": "GitHub report remains open; full installed matrix not qualified.",
       "nextOwnerAction": "Decide closure only after independent artifact-bound acceptance.",
-      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "applicability": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "observationDate": "2026-12-08",
       "reportSource": "EV-SCREENSHOT-GRAFT3",
-      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "versions": {
         "introduced": "UNKNOWN",
         "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
@@ -4999,9 +5444,33 @@
           "knowledgeVersion": "graft-4.knowledge.1",
           "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
           "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        },
+        {
+          "status": "fix-present-unqualified",
+          "reason": "With two result callbacks held, the third screenshot verified and wrote independent fixture bytes. Installed closure remains open.",
+          "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "knowledgeVersion": "graft-4.knowledge.2",
+          "date": "2026-12-08 CST"
         }
       ],
-      "reproduction": "See evidence and linked fixture."
+      "reproduction": "See evidence and linked fixture.",
+      "applicableVersions": [
+        {
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "status": "fix-present-unqualified",
+          "detail": "Historical Campaign I source classification."
+        },
+        {
+          "revision": "964cd289e9df142099592e6313293e109e3cece3",
+          "status": "fix-present-unqualified",
+          "detail": "Carried into completed Campaign I; see the historical profile."
+        },
+        {
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "status": "fix-present-unqualified",
+          "detail": "With two result callbacks held, the third screenshot verified and wrote independent fixture bytes. Installed closure remains open."
+        }
+      ]
     },
     {
       "id": "C2C-STALE-BROWSER",
@@ -5022,7 +5491,7 @@
         {
           "path": "scripts/test-redown-p1-installed-browser.mjs",
           "symbol": "locator('#appearance')",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "87dd5310447794622013d7e1d6e5b4ede8dfd44a",
           "span": [
             36,
@@ -5034,7 +5503,7 @@
         {
           "path": "extension/app.mjs",
           "symbol": "aria-label=\"Log out of Cloudflare\"",
-          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
           "span": [
             455,
@@ -5059,7 +5528,8 @@
       "evidence": [
         "EV-HANDOFF",
         "EV-CI",
-        "EV-ATTEMPTS"
+        "EV-ATTEMPTS",
+        "EV-I2-LOW-RISK"
       ],
       "negativeAttempts": [
         "Local Chromium restrictions prevented reaching historical waits; attribution here is source plus prior CI reports."
@@ -5069,10 +5539,10 @@
       "acceptance": "Real browser reaches original behavioral gates against current supported appearance settings.",
       "residualRisk": null,
       "nextOwnerAction": "Authorize test-only A separately.",
-      "applicability": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "applicability": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "observationDate": "2026-12-08",
       "reportSource": "EV-HANDOFF",
-      "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
       "versions": {
         "introduced": "UNKNOWN",
         "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
@@ -5085,9 +5555,33 @@
           "knowledgeVersion": "graft-4.knowledge.1",
           "sourceRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
           "reason": "Campaign I disposition; lower-tier older states stay in original reports."
+        },
+        {
+          "status": "confirmed",
+          "reason": "The connected Cloudflare test locator now uses the accessible logout label. Old palettes and Next image retain their original assertions and need separate qualification.",
+          "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "knowledgeVersion": "graft-4.knowledge.2",
+          "date": "2026-12-08 CST"
         }
       ],
-      "reproduction": "See evidence and linked fixture."
+      "reproduction": "See evidence and linked fixture.",
+      "applicableVersions": [
+        {
+          "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+          "status": "confirmed",
+          "detail": "Historical Campaign I source classification."
+        },
+        {
+          "revision": "964cd289e9df142099592e6313293e109e3cece3",
+          "status": "confirmed",
+          "detail": "Carried into completed Campaign I; see the historical profile."
+        },
+        {
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+          "status": "confirmed",
+          "detail": "The connected Cloudflare test locator now uses the accessible logout label. Old palettes and Next image retain their original assertions and need separate qualification."
+        }
+      ]
     }
   ]
 }

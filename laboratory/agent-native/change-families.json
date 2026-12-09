@@ -1,0 +1,765 @@
+{
+  "schemaVersion": 1,
+  "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+  "families": [
+    {
+      "id": "MANIFEST-DRAFT",
+      "title": "Manifest draft, consent and exact-plan reconciliation",
+      "impact": 10,
+      "paths": [
+        "extension/manifest-panel.mjs",
+        "src/manifest/service.mjs",
+        "src/api/service.d.ts",
+        "src/api/service.mjs",
+        "docs/api/API-COMMAND-REFERENCE.md",
+        "tests/portable-menu-manifest.test.mjs"
+      ],
+      "prefixes": [],
+      "owners": [
+        {
+          "path": "src/manifest/service.mjs",
+          "symbol": "async function releaseDraft",
+          "line": 19,
+          "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        },
+        {
+          "path": "src/manifest/service.mjs",
+          "symbol": "const stillAuthorized=",
+          "line": 118,
+          "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        },
+        {
+          "path": "src/manifest/service.mjs",
+          "symbol": "saved.undo={draftId:",
+          "line": 144,
+          "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        },
+        {
+          "path": "extension/manifest-panel.mjs",
+          "symbol": "commitMenuManifest",
+          "line": 43,
+          "blob": "35c27f8af653917da384dd8c0ea0e36b54ff8db0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        },
+        {
+          "path": "src/api/service.mjs",
+          "symbol": "replaceDraftId",
+          "line": 42,
+          "blob": "aecc598d13603e8bc5b33d247ac55e4e06a9efee",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        }
+      ],
+      "issues": [
+        "C2C-MANIFEST-PLAN",
+        "C2C-MANIFEST-AUTH",
+        "C2C-MANIFEST-UNDO"
+      ],
+      "evidence": [
+        "EV-MANIFEST-UNDO",
+        "EV-I2-UNDO"
+      ],
+      "introduced": [
+        "c8483ec8b671fd17e9204c8cc05cd401816ed118",
+        "3aa7cc0361358d248e681803dc243ebffb3c7b8b"
+      ],
+      "behavior": "Base v4 rejected all competing drafts and already kept a preimage before Apply. Current accepts only an explicitly named settled draft with prior authority and exposes resume of the exact approved unsettled plan. The inherited Undo displacement remains.",
+      "dependency": "Shelf → trusted API schema and configure/provision queue → draft/plan authority → private store and CURRENT → native ACK.",
+      "worstCredibleEffect": "Losing the only usable Undo or releasing an ambiguous approved provider effect can leave configuration and remote resources out of sync.",
+      "guard": "Keep proposal, approved plan, preimage, receipt, native ACK and preferences separate. Exercise collisions, legacy state, revoked grants and crash/replay before any repair.",
+      "disposition": "High-risk follow-up. Preserve exact plan binding and compare held versus automatically released drafts.",
+      "negative": false,
+      "confidence": "high for source",
+      "observation": "source and controlled fixture",
+      "likelihood": "unknown"
+    },
+    {
+      "id": "CAMERA-ASSIGNMENT",
+      "title": "Basic-provider shortcut to canonical screenshot defaults",
+      "impact": 9,
+      "paths": [
+        "extension/basic-provider-cards.mjs",
+        "extension/themes/onyx.css"
+      ],
+      "prefixes": [],
+      "owners": [
+        {
+          "path": "extension/basic-provider-cards.mjs",
+          "symbol": "function cameraTarget(provider)",
+          "line": 30,
+          "blob": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        },
+        {
+          "path": "extension/basic-provider-cards.mjs",
+          "symbol": "async function saveCamera(card)",
+          "line": 72,
+          "blob": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        },
+        {
+          "path": "src/screenshot/rules.mjs",
+          "symbol": "function createScreenshotRules",
+          "line": 185,
+          "blob": "dc53f28361481235b55746c660432ae567c35f72",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        }
+      ],
+      "issues": [
+        "C2C-CAMERA-GEOMETRY"
+      ],
+      "evidence": [
+        "EV-I2-CAMERA"
+      ],
+      "introduced": [
+        "9707419bee3f966782819fe8a2c448cfa1e6ef54",
+        "edad1effcaecf00ded853f6133d5abe7c2240c4b"
+      ],
+      "behavior": "Base v4 had an inert camera control. Current reads exact saved route choices and writes through select-default, verifies the returned representative and the readback, and highlights the committed provider.",
+      "dependency": "Basic provider card → screenshot messaging → existing rules; authentication constrains available targets. Optional confirmation follows verified readback.",
+      "worstCredibleEffect": "Changing target resolution, legacy fallback or readback can silently reroute screenshots or report a failed update as saved.",
+      "guard": "Test stale representative, revoked/logout, multiple targets and legacy scope independently of layout. Keep the writer and selection/derived tint coupled only through readback.",
+      "disposition": "Protect operational owners. The I.2 CSS remedy is represented separately.",
+      "negative": false,
+      "confidence": "high for source",
+      "observation": "source and controlled failure",
+      "likelihood": "unknown"
+    },
+    {
+      "id": "CLUDDY-RUNTIME",
+      "title": "Optional ambient Cluddy loading and trigger lifecycle",
+      "impact": 7,
+      "paths": [
+        "extension/app.mjs",
+        "extension/basic-provider-cards.mjs",
+        "extension/provider-cluddy.mjs",
+        "extension/replace-remotes.mjs"
+      ],
+      "prefixes": [],
+      "owners": [
+        {
+          "path": "extension/replace-remotes.mjs",
+          "symbol": "function createOptionalRemotesPresentation",
+          "line": 30,
+          "blob": "8c61f758692a2676a65e8e2622c7704f4a90a132",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        },
+        {
+          "path": "extension/provider-cluddy.mjs",
+          "symbol": "function placeCluddyOutlines",
+          "line": 53,
+          "blob": "18078cf2c5171a87ec98820f8a08bf3647b49cec",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        },
+        {
+          "path": "extension/app.mjs",
+          "symbol": "createOptionalRemotesPresentation({",
+          "line": 640,
+          "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        }
+      ],
+      "issues": [
+        "C2C-CLUDDY-BOUNDARY",
+        "C2C-CLUDDY-PERFORMANCE",
+        "C2C-SAVE-NOTICES"
+      ],
+      "evidence": [
+        "EV-I2-PLACEMENT",
+        "EV-I2-NOTICE"
+      ],
+      "introduced": [
+        "9641e3c7dd76e25de679f2b90d0708c32486c4cf",
+        "09f47e8e3c82f6d9f8adf0bb093308a8d5a94328",
+        "c6ab30069d2d41e4be4da7b549cad40eb383fde3"
+      ],
+      "behavior": "Adds a Remotes-only decorative sequence around confirmed provider/camera actions. Lazy attach checks the active page, catches load/render failures and detaches; preferences and visibility can cancel active work.",
+      "dependency": "Shelf mount and accepted actions → optional dynamic import → controller → assets, observer/layout and timers.",
+      "worstCredibleEffect": "Main-thread input delay or cues lost at transitions; unguarded awaits could block shared startup or confirmations.",
+      "guard": "No awaited presentation on core paths. Test before-controller cue, visibility, reduced motion, nav teardown, preference changes and concurrent independent notices.",
+      "disposition": "Preserve owner art and fault containment. Preference policy remains an owner decision.",
+      "negative": false,
+      "confidence": "high for source",
+      "observation": "source, unit, controlled placement; installed timing open",
+      "likelihood": "unknown"
+    },
+    {
+      "id": "CLUDDY-BUILD",
+      "title": "Optional art inputs and separate package qualification",
+      "impact": 6,
+      "paths": [
+        "scripts/build-cluddy-opacity.mjs",
+        "scripts/build-extension.mjs",
+        "scripts/check-cluddy-qualification.mjs",
+        ".github/workflows/package-extension.yml",
+        ".github/workflows/test.yml",
+        "tests/graft-4-cluddy.test.mjs",
+        "tests/final-focused.mjs"
+      ],
+      "prefixes": [
+        "extension/cluddy-outlines/"
+      ],
+      "owners": [
+        {
+          "path": "scripts/build-extension.mjs",
+          "symbol": "cluddy-qualification.json",
+          "line": 38,
+          "blob": "0d750ca31a030659b8617d3d01259097036238c9",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        },
+        {
+          "path": "scripts/check-cluddy-qualification.mjs",
+          "symbol": "CLUDDY_PACKAGED_INVENTORY_MISMATCH",
+          "line": 6,
+          "blob": "f446d2faffa5144dc3270a64760b5e7c1d3f5bb5",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        }
+      ],
+      "issues": [
+        "C2C-CLUDDY-PACKAGE",
+        "C2C-QUALIFICATION"
+      ],
+      "evidence": [
+        "EV-I2-PACKAGE-FAULT"
+      ],
+      "introduced": [
+        "def50b743a9ffb24e8fa95a08391df9b0261cf57",
+        "2b4c8861ef93c54c84653d714542aa8dc13f0cd2"
+      ],
+      "behavior": "Adds opacity data and a 29-mask/16-candidate rule. Optional art may degrade the core package, but the separate aesthetic and packaging gate rejects degradation.",
+      "dependency": "Artwork and module → deterministic opacity/bundle → aesthetic qualification and package workflow. Mandatory assets remain outside optional catch.",
+      "worstCredibleEffect": "Expanding optional catch suppresses generation defects or shipping checks; conflating the checks blocks otherwise usable core builds.",
+      "guard": "Require malformed/missing optional and mandatory cases, restore verification and unchanged identity. No workflow or mandatory gate weakening.",
+      "disposition": "Preserve split gates and measure actual browser decode separately.",
+      "negative": false,
+      "confidence": "high for source",
+      "observation": "built artifact and fault injection",
+      "likelihood": "unknown"
+    },
+    {
+      "id": "UPLOAD-PRESENTATION",
+      "title": "Verified upload completion and manual dismissal",
+      "impact": 6,
+      "paths": [
+        "extension/explorer-upload.mjs",
+        "extension/app.css"
+      ],
+      "prefixes": [],
+      "owners": [
+        {
+          "path": "extension/explorer-upload.mjs",
+          "symbol": "function presentCompletion(batch)",
+          "line": 88,
+          "blob": "19ef09961e3383ddf26a9b2b7d535cf0169da1e7",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        }
+      ],
+      "issues": [
+        "C2C-SAVE-NOTICES"
+      ],
+      "evidence": [],
+      "introduced": [
+        "865e1751d56fcca4d0e5e29c4c45e6636f1d4a43"
+      ],
+      "behavior": "Moves the completion status, progress and existing receipt controls into a floating panel for fully verified batches. Manual dismissal is held for the visible batch in memory. Interrupted and partial views keep existing paths.",
+      "dependency": "Durable batch projection → verified-count predicate → reparented UI controls; close returns focus to the toolbar when present.",
+      "worstCredibleEffect": "Incorrect gating or reparenting can obscure recovery, prevent receipt access or report partial work as complete.",
+      "guard": "Do not couple display dismissal to durable receipt deletion, retry, Queue removal, or a timer; check active/partial/unknown and a distinct next batch.",
+      "disposition": "Preserve approved verified-only presentation. Installed lifecycle remains unqualified.",
+      "negative": false,
+      "confidence": "high for source",
+      "observation": "source",
+      "likelihood": "unknown"
+    },
+    {
+      "id": "EXPLORER-LAYOUT",
+      "title": "Explorer search opener, toolbar and initial split",
+      "impact": 5,
+      "paths": [
+        "extension/explorer-layout.mjs",
+        "extension/app.html",
+        "extension/app.css",
+        "src/api/config.mjs"
+      ],
+      "prefixes": [],
+      "owners": [
+        {
+          "path": "extension/explorer-layout.mjs",
+          "symbol": "const separateOpener=",
+          "line": 119,
+          "blob": "198e4d918d3fb65c7cdd20f52cab5f0beb006552",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        },
+        {
+          "path": "src/api/config.mjs",
+          "symbol": "explorerLayout:{split:46",
+          "line": 9,
+          "blob": "d7b6a07e4c25fd07a921b17fdc5beb119996e5ce",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        }
+      ],
+      "issues": [
+        "C2C-QUALIFICATION",
+        "C2C-STALE-BROWSER"
+      ],
+      "evidence": [],
+      "introduced": [
+        "01b04eb11786db9c9aaea179d85319c2567fa036"
+      ],
+      "behavior": "Keeps an explicit search opener on a separate row when it cannot fit and defaults fresh Explorer split to 46 instead of 50. Existing validated split values are accepted.",
+      "dependency": "Responsive toolbar DOM and search focus → existing Explorer split preference; no intentional change to search authority or results.",
+      "worstCredibleEffect": "Narrow Explorer controls become unavailable or keyboard focus is lost during DOM reparenting.",
+      "guard": "Test narrow and wide rows, dismissed and pinned search, narrow viewport, saved split and exact existing search semantics.",
+      "disposition": "Preserve visible search access. Compare saved and fresh layout separately.",
+      "negative": false,
+      "confidence": "high for source",
+      "observation": "source",
+      "likelihood": "unknown"
+    },
+    {
+      "id": "HISTORY-PREVIEW",
+      "title": "Expanded image failure, font and portrait framing",
+      "impact": 5,
+      "paths": [
+        "extension/history-v2-cards.mjs",
+        "extension/saved-media-player.mjs",
+        "extension/app.css",
+        "tests/history-unavailable-scenes.test.mjs",
+        "tests/image-gallery.test.mjs"
+      ],
+      "prefixes": [],
+      "owners": [
+        {
+          "path": "extension/history-v2-cards.mjs",
+          "symbol": "function historyPreviewReconnectLabel",
+          "line": 70,
+          "blob": "c98432c477e10405408cbc57fb6842044727f73b",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        },
+        {
+          "path": "extension/saved-media-player.mjs",
+          "symbol": "media.videoWidth/media.videoHeight",
+          "line": 183,
+          "blob": "92036958223c53c0056072924d209998d02607e8",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        }
+      ],
+      "issues": [
+        "C2C-HISTORY-REAUTH"
+      ],
+      "evidence": [
+        "EV-I2-LOW-RISK"
+      ],
+      "introduced": [
+        "da1371106ae2ef280f41f96b8069a9f3742058f2",
+        "45c17e73b58d24c3d1c3bdd93560b2bc7b41e2f0",
+        "eef5cb21c8070a498ea7c0dedca5dd0c7ba407c0",
+        "3c39c7df78d81584e87e86c3305d814461c42a5b"
+      ],
+      "behavior": "Expanded unreadable images use the preview viewport with provider-specific guidance on recognized auth failures. Ordinary captions remain accessible; gallery video can use the actual portrait aspect ratio.",
+      "dependency": "History retry/preview outcome → expanded and immersive presentation. Video metadata is handled under current-view cancellation.",
+      "worstCredibleEffect": "A mixed error is mislabeled as login, losing permission or account guidance, or a stale asynchronous result paints the wrong item.",
+      "guard": "Cover auth vs permission/wrong-account/decode/timeout, provider switching, normal/immersive, escape and Next image; leave retrieval ownership intact.",
+      "disposition": "Preserve bounded current guidance. No basis for a runtime gallery repair from locator failures.",
+      "negative": false,
+      "confidence": "high for source",
+      "observation": "source",
+      "likelihood": "unknown"
+    },
+    {
+      "id": "CAMERA-LAYOUT",
+      "title": "I.2 full-width camera status row",
+      "impact": 3,
+      "paths": [
+        "extension/aesthetic.css",
+        "extension/themes/onyx.css"
+      ],
+      "prefixes": [],
+      "owners": [
+        {
+          "path": "extension/aesthetic.css",
+          "symbol": ">[data-camera-feedback]{grid-column:1/-1}",
+          "line": 47,
+          "blob": "4c8966e5c0cfa09bba04b965c5a74672bed9d170",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        },
+        {
+          "path": "extension/themes/onyx.css",
+          "symbol": ">[data-camera-feedback]:not(:empty)",
+          "line": 779,
+          "blob": "2fd85a48bf3140c3e9fd47d41284d5bea0551737",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        }
+      ],
+      "issues": [
+        "C2C-CAMERA-GEOMETRY"
+      ],
+      "evidence": [
+        "EV-I2-CAMERA"
+      ],
+      "introduced": [
+        "cd8d6ee65ecc8dbd7691eca49f87455c5739b861"
+      ],
+      "behavior": "The existing visible failure spans the full card and keeps the controls in their first row. Failure can still add text height.",
+      "dependency": "CSS grid placement and scoped nonempty padding. Accessible live-region role and stored pressed-state owner are unchanged.",
+      "worstCredibleEffect": "CSS regression could crowd the card, clip text or overlap a control; local to the Shelf.",
+      "guard": "Measure error text width, heading row, both widths, light/dark, all three Basic providers and logout. Preserve live-region text.",
+      "disposition": "I.2 repair present and loopback-qualified; installed qualification remains open.",
+      "negative": false,
+      "confidence": "high for source",
+      "observation": "controlled browser",
+      "likelihood": "unknown",
+      "since": "cd8d6ee65ecc8dbd7691eca49f87455c5739b861"
+    },
+    {
+      "id": "SHELF-STYLING",
+      "title": "Onyx finishes, rail colors and independent provider cues",
+      "impact": 4,
+      "paths": [
+        "extension/app.css",
+        "extension/themes/onyx-arcade.css",
+        "extension/provider-hello-notification.css",
+        "extension/provider-cluddy.css",
+        "extension/app.html"
+      ],
+      "prefixes": [],
+      "owners": [
+        {
+          "path": "extension/themes/onyx-arcade.css",
+          "symbol": "[data-onyx-finish=midnight-violet]",
+          "line": 99,
+          "blob": "a08ac0c77c8483f708cb18bd17f4bcaecd10971b",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        },
+        {
+          "path": "extension/provider-hello-notification.css",
+          "symbol": "provider-hello",
+          "line": 2,
+          "blob": "fbe82899b11ed1c96e9522945e3e8a8b8f88b959",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        }
+      ],
+      "issues": [
+        "C2C-MIDNIGHT-RAILS",
+        "C2C-CLUDDY-PERFORMANCE"
+      ],
+      "evidence": [
+        "EV-I2-VISUAL",
+        "EV-I2-EXPLORER-VISUAL"
+      ],
+      "introduced": [
+        "cccbe745ea7f00103a81e5c57d12d1beba30d289",
+        "3c8bccddafc0ef4ee1ce5ecbbca6645baae05699",
+        "eb79a35cbb31fb4a740bdd8750f5404af1273d85"
+      ],
+      "behavior": "Midnight Violet uses purple rails in the measured dark state while keeping Onyx tab treatment. Provider Hello scale and decorative placement differ; the overlay can coexist with independent feedback.",
+      "dependency": "Styles, type and assets affect paint, clipping and hit area; underlying trigger and readiness are separate.",
+      "worstCredibleEffect": "Low contrast, lost focus or overlap around dense controls, or an aesthetic edit coupled to unintended lifecycle changes.",
+      "guard": "Preserve owner palette and tab glyphs. Compare light/dark, 280/520px, focus, motion and concurrent cues across Shelf and Explorer.",
+      "disposition": "Preserve approved visuals, qualify outstanding Explorer/Manage and contrast separately.",
+      "negative": false,
+      "confidence": "high for source",
+      "observation": "source and matched Chromium Shelf captures",
+      "likelihood": "unknown"
+    },
+    {
+      "id": "VERSION-IDENTITY",
+      "title": "Product and Chrome identity metadata",
+      "impact": 2,
+      "paths": [
+        "extension/manifest.json",
+        "src/build-info.mjs",
+        "package.json",
+        "package-lock.json",
+        "tests/alpha1-build.test.mjs"
+      ],
+      "prefixes": [],
+      "owners": [
+        {
+          "path": "src/build-info.mjs",
+          "symbol": "productVersion:",
+          "line": 1,
+          "blob": "dce6e5c1a9f77f8eba0e1c2ff85538c7898f9e21",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        },
+        {
+          "path": "extension/manifest.json",
+          "symbol": "\"version_name\":",
+          "line": 7,
+          "blob": "7101d3e1bb249e5f8c1d9feceac4f0d372f21b0d",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        }
+      ],
+      "issues": [
+        "C2C-REFERENCE-DRIFT"
+      ],
+      "evidence": [],
+      "introduced": [
+        "75c7c878408672829a55324126f1f27f18f62be3"
+      ],
+      "behavior": "Base v4 .12, Campaign I .13 and I.2 .14 have distinct product and Chrome version fields. Alpha stage, extension ID and API/protocol version remain equivalent.",
+      "dependency": "Build checks package/lock/manifest/build-info agreement; exported manifest provenance, diagnostics and display consume version metadata.",
+      "worstCredibleEffect": "Mismatched metadata blocks a build or misidentifies the artifact. A Chrome update re-runs ordinary native startup.",
+      "guard": "Compare lock resolution and remaining manifest fields, schema and Worker digest. Validate the real Chrome update separately when the environment permits.",
+      "disposition": "I.2 soft identity only.",
+      "negative": false,
+      "confidence": "high for source",
+      "observation": "source",
+      "likelihood": "unknown"
+    },
+    {
+      "id": "FIXTURE-COVERAGE",
+      "title": "Browser selectors and retained qualification",
+      "impact": 3,
+      "paths": [
+        "scripts/test-screenshot-browser.mjs",
+        "laboratory/agent-native/graft4-shelf-probe.mjs"
+      ],
+      "prefixes": [],
+      "owners": [
+        {
+          "path": "scripts/test-screenshot-browser.mjs",
+          "symbol": "name:'Log out of Cloudflare'",
+          "line": 166,
+          "blob": "16bcb086e523bd58585950259cc7b7e0ff1e8712",
+          "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe"
+        }
+      ],
+      "issues": [
+        "C2C-STALE-BROWSER",
+        "C2C-RENAME-NEXT",
+        "C2C-QUALIFICATION"
+      ],
+      "evidence": [
+        "EV-I2-LOW-RISK"
+      ],
+      "introduced": [
+        "0c27d91b61289147ad8ca24b643ca060c438f600",
+        "797135bc0839c999b739824169ab50241477a406"
+      ],
+      "behavior": "Screenshot fixture waits for the connected-state accessible action. Loopback probe covers camera geometry after failure and logout. Installed screenshot/Next image and old palette suites still carry independent gates.",
+      "dependency": "Test follows the product DOM and chrome surface; assertion edits change coverage, not package behavior.",
+      "worstCredibleEffect": "Weakened readiness waits or rewritten palette assertions could report false green.",
+      "guard": "Preserve upload/receipt/native/Next image assertions; explicitly map old scope to supported stimuli.",
+      "disposition": "Retain selector correction; installed fixture policy remains blocked.",
+      "negative": false,
+      "confidence": "high for source",
+      "observation": "source",
+      "likelihood": "unknown",
+      "since": "0c27d91b61289147ad8ca24b643ca060c438f600"
+    },
+    {
+      "id": "KNOWLEDGE",
+      "title": "Engineering authority, issue records and source evidence",
+      "impact": 1,
+      "paths": [
+        "README.md",
+        "AGENTS.md",
+        "delta-ledger.md",
+        "delta.md",
+        "reasons/thissucks.md"
+      ],
+      "prefixes": [
+        "laboratory/",
+        "docs/",
+        "bugs-and-issues/",
+        "previous-codex-issues/",
+        "11.2026/",
+        "1.0.9/",
+        ".codex/",
+        "docs/engineering/"
+      ],
+      "owners": [],
+      "issues": [
+        "C2C-AUTHORITY-DRIFT",
+        "C2C-REFERENCE-DRIFT"
+      ],
+      "evidence": [],
+      "introduced": [],
+      "behavior": "Campaign I and I.2 designate exact source pins, preserve prior claims with applicability, and derive agent-native lookup and issue views.",
+      "dependency": "Knowledge and research inputs generate docs, graph and evidence views excluded from the package.",
+      "worstCredibleEffect": "Stale authority drives unauthorized edits or incorrect cross-version conclusions.",
+      "guard": "Rebuild deterministically, reject missing IDs/blobs/evidence, preserve unknowns and distinguish source from evidence tier.",
+      "disposition": "Keep the current catalog and historical sources independently pinned.",
+      "negative": false,
+      "confidence": "high for source",
+      "observation": "source",
+      "likelihood": "unknown"
+    },
+    {
+      "id": "REJECTED-WORKER",
+      "title": "Rejected .12 Worker digest and numbered creation",
+      "impact": 10,
+      "paths": [
+        "src/cloudflare/files.mjs",
+        "src/api/config.mjs",
+        "src/api/service.d.ts",
+        "src/api/service.mjs",
+        "src/explorer/r2-adapter.mjs"
+      ],
+      "prefixes": [],
+      "owners": [
+        {
+          "path": "src/cloudflare/transport.mjs",
+          "symbol": "WORKER_SOURCE_INTEGRITY_UPGRADE_REQUIRED",
+          "line": 93,
+          "blob": "dea470191e33f83b490b79fad960cd630c02ea16",
+          "revision": "1ba5066c28a98105995fab4bf67f164852eae62a"
+        }
+      ],
+      "issues": [
+        "C2C-CF-PREPARING"
+      ],
+      "evidence": [],
+      "introduced": [
+        "b13a726a1a0c87adad9a5a91a1e99965e435c4aa",
+        "9ae15a1b0a6144f1fa2cff3cf8f63144bd1240c2"
+      ],
+      "behavior": "Changes Worker file behavior and bundled digest while the caller still requires explicitly validated source completeness or the known old digest.",
+      "dependency": "Packaged Worker members → digest → deployed capability and saved plan → exact transfer authorization.",
+      "worstCredibleEffect": "A compatible-looking connected route can fail materialized writes; local rollback leaves deployed plan/digest effects.",
+      "guard": "Require independent deployed identity, protocol and exact-target evidence before any future compatibility proposal.",
+      "disposition": "Rejected lineage. Current Base/ I.2 Worker members are identical.",
+      "negative": true,
+      "confidence": "high for source",
+      "observation": "source",
+      "likelihood": "unknown"
+    },
+    {
+      "id": "REJECTED-DELIVERY",
+      "title": "Rejected .12 reconnect identity and claim/port delivery",
+      "impact": 9,
+      "paths": [
+        "extension/background.mjs",
+        "extension/screenshot-background.mjs",
+        "extension/basic-provider-cards.mjs",
+        "extension/app.mjs",
+        "extension/auth-notice-renderer.mjs",
+        "extension/console-save-notice.js",
+        "src/chrome/save-notice.mjs",
+        "src/basic/host.mjs",
+        "src/basic/lib/auth.js",
+        "src/basic/lib/api.js",
+        "extension/oh-cloud-notification.mjs",
+        "extension/manifest.json"
+      ],
+      "prefixes": [],
+      "owners": [
+        {
+          "path": "extension/background.mjs",
+          "symbol": "function reconnectFromNotice",
+          "line": 215,
+          "blob": "ee5bab7c587e9b4a09cd05e3959991a229532c6e",
+          "revision": "1ba5066c28a98105995fab4bf67f164852eae62a"
+        },
+        {
+          "path": "extension/app.mjs",
+          "symbol": "reconnectNotice",
+          "line": 2449,
+          "blob": "43e7cac80cff6a2e993e98561d628d31fc84e9f7",
+          "revision": "1ba5066c28a98105995fab4bf67f164852eae62a"
+        }
+      ],
+      "issues": [
+        "C2C-SAVE-NOTICES",
+        "C2C-HISTORY-REAUTH"
+      ],
+      "evidence": [],
+      "introduced": [
+        "1b5f6febde83c964754f081210a1122b09926bb2"
+      ],
+      "behavior": "Connected-only retained lookup can reject signed-out same identity before OAuth. The replacement offer suppresses original presentation before actual delivery, adding cross-surface claim and port lifetimes.",
+      "dependency": "Auth record projection and background result → addressed notification claim → document renderer and port delivery.",
+      "worstCredibleEffect": "Same-account reconnect blocked or a valid action-required prompt lost on a claimed but unrenderable surface.",
+      "guard": "Test signed-out same identity and wrong identity separately, plus no renderer, claim rejection, navigation and lost port.",
+      "disposition": "Rejected lineage. Retain existing presenter and exact authority checks.",
+      "negative": true,
+      "confidence": "high for source",
+      "observation": "source",
+      "likelihood": "unknown"
+    },
+    {
+      "id": "REJECTED-RECEIPT",
+      "title": "Rejected .12 persisted receipt dismissal and Queue surface",
+      "impact": 9,
+      "paths": [
+        "extension/explorer-upload.mjs",
+        "src/chrome/local-upload-files.mjs",
+        "extension/queue-page.mjs"
+      ],
+      "prefixes": [],
+      "owners": [
+        {
+          "path": "extension/explorer-upload.mjs",
+          "symbol": "receiptBatch",
+          "line": 81,
+          "blob": "7131b7f1e18095b983c05c0b368c9ecd275120cd",
+          "revision": "1ba5066c28a98105995fab4bf67f164852eae62a"
+        },
+        {
+          "path": "src/chrome/local-upload-files.mjs",
+          "symbol": "receipt",
+          "line": 195,
+          "blob": "d9cb0c2c7dff5920e0daaf447c73baa9823f49d2",
+          "revision": "1ba5066c28a98105995fab4bf67f164852eae62a"
+        }
+      ],
+      "issues": [
+        "C2C-SAVE-NOTICES"
+      ],
+      "evidence": [],
+      "introduced": [],
+      "behavior": "Persists per-job presentation dismissal and exposes closed receipt batches in Queue with timer and receipt actions.",
+      "dependency": "Presentation timer/focus and receipt lookup → durable upload journal metadata → restart/resume.",
+      "worstCredibleEffect": "Suppression or changed lookup timing can hide a recoverable outcome or mix a stale receipt into a different batch.",
+      "guard": "Keep visual dismissal independent of journal transitions and actual readback; prove restart and concurrency separately.",
+      "disposition": "Rejected lineage. Current verified-only dismissal is in-memory.",
+      "negative": true,
+      "confidence": "high for source",
+      "observation": "source",
+      "likelihood": "unknown"
+    },
+    {
+      "id": "REJECTED-OTHER",
+      "title": "Other rejected .12 source, verification and recorded artifacts",
+      "impact": 5,
+      "paths": [
+        "README.md",
+        "AGENTS.md",
+        "package.json",
+        "package-lock.json",
+        "delta.md"
+      ],
+      "prefixes": [
+        ".github/",
+        "extension/",
+        "src/",
+        "tests/",
+        "scripts/",
+        "docs/",
+        "laboratory/",
+        "right2cloud-module/",
+        "new-issues/",
+        "stabilization/",
+        "1.0.",
+        "11.2026/",
+        "reasons/"
+      ],
+      "owners": [],
+      "issues": [],
+      "evidence": [],
+      "introduced": [],
+      "behavior": "Mixed retired style, documentation, test, Browse and upload changes. All paths and binary sizes are retained in the negative snapshot.",
+      "dependency": "Multiple surfaces and build/data contracts. Consult the narrower negative families for high-impact mechanisms.",
+      "worstCredibleEffect": "Blind transplant imports intertwined retired behavior.",
+      "guard": "Treat this lineage only as comparative causal evidence. Require a primary current owner and applicable test for any later proposal.",
+      "disposition": "Excluded as an implementation source.",
+      "negative": true,
+      "confidence": "mixed by path",
+      "observation": "source",
+      "likelihood": "unknown"
+    }
+  ]
+}

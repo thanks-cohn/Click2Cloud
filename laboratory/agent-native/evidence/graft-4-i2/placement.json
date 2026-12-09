@@ -1,0 +1,65 @@
+{
+  "scope": "pure placement in Node 24, fixed obstacles, same pinned opacity profiles; no DOM rendering",
+  "cohorts": [
+    {
+      "label": "retained source",
+      "width": 280,
+      "height": 700,
+      "placed": 29,
+      "n": 25,
+      "p50Ms": 55.86979300000007,
+      "p95Ms": 90.8244380000001,
+      "maxMs": 103.95058500000005
+    },
+    {
+      "label": "retained source",
+      "width": 360,
+      "height": 700,
+      "placed": 29,
+      "n": 25,
+      "p50Ms": 67.43699199999946,
+      "p95Ms": 87.48462199999994,
+      "maxMs": 87.61403599999994
+    },
+    {
+      "label": "retained source",
+      "width": 520,
+      "height": 700,
+      "placed": 29,
+      "n": 25,
+      "p50Ms": 31.215149999999994,
+      "p95Ms": 57.171644000000015,
+      "maxMs": 68.76320200000009
+    },
+    {
+      "label": "repeat same source",
+      "width": 280,
+      "height": 700,
+      "placed": 29,
+      "n": 25,
+      "p50Ms": 31.50118199999997,
+      "p95Ms": 52.04655199999979,
+      "maxMs": 69.20725299999958
+    },
+    {
+      "label": "repeat same source",
+      "width": 360,
+      "height": 700,
+      "placed": 29,
+      "n": 25,
+      "p50Ms": 77.78115799999978,
+      "p95Ms": 110.34346600000026,
+      "maxMs": 131.2849839999999
+    },
+    {
+      "label": "repeat same source",
+      "width": 520,
+      "height": 700,
+      "placed": 29,
+      "n": 25,
+      "p50Ms": 73.97787900000003,
+      "p95Ms": 84.47260900000038,
+      "maxMs": 84.64271799999915
+    }
+  ]
+}

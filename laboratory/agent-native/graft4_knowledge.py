@@ -15,14 +15,21 @@ import source_index as source
 import topology
 
 ROOT, HERE = source.ROOT, source.HERE
-PIN = "2dcbcba4bb4a6b7801605cb47071bcdb940279b0"
-CANDIDATE = "2b4c8861ef93c54c84653d714542aa8dc13f0cd2"
-KNOWLEDGE_VERSION = "graft-4.knowledge.1"
-GENERATOR_VERSION = 1
-STORE = HERE / "evidence/graft-4"
+VERSIONS = HERE / "version-catalog.json"
+VERSION_DATA = json.loads(VERSIONS.read_text(encoding="utf-8"))
+VERSION_BY_ID = {row["id"]: row for row in VERSION_DATA["versions"]}
+PIN = VERSION_BY_ID["current"]["revision"]
+CANDIDATE = PIN
+CAMPAIGN_I = VERSION_BY_ID["campaign-i"]["revision"]
+HISTORICAL_SOURCE = VERSION_BY_ID["graft-4-handoff"]["revision"]
+KNOWLEDGE_VERSION = VERSION_DATA["knowledgeVersion"]
+GENERATOR_VERSION = 2
+STORE = HERE / VERSION_BY_ID["current"]["store"]
 INDEX = STORE / "source-index.json.gz"
 MEMBERS = STORE / "package-members.sha256"
 CATALOG = STORE / "documentation.json.gz"
+CHANGES = HERE / "change-families.json"
+COMPARISONS = STORE / "comparisons.json"
 REVIEW = HERE / "documentation-review.json"
 ISSUES = ROOT / "bugs-and-issues"
 REGISTRY = ISSUES / "registry.json"
@@ -37,6 +44,11 @@ CURRENT_PATHS = (
     "docs/engineering/graft-4-repair-requests.md", "bugs-and-issues/README.md", "bugs-and-issues/schema.json",
     "bugs-and-issues/registry.json", "bugs-and-issues/evidence/manifest.json",
     "11.2026/workings/right-click-workings.json", "docs/evidence/reliability-ratchet/system-map.json",
+    "laboratory/BASE_V4_REFERENCE.md", "laboratory/CODEX_GRAFT_4_CAMPAIGN_I2.md",
+    "laboratory/agent-native/CAMPAIGN-I2.md", "laboratory/agent-native/version-catalog.json",
+    "laboratory/agent-native/change-families.json", "docs/engineering/graft-4-campaign-i2.md",
+    "docs/engineering/base-v4-divergence.md", "docs/engineering/graft-4-next-machinery-request.md",
+    "docs/api/API-COMMAND-REFERENCE.md",
 )
 APPLICABILITY = {"CURRENT", "HISTORICAL_VALID", "SUPERSEDED", "OBSOLETE/NOT_APPLICABLE", "DRAFT/PROPOSAL", "UNKNOWN/UNREVIEWED"}
 ACCURACY = {"VERIFIED", "PARTIAL", "UNVERIFIED", "FAULTY/CONTRADICTED", "STALE", "MIXED"}
@@ -65,8 +77,9 @@ def git_link(path, revision=PIN):
     return f"https://github.com/thanks-cohn/Click2Cloud/blob/{revision}/{path}"
 
 
-def member_inputs():
-    rows = [line.split("  ", 1) for line in MEMBERS.read_text(encoding="utf-8").splitlines()]
+def member_inputs(manifest=None):
+    manifest = manifest or MEMBERS
+    rows = [line.split("  ", 1) for line in manifest.read_text(encoding="utf-8").splitlines()]
     result = {path: digest for digest, path in rows}
     if len(result) != len(rows) or not all(re.fullmatch(r"[0-9a-f]{64}", value) for value in result.values()):
         raise ValueError("Invalid package member manifest")
@@ -145,13 +158,20 @@ def doc_type(path):
 def catalog_rows(model):
     review = read(REVIEW)
     overrides = review["documents"]
+    originals = source.tree(ROOT, HISTORICAL_SOURCE)
     pinned = {row[0]: row[4] for row in model["files"] if row[4] and doc_candidate(row[0])}
     if any(path not in pinned and path not in CURRENT_PATHS for path in overrides):
         raise ValueError("Documentation review refers to a missing path")
+    pinned.update({path: originals[path][2] for path in pinned.keys() & originals.keys()})
+    retained = {row["path"]: row.get("revision") for row in read(EVIDENCE)["records"] if row.get("path")}
+    for visual_manifest in ("visual.json", "explorer-visual.json"):
+        for batch in read(STORE / visual_manifest)["profiles"]:
+            for shot in batch["captures"]:
+                retained[shot["path"]] = batch["revision"]
     text_paths = {path: blob for path, blob in pinned.items()
                   if PurePosixPath(path).suffix.lower() == ".md"}
     markdown = source.blobs(ROOT, text_paths.values())
-    for path in sorted(pinned.keys() | set(CURRENT_PATHS)):
+    for path in sorted(pinned.keys() | set(CURRENT_PATHS) | retained.keys()):
         blob = pinned.get(path)
         kind = doc_type(path)
         original = markdown.get(blob, b"").decode("utf-8", errors="replace")
@@ -160,17 +180,23 @@ def catalog_rows(model):
         date = re.search(r"20\d{2}-\d{2}-\d{2}", title + " " + PurePosixPath(path).name)
         defaults = {
             "id": "DOC-" + sha256(path.encode()).hexdigest()[:16], "path": path, "title": title, "type": kind,
-            "originalBlob": blob, "originalRevision": PIN if blob else None,
+            "originalBlob": blob, "originalRevision": (HISTORICAL_SOURCE if path in originals else PIN) if blob else None,
             "dateLabel": date[0] if date else "UNKNOWN", "originalVersion": "UNKNOWN",
             "originalAuthority": "UNKNOWN", "applicability": "UNKNOWN/UNREVIEWED", "accuracy": "UNVERIFIED",
             "authority": {"retained evidence": "evidence", "work order": "historical instruction",
-                          "issue source": "evidence"}.get(kind, "unresolved"), "sourceApplicability": "UNKNOWN",
-            "reviewDepth": "inventory only", "reason": "Cataloged by path or format; claims require source review.",
+                          "issue source": "evidence"}.get(kind, "unresolved"), "sourceApplicability": retained.get(path) or "UNKNOWN",
+            "reviewDepth": "inventory only",
+            "reason": ("Recorded artifact provenance; no claim review assigned." if path in retained
+                       else "Cataloged by path or format; claims require source review."),
             "successor": None, "aliases": [], "errata": [],
         }
         row = defaults | overrides.get(path, {})
         if path in CURRENT_PATHS:
             row["knowledgeSha256"] = sha(ROOT / path)
+            if not blob and path.endswith(".md"):
+                heading = re.search(r"^#{1,3}\s+(.+)$", (ROOT / path).read_text(encoding="utf-8"), re.M)
+                if heading:
+                    row["title"] = heading[1].strip()
         yield row
 
 
@@ -205,6 +231,13 @@ def load_evidence():
             path = PurePosixPath(row["path"])
             if path.is_absolute() or ".." in path.parts or sha(ROOT / path) != row["sha256"]:
                 raise ValueError("Evidence file changed: " + key)
+            if path.name in {"visual.json", "explorer-visual.json"}:
+                for batch in read(ROOT / path)["profiles"]:
+                    for shot in batch["captures"]:
+                        member = PurePosixPath(shot["path"])
+                        if (member.is_absolute() or ".." in member.parts or
+                                sha(ROOT / member) != shot["sha256"]):
+                            raise ValueError("Visual evidence member changed: " + str(member))
         elif not row.get("url", "").startswith("https://github.com/thanks-cohn/Click2Cloud/"):
             raise ValueError("Evidence record has no retained file or repository URL: " + key)
         if row.get("revision") not in {None, "UNKNOWN"} and source.identity(ROOT, row["revision"]) != row["revision"]:
@@ -221,10 +254,17 @@ def pinned_lines(blob):
 def check_source(locator, files):
     path = locator["path"]
     entry = files.get(path)
-    if not entry or locator["blob"] != entry[4] or locator["revision"] != PIN:
+    revision = locator["revision"]
+    if revision == PIN:
+        blob = entry[4] if entry else None
+    elif revision in {HISTORICAL_SOURCE, CAMPAIGN_I}:
+        blob = source.git("rev-parse", "--verify", revision + ":" + path).decode().strip()
+    else:
+        blob = None
+    if not blob or locator["blob"] != blob:
         raise ValueError("Stale or missing source locator: " + path)
     line, start, end_line, end = locator["span"]
-    lines = pinned_lines(entry[4])
+    lines = pinned_lines(blob)
     if (line != end_line or not 1 <= line <= len(lines) or not 1 <= start < end
             or lines[line - 1][start - 1:end - 1] != locator["symbol"]):
         raise ValueError("Source witness does not match pinned blob: " + path)
@@ -263,7 +303,7 @@ def load_issues(model, evidence, access):
                 if any(not isinstance(item, str) or not item for item in value) or len(set(value)) != len(value):
                     raise ValueError("Malformed issue list: " + issue + " " + key)
         if (row["status"] not in STATUSES or row["type"] not in TYPES or row["tier"] not in TIERS
-                or row["lastReviewedRevision"] != PIN or row["applicability"] not in {PIN, "UNKNOWN", "HISTORICAL"}
+                or row["lastReviewedRevision"] not in {PIN, HISTORICAL_SOURCE, CAMPAIGN_I} or row["applicability"] not in {PIN, "UNKNOWN", "HISTORICAL"}
                 or row["confidence"] not in {"low", "medium", "high", "unknown"}
                 or any(type(row[key]) is not int or not 1 <= row[key] <= 10 for key in ("impact", "severity", "priority"))):
             raise ValueError("Invalid issue metadata: " + issue)
@@ -286,6 +326,15 @@ def load_issues(model, evidence, access):
             raise ValueError("Verification version conflicts with lifecycle: " + issue)
         if row["status"] == "duplicate" and not row.get("successor"):
             raise ValueError("Duplicate must name its canonical issue: " + issue)
+        seen_versions = set()
+        for version in row.get("applicableVersions", []):
+            revision = version["revision"]
+            if (set(version) != {"revision", "status", "detail"} or version["status"] not in STATUSES or
+                    not isinstance(version["detail"], str) or not version["detail"] or
+                    revision in seen_versions or source.identity(ROOT, revision) != revision or
+                    (revision == PIN and version["status"] != row["status"])):
+                raise ValueError("Invalid per-version issue status: " + issue)
+            seen_versions.add(revision)
         for transition in row["history"]:
             if transition["status"] not in STATUSES:
                 raise ValueError("Invalid historical status: " + issue)
@@ -303,8 +352,8 @@ def load_issues(model, evidence, access):
     return records
 
 
-def locate(path, line, literal):
-    lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
+def locate(blob, line, literal):
+    lines = pinned_lines(blob)
     if 1 <= line <= len(lines) and literal in lines[line - 1]:
         return line
     matches = [number for number, text in enumerate(lines, 1) if literal in text]
@@ -312,10 +361,11 @@ def locate(path, line, literal):
 
 
 def profiles(model):
+    revision = model["runtimeRevision"]
     raw = read(HERE / "access-map.json")
     historical = raw["graft3"]
     profile = raw["graft4"]
-    if profile["runtimeRevision"] != PIN:
+    if profile["runtimeRevision"] != HISTORICAL_SOURCE:
         raise ValueError("Graft-4 access map uses another runtime")
     paths = {row[0]: row for row in model["files"]}
     excluded = []
@@ -327,9 +377,9 @@ def profiles(model):
         anchors = []
         for entry in [old["owner"], *old.get("relatedOwners", [])]:
             path, literal = entry["path"], entry["symbol"]
-            line = locate(path, entry.get("line", 0), literal) if path in paths else None
+            line = locate(paths[path][4], entry.get("line", 0), literal) if path in paths else None
             if line:
-                anchors.append(entry | {"line": line, "blob": paths[path][4], "revision": PIN})
+                anchors.append(entry | {"line": line, "blob": paths[path][4], "revision": revision})
         if not anchors or anchors[0]["path"] != old["owner"]["path"] or anchors[0]["symbol"] != old["owner"]["symbol"]:
             excluded.append(old["id"])
             continue
@@ -345,10 +395,11 @@ def profiles(model):
     features = set(reference.feature_profile())
     for row in custom.values():
         owner = row["owner"]
-        line = locate(owner["path"], 0, owner["symbol"])
+        line = locate(paths[owner["path"]][4], 0, owner["symbol"])
         if not line or set(row["features"]) - features or set(row["methods"]) - api:
             raise ValueError("New operation has a dangling owner, feature or API: " + row["id"])
-        entries.append(row | {"owner": owner | {"line": line, "blob": paths[owner["path"]][4], "revision": PIN}})
+        entries.append(row | {"owner": owner | {"line": line, "blob": paths[owner["path"]][4], "revision": revision},
+                              "evidenceRevision": HISTORICAL_SOURCE})
     ids = {row["id"] for row in entries}
     operations = ids | api
     requirements = {row["id"] for row in profile["requirements"]}
@@ -364,20 +415,25 @@ def profiles(model):
             raise ValueError("Requirement has dangling operation, decision or test: " + row["id"])
     aliases = {alias: selected for alias, candidates in historical["aliases"].items()
                if (selected := [target for target in candidates if target in operations | features])}
-    return profile | {"entries": sorted(entries, key=lambda row: row["id"]), "aliases": aliases, "excluded": sorted(excluded)}
+    return profile | {"runtimeRevision": revision, "evidenceRevision": HISTORICAL_SOURCE, "entries": sorted(entries, key=lambda row: row["id"]), "aliases": aliases, "excluded": sorted(excluded)}
 
 
 def reviewed_topology(model, access):
     data = read(topology.DATA)
-    files = {row[0] for row in model["files"]}
+    files = {row[0]: row[4] for row in model["files"] if row[4]}
+    revision = model["runtimeRevision"]
     output, omitted = [], []
     current = data["graft4"]
-    if current["runtimeRevision"] != PIN:
+    if current["runtimeRevision"] != HISTORICAL_SOURCE:
         raise ValueError("Curated Graft-4 relationships use another runtime")
-    for edge in data["graft3"]["edges"] + current["edges"]:
+    additions = data["campaign-i2"]
+    if additions["runtimeRevision"] != PIN:
+        raise ValueError("Campaign I.2 relationship pin differs")
+    required = current["edges"] + (additions["edges"] if revision == PIN else [])
+    for edge in data["graft3"]["edges"] + required:
         witnesses = []
         for path, number, literal in edge["witnesses"]:
-            new_line = locate(path, number, literal) if path in files else None
+            new_line = locate(files[path], number, literal) if path in files else None
             if new_line is None:
                 break
             witnesses.append([path, new_line, literal])
@@ -385,21 +441,29 @@ def reviewed_topology(model, access):
             if edge["resolution"] not in {"definite", "possible", "unresolved"}:
                 raise ValueError("Invalid relation resolution: " + str(topology.edge_key(edge)))
             output.append(edge | {"witnesses": witnesses})
-        elif edge in current["edges"]:
+        elif edge in required:
             raise ValueError("Current relationship witness missing: " + str(topology.edge_key(edge)))
         else:
             omitted.append(topology.edge_key(edge))
     keys = [topology.edge_key(row) for row in output]
     if len(set(keys)) != len(keys):
         raise ValueError("Duplicate curated relationship")
-    return {"runtimeRevision": PIN, "edges": output, "unresolvedInheritedRelationships": omitted}
+    return {"runtimeRevision": revision, "edges": output, "unresolvedInheritedRelationships": omitted}
 
 
-def extra_edges(model, records, access, documents):
+def extra_edges(model, records, access, documents, changes=()):
     def edge(actor, kind, endpoint, record):
         return {"actor": actor, "kind": kind, "object": endpoint, "resolution": "definite",
                 "evidenceClass": "knowledge-metadata", "record": record}
 
+    for item in changes:
+        change = "change:" + item["id"]
+        for owner in item["owners"]:
+            yield edge(change, "touches", owner["path"], item["id"]) | {"sourceLocator": owner}
+        for issue_id in item["issues"]:
+            yield edge(change, "concerns", "issue:" + issue_id, item["id"])
+        for evidence_id in item["evidence"]:
+            yield edge(change, "cites", "evidence:" + evidence_id, item["id"])
     for item in records:
         issue = "issue:" + item["id"]
         for key, kind, target in (("related", "relates-to", "issue:"), ("requirements", "concerns", "requirement:"),
@@ -433,7 +497,7 @@ def extra_edges(model, records, access, documents):
             yield edge("document:" + item["id"], "superseded-by", "document:" + by_path[item["successor"]], item["id"])
 
 
-def generated_views(records, docs):
+def generated_views(records, docs, changes):
     risk = sorted(records, key=lambda row: (-row["impact"], -row["priority"], row["id"]))
     titles = [
         ("OPEN", "Open and under review", lambda row: row["status"] not in {"verified-fixed", "obsolete/not-applicable", "duplicate"}),
@@ -465,16 +529,27 @@ def generated_views(records, docs):
     ])
     review = [row for row in docs if row["reviewDepth"] != "inventory only"]
     navigation = [
-        "# Documentation catalog", "", "Generated view of the [versioned catalog](evidence/graft-4/documentation.json.gz).",
+        "# Documentation catalog", "", "Generated view of the [versioned catalog](evidence/graft-4-i2/documentation.json.gz).",
         "", "Use the current query for individual documents or the full paginated census.", "",
         f"{len(docs)} records. {len(review)} have claim or applicability review.", "",
         "| Document | Applicability | Accuracy | Authority |", "|---|---|---|---|",
     ]
     for row in review:
         title = row["title"].replace("|", "\\|")
-        path = git_link(row["path"]) if row["path"] not in CURRENT_PATHS else "../../" + row["path"]
+        path = ("../../" + row["path"] if row["path"] in CURRENT_PATHS or not row["originalRevision"]
+                else git_link(row["path"], row["originalRevision"]))
         navigation.append(f"| [{title}]({path}) | {row['applicability']} | {row['accuracy']} | {row['authority']} |")
     yield HERE / "DOCUMENTATION.md", ("\n".join(navigation) + "\n").encode()
+    matrix = [
+        "# Base v4 change families", "",
+        "Generated from the [canonical change-family index](change-families.json).",
+        "Exact path and commit comparisons live in [versioned comparisons](evidence/graft-4-i2/comparisons.json).", "",
+        "| Impact | Family | Scope and evidence | Disposition |", "|---:|---|---|---|",
+    ]
+    for item in changes:
+        scope = "Rejected .12 only" if item["negative"] else item["observation"]
+        matrix.append(f'| {item["impact"]} | {item["id"]} · {item["title"]} | {scope} | {item["disposition"]} |')
+    yield HERE / "CHANGE-FAMILIES.md", ("\n".join(matrix) + "\n").encode()
 
 
 def packed(value):
@@ -514,9 +589,28 @@ def report_counts(result, model, records, docs, access, manual, evidence):
     )
 
 
-def dispatch(args, result, model, access, manual, records, docs, evidence):
+def dispatch(args, result, model, access, manual, records, docs, evidence, changes, comparisons):
     action = args.action
-    collections = {"issues": ("issue", records), "documents": ("document", docs),
+    if action in {"versions", "changes"}:
+        if action == "versions":
+            rows = VERSION_DATA["versions"]
+        elif args.snapshot:
+            if args.snapshot == "delivery":
+                before = VERSION_BY_ID["base-v4"]["revision"]
+                revision = source.identity(ROOT, "HEAD")
+                comparisons = comparisons | {"delivery": comparison_snapshot(before, revision,
+                                                                             [item for item in changes if not item["negative"]])}
+            if args.snapshot not in comparisons:
+                raise ValueError("Unknown comparison snapshot: " + args.snapshot)
+            result["comparison"] = {key: value for key, value in comparisons[args.snapshot].items() if key != "paths"}
+            rows = comparisons[args.snapshot]["paths"]
+        else:
+            rows = changes
+        if args.id:
+            rows = [row for row in rows if args.id in (row.get("id"), row.get("oldPath"), row.get("newPath"), *row.get("families", []))]
+        result.update(reference.paged(rows, args), status="ok" if rows else "no-match")
+        return 0 if rows else 1
+    collections = {"changes": ("change", changes), "issues": ("issue", records), "documents": ("document", docs),
                    "evidence": ("evidence", list(evidence.values()))}
     if action in collections or action == "get":
         candidates = []
@@ -543,10 +637,11 @@ def dispatch(args, result, model, access, manual, records, docs, evidence):
             result.update(reference.paged(rows, args))
             return 0
     if action == "orient":
-        result.update(entrypoint=reference.REFERENCE, contract="laboratory/agent-native/GRAFT-4.md",
-                      investigation="docs/engineering/graft-4-investigation.md",
+        result.update(entrypoint=reference.REFERENCE, contract="laboratory/agent-native/CAMPAIGN-I2.md",
+                      investigation="docs/engineering/graft-4-campaign-i2.md",
                       commands=["issues C2C-CF-PREPARING", "documents README.md", "get commitMenuManifest --type api",
-                                "related operation:MENU-MANIFEST --depth 2", "unresolved --reviewed", "coverage", "validate"])
+                                "related operation:MENU-MANIFEST --depth 2", "versions", "changes --snapshot final",
+                                "unresolved --reviewed", "coverage", "validate"])
         return 0
     if action == "verify":
         from graft4_package import compare_build
@@ -560,7 +655,7 @@ def dispatch(args, result, model, access, manual, records, docs, evidence):
         report_counts(result, model, records, docs, access, manual, evidence)
         return 0
     def build_graph(item):
-        return reference.graph(item, manual, extra_edges(item, records, access, docs))
+        return reference.graph(item, manual, extra_edges(item, records, access, docs, changes))
 
     return reference.resolve(args, result, model, access=access, build_graph=build_graph)
 
@@ -580,6 +675,10 @@ def run(args):
         manual = reviewed_topology(model, access)
         evidence = load_evidence()
         records = load_issues(model, evidence, access)
+        regenerate = is_rebuild and not args.check
+        changes, comparisons = comparison_records(records, evidence,
+                                                   deep=is_rebuild or args.action == "validate",
+                                                   regenerate=regenerate)
         # On ordinary lookups, avoid rereading the Git document corpus. Still fence all
         # current document bytes and every manually reviewed classification input.
         if is_rebuild or args.action == "validate":
@@ -596,16 +695,17 @@ def run(args):
                     raise ValueError("Current document changed: " + row["path"])
         docs = data["documents"]
         if is_rebuild or args.action == "validate":
-            outputs = [(INDEX, packed(model)), (CATALOG, packed(data)), *generated_views(records, docs)]
+            outputs = [(INDEX, packed(model)), (CATALOG, packed(data)), *generated_views(records, docs, changes)]
             write_or_compare(outputs, not is_rebuild or args.check)
         inputs = [REGISTRY, SCHEMA, EVIDENCE, REVIEW, MEMBERS, HERE / "query.py", Path(__file__),
                   HERE / "graft4_package.py", HERE / "current_reference.py", HERE / "access-map.json", topology.DATA,
+                  VERSIONS, CHANGES,
                   HERE / "topology.py", HERE / "atlas.tsv", HERE / "state.tsv", HERE / "diagnostic-anchors.tsv",
                   *(ROOT / row["path"] for row in docs if "knowledgeSha256" in row)]
         result.update(knowledgeRevision=source.identity(ROOT, "HEAD"),
                       knowledgeInputSha256=fingerprint(set(inputs)), checkedAtUtc=read(EVIDENCE)["checkedAtUtc"],
                       extractorSha256=model["extractorSha256"])
-        code = dispatch(args, result, model, access, manual, records, docs, evidence)
+        code = dispatch(args, result, model, access, manual, records, docs, evidence, changes, comparisons)
     except (ValueError, OSError, KeyError, TypeError, IndexError, subprocess.CalledProcessError) as error:
         result.update(status="stale-or-invalid", errors=[str(error)])
         code = 3
@@ -614,3 +714,150 @@ def run(args):
     else:
         print(json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":")))
     return code
+
+
+def version_pins():
+    if VERSION_DATA["schemaVersion"] != 1 or len(VERSION_BY_ID) != len(VERSION_DATA["versions"]):
+        raise ValueError("Invalid version catalog")
+    for item in VERSION_BY_ID.values():
+        revision = item["revision"]
+        if (source.identity(ROOT, revision) != revision or
+                source.git("rev-parse", revision + "^{tree}").decode().strip() != item["tree"]):
+            raise ValueError("Version pin differs: " + item["id"])
+    base = VERSION_BY_ID["base-v4"]
+    if (source.git("rev-parse", "refs/tags/base-v4").decode().strip() != base["tag"] or
+            source.identity(ROOT, "refs/tags/base-v4") != base["revision"]):
+        raise ValueError("Base v4 tag differs from the protected reference")
+
+
+def comparison_snapshot(before, after, families):
+    """Compare exact trees. Stamp object identities and reconcile each Git path once."""
+    net = ("diff", "--name-status", "-z", "-M", "-C", before, after)
+    rows = topology.changes_from_git(source.git(*net).decode())
+    left, right = source.tree(ROOT, before), source.tree(ROOT, after)
+    commits = source.git("log", "--reverse", "--format=%H%x09%s", before + ".." + after).decode().splitlines()
+    included = {row.split("\t", 1)[0] for row in commits}
+    applicable = [row for row in families if "since" not in row or row["since"] in included]
+    for row in rows:
+        old, new = row.get("oldPath"), row.get("newPath")
+        path = new or old
+        identifiers = [family["id"] for family in applicable
+                       if path in family["paths"] or any(path.startswith(prefix) for prefix in family["prefixes"])]
+        if not identifiers:
+            raise ValueError("Unclassified path: " + path)
+        row.update(families=identifiers, oldBlob=left[old][2] if old else None,
+                   newBlob=right[new][2] if new else None, pathClass=source.classify(path))
+    return {
+        "before": before, "after": after,
+        "mergeBase": source.git("merge-base", before, after).decode().strip(),
+        "aheadBehind": source.git("rev-list", "--left-right", "--count", before + "..." + after).decode().split(),
+        "commits": [dict(zip(("revision", "subject"), row.split("\t", 1))) for row in commits],
+        "paths": rows, "pathCount": len(rows),
+        "numstat": source.git("diff", "--numstat", "-M", "-C", before, after).decode().splitlines(),
+        "stat": source.git("diff", "--stat", "-M", "-C", before, after).decode().splitlines(),
+    }
+
+
+def comparison_outputs(families):
+    before = VERSION_BY_ID["base-v4"]["revision"]
+    return {
+        label: comparison_snapshot(before, VERSION_BY_ID[profile]["revision"],
+                                   [row for row in families if (label == "rejected") == row.get("negative", False)])
+        for label, profile in (("incoming", "campaign-i"), ("final", "current"), ("rejected", "rejected-12"))
+    }
+
+
+def comparison_records(issues, evidence, *, deep, regenerate=False):
+    data = read(CHANGES)
+    families = data["families"]
+    if data["schemaVersion"] != 1 or data["sourceRevision"] != PIN:
+        raise ValueError("Change-family applicability differs from current source")
+    if len({item["id"] for item in families}) != len(families):
+        raise ValueError("Duplicate change-family ID")
+    issue_ids = {row["id"] for row in issues}
+    files = source.tree(ROOT, PIN)
+    for row in families:
+        if (type(row["impact"]) is not int or not 1 <= row["impact"] <= 10 or
+                set(row["issues"]) - issue_ids or set(row["evidence"]) - evidence.keys()):
+            raise ValueError("Invalid ranking or links: " + row["id"])
+        for owner in row["owners"]:
+            revision = owner.get("revision", PIN)
+            tree = files if revision == PIN else source.tree(ROOT, revision)
+            blob = tree[owner["path"]][2]
+            if owner["blob"] != blob or owner["symbol"] not in pinned_lines(blob)[owner["line"] - 1]:
+                raise ValueError("Stale change-family witness: " + row["id"])
+    if regenerate:
+        version_pins()
+        snapshots = {"schemaVersion": 1, "familySha256": sha(CHANGES), "snapshots": comparison_outputs(families)}
+        write_or_compare([(COMPARISONS, source.encode(snapshots))], False)
+        return sorted(families, key=lambda row: (-row["impact"], row["id"])), snapshots["snapshots"]
+    snapshots = read(COMPARISONS)
+    if snapshots["familySha256"] != sha(CHANGES):
+        raise ValueError("Comparison snapshots require regeneration")
+    if deep:
+        version_pins()
+        if snapshots["snapshots"] != comparison_outputs(families):
+            raise ValueError("Comparison snapshots differ from pinned trees")
+    return sorted(families, key=lambda row: (-row["impact"], row["id"])), snapshots["snapshots"]
+
+
+def run_historical(args):
+    label = "campaign-i" if args.command == "graft4" else args.command
+    profile = VERSION_BY_ID[label]
+    revision = profile["revision"]
+    store = HERE / profile["store"]
+    result = {"status": "ok", "profile": label, "studiedRuntimeRevision": revision,
+              "tree": profile["tree"], "scope": "historical source and recorded applicability"}
+    try:
+        model = source.read_index(store / "source-index.json.gz")
+        if model["runtimeRevision"] != revision or model["packageHashListSha256"] != sha(store / "package-members.sha256"):
+            raise ValueError("Historical source or package receipt differs")
+        if args.action == "orient":
+            result.update(version=profile, commands=["coverage", "get previewMenuManifest --type api",
+                                                     "get prepareCloudflareSave --type symbol", "issues B02"])
+        elif args.action in {"coverage", "validate"}:
+            if args.action == "validate":
+                version_pins()
+                tracked = {row[0]: row[2:5] for row in model["files"] if row[4]}
+                if tracked != source.tree(ROOT, revision):
+                    raise ValueError("Historical source census differs from the pinned tree")
+            result.update(source.coverage(model))
+        elif args.action in {"issues", "evidence", "documents"}:
+            if args.action == "issues":
+                if label == "campaign-i":
+                    rows = json.loads(source.git("show", revision + ":bugs-and-issues/registry.json"))["records"]
+                else:
+                    rows = [row | {"versionApplicability": status, "status": status["status"],
+                                   "applicability": revision, "observed": status["detail"]}
+                            for row in read(REGISTRY)["records"] for status in row.get("applicableVersions", [])
+                            if status["revision"] == revision]
+            elif args.action == "evidence":
+                rows = ([row for row in json.loads(source.git("show", revision + ":bugs-and-issues/evidence/manifest.json"))["records"]]
+                        if label == "campaign-i" else
+                        [row for row in load_evidence().values() if row.get("revision") == revision])
+            elif label == "campaign-i":
+                rows = source.read_index(HERE / "evidence/graft-4/documentation.json.gz")["documents"]
+            else:
+                rows = [{"id": "DOC-" + sha256(path.encode()).hexdigest()[:16], "path": path,
+                         "originalBlob": blob, "originalRevision": revision, "type": doc_type(path),
+                         "reviewDepth": "inventory only"}
+                        for path, _, _, _, blob, _ in model["files"] if blob and doc_candidate(path)]
+            if args.id:
+                rows = [row for row in rows if args.id in (row["id"], row.get("path"), *row.get("aliases", []))]
+            result.update(reference.paged(rows, args), status="ok" if rows else "no-match",
+                          absence="Unknown when no applicable record exists")
+        elif args.action in {"get", "callers", "related", "access", "fixtures", "conformance", "inventory", "unresolved", "impact"}:
+            access = profiles(model) if label == "campaign-i" else {"entries": [], "requirements": [], "aliases": {}}
+            manual = reviewed_topology(model, access) if label == "campaign-i" else {"edges": []}
+            code = reference.resolve(args, result, model, access=access,
+                                     build_graph=lambda item: reference.graph(item, manual))
+            result.setdefault("status", "ok" if code == 0 else "no-match")
+        else:
+            result.update(status="no-match", errors=["Use the historical checkout for rebuild or active proof."])
+    except (ValueError, OSError, KeyError, TypeError, subprocess.CalledProcessError) as error:
+        result.update(status="stale-or-invalid", errors=[str(error)])
+    if args.format == "text":
+        reference.text_result(result)
+    else:
+        print(json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":")))
+    return {"ok": 0, "no-match": 1, "ambiguous": 2}.get(result["status"], 3)

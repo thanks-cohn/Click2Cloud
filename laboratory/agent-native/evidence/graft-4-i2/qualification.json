@@ -1,0 +1,511 @@
+{
+  "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+  "product": "1.0.14 Alpha 1",
+  "chrome": "3.35.14",
+  "tests": [
+    {
+      "command": "npm run test:focused",
+      "revision": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+      "environment": "Linux Node 24.22.1 with pinned dependency resolutions",
+      "counts": {
+        "tests": 840,
+        "pass": 838,
+        "fail": 2,
+        "skipped": 0,
+        "duration_ms": 108489.59573
+      },
+      "exit": 1,
+      "failures": [
+        "✖ routing, OAuth, onboarding or Explorer source changes require a current workings update (5.7207ms)",
+        "✖ ratchet-owner-invariant-failure-map-is-exhaustive-and-source-owned (33.030943ms)"
+      ]
+    },
+    {
+      "command": "npm test",
+      "revision": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+      "environment": "Linux Node 24.22.1 with pinned dependency resolutions",
+      "counts": {
+        "tests": 1100,
+        "pass": 1098,
+        "fail": 2,
+        "skipped": 0,
+        "duration_ms": 112737.739391
+      },
+      "exit": 1,
+      "failures": [
+        "✖ ratchet-owner-invariant-failure-map-is-exhaustive-and-source-owned (108.677691ms)",
+        "✖ routing, OAuth, onboarding or Explorer source changes require a current workings update (2.11101ms)"
+      ]
+    },
+    {
+      "command": "npm run test:focused",
+      "revision": "964cd289e9df142099592e6313293e109e3cece3",
+      "environment": "Linux Node 24.22.1 with pinned dependency resolutions",
+      "counts": {
+        "tests": 864,
+        "pass": 864,
+        "fail": 0,
+        "skipped": 0,
+        "duration_ms": 118095.948442
+      },
+      "exit": 0,
+      "failures": []
+    },
+    {
+      "command": "npm test",
+      "revision": "964cd289e9df142099592e6313293e109e3cece3",
+      "environment": "Linux Node 24.22.1 with pinned dependency resolutions",
+      "counts": {
+        "tests": 1119,
+        "pass": 1119,
+        "fail": 0,
+        "skipped": 0,
+        "duration_ms": 120003.46595
+      },
+      "exit": 0,
+      "failures": []
+    },
+    {
+      "command": "npm run test:focused",
+      "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "environment": "Linux Node 24.22.1 with pinned dependency resolutions",
+      "counts": {
+        "tests": 864,
+        "pass": 864,
+        "fail": 0,
+        "skipped": 0,
+        "duration_ms": 89228.210848
+      },
+      "exit": 0,
+      "failures": []
+    },
+    {
+      "command": "npm test",
+      "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "environment": "Linux Node 24.22.1 with pinned dependency resolutions",
+      "counts": {
+        "tests": 1119,
+        "pass": 1119,
+        "fail": 0,
+        "skipped": 0,
+        "duration_ms": 113041.067249
+      },
+      "exit": 0,
+      "failures": []
+    },
+    {
+      "command": "node --test --experimental-test-coverage --test-coverage-include='src/manifest/*' --test-coverage-include='extension/history-v2-cards.mjs' --test-coverage-include='extension/provider-cluddy.mjs' tests/graft-4-cluddy.test.mjs tests/portable-menu-manifest.test.mjs tests/history-unavailable-scenes.test.mjs",
+      "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "environment": "Linux Node 24.22.1 with pinned dependency resolutions",
+      "counts": {
+        "tests": 43,
+        "pass": 43,
+        "fail": 0,
+        "skipped": 0,
+        "duration_ms": 4765.394798
+      },
+      "exit": 0,
+      "failures": []
+    }
+  ],
+  "firstAttempts": [
+    {
+      "case": "full suite during CSS edit",
+      "classified": "mixed worktree. Replayed at exact Campaign I commit.",
+      "counts": {
+        "tests": 1119,
+        "pass": 1117,
+        "fail": 2,
+        "skipped": 0,
+        "duration_ms": 133245.595498
+      },
+      "failures": [
+        "Recorder 10,000-event RAW ZIP digest mismatch",
+        "Current workings CSS hash changed during the run"
+      ]
+    },
+    {
+      "case": "first I.2 knowledge tests",
+      "classified": "old successor expectation and stale negative control targeted the old evidence directory",
+      "counts": {
+        "tests": 11,
+        "pass": 9,
+        "fail": 2
+      }
+    }
+  ],
+  "targetedCoverage": [
+    "ℹ  history-v2-cards.mjs   |   5.62 |   100.00 |    6.67 | 25-27 30-31 36-39 41-46 49-67 84-106 109-111 114 117-148 151-1015",
+    "ℹ  provider-cluddy.mjs    |  59.09 |    88.89 |   89.13 | 92-154",
+    "ℹ  manifest               |        |          |         | ",
+    "ℹ   export.mjs            | 100.00 |    84.62 |  100.00 | ",
+    "ℹ   import-plan.mjs       |  74.24 |    89.55 |   78.95 | 17-33",
+    "ℹ   local-preferences.mjs |  26.55 |   100.00 |    9.09 | 29-57 59-65 67-113",
+    "ℹ   schema.mjs            | 100.00 |    80.68 |  100.00 | ",
+    "ℹ   service.mjs           |  92.50 |    75.68 |   81.82 | 50-51 91-92 94-98 148-150"
+  ],
+  "other": {
+    "buildExtension": "PASS for Base v4, Campaign I and the I.2 source",
+    "aestheticGate": "PASS, 29 masks and 16 eligible",
+    "apiDocs": "PASS, 82 current methods and 3 shortcuts; the versioned registry difference appears below.",
+    "installedShelf": {
+      "time": "2026-12-09T05:24:03.879Z",
+      "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "build": {
+        "extensionVersion": "3.35.14",
+        "productVersion": "1.0.14",
+        "releaseStage": "Alpha 1",
+        "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+        "sourceDigest": "693f8e0e4a5203548186c11d3bd566253b62602c6fa25461a3bd4b54a0c7d88d",
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceClass": "REAL_UNPACKED_EXTENSION_GENUINE_SIDE_PANEL_REQUIRED",
+      "request": {
+        "channel": "engine",
+        "version": "3+1.1",
+        "method": "describeCapabilities",
+        "params": {}
+      },
+      "response": null,
+      "result": "BLOCKED",
+      "checks": [],
+      "policyBypassed": false,
+      "browser": "156.0.8078.79",
+      "platform": "linux",
+      "blocker": "UNPACKED_EXTENSION_DISABLED_BY_ADMINISTRATOR"
+    },
+    "physicalWindows": "UNTESTED in this Linux environment",
+    "liveProvider": "UNTESTED; no live permissions or provision/write requested",
+    "upgrade": {
+      "status": "PASS",
+      "environment": "Chromium 156 loopback, same disposable profile, process closed and reopened, actual IndexedDB with injected native generation witness",
+      "cohorts": [
+        {
+          "label": "base",
+          "currentRevision": 1,
+          "generation": {
+            "desired": 42,
+            "applied": 42
+          },
+          "modeCounts": {
+            "simple": 6,
+            "nested": 7,
+            "depth": 2
+          },
+          "exactConfigurationAndReceiptMatched": true,
+          "receiptFingerprint": "fixture-export",
+          "manifestAccepted": true
+        },
+        {
+          "label": "incoming",
+          "currentRevision": 1,
+          "generation": {
+            "desired": 42,
+            "applied": 42
+          },
+          "modeCounts": {
+            "simple": 6,
+            "nested": 7,
+            "depth": 2
+          },
+          "exactConfigurationAndReceiptMatched": true,
+          "receiptFingerprint": "fixture-export",
+          "manifestAccepted": true
+        }
+      ]
+    },
+    "archivalRecovery": "See EV-I2-RECOVERY. Two strict cells remain red after using historical writers."
+  },
+  "versionAudit": {
+    "metadataCommit": "75c7c878408672829a55324126f1f27f18f62be3",
+    "metadataParent": "797135bc0839c999b739824169ab50241477a406",
+    "metadataPaths": [
+      "extension/manifest.json",
+      "package-lock.json",
+      "package.json",
+      "src/build-info.mjs",
+      "tests/alpha1-build.test.mjs"
+    ],
+    "lockResolutionEqual": true,
+    "baseManifestOtherFieldsEqual": true,
+    "shippingTestAndBuildDiffPaths": [
+      "extension/aesthetic.css",
+      "extension/manifest.json",
+      "extension/themes/onyx.css",
+      "package-lock.json",
+      "package.json",
+      "scripts/test-screenshot-browser.mjs",
+      "src/build-info.mjs",
+      "tests/alpha1-build.test.mjs"
+    ],
+    "workerDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "apiRegistryDifferences": {
+      "base-v4": {
+        "previewMenuManifest": {
+          "old": {
+            "name": "previewMenuManifest",
+            "scope": "configure",
+            "version": "3+1.1",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "json": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2097152,
+                  "multiline": true
+                }
+              },
+              "required": [
+                "json"
+              ],
+              "additionalProperties": false
+            },
+            "effectful": true,
+            "transport": "trusted-local",
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "enum": [
+                    "3+1.1"
+                  ]
+                },
+                "state": {
+                  "enum": [
+                    "completed",
+                    "partial",
+                    "blocked",
+                    "failed",
+                    "uncertain",
+                    "cancelled"
+                  ]
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 8192
+                },
+                "data": {},
+                "diagnostic": {},
+                "receipt": {}
+              },
+              "required": [
+                "version",
+                "state",
+                "code"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "new": {
+            "name": "previewMenuManifest",
+            "scope": "configure",
+            "version": "3+1.1",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "json": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2097152,
+                  "multiline": true
+                },
+                "replaceDraftId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 8192
+                }
+              },
+              "required": [
+                "json"
+              ],
+              "additionalProperties": false
+            },
+            "effectful": true,
+            "transport": "trusted-local",
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "enum": [
+                    "3+1.1"
+                  ]
+                },
+                "state": {
+                  "enum": [
+                    "completed",
+                    "partial",
+                    "blocked",
+                    "failed",
+                    "uncertain",
+                    "cancelled"
+                  ]
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 8192
+                },
+                "data": {},
+                "diagnostic": {},
+                "receipt": {}
+              },
+              "required": [
+                "version",
+                "state",
+                "code"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "campaign-i": {}
+    },
+    "versionSensitiveCallers": [
+      "scripts/build-extension.mjs enforces version agreement",
+      "src/manifest/export.mjs includes provenance",
+      "extension/background.mjs startup registers current menu; virgin setup only on Chrome install"
+    ],
+    "releaseOps": "Local source/build only"
+  },
+  "knowledge": {
+    "research": {
+      "candidateAndReadiness": {
+        "checks": 20,
+        "seconds": 22.4,
+        "status": "PASS"
+      },
+      "graft3ExactCheckoutWithRebuiltIndex": {
+        "checks": 5,
+        "seconds": 4.167,
+        "status": "PASS"
+      },
+      "campaign003HistoricalKnowledgeCheckout": {
+        "checks": 19,
+        "seconds": 3.942,
+        "status": "PASS"
+      }
+    },
+    "firstAttempts": [
+      {
+        "command": "python3 -B -m unittest discover -s laboratory/agent-native -p 'test_*.py'",
+        "result": "44 tests with 13 failed assertions before scope split. Fixed the legacy envelope reader; then matched historical runtime and refreshed the historical extractor index in disposable worktrees."
+      },
+      {
+        "command": "python3 -B -m unittest -v test_query test_topology with knowledge overlay on the historical runtime pin",
+        "result": "17/19. The two failed checks require a distinct historical knowledge commit and nonempty net diff. Reran on Campaign 003 knowledge commit e4e780fe with the same historical runtime bytes."
+      }
+    ],
+    "queryTimings": [
+      {
+        "question": [
+          "current",
+          "issues",
+          "B02"
+        ],
+        "milliseconds": 1235.2,
+        "status": "ok",
+        "exit": 0,
+        "source": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+        "records": 1
+      },
+      {
+        "question": [
+          "base-v4",
+          "issues",
+          "B02"
+        ],
+        "milliseconds": 414.6,
+        "status": "ok",
+        "exit": 0,
+        "source": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+        "records": 1
+      },
+      {
+        "question": [
+          "campaign-i",
+          "issues",
+          "B02"
+        ],
+        "milliseconds": 386.4,
+        "status": "ok",
+        "exit": 0,
+        "source": "964cd289e9df142099592e6313293e109e3cece3",
+        "records": 1
+      },
+      {
+        "question": [
+          "current",
+          "access",
+          "CF-SAVE-PREPARE"
+        ],
+        "milliseconds": 1217.5,
+        "status": "ok",
+        "exit": 0,
+        "source": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+        "records": 1
+      },
+      {
+        "question": [
+          "current",
+          "related",
+          "state:menuManifestState.undo",
+          "--direction",
+          "dependents"
+        ],
+        "milliseconds": 1319.5,
+        "status": "ok",
+        "exit": 0,
+        "source": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+        "records": 0
+      },
+      {
+        "question": [
+          "current",
+          "changes",
+          "--snapshot",
+          "rejected",
+          "src/cloudflare/files.mjs"
+        ],
+        "milliseconds": 1241.5,
+        "status": "ok",
+        "exit": 0,
+        "source": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+        "records": 1
+      },
+      {
+        "question": [
+          "current",
+          "get",
+          "previewMenuManifest",
+          "--type",
+          "api"
+        ],
+        "milliseconds": 1190.5,
+        "status": "ok",
+        "exit": 0,
+        "source": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+        "records": 1
+      },
+      {
+        "question": [
+          "base-v4",
+          "get",
+          "previewMenuManifest",
+          "--type",
+          "api"
+        ],
+        "milliseconds": 463.3,
+        "status": "ok",
+        "exit": 0,
+        "source": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+        "records": 1
+      }
+    ],
+    "measuredOnly": "One process per query in the shared Linux environment, existing cached files. Timings are observations, without a latency SLA."
+  }
+}

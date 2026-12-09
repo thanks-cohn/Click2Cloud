@@ -1,6 +1,6 @@
 # ReDown engineering reference
 
-**Graft-4 is the current profile.** Use the [Graft-4 quickstart, contractual boundaries and maintenance recipe](GRAFT-4.md), [documentation catalog](DOCUMENTATION.md), [issue register](../../bugs-and-issues/README.md) and [investigation report](../../docs/engineering/graft-4-investigation.md).
+**Campaign I.2 is the current profile.** Use the [I.2 quickstart and exact candidate identities](CAMPAIGN-I2.md), [version catalog](version-catalog.json), [documentation catalog](DOCUMENTATION.md) and [issue register](../../bugs-and-issues/README.md). The [Campaign I source and package contracts](GRAFT-4.md) keep their historical scope.
 
 The original Campaign 005 reference below is retained as historical orientation at Graft-3 `6107d8e55616c37c2c842c9dc07ffff0812cddba`. For its original instructions, substitute the explicit `graft3` profile for `current` and use a matching checkout. Source links with old line numbers apply to that revision. [Original reference at the handoff](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/agent-native/REFERENCE.md)
 
@@ -20,13 +20,13 @@ python3 -B laboratory/agent-native/query.py current unresolved --path extension/
 python3 -B laboratory/agent-native/query.py current unresolved --reviewed
 ```
 
-PowerShell uses the same arguments with `py -3.12 -B` or the installed Python 3.12+ interpreter. For concise human output, put `--format text` immediately after `current`. JSON is the default. Query names and paths are exact. Supply `--type` or `--path` when symbols collide. Use `--limit` and `--offset` to page results. A result includes the graft-3 revision, knowledge fingerprint, and source blobs or columns where applicable. Exit 0 indicates a completed query, 1 a missing match or unsuccessful proof, 2 usage or ambiguity, and 3 stale or invalid evidence.
+PowerShell uses the same arguments with `py -3.12 -B` or the installed Python 3.12+ interpreter. For concise human output, put `--format text` immediately after `current`. JSON is the default. Query names and paths are exact. Supply `--type` or `--path` when symbols collide. Use `--limit` and `--offset` to page results. A result identifies its selected profile, source revision and witness blobs or columns where applicable. Exit 0 indicates a completed query, 1 a missing match or unsuccessful proof, 2 usage or ambiguity, and 3 stale or invalid evidence.
 
 ## Version and authority
 
 | Identity | Applicability |
 | --- | --- |
-| Graft-3 runtime `6107d8e55616c37c2c842c9dc07ffff0812cddba` | Current engineering index. ReDown 1.0.9 Alpha 1, Chrome extension 3.35.9, unreleased. |
+| Graft-3 runtime `6107d8e55616c37c2c842c9dc07ffff0812cddba` | Historical Campaign 005 index. ReDown 1.0.9 Alpha 1, Chrome extension 3.35.9, unreleased. |
 | Synchronized runtime `d2dda49245b12fad1a15a895c4709c3c2907d163` | Same protected inputs and normalized package. |
 | Trusted API `3+1.1`, Python lab `1.0.0`, remote protocol `click2cloud-remote-2` | Distinct interfaces. Python CLI distribution version is 0.3.32.6. The manifest and build carry product and Chrome identity separately. |
 | Earlier 1.0.9 Alpha 1 runtime `deadeed78990e575a176eb30af06b02936d2f271` | Historical Campaigns 001–003 evidence and legacy query commands. Same display label as graft-3. |

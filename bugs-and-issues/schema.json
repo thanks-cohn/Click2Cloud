@@ -274,6 +274,31 @@
               "fixed",
               "verified"
             ]
+          },
+          "applicableVersions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "revision",
+                "status",
+                "detail"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "revision": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{40}$"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
           }
         },
         "additionalProperties": false

@@ -1411,5 +1411,114 @@
         "resolution": "definite"
       }
     ]
+  },
+  "campaign-i2": {
+    "runtimeRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+    "edges": [
+      {
+        "actor": "src/cloudflare/onboarding.mjs",
+        "kind": "reads",
+        "object": "state:initialization:accountId",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "src/cloudflare/onboarding.mjs",
+            154,
+            "readSetupOperation?.('initialization:'+accountId)"
+          ]
+        ]
+      },
+      {
+        "actor": "src/cloudflare/onboarding.mjs",
+        "kind": "reads",
+        "object": "state:setup:accountId:idempotencyKey",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "src/cloudflare/onboarding.mjs",
+            156,
+            "readSetupOperation?.(accountId+':'+pointer.idempotencyKey)"
+          ]
+        ]
+      },
+      {
+        "actor": "src/manifest/service.mjs",
+        "kind": "writes",
+        "object": "state:menuManifestState.undo",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "src/manifest/service.mjs",
+            144,
+            "saved.undo={draftId:"
+          ]
+        ]
+      },
+      {
+        "actor": "src/manifest/service.mjs",
+        "kind": "reads",
+        "object": "state:retry:actor:manifest:idempotencyKey",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "src/manifest/service.mjs",
+            82,
+            "const replay=await current.findRetry(id);"
+          ]
+        ]
+      },
+      {
+        "actor": "src/manifest/service.mjs",
+        "kind": "calls-with-checked-targets",
+        "object": "external:manifest-location-authorization",
+        "resolution": "possible",
+        "witnesses": [
+          [
+            "src/manifest/service.mjs",
+            120,
+            "locations.create(action,planId,{stillAuthorized})"
+          ]
+        ]
+      },
+      {
+        "actor": "src/screenshot/capture.mjs",
+        "kind": "dispatches-optional",
+        "object": "external:screenshot-result-callback",
+        "resolution": "possible",
+        "witnesses": [
+          [
+            "src/screenshot/capture.mjs",
+            50,
+            "Promise.resolve(reportResult(job,{recorded,readOnly}))"
+          ]
+        ]
+      },
+      {
+        "actor": "extension/app.mjs",
+        "kind": "projects",
+        "object": "channel:remote-result",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "extension/app.mjs",
+            2510,
+            "message?.channel!=='remote-result'"
+          ]
+        ]
+      },
+      {
+        "actor": "extension/background.mjs",
+        "kind": "requires",
+        "object": "state:chrome-registrar-acknowledged-generation",
+        "resolution": "definite",
+        "witnesses": [
+          [
+            "extension/background.mjs",
+            673,
+            "native.acknowledgedGeneration===spec.generation"
+          ]
+        ]
+      }
+    ]
   }
 }

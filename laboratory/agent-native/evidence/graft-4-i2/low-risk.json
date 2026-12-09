@@ -1,0 +1,86 @@
+{
+  "sourceRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+  "incomingRevision": "964cd289e9df142099592e6313293e109e3cece3",
+  "A02": "Preserve measured Midnight Violet, no I.2 palette change.",
+  "A03": {
+    "command": "node --test tests/history-unavailable-scenes.test.mjs",
+    "counts": {
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "A04": "See EV-I2-CAMERA.",
+  "A05": {
+    "old": "getByRole('button',{name:'Sign out'})",
+    "new": "getByRole('button',{name:'Log out of Cloudflare',exact:true})",
+    "evidence": "extension/app.mjs connected Cloudflare branch renders id sign-out with aria-label Log out of Cloudflare; the old Sign out label is on CONNECTING/VERIFYING paths.",
+    "retained": "Installed connection, output destination, write, retry, actual terminal and receipt assertions. Historical #appearance matrices and Next image remain intact.",
+    "installedReceipt": {
+      "time": "2026-12-09T05:15:24.001Z",
+      "sourceRevision": "797135bc0839c999b739824169ab50241477a406",
+      "build": {
+        "extensionVersion": "3.35.13",
+        "productVersion": "1.0.13",
+        "releaseStage": "Alpha 1",
+        "revision": "797135bc0839c999b739824169ab50241477a406",
+        "sourceDigest": "b9d84cc497fee67021f8401b8476b2d60e5594578be168fe1094312544bc4d59",
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      },
+      "evidenceClass": "REAL_UNPACKED_EXTENSION_GENUINE_SIDE_PANEL_REQUIRED",
+      "request": {
+        "channel": "engine",
+        "version": "3+1.1",
+        "method": "describeCapabilities",
+        "params": {}
+      },
+      "response": null,
+      "result": "BLOCKED",
+      "checks": [],
+      "policyBypassed": false,
+      "browser": "156.0.8078.79",
+      "platform": "linux",
+      "blocker": "UNPACKED_EXTENSION_DISABLED_BY_ADMINISTRATOR"
+    }
+  },
+  "A06": {
+    "command": "node laboratory/agent-native/graft4-refresh-reference.mjs .",
+    "workingsTests": {
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "A07": "Source trace confirms debug status and floating notice are distinct presenters. No identity-safe CSS-only deduplication was established.",
+  "A08": "No isolated Cluddy defect was established. See EV-I2-PLACEMENT and EV-I2-PACKAGE-FAULT.",
+  "controls": {
+    "attemptedFullDuringEdit": {
+      "tests": 1119,
+      "pass": 1117,
+      "fail": 2,
+      "skipped": 0
+    },
+    "exactCampaignIFull": {
+      "tests": 1119,
+      "pass": 1119,
+      "fail": 0,
+      "skipped": 0
+    },
+    "campaignIFocused": {
+      "tests": 864,
+      "pass": 864,
+      "fail": 0,
+      "skipped": 0
+    },
+    "targeted": {
+      "tests": 43,
+      "pass": 43,
+      "fail": 0,
+      "skipped": 0
+    }
+  }
+}

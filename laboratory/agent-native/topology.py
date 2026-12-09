@@ -22,7 +22,7 @@ STATE_ACCESS = {"reads": r"storage\.get\((\w+)\)", "writes": r"storage\.set\(\{\
 def load():
     data = json.loads(DATA.read_text(encoding="utf-8"))
     # Keep historical consumers and claim hashes on their original schema and revision.
-    return {key: value for key, value in data.items() if key not in {"graft3", "graft4"}}
+    return {key: value for key, value in data.items() if key not in {"graft3", "graft4", "campaign-i2"}}
 
 
 def edge_key(edge):

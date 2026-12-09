@@ -2,7 +2,7 @@
 
 ## Current engineering entry point
 
-ReDown Graft-4 studies product **1.0.13 Alpha 1**, Chrome extension **3.35.13**, pinned at `2dcbcba4bb4a6b7801605cb47071bcdb940279b0`. The investigation and knowledge release are available from the [engineering reference](laboratory/agent-native/REFERENCE.md), [investigation report](docs/engineering/graft-4-investigation.md) and [issue register](bugs-and-issues/README.md). [AGENTS.md](AGENTS.md) records the owner’s current scope and protected boundaries.
+ReDown Campaign I.2 is the internal **1.0.14 Alpha 1** candidate with Chrome extension **3.35.14**, source `987fe3d4c228443814f7a1f2206c15a64f14d1fe`. Use the [current engineering reference](laboratory/agent-native/CAMPAIGN-I2.md), [Base v4 comparison](docs/engineering/base-v4-divergence.md), [campaign evidence](docs/engineering/graft-4-campaign-i2.md) and [issue register](bugs-and-issues/README.md). [AGENTS.md](AGENTS.md) records the owner’s scope and protected boundaries.
 
 > **Historical material below.** Earlier “current”, “authoritative” and “implement” wording records prior campaigns. Follow the current engineering entry point and owner instructions above.
 

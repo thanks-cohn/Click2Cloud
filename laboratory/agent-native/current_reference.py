@@ -310,21 +310,23 @@ def setup(parser, *, graft4=False):
     if graft4:
         rebuild = commands.choices["rebuild"]
         rebuild.add_argument("--check", action="store_true", help="compare a clean rebuild with committed outputs")
-        actions += ("issues", "documents", "evidence")
+        actions += ("issues", "documents", "evidence", "versions", "changes")
     for action in actions:
         command = commands.add_parser(action)
         command.add_argument("--limit", type=int, choices=range(1, 51), default=12, metavar="1..50")
         command.add_argument("--offset", type=int, default=0)
         if action in {"get", "callers", "related"}:
             command.add_argument("id")
-        if action in {"access", "fixtures", "conformance", "issues", "documents", "evidence"}:
+        if action in {"access", "fixtures", "conformance", "issues", "documents", "evidence", "versions", "changes"}:
             command.add_argument("id", nargs="?")
+        if action == "changes":
+            command.add_argument("--snapshot", choices=("incoming", "final", "delivery", "rejected"))
         if action in {"get", "callers", "unresolved"}:
             command.add_argument("--path", help="filter by exact source path")
         if action == "get":
             types = set(FACT_TYPES) | {"path", "api", "operation", "feature", "requirement", "fact"}
             if graft4:
-                types.update({"issue", "document", "evidence"})
+                types.update({"issue", "document", "evidence", "change"})
             command.add_argument("--type", choices=sorted(types))
         if action == "inventory":
             command.add_argument("--prefix", default="")

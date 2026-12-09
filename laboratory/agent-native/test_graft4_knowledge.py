@@ -66,10 +66,11 @@ class KnowledgeTests(unittest.TestCase):
     def test_catalog_and_obsolete_instruction(self):
         item = self.cli("documents", "laboratory/CODEX_NEW_14.md")["records"][0]
         self.assertEqual(item["applicability"], "OBSOLETE/NOT_APPLICABLE")
-        self.assertIn("INVESTIGATION_AND_KNOWLEDGE", item["successor"])
+        self.assertEqual(item["successor"], "laboratory/CODEX_GRAFT_4_CAMPAIGN_I2.md")
         root = self.cli("documents", "README.md")["records"][0]
         self.assertEqual(root["accuracy"], "MIXED")
-        self.assertEqual(root["originalRevision"], knowledge.PIN)
+        self.assertEqual(root["originalRevision"], knowledge.HISTORICAL_SOURCE)
+        self.assertEqual(root["sourceApplicability"], knowledge.PIN)
         self.assertTrue(root["errata"])
         self.cli("documents", "NO-SUCH-DOCUMENT", exit_code=1)
 
@@ -131,7 +132,8 @@ class KnowledgeTests(unittest.TestCase):
 
     def test_mutated_catalog_or_evidence_not_current(self):
         load = knowledge.sha
-        for path in (knowledge.REVIEW, knowledge.STORE / "attempts.json"):
+        original_attempts = knowledge.HERE / "evidence/graft-4/attempts.json"
+        for path in (knowledge.REVIEW, original_attempts, knowledge.STORE / "qualification.json"):
             with self.subTest(path=path), patch.object(knowledge, "sha", side_effect=lambda item:
                                                         "f" * 64 if item == path else load(item)):
                 import argparse
@@ -143,6 +145,30 @@ class KnowledgeTests(unittest.TestCase):
                 with redirect_stdout(output):
                     self.assertEqual(knowledge.run(args), 3)
                 self.assertNotIn("records", json.loads(output.getvalue()))
+
+    def test_change_family_links_and_negative_snapshot(self):
+        family = self.cli("changes", "MANIFEST-DRAFT")["records"][0]
+        self.assertEqual(family["impact"], 10)
+        self.assertTrue(all(owner["revision"] == knowledge.PIN for owner in family["owners"]))
+        rows = self.cli("changes", "--snapshot", "rejected", "src/cloudflare/files.mjs")["records"]
+        self.assertEqual(len(rows), 1)
+        self.assertIn("REJECTED-WORKER", rows[0]["families"])
+        self.assertNotEqual(rows[0]["oldBlob"], rows[0]["newBlob"])
+
+    def test_historical_method_schema_and_version_specific_issue(self):
+        def historical(*arguments):
+            result = subprocess.run(
+                [sys.executable, "-B", str(knowledge.HERE / "query.py"), "base-v4", *arguments],
+                cwd=knowledge.ROOT, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            return json.loads(result.stdout)
+
+        base = historical("get", "previewMenuManifest", "--type", "api")
+        self.assertEqual(base["studiedRuntimeRevision"], knowledge.VERSION_BY_ID["base-v4"]["revision"])
+        self.assertNotIn("replaceDraftId", base["records"][0]["schema"]["inputSchema"]["properties"])
+        root = historical("issues", "B01")["records"][0]
+        self.assertEqual(root["versionApplicability"]["status"], "investigating")
 
     def test_generated_outputs_reproducible(self):
         self.cli("rebuild", "--check")
