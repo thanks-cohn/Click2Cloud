@@ -488,8 +488,8 @@
       "priority": 4,
       "impactReason": "Bounded effect on investigation, presentation or fixture reliability.",
       "tier": "source",
-      "confidence": "low",
-      "observed": "Packaged Shelf mounted and clipped one ambient field with 29 visible outlines at 280 and 520 CSS px in the HTTP sample. Source scans candidate coordinates and attaches a resize observer. No layout latency, memory or physical overlap threshold was measured.",
+      "confidence": "medium",
+      "observed": "Package HTTP sample saw visible clipped outlines at 280 and 520 px. A fixed-input Node run measured pure placement p95/max at 280, 360 and 520 px for current and prepatch with common profiles. Integrated click, memory and observer data are unavailable.",
       "expected": "Keep approved winner and ambient cues without overlap, needless observer/timer growth or input delay.",
       "owners": [
         {
@@ -536,7 +536,8 @@
       "evidence": [
         "EV-AUDIT",
         "EV-ATTEMPTS",
-        "EV-SHELF-HTTP"
+        "EV-SHELF-HTTP",
+        "EV-CLUDDY-PLACEMENT"
       ],
       "negativeAttempts": [],
       "hypotheses": [],
@@ -3992,10 +3993,13 @@
       ],
       "evidence": [
         "EV-CI",
-        "EV-ATTEMPTS"
+        "EV-ATTEMPTS",
+        "EV-BROWSER-ADAPTED",
+        "EV-MANIFEST-TRACE-DIFF"
       ],
       "negativeAttempts": [
-        "Three local Chromium first-save attempts had zero native clicks or writes."
+        "Three local Chromium first-save attempts had zero native clicks or writes.",
+        "HTTP Manifest fixture committed CURRENT revision 1 but rendered Native acknowledgement pending; its expected native-acknowledged assertion timed out."
       ],
       "hypotheses": [],
       "remedy": "Preserve registrar and route owner. Add matched fixtures before choosing code changes.",

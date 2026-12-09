@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "runtimeRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
-  "checkedAtUtc": "2026-12-09T02:34:09Z",
+  "checkedAtUtc": "2026-12-09T02:36:57Z",
   "records": [
     {
       "id": "EV-ATTEMPTS",
@@ -22,7 +22,7 @@
     {
       "id": "EV-BROWSER-ADAPTED",
       "path": "laboratory/agent-native/evidence/graft-4/browser-adapted.json",
-      "sha256": "e56ac1fa0577eb0f8b21d8ab29fd5239dfe91e06abba684cae49de306534f403",
+      "sha256": "0927948e22d5319cf18fa7bb627038ff86fda30f6bd6bc790584c8a0c66d4aed",
       "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
       "tier": "emulator",
       "note": "Disposable HTTP/Chromium fixture; no installed extension. Experiment script diff is evidence only."
@@ -34,6 +34,22 @@
       "note": null,
       "path": "laboratory/agent-native/evidence/graft-4/ci.json",
       "sha256": "eb5c2834baed3433074545e972ad575c25760da19603e31ebe5c412eeb85aa0a"
+    },
+    {
+      "id": "EV-CLUDDY-PLACEMENT",
+      "path": "laboratory/agent-native/evidence/graft-4/cluddy-placement.json",
+      "sha256": "8bfef788b69ce005a47b6d2f5421eda12a89803695275e86baa347e0908548ee",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "tier": "controlled",
+      "note": "Retained controlled scope; no provider or owner profile access."
+    },
+    {
+      "id": "EV-FINAL-AUDIT",
+      "tier": "source",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "path": "laboratory/agent-native/evidence/graft-4/final-audit.json",
+      "sha256": "51e476d61c42829b88a66f8ef2a704b93009bf2062b38f598be3417635ec0012",
+      "note": "Read-only protected-input and package-member comparisons and disposable worktree cleanup."
     },
     {
       "id": "EV-GH-1",
@@ -515,6 +531,14 @@
       "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
       "tier": "emulator",
       "note": "Disposable HTTP/Chromium fixture; no installed extension. Experiment script diff is evidence only."
+    },
+    {
+      "id": "EV-MANIFEST-TRACE-DIFF",
+      "path": "laboratory/agent-native/evidence/graft-4/test-menu-manifest-browser-trace.diff",
+      "sha256": "42f435b3757bfbc0910d2d8d1f993413d623c43354efed463c46076c013d0901",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "tier": "emulator",
+      "note": "Retained controlled scope; no provider or owner profile access."
     },
     {
       "id": "EV-MANIFEST-UNDO",

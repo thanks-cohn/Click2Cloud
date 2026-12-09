@@ -1,0 +1,69 @@
+{
+  "scope": "pure placement in Node 24, fixed obstacles, same pinned opacity profiles; no DOM rendering",
+  "cohorts": [
+    {
+      "label": "pinned",
+      "width": 280,
+      "height": 700,
+      "placed": 29,
+      "n": 25,
+      "p50Ms": 31.078501000000074,
+      "p95Ms": 42.04663799999997,
+      "maxMs": 91.31238499999995
+    },
+    {
+      "label": "pinned",
+      "width": 360,
+      "height": 700,
+      "placed": 29,
+      "n": 25,
+      "p50Ms": 44.32417299999997,
+      "p95Ms": 46.527726999999686,
+      "maxMs": 51.678472000000056
+    },
+    {
+      "label": "pinned",
+      "width": 520,
+      "height": 700,
+      "placed": 29,
+      "n": 25,
+      "p50Ms": 28.464028999999755,
+      "p95Ms": 88.6908269999999,
+      "maxMs": 95.63907199999994
+    },
+    {
+      "label": "prepatch",
+      "width": 280,
+      "height": 700,
+      "placed": 29,
+      "n": 25,
+      "p50Ms": 30.847647999999936,
+      "p95Ms": 34.04469700000027,
+      "maxMs": 45.025314999999864
+    },
+    {
+      "label": "prepatch",
+      "width": 360,
+      "height": 700,
+      "placed": 29,
+      "n": 25,
+      "p50Ms": 43.88044699999955,
+      "p95Ms": 50.44775200000004,
+      "maxMs": 57.39616300000034
+    },
+    {
+      "label": "prepatch",
+      "width": 520,
+      "height": 700,
+      "placed": 29,
+      "n": 25,
+      "p50Ms": 27.431142000000364,
+      "p95Ms": 32.514977999999246,
+      "maxMs": 33.71326700000009
+    }
+  ],
+  "runtimeRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+  "comparisonRevision": "4783343f4cdfda6d9fefa2d6e4fcfac702466982",
+  "command": "node laboratory/agent-native/graft4-cluddy-placement-probe.mjs <built pinned checkout> <prepatch checkout>",
+  "limitation": "Smoke timings in one cloud executor with shared load. No main-thread task, click, memory, observer, FPS or causal regression claim. Simulated rectangles are not live Shelf layout."
+}

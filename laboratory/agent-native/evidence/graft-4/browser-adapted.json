@@ -230,7 +230,11 @@
     ],
     "observation": "Export, keyboard/Debug-off and offline export assertions passed. Fixture staged an import, reopened the page and attempted Apply. Native-acknowledged text was not reached.",
     "pageErrors": [],
-    "cause": "UNKNOWN"
+    "cause": "The failure is an unmet native-acknowledged assertion; exact fixture ACK cause remains unknown. The fixture committed CURRENT revision 1 and showed native ACK pending.",
+    "afterFailedAssertion": {
+      "diagnostic": "Configuration saved. Native acknowledgement pending; use Reconcile below. 0 locations remain in the pending draft.",
+      "revision": 1
+    }
   },
   "restoreProof": "Git status on the disposable checkout was clean after both harness scripts were restored."
 }

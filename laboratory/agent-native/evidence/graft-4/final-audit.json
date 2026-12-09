@@ -1,0 +1,388 @@
+{
+  "runtimeRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+  "comparisonHandoff": "2db5fa3af27336cdb2d15f8040b0e69b5a8d43f4",
+  "runtimeCandidate": "2b4c8861ef93c54c84653d714542aa8dc13f0cd2",
+  "reviewedKnowledgeCommit": "c7112a406dae17f43cd73072be089e6b9de24a9b",
+  "changedFiles": [
+    {
+      "path": "11.2026/workings/right-click-workings.json",
+      "category": "documentation or derived current reference"
+    },
+    {
+      "path": "AGENTS.md",
+      "category": "documentation or derived current reference"
+    },
+    {
+      "path": "README.md",
+      "category": "documentation or derived current reference"
+    },
+    {
+      "path": "bugs-and-issues/README.md",
+      "category": "canonical issue knowledge and generated views"
+    },
+    {
+      "path": "bugs-and-issues/evidence/manifest.json",
+      "category": "canonical issue knowledge and generated views"
+    },
+    {
+      "path": "bugs-and-issues/history/aliases-and-transitions.json",
+      "category": "canonical issue knowledge and generated views"
+    },
+    {
+      "path": "bugs-and-issues/registry.json",
+      "category": "canonical issue knowledge and generated views"
+    },
+    {
+      "path": "bugs-and-issues/schema.json",
+      "category": "canonical issue knowledge and generated views"
+    },
+    {
+      "path": "bugs-and-issues/views/HISTORICAL.md",
+      "category": "canonical issue knowledge and generated views"
+    },
+    {
+      "path": "bugs-and-issues/views/OPEN.md",
+      "category": "canonical issue knowledge and generated views"
+    },
+    {
+      "path": "bugs-and-issues/views/OWNER.md",
+      "category": "canonical issue knowledge and generated views"
+    },
+    {
+      "path": "bugs-and-issues/views/RELEASE-BLOCKERS.md",
+      "category": "canonical issue knowledge and generated views"
+    },
+    {
+      "path": "bugs-and-issues/views/RISK.md",
+      "category": "canonical issue knowledge and generated views"
+    },
+    {
+      "path": "bugs-and-issues/views/SUBSYSTEM.md",
+      "category": "canonical issue knowledge and generated views"
+    },
+    {
+      "path": "bugs-and-issues/views/UNVERIFIED.md",
+      "category": "canonical issue knowledge and generated views"
+    },
+    {
+      "path": "docs/engineering/graft-4-investigation.md",
+      "category": "documentation or derived current reference"
+    },
+    {
+      "path": "docs/engineering/graft-4-repair-requests.md",
+      "category": "documentation or derived current reference"
+    },
+    {
+      "path": "docs/evidence/reliability-ratchet/system-map.json",
+      "category": "documentation or derived current reference"
+    },
+    {
+      "path": "laboratory/agent-native/DOCUMENTATION.md",
+      "category": "non-shipping reference and research tools"
+    },
+    {
+      "path": "laboratory/agent-native/GRAFT-4.md",
+      "category": "non-shipping reference and research tools"
+    },
+    {
+      "path": "laboratory/agent-native/README.md",
+      "category": "non-shipping reference and research tools"
+    },
+    {
+      "path": "laboratory/agent-native/REFERENCE.md",
+      "category": "non-shipping reference and research tools"
+    },
+    {
+      "path": "laboratory/agent-native/access-map.json",
+      "category": "non-shipping reference and research tools"
+    },
+    {
+      "path": "laboratory/agent-native/current_reference.py",
+      "category": "non-shipping reference and research tools"
+    },
+    {
+      "path": "laboratory/agent-native/documentation-review.json",
+      "category": "non-shipping reference and research tools"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/graft-4/attempts.json",
+      "category": "research receipts and generated indexes"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/graft-4/browser-adapted.json",
+      "category": "research receipts and generated indexes"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/graft-4/ci.json",
+      "category": "research receipts and generated indexes"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/graft-4/cluddy-placement.json",
+      "category": "research receipts and generated indexes"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/graft-4/documentation.json.gz",
+      "category": "research receipts and generated indexes"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/graft-4/final-audit.json",
+      "category": "research receipts and generated indexes"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/graft-4/github-issue-intake.json",
+      "category": "research receipts and generated indexes"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/graft-4/issue-source-intake.json",
+      "category": "research receipts and generated indexes"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/graft-4/lookups.json",
+      "category": "research receipts and generated indexes"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/graft-4/manifest-authorization.json",
+      "category": "research receipts and generated indexes"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/graft-4/manifest-undo.json",
+      "category": "research receipts and generated indexes"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/graft-4/notification-isolation.json",
+      "category": "research receipts and generated indexes"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/graft-4/package-faults.json",
+      "category": "research receipts and generated indexes"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/graft-4/package-members.sha256",
+      "category": "research receipts and generated indexes"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/graft-4/package.json",
+      "category": "research receipts and generated indexes"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/graft-4/root-preparation.json",
+      "category": "research receipts and generated indexes"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/graft-4/shelf-http.json",
+      "category": "research receipts and generated indexes"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/graft-4/source-index.json.gz",
+      "category": "research receipts and generated indexes"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/graft-4/test-current-recovery-browser.diff",
+      "category": "research receipts and generated indexes"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/graft-4/test-menu-manifest-browser-trace.diff",
+      "category": "research receipts and generated indexes"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/graft-4/test-menu-manifest-browser.diff",
+      "category": "research receipts and generated indexes"
+    },
+    {
+      "path": "laboratory/agent-native/graft4-cluddy-placement-probe.mjs",
+      "category": "non-shipping reference and research tools"
+    },
+    {
+      "path": "laboratory/agent-native/graft4-manifest-probe.mjs",
+      "category": "non-shipping reference and research tools"
+    },
+    {
+      "path": "laboratory/agent-native/graft4-refresh-reference.mjs",
+      "category": "non-shipping reference and research tools"
+    },
+    {
+      "path": "laboratory/agent-native/graft4-root-probe.mjs",
+      "category": "non-shipping reference and research tools"
+    },
+    {
+      "path": "laboratory/agent-native/graft4-shelf-probe.mjs",
+      "category": "non-shipping reference and research tools"
+    },
+    {
+      "path": "laboratory/agent-native/graft4_knowledge.py",
+      "category": "non-shipping reference and research tools"
+    },
+    {
+      "path": "laboratory/agent-native/graft4_package.py",
+      "category": "non-shipping reference and research tools"
+    },
+    {
+      "path": "laboratory/agent-native/query.py",
+      "category": "non-shipping reference and research tools"
+    },
+    {
+      "path": "laboratory/agent-native/test_graft4_knowledge.py",
+      "category": "non-shipping reference and research tools"
+    },
+    {
+      "path": "laboratory/agent-native/test_source_index.py",
+      "category": "non-shipping reference and research tools"
+    },
+    {
+      "path": "laboratory/agent-native/topology.json",
+      "category": "non-shipping reference and research tools"
+    },
+    {
+      "path": "laboratory/agent-native/topology.py",
+      "category": "non-shipping reference and research tools"
+    }
+  ],
+  "protectedInputsCompared": [
+    "src",
+    "extension",
+    "right2cloud-module",
+    "scripts",
+    "tests",
+    ".github",
+    "package.json",
+    "package-lock.json",
+    "wrangler.toml",
+    ".gitattributes",
+    "docs/api"
+  ],
+  "protectedDiff": [],
+  "buildComparisons": {
+    "graft4-baseline": {
+      "checkoutRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "members": 363,
+      "differingMembers": [],
+      "buildInfo": {
+        "extensionVersion": "3.35.13",
+        "productVersion": "1.0.13",
+        "releaseStage": "Alpha 1",
+        "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+        "sourceDigest": "eb7edeb62f9174a864e3f73ac1714c86099e42cbf72ea61d45c77c713cf2b157",
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      }
+    },
+    "graft4-runtime-candidate": {
+      "checkoutRevision": "2b4c8861ef93c54c84653d714542aa8dc13f0cd2",
+      "members": 363,
+      "differingMembers": [
+        "src/build-info.mjs"
+      ],
+      "buildInfo": {
+        "extensionVersion": "3.35.13",
+        "productVersion": "1.0.13",
+        "releaseStage": "Alpha 1",
+        "revision": "2b4c8861ef93c54c84653d714542aa8dc13f0cd2",
+        "sourceDigest": "eb7edeb62f9174a864e3f73ac1714c86099e42cbf72ea61d45c77c713cf2b157",
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      }
+    },
+    "graft4-experiment": {
+      "checkoutRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "members": 363,
+      "differingMembers": [],
+      "buildInfo": {
+        "extensionVersion": "3.35.13",
+        "productVersion": "1.0.13",
+        "releaseStage": "Alpha 1",
+        "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+        "sourceDigest": "eb7edeb62f9174a864e3f73ac1714c86099e42cbf72ea61d45c77c713cf2b157",
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      }
+    },
+    "first-knowledge-commit": {
+      "checkoutRevision": "c7112a406dae17f43cd73072be089e6b9de24a9b",
+      "members": 363,
+      "differingMembers": [
+        "src/build-info.mjs"
+      ],
+      "buildInfo": {
+        "extensionVersion": "3.35.13",
+        "productVersion": "1.0.13",
+        "releaseStage": "Alpha 1",
+        "revision": "c7112a406dae17f43cd73072be089e6b9de24a9b",
+        "sourceDigest": "eb7edeb62f9174a864e3f73ac1714c86099e42cbf72ea61d45c77c713cf2b157",
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      }
+    }
+  },
+  "investigationWorktrees": [
+    {
+      "worktree": "graft4-baseline",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "protectedDiff": [],
+      "removed": true
+    },
+    {
+      "worktree": "graft4-runtime-candidate",
+      "revision": "2b4c8861ef93c54c84653d714542aa8dc13f0cd2",
+      "protectedDiff": [],
+      "removed": true
+    },
+    {
+      "worktree": "graft4-experiment",
+      "revision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+      "protectedDiff": [],
+      "removed": true
+    },
+    {
+      "worktree": "graft4-original13",
+      "revision": "195790e263e96ea07c1c8ceeaaf54a16126f88fc",
+      "protectedDiff": [],
+      "removed": true
+    },
+    {
+      "worktree": "graft4-prepatch",
+      "revision": "4783343f4cdfda6d9fefa2d6e4fcfac702466982",
+      "protectedDiff": [],
+      "removed": true
+    },
+    {
+      "worktree": "graft4-historical-graft3",
+      "revision": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
+      "protectedDiff": [],
+      "removed": true
+    },
+    {
+      "worktree": "graft4-historical-legacy",
+      "revision": "9b2bb84f521cafca382ad6beadc191cbda269320",
+      "protectedDiff": [],
+      "removed": true
+    }
+  ],
+  "experimentalEffectLedger": {
+    "realProviderWrites": 0,
+    "realAccountsOrProfilesUsed": 0,
+    "workerModulesChanged": 0,
+    "fixtures": "Loopback network namespace. Temporary fault-injected asset and runner changes restored on disposable worktrees. Real Chromium used only disposable fixture state.",
+    "retained": "Compact sanitized result summaries and ephemeral harness diffs. A fixture-overwritten tracked evidence file was restored in the baseline worktree.",
+    "remoteBranchRef": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
+    "pushed": false,
+    "deployments": 0,
+    "workflowsDispatched": 0
+  },
+  "historicRetention": {
+    "workingsOutsideCurrentSourceFiles": "equal JSON value",
+    "reliabilityOutsideDescription": "equal JSON value",
+    "campaign005OriginalIndex": "retained byte-identical; old extractor fingerprint was already stale under this tool revision; matching Graft-3 overlay rebuild and tests passed",
+    "archivePolicy": "Source snapshots, evidence and original report paths remain; supplemental navigation through Git and catalogs."
+  },
+  "validation": {
+    "research-final": 11,
+    "legacy-frozen-query": 8,
+    "legacy-frozen-topology": 11,
+    "graft3-source-index-rebuilt": 5,
+    "readiness-policy": 7
+  }
+}
