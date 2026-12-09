@@ -1,3 +1,9 @@
+# Standing owner requirement — Base v4 delta ratchet (2026-12-09 CST)
+
+Every subsequent owner-authorized Codex work order must include and execute the applicable research obligations in [Base v4 divergence knowledge ratchet](laboratory/CODEX_STANDING_BASE_V4_DELTA.md). Pin the known-good .12 commit `fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4`, inventory the full net delta, and incrementally trace each difference and mechanism until all are accounted for. Carry forward the evidence, gaps and coverage counts into the next request. This request carrier adds a standing requirement only; Campaign II is completed and its historical execution authority below is not a new work order. No version bump, product repair, live operations or release is authorized by this addendum. Await the specific next owner-authorized campaign mandate.
+
+---
+
 # ReDown Campaign II authority — 2026-12-09 CST
 
 When submitted by the owner, execute [Campaign II: 1.0.15 whole-system knowledge extraction](laboratory/CODEX_1_0_15_KNOWLEDGE_EXTRACTION.md) from exact completed Campaign I.2 handoff `631687132d2696c5873f1807e13451f9673e0603`. The request-carrier branch supplies the mandate and postponement files only; do not merge it wholesale or substitute its head for the runtime starting point. The owner authorizes knowledge extraction, research tooling, controlled non-live investigation and the isolated soft 1.0.15 identity only. Preserve working behavior. Repair, not reinvent. Simple operations must not fail.
