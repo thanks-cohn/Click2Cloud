@@ -15,6 +15,14 @@ from campaign5.review import RUNTIME
 from graft4_package import metadata, package_files
 import source_index as source
 
+RECEIPT_ATTRIBUTES = b"""
+# Published package receipts and member lists are fingerprinted as LF text.
+/laboratory/agent-native/evidence/campaign-iii/package.json text eol=lf
+/laboratory/agent-native/evidence/campaign-iii/package-members.sha256 text eol=lf
+/laboratory/agent-native/evidence/campaign-iv/package.json text eol=lf
+/laboratory/agent-native/evidence/campaign-iv/package-members.sha256 text eol=lf
+"""
+
 
 def advance(data, path):
     if (data.count(b"1.0.17"), data.count(b"3.35.17")) != pins.FIELDS[path]:
@@ -36,10 +44,17 @@ def audit(baseline, candidate, output):
     revision = source.identity(candidate, "HEAD")
     parent = source.git("rev-parse", revision + "^", root=candidate).decode().strip()
     left, right = (extract.inventory(pin) for pin in (RUNTIME, revision))
-    prefixes = tuple(item + "/" for item in pins.SCOPE)
+    prefixes = tuple(item.rstrip("/") + "/" for item in pins.SCOPE)
     protected = {path for path in left.keys() | right.keys()
                  if path in pins.SCOPE or path.startswith(prefixes)}
     changed = {path for path in protected if left.get(path) != right.get(path)}
+    attributes = ".gitattributes"
+    if attributes in changed:
+        before = source.git("show", RUNTIME + ":" + attributes)
+        after = source.git("show", revision + ":" + attributes)
+        if after != before + RECEIPT_ATTRIBUTES or left[attributes][:2] != right[attributes][:2]:
+            raise ValueError("Unexpected checkout attribute change")
+        changed.remove(attributes)
     commit_paths = set(source.git("diff-tree", "--no-commit-id", "--name-only", "-r", "-z",
                                   parent, revision, root=candidate).decode().split("\0")[:-1])
     if (source.identity(baseline, "HEAD") != RUNTIME or changed != pins.FIELDS.keys()
@@ -92,7 +107,8 @@ def audit(baseline, candidate, output):
               "changedMembers":changed_members,"packageMembers":len(members),"workerModules":len(workers),
               "workerCodeDigest":new_build["workerCodeDigest"], "extensionId":extension_id,
               "baselinePackageListSha256":receipt["memberListSha256"],
-              "candidatePackageListSha256":new_receipt["memberListSha256"]}
+              "candidatePackageListSha256":new_receipt["memberListSha256"],
+              "receiptOnlyAttributesChanged":left[attributes] != right[attributes]}
     for name, data in (("protected-parity.json",source.encode(report)), ("package.json",source.encode(new_receipt)),
                        ("package-members.sha256",listing)):
         with (output / name).open("xb") as stream:
