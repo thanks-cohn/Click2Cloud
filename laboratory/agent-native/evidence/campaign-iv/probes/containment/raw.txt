@@ -1,0 +1,1 @@
+{"hostReads":"denied","checkoutWrites":"denied","socket":"EPERM"}

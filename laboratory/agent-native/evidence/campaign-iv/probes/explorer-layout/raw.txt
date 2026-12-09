@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: layout defaults migrate without data loss and canonical config validates persisted geometry
+ok 1 - layout defaults migrate without data loss and canonical config validates persisted geometry
+  ---
+  duration_ms: 6.41287
+  type: 'test'
+  ...
+# Subtest: failed File API read propagates actual bounded code, never outer OK; schema rejects invalid layout
+ok 2 - failed File API read propagates actual bounded code, never outer OK; schema rejects invalid layout
+  ---
+  duration_ms: 15.864662
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 97.720858

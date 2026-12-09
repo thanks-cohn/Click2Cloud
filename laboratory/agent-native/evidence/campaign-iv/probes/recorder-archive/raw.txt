@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: incremental archive digests match independent Node SHA-256 at block/padding boundaries
+ok 1 - incremental archive digests match independent Node SHA-256 at block/padding boundaries
+  ---
+  duration_ms: 96.294543
+  type: 'test'
+  ...
+# Subtest: sparse rich sequence and rolling Basic evictions retain counts and explicit PARTIAL coverage
+ok 2 - sparse rich sequence and rolling Basic evictions retain counts and explicit PARTIAL coverage
+  ---
+  duration_ms: 314.01183
+  type: 'test'
+  ...
+# Subtest: corrupt segment, stalled page, interrupted read and cancellation never produce complete archive
+ok 3 - corrupt segment, stalled page, interrupted read and cancellation never produce complete archive
+  ---
+  duration_ms: 18.580085
+  type: 'test'
+  ...
+# Subtest: missing segment tail, unavailable Basic and unconfirmed ranges are PARTIAL with named gaps
+ok 4 - missing segment tail, unavailable Basic and unconfirmed ranges are PARTIAL with named gaps
+  ---
+  duration_ms: 63.949478
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 520.211721

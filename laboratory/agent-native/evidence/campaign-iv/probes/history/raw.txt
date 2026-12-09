@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: History V2 defaults to hiding unavailable rows, composes independent provider choices and leaves legacy untouched
+ok 1 - History V2 defaults to hiding unavailable rows, composes independent provider choices and leaves legacy untouched
+  ---
+  duration_ms: 6.195091
+  type: 'test'
+  ...
+# Subtest: Basic screenshot preview validates the complete receipt binding and original digest before display
+ok 2 - Basic screenshot preview validates the complete receipt binding and original digest before display
+  ---
+  duration_ms: 77.906437
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 147.459969

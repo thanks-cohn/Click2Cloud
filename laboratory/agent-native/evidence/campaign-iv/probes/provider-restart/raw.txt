@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: provider logout fences the old grant, removes credentials and survives restart
+ok 1 - provider logout fences the old grant, removes credentials and survives restart
+  ---
+  duration_ms: 102.864342
+  type: 'test'
+  ...
+# Subtest: Google Drive cancels and reconnects five times without a persistent or cross-provider lock
+ok 2 - Google Drive cancels and reconnects five times without a persistent or cross-provider lock
+  ---
+  duration_ms: 6.783229
+  type: 'test'
+  ...
+# Subtest: Google connection grant survives repeated verified saves beyond five minutes
+ok 3 - Google connection grant survives repeated verified saves beyond five minutes
+  ---
+  duration_ms: 1.841623
+  type: 'test'
+  ...
+# Subtest: connection grant is not persisted across a new auth owner
+ok 4 - connection grant is not persisted across a new auth owner
+  ---
+  duration_ms: 1253.590581
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1388.003484

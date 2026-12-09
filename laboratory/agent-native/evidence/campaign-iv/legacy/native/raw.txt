@@ -1,0 +1,19 @@
+TAP version 13
+# Subtest: P0 100, 500 and 1000 native clicks keep exact targets, unique operations and an unchanged registration
+ok 1 - P0 100, 500 and 1000 native clicks keep exact targets, unique operations and an unchanged registration
+  ---
+  duration_ms: 298.34807
+  type: 'test'
+  ...
+# {"clicks":100,"p50Ms":20.1,"p95Ms":20.39,"p99Ms":20.43,"processRssBefore":49856512,"processRssSampledPeak":54444032,"processRssAfterIdle":54575104}
+# {"clicks":500,"p50Ms":69.44,"p95Ms":70.74,"p99Ms":70.93,"processRssBefore":54575104,"processRssSampledPeak":70721536,"processRssAfterIdle":71692288}
+# {"clicks":1000,"p50Ms":116.21,"p95Ms":116.46,"p99Ms":116.48,"processRssBefore":71692288,"processRssSampledPeak":93581312,"processRssAfterIdle":93130752}
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 383.324383

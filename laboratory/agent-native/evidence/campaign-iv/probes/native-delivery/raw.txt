@@ -1,0 +1,1 @@
+{"stage":"delivery","operation":"fixture-remote","requests":1,"wrongDownloadIgnored":true,"delivery":"interrupted","remoteUnchanged":true,"reverseIndexCleared":true}
