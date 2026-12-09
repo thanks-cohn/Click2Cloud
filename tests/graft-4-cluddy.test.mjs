@@ -11,3 +11,18 @@ test('visible outlines are unique, at least 20% visible and never collide',()=>{
 test('when no background space exists the final approved expression is still available',()=>{const frames=[];const seq=createCluddySequence({paint:x=>frames.push(x),ids:()=>[],random:()=>0});assert.equal(seq.request(),true);assert.ok(CLUDDY_ELIGIBLE.includes(frames.at(-1).winner));assert.equal(seq.active,false);});
 
 test('full outline footprints never enter cards; decorative slogans remain usable',()=>{const assets=Array.from({length:29},(_,i)=>({id:String(i)})),profiles=Object.fromEntries(assets.map(a=>[a.id,{width:40,height:40,total:1,cells:[[0,0,1,1,1]]}]));const cards=[{x:12,y:120,w:336,h:75},{x:12,y:205,w:336,h:75},{x:12,y:290,w:336,h:75},{x:12,y:465,w:336,h:75}],soft=[{x:75,y:20,w:210,h:55},{x:50,y:390,w:260,h:50}],free=freeRects(360,540,cards);const positions=placeCluddyOutlines({width:360,height:540,free,assets,profiles,soft});assert.ok(positions.length>0);assert.ok(positions.some(p=>p.underText));for(const p of positions){assert.equal(p.visible,1);for(const card of cards)assert.ok(p.x+p.w<=card.x||card.x+card.w<=p.x||p.y+p.h<=card.y||card.y+card.h<=p.y);}});
+
+import {createOptionalRemotesPresentation} from '../extension/replace-remotes.mjs';
+test('optional module rejection never blocks core attach, confirmation or navigation',async()=>{
+ let errors=0,loads=0;const host=createOptionalRemotesPresentation({load:async()=>{loads++;throw Error('missing module');},onFailure:()=>errors++});
+ assert.doesNotThrow(()=>host.attach({isConnected:true}));assert.equal(host.confirm(),false);await new Promise(resolve=>setImmediate(resolve));assert.equal(errors,1);assert.doesNotThrow(()=>host.detach());host.attach({isConnected:true});await new Promise(resolve=>setImmediate(resolve));assert.equal(loads,1);
+});
+test('optional module loaded after view exit cannot mount stale decorations',async()=>{
+ let resolve,attached=0,detached=0;const host=createOptionalRemotesPresentation({load:()=>new Promise(r=>resolve=r)});host.attach({isConnected:true});await Promise.resolve();host.detach();resolve({attach(){attached++;},detach(){detached++;},confirm(){return true;}});await new Promise(r=>setImmediate(r));assert.equal(attached,0);assert.equal(detached,1);assert.equal(host.confirm(),false);
+});
+test('throwing optional renderer is quarantined and failure is reported once',async()=>{
+ let faults=0,attached=0;const host=createOptionalRemotesPresentation({load:async()=>({attach(){attached++;throw Error('paint');},detach(){throw Error('cleanup');},confirm(){throw Error('cue');}}),onFailure:()=>faults++});host.attach({isConnected:true});await new Promise(r=>setImmediate(r));assert.equal(faults,1);host.attach({isConnected:true});assert.equal(attached,1);assert.doesNotThrow(()=>host.detach());assert.equal(host.confirm(),false);
+});
+test('timer paint exceptions cancel sequence resources and never propagate',()=>{
+ let faults=0,calls=0,id=0;const timers=new Map();const seq=createCluddySequence({paint(){if(++calls===2)throw Error('paint');},schedule(fn){timers.set(++id,fn);return id;},unschedule:key=>timers.delete(key),onFailure:()=>faults++});assert.equal(seq.request(),true);const key=[...timers.keys()].at(-1),fn=timers.get(key);timers.delete(key);assert.doesNotThrow(fn);assert.equal(faults,1);assert.equal(seq.active,false);assert.equal(timers.size,0);assert.equal(seq.request(),false);
+});

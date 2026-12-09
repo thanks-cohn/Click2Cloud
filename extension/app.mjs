@@ -18,8 +18,7 @@ import {mountFirstCloudTutorial} from './first-cloud-notification.mjs';
 import {createVisualFeedbackPreference,feedbackAccentKey,notificationEligible} from '../src/aesthetic/visual-feedback.mjs';
 import {paintProviderUploadProgress} from './onyx-provider-progress.mjs';
 import {createBasicProviderCards} from './basic-provider-cards.mjs';
-import {createProviderCluddy} from './provider-cluddy.mjs';
-import {replaceRemotesMarkup} from './replace-remotes.mjs';
+import {replaceRemotesMarkup,createOptionalRemotesPresentation} from './replace-remotes.mjs';
 import {createBasicDiagnosticsExport} from './basic-diagnostics-export.mjs';
 import {wireImmersiveView} from './immersive-view.mjs';
 import {createScreenshotPage,screenshotFeedback,screenshotFeedbackIsError,screenshotRequest} from './screenshot-page.mjs';
@@ -636,11 +635,15 @@ async function repairDestinations(){
  }finally{repairing=false;renderRepair();if(view==='remotes')renderRemotes();}
 }
 listen('#repair-me','click',repairDestinations);
-const providerCluddy=createProviderCluddy({document,enabled:()=>view==='remotes'});
+// Optional decoration is loaded only after the core Shelf can render.
+const ambientEnabled=()=>view==='remotes'&&visualFeedback.confirmed&&visualFeedback.value.cardPulse&&visualFeedback.value.notificationMaster;
+const providerCluddy=createOptionalRemotesPresentation({enabled:ambientEnabled,
+ load:onFailure=>import('./provider-cluddy.mjs').then(({createProviderCluddy})=>createProviderCluddy({document,enabled:ambientEnabled,onFailure})),
+ onFailure:()=>shelfBreadcrumb('exception')});
 const basicCards=createBasicProviderCards({runtime:chrome.runtime,document,permissions:chrome.permissions,screenshotStorage:chrome.storage,
  beginCluddyConfirmation:()=>{const epoch=viewEpoch;return ()=>{if(view==='remotes'&&epoch===viewEpoch)providerCluddy.confirm();};},
  pulseEnabled:()=>visualFeedback.value.cardPulse,onConnected:provider=>notifications.showProviderHello(provider),notifyDetails:(text,options)=>notifications.showFooter(text,null,options)});
-visualFeedback.subscribe(value=>{if(!value.cardPulse)basicCards.clearSuccesses();});
+visualFeedback.subscribe(value=>{if(!value.cardPulse)basicCards.clearSuccesses();if(ambientEnabled())providerCluddy.attach($('#main > .remotes-page'));else providerCluddy.detach();});
 const basicDiagnostics=createBasicDiagnosticsExport({runtime:chrome.runtime,confirm:message=>window.confirm(message)});
 let progressRevision=0;
 function refreshProviderUploadProgress(){
