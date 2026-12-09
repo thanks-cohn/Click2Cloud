@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 STORE = source.HERE / "evidence/campaign-iii"
 REVIEW = HERE / "review.json"
 SCHEMA = HERE / "capability-schema-v2.json"
-SEAMS = STORE / "seams.json.gz"
+SEAMS = refresh.CURRENT_STORE / "seams.json.gz"
 GUIDE = "laboratory/agent-native/CAMPAIGN-III.md"
 SEVERITY = {"low": 1, "medium": 2, "high": 3, "critical": 4}
 RANKING = "Direct dependency 4, exact subject 3, exact scoped alias 2, token match 1. Within the same match prefer a validated controlled instrument and wider downstream coverage, then use the reviewed gap severity."
@@ -84,6 +84,9 @@ def view(discovery):
              "", "| Capability | Offline lifecycle | Next step |", "| --- | --- | --- |"]
     for key, audit in sorted(discovery["audits"].items()):
         lines.append(f"| `{key}` | {audit['lifecycle']} | {audit['next']} |")
+    if "campaignIV" in discovery:
+        lines.extend(["", "## Campaign IV evidence production", "",
+                      "The [Campaign IV guide](CAMPAIGN-IV.md) links the coverage, acquisition and qualification views."])
     lines.extend(["", "| Discovery chain | Stages | Continuation |", "| --- | --- | --- |"])
     for row in discovery["chains"]:
         stages = " → ".join(f"`{stage['evidence']}`" for stage in row["stages"])

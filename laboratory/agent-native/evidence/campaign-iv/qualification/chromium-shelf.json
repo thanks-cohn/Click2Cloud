@@ -1,0 +1,1557 @@
+{
+  "scope": "packaged Shelf served via loopback, synthetic Chrome and provider ports",
+  "options": [
+    "onyx",
+    "platinum",
+    "gunmetal",
+    "obsidian",
+    "azure",
+    "midnight-violet"
+  ],
+  "rows": [
+    {
+      "theme": "light",
+      "finish": "onyx",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "onyx",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "onyx",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "onyx",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(16, 44, 61)",
+        "border": "rgb(237, 240, 245) rgb(237, 240, 245) rgba(0, 0, 0, 0)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "footer": {
+        "background": "rgb(16, 44, 61)",
+        "border": "rgba(0, 0, 0, 0) rgb(237, 240, 245) rgb(237, 240, 245)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "tab": {
+        "background": "rgb(37, 59, 77)",
+        "border": "rgb(145, 201, 237)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(145, 201, 237)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "onyx",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(16, 44, 61)",
+        "border": "rgb(237, 240, 245) rgb(237, 240, 245) rgba(0, 0, 0, 0)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "footer": {
+        "background": "rgb(16, 44, 61)",
+        "border": "rgba(0, 0, 0, 0) rgb(237, 240, 245) rgb(237, 240, 245)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "tab": {
+        "background": "rgb(37, 59, 77)",
+        "border": "rgb(145, 201, 237)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(145, 201, 237)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "onyx",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(16, 44, 61)",
+        "border": "rgb(237, 240, 245) rgb(237, 240, 245) rgba(0, 0, 0, 0)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "footer": {
+        "background": "rgb(16, 44, 61)",
+        "border": "rgba(0, 0, 0, 0) rgb(237, 240, 245) rgb(237, 240, 245)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "tab": {
+        "background": "rgb(37, 59, 77)",
+        "border": "rgb(145, 201, 237)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(145, 201, 237)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "platinum",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "platinum",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "platinum",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "platinum",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "platinum",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "platinum",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "gunmetal",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "gunmetal",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "gunmetal",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "gunmetal",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(52, 61, 71)",
+        "border": "rgb(242, 245, 249) rgb(242, 245, 249) rgb(230, 179, 237)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(242, 245, 249)"
+      },
+      "footer": {
+        "background": "rgb(59, 68, 79)",
+        "border": "rgb(230, 179, 237) rgb(242, 245, 249) rgb(242, 245, 249)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(242, 245, 249)"
+      },
+      "tab": {
+        "background": "rgb(59, 68, 79)",
+        "border": "rgb(242, 245, 249)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(242, 245, 249)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "gunmetal",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(52, 61, 71)",
+        "border": "rgb(242, 245, 249) rgb(242, 245, 249) rgb(230, 179, 237)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(242, 245, 249)"
+      },
+      "footer": {
+        "background": "rgb(59, 68, 79)",
+        "border": "rgb(230, 179, 237) rgb(242, 245, 249) rgb(242, 245, 249)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(242, 245, 249)"
+      },
+      "tab": {
+        "background": "rgb(59, 68, 79)",
+        "border": "rgb(242, 245, 249)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(242, 245, 249)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "gunmetal",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(52, 61, 71)",
+        "border": "rgb(242, 245, 249) rgb(242, 245, 249) rgb(230, 179, 237)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(242, 245, 249)"
+      },
+      "footer": {
+        "background": "rgb(59, 68, 79)",
+        "border": "rgb(230, 179, 237) rgb(242, 245, 249) rgb(242, 245, 249)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(242, 245, 249)"
+      },
+      "tab": {
+        "background": "rgb(59, 68, 79)",
+        "border": "rgb(242, 245, 249)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(242, 245, 249)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "obsidian",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "obsidian",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "obsidian",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "obsidian",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(23, 25, 30)",
+        "border": "rgb(245, 245, 247) rgb(245, 245, 247) rgb(245, 198, 109)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(245, 245, 247)"
+      },
+      "footer": {
+        "background": "rgb(27, 30, 35)",
+        "border": "rgb(245, 198, 109) rgb(245, 245, 247) rgb(245, 245, 247)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(245, 245, 247)"
+      },
+      "tab": {
+        "background": "rgb(27, 30, 35)",
+        "border": "rgb(245, 245, 247)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(245, 245, 247)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "obsidian",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(23, 25, 30)",
+        "border": "rgb(245, 245, 247) rgb(245, 245, 247) rgb(245, 198, 109)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(245, 245, 247)"
+      },
+      "footer": {
+        "background": "rgb(27, 30, 35)",
+        "border": "rgb(245, 198, 109) rgb(245, 245, 247) rgb(245, 245, 247)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(245, 245, 247)"
+      },
+      "tab": {
+        "background": "rgb(27, 30, 35)",
+        "border": "rgb(245, 245, 247)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(245, 245, 247)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "obsidian",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(23, 25, 30)",
+        "border": "rgb(245, 245, 247) rgb(245, 245, 247) rgb(245, 198, 109)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(245, 245, 247)"
+      },
+      "footer": {
+        "background": "rgb(27, 30, 35)",
+        "border": "rgb(245, 198, 109) rgb(245, 245, 247) rgb(245, 245, 247)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(245, 245, 247)"
+      },
+      "tab": {
+        "background": "rgb(27, 30, 35)",
+        "border": "rgb(245, 245, 247)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(245, 245, 247)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "azure",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "azure",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "azure",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "azure",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(22, 37, 56)",
+        "border": "rgb(240, 246, 255) rgb(240, 246, 255) rgb(116, 242, 222)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(240, 246, 255)"
+      },
+      "footer": {
+        "background": "rgb(29, 48, 70)",
+        "border": "rgb(116, 242, 222) rgb(240, 246, 255) rgb(240, 246, 255)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(240, 246, 255)"
+      },
+      "tab": {
+        "background": "rgb(29, 48, 70)",
+        "border": "rgb(240, 246, 255)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(240, 246, 255)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "azure",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(22, 37, 56)",
+        "border": "rgb(240, 246, 255) rgb(240, 246, 255) rgb(116, 242, 222)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(240, 246, 255)"
+      },
+      "footer": {
+        "background": "rgb(29, 48, 70)",
+        "border": "rgb(116, 242, 222) rgb(240, 246, 255) rgb(240, 246, 255)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(240, 246, 255)"
+      },
+      "tab": {
+        "background": "rgb(29, 48, 70)",
+        "border": "rgb(240, 246, 255)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(240, 246, 255)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "azure",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(22, 37, 56)",
+        "border": "rgb(240, 246, 255) rgb(240, 246, 255) rgb(116, 242, 222)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(240, 246, 255)"
+      },
+      "footer": {
+        "background": "rgb(29, 48, 70)",
+        "border": "rgb(116, 242, 222) rgb(240, 246, 255) rgb(240, 246, 255)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(240, 246, 255)"
+      },
+      "tab": {
+        "background": "rgb(29, 48, 70)",
+        "border": "rgb(240, 246, 255)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(240, 246, 255)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "midnight-violet",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "midnight-violet",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "light",
+      "finish": "midnight-violet",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(243, 246, 249)",
+        "border": "rgb(28, 37, 49) rgb(28, 37, 49) rgb(152, 101, 217)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "footer": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(152, 101, 217) rgb(28, 37, 49) rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(28, 37, 49)"
+      },
+      "tab": {
+        "background": "rgb(248, 250, 252)",
+        "border": "rgb(28, 37, 49)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(28, 37, 49)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "midnight-violet",
+      "width": 280,
+      "scrollWidth": 280,
+      "header": {
+        "background": "rgb(128, 90, 212)",
+        "border": "rgba(0, 0, 0, 0)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "footer": {
+        "background": "rgb(128, 90, 212)",
+        "border": "rgba(0, 0, 0, 0)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "tab": {
+        "background": "rgb(56, 60, 70)",
+        "border": "rgb(203, 209, 220)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(203, 209, 220)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "midnight-violet",
+      "width": 360,
+      "scrollWidth": 360,
+      "header": {
+        "background": "rgb(128, 90, 212)",
+        "border": "rgba(0, 0, 0, 0)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "footer": {
+        "background": "rgb(128, 90, 212)",
+        "border": "rgba(0, 0, 0, 0)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "tab": {
+        "background": "rgb(56, 60, 70)",
+        "border": "rgb(203, 209, 220)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(203, 209, 220)"
+      }
+    },
+    {
+      "theme": "dark",
+      "finish": "midnight-violet",
+      "width": 520,
+      "scrollWidth": 520,
+      "header": {
+        "background": "rgb(128, 90, 212)",
+        "border": "rgba(0, 0, 0, 0)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "footer": {
+        "background": "rgb(128, 90, 212)",
+        "border": "rgba(0, 0, 0, 0)",
+        "font": "\"Segoe UI\", system-ui, sans-serif",
+        "color": "rgb(237, 240, 245)"
+      },
+      "tab": {
+        "background": "rgb(56, 60, 70)",
+        "border": "rgb(203, 209, 220)",
+        "font": "\"Segoe UI\", sans-serif",
+        "color": "rgb(203, 209, 220)"
+      }
+    }
+  ],
+  "camera": [
+    {
+      "theme": "dark",
+      "width": 280,
+      "provider": "google",
+      "before": {
+        "height": 76,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "after": {
+        "height": 141.78125,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 141.78125,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 280,
+      "provider": "onedrive",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "after": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 280,
+      "provider": "dropbox",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "after": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 520,
+      "provider": "google",
+      "before": {
+        "height": 76,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "after": {
+        "height": 104.59375,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 104.59375,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 520,
+      "provider": "onedrive",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "after": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 520,
+      "provider": "dropbox",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "after": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 280,
+      "provider": "google",
+      "before": {
+        "height": 76,
+        "pressed": "true",
+        "cameraColor": "rgb(22, 119, 236)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "after": {
+        "height": 141.78125,
+        "pressed": "true",
+        "cameraColor": "rgb(22, 119, 236)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 141.78125,
+        "pressed": "true",
+        "cameraColor": "rgb(22, 119, 236)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 280,
+      "provider": "onedrive",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "after": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 280,
+      "provider": "dropbox",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "after": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 520,
+      "provider": "google",
+      "before": {
+        "height": 76,
+        "pressed": "true",
+        "cameraColor": "rgb(22, 119, 236)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "after": {
+        "height": 104.59375,
+        "pressed": "true",
+        "cameraColor": "rgb(22, 119, 236)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 104.59375,
+        "pressed": "true",
+        "cameraColor": "rgb(22, 119, 236)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 520,
+      "provider": "onedrive",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "after": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 520,
+      "provider": "dropbox",
+      "before": {
+        "height": 76,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 0,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "after": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      },
+      "settled": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    }
+  ],
+  "logout": [
+    {
+      "theme": "dark",
+      "width": 280,
+      "provider": "google",
+      "signedOut": {
+        "height": 141.78125,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 280,
+      "provider": "onedrive",
+      "signedOut": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 280,
+      "provider": "dropbox",
+      "signedOut": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 520,
+      "provider": "google",
+      "signedOut": {
+        "height": 104.59375,
+        "pressed": "true",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 520,
+      "provider": "onedrive",
+      "signedOut": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 520,
+      "provider": "dropbox",
+      "signedOut": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(203, 209, 220)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 280,
+      "provider": "google",
+      "signedOut": {
+        "height": 141.78125,
+        "pressed": "true",
+        "cameraColor": "rgb(22, 119, 236)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 280,
+      "provider": "onedrive",
+      "signedOut": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 280,
+      "provider": "dropbox",
+      "signedOut": {
+        "height": 141.78125,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 250,
+        "cardWidth": 252,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 520,
+      "provider": "google",
+      "signedOut": {
+        "height": 104.59375,
+        "pressed": "true",
+        "cameraColor": "rgb(22, 119, 236)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 520,
+      "provider": "onedrive",
+      "signedOut": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    },
+    {
+      "theme": "light",
+      "width": 520,
+      "provider": "dropbox",
+      "signedOut": {
+        "height": 104.59375,
+        "pressed": "false",
+        "cameraColor": "rgb(70, 92, 119)",
+        "error": "Could not confirm the default screenshot destination. Check Screenshots.",
+        "role": "status",
+        "headingHeight": 74,
+        "feedbackWidth": 476.40625,
+        "cardWidth": 478.40625,
+        "overflow": 0
+      }
+    }
+  ],
+  "placement": [
+    {
+      "width": 280,
+      "visibleOutlines": 29,
+      "fieldClipped": true
+    },
+    {
+      "width": 520,
+      "visibleOutlines": 29,
+      "fieldClipped": true
+    },
+    {
+      "width": 280,
+      "visibleOutlines": 29,
+      "fieldClipped": true
+    },
+    {
+      "width": 520,
+      "visibleOutlines": 29,
+      "fieldClipped": true
+    }
+  ],
+  "decoration": {
+    "ambient": 1,
+    "visibleOutlines": 29,
+    "viewport": 520
+  },
+  "errors": []
+}

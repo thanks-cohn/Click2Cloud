@@ -369,7 +369,7 @@ def main():
     discovery.setup(sub.add_parser("campaign3", help="discover research seams and trace evidence"))
     views.setup(sub.add_parser("campaign4", help="investigate whole-project knowledge and qualification"))
     current_reference.setup(sub.add_parser("current", help="query or rebuild the current pinned reference"), graft4=True)
-    for name in ("base-v4", "campaign-i", "campaign-i2", "graft4"):
+    for name in ("base-v4", "campaign-i", "campaign-i2", "campaign-iii", "graft4"):
         current_reference.setup(sub.add_parser(name, help="query the exact historical profile"), graft4=True)
     current_reference.setup(sub.add_parser("graft3", help="legacy Campaign 005 profile for the Graft-3 checkout"))
     sub.add_parser("orient").add_argument("--brief", action="store_true", help="show only domain identifiers and labels")
@@ -413,7 +413,7 @@ def main():
         return discovery.run(args)
     if args.command == "campaign2":
         return refresh.run(args)
-    if args.command in {"current", "graft3", "base-v4", "campaign-i", "campaign-i2", "graft4"}:
+    if args.command in {"current", "graft3", "base-v4", "campaign-i", "campaign-i2", "campaign-iii", "graft4"}:
         if getattr(args, "offset", 0) < 0:
             parser.error("--offset must be nonnegative")
         if args.command == "graft3":

@@ -11,7 +11,7 @@ import stat
 import tempfile
 
 HERE = Path(__file__).resolve().parent
-REFERENCE = HERE.parent / "evidence/campaign-iii"
+REFERENCES = {"16": HERE.parent / "evidence/campaign-iii", "17": HERE.parent / "evidence/campaign-iv"}
 MIN_FREE = 128 * 1024**2
 MAX_BYTES = 128 * 1024**2
 MAX_MEMBERS = 400
@@ -55,18 +55,19 @@ def expected(reference):
 
 def preflight(package, reference):
     receipt, members = expected(reference)
+    safe_directory(package.parent)
     safe_directory(package)
     allowed_directories = {str(directory) for name in members for directory in PurePosixPath(name).parents}
     actual_count = total = 0
     meta_prefix = b"export const BUILD_INFO=Object.freeze("
-    queue = [(package, ".")]
+    queue = [package]
     while queue:
-        current, _ = queue.pop()
+        current = queue.pop()
         for child in current.iterdir():
             name = child.relative_to(package).as_posix()
             if name in allowed_directories:
                 safe_directory(child)
-                queue.append((child, name))
+                queue.append(child)
                 continue
             if name not in members:
                 raise ValueError("Unexpected package member")
@@ -154,14 +155,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("plan", "collect", "validate"))
     parser.add_argument("--evidence", type=Path)
+    parser.add_argument("--version", choices=REFERENCES, default="17")
     args = parser.parse_args()
+    reference = REFERENCES[args.version]
     try:
         if args.action == "plan":
-            print(json.dumps(make_plan(REFERENCE), indent=2))
+            print(json.dumps(make_plan(reference), indent=2))
         elif args.action == "validate":
             if args.evidence is None:
                 raise ValueError("Supply --evidence with the file returned by the owner")
-            print(json.dumps(validate(args.evidence, REFERENCE)))
+            print(json.dumps(validate(args.evidence, reference)))
         else:
             if args.evidence is not None:
                 raise ValueError("Collector creates a fresh external evidence directory automatically")
@@ -170,7 +173,7 @@ def main():
             if checkout in (temp, *temp.parents) or shutil.disk_usage(temp).free < MIN_FREE:
                 raise ValueError("Need 128 MiB free in a temporary directory outside the checkout")
             out = Path(tempfile.mkdtemp(prefix="redown-package-preflight-"))
-            return 0 if collect(checkout / "dist/click2cloud", REFERENCE, out)["outcome"] == "PASS" else 1
+            return 0 if collect(checkout / "dist/click2cloud", reference, out)["outcome"] == "PASS" else 1
         return 0
     except (OSError, KeyError, ValueError, TypeError) as error:
         parser.exit(3, str(error) + "\n")

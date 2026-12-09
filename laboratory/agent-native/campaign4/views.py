@@ -14,7 +14,7 @@ STORE = census.STORE
 GUIDE = "laboratory/agent-native/CAMPAIGN-IV.md"
 CHARTER = "self-sustaining-and-understanding-aspect/README.md"
 ROUTES = Path(__file__).with_name("routes.json")
-DATASETS = ("coverage", "extraction", "trees", "ratchet", "acquisition", "sweep")
+DATASETS = ("coverage", "extraction", "trees", "ratchet", "acquisition", "sweep", "joins", "qualification")
 
 
 def load_json(name):
@@ -64,7 +64,7 @@ def setup(parser):
         item.add_argument("--kind", choices=("file", "source", "relation", "test", "api", "issue", "gap", "mechanism"))
         item.add_argument("--limit", type=int, choices=range(1, 101), default=14, metavar="1..100")
         item.add_argument("--offset", type=int, default=0)
-    for name in ("plan", "collect", "verify", "sweep", "chain"):
+    for name in ("plan", "collect", "verify", "candidate", "sweep", "chain"):
         item = commands.add_parser(name)
         item.add_argument("instrument", choices=(*protocol.INSTRUMENTS, "all", "new", "manifest"))
         item.add_argument("--revision", default=protocol.RUNTIME)
@@ -80,7 +80,6 @@ def score(term, fields):
 
 
 def lookup(term, kind):
-    canonical = capabilities.read(source.HERE / "Script_belongs_here.index.json")
     rows = []
 
     def add(candidate, item, *fields):
@@ -90,17 +89,21 @@ def lookup(term, kind):
         if weight:
             rows.append((-weight, candidate, item))
 
-    if kind != "api":
+    if kind in (None, "source"):
+        canonical = capabilities.read(source.HERE / "Script_belongs_here.index.json")
         for row in canonical["records"]:
             add("source", row, row["id"], row["purpose"], row["entry"]["path"], row["entry"]["symbol"], *row["links"])
+    if kind in (None, "gap"):
         for row in load_json("acquisition.json")["routes"]:
             add("gap", row, row["gap"], row["mode"], row["domain"], row["evidenceWanted"], *row["capabilities"], *row["postponed"])
+    if kind in (None, "issue"):
         registry = capabilities.read(source.ROOT / "bugs-and-issues/registry.json")
         for row in registry["records"]:
             add("issue", row, row["id"], row["title"])
-    structured = load_json("extraction.json.gz")
-    for row in structured["files"]:
-        add("file", row, row["path"], row["domain"])
+    if kind in (None, "file", "source", "test", "relation"):
+        structured = load_json("extraction.json.gz")
+        for row in structured["files"]:
+            add("file", row, row["path"], row["domain"])
     if kind in (None, "source", "test", "relation"):
         for fact in structured["facts"]:
             ident, path, role, name, span, owner, confidence, targets = fact
@@ -109,24 +112,30 @@ def lookup(term, kind):
                     dict(zip(structured["factColumns"], fact)), name, ident, owner, path)
         for row in structured["links"]:
             add("relation", row, row["name"], row["id"])
-    if kind in (None, "api", "source", "test", "relation"):
-        legacy = source.read_index(census.INCOMING / "source-index.json.gz")
+    if kind in (None, "mechanism"):
+        for row in load_json("joins.json")["operations"]:
+            add("mechanism", row, row["id"], row["capability"], *row["stages"], row["owner"]["path"])
+        for row in load_json("ratchet.json.gz")["mechanisms"]:
+            add("mechanism", row, row["id"], row["path"], row["oldBehavior"], row["newBehavior"], *row["links"])
+    if kind in (None, "api", "source"):
+        version = next(row for row in capabilities.read(capabilities.VERSIONS)["versions"] if row["id"] == "current")
+        legacy = source.read_index(source.HERE / version["store"] / "source-index.json.gz")
         for method in legacy["apiRegistry"]:
             add("api", method, method["name"])
-        for row in legacy["facts"]:
+        for row in legacy["facts"] if kind != "api" else ():
             ident, role, name, index, span, owner, confidence, targets, reason = row
             path, _, _, _, blob, _ = legacy["files"][index]
             if score(term, (ident, name, owner, path)):
                 add("source", {"id": ident, "kind": role, "name": name, "path": path, "blob": blob, "span": span,
                                "owner": owner, "confidence": confidence, "targets": targets, "reason": reason},
                     ident, name, owner, path)
-    return [row | {"queryKind": candidate} for _, candidate, row in sorted(
-        rows, key=lambda hit: (hit[0], hit[1], hit[2].get("id", hit[2].get("path", hit[2].get("name", ""))))) ]
+    rows.sort(key=lambda hit: (hit[0], hit[1], hit[2].get("id", hit[2].get("path", hit[2].get("name", "")))))
+    return [row | {"queryKind": candidate} for _, candidate, row in rows]
 
 
 def run(args):
     try:
-        if args.action in {"plan", "collect", "verify", "sweep", "chain"}:
+        if args.action in {"plan", "collect", "verify", "candidate", "sweep", "chain"}:
             if args.action == "plan":
                 return emit(protocol.plan(args.instrument, args.revision), True)
             if args.output is None:
@@ -137,6 +146,13 @@ def run(args):
                 instruments = protocol.INSTRUMENTS if args.instrument == "all" else tuple(protocol.COHORTS)
                 result = protocol.sweep(args.revision, args.output, instruments)
                 return emit(result, all(row["status"] == "PASS" for row in result["results"]))
+            elif args.action == "candidate" and args.instrument in protocol.INSTRUMENTS:
+                checked = protocol.verify(args.instrument, args.revision, args.output)
+                return emit({"status": "review-required", "id": checked["runId"], "runtime": checked["runtime"],
+                             "observations": checked["observations"], "oracle": checked["oracle"],
+                             "fixture": checked["provenance"]["fixtureSha256"], "artifacts": checked["artifacts"],
+                             "next": ["campaign4", "matrix", args.instrument],
+                             "promotion": "Candidate data only. Canonical status changes need reviewed linkage."}, True)
             elif args.action in {"collect", "verify"} and args.instrument in protocol.INSTRUMENTS:
                 result = {"collect": protocol.collect, "verify": protocol.verify}[args.action](
                     args.instrument, args.revision, args.output)

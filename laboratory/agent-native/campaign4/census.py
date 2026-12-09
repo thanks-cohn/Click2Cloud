@@ -62,7 +62,8 @@ def eligibility(path, record):
     language = LANGUAGES.get(suffix)
     if kind != "blob" or mode not in {"100644", "100755"}:
         return language, "git-object-only", "Nonregular Git object. No target followed."
-    if "/evidence/" in path or "/views/" in path or path.endswith(".index.json") or path.startswith("dist/"):
+    if ("/evidence/" in path or "/views/" in path or path.endswith((".index.json", "/observations.jsonl"))
+            or path.startswith("dist/")):
         return language, "derived-or-evidence", "Canonical artifact retained by identity; excluded from source ingestion."
     if "/vendor/" in path or "/node_modules/" in path or path.endswith(".min.js"):
         return language, "vendored", "Third-party or bundled bytes; inspect import surface only."
@@ -74,7 +75,7 @@ def eligibility(path, record):
         "package.json", "package-lock.json", "wrangler.toml"} else "historical-candidate"
     if size is None or size > MAX_FILE:
         return language, origin, "Exceeds bounded per-blob extraction. Record incremental or format-specific parser task."
-    if language in {"javascript", "python", "html", "css", "json", "toml", "yaml", "typescript"}:
+    if language in {"javascript", "python", "html", "css", "json", "toml", "yaml", "typescript", "cmd"}:
         return language, origin, None
     return language, origin, "No supported parser for this language in the repository research instruments."
 
@@ -110,6 +111,14 @@ def structured(path, text, language, inventory):
             return []
         names = sorted(key for key in document if SAFE_TOKEN.fullmatch(key))
         return [("config-key", key, None, "top-level", "syntax", []) for key in names]
+    if language == "cmd":
+        return [
+            ("batch-command", match[1].casefold(), [line, match.start(1) + 1, line, match.end(1) + 1],
+             "Windows CMD", "lexical-candidate", [])
+            for line, text_row in enumerate(text.splitlines(), 1)
+            if (match := re.match(r"^\s*@?(?:call\s+)?(git|node|npm|py|python|powershell|if|for|exit|setlocal|endlocal)\b",
+                                  text_row, flags=re.IGNORECASE))
+        ]
     if language == "python":
         tree = ast.parse(text)
         facts = []
@@ -135,8 +144,13 @@ def git_hash(revision):
     return source.git("rev-parse", revision + "^{tree}").decode().strip()
 
 
+def active_profile():
+    return next(row for row in capabilities.read(capabilities.VERSIONS)["versions"] if row["id"] == "current")
+
+
 def snapshots(delivery):
-    revisions = {"runtime": protocol.RUNTIME, "incoming": protocol.HANDOFF, "delivery": delivery}
+    revisions = {"incomingRuntime": protocol.RUNTIME, "incoming": protocol.HANDOFF, "delivery": delivery,
+                 "activeRuntime": active_profile()["revision"]}
     catalog = sorted({path for revision in revisions.values() for path in extract.inventory(revision)})
     files = {}
     for label, revision in revisions.items():
@@ -201,7 +215,9 @@ def extract_all(delivery, suite_root):
     manifest = json.loads(protocol.git_blob(delivery, "extension/manifest.json"))
     classic = [path for row in manifest["content_scripts"] for path in row.get("js", [])]
     classic.extend(path for path in eligible if path.endswith(".cjs"))
-    package = {row[0]: row[-1] for row in incoming_source["files"] if row[-1]}
+    release = active_profile()
+    package_receipt = source.HERE / release["store"] / "package-members.sha256"
+    package = {path: digest for digest, path in (line.split("  ", 1) for line in package_receipt.read_text().splitlines())}
     rows = {}
     selected = []
     count_bytes = 0
@@ -214,7 +230,7 @@ def extract_all(delivery, suite_root):
             count_bytes += sizes[path]
         rows[path] = {"path": path, "blob": eligible[path][2], "domain": domain(path),
                       "language": language, "origin": origin, "packageSha256": package.get(path),
-                      "packagePin": protocol.RUNTIME if path in package else None, "status": "inventory-only",
+                      "packagePin": release["revision"] if path in package else None, "status": "inventory-only",
                       "reason": reason, "outgoing": 0, "incoming": 0, "entryFacts": 0,
                       "acquisition": "AGENT_STATIC", "legacyStructurallyExtracted": path in legacy_parsed}
     facts, refined, links = [], [], []
@@ -247,7 +263,7 @@ def extract_all(delivery, suite_root):
                 record.update(status="parse-error", reason=str(error).splitlines()[0][:120])
                 continue
             record["status"] = "structurally-extracted"
-            if record["language"] in {"yaml", "typescript"}:
+            if record["language"] in {"yaml", "typescript", "cmd"}:
                 record.update(status="lexically-extracted", reason="Token extractor; complete grammar or semantics unavailable.")
             for kind, name, span, owner, confidence, targets in extracted:
                 if len(name) > 240 or any(marker in name for marker in ("\n", "\r", "-----BEGIN ")):
@@ -335,7 +351,9 @@ def ratchet(delivery):
     delta.assert_base()
     protocol.protected_delta(delivery)
     families = capabilities.read(source.HERE / "change-families.json")["families"]
-    pairs = {"baseToRuntime": (pins.BASE, protocol.RUNTIME), "baseToIncoming": (pins.BASE, protocol.HANDOFF),
+    current = active_profile()["revision"]
+    pairs = {"baseToActiveRuntime": (pins.BASE, current), "incomingToActiveRuntime": (protocol.RUNTIME, current),
+             "baseToRuntime": (pins.BASE, protocol.RUNTIME), "baseToIncoming": (pins.BASE, protocol.HANDOFF),
              "baseToDelivery": (pins.BASE, delivery), "incomingToDelivery": (protocol.HANDOFF, delivery),
              "runtimeToDelivery": (protocol.RUNTIME, delivery)}
     changes, summary = {}, {}
