@@ -1,3 +1,13 @@
+# ReDown Campaign II authority — 2026-12-09 CST
+
+When submitted by the owner, execute [Campaign II: 1.0.15 whole-system knowledge extraction](laboratory/CODEX_1_0_15_KNOWLEDGE_EXTRACTION.md) from exact completed Campaign I.2 handoff `631687132d2696c5873f1807e13451f9673e0603`. The request-carrier branch supplies the mandate and postponement files only; do not merge it wholesale or substitute its head for the runtime starting point. The owner authorizes knowledge extraction, research tooling, controlled non-live investigation and the isolated soft 1.0.15 identity only. Preserve working behavior. Repair, not reinvent. Simple operations must not fail.
+
+[Postponed Codex requests](codex/postponed/README.md) **must be revisited, implemented where applicable, and qualified in later owner-authorized machinery campaigns**. They are not abandoned, closed or authorized to execute now. Preserve their original evidence, prerequisites and acceptance requirements. Campaign II must leave a prioritized, actionable resumption plan; any superseded item needs evidence and owner disposition.
+
+The preceding campaign authorities below are preserved historical context, not concurrent execution mandates. No Codex execution, release or deployment has been initiated by this request-carrier commit.
+
+---
+
 # ReDown Campaign I.2 authority (2026-12-08 CST)
 
 The active work order is [Campaign I.2](laboratory/CODEX_GRAFT_4_CAMPAIGN_I2.md), imported byte-for-byte with the [Base v4 reference](laboratory/BASE_V4_REFERENCE.md) from request carrier `238210302f3429b975fc6b04b95dc2ec6134e995`. Execution starts at completed Campaign I `964cd289e9df142099592e6313293e109e3cece3`, tree `e84e566ae782af1d3a4684f5c5baf524fe9804ab`. The authority below is historical. Campaign I.2 authorizes bounded A repairs and the separate soft identity in §0A. B work remains investigation-only.
