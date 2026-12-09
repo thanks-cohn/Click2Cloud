@@ -775,9 +775,12 @@
  &:not([data-onyx-connected]):has(.remote-provider-actions>[data-go]:is(:hover,:focus)) [data-inline-feedback]{visibility:hidden}
 }
 
-/* G12-A12: reuse the existing refresh slot for the persistent camera shortcut.
-   The disabled visual graft is intentionally inert until Codex connects the
-   canonical screenshot preference writer and supplies truthful aria-pressed state. */
+/* Keep camera failure text below the controls, across the full card. */
+:root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider>[data-camera-feedback]:not(:empty){
+ padding:0 14px 10px;
+}
+
+/* The persistent camera shortcut uses the reserved refresh slot. */
 :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider .remote-provider-actions>[data-screenshot-default],
 :root[data-aesthetic=onyx] #shell[data-view=remotes] .remote-provider[data-onyx-connected] .remote-provider-actions>[data-screenshot-default]{
  opacity:1;pointer-events:auto;transition:none;

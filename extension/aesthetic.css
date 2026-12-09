@@ -44,6 +44,7 @@
 .remote-provider-actions{grid-column:1/-1;display:flex;align-items:center;gap:6px}
 .remote-provider-actions [data-connect]{margin-inline-end:auto}
 .remote-provider>[data-continue]{grid-column:1/-1;justify-self:start}
+.remote-provider>[data-camera-feedback]{grid-column:1/-1}
 .remote-provider button{min-block-size:36px;max-inline-size:100%;padding-inline:8px;font-size:12px;white-space:normal;overflow-wrap:anywhere}
 .remote-provider-actions :is([data-screenshot-default],[data-go],[data-connect]){white-space:nowrap}
 .remote-provider-actions [data-screenshot-default]{display:grid;place-items:center;flex:none;inline-size:36px;block-size:36px;padding:0}
