@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "environment": "Chromium 156 loopback, same disposable profile, process closed and reopened, actual IndexedDB with injected native generation witness",
+  "cohorts": [
+    {
+      "label": "base",
+      "currentRevision": 1,
+      "generation": {
+        "desired": 42,
+        "applied": 42
+      },
+      "modeCounts": {
+        "simple": 6,
+        "nested": 7,
+        "depth": 2
+      },
+      "exactConfigurationAndReceiptMatched": true,
+      "receiptFingerprint": "fixture-export",
+      "manifestAccepted": true
+    },
+    {
+      "label": "incoming",
+      "currentRevision": 1,
+      "generation": {
+        "desired": 42,
+        "applied": 42
+      },
+      "modeCounts": {
+        "simple": 6,
+        "nested": 7,
+        "depth": 2
+      },
+      "exactConfigurationAndReceiptMatched": true,
+      "receiptFingerprint": "fixture-export",
+      "manifestAccepted": true
+    }
+  ]
+}

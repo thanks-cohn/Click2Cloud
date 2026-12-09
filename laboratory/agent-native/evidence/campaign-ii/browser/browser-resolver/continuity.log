@@ -1,0 +1,14 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.goto: net::ERR_NAME_NOT_RESOLVED at http://127.0.0.1:46047/
+Call log:
+[2m  - navigating to "http://127.0.0.1:46047/", waiting until "load"[22m
+
+    at open (/workspace/Click2Cloud-campaign-ii-run/browser/isolated-52y0boht/candidate/laboratory/agent-native/graft4-current-upgrade-probe.mjs:28:13)
+    at async file:///workspace/Click2Cloud-campaign-ii-run/browser/isolated-52y0boht/candidate/laboratory/agent-native/graft4-current-upgrade-probe.mjs:33:10 {
+  name: 'Error'
+}
+
+Node.js v24.22.1

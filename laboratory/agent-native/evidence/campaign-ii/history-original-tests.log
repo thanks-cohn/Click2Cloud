@@ -1,0 +1,24 @@
+test_active_revision_and_inherited_denominators (test_query.QueryTests.test_active_revision_and_inherited_denominators) ... ok
+test_bidirectional_edges_distinguish_sources_and_proposals (test_query.QueryTests.test_bidirectional_edges_distinguish_sources_and_proposals) ... ok
+test_brief_orientation_keeps_all_domain_names (test_query.QueryTests.test_brief_orientation_keeps_all_domain_names) ... ok
+test_diff_projection_separates_scope_and_physical_paths (test_query.QueryTests.test_diff_projection_separates_scope_and_physical_paths) ... ok
+test_exact_ambiguous_absent_and_bounded (test_query.QueryTests.test_exact_ambiguous_absent_and_bounded) ... ok
+test_exact_reference_impact_and_synthetic_staleness (test_query.QueryTests.test_exact_reference_impact_and_synthetic_staleness) ... ok
+test_retrieval_returns_side_effecting_command_as_data (test_query.QueryTests.test_retrieval_returns_side_effecting_command_as_data) ... ok
+test_topology_opt_in_preserves_existing_lookup_and_paging (test_query.QueryTests.test_topology_opt_in_preserves_existing_lookup_and_paging) ... ok
+test_altered_expectation_cannot_pass_the_same_observation (test_topology.ProofTests.test_altered_expectation_cannot_pass_the_same_observation) ... ok
+test_contradicted_missing_and_wrong_type_observations (test_topology.ProofTests.test_contradicted_missing_and_wrong_type_observations) ... ok
+test_positive_and_skipped_or_failed_execution (test_topology.ProofTests.test_positive_and_skipped_or_failed_execution) ... ok
+test_retained_proof_rejects_stale_obligation_probe_and_observation (test_topology.ProofTests.test_retained_proof_rejects_stale_obligation_probe_and_observation) ... ok
+test_wrong_artifact_fixture_probe_and_stale_receipt (test_topology.ProofTests.test_wrong_artifact_fixture_probe_and_stale_receipt) ... ok
+test_corrupt_records_are_rejected (test_topology.TopologyTests.test_corrupt_records_are_rejected) ... ok
+test_cycles_depth_and_pages (test_topology.TopologyTests.test_cycles_depth_and_pages) ... ok
+test_projection_uses_only_before_identity (test_topology.TopologyTests.test_projection_uses_only_before_identity) ... ok
+test_scoped_source_reference (test_topology.TopologyTests.test_scoped_source_reference) ... ok
+test_state_direction_and_reverse_dispatch (test_topology.TopologyTests.test_state_direction_and_reverse_dispatch) ... ok
+test_synthetic_rename_add_delete (test_topology.TopologyTests.test_synthetic_rename_add_delete) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 2.179s
+
+OK
