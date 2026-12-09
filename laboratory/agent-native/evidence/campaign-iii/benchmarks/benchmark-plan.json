@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "budgetSecondsPerCommand": 30,
+  "cases": [
+    {"id":"orient","incoming":["current","orient"],"oracle":"Reports exact current runtime and orientation route."},
+    {"id":"reverse","term":"state:menuManifestState.undo","incoming":["current","related","state:menuManifestState.undo","--direction","dependents","--limit","5"],"oracle":"Finds Manifest service read/write ownership."},
+    {"id":"history","term":"C2C-MANIFEST-UNDO","incoming":["campaign2","history","C2C-MANIFEST-UNDO"],"oracle":"Finds source and retained historical evidence without claiming repair."},
+    {"id":"fault","term":"cap:current-ack","incoming":["campaign2","capabilities","cap:current-ack"],"oracle":"Finds CURRENT and distinguishes transient failure from committed response loss."},
+    {"id":"no-match","term":"UNKNOWN_RED_EXACT_9451","incoming":["campaign2","errors","UNKNOWN_RED_EXACT_9451","--exact"],"oracle":"Abstains without claiming absence."},
+    {"id":"ambiguity","term":"operationId","incoming":["current","symbol","operationId","--limit","5"],"oracle":"Preserves multiple unrelated owners without conflating identity."},
+    {"id":"safe-probe","term":"cap:transfer-recovery","incoming":["campaign2","capabilities","cap:transfer-recovery"],"oracle":"Identifies reviewed local recovery entry and clearly gates execution."},
+    {"id":"invalidation","term":"src/chrome/receipt-delivery.mjs","incoming":["campaign2","impact","base-v4","--revision","current","--limit","5"],"oracle":"Finds affected dependents even when the requested path is unchanged relative to Base v4."},
+    {"id":"holdout","term":"NO_PENDING_SETUP","incoming":["campaign2","errors","NO_PENDING_SETUP","--exact"],"oracle":"Finds root readiness decision with applicability and downstream probe; state and provider claims remain within their evidence."}
+  ]
+}

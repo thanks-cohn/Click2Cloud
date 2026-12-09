@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "runtimeRevision": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+  "runtimeRevision": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
   "checkedAtUtc": "2026-12-09T05:23:49Z",
   "records": [
     {
@@ -811,6 +811,38 @@
       "tier": "controlled",
       "sha256": "dd8629c654412886ac56c722c92377e6abe54fc9dc9b9d1a00d1f98805246253",
       "summary": "Campaign II current strict"
+    },
+    {
+      "id": "EV-III-ROOT-COHORT",
+      "path": "laboratory/agent-native/evidence/campaign-iii/probes/root-cohort/raw.txt",
+      "revision": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
+      "tier": "controlled",
+      "sha256": "7c435e37af423d05765ff174abe384131008035e4031331b2cd0327224e63257",
+      "summary": "Five exact root/sibling readiness cases with stubbed onboarding and transport; live cause remains unqualified."
+    },
+    {
+      "id": "EV-III-MANIFEST-READBACK",
+      "path": "laboratory/agent-native/evidence/campaign-iii/probes/manifest-readback/raw.txt",
+      "revision": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
+      "tier": "controlled",
+      "sha256": "c97e31e96f78961309dac96af863508bd95dab734dedd7097b06c5358eb27445",
+      "summary": "Independent synthetic IndexedDB readback separates private preimage, failed transaction and committed lost reply. Prior successful Undo displacement remains tracked."
+    },
+    {
+      "id": "EV-III-NATIVE-DELIVERY",
+      "path": "laboratory/agent-native/evidence/campaign-iii/probes/native-delivery/raw.txt",
+      "revision": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
+      "tier": "controlled",
+      "sha256": "7f570a9b9aff8ea102378d5c5a9d68508d2d9312aa295c1e392d0c898dfb9327",
+      "summary": "Injected Chrome acknowledgement and synthetic download events; within each run the same actual remote operation is used for durable receipt delivery."
+    },
+    {
+      "id": "EV-III-QUALIFICATION",
+      "path": "laboratory/agent-native/evidence/campaign-iii/qualification.json",
+      "revision": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
+      "tier": "controlled",
+      "sha256": "abd330488c5b56a6aacf88d131ae0dfeb5a351382f36cffbba69754f77dcd03d",
+      "summary": "Exact version-only packaging, API, aesthetic and full/focused suite qualification. Installed and live proof remain separate."
     }
   ]
 }

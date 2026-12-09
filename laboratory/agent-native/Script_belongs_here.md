@@ -1,6 +1,6 @@
 # Script_belongs_here
 
-Runtime `6602927b5a40db3ca77ec33bb0a09e8f2689dc4d` · knowledge `graft-4.knowledge.3`
+Runtime `901b66a59b2bd563aeb31a062b7a02ae38c03b1a` · knowledge `graft-4.knowledge.4`
 
 Find safe entry points and evidence for a source question. Runner authorization comes from the active work order.
 
@@ -105,3 +105,31 @@ python3 -B laboratory/agent-native/query.py campaign2 gaps --domain current
 ```
 
 [Generated routes](campaign2/ROUTES.md)
+
+## Campaign III discovery
+
+Use the planner and evidence chains from the [Campaign III guide](CAMPAIGN-III.md).
+
+| Capability | Offline lifecycle | Next step |
+| --- | --- | --- |
+| `cap:authentication` | reviewed | Select mock OAuth restart and revocation with independent grant-state readback; verify that fixture imports stay offline. |
+| `cap:current-ack` | independently-controlled | Use injected afterCommit and beforeCommit with raw CURRENT readback. Installed native ACK and strict archival upgrade remain open. |
+| `cap:explorer-search` | independently-controlled | Check cancellation and stale authority against the injected provider page boundary. |
+| `cap:history-projection` | independently-controlled | Check visibility and independent screenshot receipt binding; expand legacy pagination next. |
+| `cap:local-save` | independently-controlled | Check original marker across lost native acknowledgement and reject reused download identity. |
+| `cap:manifest-plan` | independently-controlled | Check exact plan resume, concurrent uncertain readback, and draft release after restart. |
+| `cap:notices` | independently-controlled | Check lost acknowledgement, renderer window isolation, and selected notice surface. |
+| `cap:packaging` | reviewed | Use the unpacked parity receipt; compare optional aesthetic failures without altering the mandatory resource check. |
+| `cap:python-bridge` | independently-controlled | Run permission denial, late cancellation and restart against the synthetic host. |
+| `cap:python-client` | reviewed | Trace the archived client framing using Python AST first; require a host-free transport stub for behavioral evidence. |
+| `cap:recorder` | independently-controlled | Check failed archive and cross-epoch observations without equating recorder rows to save receipts. |
+| `cap:restoration-control` | independently-controlled | Verify mount and process cleanup, synthetic writes denied and kernel socket denial. |
+| `cap:screenshot-manifest` | independently-controlled | Run the invalid, cancelled and stale-input fixture against exact saved rule state. |
+| `cap:settings-shortcuts` | independently-controlled | Run the canonical command and concurrent storage fixtures; require installed Chrome for physical collisions. |
+| `cap:transfer-recovery` | independently-controlled | Check stable child identity and exactly one publication owner before adding delivery joins. |
+| `cap:trusted-api` | independently-controlled | Recheck exact-account, expiry, approval and revocation grants at the local gate. |
+
+| Discovery chain | Stages | Continuation |
+| --- | --- | --- |
+| `chain:manifest-current` | `iii:manifest-readback` → `iii:manifest-replay` | Seed a prior successful Apply and observe two overlapping drafts against the same CURRENT transaction, with independent preimage, retry, native and preference readback. |
+| `chain:native-receipt` | `iii:native-identity` → `iii:native-delivery` | Trace the actual optional export call site and use an installed disposable profile to test real Chrome ACK, real download and remote proof as separately scoped observations. |

@@ -1,0 +1,17 @@
+TAP version 13
+{"case":"precommit-failure","apply":"completed","failed":"STORAGE_UNAVAILABLE","undo":"REVISION_CONFLICT","unchanged":true,"displaced":true,"receiptRetained":true,"commits":1}
+# Subtest: failed second Apply preserves CURRENT but displaces the prior Undo
+ok 1 - failed second Apply preserves CURRENT but displaces the prior Undo
+  ---
+  duration_ms: 60.22289
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 149.993666

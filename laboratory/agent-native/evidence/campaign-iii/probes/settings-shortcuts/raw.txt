@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: canonical shortcut methods advertise UI and API commands and reject invalid or collided keys
+ok 1 - canonical shortcut methods advertise UI and API commands and reject invalid or collided keys
+  ---
+  duration_ms: 20.56662
+  type: 'test'
+  ...
+# Subtest: shortcut storage serializes concurrent changes and keeps prior bindings on failure
+ok 2 - shortcut storage serializes concurrent changes and keeps prior bindings on failure
+  ---
+  duration_ms: 2.020473
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101.86067

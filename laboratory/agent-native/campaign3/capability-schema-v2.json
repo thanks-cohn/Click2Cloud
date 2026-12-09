@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReDown Script_belongs_here",
+  "x-schemaVersion": 2,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "knowledgeVersion",
+    "runtimeRevision",
+    "runtimeTree",
+    "reviewRevision",
+    "authorityRevision",
+    "inputsSha256",
+    "records",
+    "recipes",
+    "relations",
+    "claims",
+    "proposals",
+    "gaps",
+    "evidence",
+    "payloadSha256",
+    "discovery"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "knowledgeVersion": {
+      "type": "string"
+    },
+    "runtimeRevision": {
+      "$ref": "#/$defs/gitObject"
+    },
+    "runtimeTree": {
+      "$ref": "#/$defs/gitObject"
+    },
+    "reviewRevision": {
+      "$ref": "#/$defs/gitObject"
+    },
+    "authorityRevision": {
+      "$ref": "#/$defs/gitObject"
+    },
+    "inputsSha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "payloadSha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "domain",
+          "purpose",
+          "owner",
+          "entry",
+          "instrument",
+          "test",
+          "gap",
+          "access",
+          "status",
+          "applicability",
+          "stages",
+          "links",
+          "interface",
+          "isolation",
+          "privacy",
+          "cleanup",
+          "confidence",
+          "evidence",
+          "validatedEvidence",
+          "destinations"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^cap:"
+          },
+          "entry": {
+            "$ref": "#/$defs/locator"
+          },
+          "test": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/locator"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "access": {
+            "enum": [
+              "source-only",
+              "read-only snapshot",
+              "synthetic fixture",
+              "authorized controlled execution",
+              "unavailable"
+            ]
+          },
+          "status": {
+            "enum": [
+              "existing-verified",
+              "existing-unverified",
+              "proposed",
+              "blocked",
+              "rejected"
+            ]
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "guard",
+                "effect",
+                "code",
+                "source"
+              ],
+              "properties": {
+                "source": {
+                  "$ref": "#/$defs/locator"
+                }
+              }
+            }
+          },
+          "links": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "recipes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "stages",
+          "preconditions",
+          "gate",
+          "composition",
+          "status"
+        ]
+      }
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "actor",
+          "kind",
+          "object",
+          "resolution",
+          "sourceLocators"
+        ]
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "authority",
+          "accuracy",
+          "text",
+          "document",
+          "source"
+        ]
+      }
+    },
+    "proposals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "domain",
+          "status",
+          "priority",
+          "risk",
+          "benefit",
+          "evidence",
+          "constraint",
+          "related"
+        ]
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "domain",
+          "severity",
+          "uncertainty",
+          "attempts",
+          "dependencies",
+          "nextAction",
+          "status",
+          "revision"
+        ]
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "revision",
+          "tier",
+          "sha256",
+          "restorationSha256",
+          "artifact",
+          "outcome"
+        ]
+      }
+    },
+    "discovery": {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "authorityRevision",
+        "audits",
+        "chains",
+        "proposals",
+        "ranking",
+        "seamIndexSha256",
+        "seamKindCounts",
+        "astInputs",
+        "astParseErrors",
+        "coverage"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "authorityRevision": {
+          "$ref": "#/$defs/gitObject"
+        },
+        "seamIndexSha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "audits": {
+          "type": "object"
+        },
+        "chains": {
+          "type": "array"
+        },
+        "proposals": {
+          "type": "object"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "gitObject": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "locator": {
+      "type": "object",
+      "required": [
+        "revision",
+        "path",
+        "blob",
+        "span",
+        "symbol"
+      ],
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/gitObject"
+        },
+        "blob": {
+          "$ref": "#/$defs/gitObject"
+        },
+        "path": {
+          "type": "string"
+        },
+        "span": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "symbol": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

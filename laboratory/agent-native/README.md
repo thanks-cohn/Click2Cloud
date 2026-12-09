@@ -1,6 +1,6 @@
 # ReDown agent-native reference
 
-[Campaign I.2 reference](CAMPAIGN-I2.md) is current. The [versions](version-catalog.json) identify the exact candidate and historical profiles.
+[Campaign III](CAMPAIGN-III.md) is the current research guide. The [versions](version-catalog.json) identify the exact candidate and historical profiles.
 
 Start with the [Graft-4 engineering reference](REFERENCE.md), [documentation catalog](DOCUMENTATION.md) and [canonical issue register](../../bugs-and-issues/README.md).
 

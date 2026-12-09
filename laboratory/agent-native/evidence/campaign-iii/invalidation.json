@@ -1,0 +1,102 @@
+{
+  "report": {
+    "after": "8c65f90e7281dadfda93fad5cd1439ebd9d25817",
+    "changedPaths": [
+      "src/chrome/receipt-delivery.mjs"
+    ],
+    "records": [
+      {
+        "chain": "chain:native-receipt",
+        "id": "iii:native-identity",
+        "next": "Trace the actual optional export call site and use an installed disposable profile to test real Chrome ACK, real download and remote proof as separately scoped observations.",
+        "reasons": [
+          "src/chrome/receipt-delivery.mjs"
+        ],
+        "state": "stale",
+        "upstream": false
+      },
+      {
+        "chain": "chain:native-receipt",
+        "id": "iii:native-delivery",
+        "next": "Trace the actual optional export call site and use an installed disposable profile to test real Chrome ACK, real download and remote proof as separately scoped observations.",
+        "reasons": [
+          "src/chrome/receipt-delivery.mjs"
+        ],
+        "state": "stale",
+        "upstream": true
+      }
+    ],
+    "revision": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
+    "semantics": "Source changes invalidate reviewed chain edges; historical observations stay at their tested revision.",
+    "status": "ok",
+    "total": 2,
+    "truncated": false
+  },
+  "before": {
+    "cache": {
+      "inputBytes": 5171531,
+      "parsedPaths": 481,
+      "reusedPaths": 0
+    },
+    "counts": {
+      "assertion": 7033,
+      "computed-key-prefix": 67,
+      "fault-stage": 2,
+      "fixture-factory": 138,
+      "injected-parameter": 300,
+      "selector-use": 783,
+      "test-scenario": 943,
+      "transaction-store": 21
+    },
+    "parseErrors": {},
+    "revision": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
+    "semanticSha256": "ab777f5733d6493d22e3b365d584933a54b533444fd1c7b2c9fd1f45a32a83b9",
+    "status": "ok"
+  },
+  "incremental": {
+    "cache": {
+      "inputBytes": 3412,
+      "parsedPaths": 1,
+      "reusedPaths": 480
+    },
+    "counts": {
+      "assertion": 7033,
+      "computed-key-prefix": 67,
+      "fault-stage": 2,
+      "fixture-factory": 138,
+      "injected-parameter": 300,
+      "selector-use": 783,
+      "test-scenario": 943,
+      "transaction-store": 21
+    },
+    "parseErrors": {},
+    "revision": "8c65f90e7281dadfda93fad5cd1439ebd9d25817",
+    "semanticSha256": "eb41f0bef3d445cd01695e612382a88fc34b0e37856e8122297644b390105227",
+    "status": "ok"
+  },
+  "clean": {
+    "cache": {
+      "inputBytes": 5171592,
+      "parsedPaths": 481,
+      "reusedPaths": 0
+    },
+    "counts": {
+      "assertion": 7033,
+      "computed-key-prefix": 67,
+      "fault-stage": 2,
+      "fixture-factory": 138,
+      "injected-parameter": 300,
+      "selector-use": 783,
+      "test-scenario": 943,
+      "transaction-store": 21
+    },
+    "parseErrors": {},
+    "revision": "8c65f90e7281dadfda93fad5cd1439ebd9d25817",
+    "semanticSha256": "eb41f0bef3d445cd01695e612382a88fc34b0e37856e8122297644b390105227",
+    "status": "ok"
+  },
+  "restored": true,
+  "resourcesRemoved": true,
+  "fixtureDescription": "One harmless trailing comment on the exact receipt delivery dependency in a disposable Git tree.",
+  "rerun": "Use campaign3 impact on one owned source change, then compare campaign3 scan incremental with --full."
+}

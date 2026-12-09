@@ -1,0 +1,2 @@
+{"stage":"replay","scenario":"beforeCommit","operation":"gui:manifest:fixture-apply","replayed":false,"productJournalRows":1,"changedRequest":"IDEMPOTENCY_CONFLICT","nativeCalls":1}
+{"stage":"replay","scenario":"afterCommit","operation":"gui:manifest:fixture-apply","replayed":true,"productJournalRows":1,"changedRequest":"IDEMPOTENCY_CONFLICT","nativeCalls":0}

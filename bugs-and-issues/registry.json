@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "runtimeRevision": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+  "runtimeRevision": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
   "knowledgeVersion": "graft-4.knowledge.3",
   "records": [
     {
@@ -193,7 +193,7 @@
       "acceptance": "All Basic providers, logout overlap, intent state and grid rects across narrow/wide and themes.",
       "residualRisk": null,
       "nextOwnerAction": null,
-      "applicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "applicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "observationDate": "2026-12-08",
       "reportSource": "EV-AUDIT",
       "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
@@ -320,7 +320,8 @@
         "EV-ROOT-HISTORY",
         "EV-ROOT-PROBE",
         "EV-ATTEMPTS",
-        "EV-I2-ROOT"
+        "EV-I2-ROOT",
+        "EV-III-ROOT-COHORT"
       ],
       "negativeAttempts": [
         "Revoked authority remains blocked in both isolated variants. Clean root and sibling agreed.",
@@ -335,10 +336,10 @@
       "acceptance": "20 alternating exact-root/Study saves with independent readback, repeat after import and restart. Cover virgin setup, deny, quota, cancellation, wake and unknown submission.",
       "residualRisk": "Installed frequency and cause remain unknown.",
       "nextOwnerAction": "Authorize matched isolation and separately decide live qualification.",
-      "applicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "applicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "observationDate": "2026-12-08",
       "reportSource": "EV-ROOT-HISTORY",
-      "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "lastReviewedRevision": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "versions": {
         "introduced": "UNKNOWN",
         "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
@@ -381,6 +382,11 @@
           "revision": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
           "status": "investigating",
           "detail": "Base v4 root function matches the controlled reproduction source; no installed assertion."
+        },
+        {
+          "revision": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
+          "status": "reproduced",
+          "detail": "Five exact root/sibling readiness cases with stubbed onboarding and transport; live cause remains unqualified."
         }
       ]
     },
@@ -459,7 +465,7 @@
       "acceptance": "Fault matrix including module/observer/RAF/timer teardown; core auth/save/receipt unaffected; settled animation preserved.",
       "residualRisk": "Main-thread contention and cue races remain unmeasured.",
       "nextOwnerAction": "Decide effect preference ownership and acceptable motion behavior.",
-      "applicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "applicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "observationDate": "2026-12-08",
       "reportSource": "EV-HANDOFF",
       "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
@@ -576,7 +582,7 @@
       "acceptance": "Corrupt/missing optional PNG/module/CSS degrades core but fails aesthetic gate; change core asset separately and prove it fails packaging.",
       "residualRisk": "Browser decode and CI artifact promotion after failure remain separate.",
       "nextOwnerAction": "Confirm which degraded artifact channels, if any, are legitimate.",
-      "applicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "applicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "observationDate": "2026-12-08",
       "reportSource": "EV-PACKAGE",
       "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
@@ -690,7 +696,7 @@
       "acceptance": "Paired pre-graft/current profiling with placement p95/max, long tasks, click latency, memory, timers and observer counts.",
       "residualRisk": "Actual visible motion, physical DPI and input latency unknown.",
       "nextOwnerAction": "Authorize or provide compatible installed fixture host.",
-      "applicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "applicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "observationDate": "2026-12-08",
       "reportSource": "EV-AUDIT",
       "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
@@ -807,7 +813,7 @@
       "acceptance": "Run original and adapted fixtures at exact package; identify baseline schema drift, stop assuming full crash/recovery qualification from component passes.",
       "residualRisk": "Actual installed/restarted native profile and Windows acceptance unknown.",
       "nextOwnerAction": "Approve qualified browser fixture and targeted CURRENT provenance review.",
-      "applicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "applicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "observationDate": "2026-12-08",
       "reportSource": "EV-BROWSER-ADAPTED",
       "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
@@ -1652,7 +1658,7 @@
       "acceptance": "Covered providers plus wrong-account, permission, decode, size, timeout; normal/immersive and switching.",
       "residualRisk": null,
       "nextOwnerAction": null,
-      "applicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "applicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "observationDate": "2026-12-08",
       "reportSource": "EV-HANDOFF",
       "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
@@ -3858,7 +3864,7 @@
       "acceptance": "Two independently scoped actors, exact draft CAS, revoke between plan actions, stale tab, replay at different actor and trusted sender boundaries.",
       "residualRisk": "No installed two-Shelf grant matrix.",
       "nextOwnerAction": "Review authorization and fixture matrix before permitting API changes.",
-      "applicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "applicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "observationDate": "2026-12-08",
       "reportSource": "EV-HANDOFF",
       "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
@@ -3977,7 +3983,7 @@
       "acceptance": "Legacy draft, denial before submission, lost reply, partial progress, changed target set, permission recheck and exact plan replay.",
       "residualRisk": "Legacy and UI restart fidelity not established.",
       "nextOwnerAction": "Decide whether conclusively side-effect-free plans need a release path.",
-      "applicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "applicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "observationDate": "2026-12-08",
       "reportSource": "EV-HANDOFF",
       "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
@@ -4095,7 +4101,8 @@
         "EV-MANIFEST-UNDO",
         "EV-ATTEMPTS",
         "EV-BROWSER-ADAPTED",
-        "EV-I2-UNDO"
+        "EV-I2-UNDO",
+        "EV-III-MANIFEST-READBACK"
       ],
       "negativeAttempts": [
         "No second config write in the probe; older CURRENT receipt survives."
@@ -4107,10 +4114,10 @@
       "acceptance": "Restart before and after each store/commit/ACK boundary; prior Undo survives denied commit, while lost reply reconciles without duplicate mutations.",
       "residualRisk": "Real Chrome storage transaction/restart and preference failures still need end-to-end proof.",
       "nextOwnerAction": "Authorize confined Manifest journal repair after store-boundary design review.",
-      "applicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "applicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "observationDate": "2026-12-08",
       "reportSource": "EV-MANIFEST-UNDO",
-      "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "lastReviewedRevision": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "versions": {
         "introduced": "a3a672754156f88bb572bfb4275d1471f0ccb4a6",
         "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
@@ -4153,6 +4160,11 @@
           "revision": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
           "status": "reproduced",
           "detail": "Base v4 reproduced the failed Undo in its own controlled fixture."
+        },
+        {
+          "revision": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
+          "status": "reproduced",
+          "detail": "Independent synthetic IndexedDB readback separates private preimage, failed transaction and committed lost reply. Prior successful Undo displacement remains tracked."
         }
       ]
     },
@@ -4208,7 +4220,7 @@
       "acceptance": "Capture light/dark, all finishes, narrow/wide and special panes.",
       "residualRisk": null,
       "nextOwnerAction": null,
-      "applicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "applicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "observationDate": "2026-12-08",
       "reportSource": "EV-LEDGER",
       "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
@@ -4326,7 +4338,8 @@
         "EV-BROWSER-ADAPTED",
         "EV-MANIFEST-TRACE-DIFF",
         "EV-I2-RECOVERY",
-        "EV-I2-QUALIFICATION"
+        "EV-I2-QUALIFICATION",
+        "EV-III-NATIVE-DELIVERY"
       ],
       "negativeAttempts": [
         "Three local Chromium first-save attempts had zero native clicks or writes.",
@@ -4337,10 +4350,10 @@
       "acceptance": "Compare generations, exact menu rows, pending/ACK states, object bytes, restart and no silent fallback.",
       "residualRisk": "Owner Windows and live-provider evidence remain unavailable.",
       "nextOwnerAction": "Stage an approved fresh Chrome fixture host.",
-      "applicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "applicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "observationDate": "2026-12-08",
       "reportSource": "EV-CI",
-      "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "lastReviewedRevision": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "versions": {
         "introduced": "UNKNOWN",
         "lastSeen": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
@@ -4378,6 +4391,11 @@
           "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "status": "blocked",
           "detail": "Synthetic Chromium recovery uses fixture registration, with real native installation blocked by browser policy. Current lost/native states remain independent."
+        },
+        {
+          "revision": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
+          "status": "blocked",
+          "detail": "Injected Chrome acknowledgement and synthetic download events; within each run the same actual remote operation is used for durable receipt delivery."
         }
       ]
     },
@@ -4456,7 +4474,7 @@
       "acceptance": "Repaired test-only assumptions preserve coverage, all remaining failed and blocked gates have an attributed observation.",
       "residualRisk": "Release policy draft has no owner-approved acceptance.",
       "nextOwnerAction": "Choose platform and artifact qualification matrix.",
-      "applicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "applicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "observationDate": "2026-12-08",
       "reportSource": "EV-ATTEMPTS",
       "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
@@ -4566,7 +4584,7 @@
       "acceptance": "Original tests and immutable snapshots pass with exact inputs and no policy change.",
       "residualRisk": null,
       "nextOwnerAction": null,
-      "applicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "applicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "observationDate": "2026-12-08",
       "reportSource": "EV-ATTEMPTS",
       "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
@@ -4663,7 +4681,7 @@
       "acceptance": "Actual mocked R2 rename/readback plus successful next/previous across re-render.",
       "residualRisk": null,
       "nextOwnerAction": "Enable qualified installed browser testing.",
-      "applicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "applicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "observationDate": "2026-12-08",
       "reportSource": "EV-HANDOFF",
       "lastReviewedRevision": "2dcbcba4bb4a6b7801605cb47071bcdb940279b0",
@@ -5310,7 +5328,7 @@
       "acceptance": "Debug on/off, Off/size/position, distinct concurrent operations, unknown/cancel/fail/verified terminal states and actionable diagnostics.",
       "residualRisk": "Unverified installer/UI frequency.",
       "nextOwnerAction": "Approve presentation-only A and reserve identity changes for B.",
-      "applicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "applicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "observationDate": "2026-12-08",
       "reportSource": "EV-AUDIT",
       "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
@@ -5428,7 +5446,7 @@
       "acceptance": "Installed paired notice ON/OFF and delayed/failed renderer with same readback, capture receipts, queue and capacity.",
       "residualRisk": "GitHub report remains open; full installed matrix not qualified.",
       "nextOwnerAction": "Decide closure only after independent artifact-bound acceptance.",
-      "applicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "applicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "observationDate": "2026-12-08",
       "reportSource": "EV-SCREENSHOT-GRAFT3",
       "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
@@ -5539,7 +5557,7 @@
       "acceptance": "Real browser reaches original behavioral gates against current supported appearance settings.",
       "residualRisk": null,
       "nextOwnerAction": "Authorize test-only A separately.",
-      "applicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "applicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "observationDate": "2026-12-08",
       "reportSource": "EV-HANDOFF",
       "lastReviewedRevision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",

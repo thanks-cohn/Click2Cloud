@@ -8,7 +8,7 @@ from campaign2 import extract
 from campaign3 import pins
 import source_index as source
 
-OPTIONS = ("--no-ext-diff", "--no-textconv", "-M", "-C", "--find-copies-harder")
+OPTIONS = ("--no-ext-diff", "--no-textconv", "-M", "-C", "--find-copies-harder", "-l5000")
 HEADER = re.compile(rb"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", re.MULTILINE)
 
 
@@ -19,11 +19,12 @@ def short_id(parts):
 def inventory(before, after, families):
     left, right = extract.inventory(before), extract.inventory(after)
     arguments = (*OPTIONS, before, after)
-    raw = iter(source.git("diff", "--raw", "--no-abbrev", "-z", *arguments).split(b"\0"))
-    patch = source.git("diff", "--patch", "--unified=0", "--no-color", *arguments)
+    raw = iter(source.git("diff", "--raw", "--no-abbrev", "-z", *arguments, root=source.ROOT).split(b"\0"))
+    patch = source.git("diff", "--patch", "--unified=0", "--no-color", *arguments, root=source.ROOT)
     sections = iter(re.split(rb"(?m)^diff --git ", patch)[1:])
-    stat = iter(source.git("diff", "--numstat", "-z", *arguments).split(b"\0"))
+    stat = iter(source.git("diff", "--numstat", "-z", *arguments, root=source.ROOT).split(b"\0"))
     result = []
+    protected = tuple(item.rstrip("/") + "/" for item in pins.SCOPE)
     for entry in raw:
         if not entry:
             break
@@ -44,7 +45,10 @@ def inventory(before, after, families):
             for path in (old, new) if path)]
         unit = short_id([old, new])
         spans = []
-        shipping = any(path and path.startswith(("src/", "extension/", "right2cloud-module/src/")) for path in (old, new))
+        shipping = any(path and (path in pins.SCOPE or path.startswith(protected)) for path in (old, new))
+        generated = any(path and ("/evidence/" in path or "/views/" in path or path.startswith("laboratory/agent-native/Script_belongs_here"))
+                        for path in (old, new))
+        kind = "unresolved-mechanism" if shipping else "derived-output" if generated else "unreviewed-nonshipping"
         mechanical = bool(old and new and old_blob == new_blob)
         for match in HEADER.finditer(section):
             numbers = [int(value or b"1") for value in match.groups()]
@@ -53,7 +57,7 @@ def inventory(before, after, families):
             content = section[content_start:next_header.start() if next_header else len(section)]
             spans.append({"id": "hunk:" + short_id([unit, sha256(content).hexdigest(), len(spans)]),
                           "old": numbers[:2], "new": numbers[2:],
-                          "classification": "unresolved-mechanism" if shipping else "unreviewed-nonshipping"})
+                          "classification": kind})
         if adds != b"-" and [sum(span[side][1] for span in spans) for side in ("new", "old")] != [int(adds), int(deletes)]:
             raise ValueError("Numstat and exact hunk line counts disagree for " + (new or old))
         result.append({"id": "delta:" + unit, "status": status, "oldPath": old, "newPath": new,
@@ -62,7 +66,7 @@ def inventory(before, after, families):
                        "classification": "byte-identical-metadata" if mechanical else
                            "binary-or-opaque" if adds == b"-" else
                            "empty-or-metadata" if not spans else
-                           "unresolved-mechanism" if shipping else "unreviewed-nonshipping",
+                           kind,
                        "families": matched, "hunks": spans})
     if next(sections, None) is not None or next(stat, b""):
         raise ValueError("Unmatched patch or numstat records")

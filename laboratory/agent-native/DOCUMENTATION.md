@@ -1,10 +1,10 @@
 # Documentation catalog
 
-Generated view of the [versioned catalog](evidence/campaign-ii/documentation.json.gz).
+Generated view of the [versioned catalog](evidence/campaign-iii/documentation.json.gz).
 
 Use the current query for individual documents or the full paginated census.
 
-2436 records. 75 have claim or applicability review.
+2445 records. 78 have claim or applicability review.
 
 | Document | Applicability | Accuracy | Authority |
 |---|---|---|---|
@@ -44,19 +44,22 @@ Use the current query for individual documents or the full paginated census.
 | [Base v4 — protected positive reference](../../laboratory/BASE_V4_REFERENCE.md) | CURRENT | PARTIAL | current reference |
 | [Campaign II owner work order](../../laboratory/CODEX_1_0_15_KNOWLEDGE_EXTRACTION.md) | CURRENT | VERIFIED | active owner rule/work order |
 | [Campaign 005 — ReDown unified engineering reference, discovery and verification](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/CODEX_AGENT_NATIVE_CAMPAIGN_005.md) | SUPERSEDED | VERIFIED | historical instruction |
+| [Campaign III — ReDown / Click2Cloud: compounding research infrastructure](../../laboratory/CODEX_CAMPAIGN_III_RESEARCH_FLYWHEEL.md) | CURRENT | VERIFIED | active owner rule/work order |
 | [Campaign I.2 — Bounded repairs, comparative forensics and engineering knowledge completion](../../laboratory/CODEX_GRAFT_4_CAMPAIGN_I2.md) | CURRENT | VERIFIED | active owner rule/work order |
 | [Codex request B — Graft-4 operational machinery forensic investigation](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/CODEX_GRAFT_4_HIGH_RISK.md) | SUPERSEDED | MIXED | historical instruction |
 | [Campaign I — Whole-system investigation and consolidated engineering knowledge](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md) | SUPERSEDED | MIXED | historical instruction |
 | [Codex request A — Graft-4 isolated presentation and qualification](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/CODEX_GRAFT_4_LOW_RISK.md) | SUPERSEDED | MIXED | historical instruction |
 | [ReDown 1.0.13 Alpha 1 — narrow owner-approved new-13 assignment](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/CODEX_NEW_13.md) | SUPERSEDED | MIXED | historical instruction |
 | [ReDown 1.0.14 Alpha 1 — owner test findings (draft, narrow scope)](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/CODEX_NEW_14.md) | OBSOLETE/NOT_APPLICABLE | MIXED | historical instruction |
+| [Standing owner requirement — Base v4 divergence knowledge ratchet](../../laboratory/CODEX_STANDING_BASE_V4_DELTA.md) | CURRENT | VERIFIED | active owner rule/work order |
 | [Graft-4 — independent Codex audit of provisional ChatGPT patches](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/GRAFT_4_CHATGPT_PATCH_HANDOFF.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [Universal Agent & Customer Journey Laboratory — ledger](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/LEDGER.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [N13-03 authentication notification investigation](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/N13_AUTH_NOTIFICATION_INVESTIGATION.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [ReDown execution surfaces](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/agent-native/ACCESS.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [Campaign 005 engineering reference](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/agent-native/CAMPAIGN-005.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [Campaign I.2 engineering reference](../../laboratory/agent-native/CAMPAIGN-I2.md) | HISTORICAL_VALID | PARTIAL | evidence |
-| [Campaign II engineering reference](../../laboratory/agent-native/CAMPAIGN-II.md) | CURRENT | VERIFIED | current reference |
+| [Campaign II engineering reference](../../laboratory/agent-native/CAMPAIGN-II.md) | HISTORICAL_VALID | VERIFIED | evidence |
+| [Campaign III research guide](../../laboratory/agent-native/CAMPAIGN-III.md) | CURRENT | PARTIAL | current reference |
 | [ReDown Graft-4 engineering contracts](../../laboratory/agent-native/GRAFT-4.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [Physical lab and continuity preparation](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/agent-native/LAB.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [Owner Addendum 1 — behavior and implementation requirements](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/agent-native/OWNER-ADDENDUM.md) | HISTORICAL_VALID | PARTIAL | evidence |

@@ -15,13 +15,14 @@ from campaign2 import capabilities as caps, extract
 
 ROOT = source.ROOT
 HERE = caps.HERE
+CURRENT_STORE = source.HERE / next(row["store"] for row in caps.read(caps.VERSIONS)["versions"] if row["id"] == "current")
 OUTPUTS = {
-    "inventory": caps.EVIDENCE / "inventory.json.gz",
-    "checkpoint": caps.EVIDENCE / "output-manifest.json",
+    "inventory": CURRENT_STORE / "inventory.json.gz",
+    "checkpoint": CURRENT_STORE / "output-manifest.json",
     "index": caps.INDEX,
     "reference": caps.DOCUMENT,
     "routes": caps.ROUTES,
-    "intake": caps.EVIDENCE / "issue-intake.json.gz",
+    "intake": CURRENT_STORE / "issue-intake.json.gz",
 }
 ACTIONS = ("orient", "capabilities", "instrument", "recipes", "routes", "decisions", "errors", "state",
            "claims", "proposals", "gaps", "evidence", "intake", "inventory", "facts", "diff", "impact", "history", "plan", "refresh", "check")
@@ -103,6 +104,10 @@ def verify_outputs(result):
             or checkpoint["canonicalKnowledgeInputSha256"] != result["inputsSha256"]):
         raise ValueError("Output manifest and capability index differ")
     expected = set(OUTPUTS.values()) - {path}
+    if result["schemaVersion"] == 2:
+        from campaign3 import discovery
+
+        expected.add(discovery.SEAMS)
     if set(checkpoint["outputs"]) != {item.relative_to(ROOT).as_posix() for item in expected}:
         raise ValueError("Unexpected output manifest membership")
     for item in expected:
@@ -118,10 +123,29 @@ def issue_intake():
     issue_ids = {row["id"] for row in caps.read(ROOT / "bugs-and-issues/registry.json")["records"]}
     paths = extract.inventory(original["runtimeRevision"])
     data = []
+    profiles_by_id = profiles()
+    revision = profiles_by_id["current"]["revision"]
+    reviews = {}
+    if "campaign-ii" in profiles_by_id:
+        from campaign3 import discovery
+
+        reviews = caps.read(discovery.REVIEW).get("intakeReviews", {})
+    seen = set()
     for row in original["items"]:
         if paths[row["path"]][2] != row["blob"] or set(row["mappedRecords"]) - issue_ids:
             raise ValueError("Issue intake witness or mapping changed: " + row["path"])
-        if not row["mappedRecords"]:
+        review = reviews.get(row["path"])
+        if review:
+            if row["mappedRecords"] or review["canonicalIssue"] not in issue_ids:
+                raise ValueError("Invalid reviewed issue intake mapping: " + row["path"])
+            seen.add(row["path"])
+            row = row | {"mappedRecords": [review["canonicalIssue"]],
+                         "review": {"document": caps.locator(original["runtimeRevision"], [row["path"], review["claim"]]),
+                                    "owner": caps.locator(revision, review["owner"]), "disposition": review["disposition"]}}
+            continuation = {"id": "II-DOC-" + extract.digest(row["path"].encode())[:16],
+                            "domain": extract.domain_for(row["path"]), "status": "claim-reviewed",
+                            "scope": "II-DOC-INTAKE", "nextAction": "Follow the canonical issue for additional evidence."}
+        elif not row["mappedRecords"]:
             stable = extract.digest(row["path"].encode())[:16]
             continuation = {"id": "II-DOC-" + stable, "domain": extract.domain_for(row["path"]),
                             "status": "pending-claim-review", "scope": "II-DOC-INTAKE",
@@ -130,6 +154,8 @@ def issue_intake():
             continuation = {"id": None, "domain": extract.domain_for(row["path"]),
                             "status": "mapped-in-historical-intake"}
         data.append(row | continuation | {"revision": original["runtimeRevision"]})
+    if seen != reviews.keys():
+        raise ValueError("Unmatched reviewed issue intake record")
     return {"schemaVersion": 1, "sourceSha256": extract.digest(path.read_bytes()),
             "markdownDenominator": original["markdownDenominator"], "records": data}
 
@@ -165,6 +191,21 @@ def process(args, revision, versions):
     outputs = {OUTPUTS["inventory"]: extract.pack(inventory), OUTPUTS["index"]: source.encode(model),
                OUTPUTS["reference"]: document, OUTPUTS["routes"]: routes,
                OUTPUTS["intake"]: extract.pack(issue_intake())}
+    seam_stats = None
+    seam_cache = None
+    if model["knowledgeVersion"] == "graft-4.knowledge.4":
+        from campaign3 import discovery, seams
+
+        seam_cache = cache_path.with_suffix(cache_path.suffix + ".seams") if cache_path else None
+        prior = seams.load_cache(seam_cache, args.full)
+        seam_model, seam_stats = seams.build(revision, prior)
+        model.pop("payloadSha256")
+        model["schemaVersion"] = 2
+        model["discovery"] = discovery.build(model, seam_model)
+        model["payloadSha256"] = extract.digest(source.encode(model))
+        outputs[OUTPUTS["index"]] = source.encode(model)
+        outputs[OUTPUTS["reference"]] += discovery.view(model["discovery"])
+        outputs[discovery.SEAMS] = extract.pack(seam_model)
     checkpoint = manifest(outputs, revision, model, inventory)
     outputs[OUTPUTS["checkpoint"]] = source.encode(checkpoint)
     changed = [path for path, data in outputs.items() if not path.exists() or path.read_bytes() != data]
@@ -175,6 +216,8 @@ def process(args, revision, versions):
             atomic(path, outputs[path])
         if cache_path:
             atomic(cache_path, source.encode(cache))
+        if seam_cache:
+            atomic(seam_cache, source.encode({"parserSha256": seam_model["parserSha256"], "entries": prior}))
     legacy = None
     if args.legacy:
         invocation = ["python3", "-B", str(source.HERE / "query.py"), "current", "rebuild"]
@@ -185,7 +228,7 @@ def process(args, revision, versions):
         if called.returncode:
             raise ValueError("Original index failed: " + "; ".join(legacy.get("errors", [])))
     return {"status": "ok", "legacy": legacy, "changed": [path.relative_to(ROOT).as_posix() for path in changed],
-            "coverage": coverage, "cache": stats, "capabilities": len(model["records"]), "gaps": len(model["gaps"]),
+            "coverage": coverage, "cache": stats, "seamCache": seam_stats, "capabilities": len(model["records"]), "gaps": len(model["gaps"]),
             "semanticSha256": extract.digest(source.encode(inventory)),
             "seconds": round(time.perf_counter() - start, 4)}, 0
 

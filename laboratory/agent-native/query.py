@@ -362,8 +362,10 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     import current_reference
     from campaign2 import refresh
+    from campaign3 import discovery
 
     refresh.setup(sub.add_parser("campaign2", help="query and refresh Campaign II research"))
+    discovery.setup(sub.add_parser("campaign3", help="discover research seams and trace evidence"))
     current_reference.setup(sub.add_parser("current", help="query or rebuild the current pinned reference"), graft4=True)
     for name in ("base-v4", "campaign-i", "campaign-i2", "graft4"):
         current_reference.setup(sub.add_parser(name, help="query the exact historical profile"), graft4=True)
@@ -403,6 +405,8 @@ def main():
     impact.add_argument("--depth", type=int, choices=range(1, 5), default=1)
     impact.add_argument("--offset", type=int, default=0)
     args = parser.parse_args()
+    if args.command == "campaign3":
+        return discovery.run(args)
     if args.command == "campaign2":
         return refresh.run(args)
     if args.command in {"current", "graft3", "base-v4", "campaign-i", "campaign-i2", "graft4"}:

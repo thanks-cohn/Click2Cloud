@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "gates": {
+    "frozen-15/build:extension": {
+      "command": "npm run build:extension",
+      "exit": 0,
+      "rawSha256": "980dd22b8381d0d59a564d56a76df9e79e7834df075adf5260db254c04a255d7",
+      "log": "frozen-15-build-extension.log.gz",
+      "summary": {}
+    },
+    "frozen-15/check:cluddy": {
+      "command": "npm run check:cluddy",
+      "exit": 0,
+      "rawSha256": "50b50c4f67f2f89fd5ad0bd2a14008f79aa7d1898d987233be0fc6adf9ca0ab9",
+      "log": "frozen-15-check-cluddy.log.gz",
+      "summary": {}
+    },
+    "frozen-15/check:api-docs": {
+      "command": "npm run check:api-docs",
+      "exit": 0,
+      "rawSha256": "1dc0abece5e7cdec47091e2abab301bbead7d98cae46ba8b6c58ddac0c361952",
+      "log": "frozen-15-check-api-docs.log.gz",
+      "summary": {}
+    },
+    "frozen-15/test:api": {
+      "command": "npm run test:api",
+      "exit": 0,
+      "rawSha256": "679ad88def04e6d1aed5aa04ce27300073178278ce8a04b827c14fc199b6ce0c",
+      "log": "frozen-15-test-api.log.gz",
+      "summary": {
+        "tests": 16,
+        "pass": 16,
+        "fail": 0
+      }
+    },
+    "frozen-15/test:focused": {
+      "command": "npm run test:focused",
+      "exit": 1,
+      "rawSha256": "6699a3c9d81d17ba0fa23e774a01fbf09fae23cdd640674793c124efee658783",
+      "log": "frozen-15-test-focused.log.gz",
+      "summary": {
+        "tests": 864,
+        "pass": 862,
+        "fail": 2
+      }
+    },
+    "frozen-15/test": {
+      "command": "npm run test",
+      "exit": 1,
+      "rawSha256": "0c60ccf80e10bcd2fdb05432753e1c9ebf1b41ba165d453b7b3219d7e64325be",
+      "log": "frozen-15-test.log.gz",
+      "summary": {
+        "tests": 1119,
+        "pass": 1117,
+        "fail": 2
+      }
+    },
+    "handoff-15/test:focused": {
+      "command": "npm run test:focused",
+      "exit": 0,
+      "rawSha256": "e62dc3ea29d06ba925a98564fae2e8bfffc4acc64f6cc548cf379ce39af69b42",
+      "log": "handoff-15-test-focused.log.gz",
+      "summary": {
+        "tests": 864,
+        "pass": 864,
+        "fail": 0
+      }
+    },
+    "handoff-15/test": {
+      "command": "npm run test",
+      "exit": 0,
+      "rawSha256": "3ee9cb791075c08d403ed90311be2e5ca8c0b60b27f18e51ad6e4bf29dde2276",
+      "log": "handoff-15-test.log.gz",
+      "summary": {
+        "tests": 1119,
+        "pass": 1119,
+        "fail": 0
+      }
+    },
+    "candidate-16/build:extension": {
+      "command": "npm run build:extension",
+      "exit": 0,
+      "rawSha256": "386f6f71e29f1172d615727bda1abc620d61910a2a2c0d40fec6fb934a0e4014",
+      "log": "candidate-16-build-extension.log.gz",
+      "summary": {}
+    },
+    "candidate-16/check:cluddy": {
+      "command": "npm run check:cluddy",
+      "exit": 0,
+      "rawSha256": "06c6fc6a2e3f3a7330f67782454bf9ca4583ba04932ef2903d7a429b2fa5f018",
+      "log": "candidate-16-check-cluddy.log.gz",
+      "summary": {}
+    },
+    "candidate-16/check:api-docs": {
+      "command": "npm run check:api-docs",
+      "exit": 0,
+      "rawSha256": "ca1f8c7ec4cba33ee189c3ef794683f94a408b4894bd06c9ea11ef7ee90953fb",
+      "log": "candidate-16-check-api-docs.log.gz",
+      "summary": {}
+    },
+    "candidate-16/test:api": {
+      "command": "npm run test:api",
+      "exit": 0,
+      "rawSha256": "dfe8223b0bf59c8660d890fe509d669445fc0afb51b91758a457f2225f102830",
+      "log": "candidate-16-test-api.log.gz",
+      "summary": {
+        "tests": 16,
+        "pass": 16,
+        "fail": 0
+      }
+    },
+    "candidate-16/test:focused": {
+      "command": "npm run test:focused",
+      "exit": 0,
+      "rawSha256": "499a5220a522a65078ccc9bed39c9c656e5693385abd8e002f8ad176fa009c97",
+      "log": "candidate-16-test-focused.log.gz",
+      "summary": {
+        "tests": 864,
+        "pass": 864,
+        "fail": 0
+      }
+    },
+    "candidate-16/test": {
+      "command": "npm run test",
+      "exit": 0,
+      "rawSha256": "4d228f7d234bea2cda4d11c49e32e46c92034db73bcecc00c5633e619af9ed5a",
+      "log": "candidate-16-test.log.gz",
+      "summary": {
+        "tests": 1119,
+        "pass": 1119,
+        "fail": 0
+      }
+    }
+  },
+  "scope": "network namespace with isolated loopback Workerd; synthetic profiles only",
+  "historicalStrictFailures": [
+    "C2C-PERSIST-4-0.3.12-to-0.3.13-to-fixed-same-origin-upgrade",
+    "ratchet-baseline-post-commit-reconcile-hides-durable-restoration"
+  ],
+  "frozenSuiteNote": "Frozen .15 build commit predates two generated non-shipping source owner receipts. Completed .15 handoff passes without changing tests. .16 refreshed the corresponding hashes and identity in separate research changes."
+}

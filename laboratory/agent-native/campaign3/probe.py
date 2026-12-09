@@ -40,6 +40,8 @@ SLICES = {
     "python-bridge": ("python-lab-startup", r"^(permission denial|cancelled and stale|worker restart preserves)"),
     "trusted-api": ("final-v3p1", r"^trusted scoped grants"),
     "transfer": ("part1-reliability", r"^(ordinary folder admission|the same exact upload path)"),
+    "screenshot-manifest": ("screenshot-manifest", r"^invalid, canceled or stale"),
+    "settings-shortcuts": ("release-0320", r"^(canonical shortcut methods|shortcut storage serializes)"),
     "manifest-plan": ("portable-menu-manifest", r"^(concurrent manifest preparation|restart/resume|draft release)"),
 }
 ROOT_PROFILE = "root-cohort"
@@ -94,11 +96,11 @@ def selection(instrument, revision):
 
 def prepare(stage, instrument, revision, files):
     rows = extract.inventory(revision)
-    paths = [path for path in rows if path == "package.json" or path.startswith(
-        ("src/", "extension/", "right2cloud-module/src/", "tests/"))]
+    scope = (*SCOPE, "codex/redown-3.35/manifests") if instrument == "screenshot-manifest" else SCOPE
+    paths = [path for path in rows if path in scope or path.startswith(tuple(item + "/" for item in scope))]
     if sum(rows[path][3] or 0 for path in paths) >= BUDGET["fixtureBytes"] or any(rows[path][1] != "blob" for path in paths):
         raise ValueError("Fixture Git inputs exceed the budget or contain non-blob objects")
-    archive = subprocess.Popen(["git", "archive", "--format=tar", revision, *SCOPE], cwd=ROOT, stdout=subprocess.PIPE)
+    archive = subprocess.Popen(["git", "archive", "--format=tar", revision, *scope], cwd=ROOT, stdout=subprocess.PIPE)
     try:
         subprocess.run(["tar", "-xf", "-", "-C", str(stage)], stdin=archive.stdout, check=True, timeout=15)
         if archive.wait(timeout=5):

@@ -22,6 +22,7 @@ PIN = VERSION_BY_ID["current"]["revision"]
 CANDIDATE = PIN
 CAMPAIGN_I = VERSION_BY_ID["campaign-i"]["revision"]
 CAMPAIGN_I2 = VERSION_BY_ID["campaign-i2"]["revision"]
+CAMPAIGN_II = VERSION_BY_ID.get("campaign-ii", VERSION_BY_ID["current"])["revision"]
 I2_STORE = HERE / VERSION_BY_ID["campaign-i2"]["store"]
 HISTORICAL_SOURCE = VERSION_BY_ID["graft-4-handoff"]["revision"]
 KNOWLEDGE_VERSION = VERSION_DATA["knowledgeVersion"]
@@ -52,6 +53,8 @@ CURRENT_PATHS = (
     "docs/engineering/base-v4-divergence.md", "docs/engineering/graft-4-next-machinery-request.md",
     "docs/api/API-COMMAND-REFERENCE.md", "laboratory/agent-native/CAMPAIGN-II.md",
     "laboratory/CODEX_1_0_15_KNOWLEDGE_EXTRACTION.md", "codex/postponed/README.md",
+    "laboratory/agent-native/CAMPAIGN-III.md", "laboratory/CODEX_CAMPAIGN_III_RESEARCH_FLYWHEEL.md",
+    "laboratory/CODEX_STANDING_BASE_V4_DELTA.md",
     "codex/postponed/CAMPAIGN_I2_MACHINERY_ORIGINAL.md",
 )
 APPLICABILITY = {"CURRENT", "HISTORICAL_VALID", "SUPERSEDED", "OBSOLETE/NOT_APPLICABLE", "DRAFT/PROPOSAL", "UNKNOWN/UNREVIEWED"}
@@ -165,6 +168,7 @@ def catalog_rows(model):
     originals = source.tree(ROOT, HISTORICAL_SOURCE)
     pinned = {row[0]: row[4] for row in model["files"] if row[4] and doc_candidate(row[0])
               and not row[0].startswith(("laboratory/agent-native/evidence/campaign-ii/",
+                                         "laboratory/agent-native/evidence/campaign-iii/",
                                          "laboratory/agent-native/Script_belongs_here",
                                          "laboratory/agent-native/campaign2/"))}
     if any(path not in pinned and path not in CURRENT_PATHS for path in overrides):
@@ -264,7 +268,7 @@ def check_source(locator, files):
     revision = locator["revision"]
     if revision == PIN:
         blob = entry[4] if entry else None
-    elif revision in {HISTORICAL_SOURCE, CAMPAIGN_I, CAMPAIGN_I2}:
+    elif revision in {HISTORICAL_SOURCE, CAMPAIGN_I, CAMPAIGN_I2, CAMPAIGN_II}:
         blob = source.git("rev-parse", "--verify", revision + ":" + path).decode().strip()
     else:
         blob = None
@@ -310,7 +314,7 @@ def load_issues(model, evidence, access):
                 if any(not isinstance(item, str) or not item for item in value) or len(set(value)) != len(value):
                     raise ValueError("Malformed issue list: " + issue + " " + key)
         if (row["status"] not in STATUSES or row["type"] not in TYPES or row["tier"] not in TIERS
-                or row["lastReviewedRevision"] not in {PIN, HISTORICAL_SOURCE, CAMPAIGN_I, CAMPAIGN_I2} or row["applicability"] not in {PIN, CAMPAIGN_I2, "UNKNOWN", "HISTORICAL"}
+                or row["lastReviewedRevision"] not in {PIN, HISTORICAL_SOURCE, CAMPAIGN_I, CAMPAIGN_I2, CAMPAIGN_II} or row["applicability"] not in {PIN, CAMPAIGN_I2, CAMPAIGN_II, "UNKNOWN", "HISTORICAL"}
                 or row["confidence"] not in {"low", "medium", "high", "unknown"}
                 or any(type(row[key]) is not int or not 1 <= row[key] <= 10 for key in ("impact", "severity", "priority"))):
             raise ValueError("Invalid issue metadata: " + issue)
@@ -644,7 +648,7 @@ def dispatch(args, result, model, access, manual, records, docs, evidence, chang
             result.update(reference.paged(rows, args))
             return 0
     if action == "orient":
-        result.update(entrypoint="laboratory/agent-native/CAMPAIGN-II.md",
+        result.update(entrypoint="laboratory/agent-native/CAMPAIGN-III.md",
                       contract="laboratory/agent-native/Script_belongs_here.md",
                       investigation="laboratory/agent-native/campaign2/ROUTES.md",
                       commands=["issues C2C-CF-PREPARING", "documents README.md", "get commitMenuManifest --type api",

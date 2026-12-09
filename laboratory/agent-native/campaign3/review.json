@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "audit": {
+    "authentication": [
+      null,
+      "Select mock OAuth restart and revocation with independent grant-state readback; verify that fixture imports stay offline."
+    ],
+    "current-ack": [
+      "manifest-readback",
+      "Use injected afterCommit and beforeCommit with raw CURRENT readback. Installed native ACK and strict archival upgrade remain open."
+    ],
+    "explorer-search": [
+      "explorer",
+      "Check cancellation and stale authority against the injected provider page boundary."
+    ],
+    "history-projection": [
+      "history",
+      "Check visibility and independent screenshot receipt binding; expand legacy pagination next."
+    ],
+    "local-save": [
+      "local-save",
+      "Check original marker across lost native acknowledgement and reject reused download identity."
+    ],
+    "manifest-plan": [
+      "manifest-plan",
+      "Check exact plan resume, concurrent uncertain readback, and draft release after restart."
+    ],
+    "notices": [
+      "notices",
+      "Check lost acknowledgement, renderer window isolation, and selected notice surface."
+    ],
+    "packaging": [
+      null,
+      "Use the unpacked parity receipt; compare optional aesthetic failures without altering the mandatory resource check."
+    ],
+    "python-bridge": [
+      "python-bridge",
+      "Run permission denial, late cancellation and restart against the synthetic host."
+    ],
+    "python-client": [
+      null,
+      "Trace the archived client framing using Python AST first; require a host-free transport stub for behavioral evidence."
+    ],
+    "recorder": [
+      "recorder",
+      "Check failed archive and cross-epoch observations without equating recorder rows to save receipts."
+    ],
+    "restoration-control": [
+      "containment",
+      "Verify mount and process cleanup, synthetic writes denied and kernel socket denial."
+    ],
+    "screenshot-manifest": [
+      "screenshot-manifest",
+      "Run the invalid, cancelled and stale-input fixture against exact saved rule state."
+    ],
+    "settings-shortcuts": [
+      "settings-shortcuts",
+      "Run the canonical command and concurrent storage fixtures; require installed Chrome for physical collisions."
+    ],
+    "transfer-recovery": [
+      "transfer",
+      "Check stable child identity and exactly one publication owner before adding delivery joins."
+    ],
+    "trusted-api": [
+      "trusted-api",
+      "Recheck exact-account, expiry, approval and revocation grants at the local gate."
+    ]
+  },
+  "chains": [
+    {
+      "id": "chain:manifest-current",
+      "capabilities": [
+        "cap:manifest-undo",
+        "cap:current-ack",
+        "cap:manifest-plan"
+      ],
+      "proposal": "proposal:manifest-preimage-readback",
+      "links": [
+        "issue:C2C-MANIFEST-UNDO",
+        "operation:MENU-MANIFEST",
+        "state:menuManifestState.undo",
+        "II-B02",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "paths": [
+        "src/manifest/service.mjs",
+        "src/persistence/current-store.mjs",
+        "tests/fixtures/menu-manifest.mjs"
+      ],
+      "stages": [
+        [
+          "manifest-readback",
+          "A private preimage is visible across both fault boundaries, while the matching CURRENT retry row exists only after commit.",
+          [
+            [
+              "src/manifest/service.mjs",
+              "saved.undo={draftId:"
+            ],
+            [
+              "src/persistence/current-store.mjs",
+              "fault('afterCommit')"
+            ],
+            [
+              "src/persistence/current-store.mjs",
+              "value:receipt});",
+              245
+            ]
+          ]
+        ],
+        [
+          "manifest-replay",
+          "After reconstruction, the same request writes once after rollback or reuses a committed receipt after reply loss. A changed request is rejected.",
+          [
+            [
+              "src/manifest/service.mjs",
+              "const replay=await current.findRetry(id);"
+            ],
+            [
+              "src/persistence/current-store.mjs",
+              "async function commitProduct("
+            ]
+          ]
+        ]
+      ],
+      "next": "Seed a prior successful Apply and observe two overlapping drafts against the same CURRENT transaction, with independent preimage, retry, native and preference readback."
+    },
+    {
+      "id": "chain:native-receipt",
+      "capabilities": [
+        "cap:native-save",
+        "cap:current-ack",
+        "cap:receipt-delivery",
+        "cap:history-projection"
+      ],
+      "proposal": "proposal:native-ack-receipt-readback",
+      "links": [
+        "issue:C2C-NATIVE-PARITY",
+        "operation:ANC-NATIVE-03",
+        "operation:ANC-SAVE-03",
+        "requirement:REQ-RECEIPT",
+        "II-B05",
+        "STALE_GENERATION"
+      ],
+      "paths": [
+        "src/chrome/registrar.mjs",
+        "src/core/engine.mjs",
+        "src/chrome/receipt-delivery.mjs",
+        "src/persistence/current-store.mjs"
+      ],
+      "stages": [
+        [
+          "native-identity",
+          "The injected native acknowledgement admits a generation, then the engine exposes the remote operation ID separately from its own ID. The durable result is keyed by the remote ID.",
+          [
+            [
+              "src/core/engine.mjs",
+              "completion:'verified',remoteOperationId:out.operationId,operationId"
+            ],
+            [
+              "src/persistence/current-store.mjs",
+              "id:'remote-result:'+value.operationId,value:row"
+            ]
+          ]
+        ],
+        [
+          "native-delivery",
+          "The fixture passes that run's actual remote ID to receipt delivery. The reverse Chrome-ID index reconciles only the matching download and clears after interruption.",
+          [
+            [
+              "src/chrome/receipt-delivery.mjs",
+              "current.receiptDeliveryForDownload(delta.id)"
+            ],
+            [
+              "src/persistence/current-store.mjs",
+              "state.delete('receipt-chrome-id:'+value.downloadId)"
+            ]
+          ]
+        ]
+      ],
+      "next": "Trace the actual optional export call site and use an installed disposable profile to test real Chrome ACK, real download and remote proof as separately scoped observations."
+    }
+  ],
+  "proposals": {
+    "proposal:root-readiness-correlation": {
+      "capabilities": [
+        "cap:cloudflare-root"
+      ],
+      "instrument": "root-cohort",
+      "evidence": [
+        "iii:root-cohort",
+        "iii:manifest-plan"
+      ],
+      "scope": "Exact root/sibling branch replay with stubs plus independent Manifest lost probe acknowledgement test. A single cross-host root/sibling operation with transport readback remains unqualified.",
+      "next": "Use the pending setup ID and expected session from prepareCloudflareSave to join an instrumented fixture of the production initialization and readiness transport."
+    }
+  },
+  "intakeReviews": {
+    "docs/requests/CODEX_P0_CURRENT_LOSS_AGENT_NATIVE_RELIABILITY_RATCHET_2026-11-08.md": {
+      "claim": "Established missing state can never be interpreted as fresh.",
+      "owner": [
+        "src/persistence/current-store.mjs",
+        "const established=proof.established===true"
+      ],
+      "canonicalIssue": "C2C-CURRENT-CROSS-VERSION",
+      "disposition": "The current source checks establishment provenance and missing rows. This historical incident requirement provides no cause for the original physical loss."
+    },
+    "docs/requests/CODEX_P0_CURRENT_STATE_LOSS_FORENSIC_RECOVERY_HARDENING_2026-11-08.md": {
+      "claim": "an intact historical registration plus missing CURRENT is NOT a fresh install",
+      "owner": [
+        "src/persistence/current-store.mjs",
+        "if(established){for(const id of configIds)"
+      ],
+      "canonicalIssue": "C2C-CURRENT-CROSS-VERSION",
+      "disposition": "The original condition is supported by the established-row guard. Strict archival recovery still has two distinct red cells."
+    }
+  }
+}

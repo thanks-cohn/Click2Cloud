@@ -56,7 +56,7 @@
       "originalVersion": "UNKNOWN",
       "reason": "Current source section regenerated. Original immutable section retains its earlier applicability.",
       "reviewDepth": "claim review",
-      "sourceApplicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "successor": null
     },
     "AGENTS.md": {
@@ -69,7 +69,7 @@
       "originalVersion": "UNKNOWN",
       "reason": "Campaign II has owner-authorized study and separately audited soft identity scope. Older work orders remain historical.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "successor": null,
       "title": "ReDown Campaign II authority"
     },
@@ -161,7 +161,7 @@
       "originalVersion": "UNKNOWN",
       "reason": "Entry point refreshed; original mission bodies remain historical.",
       "reviewDepth": "claim review",
-      "sourceApplicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "successor": null
     },
     "bugs-and-issues/README.md": {
@@ -174,7 +174,7 @@
       "originalVersion": "UNKNOWN",
       "reason": "Current Campaign I navigation, structured data or bounded investigation.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "successor": null
     },
     "bugs-and-issues/evidence/manifest.json": {
@@ -187,7 +187,7 @@
       "originalVersion": "UNKNOWN",
       "reason": "Current Campaign I navigation, structured data or bounded investigation.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "successor": null
     },
     "bugs-and-issues/registry.json": {
@@ -200,7 +200,7 @@
       "originalVersion": "UNKNOWN",
       "reason": "Current Campaign I navigation, structured data or bounded investigation.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "successor": null
     },
     "bugs-and-issues/schema.json": {
@@ -213,7 +213,7 @@
       "originalVersion": "UNKNOWN",
       "reason": "Current Campaign I navigation, structured data or bounded investigation.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "successor": null
     },
     "codex/postponed/CAMPAIGN_I2_MACHINERY_ORIGINAL.md": {
@@ -240,7 +240,7 @@
       "originalVersion": "1.0.15",
       "reason": "Authority role cross-checked against the immutable Campaign II request.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "successor": null,
       "title": "Mandatory resumption register"
     },
@@ -327,7 +327,7 @@
       "originalVersion": "3+1.1",
       "reason": "Canonical method registry and typed reference verifier passed with 82 methods and three shortcuts.",
       "reviewDepth": "claim review",
-      "sourceApplicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "successor": null
     },
     "docs/api/EXPERIMENTAL-EXPORTS-0.3.20.md": {
@@ -366,7 +366,7 @@
       "originalVersion": "1.0.14",
       "reason": "Exact tree and package comparison, with captured and unverified visual and functional cells.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "successor": null
     },
     "docs/engineering/graft-4-campaign-i2.md": {
@@ -379,7 +379,7 @@
       "originalVersion": "1.0.14",
       "reason": "Repair, experiment, qualification and open-cell reconciliation for the exact I.2 source.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "successor": null
     },
     "docs/engineering/graft-4-integration-risk-audit-2026-12-08.md": {
@@ -473,7 +473,7 @@
       "originalVersion": "UNKNOWN",
       "reason": "Current description regenerated from the actual registry and invariant owners. Evidence classes and historical fields preserved.",
       "reviewDepth": "claim review",
-      "sourceApplicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "successor": null
     },
     "docs/requests/CODEX_P0_CURRENT_LOSS_AGENT_NATIVE_RELIABILITY_RATCHET_2026-11-08.md": {
@@ -512,7 +512,7 @@
       "originalVersion": "1.0.14",
       "reason": "Exact positive reference and exact rejected negative lineage. Verified tag, commit and tree identity.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "successor": null
     },
     "laboratory/CODEX_1_0_15_KNOWLEDGE_EXTRACTION.md": {
@@ -525,7 +525,7 @@
       "originalVersion": "1.0.15",
       "reason": "Authority role cross-checked against the immutable Campaign II request.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "successor": null,
       "title": "Campaign II owner work order"
     },
@@ -542,6 +542,14 @@
       "sourceApplicability": "6107d8e55616c37c2c842c9dc07ffff0812cddba",
       "successor": "laboratory/CODEX_GRAFT_4_CAMPAIGN_I2.md"
     },
+    "laboratory/CODEX_CAMPAIGN_III_RESEARCH_FLYWHEEL.md": {
+      "accuracy": "VERIFIED",
+      "applicability": "CURRENT",
+      "authority": "active owner rule/work order",
+      "reason": "The immutable owner request controls the Campaign III research scope.",
+      "reviewDepth": "pinned authority and applicability",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a"
+    },
     "laboratory/CODEX_GRAFT_4_CAMPAIGN_I2.md": {
       "accuracy": "VERIFIED",
       "aliases": [],
@@ -552,7 +560,7 @@
       "originalVersion": "1.0.14",
       "reason": "The pinned I.2 work order authorizes bounded low-risk repairs and a separate candidate identity. §4 remains investigation-only.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "successor": null
     },
     "laboratory/CODEX_GRAFT_4_HIGH_RISK.md": {
@@ -633,6 +641,14 @@
       "reviewDepth": "applicability review",
       "sourceApplicability": "UNKNOWN",
       "successor": "laboratory/CODEX_GRAFT_4_CAMPAIGN_I2.md"
+    },
+    "laboratory/CODEX_STANDING_BASE_V4_DELTA.md": {
+      "accuracy": "VERIFIED",
+      "applicability": "CURRENT",
+      "authority": "active owner rule/work order",
+      "reason": "The immutable owner request controls the Campaign III research scope.",
+      "reviewDepth": "pinned authority and applicability",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a"
     },
     "laboratory/GRAFT_4_CHATGPT_PATCH_HANDOFF.md": {
       "accuracy": "PARTIAL",
@@ -715,16 +731,24 @@
     "laboratory/agent-native/CAMPAIGN-II.md": {
       "accuracy": "VERIFIED",
       "aliases": [],
-      "applicability": "CURRENT",
-      "authority": "current reference",
+      "applicability": "HISTORICAL_VALID",
+      "authority": "evidence",
       "errata": [],
       "originalAuthority": "current reference",
       "originalVersion": "1.0.15",
       "reason": "Authority role cross-checked against the immutable Campaign II request.",
       "reviewDepth": "applicability review",
       "sourceApplicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
-      "successor": null,
+      "successor": "laboratory/agent-native/CAMPAIGN-III.md",
       "title": "Campaign II engineering reference"
+    },
+    "laboratory/agent-native/CAMPAIGN-III.md": {
+      "accuracy": "PARTIAL",
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "reason": "Reproducible local research workflow and selected evidence gates.",
+      "reviewDepth": "current runbook",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a"
     },
     "laboratory/agent-native/GRAFT-4.md": {
       "accuracy": "PARTIAL",
@@ -788,7 +812,7 @@
       "originalVersion": "UNKNOWN",
       "reason": "Current orientation linked; original command recipes retain historical context.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "successor": null
     },
     "laboratory/agent-native/REFERENCE.md": {
@@ -814,7 +838,7 @@
       "originalVersion": "1.0.9",
       "reason": "Top entry links establish applicability; original Campaign 005 body and proof instructions are historical.",
       "reviewDepth": "claim review",
-      "sourceApplicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "successor": null
     },
     "laboratory/agent-native/STI-001.md": {
@@ -840,7 +864,7 @@
       "originalVersion": "1.0.14",
       "reason": "Reviewed source family membership, ranking, owners and test/evidence links scoped to I.2.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "successor": null
     },
     "laboratory/agent-native/qualification-policy.json": {
@@ -866,7 +890,7 @@
       "originalVersion": "1.0.14",
       "reason": "Exact source trees and role-specific profiles distinguish Base v4, rejected .12, .13, Campaign I and I.2.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "successor": null
     },
     "previous-codex-issues/BUGS.md": {
@@ -1081,7 +1105,7 @@
       "originalVersion": "3+1.1",
       "reason": "Public declaration anchors and Manifest field checked. Full per-method behavioral proof is separate.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d",
+      "sourceApplicability": "901b66a59b2bd563aeb31a062b7a02ae38c03b1a",
       "successor": null
     }
   },

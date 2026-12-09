@@ -110,7 +110,11 @@ def knowledge_fingerprint():
                   BASE / "evidence/graft-4/issue-source-intake.json"))
     for item in read(ATTEMPTS)["attempts"]:
         paths.extend(EVIDENCE / "probes" / item / name for name in ("restoration.json", "raw.txt"))
-    return extract.digest(source.encode([(path.relative_to(ROOT).as_posix(), extract.digest(path.read_bytes()))
+    if read(VERSIONS)["knowledgeVersion"] == "graft-4.knowledge.4":
+        from campaign3 import discovery
+
+        paths.extend(discovery.inputs())
+    return extract.digest(source.encode([(path.resolve().relative_to(ROOT).as_posix(), extract.digest(path.read_bytes()))
                                          for path in sorted(paths)]))
 
 
