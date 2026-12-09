@@ -1,3 +1,9 @@
+# ReDown Campaign I.2 authority (2026-12-08 CST)
+
+The active work order is [Campaign I.2](laboratory/CODEX_GRAFT_4_CAMPAIGN_I2.md), imported byte-for-byte with the [Base v4 reference](laboratory/BASE_V4_REFERENCE.md) from request carrier `238210302f3429b975fc6b04b95dc2ec6134e995`. Execution starts at completed Campaign I `964cd289e9df142099592e6313293e109e3cece3`, tree `e84e566ae782af1d3a4684f5c5baf524fe9804ab`. The authority below is historical. Campaign I.2 authorizes bounded A repairs and the separate soft identity in §0A. B work remains investigation-only.
+
+## Preserved Campaign I authority and checkpoint
+
 # ReDown — current Codex authority (2026-12-08 CST)
 
 **Execute Campaign I first:** [Whole-system investigation and consolidated engineering knowledge](laboratory/CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md). The owner explicitly wants comprehensive investigation of A and B and permanent consolidation, updating and versioning of project documentation, issue knowledge, source traceability and agent-native reference. Permanent product changes are prohibited. The sole active work order is Campaign I, when submitted by owner. No Codex run has been launched by ChatGPT.
