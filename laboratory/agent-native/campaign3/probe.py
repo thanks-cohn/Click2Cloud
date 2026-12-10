@@ -154,6 +154,18 @@ def limits():
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 
 
+def sandbox_command(bwrap, node, stage, args):
+    return [bwrap, "--unshare-net", "--unshare-pid", "--die-with-parent",
+            "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib",
+            "--symlink", "usr/lib64", "/lib64", "--symlink", "usr/bin", "/bin",
+            "--ro-bind", str(Path(node).resolve()), "/node", "--ro-bind", str(stage), "/fixture",
+            "--dev", "/dev", "--proc", "/proc", "--dir", "/tmp", "--clearenv",
+            "--setenv", "TZ", "UTC", "--setenv", "LANG", "C.UTF-8", "--setenv", "HOME", "/tmp",
+            "--chdir", "/fixture", "--", "/usr/bin/python3", "-I", "-c", PAYLOAD,
+            "--permission", "--allow-fs-read=/fixture", "--max-old-space-size=384",
+            "--disallow-code-generation-from-strings", *args]
+
+
 def run(instrument, revision, evidence, *, reviewed=None, version_aware=False):
     files, args = selection(instrument, revision, reviewed, version_aware=version_aware)
     tap = instrument in SLICES or reviewed is not None
@@ -181,15 +193,7 @@ def run(instrument, revision, evidence, *, reviewed=None, version_aware=False):
             try:
                 receipt["inputs"] = prepare(stage, instrument, revision, files, tap=tap)
                 receipt["beforeSha256"] = tree_digest(stage)
-                command = [bwrap, "--unshare-net", "--unshare-pid", "--die-with-parent",
-                           "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib",
-                           "--symlink", "usr/lib64", "/lib64", "--symlink", "usr/bin", "/bin",
-                           "--ro-bind", str(Path(node).resolve()), "/node", "--ro-bind", work, "/fixture",
-                           "--dev", "/dev", "--proc", "/proc", "--dir", "/tmp", "--clearenv",
-                           "--setenv", "TZ", "UTC", "--setenv", "LANG", "C.UTF-8", "--setenv", "HOME", "/tmp",
-                           "--chdir", "/fixture", "--", "/usr/bin/python3", "-I", "-c", PAYLOAD,
-                           "--permission", "--allow-fs-read=/fixture", "--max-old-space-size=384",
-                           "--disallow-code-generation-from-strings", *args]
+                command = sandbox_command(bwrap, node, work, args)
                 with output.open("xb") as handle, subprocess.Popen(
                     command, stdin=subprocess.DEVNULL, stdout=handle, stderr=handle,
                     preexec_fn=limits, start_new_session=True,

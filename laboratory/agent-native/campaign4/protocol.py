@@ -51,6 +51,17 @@ def protected_delta(revision):
         raise ValueError("Incoming runtime tree mismatch")
     if revision == pins.RUNTIME:
         return ".15"
+    # Reuse the exact .18 parity contract, including its receipt-only attributes.
+    candidate18 = source.HERE / "evidence/campaign-v/package.json"
+    if candidate18.is_file() and revision == json.loads(candidate18.read_bytes())["buildInfo"]["revision"]:
+        from campaign5.parity import protected_identity
+        protected_identity(revision)
+        return ".18"
+    candidate19 = source.HERE / "evidence/campaign-vi/package.json"
+    if candidate19.is_file() and revision == json.loads(candidate19.read_bytes())["buildInfo"]["revision"]:
+        from campaign6.parity import protected_identity
+        protected_identity(revision)
+        return ".19"
     before, after = extract.inventory(RUNTIME), extract.inventory(revision)
     prefixes = tuple(item.rstrip("/") + "/" for item in pins.SCOPE)
     changed = {path for path in before.keys() | after.keys()
