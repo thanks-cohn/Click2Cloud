@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReDown-Mini Shelf</title>
+  <link rel="stylesheet" href="shelf.css">
+  <script type="module" src="shelf.mjs"></script>
+</head>
+<body>
+  <header>
+    <img src="icon.png" width="44" height="44" alt="">
+    <div><h1>ReDown-Mini</h1><p>Experimental · <span id="version">Checking version</span></p></div>
+  </header>
+  <main>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <section aria-labelledby="local-title">
+      <h2 id="local-title">Local saves</h2>
+      <dl>
+        <div><dt>Right-click menu</dt><dd id="menu-status">Checking</dd></div>
+        <div><dt>Screenshot binding 1</dt><dd id="binding-1">Checking</dd></div>
+        <div><dt>Screenshot binding 2</dt><dd id="binding-2">Checking</dd></div>
+      </dl>
+      <button type="button" id="shortcuts">Assign Chrome shortcuts</button>
+      <p>Use a shortcut on an active web page. To save an image, link, video or audio file, choose the ReDown-Mini item in the browser’s context menu.</p>
+      <p class="subtle">Cloud destinations and File Explorer are unavailable in this build.</p>
+    </section>
+    <section aria-labelledby="rule-title">
+      <h2 id="rule-title">Rules and manifests</h2>
+      <p id="config-status" class="subtle"></p>
+      <label for="kind">Format</label>
+      <select id="kind">
+        <option value="screenshot">Screenshot Manifest v1</option>
+        <option value="menu">Menu Manifest v1</option>
+      </select>
+      <div class="controls">
+        <button type="button" id="edit">Load current JSON</button>
+        <button type="button" id="save">Export</button>
+      </div>
+      <label for="manifest">Manifest JSON</label>
+      <textarea id="manifest" rows="9" spellcheck="false"></textarea>
+      <button type="button" id="preview">Preview changes</button>
+      <div id="draft" hidden>
+        <h3>Pending changes</h3>
+        <p id="draft-revision"></p>
+        <pre id="draft-result"></pre>
+        <div class="controls">
+          <button type="button" id="commit" class="primary">Confirm and apply</button>
+          <button type="button" id="discard">Discard preview</button>
+        </div>
+      </div>
+      <button type="button" id="undo" hidden>Undo last apply</button>
+    </section>
+    <section aria-labelledby="activity-title">
+      <div class="row"><h2 id="activity-title">Recent activity</h2><button type="button" id="refresh">Refresh</button></div>
+      <p class="subtle">“Browser complete” means Chrome reported completion. Open the saved file to verify its bytes independently.</p>
+      <p id="empty">No recorded saves.</p>
+      <ol id="activity" aria-label="Saved operations"></ol>
+    </section>
+  </main>
+</body>
+</html>
