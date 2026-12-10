@@ -65,7 +65,10 @@ def validate(catalog):
                 raise ValueError("Unknown relation in " + key)
             if relation["id"] not in records and relation["id"] not in external:
                 raise ValueError("Orphan relationship in " + key + ": " + relation["id"])
-            regions.add((key, relation["kind"], relation["id"]))
+            relationship = (key, relation["kind"], relation["id"])
+            if relationship in regions:
+                raise ValueError("Duplicate relationship in " + key)
+            regions.add(relationship)
         for anchor in item.get("anchors", []):
             profile = catalog["profiles"][anchor["profile"]]
             try:

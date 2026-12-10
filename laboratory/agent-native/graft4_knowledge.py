@@ -36,7 +36,11 @@ STORE = HERE / VERSION_BY_ID["current"]["store"]
 INDEX = STORE / "source-index.json.gz"
 MEMBERS = STORE / "package-members.sha256"
 IX_REFERENCE = HERE / "RECONSTRUCTION-REFERENCE.md"
-CATALOG = (HERE / "evidence/campaign-ix" if IX_REFERENCE.is_file() else STORE) / "documentation.json.gz"
+X_REFERENCE = HERE / "campaign10/catalog.json"
+if X_REFERENCE.is_file():
+    CATALOG = HERE / "evidence/campaign-x/documentation.json.gz"
+else:
+    CATALOG = (HERE / "evidence/campaign-ix" if IX_REFERENCE.is_file() else STORE) / "documentation.json.gz"
 CHANGES = HERE / "change-families.json"
 COMPARISONS = STORE / "comparisons.json"
 REVIEW = HERE / "documentation-review.json"
@@ -85,6 +89,15 @@ if IX_REFERENCE.is_file():
                       "laboratory/agent-native/campaign9/scope.tsv",
                       "laboratory/agent-native/campaign9/fields.tsv",
                       "laboratory/agent-native/campaign9/vectors.json")
+if X_REFERENCE.is_file():
+    CURRENT_PATHS += ("redown-mini/README.md",
+                      "laboratory/CODEX_CAMPAIGN_X_REDOWN_MINI.md",
+                      "laboratory/agent-native/campaign10/README.md",
+                      "laboratory/agent-native/campaign10/catalog.json",
+                      "laboratory/agent-native/campaign10/CONTRACT.md",
+                      "laboratory/agent-native/campaign10/MECHANISMS.md",
+                      "laboratory/agent-native/campaign10/scope.tsv",
+                      "laboratory/agent-native/campaign10/vectors.json")
 APPLICABILITY = {"CURRENT", "HISTORICAL_VALID", "SUPERSEDED", "OBSOLETE/NOT_APPLICABLE", "DRAFT/PROPOSAL", "UNKNOWN/UNREVIEWED"}
 ACCURACY = {"VERIFIED", "PARTIAL", "UNVERIFIED", "FAULTY/CONTRADICTED", "STALE", "MIXED"}
 AUTHORITY = {"active owner rule/work order", "current reference", "historical instruction", "evidence", "proposal", "unresolved"}
@@ -779,6 +792,14 @@ def run(args):
                     raise ValueError("Unmatched conservation records: " + ", ".join(conservation["unmatched"][:12]))
                 result["conservation"] = {key: conservation[key] for key in (
                     "baseline", "incomingPaths", "byteAndModeIdentical", "unmatched")}
+            elif X_REFERENCE.is_file():
+                from campaign9.conservation import reconcile
+                from campaign10 import audit
+
+                inherited = reconcile(audit.INCOMING)
+                if inherited["unmatched"]:
+                    raise ValueError("Incoming Campaign IX evidence is not conserved")
+                result["conservation"] = audit.audit(result["knowledgeRevision"])
             elif IX_REFERENCE.is_file():
                 from campaign9.conservation import reconcile
 

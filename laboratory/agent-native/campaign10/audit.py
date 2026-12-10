@@ -15,7 +15,7 @@ sys.path.insert(0, str(AGENT))
 from campaign2 import extract
 from campaign8 import conservation
 import source_index as source
-import records
+from campaign10 import records
 
 INCOMING = "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab"
 CARRIER = "0b7ec3566e6715288331a5151f9b2d6d5a94f9f2"
@@ -70,6 +70,18 @@ def check_archived_evidence():
             raw = archive.read(name)
             if len(raw) != expected["bytes"] or sha(raw) != expected["sha256"]:
                 raise ValueError("Evidence member readback failed: " + name)
+        build = json.loads(archive.read(qualification["mini"]["receipt"]))
+        members = build["members"]
+        encoded = (json.dumps(members, ensure_ascii=False, indent=2) + "\n").encode()
+        if sha(encoded) != build["membersSha256"] or build["membersSha256"] != qualification["mini"]["membersSha256"]:
+            raise ValueError("Mini member manifest mismatch")
+        if build["git"]["dirty"] or build["git"]["revision"] != qualification["mini"]["runtimeRevision"] or build["dependencies"]:
+            raise ValueError("Mini build provenance differs")
+        for row in members:
+            path = "redown-mini/src/" + row["path"]
+            raw = source.git("show", build["git"]["revision"] + ":" + path)
+            if sha(raw) != row["sha256"] or len(raw) != row["bytes"] or row["mode"] != "0644":
+                raise ValueError("Mini member differs from source: " + path)
     return qualification
 
 

@@ -1,10 +1,10 @@
 # Documentation catalog
 
-Generated view of the [versioned catalog](evidence/campaign-ix/documentation.json.gz).
+Generated view of the [versioned catalog](evidence/campaign-x/documentation.json.gz).
 
 Use the current query for individual documents or the full paginated census.
 
-2508 records. 104 have claim or applicability review.
+2516 records. 104 have claim or applicability review.
 
 | Document | Applicability | Accuracy | Authority |
 |---|---|---|---|

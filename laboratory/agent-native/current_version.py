@@ -20,6 +20,7 @@ SECTIONS = ("Identity", "Architecture and contracts", "Capabilities", "Failure a
 STATUSES = {"verified", "works", "partial", "broken", "unverified", "blocked", "deferred"}
 NAVIGATION = {"journey": "PyAutoGUI", "reuse": "Snowball ledger", "task": "Current continuation"}
 SCRIPTS = "Script_belongs_here.index.json"
+MINI_CATALOG = source.HERE / "campaign10/catalog.json"
 
 
 def read(path):
@@ -67,6 +68,9 @@ def file_orientation():
              "navigation": [{"id": row["id"], "kind": row["kind"]} for row in model.get("navigation", [])]}
     if (source.HERE / "RECONSTRUCTION-REFERENCE.md").is_file():
         value["reconstruction"] = "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md"
+    if MINI_CATALOG.is_file():
+        mini = read(MINI_CATALOG)
+        value["experimental"] = mini["product"] | {"entrypoint": mini["orientation"]["readme"]}
     print(source.encode(value).decode(), end="")
     return 0
 
@@ -138,6 +142,11 @@ def navigation_rows(model, kind, term):
         from campaign9 import knowledge as reconstruction
 
         matched.extend(reconstruction.lookup(term))
+    if MINI_CATALOG.is_file():
+        kinds = {"instrument": "script", "requirement": "contract", "continuation": "task"}
+        matched.extend(row | {"kind": kinds[row["kind"]]} for row in read(MINI_CATALOG)["records"]
+                       if kind in (None, kinds[row["kind"]])
+                       and term in json.dumps(row, ensure_ascii=False).casefold())
     return matched
 
 
@@ -147,6 +156,9 @@ def render(model):
     output = ["# Current Version", "",
               f"**ReDown {identity['product']}, Chrome {identity['chrome']}**", "",
               "[Machine-readable reference](current-version.json) · [JSON Schema](current-version.schema.json) · [Issue register](../../bugs-and-issues/README.md) · [Operation and state reference](REFERENCE.md)", ""]
+    if MINI_CATALOG.is_file():
+        output[4:4] = ["[Campaign X · ReDown-Mini](campaign10/README.md) is the separate experimental Local implementation. "
+                       "[Mini installation](../../redown-mini/README.md)", ""]
     if (source.HERE / "RECONSTRUCTION-REFERENCE.md").is_file():
         output.extend(("[Reconstruction Reference](RECONSTRUCTION-REFERENCE.md) · "
                        "[Golden comparisons](evidence/campaign-ix/golden-trees.json) · "
