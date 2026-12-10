@@ -1,6 +1,6 @@
 # Script_belongs_here
 
-Runtime `60fadf284a690db606868045a1b62736b7fc0c55` · knowledge `graft-4.knowledge.5`
+Runtime `d0d2d3857811c4080af9c0c6f21cb447fb988f9c` · knowledge `graft-4.knowledge.6`
 
 Find safe entry points and evidence for a source question. Runner authorization comes from the active work order.
 

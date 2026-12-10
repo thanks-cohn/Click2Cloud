@@ -1,6 +1,6 @@
 # ReDown agent-native reference
 
-Start with [Current Version](CURRENT-VERSION.md) for the active build, capabilities, routes, evidence and continuation. [Campaign VI](CAMPAIGN-VI.md) records the research checkpoint. [Campaign V](CAMPAIGN-V.md) and [Campaign IV](CAMPAIGN-IV.md) retain their historical baselines. The [permanent charter](../../self-sustaining-and-understanding-aspect/README.md) governs subsequent campaigns.
+[Current Version](CURRENT-VERSION.md) is the entry point for the version, claims, Scripts (Full-Coverage), PyAutoGUI, Snowball ledger and current continuation.
 
 Start with the [Graft-4 engineering reference](REFERENCE.md), [documentation catalog](DOCUMENTATION.md) and [canonical issue register](../../bugs-and-issues/README.md).
 

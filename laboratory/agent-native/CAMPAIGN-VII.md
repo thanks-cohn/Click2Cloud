@@ -41,3 +41,66 @@ python3 -B laboratory/agent-native/query.py current navigate recovery
 python3 -B laboratory/agent-native/query.py current validate
 python3 -B laboratory/agent-native/query.py campaign2 check --full --legacy
 ```
+
+## Measured scope and remaining work
+
+| Measure | Incoming .19 delivery | Isolated .20 runtime |
+| --- | ---: | ---: |
+| Tracked paths | 3,802 | 3,803 |
+| Authored review candidates | 1,745 | 1,745 |
+| Distinct candidate blobs | 1,704 | 1,704 |
+| Authored candidate lines | 562,995 | 562,995 |
+| Current direct spans | 133 | 133 |
+| Directly reviewed lines | 4,975 | 4,975 |
+| Paths with direct review | 33 | 33 |
+| Whole-file direct review | 21 | 21 |
+| Structural candidate units | 47,337 | 47,337 |
+| Runtime/build paths with direct review | 32 of 290 | 32 of 290 |
+| Unreviewed runtime/build paths | 258 | 258 |
+
+Campaign VI's 3,796-path denominator used its audited knowledge revision before the final six handoff artifacts. The exact incoming delivery has 3,802 paths. The 149 semantic records include 133 applicable exact spans and 16 historical blob variants. Six spans needed identity revalidation on the five changed files. Their stable IDs and prior blob provenance were retained. There are zero new behavior review spans in these counts. The 140 distinct typed tuples retained from the VI batch and 20,013 original receiver sites have different scopes. [Incoming review inventory](evidence/campaign-vii/review-incoming.json.gz) · [.20 runtime review inventory](evidence/campaign-vii/review-runtime.json.gz) · [Semantic ledger](campaign5/semantic-review.json)
+
+Script_belongs_here retains 24 capabilities, 7 with scoped controlled evidence, 16 unverified and one blocked. The two archived sweeps each cover the same 39 instruments and 103 observations. VII reuses one bounded appearance/Local scenario and the exact package comparator. The visual discovery view keeps the 11 inherited group candidates and four scoped journey records. Physical desktop action, real native file effects, accessibility conformance and live-provider proof remain open. [Scripts (Full-Coverage)](CURRENT-VERSION.md#scripts-full-coverage) · [PyAutoGUI](CURRENT-VERSION.md#pyautogui) · [Snowball ledger](CURRENT-VERSION.md#snowball-ledger)
+
+### Historical continuity
+
+| Campaign 001 task IDs | Current route |
+| --- | --- |
+| N07, ANC-CORE-02 | VII-NEXT-01 for extension availability, worker and panel. Native first-save and update evidence retain separate prerequisites. |
+| UI-TRANS-01, SS-SHORTCUT-01, ANC-LEGACY-01 | PyAutoGUI remainder and VII-NEXT-03. Preserve the historical DOM, initial locator and physical shortcut red cells. |
+| A06, D09, ANC-API-02 | VII-NEXT-03 and the scoped [operation reference](REFERENCE.md). Keep layout/resource, policy and per-method evidence distinct. |
+| ANC-STI-02 | The scripted retrieval record below. An independent agent trial remains open. |
+| ANC-LIVE-01, ANC-RRI-02, RD-01 | Historical blocked or deferred evidence. No live qualification or scope change. |
+
+Continue to track the prior 13 legacy failures, two archival red cells, 201 pending issue sources and existing risks for [Manifest Undo, Google lifetime and Cloudflare root](../../bugs-and-issues/README.md). The next authorized campaign should begin with the existing drivers and proven state/output oracles, deepen the first source-to-outcome slice, and use the resulting evidence to choose the next cross-domain acquisition. [Current continuation](CURRENT-VERSION.md#current-continuation) · [Deferred repair dossiers](evidence/campaign-v/REPAIR-DOSSIERS.md)
+
+## Reproduction and evidence
+
+- [Frozen 3,802-path manifest](evidence/campaign-vii/incoming-manifest.json.gz) and [conservation audit](evidence/campaign-vii/conservation.json) retain Git identities, record inventory and explicit triage. Four archive containers are opaque at this inventory depth. Two are deliberately invalid fixture ZIPs and two stress exports exceed the 48 MiB expansion bound. Their original bytes, compressed checksums and locators are preserved.
+- [238 exact historical locators](evidence/campaign-vii/historical-locators.json.gz) were checked from the incoming Markdown corpus. The initially missing cited commits were fetched by SHA. The manifest records which documents referenced each object.
+- [Package receipt](evidence/campaign-vii/package.json), [parity](evidence/campaign-vii/protected-parity.json), [runtime gates](evidence/campaign-vii/runtime-gates.json) and [research gates](evidence/campaign-vii/research-gates.json) support local identity qualification. Linux .20 package preflight passed. Windows package and browser acceptance remain open. [Package preflight](evidence/campaign-vii/package-collector.json)
+- [Comparable scripted retrieval](evidence/campaign-vii/navigation.json) and [Base v4 accounting](evidence/campaign-vii/base-v4-delta.json.gz) preserve the discovery costs and accounting limits. File-only and local scripted routes use the same eight questions. No independent agent or user trial was conducted.
+
+Run these checks from a Git checkout with the pinned objects and locked dependencies available.
+
+```sh
+python3 -B laboratory/agent-native/query.py current reference-render
+python3 -B laboratory/agent-native/query.py current validate
+python3 -B laboratory/agent-native/query.py current rebuild --check
+python3 -B laboratory/agent-native/query.py campaign2 check --full --legacy
+python3 -B laboratory/agent-native/campaign7/conservation.py check --revision HEAD
+```
+
+### Retrieval comparison
+
+| Route | Incoming .19 | Campaign VII |
+| --- | --- | --- |
+| Local commands and correct answers | 3 commands, 7 of 8 | 1 command, 8 of 8 |
+| Local reply bytes and wall time | 51,628 bytes, 1.667 s | 62,918 bytes, 0.595 s |
+| File-only documents, bytes and accuracy | 3 files, 252,585 bytes, 7 of 8 | 1 file, 41,905 bytes, 8 of 8 |
+
+Both incoming walks reached the appearance issue and its evidence. They could not retrieve an exact current task ID for the late-write case. The retained comparisons are scripted, and the wall times reflect one measured run. All three held-out current checks passed, covering reverse journey lookup by source and correct rejection of an unknown term and wrong runtime. [Navigation receipt](evidence/campaign-vii/navigation.json)
+
+### Rebuild the qualified package
+
+From a clean detached checkout of `d0d2d3857811c4080af9c0c6f21cb447fb988f9c`, run `npm ci` and `npm run build:extension`. The output directory is `dist/click2cloud`. From a checkout with the Campaign VII research tools and receipts available, `current verify --runtime PATH` compares the exact unpacked members. The pinned receipt records extension ID, source digest, Worker digest, API and protocol. The qualified test checkout only adds generated workings and reliability metadata.

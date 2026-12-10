@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "runtimeRevision": "60fadf284a690db606868045a1b62736b7fc0c55",
+  "runtimeRevision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
   "knowledgeVersion": "graft-4.knowledge.5",
   "records": [
     {
@@ -5725,6 +5725,114 @@
           "detail": "Same scoped partial appearance signature and synthetic Local save."
         }
       ]
+    },
+    {
+      "id": "C2C-SHELF-AVAILABILITY",
+      "schemaVersion": 1,
+      "title": "Toolbar does not open Shelf after recovery",
+      "type": "suspected defect",
+      "status": "investigating",
+      "subsystem": "Shelf / startup",
+      "impact": 10,
+      "severity": 10,
+      "priority": 10,
+      "tier": "reported",
+      "confidence": "unknown",
+      "impactReason": "The reported profile cannot open the primary user interface.",
+      "observed": "Toolbar click did not open Shelf after recovery. Chrome displayed a reload/refresh control and reported about 3.2 GB free. Installed identity, extension errors and first failed stage are unknown.",
+      "expected": "An enabled, valid unpacked build opens the Shelf after a permitted toolbar gesture and reports any downstream startup failure.",
+      "owners": [
+        {
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+          "path": "extension/background.mjs",
+          "blob": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+          "span": [
+            1205,
+            1,
+            1205,
+            36
+          ],
+          "symbol": "chrome.action.onClicked.addListener"
+        },
+        {
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+          "path": "src/chrome/provider-panel.mjs",
+          "blob": "4642aa83dae53b94bc7a20936aa6a6741c980a93",
+          "span": [
+            29,
+            166,
+            29,
+            178
+          ],
+          "symbol": "manual(tab){"
+        },
+        {
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+          "path": "extension/app.mjs",
+          "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+          "span": [
+            2330,
+            1,
+            2330,
+            28
+          ],
+          "symbol": "async function bootstrap(){"
+        }
+      ],
+      "aliases": [
+        "P0-toolbar",
+        "SHELF_OPEN_FAILED"
+      ],
+      "operations": [
+        "describeCapabilities",
+        "getEngineHealth"
+      ],
+      "requirements": [],
+      "tests": [
+        "scripts/test-shelf-extension.mjs",
+        "tests/operational-recovery.test.mjs"
+      ],
+      "related": [
+        "C2C-RECOVERY-APPEARANCE"
+      ],
+      "evidence": [
+        "EV-VII-OWNER-AVAILABILITY",
+        "EV-VII-AVAILABILITY-SOURCE",
+        "EV-VII-CHROMIUM-STARTUP",
+        "EV-VII-LOCAL-REPLAY"
+      ],
+      "negativeAttempts": [
+        "The Chromium fixture timed out before a service-worker event, leaving toolbar, side panel, rendering and installed storage unobserved.",
+        "The isolated partial appearance replay preserved CURRENT, native ACK and synthetic Local save. It supplied no causal proof of the toolbar report."
+      ],
+      "hypotheses": [
+        "Extension disabled or package/module load failure; rejected panel open; Shelf module or render failure; later CURRENT or appearance storage block."
+      ],
+      "remedy": "Collect the first failed stage. Consider a bounded stage diagnostic and preserve synchronous panel activation and exact authorization.",
+      "acceptance": "Prove the first failing boundary with a matched passing control, actual SIDE_PANEL context, visible Shelf bootstrap and independently reopened state. Verify worker restart, reload, storage and gesture controls separately.",
+      "residualRisk": "Physical Chrome and owner-installed version/status are unknown.",
+      "nextOwnerAction": "Run py -3 laboratory\\agent-native\\campaign7\\owner_status.py with the existing ReDown card visible in Chrome.",
+      "applicability": "UNKNOWN",
+      "observationDate": "UNKNOWN",
+      "reportSource": "EV-VII-OWNER-AVAILABILITY",
+      "lastReviewedRevision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "versions": {
+        "introduced": "UNKNOWN",
+        "lastSeen": "UNKNOWN",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "investigating",
+          "date": "2026-12-10",
+          "sourceRevision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+          "knowledgeVersion": "graft-4.knowledge.6",
+          "reason": "Separated the availability report from the earlier appearance receipt and established the bounded source and fixture discriminators."
+        }
+      ],
+      "reproduction": "Use the existing unpacked Shelf browser fixture in an isolated, offline profile where permitted. Evaluate the owner report using the read-only collector.",
+      "applicableVersions": []
     }
   ]
 }

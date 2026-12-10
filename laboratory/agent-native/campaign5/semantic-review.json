@@ -5330,20 +5330,21 @@
     },
     {
       "id": "review:extension/manifest.json:identity-and-capabilities:7a8ca6c6-vi-19",
-      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "path": "extension/manifest.json",
-      "blob": "82dc7e5db25f5328cfd0b17821524473933e678e",
+      "blob": "de2c66d674b98115c1313ee954ba5eb61d993856",
       "lines": [
         1,
         54
       ],
       "unit": "identity-and-capabilities",
-      "meaning": "Declares MV3 and packages the module background host. Browser-owned version and display product version are independent. The public extension key derives a stable extension ID. OAuth grants Drive file scope while host permissions describe reachable HTTP/HTTPS origins. Optional native messaging is separate from mandatory permissions and extension CSP requires self scripts. Revalidated on the .19 identity-only derivative using the exact protected Git and package byte comparison.",
+      "meaning": "Declares MV3 and packages the module background host. Browser-owned version and display product version are independent. The public extension key derives a stable extension ID. OAuth grants Drive file scope while host permissions describe reachable HTTP/HTTPS origins. Optional native messaging is separate from mandatory permissions and extension CSP requires self scripts. Revalidated by direct comparison of the five versioned files, their unchanged surrounding lines and the packaged .20 identity.",
       "lineageBlobs": {
         "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "54f91878c766976b992b14cbebd305d73943dbe3",
         "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "e1ee9586f403681aecdaaf17fa3de05da0ee54d3",
         "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e8960a88a17ea93bc033a19af57d3de832904336",
-        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "f2768d819808149dcdfc07bb82acdaca731b1457"
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "f2768d819808149dcdfc07bb82acdaca731b1457",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "82dc7e5db25f5328cfd0b17821524473933e678e"
       },
       "links": [
         {
@@ -5369,24 +5370,25 @@
       ],
       "open": null,
       "next": "Verify the exact package receipt and version-only parity.",
-      "batch": "VI-identity-checkpoint"
+      "batch": "VII-identity-parity"
     },
     {
       "id": "review:extension/manifest.json:shelf-and-content-routes:7a8ca6c6-vi-19",
-      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "path": "extension/manifest.json",
-      "blob": "82dc7e5db25f5328cfd0b17821524473933e678e",
+      "blob": "de2c66d674b98115c1313ee954ba5eb61d993856",
       "lines": [
         55,
         89
       ],
       "unit": "shelf-and-content-routes",
-      "meaning": "Four commands declare two screenshot bindings plus History and Explorer Shelf actions. The Shelf loads app.html. A bounded resource list is web-accessible on both HTTP and HTTPS. Two early all-frame content scripts own page presentation while the trusted Shelf guards are enforced at background entry points. Revalidated on the .19 identity-only derivative using the exact protected Git and package byte comparison.",
+      "meaning": "Four commands declare two screenshot bindings plus History and Explorer Shelf actions. The Shelf loads app.html. A bounded resource list is web-accessible on both HTTP and HTTPS. Two early all-frame content scripts own page presentation while the trusted Shelf guards are enforced at background entry points. Revalidated by direct comparison of the five versioned files, their unchanged surrounding lines and the packaged .20 identity.",
       "lineageBlobs": {
         "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "54f91878c766976b992b14cbebd305d73943dbe3",
         "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "e1ee9586f403681aecdaaf17fa3de05da0ee54d3",
         "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e8960a88a17ea93bc033a19af57d3de832904336",
-        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "f2768d819808149dcdfc07bb82acdaca731b1457"
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "f2768d819808149dcdfc07bb82acdaca731b1457",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "82dc7e5db25f5328cfd0b17821524473933e678e"
       },
       "links": [
         {
@@ -5412,24 +5414,25 @@
       ],
       "open": null,
       "next": "Verify the exact package receipt and version-only parity.",
-      "batch": "VI-identity-checkpoint"
+      "batch": "VII-identity-parity"
     },
     {
       "id": "review:package.json:npm-build-and-test-entrypoints:7a8ca6c6-vi-19",
-      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "path": "package.json",
-      "blob": "7d7f8bd7702612c5f05e9bffc0c71412132c44ee",
+      "blob": "5b13231226bf5988cc1d29f2063eeca7e094c89f",
       "lines": [
         1,
         30
       ],
       "unit": "npm-build-and-test-entrypoints",
-      "meaning": "Private ESM root requires Node 22 or later and pins research/build dependencies. Scripts expose package build, full/focused/API/browser checks and aesthetic/docs verification. Package root version is checked independently from extension version and root lock copies. Revalidated on the .19 identity-only derivative using the exact protected Git and package byte comparison.",
+      "meaning": "Private ESM root requires Node 22 or later and pins research/build dependencies. Scripts expose package build, full/focused/API/browser checks and aesthetic/docs verification. Package root version is checked independently from extension version and root lock copies. Revalidated by direct comparison of the five versioned files, their unchanged surrounding lines and the packaged .20 identity.",
       "lineageBlobs": {
         "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e84b81f70b504cb139f2afe3036ebc5468076485",
         "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "96b29cdb2829ad93fdf377ebcc5a64a14b728594",
         "298ebf1884a470ef66878a64fc8454c97cf7fffd": "f39e87e0d7d8a7f045b0e84035a0cf9e2161c082",
-        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "75a9213f6cf471a7a75cfae8fc595703168b0124"
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "75a9213f6cf471a7a75cfae8fc595703168b0124",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "7d7f8bd7702612c5f05e9bffc0c71412132c44ee"
       },
       "links": [
         {
@@ -5451,24 +5454,25 @@
       ],
       "open": null,
       "next": "Verify the exact package receipt and version-only parity.",
-      "batch": "VI-identity-checkpoint"
+      "batch": "VII-identity-parity"
     },
     {
       "id": "review:package-lock.json:root-lock-declarations:7a8ca6c6-vi-19",
-      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "path": "package-lock.json",
-      "blob": "ea4e23ab9bb3aab898eddef91da3b2065dd7584d",
+      "blob": "e3e207827508894675583dfaa1626739c6a95793",
       "lines": [
         1,
         19
       ],
       "unit": "root-lock-declarations",
-      "meaning": "Lock format v3 duplicates product identity at top and at packages empty root key. The builder rejects either mismatch, while npm uses locked development dependencies and platform-specific variants. Remaining lock entries and dependency integration require separate review. Revalidated on the .19 identity-only derivative using the exact protected Git and package byte comparison.",
+      "meaning": "Lock format v3 duplicates product identity at top and at packages empty root key. The builder rejects either mismatch, while npm uses locked development dependencies and platform-specific variants. Remaining lock entries and dependency integration require separate review. Revalidated by direct comparison of the five versioned files, their unchanged surrounding lines and the packaged .20 identity.",
       "lineageBlobs": {
         "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "10f357ed679c0dccf9943d34bb8b453b44e9c561",
         "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "eac4b61472f62ef5e17c6e65c46713545aeb5f27",
         "298ebf1884a470ef66878a64fc8454c97cf7fffd": "d555edce8fe953b9ba3bd2717bc3628fe32f59bf",
-        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "cfb9543f5b32b7d6cf4742eaad67315bb752562d"
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "cfb9543f5b32b7d6cf4742eaad67315bb752562d",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "ea4e23ab9bb3aab898eddef91da3b2065dd7584d"
       },
       "links": [
         {
@@ -5490,24 +5494,25 @@
       ],
       "open": "Inspect locked platform variants and package integration without reviewing dependency internals.",
       "next": "Inspect locked platform variants and package integration without reviewing dependency internals.",
-      "batch": "VI-identity-checkpoint"
+      "batch": "VII-identity-parity"
     },
     {
       "id": "review:src/build-info.mjs:source-identity:7a8ca6c6-vi-19",
-      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "path": "src/build-info.mjs",
-      "blob": "e6d42bdef71fab983ce2f8bdec3b093c6cb4e0f2",
+      "blob": "a5e92e393b6ad8e35cb7f474152dc426757b0ae8",
       "lines": [
         1,
         1
       ],
       "unit": "source-identity",
-      "meaning": "Exports the .18 product and Chrome version with unchanged Alpha stage, API/protocol tags and source-checkout sentinels. The build generates pin and digest fields into the unpacked package independently. Revalidated on the .19 identity-only derivative using the exact protected Git and package byte comparison.",
+      "meaning": "Exports ReDown 1.0.20 and Chrome 3.35.20 with unchanged Alpha stage, API/protocol tags and source-checkout sentinels. The build generates pin and digest fields into the unpacked package independently. Revalidated by direct comparison of the five versioned files, their unchanged surrounding lines and the packaged .20 identity.",
       "lineageBlobs": {
         "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "753925f36734ba9172d968ca27550e9c6f8b9f24",
         "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "28710972d6bf91a0c2587d8fe03b1148d829f294",
         "298ebf1884a470ef66878a64fc8454c97cf7fffd": "259d7e3111cb94995d8b2c12df522bafc5dd85a3",
-        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "d72b2173f51334a1e6d97142b7f4b948cb6788f1"
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "d72b2173f51334a1e6d97142b7f4b948cb6788f1",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "e6d42bdef71fab983ce2f8bdec3b093c6cb4e0f2"
       },
       "links": [
         {
@@ -5529,24 +5534,25 @@
       ],
       "open": null,
       "next": "Verify the exact package receipt and version-only parity.",
-      "batch": "VI-identity-checkpoint"
+      "batch": "VII-identity-parity"
     },
     {
       "id": "review:tests/alpha1-build.test.mjs:isolated-build-controls:7a8ca6c6-vi-19",
-      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "path": "tests/alpha1-build.test.mjs",
-      "blob": "8a9d564c28431eb279d47ccb429e3de33e7855d7",
+      "blob": "2cd07b64bef6fea8aa60407e32da2ca35abbd470",
       "lines": [
         1,
         52
       ],
       "unit": "isolated-build-controls",
-      "meaning": "Copies shipping inputs and links dependencies in temporary storage. The valid build proves both soft versions, fixed extension ID, pin and digest shape. Five negative cases separately alter root package version, each lock version, product manifest version and browser manifest version. It rewrites the original copied input before the next control and deletes the disposable directory in finally. Revalidated on the .19 identity-only derivative using the exact protected Git and package byte comparison.",
+      "meaning": "Copies shipping inputs and links dependencies in temporary storage. The valid build proves both soft versions, fixed extension ID, pin and digest shape. Five negative cases separately alter root package version, each lock version, product manifest version and browser manifest version. It rewrites the original copied input before the next control and deletes the disposable directory in finally. Revalidated by direct comparison of the five versioned files, their unchanged surrounding lines and the packaged .20 identity.",
       "lineageBlobs": {
         "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ddc646b3f499a61ad7dc08c4262dd0746d1c4ee8",
         "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "67865ec1c0604743c0edb06483afbc30ee2a5829",
         "298ebf1884a470ef66878a64fc8454c97cf7fffd": "9bcdb7d2153cee387be7f7c0581c5ed3d5c23fb7",
-        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "e4cef30f9e21b5650c94941c0bd850308d6374da"
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "e4cef30f9e21b5650c94941c0bd850308d6374da",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "8a9d564c28431eb279d47ccb429e3de33e7855d7"
       },
       "links": [
         {
@@ -5568,7 +5574,7 @@
       ],
       "open": null,
       "next": "Verify the exact package receipt and version-only parity.",
-      "batch": "VI-identity-checkpoint"
+      "batch": "VII-identity-parity"
     }
   ]
 }

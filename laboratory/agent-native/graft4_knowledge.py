@@ -26,6 +26,7 @@ CAMPAIGN_II = VERSION_BY_ID.get("campaign-ii", VERSION_BY_ID["current"])["revisi
 CAMPAIGN_III = VERSION_BY_ID.get("campaign-iii", VERSION_BY_ID["current"])["revision"]
 CAMPAIGN_IV = VERSION_BY_ID.get("campaign-iv", VERSION_BY_ID["current"])["revision"]
 CAMPAIGN_V = VERSION_BY_ID.get("campaign-v", VERSION_BY_ID["current"])["revision"]
+CAMPAIGN_VI = VERSION_BY_ID.get("campaign-vi", VERSION_BY_ID["current"])["revision"]
 I2_STORE = HERE / VERSION_BY_ID["campaign-i2"]["store"]
 HISTORICAL_SOURCE = VERSION_BY_ID["graft-4-handoff"]["revision"]
 KNOWLEDGE_VERSION = VERSION_DATA["knowledgeVersion"]
@@ -62,6 +63,8 @@ CURRENT_PATHS = (
     "laboratory/agent-native/CAMPAIGN-IV.md", "laboratory/CODEX_CAMPAIGN_IV_KNOWLEDGE_PRODUCTION.md",
     "laboratory/agent-native/CURRENT-VERSION.md", "laboratory/agent-native/current-version.json",
     "laboratory/agent-native/CAMPAIGN-VI.md", "laboratory/agent-native/Script_belongs_here.md",
+    "laboratory/agent-native/CAMPAIGN-VII.md", "laboratory/CODEX_CAMPAIGN_VII_SYSTEM_UNDERSTANDING.md",
+    "laboratory/agent-native/continuation.json",
     "laboratory/agent-native/current-version.schema.json",
     "laboratory/CODEX_CAMPAIGN_VI_COMPOUNDING_TRANSPARENCY.md",
     "laboratory/agent-native/CAMPAIGN-V.md", "laboratory/CODEX_CAMPAIGN_V_SEMANTIC_RESEARCH.md",
@@ -182,6 +185,7 @@ def catalog_rows(model):
                                          "laboratory/agent-native/evidence/campaign-iv/",
                                          "laboratory/agent-native/evidence/campaign-v/",
                                          "laboratory/agent-native/evidence/campaign-vi/",
+                                         "laboratory/agent-native/evidence/campaign-vii/",
                                          "laboratory/agent-native/Script_belongs_here",
                                          "laboratory/agent-native/campaign2/"))}
     if any(path not in pinned and path not in CURRENT_PATHS for path in overrides):
@@ -281,7 +285,7 @@ def check_source(locator, files):
     revision = locator["revision"]
     if revision == PIN:
         blob = entry[4] if entry else None
-    elif revision in {HISTORICAL_SOURCE, CAMPAIGN_I, CAMPAIGN_I2, CAMPAIGN_II, CAMPAIGN_III, CAMPAIGN_IV, CAMPAIGN_V}:
+    elif revision in {HISTORICAL_SOURCE, CAMPAIGN_I, CAMPAIGN_I2, CAMPAIGN_II, CAMPAIGN_III, CAMPAIGN_IV, CAMPAIGN_V, CAMPAIGN_VI}:
         blob = source.git("rev-parse", "--verify", revision + ":" + path).decode().strip()
     else:
         blob = None
@@ -327,7 +331,7 @@ def load_issues(model, evidence, access):
                 if any(not isinstance(item, str) or not item for item in value) or len(set(value)) != len(value):
                     raise ValueError("Malformed issue list: " + issue + " " + key)
         if (row["status"] not in STATUSES or row["type"] not in TYPES or row["tier"] not in TIERS
-                or row["lastReviewedRevision"] not in {PIN, HISTORICAL_SOURCE, CAMPAIGN_I, CAMPAIGN_I2, CAMPAIGN_II, CAMPAIGN_III, CAMPAIGN_IV, CAMPAIGN_V} or row["applicability"] not in {PIN, CAMPAIGN_I2, CAMPAIGN_II, CAMPAIGN_III, CAMPAIGN_IV, CAMPAIGN_V, "UNKNOWN", "HISTORICAL"}
+                or row["lastReviewedRevision"] not in {PIN, HISTORICAL_SOURCE, CAMPAIGN_I, CAMPAIGN_I2, CAMPAIGN_II, CAMPAIGN_III, CAMPAIGN_IV, CAMPAIGN_V, CAMPAIGN_VI} or row["applicability"] not in {PIN, CAMPAIGN_I2, CAMPAIGN_II, CAMPAIGN_III, CAMPAIGN_IV, CAMPAIGN_V, CAMPAIGN_VI, "UNKNOWN", "HISTORICAL"}
                 or row["confidence"] not in {"low", "medium", "high", "unknown"}
                 or any(type(row[key]) is not int or not 1 <= row[key] <= 10 for key in ("impact", "severity", "priority"))):
             raise ValueError("Invalid issue metadata: " + issue)
@@ -661,13 +665,21 @@ def dispatch(args, result, model, access, manual, records, docs, evidence, chang
             result.update(reference.paged(rows, args))
             return 0
     if action == "orient":
-        result.update(entrypoint="laboratory/agent-native/CURRENT-VERSION.md",
-                      charter="self-sustaining-and-understanding-aspect/README.md",
-                      contract="laboratory/agent-native/Script_belongs_here.md",
-                      investigation="laboratory/agent-native/campaign2/ROUTES.md",
-                      commands=["reference", "refs CV-RECOVERY", "issues C2C-RECOVERY-APPEARANCE", "documents README.md", "get commitMenuManifest --type api",
-                                "related operation:MENU-MANIFEST --depth 2", "versions", "changes --snapshot final",
-                                "unresolved --reviewed", "coverage", "validate"])
+        import current_version
+
+        model = read(current_version.DATA)
+        identity = model["identity"]
+        if identity["runtime"] != PIN or identity["tree"] != VERSION_BY_ID["current"]["tree"]:
+            raise ValueError("The Current Version entry point disagrees with the version catalog")
+        result.update({"entrypoint": rel(current_version.PAGE), "runtimeIdentity": identity,
+                "knowledgeRevision": source.identity(ROOT, "HEAD"),
+                "charter": "self-sustaining-and-understanding-aspect/README.md",
+                "contract": "laboratory/agent-native/Script_belongs_here.md",
+                "investigation": "laboratory/agent-native/campaign2/ROUTES.md",
+                "commands": ["navigate", "navigate --kind task", "reference", "refs CV-RECOVERY",
+                             "issues C2C-RECOVERY-APPEARANCE", "documents README.md", "get commitMenuManifest --type api",
+                             "related operation:MENU-MANIFEST --depth 2", "versions", "changes --snapshot final",
+                             "unresolved --reviewed", "coverage", "validate"]})
         return 0
     if action == "verify":
         from graft4_package import compare_build
@@ -738,6 +750,14 @@ def run(args):
         if args.action == "validate":
             import current_version
             result["currentVersion"] = current_version.checked(current_version.read(current_version.DATA))
+            if VERSION_BY_ID["current"]["store"] == "evidence/campaign-vii":
+                from campaign7.conservation import reconcile
+
+                conservation = reconcile(result["knowledgeRevision"])
+                if conservation["unmatched"]:
+                    raise ValueError("Unmatched conservation records: " + ", ".join(conservation["unmatched"][:12]))
+                result["conservation"] = {key: conservation[key] for key in (
+                    "baseline", "incomingPaths", "byteAndModeIdentical", "unmatched")}
         code = dispatch(args, result, model, access, manual, records, docs, evidence, changes, comparisons)
     except (ValueError, OSError, KeyError, TypeError, IndexError, subprocess.CalledProcessError) as error:
         result.update(status="stale-or-invalid", errors=[str(error)])

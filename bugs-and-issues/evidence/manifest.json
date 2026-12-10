@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "runtimeRevision": "60fadf284a690db606868045a1b62736b7fc0c55",
-  "checkedAtUtc": "2026-12-09T05:23:49Z",
+  "runtimeRevision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+  "checkedAtUtc": "2026-12-10T08:18:24+00:00",
   "records": [
     {
       "id": "EV-ATTEMPTS",
@@ -996,6 +996,55 @@
       "note": "An intentionally reordered already-submitted write can land after successful retry and newer Shelf preference in this mock schedule.",
       "path": "laboratory/agent-native/evidence/campaign-vi/appearance-late-write-19.json",
       "sha256": "f852d54a65e533715d2ec237f950256d3470fcfc3eef941c6df6a37ea01e34cd"
+    },
+    {
+      "id": "EV-VII-OWNER-AVAILABILITY",
+      "path": "laboratory/CODEX_CAMPAIGN_VII_SYSTEM_UNDERSTANDING.md",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "tier": "reported",
+      "note": "Owner observation; sequence and installed revision unknown.",
+      "sha256": "49f4112f87cef724178e8e471416bed39f83f73715b686281c3b0ec8cdbcc678"
+    },
+    {
+      "id": "EV-VII-AVAILABILITY-SOURCE",
+      "path": "laboratory/agent-native/evidence/campaign-vii/availability-lineage.json",
+      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "tier": "source",
+      "note": "Compared exact .12, .17, .18 and .19 locators; no field cause established.",
+      "sha256": "093620e77e2cc82fe736b92695f3b09fbb8a7e2a52192fc8cf9b2bc7ad2fe5e9"
+    },
+    {
+      "id": "EV-VII-CHROMIUM-STARTUP",
+      "path": "laboratory/agent-native/evidence/campaign-vii/real-shelf-receipt.json",
+      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "tier": "controlled",
+      "note": "Fresh isolated headless Chromium timed out at worker discovery before side panel or Shelf bootstrap.",
+      "sha256": "9aa73a204985a23565d53ba886262b7cd24e68611da47e2b355240b544349a3b"
+    },
+    {
+      "id": "EV-VII-LOCAL-REPLAY",
+      "path": "laboratory/agent-native/evidence/campaign-vii/partial-save-replay.json",
+      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "tier": "controlled",
+      "note": "Read-only staged replay; sandbox restored and nine fixture bytes independently verified.",
+      "sha256": "ed0b4959371eb9002887f388e2474f92afd313c9efab0d3ec72ea9d58e324269"
+    },
+    {
+      "id": "EV-VII-PACKAGE-PARITY",
+      "path": "laboratory/agent-native/evidence/campaign-vii/protected-parity.json",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "tier": "controlled",
+      "note": "Rebuilt exact .19 and .20 packages; 363 modes and Worker bytes matched.",
+      "sha256": "ea617f9d214af248f7fbb2ea75167a8a59bb93766de12adf9afd17e035aacf51"
+    },
+    {
+      "id": "EV-VII-QUALIFICATION",
+      "path": "laboratory/agent-native/evidence/campaign-vii/runtime-gates.json",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "tier": "controlled",
+      "note": "Exact qualification checkout ran test suites, documentation and aesthetics.",
+      "sha256": "c2d8c7b59da0541e2c1211cf7f9549a23950741cb4f94af36d48730cbe23758e",
+      "role": "qualification"
     }
   ]
 }

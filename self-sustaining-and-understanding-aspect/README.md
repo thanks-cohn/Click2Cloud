@@ -102,6 +102,8 @@ Each authorized campaign starts by orienting on the latest validated knowledge, 
 
 A repair campaign must retain its reproducible diagnosis, regression witness and applicable discovery instruments. An unrelated future campaign should benefit from those instruments without needing prior conversation history. Preserve the standing [Base v4 divergence ratchet](../laboratory/CODEX_STANDING_BASE_V4_DELTA.md): account for all changed paths/hunks and progressively trace meaningful mechanisms, dependencies and evidence against the exact known-good .12 pin.
 
+Every run starts at the [Current Version reference](../laboratory/agent-native/CURRENT-VERSION.md). Before admitting a fact, query known answers, failed attempts and available fixtures. Reuse the existing stable ID and canonical owner, or document the new fact's distinct scope. Preserve original observations and their dates, verify revisions and dependency blobs, regenerate derived views and check current citations and conservation. Keep one current continuation and retain historical queues at their original locators. [Knowledge admission procedure](../laboratory/agent-native/CAMPAIGN-VII.md#knowledge-admission)
+
 Measure compounding investigability, not document size:
 - New independently usable instruments, seams, recipes and distinct questions unlocked, including actual cross-domain reuse and multi-generation discovery chains.
 - Reduced cost/time to correct evidence, fewer commands/manual steps, lower owner burden, held-out question accuracy and failure rates.

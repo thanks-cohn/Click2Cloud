@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "identity": {
-    "product": "1.0.19 Alpha 1",
-    "chrome": "3.35.19",
-    "runtime": "60fadf284a690db606868045a1b62736b7fc0c55",
-    "tree": "4e31a59d985a2bdfd4d452b01706b6c897051d58",
-    "incomingHandoff": "664350c464d4d73dadc7f68d9736427c1101abad",
-    "carrier": "c64e06be0576d2ef70cee64eab29dc9d04a77bec",
-    "evidenceRevision": "dff37a7152c9112bc5bc550d1ecc0241f1a7cbf5",
-    "qualificationCheckout": "0476973ac2947d0ea372282b8c922e6cfff71fd7",
+    "product": "1.0.20 Alpha 1",
+    "chrome": "3.35.20",
+    "runtime": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+    "tree": "1c5db42cb8473e5096b4754efb012dcfa467e409",
+    "incomingHandoff": "84c0d24816f868ac3eec281539f891b9f772fc0e",
+    "carrier": "e6e30aa6c7bc72bfe1b7ea3ae12c706c469453d3",
+    "evidenceRevision": "a4a931fbf2635984a2cee441140250e652d45b68",
+    "qualificationCheckout": "b7a5b1fcc9614c1789de6157a40c9d5cc9a942ae",
     "installedOwnerBuild": "UNKNOWN",
-    "packageMembersSha256": "98518bb40571d479299adce15ed63786c1b5f8b2b44031fdd92fea4c70295ec4",
-    "packageSourceSha256": "4e5b9ab56ee528f4afe1b688e5be5ccbd387b4cef5e24354886b6d872ba015fa"
+    "packageMembersSha256": "656be057bde9bafe6ade832abf6117a1c39d850fa35a718bc01c26142969d657",
+    "packageSourceSha256": "a9b378825d479626040d5ff4a837d9dc9e6ec269d8362719b13d22d5ff87c84d"
   },
   "claims": [
     {
@@ -19,15 +19,16 @@
       "section": "Identity",
       "title": "Qualified local checkpoint",
       "status": "verified",
-      "statement": "The identity commit is `60fadf284a690db606868045a1b62736b7fc0c55`, tree `4e31a59d985a2bdfd4d452b01706b6c897051d58`. The completed incoming handoff is `664350c464d4d73dadc7f68d9736427c1101abad`. The qualification checkout is `0476973ac2947d0ea372282b8c922e6cfff71fd7`. API 3+1.1, remote protocol click2cloud-remote-2 and the existing extension ID were preserved. The owner-installed build is unknown.",
+      "statement": "The .20 identity commit is `d0d2d3857811c4080af9c0c6f21cb447fb988f9c`, tree `1c5db42cb8473e5096b4754efb012dcfa467e409`. Incoming .19 handoff `84c0d24816f868ac3eec281539f891b9f772fc0e`. The runtime gate checkout is `b7a5b1fcc9614c1789de6157a40c9d5cc9a942ae`. API 3+1.1, remote protocol click2cloud-remote-2 and the extension ID remain stable. Owner-installed build and physical acceptance are unknown.",
       "refs": [
+        "build20",
         "build-info",
         "identity-prior",
-        "qualification",
-        "package-proof"
+        "qualification20",
+        "package20"
       ],
       "issues": [],
-      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "lastVerified": "2026-12-10"
     },
     {
@@ -35,13 +36,14 @@
       "section": "Identity",
       "title": "Unpacked artifact",
       "status": "verified",
-      "statement": "The package member manifest SHA-256 is `98518bb40571d479299adce15ed63786c1b5f8b2b44031fdd92fea4c70295ec4`. The generated source fingerprint is `4e5b9ab56ee528f4afe1b688e5be5ccbd387b4cef5e24354886b6d872ba015fa`. Of 363 package members, only the manifest copies and generated build metadata differ. Worker bytes and the 16-module digest and all package modes matched.",
+      "statement": "The .20 unpacked member manifest SHA-256 is `656be057bde9bafe6ade832abf6117a1c39d850fa35a718bc01c26142969d657`. Generated source fingerprint `a9b378825d479626040d5ff4a837d9dc9e6ec269d8362719b13d22d5ff87c84d`. Of 363 members, the two manifest copies and generated build metadata change. The member set, modes, key and 16 Worker bytes and digest match the rebuilt .19 checkpoint.",
       "refs": [
+        "package20",
         "package-proof",
         "worker-build"
       ],
       "issues": [],
-      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "lastVerified": "2026-12-10"
     },
     {
@@ -57,7 +59,7 @@
         "operations-main"
       ],
       "issues": [],
-      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "lastVerified": "2026-12-10",
       "route": "python3 -B laboratory/agent-native/query.py current get recoverOperations --type api"
     },
@@ -74,7 +76,7 @@
         "native-ack"
       ],
       "issues": [],
-      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "lastVerified": "2026-12-10"
     },
     {
@@ -93,7 +95,7 @@
       "issues": [
         "C2C-RECOVERY-APPEARANCE"
       ],
-      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "lastVerified": "2026-12-10"
     },
     {
@@ -114,7 +116,7 @@
       "issues": [
         "C2C-RECOVERY-APPEARANCE"
       ],
-      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "lastVerified": "2026-12-10",
       "route": "python3 -B laboratory/agent-native/query.py current refs CV-RECOVERY"
     },
@@ -123,17 +125,18 @@
       "section": "Capabilities",
       "title": "Native Local save during partial recovery",
       "status": "works",
-      "statement": "The acknowledged Local action reached the actual download adapter in the synthetic Chrome fixture. The storage owner was reopened independently, the row remained complete, and the harness independently hashed the nine delivered fixture bytes while the recovery marker remained. A physical filesystem write is unverified.",
+      "statement": "The acknowledged Local action reached the actual download adapter in the synthetic Chrome fixture. The storage owner was reopened independently, the row remained complete, and the harness independently hashed the nine delivered fixture bytes while the recovery marker remained. A physical filesystem write is unverified. Campaign VII repeated the .19 control and matched the same fixture byte hash.",
       "refs": [
         "native-click",
         "localsave",
         "local-oracle",
-        "appearance-byte-readback"
+        "appearance-byte-readback",
+        "partial-save-replay"
       ],
       "issues": [
         "C2C-RECOVERY-APPEARANCE"
       ],
-      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "lastVerified": "2026-12-10"
     },
     {
@@ -141,7 +144,7 @@
       "section": "Capabilities",
       "title": "Screenshot Local routing",
       "status": "works",
-      "statement": "The packaged fallback creates one active Local screenshot rule and supplies it to normal Screenshot settings recovery. The capture plan chooses configuration and website-matched destinations. Controlled routing and manifest cases passed on the exact .19 runtime.",
+      "statement": "The packaged fallback creates one active Local screenshot rule and supplies it to normal Screenshot settings recovery. The capture plan chooses configuration and website-matched destinations. Controlled routing and manifest cases passed on the exact .19 runtime. Behavior source carries forward in the .20 identity-only delta.",
       "refs": [
         "local-defaults",
         "appearance-handler",
@@ -149,7 +152,7 @@
         "sweep"
       ],
       "issues": [],
-      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "lastVerified": "2026-12-10"
     },
     {
@@ -166,7 +169,7 @@
       "issues": [
         "C2C-CF-PREPARING"
       ],
-      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "lastVerified": "2026-12-10"
     },
     {
@@ -180,7 +183,7 @@
         "google-witness"
       ],
       "issues": [],
-      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "lastVerified": "2026-12-10"
     },
     {
@@ -197,7 +200,7 @@
       "issues": [
         "C2C-MANIFEST-UNDO"
       ],
-      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "lastVerified": "2026-12-10"
     },
     {
@@ -205,13 +208,16 @@
       "section": "Capabilities",
       "title": "Installed Chrome, physical native menus and live providers",
       "status": "unverified",
-      "statement": "These qualification results exercised synthetic browser and provider boundaries. The current package has no owner-profile, physical native menu or live-provider qualification attached.",
+      "statement": "The .20 test suites exercise controlled browser and provider boundaries. The .19 bounded Chromium attempt stopped at service-worker discovery. Physical Windows, native menu rendering and live-provider acceptance remain unverified.",
       "refs": [
+        "qualification20",
         "qualification",
-        "sweep"
+        "sweep",
+        "availability",
+        "visual-historical"
       ],
       "issues": [],
-      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "lastVerified": "2026-12-10"
     },
     {
@@ -229,7 +235,7 @@
       "issues": [
         "C2C-RECOVERY-APPEARANCE"
       ],
-      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "lastVerified": "2026-12-10"
     },
     {
@@ -245,7 +251,7 @@
       "issues": [
         "C2C-RECOVERY-APPEARANCE"
       ],
-      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "lastVerified": "2026-12-10"
     },
     {
@@ -265,7 +271,7 @@
       "issues": [
         "C2C-RECOVERY-APPEARANCE"
       ],
-      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "lastVerified": "2026-12-10"
     },
     {
@@ -284,7 +290,7 @@
       "issues": [
         "C2C-RECOVERY-APPEARANCE"
       ],
-      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "lastVerified": "2026-12-10"
     },
     {
@@ -294,12 +300,13 @@
       "status": "verified",
       "statement": "Use Git, Node 22 or later, npm and Python 3.12 or later. Install lockfile dependencies, build the unpacked extension, and run the full, focused, API, API documentation and aesthetic gates. Confirm exact profile before interpreting output.",
       "refs": [
+        "test-commands20",
         "test-commands",
         "worker-build",
-        "qualification"
+        "qualification20"
       ],
       "issues": [],
-      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "lastVerified": "2026-12-10",
       "route": "npm ci && npm run build:extension && npm test && npm run test:focused && npm run test:api && npm run check:api-docs && npm run check:cluddy"
     },
@@ -317,7 +324,7 @@
       "issues": [
         "C2C-RECOVERY-APPEARANCE"
       ],
-      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "lastVerified": "2026-12-10",
       "route": "python3 -B laboratory/agent-native/campaign6/recovery.py --revision 60fadf284a690db606868045a1b62736b7fc0c55 --case partial-save --output \"$(mktemp -d)\""
     },
@@ -326,13 +333,15 @@
       "section": "Setup and verification",
       "title": "Windows package preflight",
       "status": "verified",
-      "statement": "From a built checkout the collector reads only dist/click2cloud, checks the matching reference and writes one sanitized JSON file outside the checkout. Linux preflight passed. Windows execution and owner-installed package identity are open. The CMD recipe is in the handoff.",
+      "statement": "From a built checkout, the package collector reads only dist/click2cloud and checks the matching member reference. For .20 run py -3 laboratory/agent-native/campaign4/owner_collect.py collect --version 20. The separate Shelf availability collector records owner-visible status. Windows owner installation and physical acceptance are open.",
       "refs": [
         "owner-collector",
-        "package-proof"
+        "package-proof",
+        "package20",
+        "availability-collector"
       ],
       "issues": [],
-      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "lastVerified": "2026-12-10"
     },
     {
@@ -349,7 +358,7 @@
       "issues": [
         "C2C-RECOVERY-APPEARANCE"
       ],
-      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "lastVerified": "2026-12-10"
     },
     {
@@ -357,22 +366,46 @@
       "section": "Version history and continuation",
       "title": "Next evidence and review batch",
       "status": "deferred",
-      "statement": "Start with independent Chromium restart and Chrome Storage writer interleavings, then finish uncovered CURRENT, native registration apply, screenshot rule writers and Cloudflare continuity. Only use owner-side collection when the remaining question needs the owner environment. Repairs remain separately authorized.",
+      "statement": "Use Current continuation below. Begin at the first unobserved startup boundary and then reuse the recovered state and fixture evidence for the next authorized semantic batch.",
       "refs": [
         "recovery-evidence",
         "appearance-manifest",
         "native-ack",
         "remote-delivery",
-        "owner-order"
+        "owner-order",
+        "campaign-vii-order"
       ],
       "issues": [
         "C2C-RECOVERY-APPEARANCE",
         "C2C-MANIFEST-UNDO",
         "C2C-CF-PREPARING"
       ],
-      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "lastVerified": "2026-12-10",
-      "route": "python3 -B laboratory/agent-native/query.py campaign5 queue --revision 60fadf284a690db606868045a1b62736b7fc0c55 --role runtime-or-build --limit 20"
+      "route": "python3 -B laboratory/agent-native/query.py current navigate --kind task"
+    },
+    {
+      "id": "CV-SHELF-AVAILABILITY",
+      "section": "Failure and recovery",
+      "title": "P0 Shelf opening after recovery",
+      "status": "unverified",
+      "statement": "The owner reported an ineffective toolbar action and a reload affordance. Installed identity and cause remain unknown. The isolated .19 Chromium check stopped at worker discovery. The matched partial appearance replay preserved CURRENT and synthetic Local output at a different boundary.",
+      "refs": [
+        "availability-report",
+        "toolbar",
+        "panel",
+        "bootstrap",
+        "availability",
+        "partial-save-replay",
+        "availability-note"
+      ],
+      "issues": [
+        "C2C-SHELF-AVAILABILITY",
+        "C2C-RECOVERY-APPEARANCE"
+      ],
+      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "lastVerified": "2026-12-10",
+      "route": "python3 -B laboratory/agent-native/query.py current issues P0-toolbar"
     }
   ],
   "refs": [
@@ -386,8 +419,8 @@
       "anchor": "3.35.19",
       "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
       "blob": "e6d42bdef71fab983ce2f8bdec3b093c6cb4e0f2",
-      "scope": "local",
-      "applicability": "same current blob",
+      "scope": "published",
+      "applicability": "historical only",
       "tier": "source",
       "url": "https://github.com/thanks-cohn/Click2Cloud/blob/60fadf284a690db606868045a1b62736b7fc0c55/src/build-info.mjs#L1-L1"
     },
@@ -416,7 +449,7 @@
       "anchor": "\"testPass\":1119",
       "revision": "dff37a7152c9112bc5bc550d1ecc0241f1a7cbf5",
       "blob": "d52790fc1c16e11c541f08685f994b7115747dcd",
-      "scope": "local",
+      "scope": "published",
       "applicability": "exact evidence",
       "tier": "controlled",
       "url": "https://github.com/thanks-cohn/Click2Cloud/blob/dff37a7152c9112bc5bc550d1ecc0241f1a7cbf5/laboratory/agent-native/evidence/campaign-vi/runtime-gates.json#L1-L1",
@@ -433,7 +466,7 @@
       "anchor": "\"members\":363",
       "revision": "dff37a7152c9112bc5bc550d1ecc0241f1a7cbf5",
       "blob": "ec98aec313472ec364dd9d1a2f359eb687a29e41",
-      "scope": "local",
+      "scope": "published",
       "applicability": "exact evidence",
       "tier": "controlled",
       "url": "https://github.com/thanks-cohn/Click2Cloud/blob/dff37a7152c9112bc5bc550d1ecc0241f1a7cbf5/laboratory/agent-native/evidence/campaign-vi/protected-parity.json#L1-L1",
@@ -1066,8 +1099,8 @@
       "anchor": "test:focused",
       "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
       "blob": "7d7f8bd7702612c5f05e9bffc0c71412132c44ee",
-      "scope": "local",
-      "applicability": "same current blob",
+      "scope": "published",
+      "applicability": "historical only",
       "tier": "source",
       "url": "https://github.com/thanks-cohn/Click2Cloud/blob/60fadf284a690db606868045a1b62736b7fc0c55/package.json#L6-L24"
     },
@@ -1132,6 +1165,532 @@
       "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/core/json-value.mjs#L1-L8",
       "tier": "source",
       "applicability": "same current blob"
+    },
+    {
+      "id": "build20",
+      "path": "src/build-info.mjs",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "blob": "a5e92e393b6ad8e35cb7f474152dc426757b0ae8",
+      "lines": [
+        1,
+        1
+      ],
+      "anchor": "3.35.20",
+      "scope": "local",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/d0d2d3857811c4080af9c0c6f21cb447fb988f9c/src/build-info.mjs#L1-L1"
+    },
+    {
+      "id": "test-commands20",
+      "path": "package.json",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "blob": "5b13231226bf5988cc1d29f2063eeca7e094c89f",
+      "lines": [
+        12,
+        12
+      ],
+      "anchor": "\"test:focused\"",
+      "scope": "local",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/d0d2d3857811c4080af9c0c6f21cb447fb988f9c/package.json#L12-L12"
+    },
+    {
+      "id": "qualification20",
+      "path": "laboratory/agent-native/evidence/campaign-vii/runtime-gates.json",
+      "revision": "a4a931fbf2635984a2cee441140250e652d45b68",
+      "blob": "b3c66292bee135226a1ee96130fb99f2887cf68c",
+      "lines": [
+        1,
+        1
+      ],
+      "anchor": "\"testPass\":1119",
+      "scope": "local",
+      "applicability": "exact evidence",
+      "tier": "controlled",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/a4a931fbf2635984a2cee441140250e652d45b68/laboratory/agent-native/evidence/campaign-vii/runtime-gates.json#L1-L1",
+      "evidenceId": "EV-VII-QUALIFICATION",
+      "sha256": "c2d8c7b59da0541e2c1211cf7f9549a23950741cb4f94af36d48730cbe23758e"
+    },
+    {
+      "id": "package20",
+      "path": "laboratory/agent-native/evidence/campaign-vii/protected-parity.json",
+      "revision": "e71a22613d6522eb8edb019113dc30e5cca79688",
+      "blob": "35ad3c832bf713f7741be0d32697497744605313",
+      "lines": [
+        1,
+        1
+      ],
+      "anchor": "\"members\":363",
+      "scope": "local",
+      "applicability": "exact evidence",
+      "tier": "controlled",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/e71a22613d6522eb8edb019113dc30e5cca79688/laboratory/agent-native/evidence/campaign-vii/protected-parity.json#L1-L1",
+      "evidenceId": "EV-VII-PACKAGE-PARITY",
+      "sha256": "ea617f9d214af248f7fbb2ea75167a8a59bb93766de12adf9afd17e035aacf51"
+    },
+    {
+      "id": "toolbar",
+      "path": "extension/background.mjs",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "blob": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+      "lines": [
+        1205,
+        1205
+      ],
+      "anchor": "chrome.action.onClicked.addListener",
+      "scope": "local",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/d0d2d3857811c4080af9c0c6f21cb447fb988f9c/extension/background.mjs#L1205-L1205"
+    },
+    {
+      "id": "panel",
+      "path": "src/chrome/provider-panel.mjs",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "blob": "4642aa83dae53b94bc7a20936aa6a6741c980a93",
+      "lines": [
+        29,
+        29
+      ],
+      "anchor": "manual(tab){",
+      "scope": "local",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/d0d2d3857811c4080af9c0c6f21cb447fb988f9c/src/chrome/provider-panel.mjs#L29-L29"
+    },
+    {
+      "id": "bootstrap",
+      "path": "extension/app.mjs",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+      "lines": [
+        2330,
+        2330
+      ],
+      "anchor": "async function bootstrap(){",
+      "scope": "local",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/d0d2d3857811c4080af9c0c6f21cb447fb988f9c/extension/app.mjs#L2330-L2330"
+    },
+    {
+      "id": "shelf-html",
+      "path": "extension/app.html",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "blob": "35466425b185266f43b9e051e7287eded68fa42b",
+      "lines": [
+        35,
+        35
+      ],
+      "anchor": "<script type=\"module\" src=\"app.mjs\"",
+      "scope": "local",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/d0d2d3857811c4080af9c0c6f21cb447fb988f9c/extension/app.html#L35-L35"
+    },
+    {
+      "id": "availability",
+      "path": "laboratory/agent-native/evidence/campaign-vii/real-shelf-receipt.json",
+      "revision": "e71a22613d6522eb8edb019113dc30e5cca79688",
+      "blob": "8609bccf7edc6511193728987583caa967e69071",
+      "lines": [
+        29,
+        29
+      ],
+      "anchor": "while waiting for event",
+      "scope": "local",
+      "applicability": "exact evidence",
+      "tier": "controlled",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/e71a22613d6522eb8edb019113dc30e5cca79688/laboratory/agent-native/evidence/campaign-vii/real-shelf-receipt.json#L29-L29",
+      "evidenceId": "EV-VII-CHROMIUM-STARTUP",
+      "sha256": "9aa73a204985a23565d53ba886262b7cd24e68611da47e2b355240b544349a3b"
+    },
+    {
+      "id": "availability-report",
+      "path": "laboratory/CODEX_CAMPAIGN_VII_SYSTEM_UNDERSTANDING.md",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "blob": "03941fa18e5b6752f864ea1cab166073470e9bd5",
+      "lines": [
+        14,
+        14
+      ],
+      "anchor": "Owner reports previous installation",
+      "scope": "local",
+      "applicability": "exact evidence",
+      "tier": "reported",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/d0d2d3857811c4080af9c0c6f21cb447fb988f9c/laboratory/CODEX_CAMPAIGN_VII_SYSTEM_UNDERSTANDING.md#L14-L14",
+      "evidenceId": "EV-VII-OWNER-AVAILABILITY",
+      "sha256": "49f4112f87cef724178e8e471416bed39f83f73715b686281c3b0ec8cdbcc678"
+    },
+    {
+      "id": "availability-note",
+      "path": "laboratory/agent-native/CAMPAIGN-VII.md",
+      "revision": "a4a931fbf2635984a2cee441140250e652d45b68",
+      "blob": "578735bb20d45a45aa3f1a73e1e60aedc7ba6d0c",
+      "lines": [
+        5,
+        5
+      ],
+      "anchor": "## P0 · Shelf availability",
+      "scope": "local",
+      "applicability": "historical only",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/a4a931fbf2635984a2cee441140250e652d45b68/laboratory/agent-native/CAMPAIGN-VII.md#L5-L5"
+    },
+    {
+      "id": "availability-collector",
+      "path": "laboratory/agent-native/campaign7/owner_status.py",
+      "revision": "e71a22613d6522eb8edb019113dc30e5cca79688",
+      "blob": "c2c6f9e1759fc16cceab50b6c10a7cc587eea9d4",
+      "lines": [
+        49,
+        49
+      ],
+      "anchor": "def main():",
+      "scope": "local",
+      "applicability": "historical only",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/e71a22613d6522eb8edb019113dc30e5cca79688/laboratory/agent-native/campaign7/owner_status.py#L49-L49"
+    },
+    {
+      "id": "partial-save-replay",
+      "path": "laboratory/agent-native/evidence/campaign-vii/partial-save-replay.json",
+      "revision": "e71a22613d6522eb8edb019113dc30e5cca79688",
+      "blob": "9b9e1fc7a9a55e3ac842349ab0c6129025b35811",
+      "lines": [
+        1,
+        1
+      ],
+      "anchor": "\"fixtureBytes\":9",
+      "scope": "local",
+      "applicability": "exact evidence",
+      "tier": "controlled",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/e71a22613d6522eb8edb019113dc30e5cca79688/laboratory/agent-native/evidence/campaign-vii/partial-save-replay.json#L1-L1",
+      "evidenceId": "EV-VII-LOCAL-REPLAY",
+      "sha256": "ed0b4959371eb9002887f388e2474f92afd313c9efab0d3ec72ea9d58e324269"
+    },
+    {
+      "id": "shelf-fixture",
+      "path": "scripts/test-shelf-extension.mjs",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "blob": "f539819f88c12f0890f0af44a86eafa73530b243",
+      "lines": [
+        59,
+        59
+      ],
+      "anchor": "genuine-Shelf-startup-and-reload",
+      "scope": "local",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/d0d2d3857811c4080af9c0c6f21cb447fb988f9c/scripts/test-shelf-extension.mjs#L59-L59"
+    },
+    {
+      "id": "screenshot-ui",
+      "path": "extension/app.mjs",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+      "lines": [
+        24,
+        24
+      ],
+      "anchor": "createScreenshotPage",
+      "scope": "local",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/d0d2d3857811c4080af9c0c6f21cb447fb988f9c/extension/app.mjs#L24-L24"
+    },
+    {
+      "id": "visual-historical",
+      "path": "laboratory/agent-native/evidence/campaign-iv/qualification/installed-shelf.json",
+      "revision": "84c0d24816f868ac3eec281539f891b9f772fc0e",
+      "blob": "85e75d8f1d4655c18e96c5e7221bb7edca20122a",
+      "lines": [
+        27,
+        27
+      ],
+      "anchor": "UNPACKED_EXTENSION_DISABLED_BY_ADMINISTRATOR",
+      "scope": "local",
+      "applicability": "historical only",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/84c0d24816f868ac3eec281539f891b9f772fc0e/laboratory/agent-native/evidence/campaign-iv/qualification/installed-shelf.json#L27-L27"
+    },
+    {
+      "id": "history-views",
+      "path": "laboratory/agent-native/journey-groups.tsv",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "blob": "520974ea1bd7d1414fa6e86e160a2a689e178ef5",
+      "lines": [
+        4,
+        4
+      ],
+      "anchor": "GUI",
+      "scope": "local",
+      "applicability": "historical only",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/d0d2d3857811c4080af9c0c6f21cb447fb988f9c/laboratory/agent-native/journey-groups.tsv#L4-L4"
+    },
+    {
+      "id": "old-queue",
+      "path": "laboratory/agent-native/continuation.json",
+      "revision": "84c0d24816f868ac3eec281539f891b9f772fc0e",
+      "blob": "bf215287b40c97dfca7d4fb8810304dc9d971266",
+      "lines": [
+        3,
+        3
+      ],
+      "anchor": "\"campaignId\": \"001\"",
+      "scope": "local",
+      "applicability": "historical only",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/84c0d24816f868ac3eec281539f891b9f772fc0e/laboratory/agent-native/continuation.json#L3-L3"
+    },
+    {
+      "id": "campaign-vii-order",
+      "path": "laboratory/CODEX_CAMPAIGN_VII_SYSTEM_UNDERSTANDING.md",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "blob": "03941fa18e5b6752f864ea1cab166073470e9bd5",
+      "lines": [
+        87,
+        87
+      ],
+      "anchor": "## 11. Breakthrough objective",
+      "scope": "local",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/d0d2d3857811c4080af9c0c6f21cb447fb988f9c/laboratory/CODEX_CAMPAIGN_VII_SYSTEM_UNDERSTANDING.md#L87-L87"
+    }
+  ],
+  "navigation": [
+    {
+      "id": "JOURNEY-SHELF-OPEN",
+      "kind": "journey",
+      "title": "Toolbar and Shelf bootstrap",
+      "status": "blocked",
+      "acquisition": "AGENT_BLOCKED",
+      "summary": "In Chrome toolbar, activate REDOWN — Remotes. The panel should contain `#shell[data-view=\"remotes\"]`, an enabled header and the Remotes heading. Browser controls and native focus require a desktop driver. The fixture looks for a genuine SIDE_PANEL context and independently checks startup and reload. Worker discovery timed out on .19.",
+      "next": "Use the owner status collection or retry the existing offline fixture where unpacked extensions are enabled.",
+      "command": "python3 -B laboratory/agent-native/query.py current issues P0-toolbar",
+      "citations": [
+        "toolbar",
+        "panel",
+        "bootstrap",
+        "shelf-html",
+        "availability",
+        "shelf-fixture"
+      ],
+      "dependsOn": [],
+      "instruments": [
+        "cap:installed-chrome"
+      ],
+      "terms": [
+        "SIDE_PANEL",
+        "REDOWN",
+        "Remotes",
+        "SHELF_OPEN_FAILED",
+        "test-shelf-extension.mjs",
+        "describeCapabilities"
+      ]
+    },
+    {
+      "id": "JOURNEY-RECOVERY",
+      "kind": "journey",
+      "title": "Reset & Recover and gated Settings / Explorer",
+      "status": "partial",
+      "acquisition": "AGENT_CONTROLLED",
+      "summary": "Start at the Shelf recovery card. Match Reset & Recover and the visible Recovery is incomplete marker. Reopen CURRENT independently, inspect native generation and compare appearance readback before calling recovery complete. The appearance schedule witnesses are synthetic.",
+      "next": "Reuse the controlled replay, then isolate browser-worker restart and the ordering of submitted Chrome Local writes.",
+      "command": "python3 -B laboratory/agent-native/query.py current refs CV-RECOVERY",
+      "citations": [
+        "shelf-click",
+        "shelf-issue",
+        "appearance-matrix",
+        "appearance-late-write",
+        "partial-save-replay"
+      ],
+      "dependsOn": [],
+      "instruments": [
+        "cap:operational-appearance"
+      ],
+      "terms": [
+        "recoverOperations",
+        "aestheticPreferenceV1",
+        "RECOVERY_COMPONENT_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "JOURNEY-LOCAL-SAVE",
+      "kind": "journey",
+      "title": "Native Local save and Downloads",
+      "status": "works",
+      "acquisition": "AGENT_CONTROLLED",
+      "summary": "Native right-click Local reaches the actual download adapter in the synthetic fixture. It independently reopens the journal and hashes the nine fixture bytes. The OS menu labels and physical file readback remain unverified here.",
+      "next": "Reuse the same source and oracle in an authorized physical fixture with the original operation identity.",
+      "command": "python3 -B laboratory/agent-native/query.py current refs CV-LOCAL-SAVE",
+      "citations": [
+        "native-click",
+        "local-oracle",
+        "partial-save-replay"
+      ],
+      "dependsOn": [],
+      "instruments": [
+        "cap:native-save",
+        "cap:local-save"
+      ],
+      "terms": [
+        "contextMenus",
+        "Downloads",
+        "physical download"
+      ]
+    },
+    {
+      "id": "JOURNEY-SHELF-REMAINDER",
+      "kind": "journey",
+      "title": "Remaining Shelf controls, providers and shortcuts",
+      "status": "unverified",
+      "acquisition": "AGENT_STATIC",
+      "summary": "Use the inherited GUI/native journey groups and operation reference for onboarding, providers, history, queue, uploads, media, screenshots and settings. Existing DOM and synthetic fixture scopes vary. PyAutoGUI, remote browser agents, TinyFish and Dots have no new qualification in VII. Native browser chrome and OS surfaces differ from extension DOM.",
+      "next": "Partition unreviewed locators and keyboard paths by shared view lifecycle. Validate each modality separately.",
+      "command": "python3 -B laboratory/agent-native/query.py current access",
+      "citations": [
+        "history-views",
+        "screenshot-ui",
+        "operations-main",
+        "visual-historical"
+      ],
+      "dependsOn": [],
+      "instruments": [],
+      "terms": [
+        "accessibility",
+        "WCAG",
+        "keyboard",
+        "TinyFish",
+        "Dots"
+      ]
+    },
+    {
+      "id": "REUSE-APPEARANCE-LOCAL",
+      "kind": "reuse",
+      "title": "Recovery state and independent Local output",
+      "status": "verified",
+      "acquisition": "AGENT_CONTROLLED",
+      "summary": "The existing VI containment and partial-save fixture answered whether a named appearance blocker can coexist with a verified synthetic output. VII reused one scenario and independent oracle. The replay did not resolve toolbar availability.",
+      "next": "Reapply the startup and storage discriminators after the first installed stage is known.",
+      "command": "python3 -B laboratory/agent-native/query.py current refs partial-save-replay",
+      "citations": [
+        "appearance-byte-readback",
+        "appearance-late-write",
+        "partial-save-replay",
+        "availability"
+      ],
+      "dependsOn": [
+        "JOURNEY-RECOVERY",
+        "JOURNEY-LOCAL-SAVE"
+      ],
+      "instruments": [
+        "cap:operational-appearance"
+      ],
+      "terms": [
+        "KPP",
+        "independent readback"
+      ]
+    },
+    {
+      "id": "REUSE-QUALIFICATION",
+      "kind": "reuse",
+      "title": "Prior qualification as a rebuild comparator",
+      "status": "verified",
+      "acquisition": "AGENT_CONTROLLED",
+      "summary": "Reused the .19 member list, 16 Worker hashes and protected source checks to compare .20. The .18 and .19 sweeps exercised the same 39 instruments and returned 103 observations each. Those are revalidations on two revisions.",
+      "next": "Reuse the allowlisted cohort and witness with the corresponding exact runtime when affected behavior changes.",
+      "command": "python3 -B laboratory/agent-native/query.py current refs package20",
+      "citations": [
+        "qualification",
+        "package-proof",
+        "qualification20",
+        "package20",
+        "sweep"
+      ],
+      "dependsOn": [],
+      "instruments": [],
+      "terms": []
+    },
+    {
+      "id": "VII-NEXT-01",
+      "kind": "task",
+      "title": "Identify the first failed Shelf stage",
+      "status": "blocked",
+      "acquisition": "OWNER_RUN",
+      "summary": "The previous Chromium attempt observed no service worker. The owner report gives no exact installed identity or extension error. P0 availability remains open.",
+      "next": "Collect allowlisted observations from the existing extension card. With separately authorized dedicated Chrome, compare extension card, worker, SIDE_PANEL context and Remotes shell.",
+      "command": "py -3 laboratory\\agent-native\\campaign7\\owner_status.py",
+      "citations": [
+        "availability-note",
+        "availability-collector",
+        "availability",
+        "availability-report"
+      ],
+      "dependsOn": [
+        "JOURNEY-SHELF-OPEN"
+      ],
+      "instruments": [],
+      "terms": [
+        "C2C-SHELF-AVAILABILITY",
+        "P0-toolbar"
+      ]
+    },
+    {
+      "id": "VII-NEXT-02",
+      "kind": "task",
+      "title": "Resolve restart and submitted-write ordering",
+      "status": "deferred",
+      "acquisition": "AGENT_CONTROLLED",
+      "summary": "The prior matched recovery matrix separated malformed preferences, error shapes, timeouts and a late submitted write. Native ACK and external verification have separate oracles.",
+      "next": "Run the existing submitted-write case and compare independently reopened Chrome Local and CURRENT in a supported dedicated fixture. Add worker restart, concurrent Shelf/Manifest writers and interrupted commit only after the stage is isolated.",
+      "command": "python3 -B laboratory/agent-native/campaign6/recovery.py --revision d0d2d3857811c4080af9c0c6f21cb447fb988f9c --case submitted-write --output \"$(mktemp -d)\"",
+      "citations": [
+        "appearance-late-write",
+        "appearance-manifest",
+        "recovery-write",
+        "partial-save-replay"
+      ],
+      "dependsOn": [
+        "REUSE-APPEARANCE-LOCAL"
+      ],
+      "instruments": [
+        "cap:operational-appearance"
+      ],
+      "terms": []
+    },
+    {
+      "id": "VII-NEXT-03",
+      "kind": "task",
+      "title": "Resume current semantic extraction by mechanism",
+      "status": "deferred",
+      "acquisition": "AGENT_STATIC",
+      "summary": "Start with CURRENT startup and state transactions, then native registration and ACK, Screenshot state writers, transfer receipts and Cloudflare continuity. Carry forward Google lifetime, Manifest Undo and Cloudflare root findings. The Campaign 001 queue remains historical.",
+      "next": "Read exact uncovered spans and close one source-to-outcome slice. Reuse the state driver and independent oracle for two distinct downstream investigations if safely feasible.",
+      "command": "python3 -B laboratory/agent-native/query.py campaign5 queue --revision d0d2d3857811c4080af9c0c6f21cb447fb988f9c --role runtime-or-build --status UNREVIEWED --limit 20",
+      "citations": [
+        "old-queue",
+        "campaign-vii-order",
+        "native-ack",
+        "screenshot-rules",
+        "transfer-witness",
+        "undo-witness",
+        "google-witness"
+      ],
+      "dependsOn": [
+        "REUSE-QUALIFICATION"
+      ],
+      "instruments": [],
+      "terms": [
+        "C2C-MANIFEST-UNDO",
+        "semantic extraction",
+        "Cloudflare root",
+        "Google Drive"
+      ]
     }
   ]
 }

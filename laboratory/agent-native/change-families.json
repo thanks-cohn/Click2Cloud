@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceRevision": "60fadf284a690db606868045a1b62736b7fc0c55",
+  "sourceRevision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
   "families": [
     {
       "id": "MANIFEST-DRAFT",
@@ -21,35 +21,35 @@
           "symbol": "async function releaseDraft",
           "line": 19,
           "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         },
         {
           "path": "src/manifest/service.mjs",
           "symbol": "const stillAuthorized=",
           "line": 118,
           "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         },
         {
           "path": "src/manifest/service.mjs",
           "symbol": "saved.undo={draftId:",
           "line": 144,
           "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         },
         {
           "path": "extension/manifest-panel.mjs",
           "symbol": "commitMenuManifest",
           "line": 43,
           "blob": "35c27f8af653917da384dd8c0ea0e36b54ff8db0",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         },
         {
           "path": "src/api/service.mjs",
           "symbol": "replaceDraftId",
           "line": 42,
           "blob": "aecc598d13603e8bc5b33d247ac55e4e06a9efee",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         }
       ],
       "issues": [
@@ -90,21 +90,21 @@
           "symbol": "function cameraTarget(provider)",
           "line": 30,
           "blob": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         },
         {
           "path": "extension/basic-provider-cards.mjs",
           "symbol": "async function saveCamera(card)",
           "line": 72,
           "blob": "9c9cef1efaee64878da999eeae1aea0d6841b3f0",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         },
         {
           "path": "src/screenshot/rules.mjs",
           "symbol": "function createScreenshotRules",
           "line": 185,
           "blob": "dc53f28361481235b55746c660432ae567c35f72",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         }
       ],
       "issues": [
@@ -144,21 +144,21 @@
           "symbol": "function createOptionalRemotesPresentation",
           "line": 30,
           "blob": "8c61f758692a2676a65e8e2622c7704f4a90a132",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         },
         {
           "path": "extension/provider-cluddy.mjs",
           "symbol": "function placeCluddyOutlines",
           "line": 53,
           "blob": "18078cf2c5171a87ec98820f8a08bf3647b49cec",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         },
         {
           "path": "extension/app.mjs",
           "symbol": "createOptionalRemotesPresentation({",
           "line": 640,
           "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         }
       ],
       "issues": [
@@ -207,14 +207,14 @@
           "symbol": "cluddy-qualification.json",
           "line": 38,
           "blob": "0d750ca31a030659b8617d3d01259097036238c9",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         },
         {
           "path": "scripts/check-cluddy-qualification.mjs",
           "symbol": "CLUDDY_PACKAGED_INVENTORY_MISMATCH",
           "line": 6,
           "blob": "f446d2faffa5144dc3270a64760b5e7c1d3f5bb5",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         }
       ],
       "issues": [
@@ -253,7 +253,7 @@
           "symbol": "function presentCompletion(batch)",
           "line": 88,
           "blob": "19ef09961e3383ddf26a9b2b7d535cf0169da1e7",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         }
       ],
       "issues": [
@@ -290,14 +290,14 @@
           "symbol": "const separateOpener=",
           "line": 119,
           "blob": "198e4d918d3fb65c7cdd20f52cab5f0beb006552",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         },
         {
           "path": "src/api/config.mjs",
           "symbol": "explorerLayout:{split:46",
           "line": 9,
           "blob": "d7b6a07e4c25fd07a921b17fdc5beb119996e5ce",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         }
       ],
       "issues": [
@@ -336,14 +336,14 @@
           "symbol": "function historyPreviewReconnectLabel",
           "line": 70,
           "blob": "c98432c477e10405408cbc57fb6842044727f73b",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         },
         {
           "path": "extension/saved-media-player.mjs",
           "symbol": "media.videoWidth/media.videoHeight",
           "line": 183,
           "blob": "92036958223c53c0056072924d209998d02607e8",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         }
       ],
       "issues": [
@@ -383,14 +383,14 @@
           "symbol": ">[data-camera-feedback]{grid-column:1/-1}",
           "line": 47,
           "blob": "4c8966e5c0cfa09bba04b965c5a74672bed9d170",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         },
         {
           "path": "extension/themes/onyx.css",
           "symbol": ">[data-camera-feedback]:not(:empty)",
           "line": 779,
           "blob": "2fd85a48bf3140c3e9fd47d41284d5bea0551737",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         }
       ],
       "issues": [
@@ -431,14 +431,14 @@
           "symbol": "[data-onyx-finish=midnight-violet]",
           "line": 99,
           "blob": "a08ac0c77c8483f708cb18bd17f4bcaecd10971b",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         },
         {
           "path": "extension/provider-hello-notification.css",
           "symbol": "provider-hello",
           "line": 2,
           "blob": "fbe82899b11ed1c96e9522945e3e8a8b8f88b959",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         }
       ],
       "issues": [
@@ -495,7 +495,10 @@
       "issues": [
         "C2C-REFERENCE-DRIFT"
       ],
-      "evidence": [],
+      "evidence": [
+        "EV-VII-PACKAGE-PARITY",
+        "EV-VII-QUALIFICATION"
+      ],
       "introduced": [
         "75c7c878408672829a55324126f1f27f18f62be3",
         "6602927b5a40db3ca77ec33bb0a09e8f2689dc4d"
@@ -525,7 +528,7 @@
           "symbol": "name:'Log out of Cloudflare'",
           "line": 166,
           "blob": "16bcb086e523bd58585950259cc7b7e0ff1e8712",
-          "revision": "60fadf284a690db606868045a1b62736b7fc0c55"
+          "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
         }
       ],
       "issues": [
@@ -561,7 +564,8 @@
         "delta-ledger.md",
         "delta.md",
         "reasons/thissucks.md",
-        ".gitattributes"
+        ".gitattributes",
+        "laboratory/CODEX_CAMPAIGN_VII_SYSTEM_UNDERSTANDING.md"
       ],
       "prefixes": [
         "laboratory/",

@@ -1,6 +1,7 @@
 """Render and query the Current Version claims and immutable source references."""
 
 from hashlib import sha256
+import csv
 import json
 from pathlib import PurePosixPath
 import re
@@ -17,6 +18,8 @@ PREFIX = "https://github.com/thanks-cohn/Click2Cloud/blob/"
 SECTIONS = ("Identity", "Architecture and contracts", "Capabilities", "Failure and recovery",
             "Setup and verification", "Version history and continuation")
 STATUSES = {"verified", "works", "partial", "broken", "unverified", "blocked", "deferred"}
+NAVIGATION = {"journey": "PyAutoGUI", "reuse": "Snowball ledger", "task": "Current continuation"}
+SCRIPTS = "Script_belongs_here.index.json"
 
 
 def read(path):
@@ -35,6 +38,11 @@ def setup(commands):
     refs.add_argument("--offset", type=int, default=0)
     render = commands.add_parser("reference-render", help="verify or regenerate the Current Version Markdown")
     render.add_argument("--write", action="store_true")
+    navigate = commands.add_parser("navigate", help="find a script, journey, reuse record or next task")
+    navigate.add_argument("term", nargs="?", default="")
+    navigate.add_argument("--kind", choices=(*NAVIGATION, "script"))
+    navigate.add_argument("--limit", type=int, choices=range(1, 51), default=16, metavar="1..50")
+    navigate.add_argument("--offset", type=int, default=0)
 
 
 def url(revision, path, lines):
@@ -50,8 +58,37 @@ def command(ref):
     return ["git", "show", ref["revision"] + ":" + ref["path"]]
 
 
+def navigation(model):
+    return model.get("navigation", [])
+
+
+def instruments():
+    return read(source.HERE / SCRIPTS)["records"]
+
+
+def inherited_journeys():
+    with (source.HERE / "journey-groups.tsv").open(encoding="utf-8", newline="") as stream:
+        return [{"id": "JOURNEY-GROUP-" + row["prefix"], "kind": "journey", "status": "unverified",
+                 "acquisition": "AGENT_STATIC", **row} for row in csv.DictReader(stream, delimiter="\t")]
+
+
+def navigation_rows(model, kind, term):
+    rows = []
+    if kind in (None, "script"):
+        for row in instruments():
+            rows.append(row | {"kind": "script"})
+    rows.extend(row for row in navigation(model) if kind is None or row["kind"] == kind)
+    if kind in (None, "journey"):
+        rows.extend(inherited_journeys())
+    refs = {row["id"]: row for row in model["refs"]}
+    term = term.casefold()
+    return [row for row in rows if term in json.dumps(
+        [row, *(refs[key] for key in row.get("citations", []))], ensure_ascii=False).casefold()]
+
+
 def render(model):
     identity = model["identity"]
+    issues = {row["id"]: row["status"] for row in read(ISSUES)["records"]} if navigation(model) else {}
     output = ["# Current Version", "",
               f"**ReDown {identity['product']}, Chrome {identity['chrome']}**", "",
               "[Machine-readable reference](current-version.json) · [JSON Schema](current-version.schema.json) · [Issue register](../../bugs-and-issues/README.md) · [Operation and state reference](REFERENCE.md)", ""]
@@ -61,9 +98,35 @@ def render(model):
             if row["section"] != section:
                 continue
             footnotes = "".join(f"[^{ref}]" for ref in row["refs"])
-            output.extend((f"**{row['title']}** · {row['status']}  ", row["statement"] + footnotes, ""))
+            output.extend((f"**{row['title']}** · {row['status']}", "", row["statement"] + footnotes, ""))
+            if issues and row["issues"]:
+                output.extend((" · ".join(f"[`{key}`](../../bugs-and-issues/registry.json) · {issues[key]}"
+                                          for key in row["issues"]), ""))
             if row.get("route"):
                 output.extend(("```sh", row["route"], "```", ""))
+    if navigation(model):
+        output.extend(("## Scripts (Full-Coverage)", "",
+                       "[Canonical script catalog](Script_belongs_here.md) · [Machine-readable instrument index](Script_belongs_here.index.json) · [Controlled fixtures](campaign4/cohorts.json)", "",
+                       f"The index owns {len(instruments())} capability records. See the Snowball ledger for the distinct sweep denominator and the continuation below for uncovered mechanisms.", "",
+                       "```sh", "python3 -B laboratory/agent-native/query.py current navigate --kind script operational-recovery",
+                       "```", ""))
+        by_ref = {ref["id"]: ref for ref in model["refs"]}
+        for kind, heading in NAVIGATION.items():
+            output.extend((f"## {heading}", ""))
+            if kind == "journey":
+                output.extend((f"[Historical journey groups](journey-groups.tsv) contribute {len(inherited_journeys())} source and fixture candidates. Each still needs exact journey and modality validation.", ""))
+            for row in navigation(model):
+                if row["kind"] != kind:
+                    continue
+                citations = " · ".join(f"[{key}]({by_ref[key]['url'] if by_ref[key]['scope'] == 'published' else local_link(by_ref[key]['path'])})"
+                                       for key in row["citations"])
+                output.extend((f"### {row['id']} · {row['title']}", "", row["summary"], "",
+                               f"**{row['status']} · {row['acquisition']}**. {row['next']}", "",
+                               citations, ""))
+                if row["instruments"]:
+                    output.extend((", ".join(f"[`{key}`](Script_belongs_here.md)" for key in row["instruments"]), ""))
+                if row["command"]:
+                    output.extend(("```text", row["command"], "```", ""))
     for ref in model["refs"]:
         a, b = ref["lines"]
         link = f"[repository permalink]({ref['url']})"
@@ -81,7 +144,7 @@ def checked(model, *, page=True):
     old_catalog = read(source.HERE / "version-catalog.json")
     current = next(row for row in old_catalog["versions"] if row["id"] == "current")
     runtime = current["revision"]
-    if (model["schemaVersion"] != 1 or set(model) != {"schemaVersion", "identity", "claims", "refs"} or
+    if (model["schemaVersion"] != 1 or set(model) - {"navigation"} != {"schemaVersion", "identity", "claims", "refs"} or
             model["identity"]["runtime"] != runtime or model["identity"]["tree"] != current["tree"] or
             model["identity"]["chrome"] != current["chromeVersion"] or
             model["identity"]["product"] != current["productVersion"] + " Alpha 1"):
@@ -99,9 +162,32 @@ def checked(model, *, page=True):
     claims = {row["id"]: row for row in model["claims"]}
     if len(refs) != len(model["refs"]) or len(claims) != len(model["claims"]):
         raise ValueError("Duplicate claim or reference ID")
+    routes = navigation(model)
+    ids = {row["id"] for row in routes}
+    instrument_ids = {row["id"] for row in instruments()} if routes else set()
+    if len(ids) != len(routes) or ids & claims.keys():
+        raise ValueError("Duplicate navigation ID")
+    fields = {"id", "kind", "title", "status", "acquisition", "summary", "next", "command",
+              "citations", "dependsOn", "instruments", "terms"}
+    for row in routes:
+        if (set(row) != fields or row["kind"] not in NAVIGATION or row["status"] not in STATUSES or
+                row["acquisition"] not in {"AGENT_STATIC", "AGENT_CONTROLLED", "AGENT_BLOCKED",
+                                           "OWNER_RUN", "OWNER_AUTHORIZATION", "DEFERRED"} or
+                not re.fullmatch(r"[A-Z][A-Z0-9-]+", row["id"]) or
+                not row["citations"] or set(row["citations"]) - refs.keys() or
+                set(row["instruments"]) - instrument_ids or set(row["dependsOn"]) - ids or
+                any(not isinstance(row[key], str) or not row[key].strip() for key in ("title", "summary", "next")) or
+                any(len(row[key]) != len(set(row[key])) for key in ("citations", "dependsOn", "instruments", "terms"))):
+            raise ValueError("Invalid or unlinked navigation record " + row["id"])
+    pending = {row["id"]: set(row["dependsOn"]) for row in routes}
+    while pending:
+        ready = {key for key, dependencies in pending.items() if not dependencies}
+        if not ready:
+            raise ValueError("Cyclic navigation prerequisites")
+        pending = {key: dependencies - ready for key, dependencies in pending.items() if key not in ready}
     issues = {row["id"] for row in read(ISSUES)["records"]}
     recorded = {row["id"]: row for row in read(EVIDENCE)["records"]}
-    touched = set()
+    touched = {key for row in routes for key in row["citations"]}
     for row in claims.values():
         if (row["status"] not in STATUSES or row["section"] not in SECTIONS or not row["refs"] or
                 set(row["refs"]) - refs.keys() or set(row["issues"]) - issues or
@@ -147,6 +233,14 @@ def checked(model, *, page=True):
 def dispatch(args):
     try:
         model = read(DATA)
+        if args.action == "navigate":
+            if args.offset < 0:
+                raise ValueError("Offset must be nonnegative")
+            rows = navigation_rows(model, args.kind, args.term)
+            result = {"schemaVersion": 1, "runtime": model["identity"]["runtime"], "total": len(rows),
+                      "offset": args.offset, "records": rows[args.offset:args.offset + args.limit]}
+            print(source.encode(result).decode(), end="")
+            return 0 if result["records"] else 1
         counts = checked(model, page=args.action != "reference-render" or not args.write)
         if args.action == "reference-render":
             if args.write:
@@ -157,8 +251,17 @@ def dispatch(args):
                 raise ValueError("Requested revision differs from current. Use the matching historical profile.")
             records = [row for row in model["claims"] if not args.section or row["section"] == args.section]
             selected = {ref for row in records for ref in row["refs"]}
+            selected.update(ref for row in navigation(model) for ref in row["citations"] if not args.section)
             result = {"schemaVersion": 1, "identity": model["identity"], "claims": records,
+                      "navigation": navigation(model) if not args.section else [],
                       "refs": [ref | {"readSource": command(ref)} for ref in model["refs"] if ref["id"] in selected]}
+            if navigation(model):
+                issue_ids = {key for row in records for key in row["issues"]}
+                result["issueStatuses"] = {row["id"]: row["status"] for row in read(ISSUES)["records"]
+                                           if row["id"] in issue_ids}
+                discovered = {key for row in result["navigation"] for key in row["instruments"]}
+                result["instruments"] = [{key: row[key] for key in ("id", "instrument", "status")}
+                                         for row in instruments() if row["id"] in discovered]
         else:
             if args.offset < 0:
                 raise ValueError("Offset must be nonnegative")
@@ -167,10 +270,11 @@ def dispatch(args):
             hits = []
             for ref in model["refs"]:
                 claims = [row["id"] for row in related.values() if ref["id"] in row["refs"]]
-                if ((key is None or key in {ref["id"], ref.get("evidenceId"), *claims}) and
+                routes = [row["id"] for row in navigation(model) if ref["id"] in row["citations"]]
+                if ((key is None or key in {ref["id"], ref.get("evidenceId"), *claims, *routes}) and
                         (not args.path or args.path == ref["path"]) and
                         (not args.revision or args.revision == ref["revision"])):
-                    hits.append(ref | {"claimIds": claims, "readSource": command(ref)})
+                    hits.append(ref | {"claimIds": claims, "navigationIds": routes, "readSource": command(ref)})
             result = {"schemaVersion": 1, "runtime": counts["runtime"], "total": len(hits),
                       "offset": args.offset, "records": hits[args.offset:args.offset + args.limit]}
         print(source.encode(result).decode(), end="")

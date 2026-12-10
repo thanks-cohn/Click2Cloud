@@ -16,6 +16,8 @@ CHOICES = {
     "errorsControl": ("visible", "absent", "unknown"),
     "errorClass": ("manifest", "module-load", "worker-registration", "side-panel", "storage", "other", "unknown"),
 }
+ERROR_CODES = {"shelf_open_failed", "current_read_unavailable", "storage_access_unavailable",
+               "recovery_component_unavailable", "recovery_storage_unavailable"}
 
 
 def version(value):
@@ -54,6 +56,7 @@ def main():
         "tier": "owner-reported", "observedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "platform": platform.system(), "chromeRegistryVersion": chrome_version(), "temporaryVolumeFreeBytes": free,
         "chromeAboutVersion": "unknown", "extensionCardVersion": "unknown", "outcome": "BLOCKED",
+        "workerRegistrationStatus": "unknown", "redownErrorCode": "unknown",
         **{field: "unknown" for field in CHOICES},
     }
     print("Read the existing ReDown card at chrome://extensions without clicking Reload or changing settings.", file=sys.stderr)
@@ -65,6 +68,13 @@ def main():
             for field, choices in CHOICES.items():
                 value = ask(field + " (" + "/".join(choices) + ")")
                 row[field] = value if value in choices else "unknown"
+            if row["errorClass"] == "worker-registration":
+                status = ask("Chrome service worker registration status number, if shown")
+                if re.fullmatch(r"[0-9]{1,3}", status, re.ASCII):
+                    row["workerRegistrationStatus"] = int(status)
+            code = ask("Exact ReDown error code, if displayed (" + "/".join(sorted(ERROR_CODES)) + ")")
+            if code in ERROR_CODES:
+                row["redownErrorCode"] = code.upper()
             row["outcome"] = "COLLECTED" if row["extensionCard"] != "unknown" else "PARTIAL"
         else:
             row["reason"] = "Temporary volume below 128 MiB. Chrome prompts were skipped."
