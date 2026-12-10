@@ -25,6 +25,7 @@ ANCHORS = ("extension/background.mjs", "src/persistence/operational-recovery.mjs
 SCENARIOS = ("virgin", "missing", "corrupt", "ordered", "packaged-valid", "intact-valid", "intact-corrupt",
              "missing-handler", "read-error", "named-quota", "plain-quota", "dom-quota", "dropped", "write-race",
              "delayed", "deadline", "partial-save")
+FOLLOW_UP = ("submitted-write",)
 
 
 def snapshot(stage):
@@ -102,7 +103,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--case", choices=SCENARIOS)
+    parser.add_argument("--case", choices=(*SCENARIOS, *FOLLOW_UP))
     args = parser.parse_args()
     result = run(args.revision, args.output, (args.case,) if args.case else SCENARIOS)
     print(source.encode(result).decode(), end="")

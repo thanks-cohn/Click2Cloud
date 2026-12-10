@@ -28,6 +28,7 @@ let fault, reads = 0, writes = 0, sourceReads = 0, unexpected = 0;
 const entered = Promise.withResolvers();
 const release = Promise.withResolvers();
 const delayedReadReturned = Promise.withResolvers();
+const heldWriteCommitted = Promise.withResolvers();
 const events = new Map();
 const event = name => {
   const handlers = new Set();
@@ -72,6 +73,13 @@ function storage(values) {
         if (fault === 'named-quota') throw Object.assign(Error('SYNTHETIC_QUOTA'), {name: 'QuotaExceededError'});
         if (fault === 'plain-quota') throw Error('SYNTHETIC_QUOTA');
         if (fault === 'dropped') return;
+        if (fault === 'submitted-write') {
+          entered.resolve();
+          await release.promise;
+          values.set(preference, structuredClone(patch[preference]));
+          heldWriteCommitted.resolve();
+          return;
+        }
         if (fault === 'write-race') {
           values.set(preference, structuredClone(old));
           return;
@@ -154,11 +162,11 @@ if (scenario === 'missing-handler') {
 } else {
   fault = ({'read-error': 'read', 'named-quota': 'named-quota', 'plain-quota': 'plain-quota', 'dom-quota': 'dom-quota',
     dropped: 'dropped', 'write-race': 'write-race', delayed: 'delay', deadline: 'deadline',
-    'partial-save': 'dropped'})[scenario];
+    'partial-save': 'dropped', 'submitted-write': 'submitted-write'})[scenario];
   const firstParams = params(before, 'first');
   const pending = send('recoverOperations', firstParams);
   let competing = null;
-  if (scenario === 'delayed' || scenario === 'deadline') {
+  if (['delayed', 'deadline', 'submitted-write'].includes(scenario)) {
     await entered.promise;
     competing = (await send('recoverOperations', {...firstParams, idempotencyKey: 'competing'})).code;
     assert.equal(competing, 'RECOVERY_IN_PROGRESS');
@@ -169,8 +177,8 @@ if (scenario === 'missing-handler') {
   }
   const response = await pending;
   const first = response.data;
-  const partial = ['read-error', 'named-quota', 'plain-quota', 'dom-quota', 'dropped', 'write-race', 'deadline', 'partial-save'].includes(scenario);
-  const appearance = partial ? ['named-quota', 'deadline'].includes(scenario)
+  const partial = ['read-error', 'named-quota', 'plain-quota', 'dom-quota', 'dropped', 'write-race', 'deadline', 'partial-save', 'submitted-write'].includes(scenario);
+  const appearance = partial ? ['named-quota', 'deadline', 'submitted-write'].includes(scenario)
     ? 'RECOVERY_STORAGE_UNAVAILABLE' : 'RECOVERY_COMPONENT_UNAVAILABLE' : 'ready';
   assert.equal(first?.state, partial ? 'partial' : 'completed', JSON.stringify(response));
   assert.equal(first.components.appearance.code ?? first.components.appearance.state, appearance);
@@ -217,6 +225,7 @@ if (scenario === 'missing-handler') {
   }
   let retry = null;
   let repeated = null;
+  let lateWrite = null;
   if (partial) {
     const preview = await inspect();
     assert.equal(preview.mode, 'PACKAGED_LOCAL_RECOVERY');
@@ -249,6 +258,17 @@ if (scenario === 'missing-handler') {
       await new Promise(resolve => setImmediate(resolve));
       assert.equal(writes, beforeLate);
     }
+    if (scenario === 'submitted-write') {
+      const host = createAestheticHost({storage: chrome.storage.local, onlyOnyxArcade: true});
+      await host.restore();
+      await host.applyOnyxFinish('azure');
+      assert.deepEqual(local.get(preference), old);
+      release.resolve();
+      await heldWriteCommitted.promise;
+      assert.deepEqual(local.get(preference), defaults);
+      assert.equal((await reopen()).operationalRecoveryPending, undefined);
+      lateWrite = {changedFinish: 'azure', reorderedWriteResult: 'onyx', markerReopened: false};
+    }
     retry = {sameRevision: true, newOperation: true, replayed: true, markerRemoved: true};
   } else {
     assert.equal((await send('recoverOperations', firstParams)).data.replayed, true);
@@ -259,5 +279,6 @@ if (scenario === 'missing-handler') {
     code: first.code, appearance, committed: first.configurationCommit, revision: first.revision,
     marker: partial, componentStates: Object.fromEntries(Object.entries(first.components).sort().map(([name, part]) => [name, part.state])),
     saveVerification: first.saveVerification, rereadReceipt: first.receiptEvidence, nativeAck: first.nativeAcknowledgement,
-    initialPreference, shelfFinish, reads, writes, competing, save, repeated, retry, unexpected}));
+    initialPreference, shelfFinish, reads, writes, competing, save, repeated, retry, unexpected,
+    ...(lateWrite ? {lateWrite} : {})}));
 }
