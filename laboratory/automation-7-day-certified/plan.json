@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "designVersion": "0.1",
+  "status": "PROPOSED",
+  "baseline": {
+    "delivery": "631e59c690c81049f51f063ca7253979012eb29a",
+    "runtime": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
+  },
+  "candidate": null,
+  "executionAuthorized": false,
+  "qualification": {
+    "days": 7,
+    "continuousHostHours": 168,
+    "intermittentHostDailyHours": 2,
+    "scheduledMachineHours": 238,
+    "ordinaryUserLane": {
+      "persistentDebugger": false,
+      "unplannedRescuesAllowed": 0,
+      "unexplainedUnexpectedFailuresAllowed": 0,
+      "unauthorizedEffectsAllowed": 0,
+      "unintendedDuplicatesAllowed": 0,
+      "unverifiedOrUncertainEffectsAllowed": 0,
+      "missingRequiredCoverageAllowed": 0
+    },
+    "faultLaneSeparate": true,
+    "certificateState": "NOT_RUN",
+    "requiredBeforeRun": [
+      "owner approval",
+      "exact candidate package and contract pins",
+      "six actual host preflights",
+      "independent oracle negative controls",
+      "approved fixture origins and isolated test destinations",
+      "approved resource and coverage thresholds",
+      "physical one-host and multi-host pilots",
+      "24-hour trial",
+      "frozen plan and evidence retention policy"
+    ],
+    "unresolvedThresholds": [
+      "daily scenario minima by host and route",
+      "per-machine disk headroom",
+      "maximum retained bytes and files",
+      "CPU and RAM bounds",
+      "latency and timeout bounds",
+      "network and cost bounds"
+    ]
+  },
+  "hosts": [
+    {
+      "id": "LAB-01",
+      "role": "continuous-endurance",
+      "hoursPerDay": 24,
+      "continuous": true
+    },
+    {
+      "id": "LAB-02",
+      "role": "intermittent-normal-user",
+      "hoursPerDay": 2,
+      "continuous": false
+    },
+    {
+      "id": "LAB-03",
+      "role": "right-click",
+      "hoursPerDay": 2,
+      "continuous": false
+    },
+    {
+      "id": "LAB-04",
+      "role": "screenshot",
+      "hoursPerDay": 2,
+      "continuous": false
+    },
+    {
+      "id": "LAB-05",
+      "role": "manifest",
+      "hoursPerDay": 2,
+      "continuous": false
+    },
+    {
+      "id": "LAB-06",
+      "role": "lifecycle-recovery",
+      "hoursPerDay": 2,
+      "continuous": false
+    }
+  ],
+  "sharedDailyBaseline": [
+    "actual Chrome startup/resume and available ReDown view",
+    "browse controlled gallery and expand images",
+    "physical right-click save via eligible route",
+    "physical screenshot shortcut with allocated binding",
+    "exercise approved manifest configurations and observe committed rules/menu",
+    "independent verification of effect or expected safe no-effect",
+    "reconcile and retain bounded evidence"
+  ],
+  "sessionTemplate": [
+    {
+      "minutes": 10,
+      "activity": "startup and browsing"
+    },
+    {
+      "minutes": 20,
+      "activity": "gallery expand and right-click saves"
+    },
+    {
+      "minutes": 15,
+      "activity": "navigation, tabs, screenshots"
+    },
+    {
+      "minutes": 15,
+      "activity": "approved manifest import and inspection"
+    },
+    {
+      "minutes": 15,
+      "activity": "idle and browsing"
+    },
+    {
+      "minutes": 25,
+      "activity": "additional approved manifest and routes"
+    },
+    {
+      "minutes": 15,
+      "activity": "independent outcome inspection"
+    },
+    {
+      "minutes": 5,
+      "activity": "reconcile and close intermittent session"
+    }
+  ],
+  "scenarioFamilies": [
+    "gallery-thumbnail-full",
+    "linked-images",
+    "file-links",
+    "supported-media",
+    "screenshot-calibration",
+    "dynamic-lazy-loading",
+    "spa-navigation",
+    "responsive-zoom",
+    "frames",
+    "redirect",
+    "controlled-http-error",
+    "duplicate-names",
+    "bounded-large-file",
+    "screenshot-manifest-valid-legacy-invalid-boundary",
+    "menu-manifest-valid-legacy-invalid-boundary",
+    "natural-worker-dormancy",
+    "ordinary-browser-reopen",
+    "separate-controlled-restart-reconciliation"
+  ],
+  "safety": {
+    "dedicatedTestProfileRequired": true,
+    "interactiveDesktopRequired": true,
+    "explicitHostConsentRequired": true,
+    "fixtureOriginAllowlistRequired": true,
+    "ownedTestDestinationsOnly": true,
+    "pyautoguiFailsafeRequired": true,
+    "unexpectedFocusStop": true,
+    "screenLockStop": true,
+    "uncertainEffectReconcileBeforeReplay": true,
+    "automaticUnlockAllowed": false,
+    "arbitraryRemoteCommandsAllowed": false,
+    "unrestrictedDebugEndpointAllowed": false,
+    "personalProfileAccessAllowed": false,
+    "liveProviderEffectsAllowedWithoutSeparateApproval": false
+  },
+  "provenance": {
+    "architecture": "README.md",
+    "existingWorkload": "../../11.25.2026/live-python-lab/manifests/endurance.json",
+    "existingInstrumentRegistry": "../agent-native/Script_belongs_here.index.json",
+    "versionedLogicRequest": "c2aa3911a873e839e91249f566a7e8c289992d08"
+  },
+  "note": "Proposed design data only. This is not a runnable workload or certificate. Host IDs are planned logical slots, not discovered machines."
+}
