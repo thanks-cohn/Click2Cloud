@@ -1,0 +1,405 @@
+{
+  "schemaVersion": 1,
+  "observationDate": "2026-12-10",
+  "evidenceTier": "controlled Linux and exact Git",
+  "qualifiedIdentity": {
+    "product": "1.0.21 Alpha 1",
+    "chrome": "3.35.21",
+    "runtime": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+    "packageMemberSha256": "2ef1e64915fe7db32c472ca54d5684bd2c3cd4b87d6139751a800daca23c3f4a",
+    "qualificationCheckout": "d64dc9492920bc10ccbd60e0af224feb3a559496"
+  },
+  "goldenPackageComparison": {
+    "reproducedBothHistoricalListings": true,
+    "memberCount": 363,
+    "modesMatch": true,
+    "changedMembers": [
+      "extension/manifest.json",
+      "manifest.json",
+      "src/build-info.mjs"
+    ],
+    "uxListSha256": "81c1d6702b93e8ba6d3c71deb639c0e1bbfba800f12ca1d4783cfd4a0879627f",
+    "engineeringListSha256": "2ef1e64915fe7db32c472ca54d5684bd2c3cd4b87d6139751a800daca23c3f4a",
+    "apiTools": 82,
+    "apiToolsSha256": "2f8d4b411bad8fa984245d4b6e5bd6d9eedab93c3947569119d425b1b90da6b8",
+    "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "workerModules": 16,
+    "apiVersion": "3+1.1",
+    "protocol": "click2cloud-remote-2",
+    "nativeCommands": [
+      "screenshot.capture.alt-q",
+      "screenshot.capture.ctrl-shift-y",
+      "shelf.history.toggle",
+      "shelf.explorer.search"
+    ],
+    "permissionCount": 10,
+    "optionalPermissions": [
+      "nativeMessaging"
+    ]
+  },
+  "disposable22": {
+    "apiVersion": "3+1.1",
+    "baseline": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+    "baselineMembershipSha256": "2ef1e64915fe7db32c472ca54d5684bd2c3cd4b87d6139751a800daca23c3f4a",
+    "candidateMembershipSha256": "769ca1b3baf79ade3fbc28ef86fe7d2e14efd6544740df57367898a471074dea",
+    "changedMembers": [
+      "extension/manifest.json",
+      "manifest.json",
+      "src/build-info.mjs"
+    ],
+    "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "incomingHandoff": "279df7bc001c2427b6d6b9ecf09f997562bf276c",
+    "members": 363,
+    "packageModesMatch": true,
+    "protocol": "click2cloud-remote-2",
+    "runtime": "504dc70effd772fb401c06d8326a3c3706d9509f",
+    "runtimeTree": "47c06547f72147b301bd04a84dcda338cf1c3e18",
+    "schemaVersion": 1,
+    "versionFields": [
+      {
+        "afterBlob": "a1b4b76f212a3c4c64a3b1c1895684b1326e09ec",
+        "beforeBlob": "0c84bf07464b0513136a123ce45efb4294bfdf6d",
+        "lines": 2,
+        "literals": 2,
+        "mode": "100644",
+        "path": "extension/manifest.json"
+      },
+      {
+        "afterBlob": "55161c2cd05403740ed2bf886bc70e7e82f5cf1c",
+        "beforeBlob": "969091b50a13bc5a5701ae4dd5a75a665515c8b7",
+        "lines": 2,
+        "literals": 2,
+        "mode": "100644",
+        "path": "package-lock.json"
+      },
+      {
+        "afterBlob": "6f63974ddbd1432578bc7fbf0770a7877d23e6c4",
+        "beforeBlob": "d9b7143db8e7ec6b903f8f563676bbe948cab926",
+        "lines": 1,
+        "literals": 1,
+        "mode": "100644",
+        "path": "package.json"
+      },
+      {
+        "afterBlob": "3ee96c914726a8670c6af5ec4ff248514ff018c7",
+        "beforeBlob": "a1936336fc1abb19c5ede49eac9c30d84f785a25",
+        "lines": 1,
+        "literals": 2,
+        "mode": "100644",
+        "path": "src/build-info.mjs"
+      },
+      {
+        "afterBlob": "1217ccbb696b3acfee01d545d931447b7de21de4",
+        "beforeBlob": "7cfad067aef13839dfb855d7cbe34ea2ceb55378",
+        "lines": 2,
+        "literals": 2,
+        "mode": "100644",
+        "path": "tests/alpha1-build.test.mjs"
+      }
+    ],
+    "workerDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+    "workerModules": 16,
+    "standing": "runtime/package trial only",
+    "qualificationMetadataCheckout": "e66e4ca3639d8386fe43febc658ab3ea1503f350",
+    "compatibilityPreflight": "runtime-and-baseline-logs.zip#identity-compatibility.json",
+    "unresolved": "Current Version, refresh/dispatch, full knowledge qualification and collector have no adopted .22 profile; whole-product and universal acceptance remain partial."
+  },
+  "gates": {
+    "build21/build:extension": {
+      "exit": 0,
+      "archiveMember": "build21-build-extension.log",
+      "sha256": "bb0b8ba454e48d26eda31a7dc027d90cd9735592020317f304a5a40c74b3651f",
+      "bytes": 280,
+      "counts": {}
+    },
+    "build14/build:extension": {
+      "exit": 0,
+      "archiveMember": "build14-build-extension.log",
+      "sha256": "e191f72a132c04c61456803570e3917927e5560b79ac1542a1cc1323a70b594f",
+      "bytes": 280,
+      "counts": {}
+    },
+    "test21/test": {
+      "exit": 0,
+      "archiveMember": "test21-test.log",
+      "sha256": "dd3d61b64929f52f4d2b56d7b0f2515307e31bde6399cf7a4486243a0486f26a",
+      "bytes": 123931,
+      "counts": {
+        "tests": 1119,
+        "pass": 1119,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    },
+    "test21/test:focused": {
+      "exit": 0,
+      "archiveMember": "test21-test-focused.log",
+      "sha256": "4bc74120ace2cfe8ee22a342f041c9d78e992f3ec70516dfbe9c664dfc8ddee1",
+      "bytes": 97069,
+      "counts": {
+        "tests": 864,
+        "pass": 864,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    },
+    "test21/test:api": {
+      "exit": 0,
+      "archiveMember": "test21-test-api.log",
+      "sha256": "3a4a6d545ee1c84a36463f703de355f270b07b3e9296276b52ad8839aea14013",
+      "bytes": 1883,
+      "counts": {
+        "tests": 16,
+        "pass": 16,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    },
+    "test21/check:api-docs": {
+      "exit": 0,
+      "archiveMember": "test21-check-api-docs.log",
+      "sha256": "f6610b46699123c5013cee2ea80c773dfe356afc2aef4de7df100fa8d8e33fc1",
+      "bytes": 129,
+      "counts": {}
+    },
+    "test21/check:cluddy": {
+      "exit": 1,
+      "archiveMember": "test21-check-cluddy.log",
+      "sha256": "904ac66df4006fdb1dc9d8ab348ec4e60088052c4002363785c75bf9738175c8",
+      "bytes": 693,
+      "counts": {}
+    },
+    "build14/check:cluddy": {
+      "exit": 0,
+      "archiveMember": "build14-check-cluddy.log",
+      "sha256": "675fd66a32e6cfd003f176e0718892b231acaf0f02bfb4f5bd1847e5c420b53c",
+      "bytes": 151,
+      "counts": {}
+    },
+    "build21/check:cluddy": {
+      "exit": 0,
+      "archiveMember": "build21-check-cluddy.log",
+      "sha256": "b777977ceb3b30bb47f6263512e6e617dcbe5946554ece9f37ef559ce6bd47c0",
+      "bytes": 151,
+      "counts": {}
+    },
+    "candidate22/build:extension": {
+      "exit": 0,
+      "archiveMember": "candidate22-build-extension.log",
+      "sha256": "20ddd9cf694dc36955d07d7cffaf194e6822610837b3cd40bd15c4652e6a7fb4",
+      "bytes": 284,
+      "counts": {}
+    },
+    "candidate22/check:api-docs": {
+      "exit": 0,
+      "archiveMember": "candidate22-check-api-docs.log",
+      "sha256": "e05aabf45a5c8a9d3ecaa64a995c979cb4e147cc7500a9c32a100cb75cac4184",
+      "bytes": 129,
+      "counts": {}
+    },
+    "candidate22/check:cluddy": {
+      "exit": 0,
+      "archiveMember": "candidate22-check-cluddy.log",
+      "sha256": "29d883e5fc7f625dd8e70ced390f8c64bfe04dc091025e26ec347fc384b2fd69",
+      "bytes": 151,
+      "counts": {}
+    },
+    "test22/test": {
+      "exit": 0,
+      "archiveMember": "test22-test.log",
+      "sha256": "749570a347034d58bde517709385e1e83ca494763637588dd27283b50b3f1efe",
+      "bytes": 122745,
+      "counts": {
+        "tests": 1119,
+        "pass": 1119,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    },
+    "test22/test:focused": {
+      "exit": 0,
+      "archiveMember": "test22-test-focused.log",
+      "sha256": "cb70584bd79b959fe37617eaf76c143f7f067d9e7c97c599620c8ee85152fb46",
+      "bytes": 98202,
+      "counts": {
+        "tests": 864,
+        "pass": 864,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    },
+    "test22/test:api": {
+      "exit": 0,
+      "archiveMember": "test22-test-api.log",
+      "sha256": "e40f9ec8bc2f3eefaeccef075a9b294cc5101e48b01f0e79828a8d1527b50b00",
+      "bytes": 1883,
+      "counts": {
+        "tests": 16,
+        "pass": 16,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    },
+    "domains14": {
+      "exit": 0,
+      "archiveMember": "domains14.log",
+      "sha256": "c2956331d456b9e69a5051b20ad49e233b82588500358a4f1afd150bde1e9472",
+      "bytes": 37862,
+      "counts": {
+        "tests": 135,
+        "pass": 135,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    },
+    "domains21": {
+      "exit": 0,
+      "archiveMember": "domains21.log",
+      "sha256": "fbfb26d79f6c423a3819bfd9ce989df88c90a2439b9c9f8b6a9de665f3339b31",
+      "bytes": 37863,
+      "counts": {
+        "tests": 135,
+        "pass": 135,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "firstAttempts": [
+    {
+      "gate": "build21 and build14",
+      "outcome": "No local linked esbuild dependency in new build worktrees",
+      "retry": "Use exact common lockfile dependency directory acquired before containment."
+    },
+    {
+      "gate": "test21 check:cluddy",
+      "outcome": "No dist in test checkout",
+      "retry": "Check exact build21 and build14 package checkouts."
+    }
+  ],
+  "archive": {
+    "path": "runtime-and-baseline-logs.zip",
+    "sha256": "8b5af7df91003d4f76ed255027697a0ce102bf20bd613ce857bc10f5ee44d15d",
+    "members": {
+      "build14-build-extension.log": {
+        "sha256": "e191f72a132c04c61456803570e3917927e5560b79ac1542a1cc1323a70b594f",
+        "bytes": 280
+      },
+      "build14-check-cluddy.log": {
+        "sha256": "675fd66a32e6cfd003f176e0718892b231acaf0f02bfb4f5bd1847e5c420b53c",
+        "bytes": 151
+      },
+      "build21-build-extension.log": {
+        "sha256": "bb0b8ba454e48d26eda31a7dc027d90cd9735592020317f304a5a40c74b3651f",
+        "bytes": 280
+      },
+      "build21-check-cluddy.log": {
+        "sha256": "b777977ceb3b30bb47f6263512e6e617dcbe5946554ece9f37ef559ce6bd47c0",
+        "bytes": 151
+      },
+      "candidate22-build-extension.log": {
+        "sha256": "20ddd9cf694dc36955d07d7cffaf194e6822610837b3cd40bd15c4652e6a7fb4",
+        "bytes": 284
+      },
+      "candidate22-check-api-docs.log": {
+        "sha256": "e05aabf45a5c8a9d3ecaa64a995c979cb4e147cc7500a9c32a100cb75cac4184",
+        "bytes": 129
+      },
+      "candidate22-check-cluddy.log": {
+        "sha256": "29d883e5fc7f625dd8e70ced390f8c64bfe04dc091025e26ec347fc384b2fd69",
+        "bytes": 151
+      },
+      "domains14.log": {
+        "sha256": "c2956331d456b9e69a5051b20ad49e233b82588500358a4f1afd150bde1e9472",
+        "bytes": 37862
+      },
+      "domains21.log": {
+        "sha256": "fbfb26d79f6c423a3819bfd9ce989df88c90a2439b9c9f8b6a9de665f3339b31",
+        "bytes": 37863
+      },
+      "identity-compatibility.json": {
+        "sha256": "a87125e0352950649d31666bf6e18a7169cb9558e71be9d07939e297df7bc2b6",
+        "bytes": 874
+      },
+      "incoming-research-ready.log": {
+        "sha256": "02c8feb0bdaefa0ecbaa314070041a41c02916ee39246b55596672724229246f",
+        "bytes": 35560
+      },
+      "incoming-research.log": {
+        "sha256": "cbc3c43fdd680103d9e55dc7bf93b061703372b0847841717693c8e0e221aff4",
+        "bytes": 41040
+      },
+      "incoming-validate-at-import.json": {
+        "sha256": "e498903ed9172908812c0ef5c9d2e9e77a35270f1f975f481365597cce77cdb6",
+        "bytes": 596
+      },
+      "incoming-validate-ready.json": {
+        "sha256": "7063502f5644c87a484b4938ce2429cf94cc88bb26a94d302f9697fb07b9ebb8",
+        "bytes": 877
+      },
+      "incoming-validation-0.json": {
+        "sha256": "7063502f5644c87a484b4938ce2429cf94cc88bb26a94d302f9697fb07b9ebb8",
+        "bytes": 877
+      },
+      "incoming-validation-1.json": {
+        "sha256": "4abb850b33b8a72b61890ae3fb32e3943b56d81d829f2a07e29270149fd653a1",
+        "bytes": 942
+      },
+      "incoming-validation-2.json": {
+        "sha256": "82bef09edf9c00e584edd601afa886720def7620764a017309deb77faa7efbc7",
+        "bytes": 5007
+      },
+      "test21-check-api-docs.log": {
+        "sha256": "f6610b46699123c5013cee2ea80c773dfe356afc2aef4de7df100fa8d8e33fc1",
+        "bytes": 129
+      },
+      "test21-check-cluddy.log": {
+        "sha256": "904ac66df4006fdb1dc9d8ab348ec4e60088052c4002363785c75bf9738175c8",
+        "bytes": 693
+      },
+      "test21-test-api.log": {
+        "sha256": "3a4a6d545ee1c84a36463f703de355f270b07b3e9296276b52ad8839aea14013",
+        "bytes": 1883
+      },
+      "test21-test-focused.log": {
+        "sha256": "4bc74120ace2cfe8ee22a342f041c9d78e992f3ec70516dfbe9c664dfc8ddee1",
+        "bytes": 97069
+      },
+      "test21-test.log": {
+        "sha256": "dd3d61b64929f52f4d2b56d7b0f2515307e31bde6399cf7a4486243a0486f26a",
+        "bytes": 123931
+      },
+      "test22-test-api.log": {
+        "sha256": "e40f9ec8bc2f3eefaeccef075a9b294cc5101e48b01f0e79828a8d1527b50b00",
+        "bytes": 1883
+      },
+      "test22-test-focused.log": {
+        "sha256": "cb70584bd79b959fe37617eaf76c143f7f067d9e7c97c599620c8ee85152fb46",
+        "bytes": 98202
+      },
+      "test22-test.log": {
+        "sha256": "749570a347034d58bde517709385e1e83ca494763637588dd27283b50b3f1efe",
+        "bytes": 122745
+      }
+    }
+  },
+  "conformance": {
+    "localAdapterSchedulesPerPin": 10,
+    "googleScreenshotSchedulesPerPin": 5,
+    "legacySuites": "135 domain cases per golden source pin",
+    "physicalWindows": "not observed",
+    "actualNativeChrome": "not observed",
+    "liveProviders": "not observed",
+    "endurance": "NOT_RUN"
+  },
+  "containment": "Exact detached worktrees and credential-free private PID/network namespaces. npm ci --ignore-scripts before containment. Socket-denied read-only stage for IX temporal vectors; full/domain suite uses private loopback for workerd fixtures."
+}

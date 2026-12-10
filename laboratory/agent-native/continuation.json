@@ -205,6 +205,174 @@
         "11.25.2026/RDATA_CONTINUITY_SPECIFICATION.md"
       ],
       "blocker": "No active shipping implementation identified. Production changes and live operations require a separately authorized task."
+    },
+    {
+      "id": "IX-NEXT-LOCAL",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate IX-LOCAL-OWNERSHIP",
+      "nextProcedure": "Use VIII joint profile and IX adapter witnesses; qualify Chrome stop before ID in authorized physical lane.",
+      "evidence": [
+        "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-GOOGLE",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate IX-GOOGLE-PUBLICATION",
+      "nextProcedure": "Join Google General Cloud adapter fence to CURRENT restart and one exact managed folder; preserve account lifetime report.",
+      "evidence": [
+        "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-PROVIDERS",
+      "priority": 2,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate basic-providers",
+      "nextProcedure": "Extend per-lane exact identity, restart, cancellation and bytes for Dropbox and OneDrive.",
+      "evidence": [
+        "laboratory/agent-native/CAMPAIGN-VIII.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-R2",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate IX-R2-DIRECT",
+      "nextProcedure": "Separate direct PUT and Worker scoped effects. Reuse pinned bytes and readback; retain root issue.",
+      "evidence": [
+        "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-MIXED",
+      "priority": 2,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate VIII-SS-RETRY",
+      "nextProcedure": "Extend settled versus uncertain outputs across Local, Basic and R2 with planned mixed and missing-source variants.",
+      "evidence": [
+        "laboratory/agent-native/CAMPAIGN-VIII.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-LIFECYCLE",
+      "priority": 0,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current issues P0-toolbar",
+      "nextProcedure": "Continue separate toolbar P0 and appearance late writes. Use existing collector only in authorized profile.",
+      "evidence": [
+        "laboratory/agent-native/CURRENT-VERSION.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-NATIVE",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate IX-NATIVE-AUTHORITY",
+      "nextProcedure": "Review desired generation and exact ancestor ACK by mode and gesture. Preserve physical observation boundary.",
+      "evidence": [
+        "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-MANIFEST",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate IX-MANIFEST-SETTLEMENT",
+      "nextProcedure": "Inventory and reconcile both format contracts, draft/Undo conflicts and legacy data. Retain displaced preimage witness.",
+      "evidence": [
+        "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-UX",
+      "priority": 2,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate IX-SHELF-LOCATORS",
+      "nextProcedure": "Verify surface, locator, assignment, view transitions and all sanctioned assets before owner judgment of Chuteys.",
+      "evidence": [
+        "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-EXPLORER",
+      "priority": 2,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current get enterExplorer --type api",
+      "nextProcedure": "Trace Explorer placement, picker/upload and file operation authority from UI owner to receipt/readback.",
+      "evidence": [
+        "laboratory/agent-native/REFERENCE.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-RESULTS",
+      "priority": 2,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate IX-LOCAL-OWNERSHIP",
+      "nextProcedure": "Trace Queue/History/Downloads lifetime, dismissal, verified/unknown distinction and recovery across real owner stores.",
+      "evidence": [
+        "laboratory/agent-native/REFERENCE.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-TRUST",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current get recoverOperations --type api",
+      "nextProcedure": "Cross-check source registry, actual package tools, scoped sender, effects and per-method authority coverage.",
+      "evidence": [
+        "laboratory/agent-native/REFERENCE.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-LAB",
+      "priority": 2,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate python",
+      "nextProcedure": "Trace installed native scope and Recorder discovery limits; use typed existing instruments.",
+      "evidence": [
+        "laboratory/agent-native/REFERENCE.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
+    },
+    {
+      "id": "IX-NEXT-IDENTITY",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Start in the documented .21 extraction profile. Preserve earlier receipts and owner boundaries.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current reference --section Identity",
+      "nextProcedure": "Keep .21 identity pending IX research/compatibility closure; preserve exact disposable .22 receipts.",
+      "evidence": [
+        "laboratory/agent-native/CURRENT-VERSION.md"
+      ],
+      "blocker": "Stop before real profile, provider or desktop effects without separate authority. Match each next acquisition to its proof tier."
     }
   ]
 }

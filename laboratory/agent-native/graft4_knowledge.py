@@ -35,7 +35,8 @@ GENERATOR_VERSION = 2
 STORE = HERE / VERSION_BY_ID["current"]["store"]
 INDEX = STORE / "source-index.json.gz"
 MEMBERS = STORE / "package-members.sha256"
-CATALOG = STORE / "documentation.json.gz"
+IX_REFERENCE = HERE / "RECONSTRUCTION-REFERENCE.md"
+CATALOG = (HERE / "evidence/campaign-ix" if IX_REFERENCE.is_file() else STORE) / "documentation.json.gz"
 CHANGES = HERE / "change-families.json"
 COMPARISONS = STORE / "comparisons.json"
 REVIEW = HERE / "documentation-review.json"
@@ -75,6 +76,15 @@ CURRENT_PATHS = (
     "laboratory/agent-native/CAMPAIGN-V.md", "laboratory/CODEX_CAMPAIGN_V_SEMANTIC_RESEARCH.md",
     "self-sustaining-and-understanding-aspect/README.md",
 )
+if IX_REFERENCE.is_file():
+    CURRENT_PATHS += ("RELEASE-REGISTER.md",
+                      "laboratory/CODEX_CAMPAIGN_IX_GOLDEN_REFERENCE_EXTRACTION.md",
+                      "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+                      "laboratory/agent-native/campaign9/ASSESSMENT.md",
+                      "laboratory/agent-native/campaign9/contracts.jsonl",
+                      "laboratory/agent-native/campaign9/scope.tsv",
+                      "laboratory/agent-native/campaign9/fields.tsv",
+                      "laboratory/agent-native/campaign9/vectors.json")
 APPLICABILITY = {"CURRENT", "HISTORICAL_VALID", "SUPERSEDED", "OBSOLETE/NOT_APPLICABLE", "DRAFT/PROPOSAL", "UNKNOWN/UNREVIEWED"}
 ACCURACY = {"VERIFIED", "PARTIAL", "UNVERIFIED", "FAULTY/CONTRADICTED", "STALE", "MIXED"}
 AUTHORITY = {"active owner rule/work order", "current reference", "historical instruction", "evidence", "proposal", "unresolved"}
@@ -562,7 +572,7 @@ def generated_views(records, docs, changes):
     ])
     review = [row for row in docs if row["reviewDepth"] != "inventory only"]
     navigation = [
-        "# Documentation catalog", "", f"Generated view of the [versioned catalog]({STORE.relative_to(HERE).as_posix()}/documentation.json.gz).",
+        "# Documentation catalog", "", f"Generated view of the [versioned catalog]({CATALOG.relative_to(HERE).as_posix()}).",
         "", "Use the current query for individual documents or the full paginated census.", "",
         f"{len(docs)} records. {len(review)} have claim or applicability review.", "",
         "| Document | Applicability | Accuracy | Authority |", "|---|---|---|---|",
@@ -769,6 +779,13 @@ def run(args):
                     raise ValueError("Unmatched conservation records: " + ", ".join(conservation["unmatched"][:12]))
                 result["conservation"] = {key: conservation[key] for key in (
                     "baseline", "incomingPaths", "byteAndModeIdentical", "unmatched")}
+            elif IX_REFERENCE.is_file():
+                from campaign9.conservation import reconcile
+
+                conservation = reconcile(result["knowledgeRevision"])
+                if conservation["unmatched"]:
+                    raise ValueError("Unmatched Campaign IX records: " + ", ".join(conservation["unmatched"][:12]))
+                result["conservation"] = conservation
             elif VERSION_BY_ID["current"]["store"] == "evidence/campaign-viii":
                 from campaign8.conservation import reconcile
 

@@ -1,0 +1,647 @@
+{
+  "schemaVersion": 1,
+  "incoming": "279df7bc001c2427b6d6b9ecf09f997562bf276c",
+  "carrier": "7b9330c648362114c754e13c3c80f15aa0b6aa76",
+  "runtime": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+  "subjects": {
+    "IX-AUTHORITY": "Immutable submitted authority and version roles",
+    "IX-ACCESS": "Current Version, catalog, assessment and continuation",
+    "IX-EXTRACTION": "Reviewed source contracts, causal relationships, scope and field index",
+    "IX-TEMPORAL": "Frozen Local and Google schedules, negative controls and retained attempts",
+    "IX-GOLDEN": "Exact reference and build comparisons and Base v4 ratchet",
+    "IX-CONSERVE": "Exact delivery inventory, changed path dispositions and verifier",
+    "IX-GATES": "Runtime, package and knowledge qualification and explicit blocked gates"
+  },
+  "entries": [
+    {
+      "path": "AGENTS.md",
+      "owner": "Immutable submitted authority and version roles",
+      "reason": "Carrier AGENTS exact bytes",
+      "recordIds": [
+        "IX-AUTHORITY"
+      ],
+      "oldLocator": "279df7bc001c2427b6d6b9ecf09f997562bf276c:AGENTS.md",
+      "retainedSha256": "3f03c871450634e02f2f7c8383d5b90ad060b6fd1d67aa29385f7936f2022d74",
+      "newLocator": "AGENTS.md",
+      "newSha256": "5a0df91cba712e9c737f080663eacc96bc171297dd148cd5b846bb938918cae5",
+      "documentation": "laboratory/CODEX_CAMPAIGN_IX_GOLDEN_REFERENCE_EXTRACTION.md",
+      "format": "md",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "README.md",
+      "owner": "Current Version, catalog, assessment and continuation",
+      "reason": "Link the single Current Version entry point",
+      "recordIds": [
+        "IX-ACCESS"
+      ],
+      "oldLocator": "279df7bc001c2427b6d6b9ecf09f997562bf276c:README.md",
+      "retainedSha256": "b170c401e28a731073739af23806721b2c2cd1af84f9f8a131988600ceef7507",
+      "newLocator": "README.md",
+      "newSha256": "63521ff89b91c6e6c03a6ae80e8200f49ee447e7050d0c561f50ebbdbd43d185",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "md",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "RELEASE-REGISTER.md",
+      "owner": "Immutable submitted authority and version roles",
+      "reason": "Verified .20 and .21 lineage and owner-designated golden roles",
+      "recordIds": [
+        "IX-AUTHORITY"
+      ],
+      "oldLocator": "279df7bc001c2427b6d6b9ecf09f997562bf276c:RELEASE-REGISTER.md",
+      "retainedSha256": "e6c49b9ff03e08cc1d96009743ceb1c9e0125d9bfd8ef1e19451a081acc39e56",
+      "newLocator": "RELEASE-REGISTER.md",
+      "newSha256": "ee1966f68f23c2b534dadcba0d8491e66d2515de0068dcfd72a3c3260ee100a7",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "md",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/CODEX_CAMPAIGN_IX_GOLDEN_REFERENCE_EXTRACTION.md",
+      "owner": "Immutable submitted authority and version roles",
+      "reason": "Carrier work order exact bytes",
+      "recordIds": [
+        "IX-AUTHORITY"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/CODEX_CAMPAIGN_IX_GOLDEN_REFERENCE_EXTRACTION.md",
+      "newSha256": "d4cf75cba13b5fe8050ede99658b75751c60258ff42a8c81fe08b19769eaf5e9",
+      "documentation": "laboratory/CODEX_CAMPAIGN_IX_GOLDEN_REFERENCE_EXTRACTION.md",
+      "format": "md",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/CURRENT-VERSION.md",
+      "owner": "Current Version, catalog, assessment and continuation",
+      "reason": "Generated Current Version navigation",
+      "recordIds": [
+        "IX-ACCESS"
+      ],
+      "oldLocator": "279df7bc001c2427b6d6b9ecf09f997562bf276c:laboratory/agent-native/CURRENT-VERSION.md",
+      "retainedSha256": "348698a110124c24f28621d6e8fd16cdfff8999d85f0f256875b2c1f8afc3641",
+      "newLocator": "laboratory/agent-native/CURRENT-VERSION.md",
+      "newSha256": "d503dcb0fb1d4d6b1ab6cf5298d8e4d5bd757ca48ce228e53b056cd98643000b",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "md",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/DOCUMENTATION.md",
+      "owner": "Current Version, catalog, assessment and continuation",
+      "reason": "Generated successor of the historical documentation view",
+      "recordIds": [
+        "IX-ACCESS"
+      ],
+      "oldLocator": "279df7bc001c2427b6d6b9ecf09f997562bf276c:laboratory/agent-native/DOCUMENTATION.md",
+      "retainedSha256": "7a5c9eac148922104324b6a5eeb174e115f9e12954b82d5e5c89f3ff611f31eb",
+      "newLocator": "laboratory/agent-native/DOCUMENTATION.md",
+      "newSha256": "3ec4d09b18813f1336043a03836b56e9b777094a3ddd4962ada017ef19f57264",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "md",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "owner": "Reviewed source contracts, causal relationships, scope and field index",
+      "reason": "Single navigable reconstruction view and proof limitations",
+      "recordIds": [
+        "IX-EXTRACTION"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "newSha256": "51e8fcaf9498b59e9b82f10adef42bc2631c96f7d5d009620f6e501b4a9afc73",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "md",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/campaign8/conservation.py",
+      "owner": "Exact delivery inventory, changed path dispositions and verifier",
+      "reason": "Keyword-only inputs to reuse existing bounded primitives; historical dispatch preserved",
+      "recordIds": [
+        "IX-CONSERVE"
+      ],
+      "oldLocator": "279df7bc001c2427b6d6b9ecf09f997562bf276c:laboratory/agent-native/campaign8/conservation.py",
+      "retainedSha256": "c78ab9f90bdc1a2e90eb4bb0b2120be236bbfcdd834d896ae1ecb69e3b67eb57",
+      "newLocator": "laboratory/agent-native/campaign8/conservation.py",
+      "newSha256": "cea77924cd184c1191ca0caec3b1bcee87fa74658afe927a656ab44e60dbdde2",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "py",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/ASSESSMENT.md",
+      "owner": "Current Version, catalog, assessment and continuation",
+      "reason": "Describe held-out, scripted and author trials",
+      "recordIds": [
+        "IX-ACCESS"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign9/ASSESSMENT.md",
+      "newSha256": "0a5c218144a3e2071a1700cf5da438fef647734d077b1c302c18cb6fd4068e57",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "md",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/admission.json",
+      "owner": "Exact delivery inventory, changed path dispositions and verifier",
+      "reason": "Finite paths, immutable before/after dispositions and record links",
+      "recordIds": [
+        "IX-CONSERVE"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign9/admission.json",
+      "newSha256": null,
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "json",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/assessment-questions.json",
+      "owner": "Current Version, catalog, assessment and continuation",
+      "reason": "Frozen bounded accessibility and planning questions",
+      "recordIds": [
+        "IX-ACCESS"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign9/assessment-questions.json",
+      "newSha256": "09128c3c1eeb4a2503bda829d233e92cd8716d193009f2ba0494f0f28bb57cee",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "json",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/conservation.py",
+      "owner": "Exact delivery inventory, changed path dispositions and verifier",
+      "reason": "Campaign IX adapter using unchanged historical defaults",
+      "recordIds": [
+        "IX-CONSERVE"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign9/conservation.py",
+      "newSha256": "73613e9287ccc89310524b0fd9ac15c13bd6a1ed338bbd6b5a50fe4c838b46c8",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "py",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/contracts.jsonl",
+      "owner": "Reviewed source contracts, causal relationships, scope and field index",
+      "reason": "Seven reviewed reconstruction contracts",
+      "recordIds": [
+        "IX-EXTRACTION"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign9/contracts.jsonl",
+      "newSha256": "02d80045491d875f55b3dd1289aeffeccc40d78378c558bf724e55b4fd41063e",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "jsonl",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/fields.tsv",
+      "owner": "Reviewed source contracts, causal relationships, scope and field index",
+      "reason": "Source-linked field dictionary slices",
+      "recordIds": [
+        "IX-EXTRACTION"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign9/fields.tsv",
+      "newSha256": "d4bcd9bc27f87cfa1da2b7294eb32fc84e288964d02c61458c42b3e5448cebb4",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "tsv",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/knowledge.py",
+      "owner": "Reviewed source contracts, causal relationships, scope and field index",
+      "reason": "Validate and query typed contract relations and evidence",
+      "recordIds": [
+        "IX-EXTRACTION"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign9/knowledge.py",
+      "newSha256": "51247b626d84875e7db1418a086f69ae455b71cce5a22a81cd4fe93c7099fb15",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "py",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/pins.py",
+      "owner": "Exact reference and build comparisons and Base v4 ratchet",
+      "reason": "Immutable authority, golden and endurance pins",
+      "recordIds": [
+        "IX-GOLDEN"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign9/pins.py",
+      "newSha256": "5c8bdabaf1fcdf92a70077d33104dc1edeae47e713e20ed260893324a8cca7d7",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "py",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/probe.mjs",
+      "owner": "Frozen Local and Google schedules, negative controls and retained attempts",
+      "reason": "Bounded Local/Google source fixture with independent byte/store checks",
+      "recordIds": [
+        "IX-TEMPORAL"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign9/probe.mjs",
+      "newSha256": "1acb53de87a28f57545907f4afcccfcb8e0925e6085ee36079b9a98b05804a79",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "mjs",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/references.py",
+      "owner": "Exact reference and build comparisons and Base v4 ratchet",
+      "reason": "Generate pinned comparisons and standing net ratchet",
+      "recordIds": [
+        "IX-GOLDEN"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign9/references.py",
+      "newSha256": "832c572b2e4abc065bab4449163d1150173b57ba60ef6a24475e3092617cb50d",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "py",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/replay.py",
+      "owner": "Frozen Local and Google schedules, negative controls and retained attempts",
+      "reason": "Exact disposable stage through inherited sandbox",
+      "recordIds": [
+        "IX-TEMPORAL"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign9/replay.py",
+      "newSha256": "23e56373da981b1a3335c899711e5b37da34b95ccaa98a2a60db368f0fee29c0",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "py",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/scope.tsv",
+      "owner": "Reviewed source contracts, causal relationships, scope and field index",
+      "reason": "Whole-product scope crosswalk and unresolved work",
+      "recordIds": [
+        "IX-EXTRACTION"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign9/scope.tsv",
+      "newSha256": "ace2f2c1ae9592125a16c5e4dcd0811c28bac35b63fbc9dae6f120d932bbc8ba",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "tsv",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/campaign9/vectors.json",
+      "owner": "Frozen Local and Google schedules, negative controls and retained attempts",
+      "reason": "Portable frozen state/schedule outcome vectors",
+      "recordIds": [
+        "IX-TEMPORAL"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign9/vectors.json",
+      "newSha256": "aa22ac5af8f3f7d10a9fcf8f3ab8fd30aa7f3990cd2d1556d1f3ce530b34fa51",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "json",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/continuation.json",
+      "owner": "Current Version, catalog, assessment and continuation",
+      "reason": "Append current versioned IX next tasks",
+      "recordIds": [
+        "IX-ACCESS"
+      ],
+      "oldLocator": "279df7bc001c2427b6d6b9ecf09f997562bf276c:laboratory/agent-native/continuation.json",
+      "retainedSha256": "94877409527c40b68d59fc4491272e982a1227649713be03cf18903c59ccebaa",
+      "newLocator": "laboratory/agent-native/continuation.json",
+      "newSha256": "bc496ca41851d9e4b49d75f93d0ddfeb5aef165a3ddfa0a8ce77c2780e2efe0a",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "json",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/current_version.py",
+      "owner": "Current Version, catalog, assessment and continuation",
+      "reason": "Reuse current navigate and render IX links",
+      "recordIds": [
+        "IX-ACCESS"
+      ],
+      "oldLocator": "279df7bc001c2427b6d6b9ecf09f997562bf276c:laboratory/agent-native/current_version.py",
+      "retainedSha256": "581e04422955a697dbce802fb7e46dc598af24f96cb13800b1a26900bcfc104e",
+      "newLocator": "laboratory/agent-native/current_version.py",
+      "newSha256": "ac0e29666080124577ee04117ebf360831288eba9b4fd596c60ae0655d4159d8",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "py",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/documentation-review.json",
+      "owner": "Current Version, catalog, assessment and continuation",
+      "reason": "Record reviewed current and historical applicability and successors",
+      "recordIds": [
+        "IX-ACCESS"
+      ],
+      "oldLocator": "279df7bc001c2427b6d6b9ecf09f997562bf276c:laboratory/agent-native/documentation-review.json",
+      "retainedSha256": "d9d1628c9a75d12271c3573ba91346db80713a1d41e8c65a07ac1dafec1691ce",
+      "newLocator": "laboratory/agent-native/documentation-review.json",
+      "newSha256": "9c42e440ce8ecd9c42316312a4ad1983a2a5677ba0942aadfcaf977621472f92",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "json",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/access-first.json",
+      "owner": "Current Version, catalog, assessment and continuation",
+      "reason": "Retain first file-only retrieval mismatch",
+      "recordIds": [
+        "IX-ACCESS"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-ix/access-first.json",
+      "newSha256": "e4f97c82c0c5888e62f94dfb69b7b3aff3868f957a41b72615261660c6b90329",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "json",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/access-pre-rebuild.json",
+      "owner": "Current Version, catalog, assessment and continuation",
+      "reason": "Retain first CLI stale-catalog outcomes",
+      "recordIds": [
+        "IX-ACCESS"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-ix/access-pre-rebuild.json",
+      "newSha256": "7c36233e10edb4b861c76a840d4b3e597c34d48df489f47770509c56eb94c06e",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "json",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/access-trials.json",
+      "owner": "Current Version, catalog, assessment and continuation",
+      "reason": "Compact measured accessibility trial results",
+      "recordIds": [
+        "IX-ACCESS"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-ix/access-trials.json",
+      "newSha256": "0463753c736374700d2134df680ac2d6938bac9ce0a8988a2da68afb797549b9",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "json",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/documentation.json.gz",
+      "owner": "Current Version, catalog, assessment and continuation",
+      "reason": "Versioned generated IX documentation catalogue",
+      "recordIds": [
+        "IX-ACCESS"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-ix/documentation.json.gz",
+      "newSha256": "4d6b6cff050109cbc66fdc7036fee204ae4fa3568986159290e1dd061793216c",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "gz",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/golden-trees.json",
+      "owner": "Exact reference and build comparisons and Base v4 ratchet",
+      "reason": "Golden/negative/support tree comparison",
+      "recordIds": [
+        "IX-GOLDEN"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-ix/golden-trees.json",
+      "newSha256": "e70be22e9394031f404355f2cf9af8a117cf9882542e9f9a497956b633b7d373",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "json",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/incoming-manifest.json.gz",
+      "owner": "Exact delivery inventory, changed path dispositions and verifier",
+      "reason": "Freeze exact .21 delivery and retained archive structures",
+      "recordIds": [
+        "IX-CONSERVE"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-ix/incoming-manifest.json.gz",
+      "newSha256": "cc8b815cb16a6b3ac16435e469c95bf3724067903078dbaee9b0a181e802b61c",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "gz",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/local-google-first.json",
+      "owner": "Frozen Local and Google schedules, negative controls and retained attempts",
+      "reason": "Preserve first temporal receipt",
+      "recordIds": [
+        "IX-TEMPORAL"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-ix/local-google-first.json",
+      "newSha256": "c05ab11af908d0cd72eba230b4390a683f7e22d0cdb5a84391eee1a1bd951d21",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "json",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/local-google-first.jsonl",
+      "owner": "Frozen Local and Google schedules, negative controls and retained attempts",
+      "reason": "Preserve raw first temporal observations",
+      "recordIds": [
+        "IX-TEMPORAL"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-ix/local-google-first.jsonl",
+      "newSha256": "7a56976ab0b7281a22ca25f81b1bc22146fedd92a884e36f21e60f958246f2da",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "jsonl",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/qualification.json",
+      "owner": "Runtime, package and knowledge qualification and explicit blocked gates",
+      "reason": "Runtime and package qualification with trial scope",
+      "recordIds": [
+        "IX-GATES"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-ix/qualification.json",
+      "newSha256": "65314ff81356a5a043b5d986785d0a0a0d899c650f4b8deaa2caacc98330da1c",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "json",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/runtime-and-baseline-logs.zip",
+      "owner": "Runtime, package and knowledge qualification and explicit blocked gates",
+      "reason": "Preserve baseline/qualification logs and exact member hashes",
+      "recordIds": [
+        "IX-GATES"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-ix/runtime-and-baseline-logs.zip",
+      "newSha256": "8b5af7df91003d4f76ed255027697a0ce102bf20bd613ce857bc10f5ee44d15d",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "zip",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/temporal-engineering.json",
+      "owner": "Frozen Local and Google schedules, negative controls and retained attempts",
+      "reason": "Exact .21 temporal receipt",
+      "recordIds": [
+        "IX-TEMPORAL"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-ix/temporal-engineering.json",
+      "newSha256": "6ecdb6b08150e7c60075a0e9648a570393a252137d6395174ad0604439621704",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "json",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/temporal-engineering.jsonl",
+      "owner": "Frozen Local and Google schedules, negative controls and retained attempts",
+      "reason": "Raw .21 temporal witness",
+      "recordIds": [
+        "IX-TEMPORAL"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-ix/temporal-engineering.jsonl",
+      "newSha256": "bbede2136ceeb98724c7eea641e828cb7f5019fe73fc9bcd8af0ccb70386215e",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "jsonl",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/temporal-ux.json",
+      "owner": "Frozen Local and Google schedules, negative controls and retained attempts",
+      "reason": "Exact .14 temporal receipt",
+      "recordIds": [
+        "IX-TEMPORAL"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-ix/temporal-ux.json",
+      "newSha256": "b5f0fb94f2a11e50d6283aecb817e5bc1766a57d8f8a639852069fd1293ceb8b",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "json",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/temporal-ux.jsonl",
+      "owner": "Frozen Local and Google schedules, negative controls and retained attempts",
+      "reason": "Raw .14 temporal witness",
+      "recordIds": [
+        "IX-TEMPORAL"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-ix/temporal-ux.jsonl",
+      "newSha256": "bbede2136ceeb98724c7eea641e828cb7f5019fe73fc9bcd8af0ccb70386215e",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "jsonl",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/vectors-first.json",
+      "owner": "Frozen Local and Google schedules, negative controls and retained attempts",
+      "reason": "Retain original failed error spellings",
+      "recordIds": [
+        "IX-TEMPORAL"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-ix/vectors-first.json",
+      "newSha256": "3ab49b0482aa44731737d5d2bc2d863be47b8e1c08277ad52d57221d1d9430ad",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "json",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/graft4_knowledge.py",
+      "owner": "Current Version, catalog, assessment and continuation",
+      "reason": "Select IX catalog and validator through current profile",
+      "recordIds": [
+        "IX-ACCESS"
+      ],
+      "oldLocator": "279df7bc001c2427b6d6b9ecf09f997562bf276c:laboratory/agent-native/graft4_knowledge.py",
+      "retainedSha256": "296bc20ae80246e8c3b8eb63e9120fa9c8418dedcc67f8b2287b9c442899c4a3",
+      "newLocator": "laboratory/agent-native/graft4_knowledge.py",
+      "newSha256": "ff78f114d3521b65824c1a353ce0bcb433f2f3317b6f5828e34840eb8fdbc2c6",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "py",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/test_campaign9.py",
+      "owner": "Exact delivery inventory, changed path dispositions and verifier",
+      "reason": "Check unauthorized changes, missing and altered witnesses and stale/duplicate records",
+      "recordIds": [
+        "IX-CONSERVE"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/test_campaign9.py",
+      "newSha256": "a00cb000d4ba6f7e4c288ec22d2679473f94bed6d75bf314c5fab1da3048e07c",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "py",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/version-catalog.json",
+      "owner": "Immutable submitted authority and version roles",
+      "reason": "Golden roles in exact version registry",
+      "recordIds": [
+        "IX-AUTHORITY"
+      ],
+      "oldLocator": "279df7bc001c2427b6d6b9ecf09f997562bf276c:laboratory/agent-native/version-catalog.json",
+      "retainedSha256": "df54c919eb0d43a4726a29c8d595b44a07dfbb51ab6c8895630568a9168d5a98",
+      "newLocator": "laboratory/agent-native/version-catalog.json",
+      "newSha256": "2cc59982ebffb873346930fa4d4fdd6f4238a37000997489b94f5d5edfa570b5",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "json",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    }
+  ]
+}

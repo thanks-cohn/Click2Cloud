@@ -65,6 +65,8 @@ def file_orientation():
     value = {"schemaVersion": 1, "status": "unverified-orientation", "identity": model["identity"],
              "entrypoint": "laboratory/agent-native/CURRENT-VERSION.md",
              "navigation": [{"id": row["id"], "kind": row["kind"]} for row in model.get("navigation", [])]}
+    if (source.HERE / "RECONSTRUCTION-REFERENCE.md").is_file():
+        value["reconstruction"] = "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md"
     print(source.encode(value).decode(), end="")
     return 0
 
@@ -83,7 +85,7 @@ def setup(commands):
     render.add_argument("--write", action="store_true")
     navigate = commands.add_parser("navigate", help="find a script, journey, reuse record or next task")
     navigate.add_argument("term", nargs="?", default="")
-    navigate.add_argument("--kind", choices=(*NAVIGATION, "script", "logic"))
+    navigate.add_argument("--kind", choices=(*NAVIGATION, "script", "logic", "contract"))
     navigate.add_argument("--limit", type=int, choices=range(1, 51), default=16, metavar="1..50")
     navigate.add_argument("--offset", type=int, default=0)
 
@@ -132,6 +134,10 @@ def navigation_rows(model, kind, term):
         from campaign8 import knowledge
 
         matched.extend(knowledge.lookup(term))
+    if kind in (None, "contract") and (source.HERE / "campaign9/contracts.jsonl").is_file():
+        from campaign9 import knowledge as reconstruction
+
+        matched.extend(reconstruction.lookup(term))
     return matched
 
 
@@ -141,6 +147,10 @@ def render(model):
     output = ["# Current Version", "",
               f"**ReDown {identity['product']}, Chrome {identity['chrome']}**", "",
               "[Machine-readable reference](current-version.json) · [JSON Schema](current-version.schema.json) · [Issue register](../../bugs-and-issues/README.md) · [Operation and state reference](REFERENCE.md)", ""]
+    if (source.HERE / "RECONSTRUCTION-REFERENCE.md").is_file():
+        output.extend(("[Reconstruction Reference](RECONSTRUCTION-REFERENCE.md) · "
+                       "[Golden comparisons](evidence/campaign-ix/golden-trees.json) · "
+                       "[Reconstruction contracts](campaign9/contracts.jsonl)", ""))
     if any(row["id"] == "VIII-NEXT-01" for row in navigation(model)):
         output.extend(("## Versioned behavior and minimal profiles", "",
                        "[Screenshot API](CAMPAIGN-VIII.md#screenshot-api-and-routing) · "
@@ -299,6 +309,8 @@ def dispatch(args):
                       "offset": args.offset, "records": rows[args.offset:args.offset + args.limit]}
             if any(row["kind"] == "logic" for row in result["records"]):
                 result["logicPinStatus"] = "file-only; use current validate to verify exact objects"
+            if any(row["kind"] == "contract" for row in result["records"]):
+                result["contractPinStatus"] = "file-only; use current validate to verify exact objects"
             print(source.encode(result).decode(), end="")
             return 0 if result["records"] else 1
         counts = checked(model, page=args.action != "reference-render" or not args.write)

@@ -4,6 +4,8 @@
 
 [Machine-readable reference](current-version.json) · [JSON Schema](current-version.schema.json) · [Issue register](../../bugs-and-issues/README.md) · [Operation and state reference](REFERENCE.md)
 
+[Reconstruction Reference](RECONSTRUCTION-REFERENCE.md) · [Golden comparisons](evidence/campaign-ix/golden-trees.json) · [Reconstruction contracts](campaign9/contracts.jsonl)
+
 ## Versioned behavior and minimal profiles
 
 [Screenshot API](CAMPAIGN-VIII.md#screenshot-api-and-routing) · [Screenshot Manifest](CAMPAIGN-VIII.md#screenshot-manifest-v1) · [Right-Click API](CAMPAIGN-VIII.md#right-click-api-and-ordered-dispatch) · [Menu Manifest](CAMPAIGN-VIII.md#menu-manifest-v1)

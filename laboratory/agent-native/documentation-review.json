@@ -67,11 +67,11 @@
       "errata": [],
       "originalAuthority": "active owner rules",
       "originalVersion": "UNKNOWN",
-      "reason": "Campaign II has owner-authorized study and separately audited soft identity scope. Older work orders remain historical.",
+      "reason": "Only the exact IX carrier files were imported. Earlier execution mandates are historical and standing obligations remain active.",
       "reviewDepth": "applicability review",
       "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null,
-      "title": "ReDown Campaign II authority"
+      "title": "Campaign IX — owner work order"
     },
     "Issues_and_Bugs/README.md": {
       "accuracy": "PARTIAL",
@@ -1203,12 +1203,13 @@
       "successor": "laboratory/agent-native/CAMPAIGN-VII.md"
     },
     "laboratory/CODEX_CAMPAIGN_VII_SYSTEM_UNDERSTANDING.md": {
-      "applicability": "CURRENT",
+      "applicability": "HISTORICAL_VALID",
       "accuracy": "VERIFIED",
-      "authority": "active owner rule/work order",
+      "authority": "historical instruction",
       "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "reviewDepth": "Campaign VII source and evidence checks",
-      "reason": "The immutable owner-supplied Campaign VII instruction."
+      "reason": "Preserved exact historical execution authority; permanent obligations inherit through the Campaign IX owner work order.",
+      "successor": "laboratory/CODEX_CAMPAIGN_IX_GOLDEN_REFERENCE_EXTRACTION.md"
     },
     "laboratory/agent-native/CAMPAIGN-VII.md": {
       "applicability": "HISTORICAL_VALID",
@@ -1242,15 +1243,15 @@
     "laboratory/CODEX_CAMPAIGN_VIII_VERSIONED_LOGIC_EXTRACTION.md": {
       "accuracy": "VERIFIED",
       "aliases": [],
-      "applicability": "CURRENT",
-      "authority": "active owner rule/work order",
+      "applicability": "HISTORICAL_VALID",
+      "authority": "historical instruction",
       "errata": [],
       "originalAuthority": "campaign VIII",
       "originalVersion": "1.0.21",
-      "reason": "Active owner work order at the exact carrier.",
+      "reason": "Preserved exact historical execution authority; permanent obligations inherit through the Campaign IX owner work order.",
       "reviewDepth": "applicability review",
       "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
-      "successor": null
+      "successor": "laboratory/CODEX_CAMPAIGN_IX_GOLDEN_REFERENCE_EXTRACTION.md"
     },
     "codex/redown-3.35/SCREENSHOT_MANIFEST_V1.schema.json": {
       "accuracy": "PARTIAL",
@@ -1308,6 +1309,110 @@
       "originalVersion": "1",
       "reason": "Controlled and source-derived versioned behavioral view. Exact semantic limits stay with pinned executable owners.",
       "reviewDepth": "source and controlled comparison",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "successor": null
+    },
+    "laboratory/agent-native/campaign9/fields.tsv": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "Campaign IX",
+      "originalVersion": "Campaign IX",
+      "reason": "Field ownership for the two controlled temporal slices.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "successor": null
+    },
+    "RELEASE-REGISTER.md": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "Campaign IX",
+      "originalVersion": "Campaign IX",
+      "reason": "Version identities, standing and owner-designated reference roles.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "successor": null
+    },
+    "laboratory/agent-native/campaign9/contracts.jsonl": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "Campaign IX",
+      "originalVersion": "Campaign IX",
+      "reason": "Versioned narrow reconstruction requirement records and causal relationships.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "successor": null
+    },
+    "laboratory/agent-native/campaign9/ASSESSMENT.md": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "Campaign IX",
+      "originalVersion": "Campaign IX",
+      "reason": "File-only, CLI and warm author assessment and known gaps.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "successor": null
+    },
+    "laboratory/CODEX_CAMPAIGN_IX_GOLDEN_REFERENCE_EXTRACTION.md": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "active owner rule/work order",
+      "errata": [],
+      "originalAuthority": "Campaign IX",
+      "originalVersion": "Campaign IX",
+      "reason": "Exact active owner order imported from immutable carrier.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "successor": null
+    },
+    "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "Campaign IX",
+      "originalVersion": "Campaign IX",
+      "reason": "Current reconstruction entry, applicability, contracts, scope, limits and retained evidence.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "successor": null
+    },
+    "laboratory/agent-native/campaign9/scope.tsv": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "Campaign IX",
+      "originalVersion": "Campaign IX",
+      "reason": "Scoped whole-product ownership and acquisition crosswalk.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "successor": null
+    },
+    "laboratory/agent-native/campaign9/vectors.json": {
+      "accuracy": "VERIFIED",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "Campaign IX",
+      "originalVersion": "Campaign IX",
+      "reason": "Bounded schedules and frozen expected observations.",
+      "reviewDepth": "applicability review",
       "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null
     }

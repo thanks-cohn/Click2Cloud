@@ -35,8 +35,8 @@ def payload(entry):
     return source.git("cat-file", "blob", entry[2])
 
 
-def freeze():
-    inventory = extract.inventory(pins.INCOMING)
+def freeze(*, incoming=pins.INCOMING):
+    inventory = extract.inventory(incoming)
     rows = []
     for path, entry in sorted(inventory.items()):
         disposition, owner = frozen.placement(path, entry)
@@ -52,13 +52,13 @@ def freeze():
             else:
                 structure = frozen.records(path, content)
         rows.append([path, *entry, disposition, owner, structure])
-    return {"schemaVersion": 1, "revision": pins.INCOMING,
-            "tree": source.git("rev-parse", pins.INCOMING + "^{tree}").decode().strip(),
+    return {"schemaVersion": 1, "revision": incoming,
+            "tree": source.git("rev-parse", incoming + "^{tree}").decode().strip(),
             "columns": ["path", "mode", "kind", "blob", "size", "disposition", "owner", "recordInventory"],
             "rows": rows}
 
 
-def compare(before, after, entries):
+def compare(before, after, entries, *, incoming=pins.INCOMING):
     changed = {p for p in before.keys() | after.keys() if before.get(p) != after.get(p)}
     admitted = {row["path"]: row for row in entries}
     if len(entries) != len(admitted):
@@ -69,7 +69,7 @@ def compare(before, after, entries):
         row = admitted[path]
         prior, result = before.get(path), after.get(path)
         if (not result or (prior and prior[0] != result[0]) or not row["owner"] or not row["recordIds"] or
-                row["oldLocator"] != (f"{pins.INCOMING}:{path}" if prior else None) or row["newLocator"] != path):
+                row["oldLocator"] != (f"{incoming}:{path}" if prior else None) or row["newLocator"] != path):
             unmatched.append("disposition:" + path)
         if prior and sha256(payload(prior)).hexdigest() != row["retainedSha256"]:
             unmatched.append("retained-hash:" + path)

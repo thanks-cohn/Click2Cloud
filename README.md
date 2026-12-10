@@ -1,6 +1,6 @@
 # Click2Cloud — V3+1 /scaffold Chrome Product
 
-[Current Version and engineering qualification](laboratory/agent-native/CURRENT-VERSION.md) identifies the latest local Codex checkpoint and its package proof.
+[Current Version and engineering qualification](laboratory/agent-native/CURRENT-VERSION.md) links the local research checkpoint, package proof, and Reconstruction Reference.
 
 ## Current engineering entry point
 

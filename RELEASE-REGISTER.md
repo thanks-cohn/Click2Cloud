@@ -27,6 +27,7 @@ The branches [base-v3](https://github.com/thanks-cohn/Click2Cloud/tree/base-v3) 
 
 - Runtime: `987fe3d4c228443814f7a1f2206c15a64f14d1fe`.
 - [Campaign I.2 engineering reference](laboratory/agent-native/CAMPAIGN-I2.md).
+- Campaign IX uses this owner-designated golden product and UX extraction reference. Its provisional RC1 status continues.
 - Last substantive product stabilization before the dedicated 1.0.15 onward research campaigns, according to the recorded lineage.
 - Owner identifies the desired product by the flashing **Chuteys** animation triggered by clicking the little screenshot button, and considers its finished feel sufficient to stop expanding features. The exact animation-to-build match remains unverified; RC1 is provisional until that match and owner acceptance are recorded.
 - Preserve the candidate unchanged. Do not remove aesthetics, add production APIs, publish, or promote it based on research or automated tests alone. Physical Chrome, live providers and outstanding defects require separate acceptance.
@@ -39,7 +40,8 @@ The branches [base-v3](https://github.com/thanks-cohn/Click2Cloud/tree/base-v3) 
 | 1.0.14 | Stabilized Campaign I.2; prospective RC1 as above. |
 | 1.0.15–1.0.18 | Dedicated research / identity checkpoints. |
 | 1.0.19 | Qualified local research checkpoint; Chrome 3.35.19, runtime `60fadf284a690db606868045a1b62736b7fc0c55`; not a release. |
-| 1.0.20 | Research branch designation; inspected starting HEAD `84c0d24816f868ac3eec281539f891b9f772fc0e` still carried the .19 runtime. |
+| 1.0.20 | Campaign VII qualified local research checkpoint, runtime `d0d2d3857811c4080af9c0c6f21cb447fb988f9c`. The inspected starting HEAD `84c0d24816f868ac3eec281539f891b9f772fc0e` carried .19. |
+| 1.0.21 | Campaign VIII qualified local research checkpoint and owner-designated golden engineering reference. Runtime `92e7c980afa7925f8c452aa9ef1b15cee567154e`, qualification `d64dc9492920bc10ccbd60e0af224feb3a559496`, completed delivery `279df7bc001c2427b6d6b9ecf09f997562bf276c`. |
 
 ## Standing maintenance rules
 

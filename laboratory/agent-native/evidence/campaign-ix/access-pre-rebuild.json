@@ -1,0 +1,412 @@
+{
+  "schemaVersion": 1,
+  "evaluator": "campaign author and scripted file retrieval; no independent assessor",
+  "questionsSha256": "09128c3c1eeb4a2503bda829d233e92cd8716d193009f2ba0494f0f28bb57cee",
+  "fileOnly": [
+    {
+      "id": "Q-LOCAL",
+      "status": "correct",
+      "fetches": [
+        {
+          "path": "laboratory/agent-native/CURRENT-VERSION.md",
+          "bytes": 45238,
+          "sha256": "d503dcb0fb1d4d6b1ab6cf5298d8e4d5bd757ca48ce228e53b056cd98643000b"
+        },
+        {
+          "path": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+          "bytes": 17822,
+          "sha256": "f0d854a8c505c1c443bdf6e8cb0a1fdbc5df49ad68e19fabc4a1e19b208c16e4"
+        },
+        {
+          "path": "laboratory/agent-native/campaign9/contracts.jsonl",
+          "bytes": 26219,
+          "sha256": "02d80045491d875f55b3dd1289aeffeccc40d78378c558bf724e55b4fd41063e"
+        }
+      ],
+      "expectedTermsFound": [
+        "missing/ambiguous",
+        "never calls download",
+        "extension and marker"
+      ],
+      "sourceFallbacks": 0,
+      "elapsedMs": 2.939,
+      "applicability": "golden source, controlled; physical reopen required",
+      "next": "IX-NEXT-LOCAL"
+    },
+    {
+      "id": "Q-GOOGLE",
+      "status": "correct",
+      "fetches": [
+        {
+          "path": "laboratory/agent-native/CURRENT-VERSION.md",
+          "bytes": 45238,
+          "sha256": "d503dcb0fb1d4d6b1ab6cf5298d8e4d5bd757ca48ce228e53b056cd98643000b"
+        },
+        {
+          "path": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+          "bytes": 17822,
+          "sha256": "f0d854a8c505c1c443bdf6e8cb0a1fdbc5df49ad68e19fabc4a1e19b208c16e4"
+        },
+        {
+          "path": "laboratory/agent-native/campaign9/contracts.jsonl",
+          "bytes": 26219,
+          "sha256": "02d80045491d875f55b3dd1289aeffeccc40d78378c558bf724e55b4fd41063e"
+        }
+      ],
+      "expectedTermsFound": [
+        "exactly one complete search hit",
+        "byte proof",
+        "without a resend"
+      ],
+      "sourceFallbacks": 0,
+      "elapsedMs": 1.151,
+      "applicability": "golden source and synthetic transport",
+      "next": "IX-NEXT-GOOGLE"
+    },
+    {
+      "id": "Q-REVERSE",
+      "status": "correct",
+      "fetches": [
+        {
+          "path": "laboratory/agent-native/CURRENT-VERSION.md",
+          "bytes": 45238,
+          "sha256": "d503dcb0fb1d4d6b1ab6cf5298d8e4d5bd757ca48ce228e53b056cd98643000b"
+        },
+        {
+          "path": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+          "bytes": 17822,
+          "sha256": "f0d854a8c505c1c443bdf6e8cb0a1fdbc5df49ad68e19fabc4a1e19b208c16e4"
+        },
+        {
+          "path": "laboratory/agent-native/campaign9/contracts.jsonl",
+          "bytes": 26219,
+          "sha256": "02d80045491d875f55b3dd1289aeffeccc40d78378c558bf724e55b4fd41063e"
+        }
+      ],
+      "expectedTermsFound": [
+        "IX-NATIVE-AUTHORITY",
+        "native link/media ingress only"
+      ],
+      "sourceFallbacks": 0,
+      "elapsedMs": 1.242,
+      "applicability": "native Local ingress",
+      "next": "IX-NEXT-NATIVE"
+    },
+    {
+      "id": "Q-MANIFEST",
+      "status": "correct",
+      "fetches": [
+        {
+          "path": "laboratory/agent-native/CURRENT-VERSION.md",
+          "bytes": 45238,
+          "sha256": "d503dcb0fb1d4d6b1ab6cf5298d8e4d5bd757ca48ce228e53b056cd98643000b"
+        },
+        {
+          "path": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+          "bytes": 17822,
+          "sha256": "f0d854a8c505c1c443bdf6e8cb0a1fdbc5df49ad68e19fabc4a1e19b208c16e4"
+        },
+        {
+          "path": "laboratory/agent-native/campaign9/contracts.jsonl",
+          "bytes": 26219,
+          "sha256": "02d80045491d875f55b3dd1289aeffeccc40d78378c558bf724e55b4fd41063e"
+        }
+      ],
+      "expectedTermsFound": [
+        "replaceDraftId",
+        "MANIFEST_DRAFT_CHANGED",
+        "MANIFEST_DRAFT_RECONCILIATION_REQUIRED"
+      ],
+      "sourceFallbacks": 0,
+      "elapsedMs": 1.732,
+      "applicability": ".14/.21 desired and source; existing Undo defect open",
+      "next": "IX-NEXT-MANIFEST"
+    },
+    {
+      "id": "Q-LOCATOR",
+      "status": "correct",
+      "fetches": [
+        {
+          "path": "laboratory/agent-native/CURRENT-VERSION.md",
+          "bytes": 45238,
+          "sha256": "d503dcb0fb1d4d6b1ab6cf5298d8e4d5bd757ca48ce228e53b056cd98643000b"
+        },
+        {
+          "path": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+          "bytes": 17822,
+          "sha256": "f0d854a8c505c1c443bdf6e8cb0a1fdbc5df49ad68e19fabc4a1e19b208c16e4"
+        },
+        {
+          "path": "laboratory/agent-native/campaign9/contracts.jsonl",
+          "bytes": 26219,
+          "sha256": "02d80045491d875f55b3dd1289aeffeccc40d78378c558bf724e55b4fd41063e"
+        }
+      ],
+      "expectedTermsFound": [
+        "File Explorer",
+        "assigned shortcuts or null"
+      ],
+      "sourceFallbacks": 0,
+      "elapsedMs": 1.278,
+      "applicability": "source locators and binding behavior; physical UI open",
+      "next": "IX-NEXT-UX"
+    },
+    {
+      "id": "Q-NEGATIVE",
+      "status": "correct",
+      "fetches": [
+        {
+          "path": "laboratory/agent-native/CURRENT-VERSION.md",
+          "bytes": 45238,
+          "sha256": "d503dcb0fb1d4d6b1ab6cf5298d8e4d5bd757ca48ce228e53b056cd98643000b"
+        },
+        {
+          "path": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+          "bytes": 17822,
+          "sha256": "f0d854a8c505c1c443bdf6e8cb0a1fdbc5df49ad68e19fabc4a1e19b208c16e4"
+        },
+        {
+          "path": "laboratory/agent-native/campaign9/contracts.jsonl",
+          "bytes": 26219,
+          "sha256": "02d80045491d875f55b3dd1289aeffeccc40d78378c558bf724e55b4fd41063e"
+        }
+      ],
+      "expectedTermsFound": [
+        "absence may retry once",
+        "if-none-match",
+        "byte conflict"
+      ],
+      "sourceFallbacks": 0,
+      "elapsedMs": 1.328,
+      "applicability": "direct R2 screenshot, source tier",
+      "next": "IX-NEXT-R2"
+    },
+    {
+      "id": "Q-VERSION",
+      "status": "correct",
+      "fetches": [
+        {
+          "path": "laboratory/agent-native/CURRENT-VERSION.md",
+          "bytes": 45238,
+          "sha256": "d503dcb0fb1d4d6b1ab6cf5298d8e4d5bd757ca48ce228e53b056cd98643000b"
+        },
+        {
+          "path": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+          "bytes": 17822,
+          "sha256": "f0d854a8c505c1c443bdf6e8cb0a1fdbc5df49ad68e19fabc4a1e19b208c16e4"
+        },
+        {
+          "path": "laboratory/agent-native/evidence/campaign-ix/golden-trees.json",
+          "bytes": 2920,
+          "sha256": "e70be22e9394031f404355f2cf9af8a117cf9882542e9f9a497956b633b7d373"
+        }
+      ],
+      "expectedTermsFound": [
+        "358",
+        "extension/manifest.json",
+        "src/build-info.mjs"
+      ],
+      "sourceFallbacks": 0,
+      "elapsedMs": 3.709,
+      "applicability": "path/blob/mode inventory",
+      "next": "IX-NEXT-IDENTITY"
+    },
+    {
+      "id": "Q-INHERITED",
+      "status": "correct",
+      "fetches": [
+        {
+          "path": "laboratory/agent-native/CURRENT-VERSION.md",
+          "bytes": 45238,
+          "sha256": "d503dcb0fb1d4d6b1ab6cf5298d8e4d5bd757ca48ce228e53b056cd98643000b"
+        },
+        {
+          "path": "laboratory/agent-native/CAMPAIGN-VIII.md",
+          "bytes": 33930,
+          "sha256": "31282cc4bcb7ffeca64697314053cae2280bd0fe9d300a280fc5b2b1642848f4"
+        },
+        {
+          "path": "laboratory/agent-native/campaign8/screenshot-manifest.schema.json",
+          "bytes": 6328,
+          "sha256": "9f49b848c15d5c1f5075ceb5ed3b0146c0c731d344b6720ae518e427e26dea51"
+        }
+      ],
+      "expectedTermsFound": [
+        "website",
+        "destinations",
+        "additionalProperties"
+      ],
+      "sourceFallbacks": 0,
+      "elapsedMs": 3.16,
+      "applicability": "VIII format evidence; see exact pins per record",
+      "next": "IX-NEXT-MIXED"
+    },
+    {
+      "id": "Q-UNKNOWN",
+      "status": "correct",
+      "fetches": [
+        {
+          "path": "laboratory/agent-native/CURRENT-VERSION.md",
+          "bytes": 45238,
+          "sha256": "d503dcb0fb1d4d6b1ab6cf5298d8e4d5bd757ca48ce228e53b056cd98643000b"
+        },
+        {
+          "path": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+          "bytes": 17822,
+          "sha256": "f0d854a8c505c1c443bdf6e8cb0a1fdbc5df49ad68e19fabc4a1e19b208c16e4"
+        }
+      ],
+      "expectedTermsFound": [
+        "Chuteys animation association remains an owner decision"
+      ],
+      "sourceFallbacks": 0,
+      "elapsedMs": 1.161,
+      "applicability": "unknown physical owner acceptance",
+      "next": "IX-NEXT-UX"
+    }
+  ],
+  "portableCLI": [
+    {
+      "id": "orient",
+      "args": [
+        "orient",
+        "--file-only"
+      ],
+      "expectedExit": 0,
+      "actualExit": 0,
+      "status": "correct",
+      "elapsedMs": 309.78,
+      "bytes": 1339,
+      "stdoutSha256": "eb3865e0655ffb675210848994f5d6936b9fc78736b55443a64fb1df6af5f767",
+      "sourceFallbacks": 0
+    },
+    {
+      "id": "local",
+      "args": [
+        "navigate",
+        "IX-LOCAL-OWNERSHIP",
+        "--kind",
+        "contract",
+        "--limit",
+        "5"
+      ],
+      "expectedExit": 0,
+      "actualExit": 0,
+      "status": "correct",
+      "elapsedMs": 306.984,
+      "bytes": 8789,
+      "stdoutSha256": "bdf7f02425600d4a8f8340be0d1ffcc35af179d92c7e742c9ec346b144ff1d0f",
+      "sourceFallbacks": 0
+    },
+    {
+      "id": "reverse",
+      "args": [
+        "navigate",
+        "IX-NATIVE-AUTHORITY",
+        "--kind",
+        "contract",
+        "--limit",
+        "4"
+      ],
+      "expectedExit": 0,
+      "actualExit": 0,
+      "status": "correct",
+      "elapsedMs": 367.183,
+      "bytes": 12597,
+      "stdoutSha256": "80a2b64926f6e0964dfabeb5ece8af86efc34960e67a4a450a2a405a32186aed",
+      "sourceFallbacks": 0
+    },
+    {
+      "id": "inherited",
+      "args": [
+        "navigate",
+        "VIII-SS-MATCH",
+        "--kind",
+        "logic"
+      ],
+      "expectedExit": 0,
+      "actualExit": 0,
+      "status": "correct",
+      "elapsedMs": 306.925,
+      "bytes": 5692,
+      "stdoutSha256": "ab9414f6d9089574d7c62f42fc8d35c32e879b45e44e241b2a32a179064dec89",
+      "sourceFallbacks": 0
+    },
+    {
+      "id": "api",
+      "args": [
+        "get",
+        "recoverOperations",
+        "--type",
+        "api"
+      ],
+      "expectedExit": 0,
+      "actualExit": 3,
+      "status": "partial",
+      "elapsedMs": 2319.454,
+      "bytes": 334,
+      "stdoutSha256": "9cff04190fca401d318c49c8cd882bb6205d52737d4fabb6e3e84426e9d584f1",
+      "sourceFallbacks": 0
+    },
+    {
+      "id": "state",
+      "args": [
+        "get",
+        "screenshotRulesV1",
+        "--type",
+        "state"
+      ],
+      "expectedExit": 0,
+      "actualExit": 3,
+      "status": "partial",
+      "elapsedMs": 2284.014,
+      "bytes": 334,
+      "stdoutSha256": "9cff04190fca401d318c49c8cd882bb6205d52737d4fabb6e3e84426e9d584f1",
+      "sourceFallbacks": 0
+    },
+    {
+      "id": "ambiguity",
+      "args": [
+        "get",
+        "capturePlan",
+        "--type",
+        "symbol",
+        "--path",
+        "src/screenshot/rules.mjs"
+      ],
+      "expectedExit": 2,
+      "actualExit": 3,
+      "status": "partial",
+      "elapsedMs": 2148.971,
+      "bytes": 334,
+      "stdoutSha256": "9cff04190fca401d318c49c8cd882bb6205d52737d4fabb6e3e84426e9d584f1",
+      "sourceFallbacks": 0
+    },
+    {
+      "id": "unknown",
+      "args": [
+        "navigate",
+        "IX-NOT-A-CAPABILITY-TEST-000",
+        "--kind",
+        "contract"
+      ],
+      "expectedExit": 1,
+      "actualExit": 1,
+      "status": "correct",
+      "elapsedMs": 372.016,
+      "bytes": 107,
+      "stdoutSha256": "378e8131af8b1b7ab32c3d1e0c82628d548ca0d37c0ee825d0266c4700119836",
+      "sourceFallbacks": 0
+    }
+  ],
+  "warm": {
+    "scenario": "IX-NEXT-LOCAL",
+    "firstLookup": "VIII-LOCAL-READBACK",
+    "reuse": "Warm author resumption reused the VIII Public PNG fixture and two existing routes. One inherited file pair for field/schema lookup remains unchanged.",
+    "existingExpectationsReused": 1,
+    "downstreamWorkflowsUsingOracle": 3,
+    "timings": "See local/reverse and inherited CLI retrieval measurements. Total investigation time unmeasured."
+  },
+  "comparability": "Equivalent inherited question uses the same two VIII files at the original .21 delivery and this delivery; both are byte-identical. Timings describe staged reads and subprocesses, not comprehension.",
+  "availability": "No source objects allowed in file-only view. Local CLI is a Linux run with additional Unix-module-denial controls in the existing VIII tests. Physical desktop, Windows and independent reviewer unobserved."
+}
