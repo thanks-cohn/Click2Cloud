@@ -8,7 +8,7 @@
   "description": {
     "version": 1,
     "build": {
-      "extensionVersion": "3.35.18",
+      "extensionVersion": "3.35.19",
       "apiVersion": "3+1.1"
     },
     "permissionPolicy": {
