@@ -13,7 +13,7 @@ const catalog = await readJSON('./vectors.json');
 const fixtures = await readJSON('../campaign8/scenarios.json');
 const png = await readFile(new URL('../../../' + fixtures.sourceByteOracle.fixture, import.meta.url));
 const wire = 'data:image/png;base64,' + png.toString('base64');
-const version = '0.1.0';
+const { version } = await readJSON('../../../redown-mini/src/manifest.json');
 const extensionId = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 const shelf = { id: extensionId, url: 'chrome-extension://' + extensionId + '/shelf.html' };
 const command = 'screenshot.capture.alt-q';
@@ -279,4 +279,40 @@ test('tab activation ABA fences screenshot with matching final document', async 
   assert.equal(row.code, 'SCREENSHOT_DOCUMENT_CHANGED');
   assert.equal(f.counts().captureCalls, 1);
   fileOracle(f.downloads, row, 0);
+});
+
+test('native fixed reader rejects redirect, excess body and stale frame before a Local request', async () => {
+  const f = browser();
+  const engine = start(f.api);
+  let fixtureResponse;
+  let actualReads = 0;
+  const task = f.api.scripting.executeScript;
+  f.api.scripting.executeScript = async request => {
+    if (!request.args) return task(request);
+    const originalLocation = globalThis.location;
+    const originalFetch = globalThis.fetch;
+    globalThis.location = { href: fixtureResponse === 'stale' ? f.tab.url + '/changed' : f.tab.url };
+    globalThis.fetch = async (url, options) => {
+      actualReads++;
+      assert.equal(url, f.info.linkUrl);
+      assert.equal(options.credentials, 'omit');
+      assert.equal(options.redirect, 'error');
+      if (fixtureResponse === 'redirect') throw Error('redirect rejected by browser');
+      return new Response(new Uint8Array(12 * 1024 * 1024 + 1));
+    };
+    try {
+      return [{ documentId: 'original-document', result: await request.func(...request.args) }];
+    } finally {
+      globalThis.location = originalLocation;
+      globalThis.fetch = originalFetch;
+    }
+  };
+  for (const [fixture, code] of [['redirect', 'SOURCE_UNAVAILABLE'], ['oversize', 'SOURCE_TOO_LARGE'],
+    ['stale', 'SOURCE_DOCUMENT_CHANGED']]) {
+    fixtureResponse = fixture;
+    f.api.contextMenus.onClicked.fire(f.info, f.tab);
+    const row = await settle(async () => (await engine.operations.list()).find(entry => entry.code === code));
+    fileOracle(f.downloads, row, 0);
+  }
+  assert.equal(actualReads, 2);
 });

@@ -42,7 +42,10 @@ def identify(profile, revision, tree):
     if git_text("rev-parse", revision + "^{commit}") != revision or git_text("rev-parse", revision + "^{tree}") != tree:
         raise ValueError("Wrong candidate commit or tree")
     path = "redown-mini/src/manifest.json" if profile == "mini" else "extension/manifest.json"
-    manifest = json.loads(source.git("show", revision + ":" + path))
+    try:
+        manifest = json.loads(source.git("show", revision + ":" + path))
+    except subprocess.CalledProcessError as error:
+        raise ValueError(f"No manifest at explicit candidate path {path}") from error
     name = manifest.get("name", "")
     if profile == "mini" and name != "ReDown-Mini — Experimental":
         raise ValueError("Wrong Mini identity")
@@ -64,6 +67,9 @@ def stage_mini(revision, stage):
     # Use the caller's reviewed tests and expectations against candidate runtime bytes.
     for name in (MINI_TEST, MINI_DATA):
         (stage / name).write_bytes((source.ROOT / name).read_bytes())
+    legacy = stage / "laboratory/agent-native/campaign2/runner.py"
+    legacy.parent.mkdir(parents=True)
+    shutil.copyfile(probe.legacy.__file__, legacy)
     # Chrome-only tests are injected at the API seam. No real profiles are opened.
     return MINI_TEST
 
