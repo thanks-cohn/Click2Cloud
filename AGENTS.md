@@ -1,3 +1,11 @@
+# Campaign VIII — owner work order
+
+Start at [Current Version](laboratory/agent-native/CURRENT-VERSION.md). **Permanent owner principle: Everything should always be organized in the best manner possible, according to first principles, best practices, and standardized engineering formats and principles.** Preserve working behavior. Repair, not reinvent. Simple operations must not fail. Knowledge must compound, not redundant data.
+
+When submitted by owner, execute [Campaign VIII — ReDown 1.1.0 Alpha 2](laboratory/CODEX_CAMPAIGN_VIII_VERSIONED_LOGIC_EXTRACTION.md) from exact completed .20 delivery `631e59c690c81049f51f063ca7253979012eb29a` on `codex/1.1.0-versioned-logic-extraction`. Import only AGENTS.md and the work order from the owner-pinned immutable carrier; never merge. Inherit permanent charter, Script_belongs_here, KPP, Base v4 ratchet, direct semantic review, Current Version, Scripts (Full-Coverage), PyAutoGUI, Snowball and VII conservation/admission. VIII is investigation-first: query known answers, repair portable research access without weakening isolation, bounded P0 triage, extract and independently test Screenshot and Right-Click rule/routing/truth/decision/state tables and both official manifest formats at exact Base v4 and .20, compare semantics, and extract minimum complete behavioral specification and dependency closure for potential future minimal profiles. Map the whole project's known/unknown contracts and deepen actual research; do not claim complete understanding or implement an alternative. Use existing canonical knowledge and standardized interoperable text formats; no new database/platform or external project study. No product repairs, live effects, real profiles, protected Worker changes, shipping instrumentation, release, merge or auto-push. Sole shipping exception qualified identity-only 1.1.0 Alpha 2 / Chrome 3.35.21, preserve all runtime behavior. Earlier authorities below historical except standing obligations.
+
+---
+
 # Campaign VII — owner work order
 
 Start at [Current Version](laboratory/agent-native/CURRENT-VERSION.md) for qualification, operational status, Scripts (Full-Coverage), PyAutoGUI, the Snowball ledger and the current continuation.
