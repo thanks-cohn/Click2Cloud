@@ -29,3 +29,10 @@ The requested projectless output directory is unavailable in this cloud executor
 The full, focused and API counts overlap. The historical per-test outcomes remain addressable in [IX qualification](../campaign-ix/qualification.json). X's unchanged 135-case selection adds Basic provider proof, visual/Cluddy behavior, Local downloads, native lifecycle, portable Menu and Screenshot coverage at both golden pins. An overlapping 129-case lane substitutes the Screenshot Manifest-specific tests for the visual cohort. The common acceptance vectors map the Local transfer, source integrity, command, native authority and bounded format behavior. Original manifest implementation/schema, provider, aesthetic, API and build invariants remain Original-only or open for Mini. A complete per-test equivalence classification and all-product behavior matrix are still open. The [20-domain register](../../campaign10/scope.tsv) is the current continuation denominator.
 
 The X audit uses the earlier finite admissions comparison and validates archive members, current links, exact Git ancestry and original path/mode conservation. Independent adverse controls cover missing artifacts, wrong tree/identity, duplicate/orphan records, protected path byte or mode changes and false effect evidence. The four cold checks are scripted, with exact response sizes in the manifest. Independent human review and six-host endurance remain pending.
+
+```sh
+python3 -B laboratory/agent-native/campaign10/audit.py
+python3 -B laboratory/agent-native/campaign10/audit.test.py
+python3 -B laboratory/agent-native/query.py current rebuild --check
+python3 -B laboratory/agent-native/query.py current validate
+```

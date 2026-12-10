@@ -509,6 +509,40 @@
       ],
       "status": "open",
       "procedure": "Reuse the lost-response vector, extract authorization and exact folder/account proof, and implement one offline adapter slice before planning live registration."
+    },
+    {
+      "id": "X-INSTR-AUDIT",
+      "kind": "instrument",
+      "name": "Final admission, package and document audit",
+      "version": 1,
+      "owner": "Campaign X Local maintainers",
+      "status": "active",
+      "document": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "paths": [
+        "laboratory/agent-native/campaign10/audit.py",
+        "laboratory/agent-native/campaign10/audit.test.py",
+        "laboratory/agent-native/campaign10/records.py"
+      ],
+      "relations": [
+        {
+          "kind": "qualifies",
+          "id": "X-PACKAGE"
+        },
+        {
+          "kind": "observes",
+          "id": "X-SOURCE"
+        }
+      ],
+      "run": "python3 -B laboratory/agent-native/campaign10/audit.py",
+      "profiles": [
+        "Exact incoming IX, carrier and Campaign X commit with finite admissions"
+      ],
+      "inputs": "Immutable input Git tree, active X admission manifest, runtime build receipt and archived evidence.",
+      "outputs": "Read-only JSON status, retained/protected path counts, record counts and named error on disagreement.",
+      "effects": "Read-only Git, filesystem and standard-library ZIP/Gzip inspection.",
+      "limits": "Python 3.10+ and local Git. No provider effects or browser settings changes.",
+      "oracle": "Independent member re-hash and immutable Git bytes/modes. Negative controls corrupt an in-memory specimen only.",
+      "cleanup": "Read-only inspection has no runtime state to clean."
     }
   ]
 }

@@ -1,0 +1,566 @@
+{
+  "schemaVersion": 1,
+  "incoming": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab",
+  "carrier": "0b7ec3566e6715288331a5151f9b2d6d5a94f9f2",
+  "entries": [
+    {
+      "path": "AGENTS.md",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-PACKAGE"
+      ],
+      "reason": "Exact owner authority import",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab:AGENTS.md",
+      "retainedSha256": "5a0df91cba712e9c737f080663eacc96bc171297dd148cd5b846bb938918cae5",
+      "newLocator": "AGENTS.md",
+      "newSha256": "ddd51ff75b688b059aa60d39f21963ad73698f5a40f425275724a3f45280ab3d"
+    },
+    {
+      "path": "laboratory/CODEX_CAMPAIGN_X_REDOWN_MINI.md",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-PACKAGE"
+      ],
+      "reason": "Exact immutable work order import",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/CODEX_CAMPAIGN_X_REDOWN_MINI.md",
+      "newSha256": "8c70cb8a3b722319d628ccaa52d61e42e7ddbacf6873795aa774590393148656"
+    },
+    {
+      "path": "laboratory/agent-native/CURRENT-VERSION.md",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-AUDIT"
+      ],
+      "reason": "Expose active X links and regenerate the versioned current view while retaining exact Original claims and IX corpus",
+      "documentation": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "oldLocator": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab:laboratory/agent-native/CURRENT-VERSION.md",
+      "retainedSha256": "d503dcb0fb1d4d6b1ab6cf5298d8e4d5bd757ca48ce228e53b056cd98643000b",
+      "newLocator": "laboratory/agent-native/CURRENT-VERSION.md",
+      "newSha256": "cebd65159a05b6600091ecdf73134401c786cc60acf007c8428f291d3fa727ec"
+    },
+    {
+      "path": "laboratory/agent-native/DOCUMENTATION.md",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-AUDIT"
+      ],
+      "reason": "Expose active X links and regenerate the versioned current view while retaining exact Original claims and IX corpus",
+      "documentation": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "oldLocator": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab:laboratory/agent-native/DOCUMENTATION.md",
+      "retainedSha256": "3ec4d09b18813f1336043a03836b56e9b777094a3ddd4962ada017ef19f57264",
+      "newLocator": "laboratory/agent-native/DOCUMENTATION.md",
+      "newSha256": "10589c6fb3021129fae539f9028937b6a1fffb0073b555b7f62bc8d5697a3a85"
+    },
+    {
+      "path": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-AUDIT"
+      ],
+      "reason": "Expose active X links and regenerate the versioned current view while retaining exact Original claims and IX corpus",
+      "documentation": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "oldLocator": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab:laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "retainedSha256": "8ce5f2df6466ef2a55494add52516d61a6d88a674423c03a750e8343b30531ed",
+      "newLocator": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "newSha256": "1a55e295e888b5b495eab29841741191ba4e0d4baac9004c585f86e3c3876943"
+    },
+    {
+      "path": "laboratory/agent-native/Script_belongs_here.index.json",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-REPLAY"
+      ],
+      "reason": "Extend canonical instrument discovery and refresh fingerprint after exact authority import",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab:laboratory/agent-native/Script_belongs_here.index.json",
+      "retainedSha256": "8731eb9a097497190563a2be3ab384ae6f3a5f58e51e9272c09e692ea7a403c6",
+      "newLocator": "laboratory/agent-native/Script_belongs_here.index.json",
+      "newSha256": "8d0afead952cc12acd3ee73d17dc769b15abccee2000296a38d3d080ee43cbc6"
+    },
+    {
+      "path": "laboratory/agent-native/Script_belongs_here.md",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-REPLAY"
+      ],
+      "reason": "Extend canonical instrument discovery and refresh fingerprint after exact authority import",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab:laboratory/agent-native/Script_belongs_here.md",
+      "retainedSha256": "3e8b026b04f2343874c3630b763800c22bd43c87b74bf489f4c28263bed04eb7",
+      "newLocator": "laboratory/agent-native/Script_belongs_here.md",
+      "newSha256": "76e22dc81e9d78f574935755707557d1bf709902b75e35c2a8b0980a31b81f67"
+    },
+    {
+      "path": "laboratory/agent-native/campaign10/CONTRACT.md",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-SCREEN"
+      ],
+      "reason": "Freeze Local requirements, implementation responsibilities and independent response cases",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign10/CONTRACT.md",
+      "newSha256": "aab228f1373aed0503338500c78e3d3a4c49d8a8e8689927e8743cfeaeb67da7"
+    },
+    {
+      "path": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-SCREEN"
+      ],
+      "reason": "Freeze Local requirements, implementation responsibilities and independent response cases",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "newSha256": "2a7897a5c5fb03c98c8e17fb6ffc84c1a4e5f97f78764d984468926885724740"
+    },
+    {
+      "path": "laboratory/agent-native/campaign10/README.md",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-AUDIT"
+      ],
+      "reason": "Version the portable orientation, source provenance, records and full-domain applicability",
+      "documentation": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign10/README.md",
+      "newSha256": "bbd7ea0fcf78dec05ebf4cfe8f0fdd040a4a5ff5cb71604f65bf35bffa4e3f49"
+    },
+    {
+      "path": "laboratory/agent-native/campaign10/admission.json",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-AUDIT"
+      ],
+      "reason": "Enforce exact conservation, admitted changes, protected source and documentation closure",
+      "documentation": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign10/admission.json",
+      "newSha256": null
+    },
+    {
+      "path": "laboratory/agent-native/campaign10/audit.py",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-AUDIT"
+      ],
+      "reason": "Enforce exact conservation, admitted changes, protected source and documentation closure",
+      "documentation": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign10/audit.py",
+      "newSha256": "0e5ea747c46eb11de9a63f8c7434801444a3bb9d8d9d8d862411214bf8414671"
+    },
+    {
+      "path": "laboratory/agent-native/campaign10/audit.test.py",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-AUDIT"
+      ],
+      "reason": "Enforce exact conservation, admitted changes, protected source and documentation closure",
+      "documentation": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign10/audit.test.py",
+      "newSha256": "8b98cab687b4e8470934092ff9f2fc9530380c1dbec0a5d1297aad4365f95063"
+    },
+    {
+      "path": "laboratory/agent-native/campaign10/catalog.json",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-AUDIT"
+      ],
+      "reason": "Version the portable orientation, source provenance, records and full-domain applicability",
+      "documentation": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign10/catalog.json",
+      "newSha256": "51f0a954be96f499b0d57131fc525a50bf9f32bb343d3624405e96bd6d0e7880"
+    },
+    {
+      "path": "laboratory/agent-native/campaign10/installed.mjs",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-INSTALLED"
+      ],
+      "reason": "Exercise isolated approved-policy Chromium and retain an exact failed boundary or exported file proof",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign10/installed.mjs",
+      "newSha256": "e7e686eecdfbb15b5004e7177f683c9ad46e5fcd6c22641d2794d85e92d4e1fe"
+    },
+    {
+      "path": "laboratory/agent-native/campaign10/installed.sh",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-INSTALLED"
+      ],
+      "reason": "Exercise isolated approved-policy Chromium and retain an exact failed boundary or exported file proof",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign10/installed.sh",
+      "newSha256": "c50d2365280f9e69525c2042586a384768100b740765d2a5907dd0c727c42e40"
+    },
+    {
+      "path": "laboratory/agent-native/campaign10/local.test.mjs",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-LOCAL"
+      ],
+      "reason": "Run product routes under fixed synthetic Chrome boundaries with independent byte and no-effect oracle",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign10/local.test.mjs",
+      "newSha256": "06667895de56adda8c7b5f1a7150a84053e024f93ed9d1fefa564e45bb6f2647"
+    },
+    {
+      "path": "laboratory/agent-native/campaign10/records.py",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-AUDIT"
+      ],
+      "reason": "Version the portable orientation, source provenance, records and full-domain applicability",
+      "documentation": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign10/records.py",
+      "newSha256": "1cd43c9659ee1f6f18662c3f6453c6b635e900bed8a8a43bb530a3364dd70fb9"
+    },
+    {
+      "path": "laboratory/agent-native/campaign10/replay.py",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-REPLAY"
+      ],
+      "reason": "Reuse inherited pin, source selection and containment to compare Local and native source behavior",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign10/replay.py",
+      "newSha256": "6e281594f42ef4fcecd815b16505f7f7ef8caf21d8842cd872317335054c3675"
+    },
+    {
+      "path": "laboratory/agent-native/campaign10/scope.tsv",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-AUDIT"
+      ],
+      "reason": "Version the portable orientation, source provenance, records and full-domain applicability",
+      "documentation": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign10/scope.tsv",
+      "newSha256": "e14090972b6881c032a0518c720aa50c2d3ab92acf64ada902d5796ff060515d"
+    },
+    {
+      "path": "laboratory/agent-native/campaign10/source.test.mjs",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-REPLAY"
+      ],
+      "reason": "Reuse inherited pin, source selection and containment to compare Local and native source behavior",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign10/source.test.mjs",
+      "newSha256": "327e4430f9088427919ac4696cceb0d7c9ab6f1bf2c4cd20d45f6f8d7d606813"
+    },
+    {
+      "path": "laboratory/agent-native/campaign10/vectors.json",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-SCREEN"
+      ],
+      "reason": "Freeze Local requirements, implementation responsibilities and independent response cases",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign10/vectors.json",
+      "newSha256": "2b709dda590899626d4ed87f1bac4886a816b318557a9a7332eb7d68cfe1e84a"
+    },
+    {
+      "path": "laboratory/agent-native/continuation.json",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-NEXT-01"
+      ],
+      "reason": "Add the exact prioritized continuation for audit, source and offline provider work",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab:laboratory/agent-native/continuation.json",
+      "retainedSha256": "bc496ca41851d9e4b49d75f93d0ddfeb5aef165a3ddfa0a8ce77c2780e2efe0a",
+      "newLocator": "laboratory/agent-native/continuation.json",
+      "newSha256": "19c29eba9c9de47945be48b22e9acdbcb59f67d7284b7bcdbc13100de8b4f74e"
+    },
+    {
+      "path": "laboratory/agent-native/current_version.py",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-AUDIT"
+      ],
+      "reason": "Expose active X links and regenerate the versioned current view while retaining exact Original claims and IX corpus",
+      "documentation": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "oldLocator": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab:laboratory/agent-native/current_version.py",
+      "retainedSha256": "ac0e29666080124577ee04117ebf360831288eba9b4fd596c60ae0655d4159d8",
+      "newLocator": "laboratory/agent-native/current_version.py",
+      "newSha256": "15978031c8c305dc6928498e3162a360913fb7d40d70f68a139e3575f96f897e"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-AUDIT"
+      ],
+      "reason": "Preserve frozen IX input, current X documentation and machine-verifiable raw outcomes",
+      "documentation": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "newSha256": "f499743fc41fda93eca1decd81a1c46aa61e6e5d9c7fc84308fbaf12c53f4b90"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-x/documentation.json.gz",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-AUDIT"
+      ],
+      "reason": "Preserve frozen IX input, current X documentation and machine-verifiable raw outcomes",
+      "documentation": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-x/documentation.json.gz",
+      "newSha256": "863882fe0a644ae1549ee262a0975f379ffac159fabf2521adf4147240a127ac"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-x/incoming-git-tree.tsv.gz",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-AUDIT"
+      ],
+      "reason": "Preserve frozen IX input, current X documentation and machine-verifiable raw outcomes",
+      "documentation": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-x/incoming-git-tree.tsv.gz",
+      "newSha256": "f7407741432ae5841a7bf265eb2ad80f591713be4264d032efd12128aeedb50b"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-x/observations.zip",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-AUDIT"
+      ],
+      "reason": "Preserve frozen IX input, current X documentation and machine-verifiable raw outcomes",
+      "documentation": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-x/observations.zip",
+      "newSha256": "8ee071faab5e69404077c1d2ced8fd6a83f1a7a2d4cd5ae7f260f24d4b3f681f"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-x/qualification.json",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-AUDIT"
+      ],
+      "reason": "Preserve frozen IX input, current X documentation and machine-verifiable raw outcomes",
+      "documentation": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-x/qualification.json",
+      "newSha256": "4a3312a25fa32d3a22f1777f869c04fc3bcbf8e8fd43ce218c69300ad3f8f273"
+    },
+    {
+      "path": "laboratory/agent-native/graft4_knowledge.py",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-AUDIT"
+      ],
+      "reason": "Expose active X links and regenerate the versioned current view while retaining exact Original claims and IX corpus",
+      "documentation": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "oldLocator": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab:laboratory/agent-native/graft4_knowledge.py",
+      "retainedSha256": "ff78f114d3521b65824c1a353ce0bcb433f2f3317b6f5828e34840eb8fdbc2c6",
+      "newLocator": "laboratory/agent-native/graft4_knowledge.py",
+      "newSha256": "2803d81869fc9b65102e551d98a2ca7170b8a5e8a0a4b38d4fe39193492f991b"
+    },
+    {
+      "path": "redown-mini/README.md",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-PACKAGE"
+      ],
+      "reason": "Build and deliver the isolated product identity with deterministic member and archive receipts",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "redown-mini/README.md",
+      "newSha256": "20594ad147f4c309df807aef353af57f41428d1ea637fb2de542176a742b934f"
+    },
+    {
+      "path": "redown-mini/build.mjs",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-PACKAGE"
+      ],
+      "reason": "Build and deliver the isolated product identity with deterministic member and archive receipts",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "redown-mini/build.mjs",
+      "newSha256": "3f2de1dfaa22e712ea0a817f993425dc9a65b1345f847b7dd84fbf8fbccf5aa1"
+    },
+    {
+      "path": "redown-mini/package.py",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-PACKAGE"
+      ],
+      "reason": "Build and deliver the isolated product identity with deterministic member and archive receipts",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "redown-mini/package.py",
+      "newSha256": "e5dee8011f6bf94a77cb7b12b2eca1bacbb882e9ee456b06bf1e689d16237620"
+    },
+    {
+      "path": "redown-mini/src/browser.mjs",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-SOURCE"
+      ],
+      "reason": "Bind the selected frame and document to complete anonymous source acquisition and tab capture",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "redown-mini/src/browser.mjs",
+      "newSha256": "11cf1bdb4622e759ca6092474236694e29dcfdf59905eb61b9905222eb532ddc"
+    },
+    {
+      "path": "redown-mini/src/config.mjs",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-MM"
+      ],
+      "reason": "Serial validated config and atomic commit/Undo provenance",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "redown-mini/src/config.mjs",
+      "newSha256": "03c8051d4d6c881baab5b36666412d82d9f1f0b348c4c3cd3d4722dd07b375d7"
+    },
+    {
+      "path": "redown-mini/src/contract.mjs",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-SCREEN"
+      ],
+      "reason": "Normalize Local-only portable formats and decide screenshot admission",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "redown-mini/src/contract.mjs",
+      "newSha256": "06f5919d69694fd27eb382732b8c7b5ab71fa49931cda25f91c33fcc850f2782"
+    },
+    {
+      "path": "redown-mini/src/icon.png",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-PACKAGE"
+      ],
+      "reason": "Build and deliver the isolated product identity with deterministic member and archive receipts",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "redown-mini/src/icon.png",
+      "newSha256": "15406f3688932da0e0a32b3fa3f0ef9238a0ba14ded0c6b7bacd45b21c49d078"
+    },
+    {
+      "path": "redown-mini/src/manifest.json",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-PACKAGE"
+      ],
+      "reason": "Build and deliver the isolated product identity with deterministic member and archive receipts",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "redown-mini/src/manifest.json",
+      "newSha256": "20104249a72e58193a31d7d8a418c147fc1cf34874463a0f588f825221dbfae2"
+    },
+    {
+      "path": "redown-mini/src/operations.mjs",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-OWN"
+      ],
+      "reason": "Durable ownership fence, scoped download adapter and read-only reconciliation",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "redown-mini/src/operations.mjs",
+      "newSha256": "83155274c747311dab0867cb92bfc94566b4771f6cbbe42648dfe492a35de678"
+    },
+    {
+      "path": "redown-mini/src/shelf.css",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-UI"
+      ],
+      "reason": "Use browser event authority and provide the accessible experimental Shelf and activity view",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "redown-mini/src/shelf.css",
+      "newSha256": "2ac018c652fb3afd1b0067fc81a6967088f952bb67ad0e9fa62b016ca3ff73a3"
+    },
+    {
+      "path": "redown-mini/src/shelf.html",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-UI"
+      ],
+      "reason": "Use browser event authority and provide the accessible experimental Shelf and activity view",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "redown-mini/src/shelf.html",
+      "newSha256": "354ee4f2eca280e5d573d03463db428d9226b26fed65c1d61f4da35931e7c5ec"
+    },
+    {
+      "path": "redown-mini/src/shelf.mjs",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-UI"
+      ],
+      "reason": "Use browser event authority and provide the accessible experimental Shelf and activity view",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "redown-mini/src/shelf.mjs",
+      "newSha256": "97ff9bfc6dc45d9376dc5759f4c055023c7f5e15461ea2fe2a4f9ddec36a7071"
+    },
+    {
+      "path": "redown-mini/src/worker.mjs",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-UI"
+      ],
+      "reason": "Use browser event authority and provide the accessible experimental Shelf and activity view",
+      "documentation": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "redown-mini/src/worker.mjs",
+      "newSha256": "4f9fe50e08a6ff35a841bfdd505a72a65466b822465866064ac16547146d341c"
+    }
+  ]
+}
