@@ -173,3 +173,10 @@ The native menu context, durable manifest state, admitted byte source and actual
 The archived [hunk inventory](evidence/campaign-viii/base-v4-delta.json.gz) records exact commits, modes, blobs, five comparison pairs and dispositions. The incoming net delta still carries 101 hunks classified as unresolved mechanisms at this census depth. A family match locates the next investigation. The runtime identity's exact five-file and package proof is separate. The [admission manifest](campaign8/admission.json) accounts for changed canonical paths relative to the exact incoming delivery.
 
 The scripted retrieval walk recovered all eight inherited answers through both local and file-only routes on both versions. Four held-out checks exercised reverse Local dependencies, Screenshot Manifest field search, Menu draft reconciliation, and rejection of an unknown term. A single-branch shallow clone could read unverified orientation and find the correct Manifest record. A validated read identified the missing immutable pin and returned the exact read-only Git acquisition command.
+
+[Portable profile vectors](campaign8/profiles.json) include examples for the Local Screenshot, Local native save, joint Local, one exact R2 destination and mixed Local/Google/R2 workflows. The `profiles` suite runs the actual manifest parsers and verifies normalized Screenshot export and exact planned destinations at both runtime pins. It covers configuration and planning. The controlled delivery, restart and rejection boundaries in the profile acceptance table retain their own proof and open cases.
+
+```sh
+python3 -B laboratory/agent-native/campaign8/replay.py base-v4 "$(mktemp -d)" --suite profiles
+python3 -B laboratory/agent-native/campaign8/replay.py 1.0.20 "$(mktemp -d)" --suite profiles
+```

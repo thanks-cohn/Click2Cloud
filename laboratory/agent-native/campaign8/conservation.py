@@ -104,6 +104,14 @@ def frozen_meaning(revision, baseline, entries):
                 allowed = set(keys.get("allAllowedFields", ())) | set(keys.get("exceptions", {}).get(key, ()))
                 if changed_fields - allowed:
                     raise ValueError(f"Unrecorded record meaning or applicability change in {path}#{key}")
+                if collection == "families" and "owners" in changed_fields:
+                    expected = []
+                    for owner in old_row["owners"]:
+                        entry = extract.inventory(pins.RUNTIME).get(owner["path"])
+                        equivalent = entry and owner.get("revision") == pins.BASELINE and entry[2] == owner["blob"]
+                        expected.append(owner | {"revision": pins.RUNTIME} if equivalent else owner)
+                    if new_row["owners"] != expected:
+                        raise ValueError("Family owner revalidation changed prior semantics: " + key)
                 preserved += 1
     return preserved
 

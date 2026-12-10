@@ -20,10 +20,15 @@ PINS = {
     "base-v4": ("fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4", "e7d0098c263f8e10e93a6cf444acfb5a1fa1f1c7"),
     "1.0.20": ("d0d2d3857811c4080af9c0c6f21cb447fb988f9c", "1c5db42cb8473e5096b4754efb012dcfa467e409"),
 }
-COPIES = {"probe.mjs": "tests/campaign-viii-probe.mjs", "scenarios.json": "tests/campaign-viii-scenarios.json"}
+SUITES = {
+    "logic": ("probe.mjs", {"probe.mjs": "tests/campaign-viii-probe.mjs",
+                            "scenarios.json": "tests/campaign-viii-scenarios.json"}),
+    "profiles": ("profiles.mjs", {"profiles.mjs": "tests/campaign-viii-profiles.mjs",
+                                  "profiles.json": "tests/campaign-viii-profiles.json"}),
+}
 
 
-def run(profile, output):
+def run(profile, output, suite="logic"):
     if platform.system() != "Linux":
         raise probe.legacy.UnsupportedPlatform("Replay requires Linux containment")
     node, bwrap = (shutil.which(name) for name in ("node", "bwrap"))
@@ -36,17 +41,18 @@ def run(profile, output):
     if source.git("rev-parse", revision + "^{tree}").decode().strip() != tree:
         raise ValueError("Unexpected runtime tree")
     raw = output / "raw.json"
-    scripts = {name: sha256((HERE / name).read_bytes()).hexdigest() for name in COPIES}
+    entry, copies = SUITES[suite]
+    scripts = {name: sha256((HERE / name).read_bytes()).hexdigest() for name in copies}
     with TemporaryDirectory(prefix="redown-viii-", dir=output) as disposable:
         stage = Path(disposable)
         dependency = probe.prepare(stage, "campaign-viii", revision, [], tap=True)
-        for name, target in COPIES.items():
+        for name, target in copies.items():
             path = stage / target
             with path.open("xb") as newly_staged:
                 newly_staged.write((HERE / name).read_bytes())
         before = probe.tree_digest(stage)
         try:
-            invocation = [COPIES["probe.mjs"], profile]
+            invocation = [copies[entry], profile]
             with raw.open("xb") as log:
                 executed = subprocess.run(probe.sandbox_command(bwrap, node, stage, invocation), stdin=subprocess.DEVNULL,
                                           stdout=log, stderr=subprocess.STDOUT, preexec_fn=probe.limits,
@@ -75,9 +81,10 @@ def main():
     cli = ArgumentParser(description=__doc__)
     cli.add_argument("profile", choices=PINS)
     cli.add_argument("output", type=Path)
+    cli.add_argument("--suite", choices=SUITES, default="logic")
     args = cli.parse_args()
     try:
-        result = run(args.profile, args.output)
+        result = run(args.profile, args.output, args.suite)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         result = {"status": getattr(error, "code", "BLOCKED"), "error": str(error)}
     print(source.encode(result).decode(), end="")

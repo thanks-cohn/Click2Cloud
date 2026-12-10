@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Implementation-independent acceptance vectors for scoped workflows",
+  "formatVersions": {"screenshot": 1, "menu": 1},
+  "sampleAuthority": "Synthetic accounts and reserved example DNS only",
+  "source": {"page":"https://example.test/assets/item", "command":"screenshot.capture.alt-q", "mime":"image/png"},
+  "profiles": [
+    {
+      "id": "local-screenshot",
+      "screenshot": {"schemaVersion":1,"rules":[{"name":"Local fixture","active":true,"websites":[],"destinations":[{"provider":"local"}]}]},
+      "expectedDestinations":[["local"]],
+      "dependencyClosure":["screenshot command and document gate","screenshot settings and active rules","immutable capture/output identity","owned Downloads record","byte oracle"],
+      "acceptance":{"success":"One observed PNG and one completed owned Local output","denied":"No matching rule or unstable tab yields no capture","restart":"Read an existing Download outcome before settlement; preserve unresolved state"}
+    },
+    {
+      "id": "local-right-click",
+      "menu":{"kind":"click2cloud.menu-manifest","schemaVersion":1,"purpose":"personal-restore","exportedProductVersion":"3.35.12","bindings":[],"simple":[],"narrow":[],"depth":[],"preferences":{"show":{"simple":false,"nested":false,"depth":false,"flat":false},"providerVisibility":{"cloudflare":false,"google-drive":false,"dropbox":false,"onedrive":false},"placement":{},"defaultTarget":null}},
+      "expectedMenuRouteCount":0,
+      "dependencyClosure":["current configuration read","local provider-action and generation ACK","gesture source selection and browser access","owned Downloads record","byte oracle"],
+      "acceptance":{"success":"One presentation Local action and one completed owned Local output for an admitted link","denied":"No effect from unreadable CURRENT, page-only context or unowned row","restart":"A persisted journal requires current Chrome acknowledgment"}
+    },
+    {
+      "id": "joint-local",
+      "extends":["local-screenshot","local-right-click"],
+      "acceptance":{"success":"Two distinct durable outputs with the same expected fixture bytes","denied":"Either gesture can fail without another operation's success being manufactured","restart":"Reuse the original owned identifiers and never resend from an uncertain numeric ID"}
+    },
+    {
+      "id": "one-remote",
+      "screenshot":{"schemaVersion":1,"rules":[{"name":"Exact R2 fixture","active":true,"websites":[{"kind":"host","value":"example.test"}],"destinations":[{"provider":"cloudflare","accountId":"fixture-account","bucketName":"fixture-bucket","prefix":"captures/"}]}]},
+      "menu":{"kind":"click2cloud.menu-manifest","schemaVersion":1,"purpose":"personal-restore","exportedProductVersion":"3.35.12","bindings":[{"slot":"fixture-slot","provider":"cloudflare","accountHint":"fixture-account","connectionHint":"cloudflare:fixture-account","bucketName":"fixture-bucket"}],"simple":[{"id":"fixture-route","target":{"slot":"fixture-slot","prefix":"captures/"}}],"narrow":[],"depth":[],"preferences":{"show":{"simple":true,"nested":false,"depth":false,"flat":false},"providerVisibility":{"cloudflare":true,"google-drive":false,"dropbox":false,"onedrive":false},"placement":{},"defaultTarget":null}},
+      "expectedDestinations":[["cloudflare","fixture-account","fixture-bucket","captures/"]],
+      "expectedMenuRouteCount":1,
+      "dependencyClosure":["same source and identity gates","exact admitted Cloudflare account/bucket/prefix","current per-operation authority","write protocol and independent readback","durable uncertain-state fence"],
+      "acceptance":{"success":"One admitted remote target and one verified output with original key, length and hash","denied":"Revoked authority or wrong response bytes cannot confirm and never elect Local","restart":"Read the exact committed key before considering another PUT"}
+    },
+    {
+      "id": "multi-provider",
+      "extends":["one-remote"],
+      "screenshot":{"schemaVersion":1,"dedup":true,"rules":[{"name":"Mixed fixture","active":true,"websites":[],"destinations":[{"provider":"local"},{"provider":"google","accountId":"fixture-google","location":"general-cloud"},{"provider":"cloudflare","accountId":"fixture-account","bucketName":"fixture-bucket","prefix":"captures/"}]}]},
+      "expectedDestinations":[["local"],["google","fixture-google","general-cloud"],["cloudflare","fixture-account","fixture-bucket","captures/"]],
+      "dependencyClosure":["per-output immutable identity","local, Basic and R2 authority lanes","exact Basic fallback and coalescence policy","provider-specific independent readbacks","partial terminal aggregation"],
+      "acceptance":{"success":"Admit three ordered destinations from one source image; maintain one verified result per stable logical output","denied":"Failing Basic scope is isolated and cannot substitute an unconfigured provider","restart":"Confirmed siblings stay acknowledged while only unresolved exact outputs reconcile"}
+    }
+  ]
+}

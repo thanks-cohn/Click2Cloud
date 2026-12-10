@@ -162,7 +162,7 @@
       "oldLocator": null,
       "newLocator": "laboratory/agent-native/CAMPAIGN-VIII.md",
       "retainedSha256": null,
-      "newSha256": "73fc29ce1b83f8af10235c44768796e26d217825a862f1212cad8124c497902f",
+      "newSha256": "82c20278e965ddf5de560ec7bd6b5eab7b80b7f7490594f6dab2f0ffaeb20bf2",
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     {
@@ -242,7 +242,7 @@
       "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/Script_belongs_here.index.json",
       "newLocator": "laboratory/agent-native/Script_belongs_here.index.json",
       "retainedSha256": "94ec0b2a32d34cb8f4892b01a980be00882b2eb17d67c34ac22f473f694a23c1",
-      "newSha256": "6de4bf81a11bcef84b6c06917a05d1f2cc4da924096a0ab7ab25893709e3241c",
+      "newSha256": "2ba7f3855ed7559fcb38d9d97924f07f401e570a92979b8cfc3a5573a9c4de7f",
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     {
@@ -424,7 +424,7 @@
       "oldLocator": null,
       "newLocator": "laboratory/agent-native/campaign8/conservation.py",
       "retainedSha256": null,
-      "newSha256": "9bd74b0cc2e028f755cd8d5185c3c8d8fd23c0edfa6d5acdbc94fceed17c18ef",
+      "newSha256": "9bbd4ebb8263aabb36903608e07e62254ad21411626561a7f7216d0fbe9c8863",
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     {
@@ -508,6 +508,38 @@
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     {
+      "path": "laboratory/agent-native/campaign8/profiles.json",
+      "owner": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "recordIds": [
+        "VIII-LOGIC"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/campaign8/profiles.json",
+      "retainedSha256": null,
+      "newSha256": "45f77c5b69d7a01f432d00abe7d4fa49ca97ca68a1e607f9f43e6f166f291479",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/campaign8/profiles.mjs",
+      "owner": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "recordIds": [
+        "VIII-LOGIC"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/campaign8/profiles.mjs",
+      "retainedSha256": null,
+      "newSha256": "b0379c4f92d941af17cb2188aa9ec28d05e2ccd0c5f40d29946806bf918d59f6",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
       "path": "laboratory/agent-native/campaign8/replay.py",
       "owner": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
       "recordIds": [
@@ -520,7 +552,7 @@
       "oldLocator": null,
       "newLocator": "laboratory/agent-native/campaign8/replay.py",
       "retainedSha256": null,
-      "newSha256": "b4927d310ce033f3c4c7f4c2b6c6500032f07ef78d5c4a176bb111c686a1fdcf",
+      "newSha256": "2555ae3f87da185b1bad9856f53cc1db7ea4f9340a8e63dea092ad4b8afabd94",
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     {
@@ -568,12 +600,44 @@
       "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/change-families.json",
       "newLocator": "laboratory/agent-native/change-families.json",
       "retainedSha256": "bd02c113c84d26105197a8b0542a7d5f454ecbeab742c502e0a676464036b49b",
-      "newSha256": "251215690739efb61393175c961ba58475338bdf6c9866c70ed40638bb5d38ee",
+      "newSha256": "ec1dc0d368af2cf7e2133c25895c39408e74583a069c62a7db9498c19fa6b086",
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md",
       "preserve": [
         {
           "collection": "families",
-          "key": "id"
+          "key": "id",
+          "exceptions": {
+            "MANIFEST-DRAFT": [
+              "owners"
+            ],
+            "CAMERA-ASSIGNMENT": [
+              "owners"
+            ],
+            "CLUDDY-RUNTIME": [
+              "owners"
+            ],
+            "CLUDDY-BUILD": [
+              "owners"
+            ],
+            "UPLOAD-PRESENTATION": [
+              "owners"
+            ],
+            "EXPLORER-LAYOUT": [
+              "owners"
+            ],
+            "HISTORY-PREVIEW": [
+              "owners"
+            ],
+            "CAMERA-LAYOUT": [
+              "owners"
+            ],
+            "SHELF-STYLING": [
+              "owners"
+            ],
+            "FIXTURE-COVERAGE": [
+              "owners"
+            ]
+          }
         }
       ]
     },
@@ -733,7 +797,7 @@
       "oldLocator": null,
       "newLocator": "laboratory/agent-native/evidence/campaign-viii/comparisons.json",
       "retainedSha256": null,
-      "newSha256": "1c870a2510a3f954ff3eac2bc7312ba6bbb4b20201dd2dc787191d212bf64a54",
+      "newSha256": "f369688579dbdc22661e08efb6f780e2f709dc63cf0b81c372db0021abfbd209",
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     {
@@ -749,7 +813,7 @@
       "oldLocator": null,
       "newLocator": "laboratory/agent-native/evidence/campaign-viii/documentation.json.gz",
       "retainedSha256": null,
-      "newSha256": "dccd15325d8ee25ca6dab6ba0ff083319fc93958d6d03c89f5c0397ca850429a",
+      "newSha256": "fcd486c9e6e6a50000cd8af6d6eb1fd06ff4431c4b8acbf36511ce92368195df",
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     {
@@ -893,7 +957,7 @@
       "oldLocator": null,
       "newLocator": "laboratory/agent-native/evidence/campaign-viii/output-manifest.json",
       "retainedSha256": null,
-      "newSha256": "64237d05dc9694b63a60abf744f3e2e3d7f8c2fc5b6b929821a0b23c0828939e",
+      "newSha256": "d15808400a7d7364b94a80b96e1cd53b19761eeceb7e374fe00d004404e953f5",
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     {
