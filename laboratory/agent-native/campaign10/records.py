@@ -36,7 +36,8 @@ def build_index(catalog):
 
 
 def validate(catalog):
-    if catalog["schemaVersion"] != 1 or catalog["product"]["chrome"] != "0.1.0":
+    manifest = json.loads((ROOT / "redown-mini/src/manifest.json").read_bytes())
+    if catalog["schemaVersion"] != 1 or catalog["product"]["chrome"] != manifest["version"]:
         raise ValueError("Invalid catalog version")
     records = build_index(catalog)
     external = set()
@@ -86,7 +87,7 @@ def validate(catalog):
         if tree != profile["tree"]:
             raise ValueError("Wrong profile tree: " + name)
     vectors = json.loads((HERE / "vectors.json").read_bytes())
-    cases = vectors["vectors"] + vectors["manifestVectors"]
+    cases = vectors["vectors"] + vectors["manifestVectors"] + vectors["sourceVectors"]
     if len({row["id"] for row in cases}) != len(cases) or any(row["requirement"] not in records for row in cases):
         raise ValueError("Duplicate or orphan acceptance vector")
     return {"status": "PASS", "records": dict(Counter(row["kind"] for row in records.values())),

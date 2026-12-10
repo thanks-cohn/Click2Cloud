@@ -1,6 +1,6 @@
 # ReDown-Mini — Experimental
 
-Version 0.1.0 is the Campaign X Local milestone. It has its own Chrome MV3 Shelf, native Local save entry, two assignable visible-tab screenshot commands, and two Local-scoped portable manifest editors. [Behavior, evidence and remaining work](../laboratory/agent-native/campaign10/README.md)
+Version 0.1.1 is the Campaign X Local milestone. It has its own Chrome MV3 Shelf, native Local save entry, two assignable visible-tab screenshot commands, and two Local-scoped portable manifest editors. [Behavior, evidence and remaining work](../laboratory/agent-native/campaign10/README.md)
 
 ## Build and load
 

@@ -6,7 +6,7 @@ IX-SCOPE-CURRENT	partial	X-MM	Corrupt, legacy and updated state lifecycle and te
 IX-SCOPE-TRANSFER	partial	X-OWN	Physical Chrome byte readback, download browsing and byte limits
 IX-SCOPE-SCREENSHOT	partial	X-SCREEN	Installed capture, providers, retry, mixed outputs and notices
 IX-SCOPE-MANIFESTS	partial	X-SSM;X-MM	Rich preferences, bindings, provisioning and partial settlement
-IX-SCOPE-SOURCE	partial	X-NATIVE	Original scheme/redirect/auth/limits, live frames, media and MIME
+IX-SCOPE-SOURCE	partial	X-NATIVE;X-SOURCE	Original scheme/redirect/auth/limits, live frames, media and MIME
 IX-SCOPE-GOOGLE	unimplemented	IX-GOOGLE-PUBLICATION	Offline transport, exact account/root and OAuth registration
 IX-SCOPE-DROPBOX	unimplemented	IX-SCOPE-DROPBOX	Exact actor and namespace, session and hash
 IX-SCOPE-ONEDRIVE	unimplemented	IX-SCOPE-ONEDRIVE	Drive/root and authorization, opaque session and range proof

@@ -1,6 +1,6 @@
 # Local milestone mechanism reference
 
-Contract, storage and fixture version 1 · Product and Chrome version 0.1.0 · Instrument catalog 1. [Contract](CONTRACT.md) · [Relationships](catalog.json)
+Contract, storage and fixture version 1 · Product and Chrome version 0.1.1 · Instrument catalog 1. [Contract](CONTRACT.md) · [Relationships](catalog.json)
 
 | Runtime owner | Authoritative inputs and outputs | Dependents and failure |
 | --- | --- | --- |
@@ -31,3 +31,9 @@ An operation starts in `preparing` with a fresh UUID and admitted config revisio
 - **X-D06 · Installed gate.** Chromium was launched with its policy and sandbox. The managed extension list omitted Mini, the wildcard install block was present, and navigating to its Shelf returned ERR_BLOCKED_BY_CLIENT. Native rendered menus, actual key arbitration, idle/restart and real saved bytes remain open.
 
 Earlier Shelf P0, appearance P0, Google lifetime and Cloudflare root issues retain their scope and evidence. The Campaign IX review of 6,230 lines across 162 applicable spans and 48 paths remains the original baseline. The incoming 101 Base v4 mechanism hunks remain unresolved in the ratchet. [Original reference](../RECONSTRUCTION-REFERENCE.md)
+
+### X-D07 · Refinement to 0.1.1
+
+Original’s shared Local reader rejects 206 and Content-Range, HTML declarations, common HTML masquerading as binary, and inconsistent unencoded lengths. It also sets no-referrer. Mini’s first implementation admitted these response shapes. The 0.1.1 reader adds the corresponding independent gates before any file request and the declared-length cap before streaming. It also validates persisted Menu Manifest values with their own format/exporter stamp, so updating an unpacked installation preserves configuration and Undo while fresh exports report the current product version. [Frozen completion guard and exact Original owner](CONTRACT.md#x-source--complete-native-response) · [Fixed shared response cases](source.test.mjs)
+
+Original public-address permission is per hop, and its filename precedence includes Content-Disposition and MIME defaults. Mini’s gesture-scoped frame fetch uses native CORS and does not apply that Original public-address predicate. Its no-redirect, 12 MiB policy, filename slug plus operation ID and lack of Content-Disposition parsing produce explicit compatibility gaps. The five shared source cases isolate media response integrity from browser-origin, scheme and redirect behavior.

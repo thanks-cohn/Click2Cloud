@@ -2,11 +2,17 @@
   "schemaVersion": 1,
   "product": {
     "name": "ReDown-Mini — Experimental",
-    "chrome": "0.1.0",
+    "chrome": "0.1.1",
     "status": "LOCAL_PARTIAL",
     "contract": 1,
     "storage": 1,
-    "instrument": 1
+    "instrument": 1,
+    "revision": "6b71d101e39ad45aeaa867caebfcb78ea4486284",
+    "tree": "ef6ba96351a151461459013712f700a1ae8b759d",
+    "previousMilestone": {
+      "chrome": "0.1.0",
+      "runtimeRevision": "0b4b82609970d6414f37190b950738df34841d2a"
+    }
   },
   "orientation": {
     "readme": "laboratory/agent-native/campaign10/README.md",
@@ -119,6 +125,42 @@
           "path": "src/chrome/local-save-downloads.mjs",
           "line": 217,
           "sha256": "ef783bc9da10c18c434e33b9433bbbbd889a4098dedcb699b8738df97c2d0743"
+        }
+      ]
+    },
+    {
+      "id": "X-SOURCE",
+      "kind": "requirement",
+      "name": "Native Local complete response and referrer boundary",
+      "status": "controlled-pass",
+      "document": "laboratory/agent-native/campaign10/CONTRACT.md",
+      "paths": [
+        "redown-mini/src/browser.mjs",
+        "laboratory/agent-native/campaign10/source.test.mjs",
+        "laboratory/agent-native/campaign10/vectors.json"
+      ],
+      "relations": [
+        {
+          "kind": "reconstructs",
+          "id": "VIII-SOURCE-HTTP"
+        },
+        {
+          "kind": "depends-on",
+          "id": "X-NATIVE"
+        }
+      ],
+      "anchors": [
+        {
+          "profile": "golden-ux",
+          "path": "src/basic/lib/source.js",
+          "line": 119,
+          "sha256": "084b3365fe34a736ce9f90764cc8ed3ab93744a4378033c063f85431416720e1"
+        },
+        {
+          "profile": "golden-engineering",
+          "path": "src/basic/lib/source.js",
+          "line": 119,
+          "sha256": "084b3365fe34a736ce9f90764cc8ed3ab93744a4378033c063f85431416720e1"
         }
       ]
     },
@@ -346,7 +388,8 @@
         "laboratory/agent-native/campaign10/replay.py",
         "laboratory/agent-native/campaign10/vectors.json",
         "laboratory/agent-native/campaign9/replay.py",
-        "laboratory/agent-native/campaign8/replay.py"
+        "laboratory/agent-native/campaign8/replay.py",
+        "laboratory/agent-native/campaign10/source.test.mjs"
       ],
       "relations": [
         {
@@ -360,6 +403,10 @@
         {
           "kind": "observes",
           "id": "IX-GOOGLE-PUBLICATION"
+        },
+        {
+          "kind": "qualifies",
+          "id": "X-SOURCE"
         }
       ],
       "run": "python3 -B laboratory/agent-native/campaign10/replay.py golden-engineering <fresh-external-dir>",
@@ -403,7 +450,7 @@
       ],
       "run": "bash laboratory/agent-native/campaign10/installed.sh <fresh-external-dir>",
       "profiles": [
-        "Mini 0.1.0, Linux Chromium, isolated disposable profile"
+        "Mini 0.1.x, Linux Chromium, isolated disposable profile"
       ],
       "inputs": "Built unpacked Mini, locked Playwright, system Chromium, named calibration fixture and file.",
       "outputs": "browser.json and chromium.log, first failed stage or independent on-disk export hash.",
