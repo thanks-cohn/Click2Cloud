@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "fixture": "../campaign8/scenarios.json#sourceByteOracle",
+  "site": "https://child.example.test/a?x=1#top",
+  "vectors": [
+    {"id":"X-SS-VIRGIN","requirement":"X-SCREEN","routes":["screenshot"],"expected":{"state":"complete","submissions":1,"captureCalls":1}},
+    {"id":"X-SS-EMPTY","requirement":"X-SCREEN","routes":["screenshot"],"expected":{"code":"SCREENSHOT_NO_MATCHING_RULES","submissions":0,"captureCalls":0}},
+    {"id":"X-SS-STALE","requirement":"X-SCREEN","routes":["screenshot"],"expected":{"code":"SCREENSHOT_DOCUMENT_CHANGED","submissions":0,"captureCalls":1}},
+    {"id":"X-RC-LINK","requirement":"X-NATIVE","routes":["native"],"expected":{"state":"complete","submissions":1}},
+    {"id":"X-RC-PAGE","requirement":"X-NATIVE","routes":["native"],"expected":{"code":"SOURCE_UNSUPPORTED","submissions":0}},
+    {"id":"X-RC-STALE","requirement":"X-NATIVE","routes":["native"],"expected":{"code":"MENU_AUTHORITY_REQUIRED","submissions":0}},
+    {"id":"X-ONE","requirement":"X-OWN","routes":["screenshot","native"],"original":"IX-LOCAL-ONE","expected":{"state":"complete","submissions":1}},
+    {"id":"X-NONE","requirement":"X-OWN","routes":["screenshot","native"],"original":"IX-LOCAL-NONE","expected":{"state":"uncertain","submissions":1,"later":"complete"}},
+    {"id":"X-OTHER","requirement":"X-OWN","routes":["screenshot","native"],"original":"IX-LOCAL-OTHER","expected":{"state":"uncertain","submissions":1}},
+    {"id":"X-MANY","requirement":"X-OWN","routes":["screenshot","native"],"original":"IX-LOCAL-MANY","expected":{"state":"uncertain","submissions":1}},
+    {"id":"X-LENGTH","requirement":"X-OWN","routes":["screenshot","native"],"original":"IX-LOCAL-LENGTH","expected":{"state":"failed","submissions":1}}
+  ],
+  "manifestVectors": [
+    {"id":"X-SSM-LOCAL","requirement":"X-SSM","input":"campaign8/scenarios.json#screenshotManifest","expected":"apply-export-readback"},
+    {"id":"X-MM-LOCAL","requirement":"X-MM","input":"campaign8/scenarios.json#menuManifest","expected":"apply-export-readback"},
+    {"id":"X-MM-UNDO","requirement":"X-MM","schedule":"successful A, stale confirmation B, Undo A","expected":"prior-preimage-restored"},
+    {"id":"X-MANIFEST-REMOTE","requirement":"X-SSM","schedule":"preview mixed remote and Local","expected":"no-draft-no-effect"}
+  ]
+}
