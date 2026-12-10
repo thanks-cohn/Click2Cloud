@@ -2,6 +2,9 @@
 
 [Current Version](CURRENT-VERSION.md) · [Owner work order](../CODEX_CAMPAIGN_IX_GOLDEN_REFERENCE_EXTRACTION.md) · [Standing charter](../../self-sustaining-and-understanding-aspect/README.md) · [Release Register](../../RELEASE-REGISTER.md)
 
+[Campaign X · ReDown-Mini](campaign10/README.md) links the reconstruction contract, Mini source, comparative observations and remaining scope.
+
+
 Campaign IX uses Base v4 as the historical positive reference, .14 for substantive product and UX, and .21 for current engineering evidence. The rejected .12 is a negative comparison. The preserved system includes Local, Screenshot, native menus, all Basic and R2 routes, file management, Python Lab, settings, diagnostics and artwork. The inventory below is the scope for future reconstruction. Individual records state what an implementer can already predict. Proposals are pending owner approval.
 
 ## Start here

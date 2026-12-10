@@ -1,0 +1,21 @@
+original_id	mini_status	evidence	remaining
+IX-SCOPE-UI	partial	X-UI	Installed toolbar and Shelf; full navigation, Settings and onboarding
+IX-SCOPE-NATIVE	partial	X-NATIVE	Physical Local menu; Simple, Narrow, Depth, Flat, Quick and attention actions
+IX-SCOPE-SHORTCUTS	partial	X-SCREEN	Actual assigned keys and collisions; History and Explorer controls
+IX-SCOPE-CURRENT	partial	X-MM	Corrupt, legacy and updated state lifecycle and temporal controls
+IX-SCOPE-TRANSFER	partial	X-OWN	Physical Chrome byte readback, download browsing and byte limits
+IX-SCOPE-SCREENSHOT	partial	X-SCREEN	Installed capture, providers, retry, mixed outputs and notices
+IX-SCOPE-MANIFESTS	partial	X-SSM;X-MM	Rich preferences, bindings, provisioning and partial settlement
+IX-SCOPE-SOURCE	partial	X-NATIVE	Original scheme/redirect/auth/limits, live frames, media and MIME
+IX-SCOPE-GOOGLE	unimplemented	IX-GOOGLE-PUBLICATION	Offline transport, exact account/root and OAuth registration
+IX-SCOPE-DROPBOX	unimplemented	IX-SCOPE-DROPBOX	Exact actor and namespace, session and hash
+IX-SCOPE-ONEDRIVE	unimplemented	IX-SCOPE-ONEDRIVE	Drive/root and authorization, opaque session and range proof
+IX-SCOPE-R2	unimplemented	IX-R2-DIRECT;IX-R2-WORKER	Direct and protected Worker contracts, exact-root readiness
+IX-SCOPE-EXPLORER	unimplemented	IX-EXPLORER-RENAME	Scope, browse/search/preview, mutations, batch and archive
+IX-SCOPE-RESULTS	partial	X-OWN	Queue/History, cancel/retry, scope and per-route effect proof
+IX-SCOPE-RECOVERY	partial	X-OWN;X-MM	Cold proof, recovery, Backup/Restore, Whole Cloud and appearance
+IX-SCOPE-TRUSTED	partial	X-UI	82-method target/consent comparison and lifecycle
+IX-SCOPE-PYTHON	unimplemented	IX-PYTHON-PAIRING	Private Lab grant and scoped authority; authorized native pilot
+IX-SCOPE-PRESENTATION	partial	X-UI	Original UX, fonts/art, animation and degraded states
+IX-SCOPE-DIAG	partial	X-OWN;X-UI	Recorder, proof correlation, failure export and resource budgets
+IX-SCOPE-PACKAGE	partial	X-D01;X-D06	Installed identity, update and physical pilot

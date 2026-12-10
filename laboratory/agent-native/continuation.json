@@ -4,6 +4,45 @@
   "studiedRuntimeRevision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
   "tasks": [
     {
+      "id": "X-NEXT-01",
+      "priority": 0,
+      "state": "BLOCKED",
+      "prerequisites": "Policy-permitted disposable Chrome profile with isolated synthetic HTTP fixture and owned download root.",
+      "nextCommand": "bash laboratory/agent-native/campaign10/installed.sh \"$(mktemp -d)\"",
+      "nextProcedure": "Qualify loaded Shelf and ordinary browser-native shortcuts and context-menu actions; reopen real files and then repeat after idle and restart.",
+      "evidence": [
+        "laboratory/agent-native/campaign10/catalog.json",
+        "laboratory/agent-native/campaign10/CONTRACT.md"
+      ],
+      "blocker": "Current managed Chromium wildcard ExtensionInstallBlocklist denies unpacked Mini. Physical gesture and file proof unobserved."
+    },
+    {
+      "id": "X-NEXT-02",
+      "priority": 1,
+      "state": "OPEN",
+      "prerequisites": "Exact .14, .21 and Mini artifacts and Local conformance fixture.",
+      "nextCommand": "python3 -B laboratory/agent-native/campaign10/records.py get X-NATIVE",
+      "nextProcedure": "Trace original readSource eligibility, exact redirects and scheme constraints. Freeze media/filename/auth cases before broadening Mini fetch behavior.",
+      "evidence": [
+        "laboratory/agent-native/campaign10/catalog.json",
+        "laboratory/agent-native/campaign10/CONTRACT.md"
+      ],
+      "blocker": "Original source limits and active gesture/document eligibility outside HTTP(S) Local cells are unknown."
+    },
+    {
+      "id": "X-NEXT-03",
+      "priority": 2,
+      "state": "OPEN",
+      "prerequisites": "Exact Google IX Local-independent schedules, original Basic host and portable binding contracts.",
+      "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate IX-GOOGLE-PUBLICATION --kind contract",
+      "nextProcedure": "Specify current account/root and managed folder, OAuth consent, lost final response and exact byte readback before implementing injected offline transport.",
+      "evidence": [
+        "laboratory/agent-native/campaign10/catalog.json",
+        "laboratory/agent-native/campaign10/CONTRACT.md"
+      ],
+      "blocker": "Real Google registration, callback and live account effects require separate authorization."
+    },
+    {
       "id": "VIII-NEXT-03",
       "priority": 1,
       "state": "OPEN",

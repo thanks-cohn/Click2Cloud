@@ -6,6 +6,9 @@ Find safe entry points and evidence for a source question. Runner authorization 
 
 [Current Version](CURRENT-VERSION.md) links current evidence and research continuation.
 
+[Campaign X · ReDown-Mini](campaign10/README.md) adds the pinned Local replay, independent byte checks and installed Chromium gate. [Instrument records](campaign10/catalog.json)
+
+
 | Capability | Domain | Access | Status | Exact entry |
 | --- | --- | --- | --- | --- |
 | `cap:authentication` | authorization | source-only | existing-unverified | [src/auth/cloudflare-oauth.mjs:48](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/auth/cloudflare-oauth.mjs#L48) |

@@ -1,0 +1,467 @@
+{
+  "schemaVersion": 1,
+  "product": {
+    "name": "ReDown-Mini — Experimental",
+    "chrome": "0.1.0",
+    "status": "LOCAL_PARTIAL",
+    "contract": 1,
+    "storage": 1,
+    "instrument": 1
+  },
+  "orientation": {
+    "readme": "laboratory/agent-native/campaign10/README.md",
+    "build": "redown-mini/README.md",
+    "currentOriginal": "laboratory/agent-native/CURRENT-VERSION.md",
+    "vectors": "laboratory/agent-native/campaign10/vectors.json",
+    "scope": "laboratory/agent-native/campaign10/scope.tsv",
+    "evidence": "laboratory/agent-native/evidence/campaign-x/qualification.json",
+    "next": "X-NEXT-01"
+  },
+  "profiles": {
+    "base-v4": {
+      "revision": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+      "tree": "e7d0098c263f8e10e93a6cf444acfb5a1fa1f1c7"
+    },
+    "golden-ux": {
+      "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
+      "tree": "31436d15b58ffebc926b86bbed78f13c46f37458"
+    },
+    "golden-engineering": {
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "tree": "07b5904f8503594512fce8f777e4c5f6c6df58d1"
+    },
+    "seven-day-design": {
+      "revision": "868f6d04bd64ed90884c8a543b89d24e5aefb777",
+      "tree": "c41e43c0fec8ff2c81fb25e92f38473494dc052c"
+    },
+    "incoming": {
+      "revision": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab",
+      "tree": "1fcbd58423f3ace84a6f0b57d8560f3f49fd3624"
+    },
+    "carrier": {
+      "revision": "0b7ec3566e6715288331a5151f9b2d6d5a94f9f2",
+      "tree": "0a6d332fa9b71ee3a3275ef7e94e21fc7055898e"
+    }
+  },
+  "records": [
+    {
+      "id": "X-SCREEN",
+      "kind": "requirement",
+      "name": "Visible-tab capture and Local rule admission",
+      "status": "controlled-scope",
+      "document": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "paths": [
+        "redown-mini/src/contract.mjs",
+        "redown-mini/src/browser.mjs",
+        "redown-mini/src/worker.mjs"
+      ],
+      "relations": [
+        {
+          "kind": "reconstructs",
+          "id": "VIII-SS-MATCH"
+        },
+        {
+          "kind": "reconstructs",
+          "id": "VIII-SS-TAB"
+        },
+        {
+          "kind": "reconstructs",
+          "id": "VIII-SS-CAPTURE"
+        }
+      ],
+      "anchors": [
+        {
+          "profile": "golden-engineering",
+          "path": "src/chrome/visible-tab-screenshot.mjs",
+          "line": 10,
+          "sha256": "e991f22723f02fd367e5669d33cc50e742c2dde2c155675872e45750a20c1ecb"
+        },
+        {
+          "profile": "golden-engineering",
+          "path": "src/screenshot/rules.mjs",
+          "line": 375,
+          "sha256": "f89a6a29d266f039b384ffe89a9891501fa4825cdf05fcb1ae52537ddcc590c2"
+        }
+      ]
+    },
+    {
+      "id": "X-NATIVE",
+      "kind": "requirement",
+      "name": "Native Local row and exact frame source",
+      "status": "controlled-scope",
+      "document": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "paths": [
+        "redown-mini/src/browser.mjs",
+        "redown-mini/src/worker.mjs",
+        "redown-mini/src/contract.mjs"
+      ],
+      "relations": [
+        {
+          "kind": "reconstructs",
+          "id": "VIII-RC-DISPATCH"
+        },
+        {
+          "kind": "reconstructs",
+          "id": "VIII-RC-CONTEXT"
+        },
+        {
+          "kind": "reconstructs",
+          "id": "VIII-SOURCE-HTTP"
+        },
+        {
+          "kind": "reconstructs",
+          "id": "IX-NATIVE-AUTHORITY"
+        }
+      ],
+      "anchors": [
+        {
+          "profile": "golden-engineering",
+          "path": "src/chrome/local-save-downloads.mjs",
+          "line": 217,
+          "sha256": "ef783bc9da10c18c434e33b9433bbbbd889a4098dedcb699b8738df97c2d0743"
+        }
+      ]
+    },
+    {
+      "id": "X-OWN",
+      "kind": "requirement",
+      "name": "Local intent, delivery and reconciliation",
+      "status": "controlled-scope",
+      "document": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "paths": [
+        "redown-mini/src/operations.mjs",
+        "redown-mini/src/worker.mjs"
+      ],
+      "relations": [
+        {
+          "kind": "reconstructs",
+          "id": "IX-LOCAL-OWNERSHIP"
+        },
+        {
+          "kind": "reconstructs",
+          "id": "VIII-LOCAL-READBACK"
+        }
+      ],
+      "anchors": [
+        {
+          "profile": "golden-engineering",
+          "path": "src/chrome/local-save-downloads.mjs",
+          "line": 117,
+          "sha256": "ef783bc9da10c18c434e33b9433bbbbd889a4098dedcb699b8738df97c2d0743"
+        }
+      ]
+    },
+    {
+      "id": "X-SSM",
+      "kind": "requirement",
+      "name": "Local Screenshot Manifest v1 and revision",
+      "status": "controlled-scope",
+      "document": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "paths": [
+        "redown-mini/src/contract.mjs",
+        "redown-mini/src/config.mjs"
+      ],
+      "relations": [
+        {
+          "kind": "reconstructs",
+          "id": "VIII-SS-FORMAT"
+        },
+        {
+          "kind": "reconstructs",
+          "id": "VIII-CURRENT"
+        }
+      ],
+      "anchors": [
+        {
+          "profile": "golden-engineering",
+          "path": "src/screenshot/rules.mjs",
+          "line": 130,
+          "sha256": "f89a6a29d266f039b384ffe89a9891501fa4825cdf05fcb1ae52537ddcc590c2"
+        }
+      ]
+    },
+    {
+      "id": "X-MM",
+      "kind": "requirement",
+      "name": "Empty-binding Menu Manifest v1 and atomic Undo",
+      "status": "controlled-scope",
+      "document": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "paths": [
+        "redown-mini/src/contract.mjs",
+        "redown-mini/src/config.mjs",
+        "redown-mini/src/browser.mjs"
+      ],
+      "relations": [
+        {
+          "kind": "reconstructs",
+          "id": "VIII-MENU-FORMAT"
+        },
+        {
+          "kind": "reconstructs",
+          "id": "VIII-MENU-APPLY"
+        },
+        {
+          "kind": "reconstructs",
+          "id": "IX-MANIFEST-SETTLEMENT"
+        }
+      ],
+      "anchors": [
+        {
+          "profile": "golden-engineering",
+          "path": "src/manifest/schema.mjs",
+          "line": 9,
+          "sha256": "6dde05c5cffe3c14d273d51a9974298d4881366f8e2be6ebff63c7dc1a8b77e2"
+        },
+        {
+          "profile": "golden-engineering",
+          "path": "src/manifest/service.mjs",
+          "line": 144,
+          "sha256": "b361d638d4b6086df847289e040dd2392a7229df05f886f9f398ef9de3640ec4"
+        }
+      ]
+    },
+    {
+      "id": "X-UI",
+      "kind": "requirement",
+      "name": "Shelf and sender authority",
+      "status": "controlled-scope",
+      "document": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "paths": [
+        "redown-mini/src/worker.mjs",
+        "redown-mini/src/shelf.html",
+        "redown-mini/src/shelf.css",
+        "redown-mini/src/shelf.mjs",
+        "redown-mini/src/manifest.json"
+      ],
+      "relations": [
+        {
+          "kind": "reconstructs",
+          "id": "IX-SHELF-LOCATORS"
+        },
+        {
+          "kind": "reconstructs",
+          "id": "IX-NATIVE-AUTHORITY"
+        }
+      ],
+      "anchors": [
+        {
+          "profile": "golden-engineering",
+          "path": "extension/background.mjs",
+          "line": 560,
+          "sha256": "80fb99ede047891bb5525cdcec747662ee0576885163203792f161974d4fb2e5"
+        },
+        {
+          "profile": "golden-engineering",
+          "path": "extension/app.html",
+          "line": 1,
+          "sha256": "976844f97578ad095f2628b065333417706305adfe6958d4873780e8641e099a"
+        }
+      ]
+    },
+    {
+      "id": "X-PACKAGE",
+      "kind": "requirement",
+      "name": "Installable independent package and identity",
+      "status": "controlled-scope",
+      "document": "laboratory/agent-native/campaign10/MECHANISMS.md",
+      "paths": [
+        "redown-mini/build.mjs",
+        "redown-mini/package.py"
+      ],
+      "relations": [
+        {
+          "kind": "reconstructs",
+          "id": "IX-SCOPE-PACKAGE"
+        }
+      ],
+      "anchors": [
+        {
+          "profile": "golden-engineering",
+          "path": "scripts/build-extension.mjs",
+          "line": 57,
+          "sha256": "44bbadcbc6854d76999795dc0c34e25479d65243ec077da3d8258521f4e6036a"
+        }
+      ]
+    },
+    {
+      "owner": "Campaign X Local maintainers",
+      "version": 1,
+      "document": "laboratory/agent-native/campaign10/README.md",
+      "id": "X-INSTR-LOCAL",
+      "kind": "instrument",
+      "name": "Local full route fixture and independent wire oracle",
+      "status": "controlled-pass",
+      "paths": [
+        "laboratory/agent-native/campaign10/local.test.mjs",
+        "laboratory/agent-native/campaign10/vectors.json",
+        "laboratory/agent-native/campaign8/scenarios.json",
+        "tests/fixtures/images/picture.png"
+      ],
+      "relations": [
+        {
+          "kind": "qualifies",
+          "id": "X-SCREEN"
+        },
+        {
+          "kind": "qualifies",
+          "id": "X-NATIVE"
+        },
+        {
+          "kind": "qualifies",
+          "id": "X-OWN"
+        },
+        {
+          "kind": "qualifies",
+          "id": "X-SSM"
+        },
+        {
+          "kind": "qualifies",
+          "id": "X-MM"
+        },
+        {
+          "kind": "qualifies",
+          "id": "X-UI"
+        }
+      ],
+      "run": "node --test laboratory/agent-native/campaign10/local.test.mjs",
+      "profiles": [
+        "Mini 0.1.x compatible API seam"
+      ],
+      "inputs": "Immutable VIII PNG and v1 Local vectors; synthetic browser API and memory snapshot; generated ids compared by correlation.",
+      "outputs": "Named node:test assertions and TAP input to controlled replay. Failure is a nonzero exit.",
+      "effects": "In-memory injected API, fixture-byte reads and temporary fake browser rows only.",
+      "limits": "Node 22+ cross-platform, one test process, bounded 12 MiB payload and finite scenario catalog.",
+      "oracle": "Independent hash, output count/path, reopened receipt and no-effect controls. Altered output bytes, duplicate/wrong/missing request or receipt fail.",
+      "cleanup": "In-memory fixture discarded. Use controlled replay for enforced read-only staging and socket denial."
+    },
+    {
+      "owner": "Campaign X Local maintainers",
+      "version": 1,
+      "document": "laboratory/agent-native/campaign10/README.md",
+      "id": "X-INSTR-REPLAY",
+      "kind": "instrument",
+      "name": "Pinned cross-version conformance",
+      "status": "controlled-pass",
+      "paths": [
+        "laboratory/agent-native/campaign10/replay.py",
+        "laboratory/agent-native/campaign10/vectors.json",
+        "laboratory/agent-native/campaign9/replay.py",
+        "laboratory/agent-native/campaign8/replay.py"
+      ],
+      "relations": [
+        {
+          "kind": "observes",
+          "id": "X-INSTR-LOCAL"
+        },
+        {
+          "kind": "qualifies",
+          "id": "X-OWN"
+        },
+        {
+          "kind": "observes",
+          "id": "IX-GOOGLE-PUBLICATION"
+        }
+      ],
+      "run": "python3 -B laboratory/agent-native/campaign10/replay.py golden-engineering <fresh-external-dir>",
+      "profiles": [
+        "base-v4",
+        "golden-ux",
+        "golden-engineering",
+        "explicit original",
+        "explicit mini"
+      ],
+      "inputs": "Exact full commit/tree, compatible source seam, locked fake-indexeddb for Original, independent expectations.",
+      "outputs": "Raw TAP or JSON and JSON receipt with profile, hashes, observation status and pre/post tree proof. Wrong tree or unsupported profile fails closed.",
+      "effects": "Read-only source stage and disposable synthetic Chrome/HTTP, no sockets or personal state.",
+      "limits": "Linux + Bubblewrap + system Python + Node 22. 30s runtime, 1 MiB output, 64 MiB original fixture source, 3 GiB address space.",
+      "oracle": "Five schedules across both Local entries, given immutable expected counts/states and VIII byte digest.",
+      "cleanup": "Temporary stage removed; before/after digest comparison retained. No physical download or provider retry."
+    },
+    {
+      "owner": "Campaign X Local maintainers",
+      "version": 1,
+      "document": "laboratory/agent-native/campaign10/README.md",
+      "id": "X-INSTR-INSTALLED",
+      "kind": "instrument",
+      "name": "Managed Chromium installation and Local Shelf gate",
+      "status": "blocked-managed-install",
+      "paths": [
+        "laboratory/agent-native/campaign10/installed.sh",
+        "laboratory/agent-native/campaign10/installed.mjs",
+        "laboratory/agent-native/campaign8/scenarios.json",
+        "tests/fixtures/images/picture.png"
+      ],
+      "relations": [
+        {
+          "kind": "qualifies",
+          "id": "X-PACKAGE"
+        },
+        {
+          "kind": "observes",
+          "id": "X-UI"
+        }
+      ],
+      "run": "bash laboratory/agent-native/campaign10/installed.sh <fresh-external-dir>",
+      "profiles": [
+        "Mini 0.1.0, Linux Chromium, isolated disposable profile"
+      ],
+      "inputs": "Built unpacked Mini, locked Playwright, system Chromium, named calibration fixture and file.",
+      "outputs": "browser.json and chromium.log, first failed stage or independent on-disk export hash.",
+      "effects": "Profile, headless browser and temporary downloads inside owned test root; one private loopback listener.",
+      "limits": "Linux only, ordinary user; 55s outer watchdog, max 30 fixture requests, sandbox/policy required.",
+      "oracle": "Actual extension view/text, profile restart, independently reopened downloaded manifest. Native gesture proof separate.",
+      "cleanup": "Terminate private process tree and remove only owned temporary test directory. Preserve evidence even if browser rejects."
+    },
+    {
+      "id": "X-NEXT-01",
+      "kind": "continuation",
+      "name": "Authorized installed Local pilot",
+      "document": "laboratory/agent-native/campaign10/README.md",
+      "paths": [
+        "laboratory/agent-native/continuation.json"
+      ],
+      "relations": [
+        {
+          "kind": "follows",
+          "id": "X-INSTR-INSTALLED"
+        }
+      ],
+      "status": "blocked",
+      "procedure": "Use a clean policy-permitted test profile, actual Chrome gesture and independently reopened Local files."
+    },
+    {
+      "id": "X-NEXT-02",
+      "kind": "continuation",
+      "name": "Freeze original source eligibility delta",
+      "document": "laboratory/agent-native/campaign10/README.md",
+      "paths": [
+        "laboratory/agent-native/continuation.json"
+      ],
+      "relations": [
+        {
+          "kind": "follows",
+          "id": "X-NATIVE"
+        }
+      ],
+      "status": "open",
+      "procedure": "Trace original source reader, eligibility, redirects, MIME and authenticated input; sweep a bounded source matrix against both goldens and Mini."
+    },
+    {
+      "id": "X-NEXT-03",
+      "kind": "continuation",
+      "name": "Google offline entry and managed folder",
+      "document": "laboratory/agent-native/campaign10/README.md",
+      "paths": [
+        "laboratory/agent-native/continuation.json"
+      ],
+      "relations": [
+        {
+          "kind": "follows",
+          "id": "IX-GOOGLE-PUBLICATION"
+        }
+      ],
+      "status": "open",
+      "procedure": "Reuse the lost-response vector, extract authorization and exact folder/account proof, and implement one offline adapter slice before planning live registration."
+    }
+  ]
+}

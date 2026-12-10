@@ -2,6 +2,9 @@
 
 **ReDown 1.0.21 Alpha 1, Chrome 3.35.21**
 
+[Campaign X · ReDown-Mini](campaign10/README.md) is the separate experimental Local implementation. [Mini installation](../../redown-mini/README.md)
+
+
 [Machine-readable reference](current-version.json) · [JSON Schema](current-version.schema.json) · [Issue register](../../bugs-and-issues/README.md) · [Operation and state reference](REFERENCE.md)
 
 [Reconstruction Reference](RECONSTRUCTION-REFERENCE.md) · [Golden comparisons](evidence/campaign-ix/golden-trees.json) · [Reconstruction contracts](campaign9/contracts.jsonl)
