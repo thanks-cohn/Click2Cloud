@@ -5575,6 +5575,764 @@
       "open": null,
       "next": "Verify the exact package receipt and version-only parity.",
       "batch": "VII-identity-parity"
+    },
+    {
+      "id": "review:viii-ss-page:16",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "path": "src/screenshot/rules.mjs",
+      "blob": "dc53f28361481235b55746c660432ae567c35f72",
+      "lines": [
+        16,
+        24
+      ],
+      "unit": "ordinaryPage",
+      "meaning": "Admit HTTP(S) without credentials and normalize host trailing dot before predicates.",
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "VIII-SS-PAGE"
+        },
+        {
+          "kind": "validates",
+          "target": "VIII-SS-MATCH"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VIII-DIFFERENTIAL"
+      ],
+      "open": "Known source and unsupported-page fixture.",
+      "next": "Read attached disposition and proof boundary in Current Version navigation.",
+      "batch": "VIII-reviewed-logic"
+    },
+    {
+      "id": "review:viii-ss-match:375",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "path": "src/screenshot/rules.mjs",
+      "blob": "dc53f28361481235b55746c660432ae567c35f72",
+      "lines": [
+        375,
+        398
+      ],
+      "unit": "capturePlan",
+      "meaning": "In visibility order admit active rules with compatible shortcut and OR website match. One-off then virgin Local override configured selection.",
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "VIII-SS-MATCH"
+        },
+        {
+          "kind": "enables",
+          "target": "VIII-SS-CAPTURE"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VIII-DIFFERENTIAL"
+      ],
+      "open": "108 finite partitions per pin; dedup and retired provenance controls.",
+      "next": "Read attached disposition and proof boundary in Current Version navigation.",
+      "batch": "VIII-reviewed-logic"
+    },
+    {
+      "id": "review:viii-ss-identity:371",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "path": "src/screenshot/rules.mjs",
+      "blob": "dc53f28361481235b55746c660432ae567c35f72",
+      "lines": [
+        371,
+        374
+      ],
+      "unit": "screenshotIds",
+      "meaning": "Dedup key is canonical target plus rule ID only when dedup is off; first claim order drives output ordinals and retained contributors.",
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "VIII-SS-IDENTITY"
+        },
+        {
+          "kind": "produces",
+          "target": "VIII-SS-CAPTURE"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VIII-DIFFERENTIAL"
+      ],
+      "open": "Stable identity and distinct key assertions.",
+      "next": "Read attached disposition and proof boundary in Current Version navigation.",
+      "batch": "VIII-reviewed-logic"
+    },
+    {
+      "id": "review:viii-ss-capture:161",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "path": "src/screenshot/capture.mjs",
+      "blob": "40897d0bb276e6a823d10204ba784bbf93dd6f47",
+      "lines": [
+        161,
+        249
+      ],
+      "unit": "start",
+      "meaning": "Observe source before reading preferences; bound two slots; match and admit before visible-tab capture; one image per frozen plan; reject unmatched or unavailable targets without capture.",
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "VIII-SS-CAPTURE"
+        },
+        {
+          "kind": "produces",
+          "target": "VIII-LOCAL-DISPATCH"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VIII-DIFFERENTIAL"
+      ],
+      "open": "Both gesture paths and zero-match witness; actual Chrome capture unverified.",
+      "next": "Read attached disposition and proof boundary in Current Version navigation.",
+      "batch": "VIII-reviewed-logic"
+    },
+    {
+      "id": "review:viii-ss-result:53",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "path": "src/screenshot/capture.mjs",
+      "blob": "40897d0bb276e6a823d10204ba784bbf93dd6f47",
+      "lines": [
+        53,
+        157
+      ],
+      "unit": "deliver",
+      "meaning": "Per-provider lanes preserve confirmed outputs and reconcile uncertain results; Basic fallback can coalesce a root sibling; publish terminal evidence without waiting for feedback.",
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "VIII-SS-RESULT"
+        },
+        {
+          "kind": "produces",
+          "target": "VIII-SS-HISTORY"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VIII-DOMAINS"
+      ],
+      "open": "Controlled representative mixed, partial and retry suites; interleaving closure partial.",
+      "next": "Read attached disposition and proof boundary in Current Version navigation.",
+      "batch": "VIII-reviewed-logic"
+    },
+    {
+      "id": "review:viii-ss-retry:250",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "path": "src/screenshot/capture.mjs",
+      "blob": "40897d0bb276e6a823d10204ba784bbf93dd6f47",
+      "lines": [
+        250,
+        273
+      ],
+      "unit": "retry",
+      "meaning": "Retry reads the stored job and compares saved byte length/digest before attempted delivery. Read-only reconciliation does not direct a new write.",
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "VIII-SS-RETRY"
+        },
+        {
+          "kind": "requires",
+          "target": "VIII-SS-IDENTITY"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VIII-DOMAINS"
+      ],
+      "open": "Representative fixtures; provider-wide restart closure open.",
+      "next": "Read attached disposition and proof boundary in Current Version navigation.",
+      "batch": "VIII-reviewed-logic"
+    },
+    {
+      "id": "review:viii-ss-format:113",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "path": "src/screenshot/rules.mjs",
+      "blob": "dc53f28361481235b55746c660432ae567c35f72",
+      "lines": [
+        113,
+        184
+      ],
+      "unit": "parseScreenshotManifest",
+      "meaning": "Allow closed v1 fields, strip BOM, enforce byte limit, normalize legacy default/provenance and export canonical portable fields. Historical schema lacks modern provenance and budget.",
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "VIII-SS-FORMAT"
+        },
+        {
+          "kind": "configures",
+          "target": "VIII-SS-MATCH"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VIII-DIFFERENTIAL"
+      ],
+      "open": "Valid invalid legacy and UTF-8 boundary controls; integrated lifecycle suites.",
+      "next": "Read attached disposition and proof boundary in Current Version navigation.",
+      "batch": "VIII-reviewed-logic"
+    },
+    {
+      "id": "review:viii-ss-auth:382",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "path": "src/api/service.mjs",
+      "blob": "aecc598d13603e8bc5b33d247ac55e4e06a9efee",
+      "lines": [
+        382,
+        414
+      ],
+      "unit": "createEngineApi",
+      "meaning": "Authorize all referenced accounts and configuration for export and apply; consume exact apply approval; serialized settings preimage and revision fence.",
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "VIII-SS-AUTH"
+        },
+        {
+          "kind": "authorizes",
+          "target": "VIII-SS-FORMAT"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VIII-DOMAINS"
+      ],
+      "open": "Existing gateway and concurrent apply fixtures.",
+      "next": "Read attached disposition and proof boundary in Current Version navigation.",
+      "batch": "VIII-reviewed-logic"
+    },
+    {
+      "id": "review:viii-rc-compile:115",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "path": "src/core/menu-spec.mjs",
+      "blob": "d561bbe8d90d9152dd547918ae5fc0ed6c3992ca",
+      "lines": [
+        115,
+        196
+      ],
+      "unit": "compileMenuSpec",
+      "meaning": "Combine modes, preserve selected presentations and ancestors, remove promoted Quick from the Cloudflare choices and choose attention/direct/branch layout.",
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "VIII-RC-COMPILE"
+        },
+        {
+          "kind": "produces",
+          "target": "VIII-RC-ACK"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VIII-DOMAINS"
+      ],
+      "open": "Controlled fixture witnesses; additional mode-by-mode necessity open.",
+      "next": "Read attached disposition and proof boundary in Current Version navigation.",
+      "batch": "VIII-reviewed-logic"
+    },
+    {
+      "id": "review:viii-rc-context:238",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "path": "src/core/menu-spec.mjs",
+      "blob": "d561bbe8d90d9152dd547918ae5fc0ed6c3992ca",
+      "lines": [
+        238,
+        246
+      ],
+      "unit": "compileMenuSpec",
+      "meaning": "Local row supports image/link/video/audio only. Plain page callback cannot route Local.",
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "VIII-RC-CONTEXT"
+        },
+        {
+          "kind": "validates",
+          "target": "VIII-RC-DISPATCH"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VIII-DIFFERENTIAL"
+      ],
+      "open": "Rejected five-context hypothesis and checked four registered contexts at both pins.",
+      "next": "Read attached disposition and proof boundary in Current Version navigation.",
+      "batch": "VIII-reviewed-logic"
+    },
+    {
+      "id": "review:viii-rc-resolver:12",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "path": "src/core/action-resolver.mjs",
+      "blob": "26fd8c67b637d5457c6d7a9336da63c342d8e59d",
+      "lines": [
+        12,
+        48
+      ],
+      "unit": "resolveMenuAction",
+      "meaning": "Resolve requested and acknowledged generation, exact actionable enabled row, context, action identity and authorized target before returning intent.",
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "VIII-RC-RESOLVER"
+        },
+        {
+          "kind": "validates",
+          "target": "VIII-RC-DISPATCH"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VIII-DOMAINS"
+      ],
+      "open": "Canonical resolver and registrar fixtures.",
+      "next": "Read attached disposition and proof boundary in Current Version navigation.",
+      "batch": "VIII-reviewed-logic"
+    },
+    {
+      "id": "review:viii-menu-format:5",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "path": "src/manifest/schema.mjs",
+      "blob": "12fa3fb98158f4af9e33c0edee8e68d85b93a2d8",
+      "lines": [
+        5,
+        54
+      ],
+      "unit": "parseManifest",
+      "meaning": "Closed v1 format with 2 MiB UTF-8 input, depth/node/route budgets, exact normalized binding scopes, preferences; BOM rejected.",
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "VIII-MENU-FORMAT"
+        },
+        {
+          "kind": "validates",
+          "target": "VIII-MENU-DRAFT"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VIII-DIFFERENTIAL"
+      ],
+      "open": "Boundary and pollution cases identical at both pins.",
+      "next": "Read attached disposition and proof boundary in Current Version navigation.",
+      "batch": "VIII-reviewed-logic"
+    },
+    {
+      "id": "review:viii-menu-export:5",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "path": "src/manifest/export.mjs",
+      "blob": "5d03872bbe39c74b5e882244d81a4efde2f9d98e",
+      "lines": [
+        5,
+        18
+      ],
+      "unit": "exportMenuManifest",
+      "meaning": "Export Chrome build value as exportedProductVersion; derive binding slots and portable route IDs; allowlisted preferences; exclude operational state.",
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "VIII-MENU-EXPORT"
+        },
+        {
+          "kind": "produces",
+          "target": "VIII-MENU-FORMAT"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VIII-DOMAINS"
+      ],
+      "open": "Normalized fixture round trips; Chrome identity changes value without changing format.",
+      "next": "Read attached disposition and proof boundary in Current Version navigation.",
+      "batch": "VIII-reviewed-logic"
+    },
+    {
+      "id": "review:extension/manifest.json:identity-and-capabilities:7a8ca6c6-vi-19-viii-21",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "extension/manifest.json",
+      "blob": "0c84bf07464b0513136a123ce45efb4294bfdf6d",
+      "lines": [
+        1,
+        54
+      ],
+      "unit": "identity-and-capabilities",
+      "meaning": "Declares MV3 and packages the module background host. Browser-owned version and display product version are independent. The public extension key derives a stable extension ID. OAuth grants Drive file scope while host permissions describe reachable HTTP/HTTPS origins. Optional native messaging is separate from mandatory permissions and extension CSP requires self scripts. Revalidated by direct comparison of the five versioned files, their unchanged surrounding lines and the packaged .20 identity. Campaign VIII rechecked the declaration against its .21 identity-only substitution and byte-equivalent surrounding source.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "54f91878c766976b992b14cbebd305d73943dbe3",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "e1ee9586f403681aecdaaf17fa3de05da0ee54d3",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e8960a88a17ea93bc033a19af57d3de832904336",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "f2768d819808149dcdfc07bb82acdaca731b1457",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "82dc7e5db25f5328cfd0b17821524473933e678e",
+        "d0d2d3857811c4080af9c0c6f21cb447fb988f9c": "de2c66d674b98115c1313ee954ba5eb61d993856"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:packaging"
+        },
+        {
+          "kind": "creates",
+          "target": "extension/background.mjs"
+        },
+        {
+          "kind": "read-by",
+          "target": "src/basic/lib/auth.js:client"
+        },
+        {
+          "kind": "verified-by",
+          "target": "tests/alpha1-build.test.mjs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "package-preflight",
+        "protected-parity"
+      ],
+      "open": null,
+      "next": "Verify the exact package receipt and version-only parity.",
+      "batch": "VIII-identity-parity"
+    },
+    {
+      "id": "review:extension/manifest.json:shelf-and-content-routes:7a8ca6c6-vi-19-viii-21",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "extension/manifest.json",
+      "blob": "0c84bf07464b0513136a123ce45efb4294bfdf6d",
+      "lines": [
+        55,
+        89
+      ],
+      "unit": "shelf-and-content-routes",
+      "meaning": "Four commands declare two screenshot bindings plus History and Explorer Shelf actions. The Shelf loads app.html. A bounded resource list is web-accessible on both HTTP and HTTPS. Two early all-frame content scripts own page presentation while the trusted Shelf guards are enforced at background entry points. Revalidated by direct comparison of the five versioned files, their unchanged surrounding lines and the packaged .20 identity. Campaign VIII rechecked the declaration against its .21 identity-only substitution and byte-equivalent surrounding source.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "54f91878c766976b992b14cbebd305d73943dbe3",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "e1ee9586f403681aecdaaf17fa3de05da0ee54d3",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e8960a88a17ea93bc033a19af57d3de832904336",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "f2768d819808149dcdfc07bb82acdaca731b1457",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "82dc7e5db25f5328cfd0b17821524473933e678e",
+        "d0d2d3857811c4080af9c0c6f21cb447fb988f9c": "de2c66d674b98115c1313ee954ba5eb61d993856"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:packaging"
+        },
+        {
+          "kind": "creates",
+          "target": "extension/app.html"
+        },
+        {
+          "kind": "creates",
+          "target": "extension/projectile.js"
+        },
+        {
+          "kind": "creates",
+          "target": "extension/console-save-notice.js"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "package-preflight",
+        "protected-parity"
+      ],
+      "open": null,
+      "next": "Verify the exact package receipt and version-only parity.",
+      "batch": "VIII-identity-parity"
+    },
+    {
+      "id": "review:package.json:npm-build-and-test-entrypoints:7a8ca6c6-vi-19-viii-21",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "package.json",
+      "blob": "d9b7143db8e7ec6b903f8f563676bbe948cab926",
+      "lines": [
+        1,
+        30
+      ],
+      "unit": "npm-build-and-test-entrypoints",
+      "meaning": "Private ESM root requires Node 22 or later and pins research/build dependencies. Scripts expose package build, full/focused/API/browser checks and aesthetic/docs verification. Package root version is checked independently from extension version and root lock copies. Revalidated by direct comparison of the five versioned files, their unchanged surrounding lines and the packaged .20 identity. Campaign VIII rechecked the declaration against its .21 identity-only substitution and byte-equivalent surrounding source.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e84b81f70b504cb139f2afe3036ebc5468076485",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "96b29cdb2829ad93fdf377ebcc5a64a14b728594",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "f39e87e0d7d8a7f045b0e84035a0cf9e2161c082",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "75a9213f6cf471a7a75cfae8fc595703168b0124",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "7d7f8bd7702612c5f05e9bffc0c71412132c44ee",
+        "d0d2d3857811c4080af9c0c6f21cb447fb988f9c": "5b13231226bf5988cc1d29f2063eeca7e094c89f"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:packaging"
+        },
+        {
+          "kind": "calls",
+          "target": "scripts/build-extension.mjs"
+        },
+        {
+          "kind": "calls",
+          "target": "tests/run.mjs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "package-preflight",
+        "protected-parity"
+      ],
+      "open": null,
+      "next": "Verify the exact package receipt and version-only parity.",
+      "batch": "VIII-identity-parity"
+    },
+    {
+      "id": "review:package-lock.json:root-lock-declarations:7a8ca6c6-vi-19-viii-21",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "package-lock.json",
+      "blob": "969091b50a13bc5a5701ae4dd5a75a665515c8b7",
+      "lines": [
+        1,
+        19
+      ],
+      "unit": "root-lock-declarations",
+      "meaning": "Lock format v3 duplicates product identity at top and at packages empty root key. The builder rejects either mismatch, while npm uses locked development dependencies and platform-specific variants. Remaining lock entries and dependency integration require separate review. Revalidated by direct comparison of the five versioned files, their unchanged surrounding lines and the packaged .20 identity. Campaign VIII rechecked the declaration against its .21 identity-only substitution and byte-equivalent surrounding source.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "10f357ed679c0dccf9943d34bb8b453b44e9c561",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "eac4b61472f62ef5e17c6e65c46713545aeb5f27",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "d555edce8fe953b9ba3bd2717bc3628fe32f59bf",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "cfb9543f5b32b7d6cf4742eaad67315bb752562d",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "ea4e23ab9bb3aab898eddef91da3b2065dd7584d",
+        "d0d2d3857811c4080af9c0c6f21cb447fb988f9c": "e3e207827508894675583dfaa1626739c6a95793"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:packaging"
+        },
+        {
+          "kind": "read-by",
+          "target": "scripts/build-extension.mjs"
+        },
+        {
+          "kind": "verified-by",
+          "target": "tests/alpha1-build.test.mjs:38-39"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "package-preflight",
+        "protected-parity"
+      ],
+      "open": "Inspect locked platform variants and package integration without reviewing dependency internals.",
+      "next": "Inspect locked platform variants and package integration without reviewing dependency internals.",
+      "batch": "VIII-identity-parity"
+    },
+    {
+      "id": "review:src/build-info.mjs:source-identity:7a8ca6c6-vi-19-viii-21",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/build-info.mjs",
+      "blob": "a1936336fc1abb19c5ede49eac9c30d84f785a25",
+      "lines": [
+        1,
+        1
+      ],
+      "unit": "source-identity",
+      "meaning": "Exports ReDown 1.0.20 and Chrome 3.35.20 with unchanged Alpha stage, API/protocol tags and source-checkout sentinels. The build generates pin and digest fields into the unpacked package independently. Revalidated by direct comparison of the five versioned files, their unchanged surrounding lines and the packaged .20 identity. Campaign VIII rechecked the declaration against its .21 identity-only substitution and byte-equivalent surrounding source.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "753925f36734ba9172d968ca27550e9c6f8b9f24",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "28710972d6bf91a0c2587d8fe03b1148d829f294",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "259d7e3111cb94995d8b2c12df522bafc5dd85a3",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "d72b2173f51334a1e6d97142b7f4b948cb6788f1",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "e6d42bdef71fab983ce2f8bdec3b093c6cb4e0f2",
+        "d0d2d3857811c4080af9c0c6f21cb447fb988f9c": "a5e92e393b6ad8e35cb7f474152dc426757b0ae8"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:packaging"
+        },
+        {
+          "kind": "used-by",
+          "target": "scripts/build-extension.mjs"
+        },
+        {
+          "kind": "matches",
+          "target": "extension/manifest.json:6-7"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "package-preflight",
+        "protected-parity"
+      ],
+      "open": null,
+      "next": "Verify the exact package receipt and version-only parity.",
+      "batch": "VIII-identity-parity"
+    },
+    {
+      "id": "review:tests/alpha1-build.test.mjs:isolated-build-controls:7a8ca6c6-vi-19-viii-21",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "tests/alpha1-build.test.mjs",
+      "blob": "7cfad067aef13839dfb855d7cbe34ea2ceb55378",
+      "lines": [
+        1,
+        52
+      ],
+      "unit": "isolated-build-controls",
+      "meaning": "Copies shipping inputs and links dependencies in temporary storage. The valid build proves both soft versions, fixed extension ID, pin and digest shape. Five negative cases separately alter root package version, each lock version, product manifest version and browser manifest version. It rewrites the original copied input before the next control and deletes the disposable directory in finally. Revalidated by direct comparison of the five versioned files, their unchanged surrounding lines and the packaged .20 identity. Campaign VIII rechecked the declaration against its .21 identity-only substitution and byte-equivalent surrounding source.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ddc646b3f499a61ad7dc08c4262dd0746d1c4ee8",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "67865ec1c0604743c0edb06483afbc30ee2a5829",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "9bcdb7d2153cee387be7f7c0581c5ed3d5c23fb7",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "e4cef30f9e21b5650c94941c0bd850308d6374da",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "8a9d564c28431eb279d47ccb429e3de33e7855d7",
+        "d0d2d3857811c4080af9c0c6f21cb447fb988f9c": "2cd07b64bef6fea8aa60407e32da2ca35abbd470"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:packaging"
+        },
+        {
+          "kind": "calls",
+          "target": "scripts/build-extension.mjs"
+        },
+        {
+          "kind": "verified-by",
+          "target": "test:focused"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "package-preflight",
+        "protected-parity"
+      ],
+      "open": null,
+      "next": "Verify the exact package receipt and version-only parity.",
+      "batch": "VIII-identity-parity"
+    },
+    {
+      "id": "review:viii-ss-tab:10",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "path": "src/chrome/visible-tab-screenshot.mjs",
+      "blob": "42cb499ff0b3c4ada0f487ef3e0050885b377ae8",
+      "lines": [
+        10,
+        95
+      ],
+      "unit": "openVisibleTabSource",
+      "meaning": "Before and after capture, check the focused normal window, active delivered tab, ordinary URL and exact top document identity. Tab/window/document changes abort rather than relabel bytes.",
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "VIII-SS-TAB"
+        },
+        {
+          "kind": "validates",
+          "target": "VIII-SS-CAPTURE"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VIII-DOMAINS"
+      ],
+      "open": "Synthetic browser races cover important controls; installed event order remains open.",
+      "next": "Verify provider-specific recovery/negative cases against the retained acceptance vector.",
+      "batch": "VIII-reviewed-logic"
+    },
+    {
+      "id": "review:viii-source-http:1",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "path": "src/basic/lib/source.js",
+      "blob": "3e87f307873db4a80837a10f53066660eb784ff0",
+      "lines": [
+        1,
+        64
+      ],
+      "unit": "acquireSource",
+      "meaning": "Public HTTP(S) source acquisition strips fragment, checks site access at each bounded redirect, omits credentials, rejects opaque redirects and HTTPS downgrade.",
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "VIII-SOURCE-HTTP"
+        },
+        {
+          "kind": "enables",
+          "target": "VIII-LOCAL-DISPATCH"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VIII-DOMAINS"
+      ],
+      "open": "Read permission and synthetic fixture acquisition are observed separately; DNS and installed permission behavior open.",
+      "next": "Verify provider-specific recovery/negative cases against the retained acceptance vector.",
+      "batch": "VIII-reviewed-logic"
+    },
+    {
+      "id": "review:viii-ss-basic:10",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "path": "src/basic/lib/screenshot.js",
+      "blob": "0b669208cf7144ab084a2b62f090a453d72b6975",
+      "lines": [
+        10,
+        142
+      ],
+      "unit": "createBasicScreenshotTransport",
+      "meaning": "Bind original account/root, separate exact safe retry from uncertain read-only reconciliation and require provider-specific content evidence before confirming.",
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "VIII-SS-BASIC"
+        },
+        {
+          "kind": "requires",
+          "target": "VIII-SS-IDENTITY"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VIII-DOMAINS"
+      ],
+      "open": "Controlled representative folder fallback and provider results; independent installed readback open.",
+      "next": "Verify provider-specific recovery/negative cases against the retained acceptance vector.",
+      "batch": "VIII-reviewed-logic"
+    },
+    {
+      "id": "review:viii-ss-r2:48",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "path": "src/cloudflare/screenshot-direct-upload.mjs",
+      "blob": "04429aa6b7b270885d44dfddbdc7a5137baf2215",
+      "lines": [
+        48,
+        124
+      ],
+      "unit": "createDirectScreenshotUpload",
+      "meaning": "Under exact current session require item read/write for upload and compare independently retrieved bytes by length and SHA-256. Exact-key conflicting bytes block overwrite.",
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "VIII-SS-R2"
+        },
+        {
+          "kind": "verifies",
+          "target": "VIII-SS-RESULT"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VIII-DOMAINS"
+      ],
+      "open": "Controlled local readback and lost ACK routes; live provider not observed.",
+      "next": "Verify provider-specific recovery/negative cases against the retained acceptance vector.",
+      "batch": "VIII-reviewed-logic"
+    },
+    {
+      "id": "review:viii-menu-plan:5",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "path": "src/manifest/import-plan.mjs",
+      "blob": "a18f6ed1315750c95ce3eebe1999fbfa3ffd1191",
+      "lines": [
+        5,
+        62
+      ],
+      "unit": "buildImportCandidate",
+      "meaning": "Translate bindings and presentation intent into a candidate configuration. Default Add retains current preferences and skips structurally equivalent rows; ready-only excludes unavailable targets.",
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "VIII-MENU-PLAN"
+        },
+        {
+          "kind": "configures",
+          "target": "VIII-MENU-APPLY"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VIII-DOMAINS"
+      ],
+      "open": "Synthetic plan and activation tests; platform installations unverified.",
+      "next": "Verify provider-specific recovery/negative cases against the retained acceptance vector.",
+      "batch": "VIII-reviewed-logic"
     }
   ]
 }

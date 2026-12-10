@@ -27,6 +27,7 @@ CAMPAIGN_III = VERSION_BY_ID.get("campaign-iii", VERSION_BY_ID["current"])["revi
 CAMPAIGN_IV = VERSION_BY_ID.get("campaign-iv", VERSION_BY_ID["current"])["revision"]
 CAMPAIGN_V = VERSION_BY_ID.get("campaign-v", VERSION_BY_ID["current"])["revision"]
 CAMPAIGN_VI = VERSION_BY_ID.get("campaign-vi", VERSION_BY_ID["current"])["revision"]
+CAMPAIGN_VII = VERSION_BY_ID.get("campaign-vii", VERSION_BY_ID["current"])["revision"]
 I2_STORE = HERE / VERSION_BY_ID["campaign-i2"]["store"]
 HISTORICAL_SOURCE = VERSION_BY_ID["graft-4-handoff"]["revision"]
 KNOWLEDGE_VERSION = VERSION_DATA["knowledgeVersion"]
@@ -64,6 +65,10 @@ CURRENT_PATHS = (
     "laboratory/agent-native/CURRENT-VERSION.md", "laboratory/agent-native/current-version.json",
     "laboratory/agent-native/CAMPAIGN-VI.md", "laboratory/agent-native/Script_belongs_here.md",
     "laboratory/agent-native/CAMPAIGN-VII.md", "laboratory/CODEX_CAMPAIGN_VII_SYSTEM_UNDERSTANDING.md",
+    "laboratory/agent-native/CAMPAIGN-VIII.md", "laboratory/CODEX_CAMPAIGN_VIII_VERSIONED_LOGIC_EXTRACTION.md",
+    "laboratory/agent-native/campaign8/screenshot-manifest.schema.json",
+    "laboratory/agent-native/campaign8/menu-manifest.schema.json",
+    "laboratory/agent-native/campaign8/logic.jsonl",
     "laboratory/agent-native/continuation.json",
     "laboratory/agent-native/current-version.schema.json",
     "laboratory/CODEX_CAMPAIGN_VI_COMPOUNDING_TRANSPARENCY.md",
@@ -285,7 +290,7 @@ def check_source(locator, files):
     revision = locator["revision"]
     if revision == PIN:
         blob = entry[4] if entry else None
-    elif revision in {HISTORICAL_SOURCE, CAMPAIGN_I, CAMPAIGN_I2, CAMPAIGN_II, CAMPAIGN_III, CAMPAIGN_IV, CAMPAIGN_V, CAMPAIGN_VI}:
+    elif revision in {HISTORICAL_SOURCE, CAMPAIGN_I, CAMPAIGN_I2, CAMPAIGN_II, CAMPAIGN_III, CAMPAIGN_IV, CAMPAIGN_V, CAMPAIGN_VI, CAMPAIGN_VII}:
         blob = source.git("rev-parse", "--verify", revision + ":" + path).decode().strip()
     else:
         blob = None
@@ -331,7 +336,7 @@ def load_issues(model, evidence, access):
                 if any(not isinstance(item, str) or not item for item in value) or len(set(value)) != len(value):
                     raise ValueError("Malformed issue list: " + issue + " " + key)
         if (row["status"] not in STATUSES or row["type"] not in TYPES or row["tier"] not in TIERS
-                or row["lastReviewedRevision"] not in {PIN, HISTORICAL_SOURCE, CAMPAIGN_I, CAMPAIGN_I2, CAMPAIGN_II, CAMPAIGN_III, CAMPAIGN_IV, CAMPAIGN_V, CAMPAIGN_VI} or row["applicability"] not in {PIN, CAMPAIGN_I2, CAMPAIGN_II, CAMPAIGN_III, CAMPAIGN_IV, CAMPAIGN_V, CAMPAIGN_VI, "UNKNOWN", "HISTORICAL"}
+                or row["lastReviewedRevision"] not in {PIN, HISTORICAL_SOURCE, CAMPAIGN_I, CAMPAIGN_I2, CAMPAIGN_II, CAMPAIGN_III, CAMPAIGN_IV, CAMPAIGN_V, CAMPAIGN_VI, CAMPAIGN_VII} or row["applicability"] not in {PIN, CAMPAIGN_I2, CAMPAIGN_II, CAMPAIGN_III, CAMPAIGN_IV, CAMPAIGN_V, CAMPAIGN_VI, CAMPAIGN_VII, "UNKNOWN", "HISTORICAL"}
                 or row["confidence"] not in {"low", "medium", "high", "unknown"}
                 or any(type(row[key]) is not int or not 1 <= row[key] <= 10 for key in ("impact", "severity", "priority"))):
             raise ValueError("Invalid issue metadata: " + issue)
@@ -764,9 +769,20 @@ def run(args):
                     raise ValueError("Unmatched conservation records: " + ", ".join(conservation["unmatched"][:12]))
                 result["conservation"] = {key: conservation[key] for key in (
                     "baseline", "incomingPaths", "byteAndModeIdentical", "unmatched")}
+            elif VERSION_BY_ID["current"]["store"] == "evidence/campaign-viii":
+                from campaign8.conservation import reconcile
+
+                conservation = reconcile(result["knowledgeRevision"])
+                if conservation["unmatched"]:
+                    raise ValueError("Unmatched Campaign VIII records: " + ", ".join(conservation["unmatched"][:12]))
+                result["conservation"] = conservation
         code = dispatch(args, result, model, access, manual, records, docs, evidence, changes, comparisons)
     except (ValueError, OSError, KeyError, TypeError, IndexError, subprocess.CalledProcessError) as error:
         result.update(status="stale-or-invalid", errors=[str(error)])
+        from current_version import missing_pin
+
+        if diagnostic := missing_pin(error):
+            result.update(status="missing-git-object", diagnostic=diagnostic)
         code = 3
     if args.format == "text":
         reference.text_result(result)

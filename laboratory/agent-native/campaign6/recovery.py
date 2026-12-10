@@ -36,7 +36,7 @@ def snapshot(stage):
 
 def run(revision, output, cases):
     review.revision_pin(revision)
-    if revision != pins.BASE and protocol.protected_delta(revision) not in {".17", ".18", ".19", ".20"}:
+    if revision != pins.BASE and protocol.protected_delta(revision) not in {".17", ".18", ".19", ".20", ".21"}:
         raise ValueError("Select a reviewed recovery runtime")
     output = protocol.external(output)
     if any(output.iterdir()):

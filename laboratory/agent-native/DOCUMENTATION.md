@@ -1,10 +1,10 @@
 # Documentation catalog
 
-Generated view of the [versioned catalog](evidence/campaign-vii/documentation.json.gz).
+Generated view of the [versioned catalog](evidence/campaign-viii/documentation.json.gz).
 
 Use the current query for individual documents or the full paginated census.
 
-2488 records. 90 have claim or applicability review.
+2501 records. 96 have claim or applicability review.
 
 | Document | Applicability | Accuracy | Authority |
 |---|---|---|---|
@@ -25,6 +25,7 @@ Use the current query for individual documents or the full paginated census.
 | [Original machinery draft](../../codex/postponed/CAMPAIGN_I2_MACHINERY_ORIGINAL.md) | DRAFT/PROPOSAL | PARTIAL | proposal |
 | [Mandatory resumption register](../../codex/postponed/README.md) | CURRENT | VERIFIED | active owner rule/work order |
 | [Screenshot Manifest v1](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/codex/redown-3.35/SCREENSHOT_MANIFEST_SCHEMA.md) | HISTORICAL_VALID | PARTIAL | evidence |
+| [SCREENSHOT_MANIFEST_V1.schema.json](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/codex/redown-3.35/SCREENSHOT_MANIFEST_V1.schema.json) | HISTORICAL_VALID | PARTIAL | evidence |
 | [new-14 delta ledger — owner-authorized preliminary corrections](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/delta-ledger.md) | HISTORICAL_VALID | MIXED | evidence |
 | [Aesthetic API 1.1 — implemented contract](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/docs/api/AESTHETIC_API_V1.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [Click2Cloud Aesthetic API v1 — design contract](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/docs/api/AESTHETIC_API_V1_DESIGN.md) | HISTORICAL_VALID | PARTIAL | evidence |
@@ -46,6 +47,7 @@ Use the current query for individual documents or the full paginated census.
 | [Campaign 005 — ReDown unified engineering reference, discovery and verification](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/CODEX_AGENT_NATIVE_CAMPAIGN_005.md) | SUPERSEDED | VERIFIED | historical instruction |
 | [Campaign III — ReDown / Click2Cloud: compounding research infrastructure](../../laboratory/CODEX_CAMPAIGN_III_RESEARCH_FLYWHEEL.md) | CURRENT | VERIFIED | active owner rule/work order |
 | [Campaign IV — ReDown 1.0.17 Alpha 1: Knowledge production and self-sustaining understanding](../../laboratory/CODEX_CAMPAIGN_IV_KNOWLEDGE_PRODUCTION.md) | HISTORICAL_VALID | VERIFIED | historical instruction |
+| [Campaign VIII — ReDown 1.0.21 Alpha 1: Versioned logic extraction and minimum complete behavioral specification](../../laboratory/CODEX_CAMPAIGN_VIII_VERSIONED_LOGIC_EXTRACTION.md) | CURRENT | VERIFIED | active owner rule/work order |
 | [Campaign VII — ReDown 1.0.20 Alpha 1: Consolidation and extension of the compounding understanding vision](../../laboratory/CODEX_CAMPAIGN_VII_SYSTEM_UNDERSTANDING.md) | CURRENT | VERIFIED | active owner rule/work order |
 | [Campaign VI — ReDown 1.0.19 Alpha 1: Compounding transparency and knowledge production](../../laboratory/CODEX_CAMPAIGN_VI_COMPOUNDING_TRANSPARENCY.md) | HISTORICAL_VALID | VERIFIED | historical instruction |
 | [Campaign V — ReDown 1.0.18 Alpha 1: Semantic saturation, script entry points and repair-risk reduction](../../laboratory/CODEX_CAMPAIGN_V_SEMANTIC_RESEARCH.md) | HISTORICAL_VALID | VERIFIED | historical instruction |
@@ -67,7 +69,8 @@ Use the current query for individual documents or the full paginated census.
 | [Campaign IV research guide](../../laboratory/agent-native/CAMPAIGN-IV.md) | HISTORICAL_VALID | VERIFIED | current reference |
 | [Campaign V research and continuation](../../laboratory/agent-native/CAMPAIGN-V.md) | HISTORICAL_VALID | VERIFIED | evidence |
 | [Campaign VI research handoff](../../laboratory/agent-native/CAMPAIGN-VI.md) | HISTORICAL_VALID | PARTIAL | evidence |
-| [Campaign VII engineering handoff](../../laboratory/agent-native/CAMPAIGN-VII.md) | CURRENT | VERIFIED | current reference |
+| [Campaign VII engineering handoff](../../laboratory/agent-native/CAMPAIGN-VII.md) | HISTORICAL_VALID | VERIFIED | evidence |
+| [Campaign VIII behavioral reference](../../laboratory/agent-native/CAMPAIGN-VIII.md) | CURRENT | PARTIAL | current reference |
 | [Current Version](../../laboratory/agent-native/CURRENT-VERSION.md) | CURRENT | VERIFIED | current reference |
 | [ReDown Graft-4 engineering contracts](../../laboratory/agent-native/GRAFT-4.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [Physical lab and continuity preparation](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/agent-native/LAB.md) | HISTORICAL_VALID | PARTIAL | evidence |
@@ -77,6 +80,9 @@ Use the current query for individual documents or the full paginated census.
 | [ReDown engineering reference](../../laboratory/agent-native/REFERENCE.md) | CURRENT | MIXED | current reference |
 | [STI 001 — deterministic retrieval regression](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/agent-native/STI-001.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [Script_belongs_here](../../laboratory/agent-native/Script_belongs_here.md) | CURRENT | PARTIAL | current reference |
+| [logic.jsonl](../../laboratory/agent-native/campaign8/logic.jsonl) | CURRENT | PARTIAL | current reference |
+| [menu-manifest.schema.json](../../laboratory/agent-native/campaign8/menu-manifest.schema.json) | CURRENT | PARTIAL | current reference |
+| [screenshot-manifest.schema.json](../../laboratory/agent-native/campaign8/screenshot-manifest.schema.json) | CURRENT | PARTIAL | current reference |
 | [change-families.json](../../laboratory/agent-native/change-families.json) | CURRENT | PARTIAL | current reference |
 | [current-version.json](../../laboratory/agent-native/current-version.json) | CURRENT | VERIFIED | current reference |
 | [qualification-policy.json](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/agent-native/qualification-policy.json) | DRAFT/PROPOSAL | PARTIAL | proposal |

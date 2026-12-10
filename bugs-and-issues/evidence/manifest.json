@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "runtimeRevision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
-  "checkedAtUtc": "2026-12-10T08:18:24+00:00",
+  "runtimeRevision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+  "checkedAtUtc": "2026-12-10T17:45:59+00:00",
   "records": [
     {
       "id": "EV-ATTEMPTS",
@@ -1045,6 +1045,62 @@
       "note": "Exact qualification checkout ran test suites, documentation and aesthetics.",
       "sha256": "c2d8c7b59da0541e2c1211cf7f9549a23950741cb4f94af36d48730cbe23758e",
       "role": "qualification"
+    },
+    {
+      "id": "EV-VIII-P0-PARTIAL",
+      "tier": "controlled",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "note": "Exact incoming runtime partial recovery and reopened Local bytes.",
+      "path": "laboratory/agent-native/evidence/campaign-viii/p0-partial.json",
+      "sha256": "5f5b8139cd7f2223eb60e8a5d5cc8e162a72085f0633a1940279e8e2be90e515"
+    },
+    {
+      "id": "EV-VIII-P0-LATE",
+      "tier": "controlled",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "note": "Controlled submitted-write ordering; actual installed scheduling unknown.",
+      "path": "laboratory/agent-native/evidence/campaign-viii/p0-late.json",
+      "sha256": "1abebbe4f78a0ea7e25c4078acdedacb430c033c400ff262802e3ed2cdcb002c"
+    },
+    {
+      "id": "EV-VIII-BASE",
+      "tier": "controlled",
+      "revision": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+      "note": "Base v4 differential and Local-boundary receipt.",
+      "path": "laboratory/agent-native/evidence/campaign-viii/logic-base-v4.json",
+      "sha256": "c2385cf5efae1f402541964d1172e888e941ab089e8d7c9fb96b8d9d7001287b"
+    },
+    {
+      "id": "EV-VIII-20",
+      "tier": "controlled",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "note": "1.0.20 differential and Local-boundary receipt.",
+      "path": "laboratory/agent-native/evidence/campaign-viii/logic-1.0.20.json",
+      "sha256": "d7f29fd58b71d8f4fd456f35e1936722a293a5aa62c69d2cc699a86a789ffa16"
+    },
+    {
+      "id": "EV-VIII-RUNTIME",
+      "tier": "controlled",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "note": "1.0.21 package/test identities and retained first run failures.",
+      "path": "laboratory/agent-native/evidence/campaign-viii/runtime-gates.json",
+      "sha256": "54279978990a082a03e6c9e442dc273b732d2fb98806e9f36ac547e4912d0208"
+    },
+    {
+      "id": "EV-VIII-PACKAGE",
+      "tier": "controlled",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "note": "Exact five-file identity and 363-package-member comparison.",
+      "path": "laboratory/agent-native/evidence/campaign-viii/protected-parity.json",
+      "sha256": "180a2d5e2ee46d38e7e46fcdd5762bc9473ed25abf401c617a63f164119ef02d"
+    },
+    {
+      "id": "EV-VIII-SHELF",
+      "tier": "installed fixture",
+      "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "path": "laboratory/agent-native/evidence/campaign-viii/shelf-availability.json",
+      "sha256": "cea18ac4f4599fb43b7c7ed81497fbc193dcba9c047c72c775a100d42db29566",
+      "note": "Exact 1.0.20 isolated headless Chromium reached worker discovery timeout. Owner profile and toolbar behavior remain unknown."
     }
   ]
 }

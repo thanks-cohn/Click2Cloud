@@ -1,18 +1,24 @@
 # Current Version
 
-**ReDown 1.0.20 Alpha 1, Chrome 3.35.20**
+**ReDown 1.0.21 Alpha 1, Chrome 3.35.21**
 
 [Machine-readable reference](current-version.json) · [JSON Schema](current-version.schema.json) · [Issue register](../../bugs-and-issues/README.md) · [Operation and state reference](REFERENCE.md)
+
+## Versioned behavior and minimal profiles
+
+[Screenshot API](CAMPAIGN-VIII.md#screenshot-api-and-routing) · [Screenshot Manifest](CAMPAIGN-VIII.md#screenshot-manifest-v1) · [Right-Click API](CAMPAIGN-VIII.md#right-click-api-and-ordered-dispatch) · [Menu Manifest](CAMPAIGN-VIII.md#menu-manifest-v1)
+
+[Behavior tables and reverse relationships](campaign8/logic.jsonl) · [Minimum behavioral profiles](CAMPAIGN-VIII.md#minimum-behavioral-profiles) · [Reproduction](CAMPAIGN-VIII.md#campaign-viii-behavioral-reference)
 
 ## Identity
 
 **Qualified local checkpoint** · verified
 
-The .20 identity commit is `d0d2d3857811c4080af9c0c6f21cb447fb988f9c`, tree `1c5db42cb8473e5096b4754efb012dcfa467e409`. Incoming .19 handoff `84c0d24816f868ac3eec281539f891b9f772fc0e`. The runtime gate checkout is `b7a5b1fcc9614c1789de6157a40c9d5cc9a942ae`. API 3+1.1, remote protocol click2cloud-remote-2 and the extension ID remain stable. Owner-installed build and physical acceptance are unknown.[^build20][^build-info][^identity-prior][^qualification20][^package20]
+The .21 identity commit is `92e7c980afa7925f8c452aa9ef1b15cee567154e`, tree `07b5904f8503594512fce8f777e4c5f6c6df58d1`. Incoming .20 delivery is `631e59c690c81049f51f063ca7253979012eb29a`. The runtime gate checkout adds two generated qualification records. API 3+1.1, remote protocol click2cloud-remote-2 and extension ID stayed byte-compatible across the checkpoint. Owner-installed identity and physical acceptance remain open.[^build20][^build-info][^identity-prior][^qualification20][^package20][^build21][^qualification21]
 
 **Unpacked artifact** · verified
 
-The .20 unpacked member manifest SHA-256 is `656be057bde9bafe6ade832abf6117a1c39d850fa35a718bc01c26142969d657`. Generated source fingerprint `a9b378825d479626040d5ff4a837d9dc9e6ec269d8362719b13d22d5ff87c84d`. Of 363 members, the two manifest copies and generated build metadata change. The member set, modes, key and 16 Worker bytes and digest match the rebuilt .19 checkpoint.[^package20][^package-proof][^worker-build]
+The .21 unpacked member manifest SHA-256 is `2ef1e64915fe7db32c472ca54d5684bd2c3cd4b87d6139751a800daca23c3f4a`. The two manifest copies and generated build metadata contain the identity delta. All 363 members and modes, the key and the 16 Worker modules passed comparison against the rebuilt .20 package.[^package20][^package-proof][^worker-build][^package21]
 
 ## Architecture and contracts
 
@@ -74,7 +80,7 @@ A qualified prior Apply can keep CURRENT and its receipt while a second failed A
 
 **Installed Chrome, physical native menus and live providers** · unverified
 
-The .20 test suites exercise controlled browser and provider boundaries. The .19 bounded Chromium attempt stopped at service-worker discovery. Physical Windows, native menu rendering and live-provider acceptance remain unverified.[^qualification20][^qualification][^sweep][^availability][^visual-historical]
+The .20 test suites exercise controlled browser and provider boundaries. The .19 bounded Chromium attempt stopped at service-worker discovery. Physical Windows, native menu rendering and live-provider acceptance remain unverified.[^qualification20][^qualification][^sweep][^availability][^visual-historical][^qualification21]
 
 ## Failure and recovery
 
@@ -134,7 +140,7 @@ python3 -B laboratory/agent-native/campaign6/recovery.py --revision 60fadf284a69
 
 **Windows package preflight** · verified
 
-From a built checkout, the package collector reads only dist/click2cloud and checks the matching member reference. For .20 run py -3 laboratory/agent-native/campaign4/owner_collect.py collect --version 20. The separate Shelf availability collector records owner-visible status. Windows owner installation and physical acceptance are open.[^owner-collector][^package-proof][^package20][^availability-collector]
+From a built checkout, the package collector reads dist/click2cloud and checks that version’s member reference. Use py -3 laboratory/agent-native/campaign4/owner_collect.py collect --version 21. The read-only Shelf collector records availability separately. Physical Windows execution remains unobserved.[^owner-collector][^package-proof][^package20][^availability-collector]
 
 ## Version history and continuation
 
@@ -224,6 +230,18 @@ python3 -B laboratory/agent-native/query.py current access
 
 ## Snowball ledger
 
+### VIII-REUSE-01 · Reuse the Local byte and durable ownership oracle
+
+Screenshot command and native click share the Local output owner. The same pinned PNG digest and independently reopened store witnessed two distinct outputs at both pins.
+
+**verified · AGENT_CONTROLLED**. Reuse the input/state/effect vector with a restart before Chrome supplies the owned numeric download ID.
+
+[qualification21](evidence/campaign-viii/runtime-gates.json)
+
+```text
+python3 -B laboratory/agent-native/query.py current navigate VIII-LOCAL --kind logic
+```
+
 ### REUSE-APPEARANCE-LOCAL · Recovery state and independent Local output
 
 The existing VI containment and partial-save fixture answered whether a named appearance blocker can coexist with a verified synthetic output. VII reused one scenario and independent oracle. The replay did not resolve toolbar availability.
@@ -251,6 +269,42 @@ python3 -B laboratory/agent-native/query.py current refs package20
 ```
 
 ## Current continuation
+
+### VIII-NEXT-01 · Locate the first failing startup boundary
+
+Physical toolbar open and submitted appearance writes need distinct observations.
+
+**deferred · OWNER_RUN**. Use the owner status collector only if the installed card is available. Preserve worker registration, panel readiness and local bytes as separate witnesses.
+
+[qualification21](evidence/campaign-viii/runtime-gates.json)
+
+```text
+py -3 laboratory/agent-native/campaign7/owner_status.py
+```
+
+### VIII-NEXT-02 · Deepen remote and restart dependency closure
+
+Basic families and exact R2 readback need per-lane restart, revocation and receipt coverage.
+
+**deferred · AGENT_CONTROLLED**. Start from the shared Local byte oracle and test one exact remote binding per provider before mixed partial outcomes.
+
+[qualification21](evidence/campaign-viii/runtime-gates.json)
+
+```text
+python3 -B laboratory/agent-native/query.py current navigate VIII-SS-RETRY --kind logic
+```
+
+### VIII-NEXT-03 · Close remaining semantic and visual scope
+
+Maintain Base v4 path/hunk accounting. First review live binding, Depth placement and transfer/recovery causal edges.
+
+**deferred · AGENT_CONTROLLED**. Use the branch-pinned direct ledger and the unresolved profile rows. Preserve owner-specific access boundaries and earlier failures.
+
+[qualification21](evidence/campaign-viii/runtime-gates.json)
+
+```text
+python3 -B laboratory/agent-native/query.py campaign5 queue --revision 92e7c980afa7925f8c452aa9ef1b15cee567154e
+```
 
 ### VII-NEXT-01 · Identify the first failed Shelf stage
 
@@ -358,3 +412,6 @@ python3 -B laboratory/agent-native/query.py campaign5 queue --revision d0d2d3857
 [^history-views]: `d0d2d3857811c4080af9c0c6f21cb447fb988f9c` · `laboratory/agent-native/journey-groups.tsv` L4–L4 · `GUI` · source · [checkout file](journey-groups.tsv).
 [^old-queue]: `84c0d24816f868ac3eec281539f891b9f772fc0e` · `laboratory/agent-native/continuation.json` L3–L3 · `"campaignId": "001"` · source · [checkout file](continuation.json).
 [^campaign-vii-order]: `d0d2d3857811c4080af9c0c6f21cb447fb988f9c` · `laboratory/CODEX_CAMPAIGN_VII_SYSTEM_UNDERSTANDING.md` L87–L87 · `## 11. Breakthrough objective` · source · [checkout file](../../laboratory/CODEX_CAMPAIGN_VII_SYSTEM_UNDERSTANDING.md).
+[^build21]: `92e7c980afa7925f8c452aa9ef1b15cee567154e` · `src/build-info.mjs` L1–L1 · `3.35.21` · source · [checkout file](../../src/build-info.mjs).
+[^package21]: `476d35cd5e91dbe2753b3a20c8da9246a674ea68` · `laboratory/agent-native/evidence/campaign-viii/protected-parity.json` L1–L1 · `"members":363` · controlled · [checkout file](evidence/campaign-viii/protected-parity.json).
+[^qualification21]: `476d35cd5e91dbe2753b3a20c8da9246a674ea68` · `laboratory/agent-native/evidence/campaign-viii/runtime-gates.json` L80–L80 · `"retry-test"` · controlled · [checkout file](evidence/campaign-viii/runtime-gates.json).

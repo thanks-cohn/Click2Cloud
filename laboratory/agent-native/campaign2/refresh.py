@@ -193,7 +193,8 @@ def process(args, revision, versions):
                OUTPUTS["intake"]: extract.pack(issue_intake())}
     seam_stats = None
     seam_cache = None
-    if model["knowledgeVersion"] in {"graft-4.knowledge.4", "graft-4.knowledge.5", "graft-4.knowledge.6"}:
+    if model["knowledgeVersion"] in {"graft-4.knowledge.4", "graft-4.knowledge.5", "graft-4.knowledge.6",
+                                      "graft-4.knowledge.7"}:
         from campaign3 import discovery, seams
 
         seam_cache = cache_path.with_suffix(cache_path.suffix + ".seams") if cache_path else None
@@ -202,7 +203,7 @@ def process(args, revision, versions):
         model.pop("payloadSha256")
         model["schemaVersion"] = 2
         model["discovery"] = discovery.build(model, seam_model)
-        if CURRENT_STORE.name in {"campaign-iv", "campaign-v", "campaign-vi", "campaign-vii"}:
+        if CURRENT_STORE.name in {"campaign-iv", "campaign-v", "campaign-vi", "campaign-vii", "campaign-viii"}:
             from campaign4 import protocol, views
 
             model["discovery"]["campaignIV"] = {
@@ -210,7 +211,7 @@ def process(args, revision, versions):
                 "datasets": list(views.DATASETS), "evidenceWorkflow": "campaign4 orient",
                 "controlledHistory": protocol.RUNTIME,
             }
-        if CURRENT_STORE.name in {"campaign-v", "campaign-vi", "campaign-vii"}:
+        if CURRENT_STORE.name in {"campaign-v", "campaign-vi", "campaign-vii", "campaign-viii"}:
             from campaign5 import review
 
             model["discovery"]["campaignV"] = {
@@ -218,6 +219,19 @@ def process(args, revision, versions):
                 "directReview": "campaign5 lookup", "queue": "campaign5 queue",
                 "researchAccess": "campaign5 catalog", "handoff": review.HANDOFF,
             }
+        if CURRENT_STORE.name == "campaign-viii":
+            model["discovery"]["campaignVIII"] = {
+                "guide": "laboratory/agent-native/CAMPAIGN-VIII.md",
+                "lookup": "current navigate --kind logic",
+                "replayer": "laboratory/agent-native/campaign8/replay.py",
+                "conservation": "laboratory/agent-native/campaign8/conservation.py",
+            }
+            outputs[OUTPUTS["reference"]] += (
+                "\n## Campaign VIII differential behavior\n\n"
+                "The [versioned behavior reference](CAMPAIGN-VIII.md) inventories the exact Base v4 and 1.0.20 "
+                "logic, formats and source-to-evidence links. Use `current navigate --kind logic` to find "
+                "forward and reverse relationships. The [replayer](campaign8/replay.py) verifies the two "
+                "pinned profiles against one independently defined Local byte and storage oracle.\n").encode("utf-8")
         model["payloadSha256"] = extract.digest(source.encode(model))
         outputs[OUTPUTS["index"]] = source.encode(model)
         outputs[OUTPUTS["reference"]] += discovery.view(model["discovery"])

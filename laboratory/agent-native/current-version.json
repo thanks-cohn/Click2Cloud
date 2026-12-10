@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "identity": {
-    "product": "1.0.20 Alpha 1",
-    "chrome": "3.35.20",
-    "runtime": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
-    "tree": "1c5db42cb8473e5096b4754efb012dcfa467e409",
-    "incomingHandoff": "84c0d24816f868ac3eec281539f891b9f772fc0e",
-    "carrier": "e6e30aa6c7bc72bfe1b7ea3ae12c706c469453d3",
-    "evidenceRevision": "a4a931fbf2635984a2cee441140250e652d45b68",
-    "qualificationCheckout": "b7a5b1fcc9614c1789de6157a40c9d5cc9a942ae",
+    "product": "1.0.21 Alpha 1",
+    "chrome": "3.35.21",
+    "runtime": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+    "tree": "07b5904f8503594512fce8f777e4c5f6c6df58d1",
+    "incomingHandoff": "631e59c690c81049f51f063ca7253979012eb29a",
+    "carrier": "c2aa3911a873e839e91249f566a7e8c289992d08",
+    "evidenceRevision": "476d35cd5e91dbe2753b3a20c8da9246a674ea68",
+    "qualificationCheckout": "d64dc9492920bc10ccbd60e0af224feb3a559496",
     "installedOwnerBuild": "UNKNOWN",
-    "packageMembersSha256": "656be057bde9bafe6ade832abf6117a1c39d850fa35a718bc01c26142969d657",
-    "packageSourceSha256": "a9b378825d479626040d5ff4a837d9dc9e6ec269d8362719b13d22d5ff87c84d"
+    "packageMembersSha256": "2ef1e64915fe7db32c472ca54d5684bd2c3cd4b87d6139751a800daca23c3f4a",
+    "packageSourceSha256": "eb27a1a98a9ff5ac10c5ee4c7182158ef279aa679335d1b6dd1f65f7e9541c62"
   },
   "claims": [
     {
@@ -19,16 +19,18 @@
       "section": "Identity",
       "title": "Qualified local checkpoint",
       "status": "verified",
-      "statement": "The .20 identity commit is `d0d2d3857811c4080af9c0c6f21cb447fb988f9c`, tree `1c5db42cb8473e5096b4754efb012dcfa467e409`. Incoming .19 handoff `84c0d24816f868ac3eec281539f891b9f772fc0e`. The runtime gate checkout is `b7a5b1fcc9614c1789de6157a40c9d5cc9a942ae`. API 3+1.1, remote protocol click2cloud-remote-2 and the extension ID remain stable. Owner-installed build and physical acceptance are unknown.",
+      "statement": "The .21 identity commit is `92e7c980afa7925f8c452aa9ef1b15cee567154e`, tree `07b5904f8503594512fce8f777e4c5f6c6df58d1`. Incoming .20 delivery is `631e59c690c81049f51f063ca7253979012eb29a`. The runtime gate checkout adds two generated qualification records. API 3+1.1, remote protocol click2cloud-remote-2 and extension ID stayed byte-compatible across the checkpoint. Owner-installed identity and physical acceptance remain open.",
       "refs": [
         "build20",
         "build-info",
         "identity-prior",
         "qualification20",
-        "package20"
+        "package20",
+        "build21",
+        "qualification21"
       ],
       "issues": [],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10"
     },
     {
@@ -36,14 +38,15 @@
       "section": "Identity",
       "title": "Unpacked artifact",
       "status": "verified",
-      "statement": "The .20 unpacked member manifest SHA-256 is `656be057bde9bafe6ade832abf6117a1c39d850fa35a718bc01c26142969d657`. Generated source fingerprint `a9b378825d479626040d5ff4a837d9dc9e6ec269d8362719b13d22d5ff87c84d`. Of 363 members, the two manifest copies and generated build metadata change. The member set, modes, key and 16 Worker bytes and digest match the rebuilt .19 checkpoint.",
+      "statement": "The .21 unpacked member manifest SHA-256 is `2ef1e64915fe7db32c472ca54d5684bd2c3cd4b87d6139751a800daca23c3f4a`. The two manifest copies and generated build metadata contain the identity delta. All 363 members and modes, the key and the 16 Worker modules passed comparison against the rebuilt .20 package.",
       "refs": [
         "package20",
         "package-proof",
-        "worker-build"
+        "worker-build",
+        "package21"
       ],
       "issues": [],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10"
     },
     {
@@ -59,7 +62,7 @@
         "operations-main"
       ],
       "issues": [],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10",
       "route": "python3 -B laboratory/agent-native/query.py current get recoverOperations --type api"
     },
@@ -76,7 +79,7 @@
         "native-ack"
       ],
       "issues": [],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10"
     },
     {
@@ -95,7 +98,7 @@
       "issues": [
         "C2C-RECOVERY-APPEARANCE"
       ],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10"
     },
     {
@@ -116,7 +119,7 @@
       "issues": [
         "C2C-RECOVERY-APPEARANCE"
       ],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10",
       "route": "python3 -B laboratory/agent-native/query.py current refs CV-RECOVERY"
     },
@@ -136,7 +139,7 @@
       "issues": [
         "C2C-RECOVERY-APPEARANCE"
       ],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10"
     },
     {
@@ -152,7 +155,7 @@
         "sweep"
       ],
       "issues": [],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10"
     },
     {
@@ -169,7 +172,7 @@
       "issues": [
         "C2C-CF-PREPARING"
       ],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10"
     },
     {
@@ -183,7 +186,7 @@
         "google-witness"
       ],
       "issues": [],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10"
     },
     {
@@ -200,7 +203,7 @@
       "issues": [
         "C2C-MANIFEST-UNDO"
       ],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10"
     },
     {
@@ -214,10 +217,11 @@
         "qualification",
         "sweep",
         "availability",
-        "visual-historical"
+        "visual-historical",
+        "qualification21"
       ],
       "issues": [],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10"
     },
     {
@@ -235,7 +239,7 @@
       "issues": [
         "C2C-RECOVERY-APPEARANCE"
       ],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10"
     },
     {
@@ -251,7 +255,7 @@
       "issues": [
         "C2C-RECOVERY-APPEARANCE"
       ],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10"
     },
     {
@@ -271,7 +275,7 @@
       "issues": [
         "C2C-RECOVERY-APPEARANCE"
       ],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10"
     },
     {
@@ -290,7 +294,7 @@
       "issues": [
         "C2C-RECOVERY-APPEARANCE"
       ],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10"
     },
     {
@@ -306,7 +310,7 @@
         "qualification20"
       ],
       "issues": [],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10",
       "route": "npm ci && npm run build:extension && npm test && npm run test:focused && npm run test:api && npm run check:api-docs && npm run check:cluddy"
     },
@@ -324,7 +328,7 @@
       "issues": [
         "C2C-RECOVERY-APPEARANCE"
       ],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10",
       "route": "python3 -B laboratory/agent-native/campaign6/recovery.py --revision 60fadf284a690db606868045a1b62736b7fc0c55 --case partial-save --output \"$(mktemp -d)\""
     },
@@ -333,7 +337,7 @@
       "section": "Setup and verification",
       "title": "Windows package preflight",
       "status": "verified",
-      "statement": "From a built checkout, the package collector reads only dist/click2cloud and checks the matching member reference. For .20 run py -3 laboratory/agent-native/campaign4/owner_collect.py collect --version 20. The separate Shelf availability collector records owner-visible status. Windows owner installation and physical acceptance are open.",
+      "statement": "From a built checkout, the package collector reads dist/click2cloud and checks that version’s member reference. Use py -3 laboratory/agent-native/campaign4/owner_collect.py collect --version 21. The read-only Shelf collector records availability separately. Physical Windows execution remains unobserved.",
       "refs": [
         "owner-collector",
         "package-proof",
@@ -341,7 +345,7 @@
         "availability-collector"
       ],
       "issues": [],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10"
     },
     {
@@ -358,7 +362,7 @@
       "issues": [
         "C2C-RECOVERY-APPEARANCE"
       ],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10"
     },
     {
@@ -380,7 +384,7 @@
         "C2C-MANIFEST-UNDO",
         "C2C-CF-PREPARING"
       ],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10",
       "route": "python3 -B laboratory/agent-native/query.py current navigate --kind task"
     },
@@ -403,7 +407,7 @@
         "C2C-SHELF-AVAILABILITY",
         "C2C-RECOVERY-APPEARANCE"
       ],
-      "verifiedFor": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "verifiedFor": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "lastVerified": "2026-12-10",
       "route": "python3 -B laboratory/agent-native/query.py current issues P0-toolbar"
     }
@@ -1177,7 +1181,7 @@
       ],
       "anchor": "3.35.20",
       "scope": "local",
-      "applicability": "same current blob",
+      "applicability": "historical only",
       "tier": "source",
       "url": "https://github.com/thanks-cohn/Click2Cloud/blob/d0d2d3857811c4080af9c0c6f21cb447fb988f9c/src/build-info.mjs#L1-L1"
     },
@@ -1192,7 +1196,7 @@
       ],
       "anchor": "\"test:focused\"",
       "scope": "local",
-      "applicability": "same current blob",
+      "applicability": "historical only",
       "tier": "source",
       "url": "https://github.com/thanks-cohn/Click2Cloud/blob/d0d2d3857811c4080af9c0c6f21cb447fb988f9c/package.json#L12-L12"
     },
@@ -1460,9 +1464,138 @@
       "applicability": "same current blob",
       "tier": "source",
       "url": "https://github.com/thanks-cohn/Click2Cloud/blob/d0d2d3857811c4080af9c0c6f21cb447fb988f9c/laboratory/CODEX_CAMPAIGN_VII_SYSTEM_UNDERSTANDING.md#L87-L87"
+    },
+    {
+      "id": "build21",
+      "path": "src/build-info.mjs",
+      "lines": [
+        1,
+        1
+      ],
+      "anchor": "3.35.21",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "blob": "a1936336fc1abb19c5ede49eac9c30d84f785a25",
+      "scope": "local",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/92e7c980afa7925f8c452aa9ef1b15cee567154e/src/build-info.mjs#L1-L1"
+    },
+    {
+      "id": "package21",
+      "path": "laboratory/agent-native/evidence/campaign-viii/protected-parity.json",
+      "lines": [
+        1,
+        1
+      ],
+      "anchor": "\"members\":363",
+      "revision": "476d35cd5e91dbe2753b3a20c8da9246a674ea68",
+      "blob": "e98684ed56401f34dc76a6509853b97028b22de7",
+      "scope": "local",
+      "applicability": "exact evidence",
+      "tier": "controlled",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/476d35cd5e91dbe2753b3a20c8da9246a674ea68/laboratory/agent-native/evidence/campaign-viii/protected-parity.json#L1-L1"
+    },
+    {
+      "id": "qualification21",
+      "path": "laboratory/agent-native/evidence/campaign-viii/runtime-gates.json",
+      "lines": [
+        80,
+        80
+      ],
+      "anchor": "\"retry-test\"",
+      "revision": "476d35cd5e91dbe2753b3a20c8da9246a674ea68",
+      "blob": "4d9391528c35447eb94c165578affaf8fc9ade73",
+      "scope": "local",
+      "applicability": "exact evidence",
+      "tier": "controlled",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/476d35cd5e91dbe2753b3a20c8da9246a674ea68/laboratory/agent-native/evidence/campaign-viii/runtime-gates.json#L80-L80"
     }
   ],
   "navigation": [
+    {
+      "id": "VIII-NEXT-01",
+      "kind": "task",
+      "title": "Locate the first failing startup boundary",
+      "summary": "Physical toolbar open and submitted appearance writes need distinct observations.",
+      "next": "Use the owner status collector only if the installed card is available. Preserve worker registration, panel readiness and local bytes as separate witnesses.",
+      "command": "py -3 laboratory/agent-native/campaign7/owner_status.py",
+      "terms": [
+        "toolbar",
+        "startup",
+        "Windows",
+        "appearance"
+      ],
+      "status": "deferred",
+      "acquisition": "OWNER_RUN",
+      "citations": [
+        "qualification21"
+      ],
+      "instruments": [],
+      "dependsOn": []
+    },
+    {
+      "id": "VIII-NEXT-02",
+      "kind": "task",
+      "title": "Deepen remote and restart dependency closure",
+      "summary": "Basic families and exact R2 readback need per-lane restart, revocation and receipt coverage.",
+      "next": "Start from the shared Local byte oracle and test one exact remote binding per provider before mixed partial outcomes.",
+      "command": "python3 -B laboratory/agent-native/query.py current navigate VIII-SS-RETRY --kind logic",
+      "terms": [
+        "provider",
+        "retry",
+        "dependency",
+        "receipt"
+      ],
+      "status": "deferred",
+      "acquisition": "AGENT_CONTROLLED",
+      "citations": [
+        "qualification21"
+      ],
+      "instruments": [],
+      "dependsOn": []
+    },
+    {
+      "id": "VIII-REUSE-01",
+      "kind": "reuse",
+      "title": "Reuse the Local byte and durable ownership oracle",
+      "summary": "Screenshot command and native click share the Local output owner. The same pinned PNG digest and independently reopened store witnessed two distinct outputs at both pins.",
+      "next": "Reuse the input/state/effect vector with a restart before Chrome supplies the owned numeric download ID.",
+      "command": "python3 -B laboratory/agent-native/query.py current navigate VIII-LOCAL --kind logic",
+      "terms": [
+        "Local",
+        "cross-domain",
+        "bytes",
+        "Snowball"
+      ],
+      "status": "verified",
+      "acquisition": "AGENT_CONTROLLED",
+      "citations": [
+        "qualification21"
+      ],
+      "instruments": [],
+      "dependsOn": []
+    },
+    {
+      "id": "VIII-NEXT-03",
+      "kind": "task",
+      "title": "Close remaining semantic and visual scope",
+      "summary": "Maintain Base v4 path/hunk accounting. First review live binding, Depth placement and transfer/recovery causal edges.",
+      "next": "Use the branch-pinned direct ledger and the unresolved profile rows. Preserve owner-specific access boundaries and earlier failures.",
+      "command": "python3 -B laboratory/agent-native/query.py campaign5 queue --revision 92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "terms": [
+        "semantic",
+        "Base v4",
+        "PyAutoGUI",
+        "Depth"
+      ],
+      "status": "deferred",
+      "acquisition": "AGENT_CONTROLLED",
+      "citations": [
+        "qualification21"
+      ],
+      "instruments": [],
+      "dependsOn": []
+    },
     {
       "id": "JOURNEY-SHELF-OPEN",
       "kind": "journey",

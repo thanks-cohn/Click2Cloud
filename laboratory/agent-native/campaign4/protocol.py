@@ -68,6 +68,10 @@ def protected_delta(revision):
     if revision == campaign_vii.RUNTIME:
         campaign_vii.protected_identity(revision)
         return ".20"
+    from campaign8 import pins as campaign_viii
+    if revision == campaign_viii.RUNTIME:
+        campaign_viii.protected_identity(revision)
+        return ".21"
     before, after = extract.inventory(RUNTIME), extract.inventory(revision)
     prefixes = tuple(item.rstrip("/") + "/" for item in pins.SCOPE)
     changed = {path for path in before.keys() | after.keys()

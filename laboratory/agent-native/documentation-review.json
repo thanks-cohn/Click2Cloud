@@ -56,7 +56,7 @@
       "originalVersion": "UNKNOWN",
       "reason": "Current source section regenerated. Original immutable section retains its earlier applicability.",
       "reviewDepth": "claim review",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null
     },
     "AGENTS.md": {
@@ -69,7 +69,7 @@
       "originalVersion": "UNKNOWN",
       "reason": "Campaign II has owner-authorized study and separately audited soft identity scope. Older work orders remain historical.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null,
       "title": "ReDown Campaign II authority"
     },
@@ -161,7 +161,7 @@
       "originalVersion": "UNKNOWN",
       "reason": "Entry point refreshed; original mission bodies remain historical.",
       "reviewDepth": "claim review",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null
     },
     "bugs-and-issues/README.md": {
@@ -174,7 +174,7 @@
       "originalVersion": "UNKNOWN",
       "reason": "Current Campaign I navigation, structured data or bounded investigation.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null
     },
     "bugs-and-issues/evidence/manifest.json": {
@@ -187,7 +187,7 @@
       "originalVersion": "UNKNOWN",
       "reason": "Current Campaign I navigation, structured data or bounded investigation.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null
     },
     "bugs-and-issues/registry.json": {
@@ -200,7 +200,7 @@
       "originalVersion": "UNKNOWN",
       "reason": "Current Campaign I navigation, structured data or bounded investigation.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null
     },
     "bugs-and-issues/schema.json": {
@@ -213,7 +213,7 @@
       "originalVersion": "UNKNOWN",
       "reason": "Current Campaign I navigation, structured data or bounded investigation.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null
     },
     "codex/postponed/CAMPAIGN_I2_MACHINERY_ORIGINAL.md": {
@@ -240,7 +240,7 @@
       "originalVersion": "1.0.15",
       "reason": "Authority role cross-checked against the immutable Campaign II request.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null,
       "title": "Mandatory resumption register"
     },
@@ -249,13 +249,20 @@
       "aliases": [],
       "applicability": "HISTORICAL_VALID",
       "authority": "evidence",
-      "errata": [],
+      "errata": [
+        {
+          "claimId": "VIII-SCREENSHOT-V1-1",
+          "currentClaim": "The Automatic rule is retired at Base v4 and 1.0.20. Modern default origin and card limits belong to the as-implemented view.",
+          "originalClaim": "Historical Screenshot Manifest v1 presentation and closed format property set.",
+          "evidencePath": "laboratory/agent-native/CAMPAIGN-VIII.md"
+        }
+      ],
       "originalAuthority": "UNKNOWN",
       "originalVersion": "1.0.0",
       "reason": "Previous Screenshot Manifest v1 contract excludes credentials, captured bytes and runtime IDs. Confirm current serialized boundaries through the versioned API and rules.",
       "reviewDepth": "applicability review",
       "sourceApplicability": "UNKNOWN",
-      "successor": "docs/api/API-COMMAND-REFERENCE.md"
+      "successor": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     "delta-ledger.md": {
       "accuracy": "MIXED",
@@ -327,7 +334,7 @@
       "originalVersion": "3+1.1",
       "reason": "Canonical method registry and typed reference verifier passed with 82 methods and three shortcuts.",
       "reviewDepth": "claim review",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null
     },
     "docs/api/EXPERIMENTAL-EXPORTS-0.3.20.md": {
@@ -366,7 +373,7 @@
       "originalVersion": "1.0.14",
       "reason": "Exact tree and package comparison, with captured and unverified visual and functional cells.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null
     },
     "docs/engineering/graft-4-campaign-i2.md": {
@@ -379,7 +386,7 @@
       "originalVersion": "1.0.14",
       "reason": "Repair, experiment, qualification and open-cell reconciliation for the exact I.2 source.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null
     },
     "docs/engineering/graft-4-integration-risk-audit-2026-12-08.md": {
@@ -473,7 +480,7 @@
       "originalVersion": "UNKNOWN",
       "reason": "Current description regenerated from the actual registry and invariant owners. Evidence classes and historical fields preserved.",
       "reviewDepth": "claim review",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null
     },
     "docs/requests/CODEX_P0_CURRENT_LOSS_AGENT_NATIVE_RELIABILITY_RATCHET_2026-11-08.md": {
@@ -512,7 +519,7 @@
       "originalVersion": "1.0.14",
       "reason": "Exact positive reference and exact rejected negative lineage. Verified tag, commit and tree identity.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null
     },
     "laboratory/CODEX_1_0_15_KNOWLEDGE_EXTRACTION.md": {
@@ -525,7 +532,7 @@
       "originalVersion": "1.0.15",
       "reason": "Authority role cross-checked against the immutable Campaign II request.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null,
       "title": "Campaign II owner work order"
     },
@@ -548,7 +555,7 @@
       "authority": "active owner rule/work order",
       "reason": "The immutable owner request controls the Campaign III research scope.",
       "reviewDepth": "pinned authority and applicability",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
     },
     "laboratory/CODEX_GRAFT_4_CAMPAIGN_I2.md": {
       "accuracy": "VERIFIED",
@@ -560,7 +567,7 @@
       "originalVersion": "1.0.14",
       "reason": "The pinned I.2 work order authorizes bounded low-risk repairs and a separate candidate identity. §4 remains investigation-only.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null
     },
     "laboratory/CODEX_GRAFT_4_HIGH_RISK.md": {
@@ -648,7 +655,7 @@
       "authority": "active owner rule/work order",
       "reason": "The immutable owner request controls the Campaign III research scope.",
       "reviewDepth": "pinned authority and applicability",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c"
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
     },
     "laboratory/GRAFT_4_CHATGPT_PATCH_HANDOFF.md": {
       "accuracy": "PARTIAL",
@@ -813,7 +820,7 @@
       "originalVersion": "UNKNOWN",
       "reason": "Current orientation linked; original command recipes retain historical context.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null
     },
     "laboratory/agent-native/REFERENCE.md": {
@@ -839,7 +846,7 @@
       "originalVersion": "1.0.9",
       "reason": "Top entry links establish applicability; original Campaign 005 body and proof instructions are historical.",
       "reviewDepth": "claim review",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null
     },
     "laboratory/agent-native/STI-001.md": {
@@ -865,7 +872,7 @@
       "originalVersion": "1.0.14",
       "reason": "Reviewed source family membership, ranking, owners and test/evidence links scoped to I.2.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null
     },
     "laboratory/agent-native/qualification-policy.json": {
@@ -891,7 +898,7 @@
       "originalVersion": "1.0.14",
       "reason": "Exact source trees and role-specific profiles distinguish Base v4, rejected .12, .13, Campaign I and I.2.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null
     },
     "previous-codex-issues/BUGS.md": {
@@ -1106,7 +1113,7 @@
       "originalVersion": "3+1.1",
       "reason": "Public declaration anchors and Manifest field checked. Full per-method behavioral proof is separate.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null
     },
     "laboratory/agent-native/CAMPAIGN-IV.md": {
@@ -1120,7 +1127,7 @@
     },
     "self-sustaining-and-understanding-aspect/README.md": {
       "applicability": "CURRENT",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "accuracy": "VERIFIED",
       "authority": "active owner rule/work order",
       "reviewDepth": "work-order or orientation link",
@@ -1155,7 +1162,7 @@
     },
     "laboratory/agent-native/CURRENT-VERSION.md": {
       "applicability": "CURRENT",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "authority": "current reference",
       "accuracy": "VERIFIED",
       "reviewDepth": "claim and applicability review",
@@ -1163,7 +1170,7 @@
     },
     "laboratory/agent-native/current-version.json": {
       "applicability": "CURRENT",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "authority": "current reference",
       "accuracy": "VERIFIED",
       "reviewDepth": "claim and applicability review",
@@ -1180,7 +1187,7 @@
     },
     "laboratory/agent-native/Script_belongs_here.md": {
       "applicability": "CURRENT",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "authority": "current reference",
       "accuracy": "PARTIAL",
       "reviewDepth": "claim and applicability review",
@@ -1199,17 +1206,18 @@
       "applicability": "CURRENT",
       "accuracy": "VERIFIED",
       "authority": "active owner rule/work order",
-      "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "reviewDepth": "Campaign VII source and evidence checks",
       "reason": "The immutable owner-supplied Campaign VII instruction."
     },
     "laboratory/agent-native/CAMPAIGN-VII.md": {
-      "applicability": "CURRENT",
+      "applicability": "HISTORICAL_VALID",
       "accuracy": "VERIFIED",
-      "authority": "current reference",
+      "authority": "evidence",
       "sourceApplicability": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
       "reviewDepth": "Campaign VII source and evidence checks",
-      "reason": "P0 triage and conservation results for Campaign VII."
+      "reason": "P0 triage and conservation results for Campaign VII.",
+      "successor": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     "laboratory/agent-native/continuation.json": {
       "applicability": "HISTORICAL_VALID",
@@ -1217,8 +1225,93 @@
       "authority": "evidence",
       "reason": "Campaign 001 historical queue; current tasks are in Current Version.",
       "successor": "laboratory/agent-native/CURRENT-VERSION.md"
+    },
+    "laboratory/agent-native/CAMPAIGN-VIII.md": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "campaign VIII",
+      "originalVersion": "1.0.21",
+      "reason": "Version-pinned logic, Manifest formats, profile contracts and explicit open boundaries.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "successor": null
+    },
+    "laboratory/CODEX_CAMPAIGN_VIII_VERSIONED_LOGIC_EXTRACTION.md": {
+      "accuracy": "VERIFIED",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "active owner rule/work order",
+      "errata": [],
+      "originalAuthority": "campaign VIII",
+      "originalVersion": "1.0.21",
+      "reason": "Active owner work order at the exact carrier.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "successor": null
+    },
+    "codex/redown-3.35/SCREENSHOT_MANIFEST_V1.schema.json": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "HISTORICAL_VALID",
+      "authority": "evidence",
+      "errata": [
+        {
+          "claimId": "VIII-SCREENSHOT-V1-2",
+          "currentClaim": "Its closed property set omits defaultRule, defaultOrigin and activeCardLimit.",
+          "originalClaim": "Historical Screenshot Manifest v1 presentation and closed format property set.",
+          "evidencePath": "laboratory/agent-native/CAMPAIGN-VIII.md"
+        }
+      ],
+      "originalAuthority": "historical Screenshot Manifest format",
+      "originalVersion": "1.0.0",
+      "reason": "Preserved historical format and fixture entry point; current behavior is verified against production parser and exporter.",
+      "reviewDepth": "structural comparison",
+      "sourceApplicability": "UNKNOWN",
+      "successor": "laboratory/agent-native/campaign8/screenshot-manifest.schema.json"
+    },
+    "laboratory/agent-native/campaign8/screenshot-manifest.schema.json": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "Campaign VIII reviewed extraction",
+      "originalVersion": "1",
+      "reason": "Controlled and source-derived versioned behavioral view. Exact semantic limits stay with pinned executable owners.",
+      "reviewDepth": "source and controlled comparison",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "successor": null
+    },
+    "laboratory/agent-native/campaign8/menu-manifest.schema.json": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "Campaign VIII reviewed extraction",
+      "originalVersion": "1",
+      "reason": "Controlled and source-derived versioned behavioral view. Exact semantic limits stay with pinned executable owners.",
+      "reviewDepth": "source and controlled comparison",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "successor": null
+    },
+    "laboratory/agent-native/campaign8/logic.jsonl": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "Campaign VIII reviewed extraction",
+      "originalVersion": "1",
+      "reason": "Controlled and source-derived versioned behavioral view. Exact semantic limits stay with pinned executable owners.",
+      "reviewDepth": "source and controlled comparison",
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "successor": null
     }
   },
-  "runtimeRevision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+  "runtimeRevision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
   "schemaVersion": 1
 }

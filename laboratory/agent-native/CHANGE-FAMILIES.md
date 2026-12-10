@@ -1,7 +1,7 @@
 # Base v4 change families
 
 Generated from the [canonical change-family index](change-families.json).
-Exact path and commit comparisons live in [versioned comparisons](evidence/campaign-vii/comparisons.json).
+Exact path and commit comparisons live in [versioned comparisons](evidence/campaign-viii/comparisons.json).
 
 | Impact | Family | Scope and evidence | Disposition |
 |---:|---|---|---|
@@ -10,6 +10,7 @@ Exact path and commit comparisons live in [versioned comparisons](evidence/campa
 | 9 | CAMERA-ASSIGNMENT · Basic-provider shortcut to canonical screenshot defaults | source and controlled failure | Protect operational owners. The I.2 CSS remedy is represented separately. |
 | 9 | REJECTED-DELIVERY · Rejected .12 reconnect identity and claim/port delivery | Rejected .12 only | Rejected lineage. Retain existing presenter and exact authority checks. |
 | 9 | REJECTED-RECEIPT · Rejected .12 persisted receipt dismissal and Queue surface | Rejected .12 only | Rejected lineage. Current verified-only dismissal is in-memory. |
+| 7 | CAMPAIGN-VIII-LOGIC · Campaign VIII versioned logic and identity | Five shipping identity paths, two generated qualification records and new reviewed research. | Identity-only, exact protected parity and local qualification evidence. Owner release standing retained. |
 | 7 | CLUDDY-RUNTIME · Optional ambient Cluddy loading and trigger lifecycle | source, unit, controlled placement; installed timing open | Preserve owner art and fault containment. Preference policy remains an owner decision. |
 | 6 | CLUDDY-BUILD · Optional art inputs and separate package qualification | built artifact and fault injection | Preserve split gates and measure actual browser decode separately. |
 | 6 | UPLOAD-PRESENTATION · Verified upload completion and manual dismissal | source | Preserve approved verified-only presentation. Installed lifecycle remains unqualified. |

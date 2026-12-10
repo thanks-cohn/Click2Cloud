@@ -8,10 +8,10 @@ import os
 from pathlib import Path
 import platform
 import re
-import resource
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -68,6 +68,8 @@ def snapshot(root):
 
 def restrict():
     """Deny socket creation (including loopback), with no subprocess permission in Node."""
+    import resource
+
     resource.setrlimit(resource.RLIMIT_FSIZE, (1024 * 1024, 1024 * 1024))
     resource.setrlimit(resource.RLIMIT_CPU, (25, 26))
     lib = ctypes.CDLL("libseccomp.so.2")
@@ -140,7 +142,11 @@ def prepare(root, instrument):
 
 def run(instrument, revision, work):
     if os.name != "posix" or platform.system() != "Linux":
-        raise ValueError("Fixture isolation requires Linux and libseccomp")
+        raise UnsupportedPlatform("Fixture isolation requires Linux and libseccomp")
+    try:
+        import resource
+    except ImportError as error:
+        raise UnsupportedPlatform("Linux resource limits are unavailable") from error
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("Supply a full immutable Git revision")
     git(ROOT, "cat-file", "-e", revision + "^{commit}")
@@ -229,13 +235,21 @@ def run(instrument, revision, work):
     return result
 
 
+class UnsupportedPlatform(ValueError):
+    code = "UNSUPPORTED_PLATFORM"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("instrument", choices=INSTRUMENTS)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--evidence-dir", required=True, type=Path)
     args = parser.parse_args()
-    result = run(args.instrument, args.revision, args.evidence_dir)
+    try:
+        result = run(args.instrument, args.revision, args.evidence_dir)
+    except UnsupportedPlatform as error:
+        print(json.dumps({"status": error.code, "error": str(error)}), file=sys.stderr)
+        return 3
     print(json.dumps(result, sort_keys=True))
     return 0 if result["restored"] and result["outcome"] in {"pass", "expected-abort"} else 1
 

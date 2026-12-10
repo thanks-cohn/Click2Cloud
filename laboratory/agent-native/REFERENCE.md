@@ -164,3 +164,9 @@ The isolated installed Linux run could not load unpacked extensions under the ad
 ### Campaign 006 candidate
 
 For the 1.0.10 notification boundary use the [rule and access reference](../P0-NOTIFICATION-BOUNDARY-REFERENCE.md), [impact and coverage register](../P0-NOTIFICATION-BOUNDARY-REGISTER.json), and [resource command and evidence contract](../P0-NOTIFICATION-RESOURCE.md). `python3 -B laboratory/agent-native/campaign-006-snapshot.py --help` exposes the separately validated candidate projection. `current` and its pinned Campaign 005 artifacts retain graft-3 applicability.
+
+## Campaign VIII versioned paths
+
+[Screenshot API and rules](CAMPAIGN-VIII.md#screenshot-api-and-routing) · [Screenshot Manifest v1](CAMPAIGN-VIII.md#screenshot-manifest-v1) · [Right-Click API and registration](CAMPAIGN-VIII.md#right-click-api-and-ordered-dispatch) · [Menu Manifest v1](CAMPAIGN-VIII.md#menu-manifest-v1) · [Shared state, data and minimal profiles](CAMPAIGN-VIII.md#minimum-behavioral-profiles)
+
+Use `current navigate --kind logic` with a stable rule ID, source filename, manifest field, version, operation or code. A row carries exact Base v4 and 1.0.20 source locators, evidence and reverse edges. `current validate` checks pinned applicability and independent receipts. The extension's installed state is separate from this source comparison.

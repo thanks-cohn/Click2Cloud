@@ -40,7 +40,7 @@ Local uses the Chrome download acceptance and identity checks below. Basic binds
 | `dedup`, `diagnosticsEnabled`, `defaultHandled` | Optional Booleans, defaults true, true, false | Emitted explicitly. An import can retire virgin eligibility even when portable fields compare equal. |
 | `defaultTarget` | Legacy optional target or null | Normalized into visible default provenance or dismissal. Export emits modern rule index when there is one. Historical Automatic description is stale at both pins. |
 | `automaticRule`, `defaultRule` | Optional zero-based valid array indices | Must differ. Explicit default also excludes even a null `defaultTarget`. Automatic index is retained as retired provenance and filtered out by runtime routing. |
-| `defaultOrigin` | Optional `first-connection` with `defaultRule` | That rule has exactly one non-Local destination, a proved Basic ReDown folder or the R2 `redown/screenshots/` shape. |
+| `defaultOrigin` | Optional `first-connection` with `defaultRule` | The rule has exactly one non-Local destination with the Basic ReDown folder selector or R2 `redown/screenshots/` shape. Readiness proof belongs to the runtime owner. |
 | `activeCardLimit` | Optional integer 1–4 | Omission inherits receiver budget during import. Historical closed schema lacks this field and both modern default fields. |
 | Rule fields | Nonblank name, active Boolean, website array, nonempty destinations, optional shortcut or null | Duplicates canonicalize within each rule. Export omits null shortcut, strips derived connection IDs, keeps canonical order, and adds one newline. |
 
@@ -121,10 +121,30 @@ Current-only mechanisms include Chrome callback shape, IndexedDB layout, specifi
 
 ## Portability and observed limits
 
-Read-only navigation now avoids importing Linux resource or lock modules at startup. Experimental execution still requires Linux, Bubblewrap or the existing seccomp limits. If a validation read lacks a Git object, it reports the exact missing pin and an explicit read-only fetch command. `current orient --file-only` is available as unverified orientation. Use `py -3 -B laboratory\agent-native\query.py current reference --section Identity` on Windows CMD. Linux clean-process simulation actively denied Unix-only imports. Run real Windows separately.
+Read-only navigation now avoids importing Linux resource or lock modules at startup. Experimental execution still requires Linux, Bubblewrap or the existing seccomp limits. If a validation read lacks a Git object, it reports the exact missing pin and an explicit read-only fetch command. `current orient --file-only` is available as unverified orientation. Use `py -3 -X utf8 -B laboratory\agent-native\query.py current reference --section Identity` on Windows CMD. Linux clean-process simulation actively denied Unix-only imports. The Current Version reader accepts uniformly CRLF materialization of exact pinned text evidence. Broad generated-artifact validation still compares canonical bytes and needs a checkout retaining LF where Git attributes leave it unspecified. Physical Windows execution remains open.
 
 The same new fixture exercises both native gestures at an independently reopened Downloads boundary with an expected PNG digest known before execution. Its proof ends at bytes passed to a synthetic Chrome download API and the durable owned rows. The incoming .20 P0 receipt adds reopened CURRENT plus nine separately hashed Local bytes during partial recovery. Toolbar-open remains a distinct unresolved field report. Existing Manifest Undo, Google lifetime and Cloudflare exact-root cases carry their earlier status.
 
 Conservation uses an exact incoming manifest, finite path admissions and documented dispositions. Campaign VII remains frozen at its original audit revision. The owner release register retains RC1 and Base references with their original standing. See [Campaign VIII conservation](campaign8/conservation.py) and the [Base v4 ratchet](../../docs/engineering/base-v4-divergence.md).
 
 Physical Chrome, real provider and full-system behavioral coverage remain open. Profile rows state their tested boundary. The Campaign VIII reference does not certify a complete minimal implementation or change any product behavior.
+
+## Provider evidence boundaries
+
+| Destination | Transport and independently evaluated terminal evidence |
+| --- | --- |
+| Local | Resolve an admitted public HTTP(S) source with browser permission at each redirect and no credential forwarding. The shared source owner bounds redirect count, size and deadline. The download owner sanitizes filename, uses Chrome's conflict uniquification and waits for exact owned state. No physical-file hash is claimed from Chrome's callback. |
+| Google Drive | Persist exact reserved item identity where supported. Match object, name, parent, size and provider SHA-256 when returned, or read content and compare independent digest. |
+| Dropbox | Preserve exact Dropbox account and root namespace. Upload or upload-session commit is separate from metadata verification. Compare Dropbox content hash, which differs from a plain SHA-256 of the full payload. Use exact saved item/commit evidence to reconcile. |
+| OneDrive | Bind account and drive/root. Require the returned item under the intended parent and exact size. Compare provider SHA-256 when available or read back the content. Keep resumable session transport and final object verification distinct. |
+| Cloudflare R2 | Screenshot's direct item endpoint binds bucket, exact object key and current OAuth session. PUT under item write scope and GET under read scope. Uncertain PUT uses exact GET first and rejects conflicting bytes. The Right-Click Worker transport and claim protocol are separate and retain their existing scope/receipt gates. |
+
+The common adapter confirms only a result with a matching byte-verification class and size. Error-specific admission, retry, idempotency and live acceptance remain provider-specific. The captured source path and Local native HTTP source path have distinct trust assumptions. [Typed routes and verification owners](campaign8/logic.jsonl)
+
+## Evidence totals
+
+Both runtime pins passed 108 finite Screenshot predicate combinations and six routing controls. Each passed the eight Screenshot Manifest controls and four Menu Manifest syntax/boundary controls. Each produced two independently hash-checked Local download requests and two distinct durable rows. The pinned domain suites passed 98 cases on Base v4 and 102 on 1.0.20. Test membership differs between pins. The checked delta is limited to the reviewed slices and retains source differences and open integration questions. [Retained witnesses](evidence/campaign-viii/) · [Reproducible scenarios](campaign8/scenarios.json)
+
+The exact incoming delivery contains 3,838 tracked paths. The isolated identity runtime contains 3,839. At that runtime the direct review ledger covers 5,945 lines in 151 applicable spans across 44 paths, including 21 whole files. Compared with the inherited 4,975 lines in 133 spans and 33 paths, this adds 970 lines, 18 applicable spans and 11 paths. The identity variants preserve earlier stable IDs and provenance. The versioned logic register carries 30 source-to-contract rows and 30 checked typed edges. The scoped registry has zero dangling endpoints. Explicit unknowns in the records cover conditional and external edges beyond that denominator. Structural census counts, installed/browser evidence and workflow conformance have separate scopes.
+
+The repeated incoming .20 Chromium attempt reached the same worker-discovery timeout in a disposable private network namespace, before a Shelf document was observed. Its script copy omitted debug loading and was removed. That outcome leaves the cause of the installed toolbar-open report unresolved. [Installed fixture receipt](evidence/campaign-viii/shelf-availability.json) · [Temporary fixture diff](evidence/campaign-viii/shelf-fixture.diff)

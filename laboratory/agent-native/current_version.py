@@ -26,6 +26,49 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
+def same_working_evidence(path, canonical):
+    working = path.read_bytes()
+    if working == canonical:
+        return True
+    # Git may materialize text with uniform CRLF on Windows. The Git blob
+    # and registered raw digest still identify the canonical evidence bytes.
+    return (path.suffix in {".json", ".jsonl", ".md", ".txt", ".tsv", ".sha256"}
+            and b"\r" not in canonical and working == canonical.replace(b"\n", b"\r\n"))
+
+
+def missing_pin(error, root=source.ROOT):
+    """Identify a missing immutable commit in a failed read without fetching or retrying."""
+    if not isinstance(error, subprocess.CalledProcessError) or not isinstance(error.cmd, (list, tuple)):
+        return None
+    for argument in error.cmd[2:]:
+        if not isinstance(argument, str):
+            continue
+        match = re.fullmatch(r"([a-f0-9]{40})(?:\^\{(?:commit|tree)\}|:[^\r\n]+)?", argument)
+        if match:
+            revision = match[1]
+            try:
+                source.identity(root, revision)
+            except subprocess.CalledProcessError:
+                return {"code": "MISSING_GIT_OBJECT", "revision": revision,
+                        "fetch": ["git", "fetch", "--no-tags", "origin", revision]}
+        if argument == "refs/tags/base-v4":
+            try:
+                source.identity(root, argument)
+            except subprocess.CalledProcessError:
+                return {"code": "MISSING_GIT_OBJECT", "ref": argument,
+                        "fetch": ["git", "fetch", "origin", "tag", "base-v4"]}
+    return None
+
+
+def file_orientation():
+    model = read(DATA)
+    value = {"schemaVersion": 1, "status": "unverified-orientation", "identity": model["identity"],
+             "entrypoint": "laboratory/agent-native/CURRENT-VERSION.md",
+             "navigation": [{"id": row["id"], "kind": row["kind"]} for row in model.get("navigation", [])]}
+    print(source.encode(value).decode(), end="")
+    return 0
+
+
 def setup(commands):
     page = commands.add_parser("reference", help="read the Current Version claim registry")
     page.add_argument("--section", choices=SECTIONS)
@@ -40,7 +83,7 @@ def setup(commands):
     render.add_argument("--write", action="store_true")
     navigate = commands.add_parser("navigate", help="find a script, journey, reuse record or next task")
     navigate.add_argument("term", nargs="?", default="")
-    navigate.add_argument("--kind", choices=(*NAVIGATION, "script"))
+    navigate.add_argument("--kind", choices=(*NAVIGATION, "script", "logic"))
     navigate.add_argument("--limit", type=int, choices=range(1, 51), default=16, metavar="1..50")
     navigate.add_argument("--offset", type=int, default=0)
 
@@ -82,8 +125,14 @@ def navigation_rows(model, kind, term):
         rows.extend(inherited_journeys())
     refs = {row["id"]: row for row in model["refs"]}
     term = term.casefold()
-    return [row for row in rows if term in json.dumps(
+    matched = [row for row in rows if term in json.dumps(
         [row, *(refs[key] for key in row.get("citations", []))], ensure_ascii=False).casefold()]
+    if (kind in (None, "logic") and
+            (source.HERE / "campaign8/logic.jsonl").is_file()):
+        from campaign8 import knowledge
+
+        matched.extend(knowledge.lookup(term))
+    return matched
 
 
 def render(model):
@@ -92,6 +141,15 @@ def render(model):
     output = ["# Current Version", "",
               f"**ReDown {identity['product']}, Chrome {identity['chrome']}**", "",
               "[Machine-readable reference](current-version.json) · [JSON Schema](current-version.schema.json) · [Issue register](../../bugs-and-issues/README.md) · [Operation and state reference](REFERENCE.md)", ""]
+    if any(row["id"] == "VIII-NEXT-01" for row in navigation(model)):
+        output.extend(("## Versioned behavior and minimal profiles", "",
+                       "[Screenshot API](CAMPAIGN-VIII.md#screenshot-api-and-routing) · "
+                       "[Screenshot Manifest](CAMPAIGN-VIII.md#screenshot-manifest-v1) · "
+                       "[Right-Click API](CAMPAIGN-VIII.md#right-click-api-and-ordered-dispatch) · "
+                       "[Menu Manifest](CAMPAIGN-VIII.md#menu-manifest-v1)", "",
+                       "[Behavior tables and reverse relationships](campaign8/logic.jsonl) · "
+                       "[Minimum behavioral profiles](CAMPAIGN-VIII.md#minimum-behavioral-profiles) · "
+                       "[Reproduction](CAMPAIGN-VIII.md#campaign-viii-behavioral-reference)", ""))
     for section in SECTIONS:
         output.extend((f"## {section}", ""))
         for row in model["claims"]:
@@ -223,7 +281,7 @@ def checked(model, *, page=True):
             item = recorded[ref["evidenceId"]]
             if (ref["applicability"] != "exact evidence" or item["path"] != path or item["tier"] != ref["tier"] or
                     item["sha256"] != ref["sha256"] or sha256(data).hexdigest() != item["sha256"] or
-                    sha256((source.ROOT / path).read_bytes()).hexdigest() != item["sha256"]):
+                    not same_working_evidence(source.ROOT / path, data)):
                 raise ValueError("Unverified evidence " + ref["id"])
     if page and PAGE.read_text(encoding="utf-8") != render(model):
         raise ValueError("Current Version Markdown differs from the claim registry")
@@ -239,6 +297,8 @@ def dispatch(args):
             rows = navigation_rows(model, args.kind, args.term)
             result = {"schemaVersion": 1, "runtime": model["identity"]["runtime"], "total": len(rows),
                       "offset": args.offset, "records": rows[args.offset:args.offset + args.limit]}
+            if any(row["kind"] == "logic" for row in result["records"]):
+                result["logicPinStatus"] = "file-only; use current validate to verify exact objects"
             print(source.encode(result).decode(), end="")
             return 0 if result["records"] else 1
         counts = checked(model, page=args.action != "reference-render" or not args.write)
@@ -280,5 +340,9 @@ def dispatch(args):
         print(source.encode(result).decode(), end="")
         return 1 if args.action == "refs" and not result["records"] else 0
     except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:
-        print(source.encode({"status": "stale-or-invalid", "error": str(error)}).decode(), end="")
+        diagnostic = missing_pin(error)
+        result = {"status": "stale-or-invalid", "error": str(error)}
+        if diagnostic:
+            result.update(status="missing-git-object", diagnostic=diagnostic)
+        print(source.encode(result).decode(), end="")
         return 3

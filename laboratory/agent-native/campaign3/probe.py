@@ -1,14 +1,12 @@
 """Plan and replay allowlisted ReDown fixtures in a bounded read-only Linux namespace."""
 
 import argparse
-import fcntl
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import platform
 import re
-import resource
 import shutil
 import signal
 import subprocess
@@ -148,6 +146,8 @@ def prepare(stage, instrument, revision, files, *, tap):
 
 
 def limits():
+    import resource
+
     resource.setrlimit(resource.RLIMIT_FSIZE, (BUDGET["outputBytes"], BUDGET["outputBytes"]))
     resource.setrlimit(resource.RLIMIT_AS, (BUDGET["addressSpaceBytes"], BUDGET["addressSpaceBytes"]))
     resource.setrlimit(resource.RLIMIT_CPU, (25, 26))
@@ -167,6 +167,13 @@ def sandbox_command(bwrap, node, stage, args):
 
 
 def run(instrument, revision, evidence, *, reviewed=None, version_aware=False):
+    if platform.system() != "Linux":
+        raise legacy.UnsupportedPlatform("Fixture isolation requires Linux")
+    try:
+        import fcntl
+        import resource
+    except ImportError as error:
+        raise legacy.UnsupportedPlatform("Linux file locks or resource limits are unavailable") from error
     files, args = selection(instrument, revision, reviewed, version_aware=version_aware)
     tap = instrument in SLICES or reviewed is not None
     evidence = evidence.resolve(strict=True)
@@ -174,7 +181,7 @@ def run(instrument, revision, evidence, *, reviewed=None, version_aware=False):
         raise ValueError("Supply an empty external evidence directory")
     node = shutil.which("node")
     bwrap = shutil.which("bwrap")
-    if platform.system() != "Linux" or not node or not bwrap or not Path("/usr/bin/python3").exists():
+    if not node or not bwrap or not Path("/usr/bin/python3").exists():
         raise ValueError("Linux, Bubblewrap, Node and system Python are required")
     if shutil.disk_usage(evidence).free < 512 * 1024**2:
         raise ValueError("512 MiB free is required before staging")
@@ -237,6 +244,9 @@ def main():
         receipt = run(args.instrument, args.revision, args.evidence_dir)
         print(json.dumps(receipt, sort_keys=True))
         return 0 if receipt["restored"] and receipt["disposableResourcesRemoved"] and receipt["outcome"] == "pass" else 1
+    except legacy.UnsupportedPlatform as error:
+        print(json.dumps({"status": error.code, "error": str(error)}), file=sys.stderr)
+        return 3
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         print(str(error), file=sys.stderr)
         return 3

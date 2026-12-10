@@ -1,0 +1,1229 @@
+{
+  "schemaVersion": 1,
+  "incoming": "631e59c690c81049f51f063ca7253979012eb29a",
+  "carrier": "c2aa3911a873e839e91249f566a7e8c289992d08",
+  "subjects": {
+    "VIII-AUTHORITY": "Exact two-file carrier import and active authority",
+    "VIII-IDENTITY": "Isolated exact product and Chrome identity plus qualification metadata",
+    "VIII-PORTABILITY": "Portable navigation, fail-closed Linux sandbox and exact missing-pin diagnostics",
+    "VIII-LOGIC": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+    "VIII-P0": "Bounded installed-availability and synthetic recovery triage",
+    "VIII-REFERENCES": "Versioned canonical successor, source and evidence navigation",
+    "VIII-CONSERVATION": "Incoming .20 manifest, finite admissions, preservation and delta ratchet",
+    "VIII-QUALIFICATION": "Retained gates, compatibility and controls at isolated .21 checkpoint"
+  },
+  "entries": [
+    {
+      "path": "11.2026/workings/right-click-workings.json",
+      "owner": "Isolated exact product and Chrome identity plus qualification metadata",
+      "recordIds": [
+        "VIII-IDENTITY"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Isolated exact product and Chrome identity plus qualification metadata",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:11.2026/workings/right-click-workings.json",
+      "newLocator": "11.2026/workings/right-click-workings.json",
+      "retainedSha256": "ae56bccbe503cbb54855a390ef386f867f68849a4dccb550ba089bb92b4c208d",
+      "newSha256": "bcd53fa01799ce087b5ed9273e3030907b07017eb350df4df8a00dee2fe19beb",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "AGENTS.md",
+      "owner": "Exact two-file carrier import and active authority",
+      "recordIds": [
+        "VIII-AUTHORITY"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "carrier-identical byte import",
+      "reason": "Exact two-file carrier import and active authority",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:AGENTS.md",
+      "newLocator": "AGENTS.md",
+      "retainedSha256": "cb523a759bc831b6f9cd176e02219b100b43d1398dc8ffdf7a5a1694e0114196",
+      "newSha256": "3f03c871450634e02f2f7c8383d5b90ad060b6fd1d67aa29385f7936f2022d74",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "bugs-and-issues/evidence/manifest.json",
+      "owner": "Bounded installed-availability and synthetic recovery triage",
+      "recordIds": [
+        "VIII-P0"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Bounded installed-availability and synthetic recovery triage",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:bugs-and-issues/evidence/manifest.json",
+      "newLocator": "bugs-and-issues/evidence/manifest.json",
+      "retainedSha256": "9b343c44edc72d6e58764d42e714ef732244aab958ec3cb0b143a78ccfc7b075",
+      "newSha256": "abd079eb1866500cb155a0ba1b6ceb7aabdf768203ac6f45675d1322662a8d35",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md",
+      "preserve": [
+        {
+          "collection": "records",
+          "key": "id"
+        }
+      ]
+    },
+    {
+      "path": "bugs-and-issues/registry.json",
+      "owner": "Bounded installed-availability and synthetic recovery triage",
+      "recordIds": [
+        "VIII-P0"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Bounded installed-availability and synthetic recovery triage",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:bugs-and-issues/registry.json",
+      "newLocator": "bugs-and-issues/registry.json",
+      "retainedSha256": "ec1f5ea15ac248df2892dceb37c8eb5377d63c39100536819e39d2c5ba90b35a",
+      "newSha256": "b0d3e0ae71ad1809952cabb2ff4cc258a6608edfce6376aa19b14fd20dcc4182",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md",
+      "preserve": [
+        {
+          "collection": "records",
+          "key": "id",
+          "allAllowedFields": [
+            "applicability",
+            "applicableVersions"
+          ],
+          "exceptions": {
+            "C2C-RECOVERY-APPEARANCE": [
+              "evidence"
+            ],
+            "C2C-SHELF-AVAILABILITY": [
+              "evidence"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "path": "docs/evidence/reliability-ratchet/system-map.json",
+      "owner": "Isolated exact product and Chrome identity plus qualification metadata",
+      "recordIds": [
+        "VIII-IDENTITY"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Isolated exact product and Chrome identity plus qualification metadata",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:docs/evidence/reliability-ratchet/system-map.json",
+      "newLocator": "docs/evidence/reliability-ratchet/system-map.json",
+      "retainedSha256": "72eb900efdb10b325d7727138eabf9ebfd304e7fde80e34390fcd81d1f86826a",
+      "newSha256": "347c1074b58959f64338fd915c4f1c0f5aefc573fd7c20b525803929c69d9c3c",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "extension/manifest.json",
+      "owner": "Isolated exact product and Chrome identity plus qualification metadata",
+      "recordIds": [
+        "VIII-IDENTITY"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Isolated exact product and Chrome identity plus qualification metadata",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:extension/manifest.json",
+      "newLocator": "extension/manifest.json",
+      "retainedSha256": "b4e8acd8f696b4c3dc81ebb15b4ad6836b312aa85f79fc4f234ad399f6b04bda",
+      "newSha256": "62be24b24fca7d5d2a730d5c58fd5314e586c8e7d9c40287ddb079c7a96dd1d3",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/CODEX_CAMPAIGN_VIII_VERSIONED_LOGIC_EXTRACTION.md",
+      "owner": "Exact two-file carrier import and active authority",
+      "recordIds": [
+        "VIII-AUTHORITY"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "carrier-identical byte import",
+      "reason": "Exact two-file carrier import and active authority",
+      "oldLocator": null,
+      "newLocator": "laboratory/CODEX_CAMPAIGN_VIII_VERSIONED_LOGIC_EXTRACTION.md",
+      "retainedSha256": null,
+      "newSha256": "d8d91146870e9a25f7c1ba36fa11c81de367f43590fb367d89221541df6063ba",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/CAMPAIGN-VIII.md",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/CAMPAIGN-VIII.md",
+      "retainedSha256": null,
+      "newSha256": "026cba6ebb0c387e8ef36d6eb9936337b9b2d26337074983361c1b92a21838a7",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/CHANGE-FAMILIES.md",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/CHANGE-FAMILIES.md",
+      "newLocator": "laboratory/agent-native/CHANGE-FAMILIES.md",
+      "retainedSha256": "a4bd4f32f0e871e4bb2898579740bac3b26734755b099f73784beea1fce7932d",
+      "newSha256": "65cda23fd8a2fb368111be9855489be720a69336c8582548f4cc5216e387feb6",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/CURRENT-VERSION.md",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/CURRENT-VERSION.md",
+      "newLocator": "laboratory/agent-native/CURRENT-VERSION.md",
+      "retainedSha256": "a3edb42764c4abf3635bacbf9215e7682442b361e95d00ae0b74240ab3777b36",
+      "newSha256": "348698a110124c24f28621d6e8fd16cdfff8999d85f0f256875b2c1f8afc3641",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/DOCUMENTATION.md",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/DOCUMENTATION.md",
+      "newLocator": "laboratory/agent-native/DOCUMENTATION.md",
+      "retainedSha256": "5b081cc94fa57289d0f651b0fb19dd72a8049535e7691857502e7593f52e22c6",
+      "newSha256": "7a5c9eac148922104324b6a5eeb174e115f9e12954b82d5e5c89f3ff611f31eb",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/REFERENCE.md",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/REFERENCE.md",
+      "newLocator": "laboratory/agent-native/REFERENCE.md",
+      "retainedSha256": "1274af7f61fb97c5d4a2a36aab7550a7b095e1c4e67de410453c532200421330",
+      "newSha256": "29f7201f8025762b747b43ab9939b5d20bfebade9fb64a29ec2b2e0dd8142371",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/Script_belongs_here.index.json",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/Script_belongs_here.index.json",
+      "newLocator": "laboratory/agent-native/Script_belongs_here.index.json",
+      "retainedSha256": "94ec0b2a32d34cb8f4892b01a980be00882b2eb17d67c34ac22f473f694a23c1",
+      "newSha256": "d9ffd37cc705caf2e55cb827da99ce0176c528d2b4d4ece497abb7ad16483318",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/Script_belongs_here.md",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/Script_belongs_here.md",
+      "newLocator": "laboratory/agent-native/Script_belongs_here.md",
+      "retainedSha256": "e4d6175b3b6a85be73dad53e9e7ae35d7fa7713ccb4942cd2655245c21135ad9",
+      "newSha256": "3e8b026b04f2343874c3630b763800c22bd43c87b74bf489f4c28263bed04eb7",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/campaign2/capabilities.py",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/campaign2/capabilities.py",
+      "newLocator": "laboratory/agent-native/campaign2/capabilities.py",
+      "retainedSha256": "324f90eea1f57e7b95ed51ed9a688dd82a6afa63d10342b57ab2ba8b61773e55",
+      "newSha256": "103b3da186fb76fa913e8c1c9ea9d3618e31e1f685e7ca79043b93b440db6f09",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/campaign2/refresh.py",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/campaign2/refresh.py",
+      "newLocator": "laboratory/agent-native/campaign2/refresh.py",
+      "retainedSha256": "8d91fcb4bad32766aebe8556abfeb40c7257fa377c880043fe8dbc56ace1e094",
+      "newSha256": "0a25ef075b88771e4a6a2d74e3aab42bd3db6f5cfd0898965aed9265d74fddfc",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/campaign2/runner.py",
+      "owner": "Portable navigation, fail-closed Linux sandbox and exact missing-pin diagnostics",
+      "recordIds": [
+        "VIII-PORTABILITY"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Portable navigation, fail-closed Linux sandbox and exact missing-pin diagnostics",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/campaign2/runner.py",
+      "newLocator": "laboratory/agent-native/campaign2/runner.py",
+      "retainedSha256": "b64f67d37730ef0f1aa467eac52332a8e53bc02327b07dcfd81ce8c80e7d341b",
+      "newSha256": "6b5e75ae712cc76d3bbc0ef7150942ac72b9ef2b216a25ddf8533df8d9c91f3a",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/campaign3/probe.py",
+      "owner": "Portable navigation, fail-closed Linux sandbox and exact missing-pin diagnostics",
+      "recordIds": [
+        "VIII-PORTABILITY"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Portable navigation, fail-closed Linux sandbox and exact missing-pin diagnostics",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/campaign3/probe.py",
+      "newLocator": "laboratory/agent-native/campaign3/probe.py",
+      "retainedSha256": "5923b088f164d306f153bc51a15dcb03e85e828f6fb3b3e6a9152d384ec15ccd",
+      "newSha256": "7d2e1341506e7abfee32849c6ca5e4dad84aa07dd12786022d94962d3468fd78",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/campaign4/owner_collect.py",
+      "owner": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "recordIds": [
+        "VIII-QUALIFICATION"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/campaign4/owner_collect.py",
+      "newLocator": "laboratory/agent-native/campaign4/owner_collect.py",
+      "retainedSha256": "302c88abba2a552d4e200ac7edb2174dd5c63ebd26f1db17cc0e3d7e41b03fea",
+      "newSha256": "648f3fe4eec5a39b2a06e39f2981becbeb86aad72535eca468aa51da48e6e3d8",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/campaign4/protocol.py",
+      "owner": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "recordIds": [
+        "VIII-QUALIFICATION"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/campaign4/protocol.py",
+      "newLocator": "laboratory/agent-native/campaign4/protocol.py",
+      "retainedSha256": "aa311bdb98018879dcd2a9d43b922835b91cb6240cefcf6916363580ca3ffaf8",
+      "newSha256": "5442434ce19f44e1ea696aed3617c50a351f3ea64e698b09ae07427bae867229",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/campaign5/semantic-review.json",
+      "owner": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "recordIds": [
+        "VIII-LOGIC"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/campaign5/semantic-review.json",
+      "newLocator": "laboratory/agent-native/campaign5/semantic-review.json",
+      "retainedSha256": "c3652c01be8edbd051fafd42b6a4741fe2ead64e7adaabc52f4c1b6477018154",
+      "newSha256": "43894bd4c3633938bece5e0439aaa27843243fca0ec8184e9855f795d118f083",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md",
+      "preserve": [
+        {
+          "collection": "records",
+          "key": "id"
+        }
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/campaign6/recovery.py",
+      "owner": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "recordIds": [
+        "VIII-QUALIFICATION"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/campaign6/recovery.py",
+      "newLocator": "laboratory/agent-native/campaign6/recovery.py",
+      "retainedSha256": "b9c703cdea0a9325d62d5bf0c7f5ca06503528b033e6a6bfc7541f9ea65bc1d9",
+      "newSha256": "99de8439549b5c8fc9b07ac13177b2fee298879375c26b959786d03a0f9aab8c",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/campaign8/admission.json",
+      "owner": "Incoming .20 manifest, finite admissions, preservation and delta ratchet",
+      "recordIds": [
+        "VIII-CONSERVATION"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Incoming .20 manifest, finite admissions, preservation and delta ratchet",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/campaign8/admission.json",
+      "retainedSha256": null,
+      "newSha256": null,
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/campaign8/conservation.py",
+      "owner": "Incoming .20 manifest, finite admissions, preservation and delta ratchet",
+      "recordIds": [
+        "VIII-CONSERVATION"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Incoming .20 manifest, finite admissions, preservation and delta ratchet",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/campaign8/conservation.py",
+      "retainedSha256": null,
+      "newSha256": "5e5e4da6f2f0537fccde59682f719f04ff0f400c5c57461af9a55afcfca267dc",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/campaign8/knowledge.py",
+      "owner": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "recordIds": [
+        "VIII-LOGIC"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/campaign8/knowledge.py",
+      "retainedSha256": null,
+      "newSha256": "260c1538f38ba3e5b2dec568c7b3c761349f8769a7f57a2c4e9ddb4fc8e8bc1b",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/campaign8/logic.jsonl",
+      "owner": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "recordIds": [
+        "VIII-LOGIC"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/campaign8/logic.jsonl",
+      "retainedSha256": null,
+      "newSha256": "4eddd8236d1778bb2a86f6c70dbb335d0520186431d20b4994121f476975b830",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/campaign8/menu-manifest.schema.json",
+      "owner": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "recordIds": [
+        "VIII-LOGIC"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/campaign8/menu-manifest.schema.json",
+      "retainedSha256": null,
+      "newSha256": "933f81eb3b5bc072204dde34e48d27a98bc3fc0a5234f8b867942d670ddf05ee",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/campaign8/pins.py",
+      "owner": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "recordIds": [
+        "VIII-QUALIFICATION"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/campaign8/pins.py",
+      "retainedSha256": null,
+      "newSha256": "f84ba627a25d499f005fa7dc1162958de48129ca59669220abac044b257914ff",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/campaign8/probe.mjs",
+      "owner": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "recordIds": [
+        "VIII-LOGIC"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/campaign8/probe.mjs",
+      "retainedSha256": null,
+      "newSha256": "d973aaaa73665cbc1dfd5b2811028fd8a8a7a67964e85cbb099ce7f7a1e780bc",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/campaign8/replay.py",
+      "owner": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "recordIds": [
+        "VIII-LOGIC"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/campaign8/replay.py",
+      "retainedSha256": null,
+      "newSha256": "b4927d310ce033f3c4c7f4c2b6c6500032f07ef78d5c4a176bb111c686a1fdcf",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/campaign8/scenarios.json",
+      "owner": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "recordIds": [
+        "VIII-LOGIC"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/campaign8/scenarios.json",
+      "retainedSha256": null,
+      "newSha256": "6576903504e73056a80e84d5650bb415ebf33c095a6e64301d7d5a4296121289",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/campaign8/screenshot-manifest.schema.json",
+      "owner": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "recordIds": [
+        "VIII-LOGIC"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/campaign8/screenshot-manifest.schema.json",
+      "retainedSha256": null,
+      "newSha256": "9f49b848c15d5c1f5075ceb5ed3b0146c0c731d344b6720ae518e427e26dea51",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/change-families.json",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/change-families.json",
+      "newLocator": "laboratory/agent-native/change-families.json",
+      "retainedSha256": "bd02c113c84d26105197a8b0542a7d5f454ecbeab742c502e0a676464036b49b",
+      "newSha256": "251215690739efb61393175c961ba58475338bdf6c9866c70ed40638bb5d38ee",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md",
+      "preserve": [
+        {
+          "collection": "families",
+          "key": "id"
+        }
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/continuation.json",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/continuation.json",
+      "newLocator": "laboratory/agent-native/continuation.json",
+      "retainedSha256": "74b287a701caab66d890459d90a83bef221ca96f2c0aea414551acc5ce37ec89",
+      "newSha256": "94877409527c40b68d59fc4491272e982a1227649713be03cf18903c59ccebaa",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md",
+      "preserve": [
+        {
+          "collection": "tasks",
+          "key": "id"
+        }
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/current-version.json",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/current-version.json",
+      "newLocator": "laboratory/agent-native/current-version.json",
+      "retainedSha256": "e31f0b0b69aec7718d6a008a5f7baf29a57d189436cd9cf695d089b333dc72ad",
+      "newSha256": "ac209f19b1d9153ac3e7369a2ed8bc903366c3a99720917cff209e699c159697",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md",
+      "preserve": [
+        {
+          "collection": "navigation",
+          "key": "id"
+        },
+        {
+          "collection": "refs",
+          "key": "id",
+          "exceptions": {
+            "build20": [
+              "applicability"
+            ],
+            "test-commands20": [
+              "applicability"
+            ]
+          }
+        },
+        {
+          "collection": "claims",
+          "key": "id",
+          "allAllowedFields": [
+            "verifiedFor"
+          ],
+          "exceptions": {
+            "CV-IDENTITY": [
+              "statement",
+              "refs"
+            ],
+            "CV-PACKAGE": [
+              "statement",
+              "refs"
+            ],
+            "CV-OWNER": [
+              "statement"
+            ],
+            "CV-PHYSICAL": [
+              "refs"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "path": "laboratory/agent-native/current_reference.py",
+      "owner": "Portable navigation, fail-closed Linux sandbox and exact missing-pin diagnostics",
+      "recordIds": [
+        "VIII-PORTABILITY"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Portable navigation, fail-closed Linux sandbox and exact missing-pin diagnostics",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/current_reference.py",
+      "newLocator": "laboratory/agent-native/current_reference.py",
+      "retainedSha256": "ca177f9b6941929eb917a5c816e8c161e080ee0f77538b8344dfdda05575389c",
+      "newSha256": "959ac7696a483892b253fdb829f5d9aec4e1b64e404fd53c5305ef641da5b966",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/current_version.py",
+      "owner": "Portable navigation, fail-closed Linux sandbox and exact missing-pin diagnostics",
+      "recordIds": [
+        "VIII-PORTABILITY"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Portable navigation, fail-closed Linux sandbox and exact missing-pin diagnostics",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/current_version.py",
+      "newLocator": "laboratory/agent-native/current_version.py",
+      "retainedSha256": "5e6b7d07506f7897832e429d328b7f7f9fa006879f61e23db1e2d77b7c9ffce6",
+      "newSha256": "581e04422955a697dbce802fb7e46dc598af24f96cb13800b1a26900bcfc104e",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/documentation-review.json",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/documentation-review.json",
+      "newLocator": "laboratory/agent-native/documentation-review.json",
+      "retainedSha256": "c6905ce16814633af867b3721f70375c52af6a1db148d213b633a6cacbc7cb47",
+      "newSha256": "d9d1628c9a75d12271c3573ba91346db80713a1d41e8c65a07ac1dafec1691ce",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/comparisons.json",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/comparisons.json",
+      "retainedSha256": null,
+      "newSha256": "1c870a2510a3f954ff3eac2bc7312ba6bbb4b20201dd2dc787191d212bf64a54",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/documentation.json.gz",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/documentation.json.gz",
+      "retainedSha256": null,
+      "newSha256": "939c7044f25838d714d9ee515ac1332f0e1fb80ae1ec0b174bbed8f4c5e8ff24",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/identity-controls.json",
+      "owner": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "recordIds": [
+        "VIII-QUALIFICATION"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/identity-controls.json",
+      "retainedSha256": null,
+      "newSha256": "8b393d53b6b36f1b87bbd8e3c311fa74f54ecf2e55ff4028050c3b99f03f3c10",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/incoming-manifest.json.gz",
+      "owner": "Incoming .20 manifest, finite admissions, preservation and delta ratchet",
+      "recordIds": [
+        "VIII-CONSERVATION"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Incoming .20 manifest, finite admissions, preservation and delta ratchet",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/incoming-manifest.json.gz",
+      "retainedSha256": null,
+      "newSha256": "cee8e6e4cfcae89b1fd5fa839fd6d5eff3f7b3a769e19061589bf3b2712f5ce2",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/inventory.json.gz",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/inventory.json.gz",
+      "retainedSha256": null,
+      "newSha256": "760f489540a6dc27cf3ceaf65be6ca59dcb0601c1f06b9a20abf5c3c6feb4a66",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/issue-intake.json.gz",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/issue-intake.json.gz",
+      "retainedSha256": null,
+      "newSha256": "368c3fac1b3061164d5368d520e388d7708dfa9310913ded5b91982124a941ff",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/logic-1.0.20.json",
+      "owner": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "recordIds": [
+        "VIII-LOGIC"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/logic-1.0.20.json",
+      "retainedSha256": null,
+      "newSha256": "d7f29fd58b71d8f4fd456f35e1936722a293a5aa62c69d2cc699a86a789ffa16",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/logic-1.0.20.jsonl",
+      "owner": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "recordIds": [
+        "VIII-LOGIC"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/logic-1.0.20.jsonl",
+      "retainedSha256": null,
+      "newSha256": "cba8dcc43aa26fd200cf4283ec67e9610b4bc07df83275f80bbaeac87cc1ae15",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/logic-base-v4.json",
+      "owner": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "recordIds": [
+        "VIII-LOGIC"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/logic-base-v4.json",
+      "retainedSha256": null,
+      "newSha256": "c2385cf5efae1f402541964d1172e888e941ab089e8d7c9fb96b8d9d7001287b",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/logic-base-v4.jsonl",
+      "owner": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "recordIds": [
+        "VIII-LOGIC"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Reviewed behavioral slices, schemas and independently replayable Local boundary",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/logic-base-v4.jsonl",
+      "retainedSha256": null,
+      "newSha256": "9969c7e90447321fb0874abc5075037a4c7f2acaf6e727f222cf09465162b973",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/output-manifest.json",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/output-manifest.json",
+      "retainedSha256": null,
+      "newSha256": "5bcf14e868375d561f2dc679bfb33518dbc4ab95e1752149a7024f4b217316a4",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/p0-late.json",
+      "owner": "Bounded installed-availability and synthetic recovery triage",
+      "recordIds": [
+        "VIII-P0"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Bounded installed-availability and synthetic recovery triage",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/p0-late.json",
+      "retainedSha256": null,
+      "newSha256": "1abebbe4f78a0ea7e25c4078acdedacb430c033c400ff262802e3ed2cdcb002c",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/p0-late.jsonl",
+      "owner": "Bounded installed-availability and synthetic recovery triage",
+      "recordIds": [
+        "VIII-P0"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Bounded installed-availability and synthetic recovery triage",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/p0-late.jsonl",
+      "retainedSha256": null,
+      "newSha256": "aa5960f86376e210bd9ff00cd412a264c13b80a8c06b23d57c66aaa5dbbfd0ff",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/p0-partial.json",
+      "owner": "Bounded installed-availability and synthetic recovery triage",
+      "recordIds": [
+        "VIII-P0"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Bounded installed-availability and synthetic recovery triage",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/p0-partial.json",
+      "retainedSha256": null,
+      "newSha256": "5f5b8139cd7f2223eb60e8a5d5cc8e162a72085f0633a1940279e8e2be90e515",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/p0-partial.jsonl",
+      "owner": "Bounded installed-availability and synthetic recovery triage",
+      "recordIds": [
+        "VIII-P0"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Bounded installed-availability and synthetic recovery triage",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/p0-partial.jsonl",
+      "retainedSha256": null,
+      "newSha256": "6418b9ff2c3e297083b952ecc5ff3b6b68a3ec19d14b3509efe4d2198666d8bf",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/package-members.sha256",
+      "owner": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "recordIds": [
+        "VIII-QUALIFICATION"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/package-members.sha256",
+      "retainedSha256": null,
+      "newSha256": "2ef1e64915fe7db32c472ca54d5684bd2c3cd4b87d6139751a800daca23c3f4a",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/package.json",
+      "owner": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "recordIds": [
+        "VIII-QUALIFICATION"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/package.json",
+      "retainedSha256": null,
+      "newSha256": "b25c29442c7ce30bcd38606517f5f0585864cbacc8937de8318f196198409649",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/protected-parity.json",
+      "owner": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "recordIds": [
+        "VIII-QUALIFICATION"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/protected-parity.json",
+      "retainedSha256": null,
+      "newSha256": "180a2d5e2ee46d38e7e46fcdd5762bc9473ed25abf401c617a63f164119ef02d",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/runtime-gates.json",
+      "owner": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "recordIds": [
+        "VIII-QUALIFICATION"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/runtime-gates.json",
+      "retainedSha256": null,
+      "newSha256": "54279978990a082a03e6c9e442dc273b732d2fb98806e9f36ac547e4912d0208",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/runtime-logs.zip",
+      "owner": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "recordIds": [
+        "VIII-QUALIFICATION"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/runtime-logs.zip",
+      "retainedSha256": null,
+      "newSha256": "ea5c10b37e679c5c485ec28114de95dd0f156ed963d10c2050725a2ffba79a1b",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/seams.json.gz",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/seams.json.gz",
+      "retainedSha256": null,
+      "newSha256": "c663c965019c504dae1cb9d42f6394e95c31af0b47eba819680f73d2099650ff",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/shelf-availability.json",
+      "owner": "Bounded installed-availability and synthetic recovery triage",
+      "recordIds": [
+        "VIII-P0"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Bounded installed-availability and synthetic recovery triage",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/shelf-availability.json",
+      "retainedSha256": null,
+      "newSha256": "cea18ac4f4599fb43b7c7ed81497fbc193dcba9c047c72c775a100d42db29566",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/shelf-fixture.diff",
+      "owner": "Bounded installed-availability and synthetic recovery triage",
+      "recordIds": [
+        "VIII-P0"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Bounded installed-availability and synthetic recovery triage",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/shelf-fixture.diff",
+      "retainedSha256": null,
+      "newSha256": "4031c24a593c85d59a78032913eed45f2628e83b5cdba8e82aceb70295663317",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/source-index.json.gz",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/source-index.json.gz",
+      "retainedSha256": null,
+      "newSha256": "a8118ed7b44cc3a1b23d714f0186b6b7f511f7b7bc907044dce14752d14eb442",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/graft4_knowledge.py",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/graft4_knowledge.py",
+      "newLocator": "laboratory/agent-native/graft4_knowledge.py",
+      "retainedSha256": "5560336d62faa98b40b5f0a066003b29a4962c46fc0866acd518bcd839217f77",
+      "newSha256": "296bc20ae80246e8c3b8eb63e9120fa9c8418dedcc67f8b2287b9c442899c4a3",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/query.py",
+      "owner": "Portable navigation, fail-closed Linux sandbox and exact missing-pin diagnostics",
+      "recordIds": [
+        "VIII-PORTABILITY"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Portable navigation, fail-closed Linux sandbox and exact missing-pin diagnostics",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/query.py",
+      "newLocator": "laboratory/agent-native/query.py",
+      "retainedSha256": "0992de212f4666c8e910000ca2f7a9285a7e9cb2fe12ca63d5d62c988f921b72",
+      "newSha256": "2f60671ec5402494854198e5f4a2fb9f7a3e9874234ea2716e81d64796bfc8a1",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/test_campaign8.py",
+      "owner": "Portable navigation, fail-closed Linux sandbox and exact missing-pin diagnostics",
+      "recordIds": [
+        "VIII-PORTABILITY"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Portable navigation, fail-closed Linux sandbox and exact missing-pin diagnostics",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/test_campaign8.py",
+      "retainedSha256": null,
+      "newSha256": "8d7376c46f250dce5eff9c173e72534875a994fffb65dab272dd5c9913df3180",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/version-catalog.json",
+      "owner": "Versioned canonical successor, source and evidence navigation",
+      "recordIds": [
+        "VIII-REFERENCES"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Versioned canonical successor, source and evidence navigation",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/version-catalog.json",
+      "newLocator": "laboratory/agent-native/version-catalog.json",
+      "retainedSha256": "48967d2a5f49c391dd15dfedd0e164636e0ff8bdf7fa049d16010590b757fb25",
+      "newSha256": "df54c919eb0d43a4726a29c8d595b44a07dfbb51ab6c8895630568a9168d5a98",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md",
+      "preserve": [
+        {
+          "collection": "versions",
+          "key": "id",
+          "aliases": {
+            "current": "campaign-vii"
+          }
+        }
+      ]
+    },
+    {
+      "path": "package-lock.json",
+      "owner": "Isolated exact product and Chrome identity plus qualification metadata",
+      "recordIds": [
+        "VIII-IDENTITY"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Isolated exact product and Chrome identity plus qualification metadata",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:package-lock.json",
+      "newLocator": "package-lock.json",
+      "retainedSha256": "ec0ee7496288a629526c72d6149384b1c937b6ab3a105e2328c1c2499a4deac5",
+      "newSha256": "e2bea7f8559006d43eebe3abc3096525fe7ce89923233da0fa650df1281a6804",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "package.json",
+      "owner": "Isolated exact product and Chrome identity plus qualification metadata",
+      "recordIds": [
+        "VIII-IDENTITY"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Isolated exact product and Chrome identity plus qualification metadata",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:package.json",
+      "newLocator": "package.json",
+      "retainedSha256": "b25770b27599aad9e53b0d882a9a92e125abe7c9c644df0bcee7ae974525f1ca",
+      "newSha256": "4e27bb782c3a709ae046a4301369bf37c3105c11a12ce19905c9b4b61be9cf2d",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "src/build-info.mjs",
+      "owner": "Isolated exact product and Chrome identity plus qualification metadata",
+      "recordIds": [
+        "VIII-IDENTITY"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Isolated exact product and Chrome identity plus qualification metadata",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:src/build-info.mjs",
+      "newLocator": "src/build-info.mjs",
+      "retainedSha256": "f870c20a9583f103db3632ae2af91611b0321e9d6e180c3e8758ff6ad98bc6a8",
+      "newSha256": "6495275a119565f66a7b3972bc445b9646576062452edb21b43b3d11ab741e73",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "tests/alpha1-build.test.mjs",
+      "owner": "Isolated exact product and Chrome identity plus qualification metadata",
+      "recordIds": [
+        "VIII-IDENTITY"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "retained exact old content in pinned Git with the documented successor",
+      "reason": "Isolated exact product and Chrome identity plus qualification metadata",
+      "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:tests/alpha1-build.test.mjs",
+      "newLocator": "tests/alpha1-build.test.mjs",
+      "retainedSha256": "e3d35e7b8d609be8f32dc489fd019e037db12a245e25f5c984324ef52b23345a",
+      "newSha256": "9c0914281ac8a5efaed4e192d98dc99452bd1a68631f1ba970792deb7aa0eb0a",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    }
+  ]
+}

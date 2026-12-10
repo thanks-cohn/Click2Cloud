@@ -1,7 +1,42 @@
 {
   "schemaVersion": 1,
-  "sourceRevision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+  "sourceRevision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
   "families": [
+    {
+      "id": "CAMPAIGN-VIII-LOGIC",
+      "title": "Campaign VIII versioned logic and identity",
+      "impact": 7,
+      "paths": [
+        "AGENTS.md",
+        "laboratory/CODEX_CAMPAIGN_VIII_VERSIONED_LOGIC_EXTRACTION.md",
+        "11.2026/workings/right-click-workings.json",
+        "docs/evidence/reliability-ratchet/system-map.json",
+        "package.json",
+        "package-lock.json",
+        "src/build-info.mjs",
+        "extension/manifest.json",
+        "tests/alpha1-build.test.mjs",
+        "RELEASE-REGISTER.md"
+      ],
+      "prefixes": [
+        "laboratory/agent-native/campaign8/",
+        "laboratory/agent-native/evidence/campaign-viii/"
+      ],
+      "owners": [],
+      "issues": [],
+      "evidence": [],
+      "introduced": [
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+      ],
+      "behavior": "Identity literals advance under package parity. Behavior research traces the exact existing domains.",
+      "dependency": "Protected source, synthetic witnesses, current reference and historical qualification corpus.",
+      "worstCredibleEffect": "An unqualified change or stale citation could be mistaken for current behavior.",
+      "guard": "Verify the five-file identity gate, exact package members and protected historical records.",
+      "reviewStatus": "source-reviewed",
+      "negative": false,
+      "observation": "Five shipping identity paths, two generated qualification records and new reviewed research.",
+      "disposition": "Identity-only, exact protected parity and local qualification evidence. Owner release standing retained."
+    },
     {
       "id": "MANIFEST-DRAFT",
       "title": "Manifest draft, consent and exact-plan reconciliation",

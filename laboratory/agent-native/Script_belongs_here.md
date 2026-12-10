@@ -1,6 +1,6 @@
 # Script_belongs_here
 
-Runtime `d0d2d3857811c4080af9c0c6f21cb447fb988f9c` · knowledge `graft-4.knowledge.6`
+Runtime `92e7c980afa7925f8c452aa9ef1b15cee567154e` · knowledge `graft-4.knowledge.7`
 
 Find safe entry points and evidence for a source question. Runner authorization comes from the active work order.
 
@@ -108,6 +108,10 @@ python3 -B laboratory/agent-native/query.py campaign2 gaps --domain current
 ```
 
 [Generated routes](campaign2/ROUTES.md)
+
+## Campaign VIII differential behavior
+
+The [versioned behavior reference](CAMPAIGN-VIII.md) inventories the exact Base v4 and 1.0.20 logic, formats and source-to-evidence links. Use `current navigate --kind logic` to find forward and reverse relationships. The [replayer](campaign8/replay.py) verifies the two pinned profiles against one independently defined Local byte and storage oracle.
 
 ## Campaign III discovery
 

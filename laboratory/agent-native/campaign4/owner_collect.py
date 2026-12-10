@@ -13,8 +13,9 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 REFERENCES = {"16": HERE.parent / "evidence/campaign-iii", "17": HERE.parent / "evidence/campaign-iv",
               "18": HERE.parent / "evidence/campaign-v", "19": HERE.parent / "evidence/campaign-vi",
-              "20": HERE.parent / "evidence/campaign-vii"}
+              "20": HERE.parent / "evidence/campaign-vii", "21": HERE.parent / "evidence/campaign-viii"}
 RECEIPT_HASHES = {
+    "21": "b25c29442c7ce30bcd38606517f5f0585864cbacc8937de8318f196198409649",
     "20": "9502d2fb7e474d1d9aa2e2870b605640d2c8cd5c5f96781a61cd7c741800ed17",
     "19": "36f537a79208572de4166ef1cbdd8e0c9b28c66ed7b4471fb7397d9ad968d520",
     "16": "fd32f25865ea6786ab6d2518231e8c4d43ba9c92f1230492a5c0bca2a4f10323",

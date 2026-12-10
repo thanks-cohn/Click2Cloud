@@ -306,6 +306,9 @@ def setup(parser, *, graft4=False, current=False):
         version_setup(commands)
     for action in ("orient", "coverage", "validate", "rebuild"):
         commands.add_parser(action)
+    if current:
+        commands.choices["orient"].add_argument("--file-only", action="store_true",
+                                                help="read orientation without verifying Git objects")
     verification = commands.add_parser("verify", help="run profile-specific verification against an exact build")
     verification.add_argument("--runtime", required=True, type=Path)
     verification.add_argument("--claim", help="select one exact claim ID")
