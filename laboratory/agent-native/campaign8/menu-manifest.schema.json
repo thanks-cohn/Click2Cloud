@@ -1,0 +1,403 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:redown:campaign-viii:menu-manifest:v1:structure",
+  "title": "Click2Cloud Menu Manifest v1 as-implemented structural view",
+  "$comment": "Non-shipping interoperable structure at Base v4 and 1.0.20. Production alone decides byte size, depth, node counts, pollution, cross-array uniqueness, scope/prefix, membership, NFC/JavaScript length nuances and the exact optional preference validators.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "click2cloud.menu-manifest"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "purpose": {
+      "const": "personal-restore"
+    },
+    "exportedProductVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "bindings": {
+      "type": "array",
+      "maxItems": 4096,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "slot": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          },
+          "provider": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          },
+          "accountHint": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          },
+          "connectionHint": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          },
+          "bucketName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          }
+        },
+        "required": [
+          "slot",
+          "provider",
+          "accountHint",
+          "connectionHint",
+          "bucketName"
+        ]
+      }
+    },
+    "simple": {
+      "type": "array",
+      "maxItems": 4096,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          },
+          "target": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "slot": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+              },
+              "prefix": {
+                "type": "string",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "slot",
+              "prefix"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "quick": {
+            "type": "boolean"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "levels": {
+            "type": "object",
+            "maxProperties": 256,
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+                },
+                "hidden": {
+                  "type": "boolean"
+                }
+              },
+              "required": []
+            }
+          },
+          "presentationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          }
+        },
+        "required": [
+          "id",
+          "target"
+        ]
+      }
+    },
+    "narrow": {
+      "type": "array",
+      "maxItems": 4096,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          },
+          "target": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "slot": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+              },
+              "prefix": {
+                "type": "string",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "slot",
+              "prefix"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "quick": {
+            "type": "boolean"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "levels": {
+            "type": "object",
+            "maxProperties": 256,
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+                },
+                "hidden": {
+                  "type": "boolean"
+                }
+              },
+              "required": []
+            }
+          },
+          "presentationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          },
+          "visibilityMode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "target"
+        ]
+      }
+    },
+    "depth": {
+      "type": "array",
+      "maxItems": 4096,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "target": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "slot": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+              },
+              "prefix": {
+                "const": ""
+              }
+            },
+            "required": [
+              "slot",
+              "prefix"
+            ]
+          },
+          "maxDepth": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "hidden": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "target",
+          "maxDepth"
+        ]
+      }
+    },
+    "preferences": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "show": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "simple": {
+              "type": "boolean"
+            },
+            "nested": {
+              "type": "boolean"
+            },
+            "depth": {
+              "type": "boolean"
+            },
+            "flat": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "simple",
+            "nested",
+            "depth",
+            "flat"
+          ]
+        },
+        "providerVisibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cloudflare": {
+              "type": "boolean"
+            },
+            "google-drive": {
+              "type": "boolean"
+            },
+            "dropbox": {
+              "type": "boolean"
+            },
+            "onedrive": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "cloudflare",
+            "google-drive",
+            "dropbox",
+            "onedrive"
+          ]
+        },
+        "placement": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          },
+          "additionalProperties": {
+            "enum": [
+              "direct",
+              "other"
+            ]
+          }
+        },
+        "defaultTarget": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "slot": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+                },
+                "prefix": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "required": [
+                "slot",
+                "prefix"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "theme": {},
+        "view": {},
+        "explorerLayout": {},
+        "autoOpenAttention": {},
+        "menuCustomized": {},
+        "favorites": {},
+        "localRouting": {},
+        "localPreferences": {
+          "type": "object"
+        },
+        "recovery": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "show",
+        "providerVisibility",
+        "placement",
+        "defaultTarget"
+      ]
+    }
+  },
+  "required": [
+    "kind",
+    "schemaVersion",
+    "purpose",
+    "exportedProductVersion",
+    "bindings",
+    "simple",
+    "narrow",
+    "depth",
+    "preferences"
+  ]
+}

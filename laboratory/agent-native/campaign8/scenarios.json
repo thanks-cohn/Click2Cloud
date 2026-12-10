@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "page": "https://child.example.test/a?x=1#top",
+  "sourceByteOracle": {
+    "fixture": "tests/fixtures/images/picture.png",
+    "sha256": "603a3661c3404e2468bf63039bc162cf0db8034a66e334375fda731333ba2c44",
+    "verificationBoundary": "decoded download request plus independently reopened Downloads storage"
+  },
+  "websitePartitions": [
+    {"id":"empty","conditions":[],"matches":true},
+    {"id":"all","conditions":[{"kind":"all"}],"matches":true},
+    {"id":"host-exact","conditions":[{"kind":"host","value":"CHILD.example.test."}],"matches":true},
+    {"id":"host-parent","conditions":[{"kind":"host","value":"example.test"}],"matches":false},
+    {"id":"domain-parent","conditions":[{"kind":"domain","value":"example.test"}],"matches":true},
+    {"id":"domain-boundary","conditions":[{"kind":"domain","value":"ample.test"}],"matches":false},
+    {"id":"url-exact","conditions":[{"kind":"url","value":"https://child.example.test/a?x=1#top"}],"matches":true},
+    {"id":"url-fragment","conditions":[{"kind":"url","value":"https://child.example.test/a?x=1"}],"matches":false},
+    {"id":"or","conditions":[{"kind":"host","value":"no.example.test"},{"kind":"domain","value":"example.test"}],"matches":true}
+  ],
+  "screenshotManifest": {
+    "schemaVersion": 1,
+    "rules": [{"name":"Example Local","active":true,"websites":[],"destinations":[{"provider":"local"}]}]
+  },
+  "menuManifest": {
+    "kind":"click2cloud.menu-manifest","schemaVersion":1,"purpose":"personal-restore","exportedProductVersion":"3.35.12",
+    "bindings":[],"simple":[],"narrow":[],"depth":[],
+    "preferences":{"show":{"simple":true,"nested":true,"depth":false,"flat":false},"providerVisibility":{"cloudflare":true,"google-drive":true,"dropbox":true,"onedrive":true},"placement":{},"defaultTarget":null}
+  },
+  "expected": {
+    "zeroMatch": "SCREENSHOT_NO_MATCHING_RULES",
+    "unsupportedPage": "SCREENSHOT_PAGE_UNSUPPORTED",
+    "localScreenshot": "complete",
+    "localNative": "complete",
+    "localWithoutCurrent": "CURRENT_AUTHORIZATION_REQUIRED",
+    "menuDiscardAmbiguous": {"base-v4":"discarded","1.0.20":"MANIFEST_DRAFT_RECONCILIATION_REQUIRED"}
+  }
+}

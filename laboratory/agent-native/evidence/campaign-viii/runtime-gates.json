@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "packageCheckout": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+  "testCheckout": "d64dc9492920bc10ccbd60e0af224feb3a559496",
+  "testTree": "4428aef371497462018bd24fdcd9ffb451e6149b",
+  "originalFailures": [
+    "Python alias absent in the restricted PATH",
+    "recorder export exceeded the initial file budget",
+    "two generated qualification metadata files still pointed at 1.0.20",
+    "one workerd reconciliation exceeded the first run timing window"
+  ],
+  "retryChanges": [
+    "Existing Python binary directory included",
+    "per-file limit 256 MiB",
+    "generated metadata regenerated at the separate qualification commit"
+  ],
+  "containment": "Private network and PID namespaces, isolated worktrees, bounded logs and processes. Workerd loopback only in the domain and runtime suites.",
+  "logArchiveSha256": "ea5c10b37e679c5c485ec28114de95dd0f156ed963d10c2050725a2ffba79a1b",
+  "gates": {
+    "build20": {
+      "log": "build20.log",
+      "sha256": "188f9f5cdc55b4bf27f45496c8f272dd0421cb20000e014088ca5ba52a5cf4f0",
+      "counts": {},
+      "exit": 0
+    },
+    "build21": {
+      "log": "build21.log",
+      "sha256": "efba1c4444aa0899d618059620cdbf0745435790653e0dba7b35db907ae90e3f",
+      "counts": {},
+      "exit": 0
+    },
+    "test": {
+      "log": "test.log",
+      "sha256": "1df4af705c85e1ab8f6dfa99747cdca33dfb0db0ab7113dc678d4adec9f7f13c",
+      "counts": {
+        "tests": 1119,
+        "pass": 1110,
+        "fail": 9,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "exit": 1
+    },
+    "test-focused": {
+      "log": "test-focused.log",
+      "sha256": "6c5ba8b9ca65d4358c5ed4d5bac0e77d104a876e6752c6108ccbb4e5d93a2d7a",
+      "counts": {
+        "tests": 864,
+        "pass": 855,
+        "fail": 9,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "exit": 1
+    },
+    "test-api": {
+      "log": "test-api.log",
+      "sha256": "7b1182cdc480f59d50770403fa5cb4f7fc263fb19b2486bd5783dcf7ad315191",
+      "counts": {
+        "tests": 16,
+        "pass": 16,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "exit": 0
+    },
+    "check-api-docs": {
+      "log": "check-api-docs.log",
+      "sha256": "f6610b46699123c5013cee2ea80c773dfe356afc2aef4de7df100fa8d8e33fc1",
+      "counts": {},
+      "exit": 0
+    },
+    "check-cluddy": {
+      "log": "check-cluddy.log",
+      "sha256": "b777977ceb3b30bb47f6263512e6e617dcbe5946554ece9f37ef559ce6bd47c0",
+      "counts": {},
+      "exit": 0
+    },
+    "retry-test": {
+      "log": "retry-test.log",
+      "sha256": "e499b4736dac31bf08b80f9673f755bb43e122c11074558a821f3239db5e8ab7",
+      "counts": {
+        "tests": 1119,
+        "pass": 1119,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "exit": 0
+    },
+    "retry-test-focused": {
+      "log": "retry-test-focused.log",
+      "sha256": "7c25e121a37810b0c85d5ed0dd0458844d1357538a8dcf9a16787f8b04d562b4",
+      "counts": {
+        "tests": 864,
+        "pass": 864,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "exit": 0
+    },
+    "retry-test-api": {
+      "log": "retry-test-api.log",
+      "sha256": "e6b8f6bd13608e9ca3e4fc7377425a702c6609393ef64bb0492ba0d06a0159ba",
+      "counts": {
+        "tests": 16,
+        "pass": 16,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "exit": 0
+    },
+    "retry-check-api-docs": {
+      "log": "retry-check-api-docs.log",
+      "sha256": "f6610b46699123c5013cee2ea80c773dfe356afc2aef4de7df100fa8d8e33fc1",
+      "counts": {},
+      "exit": 0
+    },
+    "retry-check-cluddy": {
+      "log": "retry-check-cluddy.log",
+      "sha256": "b777977ceb3b30bb47f6263512e6e617dcbe5946554ece9f37ef559ce6bd47c0",
+      "counts": {},
+      "exit": 0
+    },
+    "domains-base": {
+      "log": "domains-base.log",
+      "sha256": "c17d50999e21ee2e28d55ff889f6cd2c244727aa96a7a05d32cf875ce9f17011",
+      "counts": {
+        "tests": 98,
+        "pass": 98,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "exit": 0
+    },
+    "domains-20": {
+      "log": "domains-20.log",
+      "sha256": "18fd4977f933baaf3983af6080bee379b216c49251aa88aec31e01a5625d9047",
+      "counts": {
+        "tests": 102,
+        "pass": 102,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "exit": 0
+    }
+  }
+}
