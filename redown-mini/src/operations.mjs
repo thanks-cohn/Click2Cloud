@@ -99,7 +99,7 @@ export function createOperations(storage, downloads, { extensionId, clock = Date
     // Downloads returns an absolute platform path. Search on the unique basename,
     // then compare the full requested suffix and owner in the observation.
     const basenameRegex = filenameRegex.split('/').at(-1);
-    const candidates = await downloads.search({ filenameRegex: basenameRegex, limit: 8 });
+    const candidates = await downloads.search({ filenameRegex: basenameRegex, limit: 8 }).catch(() => []);
     const matches = [];
     for (const item of candidates) {
       if (await owned(item, output)) matches.push(item);

@@ -18,15 +18,27 @@ export async function activeDocument(api, delivered) {
 export async function capture(api, delivered, command, config) {
   const before = await activeDocument(api, delivered);
   const claims = screenshotPlan(config.value, config.revision, before.url, command);
-  let data;
+  let invalidated = false;
+  const focus = windowId => { if (windowId !== before.windowId) invalidated = true; };
+  const activate = ({ tabId, windowId }) => {
+    if (windowId === before.windowId && tabId !== before.tabId) invalidated = true;
+  };
+  const update = (tabId, change) => {
+    if (tabId === before.tabId && (change.url || change.status === 'loading')) invalidated = true;
+  };
+  const watch = [[api.windows.onFocusChanged, focus], [api.tabs.onActivated, activate], [api.tabs.onUpdated, update]];
+  for (const [event, listener] of watch) event.addListener(listener);
   try {
-    data = await api.tabs.captureVisibleTab(before.windowId, { format: 'png' });
-  } catch {
-    throw issue('CAPTURE_UNAVAILABLE');
+    const ready = await activeDocument(api, delivered).catch(() => null);
+    if (invalidated || JSON.stringify(before) !== JSON.stringify(ready)) throw issue('SCREENSHOT_DOCUMENT_CHANGED');
+    const data = await api.tabs.captureVisibleTab(before.windowId, { format: 'png' })
+      .catch(() => { throw issue('CAPTURE_UNAVAILABLE'); });
+    const after = await activeDocument(api, delivered).catch(() => null);
+    if (invalidated || JSON.stringify(before) !== JSON.stringify(after)) throw issue('SCREENSHOT_DOCUMENT_CHANGED');
+    return { data, claims, name: 'Screenshot.png' };
+  } finally {
+    for (const [event, listener] of watch) event.removeListener(listener);
   }
-  const after = await activeDocument(api, delivered).catch(() => null);
-  if (JSON.stringify(before) !== JSON.stringify(after)) throw issue('SCREENSHOT_DOCUMENT_CHANGED');
-  return { data, claims, name: 'Screenshot.png' };
 }
 
 // Chrome serializes this fixed function into the already authorized selected frame.
@@ -98,19 +110,33 @@ export function createMenu(api) {
   let acknowledged = null;
   let pending = Promise.resolve();
 
+  function acknowledge(invoke) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(issue('MENU_ACK_TIMEOUT')), 2500);
+      try {
+        invoke(() => {
+          clearTimeout(timer);
+          if (api.runtime.lastError) reject(issue('MENU_UNAVAILABLE'));
+          else resolve();
+        });
+      } catch (error) {
+        clearTimeout(timer);
+        reject(error);
+      }
+    });
+  }
+
   function project(revision) {
     const work = pending.then(async () => {
       const id = menuId(revision);
       if (acknowledged === id) return;
       acknowledged = null;
-      await api.contextMenus.removeAll();
-      await new Promise((resolve, reject) => {
-        api.contextMenus.create({
-          id, title: 'Save to Local with ReDown-Mini',
-          contexts: ['image', 'link', 'video', 'audio'],
-          documentUrlPatterns: ['http://*/*', 'https://*/*']
-        }, () => api.runtime.lastError ? reject(issue('MENU_UNAVAILABLE')) : resolve());
-      });
+      await acknowledge(done => api.contextMenus.removeAll(done));
+      await acknowledge(done => api.contextMenus.create({
+        id, title: 'Save to Local with ReDown-Mini',
+        contexts: ['image', 'link', 'video', 'audio'],
+        documentUrlPatterns: ['http://*/*', 'https://*/*']
+      }, done));
       acknowledged = id;
     });
     pending = work.catch(() => {});
