@@ -1,0 +1,1137 @@
+{
+  "schemaVersion": 1,
+  "identity": {
+    "product": "1.0.19 Alpha 1",
+    "chrome": "3.35.19",
+    "runtime": "60fadf284a690db606868045a1b62736b7fc0c55",
+    "tree": "4e31a59d985a2bdfd4d452b01706b6c897051d58",
+    "incomingHandoff": "664350c464d4d73dadc7f68d9736427c1101abad",
+    "carrier": "c64e06be0576d2ef70cee64eab29dc9d04a77bec",
+    "evidenceRevision": "dff37a7152c9112bc5bc550d1ecc0241f1a7cbf5",
+    "qualificationCheckout": "0476973ac2947d0ea372282b8c922e6cfff71fd7",
+    "installedOwnerBuild": "UNKNOWN",
+    "packageMembersSha256": "98518bb40571d479299adce15ed63786c1b5f8b2b44031fdd92fea4c70295ec4",
+    "packageSourceSha256": "4e5b9ab56ee528f4afe1b688e5be5ccbd387b4cef5e24354886b6d872ba015fa"
+  },
+  "claims": [
+    {
+      "id": "CV-IDENTITY",
+      "section": "Identity",
+      "title": "Qualified local checkpoint",
+      "status": "verified",
+      "statement": "The identity commit is `60fadf284a690db606868045a1b62736b7fc0c55`, tree `4e31a59d985a2bdfd4d452b01706b6c897051d58`. The completed incoming handoff is `664350c464d4d73dadc7f68d9736427c1101abad`. The qualification checkout is `0476973ac2947d0ea372282b8c922e6cfff71fd7`. API 3+1.1, remote protocol click2cloud-remote-2 and the existing extension ID were preserved. The owner-installed build is unknown.",
+      "refs": [
+        "build-info",
+        "identity-prior",
+        "qualification",
+        "package-proof"
+      ],
+      "issues": [],
+      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "CV-PACKAGE",
+      "section": "Identity",
+      "title": "Unpacked artifact",
+      "status": "verified",
+      "statement": "The package member manifest SHA-256 is `98518bb40571d479299adce15ed63786c1b5f8b2b44031fdd92fea4c70295ec4`. The generated source fingerprint is `4e5b9ab56ee528f4afe1b688e5be5ccbd387b4cef5e24354886b6d872ba015fa`. Of 363 package members, only the manifest copies and generated build metadata differ. Worker bytes and the 16-module digest and all package modes matched.",
+      "refs": [
+        "package-proof",
+        "worker-build"
+      ],
+      "issues": [],
+      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "CV-AUTHORITY",
+      "section": "Architecture and contracts",
+      "title": "Shelf and trusted-local authority",
+      "status": "verified",
+      "statement": "The Shelf sends engine requests through the MV3 background. The background validates browser-supplied sender identity and page URL, then hands the request to the engine API. Trusted-local clients pass a host grant and the API’s own method and affected-account checks. Confirmation is tied to exact request parameters.",
+      "refs": [
+        "message-owner",
+        "api-gateway",
+        "api-policy",
+        "operations-main"
+      ],
+      "issues": [],
+      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "lastVerified": "2026-12-10",
+      "route": "python3 -B laboratory/agent-native/query.py current get recoverOperations --type api"
+    },
+    {
+      "id": "CV-CURRENT",
+      "section": "Architecture and contracts",
+      "title": "Durable configuration and native generation",
+      "status": "verified",
+      "statement": "CURRENT commits product, mode changes, the journal and a retry receipt in IndexedDB. Revision and fingerprint checks fence stale or changed intents. Recovery binds a preview to evidence and keeps its marker in the same reset transaction. Native callback acknowledgement and independent rendering are separate evidence.",
+      "refs": [
+        "current-product",
+        "recovery-evidence",
+        "recovery-write",
+        "native-ack"
+      ],
+      "issues": [],
+      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "CV-APPEARANCE-STORE",
+      "section": "Architecture and contracts",
+      "title": "Appearance preference ownership",
+      "status": "verified",
+      "statement": "The Shelf and recovery both use Chrome Storage Local key `aestheticPreferenceV1`. Shelf restoration accepts and migrates older preferences and verifies its CSS package. Manifest preferences may also update this key. CURRENT theme and the Shelf paint hint use separate records. Recovery has its own read/write/readback path.",
+      "refs": [
+        "appearance-handler",
+        "appearance-store",
+        "appearance-shelf",
+        "appearance-manifest",
+        "shelf-state"
+      ],
+      "issues": [
+        "C2C-RECOVERY-APPEARANCE"
+      ],
+      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "CV-RECOVERY",
+      "section": "Capabilities",
+      "title": "Reset & Recover",
+      "status": "partial",
+      "statement": "A recovery operation can commit CURRENT, acknowledge a Local-only native menu and remain partial when appearance is blocked. Once a pending marker exists, a new recovery attempt can use packaged mode even while configuration is READABLE. In the synthetic controls, correcting the appearance fault cleared the marker without another configuration commit.",
+      "refs": [
+        "shelf-click",
+        "api-recovery",
+        "preview-mode",
+        "recovery-run",
+        "component-errors",
+        "marker-clear",
+        "appearance-matrix"
+      ],
+      "issues": [
+        "C2C-RECOVERY-APPEARANCE"
+      ],
+      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "lastVerified": "2026-12-10",
+      "route": "python3 -B laboratory/agent-native/query.py current refs CV-RECOVERY"
+    },
+    {
+      "id": "CV-LOCAL-SAVE",
+      "section": "Capabilities",
+      "title": "Native Local save during partial recovery",
+      "status": "works",
+      "statement": "The acknowledged Local action reached the actual download adapter in the synthetic Chrome fixture. The storage owner was reopened independently, the row remained complete, and the harness independently hashed the nine delivered fixture bytes while the recovery marker remained. A physical filesystem write is unverified.",
+      "refs": [
+        "native-click",
+        "localsave",
+        "local-oracle",
+        "appearance-byte-readback"
+      ],
+      "issues": [
+        "C2C-RECOVERY-APPEARANCE"
+      ],
+      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "CV-SCREENSHOT",
+      "section": "Capabilities",
+      "title": "Screenshot Local routing",
+      "status": "works",
+      "statement": "The packaged fallback creates one active Local screenshot rule and supplies it to normal Screenshot settings recovery. The capture plan chooses configuration and website-matched destinations. Controlled routing and manifest cases passed on the exact .19 runtime.",
+      "refs": [
+        "local-defaults",
+        "appearance-handler",
+        "screenshot-rules",
+        "sweep"
+      ],
+      "issues": [],
+      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "CV-REMOTE-SAVE",
+      "section": "Capabilities",
+      "title": "Cloudflare save continuity",
+      "status": "partial",
+      "statement": "The Cloudflare save path dispatches through the remote adapter with exact current route and live authorization checks. Scoped readiness, verification and restart cohorts passed offline. The exact-root stale-marker issue and installed/provider acceptance stay open.",
+      "refs": [
+        "remote-delivery",
+        "sweep",
+        "transfer-witness"
+      ],
+      "issues": [
+        "C2C-CF-PREPARING"
+      ],
+      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "CV-BASIC",
+      "section": "Capabilities",
+      "title": "Basic providers and reconnect",
+      "status": "partial",
+      "statement": "The native registrar routes Basic-provider actions to their own authorization owner. On .18 the synthetic Google owner replacement can retain a connection while failing to acquire a passive token. The installed logout report remains unresolved. Real provider-side receipt verification is open.",
+      "refs": [
+        "native-click",
+        "google-witness"
+      ],
+      "issues": [],
+      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "CV-MANIFEST",
+      "section": "Capabilities",
+      "title": "Manifest Apply and Undo",
+      "status": "broken",
+      "statement": "A qualified prior Apply can keep CURRENT and its receipt while a second failed Apply displaces the single private Undo preimage. The controlled .18 run reproduced the issue and the participating source blobs carry forward. The prior Apply’s successful receipt is insufficient proof of Undo.",
+      "refs": [
+        "manifest-undo",
+        "undo-witness",
+        "current-product"
+      ],
+      "issues": [
+        "C2C-MANIFEST-UNDO"
+      ],
+      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "CV-PHYSICAL",
+      "section": "Capabilities",
+      "title": "Installed Chrome, physical native menus and live providers",
+      "status": "unverified",
+      "statement": "These qualification results exercised synthetic browser and provider boundaries. The current package has no owner-profile, physical native menu or live-provider qualification attached.",
+      "refs": [
+        "qualification",
+        "sweep"
+      ],
+      "issues": [],
+      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "CV-FALLBACK",
+      "section": "Failure and recovery",
+      "title": "Partial appearance response",
+      "status": "verified",
+      "statement": "Packaged recovery writes Onyx defaults when storage differs and rereads the value. A missing or malformed record alone recovered in the fixture. A dropped write, disagreeing readback, rejected storage read and multiple error shapes reproduced the blocker under the same generic public code. A missing registration omitted the component entirely.",
+      "refs": [
+        "appearance-handler",
+        "component-errors",
+        "appearance-matrix",
+        "json-comparison"
+      ],
+      "issues": [
+        "C2C-RECOVERY-APPEARANCE"
+      ],
+      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "CV-QUOTA",
+      "section": "Failure and recovery",
+      "title": "Storage classification",
+      "status": "verified",
+      "statement": "The coordinator reads error code before error name. In the fixture a quota DOMException carried numeric code 22 and yielded RECOVERY_COMPONENT_UNAVAILABLE. A name-only quota error and a true probe deadline yielded RECOVERY_STORAGE_UNAVAILABLE. The reported free space does not settle store quota, browser error shape or physical I/O.",
+      "refs": [
+        "error-normalization",
+        "appearance-matrix"
+      ],
+      "issues": [
+        "C2C-RECOVERY-APPEARANCE"
+      ],
+      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "CV-PROJECTION",
+      "section": "Failure and recovery",
+      "title": "Receipt and Shelf gates",
+      "status": "verified",
+      "statement": "The recovery result says saveVerification not-run by construction. It checks CURRENT, storage components, native acknowledgement and recorder persistence. The Shelf projects a pending marker into a recovery issue and withholds normal Explorer and Settings. Downloads, Queue, History and Screenshot have independent view paths.",
+      "refs": [
+        "recovery-run",
+        "receipt-owner",
+        "shelf-issue",
+        "shelf-state",
+        "shelf-gate",
+        "appearance-byte-readback"
+      ],
+      "issues": [
+        "C2C-RECOVERY-APPEARANCE"
+      ],
+      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "CV-RETRY",
+      "section": "Failure and recovery",
+      "title": "Repeated clicks and state reconciliation",
+      "status": "verified",
+      "statement": "Concurrent attempts in the same worker are refused. A successful retry starts under a new operation ID while a committed CURRENT revision is retained. A completed exact request replays in the worker, and a changed intent conflicts. A deferred first read released after deadline was fenced before any late write. A follow-up held a submitted write past deadline and released it after a successful retry and a newer Shelf preference. This synthetic write ordering restored the old default while the marker stayed cleared. Actual Chrome scheduling remains open.",
+      "refs": [
+        "recovery-run",
+        "marker-clear",
+        "preview-mode",
+        "appearance-matrix",
+        "appearance-late-write"
+      ],
+      "issues": [
+        "C2C-RECOVERY-APPEARANCE"
+      ],
+      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "CV-SETUP",
+      "section": "Setup and verification",
+      "title": "Build and verify from the repository root",
+      "status": "verified",
+      "statement": "Use Git, Node 22 or later, npm and Python 3.12 or later. Install lockfile dependencies, build the unpacked extension, and run the full, focused, API, API documentation and aesthetic gates. Confirm exact profile before interpreting output.",
+      "refs": [
+        "test-commands",
+        "worker-build",
+        "qualification"
+      ],
+      "issues": [],
+      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "lastVerified": "2026-12-10",
+      "route": "npm ci && npm run build:extension && npm test && npm run test:focused && npm run test:api && npm run check:api-docs && npm run check:cluddy"
+    },
+    {
+      "id": "CV-PROBE",
+      "section": "Setup and verification",
+      "title": "Run the bounded appearance and Local save case",
+      "status": "verified",
+      "statement": "The allowlisted Linux runner stages read-only source in Bubblewrap with sockets denied. The fixture uses one synthetic source and independently reopens IndexedDB and checks the handed-off download bytes. The record includes raw witness hashes and cleanup proof.",
+      "refs": [
+        "appearance-matrix",
+        "appearance-byte-readback",
+        "test-recovery"
+      ],
+      "issues": [
+        "C2C-RECOVERY-APPEARANCE"
+      ],
+      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "lastVerified": "2026-12-10",
+      "route": "python3 -B laboratory/agent-native/campaign6/recovery.py --revision 60fadf284a690db606868045a1b62736b7fc0c55 --case partial-save --output \"$(mktemp -d)\""
+    },
+    {
+      "id": "CV-OWNER",
+      "section": "Setup and verification",
+      "title": "Windows package preflight",
+      "status": "verified",
+      "statement": "From a built checkout the collector reads only dist/click2cloud, checks the matching reference and writes one sanitized JSON file outside the checkout. Linux preflight passed. Windows execution and owner-installed package identity are open. The CMD recipe is in the handoff.",
+      "refs": [
+        "owner-collector",
+        "package-proof"
+      ],
+      "issues": [],
+      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "CV-LINEAGE",
+      "section": "Version history and continuation",
+      "title": "Appearance lineage from Base v4",
+      "status": "verified",
+      "statement": "The recovery producer was introduced in 26f73e4e, before Base v4 .12. The same handler and recovery coordinator blobs were confirmed at .12, .17, .18 and .19. The compared .12/.17/.18 cases behaved identically in the structured observations. The first divergence in the owner’s actual profile remains unknown.",
+      "refs": [
+        "initial-handler",
+        "appearance-lineage",
+        "appearance-matrix"
+      ],
+      "issues": [
+        "C2C-RECOVERY-APPEARANCE"
+      ],
+      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "CV-NEXT",
+      "section": "Version history and continuation",
+      "title": "Next evidence and review batch",
+      "status": "deferred",
+      "statement": "Start with independent Chromium restart and Chrome Storage writer interleavings, then finish uncovered CURRENT, native registration apply, screenshot rule writers and Cloudflare continuity. Only use owner-side collection when the remaining question needs the owner environment. Repairs remain separately authorized.",
+      "refs": [
+        "recovery-evidence",
+        "appearance-manifest",
+        "native-ack",
+        "remote-delivery",
+        "owner-order"
+      ],
+      "issues": [
+        "C2C-RECOVERY-APPEARANCE",
+        "C2C-MANIFEST-UNDO",
+        "C2C-CF-PREPARING"
+      ],
+      "verifiedFor": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "lastVerified": "2026-12-10",
+      "route": "python3 -B laboratory/agent-native/query.py campaign5 queue --revision 60fadf284a690db606868045a1b62736b7fc0c55 --role runtime-or-build --limit 20"
+    }
+  ],
+  "refs": [
+    {
+      "id": "build-info",
+      "path": "src/build-info.mjs",
+      "lines": [
+        1,
+        1
+      ],
+      "anchor": "3.35.19",
+      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "blob": "e6d42bdef71fab983ce2f8bdec3b093c6cb4e0f2",
+      "scope": "local",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/60fadf284a690db606868045a1b62736b7fc0c55/src/build-info.mjs#L1-L1"
+    },
+    {
+      "id": "identity-prior",
+      "path": "src/build-info.mjs",
+      "lines": [
+        1,
+        1
+      ],
+      "anchor": "3.35.18",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "d72b2173f51334a1e6d97142b7f4b948cb6788f1",
+      "scope": "published",
+      "applicability": "historical only",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/build-info.mjs#L1-L1"
+    },
+    {
+      "id": "qualification",
+      "path": "laboratory/agent-native/evidence/campaign-vi/runtime-gates.json",
+      "lines": [
+        1,
+        1
+      ],
+      "anchor": "\"testPass\":1119",
+      "revision": "dff37a7152c9112bc5bc550d1ecc0241f1a7cbf5",
+      "blob": "d52790fc1c16e11c541f08685f994b7115747dcd",
+      "scope": "local",
+      "applicability": "exact evidence",
+      "tier": "controlled",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/dff37a7152c9112bc5bc550d1ecc0241f1a7cbf5/laboratory/agent-native/evidence/campaign-vi/runtime-gates.json#L1-L1",
+      "evidenceId": "EV-VI-QUALIFICATION",
+      "sha256": "ce36cc3364adf500b95bade78a6f37fc6bc35fb2c445fc40e73b238ec8a6dfca"
+    },
+    {
+      "id": "package-proof",
+      "path": "laboratory/agent-native/evidence/campaign-vi/protected-parity.json",
+      "lines": [
+        1,
+        1
+      ],
+      "anchor": "\"members\":363",
+      "revision": "dff37a7152c9112bc5bc550d1ecc0241f1a7cbf5",
+      "blob": "ec98aec313472ec364dd9d1a2f359eb687a29e41",
+      "scope": "local",
+      "applicability": "exact evidence",
+      "tier": "controlled",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/dff37a7152c9112bc5bc550d1ecc0241f1a7cbf5/laboratory/agent-native/evidence/campaign-vi/protected-parity.json#L1-L1",
+      "evidenceId": "EV-VI-PACKAGE-PARITY",
+      "sha256": "74fe625c920f9aa14b3834e536d7e4223b84adb7a1f8520e898f65da7f293eff"
+    },
+    {
+      "id": "appearance-matrix",
+      "path": "laboratory/agent-native/evidence/campaign-vi/appearance-19.json",
+      "lines": [
+        1,
+        1
+      ],
+      "anchor": "\"instrument\":\"VI-P0-appearance\"",
+      "revision": "dff37a7152c9112bc5bc550d1ecc0241f1a7cbf5",
+      "blob": "0340f735953d4f2dcb8de67dfc5950d494a1e146",
+      "scope": "local",
+      "applicability": "exact evidence",
+      "tier": "controlled",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/dff37a7152c9112bc5bc550d1ecc0241f1a7cbf5/laboratory/agent-native/evidence/campaign-vi/appearance-19.json#L1-L1",
+      "evidenceId": "EV-VI-APPEARANCE-19",
+      "sha256": "6ad98b1a59c5e99221a1760fc1c5002279192d57fe1a952c80a04f2f7bd94d08"
+    },
+    {
+      "id": "appearance-byte-readback",
+      "path": "laboratory/agent-native/evidence/campaign-vi/appearance-19.json",
+      "lines": [
+        1,
+        1
+      ],
+      "anchor": "2a040b0881c18593d21859f4107cee1c9c5f40521161b2acdf3b392b8158e05a",
+      "revision": "dff37a7152c9112bc5bc550d1ecc0241f1a7cbf5",
+      "blob": "0340f735953d4f2dcb8de67dfc5950d494a1e146",
+      "scope": "local",
+      "applicability": "exact evidence",
+      "tier": "controlled",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/dff37a7152c9112bc5bc550d1ecc0241f1a7cbf5/laboratory/agent-native/evidence/campaign-vi/appearance-19.json#L1-L1",
+      "evidenceId": "EV-VI-APPEARANCE-19",
+      "sha256": "6ad98b1a59c5e99221a1760fc1c5002279192d57fe1a952c80a04f2f7bd94d08"
+    },
+    {
+      "id": "appearance-lineage",
+      "path": "laboratory/agent-native/evidence/campaign-vi/appearance-comparison.json",
+      "lines": [
+        1,
+        1
+      ],
+      "anchor": "\"observationsIdentical\":true",
+      "revision": "cd3e2b61a5ab5b680ff3286a483541bd4e2ede02",
+      "blob": "f1cd7d06f08d2ac6f82270ff5eeecbbd9d9d655c",
+      "scope": "local",
+      "applicability": "exact evidence",
+      "tier": "controlled",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/cd3e2b61a5ab5b680ff3286a483541bd4e2ede02/laboratory/agent-native/evidence/campaign-vi/appearance-comparison.json#L1-L1",
+      "evidenceId": "EV-VI-APPEARANCE-COMPARISON",
+      "sha256": "c8f3064fd6456abf1fed6552bed9663dc636b86348839d563773fd2960c9655c"
+    },
+    {
+      "id": "sweep",
+      "path": "laboratory/agent-native/evidence/campaign-vi/sweep-19.json",
+      "lines": [
+        1,
+        1
+      ],
+      "anchor": "\"PASS\":39",
+      "revision": "b053018aea17fcff00d582155750a07a2804aacc",
+      "blob": "c4ba2f6122e37e724cbe6e6e5053d5a80493a427",
+      "scope": "local",
+      "applicability": "exact evidence",
+      "tier": "controlled",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/b053018aea17fcff00d582155750a07a2804aacc/laboratory/agent-native/evidence/campaign-vi/sweep-19.json#L1-L1",
+      "evidenceId": "EV-VI-SWEEP-19",
+      "sha256": "9910315982c0b3c02d7e831c2673a62d1a09b329a8052f75e1860e23768ca36b"
+    },
+    {
+      "id": "undo-witness",
+      "path": "laboratory/agent-native/evidence/campaign-vi/manifest-undo-displacement-18.json",
+      "lines": [
+        1,
+        1
+      ],
+      "anchor": "second-failure",
+      "revision": "cd3e2b61a5ab5b680ff3286a483541bd4e2ede02",
+      "blob": "64e6d015a288e3979f2394a9ea2662917acec873",
+      "scope": "local",
+      "applicability": "exact evidence",
+      "tier": "controlled",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/cd3e2b61a5ab5b680ff3286a483541bd4e2ede02/laboratory/agent-native/evidence/campaign-vi/manifest-undo-displacement-18.json#L1-L1",
+      "evidenceId": "EV-VI-MANIFEST-18",
+      "sha256": "fb8f56bd6f52e31f07ae138becf5996f450349923eedbadc2a014eeea8d0485d"
+    },
+    {
+      "id": "google-witness",
+      "path": "laboratory/agent-native/evidence/campaign-vi/google-lifetime-18.json",
+      "lines": [
+        1,
+        1
+      ],
+      "anchor": "replacement-missing",
+      "revision": "cd3e2b61a5ab5b680ff3286a483541bd4e2ede02",
+      "blob": "cc57babbebc73d56329e84b02abe562e868f937c",
+      "scope": "local",
+      "applicability": "exact evidence",
+      "tier": "controlled",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/cd3e2b61a5ab5b680ff3286a483541bd4e2ede02/laboratory/agent-native/evidence/campaign-vi/google-lifetime-18.json#L1-L1",
+      "evidenceId": "EV-VI-GOOGLE-18",
+      "sha256": "4be97fd361bebde1f342065fc5dd38b5acfe5988791ed9e825bae4a2b1d13926"
+    },
+    {
+      "id": "transfer-witness",
+      "path": "laboratory/agent-native/evidence/campaign-vi/transfer-outcomes-18.json",
+      "lines": [
+        1,
+        1
+      ],
+      "anchor": "uncertain-precedes-retry",
+      "revision": "cd3e2b61a5ab5b680ff3286a483541bd4e2ede02",
+      "blob": "8dbad797dc3b5146e60f3a2fd51689875035e38e",
+      "scope": "local",
+      "applicability": "exact evidence",
+      "tier": "controlled",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/cd3e2b61a5ab5b680ff3286a483541bd4e2ede02/laboratory/agent-native/evidence/campaign-vi/transfer-outcomes-18.json#L1-L1",
+      "evidenceId": "EV-VI-TRANSFER-18",
+      "sha256": "87859b0ef21d18202f73acbe3b04dc4f9dd178d99fbd9cabe4d0b9a54cd88aeb"
+    },
+    {
+      "id": "owner-collector",
+      "path": "laboratory/agent-native/evidence/campaign-vi/collector-linux.json",
+      "lines": [
+        23,
+        23
+      ],
+      "anchor": "\"outcome\": \"PASS\"",
+      "revision": "b053018aea17fcff00d582155750a07a2804aacc",
+      "blob": "56a32f6ad31e6863a7ff399c4640c81563d1d0db",
+      "scope": "local",
+      "applicability": "exact evidence",
+      "tier": "controlled",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/b053018aea17fcff00d582155750a07a2804aacc/laboratory/agent-native/evidence/campaign-vi/collector-linux.json#L23-L23",
+      "evidenceId": "EV-VI-COLLECTOR-LINUX",
+      "sha256": "6bef0e8a7d05eaa78db750c87df1d7ab336722bbf00699931b49a7a9147a0d04"
+    },
+    {
+      "id": "owner-order",
+      "path": "laboratory/CODEX_CAMPAIGN_VI_COMPOUNDING_TRANSPARENCY.md",
+      "lines": [
+        4,
+        10
+      ],
+      "anchor": "0. Authority and exact baseline",
+      "revision": "c64e06be0576d2ef70cee64eab29dc9d04a77bec",
+      "blob": "2cb066395967d99faca3580d20e90b74c1908074",
+      "scope": "published",
+      "applicability": "historical only",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/c64e06be0576d2ef70cee64eab29dc9d04a77bec/laboratory/CODEX_CAMPAIGN_VI_COMPOUNDING_TRANSPARENCY.md#L4-L10"
+    },
+    {
+      "id": "initial-handler",
+      "path": "extension/background.mjs",
+      "lines": [
+        750,
+        767
+      ],
+      "anchor": "async appearance(",
+      "revision": "26f73e4e22df0e5ab973439629ac0ff40f831f02",
+      "blob": "4fec4bf95f931d4e61d90cfa59c7119597e431d1",
+      "scope": "published",
+      "applicability": "historical only",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/26f73e4e22df0e5ab973439629ac0ff40f831f02/extension/background.mjs#L750-L767"
+    },
+    {
+      "id": "shelf-click",
+      "path": "extension/app.mjs",
+      "lines": [
+        312,
+        339
+      ],
+      "anchor": "async function resetAndRecover",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/extension/app.mjs#L312-L339"
+    },
+    {
+      "id": "shelf-issue",
+      "path": "extension/app.mjs",
+      "lines": [
+        292,
+        302
+      ],
+      "anchor": "Recovery is incomplete",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/extension/app.mjs#L292-L302"
+    },
+    {
+      "id": "shelf-gate",
+      "path": "extension/app.mjs",
+      "lines": [
+        862,
+        866
+      ],
+      "anchor": "RECOVERY_PARTIAL",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/extension/app.mjs#L862-L866"
+    },
+    {
+      "id": "shelf-state",
+      "path": "extension/app.mjs",
+      "lines": [
+        369,
+        370
+      ],
+      "anchor": "operationalRecoveryPending",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/extension/app.mjs#L369-L370"
+    },
+    {
+      "id": "message-owner",
+      "path": "extension/background.mjs",
+      "lines": [
+        1174,
+        1203
+      ],
+      "anchor": "appSenderDecision",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/extension/background.mjs#L1174-L1203"
+    },
+    {
+      "id": "api-gateway",
+      "path": "src/api/gateway.mjs",
+      "lines": [
+        2,
+        14
+      ],
+      "anchor": "api.invoke",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "c7dfd606785a7d3bc573699d98b17f7dd934c5f3",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/api/gateway.mjs#L2-L14"
+    },
+    {
+      "id": "api-policy",
+      "path": "src/api/permissions.mjs",
+      "lines": [
+        12,
+        28
+      ],
+      "anchor": "function authorize",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "1f713e51c17c96c358b07117b22c71cec20fbf8c",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/api/permissions.mjs#L12-L28"
+    },
+    {
+      "id": "api-recovery",
+      "path": "src/api/service.mjs",
+      "lines": [
+        509,
+        521
+      ],
+      "anchor": "operationalRecovery.execute",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "aecc598d13603e8bc5b33d247ac55e4e06a9efee",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/api/service.mjs#L509-L521"
+    },
+    {
+      "id": "current-product",
+      "path": "src/persistence/current-store.mjs",
+      "lines": [
+        209,
+        250
+      ],
+      "anchor": "async function commitProduct",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "18105c669f91e252ed87381863992e5b6939cf5e",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/persistence/current-store.mjs#L209-L250"
+    },
+    {
+      "id": "recovery-evidence",
+      "path": "src/persistence/current-store.mjs",
+      "lines": [
+        269,
+        294
+      ],
+      "anchor": "async function inspectOperational",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "18105c669f91e252ed87381863992e5b6939cf5e",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/persistence/current-store.mjs#L269-L294"
+    },
+    {
+      "id": "recovery-write",
+      "path": "src/persistence/current-store.mjs",
+      "lines": [
+        319,
+        355
+      ],
+      "anchor": "async function commitOperational",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "18105c669f91e252ed87381863992e5b6939cf5e",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/persistence/current-store.mjs#L319-L355"
+    },
+    {
+      "id": "marker-clear",
+      "path": "src/persistence/current-store.mjs",
+      "lines": [
+        371,
+        376
+      ],
+      "anchor": "operationId",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "18105c669f91e252ed87381863992e5b6939cf5e",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/persistence/current-store.mjs#L371-L376"
+    },
+    {
+      "id": "preview-mode",
+      "path": "src/persistence/operational-recovery.mjs",
+      "lines": [
+        28,
+        55
+      ],
+      "anchor": "snapshot.marker",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/persistence/operational-recovery.mjs#L28-L55"
+    },
+    {
+      "id": "recovery-run",
+      "path": "src/persistence/operational-recovery.mjs",
+      "lines": [
+        59,
+        94
+      ],
+      "anchor": "saveVerification",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/persistence/operational-recovery.mjs#L59-L94"
+    },
+    {
+      "id": "component-errors",
+      "path": "src/persistence/operational-recovery.mjs",
+      "lines": [
+        97,
+        121
+      ],
+      "anchor": "RECOVERY_COMPONENT_UNAVAILABLE",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/persistence/operational-recovery.mjs#L97-L121"
+    },
+    {
+      "id": "error-normalization",
+      "path": "src/persistence/operational-recovery.mjs",
+      "lines": [
+        5,
+        25
+      ],
+      "anchor": "error?.code??error?.name",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/persistence/operational-recovery.mjs#L5-L25"
+    },
+    {
+      "id": "receipt-owner",
+      "path": "src/glaciaring/breadcrumbs.mjs",
+      "lines": [
+        13,
+        35
+      ],
+      "anchor": "receiptEvidence",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "03f0f0c4831ae89be655927e7efd69931cd52224",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/glaciaring/breadcrumbs.mjs#L13-L35"
+    },
+    {
+      "id": "appearance-handler",
+      "path": "extension/background.mjs",
+      "lines": [
+        736,
+        771
+      ],
+      "anchor": "async appearance",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/extension/background.mjs#L736-L771"
+    },
+    {
+      "id": "appearance-store",
+      "path": "src/aesthetic/host.mjs",
+      "lines": [
+        3,
+        9
+      ],
+      "anchor": "aestheticPreferenceV1",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/aesthetic/host.mjs#L3-L9"
+    },
+    {
+      "id": "appearance-shelf",
+      "path": "src/aesthetic/host.mjs",
+      "lines": [
+        123,
+        151
+      ],
+      "anchor": "const migrate",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/aesthetic/host.mjs#L123-L151"
+    },
+    {
+      "id": "appearance-manifest",
+      "path": "src/manifest/local-preferences.mjs",
+      "lines": [
+        94,
+        110
+      ],
+      "anchor": "storage.set",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "e38fa5856a08cbee3096b03126937b1a68049ab0",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/manifest/local-preferences.mjs#L94-L110"
+    },
+    {
+      "id": "native-click",
+      "path": "extension/background.mjs",
+      "lines": [
+        566,
+        609
+      ],
+      "anchor": "localSaves.click",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/extension/background.mjs#L566-L609"
+    },
+    {
+      "id": "native-ack",
+      "path": "src/chrome/registrar.mjs",
+      "lines": [
+        275,
+        321
+      ],
+      "anchor": "cloudflareRouteAcknowledged",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/chrome/registrar.mjs#L275-L321"
+    },
+    {
+      "id": "localsave",
+      "path": "src/chrome/local-save-downloads.mjs",
+      "lines": [
+        178,
+        224
+      ],
+      "anchor": "downloads.download",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "e7d4973f0af9915194ce9cd7d32f0a8f9aa2736f",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/chrome/local-save-downloads.mjs#L178-L224"
+    },
+    {
+      "id": "local-oracle",
+      "path": "src/chrome/local-save-downloads.mjs",
+      "lines": [
+        141,
+        177
+      ],
+      "anchor": "function ownership",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "e7d4973f0af9915194ce9cd7d32f0a8f9aa2736f",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/chrome/local-save-downloads.mjs#L141-L177"
+    },
+    {
+      "id": "screenshot-rules",
+      "path": "src/screenshot/rules.mjs",
+      "lines": [
+        375,
+        398
+      ],
+      "anchor": "function capturePlan",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "dc53f28361481235b55746c660432ae567c35f72",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/screenshot/rules.mjs#L375-L398"
+    },
+    {
+      "id": "local-defaults",
+      "path": "src/persistence/recovery-manifest.mjs",
+      "lines": [
+        5,
+        24
+      ],
+      "anchor": "onyxArcadePreference",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "c7e9883e275200291147a83acc7ceaa27e80ce18",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/persistence/recovery-manifest.mjs#L5-L24"
+    },
+    {
+      "id": "remote-delivery",
+      "path": "src/core/engine.mjs",
+      "lines": [
+        122,
+        159
+      ],
+      "anchor": "TRUE_REMOTE_ONLY",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "c303abc47825987067b311be9f1d30e731dfaaa6",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/core/engine.mjs#L122-L159"
+    },
+    {
+      "id": "manifest-undo",
+      "path": "src/manifest/service.mjs",
+      "lines": [
+        131,
+        153
+      ],
+      "anchor": "saved.undo",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "34966f538ec06bf521388d0ca357d690b57e44b5",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/manifest/service.mjs#L131-L153"
+    },
+    {
+      "id": "worker-build",
+      "path": "scripts/build-extension.mjs",
+      "lines": [
+        55,
+        63
+      ],
+      "anchor": "workerCodeDigest",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "0d750ca31a030659b8617d3d01259097036238c9",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/scripts/build-extension.mjs#L55-L63"
+    },
+    {
+      "id": "test-commands",
+      "path": "package.json",
+      "lines": [
+        6,
+        24
+      ],
+      "anchor": "test:focused",
+      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "blob": "7d7f8bd7702612c5f05e9bffc0c71412132c44ee",
+      "scope": "local",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/60fadf284a690db606868045a1b62736b7fc0c55/package.json#L6-L24"
+    },
+    {
+      "id": "test-recovery",
+      "path": "tests/operational-recovery.test.mjs",
+      "lines": [
+        78,
+        106
+      ],
+      "anchor": "saveVerification",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "98b3dd35a82c6fe9377f1715c818c3c07cdc5d1f",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/tests/operational-recovery.test.mjs#L78-L106"
+    },
+    {
+      "id": "operations-main",
+      "path": "docs/api/API-COMMAND-REFERENCE.md",
+      "lines": [
+        40,
+        49
+      ],
+      "anchor": "receipt",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "7a682b59e9307ec67e83f76fb7feb6afe5836bf3",
+      "scope": "published",
+      "applicability": "same current blob",
+      "tier": "source",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/docs/api/API-COMMAND-REFERENCE.md#L40-L49"
+    },
+    {
+      "id": "appearance-late-write",
+      "revision": "563c0c2da5c5950ff17ebbdd70301a4d7e5e81c8",
+      "blob": "5ee48a924d4835fc19d043b17379dd7816393af5",
+      "path": "laboratory/agent-native/evidence/campaign-vi/appearance-late-write-19.json",
+      "lines": [
+        1,
+        1
+      ],
+      "scope": "local",
+      "anchor": "\"reorderedWriteResult\":\"onyx\"",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/563c0c2da5c5950ff17ebbdd70301a4d7e5e81c8/laboratory/agent-native/evidence/campaign-vi/appearance-late-write-19.json#L1-L1",
+      "evidenceId": "EV-VI-LATE-WRITE-19",
+      "sha256": "f852d54a65e533715d2ec237f950256d3470fcfc3eef941c6df6a37ea01e34cd",
+      "tier": "controlled",
+      "applicability": "exact evidence"
+    },
+    {
+      "id": "json-comparison",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "blob": "e2e20eb4ba79357ee1a2deea3f813c7d1a3b090e",
+      "path": "src/core/json-value.mjs",
+      "lines": [
+        1,
+        8
+      ],
+      "scope": "published",
+      "anchor": "sameJSON",
+      "url": "https://github.com/thanks-cohn/Click2Cloud/blob/7a8ca6c6582b84f324e2f1751048a42cc224450e/src/core/json-value.mjs#L1-L8",
+      "tier": "source",
+      "applicability": "same current blob"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # ReDown agent-native reference
 
-[Campaign V](CAMPAIGN-V.md) is the current research guide. [Campaign IV](CAMPAIGN-IV.md) retains the .17 baseline and evidence workflow. The [permanent charter](../../self-sustaining-and-understanding-aspect/README.md) governs subsequent campaigns. The [versions](version-catalog.json) identify the exact candidate and historical profiles.
+Start with [Current Version](CURRENT-VERSION.md) for the active build, capabilities, routes, evidence and continuation. [Campaign VI](CAMPAIGN-VI.md) records the research checkpoint. [Campaign V](CAMPAIGN-V.md) and [Campaign IV](CAMPAIGN-IV.md) retain their historical baselines. The [permanent charter](../../self-sustaining-and-understanding-aspect/README.md) governs subsequent campaigns.
 
 Start with the [Graft-4 engineering reference](REFERENCE.md), [documentation catalog](DOCUMENTATION.md) and [canonical issue register](../../bugs-and-issues/README.md).
 

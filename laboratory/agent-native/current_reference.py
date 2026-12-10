@@ -298,9 +298,12 @@ def text_result(result):
                 print(f"{key} {json.dumps(value, ensure_ascii=False, sort_keys=True)}")
 
 
-def setup(parser, *, graft4=False):
+def setup(parser, *, graft4=False, current=False):
     parser.add_argument("--format", choices=("json", "text"), default="json")
     commands = parser.add_subparsers(dest="action", required=True)
+    if current:
+        from current_version import setup as version_setup
+        version_setup(commands)
     for action in ("orient", "coverage", "validate", "rebuild"):
         commands.add_parser(action)
     verification = commands.add_parser("verify", help="run profile-specific verification against an exact build")

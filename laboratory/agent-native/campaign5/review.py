@@ -34,8 +34,11 @@ STATUS = ("UNREVIEWED", "REVIEWED_WITH_OPEN_QUESTIONS", "SEMANTICALLY_REVIEWED",
           "BLOCKED", "STALE", "SCOPE_TRIAGE", "INVENTORIED")
 CURRENT = ("src/", "extension/", "right2cloud-module/src/")
 RISK = (
+    "src/persistence/operational-recovery.mjs", "src/persistence/current-store.mjs",
+    "extension/background.mjs", "src/chrome/registrar.mjs", "src/chrome/local-save-downloads.mjs",
+    "src/screenshot/rules.mjs", "extension/screenshot-background.mjs", "src/chrome/cloudflare-save-continuity.mjs",
     "src/basic/lib/auth.js", "extension/basic-provider-cards.mjs", "extension/app.mjs",
-    "extension/background.mjs", "src/basic/host.mjs", "src/basic/lib/api.js",
+    "src/basic/host.mjs", "src/basic/lib/api.js",
     "src/basic/lib/destinations.js", "src/basic/lib/screenshot.js", "src/manifest/service.mjs",
     "src/cloudflare/continuity.mjs", "src/cloudflare/connection.mjs",
 )
@@ -147,7 +150,7 @@ def records():
         if row["id"] in ids or not row["meaning"] or not row["links"] or not row["next"]:
             raise ValueError("Invalid direct review record")
         ids.add(row["id"])
-        by_path[row["path"]].append(row | {"batch": data["batch"], "reviewerMethod": data["reviewerMethod"],
+        by_path[row["path"]].append(row | {"batch": row.get("batch", data["batch"]), "reviewerMethod": data["reviewerMethod"],
                                         "evidenceTier": "AGENT_STATIC"})
     for (revision, path), blob in {
         (row["revision"], row["path"]): row["blob"] for group in by_path.values() for row in group

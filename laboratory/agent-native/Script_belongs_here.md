@@ -1,8 +1,10 @@
 # Script_belongs_here
 
-Runtime `7a8ca6c6582b84f324e2f1751048a42cc224450e` · knowledge `graft-4.knowledge.4`
+Runtime `60fadf284a690db606868045a1b62736b7fc0c55` · knowledge `graft-4.knowledge.5`
 
 Find safe entry points and evidence for a source question. Runner authorization comes from the active work order.
+
+[Current Version](CURRENT-VERSION.md) links current evidence and research continuation.
 
 | Capability | Domain | Access | Status | Exact entry |
 | --- | --- | --- | --- | --- |
@@ -18,6 +20,7 @@ Find safe entry points and evidence for a source question. Runner authorization 
 | `cap:manifest-undo` | manifest | synthetic fixture | existing-verified | [src/manifest/service.mjs:12](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/manifest/service.mjs#L12) |
 | `cap:native-save` | native | synthetic fixture | existing-verified | [src/chrome/registrar.mjs:48](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/chrome/registrar.mjs#L48) |
 | `cap:notices` | notifications | source-only | existing-unverified | [src/chrome/save-notice.mjs:10](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/chrome/save-notice.mjs#L10) |
+| `cap:operational-appearance` | current | synthetic fixture | existing-verified | [extension/background.mjs:759](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/extension/background.mjs#L759) |
 | `cap:packaging` | packaging | source-only | existing-unverified | [scripts/build-extension.mjs:58](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/scripts/build-extension.mjs#L58) |
 | `cap:python-bridge` | api | source-only | existing-unverified | [src/chrome/python-lab/session.mjs:75](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/chrome/python-lab/session.mjs#L75) |
 | `cap:python-client` | api | source-only | existing-unverified | [11.25.2026/live-python-lab/streaming-reference/clients/python/redown/client.py:27](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/11.25.2026/live-python-lab/streaming-reference/clients/python/redown/client.py#L27) |

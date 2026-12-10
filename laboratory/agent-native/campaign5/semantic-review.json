@@ -3002,6 +3002,2573 @@
       ],
       "open": null,
       "next": "Verify the exact package receipt and version-only parity."
+    },
+    {
+      "id": "review:src/core/json-value.mjs:canonical-order",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/core/json-value.mjs",
+      "blob": "e2e20eb4ba79357ee1a2deea3f813c7d1a3b090e",
+      "lines": [
+        1,
+        8
+      ],
+      "unit": "canonical-order",
+      "meaning": "Canonicalize recursively with sorted object keys; preserve array order. Equality compares JSON serialization of the canonical values. Recovery uses this for preference readback and breadcrumbs use it for receipt readback.",
+      "links": [
+        {
+          "kind": "used-by",
+          "target": "extension/background.mjs:appearance"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/glaciaring/breadcrumbs.mjs:flush"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e2e20eb4ba79357ee1a2deea3f813c7d1a3b090e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e2e20eb4ba79357ee1a2deea3f813c7d1a3b090e",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "e2e20eb4ba79357ee1a2deea3f813c7d1a3b090e",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "e2e20eb4ba79357ee1a2deea3f813c7d1a3b090e"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun VI-P0-appearance."
+    },
+    {
+      "id": "review:src/persistence/recovery-manifest.mjs:bundled-values",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/persistence/recovery-manifest.mjs",
+      "blob": "c7e9883e275200291147a83acc7ceaa27e80ce18",
+      "lines": [
+        1,
+        15
+      ],
+      "unit": "bundled-values",
+      "meaning": "Build the one-rule Local screenshot manifest and freeze the Onyx Arcade preference and outer manifest. The preferences are independent of CURRENT and no browser storage is read to obtain them.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/aesthetic/host.mjs:onyxArcadePreference"
+        },
+        {
+          "kind": "used-by",
+          "target": "extension/background.mjs:appearance"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "c7e9883e275200291147a83acc7ceaa27e80ce18",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "c7e9883e275200291147a83acc7ceaa27e80ce18",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "c7e9883e275200291147a83acc7ceaa27e80ce18",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "c7e9883e275200291147a83acc7ceaa27e80ce18"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun VI-P0-appearance."
+    },
+    {
+      "id": "review:src/persistence/recovery-manifest.mjs:bundled-configuration",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/persistence/recovery-manifest.mjs",
+      "blob": "c7e9883e275200291147a83acc7ceaa27e80ce18",
+      "lines": [
+        16,
+        27
+      ],
+      "unit": "bundled-configuration",
+      "meaning": "Validate a dark, customized Local-only configuration with remote provider entries hidden. Reject inconsistent screenshot defaults, non-Local routes, an unexpected appearance ID or an unexpected configuration default target.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/api/config.mjs:validateProduct"
+        },
+        {
+          "kind": "calls",
+          "target": "src/screenshot/rules.mjs:parseScreenshotManifest"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VI-P0-appearance",
+        "recovery-restart"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "c7e9883e275200291147a83acc7ceaa27e80ce18",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "c7e9883e275200291147a83acc7ceaa27e80ce18",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "c7e9883e275200291147a83acc7ceaa27e80ce18",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "c7e9883e275200291147a83acc7ceaa27e80ce18"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun VI-P0-appearance recovery-restart."
+    },
+    {
+      "id": "review:src/persistence/operational-recovery.mjs:public-failure-and-deadlines",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/persistence/operational-recovery.mjs",
+      "blob": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+      "lines": [
+        1,
+        26
+      ],
+      "unit": "public-failure-and-deadlines",
+      "meaning": "Classify public errors by code before name, then preserve an explicit allowlist or use the caller fallback. A numeric DOMException code can mask a recognizable name. A deadline aborts the signal before rejecting the race, which cannot cancel an already submitted Chrome Storage write.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "AbortController"
+        },
+        {
+          "kind": "used-by",
+          "target": "extension/background.mjs:appearance"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "2e793f4a5d162c00b022aaaaf302e1b752d773e4"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": "A write submitted before cancellation can still settle later. Compare a held write, not only a held first read.",
+      "next": "A write submitted before cancellation can still settle later. Compare a held write, not only a held first read."
+    },
+    {
+      "id": "review:src/persistence/operational-recovery.mjs:inspect-and-status",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/persistence/operational-recovery.mjs",
+      "blob": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+      "lines": [
+        28,
+        56
+      ],
+      "unit": "inspect-and-status",
+      "meaning": "Evidence and mode form a digest for the preview token. A durable marker takes precedence over readable CURRENT in choosing mode, but readable CURRENT needs no replacement consent. Status selects latest cached receipt first or retained receipts after reopening.",
+      "links": [
+        {
+          "kind": "reads",
+          "target": "src/persistence/current-store.mjs:inspectOperational"
+        },
+        {
+          "kind": "reads",
+          "target": "src/glaciaring/breadcrumbs.mjs:recoveryReceipts"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VI-P0-appearance",
+        "recovery-restart"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "2e793f4a5d162c00b022aaaaf302e1b752d773e4"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun VI-P0-appearance recovery-restart."
+    },
+    {
+      "id": "review:src/persistence/operational-recovery.mjs:execution-and-current",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/persistence/operational-recovery.mjs",
+      "blob": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+      "lines": [
+        59,
+        95
+      ],
+      "unit": "execution-and-current",
+      "meaning": "One active operation per worker, completed-only replay by actor and key, and conflict for changed token/replace tuple. Reinspect inside the storage deadline, require exact preview and confirmation, apply scoped authority and optionally commit replacement. Independent store read yields revision and readiness.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/persistence/current-store.mjs:commitOperational"
+        },
+        {
+          "kind": "called-by",
+          "target": "src/api/service.mjs:recoverOperations"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VI-P0-appearance",
+        "recovery-restart"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "2e793f4a5d162c00b022aaaaf302e1b752d773e4"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": "The completed replay cache is worker memory. Validate exactly what survives process eviction.",
+      "next": "The completed replay cache is worker memory. Validate exactly what survives process eviction."
+    },
+    {
+      "id": "review:src/persistence/operational-recovery.mjs:component-ack-and-finalize",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/persistence/operational-recovery.mjs",
+      "blob": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+      "lines": [
+        97,
+        121
+      ],
+      "unit": "component-ack-and-finalize",
+      "meaning": "Start every supplied component probe, isolate failures by component and reconcile native after the parallel group. Any blocker yields partial; remove the marker only when everything is ready and an operation-matched finalize succeeds. An omitted component key is never iterated.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "extension/background.mjs:appearance"
+        },
+        {
+          "kind": "calls",
+          "target": "src/persistence/current-store.mjs:finishOperational"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "2e793f4a5d162c00b022aaaaf302e1b752d773e4"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun VI-P0-appearance."
+    },
+    {
+      "id": "review:src/persistence/operational-recovery.mjs:receipt-and-completed-cache",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/persistence/operational-recovery.mjs",
+      "blob": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+      "lines": [
+        122,
+        142
+      ],
+      "unit": "receipt-and-completed-cache",
+      "meaning": "A top-level failure after an attempted or confirmed commit remains partial. Record bounded sanitized evidence best-effort, keep a cloned latest response, cache at most 32 completions and release the active operation slot in finally.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/glaciaring/breadcrumbs.mjs:recordRecovery"
+        },
+        {
+          "kind": "used-by",
+          "target": "extension/app.mjs:recoveryMessage"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VI-P0-appearance",
+        "recorder"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "2e793f4a5d162c00b022aaaaf302e1b752d773e4"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun VI-P0-appearance recorder."
+    },
+    {
+      "id": "review:src/persistence/current-store.mjs:mode-and-generation-cas",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/persistence/current-store.mjs",
+      "blob": "18105c669f91e252ed87381863992e5b6939cf5e",
+      "lines": [
+        119,
+        157
+      ],
+      "unit": "mode-and-generation-cas",
+      "meaning": "Keep required row names for future loss detection. Mode writes validate the schema, compare the prior revision, preserve one prior daily checkpoint and append a journal row. Generation application and acknowledgement compare against the latest desired generation; repeat acknowledgement returns the prior state.",
+      "links": [
+        {
+          "kind": "writes",
+          "target": "IndexedDB:click2cloud-current-v1"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/core/engine.mjs:applyNative"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "current-clear",
+        "native-registrar"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "18105c669f91e252ed87381863992e5b6939cf5e"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun current-clear native-registrar."
+    },
+    {
+      "id": "review:src/persistence/current-store.mjs:configuration-read-and-journal",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/persistence/current-store.mjs",
+      "blob": "18105c669f91e252ed87381863992e5b6939cf5e",
+      "lines": [
+        158,
+        179
+      ],
+      "unit": "configuration-read-and-journal",
+      "meaning": "Project a valid recovery marker as a boolean and classify fresh versus established based on configuration records. The bounded journal page exposes eviction and cursor semantics; bundle revalidates the trusted snapshot with configs, generation, journal and checkpoints.",
+      "links": [
+        {
+          "kind": "reads",
+          "target": "IndexedDB:click2cloud-current-v1"
+        },
+        {
+          "kind": "used-by",
+          "target": "extension/app.mjs:refreshState"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "persistence-backup",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "18105c669f91e252ed87381863992e5b6939cf5e"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun persistence-backup VI-P0-appearance."
+    },
+    {
+      "id": "review:src/persistence/current-store.mjs:encrypted-fresh-restore",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/persistence/current-store.mjs",
+      "blob": "18105c669f91e252ed87381863992e5b6939cf5e",
+      "lines": [
+        180,
+        208
+      ],
+      "unit": "encrypted-fresh-restore",
+      "meaning": "Export requires explicit authority. Decode a backup before write and restore only into a genuinely unestablished empty configuration store. Journal and checkpoint data are treated as configuration evidence; generation application resets to null, requiring reconciliation.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/persistence/backup.mjs:decodeBackup"
+        },
+        {
+          "kind": "writes",
+          "target": "IndexedDB:click2cloud-current-v1"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "persistence-backup"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "18105c669f91e252ed87381863992e5b6939cf5e"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun persistence-backup."
+    },
+    {
+      "id": "review:src/persistence/current-store.mjs:product-and-replay",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/persistence/current-store.mjs",
+      "blob": "18105c669f91e252ed87381863992e5b6939cf5e",
+      "lines": [
+        209,
+        251
+      ],
+      "unit": "product-and-replay",
+      "meaning": "Product plus changed modes, configuration integrity, journal and retry receipt commit together. The matching prior receipt replays; a changed fingerprint or mode/product revision conflicts. Setup update also checks original pointer, exact target and session. Retention is bounded at 256 retry keys.",
+      "links": [
+        {
+          "kind": "writes",
+          "target": "IndexedDB:click2cloud-current-v1"
+        },
+        {
+          "kind": "called-by",
+          "target": "src/api/service.mjs:createEngineApi"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "manifest-replay",
+        "manifest-recovery"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "18105c669f91e252ed87381863992e5b6939cf5e"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun manifest-replay manifest-recovery."
+    },
+    {
+      "id": "review:src/persistence/current-store.mjs:inspection-vs-private-evidence",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/persistence/current-store.mjs",
+      "blob": "18105c669f91e252ed87381863992e5b6939cf5e",
+      "lines": [
+        252,
+        268
+      ],
+      "unit": "inspection-vs-private-evidence",
+      "meaning": "Public inspection reports condition, presence, generation relation and coarse counts. Private evidence preserves payloads and marks opaque filesystem handles rather than serializing their capability. A missing database can be inspected without creating it.",
+      "links": [
+        {
+          "kind": "used-by",
+          "target": "src/api/service.mjs:getEngineHealth"
+        },
+        {
+          "kind": "reads",
+          "target": "IndexedDB:click2cloud-current-v1"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "current-clear",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "18105c669f91e252ed87381863992e5b6939cf5e"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun current-clear VI-P0-appearance."
+    },
+    {
+      "id": "review:src/persistence/current-store.mjs:operational-candidates",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/persistence/current-store.mjs",
+      "blob": "18105c669f91e252ed87381863992e5b6939cf5e",
+      "lines": [
+        269,
+        318
+      ],
+      "unit": "operational-candidates",
+      "meaning": "Read configuration-specific evidence rather than provider credentials and history. Detect a missing database from establishment state. Existing databases can expose the marker alongside validated CURRENT or a bounded configuration-loss code. Reconstruct verified candidates only from complete, validated journal data consistent with surviving rows and checkpoints.",
+      "links": [
+        {
+          "kind": "used-by",
+          "target": "src/persistence/operational-recovery.mjs:inspect"
+        },
+        {
+          "kind": "reads",
+          "target": "IndexedDB:click2cloud-current-v1"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "recovery-restart",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "18105c669f91e252ed87381863992e5b6939cf5e"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun recovery-restart VI-P0-appearance."
+    },
+    {
+      "id": "review:src/persistence/current-store.mjs:operational-transaction",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/persistence/current-store.mjs",
+      "blob": "18105c669f91e252ed87381863992e5b6939cf5e",
+      "lines": [
+        319,
+        357
+      ],
+      "unit": "operational-transaction",
+      "meaning": "Compare exact evidence in the write transaction; compute monotonic product, mode and desired-generation floors from current, native, checkpoint and journal evidence. Packaged defaults keep selected validated product-level preferences but reset routing. Persist configuration, marker, origin, integrity and reset journal jointly.",
+      "links": [
+        {
+          "kind": "called-by",
+          "target": "src/persistence/operational-recovery.mjs:execute"
+        },
+        {
+          "kind": "writes",
+          "target": "IndexedDB:click2cloud-current-v1"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "recovery-restart",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "18105c669f91e252ed87381863992e5b6939cf5e"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun recovery-restart VI-P0-appearance."
+    },
+    {
+      "id": "review:src/persistence/current-store.mjs:service-validation-and-finalize",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/persistence/current-store.mjs",
+      "blob": "18105c669f91e252ed87381863992e5b6939cf5e",
+      "lines": [
+        358,
+        376
+      ],
+      "unit": "service-validation-and-finalize",
+      "meaning": "History recovery validates or resets its preferences and reads back from a new transaction. Finalize removes only the marker matching the durable operation ID. Retry receipt identity does not replace the marker identity.",
+      "links": [
+        {
+          "kind": "called-by",
+          "target": "src/persistence/operational-recovery.mjs:execute"
+        },
+        {
+          "kind": "writes",
+          "target": "IndexedDB:click2cloud-current-v1"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "recovery-restart",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "18105c669f91e252ed87381863992e5b6939cf5e"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun recovery-restart VI-P0-appearance."
+    },
+    {
+      "id": "review:src/api/permissions.mjs:account-scope",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/api/permissions.mjs",
+      "blob": "1f713e51c17c96c358b07117b22c71cec20fbf8c",
+      "lines": [
+        1,
+        18
+      ],
+      "unit": "account-scope",
+      "meaning": "The host checks actor grant TTL, method scope, the full configuration flag and separate interactive intent. The bounded traversal examines parameter, prior/new binding and result objects for account IDs, rejecting cycles rather than trusting shallow hints.",
+      "links": [
+        {
+          "kind": "called-by",
+          "target": "extension/background.mjs:authorize"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/api/service.mjs:invoke"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "trusted-api",
+        "recovery-restart"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "1f713e51c17c96c358b07117b22c71cec20fbf8c",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "1f713e51c17c96c358b07117b22c71cec20fbf8c",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "1f713e51c17c96c358b07117b22c71cec20fbf8c",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "1f713e51c17c96c358b07117b22c71cec20fbf8c"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun trusted-api recovery-restart."
+    },
+    {
+      "id": "review:src/api/permissions.mjs:write-consent",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/api/permissions.mjs",
+      "blob": "1f713e51c17c96c358b07117b22c71cec20fbf8c",
+      "lines": [
+        20,
+        29
+      ],
+      "unit": "write-consent",
+      "meaning": "Issuance validates fields and retains a clone. Revocation drops approvals and the actor grant. Approval binds exact method and serialized parameters; confirmation deletes that one approval only after authority passes.",
+      "links": [
+        {
+          "kind": "called-by",
+          "target": "extension/background.mjs:grantAgent"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/api/service.mjs:recoverOperations"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "trusted-api",
+        "recovery-restart"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "1f713e51c17c96c358b07117b22c71cec20fbf8c",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "1f713e51c17c96c358b07117b22c71cec20fbf8c",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "1f713e51c17c96c358b07117b22c71cec20fbf8c",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "1f713e51c17c96c358b07117b22c71cec20fbf8c"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun trusted-api recovery-restart."
+    },
+    {
+      "id": "review:src/api/gateway.mjs:trusted-handle",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/api/gateway.mjs",
+      "blob": "c7dfd606785a7d3bc573699d98b17f7dd934c5f3",
+      "lines": [
+        1,
+        14
+      ],
+      "unit": "trusted-handle",
+      "meaning": "The host issues an opaque handle for a known method set, trusted actor and bounded TTL. Requests must match the authenticated actor and method under the live handle. The gateway hands off to API authorization independently.",
+      "links": [
+        {
+          "kind": "used-by",
+          "target": "extension/background.mjs:gateway"
+        },
+        {
+          "kind": "calls",
+          "target": "src/api/service.mjs:invoke"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "trusted-api"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "c7dfd606785a7d3bc573699d98b17f7dd934c5f3",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "c7dfd606785a7d3bc573699d98b17f7dd934c5f3",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "c7dfd606785a7d3bc573699d98b17f7dd934c5f3",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "c7dfd606785a7d3bc573699d98b17f7dd934c5f3"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun trusted-api."
+    },
+    {
+      "id": "review:extension/app.mjs:appearance-bootstrap",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "extension/app.mjs",
+      "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+      "lines": [
+        25,
+        46
+      ],
+      "unit": "appearance-bootstrap",
+      "meaning": "Render an initial root finish, restore the stored preference asynchronously, and rerender on local appearance changes. Paint hints use separate web localStorage and require compatible CURRENT theme and confirmed appearance.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/aesthetic/host.mjs:restore"
+        },
+        {
+          "kind": "reads",
+          "target": "chrome.storage.local:aestheticPreferenceV1"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "theme-migration",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "0d98d8c7d494cd0108f69160fe20bd76d13744eb",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "52880c0d7b2c3ae3829957e67acddfc65056480c"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": "The matrix exercised the host and background rather than a physical Shelf.",
+      "next": "The matrix exercised the host and background rather than a physical Shelf."
+    },
+    {
+      "id": "review:extension/app.mjs:recovery-card",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "extension/app.mjs",
+      "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+      "lines": [
+        282,
+        347
+      ],
+      "unit": "recovery-card",
+      "meaning": "The card owns local click exclusion, bounded IPC waits and explicit replace confirmation. It sends a new idempotency key for each click. A partial receipt names blocked components and leaves the card in place; a completed receipt triggers appearance restore, configuration reload and rerender.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/api/service.mjs:recoverOperations"
+        },
+        {
+          "kind": "reads",
+          "target": "src/persistence/operational-recovery.mjs:status"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "0d98d8c7d494cd0108f69160fe20bd76d13744eb",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "52880c0d7b2c3ae3829957e67acddfc65056480c"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": "Compare actual Shelf DOM after a partial response and reload.",
+      "next": "Compare actual Shelf DOM after a partial response and reload."
+    },
+    {
+      "id": "review:extension/app.mjs:configuration-gate",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "extension/app.mjs",
+      "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+      "lines": [
+        365,
+        370
+      ],
+      "unit": "configuration-gate",
+      "meaning": "A current configuration response at an appropriate revision updates local state. Presence of the durable pending marker projects a recovery issue without throwing away readable configuration.",
+      "links": [
+        {
+          "kind": "reads",
+          "target": "src/persistence/current-store.mjs:read"
+        },
+        {
+          "kind": "used-by",
+          "target": "extension/app.mjs:show"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "0d98d8c7d494cd0108f69160fe20bd76d13744eb",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "52880c0d7b2c3ae3829957e67acddfc65056480c"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun VI-P0-appearance."
+    },
+    {
+      "id": "review:extension/background.mjs:recovery-wiring-imports",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "extension/background.mjs",
+      "blob": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+      "lines": [
+        1,
+        6
+      ],
+      "unit": "recovery-wiring-imports",
+      "meaning": "The shipping worker imports canonical JSON equality, the operation coordinator, the packaged manifest and the exact appearance key directly. The handler dependency is statically reachable at this pin.",
+      "links": [
+        {
+          "kind": "imports",
+          "target": "src/core/json-value.mjs"
+        },
+        {
+          "kind": "imports",
+          "target": "src/persistence/recovery-manifest.mjs"
+        },
+        {
+          "kind": "imports",
+          "target": "src/aesthetic/host.mjs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "e43d1b3b51eb25d1c452fb91585722b71802255e"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun VI-P0-appearance."
+    },
+    {
+      "id": "review:extension/background.mjs:current-and-native-fence",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "extension/background.mjs",
+      "blob": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+      "lines": [
+        562,
+        592
+      ],
+      "unit": "current-and-native-fence",
+      "meaning": "The registrar applies a plan only against matching desired generation and composite product revision. Local has a prior fast branch when not pending; Basic verifies visibility and current generation. A cold or stale route must refresh and preserve item role and action identity. Registration persists to Chrome local storage.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/chrome/registrar.mjs:createChromeRegistrar"
+        },
+        {
+          "kind": "writes",
+          "target": "chrome.storage.local:nativeRegistration"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "native-registrar",
+        "native-identity",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "e43d1b3b51eb25d1c452fb91585722b71802255e"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun native-registrar native-identity VI-P0-appearance."
+    },
+    {
+      "id": "review:extension/background.mjs:native-dispatch",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "extension/background.mjs",
+      "blob": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+      "lines": [
+        593,
+        615
+      ],
+      "unit": "native-dispatch",
+      "meaning": "The Local branch calls its local download service and bypasses provider routing. Basic uses its own worker-owned authorization and may request attention. Other save intents become a source descriptor passed to the core engine. The projected lastSave is separate from the download journal.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/chrome/local-save-downloads.mjs:click"
+        },
+        {
+          "kind": "calls",
+          "target": "src/basic/host.mjs:click"
+        },
+        {
+          "kind": "calls",
+          "target": "src/core/engine.mjs:save"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "local-save",
+        "native-delivery",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "e43d1b3b51eb25d1c452fb91585722b71802255e"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun local-save native-delivery VI-P0-appearance."
+    },
+    {
+      "id": "review:extension/background.mjs:operational-components",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "extension/background.mjs",
+      "blob": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+      "lines": [
+        735,
+        771
+      ],
+      "unit": "operational-components",
+      "meaning": "Wire screenshot storage recovery, appearance Chrome storage read/conditional write/readback, history and queue storage verification and Downloads listing. Native compares persisted and live applied generations and a visible enabled Local action; packaged Local routing disallows remote rows. Outside packaged mode appearance accepts any truthy record.",
+      "links": [
+        {
+          "kind": "reads",
+          "target": "chrome.storage.local:aestheticPreferenceV1"
+        },
+        {
+          "kind": "calls",
+          "target": "src/persistence/operational-recovery.mjs:createOperationalRecovery"
+        },
+        {
+          "kind": "calls",
+          "target": "src/persistence/current-store.mjs:verifyRecoveryHistory"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "VI-P0-appearance",
+        "recovery-restart"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "e43d1b3b51eb25d1c452fb91585722b71802255e"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun VI-P0-appearance recovery-restart."
+    },
+    {
+      "id": "review:extension/background.mjs:engine-message-dispatch",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "extension/background.mjs",
+      "blob": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+      "lines": [
+        1174,
+        1204
+      ],
+      "unit": "engine-message-dispatch",
+      "meaning": "Only the engine channel and a validated browser-supplied Shelf sender reach this branch. Window/document identity scopes cancelable preview reads. Recovery dispatch delegates local storage readiness after accepting the message and retains the response channel while product API work settles.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/chrome/trusted-sender.mjs:appSenderDecision"
+        },
+        {
+          "kind": "calls",
+          "target": "src/api/service.mjs:invoke"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "trusted-api",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "e43d1b3b51eb25d1c452fb91585722b71802255e"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun trusted-api VI-P0-appearance."
+    },
+    {
+      "id": "review:extension/background.mjs:current-and-native-lifetime",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "extension/background.mjs",
+      "blob": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+      "lines": [
+        1229,
+        1254
+      ],
+      "unit": "current-and-native-lifetime",
+      "meaning": "Recheck trusted storage and IndexedDB for state-dependent operations. Native history with zero CURRENT generation is a missing configuration fence. Native scheduling coalesces ongoing attempts and retains selected lifecycle reasons. Native click reuse needs no pending work, exact generation and current compiled intent.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/persistence/current-store.mjs:read"
+        },
+        {
+          "kind": "calls",
+          "target": "src/core/engine.mjs:matchesCurrent"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "native-registrar",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "e43d1b3b51eb25d1c452fb91585722b71802255e"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun native-registrar VI-P0-appearance."
+    },
+    {
+      "id": "review:src/aesthetic/host.mjs:schema-palette-and-css-contract",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/aesthetic/host.mjs",
+      "blob": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5",
+      "lines": [
+        1,
+        35
+      ],
+      "unit": "schema-palette-and-css-contract",
+      "meaning": "Own three independent Chrome Storage keys, the Onyx Arcade data constructor, the six accepted finishes and strict palette field/color/font validation. An optional stylesheet must stamp the expected CSS package identifier.",
+      "links": [
+        {
+          "kind": "used-by",
+          "target": "src/persistence/recovery-manifest.mjs:appearance"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/manifest/local-preferences.mjs:validateLocalPreferences"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "theme-migration",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun theme-migration VI-P0-appearance."
+    },
+    {
+      "id": "review:src/aesthetic/host.mjs:projection-and-style-ownership",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/aesthetic/host.mjs",
+      "blob": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5",
+      "lines": [
+        37,
+        79
+      ],
+      "unit": "projection-and-style-ownership",
+      "meaning": "Keep active package state inside each host. Apply Onyx shared selectors and precise derived variant/finish. Set palette variables only for applicable packages and clear stale overrides. Cursor revision separately guards restore from overwriting a newer setting.",
+      "links": [
+        {
+          "kind": "called-by",
+          "target": "extension/app.mjs:appearance-bootstrap"
+        },
+        {
+          "kind": "writes",
+          "target": "DOM:root.dataset"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "theme-migration",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun theme-migration VI-P0-appearance."
+    },
+    {
+      "id": "review:src/aesthetic/host.mjs:preference-writes",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/aesthetic/host.mjs",
+      "blob": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5",
+      "lines": [
+        80,
+        122
+      ],
+      "unit": "preference-writes",
+      "meaning": "Serialize writes within this host, paint before persistence, and fence outdated write failure projections with sequence tickets. Roll back provisional visual selection if its stylesheet is unavailable. Independent hosts can still interleave at Chrome Storage.",
+      "links": [
+        {
+          "kind": "writes",
+          "target": "chrome.storage.local:aestheticPreferenceV1"
+        },
+        {
+          "kind": "writes",
+          "target": "chrome.storage.local:aestheticPalettePreferenceV1"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "theme-migration",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": "Reproduce a real Chrome interleaving among two Shelf hosts, Manifest application and worker recovery.",
+      "next": "Reproduce a real Chrome interleaving among two Shelf hosts, Manifest application and worker recovery."
+    },
+    {
+      "id": "review:src/aesthetic/host.mjs:restore-and-migration",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/aesthetic/host.mjs",
+      "blob": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5",
+      "lines": [
+        123,
+        167
+      ],
+      "unit": "restore-and-migration",
+      "meaning": "Restore reads three keys together and rejects stale presentation from overlapping apply. The Shelf forces Onyx Arcade and migrates existing invalid or older appearance, retaining a known finish where possible. Missing appearance is painted with defaults without writing. Generic hosts handle legacy high-polish and otherwise fall back to Minimal on invalid records.",
+      "links": [
+        {
+          "kind": "reads",
+          "target": "chrome.storage.local:aestheticPreferenceV1"
+        },
+        {
+          "kind": "called-by",
+          "target": "extension/app.mjs:appearance-bootstrap"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "theme-migration",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "94c02db5d37c9a23d1f7483a765889f2e3a6b5d5"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun theme-migration VI-P0-appearance."
+    },
+    {
+      "id": "review:src/manifest/local-preferences.mjs:validation-and-keys",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/manifest/local-preferences.mjs",
+      "blob": "e38fa5856a08cbee3096b03126937b1a68049ab0",
+      "lines": [
+        1,
+        61
+      ],
+      "unit": "validation-and-keys",
+      "meaning": "Associate named Manifest fields with Chrome Storage keys; check known field sets, schemas, values and list uniqueness. Appearance allows five explicit finishes while the Shelf host also accepts midnight-violet. Invalid candidates are filtered out on reading.",
+      "links": [
+        {
+          "kind": "reads",
+          "target": "chrome.storage.local:aestheticPreferenceV1"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/manifest/service.mjs:createMenuManifestService"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "manifest-undo",
+        "manifest-recovery"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e38fa5856a08cbee3096b03126937b1a68049ab0",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e38fa5856a08cbee3096b03126937b1a68049ab0",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "e38fa5856a08cbee3096b03126937b1a68049ab0",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "e38fa5856a08cbee3096b03126937b1a68049ab0"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": "Probe the distinct midnight-violet round trip through the current Manifest export and Apply UI.",
+      "next": "Probe the distinct midnight-violet round trip through the current Manifest export and Apply UI."
+    },
+    {
+      "id": "review:src/manifest/local-preferences.mjs:snapshot-and-readback",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/manifest/local-preferences.mjs",
+      "blob": "e38fa5856a08cbee3096b03126937b1a68049ab0",
+      "lines": [
+        62,
+        113
+      ],
+      "unit": "snapshot-and-readback",
+      "meaning": "All-settled read joins independently owned stores; construct defaults and normalize legacy projections before admitting valid fields. Write visits Chrome Storage, Basic destination settings, CURRENT history, queue and shortcut owners sequentially, then checks reread equality. These steps are not a single shared transaction.",
+      "links": [
+        {
+          "kind": "writes",
+          "target": "chrome.storage.local:aestheticPreferenceV1"
+        },
+        {
+          "kind": "calls",
+          "target": "src/persistence/current-store.mjs:setHistoryPreferences"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "manifest-undo",
+        "manifest-recovery"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e38fa5856a08cbee3096b03126937b1a68049ab0",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e38fa5856a08cbee3096b03126937b1a68049ab0",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "e38fa5856a08cbee3096b03126937b1a68049ab0",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "e38fa5856a08cbee3096b03126937b1a68049ab0"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": "Interleaving and partial cross-owner writes require a dedicated fixture.",
+      "next": "Interleaving and partial cross-owner writes require a dedicated fixture."
+    },
+    {
+      "id": "review:src/glaciaring/breadcrumbs.mjs:bounded-breadcrumbs",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/glaciaring/breadcrumbs.mjs",
+      "blob": "03f0f0c4831ae89be655927e7efd69931cd52224",
+      "lines": [
+        1,
+        12
+      ],
+      "unit": "bounded-breadcrumbs",
+      "meaning": "Accept only catalog stages/codes and bounded event metadata, and hold a bounded coalesced queue. Flush merges previous valid evidence with pending observations and verifies readback with canonical JSON. A failed read/write yields response-level uncertainty rather than fabricated persistence.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/core/json-value.mjs:sameJSON"
+        },
+        {
+          "kind": "writes",
+          "target": "chrome.storage.local:criticalBreadcrumbs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "recorder",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "03f0f0c4831ae89be655927e7efd69931cd52224",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "03f0f0c4831ae89be655927e7efd69931cd52224",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "03f0f0c4831ae89be655927e7efd69931cd52224",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "03f0f0c4831ae89be655927e7efd69931cd52224"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun recorder VI-P0-appearance."
+    },
+    {
+      "id": "review:src/glaciaring/breadcrumbs.mjs:safe-recovery-record",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/glaciaring/breadcrumbs.mjs",
+      "blob": "03f0f0c4831ae89be655927e7efd69931cd52224",
+      "lines": [
+        13,
+        38
+      ],
+      "unit": "safe-recovery-record",
+      "meaning": "Whitelisted component and receipt fields preserve operation IDs, state, sanitized reason, revision/ack and bounded duration. Both storage and response contracts label save verification not-run; recording reads and writes breadcrumbs rather than triggering a download.",
+      "links": [
+        {
+          "kind": "called-by",
+          "target": "src/persistence/operational-recovery.mjs:execute"
+        },
+        {
+          "kind": "writes",
+          "target": "chrome.storage.local:criticalBreadcrumbs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "recorder",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "03f0f0c4831ae89be655927e7efd69931cd52224",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "03f0f0c4831ae89be655927e7efd69931cd52224",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "03f0f0c4831ae89be655927e7efd69931cd52224",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "03f0f0c4831ae89be655927e7efd69931cd52224"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun recorder VI-P0-appearance."
+    },
+    {
+      "id": "review:src/chrome/local-save-downloads.mjs:output-journal",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/chrome/local-save-downloads.mjs",
+      "blob": "e7d4973f0af9915194ce9cd7d32f0a8f9aa2736f",
+      "lines": [
+        1,
+        104
+      ],
+      "unit": "output-journal",
+      "meaning": "The outputs store is keyed by operation row ID with chronology, unique native download ID and state indexes. Each read/write waits for transaction completion. Admission is idempotent at the row key; list is reverse chronological with bounded paging and unresolved states are indexed.",
+      "links": [
+        {
+          "kind": "writes",
+          "target": "IndexedDB:redown-local-downloads-v1"
+        },
+        {
+          "kind": "called-by",
+          "target": "extension/background.mjs:operationalRecovery"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "local-save",
+        "local-restart",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e7d4973f0af9915194ce9cd7d32f0a8f9aa2736f",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e7d4973f0af9915194ce9cd7d32f0a8f9aa2736f",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "e7d4973f0af9915194ce9cd7d32f0a8f9aa2736f",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "e7d4973f0af9915194ce9cd7d32f0a8f9aa2736f"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun local-save local-restart VI-P0-appearance."
+    },
+    {
+      "id": "review:src/chrome/local-save-downloads.mjs:native-download-oracle",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/chrome/local-save-downloads.mjs",
+      "blob": "e7d4973f0af9915194ce9cd7d32f0a8f9aa2736f",
+      "lines": [
+        105,
+        177
+      ],
+      "unit": "native-download-oracle",
+      "meaning": "Encode selected bytes into an operation-marked data URL. Chrome ownership requires the same extension ID and embedded marker. Independently inspect downloader state and size, preserve verified history and reject reused IDs. Restart resolves uncertain rows by searching Chrome without submitting a second download.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "chrome.downloads:search"
+        },
+        {
+          "kind": "writes",
+          "target": "IndexedDB:redown-local-downloads-v1"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "local-save",
+        "local-restart",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e7d4973f0af9915194ce9cd7d32f0a8f9aa2736f",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e7d4973f0af9915194ce9cd7d32f0a8f9aa2736f",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "e7d4973f0af9915194ce9cd7d32f0a8f9aa2736f",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "e7d4973f0af9915194ce9cd7d32f0a8f9aa2736f"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun local-save local-restart VI-P0-appearance."
+    },
+    {
+      "id": "review:src/chrome/local-save-downloads.mjs:dispatch-and-output-accounting",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/chrome/local-save-downloads.mjs",
+      "blob": "e7d4973f0af9915194ce9cd7d32f0a8f9aa2736f",
+      "lines": [
+        178,
+        234
+      ],
+      "unit": "dispatch-and-output-accounting",
+      "meaning": "Commit a preparing row before capture, commit dispatching before calling Chrome, record accepted IDs and independently inspect. Browser listeners join by ownership or ID and update lifecycle. Distinct entry points accept web source, resident bytes and prepared screenshot bytes.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/basic/lib/source.js:acquireSource"
+        },
+        {
+          "kind": "calls",
+          "target": "chrome.downloads:download"
+        },
+        {
+          "kind": "used-by",
+          "target": "extension/background.mjs:localSaves"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "local-save",
+        "local-interruption",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e7d4973f0af9915194ce9cd7d32f0a8f9aa2736f",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e7d4973f0af9915194ce9cd7d32f0a8f9aa2736f",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "e7d4973f0af9915194ce9cd7d32f0a8f9aa2736f",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "e7d4973f0af9915194ce9cd7d32f0a8f9aa2736f"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": "Fixture checks exact handed-off bytes and reopened rows. Native filesystem persistence remains unobserved.",
+      "next": "Fixture checks exact handed-off bytes and reopened rows. Native filesystem persistence remains unobserved."
+    },
+    {
+      "id": "review:src/chrome/registrar.mjs:native-plan",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/chrome/registrar.mjs",
+      "blob": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+      "lines": [
+        22,
+        47
+      ],
+      "unit": "native-plan",
+      "meaning": "Validate generation, unique IDs, sibling positions and parent-first branch topology. Emit frozen Chrome properties with stable item and action identity kept in the plan.",
+      "links": [
+        {
+          "kind": "called-by",
+          "target": "src/chrome/registrar.mjs:apply"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/core/engine.mjs:applyNative"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "native-registrar",
+        "native-identity"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "42a1fecad0cb6bea01c923a3450254703066a7e8"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun native-registrar native-identity."
+    },
+    {
+      "id": "review:src/chrome/registrar.mjs:registrar-owner-and-callbacks",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/chrome/registrar.mjs",
+      "blob": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+      "lines": [
+        48,
+        129
+      ],
+      "unit": "registrar-owner-and-callbacks",
+      "meaning": "Use one registrar per Chrome instance with bounded callback ACK and narrow sanitized missing/duplicate classifications. Updating can discover an existing item without deleting unrelated routes. A lost create callback triggers a read-through update for that exact row. Persisted plan state is a separate acknowledgement boundary.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "chrome.contextMenus:create"
+        },
+        {
+          "kind": "calls",
+          "target": "chrome.contextMenus:update"
+        },
+        {
+          "kind": "uses",
+          "target": "chrome.runtime:lastError"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "native-registrar",
+        "native-delivery"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "42a1fecad0cb6bea01c923a3450254703066a7e8"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun native-registrar native-delivery."
+    },
+    {
+      "id": "review:src/chrome/registrar.mjs:observed-and-scoped-ack",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/chrome/registrar.mjs",
+      "blob": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+      "lines": [
+        284,
+        321
+      ],
+      "unit": "observed-and-scoped-ack",
+      "meaning": "Expose generated, desired, acknowledged and independently observed states separately. Resolve whole-plan authority on exact generation. A partial plan can support an exact Cloudflare route only where unrelated independent roots failed and required row/ancestor ACKs match.",
+      "links": [
+        {
+          "kind": "called-by",
+          "target": "src/core/engine.mjs:save"
+        },
+        {
+          "kind": "used-by",
+          "target": "extension/background.mjs:beforeClick"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "native-registrar",
+        "native-identity"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "42a1fecad0cb6bea01c923a3450254703066a7e8"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun native-registrar native-identity."
+    },
+    {
+      "id": "review:src/chrome/registrar.mjs:dispatch-boundaries",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/chrome/registrar.mjs",
+      "blob": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+      "lines": [
+        322,
+        387
+      ],
+      "unit": "dispatch-boundaries",
+      "meaning": "Revalidate the clicked item and context after the owning beforeClick callback. Distinguish exact acknowledged targetless Basic/Local actions, partial provider-only attention without a save source, and engine-owned durable authorization for saves. Authorization rejection can open a scoped reconnect action but does not authorize a transfer.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/core/action-resolver.mjs:resolveMenuAction"
+        },
+        {
+          "kind": "calls",
+          "target": "extension/background.mjs:dispatch"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "native-delivery",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "42a1fecad0cb6bea01c923a3450254703066a7e8"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun native-delivery VI-P0-appearance."
+    },
+    {
+      "id": "review:src/chrome/registrar.mjs:click-wiring-and-evidence",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/chrome/registrar.mjs",
+      "blob": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+      "lines": [
+        388,
+        422
+      ],
+      "unit": "click-wiring-and-evidence",
+      "meaning": "Capture passive observation independently, consult stored depth row only on a cold owner, invoke the depth authority owner where applicable and emit terminal status. Close detaches the listener; recover does not reuse stored ACK as fresh Chrome evidence.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/modes/depth/native-click.mjs:createDepthNativeClick"
+        },
+        {
+          "kind": "listens-to",
+          "target": "chrome.contextMenus:onClicked"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "native-delivery",
+        "native-registrar"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "42a1fecad0cb6bea01c923a3450254703066a7e8"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun native-delivery native-registrar."
+    },
+    {
+      "id": "review:src/api/service.mjs:native-projection-contract",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/api/service.mjs",
+      "blob": "aecc598d13603e8bc5b33d247ac55e4e06a9efee",
+      "lines": [
+        158,
+        190
+      ],
+      "unit": "native-projection-contract",
+      "meaning": "Reconciliation checks current product revision inside a serialized native effect. Lifecycle recovery compiles without provider inventory refresh, suppresses Basic destinations in Local routing and recompiles cached generations to test exact signature before another ACK.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/core/engine.mjs:compile"
+        },
+        {
+          "kind": "reads",
+          "target": "extension/background.mjs:readNativeRegistration"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "native-registrar",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ca8a196e6ef7e2425a452e13b771a83c8ab112b6",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "aecc598d13603e8bc5b33d247ac55e4e06a9efee",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "aecc598d13603e8bc5b33d247ac55e4e06a9efee",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "aecc598d13603e8bc5b33d247ac55e4e06a9efee"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun native-registrar VI-P0-appearance."
+    },
+    {
+      "id": "review:src/api/service.mjs:recovery-dispatch",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/api/service.mjs",
+      "blob": "aecc598d13603e8bc5b33d247ac55e4e06a9efee",
+      "lines": [
+        509,
+        529
+      ],
+      "unit": "recovery-dispatch",
+      "meaning": "GetConfiguration projects loaded state. RecoverOperations delegates to the coordinator with host-owned confirmation and evidence-based account scope covering prior native target identities. Recovery health has a dedicated read-only status path; support health separately collects coarse storage and native evidence.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/persistence/operational-recovery.mjs:execute"
+        },
+        {
+          "kind": "calls",
+          "target": "src/persistence/operational-recovery.mjs:status"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "trusted-api",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ca8a196e6ef7e2425a452e13b771a83c8ab112b6",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "aecc598d13603e8bc5b33d247ac55e4e06a9efee",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "aecc598d13603e8bc5b33d247ac55e4e06a9efee",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "aecc598d13603e8bc5b33d247ac55e4e06a9efee"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun trusted-api VI-P0-appearance."
+    },
+    {
+      "id": "review:src/core/engine.mjs:compile-apply-and-durable-ack",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/core/engine.mjs",
+      "blob": "c303abc47825987067b311be9f1d30e731dfaaa6",
+      "lines": [
+        10,
+        66
+      ],
+      "unit": "compile-apply-and-durable-ack",
+      "meaning": "Compile against CURRENT and bind intent to the spec identity. Recheck intent, generation monotonicity and row budget before recording the requested generation. A successful native result is followed by a separate durable acknowledgement; retry only while the same generation still owns CURRENT.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/chrome/registrar.mjs:apply"
+        },
+        {
+          "kind": "calls",
+          "target": "src/persistence/current-store.mjs:generationChange"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "native-registrar",
+        "native-identity"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "c303abc47825987067b311be9f1d30e731dfaaa6",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "c303abc47825987067b311be9f1d30e731dfaaa6",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "c303abc47825987067b311be9f1d30e731dfaaa6",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "c303abc47825987067b311be9f1d30e731dfaaa6"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun native-registrar native-identity."
+    },
+    {
+      "id": "review:src/core/engine.mjs:save-entry-and-route-resolution",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/core/engine.mjs",
+      "blob": "c303abc47825987067b311be9f1d30e731dfaaa6",
+      "lines": [
+        67,
+        122
+      ],
+      "unit": "save-entry-and-route-resolution",
+      "meaning": "Track causal predecessor IDs within the operation. Gate saves on durable and native generations, exact current intent, a retained plan and target authority. Setup-only UI routes are separate from authorizing data saves. Reinspect native state after the privilege check.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/core/action-resolver.mjs:resolveMenuAction"
+        },
+        {
+          "kind": "calls",
+          "target": "src/chrome/registrar.mjs:inspect"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "native-delivery",
+        "transfer"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "c303abc47825987067b311be9f1d30e731dfaaa6",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "c303abc47825987067b311be9f1d30e731dfaaa6",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "c303abc47825987067b311be9f1d30e731dfaaa6",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "c303abc47825987067b311be9f1d30e731dfaaa6"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun native-delivery transfer."
+    },
+    {
+      "id": "review:src/core/engine.mjs:remote-only-dispatch",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/core/engine.mjs",
+      "blob": "c303abc47825987067b311be9f1d30e731dfaaa6",
+      "lines": [
+        123,
+        161
+      ],
+      "unit": "remote-only-dispatch",
+      "meaning": "Cloudflare uses its remote transport and skips browser capture. The transfer receives a live authorization closure which rechecks account session, current native binding, generation and action ID, waiting at most once for an in-flight matching plan. A verified upload with pending completion returns partial rather than being counted as fully recorded.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "extension/background.mjs:cloudflareSaves.save"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/chrome/cloudflare-save-continuity.mjs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "cloudflare-readback",
+        "cloudflare-restart"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "c303abc47825987067b311be9f1d30e731dfaaa6",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "c303abc47825987067b311be9f1d30e731dfaaa6",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "c303abc47825987067b311be9f1d30e731dfaaa6",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "c303abc47825987067b311be9f1d30e731dfaaa6"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun cloudflare-readback cloudflare-restart."
+    },
+    {
+      "id": "review:src/persistence/current-store.mjs:store-open",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/persistence/current-store.mjs",
+      "blob": "18105c669f91e252ed87381863992e5b6939cf5e",
+      "lines": [
+        1,
+        36
+      ],
+      "unit": "store-open",
+      "meaning": "Open the three known IDB stores under schema v1 once per owner. Only a validated marker kind and operation ID are considered operational recovery. Reject blocked opens, close late abandoned handles, and invalidate cached handles on close or versionchange.",
+      "links": [
+        {
+          "kind": "reads",
+          "target": "chrome.storage.local:currentProvenance"
+        },
+        {
+          "kind": "owns",
+          "target": "IndexedDB:click2cloud-current-v1"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "current-clear",
+        "recovery-restart"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "18105c669f91e252ed87381863992e5b6939cf5e"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun current-clear recovery-restart."
+    },
+    {
+      "id": "review:src/persistence/current-store.mjs:transactions-and-journal",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/persistence/current-store.mjs",
+      "blob": "18105c669f91e252ed87381863992e5b6939cf5e",
+      "lines": [
+        37,
+        62
+      ],
+      "unit": "transactions-and-journal",
+      "meaning": "Read establishment evidence before opening a transaction, refuse ordinary opens for proven missing established storage, and pass abort through to the transaction. Attach the completion handler before any request; strict write durability and bounded journal updates live inside the store.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "IndexedDB:transaction"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/persistence/current-store.mjs:commitBoundary"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "current-clear",
+        "persistence-backup"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "18105c669f91e252ed87381863992e5b6939cf5e"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun current-clear persistence-backup."
+    },
+    {
+      "id": "review:src/persistence/current-store.mjs:shape-and-establishment-fence",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/persistence/current-store.mjs",
+      "blob": "18105c669f91e252ed87381863992e5b6939cf5e",
+      "lines": [
+        63,
+        104
+      ],
+      "unit": "shape-and-establishment-fence",
+      "meaning": "Use exact current row keys plus setup evidence. Check required rows, prior generation and numeric revisions. Legacy embedded configurations are accepted when appropriate, but matching-or-newer disagreeing legacy data conflicts. Historical setup/journal/checkpoint evidence defeats virgin fallback.",
+      "links": [
+        {
+          "kind": "reads",
+          "target": "IndexedDB:click2cloud-current-v1"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/persistence/operational-recovery.mjs:status"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "current-clear",
+        "recovery-restart"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "18105c669f91e252ed87381863992e5b6939cf5e"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun current-clear recovery-restart."
+    },
+    {
+      "id": "review:src/persistence/current-store.mjs:durable-establishment-boundary",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/persistence/current-store.mjs",
+      "blob": "18105c669f91e252ed87381863992e5b6939cf5e",
+      "lines": [
+        105,
+        118
+      ],
+      "unit": "durable-establishment-boundary",
+      "meaning": "Materialize absent valid rows in the same write transaction and persist provenance. After the transaction, run independent readback and retain external establishment. If retention fails, the original write may already be durable and retry must reconcile the committed state.",
+      "links": [
+        {
+          "kind": "writes",
+          "target": "chrome.storage.local:currentProvenance"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/persistence/current-store.mjs:commitOperational"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "current-clear",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "18105c669f91e252ed87381863992e5b6939cf5e",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "18105c669f91e252ed87381863992e5b6939cf5e"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": "Hold a Chrome Storage retainEstablishment write across the deadline and inspect the original transaction independently.",
+      "next": "Hold a Chrome Storage retainEstablishment write across the deadline and inspect the original transaction independently."
+    },
+    {
+      "id": "review:src/chrome/registrar.mjs:generation-admission",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/chrome/registrar.mjs",
+      "blob": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+      "lines": [
+        130,
+        167
+      ],
+      "unit": "generation-admission",
+      "meaning": "Reject structurally invalid or old plans, reject different plans for the same accepted generation and coalesce in-flight generation. Reuse an exact acknowledged immutable plan only without pending work and with saved persistence. Recheck CURRENT on admission and treat cold persisted registration as mutation history.",
+      "links": [
+        {
+          "kind": "called-by",
+          "target": "src/core/engine.mjs:applyNative"
+        },
+        {
+          "kind": "reads",
+          "target": "chrome.storage.local:nativeRegistration"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "native-identity",
+        "native-registrar"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "42a1fecad0cb6bea01c923a3450254703066a7e8"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun native-identity native-registrar."
+    },
+    {
+      "id": "review:src/chrome/registrar.mjs:mutation-journal-before-apply",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/chrome/registrar.mjs",
+      "blob": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+      "lines": [
+        168,
+        205
+      ],
+      "unit": "mutation-journal-before-apply",
+      "meaning": "Compute possible native IDs from observed and desired sets. Upgrade existing Local tail evidence as needed. Persist an applying receipt before mutation unless the stable-plan probe can avoid writes, and recheck CURRENT after the persistence boundary.",
+      "links": [
+        {
+          "kind": "writes",
+          "target": "chrome.storage.local:nativeRegistration"
+        },
+        {
+          "kind": "called-by",
+          "target": "extension/background.mjs:reconcile"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "native-registrar",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "42a1fecad0cb6bea01c923a3450254703066a7e8"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun native-registrar VI-P0-appearance."
+    },
+    {
+      "id": "review:src/chrome/registrar.mjs:native-row-ack-order",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/chrome/registrar.mjs",
+      "blob": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+      "lines": [
+        206,
+        253
+      ],
+      "unit": "native-row-ack-order",
+      "meaning": "Walk rows parent-first with linked ACK evidence; suppress children of failed ancestors. Upsert only when necessary and repair Local tail when an earlier sibling append changes creation order. Keep timeout uncertain and drop installed row evidence on any failed mutation.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "chrome.contextMenus:update"
+        },
+        {
+          "kind": "calls",
+          "target": "chrome.contextMenus:remove"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "native-registrar"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "42a1fecad0cb6bea01c923a3450254703066a7e8"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun native-registrar."
+    },
+    {
+      "id": "review:src/chrome/registrar.mjs:finish-ack-and-prune",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/chrome/registrar.mjs",
+      "blob": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+      "lines": [
+        254,
+        283
+      ],
+      "unit": "finish-ack-and-prune",
+      "meaning": "Remove known obsolete rows only after replacements succeed and in reverse order. Set the whole-generation in-memory acknowledgement on complete callbacks, then persist the registration. Distinguish partial native effects, persistence failure and complete receipt. Release in-flight ownership even on failure.",
+      "links": [
+        {
+          "kind": "writes",
+          "target": "chrome.storage.local:nativeRegistration"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/core/engine.mjs:applyNative"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "native-registrar",
+        "VI-P0-appearance"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "42a1fecad0cb6bea01c923a3450254703066a7e8",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "42a1fecad0cb6bea01c923a3450254703066a7e8"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun native-registrar VI-P0-appearance."
+    },
+    {
+      "id": "review:extension/screenshot-background.mjs:settings-authority",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "extension/screenshot-background.mjs",
+      "blob": "afdabff2cb5274252c3b845d4bce0d2ab5464300",
+      "lines": [
+        1,
+        33
+      ],
+      "unit": "settings-authority",
+      "meaning": "Normalize exact target before admitting it. Local needs no provider permission; Basic binds connected target or current grant; Cloudflare checks exact account/session and bucket before settings acceptance.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/screenshot/connections.mjs:bind"
+        },
+        {
+          "kind": "calls",
+          "target": "src/cloudflare/screenshot-direct-upload.mjs:createDirectScreenshotUpload"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "screenshot-routing",
+        "screenshot-manifest"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "afdabff2cb5274252c3b845d4bce0d2ab5464300",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "afdabff2cb5274252c3b845d4bce0d2ab5464300",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "afdabff2cb5274252c3b845d4bce0d2ab5464300",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "afdabff2cb5274252c3b845d4bce0d2ab5464300"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun screenshot-routing screenshot-manifest."
+    },
+    {
+      "id": "review:extension/screenshot-background.mjs:fanout-dispatch",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "extension/screenshot-background.mjs",
+      "blob": "afdabff2cb5274252c3b845d4bce0d2ab5464300",
+      "lines": [
+        34,
+        80
+      ],
+      "unit": "fanout-dispatch",
+      "meaning": "Local writes through the shared journal with output ID and same screenshot operation ID. Basic rejects a missing binding for initial execution. R2 checks fresh account and session, and separates upload acceptance from independent result confirmation.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/chrome/local-save-downloads.mjs:screenshot"
+        },
+        {
+          "kind": "calls",
+          "target": "src/basic/host.mjs:createBasicHost"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "screenshot-routing",
+        "screenshot-manifest"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "afdabff2cb5274252c3b845d4bce0d2ab5464300",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "afdabff2cb5274252c3b845d4bce0d2ab5464300",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "afdabff2cb5274252c3b845d4bce0d2ab5464300",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "afdabff2cb5274252c3b845d4bce0d2ab5464300"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun screenshot-routing screenshot-manifest."
+    },
+    {
+      "id": "review:extension/screenshot-background.mjs:retained-results-and-notices",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "extension/screenshot-background.mjs",
+      "blob": "afdabff2cb5274252c3b845d4bce0d2ab5464300",
+      "lines": [
+        81,
+        138
+      ],
+      "unit": "retained-results-and-notices",
+      "meaning": "Local-only capture does not enter remote history. Mixed outputs remove local items from plans, receipts and trace before writing CURRENT remote history. Cloudflare verified output can update the file index. Local notifications stay owned by the native download journal.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/persistence/current-store.mjs:recordRemoteResult"
+        },
+        {
+          "kind": "used-by",
+          "target": "extension/background.mjs:screenshotHost"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "screenshot-routing",
+        "history-reconcile"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "afdabff2cb5274252c3b845d4bce0d2ab5464300",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "afdabff2cb5274252c3b845d4bce0d2ab5464300",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "afdabff2cb5274252c3b845d4bce0d2ab5464300",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "afdabff2cb5274252c3b845d4bce0d2ab5464300"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun screenshot-routing history-reconcile."
+    },
+    {
+      "id": "review:extension/screenshot-background.mjs:history-identity-and-request-boundary",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "extension/screenshot-background.mjs",
+      "blob": "afdabff2cb5274252c3b845d4bce0d2ab5464300",
+      "lines": [
+        139,
+        173
+      ],
+      "unit": "history-identity-and-request-boundary",
+      "meaning": "A history lookup validates operation/output identity, freshly authorizes the selected provider, and compares exact Cloudflare object metadata. Settings operations enter the rules owner, retries and read-only reconciliation use the runner, and public URL operations are Cloudflare-only after object verification.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/history/screenshot-output.mjs:matchScreenshotObject"
+        },
+        {
+          "kind": "calls",
+          "target": "src/screenshot/rules.mjs:createScreenshotRules"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "screenshot-routing",
+        "screenshot-manifest"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "afdabff2cb5274252c3b845d4bce0d2ab5464300",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "afdabff2cb5274252c3b845d4bce0d2ab5464300",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "afdabff2cb5274252c3b845d4bce0d2ab5464300",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "afdabff2cb5274252c3b845d4bce0d2ab5464300"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun screenshot-routing screenshot-manifest."
+    },
+    {
+      "id": "review:extension/screenshot-background.mjs:default-proof-and-shortcut",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "extension/screenshot-background.mjs",
+      "blob": "afdabff2cb5274252c3b845d4bce0d2ab5464300",
+      "lines": [
+        174,
+        226
+      ],
+      "unit": "default-proof-and-shortcut",
+      "meaning": "Schedule provider proofs outside the serialized settings writer. Prefer already verified ready Basic records; require the exact Cloudflare session/account plus applicable scope and bucket proof. Late results enter prove-default only under fresh binding and session guards. Starter command accepts allowlisted screenshots only.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/screenshot/rules.mjs:change"
+        },
+        {
+          "kind": "used-by",
+          "target": "extension/background.mjs:screenshotHost"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "screenshot-routing",
+        "recovery-restart"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "afdabff2cb5274252c3b845d4bce0d2ab5464300",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "afdabff2cb5274252c3b845d4bce0d2ab5464300",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "afdabff2cb5274252c3b845d4bce0d2ab5464300",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "afdabff2cb5274252c3b845d4bce0d2ab5464300"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun screenshot-routing recovery-restart."
+    },
+    {
+      "id": "review:src/chrome/cloudflare-save-continuity.mjs:bounded-continuity-state",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/chrome/cloudflare-save-continuity.mjs",
+      "blob": "d16a16863a38bd0e94c8435ef417508e7605bb8f",
+      "lines": [
+        1,
+        35
+      ],
+      "unit": "bounded-continuity-state",
+      "meaning": "Fixed backoffs, a five-attempt cap and five-minute retention bound preparation. Use an operation-keyed running map. Record a terminal result before removing its private continuation and retain distinct storage/effect identities.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/persistence/current-store.mjs:advanceCloudflareSave"
+        },
+        {
+          "kind": "used-by",
+          "target": "extension/background.mjs:cloudflareSaves"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "cloudflare-restart",
+        "cloudflare-readback"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "d16a16863a38bd0e94c8435ef417508e7605bb8f",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "d16a16863a38bd0e94c8435ef417508e7605bb8f",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "d16a16863a38bd0e94c8435ef417508e7605bb8f",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "d16a16863a38bd0e94c8435ef417508e7605bb8f"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun cloudflare-restart cloudflare-readback."
+    },
+    {
+      "id": "review:src/chrome/cloudflare-save-continuity.mjs:authorization-and-readonly-restart",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/chrome/cloudflare-save-continuity.mjs",
+      "blob": "d16a16863a38bd0e94c8435ef417508e7605bb8f",
+      "lines": [
+        36,
+        76
+      ],
+      "unit": "authorization-and-readonly-restart",
+      "meaning": "Combine caller and cancellation signals. Require the original session and account. Submitted work can only reconcile its exact deployment and operation with read-only claims; changed worker or authority becomes uncertain. Preparing work rechecks route and may defer with bounded retry state.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/cloudflare/transport.mjs:inspectOperation"
+        },
+        {
+          "kind": "calls",
+          "target": "extension/background.mjs:isCurrentCloudflareRoute"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "cloudflare-restart",
+        "cloudflare-readback"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "d16a16863a38bd0e94c8435ef417508e7605bb8f",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "d16a16863a38bd0e94c8435ef417508e7605bb8f",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "d16a16863a38bd0e94c8435ef417508e7605bb8f",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "d16a16863a38bd0e94c8435ef417508e7605bb8f"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun cloudflare-restart cloudflare-readback."
+    },
+    {
+      "id": "review:src/chrome/cloudflare-save-continuity.mjs:submission-fence",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/chrome/cloudflare-save-continuity.mjs",
+      "blob": "d16a16863a38bd0e94c8435ef417508e7605bb8f",
+      "lines": [
+        77,
+        119
+      ],
+      "unit": "submission-fence",
+      "meaning": "CAS updates preparation count before invoking transport. The beforeDispatch hook rechecks authority and atomically records submitted state plus Worker identity while clearing source URL. Nonterminal transport results arm future inspection; receipt verification, not wake scheduling, settles completion.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/persistence/current-store.mjs:advanceCloudflareSave"
+        },
+        {
+          "kind": "calls",
+          "target": "src/cloudflare/transport.mjs:save"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "cloudflare-restart",
+        "cloudflare-readback"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "d16a16863a38bd0e94c8435ef417508e7605bb8f",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "d16a16863a38bd0e94c8435ef417508e7605bb8f",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "d16a16863a38bd0e94c8435ef417508e7605bb8f",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "d16a16863a38bd0e94c8435ef417508e7605bb8f"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun cloudflare-restart cloudflare-readback."
+    },
+    {
+      "id": "review:src/chrome/cloudflare-save-continuity.mjs:admit-resume-and-cancel",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "path": "src/chrome/cloudflare-save-continuity.mjs",
+      "blob": "d16a16863a38bd0e94c8435ef417508e7605bb8f",
+      "lines": [
+        120,
+        168
+      ],
+      "unit": "admit-resume-and-cancel",
+      "meaning": "One in-memory task per operation. Admission validates bounded source/target provenance, establishes session and persists a private preparing job. Wake resumes due jobs; cancel can mark preparing state and clear source, but submitted operations delegate to the authorized transport.",
+      "links": [
+        {
+          "kind": "calls",
+          "target": "src/persistence/current-store.mjs:admitCloudflareSave"
+        },
+        {
+          "kind": "used-by",
+          "target": "extension/background.mjs:wakeInitialization"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "cloudflare-restart",
+        "transfer"
+      ],
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "d16a16863a38bd0e94c8435ef417508e7605bb8f",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "d16a16863a38bd0e94c8435ef417508e7605bb8f",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "d16a16863a38bd0e94c8435ef417508e7605bb8f",
+        "60fadf284a690db606868045a1b62736b7fc0c55": "d16a16863a38bd0e94c8435ef417508e7605bb8f"
+      },
+      "batch": "VI-01-recovery-native-authority",
+      "open": null,
+      "next": "Inspect the pinned span and rerun cloudflare-restart transfer."
+    },
+    {
+      "id": "review:extension/manifest.json:identity-and-capabilities:7a8ca6c6-vi-19",
+      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "path": "extension/manifest.json",
+      "blob": "82dc7e5db25f5328cfd0b17821524473933e678e",
+      "lines": [
+        1,
+        54
+      ],
+      "unit": "identity-and-capabilities",
+      "meaning": "Declares MV3 and packages the module background host. Browser-owned version and display product version are independent. The public extension key derives a stable extension ID. OAuth grants Drive file scope while host permissions describe reachable HTTP/HTTPS origins. Optional native messaging is separate from mandatory permissions and extension CSP requires self scripts. Revalidated on the .19 identity-only derivative using the exact protected Git and package byte comparison.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "54f91878c766976b992b14cbebd305d73943dbe3",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "e1ee9586f403681aecdaaf17fa3de05da0ee54d3",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e8960a88a17ea93bc033a19af57d3de832904336",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "f2768d819808149dcdfc07bb82acdaca731b1457"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:packaging"
+        },
+        {
+          "kind": "creates",
+          "target": "extension/background.mjs"
+        },
+        {
+          "kind": "read-by",
+          "target": "src/basic/lib/auth.js:client"
+        },
+        {
+          "kind": "verified-by",
+          "target": "tests/alpha1-build.test.mjs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "package-preflight",
+        "protected-parity"
+      ],
+      "open": null,
+      "next": "Verify the exact package receipt and version-only parity.",
+      "batch": "VI-identity-checkpoint"
+    },
+    {
+      "id": "review:extension/manifest.json:shelf-and-content-routes:7a8ca6c6-vi-19",
+      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "path": "extension/manifest.json",
+      "blob": "82dc7e5db25f5328cfd0b17821524473933e678e",
+      "lines": [
+        55,
+        89
+      ],
+      "unit": "shelf-and-content-routes",
+      "meaning": "Four commands declare two screenshot bindings plus History and Explorer Shelf actions. The Shelf loads app.html. A bounded resource list is web-accessible on both HTTP and HTTPS. Two early all-frame content scripts own page presentation while the trusted Shelf guards are enforced at background entry points. Revalidated on the .19 identity-only derivative using the exact protected Git and package byte comparison.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "54f91878c766976b992b14cbebd305d73943dbe3",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "e1ee9586f403681aecdaaf17fa3de05da0ee54d3",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "e8960a88a17ea93bc033a19af57d3de832904336",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "f2768d819808149dcdfc07bb82acdaca731b1457"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:packaging"
+        },
+        {
+          "kind": "creates",
+          "target": "extension/app.html"
+        },
+        {
+          "kind": "creates",
+          "target": "extension/projectile.js"
+        },
+        {
+          "kind": "creates",
+          "target": "extension/console-save-notice.js"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "package-preflight",
+        "protected-parity"
+      ],
+      "open": null,
+      "next": "Verify the exact package receipt and version-only parity.",
+      "batch": "VI-identity-checkpoint"
+    },
+    {
+      "id": "review:package.json:npm-build-and-test-entrypoints:7a8ca6c6-vi-19",
+      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "path": "package.json",
+      "blob": "7d7f8bd7702612c5f05e9bffc0c71412132c44ee",
+      "lines": [
+        1,
+        30
+      ],
+      "unit": "npm-build-and-test-entrypoints",
+      "meaning": "Private ESM root requires Node 22 or later and pins research/build dependencies. Scripts expose package build, full/focused/API/browser checks and aesthetic/docs verification. Package root version is checked independently from extension version and root lock copies. Revalidated on the .19 identity-only derivative using the exact protected Git and package byte comparison.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "e84b81f70b504cb139f2afe3036ebc5468076485",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "96b29cdb2829ad93fdf377ebcc5a64a14b728594",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "f39e87e0d7d8a7f045b0e84035a0cf9e2161c082",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "75a9213f6cf471a7a75cfae8fc595703168b0124"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:packaging"
+        },
+        {
+          "kind": "calls",
+          "target": "scripts/build-extension.mjs"
+        },
+        {
+          "kind": "calls",
+          "target": "tests/run.mjs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "package-preflight",
+        "protected-parity"
+      ],
+      "open": null,
+      "next": "Verify the exact package receipt and version-only parity.",
+      "batch": "VI-identity-checkpoint"
+    },
+    {
+      "id": "review:package-lock.json:root-lock-declarations:7a8ca6c6-vi-19",
+      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "path": "package-lock.json",
+      "blob": "ea4e23ab9bb3aab898eddef91da3b2065dd7584d",
+      "lines": [
+        1,
+        19
+      ],
+      "unit": "root-lock-declarations",
+      "meaning": "Lock format v3 duplicates product identity at top and at packages empty root key. The builder rejects either mismatch, while npm uses locked development dependencies and platform-specific variants. Remaining lock entries and dependency integration require separate review. Revalidated on the .19 identity-only derivative using the exact protected Git and package byte comparison.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "10f357ed679c0dccf9943d34bb8b453b44e9c561",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "eac4b61472f62ef5e17c6e65c46713545aeb5f27",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "d555edce8fe953b9ba3bd2717bc3628fe32f59bf",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "cfb9543f5b32b7d6cf4742eaad67315bb752562d"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:packaging"
+        },
+        {
+          "kind": "read-by",
+          "target": "scripts/build-extension.mjs"
+        },
+        {
+          "kind": "verified-by",
+          "target": "tests/alpha1-build.test.mjs:38-39"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "package-preflight",
+        "protected-parity"
+      ],
+      "open": "Inspect locked platform variants and package integration without reviewing dependency internals.",
+      "next": "Inspect locked platform variants and package integration without reviewing dependency internals.",
+      "batch": "VI-identity-checkpoint"
+    },
+    {
+      "id": "review:src/build-info.mjs:source-identity:7a8ca6c6-vi-19",
+      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "path": "src/build-info.mjs",
+      "blob": "e6d42bdef71fab983ce2f8bdec3b093c6cb4e0f2",
+      "lines": [
+        1,
+        1
+      ],
+      "unit": "source-identity",
+      "meaning": "Exports the .18 product and Chrome version with unchanged Alpha stage, API/protocol tags and source-checkout sentinels. The build generates pin and digest fields into the unpacked package independently. Revalidated on the .19 identity-only derivative using the exact protected Git and package byte comparison.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "753925f36734ba9172d968ca27550e9c6f8b9f24",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "28710972d6bf91a0c2587d8fe03b1148d829f294",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "259d7e3111cb94995d8b2c12df522bafc5dd85a3",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "d72b2173f51334a1e6d97142b7f4b948cb6788f1"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:packaging"
+        },
+        {
+          "kind": "used-by",
+          "target": "scripts/build-extension.mjs"
+        },
+        {
+          "kind": "matches",
+          "target": "extension/manifest.json:6-7"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "package-preflight",
+        "protected-parity"
+      ],
+      "open": null,
+      "next": "Verify the exact package receipt and version-only parity.",
+      "batch": "VI-identity-checkpoint"
+    },
+    {
+      "id": "review:tests/alpha1-build.test.mjs:isolated-build-controls:7a8ca6c6-vi-19",
+      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "path": "tests/alpha1-build.test.mjs",
+      "blob": "8a9d564c28431eb279d47ccb429e3de33e7855d7",
+      "lines": [
+        1,
+        52
+      ],
+      "unit": "isolated-build-controls",
+      "meaning": "Copies shipping inputs and links dependencies in temporary storage. The valid build proves both soft versions, fixed extension ID, pin and digest shape. Five negative cases separately alter root package version, each lock version, product manifest version and browser manifest version. It rewrites the original copied input before the next control and deletes the disposable directory in finally. Revalidated on the .19 identity-only derivative using the exact protected Git and package byte comparison.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ddc646b3f499a61ad7dc08c4262dd0746d1c4ee8",
+        "901b66a59b2bd563aeb31a062b7a02ae38c03b1a": "67865ec1c0604743c0edb06483afbc30ee2a5829",
+        "298ebf1884a470ef66878a64fc8454c97cf7fffd": "9bcdb7d2153cee387be7f7c0581c5ed3d5c23fb7",
+        "7a8ca6c6582b84f324e2f1751048a42cc224450e": "e4cef30f9e21b5650c94941c0bd850308d6374da"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:packaging"
+        },
+        {
+          "kind": "calls",
+          "target": "scripts/build-extension.mjs"
+        },
+        {
+          "kind": "verified-by",
+          "target": "test:focused"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "package-preflight",
+        "protected-parity"
+      ],
+      "open": null,
+      "next": "Verify the exact package receipt and version-only parity.",
+      "batch": "VI-identity-checkpoint"
     }
   ]
 }

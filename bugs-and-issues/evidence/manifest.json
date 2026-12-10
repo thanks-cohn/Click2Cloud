@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "runtimeRevision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+  "runtimeRevision": "60fadf284a690db606868045a1b62736b7fc0c55",
   "checkedAtUtc": "2026-12-09T05:23:49Z",
   "records": [
     {
@@ -891,6 +891,110 @@
       "tier": "reported",
       "sha256": "1a94d2d664a348031c41cb6eeef447c50a70d15dd3df0f08a324890b9f3e00a2",
       "summary": "Separate owner reports after installing/reloading .17 and after closing the Shelf. Installed artifact, worker state and failed save remain unverified."
+    },
+    {
+      "id": "EV-VI-OWNER-APPEARANCE",
+      "path": "laboratory/CODEX_CAMPAIGN_VI_COMPOUNDING_TRANSPARENCY.md",
+      "tier": "reported",
+      "revision": "UNKNOWN",
+      "note": "Owner-reported partial receipt; installed build and initiating event are unknown.",
+      "sha256": "b7fc3a2c398ae0575d6196f23b413da2459fcacd40e27dfc2e82ed923e444b00"
+    },
+    {
+      "id": "EV-VI-APPEARANCE-18",
+      "path": "laboratory/agent-native/evidence/campaign-vi/appearance-18.json",
+      "tier": "controlled",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "note": "17 synthetic cases using the unmodified .18 background and scoped storage faults.",
+      "sha256": "77bc8051e418d48403511ede1f68a69f020cca68d0da7c24702f6a1420848b6e"
+    },
+    {
+      "id": "EV-VI-APPEARANCE-19",
+      "path": "laboratory/agent-native/evidence/campaign-vi/appearance-19.json",
+      "tier": "controlled",
+      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "note": "17 matched synthetic cases. Partial-save uses independent bytes and journal readback.",
+      "sha256": "6ad98b1a59c5e99221a1760fc1c5002279192d57fe1a952c80a04f2f7bd94d08"
+    },
+    {
+      "id": "EV-VI-APPEARANCE-COMPARISON",
+      "path": "laboratory/agent-native/evidence/campaign-vi/appearance-comparison.json",
+      "tier": "controlled",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "note": "Matched .12/.17/.18 structured observations; first introduction traced separately from the version comparison.",
+      "sha256": "c8f3064fd6456abf1fed6552bed9663dc636b86348839d563773fd2960c9655c"
+    },
+    {
+      "id": "EV-VI-QUALIFICATION",
+      "path": "laboratory/agent-native/evidence/campaign-vi/runtime-gates.json",
+      "tier": "controlled",
+      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "note": "Full, focused, API, API-docs, build and aesthetic gates.",
+      "sha256": "ce36cc3364adf500b95bade78a6f37fc6bc35fb2c445fc40e73b238ec8a6dfca"
+    },
+    {
+      "id": "EV-VI-PACKAGE-PARITY",
+      "path": "laboratory/agent-native/evidence/campaign-vi/protected-parity.json",
+      "tier": "controlled",
+      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "note": "Complete 363-member byte/mode and protected-source checks across .18 and .19.",
+      "sha256": "74fe625c920f9aa14b3834e536d7e4223b84adb7a1f8520e898f65da7f293eff"
+    },
+    {
+      "id": "EV-VI-SWEEP-18",
+      "path": "laboratory/agent-native/evidence/campaign-vi/sweep-18.json",
+      "tier": "controlled",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "note": "39 isolated instruments and 103 witnesses.",
+      "sha256": "4a961f2c58ca46bb0b3bf41817cff7e2829e925f768b1e6d4363db076c93072b"
+    },
+    {
+      "id": "EV-VI-MANIFEST-18",
+      "path": "laboratory/agent-native/evidence/campaign-vi/manifest-undo-displacement-18.json",
+      "tier": "controlled",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "note": "Four matched Manifest Apply/Undo cases reproduce retained receipt and lost preimage after failed second Apply.",
+      "sha256": "fb8f56bd6f52e31f07ae138becf5996f450349923eedbadc2a014eeea8d0485d"
+    },
+    {
+      "id": "EV-VI-GOOGLE-18",
+      "path": "laboratory/agent-native/evidence/campaign-vi/google-lifetime-18.json",
+      "tier": "controlled",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "note": "Ten synthetic worker owner/authorization controls.",
+      "sha256": "4be97fd361bebde1f342065fc5dd38b5acfe5988791ed9e825bae4a2b1d13926"
+    },
+    {
+      "id": "EV-VI-TRANSFER-18",
+      "path": "laboratory/agent-native/evidence/campaign-vi/transfer-outcomes-18.json",
+      "tier": "controlled",
+      "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+      "note": "Six outcome/retry controls.",
+      "sha256": "87859b0ef21d18202f73acbe3b04dc4f9dd178d99fbd9cabe4d0b9a54cd88aeb"
+    },
+    {
+      "id": "EV-VI-SWEEP-19",
+      "path": "laboratory/agent-native/evidence/campaign-vi/sweep-19.json",
+      "tier": "controlled",
+      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "note": "Exact .19 controlled package or offline sweep evidence.",
+      "sha256": "9910315982c0b3c02d7e831c2673a62d1a09b329a8052f75e1860e23768ca36b"
+    },
+    {
+      "id": "EV-VI-COLLECTOR-LINUX",
+      "path": "laboratory/agent-native/evidence/campaign-vi/collector-linux.json",
+      "tier": "controlled",
+      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "note": "Exact .19 controlled package or offline sweep evidence.",
+      "sha256": "6bef0e8a7d05eaa78db750c87df1d7ab336722bbf00699931b49a7a9147a0d04"
+    },
+    {
+      "id": "EV-VI-LATE-WRITE-19",
+      "tier": "controlled",
+      "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "note": "An intentionally reordered already-submitted write can land after successful retry and newer Shelf preference in this mock schedule.",
+      "path": "laboratory/agent-native/evidence/campaign-vi/appearance-late-write-19.json",
+      "sha256": "f852d54a65e533715d2ec237f950256d3470fcfc3eef941c6df6a37ea01e34cd"
     }
   ]
 }

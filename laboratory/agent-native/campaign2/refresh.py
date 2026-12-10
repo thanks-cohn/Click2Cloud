@@ -193,7 +193,7 @@ def process(args, revision, versions):
                OUTPUTS["intake"]: extract.pack(issue_intake())}
     seam_stats = None
     seam_cache = None
-    if model["knowledgeVersion"] == "graft-4.knowledge.4":
+    if model["knowledgeVersion"] in {"graft-4.knowledge.4", "graft-4.knowledge.5"}:
         from campaign3 import discovery, seams
 
         seam_cache = cache_path.with_suffix(cache_path.suffix + ".seams") if cache_path else None
@@ -202,7 +202,7 @@ def process(args, revision, versions):
         model.pop("payloadSha256")
         model["schemaVersion"] = 2
         model["discovery"] = discovery.build(model, seam_model)
-        if CURRENT_STORE.name in {"campaign-iv", "campaign-v"}:
+        if CURRENT_STORE.name in {"campaign-iv", "campaign-v", "campaign-vi"}:
             from campaign4 import protocol, views
 
             model["discovery"]["campaignIV"] = {
@@ -210,7 +210,7 @@ def process(args, revision, versions):
                 "datasets": list(views.DATASETS), "evidenceWorkflow": "campaign4 orient",
                 "controlledHistory": protocol.RUNTIME,
             }
-        if CURRENT_STORE.name == "campaign-v":
+        if CURRENT_STORE.name in {"campaign-v", "campaign-vi"}:
             from campaign5 import review
 
             model["discovery"]["campaignV"] = {

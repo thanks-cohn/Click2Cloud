@@ -1,5 +1,7 @@
 # Click2Cloud — V3+1 /scaffold Chrome Product
 
+[Current Version and engineering qualification](laboratory/agent-native/CURRENT-VERSION.md) identifies the latest local Codex checkpoint and its package proof.
+
 ## Current engineering entry point
 
 ReDown Campaign I.2 is the internal **1.0.14 Alpha 1** candidate with Chrome extension **3.35.14**, source `987fe3d4c228443814f7a1f2206c15a64f14d1fe`. Use the [current engineering reference](laboratory/agent-native/CAMPAIGN-I2.md), [Base v4 comparison](docs/engineering/base-v4-divergence.md), [campaign evidence](docs/engineering/graft-4-campaign-i2.md) and [issue register](bugs-and-issues/README.md). [AGENTS.md](AGENTS.md) records the owner’s scope and protected boundaries.

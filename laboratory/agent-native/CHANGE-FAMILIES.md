@@ -1,7 +1,7 @@
 # Base v4 change families
 
 Generated from the [canonical change-family index](change-families.json).
-Exact path and commit comparisons live in [versioned comparisons](evidence/campaign-v/comparisons.json).
+Exact path and commit comparisons live in [versioned comparisons](evidence/campaign-vi/comparisons.json).
 
 | Impact | Family | Scope and evidence | Disposition |
 |---:|---|---|---|

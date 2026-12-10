@@ -271,6 +271,31 @@ flowchart LR
 
 Continuation `II-B06-B07`
 
+## cap:operational-appearance
+
+Trace a named appearance blocker through CURRENT, Chrome Storage, native acknowledgment, receipt and independently observed Local download.
+
+Missing, malformed, intact and faulted appearance across virgin and established synthetic profiles.
+
+| Condition | Effect | Signal | Source |
+| --- | --- | --- | --- |
+| Configuration commit can be read back | Start independent service probes before confirming native readiness. | — | [src/persistence/operational-recovery.mjs:97](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/persistence/operational-recovery.mjs#L97) |
+| The appearance store differs from expected after set | Report a named appearance blocker through the generic component failure mapping. | RECOVERY_COMPONENT_UNAVAILABLE | [extension/background.mjs:766](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/extension/background.mjs#L766) |
+| Native delivery is an acknowledged Local provider action | Fetch the permitted fixture and independently inspect identified Chrome download state. | — | [extension/background.mjs:596](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/extension/background.mjs#L596) |
+
+```mermaid
+flowchart LR
+    entry["Conditional route"]
+    entry --> g1["Configuration commit can be read back"]
+    g1 --> e1["Start independent service probes before confirming native readiness."]
+    entry --> g2["The appearance store differs from expected after set"]
+    g2 --> e2["Report a named appearance blocker through the generic component failure mapping."]
+    entry --> g3["Native delivery is an acknowledged Local provider action"]
+    g3 --> e3["Fetch the permitted fixture and independently inspect identified Chrome download state."]
+```
+
+Continuation `II-B05`
+
 ## cap:packaging
 
 Find package assembly and compare exact artifact receipt

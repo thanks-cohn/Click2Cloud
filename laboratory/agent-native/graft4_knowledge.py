@@ -25,6 +25,7 @@ CAMPAIGN_I2 = VERSION_BY_ID["campaign-i2"]["revision"]
 CAMPAIGN_II = VERSION_BY_ID.get("campaign-ii", VERSION_BY_ID["current"])["revision"]
 CAMPAIGN_III = VERSION_BY_ID.get("campaign-iii", VERSION_BY_ID["current"])["revision"]
 CAMPAIGN_IV = VERSION_BY_ID.get("campaign-iv", VERSION_BY_ID["current"])["revision"]
+CAMPAIGN_V = VERSION_BY_ID.get("campaign-v", VERSION_BY_ID["current"])["revision"]
 I2_STORE = HERE / VERSION_BY_ID["campaign-i2"]["store"]
 HISTORICAL_SOURCE = VERSION_BY_ID["graft-4-handoff"]["revision"]
 KNOWLEDGE_VERSION = VERSION_DATA["knowledgeVersion"]
@@ -59,6 +60,10 @@ CURRENT_PATHS = (
     "laboratory/CODEX_STANDING_BASE_V4_DELTA.md",
     "codex/postponed/CAMPAIGN_I2_MACHINERY_ORIGINAL.md",
     "laboratory/agent-native/CAMPAIGN-IV.md", "laboratory/CODEX_CAMPAIGN_IV_KNOWLEDGE_PRODUCTION.md",
+    "laboratory/agent-native/CURRENT-VERSION.md", "laboratory/agent-native/current-version.json",
+    "laboratory/agent-native/CAMPAIGN-VI.md", "laboratory/agent-native/Script_belongs_here.md",
+    "laboratory/agent-native/current-version.schema.json",
+    "laboratory/CODEX_CAMPAIGN_VI_COMPOUNDING_TRANSPARENCY.md",
     "laboratory/agent-native/CAMPAIGN-V.md", "laboratory/CODEX_CAMPAIGN_V_SEMANTIC_RESEARCH.md",
     "self-sustaining-and-understanding-aspect/README.md",
 )
@@ -176,6 +181,7 @@ def catalog_rows(model):
                                          "laboratory/agent-native/evidence/campaign-iii/",
                                          "laboratory/agent-native/evidence/campaign-iv/",
                                          "laboratory/agent-native/evidence/campaign-v/",
+                                         "laboratory/agent-native/evidence/campaign-vi/",
                                          "laboratory/agent-native/Script_belongs_here",
                                          "laboratory/agent-native/campaign2/"))}
     if any(path not in pinned and path not in CURRENT_PATHS for path in overrides):
@@ -275,7 +281,7 @@ def check_source(locator, files):
     revision = locator["revision"]
     if revision == PIN:
         blob = entry[4] if entry else None
-    elif revision in {HISTORICAL_SOURCE, CAMPAIGN_I, CAMPAIGN_I2, CAMPAIGN_II, CAMPAIGN_III, CAMPAIGN_IV}:
+    elif revision in {HISTORICAL_SOURCE, CAMPAIGN_I, CAMPAIGN_I2, CAMPAIGN_II, CAMPAIGN_III, CAMPAIGN_IV, CAMPAIGN_V}:
         blob = source.git("rev-parse", "--verify", revision + ":" + path).decode().strip()
     else:
         blob = None
@@ -321,7 +327,7 @@ def load_issues(model, evidence, access):
                 if any(not isinstance(item, str) or not item for item in value) or len(set(value)) != len(value):
                     raise ValueError("Malformed issue list: " + issue + " " + key)
         if (row["status"] not in STATUSES or row["type"] not in TYPES or row["tier"] not in TIERS
-                or row["lastReviewedRevision"] not in {PIN, HISTORICAL_SOURCE, CAMPAIGN_I, CAMPAIGN_I2, CAMPAIGN_II, CAMPAIGN_III, CAMPAIGN_IV} or row["applicability"] not in {PIN, CAMPAIGN_I2, CAMPAIGN_II, CAMPAIGN_III, CAMPAIGN_IV, "UNKNOWN", "HISTORICAL"}
+                or row["lastReviewedRevision"] not in {PIN, HISTORICAL_SOURCE, CAMPAIGN_I, CAMPAIGN_I2, CAMPAIGN_II, CAMPAIGN_III, CAMPAIGN_IV, CAMPAIGN_V} or row["applicability"] not in {PIN, CAMPAIGN_I2, CAMPAIGN_II, CAMPAIGN_III, CAMPAIGN_IV, CAMPAIGN_V, "UNKNOWN", "HISTORICAL"}
                 or row["confidence"] not in {"low", "medium", "high", "unknown"}
                 or any(type(row[key]) is not int or not 1 <= row[key] <= 10 for key in ("impact", "severity", "priority"))):
             raise ValueError("Invalid issue metadata: " + issue)
@@ -655,11 +661,11 @@ def dispatch(args, result, model, access, manual, records, docs, evidence, chang
             result.update(reference.paged(rows, args))
             return 0
     if action == "orient":
-        result.update(entrypoint="laboratory/agent-native/CAMPAIGN-IV.md",
+        result.update(entrypoint="laboratory/agent-native/CURRENT-VERSION.md",
                       charter="self-sustaining-and-understanding-aspect/README.md",
                       contract="laboratory/agent-native/Script_belongs_here.md",
                       investigation="laboratory/agent-native/campaign2/ROUTES.md",
-                      commands=["issues C2C-CF-PREPARING", "documents README.md", "get commitMenuManifest --type api",
+                      commands=["reference", "refs CV-RECOVERY", "issues C2C-RECOVERY-APPEARANCE", "documents README.md", "get commitMenuManifest --type api",
                                 "related operation:MENU-MANIFEST --depth 2", "versions", "changes --snapshot final",
                                 "unresolved --reviewed", "coverage", "validate"])
         return 0
@@ -729,6 +735,9 @@ def run(args):
         result.update(knowledgeRevision=source.identity(ROOT, "HEAD"),
                       knowledgeInputSha256=fingerprint(set(inputs)), checkedAtUtc=read(EVIDENCE)["checkedAtUtc"],
                       extractorSha256=model["extractorSha256"])
+        if args.action == "validate":
+            import current_version
+            result["currentVersion"] = current_version.checked(current_version.read(current_version.DATA))
         code = dispatch(args, result, model, access, manual, records, docs, evidence, changes, comparisons)
     except (ValueError, OSError, KeyError, TypeError, IndexError, subprocess.CalledProcessError) as error:
         result.update(status="stale-or-invalid", errors=[str(error)])

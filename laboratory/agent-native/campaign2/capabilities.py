@@ -65,6 +65,26 @@ def same_blob(witness, revision):
     return bool(entry and entry[2] == witness["blob"])
 
 
+def appearance_evidence():
+    member = next((row for row in read(ROOT / "bugs-and-issues/evidence/manifest.json")["records"]
+                   if row["id"] == "EV-VI-APPEARANCE-19"), None)
+    if member is None:
+        return None
+    path = ROOT / member["path"]
+    payload = path.read_bytes()
+    artifact = json.loads(payload)
+    restored = artifact["restoration"]
+    if (member["sha256"] != extract.digest(payload) or artifact["revision"] != member["revision"] or
+            artifact["status"] != "PASS" or artifact["instrument"] != "VI-P0-appearance" or
+            not restored["removed"] or restored["before"] != restored["after"] or artifact["sourcePatches"] or
+            [row["id"] for row in artifact["runs"]] != artifact["cases"] or
+            not artifact["runs"] or any(row["status"] != "PASS" for row in artifact["runs"])):
+        raise ValueError("Invalid appearance evidence or source restoration")
+    return {"id": "evidence:EV-VI-APPEARANCE-19", "revision": artifact["revision"],
+            "instrument": artifact["instrument"], "tier": "controlled", "outcome": "pass", "seconds": 0,
+            "sha256": member["sha256"], "artifact": member["path"]}
+
+
 def evidence_records():
     rows = {}
     for attempt in read(ATTEMPTS)["attempts"]:
@@ -87,6 +107,8 @@ def evidence_records():
                      "artifact": raw_path.relative_to(ROOT).as_posix(),
                      "restoration": (loc / "restoration.json").relative_to(ROOT).as_posix(),
                      "restorationSha256": extract.digest((loc / "restoration.json").read_bytes())}
+    if current := appearance_evidence():
+        rows[current["id"]] = current
     return rows
 
 
@@ -110,10 +132,12 @@ def knowledge_fingerprint():
                   BASE / "evidence/graft-4/issue-source-intake.json"))
     for item in read(ATTEMPTS)["attempts"]:
         paths.extend(EVIDENCE / "probes" / item / name for name in ("restoration.json", "raw.txt"))
-    if read(VERSIONS)["knowledgeVersion"] == "graft-4.knowledge.4":
+    if read(VERSIONS)["knowledgeVersion"] in {"graft-4.knowledge.4", "graft-4.knowledge.5"}:
         from campaign3 import discovery
 
         paths.extend(discovery.inputs())
+    if current := appearance_evidence():
+        paths.append(ROOT / current["artifact"])
     return extract.digest(source.encode([(path.resolve().relative_to(ROOT).as_posix(), extract.digest(path.read_bytes()))
                                          for path in sorted(paths)]))
 
@@ -144,7 +168,8 @@ def build(revision, authority):
         # The restoration control's package owner changes only in the .15 metadata commit.
         # Its historic proof is still applicable to the tested revision, but new bytes need a rerun.
         instrument = record["instrument"]
-        if instrument is not None and instrument not in runner.INSTRUMENTS:
+        appearance = instrument == "VI-P0-appearance"
+        if instrument is not None and instrument not in runner.INSTRUMENTS and not appearance:
             raise ValueError("Unknown runner instrument: " + instrument)
         seen = [item for item in evidence.values() if item["instrument"] == instrument]
         verified = [item["id"] for item in seen if item["outcome"] in {"pass", "expected-abort"}]
@@ -171,6 +196,14 @@ def build(revision, authority):
             "cost": {"fixtureWallSeconds": round(sum(item["seconds"] for item in seen), 4)} if seen else None,
             "destinations": ["capability", "route", "error", "evidence", "gap"],
         }
+        if appearance:
+            result.update(invocation="python3 -B laboratory/agent-native/campaign6/recovery.py "
+                          "--revision <exact-sha> --output <fresh-external-directory>",
+                          interface={"input": {"case": "optional fixed allowlist", "revision": "full Git SHA"},
+                                     "output": {"report": "evidence.json", "raw": "per-case text", "tier": "controlled"}},
+                          isolation="Read-only Git source in Bubblewrap, no sockets, synthetic Chrome and IndexedDB.",
+                          cleanup="Compare staged bytes and file modes, then remove the fixture.",
+                          cost={"fixtureWallSeconds": None})
         results.append(result)
         gap = gaps[result["gap"]]
         gap["attempts"] = sorted(set(gap["attempts"]) | {item["id"] for item in seen})
@@ -227,6 +260,7 @@ def source_link(witness):
 def views(model):
     human = ["# Script_belongs_here", "", f"Runtime `{model['runtimeRevision']}` · knowledge `{model['knowledgeVersion']}`",
              "", "Find safe entry points and evidence for a source question. Runner authorization comes from the active work order.", "",
+             "[Current Version](CURRENT-VERSION.md) links current evidence and research continuation.", "",
              "| Capability | Domain | Access | Status | Exact entry |",
              "| --- | --- | --- | --- | --- |"]
     routes = ["# Reviewed research routes", "", "Each row describes a conditional observation or source decision.", ""]

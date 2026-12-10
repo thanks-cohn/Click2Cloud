@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "runtimeRevision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
-  "knowledgeVersion": "graft-4.knowledge.3",
+  "runtimeRevision": "60fadf284a690db606868045a1b62736b7fc0c55",
+  "knowledgeVersion": "graft-4.knowledge.5",
   "records": [
     {
       "id": "C2C-AUTHORITY-DRIFT",
@@ -4103,7 +4103,8 @@
         "EV-BROWSER-ADAPTED",
         "EV-I2-UNDO",
         "EV-III-MANIFEST-READBACK",
-        "EV-V-MANIFEST-DISPLACEMENT"
+        "EV-V-MANIFEST-DISPLACEMENT",
+        "EV-VI-MANIFEST-18"
       ],
       "negativeAttempts": [
         "No second config write in the probe; older CURRENT receipt survives."
@@ -5601,6 +5602,127 @@
           "revision": "987fe3d4c228443814f7a1f2206c15a64f14d1fe",
           "status": "confirmed",
           "detail": "The connected Cloudflare test locator now uses the accessible logout label. Old palettes and Next image retain their original assertions and need separate qualification."
+        }
+      ]
+    },
+    {
+      "id": "C2C-RECOVERY-APPEARANCE",
+      "schemaVersion": 1,
+      "title": "Reset & Recover can stay partial on appearance readback",
+      "type": "defect",
+      "status": "reproduced",
+      "subsystem": "Recovery",
+      "impact": 9,
+      "severity": 8,
+      "priority": 10,
+      "tier": "controlled",
+      "confidence": "high",
+      "impactReason": "A separately owned preference can keep the recovery marker active and hide ordinary Settings and File Explorer.",
+      "observed": "The owner reported repeated READABLE/PACKAGED_LOCAL_RECOVERY outcomes. Key-specific read failures, a quota DOMException and disagreed readback reproduced the generic appearance component code with CURRENT and native ready. The same state can coexist with a separately verified synthetic Local save.",
+      "expected": "A retry should either restore appearance or present an accurate, actionable appearance-specific diagnosis and preserve proven usable local functions.",
+      "owners": [
+        {
+          "path": "extension/background.mjs",
+          "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+          "blob": "e43d1b3b51eb25d1c452fb91585722b71802255e",
+          "symbol": "async appearance(",
+          "span": [
+            759,
+            3,
+            759,
+            20
+          ]
+        },
+        {
+          "path": "src/persistence/operational-recovery.mjs",
+          "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+          "blob": "2e793f4a5d162c00b022aaaaf302e1b752d773e4",
+          "symbol": "RECOVERY_COMPONENT_UNAVAILABLE",
+          "span": [
+            102,
+            73,
+            102,
+            103
+          ]
+        },
+        {
+          "path": "extension/app.mjs",
+          "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+          "blob": "52880c0d7b2c3ae3829957e67acddfc65056480c",
+          "symbol": "Recovery is incomplete",
+          "span": [
+            300,
+            11,
+            300,
+            33
+          ]
+        }
+      ],
+      "aliases": [
+        "P0-appearance",
+        "RECOVERY_COMPONENT_UNAVAILABLE"
+      ],
+      "operations": [
+        "recoverOperations",
+        "getEngineHealth"
+      ],
+      "requirements": [],
+      "tests": [
+        "tests/operational-recovery.test.mjs",
+        "laboratory/agent-native/campaign6/recovery.mjs"
+      ],
+      "related": [],
+      "evidence": [
+        "EV-VI-OWNER-APPEARANCE",
+        "EV-VI-APPEARANCE-18",
+        "EV-VI-APPEARANCE-19",
+        "EV-VI-APPEARANCE-COMPARISON"
+      ],
+      "negativeAttempts": [
+        "Missing and malformed records alone recovered under normal storage. An omitted service never produced a named blocked component. Reordered JSON keys did not cause a false mismatch."
+      ],
+      "hypotheses": [
+        "A key-specific Chrome Storage read or write failure, or stale/competing readback, fits the receipt. Numeric DOMException.code masks the named quota error in the public classifier."
+      ],
+      "remedy": "Proposed: preserve narrowly validated appearance and report stage-specific evidence; keep visual fallback and durable confirmations separate.",
+      "acceptance": "Run the pinned matrix, physical Shelf projection controls, Chromium process restart and independently reopened download evidence. A recovered marker must clear only under its own durable identity.",
+      "residualRisk": "Installed build, private browser storage condition, physical disk allocation, event ordering and owner-side Local outcome remain unobserved.",
+      "nextOwnerAction": null,
+      "applicability": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "observationDate": "2026-12-09",
+      "reportSource": "EV-VI-OWNER-APPEARANCE",
+      "lastReviewedRevision": "60fadf284a690db606868045a1b62736b7fc0c55",
+      "versions": {
+        "introduced": "26f73e4e22df0e5ab973439629ac0ff40f831f02",
+        "lastSeen": "60fadf284a690db606868045a1b62736b7fc0c55",
+        "fixed": "UNKNOWN",
+        "verified": "UNKNOWN"
+      },
+      "history": [
+        {
+          "status": "reproduced",
+          "date": "2026-12-10",
+          "sourceRevision": "60fadf284a690db606868045a1b62736b7fc0c55",
+          "knowledgeVersion": "graft-4.knowledge.5",
+          "reason": "Matched synthetic receipts and joined some of the same operation and outcome boundaries. Installed trigger remains unknown."
+        }
+      ],
+      "reproduction": "Run the VI-P0-appearance partial-save cohort, then inspect the repeated receipt and separately reopened output row.",
+      "applicableVersions": [
+        {
+          "revision": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+          "status": "reproduced",
+          "detail": "Same scoped partial appearance signature and synthetic Local save."
+        },
+        {
+          "revision": "7a8ca6c6582b84f324e2f1751048a42cc224450e",
+          "status": "reproduced",
+          "detail": "Same scoped partial appearance signature and synthetic Local save."
+        },
+        {
+          "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
+          "status": "reproduced",
+          "detail": "Same scoped partial appearance signature and synthetic Local save."
         }
       ]
     }

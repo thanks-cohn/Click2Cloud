@@ -1,6 +1,6 @@
 # ReDown engineering reference
 
-**Campaign II is the current profile.** Use the [Campaign II quickstart and exact candidate identities](CAMPAIGN-II.md), [version catalog](version-catalog.json), [documentation catalog](DOCUMENTATION.md) and [issue register](../../bugs-and-issues/README.md). The [Campaign I source and package contracts](GRAFT-4.md) keep their historical scope.
+The [Current Version reference](CURRENT-VERSION.md) is the maintained entry point. [Campaign II](CAMPAIGN-II.md) and the [Campaign I source and package contracts](GRAFT-4.md) retain their historical scope.
 
 The original Campaign 005 reference below is retained as historical orientation at Graft-3 `6107d8e55616c37c2c842c9dc07ffff0812cddba`. For its original instructions, substitute the explicit `graft3` profile for `current` and use a matching checkout. Source links with old line numbers apply to that revision. [Original reference at the handoff](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/agent-native/REFERENCE.md)
 

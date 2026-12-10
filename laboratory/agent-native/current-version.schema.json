@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReDown Current Version reference",
+  "type": "object",
+  "required": ["schemaVersion", "identity", "claims", "refs"],
+  "additionalProperties": false,
+  "$defs": {
+    "git": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "text": {"type": "string", "minLength": 1},
+    "ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}}
+  },
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "identity": {
+      "type": "object",
+      "required": ["product", "chrome", "runtime", "tree", "incomingHandoff", "carrier", "evidenceRevision", "qualificationCheckout", "installedOwnerBuild", "packageMembersSha256", "packageSourceSha256"],
+      "additionalProperties": false,
+      "properties": {
+        "product": {"$ref": "#/$defs/text"},
+        "chrome": {"$ref": "#/$defs/text"},
+        "runtime": {"$ref": "#/$defs/git"},
+        "tree": {"$ref": "#/$defs/git"},
+        "incomingHandoff": {"$ref": "#/$defs/git"},
+        "carrier": {"$ref": "#/$defs/git"},
+        "evidenceRevision": {"$ref": "#/$defs/git"},
+        "qualificationCheckout": {"$ref": "#/$defs/git"},
+        "installedOwnerBuild": {"$ref": "#/$defs/text"},
+        "packageMembersSha256": {"$ref": "#/$defs/sha256"},
+        "packageSourceSha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "section", "title", "status", "statement", "refs", "issues", "verifiedFor", "lastVerified"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^CV-[A-Z0-9-]+$"},
+          "section": {"$ref": "#/$defs/text"},
+          "title": {"$ref": "#/$defs/text"},
+          "status": {"enum": ["verified", "works", "partial", "broken", "unverified", "blocked", "deferred"]},
+          "statement": {"$ref": "#/$defs/text"},
+          "refs": {"$ref": "#/$defs/ids", "minItems": 1},
+          "issues": {"$ref": "#/$defs/ids"},
+          "verifiedFor": {"$ref": "#/$defs/git"},
+          "lastVerified": {"type": "string", "format": "date"},
+          "route": {"$ref": "#/$defs/text"},
+          "supersedes": {"$ref": "#/$defs/text"}
+        }
+      }
+    },
+    "refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "path", "lines", "anchor", "revision", "blob", "scope", "applicability", "tier", "url"],
+        "additionalProperties": false,
+        "dependentRequired": {"evidenceId": ["sha256"], "sha256": ["evidenceId"]},
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+          "path": {"$ref": "#/$defs/text"},
+          "lines": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 1}},
+          "anchor": {"$ref": "#/$defs/text"},
+          "revision": {"$ref": "#/$defs/git"},
+          "blob": {"$ref": "#/$defs/git"},
+          "scope": {"enum": ["local", "published"]},
+          "applicability": {"enum": ["exact evidence", "same current blob", "historical only"]},
+          "tier": {"enum": ["source", "controlled", "reported", "installed fixture", "owner hardware", "live-provider"]},
+          "url": {"type": "string", "format": "uri"},
+          "evidenceId": {"$ref": "#/$defs/text"},
+          "sha256": {"$ref": "#/$defs/sha256"}
+        }
+      }
+    }
+  }
+}

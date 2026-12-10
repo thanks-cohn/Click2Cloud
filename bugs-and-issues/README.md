@@ -1,6 +1,6 @@
 # ReDown bugs and issues
 
-The [registry](registry.json) owns current disposition and historical intake for knowledge version `graft-4.knowledge.2`, runtime `987fe3d4c228443814f7a1f2206c15a64f14d1fe`. Each case has one stable ID and a revision-specific applicability field. Impact reflects harm to core machinery. Severity, priority, observation tier and causal confidence are separate fields.
+The [registry](registry.json) owns issue disposition. [Current Version](../laboratory/agent-native/CURRENT-VERSION.md) identifies applicable findings and exact evidence. Each issue has a stable ID and revision-specific applicability. Impact reflects harm to core machinery. Severity, priority, evidence tier and causal confidence are separate fields.
 
 - [Open](views/OPEN.md) · [Release blockers and critical machinery](views/RELEASE-BLOCKERS.md) · [Machinery impact](views/RISK.md) · [Subsystems](views/SUBSYSTEM.md)
 - [Historical and resolved](views/HISTORICAL.md) · [Unverified or blocked](views/UNVERIFIED.md) · [Pending owner decisions](views/OWNER.md)

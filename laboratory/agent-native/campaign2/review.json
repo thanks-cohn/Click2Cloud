@@ -1054,6 +1054,65 @@
       "test": null,
       "gap": "II-API",
       "access": "source-only"
+    },
+    {
+      "id": "cap:operational-appearance",
+      "domain": "current",
+      "purpose": "Trace a named appearance blocker through CURRENT, Chrome Storage, native acknowledgment, receipt and independently observed Local download.",
+      "owner": "Operational recovery coordinator and worker appearance handler",
+      "entry": [
+        "extension/background.mjs",
+        "async appearance({signal,mode})"
+      ],
+      "instrument": "VI-P0-appearance",
+      "scenario": "Missing, malformed, intact and faulted appearance across virgin and established synthetic profiles.",
+      "deterministicControls": "Read-only pinned source, per-case synthetic storage, bounded deadlines, one allowlisted synthetic file, independently reopened IndexedDB.",
+      "callers": [
+        "Shelf Reset & Recover",
+        "trusted engine API"
+      ],
+      "effects": "No browser profile access, network or persistent external effects. Fixture-local storage and in-memory captured download delivery.",
+      "risk": "Synthetic Chrome Storage and Native Download boundary. The real failing operation and installed Chrome Storage error remain unobserved.",
+      "stages": [
+        {
+          "guard": "Configuration commit can be read back",
+          "effect": "Start independent service probes before confirming native readiness.",
+          "anchor": [
+            "src/persistence/operational-recovery.mjs",
+            "await Promise.all(Object.entries(services)"
+          ],
+          "code": null
+        },
+        {
+          "guard": "The appearance store differs from expected after set",
+          "effect": "Report a named appearance blocker through the generic component failure mapping.",
+          "anchor": [
+            "extension/background.mjs",
+            "throw Error('RECOVERY_APPEARANCE_UNCONFIRMED')"
+          ],
+          "code": "RECOVERY_COMPONENT_UNAVAILABLE"
+        },
+        {
+          "guard": "Native delivery is an acknowledged Local provider action",
+          "effect": "Fetch the permitted fixture and independently inspect identified Chrome download state.",
+          "anchor": [
+            "extension/background.mjs",
+            "if(action.providerAction==='local')return localSaveOutcome"
+          ],
+          "code": null
+        }
+      ],
+      "links": [
+        "state:product",
+        "issue:C2C-RECOVERY-APPEARANCE",
+        "evidence:EV-VI-APPEARANCE-19"
+      ],
+      "test": [
+        "tests/operational-recovery.test.mjs",
+        "committed recovery retains a partial outcome"
+      ],
+      "gap": "II-B05",
+      "access": "synthetic fixture"
     }
   ],
   "recipes": [
