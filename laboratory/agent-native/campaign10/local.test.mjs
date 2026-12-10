@@ -316,3 +316,19 @@ test('native fixed reader rejects redirect, excess body and stale frame before a
   }
   assert.equal(actualReads, 2);
 });
+
+test('update preserves existing menu, screenshot revision and Undo while stamping current export', async () => {
+  const store = memory();
+  const earlier = createConfig(store, { version: '0.1.0' });
+  const menu = structuredClone(fixtures.menuManifest);
+  menu.preferences.show.flat = true;
+  const pending = await earlier.applyAction({ kind: 'menu', action: 'preview', text: JSON.stringify(menu) });
+  await earlier.applyAction({ kind: 'menu', action: 'commit', target: pending.id, revision: 0 });
+  const updated = newConfig(store);
+  assert.equal((await updated.read()).screenshot.revision, 0);
+  assert.equal((await updated.read()).menu.value.preferences.show.flat, true);
+  const result = await updated.applyAction({ kind: 'menu', action: 'export' });
+  assert.equal(JSON.parse(result.text).exportedProductVersion, version);
+  await updated.applyAction({ kind: 'menu', action: 'undo', target: pending.id, revision: 1 });
+  assert.equal((await updated.read()).menu.value.preferences.show.flat, false);
+});

@@ -47,20 +47,35 @@ async function acquireInFrame(source, expectedFrame, sizeLimit) {
   let download;
   try {
     download = await fetch(source, {
-      credentials: 'omit', redirect: 'error', cache: 'no-store',
+      credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer',
       signal: AbortSignal.timeout(15000)
     });
   } catch {
     return { code: 'SOURCE_UNAVAILABLE' };
   }
-  if (!download.ok || !download.body) return { code: 'SOURCE_UNAVAILABLE' };
+  async function rejectResponse(code) {
+    await download.body?.cancel().catch(() => {});
+    return { code };
+  }
+  if (!download.ok || !download.body) return rejectResponse('SOURCE_UNAVAILABLE');
+  if (download.status === 206 || download.headers.has('content-range')) return rejectResponse('SOURCE_PARTIAL_REJECTED');
+  const mime = download.headers.get('content-type')?.split(';')[0].toLowerCase().trim();
+  if (/html/i.test(mime)) return rejectResponse('SOURCE_HTML_REJECTED');
+  const header = download.headers.get('content-length');
+  const declared = header === null ? null : Number(header);
+  if (declared !== null && (!Number.isSafeInteger(declared) || declared < 0)) {
+    return rejectResponse('SOURCE_LENGTH_MISMATCH');
+  }
+  if (declared !== null && declared > sizeLimit) return rejectResponse('SOURCE_TOO_LARGE');
   const reader = download.body.getReader();
   const chunks = [];
+  const prefix = new Uint8Array(4096);
   let size = 0;
   try {
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
+      if (size < prefix.length) prefix.set(value.subarray(0, prefix.length - size), size);
       size += value.byteLength;
       if (size > sizeLimit) {
         await reader.cancel();
@@ -69,7 +84,14 @@ async function acquireInFrame(source, expectedFrame, sizeLimit) {
       chunks.push(value);
     }
     if (!size) return { code: 'SOURCE_UNAVAILABLE' };
-    const mime = download.headers.get('content-type')?.split(';')[0].toLowerCase().trim();
+    const encoding = prefix[0] === 255 && prefix[1] === 254 ? 'utf-16le' : 'utf-8';
+    const firstText = new TextDecoder(encoding).decode(prefix.subarray(0, size)).trimStart();
+    if (/^(?:<!--[\s\S]*?-->\s*)?(?:<!doctype\s+html|<(?:html|head|body|form|meta|title|script)\b)/iu.test(firstText)) {
+      return { code: 'SOURCE_HTML_REJECTED' };
+    }
+    if (declared !== null && !download.headers.has('content-encoding') && declared !== size) {
+      return { code: 'SOURCE_LENGTH_MISMATCH' };
+    }
     const blob = new Blob(chunks, { type: /^[a-z0-9.+-]+\/[a-z0-9.+-]+$/u.test(mime) ? mime : 'application/octet-stream' });
     return await new Promise((resolve, reject) => {
       const reader = new FileReader();

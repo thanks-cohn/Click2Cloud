@@ -29,10 +29,13 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
       if (stored.schema !== 1) throw issue('CONFIG_UNAVAILABLE');
       for (const kind of channels) {
         const row = stored[kind];
-        if (!Number.isSafeInteger(row.revision) || row.revision < 0 || !row.value ||
-          JSON.stringify(normalize(kind, JSON.stringify(row.value), row.value)) !== JSON.stringify(row.value) ||
-          (row.revision === 0 && JSON.stringify(row.value) !== JSON.stringify(
-            kind === 'screenshot' ? initialScreenshot() : initialMenu(version)))) throw issue('CONFIG_UNAVAILABLE');
+        const value = row.value;
+        const canonical = kind === 'menu' ? menuManifest(JSON.stringify(value), value.exportedProductVersion)
+          : normalize(kind, JSON.stringify(value), value);
+        const initial = kind === 'menu' ? initialMenu(value.exportedProductVersion) : initialScreenshot();
+        if (!Number.isSafeInteger(row.revision) || row.revision < 0 ||
+          JSON.stringify(canonical) !== JSON.stringify(value) ||
+          (row.revision === 0 && JSON.stringify(value) !== JSON.stringify(initial))) throw issue('CONFIG_UNAVAILABLE');
       }
       return stored;
     } catch {
@@ -51,7 +54,10 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
       if (!channels.includes(kind)) throw issue('INVALID_REQUEST');
       const state = await read();
       const row = state[kind];
-      if (action === 'export') return { text: JSON.stringify(row.value, null, 2) + '\n', revision: row.revision };
+      if (action === 'export') {
+        const value = kind === 'menu' ? { ...row.value, exportedProductVersion: version } : row.value;
+        return { text: JSON.stringify(value, null, 2) + '\n', revision: row.revision };
+      }
       if (action === 'preview') {
         const value = normalize(kind, text, row.value);
         row.preview = { id: id(), expires: clock() + draftLifetime, revision: row.revision, value };

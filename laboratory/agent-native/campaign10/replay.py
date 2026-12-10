@@ -21,6 +21,7 @@ from campaign9 import pins, replay as replay9
 import source_index as source
 
 MINI_TEST = "laboratory/agent-native/campaign10/local.test.mjs"
+SOURCE_TEST = "laboratory/agent-native/campaign10/source.test.mjs"
 MINI_DATA = "laboratory/agent-native/campaign10/vectors.json"
 MINI_FILES = ("redown-mini/src", MINI_TEST, MINI_DATA,
               "laboratory/agent-native/campaign8/scenarios.json", "tests/fixtures/images/picture.png")
@@ -74,7 +75,7 @@ def stage_mini(revision, stage):
     return MINI_TEST
 
 
-def execute(stage, entry, output):
+def execute(stage, argv, output):
     node, bwrap = (shutil.which(name) for name in ("node", "bwrap"))
     if not node or not bwrap or not sys.platform.startswith("linux"):
         raise ValueError("Controlled replay requires Linux, Bubblewrap and Node")
@@ -82,7 +83,7 @@ def execute(stage, entry, output):
     log = output / "raw.txt"
     with log.open("xb") as handle:
         completed = subprocess.run(
-            probe.sandbox_command(bwrap, node, stage, (["--test-reporter=tap"] if entry == MINI_TEST else []) + [entry]), stdin=subprocess.DEVNULL,
+            probe.sandbox_command(bwrap, node, stage, argv), stdin=subprocess.DEVNULL,
             stdout=handle, stderr=subprocess.STDOUT, timeout=probe.BUDGET["seconds"], preexec_fn=probe.limits
         )
     return completed.returncode, before, probe.tree_digest(stage), log
@@ -112,19 +113,19 @@ def normalize_original(rows):
     return compared
 
 
-def run(profile, revision, tree, output):
+def run(profile, revision, tree, output, suite="temporal"):
     revision, tree = identify(profile, revision, tree)
     output = protocol.external(output)
     if any(output.iterdir()) or shutil.disk_usage(output).free < 512 * 1024**2:
         raise ValueError("Use a fresh external directory with at least 512 MiB free")
 
-    if profile == "base-v4":
+    if profile == "base-v4" and suite == "temporal":
         # The VIII profile uses earlier CURRENT settlement assertions, not IX's golden pair.
         evidence = replay8.run("base-v4", output)
         return {"profile": profile, "revision": revision, "tree": tree,
                 "status": evidence["status"], "coverage": "VIII baseline, IX temporal alignment unresolved",
                 "observations": evidence}
-    if profile in replay9.PROFILES:
+    if profile in replay9.PROFILES and suite == "temporal":
         evidence = replay9.run(profile, output)
         if evidence["status"] != "PASS":
             return evidence
@@ -140,18 +141,35 @@ def run(profile, revision, tree, output):
             for name, path in replay9.FILES.items():
                 shutil.copyfile(replay9.HERE / name, stage / path)
             entry = replay9.FILES["probe.mjs"]
-        exit_code, before, after, log = execute(stage, entry, output)
+        if suite == "source":
+            for name in (SOURCE_TEST, MINI_DATA):
+                path = stage / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source.ROOT / name, path)
+            inputs["sourceInstrumentSha256"] = sha256((stage / SOURCE_TEST).read_bytes()).hexdigest()
+            inputs["sourceVectorsSha256"] = sha256((stage / MINI_DATA).read_bytes()).hexdigest()
+            argv = ["--test-reporter=tap", SOURCE_TEST, "mini" if profile == "mini" else "original"]
+        else:
+            argv = ["--test-reporter=tap", entry] if profile == "mini" else [entry]
+        exit_code, before, after, log = execute(stage, argv, output)
         raw = log.read_bytes()
 
     result = {
-        "schemaVersion": 1, "profile": profile, "revision": revision, "tree": tree,
+        "schemaVersion": 1, "profile": profile, "suite": suite, "revision": revision, "tree": tree,
         "status": "PASS" if exit_code == 0 and before == after else "FAIL",
         "observedAtUtc": datetime.now(UTC).isoformat(timespec="seconds"),
         "exit": exit_code, "limits": probe.BUDGET, "inputs": inputs, "rawSha256": sha256(raw).hexdigest(),
         "restoration": {"before": before, "after": after, "removed": not stage.exists()}
     }
     if result["status"] == "PASS":
-        if profile == "original":
+        if suite == "source":
+            names = re.findall(rb"^ok \d+ - (.+)$", raw, re.MULTILINE)
+            if any(not any(name.startswith(vector["id"].encode() + b"-") for name in names)
+                   for vector in CASES["sourceVectors"]):
+                raise ValueError("Missing source controls")
+            result["testsPassed"] = len(names)
+            result["observations"] = [name.decode() for name in names]
+        elif profile == "original":
             result["sharedLocal"] = normalize_original(json.loads(raw))
         else:
             passed = re.search(rb"^# pass (\d+)$", raw, re.MULTILINE)
@@ -171,11 +189,12 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("profile", choices=(*ORIGINAL_PROFILE, "original", "mini"))
     cli.add_argument("output", type=Path)
+    cli.add_argument("--suite", choices=("temporal", "source"), default="temporal")
     cli.add_argument("--revision")
     cli.add_argument("--tree")
     args = cli.parse_args()
     try:
-        result = run(args.profile, args.revision, args.tree, args.output)
+        result = run(args.profile, args.revision, args.tree, args.output, args.suite)
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         result = {"status": "BLOCKED", "error": str(error)}
     else:
