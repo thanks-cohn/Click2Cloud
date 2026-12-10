@@ -401,5 +401,10 @@
     "liveProviders": "not observed",
     "endurance": "NOT_RUN"
   },
-  "containment": "Exact detached worktrees and credential-free private PID/network namespaces. npm ci --ignore-scripts before containment. Socket-denied read-only stage for IX temporal vectors; full/domain suite uses private loopback for workerd fixtures."
+  "containment": "Exact detached worktrees and credential-free private PID/network namespaces. npm ci --ignore-scripts before containment. Socket-denied read-only stage for IX temporal vectors; full/domain suite uses private loopback for workerd fixtures.",
+  "followThrough": {
+    "netHunkAccounting": "base-v4-summary.json",
+    "finalResearchAndAccess": "final-gates.json",
+    "candidateRestoration": "Research branch retains exact .21 bytes. The .22 test worktree is separate and unpublished."
+  }
 }

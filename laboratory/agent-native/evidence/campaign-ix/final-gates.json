@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "checkedRevision": "cbd682d5faf2c9defc79332af208aa8efb0e995d",
+  "qualifiedRuntime": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+  "date": "2026-12-10",
+  "currentVersion": {
+    "claims": 22,
+    "references": 71,
+    "runtime": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+  },
+  "reconstruction": {
+    "contracts": 10,
+    "observationsPerPin": 15,
+    "runtimePins": 2,
+    "typedEdges": 17,
+    "vectors": 10
+  },
+  "conservation": {
+    "incoming": "279df7bc001c2427b6d6b9ecf09f997562bf276c",
+    "checkedRevision": "cbd682d5faf2c9defc79332af208aa8efb0e995d",
+    "incomingPaths": 3880,
+    "finalPaths": 3912,
+    "byteAndModeIdentical": 3866,
+    "opaqueArchives": 4,
+    "pathAdmissions": 46,
+    "unmatched": []
+  },
+  "research": {
+    "baseline": {
+      "tests": 69,
+      "failures": [
+        "test_active_revision_and_inherited_denominators (test_query.QueryTests.test_active_revision_and_inherited_denominators)",
+        "test_diff_projection_separates_scope_and_physical_paths (test_query.QueryTests.test_diff_projection_separates_scope_and_physical_paths)",
+        "test_topology_opt_in_preserves_existing_lookup_and_paging (test_query.QueryTests.test_topology_opt_in_preserves_existing_lookup_and_paging)",
+        "test_bounded_dependents_and_historical_boundary (test_source_index.SourceIndexTests.test_bounded_dependents_and_historical_boundary)",
+        "test_exact_ambiguity_and_pagination (test_source_index.SourceIndexTests.test_exact_ambiguity_and_pagination)",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='event-listen', name='chrome.commands.onCommand')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='channel-test', name='screenshot')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='localSaves.screenshot')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='runner.start')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/app.css', kind='resource', name='./fonts/GeistPixel-Square.woff2')",
+        "test_altered_expectation_cannot_pass_the_same_observation (test_topology.ProofTests.test_altered_expectation_cannot_pass_the_same_observation)",
+        "test_retained_proof_rejects_stale_obligation_probe_and_observation (test_topology.ProofTests.test_retained_proof_rejects_stale_obligation_probe_and_observation)",
+        "test_scoped_source_reference (test_topology.TopologyTests.test_scoped_source_reference)"
+      ],
+      "errors": []
+    },
+    "current": {
+      "tests": 73,
+      "failures": [
+        "test_active_revision_and_inherited_denominators (test_query.QueryTests.test_active_revision_and_inherited_denominators)",
+        "test_diff_projection_separates_scope_and_physical_paths (test_query.QueryTests.test_diff_projection_separates_scope_and_physical_paths)",
+        "test_topology_opt_in_preserves_existing_lookup_and_paging (test_query.QueryTests.test_topology_opt_in_preserves_existing_lookup_and_paging)",
+        "test_bounded_dependents_and_historical_boundary (test_source_index.SourceIndexTests.test_bounded_dependents_and_historical_boundary)",
+        "test_exact_ambiguity_and_pagination (test_source_index.SourceIndexTests.test_exact_ambiguity_and_pagination)",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='event-listen', name='chrome.commands.onCommand')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='channel-test', name='screenshot')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='localSaves.screenshot')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='runner.start')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/app.css', kind='resource', name='./fonts/GeistPixel-Square.woff2')",
+        "test_altered_expectation_cannot_pass_the_same_observation (test_topology.ProofTests.test_altered_expectation_cannot_pass_the_same_observation)",
+        "test_retained_proof_rejects_stale_obligation_probe_and_observation (test_topology.ProofTests.test_retained_proof_rejects_stale_obligation_probe_and_observation)",
+        "test_scoped_source_reference (test_topology.TopologyTests.test_scoped_source_reference)"
+      ],
+      "errors": []
+    },
+    "newFailures": [],
+    "firstIXAttempt": {
+      "findings": "Stale inherited capability fingerprint after exact IX authority import; refreshed generated index and IX-only output manifest.",
+      "archiveMember": "final-research.log"
+    }
+  },
+  "packagedAndControlled": "See qualification.json and both temporal receipts; .22 trial is not adopted.",
+  "directReview": {
+    "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+    "trackedPaths": 3839,
+    "authoredCandidates": 1763,
+    "authoredCandidateLines": 564552,
+    "reviewedPaths": 48,
+    "wholeFileReviewedPaths": 22,
+    "directReviewSpans": 162,
+    "directReviewLines": 6230
+  },
+  "access": {
+    "fileOnly": 9,
+    "fileOnlyTotalReadBytes": 853502,
+    "portableCLI": 8,
+    "reviewMode": "campaign author and scripted file retrieval; no independent assessor",
+    "shallowCheckout": "cbd682d5faf2c9defc79332af208aa8efb0e995d",
+    "shallowDiagnostic": {
+      "code": "MISSING_GIT_OBJECT",
+      "fetch": [
+        "git",
+        "fetch",
+        "--no-tags",
+        "origin",
+        "631e59c690c81049f51f063ca7253979012eb29a"
+      ],
+      "revision": "631e59c690c81049f51f063ca7253979012eb29a"
+    },
+    "warm": "Reused existing VIII fixture and original actionable continuation across three adapter routes.",
+    "actualWindows": false,
+    "physicalDesktop": false,
+    "independentReviewer": false
+  },
+  "documentation": {
+    "currentVersionValidation": true,
+    "cleanCapabilityOutputCheck": true,
+    "cleanCurrentDocumentationCheck": true,
+    "scope": "Contract and evidence joins plus explicit admitted path closure. Fields and journeys outside reviewed slices retain their follow-up tasks."
+  },
+  "archive": {
+    "path": "final-research-logs.zip",
+    "sha256": "77213080ea0e4c09ee4674287d85273df50b1d02a88fd04eee33e24177eb1f68",
+    "members": {
+      "final-recheck.log": {
+        "sha256": "35550aaa0c43981c267625e904ab6438bf668cc4147ed0f137d29b8144a4e92b",
+        "bytes": 36106
+      },
+      "final-research.log": {
+        "sha256": "58779e603ab509c92f563dbc37b0f98d5957867694adead153f6071224c9e0f5",
+        "bytes": 63155
+      },
+      "semantic-coverage.json": {
+        "sha256": "3743feb064a1dc3e462c17a4a28db37ce17fa5e0b30454b907b091274c62778d",
+        "bytes": 3751
+      },
+      "shallow-orient.json": {
+        "sha256": "eb3865e0655ffb675210848994f5d6936b9fc78736b55443a64fb1df6af5f767",
+        "bytes": 1339
+      },
+      "shallow-contract.json": {
+        "sha256": "65076631ed603d6f2f01cbca01fd036e95c766db2430777c2f547c45b769033b",
+        "bytes": 8115
+      },
+      "shallow-missing.json": {
+        "sha256": "17a5cee2700547f30609e5b3064b913f3c3a435931356fa15077e4c261441a04",
+        "bytes": 378
+      },
+      "ix-final-validation.json": {
+        "sha256": "d8210eef45089fdb4a8d1f3f270a6b4e7bdd3317bb927144e0bbdd51633451ec",
+        "bytes": 4875
+      },
+      "ix-capability-check.json": {
+        "sha256": "ecd84fb1dd89f466ce6437ecf99cdca054643c57d564dd2a43aa891cea847f39",
+        "bytes": 3125
+      },
+      "ix-doc-rebuild-check.json": {
+        "sha256": "020f3e741afd2c099fd52d5c5b3cfb6e2ddeebab1ae7fc242870507d61600d6c",
+        "bytes": 4166
+      }
+    }
+  }
+}
