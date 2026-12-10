@@ -140,13 +140,15 @@ assert.equal(before.mode, established ? 'PACKAGED_LOCAL_RECOVERY' : 'RESUME_INTA
 
 if (scenario === 'missing-handler') {
   // A withdrawn registration is a separate hypothetical topology control.
-  const recovery = createOperationalRecovery({current: click2cloud.current, services: {},
+  const controlCurrent = createCurrentStore({indexedDB: new IDBFactory()});
+  const recovery = createOperationalRecovery({current: controlCurrent, services: {},
     reconcile: async () => ({state: 'completed'})});
   const result = await recovery.execute(params(await recovery.status(), 'unwired'), {
     actor: 'gui', confirm: async () => true, authorize: async () => true
   });
   assert.equal(result.state, 'completed');
   assert.equal(result.components.appearance, undefined);
+  await controlCurrent.close();
   console.log(JSON.stringify({scenario, state: result.state, appearance: 'absent', unexpected}));
   process.exitCode = unexpected ? 1 : 0;
 } else {
