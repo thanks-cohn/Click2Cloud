@@ -18,7 +18,8 @@ HERE = caps.HERE
 CURRENT_STORE = source.HERE / next(row["store"] for row in caps.read(caps.VERSIONS)["versions"] if row["id"] == "current")
 OUTPUTS = {
     "inventory": CURRENT_STORE / "inventory.json.gz",
-    "checkpoint": CURRENT_STORE / "output-manifest.json",
+    "checkpoint": ((source.HERE / "evidence/campaign-ix") if
+                   (source.HERE / "RECONSTRUCTION-REFERENCE.md").is_file() else CURRENT_STORE) / "output-manifest.json",
     "index": caps.INDEX,
     "reference": caps.DOCUMENT,
     "routes": caps.ROUTES,

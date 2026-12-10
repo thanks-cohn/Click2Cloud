@@ -113,9 +113,54 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
-      "newSha256": "51e8fcaf9498b59e9b82f10adef42bc2631c96f7d5d009620f6e501b4a9afc73",
+      "newSha256": "8ce5f2df6466ef2a55494add52516d61a6d88a674423c03a750e8343b30531ed",
       "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
       "format": "md",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/Script_belongs_here.index.json",
+      "owner": "Current Version, catalog, assessment and continuation",
+      "reason": "Regenerate existing capability index fingerprint after owner and release standing changes",
+      "recordIds": [
+        "IX-ACCESS"
+      ],
+      "oldLocator": "279df7bc001c2427b6d6b9ecf09f997562bf276c:laboratory/agent-native/Script_belongs_here.index.json",
+      "retainedSha256": "2ba7f3855ed7559fcb38d9d97924f07f401e570a92979b8cfc3a5573a9c4de7f",
+      "newLocator": "laboratory/agent-native/Script_belongs_here.index.json",
+      "newSha256": "8731eb9a097497190563a2be3ab384ae6f3a5f58e51e9272c09e692ea7a403c6",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "json",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/campaign2/refresh.py",
+      "owner": "Current Version, catalog, assessment and continuation",
+      "reason": "Route IX capability checkpoint into its own versioned evidence location",
+      "recordIds": [
+        "IX-ACCESS"
+      ],
+      "oldLocator": "279df7bc001c2427b6d6b9ecf09f997562bf276c:laboratory/agent-native/campaign2/refresh.py",
+      "retainedSha256": "0a25ef075b88771e4a6a2d74e3aab42bd3db6f5cfd0898965aed9265d74fddfc",
+      "newLocator": "laboratory/agent-native/campaign2/refresh.py",
+      "newSha256": "193c4ec64c900fd1f6f28c737310d5c83592f60145c06482167293f9862cd00d",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "py",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/campaign5/semantic-review.json",
+      "owner": "Reviewed source contracts, causal relationships, scope and field index",
+      "reason": "Add 11 exact nonoverlapping spans for Explorer, Worker and Python Lab",
+      "recordIds": [
+        "IX-EXTRACTION"
+      ],
+      "oldLocator": "279df7bc001c2427b6d6b9ecf09f997562bf276c:laboratory/agent-native/campaign5/semantic-review.json",
+      "retainedSha256": "43894bd4c3633938bece5e0439aaa27843243fca0ec8184e9855f795d118f083",
+      "newLocator": "laboratory/agent-native/campaign5/semantic-review.json",
+      "newSha256": "91176f3b2ee4d31b049052f00ab6ab45584f021ecf770a71d2b13cb731d8b6f5",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "json",
       "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
     },
     {
@@ -203,7 +248,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/campaign9/contracts.jsonl",
-      "newSha256": "02d80045491d875f55b3dd1289aeffeccc40d78378c558bf724e55b4fd41063e",
+      "newSha256": "f97d4c84540fa524936dbe1af4308bfac53edcce3b675f0d9441db4949f94497",
       "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
       "format": "jsonl",
       "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
@@ -308,7 +353,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/campaign9/scope.tsv",
-      "newSha256": "ace2f2c1ae9592125a16c5e4dcd0811c28bac35b63fbc9dae6f120d932bbc8ba",
+      "newSha256": "e0bede47b75b656c186311d18fe02e3b00de013e3fd4f4040ed72131fc345570",
       "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
       "format": "tsv",
       "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
@@ -413,7 +458,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/evidence/campaign-ix/access-trials.json",
-      "newSha256": "0463753c736374700d2134df680ac2d6938bac9ce0a8988a2da68afb797549b9",
+      "newSha256": "0f48c97209c4b016b60ac70800b366b7b187c1ff0592211ed12c59ec3feeba88",
       "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
       "format": "json",
       "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
@@ -428,7 +473,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/evidence/campaign-ix/documentation.json.gz",
-      "newSha256": "4d6b6cff050109cbc66fdc7036fee204ae4fa3568986159290e1dd061793216c",
+      "newSha256": "626057a9ba9f7ff26ea2f83f840bc14fce0bfda6829a13a968b517fb14808f84",
       "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
       "format": "gz",
       "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
@@ -491,6 +536,21 @@
       "newSha256": "7a56976ab0b7281a22ca25f81b1bc22146fedd92a884e36f21e60f958246f2da",
       "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
       "format": "jsonl",
+      "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-ix/output-manifest.json",
+      "owner": "Current Version, catalog, assessment and continuation",
+      "reason": "Derived capability rebuild receipt; retain original VIII output manifest",
+      "recordIds": [
+        "IX-ACCESS"
+      ],
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-ix/output-manifest.json",
+      "newSha256": "779f19dd8d3defd4ee9030880505c513e416a9ff375728f0566d380394b6abea",
+      "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
+      "format": "json",
       "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
     },
     {
@@ -623,7 +683,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/test_campaign9.py",
-      "newSha256": "a00cb000d4ba6f7e4c288ec22d2679473f94bed6d75bf314c5fab1da3048e07c",
+      "newSha256": "c54817caf8e599708ddae0b155c06a6a331bbee8fd0dc55cc551c0eac41eaf20",
       "documentation": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
       "format": "py",
       "applicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"

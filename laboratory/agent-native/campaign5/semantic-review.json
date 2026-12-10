@@ -6333,6 +6333,301 @@
       "open": "Synthetic plan and activation tests; platform installations unverified.",
       "next": "Verify provider-specific recovery/negative cases against the retained acceptance vector.",
       "batch": "VIII-reviewed-logic"
+    },
+    {
+      "id": "review:src/api/service.mjs:IX:486-506",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/api/service.mjs",
+      "blob": "aecc598d13603e8bc5b33d247ac55e4e06a9efee",
+      "lines": [
+        486,
+        506
+      ],
+      "unit": "IX-EXPLORER-RENAME part 1",
+      "meaning": "Startup chooses preferred/default and authorized fallback before selecting a bucket. This route navigates without remembering the implicit selection.",
+      "lineageBlobs": {
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "aecc598d13603e8bc5b33d247ac55e4e06a9efee",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "aecc598d13603e8bc5b33d247ac55e4e06a9efee"
+      },
+      "links": [
+        {
+          "kind": "contract",
+          "target": "IX-EXPLORER-RENAME"
+        }
+      ],
+      "controlledEvidenceRoute": [],
+      "open": "R2 entrypoint and single-file path only; remaining folder/batch actions, independent physical browser presentation, cross-bucket policy and search refresh bounds require review.",
+      "next": "Trace multi-object partial moves, archive/export and source selection under a separately bounded fixture.",
+      "batch": "IX-golden-reference"
+    },
+    {
+      "id": "review:src/api/service.mjs:IX:568-601",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/api/service.mjs",
+      "blob": "aecc598d13603e8bc5b33d247ac55e4e06a9efee",
+      "lines": [
+        568,
+        601
+      ],
+      "unit": "IX-EXPLORER-RENAME part 2",
+      "meaning": "Confirm exact current scope and reserve operation before ordinary single-file rename. Verify key/ETag/version/operation/destination or mark uncertain.",
+      "lineageBlobs": {
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "aecc598d13603e8bc5b33d247ac55e4e06a9efee",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "aecc598d13603e8bc5b33d247ac55e4e06a9efee"
+      },
+      "links": [
+        {
+          "kind": "contract",
+          "target": "IX-EXPLORER-RENAME"
+        }
+      ],
+      "controlledEvidenceRoute": [],
+      "open": "R2 entrypoint and single-file path only; remaining folder/batch actions, independent physical browser presentation, cross-bucket policy and search refresh bounds require review.",
+      "next": "Trace multi-object partial moves, archive/export and source selection under a separately bounded fixture.",
+      "batch": "IX-golden-reference"
+    },
+    {
+      "id": "review:src/explorer/file-api.mjs:IX:39-81",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/explorer/file-api.mjs",
+      "blob": "429ee2ac1602799f143aa8cd798041f87188c35f",
+      "lines": [
+        39,
+        81
+      ],
+      "unit": "IX-EXPLORER-RENAME part 3",
+      "meaning": "Adapter facade advertises only supported operations, propagates typed results, isolates presentation effects and halts new batch intake on uncertainty.",
+      "lineageBlobs": {
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "429ee2ac1602799f143aa8cd798041f87188c35f",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "429ee2ac1602799f143aa8cd798041f87188c35f",
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "429ee2ac1602799f143aa8cd798041f87188c35f"
+      },
+      "links": [
+        {
+          "kind": "contract",
+          "target": "IX-EXPLORER-RENAME"
+        }
+      ],
+      "controlledEvidenceRoute": [],
+      "open": "R2 entrypoint and single-file path only; remaining folder/batch actions, independent physical browser presentation, cross-bucket policy and search refresh bounds require review.",
+      "next": "Trace multi-object partial moves, archive/export and source selection under a separately bounded fixture.",
+      "batch": "IX-golden-reference"
+    },
+    {
+      "id": "review:src/cloudflare/transport.mjs:IX:61-75",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/cloudflare/transport.mjs",
+      "blob": "dea470191e33f83b490b79fad960cd630c02ea16",
+      "lines": [
+        61,
+        75
+      ],
+      "unit": "IX-R2-WORKER part 1",
+      "meaning": "Binds capability claims to exact scope, freshness and original input; source restrictions and current grant remain independent.",
+      "lineageBlobs": {
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "dea470191e33f83b490b79fad960cd630c02ea16",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "dea470191e33f83b490b79fad960cd630c02ea16",
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "dea470191e33f83b490b79fad960cd630c02ea16"
+      },
+      "links": [
+        {
+          "kind": "contract",
+          "target": "IX-R2-WORKER"
+        }
+      ],
+      "controlledEvidenceRoute": [],
+      "open": "Proof comparator covers identity and reported object metadata; independent external bytes, live session semantics and all Worker operation restart cases remain open in IX.",
+      "next": "Extend exact root control with mixed and Depth scenarios; preserve existing P0 root dossiers.",
+      "batch": "IX-golden-reference"
+    },
+    {
+      "id": "review:src/cloudflare/transport.mjs:IX:282-320",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/cloudflare/transport.mjs",
+      "blob": "dea470191e33f83b490b79fad960cd630c02ea16",
+      "lines": [
+        282,
+        320
+      ],
+      "unit": "IX-R2-WORKER part 2",
+      "meaning": "Observes acceptance, renews lease within same session before polling, and verifies exact outcome before settlement.",
+      "lineageBlobs": {
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "dea470191e33f83b490b79fad960cd630c02ea16",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "dea470191e33f83b490b79fad960cd630c02ea16",
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "dea470191e33f83b490b79fad960cd630c02ea16"
+      },
+      "links": [
+        {
+          "kind": "contract",
+          "target": "IX-R2-WORKER"
+        }
+      ],
+      "controlledEvidenceRoute": [],
+      "open": "Proof comparator covers identity and reported object metadata; independent external bytes, live session semantics and all Worker operation restart cases remain open in IX.",
+      "next": "Extend exact root control with mixed and Depth scenarios; preserve existing P0 root dossiers.",
+      "batch": "IX-golden-reference"
+    },
+    {
+      "id": "review:right2cloud-module/src/verification.mjs:IX:1-9",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "right2cloud-module/src/verification.mjs",
+      "blob": "ae03e4264ff5e001d138b21ecbfa7dad6bc8ffa4",
+      "lines": [
+        1,
+        9
+      ],
+      "unit": "IX-R2-WORKER part 3",
+      "meaning": "Compares intended, receipt and proof destination and operation; enforces a single leaf under the scoped prefix and checks identity, object metadata and optional provenance.",
+      "lineageBlobs": {
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "ae03e4264ff5e001d138b21ecbfa7dad6bc8ffa4",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "ae03e4264ff5e001d138b21ecbfa7dad6bc8ffa4",
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ae03e4264ff5e001d138b21ecbfa7dad6bc8ffa4"
+      },
+      "links": [
+        {
+          "kind": "contract",
+          "target": "IX-R2-WORKER"
+        }
+      ],
+      "controlledEvidenceRoute": [],
+      "open": "Proof comparator covers identity and reported object metadata; independent external bytes, live session semantics and all Worker operation restart cases remain open in IX.",
+      "next": "Extend exact root control with mixed and Depth scenarios; preserve existing P0 root dossiers.",
+      "batch": "IX-golden-reference"
+    },
+    {
+      "id": "review:src/chrome/python-lab/session.mjs:IX:154-189",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/chrome/python-lab/session.mjs",
+      "blob": "492ebc72a5e341f3ca24e3bf2f49a6281faa92a4",
+      "lines": [
+        154,
+        189
+      ],
+      "unit": "IX-PYTHON-PAIRING part 1",
+      "meaning": "Validates strictly typed scoped target and modes and rechecks server OAuth session/grants and local deadline.",
+      "lineageBlobs": {
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "492ebc72a5e341f3ca24e3bf2f49a6281faa92a4",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "492ebc72a5e341f3ca24e3bf2f49a6281faa92a4",
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "492ebc72a5e341f3ca24e3bf2f49a6281faa92a4"
+      },
+      "links": [
+        {
+          "kind": "contract",
+          "target": "IX-PYTHON-PAIRING"
+        }
+      ],
+      "controlledEvidenceRoute": [],
+      "open": "Actual installed host/Chrome, physical filesystem, full Python contract dictionary and later interoperability remain open.",
+      "next": "Qualify an existing diagnostic-only session in an authorized fixture, then exercise scoped file selection readback without enabling public access.",
+      "batch": "IX-golden-reference"
+    },
+    {
+      "id": "review:src/chrome/python-lab/session.mjs:IX:366-380",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/chrome/python-lab/session.mjs",
+      "blob": "492ebc72a5e341f3ca24e3bf2f49a6281faa92a4",
+      "lines": [
+        366,
+        380
+      ],
+      "unit": "IX-PYTHON-PAIRING part 2",
+      "meaning": "Pairing is exclusive to the authorized client and depends on a valid code or ticket; the response binds scope and expiry.",
+      "lineageBlobs": {
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "492ebc72a5e341f3ca24e3bf2f49a6281faa92a4",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "492ebc72a5e341f3ca24e3bf2f49a6281faa92a4",
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "492ebc72a5e341f3ca24e3bf2f49a6281faa92a4"
+      },
+      "links": [
+        {
+          "kind": "contract",
+          "target": "IX-PYTHON-PAIRING"
+        }
+      ],
+      "controlledEvidenceRoute": [],
+      "open": "Actual installed host/Chrome, physical filesystem, full Python contract dictionary and later interoperability remain open.",
+      "next": "Qualify an existing diagnostic-only session in an authorized fixture, then exercise scoped file selection readback without enabling public access.",
+      "batch": "IX-golden-reference"
+    },
+    {
+      "id": "review:src/chrome/python-lab/session.mjs:IX:572-591",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/chrome/python-lab/session.mjs",
+      "blob": "492ebc72a5e341f3ca24e3bf2f49a6281faa92a4",
+      "lines": [
+        572,
+        591
+      ],
+      "unit": "IX-PYTHON-PAIRING part 3",
+      "meaning": "Describe exposes bounded headroom and operations for the approved mode, with independent readback and optional right-click diagnostics.",
+      "lineageBlobs": {
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "492ebc72a5e341f3ca24e3bf2f49a6281faa92a4",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "492ebc72a5e341f3ca24e3bf2f49a6281faa92a4",
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "492ebc72a5e341f3ca24e3bf2f49a6281faa92a4"
+      },
+      "links": [
+        {
+          "kind": "contract",
+          "target": "IX-PYTHON-PAIRING"
+        }
+      ],
+      "controlledEvidenceRoute": [],
+      "open": "Actual installed host/Chrome, physical filesystem, full Python contract dictionary and later interoperability remain open.",
+      "next": "Qualify an existing diagnostic-only session in an authorized fixture, then exercise scoped file selection readback without enabling public access.",
+      "batch": "IX-golden-reference"
+    },
+    {
+      "id": "review:src/chrome/python-lab/session.mjs:IX:877-897",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/chrome/python-lab/session.mjs",
+      "blob": "492ebc72a5e341f3ca24e3bf2f49a6281faa92a4",
+      "lines": [
+        877,
+        897
+      ],
+      "unit": "IX-PYTHON-PAIRING part 4",
+      "meaning": "Dispatches only typed session methods; scoped native menu diagnostics and read-only selection phases restrict subsequent operations.",
+      "lineageBlobs": {
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "492ebc72a5e341f3ca24e3bf2f49a6281faa92a4",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "492ebc72a5e341f3ca24e3bf2f49a6281faa92a4",
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "492ebc72a5e341f3ca24e3bf2f49a6281faa92a4"
+      },
+      "links": [
+        {
+          "kind": "contract",
+          "target": "IX-PYTHON-PAIRING"
+        }
+      ],
+      "controlledEvidenceRoute": [],
+      "open": "Actual installed host/Chrome, physical filesystem, full Python contract dictionary and later interoperability remain open.",
+      "next": "Qualify an existing diagnostic-only session in an authorized fixture, then exercise scoped file selection readback without enabling public access.",
+      "batch": "IX-golden-reference"
+    },
+    {
+      "id": "review:src/chrome/python-lab/session.mjs:IX:960-991",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/chrome/python-lab/session.mjs",
+      "blob": "492ebc72a5e341f3ca24e3bf2f49a6281faa92a4",
+      "lines": [
+        960,
+        991
+      ],
+      "unit": "IX-PYTHON-PAIRING part 5",
+      "meaning": "Filters native messages, fences concurrent requests and revalidates authority/expiry around dispatch; disconnect and close end or interrupt appropriate work.",
+      "lineageBlobs": {
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "492ebc72a5e341f3ca24e3bf2f49a6281faa92a4",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "492ebc72a5e341f3ca24e3bf2f49a6281faa92a4",
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "492ebc72a5e341f3ca24e3bf2f49a6281faa92a4"
+      },
+      "links": [
+        {
+          "kind": "contract",
+          "target": "IX-PYTHON-PAIRING"
+        }
+      ],
+      "controlledEvidenceRoute": [],
+      "open": "Actual installed host/Chrome, physical filesystem, full Python contract dictionary and later interoperability remain open.",
+      "next": "Qualify an existing diagnostic-only session in an authorized fixture, then exercise scoped file selection readback without enabling public access.",
+      "batch": "IX-golden-reference"
     }
   ]
 }

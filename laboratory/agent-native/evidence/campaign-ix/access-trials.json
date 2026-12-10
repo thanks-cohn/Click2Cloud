@@ -14,13 +14,13 @@
         },
         {
           "path": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
-          "bytes": 20198,
-          "sha256": "51e8fcaf9498b59e9b82f10adef42bc2631c96f7d5d009620f6e501b4a9afc73"
+          "bytes": 21687,
+          "sha256": "8ce5f2df6466ef2a55494add52516d61a6d88a674423c03a750e8343b30531ed"
         },
         {
           "path": "laboratory/agent-native/campaign9/contracts.jsonl",
-          "bytes": 26219,
-          "sha256": "02d80045491d875f55b3dd1289aeffeccc40d78378c558bf724e55b4fd41063e"
+          "bytes": 38281,
+          "sha256": "f97d4c84540fa524936dbe1af4308bfac53edcce3b675f0d9441db4949f94497"
         }
       ],
       "expectedTermsFound": [
@@ -29,7 +29,7 @@
         "extension and marker"
       ],
       "sourceFallbacks": 0,
-      "elapsedMs": 9.447,
+      "elapsedMs": 9.566,
       "applicability": "golden source, controlled; physical reopen required",
       "next": "IX-NEXT-LOCAL"
     },
@@ -44,13 +44,13 @@
         },
         {
           "path": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
-          "bytes": 20198,
-          "sha256": "51e8fcaf9498b59e9b82f10adef42bc2631c96f7d5d009620f6e501b4a9afc73"
+          "bytes": 21687,
+          "sha256": "8ce5f2df6466ef2a55494add52516d61a6d88a674423c03a750e8343b30531ed"
         },
         {
           "path": "laboratory/agent-native/campaign9/contracts.jsonl",
-          "bytes": 26219,
-          "sha256": "02d80045491d875f55b3dd1289aeffeccc40d78378c558bf724e55b4fd41063e"
+          "bytes": 38281,
+          "sha256": "f97d4c84540fa524936dbe1af4308bfac53edcce3b675f0d9441db4949f94497"
         }
       ],
       "expectedTermsFound": [
@@ -59,7 +59,7 @@
         "without a resend"
       ],
       "sourceFallbacks": 0,
-      "elapsedMs": 1.504,
+      "elapsedMs": 2.9,
       "applicability": "golden source and synthetic transport",
       "next": "IX-NEXT-GOOGLE"
     },
@@ -74,13 +74,13 @@
         },
         {
           "path": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
-          "bytes": 20198,
-          "sha256": "51e8fcaf9498b59e9b82f10adef42bc2631c96f7d5d009620f6e501b4a9afc73"
+          "bytes": 21687,
+          "sha256": "8ce5f2df6466ef2a55494add52516d61a6d88a674423c03a750e8343b30531ed"
         },
         {
           "path": "laboratory/agent-native/campaign9/contracts.jsonl",
-          "bytes": 26219,
-          "sha256": "02d80045491d875f55b3dd1289aeffeccc40d78378c558bf724e55b4fd41063e"
+          "bytes": 38281,
+          "sha256": "f97d4c84540fa524936dbe1af4308bfac53edcce3b675f0d9441db4949f94497"
         }
       ],
       "expectedTermsFound": [
@@ -88,7 +88,7 @@
         "native link/media ingress only"
       ],
       "sourceFallbacks": 0,
-      "elapsedMs": 1.647,
+      "elapsedMs": 2.219,
       "applicability": "native Local ingress",
       "next": "IX-NEXT-NATIVE"
     },
@@ -103,13 +103,13 @@
         },
         {
           "path": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
-          "bytes": 20198,
-          "sha256": "51e8fcaf9498b59e9b82f10adef42bc2631c96f7d5d009620f6e501b4a9afc73"
+          "bytes": 21687,
+          "sha256": "8ce5f2df6466ef2a55494add52516d61a6d88a674423c03a750e8343b30531ed"
         },
         {
           "path": "laboratory/agent-native/campaign9/contracts.jsonl",
-          "bytes": 26219,
-          "sha256": "02d80045491d875f55b3dd1289aeffeccc40d78378c558bf724e55b4fd41063e"
+          "bytes": 38281,
+          "sha256": "f97d4c84540fa524936dbe1af4308bfac53edcce3b675f0d9441db4949f94497"
         }
       ],
       "expectedTermsFound": [
@@ -118,7 +118,7 @@
         "MANIFEST_DRAFT_RECONCILIATION_REQUIRED"
       ],
       "sourceFallbacks": 0,
-      "elapsedMs": 0.875,
+      "elapsedMs": 0.868,
       "applicability": ".14/.21 desired and source; existing Undo defect open",
       "next": "IX-NEXT-MANIFEST"
     },
@@ -133,13 +133,13 @@
         },
         {
           "path": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
-          "bytes": 20198,
-          "sha256": "51e8fcaf9498b59e9b82f10adef42bc2631c96f7d5d009620f6e501b4a9afc73"
+          "bytes": 21687,
+          "sha256": "8ce5f2df6466ef2a55494add52516d61a6d88a674423c03a750e8343b30531ed"
         },
         {
           "path": "laboratory/agent-native/campaign9/contracts.jsonl",
-          "bytes": 26219,
-          "sha256": "02d80045491d875f55b3dd1289aeffeccc40d78378c558bf724e55b4fd41063e"
+          "bytes": 38281,
+          "sha256": "f97d4c84540fa524936dbe1af4308bfac53edcce3b675f0d9441db4949f94497"
         }
       ],
       "expectedTermsFound": [
@@ -147,7 +147,7 @@
         "assigned shortcuts or null"
       ],
       "sourceFallbacks": 0,
-      "elapsedMs": 0.848,
+      "elapsedMs": 1.117,
       "applicability": "source locators and binding behavior; physical UI open",
       "next": "IX-NEXT-UX"
     },
@@ -162,13 +162,13 @@
         },
         {
           "path": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
-          "bytes": 20198,
-          "sha256": "51e8fcaf9498b59e9b82f10adef42bc2631c96f7d5d009620f6e501b4a9afc73"
+          "bytes": 21687,
+          "sha256": "8ce5f2df6466ef2a55494add52516d61a6d88a674423c03a750e8343b30531ed"
         },
         {
           "path": "laboratory/agent-native/campaign9/contracts.jsonl",
-          "bytes": 26219,
-          "sha256": "02d80045491d875f55b3dd1289aeffeccc40d78378c558bf724e55b4fd41063e"
+          "bytes": 38281,
+          "sha256": "f97d4c84540fa524936dbe1af4308bfac53edcce3b675f0d9441db4949f94497"
         }
       ],
       "expectedTermsFound": [
@@ -177,7 +177,7 @@
         "byte conflict"
       ],
       "sourceFallbacks": 0,
-      "elapsedMs": 1.717,
+      "elapsedMs": 1.121,
       "applicability": "direct R2 screenshot, source tier",
       "next": "IX-NEXT-R2"
     },
@@ -192,8 +192,8 @@
         },
         {
           "path": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
-          "bytes": 20198,
-          "sha256": "51e8fcaf9498b59e9b82f10adef42bc2631c96f7d5d009620f6e501b4a9afc73"
+          "bytes": 21687,
+          "sha256": "8ce5f2df6466ef2a55494add52516d61a6d88a674423c03a750e8343b30531ed"
         },
         {
           "path": "laboratory/agent-native/evidence/campaign-ix/golden-trees.json",
@@ -207,7 +207,7 @@
         "src/build-info.mjs"
       ],
       "sourceFallbacks": 0,
-      "elapsedMs": 5.885,
+      "elapsedMs": 8.309,
       "applicability": "path/blob/mode inventory",
       "next": "IX-NEXT-IDENTITY"
     },
@@ -237,7 +237,7 @@
         "additionalProperties"
       ],
       "sourceFallbacks": 0,
-      "elapsedMs": 5.307,
+      "elapsedMs": 13.063,
       "applicability": "VIII format evidence; see exact pins per record",
       "next": "IX-NEXT-MIXED"
     },
@@ -252,15 +252,15 @@
         },
         {
           "path": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
-          "bytes": 20198,
-          "sha256": "51e8fcaf9498b59e9b82f10adef42bc2631c96f7d5d009620f6e501b4a9afc73"
+          "bytes": 21687,
+          "sha256": "8ce5f2df6466ef2a55494add52516d61a6d88a674423c03a750e8343b30531ed"
         }
       ],
       "expectedTermsFound": [
         "Chuteys animation association remains an owner decision"
       ],
       "sourceFallbacks": 0,
-      "elapsedMs": 1.168,
+      "elapsedMs": 3.791,
       "applicability": "unknown physical owner acceptance",
       "next": "IX-NEXT-UX"
     }
@@ -275,7 +275,7 @@
       "expectedExit": 0,
       "actualExit": 0,
       "status": "correct",
-      "elapsedMs": 360.317,
+      "elapsedMs": 440.368,
       "bytes": 1339,
       "stdoutSha256": "eb3865e0655ffb675210848994f5d6936b9fc78736b55443a64fb1df6af5f767",
       "sourceFallbacks": 0
@@ -293,9 +293,9 @@
       "expectedExit": 0,
       "actualExit": 0,
       "status": "correct",
-      "elapsedMs": 315.749,
-      "bytes": 8789,
-      "stdoutSha256": "bdf7f02425600d4a8f8340be0d1ffcc35af179d92c7e742c9ec346b144ff1d0f",
+      "elapsedMs": 222.537,
+      "bytes": 9064,
+      "stdoutSha256": "9d458d084cf39032d868560c5f5225177228c9516d904cbc7391e7056e735290",
       "sourceFallbacks": 0
     },
     {
@@ -311,9 +311,9 @@
       "expectedExit": 0,
       "actualExit": 0,
       "status": "correct",
-      "elapsedMs": 250.546,
-      "bytes": 12597,
-      "stdoutSha256": "80a2b64926f6e0964dfabeb5ece8af86efc34960e67a4a450a2a405a32186aed",
+      "elapsedMs": 354.229,
+      "bytes": 17077,
+      "stdoutSha256": "371be800ed1b2657b6896ec4c52de88b4642a2f457a09fd15e683599ccba075b",
       "sourceFallbacks": 0
     },
     {
@@ -327,7 +327,7 @@
       "expectedExit": 0,
       "actualExit": 0,
       "status": "correct",
-      "elapsedMs": 253.889,
+      "elapsedMs": 253.549,
       "bytes": 5692,
       "stdoutSha256": "ab9414f6d9089574d7c62f42fc8d35c32e879b45e44e241b2a32a179064dec89",
       "sourceFallbacks": 0
@@ -343,9 +343,9 @@
       "expectedExit": 0,
       "actualExit": 0,
       "status": "correct",
-      "elapsedMs": 2111.585,
+      "elapsedMs": 2202.488,
       "bytes": 2263,
-      "stdoutSha256": "285b8aeae68c14e6811157e0637a14900cc2823cda3f0e5f3b10e793d4002b30",
+      "stdoutSha256": "2f1ac9636d2033049be97bad85f019cdaa12fdc070222682df6c303db82a5796",
       "sourceFallbacks": 0
     },
     {
@@ -359,9 +359,9 @@
       "expectedExit": 0,
       "actualExit": 0,
       "status": "correct",
-      "elapsedMs": 1830.975,
+      "elapsedMs": 2288.475,
       "bytes": 2420,
-      "stdoutSha256": "901e8d19e7b0f425391a980c674d47a98895b18a9b0a32b7389a2e3e8c8d9c20",
+      "stdoutSha256": "777412baa9ae315b15be61323e762c90669ea99a4dca7d10a616adc7611c853b",
       "sourceFallbacks": 0
     },
     {
@@ -377,9 +377,9 @@
       "expectedExit": 2,
       "actualExit": 2,
       "status": "correct",
-      "elapsedMs": 1901.521,
+      "elapsedMs": 1919.119,
       "bytes": 1161,
-      "stdoutSha256": "29c8e9b68310786845b6278bcd879d9e48702b81b3c8bb869775ebe7410f6f56",
+      "stdoutSha256": "6f1a076b3c19846abe5ebebf98a78ac65a359beb7f6b8288aca3367af8703e64",
       "sourceFallbacks": 0
     },
     {
@@ -393,7 +393,7 @@
       "expectedExit": 1,
       "actualExit": 1,
       "status": "correct",
-      "elapsedMs": 270.57,
+      "elapsedMs": 148.111,
       "bytes": 107,
       "stdoutSha256": "378e8131af8b1b7ab32c3d1e0c82628d548ca0d37c0ee825d0266c4700119836",
       "sourceFallbacks": 0

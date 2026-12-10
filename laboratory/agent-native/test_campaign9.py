@@ -11,7 +11,7 @@ from campaign9 import knowledge, pins
 
 class CampaignNine(unittest.TestCase):
     def test_contract_and_vector_proof(self):
-        self.assertEqual(knowledge.inspect(), {"contracts": 7, "typedEdges": 11, "vectors": 10,
+        self.assertEqual(knowledge.inspect(), {"contracts": 10, "typedEdges": 17, "vectors": 10,
                                                "observationsPerPin": 15, "runtimePins": 2})
         local = next(row for row in knowledge.lookup("downloadId") if row["id"] == "IX-LOCAL-OWNERSHIP")
         self.assertIn("IX-NATIVE-AUTHORITY", {edge["target"] for edge in local["relations"]})
