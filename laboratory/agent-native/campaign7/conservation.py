@@ -65,6 +65,7 @@ MUTABLE = {
         "tests/alpha1-build.test.mjs")},
 }
 ADMITTED = {
+    "RELEASE-REGISTER.md": "owner release-standing register from a9dbc31e9a6b63355f8cbffd3f6a1a6c78bb6622",
     "laboratory/agent-native/CAMPAIGN-VII.md": "triage and conservation handoff",
     **{"laboratory/agent-native/campaign7/" + name: "reproducible Campaign VII research" for name in (
         "benchmark.py", "conservation.py", "owner_status.py", "pins.py")},
