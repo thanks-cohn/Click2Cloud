@@ -148,3 +148,28 @@ Both runtime pins passed 108 finite Screenshot predicate combinations and six ro
 The exact incoming delivery contains 3,838 tracked paths. The isolated identity runtime contains 3,839. At that runtime the direct review ledger covers 5,945 lines in 151 applicable spans across 44 paths, including 21 whole files. Compared with the inherited 4,975 lines in 133 spans and 33 paths, this adds 970 lines, 18 applicable spans and 11 paths. The identity variants preserve earlier stable IDs and provenance. The versioned logic register carries 30 source-to-contract rows and 30 checked typed edges. The scoped registry has zero dangling endpoints. Explicit unknowns in the records cover conditional and external edges beyond that denominator. Structural census counts, installed/browser evidence and workflow conformance have separate scopes.
 
 The repeated incoming .20 Chromium attempt reached the same worker-discovery timeout in a disposable private network namespace, before a Shelf document was observed. Its script copy omitted debug loading and was removed. That outcome leaves the cause of the installed toolbar-open report unresolved. [Installed fixture receipt](evidence/campaign-viii/shelf-availability.json) · [Temporary fixture diff](evidence/campaign-viii/shelf-fixture.diff)
+
+## Cross-domain rejection and recovery
+
+| Boundary | Required result | Recovery or investigation |
+| --- | --- | --- |
+| Browser tab, document or native CURRENT changes | No source/control state substitution. Screenshot reports the failed observation, native save rejects stale generation or noncurrent authority. | Observe a fresh gesture and current generation. A previous ACK or capture plan is historical. |
+| Chrome accepts a Local download and loses its reply | Record pending or unconfirmed under the original output. An unowned or reused numeric ID cannot settle it. | Reopen the output store and match extension ID and marker against the existing download. Do not resend an uncertain effect. |
+| Screenshot settings validation or confirmation fails | Settings unchanged and no capture, provision or upload. Stable transport-level wrapper distinguishes malformed requests from document invalidity. | Validate the same bytes against the fresh settings revision and confirm when appropriate. |
+| Menu draft has unsettled exact provisioning or ambiguous Apply | .20 retains draft progress/preimage and returns `MANIFEST_DRAFT_RECONCILIATION_REQUIRED`. Base v4 has the documented scoped discard difference. | Re-read approved plan, current receipt and exact scopes. Consent and current receipt govern separate effects. |
+| Remote write acknowledgement is lost, or readback disagrees | Acknowledgement plus verified byte evidence can settle an exact output. Uncertainty stays explicit if byte comparison is absent. | Retry/reconcile only the original operation and source/binding. Do not silently overwrite a conflicting remote object. |
+| Recovery returns partial after durable CURRENT | Show a separate recovery issue. Confirmed Local downloads can coexist with unresolved appearance and a retained marker. | Observe storage read, write and readback independently, including writes that were already submitted when deadline expired. |
+
+The native menu context, durable manifest state, admitted byte source and actual provider authorization cross separate process boundaries. The acceptance vectors test those joins under synthetic scheduling. Per-provider cancellations, transport limits, and physical Chrome/Windows scheduling still require their own fixture and remaining direct review.
+
+## Base v4 accounting and retrieval
+
+| Exact Git comparison | Paths | Hunks |
+| --- | ---: | ---: |
+| Base v4 to 1.0.20 runtime | 786 | 1,179 |
+| Base v4 to incoming 1.0.20 delivery | 821 | 1,250 |
+| Base v4 to 1.0.21 identity runtime | 822 | 1,255 |
+
+The archived [hunk inventory](evidence/campaign-viii/base-v4-delta.json.gz) records exact commits, modes, blobs, five comparison pairs and dispositions. The incoming net delta still carries 101 hunks classified as unresolved mechanisms at this census depth. A family match locates the next investigation. The runtime identity's exact five-file and package proof is separate. The [admission manifest](campaign8/admission.json) accounts for changed canonical paths relative to the exact incoming delivery.
+
+The scripted retrieval walk recovered all eight inherited answers through both local and file-only routes on both versions. Four held-out checks exercised reverse Local dependencies, Screenshot Manifest field search, Menu draft reconciliation, and rejection of an unknown term. A single-branch shallow clone could read unverified orientation and find the correct Manifest record. A validated read identified the missing immutable pin and returned the exact read-only Git acquisition command.

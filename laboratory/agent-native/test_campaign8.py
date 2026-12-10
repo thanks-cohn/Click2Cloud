@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from campaign8 import conservation, knowledge, pins
+from current_version import same_working_evidence
 import source_index as source
 
 BOOTSTRAP = """
@@ -95,6 +96,17 @@ class CampaignEight(unittest.TestCase):
         blob = ("100644", "blob", "0" * 40, 0)
         self.assertEqual(conservation.compare({}, {"unexpected": blob}, []), ["unauthorized:unexpected"])
         self.assertEqual(conservation.compare({}, {}, [{"path": "missing"}]), ["missing-or-unchanged:missing"])
+
+    def test_uniform_crlf_keeps_canonical_comparison(self):
+        expected = b'{\n  "state": "confirmed"\n}\n'
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "witness.json"
+            path.write_bytes(expected.replace(b"\n", b"\r\n"))
+            self.assertTrue(same_working_evidence(path, expected))
+            path.write_bytes(expected.replace(b"\n", b"\r\n", 1))
+            self.assertFalse(same_working_evidence(path, expected))
+            path.write_bytes(expected.replace(b"confirmed", b"pending"))
+            self.assertFalse(same_working_evidence(path, expected))
 
 
 if __name__ == "__main__":

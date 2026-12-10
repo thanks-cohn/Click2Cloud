@@ -58,7 +58,7 @@
       "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:bugs-and-issues/evidence/manifest.json",
       "newLocator": "bugs-and-issues/evidence/manifest.json",
       "retainedSha256": "9b343c44edc72d6e58764d42e714ef732244aab958ec3cb0b143a78ccfc7b075",
-      "newSha256": "abd079eb1866500cb155a0ba1b6ceb7aabdf768203ac6f45675d1322662a8d35",
+      "newSha256": "d5605c85bb8438dd35898d96d1f985f518cd34ed88ecefa2643e1b98ccb6f9cb",
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md",
       "preserve": [
         {
@@ -162,7 +162,7 @@
       "oldLocator": null,
       "newLocator": "laboratory/agent-native/CAMPAIGN-VIII.md",
       "retainedSha256": null,
-      "newSha256": "026cba6ebb0c387e8ef36d6eb9936337b9b2d26337074983361c1b92a21838a7",
+      "newSha256": "73fc29ce1b83f8af10235c44768796e26d217825a862f1212cad8124c497902f",
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     {
@@ -242,7 +242,7 @@
       "oldLocator": "631e59c690c81049f51f063ca7253979012eb29a:laboratory/agent-native/Script_belongs_here.index.json",
       "newLocator": "laboratory/agent-native/Script_belongs_here.index.json",
       "retainedSha256": "94ec0b2a32d34cb8f4892b01a980be00882b2eb17d67c34ac22f473f694a23c1",
-      "newSha256": "d9ffd37cc705caf2e55cb827da99ce0176c528d2b4d4ece497abb7ad16483318",
+      "newSha256": "6de4bf81a11bcef84b6c06917a05d1f2cc4da924096a0ab7ab25893709e3241c",
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     {
@@ -424,7 +424,7 @@
       "oldLocator": null,
       "newLocator": "laboratory/agent-native/campaign8/conservation.py",
       "retainedSha256": null,
-      "newSha256": "5e5e4da6f2f0537fccde59682f719f04ff0f400c5c57461af9a55afcfca267dc",
+      "newSha256": "9bd74b0cc2e028f755cd8d5185c3c8d8fd23c0edfa6d5acdbc94fceed17c18ef",
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     {
@@ -440,7 +440,7 @@
       "oldLocator": null,
       "newLocator": "laboratory/agent-native/campaign8/knowledge.py",
       "retainedSha256": null,
-      "newSha256": "260c1538f38ba3e5b2dec568c7b3c761349f8769a7f57a2c4e9ddb4fc8e8bc1b",
+      "newSha256": "d30bd717dd95af75c01e3379e311e780283904ed72e86f0e86f68d7f5363847d",
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     {
@@ -456,7 +456,7 @@
       "oldLocator": null,
       "newLocator": "laboratory/agent-native/campaign8/logic.jsonl",
       "retainedSha256": null,
-      "newSha256": "4eddd8236d1778bb2a86f6c70dbb335d0520186431d20b4994121f476975b830",
+      "newSha256": "7035228c613dee262e3fdcdd87508f72b9087d396369730189c8db4e0b48b85c",
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     {
@@ -705,6 +705,22 @@
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     {
+      "path": "laboratory/agent-native/evidence/campaign-viii/base-v4-delta.json.gz",
+      "owner": "Incoming .20 manifest, finite admissions, preservation and delta ratchet",
+      "recordIds": [
+        "VIII-CONSERVATION"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Incoming .20 manifest, finite admissions, preservation and delta ratchet",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/base-v4-delta.json.gz",
+      "retainedSha256": null,
+      "newSha256": "04d433f6f67b48efe872f399d7e6c87a35aa2f4808d9f951d10cd2917e7c7ae2",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
       "path": "laboratory/agent-native/evidence/campaign-viii/comparisons.json",
       "owner": "Versioned canonical successor, source and evidence navigation",
       "recordIds": [
@@ -733,7 +749,7 @@
       "oldLocator": null,
       "newLocator": "laboratory/agent-native/evidence/campaign-viii/documentation.json.gz",
       "retainedSha256": null,
-      "newSha256": "939c7044f25838d714d9ee515ac1332f0e1fb80ae1ec0b174bbed8f4c5e8ff24",
+      "newSha256": "dccd15325d8ee25ca6dab6ba0ff083319fc93958d6d03c89f5c0397ca850429a",
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     {
@@ -877,7 +893,7 @@
       "oldLocator": null,
       "newLocator": "laboratory/agent-native/evidence/campaign-viii/output-manifest.json",
       "retainedSha256": null,
-      "newSha256": "5bcf14e868375d561f2dc679bfb33518dbc4ab95e1752149a7024f4b217316a4",
+      "newSha256": "64237d05dc9694b63a60abf744f3e2e3d7f8c2fc5b6b929821a0b23c0828939e",
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     {
@@ -1133,7 +1149,7 @@
       "oldLocator": null,
       "newLocator": "laboratory/agent-native/test_campaign8.py",
       "retainedSha256": null,
-      "newSha256": "8d7376c46f250dce5eff9c173e72534875a994fffb65dab272dd5c9913df3180",
+      "newSha256": "b168f6fcf233456a5072e8cf07a50f96360678a4c890a2d4da1f10696db50d23",
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     {

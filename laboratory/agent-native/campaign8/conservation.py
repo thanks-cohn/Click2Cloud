@@ -164,6 +164,21 @@ def ratchet(revision):
     pairs = {"incomingRuntime": (base, pins.BASELINE), "incomingDelivery": (base, pins.INCOMING),
              "identity": (base, pins.RUNTIME), "delivery": (base, revision), "increment": (pins.INCOMING, revision)}
     rows = {name: delta.inventory(*pair, families) for name, pair in pairs.items()}
+    _, version_fields = pins.protected_identity(pins.RUNTIME)
+    protected = {item["path"]: item for item in version_fields}
+    documentation = {entry["path"]: entry["recordIds"] for entry in read(ADMISSION)["entries"]}
+    for row in rows["increment"]:
+        path = row["newPath"]
+        identity = protected.get(path)
+        if identity and (row["oldBlob"], row["newBlob"]) == (identity["beforeBlob"], identity["afterBlob"]):
+            classification = "verified-identity-only"
+        elif path in documentation:
+            classification = "documented-campaign-change"
+        else:
+            continue
+        row["dispositionIds"] = documentation.get(path, ["VIII-IDENTITY"])
+        for hunk in row["hunks"]:
+            hunk["classification"] = classification
     return {"schemaVersion": 1, "summaries": {k: delta.summary(*pair, rows[k]) for k, pair in pairs.items()},
             "dispositions": delta.dispositions(rows["incomingDelivery"], rows["delivery"]), "rows": rows}
 

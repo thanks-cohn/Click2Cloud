@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 STORE = source.HERE / "evidence/campaign-viii"
 LOCATORS = {"VIII-DIFFERENTIAL": ("logic-base-v4.json", "logic-1.0.20.json"),
             "VIII-P0": ("p0-partial.json", "p0-late.json"), "VIII-DOMAINS": ("runtime-gates.json",)}
-RELATIONS = {"authorizes", "calls", "configures", "enables", "produces", "requires", "validates", "verifies", "writes"}
+RELATIONS = {"authorizes", "calls", "configures", "consumes", "enables", "produces", "requires", "validates", "verifies", "writes"}
 
 
 def records():

@@ -1084,7 +1084,8 @@
       "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "note": "1.0.21 package/test identities and retained first run failures.",
       "path": "laboratory/agent-native/evidence/campaign-viii/runtime-gates.json",
-      "sha256": "54279978990a082a03e6c9e442dc273b732d2fb98806e9f36ac547e4912d0208"
+      "sha256": "54279978990a082a03e6c9e442dc273b732d2fb98806e9f36ac547e4912d0208",
+      "role": "qualification"
     },
     {
       "id": "EV-VIII-PACKAGE",
