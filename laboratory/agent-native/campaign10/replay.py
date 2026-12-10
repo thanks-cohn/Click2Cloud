@@ -82,7 +82,7 @@ def execute(stage, entry, output):
     log = output / "raw.txt"
     with log.open("xb") as handle:
         completed = subprocess.run(
-            probe.sandbox_command(bwrap, node, stage, [entry]), stdin=subprocess.DEVNULL,
+            probe.sandbox_command(bwrap, node, stage, (["--test-reporter=tap"] if entry == MINI_TEST else []) + [entry]), stdin=subprocess.DEVNULL,
             stdout=handle, stderr=subprocess.STDOUT, timeout=probe.BUDGET["seconds"], preexec_fn=probe.limits
         )
     return completed.returncode, before, probe.tree_digest(stage), log

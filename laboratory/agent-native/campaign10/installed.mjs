@@ -4,7 +4,8 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { chromium } from 'playwright-core';
 
-const version = JSON.parse(await readFile('/extension/manifest.json')).version;
+const manifestBytes = await readFile('/extension/manifest.json');
+const { version } = JSON.parse(manifestBytes);
 const scenarios = JSON.parse(await readFile(new URL('../campaign8/scenarios.json', import.meta.url)));
 const png = await readFile(new URL('../../../' + scenarios.sourceByteOracle.fixture, import.meta.url));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -31,7 +32,7 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 
 let context;
 let stage = 'launch';
-const result = { version, tier: 'installed-headless', stages: [], observed: {} };
+const result = { version, manifestSha256: digest(manifestBytes), tier: 'installed-headless', stages: [], observed: {} };
 
 async function launch() {
   context = await chromium.launchPersistentContext(profile, {
