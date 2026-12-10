@@ -1,3 +1,13 @@
+# Automation-First ReDown / Seven-Day Endurance Laboratory — design branch
+
+Start at [Automation-First Architecture and Seven-Day Endurance Laboratory](laboratory/automation-7-day-certified/README.md) and its [proposed six-host plan](laboratory/automation-7-day-certified/plan.json).
+
+This branch is a separate design record based on completed .20 delivery `631e59c690c81049f51f063ca7253979012eb29a`. Campaign VIII executes separately; the historical campaign work orders below are not active on this branch. Consume verified versioned contracts and evidence when available, never presume completion. **Everything should always be organized in the best manner possible, according to first principles, best practices, and standardized engineering formats and principles.** Preserve working behavior. Repair, not reinvent. Simple operations must not fail. Knowledge must compound, not redundant data.
+
+Design for human/agent operation, deterministic contracts, durable state, authority, explicit effects, bounded observability and independent verification from the outset. Reuse existing canonical knowledge, instruments and historical workload fixtures. Keep physical automation and qualification external to the shipping product. The design and machine plan are PROPOSED/NOT_RUN; no implementation, alternate product, machine setup, live effects, personal profile use, unattended operation, deployment, release, merge or certification is authorized by this design commit. Any subsequent work requires explicit owner scope and approved safe environment. Do not change production or protected Worker modules, rewrite historical knowledge, or modify the separate Campaign VIII branch. Maintain exact evidence, documented relationships and versioned canonical records; no duplicate truth.
+
+---
+
 # Campaign VII — owner work order
 
 Start at [Current Version](laboratory/agent-native/CURRENT-VERSION.md) for qualification, operational status, Scripts (Full-Coverage), PyAutoGUI, the Snowball ledger and the current continuation.
