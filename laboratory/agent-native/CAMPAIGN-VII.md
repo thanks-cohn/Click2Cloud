@@ -104,3 +104,5 @@ Both incoming walks reached the appearance issue and its evidence. They could no
 ### Rebuild the qualified package
 
 From a clean detached checkout of `d0d2d3857811c4080af9c0c6f21cb447fb988f9c`, run `npm ci` and `npm run build:extension`. The output directory is `dist/click2cloud`. From a checkout with the Campaign VII research tools and receipts available, `current verify --runtime PATH` compares the exact unpacked members. The pinned receipt records extension ID, source digest, Worker digest, API and protocol. The qualified test checkout only adds generated workings and reliability metadata.
+
+For a bounded change lookup, use `python3 -B laboratory/agent-native/query.py current changes --snapshot delivery --summary --limit 1`. The same first path was returned in 1,046 bytes instead of 138,906 bytes in the paired check. Full commit and diff statistics remain available through the original command and exact Base v4 snapshots.

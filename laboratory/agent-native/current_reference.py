@@ -324,6 +324,7 @@ def setup(parser, *, graft4=False, current=False):
             command.add_argument("id", nargs="?")
         if action == "changes":
             command.add_argument("--snapshot", choices=("incoming", "final", "delivery", "rejected"))
+            command.add_argument("--summary", action="store_true", help="omit full stats and commit lists from a paged reply")
         if action in {"get", "callers", "unresolved"}:
             command.add_argument("--path", help="filter by exact source path")
         if action == "get":

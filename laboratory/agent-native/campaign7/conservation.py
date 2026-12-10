@@ -57,7 +57,7 @@ MUTABLE = {
     "laboratory/agent-native/DOCUMENTATION.md": "generated document catalog",
     "laboratory/agent-native/Script_belongs_here.md": "generated capability view",
     **{"laboratory/agent-native/" + name: "knowledge query, fixture or verification" for name in (
-        "query.py", "graft4_knowledge.py", "current_version.py", "campaign2/refresh.py",
+        "query.py", "graft4_knowledge.py", "current_version.py", "current_reference.py", "campaign2/refresh.py",
         "campaign2/capabilities.py", "campaign4/owner_collect.py", "campaign4/protocol.py",
         "campaign6/parity.py", "campaign6/recovery.py")},
     **{path: "isolated identity-only byte substitutions" for path in (

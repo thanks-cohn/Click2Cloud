@@ -630,8 +630,14 @@ def dispatch(args, result, model, access, manual, records, docs, evidence, chang
                                                                              [item for item in changes if not item["negative"]])}
             if args.snapshot not in comparisons:
                 raise ValueError("Unknown comparison snapshot: " + args.snapshot)
-            result["comparison"] = {key: value for key, value in comparisons[args.snapshot].items() if key != "paths"}
-            rows = comparisons[args.snapshot]["paths"]
+            snapshot = comparisons[args.snapshot]
+            excluded = {"paths"}
+            if args.summary:
+                excluded.update(("commits", "numstat", "stat"))
+            result["comparison"] = {key: value for key, value in snapshot.items() if key not in excluded}
+            if args.summary:
+                result["comparison"]["commitCount"] = len(snapshot["commits"])
+            rows = snapshot["paths"]
         else:
             rows = changes
         if args.id:
@@ -678,7 +684,7 @@ def dispatch(args, result, model, access, manual, records, docs, evidence, chang
                 "investigation": "laboratory/agent-native/campaign2/ROUTES.md",
                 "commands": ["navigate", "navigate --kind task", "reference", "refs CV-RECOVERY",
                              "issues C2C-RECOVERY-APPEARANCE", "documents README.md", "get commitMenuManifest --type api",
-                             "related operation:MENU-MANIFEST --depth 2", "versions", "changes --snapshot final",
+                             "related operation:MENU-MANIFEST --depth 2", "versions", "changes --snapshot final --summary",
                              "unresolved --reviewed", "coverage", "validate"]})
         return 0
     if action == "verify":
