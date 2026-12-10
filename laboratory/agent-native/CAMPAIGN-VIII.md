@@ -180,3 +180,11 @@ The scripted retrieval walk recovered all eight inherited answers through both l
 python3 -B laboratory/agent-native/campaign8/replay.py base-v4 "$(mktemp -d)" --suite profiles
 python3 -B laboratory/agent-native/campaign8/replay.py 1.0.20 "$(mktemp -d)" --suite profiles
 ```
+
+## Checkpoint and qualification
+
+The isolated 1.0.21 Alpha 1 / Chrome 3.35.21 identity passed all local runtime gates. The full suite passed 1,119 tests, the focused suite passed 864, and the API suite passed 16. Build, API documentation, and aesthetic checks also passed. The protected package comparison verified 363 members and modes with the same 16 Worker modules and Worker digest. The runtime, test checkout, package digest, audited knowledge, and evidence identities are recorded separately. The earlier runtime run and its harness and workerd failures remain in the archive. [Runtime gates](evidence/campaign-viii/runtime-gates.json) · [Protected package parity](evidence/campaign-viii/protected-parity.json)
+
+Current Version validation, exact historical VII conservation, six new research test methods, and the clean regenerated outputs passed. The 69-test research suite reproduced the same 13 inherited legacy Graft-3 failures as the exact incoming 63-test suite. Four opaque archives and triage-required historical artifacts retain their original Git identities. New source locators in the change-family view advance only when their exact bytes match the incoming locators. [Research checks and raw archive inventory](evidence/campaign-viii/research-checks.json)
+
+A fresh research rebuild uses the repository's locked Acorn setup with `npm ci --prefix laboratory/agent-native/parser`. File-only reads and the validated Current Version reference require no npm installation. Read-only fetch diagnostics identify missing Git pins. Leave installed Windows, physical Chrome menu and output, all provider outcomes and final owner acceptance open.

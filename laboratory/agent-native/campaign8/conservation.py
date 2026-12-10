@@ -4,6 +4,7 @@ from argparse import ArgumentParser
 from collections import Counter
 import gzip
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 import sys
@@ -153,6 +154,27 @@ def reconcile(revision):
     unmatched = compare(baseline, current, entries)
     preserved = frozen_meaning(revision, baseline, entries) if not unmatched else None
     proof = knowledge.inspect(knowledge.records(), pins.RUNTIME)
+    receipt_path = str((STORE / "research-checks.json").relative_to(source.ROOT))
+    if receipt_path in current:
+        receipt = json.loads(payload(current[receipt_path]))
+        archive = receipt["archive"]
+        archive_path = str((STORE / "raw-research-logs.zip").relative_to(source.ROOT))
+        data = payload(current[archive_path])
+        if (receipt["runtime"] != pins.RUNTIME or receipt["conservation"]["unmatched"] or
+                receipt["cleanRebuild"]["changedOutputs"] or
+                receipt["historicalSuite"]["incoming"]["failures"] != receipt["historicalSuite"]["current"]["failures"] or
+                archive["path"] != "raw-research-logs.zip" or len(data) != archive["bytes"] or
+                sha256(data).hexdigest() != archive["sha256"]):
+            raise ValueError("Invalid Campaign VIII qualification attestation")
+        with zipfile.ZipFile(BytesIO(data)) as bundle:
+            names = bundle.namelist()
+            if len(set(names)) != len(names) or set(names) != archive["members"].keys():
+                raise ValueError("Unexpected qualification archive membership")
+            for name, expected in archive["members"].items():
+                if bundle.getinfo(name).file_size != expected["bytes"] or expected["bytes"] > frozen.LIMIT:
+                    raise ValueError("Unexpected qualification archive size")
+                if sha256(bundle.read(name)).hexdigest() != expected["sha256"]:
+                    raise ValueError("Qualification archive member differs: " + name)
     return {"schemaVersion": 1, "incoming": pins.INCOMING, "checkedRevision": revision,
             "carrier": pins.AUTHORITY, "incomingPaths": len(baseline), "finalPaths": len(current),
             "byteAndModeIdentical": sum(current.get(path) == entry for path, entry in baseline.items()),

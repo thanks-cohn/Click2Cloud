@@ -1,0 +1,400 @@
+{
+  "schemaVersion": 1,
+  "scope": "Local identity and reviewed knowledge qualification with independent historical failure comparison. Owner acceptance remains open.",
+  "runtime": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+  "auditedKnowledge": "1c28b99a7ac08368a6a50de3203167f38fc2e623",
+  "conservation": {
+    "baselineDispositions": {
+      "derived": 11,
+      "historical": 2091,
+      "retained-canonical": 771,
+      "triage-required": 965
+    },
+    "byteAndModeIdentical": 3805,
+    "carrier": "c2aa3911a873e839e91249f566a7e8c289992d08",
+    "checkedRevision": "1c28b99a7ac08368a6a50de3203167f38fc2e623",
+    "finalPaths": 3878,
+    "incoming": "631e59c690c81049f51f063ca7253979012eb29a",
+    "incomingPaths": 3838,
+    "opaqueArchives": 4,
+    "pathAdmissions": 73,
+    "preservedStructuredRecords": 507,
+    "proof": {
+      "logicRows": 30,
+      "typedEdges": 30,
+      "unresolvedEndpoints": 0,
+      "witnessFiles": 5
+    },
+    "releaseRegisterSha256": "e6c49b9ff03e08cc1d96009743ceb1c9e0125d9bfd8ef1e19451a081acc39e56",
+    "schemaVersion": 1,
+    "scope": "Exact changed-path admissions and named records; semantic scope bounded by the reviewed findings.",
+    "unmatched": []
+  },
+  "cleanRebuild": {
+    "status": "ok",
+    "parsedBlobs": 356,
+    "changedOutputs": [],
+    "semanticSha256": "27cf15c4130c3d38644290b24b8d04a0d04897fa5f520c0075ac79a62932f26e"
+  },
+  "historicalSuite": {
+    "incoming": {
+      "tests": 63,
+      "failures": [
+        "test_active_revision_and_inherited_denominators (test_query.QueryTests.test_active_revision_and_inherited_denominators)",
+        "test_diff_projection_separates_scope_and_physical_paths (test_query.QueryTests.test_diff_projection_separates_scope_and_physical_paths)",
+        "test_topology_opt_in_preserves_existing_lookup_and_paging (test_query.QueryTests.test_topology_opt_in_preserves_existing_lookup_and_paging)",
+        "test_bounded_dependents_and_historical_boundary (test_source_index.SourceIndexTests.test_bounded_dependents_and_historical_boundary)",
+        "test_exact_ambiguity_and_pagination (test_source_index.SourceIndexTests.test_exact_ambiguity_and_pagination)",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='event-listen', name='chrome.commands.onCommand')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='channel-test', name='screenshot')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='localSaves.screenshot')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='runner.start')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/app.css', kind='resource', name='./fonts/GeistPixel-Square.woff2')",
+        "test_altered_expectation_cannot_pass_the_same_observation (test_topology.ProofTests.test_altered_expectation_cannot_pass_the_same_observation)",
+        "test_retained_proof_rejects_stale_obligation_probe_and_observation (test_topology.ProofTests.test_retained_proof_rejects_stale_obligation_probe_and_observation)",
+        "test_scoped_source_reference (test_topology.TopologyTests.test_scoped_source_reference)"
+      ],
+      "errors": []
+    },
+    "current": {
+      "tests": 69,
+      "failures": [
+        "test_active_revision_and_inherited_denominators (test_query.QueryTests.test_active_revision_and_inherited_denominators)",
+        "test_diff_projection_separates_scope_and_physical_paths (test_query.QueryTests.test_diff_projection_separates_scope_and_physical_paths)",
+        "test_topology_opt_in_preserves_existing_lookup_and_paging (test_query.QueryTests.test_topology_opt_in_preserves_existing_lookup_and_paging)",
+        "test_bounded_dependents_and_historical_boundary (test_source_index.SourceIndexTests.test_bounded_dependents_and_historical_boundary)",
+        "test_exact_ambiguity_and_pagination (test_source_index.SourceIndexTests.test_exact_ambiguity_and_pagination)",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='event-listen', name='chrome.commands.onCommand')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='channel-test', name='screenshot')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='localSaves.screenshot')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='runner.start')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/app.css', kind='resource', name='./fonts/GeistPixel-Square.woff2')",
+        "test_altered_expectation_cannot_pass_the_same_observation (test_topology.ProofTests.test_altered_expectation_cannot_pass_the_same_observation)",
+        "test_retained_proof_rejects_stale_obligation_probe_and_observation (test_topology.ProofTests.test_retained_proof_rejects_stale_obligation_probe_and_observation)",
+        "test_scoped_source_reference (test_topology.TopologyTests.test_scoped_source_reference)"
+      ],
+      "errors": []
+    },
+    "disposition": "All thirteen failing legacy Graft-3 assertions were also reproduced on the exact incoming delivery. Their expectations and retained receipts remain intact.",
+    "firstAttempt": "The raw earlier run records temporary freshness failures while the knowledge view was being regenerated."
+  },
+  "newResearchControls": {
+    "testMethodsPassed": 6,
+    "platform": "Linux clean process with resource and fcntl imports rejected; no physical Windows observation",
+    "shallow": {
+      "orientation": "unverified-orientation",
+      "validation": {
+        "code": "MISSING_GIT_OBJECT",
+        "fetch": [
+          "git",
+          "fetch",
+          "--no-tags",
+          "origin",
+          "631e59c690c81049f51f063ca7253979012eb29a"
+        ],
+        "revision": "631e59c690c81049f51f063ca7253979012eb29a"
+      },
+      "lookup": "VIII-SS-FORMAT"
+    },
+    "schemaChecks": {
+      "screenshot": {
+        "spec": "JSON Schema 2020-12",
+        "status": "PASS",
+        "validAndNegativeControls": 6
+      },
+      "menu": {
+        "spec": "JSON Schema 2020-12",
+        "status": "PASS",
+        "validAndNegativeControls": 4
+      }
+    },
+    "retrieval": {
+      "incoming": {
+        "local": 8,
+        "fileOnly": 8
+      },
+      "current": {
+        "local": 8,
+        "fileOnly": 8
+      }
+    },
+    "heldOutRetrieval": {
+      "manifest-field": {
+        "term": "defaultOrigin",
+        "expected": "VIII-SS-FORMAT",
+        "returned": 1,
+        "localExit": 0,
+        "fileOnlyBytes": 31037
+      },
+      "reverse-local-owner": {
+        "term": "VIII-LOCAL-READBACK",
+        "expected": "VIII-LOCAL-DISPATCH",
+        "returned": 3,
+        "localExit": 0,
+        "fileOnlyBytes": 31037
+      },
+      "reconciliation-version-change": {
+        "term": "MANIFEST_DRAFT_RECONCILIATION_REQUIRED",
+        "expected": "VIII-MENU-DRAFT",
+        "returned": 1,
+        "localExit": 0,
+        "fileOnlyBytes": 31037
+      },
+      "unestablished-entity": {
+        "term": "UNKNOWN-FIXTURE-42",
+        "expected": null,
+        "returned": 0,
+        "localExit": 1,
+        "fileOnlyBytes": 31037
+      }
+    },
+    "profileExamples": {
+      "base": {
+        "revision": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+        "records": 5,
+        "scope": "parse, canonical export and planned destination fixture"
+      },
+      "20": {
+        "revision": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+        "records": 5,
+        "scope": "parse, canonical export and planned destination fixture"
+      }
+    }
+  },
+  "packageVerify": {
+    "buildInfo": {
+      "apiVersion": "3+1.1",
+      "extensionVersion": "3.35.21",
+      "productVersion": "1.0.21",
+      "releaseStage": "Alpha 1",
+      "remoteProtocol": "click2cloud-remote-2",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "sourceDigest": "eb27a1a98a9ff5ac10c5ee4c7182158ef279aa679335d1b6dd1f65f7e9541c62",
+      "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI"
+    },
+    "checkoutRevision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+    "differingMembers": [],
+    "members": 363
+  },
+  "deliveryDelta": {
+    "delivery": {
+      "after": "1c28b99a7ac08368a6a50de3203167f38fc2e623",
+      "before": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+      "familyLinkedPaths": 862,
+      "hunkClasses": {
+        "derived-output": 976,
+        "unresolved-mechanism": 101,
+        "unreviewed-nonshipping": 273
+      },
+      "hunks": 1350,
+      "inventorySha256": "873674a85c0c1564a4f2911dd6a092afe8ae30bc8568602e8699a667936756bc",
+      "pathClasses": {
+        "binary-or-opaque": 213,
+        "derived-output": 446,
+        "unresolved-mechanism": 39,
+        "unreviewed-nonshipping": 164
+      },
+      "paths": 862,
+      "statuses": {
+        "A": 793,
+        "C": 19,
+        "M": 50
+      },
+      "trees": [
+        "e7d0098c263f8e10e93a6cf444acfb5a1fa1f1c7",
+        "f47747dfd67edaeff4fe249eb40a49c0e7faf324"
+      ]
+    },
+    "identity": {
+      "after": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "before": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+      "familyLinkedPaths": 822,
+      "hunkClasses": {
+        "derived-output": 912,
+        "unresolved-mechanism": 101,
+        "unreviewed-nonshipping": 242
+      },
+      "hunks": 1255,
+      "inventorySha256": "457d6277b17f055909febc63f4e3fde82d4c9dfd4fdd16794073e0c086984ab3",
+      "pathClasses": {
+        "binary-or-opaque": 205,
+        "derived-output": 429,
+        "unresolved-mechanism": 39,
+        "unreviewed-nonshipping": 149
+      },
+      "paths": 822,
+      "statuses": {
+        "A": 756,
+        "C": 17,
+        "M": 49
+      },
+      "trees": [
+        "e7d0098c263f8e10e93a6cf444acfb5a1fa1f1c7",
+        "07b5904f8503594512fce8f777e4c5f6c6df58d1"
+      ]
+    },
+    "incomingDelivery": {
+      "after": "631e59c690c81049f51f063ca7253979012eb29a",
+      "before": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+      "familyLinkedPaths": 821,
+      "hunkClasses": {
+        "derived-output": 912,
+        "unresolved-mechanism": 101,
+        "unreviewed-nonshipping": 237
+      },
+      "hunks": 1250,
+      "inventorySha256": "728c3f01ff7080d5c1edb361b238234219a5f451d563a2150be638f487cb84fe",
+      "pathClasses": {
+        "binary-or-opaque": 205,
+        "derived-output": 429,
+        "unresolved-mechanism": 39,
+        "unreviewed-nonshipping": 148
+      },
+      "paths": 821,
+      "statuses": {
+        "A": 755,
+        "C": 17,
+        "M": 49
+      },
+      "trees": [
+        "e7d0098c263f8e10e93a6cf444acfb5a1fa1f1c7",
+        "20c076f73580c937702c55cb5be382f47c5c67a0"
+      ]
+    },
+    "incomingRuntime": {
+      "after": "d0d2d3857811c4080af9c0c6f21cb447fb988f9c",
+      "before": "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4",
+      "familyLinkedPaths": 786,
+      "hunkClasses": {
+        "derived-output": 848,
+        "unresolved-mechanism": 101,
+        "unreviewed-nonshipping": 230
+      },
+      "hunks": 1179,
+      "inventorySha256": "f2adce7a1c411f01a2a3f373d6761d80b8f892ad984ba5bb71b3436ca6894819",
+      "pathClasses": {
+        "binary-or-opaque": 193,
+        "derived-output": 412,
+        "unresolved-mechanism": 39,
+        "unreviewed-nonshipping": 142
+      },
+      "paths": 786,
+      "statuses": {
+        "A": 721,
+        "C": 16,
+        "M": 49
+      },
+      "trees": [
+        "e7d0098c263f8e10e93a6cf444acfb5a1fa1f1c7",
+        "1c5db42cb8473e5096b4754efb012dcfa467e409"
+      ]
+    },
+    "increment": {
+      "after": "1c28b99a7ac08368a6a50de3203167f38fc2e623",
+      "before": "631e59c690c81049f51f063ca7253979012eb29a",
+      "familyLinkedPaths": 73,
+      "hunkClasses": {
+        "documented-campaign-change": 214,
+        "verified-identity-only": 6
+      },
+      "hunks": 220,
+      "inventorySha256": "42fcca35fb006666709d1b74a1f0b02b34788f2986db5c89608f56f3cc374363",
+      "pathClasses": {
+        "binary-or-opaque": 8,
+        "byte-identical-metadata": 2,
+        "derived-output": 19,
+        "unresolved-mechanism": 5,
+        "unreviewed-nonshipping": 39
+      },
+      "paths": 73,
+      "statuses": {
+        "A": 30,
+        "C": 10,
+        "M": 33
+      },
+      "trees": [
+        "20c076f73580c937702c55cb5be382f47c5c67a0",
+        "f47747dfd67edaeff4fe249eb40a49c0e7faf324"
+      ]
+    }
+  },
+  "archive": {
+    "path": "raw-research-logs.zip",
+    "sha256": "ff121ea315617e58eecb2e13d2c0f3c04957f46d83c39993387a50eb7e1b571b",
+    "bytes": 32944,
+    "members": {
+      "conservation.log": {
+        "sha256": "6b42dd922786291abb30d273bf221223d4ff48500689dee9089c6d3646033055",
+        "bytes": 726
+      },
+      "shallow-orient.json": {
+        "sha256": "d376abe4091e8cba222df7c286c0c1b347ba184b1c6aad3cae146e849cec5fab",
+        "bytes": 1268
+      },
+      "shallow-ref.json": {
+        "sha256": "17a5cee2700547f30609e5b3064b913f3c3a435931356fa15077e4c261441a04",
+        "bytes": 378
+      },
+      "shallow-logic.json": {
+        "sha256": "8734defc231cbcfe606d70c08fa563bdda9ee554a6f7c1c1d44ae04ff80f3fb5",
+        "bytes": 1637
+      },
+      "navigation.json": {
+        "sha256": "719978b9491f556c57e93f0926ffedf90a38bfedacc42365b2b09d2fd2181eec",
+        "bytes": 5663
+      },
+      "schemas.json": {
+        "sha256": "483d741a28d1dcccd4b47cb7bd0aec0e125f2540cda432297c1e4b5594fb48e4",
+        "bytes": 225
+      },
+      "runtime-verify.json": {
+        "sha256": "7075de966f9e2360fb4cefb933b5cb50b0cb8b766a04836d806376749837a97f",
+        "bytes": 976
+      },
+      "final-current-validate.json": {
+        "sha256": "96f9e4e20eac04dbf8bbec71c4670f646b433c0fdd442f6325927a8d84eb71f7",
+        "bytes": 5007
+      },
+      "final-check-full.json": {
+        "sha256": "d6f49122dadc02de3f22c0fb0e1e45a3e36d15078c35300fdea8b767ee6d82c3",
+        "bytes": 7286
+      },
+      "delivery-delta.json": {
+        "sha256": "53cf07e62580cd7d724402885758e34239374faa0994c80a444a7d8691bc1b00",
+        "bytes": 2965
+      },
+      "research-unit.log": {
+        "sha256": "5b4ce51fa82234391be2b1f548cd091ad5d67ece8c1adef0a54bd7a7cfeeccda",
+        "bytes": 36260
+      },
+      "incoming-research-unit.log": {
+        "sha256": "497c81ea4fbafa3d3b087ba2731ed54cdb9eca79041b427074eb53067487717a",
+        "bytes": 34713
+      },
+      "final-research-unit.log": {
+        "sha256": "0d8d828d8989e58713c8b7e97b03630a41cdc74b30e2ee5ce92a61e530afddf0",
+        "bytes": 35336
+      },
+      "owner-freshness-before.log": {
+        "sha256": "b9df8966e81351eec10f9056579eb1e83bd946b708089a7be27f1a4f4f5076f8",
+        "bytes": 35924
+      },
+      "profile-base/receipt.json": {
+        "sha256": "780587ec6e8ba5e7fe788368513b201f9bd77233054527d90a998a57c05acb82",
+        "bytes": 1776
+      },
+      "profile-base/raw.json": {
+        "sha256": "abfb480bded8b0feeb5a1ba1998b78a16cc55b7db6f4868856a0798778077594",
+        "bytes": 469
+      },
+      "profile-20/receipt.json": {
+        "sha256": "746ee0e5caa93dd34df9e158a0cbaf63af69f1da1d1db2a92102880095986c2e",
+        "bytes": 1774
+      },
+      "profile-20/raw.json": {
+        "sha256": "abfb480bded8b0feeb5a1ba1998b78a16cc55b7db6f4868856a0798778077594",
+        "bytes": 469
+      }
+    }
+  }
+}

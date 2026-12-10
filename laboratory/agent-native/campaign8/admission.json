@@ -162,7 +162,7 @@
       "oldLocator": null,
       "newLocator": "laboratory/agent-native/CAMPAIGN-VIII.md",
       "retainedSha256": null,
-      "newSha256": "82c20278e965ddf5de560ec7bd6b5eab7b80b7f7490594f6dab2f0ffaeb20bf2",
+      "newSha256": "31282cc4bcb7ffeca64697314053cae2280bd0fe9d300a280fc5b2b1642848f4",
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     {
@@ -424,7 +424,7 @@
       "oldLocator": null,
       "newLocator": "laboratory/agent-native/campaign8/conservation.py",
       "retainedSha256": null,
-      "newSha256": "9bbd4ebb8263aabb36903608e07e62254ad21411626561a7f7216d0fbe9c8863",
+      "newSha256": "c78ab9f90bdc1a2e90eb4bb0b2120be236bbfcdd834d896ae1ecb69e3b67eb57",
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     {
@@ -813,7 +813,7 @@
       "oldLocator": null,
       "newLocator": "laboratory/agent-native/evidence/campaign-viii/documentation.json.gz",
       "retainedSha256": null,
-      "newSha256": "fcd486c9e6e6a50000cd8af6d6eb1fd06ff4431c4b8acbf36511ce92368195df",
+      "newSha256": "af54499e7c107bf8045610716754a812583fd77ef32f97509b1ce384e21244c6",
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     {
@@ -1070,6 +1070,38 @@
       "newLocator": "laboratory/agent-native/evidence/campaign-viii/protected-parity.json",
       "retainedSha256": null,
       "newSha256": "180a2d5e2ee46d38e7e46fcdd5762bc9473ed25abf401c617a63f164119ef02d",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/raw-research-logs.zip",
+      "owner": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "recordIds": [
+        "VIII-QUALIFICATION"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/raw-research-logs.zip",
+      "retainedSha256": null,
+      "newSha256": "ff121ea315617e58eecb2e13d2c0f3c04957f46d83c39993387a50eb7e1b571b",
+      "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-viii/research-checks.json",
+      "owner": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "recordIds": [
+        "VIII-QUALIFICATION"
+      ],
+      "schemaVersion": 1,
+      "applicability": "Campaign VIII work order, exact .20 delivery, local .21 identity and scoped Base v4 comparisons",
+      "disposition": "admitted new canonical content",
+      "reason": "Retained gates, compatibility and controls at isolated .21 checkpoint",
+      "oldLocator": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-viii/research-checks.json",
+      "retainedSha256": null,
+      "newSha256": "481597e704f43148b4af6fd0f99ba8c56faa9b581bab2516b6b8e2c25f65278e",
       "documentation": "laboratory/agent-native/CAMPAIGN-VIII.md"
     },
     {
