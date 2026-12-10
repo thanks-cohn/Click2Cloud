@@ -133,7 +133,10 @@ class KnowledgeTests(unittest.TestCase):
     def test_mutated_catalog_or_evidence_not_current(self):
         load = knowledge.sha
         original_attempts = knowledge.HERE / "evidence/graft-4/attempts.json"
-        for path in (knowledge.REVIEW, original_attempts, knowledge.STORE / "qualification.json"):
+        qualification = [knowledge.ROOT / member["path"] for member in self.evidence.values()
+                         if member.get("role") == "qualification" and member["revision"] == knowledge.PIN]
+        self.assertEqual(len(qualification), 1)
+        for path in (knowledge.REVIEW, original_attempts, qualification[0]):
             with self.subTest(path=path), patch.object(knowledge, "sha", side_effect=lambda item:
                                                         "f" * 64 if item == path else load(item)):
                 import argparse

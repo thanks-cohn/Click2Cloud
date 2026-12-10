@@ -26,6 +26,8 @@ First attribute failure to read, write, readback or serialization with a bounded
 
 ## Research and continuation
 
+[Final coverage, restoration, evidence manifest and next queue](evidence/campaign-vi/HANDOFF.md)
+
 ```sh
 python3 -B laboratory/agent-native/query.py current orient
 python3 -B laboratory/agent-native/query.py current refs CV-RECOVERY

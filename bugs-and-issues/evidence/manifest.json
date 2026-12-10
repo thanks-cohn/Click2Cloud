@@ -930,7 +930,8 @@
       "tier": "controlled",
       "revision": "60fadf284a690db606868045a1b62736b7fc0c55",
       "note": "Full, focused, API, API-docs, build and aesthetic gates.",
-      "sha256": "ce36cc3364adf500b95bade78a6f37fc6bc35fb2c445fc40e73b238ec8a6dfca"
+      "sha256": "ce36cc3364adf500b95bade78a6f37fc6bc35fb2c445fc40e73b238ec8a6dfca",
+      "role": "qualification"
     },
     {
       "id": "EV-VI-PACKAGE-PARITY",
