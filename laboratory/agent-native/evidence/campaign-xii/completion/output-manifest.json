@@ -1,0 +1,142 @@
+[
+  {
+    "path": "build-receipt.json",
+    "bytes": 3694,
+    "sha256": "691c4f0945398f426fb8e204ffe99881bc882a00b8bc7e633f31cce7351279d5"
+  },
+  {
+    "path": "campaign-tests.log.gz",
+    "bytes": 1613,
+    "sha256": "a91ba0b9e34e317b5e38a9fc61f5d704934bba43ba9fe94c5a018d5852aea979"
+  },
+  {
+    "path": "checkout-reproducibility.json",
+    "bytes": 1147,
+    "sha256": "3413938b0810861b1b2c4674432d1946ca467954bcfb0854ccee67884e5b424e"
+  },
+  {
+    "path": "cold-contract-lookup.json",
+    "bytes": 1264,
+    "sha256": "cd1f3bd8b755a525062a3ad687f34d25878733a1b15753f2f5a5feb368c36170"
+  },
+  {
+    "path": "controlled-throughput-after.json",
+    "bytes": 5079,
+    "sha256": "c204d3b87674ece20de9f1e997ebdbb4e6b62b15f528a50d9714f8c170933453"
+  },
+  {
+    "path": "controlled-throughput-before.json",
+    "bytes": 4770,
+    "sha256": "44f9117de2499d7d4eacb1852fb4fcbc5a88944c172377340878ce81d4f946f0"
+  },
+  {
+    "path": "cross-milestone-after.log.gz",
+    "bytes": 3889,
+    "sha256": "da6efdc1024745e09ab6547914ce7449cd9ecefd10eea51fff46cdc323bfc65d"
+  },
+  {
+    "path": "cross-milestone-before.log.gz",
+    "bytes": 3894,
+    "sha256": "b036f956933fe09622e6c88d36e1eea2a2a836253b64d6942b2501d63fccb8eb"
+  },
+  {
+    "path": "current-version-render.json",
+    "bytes": 83,
+    "sha256": "5f67cc33c1c8200ddf1f5be8264444d422857daedd17d879d9b216840dbcba70"
+  },
+  {
+    "path": "current-version-validate.json",
+    "bytes": 352,
+    "sha256": "a660f69132b6885931c6085178cb884a99c4b620383abe8c897358b748af952a"
+  },
+  {
+    "path": "documentation.json.gz",
+    "bytes": 172243,
+    "sha256": "1f3bc4ef6b2d1003c7c2f44714826233d567c0962d9299f6695f2a512c7c39c1"
+  },
+  {
+    "path": "historical-research.log.gz",
+    "bytes": 4384,
+    "sha256": "d87ea22ad43ccee690a7b1498c37321073213bfd5ead1099037de5530e6fa1ff"
+  },
+  {
+    "path": "installed.json",
+    "bytes": 1353,
+    "sha256": "25c3aeed470bc7004786265267386afa26be320c41e85a584a455455895bc668"
+  },
+  {
+    "path": "mini-source-inventory.json",
+    "bytes": 3730,
+    "sha256": "1af0b7237d70494c7e5e5e08b4fc4e8233bcb6a165e26cfd33c8655cda3fd1a9"
+  },
+  {
+    "path": "original-parser-comparison.json",
+    "bytes": 2199,
+    "sha256": "830e0d3afce241e72fb8bb95ef87052bc2992779ae6867aa9f49f6720e3dd3e8"
+  },
+  {
+    "path": "original-ratchet-summary.json",
+    "bytes": 3496,
+    "sha256": "f7beed76173c1773466eeccc7e97e77c3391e9aa828ddda84f981a4d762003d8"
+  },
+  {
+    "path": "platform-contracts.txt",
+    "bytes": 1320,
+    "sha256": "4d75735c63c27ee4edf919da4ac978fd999e1fae3bc12fcc8c00561100f946ec"
+  },
+  {
+    "path": "qualification.json",
+    "bytes": 15472,
+    "sha256": "7d02bf582595f674832af6305a9cc41b294f0afd8e7bd1536e060a7665164f59"
+  },
+  {
+    "path": "rcbs-import.log.gz",
+    "bytes": 54,
+    "sha256": "216c01cb73b88612cc3b363938bd13b75d10d8cd961e745293945e3f6100aa79"
+  },
+  {
+    "path": "rcbs-routing.log.gz",
+    "bytes": 391,
+    "sha256": "565796b1e63623be7cebfbeaf09448150cf91350220c84a7a2d3d8b106e0539f"
+  },
+  {
+    "path": "redown-connected.png",
+    "bytes": 33311,
+    "sha256": "290da520f6b892b162c8cbf9ef5a05402d057bfab98fd2ea8ae6b52dd913ab94"
+  },
+  {
+    "path": "redown-mini-0.1.8-unpacked.zip",
+    "bytes": 188348,
+    "sha256": "26af192fcbd5d75340162d99fa0ceafcfabb2670fb3ba56a2fca8cb29a021ecc"
+  },
+  {
+    "path": "redown-providers.png",
+    "bytes": 33571,
+    "sha256": "4ae35e694dfad8535067b250e5613e8b783f5cecf0a37bb9780e08b2208f7b0c"
+  },
+  {
+    "path": "regular-api.log.gz",
+    "bytes": 1038,
+    "sha256": "81f61293d3f0576a5c8171646bc92bf350c4c778f5af47d8de9eeacb3cd89e2f"
+  },
+  {
+    "path": "regular-focused.log.gz",
+    "bytes": 32209,
+    "sha256": "05a20b409b23e77b4235c59ee09130f5d9bff2df38bce34e3915046ae75531b5"
+  },
+  {
+    "path": "regular-full.log.gz",
+    "bytes": 40328,
+    "sha256": "d0529beadd9bc96bb54230a060082ecd81b961df069bdf78d0ec489d2aed5dde"
+  },
+  {
+    "path": "regular-semantic-coverage.json",
+    "bytes": 737,
+    "sha256": "3cacec18f7b0aa81744ed2df76418af57ccdefb24f7994a94b21957288152f26"
+  },
+  {
+    "path": "shelf-dom.json",
+    "bytes": 311,
+    "sha256": "e8b290d582425769bc629d1d4f90581f187435abd089c339034bc1480901ab3d"
+  }
+]

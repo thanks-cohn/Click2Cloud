@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "status": "CONTROLLED_PASS_OWNER_GATES_OPEN",
+  "executionBranch": "redown-mini-google-only",
+  "immutableRequest": "2e4fb994abe7c20925fe8347c891846793919e2e",
+  "candidateBefore": "ffbcf6145ebba66939a105621f535b8e31853115",
+  "candidate": {
+    "version": "0.1.8",
+    "runtimeRevision": "a04f5414aa17fa3b79420cbdf957d259c4e2c351",
+    "tree": "36e0531fadeac78cdc3c573068d0bcc868dc5750",
+    "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "redirectDerivedFromId": "https://ajppphdiamdobknpamcheohmdbdbeoal.chromiumapp.org/",
+    "oauth": {
+      "clientId": "763628402500-nnvp04squ9dfpbsvp64egvgkhddlb0ff.apps.googleusercontent.com",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "keySha256": "09fff7380c3e1adf0c274e7c31314e0baba1cedd67f37b30fc64d5515b422943"
+    },
+    "permissions": [
+      "activeTab",
+      "scripting",
+      "contextMenus",
+      "downloads",
+      "sidePanel",
+      "storage",
+      "identity"
+    ],
+    "hostPermissions": [
+      "https://www.googleapis.com/*"
+    ],
+    "buildDependencies": [],
+    "zip": "redown-mini-0.1.8-unpacked.zip",
+    "zipSha256": "26af192fcbd5d75340162d99fa0ceafcfabb2670fb3ba56a2fca8cb29a021ecc",
+    "zipBytes": 188348,
+    "membersSha256": "7efbd95d17a9dfe6333f2ce7d03390bb272c87e09e7c6572315923ef0903f5e4",
+    "members": 16,
+    "sourceArchive": "redown-0.1.8-build-source.zip",
+    "sourceArchiveSha256": "6c1029c583a8ba3bb78f73cc9c3382c8466a4d60bb520ad2487c3b4e27b07188",
+    "sourceArchiveRebuildIdentical": true,
+    "windowsCheckoutParity": "core.autocrlf true/false on Linux",
+    "windowsPhysicalBuild": "NOT_RUN"
+  },
+  "verification": {
+    "controlledMini": {
+      "passed": 26,
+      "log": "campaign-tests.log.gz"
+    },
+    "shelf": {
+      "status": "PASS",
+      "details": "shelf-dom.json"
+    },
+    "legacyParserCases": {
+      "passed": 12,
+      "details": "original-parser-comparison.json"
+    },
+    "regular": {
+      "unchangedProtectedSource": true,
+      "fullPassed": 1119,
+      "focusedPassed": 864,
+      "apiPassed": 16,
+      "memberCount": 363,
+      "archivedMembersSha256": "2ef1e64915fe7db32c472ca54d5684bd2c3cd4b87d6139751a800daca23c3f4a",
+      "workerDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI"
+    },
+    "rcbs": {
+      "preservedRules": 132,
+      "preservedCollisions": 18,
+      "preservedScope": 20,
+      "ownerPending": 150,
+      "auditPassed": 5,
+      "routingTestFunctionsPassed": 4,
+      "finiteRoutingPartitions": 108
+    },
+    "singleDestinationThroughput": {
+      "baseline": "controlled-throughput-before.json",
+      "candidate": "controlled-throughput-after.json",
+      "realProviderBenchmark": "NOT_RUN"
+    },
+    "installedChromium": {
+      "status": "BLOCKED",
+      "firstFailure": "ERR_BLOCKED_BY_CLIENT",
+      "workerObserved": false,
+      "report": "installed.json"
+    },
+    "ownerWindowsPhysical": "NOT_RUN",
+    "ownerLiveGoogle": "NOT_RUN",
+    "artworkRights": "OPEN_ASSET_RIGHTS",
+    "liveCallsMade": false,
+    "sevenDayQualification": "NOT_RUN"
+  },
+  "knowledge": {
+    "canonicalSource": "laboratory/agent-native/campaign12/README.md",
+    "ruleAuthority": "laboratory/agent-native/campaign12/rules.jsonl",
+    "directRegularBefore": {
+      "lines": 7437,
+      "spans": 191,
+      "paths": 60
+    },
+    "directRegularAfter": {
+      "paths": 64,
+      "spans": 198,
+      "lines": 7693
+    },
+    "miniStructure": {
+      "before": {
+        "paths": 21,
+        "textLines": 3518,
+        "syntaxWitnesses": 7279
+      },
+      "after": {
+        "paths": 21,
+        "textLines": 3907,
+        "syntaxWitnesses": 8020
+      },
+      "exhaustiveSemanticClosure": "OPEN"
+    },
+    "abilitiesBefore": 157,
+    "abilitiesAfter": 161,
+    "domains": 20,
+    "baseV4UnresolvedMechanismHunks": 101,
+    "baseV4UnresolvedMechanismPaths": 39,
+    "historicalResearch": {
+      "tests": 73,
+      "failureIdentities": [
+        "test_active_revision_and_inherited_denominators (test_query.QueryTests.test_active_revision_and_inherited_denominators)",
+        "test_altered_expectation_cannot_pass_the_same_observation (test_topology.ProofTests.test_altered_expectation_cannot_pass_the_same_observation)",
+        "test_bounded_dependents_and_historical_boundary (test_source_index.SourceIndexTests.test_bounded_dependents_and_historical_boundary)",
+        "test_catalog_and_obsolete_instruction (test_graft4_knowledge.KnowledgeTests.test_catalog_and_obsolete_instruction)",
+        "test_change_family_links_and_negative_snapshot (test_graft4_knowledge.KnowledgeTests.test_change_family_links_and_negative_snapshot)",
+        "test_controlled_reset_displaces_undo (test_graft4_knowledge.KnowledgeTests.test_controlled_reset_displaces_undo)",
+        "test_diff_projection_separates_scope_and_physical_paths (test_query.QueryTests.test_diff_projection_separates_scope_and_physical_paths)",
+        "test_exact_ambiguity_and_pagination (test_source_index.SourceIndexTests.test_exact_ambiguity_and_pagination)",
+        "test_exact_screenshot_owner_and_dependents (test_graft4_knowledge.KnowledgeTests.test_exact_screenshot_owner_and_dependents)",
+        "test_generated_outputs_reproducible (test_graft4_knowledge.KnowledgeTests.test_generated_outputs_reproducible)",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/app.css', kind='resource', name='./fonts/GeistPixel-Square.woff2')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='channel-test', name='screenshot')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='event-listen', name='chrome.commands.onCommand')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='localSaves.screenshot')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='runner.start')",
+        "test_optional_presentation_proof_carries_no_installed_claim (test_graft4_knowledge.KnowledgeTests.test_optional_presentation_proof_carries_no_installed_claim)",
+        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'access'))",
+        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'changes', '--snapshot', 'final', '--summary', '--limit', '1'))",
+        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'coverage'))",
+        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'get', 'recoverOperations', '--type', 'api'))",
+        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'issues', 'C2C-RECOVERY-APPEARANCE'))",
+        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'orient'))",
+        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'validate'))",
+        "test_reciprocal_requirement_source_and_api_schema (test_graft4_knowledge.KnowledgeTests.test_reciprocal_requirement_source_and_api_schema)",
+        "test_retained_proof_rejects_stale_obligation_probe_and_observation (test_topology.ProofTests.test_retained_proof_rejects_stale_obligation_probe_and_observation)",
+        "test_reverse_undo_is_exact_and_reciprocal (test_campaign2.CampaignII.test_reverse_undo_is_exact_and_reciprocal)",
+        "test_root_readiness_does_not_claim_actual_customer_cause (test_graft4_knowledge.KnowledgeTests.test_root_readiness_does_not_claim_actual_customer_cause)",
+        "test_scoped_source_reference (test_topology.TopologyTests.test_scoped_source_reference)",
+        "test_topology_opt_in_preserves_existing_lookup_and_paging (test_query.QueryTests.test_topology_opt_in_preserves_existing_lookup_and_paging)",
+        "test_wrong_revision_missing_and_ambiguous (test_campaign2.CampaignII.test_wrong_revision_missing_and_ambiguous)"
+      ],
+      "errorIdentities": [],
+      "previousFailureIdentitiesPreserved": [
+        "test_active_revision_and_inherited_denominators (test_query.QueryTests.test_active_revision_and_inherited_denominators)",
+        "test_altered_expectation_cannot_pass_the_same_observation (test_topology.ProofTests.test_altered_expectation_cannot_pass_the_same_observation)",
+        "test_bounded_dependents_and_historical_boundary (test_source_index.SourceIndexTests.test_bounded_dependents_and_historical_boundary)",
+        "test_diff_projection_separates_scope_and_physical_paths (test_query.QueryTests.test_diff_projection_separates_scope_and_physical_paths)",
+        "test_exact_ambiguity_and_pagination (test_source_index.SourceIndexTests.test_exact_ambiguity_and_pagination)",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/app.css', kind='resource', name='./fonts/GeistPixel-Square.woff2')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='channel-test', name='screenshot')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='event-listen', name='chrome.commands.onCommand')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='localSaves.screenshot')",
+        "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='runner.start')",
+        "test_retained_proof_rejects_stale_obligation_probe_and_observation (test_topology.ProofTests.test_retained_proof_rejects_stale_obligation_probe_and_observation)",
+        "test_scoped_source_reference (test_topology.TopologyTests.test_scoped_source_reference)",
+        "test_topology_opt_in_preserves_existing_lookup_and_paging (test_query.QueryTests.test_topology_opt_in_preserves_existing_lookup_and_paging)"
+      ],
+      "additionalComparedWithPublishedHistoricalRun": [
+        "test_catalog_and_obsolete_instruction (test_graft4_knowledge.KnowledgeTests.test_catalog_and_obsolete_instruction)",
+        "test_change_family_links_and_negative_snapshot (test_graft4_knowledge.KnowledgeTests.test_change_family_links_and_negative_snapshot)",
+        "test_controlled_reset_displaces_undo (test_graft4_knowledge.KnowledgeTests.test_controlled_reset_displaces_undo)",
+        "test_exact_screenshot_owner_and_dependents (test_graft4_knowledge.KnowledgeTests.test_exact_screenshot_owner_and_dependents)",
+        "test_generated_outputs_reproducible (test_graft4_knowledge.KnowledgeTests.test_generated_outputs_reproducible)",
+        "test_optional_presentation_proof_carries_no_installed_claim (test_graft4_knowledge.KnowledgeTests.test_optional_presentation_proof_carries_no_installed_claim)",
+        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'access'))",
+        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'changes', '--snapshot', 'final', '--summary', '--limit', '1'))",
+        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'coverage'))",
+        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'get', 'recoverOperations', '--type', 'api'))",
+        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'issues', 'C2C-RECOVERY-APPEARANCE'))",
+        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'orient'))",
+        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'validate'))",
+        "test_reciprocal_requirement_source_and_api_schema (test_graft4_knowledge.KnowledgeTests.test_reciprocal_requirement_source_and_api_schema)",
+        "test_reverse_undo_is_exact_and_reciprocal (test_campaign2.CampaignII.test_reverse_undo_is_exact_and_reciprocal)",
+        "test_root_readiness_does_not_claim_actual_customer_cause (test_graft4_knowledge.KnowledgeTests.test_root_readiness_does_not_claim_actual_customer_cause)",
+        "test_wrong_revision_missing_and_ambiguous (test_campaign2.CampaignII.test_wrong_revision_missing_and_ambiguous)"
+      ],
+      "environmentMatchedBeforeAfter": "see paired log where available"
+    },
+    "crossMilestoneNonApplicableOrHistorical": {
+      "sameFailureIdentities": [
+        "Screenshot preview, confirmation, semantic no-op, discard, restart and Undo preserve state",
+        "X-LENGTH/native",
+        "X-LENGTH/screenshot",
+        "X-MANY/native",
+        "X-MANY/screenshot",
+        "X-MM-LOCAL",
+        "X-NONE/native",
+        "X-NONE/screenshot",
+        "X-ONE/native",
+        "X-ONE/screenshot",
+        "X-OTHER/native",
+        "X-OTHER/screenshot",
+        "X-RC-LINK/native",
+        "X-RC-PAGE/native",
+        "X-RC-STALE/native",
+        "X-SS-EMPTY/screenshot",
+        "X-SS-VIRGIN/screenshot",
+        "X-SSM-LOCAL",
+        "X-STORAGE-ORDER, semantic Chrome storage readback preserves manifests and saves",
+        "independent oracle rejects wrong expected result, corruption, duplicate, absent receipt or target drift",
+        "laboratory/agent-native/campaign10/source.test.mjs",
+        "manifest paths identify invalid data, reject pollution and preserve BOM policy",
+        "native fixed reader rejects redirect, excess body and stale frame before a Local request",
+        "normal worker command and native callbacks dispatch correct fixture effects",
+        "one installed registry fences sender and input, and read operations leave state alone"
+      ],
+      "detail": "The archived X and XI harnesses target older Mini entrypoints. Run them against the old and new XII trees without rewriting their expectations."
+    }
+  },
+  "design": {
+    "aniLabCommit": "6d159c41aea1fa7e154ed94212ad34a0f4ddc901",
+    "tree": "db6f58265cdd060e6940f3e11f4a70e254a93868",
+    "htmlBlob": "e802ab72e29317c36923b9c7d377a55015605f69",
+    "visualReferenceSha256": "5d1e7a8cdc73d0b363665dc0fba983d5666d57d52536c4c217648ffa58df69dc",
+    "candidateScreenshots": [
+      "redown-providers.png",
+      "redown-connected.png"
+    ],
+    "artworkDecision": "Original/inherited neutral assets used while prototype/logo rights remain open."
+  }
+}

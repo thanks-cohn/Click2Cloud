@@ -40,7 +40,7 @@ X_REFERENCE = HERE / "campaign10/catalog.json"
 XI_REFERENCE = HERE / "campaign11/catalog.json"
 XII_REFERENCE = HERE / "campaign12/README.md"
 if XII_REFERENCE.is_file():
-    CATALOG = HERE / "evidence/campaign-xii/documentation.json.gz"
+    CATALOG = HERE / "evidence/campaign-xii/completion/documentation.json.gz"
 elif XI_REFERENCE.is_file():
     CATALOG = HERE / "evidence/campaign-xi/documentation.json.gz"
 elif X_REFERENCE.is_file():

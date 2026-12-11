@@ -1,0 +1,215 @@
+{
+  "tier": "controlled single-destination right-click storage and transport boundaries",
+  "results": [
+    {
+      "provider": "local",
+      "workload": "1/second",
+      "requests": 3,
+      "accepted": 3,
+      "settledOnReturn": 3,
+      "rejected": 0,
+      "highWater": 1,
+      "peakDecodedBytes": 8193,
+      "pending": {
+        "local": 0,
+        "google": 0,
+        "screenshot": 0
+      },
+      "elapsedMs": 2004,
+      "p95SettlementMs": 8,
+      "peakProcessRssKiB": 36016,
+      "outputs": 3,
+      "duplicates": 0,
+      "missing": 0
+    },
+    {
+      "provider": "local",
+      "workload": "5/second",
+      "requests": 15,
+      "accepted": 15,
+      "settledOnReturn": 15,
+      "rejected": 0,
+      "highWater": 1,
+      "peakDecodedBytes": 8193,
+      "pending": {
+        "local": 0,
+        "google": 0,
+        "screenshot": 0
+      },
+      "elapsedMs": 2805,
+      "p95SettlementMs": 8,
+      "peakProcessRssKiB": 39856,
+      "outputs": 15,
+      "duplicates": 0,
+      "missing": 0
+    },
+    {
+      "provider": "local",
+      "workload": "10/second",
+      "requests": 30,
+      "accepted": 30,
+      "settledOnReturn": 30,
+      "rejected": 0,
+      "highWater": 1,
+      "peakDecodedBytes": 8193,
+      "pending": {
+        "local": 0,
+        "google": 0,
+        "screenshot": 0
+      },
+      "elapsedMs": 2905,
+      "p95SettlementMs": 6,
+      "peakProcessRssKiB": 44672,
+      "outputs": 30,
+      "duplicates": 0,
+      "missing": 0
+    },
+    {
+      "provider": "local",
+      "workload": "100 simultaneous",
+      "requests": 100,
+      "accepted": 24,
+      "settledOnReturn": 24,
+      "rejected": 76,
+      "highWater": 24,
+      "peakDecodedBytes": 16386,
+      "pending": {
+        "local": 0,
+        "google": 0,
+        "screenshot": 0
+      },
+      "elapsedMs": 79,
+      "p95SettlementMs": 78,
+      "peakProcessRssKiB": 46720,
+      "outputs": 24,
+      "duplicates": 0,
+      "missing": 0
+    },
+    {
+      "provider": "local",
+      "workload": "500 simultaneous",
+      "requests": 500,
+      "accepted": 24,
+      "settledOnReturn": 24,
+      "rejected": 476,
+      "highWater": 24,
+      "peakDecodedBytes": 16386,
+      "pending": {
+        "local": 0,
+        "google": 0,
+        "screenshot": 0
+      },
+      "elapsedMs": 79,
+      "p95SettlementMs": 78,
+      "peakProcessRssKiB": 50732,
+      "outputs": 24,
+      "duplicates": 0,
+      "missing": 0
+    },
+    {
+      "provider": "google",
+      "workload": "1/second",
+      "requests": 3,
+      "accepted": 3,
+      "settledOnReturn": 3,
+      "rejected": 0,
+      "highWater": 1,
+      "peakDecodedBytes": 8193,
+      "pending": {
+        "local": 0,
+        "google": 0,
+        "screenshot": 0
+      },
+      "elapsedMs": 2036,
+      "p95SettlementMs": 37,
+      "peakProcessRssKiB": 50732,
+      "outputs": 3,
+      "duplicates": 0,
+      "missing": 0
+    },
+    {
+      "provider": "google",
+      "workload": "5/second",
+      "requests": 15,
+      "accepted": 15,
+      "settledOnReturn": 15,
+      "rejected": 0,
+      "highWater": 1,
+      "peakDecodedBytes": 8193,
+      "pending": {
+        "local": 0,
+        "google": 0,
+        "screenshot": 0
+      },
+      "elapsedMs": 2837,
+      "p95SettlementMs": 40,
+      "peakProcessRssKiB": 54276,
+      "outputs": 15,
+      "duplicates": 0,
+      "missing": 0
+    },
+    {
+      "provider": "google",
+      "workload": "10/second",
+      "requests": 30,
+      "accepted": 30,
+      "settledOnReturn": 30,
+      "rejected": 0,
+      "highWater": 1,
+      "peakDecodedBytes": 8193,
+      "pending": {
+        "local": 0,
+        "google": 0,
+        "screenshot": 0
+      },
+      "elapsedMs": 2938,
+      "p95SettlementMs": 39,
+      "peakProcessRssKiB": 54524,
+      "outputs": 30,
+      "duplicates": 0,
+      "missing": 0
+    },
+    {
+      "provider": "google",
+      "workload": "100 simultaneous",
+      "requests": 100,
+      "accepted": 12,
+      "settledOnReturn": 12,
+      "rejected": 88,
+      "highWater": 12,
+      "peakDecodedBytes": 8193,
+      "pending": {
+        "local": 0,
+        "google": 0,
+        "screenshot": 0
+      },
+      "elapsedMs": 443,
+      "p95SettlementMs": 443,
+      "peakProcessRssKiB": 54524,
+      "outputs": 12,
+      "duplicates": 0,
+      "missing": 0
+    },
+    {
+      "provider": "google",
+      "workload": "500 simultaneous",
+      "requests": 500,
+      "accepted": 12,
+      "settledOnReturn": 12,
+      "rejected": 488,
+      "highWater": 12,
+      "peakDecodedBytes": 8193,
+      "pending": {
+        "local": 0,
+        "google": 0,
+        "screenshot": 0
+      },
+      "elapsedMs": 446,
+      "p95SettlementMs": 445,
+      "peakProcessRssKiB": 54652,
+      "outputs": 12,
+      "duplicates": 0,
+      "missing": 0
+    }
+  ]
+}

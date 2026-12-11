@@ -1,6 +1,6 @@
 # Documentation catalog
 
-Generated view of the [versioned catalog](evidence/campaign-xii/documentation.json.gz).
+Generated view of the [versioned catalog](evidence/campaign-xii/completion/documentation.json.gz).
 
 Use the current query for individual documents or the full paginated census.
 

@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "domains": 20,
+  "abilities": 149,
+  "originalDirectReview": {
+    "incoming": {
+      "paths": 48,
+      "spans": 162,
+      "lines": 6230
+    },
+    "current": {
+      "paths": 64,
+      "spans": 198,
+      "lines": 7693
+    }
+  },
+  "newRegularReviewRecords": 36,
+  "mini": {
+    "v1": {
+      "totalPaths": 13,
+      "totalSpans": 38,
+      "totalTextLines": 1437,
+      "totalSyntaxWitnesses": 2611
+    },
+    "v2": {
+      "totalPaths": 19,
+      "totalSpans": 53,
+      "totalTextLines": 2360,
+      "totalSyntaxWitnesses": 4689
+    }
+  },
+  "dispositions": {
+    "blocked-qualification": 5,
+    "pending-implementation": 109,
+    "implemented-unqualified": 35
+  },
+  "proposals": 7,
+  "instruments": 10
+}
