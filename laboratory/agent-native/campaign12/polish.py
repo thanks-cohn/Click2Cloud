@@ -1,9 +1,12 @@
 """Verify XII.1 path admission, frozen foundation and reviewed source anchors."""
 from collections import Counter
+from copy import deepcopy
 from hashlib import sha256
 import json
+from io import BytesIO
 from pathlib import Path
 import sys
+from zipfile import ZipFile
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -19,8 +22,8 @@ TAG = "64787f6a1952f4548b1982897b6a57285ee305cb"
 REGULAR = inherited.REGULAR
 ADMISSION = "laboratory/agent-native/campaign12/xii1-admission.json"
 EVIDENCE = "laboratory/agent-native/evidence/campaign-xii-1/"
-KNOWLEDGE = {"CURRENT-VERSION.md", "RECONSTRUCTION-REFERENCE.md", "current_version.py", "graft4_knowledge.py",
-             "Script_belongs_here.md", "Script_belongs_here.index.json", "campaign5/semantic-review.json"}
+KNOWLEDGE = {"CURRENT-VERSION.md", "DOCUMENTATION.md", "RECONSTRUCTION-REFERENCE.md", "current_version.py", "graft4_knowledge.py",
+             "Script_belongs_here.md", "Script_belongs_here.index.json", "campaign2/refresh.py", "campaign5/semantic-review.json"}
 INSTRUMENTS = {"README.md", "PILOT.md", "PUBLIC-REVIEW.md", "abilities.tsv", "rules.jsonl", "polish.py",
                "xii1-screenshot.test.mjs", "xii1-oauth.test.mjs", "xii1-layout.mjs"}
 
@@ -100,17 +103,50 @@ def verify(head):
     require(sha256(archive).hexdigest() == candidate["zipSha256"] and
             candidate["membersSha256"] == build["membersSha256"] and build["profile"] == "unregistered" and
             build["git"]["dirty"] is False, "Candidate package receipt differs")
-    for item in build["members"]:
-        data = GIT_FRAME("show", build["git"]["revision"] + ":redown-mini/src/" + item["path"])
-        require(sha256(data).hexdigest() == item["sha256"], "Candidate source receipt differs")
+    with ZipFile(BytesIO(archive)) as package:
+        require(package.namelist() == [item["path"] for item in build["members"]] and package.testzip() is None,
+                "Candidate archive membership or format differs")
+        for item in build["members"]:
+            data = GIT_FRAME("show", build["git"]["revision"] + ":redown-mini/src/" + item["path"])
+            member = package.getinfo(item["path"])
+            require(sha256(data).hexdigest() == item["sha256"] and package.read(member) == data and
+                    member.external_attr >> 16 == 0o100644, "Candidate source, archive member or mode differs")
     return {"status": "PASS", "head": head, "pathsAdmitted": len(changes),
             "protectedRegularPaths": prior["protectedSourcePaths"], "inheritedCandidate": original_evidence,
             "reviewRecordsAdded": sum(row["id"].startswith("review:xii1:") for row in review),
             "ownerDecisions": dict(Counter(row["ownerDecision"] for row in rules if row["id"].startswith("XII1-")))}
 
 
+def negative_controls():
+    reviews = json.loads((AGENT / "campaign5/semantic-review.json").read_bytes())["records"]
+    rules = list(map(json.loads, (AGENT / "campaign12/rules.jsonl").read_bytes().splitlines()))
+    original = [row for row in reviews if not row["id"].startswith("review:xii1:")]
+    mutations = [(verify_reviews, original, "Missing new Regular source review")]
+    for field, value, expected in (("blob", "0" * 40, "Incorrect pinned source blob"),
+                                   ("revision", FOUNDATION, "Unexpected review applicability"),
+                                   ("lines", [1, 9999], "Incorrect pinned line range"),
+                                   ("controlledEvidenceRoute", ["missing-fixture"], "Unknown evidence target")):
+        changed = deepcopy(reviews)
+        changed[-1][field] = value
+        mutations.append((verify_reviews, changed, expected))
+    changed = deepcopy(rules)
+    changed[-1]["conflicts"] = ["missing-rule"]
+    mutations += [(verify_rules, changed, "Unknown rule conflict link"),
+                  (verify_rules, rules + [rules[-1]], "Duplicate rule identifier")]
+    for check, records, expected in mutations:
+        try:
+            check(records)
+        except ValueError as caught:
+            require(str(caught) == expected, str(caught))
+        else:
+            raise ValueError("Negative control escaped: " + expected)
+    return [expected for _, _, expected in mutations]
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--admit-tree"]:
         print(json.dumps(admission(sys.argv[2]), indent=2))
+    elif sys.argv[1:] == ["--self-check"]:
+        print(json.dumps({"passed": negative_controls()}, indent=2))
     else:
         print(json.dumps(verify(text("rev-parse", "HEAD")), indent=2))

@@ -1,0 +1,190 @@
+{
+  "laboratory/agent-native/CURRENT-VERSION.md": {
+    "before": "100644 blob bc2e2292331acbc322bd91f6ccb34268b5276d0b",
+    "after": "100644 blob 67214813f66b43c78a142110aba5ac7c3fdc5288"
+  },
+  "laboratory/agent-native/DOCUMENTATION.md": {
+    "before": "100644 blob 9898c387576a0f9aae7c4e30af1021ffdce37a10",
+    "after": "100644 blob 7c0037f81030154d38eba5f96377918eaaab07b2"
+  },
+  "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md": {
+    "before": "100644 blob 145c44302b0f3ef95a1cb5335ae4eb8cbc4c4e2d",
+    "after": "100644 blob 618d4c4ed3d3f1442b693440dcf45c82eb59da6d"
+  },
+  "laboratory/agent-native/Script_belongs_here.index.json": {
+    "before": "100644 blob 5cbae09a963fe39a448bc968803e431aa4f3a872",
+    "after": "100644 blob 9abfdcf87d9408c767f5f8d5c2975e4bc53cb25e"
+  },
+  "laboratory/agent-native/Script_belongs_here.md": {
+    "before": "100644 blob 8f99a298fa0a33fd908566ad5c10d5e0594e57de",
+    "after": "100644 blob 3b76b7c46f42792dccc339b4539f8da873e5ca99"
+  },
+  "laboratory/agent-native/campaign12/PILOT.md": {
+    "before": "100644 blob 8a80f8e91e6ba17caf856e593c48088c002be290",
+    "after": "100644 blob 453af1a46f077fc748670051fc6941bd5b163007"
+  },
+  "laboratory/agent-native/campaign12/PUBLIC-REVIEW.md": {
+    "before": "100644 blob 68747ec9d405e9efe9fc691df3e1e6a9b20f4b23",
+    "after": "100644 blob 6b93acbf96f11ed09265c93bf4fddd7eb87adf7f"
+  },
+  "laboratory/agent-native/campaign12/README.md": {
+    "before": "100644 blob 637807dfecb6f29239aacf9a940c79034f90a3e6",
+    "after": "100644 blob 3e6444d8fe0e5a31ecef4aae1b52f9ab9b69314d"
+  },
+  "laboratory/agent-native/campaign12/abilities.tsv": {
+    "before": "100644 blob 1bcd87aeba9d3d2d3880d7ea50f1035ca3247a75",
+    "after": "100644 blob 2c317d9abb0c15e329c24f217433d3c292f2f619"
+  },
+  "laboratory/agent-native/campaign12/polish.py": {
+    "before": null,
+    "after": "100644 blob 82513e8932aea8dfc0f42fef4eeb914021b11e86"
+  },
+  "laboratory/agent-native/campaign12/rules.jsonl": {
+    "before": "100644 blob 55b5c3370e76c1c6fcca273c856d0847e063ecbb",
+    "after": "100644 blob 54413555f8e3e9331c4c841af9d9150c6fd3f960"
+  },
+  "laboratory/agent-native/campaign12/xii1-layout.mjs": {
+    "before": null,
+    "after": "100644 blob 19e9dcf1f57473005401307ac386bfb9e093c391"
+  },
+  "laboratory/agent-native/campaign12/xii1-oauth.test.mjs": {
+    "before": null,
+    "after": "100644 blob 3a1707aa537d2d7ddf3478a8a339d09fe098425e"
+  },
+  "laboratory/agent-native/campaign12/xii1-screenshot.test.mjs": {
+    "before": null,
+    "after": "100644 blob fb3407b337771259b11c4721d0ce5056dd194eeb"
+  },
+  "laboratory/agent-native/campaign2/refresh.py": {
+    "before": "100644 blob 25bd995c525bb8b55e8e5853d0bc3f3c6ca3f8e2",
+    "after": "100644 blob f64211e77909c88408c6ec62368d8cf74aed6ce2"
+  },
+  "laboratory/agent-native/campaign5/semantic-review.json": {
+    "before": "100644 blob 099d5c3ff4a3ecc992901c436b37f2d0596c72c3",
+    "after": "100644 blob 150a7d7a89b4b894e4fae8849b7fa010d9aa15d7"
+  },
+  "laboratory/agent-native/current_version.py": {
+    "before": "100644 blob f59ae70ad582f408753a5c4bc59c6594f99f92c1",
+    "after": "100644 blob 31dac59a1cc6f422650cc5c1a814148f3523e4ad"
+  },
+  "laboratory/agent-native/evidence/campaign-xii-1/build-receipt.json": {
+    "before": null,
+    "after": "100644 blob 4f0d5bce955216edca72d883e780307a85538fde"
+  },
+  "laboratory/agent-native/evidence/campaign-xii-1/checkout-reproducibility.json": {
+    "before": null,
+    "after": "100644 blob 04724dbf8f738ef3f5cffc5e1a731559fb8779f5"
+  },
+  "laboratory/agent-native/evidence/campaign-xii-1/documentation.json.gz": {
+    "before": null,
+    "after": "100644 blob 9c07f4d32067b3736372f035b6fa1a9fba253cd2"
+  },
+  "laboratory/agent-native/evidence/campaign-xii-1/installed.json": {
+    "before": null,
+    "after": "100644 blob 4fd2258f0ad0b7e80b6a46c121edb3c2c265cc58"
+  },
+  "laboratory/agent-native/evidence/campaign-xii-1/layout-0.1.7-expanded.png": {
+    "before": null,
+    "after": "100644 blob 5743547e1d186412370e5064173f2af90595ba57"
+  },
+  "laboratory/agent-native/evidence/campaign-xii-1/layout-0.1.8-collapsed.png": {
+    "before": null,
+    "after": "100644 blob f87ed9b662f3ed089bbf8b9c4e20c47a32d8e48f"
+  },
+  "laboratory/agent-native/evidence/campaign-xii-1/layout-0.1.8-expanded.png": {
+    "before": null,
+    "after": "100644 blob 9bdcd29a310e8edd79726c1343c6523fc0807175"
+  },
+  "laboratory/agent-native/evidence/campaign-xii-1/layout-after.json.gz": {
+    "before": null,
+    "after": "100644 blob e762fc2dea857957239dd6d9ade0656e9d9a5ac1"
+  },
+  "laboratory/agent-native/evidence/campaign-xii-1/layout-before.json.gz": {
+    "before": null,
+    "after": "100644 blob 991e53f859cf106d90423e1016f9aa5f7f6b152a"
+  },
+  "laboratory/agent-native/evidence/campaign-xii-1/mini-source-inventory.json": {
+    "before": null,
+    "after": "100644 blob f805596a5dbb8e106d5af1d6a5ee40869ff38950"
+  },
+  "laboratory/agent-native/evidence/campaign-xii-1/output-manifest.json": {
+    "before": null,
+    "after": "100644 blob 1411d0f9fd414898b58a86050c7c6c15d5318e88"
+  },
+  "laboratory/agent-native/evidence/campaign-xii-1/qualification.json": {
+    "before": null,
+    "after": "100644 blob 17c5a1f1448933f0c304a6523972abd137a88dab"
+  },
+  "laboratory/agent-native/evidence/campaign-xii-1/redown-mini-0.1.8-unpacked.zip": {
+    "before": null,
+    "after": "100644 blob 51f9d0323ddbbe7507d6d88dc7d4a0bfabd5f235"
+  },
+  "laboratory/agent-native/evidence/campaign-xii-1/shelf-dom.json": {
+    "before": null,
+    "after": "100644 blob dfaf6aa8eee727e907e73fb64b90d072b07e8264"
+  },
+  "laboratory/agent-native/graft4_knowledge.py": {
+    "before": "100644 blob 7e4bde6e33241174be5d21128e9885c537a224ff",
+    "after": "100644 blob 58e7f67922ff913dff8d74387e00cfc58b9d4a93"
+  },
+  "redown-mini/README.md": {
+    "before": "100644 blob b36394ee10c3728d9259ce2c9ba9659f61167714",
+    "after": "100644 blob a0e041d1ad2885c203d1ff0c2f4d2d9961cd37b4"
+  },
+  "redown-mini/build.mjs": {
+    "before": "100644 blob d5d89ddc2d2b657321bbeb162fc09cff715050bc",
+    "after": "100644 blob 0cc017a403942085f7ee5409a7c2754f39cde5e7"
+  },
+  "redown-mini/package.py": {
+    "before": "100644 blob 482004a0aeb4d00bafc19dffb00c59ad3d857146",
+    "after": "100644 blob 94e6c0062aed81d9b1718f7d75926ecd9fa3089b"
+  },
+  "redown-mini/src/api.mjs": {
+    "before": "100644 blob 5f115922cc095646cc6478991e134846b6282656",
+    "after": "100644 blob f4715afc45f30ee8067ba24ae146a27a1fd1a31d"
+  },
+  "redown-mini/src/browser.mjs": {
+    "before": "100644 blob 52e2dad7334c8efa0aee548b23383e5fd190574c",
+    "after": "100644 blob 9e1e06b659904ceae97aeb57eff300c4f4cc371a"
+  },
+  "redown-mini/src/config.mjs": {
+    "before": "100644 blob dc1a42637f863340e009b18b94a1ae1cdd550bfb",
+    "after": "100644 blob f264884ecbda232c6b4f169a167044fad4498299"
+  },
+  "redown-mini/src/destinations.mjs": {
+    "before": "100644 blob fd6f25d2827c0c548a505c81d781579ffe01956f",
+    "after": "100644 blob 855479c8b7b9cb2a8af93b4dce4988f536b21ce2"
+  },
+  "redown-mini/src/google.mjs": {
+    "before": "100644 blob 41a7f92feb46d53336c9914c6e4e4dac291dbc70",
+    "after": "100644 blob f0c61761d9936aa20885f119db34f377eb2f7d16"
+  },
+  "redown-mini/src/icon.png": {
+    "before": "100644 blob 18dacc05853770f8e767017772dc5f2100d7ea73",
+    "after": "100644 blob 5ee6af6dde9b4600fb33314f6c65b05c9518467f"
+  },
+  "redown-mini/src/manifest.json": {
+    "before": "100644 blob ac332979315d58ed5d9154a9842662f8586327ca",
+    "after": "100644 blob f4b27400bbbd2babf5fc2ae11132aec3e8aa962a"
+  },
+  "redown-mini/src/portable.mjs": {
+    "before": "100644 blob b9fbc9c9e5c191c21d5ac40a8f988c83a00e497d",
+    "after": "100644 blob 9bc452a89dabc373a883e6e060a3962aaf6c431e"
+  },
+  "redown-mini/src/shelf.css": {
+    "before": "100644 blob 40fd3ac6e659944a8976bf7c8e0f3d02ab67435d",
+    "after": "100644 blob 9be7c9a5490b34359368b2ba63ce44dea7514dd9"
+  },
+  "redown-mini/src/shelf.html": {
+    "before": "100644 blob 561747d2adf6e50a4f5767f75bf23ff099a23892",
+    "after": "100644 blob f81272a2110760476433b38097b504c2ced9d6ef"
+  },
+  "redown-mini/src/shelf.mjs": {
+    "before": "100644 blob 2fe6adbaa5a4517a83ec43989b69fd61a721b622",
+    "after": "100644 blob cc9918bfcd5608986ff28af6d1254ee61474c8a7"
+  },
+  "redown-mini/src/worker.mjs": {
+    "before": "100644 blob 6661838317f8b8a465caa4e608e96816b05d9d46",
+    "after": "100644 blob 4dd6c5abe27267f3cba7cfd8f1710d814a5234fc"
+  }
+}

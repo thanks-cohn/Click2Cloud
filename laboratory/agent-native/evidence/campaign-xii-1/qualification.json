@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "status": "PARTIAL",
+  "branch": "redown-mini-xii-1-polish",
+  "request": "9c3e6eebbed7f9a889e52d91b1b911b182bbcdfe",
+  "foundation": {
+    "tag": "redown-mini-foundation-v1",
+    "tagObject": "64787f6a1952f4548b1982897b6a57285ee305cb",
+    "revision": "ffbcf6145ebba66939a105621f535b8e31853115",
+    "priorPackage": {
+      "members": 16,
+      "zipSha256": "13ec63b466cbad8cb7dbe6cde6594b2974f068f07987bdc11508f7f49440be43",
+      "membersSha256": "54d2cc51e0bdaba7463815eac642807a4e1ecfacdd060f7f6c1977232d3f35a7"
+    }
+  },
+  "candidate": {
+    "runtimeRevision": "847668715c14ab9111a4c03f46c2e4ede7526150",
+    "tree": "0e0e1e2da33285854ff3328f16a2154d82818ee0",
+    "version": "0.1.8",
+    "profile": "unregistered",
+    "identity": "unpacked-path",
+    "extensionIdObserved": null,
+    "members": 16,
+    "buildReceipt": "build-receipt.json",
+    "membersSha256": "5d549a3e55287d8ee0406ee7716f643683b99948fada662a20276350c28637ec",
+    "zip": "redown-mini-0.1.8-unpacked.zip",
+    "zipSha256": "ed581a0c920a6dc2927b17fc43635a0fc3ab768e4abdffa241cd2df4c5c62014",
+    "zipBytes": 182888,
+    "reproducibility": "checkout-reproducibility.json",
+    "artifactLocation": "redown-mini/dist/unpacked"
+  },
+  "regularVerification": {
+    "full": {
+      "tests": 1119,
+      "pass": 1119,
+      "fail": 0
+    },
+    "focused": {
+      "tests": 864,
+      "pass": 864,
+      "fail": 0
+    },
+    "api": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0
+    },
+    "apiDocMethods": 82,
+    "apiDocShortcutCommands": 3,
+    "aestheticMasks": 29,
+    "aestheticEligible": 16,
+    "extractionFixtures": {
+      "tests": 93,
+      "pass": 93,
+      "fail": 0
+    },
+    "packageAndWorker": {
+      "status": "PASS",
+      "packageMembers": 363,
+      "archivedMembersSha256": "2ef1e64915fe7db32c472ca54d5684bd2c3cd4b87d6139751a800daca23c3f4a",
+      "buildMetadataDifference": [
+        "src/build-info.mjs"
+      ],
+      "workerModules": 16,
+      "identity": {
+        "extensionVersion": "3.35.21",
+        "productVersion": "1.0.21",
+        "releaseStage": "Alpha 1",
+        "revision": "9c3e6eebbed7f9a889e52d91b1b911b182bbcdfe",
+        "sourceDigest": "eb27a1a98a9ff5ac10c5ee4c7182158ef279aa679335d1b6dd1f65f7e9541c62",
+        "workerCodeDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI",
+        "apiVersion": "3+1.1",
+        "remoteProtocol": "click2cloud-remote-2"
+      }
+    }
+  },
+  "controlledVerification": {
+    "candidate": {
+      "tests": 27,
+      "pass": 27,
+      "fail": 0
+    },
+    "partitions": {
+      "inheritedCandidateIncludingGoogle": 21,
+      "inheritedGoogleAdapterSubset": 5,
+      "xii1ScreenshotAndCapture": 4,
+      "xii1OAuthProfiles": 2,
+      "pinnedOriginalParser": 12,
+      "nativeReadinessMasks": 16,
+      "rapidSaveRequestCounts": [
+        100,
+        500
+      ],
+      "nodeOldSpaceMiB": 192,
+      "frozenXI": {
+        "tests": 30,
+        "pass": 30,
+        "fail": 0
+      },
+      "frozenXIHistoricalGoogle": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0
+      }
+    },
+    "regression": {
+      "input": "xii1-screenshot.test.mjs",
+      "baseline": "FAIL CONFIG_UNAVAILABLE during Apply readback",
+      "after": "PASS for new Apply, historical state, independent command plan and Undo",
+      "ownerWindowsSpecificCause": "UNVERIFIED"
+    },
+    "layout": {
+      "tier": "Chromium DOM with synthetic Chrome APIs",
+      "chromium": "155.0.8059.79",
+      "viewportPartitions": 6,
+      "sourceCaptures": [
+        "layout-0.1.7-expanded.png",
+        "layout-0.1.8-collapsed.png",
+        "layout-0.1.8-expanded.png"
+      ],
+      "numeric": "layout-after.json.gz",
+      "priorNumeric": "layout-before.json.gz",
+      "365x540": {
+        "beforeWidths": [
+          335.81,
+          320.81
+        ],
+        "afterWidths": [
+          335.81,
+          335.81
+        ],
+        "footerBeforeY": [
+          470.34,
+          617.34
+        ],
+        "footerAfterY": [
+          487.98,
+          487.98
+        ],
+        "contentScrollHeight": [
+          332,
+          469
+        ]
+      }
+    }
+  },
+  "research": {
+    "regular": {
+      "before": {
+        "paths": 60,
+        "lines": 7437,
+        "spans": 191
+      },
+      "after": {
+        "paths": 66,
+        "lines": 7653,
+        "spans": 200
+      },
+      "newRecords": 9,
+      "domains": 20,
+      "beforeAbilities": 157,
+      "afterAbilities": 160,
+      "baseV4Unresolved": {
+        "hunks": 101,
+        "paths": 39,
+        "newlyResolved": 0
+      }
+    },
+    "mini": {
+      "revision": "847668715c14ab9111a4c03f46c2e4ede7526150",
+      "before": {
+        "paths": 21,
+        "textLines": 3518,
+        "syntaxWitnesses": 7279
+      },
+      "after": {
+        "paths": 21,
+        "textLines": 3694,
+        "syntaxWitnesses": 7611
+      },
+      "runtimeOperations": 28,
+      "xii1DecisionGroups": 6,
+      "exhaustiveSemanticClosure": "OPEN"
+    },
+    "rcbs": {
+      "archiveAndNegativeControls": 5,
+      "routingTests": 4,
+      "routingPartitions": 108,
+      "originalRules": 132,
+      "originalCollisions": 18,
+      "originalScopeRows": 20,
+      "pendingWorkbookDecisions": 150,
+      "inheritedXIPending": 7,
+      "inheritedXIIPending": 8,
+      "newXII1Pending": 6
+    }
+  },
+  "qualification": {
+    "buildable": "PASS",
+    "controlled": "PASS",
+    "installed": "BLOCKED: shelf-and-native-ack ERR_BLOCKED_BY_CLIENT",
+    "realGoogle": "NOT_RUN: no verified independent Chrome client or extension consent",
+    "independentPhysical": "NOT_RUN",
+    "authenticArtwork": "OPEN",
+    "OAuthSubmission": "OPEN: owner Console, current requirements, project, verified domains, policy URL and logo",
+    "WebStoreSubmission": "OPEN: native and physical qualification, listing and rights",
+    "sixHostSevenDay": "NOT_RUN",
+    "publication": "NOT_REQUESTED"
+  }
+}

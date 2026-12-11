@@ -39,7 +39,10 @@ IX_REFERENCE = HERE / "RECONSTRUCTION-REFERENCE.md"
 X_REFERENCE = HERE / "campaign10/catalog.json"
 XI_REFERENCE = HERE / "campaign11/catalog.json"
 XII_REFERENCE = HERE / "campaign12/README.md"
-if XII_REFERENCE.is_file():
+XII1_QUALIFICATION = HERE / "evidence/campaign-xii-1/qualification.json"
+if XII1_QUALIFICATION.is_file():
+    CATALOG = XII1_QUALIFICATION.with_name("documentation.json.gz")
+elif XII_REFERENCE.is_file():
     CATALOG = HERE / "evidence/campaign-xii/documentation.json.gz"
 elif XI_REFERENCE.is_file():
     CATALOG = HERE / "evidence/campaign-xi/documentation.json.gz"
@@ -121,6 +124,13 @@ if XI_REFERENCE.is_file():
                       "laboratory/agent-native/campaign11/venture.tsv",
                       "laboratory/agent-native/campaign11/v1-semantics.tsv",
                       "laboratory/agent-native/campaign11/v2-semantics.tsv")
+if XII1_QUALIFICATION.is_file():
+    CURRENT_PATHS += ("laboratory/CODEX_CAMPAIGN_XII_1_STANDALONE_POLISH.md",
+                      "laboratory/agent-native/campaign12/README.md",
+                      "laboratory/agent-native/campaign12/PILOT.md",
+                      "laboratory/agent-native/campaign12/PUBLIC-REVIEW.md",
+                      "laboratory/agent-native/campaign12/rules.jsonl",
+                      "laboratory/agent-native/campaign12/abilities.tsv")
 APPLICABILITY = {"CURRENT", "HISTORICAL_VALID", "SUPERSEDED", "OBSOLETE/NOT_APPLICABLE", "DRAFT/PROPOSAL", "UNKNOWN/UNREVIEWED"}
 ACCURACY = {"VERIFIED", "PARTIAL", "UNVERIFIED", "FAULTY/CONTRADICTED", "STALE", "MIXED"}
 AUTHORITY = {"active owner rule/work order", "current reference", "historical instruction", "evidence", "proposal", "unresolved"}

@@ -19,8 +19,11 @@ CURRENT_STORE = source.HERE / next(row["store"] for row in caps.read(caps.VERSIO
 MINI_CATALOG = source.HERE / "campaign10/catalog.json"
 XI_CATALOG = source.HERE / "campaign11/catalog.json"
 XII_REFERENCE = source.HERE / "campaign12/README.md"
+XII1_QUALIFICATION = source.HERE / "evidence/campaign-xii-1/qualification.json"
 CHECKPOINT_STORE = CURRENT_STORE
-if XII_REFERENCE.is_file():
+if XII1_QUALIFICATION.is_file():
+    CHECKPOINT_STORE = XII1_QUALIFICATION.parent
+elif XII_REFERENCE.is_file():
     CHECKPOINT_STORE = source.HERE / "evidence/campaign-xii"
 elif XI_CATALOG.is_file():
     CHECKPOINT_STORE = source.HERE / "evidence/campaign-xi"
@@ -277,6 +280,16 @@ def process(args, revision, versions):
                 mini_link += ("\n[Campaign XII instruments](campaign12/README.md#reproduction-and-gates) cover "
                               "browser history prefixes, provider isolation, portable Manifests and bounded saves. "
                               "[Windows pilot](campaign12/PILOT.md)\n")
+            if XII1_QUALIFICATION.is_file():
+                model["discovery"]["campaignXII1"] = {
+                    "guide": "laboratory/agent-native/campaign12/README.md#repeat-and-retrieve",
+                    "layout": "laboratory/agent-native/campaign12/xii1-layout.mjs",
+                    "conservation": "laboratory/agent-native/campaign12/polish.py",
+                    "qualification": XII1_QUALIFICATION.relative_to(ROOT).as_posix(),
+                }
+                mini_link += ("\n[Campaign XII.1 instruments](campaign12/README.md#repeat-and-retrieve) cover measured layout, "
+                              "Screenshot limits and browser observation, OAuth profile replacement and conservation. "
+                              "[Qualification](evidence/campaign-xii-1/qualification.json)\n")
             outputs[OUTPUTS["reference"]] = first + found + mini_link.encode() + remainder
         model["payloadSha256"] = extract.digest(source.encode(model))
         outputs[OUTPUTS["index"]] = source.encode(model)
