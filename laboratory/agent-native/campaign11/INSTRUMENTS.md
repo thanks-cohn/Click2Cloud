@@ -11,6 +11,8 @@
 | XI-X-SOURCE | Pinned V1 and candidate Mini plus Regular .21 | Reuse five fixed source replay vectors from X. Reject partial HTTP, HTML content and wrong decoded length. |
 | XI-X-GOOGLE | Pinned X or current offline Mini | Eleven retained Google settlement fixtures. No packaged or live Google route. |
 | XI-INSTALLED | Exact built Mini package, isolated Chromium | Actual worker and GUI, file upload, confirmed apply, exported bytes, restart. First failed stage retained. Loopback-only namespace and disposable settings. |
+| XI-RCBS-IMPORT | Immutable v0.1 owner input | Exact archive, manifest and workbook hashes, OOXML cell comparison, closed row identities and original VIII/IX locators. Negative corrupted archive, altered export and missing reference. |
+| XI-RCBS-ROUTING | Regular .21 and Mini 0.1.5 | 108 existing finite VIII conditions in both actual engines plus collision controls. Workbook review state is unchanged. |
 | XI-PHYSICAL | Original .12/.14/.21 and XI isolated desktop, explicit calibrated profile | Real PyAutoGUI navigation, native menu and shortcuts. Independently verify file suffix, one effect, pinned fixture SHA-256 or screenshot size and calibration pixels. A missing/ambiguous visual locator fails without retry. |
 
 Run from the repository root with the existing locked dependencies where required.
@@ -29,3 +31,5 @@ bash laboratory/agent-native/campaign10/installed.sh "$(mktemp -d)" campaign11
 ```
 
 The active route has no browser remote debugger or external listener. The Linux installed runner uses its isolated loopback-only namespace and packaged Chrome fixture. The physical pilot is distinct from a controlled Chrome API replay. It needs an owner-approved disposable profile with allowed unpacked installation, local fixture and an owned download directory. The exact [seven-day plan](https://github.com/thanks-cohn/Click2Cloud/blob/868f6d04bd64ed90884c8a543b89d24e5aefb777/laboratory/automation-7-day-certified/plan.json) associates installed/native/verification journeys and artifact evidence. Its six-host reads and endurance evaluation are **NOT_RUN**.
+
+[Canonical RCBS review and owner queue](../rcbs/README.md).

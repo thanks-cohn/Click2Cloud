@@ -7,13 +7,56 @@
   "rules": "laboratory/agent-native/campaign11/rules.jsonl",
   "qualification": "laboratory/agent-native/evidence/campaign-xi/qualification.json",
   "instruments": [
-    {"id": "XI-LOCAL", "path": "laboratory/agent-native/campaign11/local.test.mjs", "tier": "controlled"},
-    {"id": "XI-MANIFEST-API", "path": "laboratory/agent-native/campaign11/manifest-api.test.mjs", "tier": "controlled"},
-    {"id": "XI-PACKAGE", "path": "laboratory/agent-native/campaign11/package-check.py", "tier": "package"},
-    {"id": "XI-CENSUS", "path": "laboratory/agent-native/campaign11/coverage.mjs", "tier": "source"},
-    {"id": "XI-X-SOURCE", "path": "laboratory/agent-native/campaign10/source.test.mjs", "tier": "controlled"},
-    {"id": "XI-X-GOOGLE", "path": "laboratory/agent-native/campaign10/google.test.mjs", "tier": "controlled"},
-    {"id": "XI-INSTALLED", "path": "laboratory/agent-native/campaign10/installed.sh", "tier": "blocked"},
-    {"id": "XI-PHYSICAL", "path": "laboratory/agent-native/campaign11/physical.py", "tier": "not_run"}
-  ]
+    {
+      "id": "XI-LOCAL",
+      "path": "laboratory/agent-native/campaign11/local.test.mjs",
+      "tier": "controlled"
+    },
+    {
+      "id": "XI-MANIFEST-API",
+      "path": "laboratory/agent-native/campaign11/manifest-api.test.mjs",
+      "tier": "controlled"
+    },
+    {
+      "id": "XI-PACKAGE",
+      "path": "laboratory/agent-native/campaign11/package-check.py",
+      "tier": "package"
+    },
+    {
+      "id": "XI-CENSUS",
+      "path": "laboratory/agent-native/campaign11/coverage.mjs",
+      "tier": "source"
+    },
+    {
+      "id": "XI-X-SOURCE",
+      "path": "laboratory/agent-native/campaign10/source.test.mjs",
+      "tier": "controlled"
+    },
+    {
+      "id": "XI-X-GOOGLE",
+      "path": "laboratory/agent-native/campaign10/google.test.mjs",
+      "tier": "controlled"
+    },
+    {
+      "id": "XI-INSTALLED",
+      "path": "laboratory/agent-native/campaign10/installed.sh",
+      "tier": "blocked"
+    },
+    {
+      "id": "XI-PHYSICAL",
+      "path": "laboratory/agent-native/campaign11/physical.py",
+      "tier": "not_run"
+    },
+    {
+      "id": "XI-RCBS-IMPORT",
+      "path": "laboratory/agent-native/rcbs/import_review.py",
+      "tier": "data-integrity"
+    },
+    {
+      "id": "XI-RCBS-ROUTING",
+      "path": "laboratory/agent-native/rcbs/routing.test.mjs",
+      "tier": "controlled"
+    }
+  ],
+  "rcbs": "laboratory/agent-native/rcbs/README.md"
 }

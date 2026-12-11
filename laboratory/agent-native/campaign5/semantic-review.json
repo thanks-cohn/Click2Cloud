@@ -7136,6 +7136,138 @@
       ],
       "open": "Portable preference acceptance is distinct from rendering/activation. Independent installed cross-version behavior remains unqualified.",
       "next": "Portable preference acceptance is distinct from rendering/activation. Independent installed cross-version behavior remains unqualified."
+    },
+    {
+      "id": "review:src/screenshot/rules.mjs:rules-store-read-and-assignment",
+      "batch": "XI-05-RCBS-collision-and-recovery",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/screenshot/rules.mjs",
+      "blob": "dc53f28361481235b55746c660432ae567c35f72",
+      "lines": [
+        185,
+        219
+      ],
+      "unit": "rules-store-read-and-assignment",
+      "meaning": "Storage absence uses defaults. Present data requires schema, revision, dedup, normalized rule identities and distinct IDs, layout budget and valid default/Automatic relationships. Legacy default is normalized before exposure. A read may wait for initialization. Assignment verifies current authority; specifically validated Dropbox can fill a missing scoped root. Destination verification skips already established exact identity, de-duplicates signed results and preserves order.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "dc53f28361481235b55746c660432ae567c35f72",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "dc53f28361481235b55746c660432ae567c35f72",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "dc53f28361481235b55746c660432ae567c35f72"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "IX-SCOPE-SCREENSHOT"
+        },
+        {
+          "kind": "used-by",
+          "target": "VIII-SS-MATCH"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XI-RCBS-ROUTING"
+      ],
+      "open": "Original first-connection, scoped provider proof and Local recovery physical behavior remain separate from portable and route fixtures.",
+      "next": "Original first-connection, scoped provider proof and Local recovery physical behavior remain separate from portable and route fixtures."
+    },
+    {
+      "id": "review:src/screenshot/rules.mjs:rule-replacement-and-virgin-transition",
+      "batch": "XI-05-RCBS-collision-and-recovery",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/screenshot/rules.mjs",
+      "blob": "dc53f28361481235b55746c660432ae567c35f72",
+      "lines": [
+        220,
+        265
+      ],
+      "unit": "rule-replacement-and-virgin-transition",
+      "meaning": "Choose-default observes representative at call time, before queued changes. Serialize writes even after prior failure. Replacement requires revision and optional snapshot fence; parse, carry prior omitted budget, check projected limit then host approves before equality and write. Equal configured state returns unmodified; equal virgin still becomes configured. Initialize virgin only at untouched state. First connection requires unhandled virgin, exact designated cloud destination and current proof; else no change or exact target rejection. It installs the default ID and first-connection provenance and retires virgin/pending markers.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "dc53f28361481235b55746c660432ae567c35f72",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "dc53f28361481235b55746c660432ae567c35f72",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "dc53f28361481235b55746c660432ae567c35f72"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "VIII-SS-FORMAT"
+        },
+        {
+          "kind": "used-by",
+          "target": "VIII-SS-MATCH"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XI-RCBS-ROUTING"
+      ],
+      "open": "Original first-connection, scoped provider proof and Local recovery physical behavior remain separate from portable and route fixtures.",
+      "next": "Original first-connection, scoped provider proof and Local recovery physical behavior remain separate from portable and route fixtures."
+    },
+    {
+      "id": "review:src/screenshot/rules.mjs:rule-mutation-and-default-authority",
+      "batch": "XI-05-RCBS-collision-and-recovery",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/screenshot/rules.mjs",
+      "blob": "dc53f28361481235b55746c660432ae567c35f72",
+      "lines": [
+        266,
+        329
+      ],
+      "unit": "rule-mutation-and-default-authority",
+      "meaning": "Selecting explicit default requires representative revision and identity or current absent marker, rejects multiple targets, and reuses matching prior target or authorizes a new one. Replace/insert increments rule revision or creates rule; clears origin. Limit and toggle settings are typed. Reject edits to retired/missing or stale rules, retain previously authorized targets and default provenance only while destination identity list remains equal. Deleting the default clears pointer/provenance. Check budget before committing updated configured/revision/snapshot state.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "dc53f28361481235b55746c660432ae567c35f72",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "dc53f28361481235b55746c660432ae567c35f72",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "dc53f28361481235b55746c660432ae567c35f72"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "VIII-SS-MATCH"
+        },
+        {
+          "kind": "used-by",
+          "target": "VIII-SS-MATCH"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XI-RCBS-ROUTING"
+      ],
+      "open": "Original first-connection, scoped provider proof and Local recovery physical behavior remain separate from portable and route fixtures.",
+      "next": "Original first-connection, scoped provider proof and Local recovery physical behavior remain separate from portable and route fixtures."
+    },
+    {
+      "id": "review:src/screenshot/rules.mjs:local-reset-and-prospective-budget",
+      "batch": "XI-05-RCBS-collision-and-recovery",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/screenshot/rules.mjs",
+      "blob": "dc53f28361481235b55746c660432ae567c35f72",
+      "lines": [
+        330,
+        370
+      ],
+      "unit": "local-reset-and-prospective-budget",
+      "meaning": "Local restore serializes and rechecks outer abort before processing and after write. Ordinary corrupt rule errors permit baseline replacement; other read failures propagate. Already configured unrestricted active default and all Local destinations can keep state. Replacement retains known dedup, diagnostics and card limit, checks budget and independently rereads revision and canonical Manifest. Validate-only reads budget/revision/snapshot with no effects. Initialization caches one promise.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "dc53f28361481235b55746c660432ae567c35f72",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "dc53f28361481235b55746c660432ae567c35f72",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "dc53f28361481235b55746c660432ae567c35f72"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "IX-SCOPE-RECOVERY"
+        },
+        {
+          "kind": "used-by",
+          "target": "VIII-SS-MATCH"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XI-RCBS-ROUTING"
+      ],
+      "open": "Original first-connection, scoped provider proof and Local recovery physical behavior remain separate from portable and route fixtures.",
+      "next": "Original first-connection, scoped provider proof and Local recovery physical behavior remain separate from portable and route fixtures."
     }
   ]
 }

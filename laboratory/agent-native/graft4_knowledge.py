@@ -106,6 +106,11 @@ if X_REFERENCE.is_file():
 if XI_REFERENCE.is_file():
     CURRENT_PATHS += ("laboratory/CODEX_CAMPAIGN_XI_MINI_MANIFEST_API.md",
                       "laboratory/agent-native/campaign11/README.md",
+                      "laboratory/agent-native/rcbs/README.md",
+                      "laboratory/agent-native/rcbs/v0.1/import-manifest.json",
+                      "laboratory/agent-native/rcbs/v0.1/rule-review.jsonl",
+                      "laboratory/agent-native/rcbs/v0.1/priority-collisions.jsonl",
+                      "laboratory/agent-native/rcbs/v0.1/coverage-gaps.jsonl",
                       "laboratory/agent-native/campaign11/catalog.json",
                       "laboratory/agent-native/campaign11/INSTRUMENTS.md",
                       "laboratory/agent-native/campaign11/PILOT.md",
@@ -814,6 +819,7 @@ def run(args):
                 from campaign9.conservation import reconcile
                 from campaign10 import audit
                 from campaign11 import conservation as mini_conservation
+                from rcbs import import_review
 
                 inherited = reconcile(audit.INCOMING)
                 if inherited["unmatched"]:
@@ -821,6 +827,7 @@ def run(args):
                 audit.check_archived_evidence()
                 admission = read(mini_conservation.HERE / "admission.json")["paths"]
                 result["conservation"] = mini_conservation.check(result["knowledgeRevision"], admission)
+                result["rcbs"] = import_review.import_or_verify(import_review.ARCHIVE)
             elif X_REFERENCE.is_file():
                 from campaign9.conservation import reconcile
                 from campaign10 import audit

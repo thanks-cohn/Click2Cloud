@@ -1,0 +1,3 @@
+# Exact archived export bytes are independent of checkout newline settings.
+*.jsonl -text
+import-manifest.json -text

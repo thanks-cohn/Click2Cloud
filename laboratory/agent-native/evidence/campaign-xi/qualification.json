@@ -254,6 +254,12 @@
       "cancelled": 0,
       "skipped": 0,
       "todo": 0
+    },
+    "rcbsRouting": {
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "pairedInputPartitions": 108
     }
   },
   "crossVersionReplays": {
@@ -316,11 +322,11 @@
       },
       "current": {
         "paths": 58,
-        "spans": 178,
-        "lines": 6866
+        "spans": 182,
+        "lines": 7052
       }
     },
-    "newRegularReviewRecords": 16,
+    "newRegularReviewRecords": 20,
     "mini": {
       "v1": {
         "totalPaths": 13,
@@ -337,17 +343,122 @@
     },
     "dispositions": {
       "blocked-qualification": 5,
-      "pending-implementation": 110,
-      "implemented-unqualified": 34
+      "pending-implementation": 109,
+      "implemented-unqualified": 35
     },
     "proposals": 7,
-    "instruments": 8
+    "instruments": 10
   },
   "portableAccess": {
     "coldExactRuleBytes": 1430,
     "warmReverseLookupBytes": 2668,
     "fileOnly": true,
-    "externalReviewer": false
+    "externalReviewer": false,
+    "isolatedFileOnly": {
+      "tier": "file-only with no Git metadata",
+      "independentExternalAgent": false,
+      "inputs": 4,
+      "coldAndWarmOutputs": [
+        {
+          "command": [
+            "orient"
+          ],
+          "run": 1,
+          "bytes": 466,
+          "exit": 0,
+          "elapsedMs": 145.18
+        },
+        {
+          "command": [
+            "get",
+            "XI-MANIFEST-FENCE"
+          ],
+          "run": 1,
+          "bytes": 1335,
+          "exit": 0,
+          "elapsedMs": 259.57
+        },
+        {
+          "command": [
+            "related",
+            "src/chrome/local-save-downloads.mjs"
+          ],
+          "run": 1,
+          "bytes": 2668,
+          "exit": 0,
+          "elapsedMs": 123.67
+        },
+        {
+          "command": [
+            "domain",
+            "IX-SCOPE-PYTHON"
+          ],
+          "run": 1,
+          "bytes": 1159,
+          "exit": 0,
+          "elapsedMs": 183.02
+        },
+        {
+          "command": [
+            "get",
+            "XI-MISSING-NEGATIVE"
+          ],
+          "run": 1,
+          "bytes": 5,
+          "exit": 1,
+          "elapsedMs": 123.83
+        },
+        {
+          "command": [
+            "orient"
+          ],
+          "run": 2,
+          "bytes": 466,
+          "exit": 0,
+          "elapsedMs": 179.16
+        },
+        {
+          "command": [
+            "get",
+            "XI-MANIFEST-FENCE"
+          ],
+          "run": 2,
+          "bytes": 1335,
+          "exit": 0,
+          "elapsedMs": 100.44
+        },
+        {
+          "command": [
+            "related",
+            "src/chrome/local-save-downloads.mjs"
+          ],
+          "run": 2,
+          "bytes": 2668,
+          "exit": 0,
+          "elapsedMs": 118.35
+        },
+        {
+          "command": [
+            "domain",
+            "IX-SCOPE-PYTHON"
+          ],
+          "run": 2,
+          "bytes": 1159,
+          "exit": 0,
+          "elapsedMs": 125.96
+        },
+        {
+          "command": [
+            "get",
+            "XI-MISSING-NEGATIVE"
+          ],
+          "run": 2,
+          "bytes": 5,
+          "exit": 1,
+          "elapsedMs": 152.39
+        }
+      ]
+    }
   },
   "gates": {
     "installed": {
@@ -366,22 +477,45 @@
       "design": "868f6d04bd64ed90884c8a543b89d24e5aefb777"
     },
     "rcbsV01": {
-      "state": "INPUT_UNAVAILABLE",
-      "archive": "RCBS_v0.1_Canonical_Review_Import.zip",
-      "sha256": "6d84071ed76bc5ad1f6d7725868c197341b9dfe2726ea2cfeecdeffa51bbdadb",
-      "priorWorkOrder": "f8058fde97e02ffcfffafb12a6889a589dfb3c7a",
-      "priorWorkOrderBlob": "46861651285d7c40c171db4a3ea05260cc2319ec",
-      "expectedRows": [
-        132,
-        18,
-        20
-      ],
-      "locationsChecked": [
-        "Task library and shared files",
-        "Google Drive exact filenames and related search terms"
-      ]
+      "state": "VERIFIED_REVIEW_IMPORTED",
+      "review": "laboratory/agent-native/rcbs/README.md",
+      "verification": "laboratory/agent-native/evidence/rcbs-v0.1/verification.json",
+      "rows": {
+        "rule-review.jsonl": 132,
+        "priority-collisions.jsonl": 18,
+        "coverage-gaps.jsonl": 20
+      },
+      "workbookSha256": "740434360cf5ba3d61c515837d72db2a929d649293aa622a571eeeea4483ccf8",
+      "archiveSha256": "6d84071ed76bc5ad1f6d7725868c197341b9dfe2726ea2cfeecdeffa51bbdadb",
+      "originalLinkedRecords": 40,
+      "xiProposalAnchorLinks": 22,
+      "controlledArchiveNegativeChecks": 4,
+      "workbookOwnerDecision": "Pending",
+      "workbookQualification": "Not run"
     },
     "ownerWindowsDownloadDiagnosis": "OPEN: exact Chrome item metadata and independent physical saved file absent",
     "wholeProductCompletion": "OPEN: scope includes new unknowns, pending abilities, owner decisions and unqualified mechanisms"
+  },
+  "historicalResearch": {
+    "tests": 73,
+    "sameFailureIdentities": [
+      "test_active_revision_and_inherited_denominators (test_query.QueryTests.test_active_revision_and_inherited_denominators)",
+      "test_diff_projection_separates_scope_and_physical_paths (test_query.QueryTests.test_diff_projection_separates_scope_and_physical_paths)",
+      "test_topology_opt_in_preserves_existing_lookup_and_paging (test_query.QueryTests.test_topology_opt_in_preserves_existing_lookup_and_paging)",
+      "test_bounded_dependents_and_historical_boundary (test_source_index.SourceIndexTests.test_bounded_dependents_and_historical_boundary)",
+      "test_exact_ambiguity_and_pagination (test_source_index.SourceIndexTests.test_exact_ambiguity_and_pagination)",
+      "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='event-listen', name='chrome.commands.onCommand')",
+      "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='channel-test', name='screenshot')",
+      "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='localSaves.screenshot')",
+      "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='runner.start')",
+      "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/app.css', kind='resource', name='./fonts/GeistPixel-Square.woff2')",
+      "test_altered_expectation_cannot_pass_the_same_observation (test_topology.ProofTests.test_altered_expectation_cannot_pass_the_same_observation)",
+      "test_retained_proof_rejects_stale_obligation_probe_and_observation (test_topology.ProofTests.test_retained_proof_rejects_stale_obligation_probe_and_observation)",
+      "test_scoped_source_reference (test_topology.TopologyTests.test_scoped_source_reference)"
+    ],
+    "errors": 0,
+    "archive": "laboratory/agent-native/evidence/campaign-x/follow-through.zip:research-integrated.log",
+    "v1": "7cdf31489e32d68596cc0c07a9f5d97077f5a97c",
+    "xiRuntimeAndInitialKnowledgeClosure": "83fc57a8bdf423f99fb51fc89e404721a819b24a"
   }
 }

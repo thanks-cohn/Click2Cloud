@@ -23,7 +23,7 @@ The V1 repairs must preserve two distinct observations. A missing suffix follows
 
 ## Shared rules and qualification
 
-The [pinned prior RCBS work order](https://github.com/thanks-cohn/Click2Cloud/blob/f8058fde97e02ffcfffafb12a6889a589dfb3c7a/laboratory/CODEX_RCBS_V0.1_INTEGRATION.md) resolves to blob `46861651285d7c40c171db4a3ea05260cc2319ec`. The current environment had no `RCBS_v0.1_Canonical_Review_Import.zip` to validate against SHA-256 `6d84071ed76bc5ad1f6d7725868c197341b9dfe2726ea2cfeecdeffa51bbdadb`. Status is **awaiting exact input**. The 132 review, 18 collision and 20 scope rows remain unimported. Any XI rules below are separate proposals with owner review pending.
+The [pinned prior RCBS work order](https://github.com/thanks-cohn/Click2Cloud/blob/f8058fde97e02ffcfffafb12a6889a589dfb3c7a/laboratory/CODEX_RCBS_V0.1_INTEGRATION.md) resolves to blob `46861651285d7c40c171db4a3ea05260cc2319ec`. The owner supplied the exact v0.1 archive. [Canonical review import](../rcbs/README.md) preserves 132 rule reviews, 18 collision reviews and 20 scope records and verifies every exported workbook cell. All original owner and qualification states were preserved. XI rules remain separate proposals.
 
 [Qualification](../evidence/campaign-x/qualification.json) retains the original X receipts. The [seven-day design](https://github.com/thanks-cohn/Click2Cloud/blob/868f6d04bd64ed90884c8a543b89d24e5aefb777/laboratory/automation-7-day-certified/README.md) remains **NOT_RUN**. The existing installed runner, controlled adapters, physical menu/shortcut action and independent disk oracle establish distinct tiers.
 
@@ -41,7 +41,7 @@ Owner field reports on 2026-12-11 local time were 1:59:24 AM `HY3s6cBWUAAYFJZ-59
 
 1. Close the V1 census gaps and retain specific platform uncertainties. Establish Local naming, reconciliation and build correctness with exact versioned receipts.
 2. Extend the existing Regular/Mini scope mappings with exact owned abilities and independently testable rules. Implement portable intent, Local activation and one typed Shelf/API/CLI boundary.
-3. Qualify on an isolated installed path, using actual menu, shortcuts, files and restart. Bring in the exact RCBS attachment and owner decisions when available.
+3. Review the verified v0.1 rows and unresolved collisions with the owner. Qualify on an isolated installed path using actual menu, shortcuts, files and restart.
 4. Continue Original extraction and Mini equivalents through each of the 20 anchored domains, including provider authorities and mixed outputs, before broader owner-approved physical/live and endurance gates. Each admitted ability retains a disposition and versioned evidence.
 
 ## Local repair milestone 0.1.3
@@ -105,9 +105,9 @@ The installed probe now has a selectable XI lane. The original invocation still 
 
 ## Coverage and continuation
 
-[Section 7 coverage](venture.tsv) refines the existing IX scope without changing domain IDs. The ledger accounts for 149 named abilities across 20 domains. Current dispositions include 34 implemented with qualification remaining, 110 pending implementation, and five blocked at qualification. All entries retain an original owner, scope and dependency-ordered continuation. The observed scope is an extensible denominator.
+[Section 7 coverage](venture.tsv) refines the existing IX scope without changing domain IDs. The ledger accounts for 149 named abilities across 20 domains. Current dispositions include 35 implemented with qualification remaining, 109 pending implementation, and five blocked at qualification. All entries retain an original owner, scope and dependency-ordered continuation. The observed scope is an extensible denominator.
 
-Original direct review at the exact .21 blob baseline increases from 162 nonoverlapping spans, 6,230 lines and 48 paths to 178 spans, 6,866 lines and 58 paths. This counts unique exact spans, with 16 newly reviewed units and no rewritten prior records. The independent Base v4 ratchet still reports 101 net unresolved mechanism hunks at the X handoff. A new causal review of unchanged or shared-blobs does not discharge an unrelated delta hunk. Local V1 and XI have separate exact [baseline](v1-anchors.json) and [candidate](v2-anchors.json) census records, including syntax witnesses and the remaining distinction between span accounting and exhaustive per-branch behavioral proof.
+Original direct review at the exact .21 blob baseline increases from 162 nonoverlapping spans, 6,230 lines and 48 paths to 182 spans, 7,052 lines and 58 paths. This counts unique exact spans, with 20 newly reviewed units and no rewritten prior records. The independent Base v4 ratchet still reports 101 net unresolved mechanism hunks at the X handoff. A new causal review of unchanged or shared-blobs does not discharge an unrelated delta hunk. Local V1 and XI have separate exact [baseline](v1-anchors.json) and [candidate](v2-anchors.json) census records, including syntax witnesses and the remaining distinction between span accounting and exhaustive per-branch behavioral proof.
 
 The file-only and CLI routes work without prior chat context. The Current Version identifies this guide, the data view and exact candidate. For an original-to-Mini reverse lookup use the domain table, direct review and narrower rule IDs.
 
@@ -120,6 +120,12 @@ python3 -B laboratory/agent-native/campaign11/venture.py next
 node laboratory/agent-native/campaign11/registry-report.mjs
 ```
 
-The trusted-interface view reports exact compiled method counts and scoped Mini overlaps. The grant and permission comparison is still open. The requirement records are [XI RCBS proposals](rules.jsonl). Review priority is Local unsafe filename/ownership, full versus inactive portable application, typed authority and minimal consent, then build reproducibility. All seven remain pending owner decision and are independent of the missing v0.1 archive. Exact-name and alternate-term Google Drive searches returned no attachment.
+The trusted-interface view reports exact compiled method counts and scoped Mini overlaps. The grant and permission comparison is still open. The requirement records are [XI RCBS proposals](rules.jsonl). Review priority is Local unsafe filename/ownership, full versus inactive portable application, typed authority and minimal consent, then build reproducibility. All seven remain pending owner decision and are linked to the imported v0.1 records where applicable. The owner supplied the exact attachment after the initial file and Drive searches.
 
 The historical V1 Git checkout replay now reproduces the owner-reported CRLF member digest exactly. The candidate's two clean checkout modes produce the same 14 members and ZIP. Original's root attributes and protected published bytes were independently restored and verified after the newline repair was moved into the Mini directory. [Permanent instrument routes](INSTRUMENTS.md) · [Qualification](../evidence/campaign-xi/qualification.json)
+
+### RCBS intake and collision extraction
+
+The pinned v0.1 tables resolve 40 original VIII/IX rule and collision anchors plus 20 scope domains. Batch XI-05 asked how Original separates capture-time precedence from queued setting changes and recovery, using the newly available PR-001/002/003/004/005 review records. Direct review now locates the independent Original Screenshot configuration owner, its invocation-time default representative fence, one-off and virgin precedence, authorized target reuse and Local restore readback. Mini still models virgin Local in config revision zero and retains its typed preview/Undo path. Original one-off commands, first-connection default proof, provider authorization and full recovery remain open Mini capabilities.
+
+The [shared routing instrument](../rcbs/routing.test.mjs) exercises both real evaluators on the same finite 108-condition partition and on dedup, retirement and hard page gates. The original Owner decision and Qualification cells remain exact.

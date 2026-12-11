@@ -4,7 +4,7 @@ Generated view of the [versioned catalog](evidence/campaign-xi/documentation.jso
 
 Use the current query for individual documents or the full paginated census.
 
-2527 records. 113 have claim or applicability review.
+2532 records. 114 have claim or applicability review.
 
 | Document | Applicability | Accuracy | Authority |
 |---|---|---|---|
@@ -103,6 +103,7 @@ Use the current query for individual documents or the full paginated census.
 | [change-families.json](../../laboratory/agent-native/change-families.json) | CURRENT | PARTIAL | current reference |
 | [current-version.json](../../laboratory/agent-native/current-version.json) | CURRENT | VERIFIED | current reference |
 | [qualification-policy.json](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/agent-native/qualification-policy.json) | DRAFT/PROPOSAL | PARTIAL | proposal |
+| [ReDown Canonical Behavioral Standard](../../laboratory/agent-native/rcbs/README.md) | CURRENT | VERIFIED | current reference |
 | [version-catalog.json](../../laboratory/agent-native/version-catalog.json) | CURRENT | PARTIAL | current reference |
 | [ReDown — rejected stabilization incident register](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/previous-codex-issues/BUGS.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [COMPLETE FAILURE — REJECTED STABILIZATION RUNTIME](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/previous-codex-issues/README.md) | HISTORICAL_VALID | PARTIAL | evidence |

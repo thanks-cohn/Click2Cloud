@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "reviewVersion": "0.1",
+  "status": "UNAPPROVED_REVIEW_IMPORT",
+  "source": {
+    "filename": "ReDown_Behavior_Standard_Review_v0.1.xlsx",
+    "sha256": "740434360cf5ba3d61c515837d72db2a929d649293aa622a571eeeea4483ccf8",
+    "bytes": 29922
+  },
+  "reference": {
+    "originalResearchDelivery": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab",
+    "miniDelivery": "7cdf31489e32d68596cc0c07a9f5d97077f5a97c"
+  },
+  "exports": {
+    "rule-review.jsonl": {
+      "sha256": "276ef3934b475e7c83ef3a1ff4fccc956c0dc10c94634b8760d0744884197bbf",
+      "records": 132,
+      "sourceSheet": "Rule Review",
+      "headers": [
+        "Review ID",
+        "Domain",
+        "IF — condition / fixture",
+        "THEN — expected behavior",
+        "Expected effect / no effect",
+        "Verification route (planned)",
+        "Basis",
+        "Original record ID(s)",
+        "Owner decision",
+        "Qualification",
+        "Owner changes / notes",
+        "Evidence / run ID",
+        "Source (pinned)"
+      ]
+    },
+    "priority-collisions.jsonl": {
+      "sha256": "f16f0ecfa7574fa1ed0067dda7542988ba9dcbc52302929fb5d26ec3d5499050",
+      "records": 18,
+      "sourceSheet": "Priority and Collisions",
+      "headers": [
+        "Priority ID",
+        "Decision group",
+        "Collision / simultaneous conditions",
+        "Hit policy",
+        "Proposed precedence / resolver",
+        "Invariant / outcome",
+        "Source record ID(s)",
+        "Basis / gap",
+        "Owner decision",
+        "Qualification",
+        "Owner changes / notes"
+      ]
+    },
+    "coverage-gaps.jsonl": {
+      "sha256": "a6f6eeae6e36c46dc7ce173f2c1f563d5024b32ff6ac861209089f8b8e1a7fda",
+      "records": 20,
+      "sourceSheet": "Coverage Gaps",
+      "headers": [
+        "Product domain",
+        "Canonical scope ID",
+        "Remaining required rule extraction",
+        "Readiness",
+        "Source"
+      ]
+    }
+  },
+  "note": "Exact cell-value export of the three review tables, original column names and stable IDs preserved. Blank cells are null. Original XLSX retains formatting, formulas and Start Here. Not a qualified or approved normative standard. Integrate by linking to existing canonical contracts and evidence; no duplicate authority."
+}

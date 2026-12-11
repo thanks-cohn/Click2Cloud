@@ -14,22 +14,22 @@
     },
     "laboratory/agent-native/CURRENT-VERSION.md": {
       "before": "100644 blob 80354071e7e2d7180c3c6b4c0ebb41b83076781a",
-      "after": "100644 blob 8b0fe783a4bed7f469a6ec07b13f83d4dccd13c2",
+      "after": "100644 blob 4d798de2a68ff4f0dcbd3b2a0f6ed07f534fe4ea",
       "reason": "Extend Current Version, document generation or standing instrument entry points"
     },
     "laboratory/agent-native/DOCUMENTATION.md": {
       "before": "100644 blob 99e0a36889d75a11728c6d828b0f735a073f66af",
-      "after": "100644 blob 52dc9aef7c7ccea6a0e16450ec24f692d73f4d92",
+      "after": "100644 blob ed69505ef206e4cc923411daf28be18319a9b941",
       "reason": "Extend Current Version, document generation or standing instrument entry points"
     },
     "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md": {
       "before": "100644 blob 52b9ca74e0626457eb6db11f02e4d9b3cb4bde77",
-      "after": "100644 blob 2b1d003bfc4cb57c545ca549617cc71d1d679e2d",
+      "after": "100644 blob 0c8dd77bc8ab5a6f9c01fd45ed71d3fc70bcb8b7",
       "reason": "Extend Current Version, document generation or standing instrument entry points"
     },
     "laboratory/agent-native/Script_belongs_here.index.json": {
       "before": "100644 blob d1c12145da9f969d0d5ee95c675c21a8a0f8b1fc",
-      "after": "100644 blob ff52c2d864b5ea30d8365a56d7a5123094a08400",
+      "after": "100644 blob 2de5e84f531990981f800f0a1ea33f9ba16ae25a",
       "reason": "Extend Current Version, document generation or standing instrument entry points"
     },
     "laboratory/agent-native/Script_belongs_here.md": {
@@ -44,7 +44,7 @@
     },
     "laboratory/agent-native/campaign11/INSTRUMENTS.md": {
       "before": null,
-      "after": "100644 blob d40483362e3baaeac34368a26aab658e641430bf",
+      "after": "100644 blob f8fb51cd0b0724af9f4e0ed69b8c01701f30781d",
       "reason": "XI technical data, capability dispositions, rules, instruments, checks, or owner pilot"
     },
     "laboratory/agent-native/campaign11/PILOT.md": {
@@ -54,12 +54,12 @@
     },
     "laboratory/agent-native/campaign11/README.md": {
       "before": null,
-      "after": "100644 blob 8a6d4b22b1fb9a2b1d9ebbcfd593943a9f672215",
+      "after": "100644 blob 48aca554d00995e80585e785a3989f7a94385c73",
       "reason": "XI technical data, capability dispositions, rules, instruments, checks, or owner pilot"
     },
     "laboratory/agent-native/campaign11/catalog.json": {
       "before": null,
-      "after": "100644 blob b03e1b254da28a8ed00df31acd993f0705092cb1",
+      "after": "100644 blob f68bc2ed74c56777e096e35add7cfd6f18e08937",
       "reason": "XI technical data, capability dispositions, rules, instruments, checks, or owner pilot"
     },
     "laboratory/agent-native/campaign11/conservation.py": {
@@ -134,7 +134,7 @@
     },
     "laboratory/agent-native/campaign11/venture.tsv": {
       "before": null,
-      "after": "100644 blob cb95d4db1500e51916232dc728120068b3098cf1",
+      "after": "100644 blob 06d724070a6127aa0b4d150ff35104c9e99f9758",
       "reason": "XI technical data, capability dispositions, rules, instruments, checks, or owner pilot"
     },
     "laboratory/agent-native/campaign2/refresh.py": {
@@ -144,22 +144,22 @@
     },
     "laboratory/agent-native/campaign5/semantic-review.json": {
       "before": "100644 blob 7e400a271c3031c3330ef284a6051e54d2516bcc",
-      "after": "100644 blob 24d7d0ba26624cc8af46816d367f154cd1ac4eb3",
+      "after": "100644 blob fbe7507a66758647bef6c9507ead435427634ccf",
       "reason": "Append-only exact Regular Local, authority and preference source spans"
     },
     "laboratory/agent-native/current_version.py": {
       "before": "100644 blob fc27437ca0c564509b58fee52dc280f2c3b0a9fe",
-      "after": "100644 blob db0d402f563d756d9fdc9ce0d04e4d4efbbe7003",
+      "after": "100644 blob c97482dfdb094dee275797457a5ae1d960571fc2",
       "reason": "Extend Current Version, document generation or standing instrument entry points"
     },
     "laboratory/agent-native/documentation-review.json": {
       "before": "100644 blob 3325ddd363d228b7e71a8204b4aeb6890784d35e",
-      "after": "100644 blob 8cd1d1a2f5fd615564f03d56744ef964283b6800",
+      "after": "100644 blob 16fc17a7a9b28714065b80ce4a9f000d3f0e4058",
       "reason": "Extend Current Version, document generation or standing instrument entry points"
     },
     "laboratory/agent-native/evidence/campaign-xi/documentation.json.gz": {
       "before": null,
-      "after": "100644 blob ee77b52bea424440aff4da63728bc1279eefab56",
+      "after": "100644 blob 596e0fcbe780746bccfc4941d591bbd881c2aee4",
       "reason": "XI generated index or scoped qualification receipt"
     },
     "laboratory/agent-native/evidence/campaign-xi/installed.json": {
@@ -169,18 +169,78 @@
     },
     "laboratory/agent-native/evidence/campaign-xi/output-manifest.json": {
       "before": null,
-      "after": "100644 blob 35c08e7acda13e4461533bdab667e0fedb585d5d",
+      "after": "100644 blob 72fd346b7fab9146063e455769029c7fb07596f8",
       "reason": "XI generated index or scoped qualification receipt"
     },
     "laboratory/agent-native/evidence/campaign-xi/qualification.json": {
       "before": null,
-      "after": "100644 blob f8580086623b9b3a51fbe95eed66776b963fd289",
+      "after": "100644 blob 0d296fafaa4adaf02da0e6273d4a62c3144b18c1",
       "reason": "XI generated index or scoped qualification receipt"
+    },
+    "laboratory/agent-native/evidence/rcbs-v0.1/RCBS_v0.1_Canonical_Review_Import.zip": {
+      "before": null,
+      "after": "100644 blob 2c6fef1b4dcb0c639e4ed402ca61285240ff0413",
+      "reason": "Immutable exact RCBS attachment with independently checked archive and workbook identities"
+    },
+    "laboratory/agent-native/evidence/rcbs-v0.1/verification.json": {
+      "before": null,
+      "after": "100644 blob 67e0d76f4036585fc05a176db7b4a408a0706631",
+      "reason": "Immutable exact RCBS attachment with independently checked archive and workbook identities"
     },
     "laboratory/agent-native/graft4_knowledge.py": {
       "before": "100644 blob b6e190541a31b8181dcd236b10e017b9deb664f6",
-      "after": "100644 blob 0b114f772f495fbb17d4c13bfe286244200c045b",
+      "after": "100644 blob 0f165ce8a8b44a761afab45cd9e3ddceb4030fd8",
       "reason": "Extend Current Version, document generation or standing instrument entry points"
+    },
+    "laboratory/agent-native/rcbs/README.md": {
+      "before": null,
+      "after": "100644 blob 2a376e0ab92b5b74ee789abff736f548ee784584",
+      "reason": "Shared RCBS review navigation, cross-version controlled routing, or exact intake verification"
+    },
+    "laboratory/agent-native/rcbs/import_review.py": {
+      "before": null,
+      "after": "100644 blob 9a82254ffe2730dcf291f7d8f7577d1b8218df8c",
+      "reason": "Shared RCBS review navigation, cross-version controlled routing, or exact intake verification"
+    },
+    "laboratory/agent-native/rcbs/routing.test.mjs": {
+      "before": null,
+      "after": "100644 blob 57ffab2e8a67c10ae296b963e5c0c1e9f0cbb7b8",
+      "reason": "Shared RCBS review navigation, cross-version controlled routing, or exact intake verification"
+    },
+    "laboratory/agent-native/rcbs/v0.1/.gitattributes": {
+      "before": null,
+      "after": "100644 blob b11dc7263d3c75cdcf5e7698aeb5085fd527f4d6",
+      "reason": "Immutable Git-readable exact archive export plus local line-ending preservation"
+    },
+    "laboratory/agent-native/rcbs/v0.1/coverage-gaps.jsonl": {
+      "before": null,
+      "after": "100644 blob 88817735a7fe67344300f9c993f7aeca17f072e4",
+      "reason": "Immutable Git-readable exact archive export plus local line-ending preservation"
+    },
+    "laboratory/agent-native/rcbs/v0.1/import-manifest.json": {
+      "before": null,
+      "after": "100644 blob 722c7250581ca9dc4803acd6524c671269d9d83e",
+      "reason": "Immutable Git-readable exact archive export plus local line-ending preservation"
+    },
+    "laboratory/agent-native/rcbs/v0.1/priority-collisions.jsonl": {
+      "before": null,
+      "after": "100644 blob 60d7dcbe8e02afadfce16891273ddb43d86b9849",
+      "reason": "Immutable Git-readable exact archive export plus local line-ending preservation"
+    },
+    "laboratory/agent-native/rcbs/v0.1/rule-review.jsonl": {
+      "before": null,
+      "after": "100644 blob 32cf491788edfb2a30adbd6fa85ab452d1a7e344",
+      "reason": "Immutable Git-readable exact archive export plus local line-ending preservation"
+    },
+    "laboratory/agent-native/rcbs/verification_test.py": {
+      "before": null,
+      "after": "100644 blob 6f441822a00b8e75166e67dc089db1b163875aa8",
+      "reason": "Shared RCBS review navigation, cross-version controlled routing, or exact intake verification"
+    },
+    "laboratory/agent-native/rcbs/xi-related.json": {
+      "before": null,
+      "after": "100644 blob ccc029070a268c13b0255cf657e70b56e9ca890b",
+      "reason": "Shared RCBS review navigation, cross-version controlled routing, or exact intake verification"
     },
     "redown-mini/.gitattributes": {
       "before": null,
@@ -189,7 +249,7 @@
     },
     "redown-mini/README.md": {
       "before": "100644 blob 795dcaa8374bdf1441a64e55ea4f65d485bd4b2e",
-      "after": "100644 blob 8889f0ce28e9577a61c0f5d8be1c926e680d88eb",
+      "after": "100644 blob f70c2412c74d49f32ccf1cbd13fe86ae40996127",
       "reason": "Isolated Mini Local, Manifest, registry, CLI, Shelf, package or build orientation"
     },
     "redown-mini/build.mjs": {

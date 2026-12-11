@@ -1,5 +1,18 @@
 {
   "documents": {
+    "laboratory/agent-native/rcbs/README.md": {
+      "accuracy": "VERIFIED",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "Owner-supplied RCBS v0.1 review",
+      "originalVersion": "0.1",
+      "reason": "Introduces the verified exact review input, original canonical record references, owner queue and instrument routes.",
+      "reviewDepth": "archive and worksheet verification",
+      "sourceApplicability": "941b8b2bc8d087425e3665f140845749eeaf054b",
+      "successor": null
+    },
     "laboratory/CODEX_CAMPAIGN_XI_MINI_MANIFEST_API.md": {
       "accuracy": "VERIFIED",
       "aliases": [],

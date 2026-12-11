@@ -4,7 +4,7 @@
 
 [Campaign X · ReDown-Mini](campaign10/README.md) links the reconstruction contract, Mini source, comparative observations and remaining scope.
 
-[Campaign XI](campaign11/README.md) adds dedicated Regular and Mini acquisition views, the [venture coverage ledger](campaign11/venture.tsv), [shared RCBS proposals](campaign11/rules.jsonl) and [permanent instruments](campaign11/INSTRUMENTS.md).
+[Campaign XI](campaign11/README.md) adds dedicated Regular and Mini acquisition views, the [venture coverage ledger](campaign11/venture.tsv), [canonical RCBS review](rcbs/README.md) and [permanent instruments](campaign11/INSTRUMENTS.md).
 
 
 Campaign IX uses Base v4 as the historical positive reference, .14 for substantive product and UX, and .21 for current engineering evidence. The rejected .12 is a negative comparison. The preserved system includes Local, Screenshot, native menus, all Basic and R2 routes, file management, Python Lab, settings, diagnostics and artwork. The inventory below is the scope for future reconstruction. Individual records state what an implementer can already predict. Proposals are pending owner approval.

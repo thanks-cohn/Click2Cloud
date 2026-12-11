@@ -164,7 +164,7 @@ def render(model):
                        "[Mini installation](../../redown-mini/README.md)", ""]
     if MINI_XI.is_file():
         output[6:6] = ["[Campaign XI · ReDown-Mini V2](campaign11/README.md) · "
-                       "[Venture coverage](campaign11/venture.tsv) · [RCBS proposals](campaign11/rules.jsonl) · "
+                       "[Venture coverage](campaign11/venture.tsv) · [RCBS review](rcbs/README.md) · "
                        "[Qualification](evidence/campaign-xi/qualification.json)", ""]
     if (source.HERE / "RECONSTRUCTION-REFERENCE.md").is_file():
         output.extend(("[Reconstruction Reference](RECONSTRUCTION-REFERENCE.md) · "

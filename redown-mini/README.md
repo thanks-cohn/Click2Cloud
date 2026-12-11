@@ -37,4 +37,4 @@ node redown-mini/cli.mjs manifest.validate screenshot path/to/manifest.json
 node --test laboratory/agent-native/campaign11/local.test.mjs laboratory/agent-native/campaign11/manifest-api.test.mjs
 ```
 
-[Permanent instruments](../laboratory/agent-native/campaign11/INSTRUMENTS.md) · [Venture coverage](../laboratory/agent-native/campaign11/venture.tsv) · [Immutable Local V1 reference](../laboratory/agent-native/campaign10/README.md)
+[Permanent instruments](../laboratory/agent-native/campaign11/INSTRUMENTS.md) · [RCBS review](../laboratory/agent-native/rcbs/README.md) · [Venture coverage](../laboratory/agent-native/campaign11/venture.tsv) · [Immutable Local V1 reference](../laboratory/agent-native/campaign10/README.md)
