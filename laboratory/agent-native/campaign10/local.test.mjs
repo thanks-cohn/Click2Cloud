@@ -332,3 +332,31 @@ test('update preserves existing menu, screenshot revision and Undo while stampin
   await updated.applyAction({ kind: 'menu', action: 'undo', target: pending.id, revision: 1 });
   assert.equal((await updated.read()).menu.value.preferences.show.flat, false);
 });
+
+test('X-STORAGE-ORDER, semantic Chrome storage readback preserves manifests and saves', async () => {
+  function sortedObjects(value) {
+    if (Array.isArray(value)) return value.map(sortedObjects);
+    if (value && typeof value === 'object') return Object.fromEntries(
+      Object.keys(value).sort().map(key => [key, sortedObjects(value[key])])
+    );
+    return value;
+  }
+  const f = browser();
+  const get = f.storage.get;
+  f.storage.get = async key => sortedObjects(await get(key));
+  const engine = start(f.api);
+  const data = structuredClone(fixtures.screenshotManifest);
+  data.rules.push({ ...data.rules[0], name: 'Another rule' });
+  const preview = await f.send({ kind: 'screenshot', action: 'preview', text: JSON.stringify(data) });
+  assert.equal(preview.ok, true);
+  const applied = await f.send({ kind: 'screenshot', action: 'commit', target: preview.value.id, revision: 0 });
+  assert.equal(applied.ok, true);
+  assert.deepEqual((await newConfig(f.storage).read()).screenshot.value.rules.map(rule => rule.name),
+    ['Example Local', 'Another rule']);
+  f.api.commands.onCommand.fire(command, f.tab);
+  const [row] = await settle(async () => {
+    const rows = await engine.operations.list();
+    return rows[0]?.state === 'complete' && rows;
+  });
+  fileOracle(f.downloads, row, 1);
+});
