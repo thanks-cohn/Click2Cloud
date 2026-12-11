@@ -25,10 +25,3 @@
 /laboratory/agent-native/evidence/campaign-iii/package-members.sha256 text eol=lf
 /laboratory/agent-native/evidence/campaign-iv/package.json text eol=lf
 /laboratory/agent-native/evidence/campaign-iv/package-members.sha256 text eol=lf
-
-# ReDown-Mini ships and hashes these exact text bytes independently.
-/redown-mini/**/*.mjs text eol=lf
-/redown-mini/**/*.json text eol=lf
-/redown-mini/**/*.html text eol=lf
-/redown-mini/**/*.css text eol=lf
-/redown-mini/**/*.py text eol=lf

@@ -26,10 +26,10 @@ def checkout(root, revision, autocrlf, attributes=True):
     env = os.environ | {"GIT_ALTERNATE_OBJECT_DIRECTORIES": object_path}
     git("read-tree", revision, cwd=root, env=env)
     paths = git("ls-tree", "-r", "--name-only", revision, "redown-mini").decode().splitlines()
-    if attributes:
-        paths.insert(0, ".gitattributes")
-    else:
-        git("update-index", "--force-remove", ".gitattributes", cwd=root, env=env)
+    paths.insert(0, ".gitattributes")
+    if not attributes:
+        paths.remove("redown-mini/.gitattributes")
+        git("update-index", "--force-remove", "redown-mini/.gitattributes", cwd=root, env=env)
     git("-c", "core.autocrlf=" + autocrlf, "checkout-index", "--", *paths, cwd=root, env=env)
     return root
 
