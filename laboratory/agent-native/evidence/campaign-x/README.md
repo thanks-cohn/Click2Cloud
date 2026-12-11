@@ -2,7 +2,7 @@
 
 [Qualification manifest](qualification.json) records immutable product and instrument observations. [Raw archive](observations.zip) contains hashed members identified by name in that manifest. The audience includes future agents and maintainers who need to inspect a selected run without reading the entire archive. [Frozen incoming IX Git inventory](incoming-git-tree.tsv.gz) retains all paths, modes, blobs and sizes. The [documentation catalog](documentation.json.gz) is the generated X view. The prior IX archive and validators keep their historical contents and original applicability.
 
-## Results
+## Initial checkpoint results
 
 | Gate | Scope and result |
 | --- | --- |
@@ -45,7 +45,7 @@ The current **0.1.2** package passes 27 Local checks and five shared complete-re
 
 The [offline Google lane](../../campaign10/GOOGLE-PUBLICATION.md) passed all eleven Mini tests and the five shared outcomes at both golden Original pins. The managed folder test includes independent parent and checksum proof. Base v4 identifies the need for a separate compatible adapter profile. The controlled Google adapter stays outside the unpacked artifact.
 
-The exact .21 qualification worktree now passes **1,119 full** and **864 focused** tests, both with zero failures. Original test and shipping files remained byte- and mode-identical. Earlier isolated attempts mounted the source correctly but prevented test-owned writes under `work/` and `lab-local/`, which also interrupted cleanup. Further attempts exposed an inadequate per-file budget for the 10,000-event archive and an uncertain workerd response. The final successful rerun used separately owned writable mounts at the two ignored fixture paths, a bounded 128 MiB per-file limit, and loopback within a private network namespace. The exact unchanged suites ran sequentially. Historical and first-attempt failures remain in evidence.
+The exact .21 qualification worktree now passes **1,119 full** and **864 focused** tests, both with zero failures. Original test and shipping files remained byte- and mode-identical. Earlier isolated attempts mounted the source correctly but prevented test-owned writes under `work/` and `lab-local/`, which also interrupted cleanup. Further attempts exposed an inadequate per-file budget for the 10,000-event archive and an uncertain workerd response. The final successful rerun used separately owned writable mounts at the two ignored fixture paths, a bounded 256 MiB per-file limit, and loopback within a private network namespace. The exact unchanged suites ran sequentially. Historical and first-attempt failures remain in evidence.
 
 The 73-case controlled research comparison reproduced the identical 13 named inherited failures on the active X checkpoint, with zero new or resolved failures. Current Version validation, deterministic documentation regeneration, the instrument registry rebuild check, and catalog and audit controls pass at the 0.1.2 checkpoint. The test-title multiset counts 1,119 Original full results with 1,082 unique titles. The focused, API and 135-case selections share 888 occurrences with the full suite across their union. This title accounting preserves repeated titles and leaves per-test whole-product equivalence open.
 
