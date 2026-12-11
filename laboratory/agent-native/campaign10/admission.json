@@ -53,7 +53,7 @@
       "oldLocator": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab:laboratory/agent-native/DOCUMENTATION.md",
       "retainedSha256": "3ec4d09b18813f1336043a03836b56e9b777094a3ddd4962ada017ef19f57264",
       "newLocator": "laboratory/agent-native/DOCUMENTATION.md",
-      "newSha256": "10589c6fb3021129fae539f9028937b6a1fffb0073b555b7f62bc8d5697a3a85"
+      "newSha256": "4053855145b4ff592fabf28c7f25ed1a7c88e7c27729cf80abd1124c1731d669"
     },
     {
       "path": "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md",
@@ -79,7 +79,7 @@
       "oldLocator": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab:laboratory/agent-native/Script_belongs_here.index.json",
       "retainedSha256": "8731eb9a097497190563a2be3ab384ae6f3a5f58e51e9272c09e692ea7a403c6",
       "newLocator": "laboratory/agent-native/Script_belongs_here.index.json",
-      "newSha256": "5e86bfb898293226d7481c732a631042ed1a30188aa04eb2c5eea058729d0485"
+      "newSha256": "7b64f9f7ad1f0276ecfb961368ec6f2418234a012ece0a2aa493ed3ffe2f6af1"
     },
     {
       "path": "laboratory/agent-native/Script_belongs_here.md",
@@ -108,6 +108,19 @@
       "newSha256": "aab228f1373aed0503338500c78e3d3a4c49d8a8e8689927e8743cfeaeb67da7"
     },
     {
+      "path": "laboratory/agent-native/campaign10/GOOGLE-PUBLICATION.md",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-GOOGLE-OFFLINE"
+      ],
+      "reason": "Specify and qualify the offline Google publication slice",
+      "documentation": "laboratory/agent-native/campaign10/GOOGLE-PUBLICATION.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign10/GOOGLE-PUBLICATION.md",
+      "newSha256": "5a8f74d2fc608d25b1fb9124127164a01f2f26039a4452b0ffe344831ef9e217"
+    },
+    {
       "path": "laboratory/agent-native/campaign10/MECHANISMS.md",
       "owner": "Campaign X Local maintainers",
       "recordIds": [
@@ -131,7 +144,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/campaign10/README.md",
-      "newSha256": "bbd7ea0fcf78dec05ebf4cfe8f0fdd040a4a5ff5cb71604f65bf35bffa4e3f49"
+      "newSha256": "92113fe610f2c6f9a677289e99ae8d7847ea2d249d3bd6095403409bcaa26aef"
     },
     {
       "path": "laboratory/agent-native/campaign10/admission.json",
@@ -183,7 +196,33 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/campaign10/catalog.json",
-      "newSha256": "51f0a954be96f499b0d57131fc525a50bf9f32bb343d3624405e96bd6d0e7880"
+      "newSha256": "d2182e63506a146b663ef83094d454a1b563e216e1335698266c2db8b0016039"
+    },
+    {
+      "path": "laboratory/agent-native/campaign10/google-vectors.json",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-GOOGLE-OFFLINE"
+      ],
+      "reason": "Specify and qualify the offline Google publication slice",
+      "documentation": "laboratory/agent-native/campaign10/GOOGLE-PUBLICATION.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign10/google-vectors.json",
+      "newSha256": "27154d0615360d188a4210b8e6c1612855590de4d72774d719f138388af3172d"
+    },
+    {
+      "path": "laboratory/agent-native/campaign10/google.test.mjs",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-GOOGLE-OFFLINE"
+      ],
+      "reason": "Specify and qualify the offline Google publication slice",
+      "documentation": "laboratory/agent-native/campaign10/GOOGLE-PUBLICATION.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/campaign10/google.test.mjs",
+      "newSha256": "df3c2dee69f567f56864746b63324db5883d6d783b01c0342580af36779f0512"
     },
     {
       "path": "laboratory/agent-native/campaign10/installed.mjs",
@@ -235,7 +274,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/campaign10/records.py",
-      "newSha256": "1cd43c9659ee1f6f18662c3f6453c6b635e900bed8a8a43bb530a3364dd70fb9"
+      "newSha256": "cb43efa7fcdf773c705c82aed5906804d4a00e8a24601324345755a82fc9e737"
     },
     {
       "path": "laboratory/agent-native/campaign10/replay.py",
@@ -248,7 +287,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/campaign10/replay.py",
-      "newSha256": "6e281594f42ef4fcecd815b16505f7f7ef8caf21d8842cd872317335054c3675"
+      "newSha256": "029af413b89fcc66cacf796f590a17a54db5d983a69f1ae68f3af1d3c3c3eb35"
     },
     {
       "path": "laboratory/agent-native/campaign10/scope.tsv",
@@ -261,7 +300,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/campaign10/scope.tsv",
-      "newSha256": "e14090972b6881c032a0518c720aa50c2d3ab92acf64ada902d5796ff060515d"
+      "newSha256": "742be4b15f7ca83d104cbbc895d4a4b99499a626dc89e6287cc1cc64c9b7bd08"
     },
     {
       "path": "laboratory/agent-native/campaign10/source.test.mjs",
@@ -326,7 +365,7 @@
       "oldLocator": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab:laboratory/agent-native/continuation.json",
       "retainedSha256": "bc496ca41851d9e4b49d75f93d0ddfeb5aef165a3ddfa0a8ce77c2780e2efe0a",
       "newLocator": "laboratory/agent-native/continuation.json",
-      "newSha256": "19c29eba9c9de47945be48b22e9acdbcb59f67d7284b7bcdbc13100de8b4f74e"
+      "newSha256": "f6a30348b52295df2ccf9e56f9950267204590f13272407b3f124d0624b2aeb5"
     },
     {
       "path": "laboratory/agent-native/current_version.py",
@@ -365,7 +404,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/evidence/campaign-x/documentation.json.gz",
-      "newSha256": "7406828c230a5af25a703ec70b89f99cff31197e8934805525795fdb6810609d"
+      "newSha256": "689eef040945e08a82a49f0b57a2f8d66a4cb1df91241e0ef5b085e619737d9d"
     },
     {
       "path": "laboratory/agent-native/evidence/campaign-x/incoming-git-tree.tsv.gz",
@@ -404,7 +443,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/evidence/campaign-x/output-manifest.json",
-      "newSha256": "8f6f2fa0691d9f127023559b2ca39dd96bdfac47bc9719f708d952fcf98b94cd"
+      "newSha256": "0255113c2aca80e0c77c2700bdd8a1d10012317c3b9fe0c91a8be1d4d16b408e"
     },
     {
       "path": "laboratory/agent-native/evidence/campaign-x/qualification.json",
@@ -430,7 +469,7 @@
       "oldLocator": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab:laboratory/agent-native/graft4_knowledge.py",
       "retainedSha256": "ff78f114d3521b65824c1a353ce0bcb433f2f3317b6f5828e34840eb8fdbc2c6",
       "newLocator": "laboratory/agent-native/graft4_knowledge.py",
-      "newSha256": "2803d81869fc9b65102e551d98a2ca7170b8a5e8a0a4b38d4fe39193492f991b"
+      "newSha256": "9147e1b0cf87373fd1f5d920cf4bba73b4fd20a47b00ada6985bcb862a097f14"
     },
     {
       "path": "redown-mini/README.md",
@@ -457,6 +496,19 @@
       "retainedSha256": null,
       "newLocator": "redown-mini/build.mjs",
       "newSha256": "3f2de1dfaa22e712ea0a817f993425dc9a65b1345f847b7dd84fbf8fbccf5aa1"
+    },
+    {
+      "path": "redown-mini/offline/google-publication.mjs",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-GOOGLE-OFFLINE"
+      ],
+      "reason": "Specify and qualify the offline Google publication slice",
+      "documentation": "laboratory/agent-native/campaign10/GOOGLE-PUBLICATION.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "redown-mini/offline/google-publication.mjs",
+      "newSha256": "99e13413475043c8a4eccf802d2f0f809a227fba7e0d4f6d5a872e9c57a75432"
     },
     {
       "path": "redown-mini/package.py",

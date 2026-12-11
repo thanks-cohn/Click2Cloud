@@ -96,6 +96,8 @@ if X_REFERENCE.is_file():
                       "laboratory/agent-native/campaign10/catalog.json",
                       "laboratory/agent-native/campaign10/CONTRACT.md",
                       "laboratory/agent-native/campaign10/MECHANISMS.md",
+                      "laboratory/agent-native/campaign10/GOOGLE-PUBLICATION.md",
+                      "laboratory/agent-native/campaign10/google-vectors.json",
                       "laboratory/agent-native/campaign10/scope.tsv",
                       "laboratory/agent-native/campaign10/vectors.json")
 APPLICABILITY = {"CURRENT", "HISTORICAL_VALID", "SUPERSEDED", "OBSOLETE/NOT_APPLICABLE", "DRAFT/PROPOSAL", "UNKNOWN/UNREVIEWED"}

@@ -12,6 +12,13 @@
     "previousMilestone": {
       "chrome": "0.1.0",
       "runtimeRevision": "0b4b82609970d6414f37190b950738df34841d2a"
+    },
+    "offlineGoogle": {
+      "status": "controlled",
+      "revision": "8d74289aea677daddfa9de60a1fed7330589e2e5",
+      "tree": "9223e3303a785286912512fcd96629bf1aef6a88",
+      "contract": 1,
+      "packaged": false
     }
   },
   "orientation": {
@@ -389,7 +396,9 @@
         "laboratory/agent-native/campaign10/vectors.json",
         "laboratory/agent-native/campaign9/replay.py",
         "laboratory/agent-native/campaign8/replay.py",
-        "laboratory/agent-native/campaign10/source.test.mjs"
+        "laboratory/agent-native/campaign10/source.test.mjs",
+        "laboratory/agent-native/campaign10/google.test.mjs",
+        "laboratory/agent-native/campaign10/google-vectors.json"
       ],
       "relations": [
         {
@@ -407,6 +416,10 @@
         {
           "kind": "qualifies",
           "id": "X-SOURCE"
+        },
+        {
+          "kind": "qualifies",
+          "id": "X-GOOGLE-OFFLINE"
         }
       ],
       "run": "python3 -B laboratory/agent-native/campaign10/replay.py golden-engineering <fresh-external-dir>",
@@ -421,7 +434,7 @@
       "outputs": "Raw TAP or JSON and JSON receipt with profile, hashes, observation status and pre/post tree proof. Wrong tree or unsupported profile fails closed.",
       "effects": "Read-only source stage and disposable synthetic Chrome/HTTP, no sockets or personal state.",
       "limits": "Linux + Bubblewrap + system Python + Node 22. 30s runtime, 1 MiB output, 64 MiB original fixture source, 3 GiB address space.",
-      "oracle": "Five schedules across both Local entries, given immutable expected counts/states and VIII byte digest.",
+      "oracle": "Five schedules across both Local entries, given immutable expected counts/states and VIII byte digest. Google adds the five fixed provider schedules and six adapter-specific authority and proof controls.",
       "cleanup": "Temporary stage removed; before/after digest comparison retained. No physical download or provider retry."
     },
     {
@@ -496,7 +509,7 @@
     {
       "id": "X-NEXT-03",
       "kind": "continuation",
-      "name": "Google offline entry and managed folder",
+      "name": "Google root, managed-folder discovery and integration qualification",
       "document": "laboratory/agent-native/campaign10/README.md",
       "paths": [
         "laboratory/agent-native/continuation.json"
@@ -505,10 +518,14 @@
         {
           "kind": "follows",
           "id": "IX-GOOGLE-PUBLICATION"
+        },
+        {
+          "kind": "follows",
+          "id": "X-GOOGLE-OFFLINE"
         }
       ],
       "status": "open",
-      "procedure": "Reuse the lost-response vector, extract authorization and exact folder/account proof, and implement one offline adapter slice before planning live registration."
+      "procedure": "Reuse the offline publication lane to verify exact canonical root/managed parent, fresh grant and ambiguous discovery. Implement the separate bounded folder resolver before integration. Production registration requires approval."
     },
     {
       "id": "X-INSTR-AUDIT",
@@ -543,6 +560,54 @@
       "limits": "Python 3.10+ and local Git. No provider effects or browser settings changes.",
       "oracle": "Independent member re-hash and immutable Git bytes/modes. Negative controls corrupt an in-memory specimen only.",
       "cleanup": "Read-only inspection has no runtime state to clean."
+    },
+    {
+      "id": "X-GOOGLE-OFFLINE",
+      "kind": "requirement",
+      "name": "Offline Google resumable screenshot publication",
+      "status": "controlled-offline",
+      "document": "laboratory/agent-native/campaign10/GOOGLE-PUBLICATION.md",
+      "paths": [
+        "redown-mini/offline/google-publication.mjs",
+        "laboratory/agent-native/campaign10/google-vectors.json",
+        "laboratory/agent-native/campaign10/google.test.mjs"
+      ],
+      "relations": [
+        {
+          "kind": "reconstructs",
+          "id": "IX-GOOGLE-PUBLICATION"
+        },
+        {
+          "kind": "depends-on",
+          "id": "X-SCREEN"
+        }
+      ],
+      "anchors": [
+        {
+          "profile": "golden-engineering",
+          "path": "src/basic/lib/auth.js",
+          "line": 214,
+          "sha256": "f9c536389e0466f8ff80a5c2542b234f22bb6672e2c5f502bd190a1046c88454"
+        },
+        {
+          "profile": "golden-engineering",
+          "path": "src/basic/lib/destinations.js",
+          "line": 75,
+          "sha256": "5739e4423fbb15b7c94969ce802194edf4f42e60e0bf19ea55ad7edf31ba37f8"
+        },
+        {
+          "profile": "golden-engineering",
+          "path": "src/basic/lib/screenshot.js",
+          "line": 75,
+          "sha256": "d3ff43e7f68c45ef2b437b1e06372f38e6ae79247302acd462311e4cbf09e520"
+        },
+        {
+          "profile": "golden-engineering",
+          "path": "src/basic/providers/index.js",
+          "line": 516,
+          "sha256": "dc7642c11536377bd3af4e6a1ef2c0893496d67c5a0110b89f5e28ff284d2943"
+        }
+      ]
     }
   ]
 }

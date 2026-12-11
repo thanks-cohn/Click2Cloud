@@ -4,7 +4,7 @@ Generated view of the [versioned catalog](evidence/campaign-x/documentation.json
 
 Use the current query for individual documents or the full paginated census.
 
-2516 records. 104 have claim or applicability review.
+2518 records. 104 have claim or applicability review.
 
 | Document | Applicability | Accuracy | Authority |
 |---|---|---|---|

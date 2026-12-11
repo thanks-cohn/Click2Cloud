@@ -35,10 +35,11 @@
       "state": "OPEN",
       "prerequisites": "Exact Google IX Local-independent schedules, original Basic host and portable binding contracts.",
       "nextCommand": "python3 -B laboratory/agent-native/query.py current navigate IX-GOOGLE-PUBLICATION --kind contract",
-      "nextProcedure": "Specify current account/root and managed folder, OAuth consent, lost final response and exact byte readback before implementing injected offline transport.",
+      "nextProcedure": "The offline publication lane is implemented. Extract the exact durable managed-folder discovery and creation owner, current account and canonical parent proof, then run its separate oracle through the existing publication plan.",
       "evidence": [
         "laboratory/agent-native/campaign10/catalog.json",
-        "laboratory/agent-native/campaign10/CONTRACT.md"
+        "laboratory/agent-native/campaign10/CONTRACT.md",
+        "laboratory/agent-native/campaign10/GOOGLE-PUBLICATION.md"
       ],
       "blocker": "Real Google registration, callback and live account effects require separate authorization."
     },
