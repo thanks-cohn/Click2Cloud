@@ -29,10 +29,16 @@ export function ordinaryPage(raw) {
 
 export function nativeSource(info) {
   const raw = info.srcUrl || info.linkUrl;
+  const frameUrl = info.frameUrl || info.pageUrl;
+  if (typeof raw !== 'string' || raw.length > 8192 || typeof frameUrl !== 'string' || frameUrl.length > 8192) {
+    throw issue('SOURCE_UNSUPPORTED');
+  }
   const source = ordinaryPage(raw);
-  const frame = ordinaryPage(info.frameUrl || info.pageUrl);
-  if (!source || !frame || !raw || raw.length > 8192) throw issue('SOURCE_UNSUPPORTED');
-  return { url: source.href, frame: frame.href, frameId: info.frameId ?? 0 };
+  const frame = ordinaryPage(frameUrl);
+  const frameId = info.frameId ?? 0;
+  if (!source || !frame || source.href.length > 8192 || frame.href.length > 8192 ||
+      !Number.isSafeInteger(frameId) || frameId < 0) throw issue('SOURCE_UNSUPPORTED');
+  return { url: source.href, frame: frame.href, frameId };
 }
 
 function siteUrl(raw) {

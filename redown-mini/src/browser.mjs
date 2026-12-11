@@ -108,9 +108,12 @@ async function acquireInFrame(source, expectedFrame, sizeLimit) {
 }
 
 export async function acquire(api, info, tab) {
-  const source = nativeSource(info);
-  if (!Number.isSafeInteger(tab?.id) || !Number.isSafeInteger(source.frameId)) throw issue('SOURCE_UNSUPPORTED');
-  const target = { tabId: tab.id, frameIds: [source.frameId] };
+  return acquireSelected(api, nativeSource(info), tab?.id);
+}
+
+export async function acquireSelected(api, source, tabId) {
+  if (!source || !Number.isSafeInteger(tabId) || !Number.isSafeInteger(source.frameId)) throw issue('SOURCE_UNSUPPORTED');
+  const target = { tabId, frameIds: [source.frameId] };
   const [report] = await api.scripting.executeScript({
     target, func: acquireInFrame, args: [source.url, source.frame, byteLimit]
   }).catch(() => []);

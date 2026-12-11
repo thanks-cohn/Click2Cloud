@@ -404,7 +404,8 @@ export function createOperations(storage, downloads, { extensionId, google, cloc
       if (inFlight.has(row.id)) continue;
       if (row.state === 'preparing' || row.outputs.some(output => output.state === 'prepared')) {
         await update(row.id, latest => {
-          if (!latest.outputs.length) {
+          if (inFlight.has(latest.id)) return;
+          if (latest.state === 'preparing' && !latest.outputs.length) {
             latest.state = 'failed';
             latest.code = 'INTERRUPTED_BEFORE_SUBMIT';
           }

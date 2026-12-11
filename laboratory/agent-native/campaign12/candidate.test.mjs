@@ -271,3 +271,35 @@ test('startup settles a durable pre-effect interruption without acquiring or dis
   assert.equal(row.state, 'failed');
   assert.equal(row.code, 'INTERRUPTED_BEFORE_SUBMIT');
 });
+
+test('reconciliation cannot replace a newer rejection using an older preparing snapshot', async () => {
+  const disk = storage();
+  const now = Date.now();
+  disk.data[journalKey] = [{ id: 'older-uncertain', kind: 'native', revision: 0, started: now, updated: now,
+    state: 'prepared', code: null, outputs: [{ id: 'older-uncertain-1', index: 0, filename: 'ReDown-Mini/fixture.png',
+      sha256: digest(packet), bytes: packet.length, state: 'submitted', downloadId: 87, proofVersion: 1 }] }];
+  const searchStarted = Promise.withResolvers();
+  const searchMayFinish = Promise.withResolvers();
+  const sourceMayReject = Promise.withResolvers();
+  const sourceStarted = Promise.withResolvers();
+  const engine = createOperations(disk, {
+    async search() { searchStarted.resolve(); await searchMayFinish.promise; return []; },
+    async download() { assert.fail('no source means no download'); }
+  }, { extensionId: 'fixture-extension', id: () => 'newly-rejected' });
+  const save = engine.run('native', 0, async () => {
+    sourceStarted.resolve();
+    await sourceMayReject.promise;
+    throw Object.assign(Error(), { code: 'SOURCE_UNSUPPORTED' });
+  });
+  await sourceStarted.promise;
+  const scan = engine.reconcile();
+  await searchStarted.promise;
+  try {
+    sourceMayReject.resolve();
+    assert.equal((await save).code, 'SOURCE_UNSUPPORTED');
+  } finally {
+    searchMayFinish.resolve();
+    await scan;
+  }
+  assert.equal((await engine.list()).find(row => row.id === 'newly-rejected').code, 'SOURCE_UNSUPPORTED');
+});

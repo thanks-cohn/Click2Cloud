@@ -1,6 +1,6 @@
 import { apiVersion, createApi } from './api.mjs';
-import { acquire, capture, createMenu } from './browser.mjs';
-import { commands, issue } from './contract.mjs';
+import { acquireSelected, capture, createMenu } from './browser.mjs';
+import { commands, issue, nativeSource } from './contract.mjs';
 import { createConfig } from './config.mjs';
 import { createGoogle } from './google.mjs';
 import { createOperations } from './operations.mjs';
@@ -60,28 +60,38 @@ export function start(api, options = {}) {
     if (!delta || delta.state || delta.filename) background(operations.reconcile());
   });
 
-  async function snapshot() {
-    const state = await config.read();
-    return { ...state, readiness: google.readiness() };
+  async function snapshot(withScreenshot = false) {
+    const { menu: row, screenshot } = await config.read();
+    const { schemaVersion, localDownloads, googleDrive } = row.value;
+    return { menu: { revision: row.revision, value: { schemaVersion, localDownloads, googleDrive } },
+      readiness: google.readiness(), ...(withScreenshot && { screenshot: { revision: screenshot.revision, value: screenshot.value } }) };
   }
 
   api.commands.onCommand.addListener((command, tab) => {
     if (!commands.includes(command)) return;
+    const oversizedUrl = typeof tab?.url === 'string' && tab.url.length > 8192;
+    const delivered = { id: tab?.id, windowId: tab?.windowId,
+      url: oversizedUrl ? null : tab?.url };
     background(operations.run('screenshot', null, async state => {
+      if (oversizedUrl) throw issue('SCREENSHOT_PAGE_UNSUPPORTED');
       const wait = nextCapture - Date.now();
       if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
       nextCapture = Date.now() + 550;
-      const result = await capture(api, tab, command, state.screenshot, state.menu, state.readiness);
+      const result = await capture(api, delivered, command, state.screenshot, state.menu, state.readiness);
       return { ...result, revision: state.screenshot.revision };
-    }, 'screenshot', snapshot));
+    }, 'screenshot', () => snapshot(true)));
   });
 
   api.contextMenus.onClicked.addListener((info, tab) => {
     const item = String(info.menuItemId);
-    const match = /^redown-mini\.local\.(\d+)\.(local|google)\./u.exec(item);
+    const match = item.length <= 160 && /^redown-mini\.local\.(\d+)\.(local|google)\./u.exec(item);
     if (!match || handledClicks.has(info)) return;
     handledClicks.add(info);
     const lane = match[2];
+    const tabId = tab?.id;
+    let source;
+    try { source = nativeSource(info); }
+    catch { /* Keep only the bounded typed rejection in the queued closure. */ }
     background(operations.run('native', Number(match[1]), async state => {
       const { menu: row, readiness } = state;
       if (row.revision !== Number(match[1])) throw issue('MENU_AUTHORITY_REQUIRED');
@@ -91,7 +101,7 @@ export function start(api, options = {}) {
       const target = menu.target(item, row.revision);
       if (!target || target.provider !== lane) throw issue('MENU_AUTHORITY_REQUIRED');
       if ((await config.read()).menu.revision !== row.revision) throw issue('MENU_AUTHORITY_REQUIRED');
-      const payload = await acquire(api, info, tab);
+      const payload = await acquireSelected(api, source, tabId);
       if (!menu.admits(item, (await config.read()).menu.revision)) throw issue('MENU_AUTHORITY_REQUIRED');
       return { ...payload, targets: [target], revision: row.revision };
     }, lane, snapshot));

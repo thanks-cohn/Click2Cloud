@@ -101,4 +101,11 @@ test('actual worker listener delivers each native choice once and separates repl
   const paths = downloaded.map(entry => entry.filename);
   assert.equal(paths.filter(path => path.includes('/ReDown/')).length, 3);
   assert.equal(new Set(paths).size, paths.length);
+  api.contextMenus.onClicked.emit({ ...gesture(selection[0]), srcUrl: 'https://fixture.test/' + 'a'.repeat(8192) }, tab);
+  api.commands.onCommand.emit('screenshot.capture.alt-q', { ...tab, url: 'https://fixture.test/' + 'a'.repeat(8192) });
+  await awaitEffects(7, 6);
+  assert.equal(sourceFetches, 5);
+  assert.equal(captures, 2);
+  const codes = (await operations.list()).slice(0, 2).map(row => row.code);
+  assert.deepEqual(codes.sort(), ['SCREENSHOT_PAGE_UNSUPPORTED', 'SOURCE_UNSUPPORTED']);
 });
