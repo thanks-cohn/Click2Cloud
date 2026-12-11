@@ -37,7 +37,7 @@
   },
   "laboratory/agent-native/campaign12/polish.py": {
     "before": null,
-    "after": "100644 blob 82513e8932aea8dfc0f42fef4eeb914021b11e86"
+    "after": "100644 blob e25157a9e4032a462ce81040f0ad61f96e90bff8"
   },
   "laboratory/agent-native/campaign12/rules.jsonl": {
     "before": "100644 blob 55b5c3370e76c1c6fcca273c856d0847e063ecbb",

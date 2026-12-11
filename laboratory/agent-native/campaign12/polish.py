@@ -82,7 +82,12 @@ def verify(head):
     prior = inherited.verify_conservation(FOUNDATION)
     require(text("rev-parse", "redown-mini-foundation-v1") == TAG and
             text("rev-parse", "redown-mini-foundation-v1^{commit}") == FOUNDATION, "Permanent foundation tag differs")
-    require(text("rev-parse", REQUEST + "^") == FOUNDATION, "Request must extend the exact foundation")
+    request_commits = text("rev-list", "--reverse", FOUNDATION + ".." + REQUEST).splitlines()
+    require(request_commits == ["b28795624c328ebf1109886bd82111b02d88ee9d", REQUEST] and
+            text("rev-parse", request_commits[0] + "^") == FOUNDATION and
+            inherited.diff(inherited.records(FOUNDATION), inherited.records(REQUEST)) ==
+            {"AGENTS.md", "laboratory/CODEX_CAMPAIGN_XII_1_STANDALONE_POLISH.md"},
+            "Request ancestry or audited files differ from the exact foundation")
     require(REQUEST in text("rev-list", head).splitlines() and not text("rev-list", "--merges", REQUEST + ".." + head),
             "XII.1 must have linear audited ancestry")
     changes = admission(head)
