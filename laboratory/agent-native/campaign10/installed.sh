@@ -3,6 +3,8 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../../.." && pwd -P)
 out=$(realpath "${1:?fresh external output directory required}")
+profile=${2:-campaign10}
+case "$profile" in campaign10|campaign11) ;; *) exit 3 ;; esac
 if [[ $(id -u) == 0 || "$out" == "$root" || "$out" == "$root/"* || -n $(ls -A "$out") ]]; then
   echo 'Use a fresh external output directory and an ordinary Linux user' >&2
   exit 3
@@ -13,9 +15,9 @@ test -f "$root/redown-mini/dist/unpacked/manifest.json"
 runtime=$(dirname "$(readlink -f "$(command -v node)")")
 state=$(mktemp -d "$out/isolated.XXXXXX")
 trap 'rm -rf -- "$state"' EXIT
-mkdir -p "$state/fixture/laboratory/agent-native/campaign10" "$state/fixture/laboratory/agent-native/campaign8" \
+mkdir -p "$state/fixture/laboratory/agent-native/$profile" "$state/fixture/laboratory/agent-native/campaign8" \
     "$state/fixture/tests/fixtures/images" "$state/fixture/node_modules/playwright-core"
-cp "$root/laboratory/agent-native/campaign10/installed.mjs" "$state/fixture/laboratory/agent-native/campaign10/"
+cp "$root/laboratory/agent-native/$profile/installed.mjs" "$state/fixture/laboratory/agent-native/$profile/"
 cp "$root/laboratory/agent-native/campaign8/scenarios.json" "$state/fixture/laboratory/agent-native/campaign8/"
 cp "$root/tests/fixtures/images/picture.png" "$state/fixture/tests/fixtures/images/"
 uid=$(id -u)
@@ -33,5 +35,5 @@ timeout -k 5 55 unshare -Urn /bin/bash -eu -c '
   --ro-bind "$runtime/node" /node --bind "$state" /test --ro-bind "$state/fixture" /fixture \
   --ro-bind "$root/node_modules/playwright-core" /fixture/node_modules/playwright-core \
   --ro-bind "$root/redown-mini/dist/unpacked" /extension \
-  -- /node /fixture/laboratory/agent-native/campaign10/installed.mjs \
+  -- /node "/fixture/laboratory/agent-native/$profile/installed.mjs" \
   > "$out/browser.json" 2> "$out/chromium.log"

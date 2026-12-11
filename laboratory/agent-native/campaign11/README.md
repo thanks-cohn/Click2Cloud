@@ -93,3 +93,11 @@ node --test laboratory/agent-native/campaign11/manifest-api.test.mjs
 node redown-mini/cli.mjs help
 node redown-mini/cli.mjs manifest.validate screenshot path/to/manifest.json
 ```
+
+## Full serialized Menu preferences 0.1.5
+
+Regular's Menu exporter can attach a canonical snapshot of 16 families of local preferences. Batch XI-04 asked which closed fields and defaults distinguish these preferences from effect authority, which legacy values normalize, and how a real default snapshot can activate Local without consenting to unrelated behavior. [Original direct review](../campaign5/semantic-review.json) covers eight preference owners with exact golden anchors. Original import applies selected preference scopes through Chrome Storage Local and the History, Queue and shortcut owners, with separate readback. Its Explorer shortcut dictionary and Chrome's two Screenshot assignments are distinct.
+
+Mini's `menu-preferences.mjs` validates the serialized shapes for all 16 observed families. The real default Regular snapshot can activate Local. Its inactive fields are preserved verbatim and listed in preview. Customized unsupported preferences stay staged and export unchanged; unknown or malformed preference values give an exact field error. The controlled fixture uses Regular's actual snapshot and export, Regular parse after Mini exchange, and invalid History visibility and customized Queue/palette cases. This is supported format coverage, with deeper equivalence and property testing still open. No appearance, provider, History/Queue retention or keyboard configuration is applied through these portable fields.
+
+The installed probe now has a selectable XI lane. The original invocation still defaults to its V1 procedure. The XI lane checks the two file controls, confirmed apply, typed export, actual output bytes and reopen. The calibrated PyAutoGUI pilot reuses the same source fixture across the four named profiles, with separate actual native/assigned shortcut action and independent physical file verification. See [instruments](INSTRUMENTS.md).

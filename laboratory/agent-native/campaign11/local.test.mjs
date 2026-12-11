@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { dispositionFilename, outputFilename } from '../../../redown-mini/src/filename.mjs';
+import { start } from '../../../redown-mini/src/worker.mjs';
 import { createOperations, journalKey } from '../../../redown-mini/src/operations.mjs';
 
 const png = await readFile(new URL('../../../tests/fixtures/images/picture.png', import.meta.url));
@@ -82,6 +83,9 @@ test('known Chrome ID plus exact owner, marker and source digest settles a renam
   const [metadata, data] = h.wire[0].url.split(',');
   assert.equal(metadata, 'data:image/png;redown-mini=test-operation-1;base64');
   assert.equal(hash(Buffer.from(data, 'base64')), hash(png));
+  const parsed = await fetch(h.wire[0].url);
+  assert.match(parsed.headers.get('content-type'), /^image\/png(?:;|$)/u);
+  assert.equal(hash(Buffer.from(await parsed.arrayBuffer())), hash(png));
   assert.equal(row.outputs[0].state, 'complete');
   const [recent] = await engine.list();
   assert.equal(recent.outputs[0].actualBasename, 'Chrome name (1).png');
@@ -154,4 +158,62 @@ test('existing V1 rows keep the exact legacy proof and never learn a marker from
   await h.open().reconcile();
   assert.equal((await h.open().list())[0].outputs[0].state, 'complete');
   assert.equal(h.wire.length, 0);
+});
+
+
+test('normal worker command and native callbacks dispatch correct fixture effects', async () => {
+  function event() {
+    const listeners = new Set();
+    return { addListener: fn => listeners.add(fn), removeListener: fn => listeners.delete(fn),
+      fire: (...args) => { for (const fn of listeners) fn(...args); }, count: () => listeners.size };
+  }
+  const fixture = harness();
+  const tab = { id: 9, windowId: 2, url: 'https://fixture.test/page' };
+  const calls = [];
+  const io = {
+    runtime: { id: extensionId, getURL: path => 'chrome-extension://' + extensionId + '/' + path,
+      getManifest: () => ({ version: '0.1.5' }), onInstalled: event(), onStartup: event(), onMessage: event() },
+    windows: { getLastFocused: async () => ({ id: 2, focused: true }), onFocusChanged: event() },
+    tabs: { query: async () => [tab], captureVisibleTab: async () => pngUrl, onActivated: event(), onUpdated: event() },
+    commands: { onCommand: event() },
+    contextMenus: { onClicked: event(), removeAll: callback => callback(),
+      create: (spec, callback) => { calls.push(spec.id); callback(); } },
+    storage: { local: {
+      get: async key => ({ [key]: structuredClone(fixture.data[key]) }),
+      set: async update => Object.assign(fixture.data, structuredClone(update))
+    } },
+    scripting: { executeScript: async request => [{
+      documentId: 'doc', result: request.args ? { data: pngUrl, disposition: 'attachment; filename=expected' } : tab.url
+    }] },
+    downloads: { onChanged: event(),
+      async download(request) {
+        fixture.wire.push(request);
+        const id = fixture.wire.length;
+        fixture.entries.push({ id, url: request.url, filename: '/owned/' + request.filename,
+          byExtensionId: extensionId, state: 'complete', fileSize: png.length });
+        io.downloads.onChanged.fire({ id, state: { current: 'complete' } });
+        return id;
+      },
+      search: async query => fixture.entries.filter(item => item.id === query.id)
+    }
+  };
+  const { operations } = start(io);
+  io.commands.onCommand.fire('unrecognized-command', tab);
+  io.contextMenus.onClicked.fire({ menuItemId: 'unknown', pageUrl: tab.url }, tab);
+  io.contextMenus.onClicked.fire({ menuItemId: 'redown-mini.local.0', pageUrl: tab.url,
+    srcUrl: 'https://fixture.test/no-extension' }, tab);
+  io.commands.onCommand.fire('screenshot.capture.alt-q', tab);
+  const deadline = Date.now() + 2000;
+  while (Date.now() < deadline) {
+    const results = await operations.list();
+    if (results.length === 2 && results.every(row => row.state === 'complete')) break;
+    await new Promise(resolve => setTimeout(resolve, 15));
+  }
+  assert.deepEqual(calls, ['redown-mini.local.0']);
+  assert.equal(fixture.wire.length, 2);
+  assert.deepEqual(new Set((await operations.list()).map(row => row.state)), new Set(['complete']));
+  assert.deepEqual(new Set(fixture.wire.map(item => item.filename.split('/')[1].split('-')[0])), new Set(['expected', 'Screenshot']));
+  assert.ok(fixture.wire.every(item => item.filename.endsWith('.png') &&
+    hash(Buffer.from(item.url.split(',')[1], 'base64')) === hash(png)));
+  assert.equal(io.tabs.onUpdated.count(), 0);
 });

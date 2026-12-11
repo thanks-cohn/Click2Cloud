@@ -10,7 +10,6 @@ const errors = {
   PREVIEW_ALREADY_STAGED: 'Apply or discard the existing Screenshot preview before editing settings.',
   MANIFEST_SIZE: 'Choose a JSON document no larger than 2 MiB.',
   MANIFEST_INVALID: 'Check the selected Manifest format and field.',
-  MANIFEST_VALIDATION_UNAVAILABLE: 'This version cannot validate the listed portable preference.',
   MANIFEST_ACTIVATION_UNAVAILABLE: 'The staged Manifest contains an unavailable capability.',
   SOURCE_UNSUPPORTED: 'Choose an HTTP or HTTPS file in the current frame.',
   DOWNLOAD_URL_UNAVAILABLE: 'Chrome did not expose source evidence. Check the saved file in Chrome Downloads.',

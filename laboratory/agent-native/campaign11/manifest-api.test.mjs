@@ -9,6 +9,7 @@ import { inspectManifest } from '../../../redown-mini/src/portable.mjs';
 import { start } from '../../../redown-mini/src/worker.mjs';
 import { parseScreenshotManifest, screenshotManifestJson } from '../../../src/screenshot/rules.mjs';
 import { parseManifest } from '../../../src/manifest/schema.mjs';
+import { createManifestPreferences } from '../../../src/manifest/local-preferences.mjs';
 import { exportMenuManifest } from '../../../src/manifest/export.mjs';
 
 const local = { schemaVersion: 1, rules: [{ name: 'Local snapshots', active: true, websites: [],
@@ -48,7 +49,7 @@ function harness(seed = {}) {
   const id = 'synthetic-mini';
   const url = 'chrome-extension://synthetic-mini/shelf.html';
   const make = () => ({
-    runtime: { id, getManifest: () => ({ version: '0.1.4' }), getURL: () => url,
+    runtime: { id, getManifest: () => ({ version: '0.1.5' }), getURL: () => url,
       onMessage: constEvent(), onInstalled: constEvent(), onStartup: constEvent() },
     storage: { local: storage },
     commands: { onCommand: constEvent(), getAll: async () => [{ name: 'screenshot.capture.alt-q', shortcut: 'Alt+Q' }] },
@@ -112,6 +113,38 @@ test('Regular fresh Local-only Menu export previews and applies with inactive de
   assert.deepEqual(h.effects(), noSecondWrite);
   assert.equal((await request('manifest.export', { kind: 'menu' })).value.text, text);
   assert.doesNotThrow(() => parseManifest(text));
+});
+
+test('Regular default full preference snapshot is portable; customized intent stays staged', async () => {
+  const original = createManifestPreferences({
+    storage: { get: async () => ({}), getKeys: async () => [] },
+    current: { readHistoryPreferences: async () => ({ range: 'all', previews: 'all', timezone: 'UTC' }) },
+    queue: { queuePolicy: async () => ({ normalMinutes: 60, errorMinutes: 60, keepErrors: false }), policy: async () => ({ cap: null }) },
+    shortcuts: { read: async () => ({ 'explorer.resetPanelSplit': 'Ctrl+Shift+F9',
+      'explorer.focusSearch': 'Ctrl+Shift+F7', 'file.refreshExplorer': null }) }
+  });
+  const preferences = await original.read();
+  assert.equal(Object.keys(preferences).length, 16);
+  const raw = exportMenuManifest({ product: { localRouting: true },
+    configs: { simple: {}, nested: {}, depth: {} } }, undefined, preferences);
+  const { request } = harness().open();
+  const text = JSON.stringify(raw);
+  const available = await request('manifest.validate', { kind: 'menu', text });
+  assert.equal(available.value.ready, true);
+  assert.equal(available.value.inactive.filter(path => path.startsWith('$.preferences.localPreferences.')).length, 16);
+  raw.preferences.localPreferences.palette.id = 'ocean-blue';
+  raw.preferences.localPreferences.historyFields.providers.google = { proof: false };
+  raw.preferences.localPreferences.queue.normalMinutes = null;
+  const customized = JSON.stringify(raw);
+  assert.doesNotThrow(() => parseManifest(customized));
+  const preview = (await request('manifest.preview', { kind: 'menu', text: customized })).value;
+  assert.deepEqual(new Set(preview.unavailable), new Set(['$.preferences.localPreferences.palette',
+    '$.preferences.localPreferences.historyFields', '$.preferences.localPreferences.queue']));
+  assert.equal((await request('manifest.export', { kind: 'menu', view: 'staged' })).value.text, customized);
+  raw.preferences.localPreferences.historyFields.providers.google.proof = true;
+  assert.throws(() => parseManifest(JSON.stringify(raw)));
+  assert.equal((await request('manifest.validate', { kind: 'menu', text: JSON.stringify(raw) })).field,
+    '$.preferences.localPreferences.historyFields');
 });
 
 test('Screenshot preview, confirmation, semantic no-op, discard, restart and Undo preserve state', async () => {

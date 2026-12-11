@@ -6872,6 +6872,270 @@
       ],
       "open": "Follow second authorization, host confirmation and transaction fences per operation family before claiming API parity.",
       "next": "Follow second authorization, host confirmation and transaction fences per operation family before claiming API parity."
+    },
+    {
+      "id": "review:src/aesthetic/visual-feedback.mjs:feedback-preference-canonicalization",
+      "batch": "XI-04-original-portable-preferences",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/aesthetic/visual-feedback.mjs",
+      "blob": "47edb8656ea503986d58a90b53ff745636d59d70",
+      "lines": [
+        55,
+        79
+      ],
+      "unit": "feedback-preference-canonicalization",
+      "meaning": "Five feedback flags and nine notice flags default on except strict false; popup choice controls effective debug flag, canonical mode values have explicit fallbacks, and the persisted representation drops the default choice while retaining explicit overrides.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "47edb8656ea503986d58a90b53ff745636d59d70",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "47edb8656ea503986d58a90b53ff745636d59d70",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "47edb8656ea503986d58a90b53ff745636d59d70"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "IX-SCOPE-PRESENTATION"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/manifest/local-preferences.mjs:validateLocalPreferences"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XI-MANIFEST-PORTABLE"
+      ],
+      "open": "Portable preference acceptance is distinct from rendering/activation. Independent installed cross-version behavior remains unqualified.",
+      "next": "Portable preference acceptance is distinct from rendering/activation. Independent installed cross-version behavior remains unqualified."
+    },
+    {
+      "id": "review:src/chrome/upload-receipt-policy.mjs:upload-receipt-preference",
+      "batch": "XI-04-original-portable-preferences",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/chrome/upload-receipt-policy.mjs",
+      "blob": "62910323a08a7cfceaf84935380d87687058691a",
+      "lines": [
+        1,
+        13
+      ],
+      "unit": "upload-receipt-preference",
+      "meaning": "Defaulted file/folder flags and thresholds must resolve to checked booleans, positive safe size/count, valid any/all combining mode and at least one enabled threshold when large-only applies. The fixed preference owner returns the canonical closed keys.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "62910323a08a7cfceaf84935380d87687058691a",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "62910323a08a7cfceaf84935380d87687058691a",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "62910323a08a7cfceaf84935380d87687058691a"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "IX-SCOPE-RESULTS"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/manifest/local-preferences.mjs:validateLocalPreferences"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XI-MANIFEST-PORTABLE"
+      ],
+      "open": "Portable preference acceptance is distinct from rendering/activation. Independent installed cross-version behavior remains unqualified.",
+      "next": "Portable preference acceptance is distinct from rendering/activation. Independent installed cross-version behavior remains unqualified."
+    },
+    {
+      "id": "review:extension/history-v2-preferences.mjs:history-field-visibility",
+      "batch": "XI-04-original-portable-preferences",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "extension/history-v2-preferences.mjs",
+      "blob": "f7a01bef5cc526a6d685015b6e1ad923a5c4a92a",
+      "lines": [
+        1,
+        26
+      ],
+      "unit": "history-field-visibility",
+      "meaning": "Column availability and provider-specific field lists gate displayed History metadata. Canonical value stores only known hidden flags, omits provider groups with no hidden fields and defaults hideNA on. Extra true or unknown entries are normalized away and fail strict portable comparison.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "f7a01bef5cc526a6d685015b6e1ad923a5c4a92a",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "f7a01bef5cc526a6d685015b6e1ad923a5c4a92a",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "f7a01bef5cc526a6d685015b6e1ad923a5c4a92a"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "IX-SCOPE-RESULTS"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/manifest/local-preferences.mjs:validateLocalPreferences"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XI-MANIFEST-PORTABLE"
+      ],
+      "open": "Portable preference acceptance is distinct from rendering/activation. Independent installed cross-version behavior remains unqualified.",
+      "next": "Portable preference acceptance is distinct from rendering/activation. Independent installed cross-version behavior remains unqualified."
+    },
+    {
+      "id": "review:extension/queue-service.mjs:history-view-preference",
+      "batch": "XI-04-original-portable-preferences",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "extension/queue-service.mjs",
+      "blob": "8173d519d02dfd8af4047146f6e7d05ded69bdd5",
+      "lines": [
+        1,
+        30
+      ],
+      "unit": "history-view-preference",
+      "meaning": "Queue views normalize legacy timer-hide without explicit choice to off, constrain timer/preset/range/previews, verify real Intl timezone and project older URL flags; explicit host/source URL defaults override those fallbacks. Canonical values include the explicit timer marker.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "8173d519d02dfd8af4047146f6e7d05ded69bdd5",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "8173d519d02dfd8af4047146f6e7d05ded69bdd5",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "8173d519d02dfd8af4047146f6e7d05ded69bdd5"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "IX-SCOPE-RESULTS"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/manifest/local-preferences.mjs:validateLocalPreferences"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XI-MANIFEST-PORTABLE"
+      ],
+      "open": "Portable preference acceptance is distinct from rendering/activation. Independent installed cross-version behavior remains unqualified.",
+      "next": "Portable preference acceptance is distinct from rendering/activation. Independent installed cross-version behavior remains unqualified."
+    },
+    {
+      "id": "review:extension/navigation.mjs:navigation-preference",
+      "batch": "XI-04-original-portable-preferences",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "extension/navigation.mjs",
+      "blob": "d7de9c423fffc161e09010974d974573b4a32f35",
+      "lines": [
+        1,
+        31
+      ],
+      "unit": "navigation-preference",
+      "meaning": "Recognized legacy/alpha placements exactly matching old default order migrate to current default. Otherwise preserve unique known order and append missing destinations; main/more accepted, gone allowed except Settings. Canonical data includes all tabs and explicit order.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "d7de9c423fffc161e09010974d974573b4a32f35",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "d7de9c423fffc161e09010974d974573b4a32f35",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "d7de9c423fffc161e09010974d974573b4a32f35"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "IX-SCOPE-UI"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/manifest/local-preferences.mjs:validateLocalPreferences"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XI-MANIFEST-PORTABLE"
+      ],
+      "open": "Portable preference acceptance is distinct from rendering/activation. Independent installed cross-version behavior remains unqualified.",
+      "next": "Portable preference acceptance is distinct from rendering/activation. Independent installed cross-version behavior remains unqualified."
+    },
+    {
+      "id": "review:extension/loading-preferences.mjs:loading-preference",
+      "batch": "XI-04-original-portable-preferences",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "extension/loading-preferences.mjs",
+      "blob": "ec2f0ceb461af4157038a1f8bb598c70efa4859d",
+      "lines": [
+        1,
+        16
+      ],
+      "unit": "loading-preference",
+      "meaning": "Only known appearance and style values apply. Full is true only explicitly. Retro speed only in range and fade clamps, both snap to twentieths; missing or invalid speed uses per-style default. Portable strict comparison requires the resulting canonical shape.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ec2f0ceb461af4157038a1f8bb598c70efa4859d",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "ec2f0ceb461af4157038a1f8bb598c70efa4859d",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "ec2f0ceb461af4157038a1f8bb598c70efa4859d"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "IX-SCOPE-PRESENTATION"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/manifest/local-preferences.mjs:validateLocalPreferences"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XI-MANIFEST-PORTABLE"
+      ],
+      "open": "Portable preference acceptance is distinct from rendering/activation. Independent installed cross-version behavior remains unqualified.",
+      "next": "Portable preference acceptance is distinct from rendering/activation. Independent installed cross-version behavior remains unqualified."
+    },
+    {
+      "id": "review:src/api/shortcuts.mjs:shortcut-namespace-and-chord",
+      "batch": "XI-04-original-portable-preferences",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/api/shortcuts.mjs",
+      "blob": "dad7ff82158b7cf280c3d80ab864b4684624f976",
+      "lines": [
+        1,
+        45
+      ],
+      "unit": "shortcut-namespace-and-chord",
+      "meaning": "Two UI and one API command form a separate Explorer chord namespace. Normalize Ctrl/Control, Alt, Shift and key spelling; duplicates, Meta, reserved platform combinations and AltGr-like namespace rejected. Canonical chords require Ctrl+Shift with letter/digit/F1–F12 or Alt+Shift with a letter. The portable shortcut dictionary requires exactly these command IDs and unique non-null chords. Chrome-owned Screenshot bindings are separate.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "dad7ff82158b7cf280c3d80ab864b4684624f976",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "dad7ff82158b7cf280c3d80ab864b4684624f976",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "dad7ff82158b7cf280c3d80ab864b4684624f976"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "IX-SCOPE-SHORTCUTS"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/manifest/local-preferences.mjs:validateLocalPreferences"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XI-MANIFEST-PORTABLE"
+      ],
+      "open": "Portable preference acceptance is distinct from rendering/activation. Independent installed cross-version behavior remains unqualified.",
+      "next": "Portable preference acceptance is distinct from rendering/activation. Independent installed cross-version behavior remains unqualified."
+    },
+    {
+      "id": "review:src/history/model.mjs:history-preference-timezone",
+      "batch": "XI-04-original-portable-preferences",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/history/model.mjs",
+      "blob": "65b98b29df01f7265c4de586d6cba6692b187770",
+      "lines": [
+        15,
+        20
+      ],
+      "unit": "history-preference-timezone",
+      "meaning": "Native History range/previews use finite choices; expanded Screenshot host URL requires boolean if present. Intl.DateTimeFormat validates named timezone before any History transaction and output fills false if the expansion flag is omitted.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "65b98b29df01f7265c4de586d6cba6692b187770",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "65b98b29df01f7265c4de586d6cba6692b187770",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "65b98b29df01f7265c4de586d6cba6692b187770"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "IX-SCOPE-RESULTS"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/manifest/local-preferences.mjs:validateLocalPreferences"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XI-MANIFEST-PORTABLE"
+      ],
+      "open": "Portable preference acceptance is distinct from rendering/activation. Independent installed cross-version behavior remains unqualified.",
+      "next": "Portable preference acceptance is distinct from rendering/activation. Independent installed cross-version behavior remains unqualified."
     }
   ]
 }

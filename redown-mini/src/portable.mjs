@@ -1,8 +1,8 @@
 import { commands, initialMenu, issue, manifestLimit, ordinaryPage, screenshotManifest } from './contract.mjs';
+import { inactivePreference, preferenceFields, validPreference } from './menu-preferences.mjs';
 
 const text = (value, max = Infinity) =>
   typeof value === 'string' && Boolean(value) && value.length <= max && !/[\x00-\x1f\x7f]/u.test(value);
-const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const integer = (value, min) => Number.isSafeInteger(value) && value >= min;
 const plain = value => value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
 const enumOf = (value, values) => values.includes(value);
@@ -225,13 +225,9 @@ function menuPreferences(prefs, target) {
     for (const key of ['simple', 'nested']) requireField(typeof prefs.recovery[key] === 'boolean', path + '.recovery.' + key);
   }
   if (prefs.localPreferences !== undefined) {
-    const known = ['appearance', 'palette', 'cursor', 'visualFeedback', 'downloadReceipts', 'uploadReceipts', 'showUploads',
-      'historyFields', 'historyView', 'navigation', 'loading', 'history', 'queue', 'basicDestinations', 'historyRetention', 'shortcuts'];
-    record(prefs.localPreferences, known, [], path + '.localPreferences');
+    record(prefs.localPreferences, preferenceFields, [], path + '.localPreferences');
     for (const [key, value] of Object.entries(prefs.localPreferences)) {
-      requireField(['downloadReceipts', 'showUploads'].includes(key), path + '.localPreferences.' + key,
-        'MANIFEST_VALIDATION_UNAVAILABLE');
-      requireField(typeof value === 'boolean', path + '.localPreferences.' + key);
+      requireField(validPreference(key, value), path + '.localPreferences.' + key);
     }
   }
 }
@@ -273,12 +269,17 @@ export function inspectManifest(kind, input, { version = '0.1.0', priorLimit = 3
       autoOpenAttention: pref => pref === true, menuCustomized: () => true,
       favorites: pref => pref.length === 0, localRouting: () => true,
       recovery: pref => pref.cadence === 'weekly' && pref.simple && pref.nested && pref.location === 'automatic',
-      localPreferences: pref => sameValue(pref, {})
+
     };
     for (const [key, pref] of Object.entries(raw.preferences)) {
       if (core.includes(key)) continue;
       const path = '$.preferences.' + key;
-      if (passiveDefaults[key](pref)) inactive.push(path);
+      if (key === 'localPreferences') {
+        for (const [field, value] of Object.entries(pref)) {
+          const selected = inactivePreference(field, value) ? inactive : unavailable;
+          selected.push(path + '.' + field);
+        }
+      } else if (passiveDefaults[key](pref)) inactive.push(path);
       else unavailable.push(path);
     }
     if (!unavailable.length) value = { ...initialMenu(version),

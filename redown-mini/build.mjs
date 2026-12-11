@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
-const names = ['api.mjs', 'browser.mjs', 'config.mjs', 'contract.mjs', 'filename.mjs', 'icon.png', 'manifest.json',
+const names = ['api.mjs', 'browser.mjs', 'config.mjs', 'contract.mjs', 'filename.mjs', 'icon.png', 'manifest.json', 'menu-preferences.mjs',
   'operations.mjs', 'portable.mjs', 'shelf.css', 'shelf.html', 'shelf.mjs', 'worker.mjs'];
 const permissions = ['activeTab', 'scripting', 'contextMenus', 'downloads', 'sidePanel', 'storage'];
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
