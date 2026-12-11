@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { isDeepStrictEqual } from 'node:util';
 import { createGooglePublication, driveFileScope } from '../../../redown-mini/offline/google-publication.mjs';
 
 const frozen = JSON.parse(await readFile(new URL('../campaign9/vectors.json', import.meta.url)));
@@ -41,7 +42,11 @@ function fixture(id) {
       };
     },
     journal: {
-      get: async key => structuredClone(journal.get(key)),
+      get: async key => {
+        const row = structuredClone(journal.get(key));
+        if (id !== 'X-GOOGLE-MANAGED' || !row) return row;
+        return Object.fromEntries(Object.entries(row).reverse());
+      },
       insert: async (key, row) => {
         assert.equal(key, outputId);
         if (journal.has(key)) return false;
@@ -50,7 +55,7 @@ function fixture(id) {
       },
       replace: async (key, prior, row) => {
         assert.equal(key, outputId);
-        if (JSON.stringify(journal.get(key)) !== JSON.stringify(prior)) return false;
+        if (!isDeepStrictEqual(journal.get(key), prior)) return false;
         journal.set(key, row);
         if (id === 'X-GOOGLE-REVOKED' && row.stage === 'submitted') revoked = true;
         return true;

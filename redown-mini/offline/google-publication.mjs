@@ -1,3 +1,5 @@
+import { equalData } from '../src/contract.mjs';
+
 // The offline laboratory supplies all authority, persistence and HTTP I/O.
 const origin = 'https://www.googleapis.com';
 const files = origin + '/drive/v3/files';
@@ -110,7 +112,7 @@ export function createGooglePublication({ request, authorize, journal }) {
   async function store(plan, previous, fields) {
     const next = { ...previous, ...fields };
     if (!await journal.replace(plan.outputId, structuredClone(previous), structuredClone(next)) ||
-        JSON.stringify(await journal.get(plan.outputId)) !== JSON.stringify(next)) {
+        !equalData(await journal.get(plan.outputId), next)) {
       throw fail('JOURNAL_WRITE_UNCONFIRMED');
     }
     return next;
@@ -178,7 +180,7 @@ export function createGooglePublication({ request, authorize, journal }) {
       if (!await journal.insert(plan.outputId, structuredClone(row))) {
         return existing(plan, await journal.get(plan.outputId));
       }
-      if (JSON.stringify(await journal.get(plan.outputId)) !== JSON.stringify(row)) throw fail('JOURNAL_WRITE_UNCONFIRMED');
+      if (!equalData(await journal.get(plan.outputId), row)) throw fail('JOURNAL_WRITE_UNCONFIRMED');
       const begin = await send(origin + '/upload/drive/v3/files?uploadType=resumable&fields=id', grant, signal, {
         method: 'POST',
         headers: {
