@@ -83,7 +83,8 @@ def check_mini_build(path, release):
     encoded = (json.dumps(members, ensure_ascii=False, indent=2) + "\n").encode()
     if sha(encoded) != build["membersSha256"] or build["membersSha256"] != release["membersSha256"]:
         raise ValueError("Mini member manifest mismatch")
-    if build["git"]["dirty"] or build["git"]["revision"] != release["runtimeRevision"] or build["dependencies"]:
+    if (build["git"]["dirty"] or build["git"]["revision"] != release["runtimeRevision"] or
+            build["git"]["tree"] != release["tree"] or build["version"] != release["version"] or build["dependencies"]):
         raise ValueError("Mini build provenance differs")
     for row in members:
         path = "redown-mini/src/" + row["path"]

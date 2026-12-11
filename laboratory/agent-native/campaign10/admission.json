@@ -170,7 +170,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/campaign10/audit.py",
-      "newSha256": "b146ae134d1417998d0b63969a28f6b015756458ddaf05a04f3ee6b45e72243f"
+      "newSha256": "c2d884e0207460c89655836f08a5e6ff54a5935fd06903da09b1a9359b0817c9"
     },
     {
       "path": "laboratory/agent-native/campaign10/audit.test.py",
@@ -391,7 +391,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/evidence/campaign-x/README.md",
-      "newSha256": "e2a3a441b904ca95d49900da1802615bd15c3adcff8ac65b1ddc675ae4496ea7"
+      "newSha256": "e50af7ffd0b6bd375c22ad800b748f729561d0c72cbb4e4316cba6151f6ab217"
     },
     {
       "path": "laboratory/agent-native/evidence/campaign-x/documentation.json.gz",
@@ -405,6 +405,19 @@
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/evidence/campaign-x/documentation.json.gz",
       "newSha256": "6efa7256edd172c214ecd116ed8b521e71550abc4b455d50e5e52d444ef2039a"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-x/follow-through.zip",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-AUDIT"
+      ],
+      "reason": "Maintain the X knowledge checkpoint and immutable previous evidence",
+      "documentation": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-x/follow-through.zip",
+      "newSha256": "a13b10918f1f72dd8f65f1025f625a3281ac9f3da9368e917fccaf24e70c1e7d"
     },
     {
       "path": "laboratory/agent-native/evidence/campaign-x/incoming-git-tree.tsv.gz",
@@ -456,7 +469,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/evidence/campaign-x/qualification.json",
-      "newSha256": "4a3312a25fa32d3a22f1777f869c04fc3bcbf8e8fd43ce218c69300ad3f8f273"
+      "newSha256": "2a2d76554aa759ecd3b15fdf19cfceddd1670ab945801b50101031356894ea37"
     },
     {
       "path": "laboratory/agent-native/graft4_knowledge.py",

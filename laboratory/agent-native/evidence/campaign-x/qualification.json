@@ -525,5 +525,397 @@
         "bytes": 1164
       }
     }
+  },
+  "followThrough": {
+    "schemaVersion": 1,
+    "validationRevision": "133c954789e022bf4dcb8a6b4ea4676019308e07",
+    "gates": {
+      "current-validate": "ok",
+      "current-rebuild": "ok",
+      "capability-check": "ok"
+    },
+    "researchComparison": {
+      "incomingIX": {
+        "count": 73,
+        "names": [
+          "test_active_revision_and_inherited_denominators (test_query.QueryTests.test_active_revision_and_inherited_denominators)",
+          "test_altered_expectation_cannot_pass_the_same_observation (test_topology.ProofTests.test_altered_expectation_cannot_pass_the_same_observation)",
+          "test_bounded_dependents_and_historical_boundary (test_source_index.SourceIndexTests.test_bounded_dependents_and_historical_boundary)",
+          "test_diff_projection_separates_scope_and_physical_paths (test_query.QueryTests.test_diff_projection_separates_scope_and_physical_paths)",
+          "test_exact_ambiguity_and_pagination (test_source_index.SourceIndexTests.test_exact_ambiguity_and_pagination)",
+          "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/app.css', kind='resource', name='./fonts/GeistPixel-Square.woff2')",
+          "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='channel-test', name='screenshot')",
+          "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='event-listen', name='chrome.commands.onCommand')",
+          "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='localSaves.screenshot')",
+          "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='runner.start')",
+          "test_retained_proof_rejects_stale_obligation_probe_and_observation (test_topology.ProofTests.test_retained_proof_rejects_stale_obligation_probe_and_observation)",
+          "test_scoped_source_reference (test_topology.TopologyTests.test_scoped_source_reference)",
+          "test_topology_opt_in_preserves_existing_lookup_and_paging (test_query.QueryTests.test_topology_opt_in_preserves_existing_lookup_and_paging)"
+        ],
+        "exit": 1,
+        "revision": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab"
+      },
+      "initialXRegistryMismatch": {
+        "count": 73,
+        "names": [
+          "test_active_revision_and_inherited_denominators (test_query.QueryTests.test_active_revision_and_inherited_denominators)",
+          "test_altered_expectation_cannot_pass_the_same_observation (test_topology.ProofTests.test_altered_expectation_cannot_pass_the_same_observation)",
+          "test_bidirectional_chain_inherits_real_anchors (test_campaign3.CampaignIII.test_bidirectional_chain_inherits_real_anchors)",
+          "test_bounded_dependents_and_historical_boundary (test_source_index.SourceIndexTests.test_bounded_dependents_and_historical_boundary)",
+          "test_diff_projection_separates_scope_and_physical_paths (test_query.QueryTests.test_diff_projection_separates_scope_and_physical_paths)",
+          "test_exact_ambiguity_and_pagination (test_source_index.SourceIndexTests.test_exact_ambiguity_and_pagination)",
+          "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/app.css', kind='resource', name='./fonts/GeistPixel-Square.woff2')",
+          "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='channel-test', name='screenshot')",
+          "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='event-listen', name='chrome.commands.onCommand')",
+          "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='localSaves.screenshot')",
+          "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='runner.start')",
+          "test_priority_routes (test_campaign2.CampaignII.test_priority_routes)",
+          "test_priority_routes (test_campaign2.CampaignII.test_priority_routes) (domain='api')",
+          "test_priority_routes (test_campaign2.CampaignII.test_priority_routes) (domain='authorization')",
+          "test_priority_routes (test_campaign2.CampaignII.test_priority_routes) (domain='basic')",
+          "test_priority_routes (test_campaign2.CampaignII.test_priority_routes) (domain='cloudflare')",
+          "test_priority_routes (test_campaign2.CampaignII.test_priority_routes) (domain='current')",
+          "test_priority_routes (test_campaign2.CampaignII.test_priority_routes) (domain='explorer')",
+          "test_priority_routes (test_campaign2.CampaignII.test_priority_routes) (domain='manifest')",
+          "test_priority_routes (test_campaign2.CampaignII.test_priority_routes) (domain='native')",
+          "test_priority_routes (test_campaign2.CampaignII.test_priority_routes) (domain='notifications')",
+          "test_priority_routes (test_campaign2.CampaignII.test_priority_routes) (domain='packaging')",
+          "test_priority_routes (test_campaign2.CampaignII.test_priority_routes) (domain='screenshot')",
+          "test_priority_routes (test_campaign2.CampaignII.test_priority_routes) (domain='settings')",
+          "test_priority_routes (test_campaign2.CampaignII.test_priority_routes) (domain='transfers')",
+          "test_promoted_inventory_reconciles_git_and_outputs (test_campaign2.CampaignII.test_promoted_inventory_reconciles_git_and_outputs)",
+          "test_registry_evidence_and_historical_api_schema (test_campaign2.CampaignII.test_registry_evidence_and_historical_api_schema)",
+          "test_retained_proof_rejects_stale_obligation_probe_and_observation (test_topology.ProofTests.test_retained_proof_rejects_stale_obligation_probe_and_observation)",
+          "test_reverse_undo_is_exact_and_reciprocal (test_campaign2.CampaignII.test_reverse_undo_is_exact_and_reciprocal)",
+          "test_scoped_source_reference (test_topology.TopologyTests.test_scoped_source_reference)",
+          "test_tampered_trace_and_candidate_generated_store (test_campaign3.CampaignIII.test_tampered_trace_and_candidate_generated_store)",
+          "test_topology_opt_in_preserves_existing_lookup_and_paging (test_query.QueryTests.test_topology_opt_in_preserves_existing_lookup_and_paging)",
+          "test_wrong_revision_missing_and_ambiguous (test_campaign2.CampaignII.test_wrong_revision_missing_and_ambiguous)"
+        ],
+        "exit": 1
+      },
+      "activeX": {
+        "count": 73,
+        "names": [
+          "test_active_revision_and_inherited_denominators (test_query.QueryTests.test_active_revision_and_inherited_denominators)",
+          "test_altered_expectation_cannot_pass_the_same_observation (test_topology.ProofTests.test_altered_expectation_cannot_pass_the_same_observation)",
+          "test_bounded_dependents_and_historical_boundary (test_source_index.SourceIndexTests.test_bounded_dependents_and_historical_boundary)",
+          "test_diff_projection_separates_scope_and_physical_paths (test_query.QueryTests.test_diff_projection_separates_scope_and_physical_paths)",
+          "test_exact_ambiguity_and_pagination (test_source_index.SourceIndexTests.test_exact_ambiguity_and_pagination)",
+          "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/app.css', kind='resource', name='./fonts/GeistPixel-Square.woff2')",
+          "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='channel-test', name='screenshot')",
+          "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='event-listen', name='chrome.commands.onCommand')",
+          "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='localSaves.screenshot')",
+          "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='runner.start')",
+          "test_retained_proof_rejects_stale_obligation_probe_and_observation (test_topology.ProofTests.test_retained_proof_rejects_stale_obligation_probe_and_observation)",
+          "test_scoped_source_reference (test_topology.TopologyTests.test_scoped_source_reference)",
+          "test_topology_opt_in_preserves_existing_lookup_and_paging (test_query.QueryTests.test_topology_opt_in_preserves_existing_lookup_and_paging)"
+        ],
+        "exit": 1,
+        "revision": "e9567c7a3506abeba9c12c4a81d616ab1e99227a"
+      },
+      "newFailures": [],
+      "noLongerObserved": []
+    },
+    "currentMini": {
+      "version": "0.1.2",
+      "runtimeRevision": "83f80efcf451a72718aa7f1ab78495672e711584",
+      "tree": "190a53fe871f9287f53ddbeb652d5cb31939364c",
+      "receipt": "mini-0.1.2-build.json",
+      "membersSha256": "466560fcee40bff38d6dde9c048f0c551d35e0a75c6747a09bef4b772f62acda",
+      "zipSha256": "203fecf7cec3a8591716b06b9a8e40c9e22e080c933585b1a94ec8e5ab0173f5",
+      "memberCount": 10,
+      "zipBytes": 49386,
+      "localTemporal": 27,
+      "source": 5,
+      "installed": "BLOCKED by the managed wildcard ExtensionInstallBlocklist",
+      "physicalLocal": "NOT_RUN",
+      "liveProviders": "NOT_RUN",
+      "sevenDay": "NOT_RUN"
+    },
+    "originalRepeatedGates": {
+      "qualificationRevision": "d64dc9492920bc10ccbd60e0af224feb3a559496",
+      "full": {
+        "counts": {
+          "tests": 1119,
+          "pass": 1119,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0
+        },
+        "exit": 0
+      },
+      "focused": {
+        "counts": {
+          "tests": 864,
+          "pass": 864,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0
+        },
+        "exit": 0
+      },
+      "titleInventory": {
+        "method": "Exact reported titles as a multiset. Repeated suite titles and ambiguous overlaps are retained.",
+        "fullTitleOccurrences": 1119,
+        "fullUniqueTitles": 1082,
+        "cohorts": {
+          "focused": {
+            "occurrences": 864,
+            "sharedTitlesWithFull": 864
+          },
+          "api": {
+            "occurrences": 16,
+            "sharedTitlesWithFull": 16
+          },
+          "domain": {
+            "occurrences": 135,
+            "sharedTitlesWithFull": 135
+          }
+        },
+        "knownSharedTitleMultiset": 888,
+        "perTestWholeProductEquivalence": "unresolved"
+      }
+    },
+    "goldenRuntimePathsRechecked": {
+      "leftCount": 360,
+      "rightCount": 360,
+      "exactCommon": 358
+    },
+    "googleOffline": {
+      "revision": "d70672c949d9c1e43fc103aaab87a788da38232c",
+      "tree": "84b2300429c367143b84c434954925dcb33060a2",
+      "testsPassed": 11,
+      "sharedCases": [
+        "IX-GOOGLE-CHANGED",
+        "IX-GOOGLE-LOST",
+        "IX-GOOGLE-MANY",
+        "IX-GOOGLE-NORMAL",
+        "IX-GOOGLE-WRONG"
+      ],
+      "additional": 6,
+      "goldenOriginalsPassed": 2,
+      "baseV4": "unsupported adapter schema",
+      "packaged": false
+    },
+    "standaloneArchiveSha256": "203fecf7cec3a8591716b06b9a8e40c9e22e080c933585b1a94ec8e5ab0173f5",
+    "archive": {
+      "name": "follow-through.zip",
+      "sha256": "a13b10918f1f72dd8f65f1025f625a3281ac9f3da9368e917fccaf24e70c1e7d",
+      "members": {
+        "audit-negative-0.1.2.log": {
+          "bytes": 100,
+          "sha256": "c91222a03dbf971c8d7041b082528d19c0748be83c0deef527abc90b34a87535"
+        },
+        "audit-negative-integrated.log": {
+          "bytes": 100,
+          "sha256": "90269309cdbf660057208094f4d0c42ed21b8783c8fc0150a8569444f50457c4"
+        },
+        "capability-check-0.1.2.json": {
+          "bytes": 3124,
+          "sha256": "56d1667984361f8f85d2ae4ca1e833f9d9cb6cc0af77644e69e1955f9665b907"
+        },
+        "capability-check-integrated.json": {
+          "bytes": 3125,
+          "sha256": "7110660b9c9c57d78a42f579f3f2c020d6247e46eb608041efb43731e99367c4"
+        },
+        "capability-refresh-google.json": {
+          "bytes": 3248,
+          "sha256": "39428b97ccc4c82ba4c3e6ed42b982504a44ada33e312e5c2c92516efefb775d"
+        },
+        "capability-refresh.json": {
+          "bytes": 3297,
+          "sha256": "6234b8bbd44d3cd7241ca7709a8ab0c717b7ad710d11f841715574e9ea636c2b"
+        },
+        "current-rebuild-check-0.1.2.json": {
+          "bytes": 4166,
+          "sha256": "24608e70bb72382f7d4007eaa1ab36c03609c576f920291f76a94cd4a10b8f7c"
+        },
+        "current-rebuild-integrated.json": {
+          "bytes": 4166,
+          "sha256": "9c5198b07d708c9cdeb92d239101916b0118008d95618c74c0cf071614811a27"
+        },
+        "current-validate-0.1.2.json": {
+          "bytes": 4805,
+          "sha256": "19f2ec14dd6e836e818609ecc0f8c17995234295e94295ce68b53b1150fa2165"
+        },
+        "current-validate-integrated.json": {
+          "bytes": 4804,
+          "sha256": "b0827bcba8ca6aeb6a26c341fc119246a502796277e32210a0418efe140a730c"
+        },
+        "first-x-research.log": {
+          "bytes": 59733,
+          "sha256": "e36fb41ed4c3839b848c3ae523bbf719d97bfca7c578ef57c708e04b58f0f103"
+        },
+        "golden-trees-recheck.json": {
+          "bytes": 2920,
+          "sha256": "e70be22e9394031f404355f2cf9af8a117cf9882542e9f9a497956b633b7d373"
+        },
+        "google-base-v4.summary.json": {
+          "bytes": 91,
+          "sha256": "a9ca1afcbbf82abbeedd0708339cb890bf34995c3270b6eb8fee481f45b0d294"
+        },
+        "google-golden-engineering/raw.jsonl": {
+          "bytes": 3770,
+          "sha256": "bbede2136ceeb98724c7eea641e828cb7f5019fe73fc9bcd8af0ccb70386215e"
+        },
+        "google-golden-engineering/receipt.json": {
+          "bytes": 5799,
+          "sha256": "545b54e74d5eafdc70aa79203553d3664d9365161b8454d2104af054807e8e43"
+        },
+        "google-golden-ux/raw.jsonl": {
+          "bytes": 3770,
+          "sha256": "bbede2136ceeb98724c7eea641e828cb7f5019fe73fc9bcd8af0ccb70386215e"
+        },
+        "google-golden-ux/receipt.json": {
+          "bytes": 5790,
+          "sha256": "373cadf97c8171e0e327d72e0dee6cebb98d1671a839a2721c9501f948ccdf9a"
+        },
+        "google-mini-final/raw.txt": {
+          "bytes": 1261,
+          "sha256": "19286ef4ffa304d85578355fe8e9b9dcc0ae8ab1b90b0778f04b94a24472c77e"
+        },
+        "google-mini-final/receipt.json": {
+          "bytes": 1352,
+          "sha256": "5154dbba6d1fbb52c465946cf8c2c8d8600641bb1c5fbeeefdc02b8822e8ad4a"
+        },
+        "google-mini/raw.txt": {
+          "bytes": 1262,
+          "sha256": "11a03ecabdc02d6ac91d71cc110dba959e26ba4b6ba574e792962bd86513e6e2"
+        },
+        "google-mini/receipt.json": {
+          "bytes": 1352,
+          "sha256": "7e08d693becd013cde18a572ed052003be9b105844fa3b32c372a9386b4a5112"
+        },
+        "google-ref-0.1.2.json": {
+          "bytes": 1486,
+          "sha256": "3a73e91d04aeddbfe641b222b0e8fddc06968bad3e51c487405c869d0f168d5f"
+        },
+        "incoming-ix-research.log": {
+          "bytes": 36832,
+          "sha256": "0165df60c7045d4cbb455953a6dc3becb4003b029777296f8668a88fa6fb3571"
+        },
+        "installed-0.1.2/browser.json": {
+          "bytes": 1531,
+          "sha256": "3357be0cbd6cc49d3904fa249ec8063b1b3a456454f1a98d81a05dfa987be550"
+        },
+        "installed-0.1.2/chromium.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "local-0.1.2-source/raw.txt": {
+          "bytes": 641,
+          "sha256": "940b31827aa22bb7e7238e4a21d8d30913890af05744c29d7b56c8fb0f4ecf97"
+        },
+        "local-0.1.2-source/receipt.json": {
+          "bytes": 1164,
+          "sha256": "d5a79a31149fa5c17db03f678d63aab51f231e237d38ba6c5c8badd4920dc7e9"
+        },
+        "local-0.1.2-temporal/raw.txt": {
+          "bytes": 4005,
+          "sha256": "0416b792470cd8860a921f7d9d12a4a06611764d704f38f81d023fb9d24679b0"
+        },
+        "local-0.1.2-temporal/receipt.json": {
+          "bytes": 1443,
+          "sha256": "2840a5c3bf36a54814728ac399f40743ed42104ff7e3eb866adb23cf8c510e61"
+        },
+        "local-integrated-source/raw.txt": {
+          "bytes": 641,
+          "sha256": "f03e17b4df42ec8da68246f7dbf88f81e41674073cfa43eee13964fd228d49d5"
+        },
+        "local-integrated-source/receipt.json": {
+          "bytes": 1164,
+          "sha256": "a7762bbdc576e21fc350cc9341707865fa384cf75672347fc7d59b41ef6c4383"
+        },
+        "local-integrated-temporal/raw.txt": {
+          "bytes": 3570,
+          "sha256": "7dfb305cf585663b043bf3b2d9be6a7efbd475a1e9f8456777e941644846f31a"
+        },
+        "local-integrated-temporal/receipt.json": {
+          "bytes": 1443,
+          "sha256": "d80bf84e65aad46b5bcef7e3b51e850ed98572295611e661915f457bd50b3011"
+        },
+        "mini-0.1.2-archive.json": {
+          "bytes": 288,
+          "sha256": "34be0a77fc28cfc634b70579e0b1999a4bef2be26f619a95f47ffc611e853ae6"
+        },
+        "mini-0.1.2-build.json": {
+          "bytes": 2290,
+          "sha256": "322e5e14922ecbaee1ce5a52cb4875032e961868d81e901eda3602b3b3a6e695"
+        },
+        "orientation-0.1.2.json": {
+          "bytes": 2047,
+          "sha256": "b7f7f362f3b51c7bbd64c10b46e2a12124fee01720b40026c5f401771dd8ee13"
+        },
+        "original-fixture-diagnostic.log": {
+          "bytes": 557,
+          "sha256": "ba33e91aa9eb0e8e169785d94f6e999569df656ab6e2c496579c8b57e8bed6a3"
+        },
+        "pin-acquisition/0.json": {
+          "bytes": 942,
+          "sha256": "15cb4aaed72cbae09c94591db7d5bc477d9bb8ab94d190f0b7ea9f9667fbc3b9"
+        },
+        "pin-acquisition/1.json": {
+          "bytes": 942,
+          "sha256": "3504f321eb41a100ade83b695c62004a91a7bf6ca3d72c4a2413c1e341fb51eb"
+        },
+        "pin-acquisition/2.json": {
+          "bytes": 4803,
+          "sha256": "897b98d0e9f04cc5b9dac18a677edcdcdc7d7a08a76b34bcf259906bf57a791d"
+        },
+        "qualified-21-test-final.log": {
+          "bytes": 124106,
+          "sha256": "828030616735d29ba227fce3544bc901b9c72a88bcc8f3949f49d604acf838cd"
+        },
+        "qualified-21-test-writable-fixture.log": {
+          "bytes": 126415,
+          "sha256": "ee96009228acead85011c85b51e77b40f55132c5c3a767e2b1a312319ee2b368"
+        },
+        "qualified-21-test:focused-final.log": {
+          "bytes": 97093,
+          "sha256": "41b8240dc7ccd917e3b9c6be76200a94cf781f2c4a8643888f6f3a9a75711afd"
+        },
+        "qualified-21-test:focused-writable-fixture.log": {
+          "bytes": 98957,
+          "sha256": "211da4104df366e765c5c57db566975f5955a3c335473c22096e4832593a57ce"
+        },
+        "research-active.log": {
+          "bytes": 38302,
+          "sha256": "db64488ce0e37565659e7af4d17271ee8580e886499f5d3eba04437b67af3f55"
+        },
+        "research-integrated.log": {
+          "bytes": 36727,
+          "sha256": "324a4c248cbffa94030ae3050b7381567131f435d7d5696631de021d3a811653"
+        },
+        "standalone-0.1.2-archive-receipt.json": {
+          "bytes": 289,
+          "sha256": "88e0e422960af6f2323f1559b670421df16a2b16d023a7a9e98d1427b687b93f"
+        },
+        "standalone-0.1.2-member-receipt.json": {
+          "bytes": 2154,
+          "sha256": "912f6774148902ad763f749357f0239b27443b278ad42e8ed64e6cb73815459b"
+        },
+        "standalone-archive-receipt.json": {
+          "bytes": 289,
+          "sha256": "e8e2d065fdf01e1d044c39a44c0dcef94e6cfe42bbed9527e743ceabfa8e031b"
+        },
+        "standalone-member-receipt.json": {
+          "bytes": 2154,
+          "sha256": "aef95078d0cb8b7892fbde2506a04c1de6d44dbcaea33be45797e9632ef1acc8"
+        },
+        "storage-lookup-0.1.2.json": {
+          "bytes": 624,
+          "sha256": "732fab789494a2df1c704e5bd59d23753539e97a4908ede12e667ede5d89eea3"
+        },
+        "storage-order-first.log": {
+          "bytes": 4410,
+          "sha256": "f490722b5251b3bf4a68dade1a98a9540fc2543ed7abb5d75ac233eba86fe793"
+        },
+        "test-inventory.json": {
+          "bytes": 523,
+          "sha256": "c7f71dce27a4e2ebe30c5305f478ce60b665f48699507fdfb2acc59734cc3f73"
+        }
+      }
+    }
   }
 }

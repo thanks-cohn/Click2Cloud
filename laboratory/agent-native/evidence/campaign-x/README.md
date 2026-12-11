@@ -38,3 +38,19 @@ python3 -B laboratory/agent-native/query.py current validate
 ```
 
 The first full research comparison after the catalog repair exposed a second compatibility issue. Campaign II's query validated the updated Script_belongs_here fingerprint against IX's immutable output manifest, which rejected the active catalog and downstream queries. The active generator now reads the X instrument definitions as its source of truth and writes a separate X output manifest. It includes the X catalog in the input fingerprint. Replaying the original IX checkout continues to validate at its own checkpoint.
+
+## Follow-through on 2026-12-11
+
+The current **0.1.2** package passes 27 Local checks and five shared complete-response checks. The preceding release failed the reordered storage record control at manifest preview. The adjusted comparison preserves rule ordering, exact values and output ownership across equivalent object readback. The standalone build recreates the same 49,386-byte ZIP with SHA-256 `203fecf7cec3a8591716b06b9a8e40c9e22e080c933585b1a94ec8e5ab0173f5`. The managed Chromium installation block repeats for 0.1.2.
+
+The [offline Google lane](../../campaign10/GOOGLE-PUBLICATION.md) passed all eleven Mini tests and the five shared outcomes at both golden Original pins. The managed folder test includes independent parent and checksum proof. Base v4 identifies the need for a separate compatible adapter profile. The controlled Google adapter stays outside the unpacked artifact.
+
+The exact .21 qualification worktree now passes **1,119 full** and **864 focused** tests, both with zero failures. Original test and shipping files remained byte- and mode-identical. Earlier isolated attempts mounted the source correctly but prevented test-owned writes under `work/` and `lab-local/`, which also interrupted cleanup. Further attempts exposed an inadequate per-file budget for the 10,000-event archive and an uncertain workerd response. The final successful rerun used separately owned writable mounts at the two ignored fixture paths, a bounded 128 MiB per-file limit, and loopback within a private network namespace. The exact unchanged suites ran sequentially. Historical and first-attempt failures remain in evidence.
+
+The 73-case controlled research comparison reproduced the identical 13 named inherited failures on the active X checkpoint, with zero new or resolved failures. Current Version validation, deterministic documentation regeneration, the instrument registry rebuild check, and catalog and audit controls pass at the 0.1.2 checkpoint. The test-title multiset counts 1,119 Original full results with 1,082 unique titles. The focused, API and 135-case selections share 888 occurrences with the full suite across their union. This title accounting preserves repeated titles and leaves per-test whole-product equivalence open.
+
+[Follow-through archive](follow-through.zip) holds the exact current package, test, audit and rejection receipts listed by member and hash in [qualification.json](qualification.json). For example, read the current Mini receipt with:
+
+```sh
+unzip -p laboratory/agent-native/evidence/campaign-x/follow-through.zip mini-0.1.2-build.json
+```
