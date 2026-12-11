@@ -23,6 +23,7 @@ SCRIPTS = "Script_belongs_here.index.json"
 MINI_CATALOG = source.HERE / "campaign10/catalog.json"
 MINI_XI = source.HERE / "campaign11/catalog.json"
 MINI_XII = source.HERE / "campaign12/README.md"
+MINI_XII_1 = source.HERE / "evidence/campaign-xii-1/qualification.json"
 
 
 def read(path):
@@ -79,6 +80,9 @@ def file_orientation():
         value["campaignXII"] = {"entrypoint": MINI_XII.relative_to(source.ROOT).as_posix(),
                                "rules": "laboratory/agent-native/campaign12/rules.jsonl",
                                "qualification": "laboratory/agent-native/evidence/campaign-xii/qualification.json"}
+    if MINI_XII_1.is_file():
+        value["campaignXII1"] = {"entrypoint": "laboratory/agent-native/campaign12/README.md#campaign-xii1",
+                                "qualification": MINI_XII_1.relative_to(source.ROOT).as_posix()}
     print(source.encode(value).decode(), end="")
     return 0
 
@@ -157,8 +161,9 @@ def navigation_rows(model, kind, term):
                        and term in json.dumps(row, ensure_ascii=False).casefold())
     if MINI_XII.is_file() and kind in (None, "contract"):
         rules = (MINI_XII.parent / "rules.jsonl").read_text(encoding="utf-8").splitlines()
-        matched.extend(json.loads(row) | {"kind": "contract", "authority": "Campaign XII pending review"}
-                       for row in rules if term in row.casefold())
+        for entry in (json.loads(row) for row in rules if term in row.casefold()):
+            campaign = "XII.1" if entry["id"].startswith("XII1-") else "XII"
+            matched.append(entry | {"kind": "contract", "authority": f"Campaign {campaign} pending review"})
     return matched
 
 
@@ -178,6 +183,10 @@ def render(model):
     if MINI_XII.is_file():
         output[6:6] = ["[Campaign XII · ReDown 0.1.7 experimental](campaign12/README.md) · "
                        "[Windows pilot](campaign12/PILOT.md) · [XII qualification](evidence/campaign-xii/qualification.json)", ""]
+    if MINI_XII_1.is_file():
+        output[6:6] = ["[Campaign XII.1 · ReDown Alpha 0.1.8](campaign12/README.md#campaign-xii1) · "
+                       "[Windows pilot](campaign12/PILOT.md#xii1-pilot) · "
+                       "[Qualification](evidence/campaign-xii-1/qualification.json)", ""]
     if (source.HERE / "RECONSTRUCTION-REFERENCE.md").is_file():
         output.extend(("[Reconstruction Reference](RECONSTRUCTION-REFERENCE.md) · "
                        "[Golden comparisons](evidence/campaign-ix/golden-trees.json) · "

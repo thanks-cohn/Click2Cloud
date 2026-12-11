@@ -43,13 +43,22 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
       if (stored.schema !== 1) throw issue('CONFIG_UNAVAILABLE');
       for (const kind of channels) {
         const row = stored[kind];
-        const value = row.value;
+        let value = row.value;
+        if (kind === 'screenshot' && value.schemaVersion === 2 && !Object.hasOwn(value, 'activeCardLimit')) {
+          // Before XII.1, a v2 Apply kept the limit implicit. Its last Apply
+          // receipt and Undo predecessor can still witness an inherited limit.
+          const applied = row.receipt?.action === 'commit' && row.receipt.after === row.revision &&
+            row.undo?.id === row.receipt.target && row.undo.before === row.revision - 1;
+          const prior = applied ? row.undo.value.activeCardLimit : undefined;
+          value = { ...value, activeCardLimit: prior ?? 3 };
+        }
         const canonical = kind === 'menu' && value.schemaVersion === 1 ? menuManifest(JSON.stringify(value), value.exportedProductVersion)
           : normalize(kind, JSON.stringify(value), value);
         const initial = kind === 'menu' ? initialMenu(value.exportedProductVersion) : initialScreenshot();
         if (!Number.isSafeInteger(row.revision) || row.revision < 0 ||
           !equalData(canonical, value) || (row.intent !== undefined && typeof row.intent !== 'string') ||
           (row.revision === 0 && !equalData(value, initial))) throw issue('CONFIG_UNAVAILABLE');
+        row.value = value;
       }
       return stored;
     } catch {
@@ -119,7 +128,9 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
           if (plan.unavailable.length && message.allowPartial !== true) {
             throw Object.assign(issue('MANIFEST_PARTIAL_CONFIRMATION_REQUIRED'), { field: plan.unavailable[0] });
           }
-          if (!equalData(plan.value, row.preview.value)) throw issue('PREVIEW_UNAVAILABLE');
+          const staged = kind === 'screenshot' && row.preview.value?.schemaVersion === 2
+            ? { activeCardLimit: row.value.activeCardLimit, ...row.preview.value } : row.preview.value;
+          if (!equalData(plan.value, staged)) throw issue('PREVIEW_UNAVAILABLE');
           value = plan.value;
         } else {
           value = normalize(kind, JSON.stringify(row.preview.value), row.value);
@@ -141,7 +152,7 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
             row.undo.before !== row.revision - 1) throw issue('UNDO_UNAVAILABLE');
         // A previously virgin value becomes explicit Local on Undo at a new revision.
         row.value = row.undo.before === 0 && kind === 'screenshot' ? virginScreenshot() :
-          normalize(kind, JSON.stringify(row.undo.value), row.value);
+          normalize(kind, JSON.stringify(row.undo.value), row.undo.value);
         if (row.undo.intent !== undefined) row.intent = row.undo.intent;
         else delete row.intent;
         row.undo = null;

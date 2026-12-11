@@ -345,7 +345,10 @@ export function inspectManifest(kind, input, { version = '0.1.0', priorLimit = 3
   const raw = parse(kind, input);
   if (raw.schemaVersion === 1) return inspectLegacy(kind, raw, version, priorLimit);
   const { value, unavailable, inactive } = extended(kind, raw, version, priorLimit);
-  return { value, unavailable, inactive };
+  // Store the effective policy at Apply. Conversion and active export retain the original intent.
+  const effective = kind === 'screenshot'
+    ? { ...value, activeCardLimit: value.activeCardLimit ?? priorLimit } : value;
+  return { value: effective, unavailable, inactive };
 }
 
 const canonical = value => JSON.stringify(value, (_key, entry) => plain(entry)

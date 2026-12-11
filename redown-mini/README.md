@@ -25,3 +25,7 @@ node redown-mini/cli.mjs manifest.compare screenshot restored.json laboratory/ag
 ```
 
 Conversion returns `value.projection` and `value.extraction` as JSON strings and an integrity receipt. Save those strings as the two files for recombination. A v1 parser uses its own implicit Local convention. The extraction preserves the explicit v2 path and identity. Conversion has no activation, provider or installed-extension effects.
+
+## Registered Drive builds
+
+The default unregistered ZIP remains available for Local use. A registered build needs a Chrome Extension OAuth client bound to this independent extension ID and a matching Base64 public manifest key. The registration and Windows pilot explain the four public fields and separate package paths. [Registration](../laboratory/agent-native/campaign12/PUBLIC-REVIEW.md#xii1-registration-and-review) · [Windows pilot](../laboratory/agent-native/campaign12/PILOT.md#xii1-pilot)

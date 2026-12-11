@@ -833,7 +833,11 @@ def run(args):
                     from campaign12 import checkpoint
 
                     result["inheritedXIConservation"] = mini_conservation.check(checkpoint.BASE, admission)
-                    result["conservation"] = checkpoint.verify_conservation(result["knowledgeRevision"])
+                    if current_version.MINI_XII_1.is_file():
+                        from campaign12 import polish
+                        result["conservation"] = polish.verify(result["knowledgeRevision"])
+                    else:
+                        result["conservation"] = checkpoint.verify_conservation(result["knowledgeRevision"])
                 else:
                     result["conservation"] = mini_conservation.check(result["knowledgeRevision"], admission)
                 result["rcbs"] = import_review.import_or_verify(import_review.ARCHIVE)

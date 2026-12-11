@@ -103,6 +103,40 @@ export function menuProjection(value, readiness = {}) {
   }) }];
 }
 
+function resolveScreenshotDestination(value, global, target, readiness) {
+  const provider = target.provider;
+  const id = provider === 'local' ? target.positionId : target.location;
+  const supported = provider === 'local' ? localPositions : provider === 'google' ? googlePositions : [];
+  if (!supported.some(position => position.id === id)) return null;
+  const enabled = !global || global.some(position => position.provider === provider && position.id === id && position.enabled);
+  const position = provider === 'local' && enabled ? localPosition(value.localDownloads, id) : null;
+  const authority = provider === 'google' && enabled ? readiness[id] : null;
+  const authorized = authority && authority.accountId === target.accountId;
+  return { provider, id, ...(position && { path: position.path }),
+    ...(authorized && { authority }),
+    ...(provider === 'local' && !position && { code: 'SCREENSHOT_DESTINATION_DISABLED' }),
+    ...(provider === 'google' && !authorized && { code: 'GOOGLE_DESTINATION_UNAVAILABLE' }) };
+}
+
+export function screenshotPreviewTargets(value, menu, readiness) {
+  const rules = value.rules.filter((rule, index) => rule.active && index !== value.automaticRule);
+  if (value.schemaVersion === 1) {
+    if (!rules.length) return [];
+    const enabled = providerPositions(menu.value).some(row => row.provider === 'local' && row.id === 'redown' && row.enabled);
+    return [{ label: 'Downloads/ReDown-Mini/', ready: enabled }];
+  }
+  const global = menu.value.schemaVersion === 2 ? providerPositions(menu.value, readiness) : null;
+  const targets = new Map();
+  for (const target of [...(value.defaultTarget ? [value.defaultTarget] : []), ...rules.flatMap(rule => rule.destinations)]) {
+    const result = resolveScreenshotDestination(value, global, target, readiness);
+    if (!result) continue;
+    const label = result.provider === 'local' ? (result.id === 'general' ? 'Downloads/' : 'Downloads/ReDown/')
+      : (result.id === 'general-cloud' ? 'Google Drive · My Drive/' : 'Google Drive · My Drive/ReDown/');
+    targets.set(label, Boolean(targets.get(label) || !result.code));
+  }
+  return [...targets].map(([label, ready]) => ({ label, ready }));
+}
+
 export function screenshotOutputs(screenshot, menu, rawUrl, command, readiness = {}) {
   if (screenshot.revision === 0) {
     const target = providerPositions(menu.value).find(position => position.provider === 'local' && position.id === 'redown');
@@ -121,30 +155,21 @@ export function screenshotOutputs(screenshot, menu, rawUrl, command, readiness =
   const outputs = new Map();
   for (const index of matches) {
     for (const target of index === -1 ? [value.defaultTarget] : value.rules[index].destinations) {
-      const provider = target.provider;
-      const id = provider === 'local' ? target.positionId : target.location ?? 'unsupported';
-      const supported = provider === 'local' ? localPositions : provider === 'google' ? googlePositions : [];
-      if (!supported.some(position => position.id === id)) continue;
-      const enabled = !global || global.some(position => position.provider === provider && position.id === id && position.enabled);
-      const position = provider === 'local' && enabled ? localPosition(value.localDownloads, id) : null;
-      const authority = provider === 'google' && enabled ? readiness[id] : null;
-      const authorized = authority && authority.accountId === target.accountId;
-      const key = provider + ':' + id;
+      const result = resolveScreenshotDestination(value, global, target, readiness);
+      if (!result) continue;
+      const { authority } = result;
+      const key = result.provider + ':' + result.id;
       const existing = outputs.get(key);
-      if (existing?.authority && !authorized) continue;
+      if (existing?.authority && !authority) continue;
       if (existing) {
         if (!existing.contributors.includes(index)) existing.contributors.push(index);
-        if (authorized && !existing.authority) {
+        if (authority && !existing.authority) {
           existing.authority = authority;
           existing.contributors = [index];
           delete existing.code;
         }
       } else {
-        outputs.set(key, { provider, id, ...(position && { path: position.path }),
-          ...(authorized && { authority }),
-          ...(provider === 'local' && !position && { code: 'SCREENSHOT_DESTINATION_DISABLED' }),
-          ...(provider === 'google' && !authorized && { code: 'GOOGLE_DESTINATION_UNAVAILABLE' }),
-          contributors: [index] });
+        outputs.set(key, { ...result, contributors: [index] });
       }
     }
   }

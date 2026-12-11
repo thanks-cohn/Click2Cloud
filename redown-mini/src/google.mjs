@@ -7,6 +7,7 @@ const files = '/drive/v3/files';
 const upload = '/upload/drive/v3/files';
 const folderType = 'application/vnd.google-apps.folder';
 const appMarker = 'redown-managed-folder-v1';
+const profileKey = 'redown-mini.google.profile.v1';
 const connectionKey = 'redown-mini.google.connection.v1';
 const foldersKey = 'redown-mini.google.folders.v1';
 const idPattern = /^[a-zA-Z0-9_-]{1,128}$/u;
@@ -41,7 +42,7 @@ function endpoint(value) {
   stop('GOOGLE_SESSION_INVALID');
 }
 
-export function createGoogle({ registration, identity, storage, request = fetch, changed = () => {} }) {
+export function createGoogle({ registration, extensionId, identity, storage, request = fetch, changed = () => {} }) {
   const registered = Boolean(identity && /^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/u.test(registration?.client_id ?? '') &&
     equalData(registration?.scopes, [scope]));
   let generation = 0;
@@ -49,6 +50,17 @@ export function createGoogle({ registration, identity, storage, request = fetch,
   let connecting;
   let disconnecting;
   let folderWork;
+  const profile = registered && extensionId ? extensionId + ':' + registration.client_id : null;
+
+  async function ensureProfile() {
+    if (!profile || (await storage.get(profileKey))[profileKey] === profile) return;
+    // Clear previous Google authority before recording the replacement.
+    // Persistent receipts and Local state are outside this boundary.
+    await identity.clearAllCachedAuthTokens().catch(() => { stop('GOOGLE_PROFILE_RESET_UNCONFIRMED'); });
+    await persist(connectionKey, null);
+    await persist(foldersKey, {});
+    await persist(profileKey, profile);
+  }
 
   async function persist(key, value) {
     await storage.set({ [key]: value });
@@ -134,6 +146,8 @@ export function createGoogle({ registration, identity, storage, request = fetch,
     if (connecting) return interactive ? Promise.reject(issue('GOOGLE_CONNECT_BUSY')) : connecting;
     connecting = (async () => {
       const operation = ++generation;
+      await ensureProfile();
+      assertEpoch(operation);
       const saved = (await storage.get(connectionKey))[connectionKey];
       if (!interactive && !saved?.accountId) return status();
       current = undefined;

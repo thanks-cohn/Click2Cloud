@@ -7,3 +7,6 @@ XII-ABILITY-05	IX-SCOPE-GOOGLE	Publish to an actor's exact Drive root or prepare
 XII-ABILITY-06	IX-SCOPE-TRANSFER	Admit bounded rapid saves with independent per-destination settlement	implemented-unqualified	XII-QUEUE-BOUND
 XII-ABILITY-07	IX-SCOPE-UI	Use Providers, History and Settings with collapsed diagnostics and touch or keyboard disclosure	implemented-unqualified	XII-SHELF-DISCLOSURE
 XII-ABILITY-08	IX-SCOPE-GOOGLE	Qualify an independently registered Google Drive OAuth client against real provider behavior	blocked-qualification	XII-GOOGLE-AUTHORITY
+XII1-ABILITY-01	IX-SCOPE-MANIFESTS	Reopen and undo a v2 Screenshot import that inherited a four-rule limit	implemented-unqualified	XII1-SCREENSHOT-LIMIT
+XII1-ABILITY-02	IX-SCOPE-GOOGLE	Replace a standalone public OAuth profile without adopting past Drive grants	implemented-unqualified	XII1-OAUTH-REPLACEMENT
+XII1-ABILITY-03	IX-SCOPE-UI	Keep shelf controls reachable while provider cards expand independently of the frame	implemented-unqualified	XII1-SHELF-SCROLL

@@ -7537,6 +7537,294 @@
       ],
       "open": "Actual Chrome and live Google qualification are separate.",
       "next": "Compare the pinned source and controlled observations in campaign12/README.md."
+    },
+    {
+      "id": "review:xii1:browser-commands",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/chrome/command-bindings.mjs",
+      "blob": "146b06d8dc60aedcd45785b6948760ce444fe1cd",
+      "lines": [
+        1,
+        7
+      ],
+      "unit": "openChromeShortcuts",
+      "meaning": "The browser owns bindings. getAll maps command names to shortcut strings with a null value for unassigned commands. A missing API maps to an empty table. Opening Chrome's assignment page neither writes a custom binding nor observes a command event. Mini similarly distinguishes the command ID used by Manifest selectors from the editable key chord.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "146b06d8dc60aedcd45785b6948760ce444fe1cd",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "146b06d8dc60aedcd45785b6948760ce444fe1cd"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:settings-shortcuts"
+        },
+        {
+          "kind": "verified-by",
+          "target": "tests/screenshot.test.mjs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "tests/screenshot.test.mjs"
+      ],
+      "open": "Exercise two separately assigned native commands and inventory a conflicting assignment.",
+      "next": "Exercise two separately assigned native commands and inventory a conflicting assignment.",
+      "batch": "XII.1"
+    },
+    {
+      "id": "review:xii1:explorer-read-flight",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/explorer/read-coalescer.mjs",
+      "blob": "d3f54c5f42871de85543388f5302a7eb2c6c5863",
+      "lines": [
+        1,
+        10
+      ],
+      "unit": "coalesceFileReads",
+      "meaning": "Only concurrent list, listRaw and stat without a signal or function options share a task. The key includes session, operation, input and options; the entry retires on settlement and the return path rechecks session. Streams and mutations use the original call path. JSON equivalence here requires stable key order. Mini has no Explorer, but its saved actor fences use the same need to reject obsolete results.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "d3f54c5f42871de85543388f5302a7eb2c6c5863",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "d3f54c5f42871de85543388f5302a7eb2c6c5863"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:explorer-search"
+        },
+        {
+          "kind": "verified-by",
+          "target": "tests/nov06-explorer.test.mjs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "tests/nov06-explorer.test.mjs"
+      ],
+      "open": "Measure actual browser latency separately from the one-call controlled oracle.",
+      "next": "Measure actual browser latency separately from the one-call controlled oracle.",
+      "batch": "XII.1"
+    },
+    {
+      "id": "review:xii1:history-exact-lookup",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/history/navigation.mjs",
+      "blob": "7fc8676f49477492e0af50d869da3a9f804ed96e",
+      "lines": [
+        1,
+        14
+      ],
+      "unit": "locateSavedResult",
+      "meaning": "Open Remote Result requires a verified receipt and exact Cloudflare account, connection and bucket agreement with any retained destination. Prefix and exact file key constrain one read-only stat. Missing or changed metadata rejects; size and recorded ETag must match, while an absent remote version does not alone contradict a saved version. No same-name search or remote write occurs. Mini History has no remote reveal.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "7fc8676f49477492e0af50d869da3a9f804ed96e",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "7fc8676f49477492e0af50d869da3a9f804ed96e"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:history-projection"
+        },
+        {
+          "kind": "verified-by",
+          "target": "tests/history.test.mjs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "tests/history.test.mjs"
+      ],
+      "open": "Confirm version-omission policy for each provider before generalizing.",
+      "next": "Confirm version-omission policy for each provider before generalizing.",
+      "batch": "XII.1"
+    },
+    {
+      "id": "review:xii1:queue-basic-proof",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/queue/receipts.mjs",
+      "blob": "c7fada68ad8aca2aff397a1c775473a4c627334f",
+      "lines": [
+        1,
+        48
+      ],
+      "unit": "basicReceipt",
+      "meaning": "The adapter admits a recognized Basic provider and attempt ID. SAVED alone is terminal but uncertain; positive proof also needs confirmed and object ID. The queue keeps pending-auth and waiting states, sanitized locations, independent attempt IDs, and a checksum only from an independently confirmed publication. Guarded cancellation and retry eligibility remain separate from projected status.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "c7fada68ad8aca2aff397a1c775473a4c627334f",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "c7fada68ad8aca2aff397a1c775473a4c627334f"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:history-projection"
+        },
+        {
+          "kind": "verified-by",
+          "target": "tests/queue-history-v2.test.mjs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "tests/queue-history-v2.test.mjs"
+      ],
+      "open": "Compare dormant recovery projection and rank with provider object effects.",
+      "next": "Compare dormant recovery projection and rank with provider object effects.",
+      "batch": "XII.1"
+    },
+    {
+      "id": "review:xii1:queue-local-proof",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/queue/receipts.mjs",
+      "blob": "c7fada68ad8aca2aff397a1c775473a4c627334f",
+      "lines": [
+        90,
+        101
+      ],
+      "unit": "localSaveReceipt",
+      "meaning": "The Local adapter maps browser complete to the chrome-download-complete proof tag, unconfirmed to uncertain, interrupted to failed and canceled to cancelled. Distinct action and delivery IDs survive projection. The item is excluded from ordinary History; the receipt does not make a disk hash. Mini keeps its two distinct metadata proof tiers in its visible History.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "c7fada68ad8aca2aff397a1c775473a4c627334f",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "c7fada68ad8aca2aff397a1c775473a4c627334f"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:local-save"
+        },
+        {
+          "kind": "verified-by",
+          "target": "tests/local-save-downloads.test.mjs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "tests/local-save-downloads.test.mjs"
+      ],
+      "open": "Compare a reopened or renamed item against independent disk bytes in an approved browser.",
+      "next": "Compare a reopened or renamed item against independent disk bytes in an approved browser.",
+      "batch": "XII.1"
+    },
+    {
+      "id": "review:xii1:encrypted-backup",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/persistence/backup.mjs",
+      "blob": "ed871f6968b25fb3e19c81ca970fa1e092ae49cc",
+      "lines": [
+        1,
+        35
+      ],
+      "unit": "encodeBackup and decodeBackup",
+      "meaning": "An explicit local authorization gates both operations independently of passphrase validity. Encode validates the bundle and caps plaintext before generating fresh salt and IV; decode caps the envelope, checks schema and lengths and authenticates fixed associated data before validating plaintext. Any decode error collapses to BACKUP_INVALID. Decode gives no restore authority and never mutates CURRENT; Mini Manifests are portable intent, with no encrypted backup facility.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ed871f6968b25fb3e19c81ca970fa1e092ae49cc",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "ed871f6968b25fb3e19c81ca970fa1e092ae49cc"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:restoration-control"
+        },
+        {
+          "kind": "verified-by",
+          "target": "tests/persistence.test.mjs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "tests/persistence.test.mjs"
+      ],
+      "open": "Trace the separate restore transaction and down-level envelope support next.",
+      "next": "Trace the separate restore transaction and down-level envelope support next.",
+      "batch": "XII.1"
+    },
+    {
+      "id": "review:xii1:dropbox-byte-proof",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/basic/providers/index.js",
+      "blob": "86f9cc2e7ea4bf9e335bf5ead3ec5461b5eea6af",
+      "lines": [
+        33,
+        53
+      ],
+      "unit": "dropboxHash",
+      "meaning": "Dropbox content proof hashes each 4 MiB slice then hashes concatenated binary digests, including an empty outer digest for an empty input. A whole-file SHA-256 or hexadecimal concatenation yields the wrong oracle. Mini Drive uses a whole-file checksum or readback; Dropbox remains deferred.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "86f9cc2e7ea4bf9e335bf5ead3ec5461b5eea6af",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "86f9cc2e7ea4bf9e335bf5ead3ec5461b5eea6af"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:transfer-recovery"
+        },
+        {
+          "kind": "verified-by",
+          "target": "tests/basic-providers.test.mjs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "tests/basic-providers.test.mjs"
+      ],
+      "open": "Trace the comparator into reconciliation and lost-ack decisions before generalizing.",
+      "next": "Trace the comparator into reconciliation and lost-ack decisions before generalizing.",
+      "batch": "XII.1"
+    },
+    {
+      "id": "review:xii1:onedrive-session-origin",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/basic/providers/index.js",
+      "blob": "86f9cc2e7ea4bf9e335bf5ead3ec5461b5eea6af",
+      "lines": [
+        54,
+        82
+      ],
+      "unit": "microsoftUploadURL",
+      "meaning": "The browser accepts only an HTTPS URL with no credentials and default TLS port on an exact allowlisted Microsoft suffix or its subdomain. Malformed URLs fail before host checks; lookalike domains fail suffix-boundary comparison. The signed session URL remains distinct from Graph API authority. Mini accepts only its fixed Google origin and upload path.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "86f9cc2e7ea4bf9e335bf5ead3ec5461b5eea6af",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "86f9cc2e7ea4bf9e335bf5ead3ec5461b5eea6af"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:transfer-recovery"
+        },
+        {
+          "kind": "verified-by",
+          "target": "tests/basic-providers.test.mjs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "tests/basic-providers.test.mjs"
+      ],
+      "open": "Qualify account-specific upload endpoints independently of source allowlist simulation.",
+      "next": "Qualify account-specific upload endpoints independently of source allowlist simulation.",
+      "batch": "XII.1"
+    },
+    {
+      "id": "review:xii1:dropbox-conflict",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/basic/providers/index.js",
+      "blob": "86f9cc2e7ea4bf9e335bf5ead3ec5461b5eea6af",
+      "lines": [
+        111,
+        150
+      ],
+      "unit": "dropboxConflict",
+      "meaning": "The conflict parser reads at most 8192 bytes before abandoning the body, projects at most four allowlisted tags and validates the request ID format. A finish-stage permission or path-not-found tag marks possible scoped folder rejection; earlier stages preserve generic conflict. Quota classification retains the original uncertainty. Unclassified responses cannot invent folder authority.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "86f9cc2e7ea4bf9e335bf5ead3ec5461b5eea6af",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "86f9cc2e7ea4bf9e335bf5ead3ec5461b5eea6af"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:transfer-recovery"
+        },
+        {
+          "kind": "verified-by",
+          "target": "tests/basic-providers.test.mjs"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "tests/basic-providers.test.mjs"
+      ],
+      "open": "Trace when the coordinator allows or forbids a scoped fallback after publication ambiguity.",
+      "next": "Trace when the coordinator allows or forbids a scoped fallback after publication ambiguity.",
+      "batch": "XII.1"
     }
   ]
 }

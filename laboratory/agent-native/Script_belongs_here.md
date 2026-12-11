@@ -12,6 +12,8 @@ Find safe entry points and evidence for a source question. Runner authorization 
 
 [Campaign XII instruments](campaign12/README.md#reproduction-and-gates) cover browser history prefixes, provider isolation, portable Manifests and bounded saves. [Windows pilot](campaign12/PILOT.md)
 
+[Campaign XII.1 instruments](campaign12/README.md#repeat-and-retrieve) cover measured layout, Screenshot limits and browser observation, OAuth profile replacement and conservation. [Qualification](evidence/campaign-xii-1/qualification.json)
+
 | Capability | Domain | Access | Status | Exact entry |
 | --- | --- | --- | --- | --- |
 | `cap:authentication` | authorization | source-only | existing-unverified | [src/auth/cloudflare-oauth.mjs:48](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/auth/cloudflare-oauth.mjs#L48) |

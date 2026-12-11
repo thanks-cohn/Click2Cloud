@@ -4,6 +4,8 @@
 
 [Campaign X · ReDown-Mini](campaign10/README.md) is the separate experimental Local implementation. [Mini installation](../../redown-mini/README.md)
 
+[Campaign XII.1 · ReDown Alpha 0.1.8](campaign12/README.md#campaign-xii1) · [Windows pilot](campaign12/PILOT.md#xii1-pilot) · [Qualification](evidence/campaign-xii-1/qualification.json)
+
 [Campaign XII · ReDown 0.1.7 experimental](campaign12/README.md) · [Windows pilot](campaign12/PILOT.md) · [XII qualification](evidence/campaign-xii/qualification.json)
 
 [Campaign XI · ReDown-Mini V2](campaign11/README.md) · [Venture coverage](campaign11/venture.tsv) · [RCBS review](rcbs/README.md) · [Qualification](evidence/campaign-xi/qualification.json)

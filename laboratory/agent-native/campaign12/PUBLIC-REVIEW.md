@@ -18,3 +18,34 @@ Manifests carry your chosen routing settings and can include provider account id
 - Separate consent and destination enablement. Verify explicit rejection, expiry, account change, logout, managed folder creation and publication readback against actual provider effects when authorized.
 - Use the exact build in the review demo. Show the virgin Local save with the Shelf closed, both Manifest workflows, Local and permitted Drive routes, provider logout, the no-registered-client state, and then Debug Mode off, on and off. Demonstrate the limited commands and the absence of privilege change. Keep the Google Cloud teaser visibly future-only.
 - Confirm exact packaged permissions and the no-remote-code boundary. Existing browser permissions cover selected-frame/visible-tab acquisition, native menus, browser Downloads, the Shelf and local preferences. `identity` enables browser-owned consent. `https://www.googleapis.com/*` allows only the adapter's fixed Google API origin. Within that origin the adapter builds scoped Drive endpoints and checks resumable session origin and path.
+
+## XII.1 registration and review
+
+### Register an independent Chrome client
+
+1. In the existing Google Cloud project, use **Google Auth Platform → Clients** (older navigation uses **APIs & Services → Credentials**). Compare Regular's Chrome OAuth client with its actual Application ID from the Console. Regular's installed key derives `ajppphdiamdobknpamcheohmdbdbeoal`. A Chrome Extension client is tied to its Application ID. The installed Regular grant offers no independent Mini grant. Confirm the existing project owns the compatible client or create a new **Chrome Extension** client in that same project after owner authorization. [Chrome OAuth client documentation source](https://github.com/GoogleChrome/developer.chrome.com/blob/51dd7dd5d510ed85d86f5a91cb8fde50b62351c7/site/en/docs/extensions/mv3/tut_oauth/index.md)
+2. For a stable identity that can also become a Store release, use a separate owner-controlled Chrome Web Store item and obtain its Application ID and DER Base64 public key from the item's Package view after an authorized draft upload. Match the manifest key to that exact item. A key or item from Regular cannot supply independent identity. For a disposable test-only identity, an owner-generated RSA public key is sufficient for the local build, with separate test client and identity. Never place a private signing key or OAuth client secret in this project. [Chrome manifest key](https://developer.chrome.com/docs/extensions/reference/manifest/key)
+3. Enable Drive API for the designated project. Under **Clients → Create Client → Chrome Extension**, enter the label `ReDown Standalone` (or `ReDown Standalone Test`) and paste the independent 32-letter Application ID. Choose a separate registered test item/client for consent testing. In **Data Access** request only `https://www.googleapis.com/auth/drive.file`. For test access, set the audience appropriately and add only approved test users. Confirm the current scope classification before submission. [Drive scope requirements](https://developers.google.com/workspace/drive/api/guides/api-specific-auth)
+4. Save the following exact shape in an owner-controlled file outside the repo. Replace both placeholders and the public key. The app derives production behavior from the generated manifest alone.
+
+   ```json
+   {
+     "schemaVersion": 1,
+     "clientId": "<Google Chrome Extension OAuth client ID>",
+     "extensionId": "<independent Chrome Application ID>",
+     "publicKey": "<Base64 DER SPKI public key>"
+   }
+   ```
+
+5. Build with the [registered Windows commands](PILOT.md#xii1-pilot). Check the installed ID, manifest version and exact scope with the generated receipt before any permitted consent test. A replacement client invalidates prior local Google readiness and cached tokens. Previously unsettled results remain scoped to their old authority. If bringing over Local preferences from the other identity, export and explicitly apply the two Manifests in the new identity. Unsettled receipts and any provider grants belong to their original profile.
+
+### OAuth branding gate
+
+- Configure **Branding** as ReDown, with an approved logo and support address `developer@tinker.services` only after the project verifies it is eligible. Use a real, public home and privacy policy and verify ownership of the corresponding domains. Their URLs and ownership evidence are still pending.
+- Check Google OAuth verification for the selected audience, requested scopes, project, branding and terms. Use the actual tested consent surface and draft data flow above in the current verification materials. Declare the per-file scope and purpose, saved receipt metadata, handling of exports, Chrome-owned token cache, clearing of local state, and provider revocation routes. A logout removes the local saved grant and asks Chrome to clear its token cache. Revocation of the underlying Google grant is a separate account action.
+- Chrome's published OAuth and review source was available from its pinned official repository. Direct fetch of live Google Cloud identity, Google API and trademark policy pages was denied by the environment's network policy. Confirm current Google Cloud requirements in the actual owner Console. [OAuth policies](https://developers.google.com/identity/protocols/oauth2/policies) · [Google API user data policy](https://developers.google.com/terms/api-services-user-data-policy) · [Google Auth Platform branding](https://support.google.com/cloud/answer/13461325)
+
+### Chrome Web Store gate
+
+- Review the ZIP for the exact matched item and release package. Verify least privilege, bundled code and the actual controlled debug commands. Maintain the user-facing privacy policy, data-use disclosures, contact, authentic rights-cleared artwork, tested listing screenshots and accurate Google Drive and Google Cloud descriptions.
+- Attach the exact upload hash to review notes, run the approved installed and physical fixture, and make real Google tests a separate account authorization. The project, client binding, authorized domains, privacy policy, rights and installed evidence are still open. [Chrome Web Store review source](https://github.com/GoogleChrome/developer.chrome.com/blob/51dd7dd5d510ed85d86f5a91cb8fde50b62351c7/site/en/docs/webstore/review-process/index.md) · [Manifest V3 policy source](https://github.com/GoogleChrome/developer.chrome.com/blob/51dd7dd5d510ed85d86f5a91cb8fde50b62351c7/site/en/docs/webstore/program-policies/mv3-requirements/index.md)

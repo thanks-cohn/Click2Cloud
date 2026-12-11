@@ -1,6 +1,6 @@
 import { issue, manifestLimit, screenshotPlan } from './contract.mjs';
 import { compareManifests, convertManifest, inspectManifest, recombineManifest } from './portable.mjs';
-import { defaultGoogleDrive, defaultLocalDownloads, providerPositions, screenshotOutputs } from './destinations.mjs';
+import { defaultGoogleDrive, defaultLocalDownloads, providerPositions, screenshotOutputs, screenshotPreviewTargets } from './destinations.mjs';
 
 export const apiVersion = 1;
 const choice = (...choices) => ({ enum: choices });
@@ -159,14 +159,17 @@ export function createApi({ config, menu, assignments, operations: journal, vers
     help,
     status: async () => {
       const state = await config.read();
+      const screenshot = statusRow(state.screenshot);
+      const staged = state.screenshot.preview?.value;
+      if (staged) screenshot.preview.targets = screenshotPreviewTargets(staged, state.menu, readinessOf());
       return { apiVersion, version, menuReady: menu.ready ? menu.ready(state.menu.revision) : menu.admits('redown-mini.local.' + state.menu.revision, state.menu.revision),
         assignments: await assignments(),
         debug: await debug.get(), google: google?.status() ?? { state: 'unregistered' },
         positions: providerPositions(state.menu.value, readinessOf()).map(({ authority, ...row }) => row),
         capacity: journal.capacity?.(),
         config: {
-          screenshot: { ...statusRow(state.screenshot), activeRules: state.screenshot.value.rules.filter((rule, index) =>
-            rule.active && index !== state.screenshot.value.automaticRule).length },
+          screenshot: { ...screenshot, activeRules: state.screenshot.value.rules.filter((rule, index) =>
+            rule.active && index !== state.screenshot.value.automaticRule).length + Number(Boolean(state.screenshot.value.defaultTarget)) },
           menu: statusRow(state.menu)
         },
         operations: await journal.list() };

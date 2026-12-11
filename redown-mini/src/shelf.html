@@ -19,112 +19,119 @@
     <button id="t-history" role="tab" aria-controls="history" aria-selected="false" tabindex="-1">History</button>
     <button id="t-settings" role="tab" aria-controls="settings" aria-selected="false" tabindex="-1">Settings</button>
   </nav>
-  <p id="notice" class="notice" role="status" aria-live="polite"></p>
-  <section id="providers" class="page" role="tabpanel" aria-labelledby="t-providers">
-    <p class="provider-tagline">Save Local or with Google!</p>
-    <p id="providers-status" class="subtle" role="status"></p>
-    <article class="provider drive disconnected" id="drive-card">
-      <div class="heading">
-        <span class="logo drive-icon" aria-hidden="true">G</span>
-        <div class="provider-copy"><h2>Google Drive</h2><span class="state" id="drive-state">Not connected</span></div>
-        <button class="action" id="connect" type="button">Connect</button>
-        <button class="expand" type="button" aria-label="Google Drive destinations" aria-expanded="false" aria-controls="drive-details"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg></button>
-      </div>
-      <div class="details" id="drive-details" inert aria-hidden="true"><div class="detail-inner">
-        <div class="choices">
-          <label class="choice"><input type="checkbox" data-provider="google" data-id="general-cloud"><span>General Cloud<small>My Drive/</small></span></label>
-          <label class="choice"><input type="checkbox" data-provider="google" data-id="redown-folder"><span>ReDown Folder<small>My Drive/ReDown/</small></span></label>
+  <div class="content">
+    <p id="notice" class="notice" role="status" aria-live="polite"></p>
+    <section id="providers" class="page" role="tabpanel" aria-labelledby="t-providers">
+      <p class="provider-tagline">Save Local or with Google!</p>
+      <p id="providers-status" class="subtle" role="status"></p>
+      <article class="provider drive disconnected" id="drive-card">
+        <div class="heading">
+          <span class="logo drive-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 9h20l3 12H3zM3 21v4h26v-4M8 23h3m13 0h1"/></svg></span>
+          <div class="provider-copy"><h2>Google Drive</h2><span class="state" id="drive-state">Not connected</span></div>
+          <button class="action" id="connect" type="button">Connect</button>
+          <button class="expand" type="button" aria-label="Google Drive destinations" aria-expanded="false" aria-controls="drive-details"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg></button>
         </div>
-        <p class="subtle" id="drive-note"></p>
-        <button type="button" id="prepare-folder" hidden>Prepare ReDown folder</button>
-      </div></div>
-    </article>
-    <article class="provider local" id="local-card">
-      <div class="heading">
-        <span class="logo" aria-hidden="true"><svg viewBox="0 0 40 40" class="cat"><path d="M8 24V9l9 6h6l9-6v15c0 7-6 11-12 11S8 31 8 24Z"/><path d="M15 24h1m8 0h1m-7 4 2 2 2-2M6 28h7m14 0h7"/></svg></span>
-        <div class="provider-copy"><h2>Local</h2><span class="state ready">Connected</span></div>
-        <button class="expand" type="button" aria-label="Local destinations" aria-expanded="false" aria-controls="local-details"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg></button>
-      </div>
-      <div class="details" id="local-details" inert aria-hidden="true"><div class="detail-inner">
-        <div class="choices">
-          <label class="choice"><input type="checkbox" data-provider="local" data-id="general"><span>General Downloads<small>Downloads/</small></span></label>
-          <label class="choice"><input type="checkbox" data-provider="local" data-id="redown" checked><span>ReDown Folder<small>Downloads/ReDown/</small></span></label>
-        </div>
-      </div></div>
-    </article>
-    <aside class="coming" aria-label="Google Cloud coming soon">
-      <span class="coming-icon" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M11 26a6 6 0 1 1 1-12 8 8 0 0 1 14 2 5 5 0 0 1 0 10Z"/><path class="cloud-accent" d="M12 14a8 8 0 0 1 14 2"/></svg></span>
-      <div class="coming-copy"><strong>Google Cloud</strong><small>Future concept</small></div><span class="soon">Coming soon</span>
-    </aside>
-  </section>
-  <section id="history" class="page" role="tabpanel" aria-labelledby="t-history" hidden>
-    <div class="row"><h2>Recent activity</h2><button type="button" id="refresh">Refresh</button></div>
-    <p id="capacity" class="subtle"></p>
-    <p id="empty">No recorded saves.</p>
-    <ol id="activity" aria-label="Saved operations"></ol>
-  </section>
-  <section id="settings" class="page" role="tabpanel" aria-labelledby="t-settings" hidden>
-    <h2>Settings<span class="heading-dot">.</span></h2>
-    <div class="settings-stack">
-
-      <div class="manifest" data-kind="screenshot">
-        <div class="setting-heading"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="15" rx="2"/><path d="m7 6 2-3h6l2 3"/><circle cx="12" cy="13" r="4"/></svg></span><h3>Screenshot Manifest</h3></div>
-        <input id="screenshot-file" type="file" hidden accept=".json,application/json" aria-label="Screenshot Manifest"><button type="button" class="setting-button" data-picker="screenshot-file">Upload Manifest <small>JSON</small></button><p class="subtle" id="screenshot-selected" aria-live="polite"></p>
-        <p class="subtle" id="screenshot-status">Checking</p>
-        <div class="draft" hidden>
-          <p class="preview-status"></p>
-          <div class="controls">
-            <button type="button" data-action="apply">Apply preview</button>
-            <button type="button" data-action="discard">Discard</button>
-            <button type="button" data-action="export-staged">Export preview</button>
+        <div class="details" id="drive-details" inert aria-hidden="true"><div class="detail-inner">
+          <div class="choices">
+            <label class="choice"><input type="checkbox" data-provider="google" data-id="general-cloud"><span>General Cloud<small>My Drive/</small></span></label>
+            <label class="choice"><input type="checkbox" data-provider="google" data-id="redown-folder"><span>ReDown Folder<small>My Drive/ReDown/</small></span></label>
           </div>
+          <p class="subtle" id="drive-note"></p>
+          <button type="button" id="prepare-folder" hidden>Prepare ReDown folder</button>
+        </div></div>
+      </article>
+      <article class="provider local" id="local-card">
+        <div class="heading">
+          <span class="logo" aria-hidden="true"><svg viewBox="0 0 40 40" class="cat"><path d="M8 24V9l9 6h6l9-6v15c0 7-6 11-12 11S8 31 8 24Z"/><path d="M15 24h1m8 0h1m-7 4 2 2 2-2M6 28h7m14 0h7"/></svg></span>
+          <div class="provider-copy"><h2>Local</h2><span class="state ready">Connected</span></div>
+          <button class="expand" type="button" aria-label="Local destinations" aria-expanded="false" aria-controls="local-details"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg></button>
         </div>
-        <button type="button" class="undo" data-action="undo" hidden>Undo Screenshot import</button>
-        <button type="button" data-action="export">Export active</button>
-      </div>
-      <div class="manifest" data-kind="menu">
-        <div class="setting-heading"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><h3>Right-Click Manifest</h3></div>
-        <input id="menu-file" type="file" hidden accept=".json,application/json" aria-label="Right-Click Manifest"><button type="button" class="setting-button" data-picker="menu-file">Upload Manifest <small>JSON</small></button><p class="subtle" id="menu-selected" aria-live="polite"></p>
-        <p class="subtle" id="menu-status">Checking</p>
-        <div class="draft" hidden>
-          <p class="preview-status"></p>
-          <div class="controls">
-            <button type="button" data-action="apply">Apply preview</button>
-            <button type="button" data-action="discard">Discard</button>
-            <button type="button" data-action="export-staged">Export preview</button>
+        <div class="details" id="local-details" inert aria-hidden="true"><div class="detail-inner">
+          <div class="choices">
+            <label class="choice"><input type="checkbox" data-provider="local" data-id="general"><span>General Downloads<small>Downloads/</small></span></label>
+            <label class="choice"><input type="checkbox" data-provider="local" data-id="redown" checked><span>ReDown Folder<small>Downloads/ReDown/</small></span></label>
           </div>
-        </div>
-        <button type="button" class="undo" data-action="undo" hidden>Undo Right-Click import</button>
-        <button type="button" data-action="export">Export active</button>
-      </div>
+        </div></div>
+      </article>
+      <aside class="coming" aria-label="Google Cloud coming soon">
+        <span class="coming-icon" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M11 26a6 6 0 1 1 1-12 8 8 0 0 1 14 2 5 5 0 0 1 0 10Z"/><path class="cloud-accent" d="M12 14a8 8 0 0 1 14 2"/><path class="cloud-spark" d="M28 8v6m-3-3h6M7 7v4m-2-2h4"/></svg></span>
+        <div class="coming-copy"><strong>Google Cloud</strong><small>Future concept</small></div><span class="soon">Coming soon</span>
+      </aside>
+    </section>
+    <section id="history" class="page" role="tabpanel" aria-labelledby="t-history" hidden>
+      <div class="row"><h2>Recent activity</h2><button type="button" id="refresh">Refresh</button></div>
+      <p id="capacity" class="subtle"></p>
+      <p id="empty">No recorded saves.</p>
+      <ol id="activity" aria-label="Saved operations"></ol>
+    </section>
+    <section id="settings" class="page" role="tabpanel" aria-labelledby="t-settings" hidden>
+      <h2>Settings<span class="heading-dot">.</span></h2>
+      <div class="settings-stack">
 
-      <article class="setting-card shortcuts">
-        <div class="setting-heading"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h1m3 0h1m3 0h1m3 0h1M6 12h1m3 0h1m3 0h1m3 0h1M8 16h8"/></svg></span><h3>Chrome Shortcuts</h3></div>
-        <button type="button" class="setting-button" id="shortcuts">Assign shortcuts <span aria-hidden="true">↗</span></button>
-        <p id="assignments" class="subtle"></p>
-      </article>
-      <article class="setting-card debug-card">
-        <label class="debug-control"><span class="setting-icon" aria-hidden="true">›_</span><strong>Debug Mode</strong><input type="checkbox" id="debug-mode" aria-controls="advanced-tools"></label>
-      </article>
-      <section id="advanced-tools" hidden>
-        <div class="command-disclosure">
-          <strong>Advanced Commands — limited access</strong>
-          <p>These tools support ReDown’s saving, configuration and diagnostics. Only documented commands are accepted.</p>
-          <p>No arbitrary code, shell commands, unrestricted network requests or access to OAuth tokens. Commands cannot bypass user consent, permissions or confirmation. Diagnostic output excludes credentials and private payloads.</p>
-          <p>Google Drive access is limited to files authorized for ReDown. Debug Mode does not grant additional permissions.</p>
+        <div class="manifest" data-kind="screenshot">
+          <div class="setting-heading"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="15" rx="2"/><path d="m7 6 2-3h6l2 3"/><circle cx="12" cy="13" r="4"/></svg></span><h3>Screenshot Manifest</h3></div>
+          <input id="screenshot-file" type="file" hidden accept=".json,application/json" aria-label="Screenshot Manifest"><button type="button" class="setting-button" data-picker="screenshot-file">Upload Manifest <small>JSON</small></button><p class="subtle" id="screenshot-selected" aria-live="polite"></p>
+          <p class="subtle" id="screenshot-status">Checking</p>
+          <div class="draft" hidden>
+            <p class="preview-status"></p>
+            <ul class="preview-targets" aria-label="Preview destinations" hidden></ul>
+            <div class="controls">
+              <button type="button" data-action="apply">Apply preview</button>
+              <button type="button" data-action="discard">Discard</button>
+              <button type="button" data-action="export-staged">Export preview</button>
+            </div>
+          </div>
+          <button type="button" class="undo" data-action="undo" hidden>Undo Screenshot import</button>
+          <button type="button" data-action="export">Export active</button>
         </div>
-        <details id="console" class="advanced">
-          <summary>Advanced Commands</summary>
-          <form id="command-form"><label for="command">Command</label><div class="row">
-            <input id="command" type="text" maxlength="4096" placeholder="help" spellcheck="false" autocomplete="off">
-            <button type="submit">Run</button>
-          </div></form>
-          <pre id="command-result" role="status" hidden></pre>
-        </details>
-      </section>
-    </div>
-  </section>
-  <footer class="foot"><span>Independent app for Google Drive and Local</span><span>Experimental <span id="version"></span></span></footer>
+        <div class="manifest" data-kind="menu">
+          <div class="setting-heading"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><h3>Right-Click Manifest</h3></div>
+          <input id="menu-file" type="file" hidden accept=".json,application/json" aria-label="Right-Click Manifest"><button type="button" class="setting-button" data-picker="menu-file">Upload Manifest <small>JSON</small></button><p class="subtle" id="menu-selected" aria-live="polite"></p>
+          <p class="subtle" id="menu-status">Checking</p>
+          <div class="draft" hidden>
+            <p class="preview-status"></p>
+            <div class="controls">
+              <button type="button" data-action="apply">Apply preview</button>
+              <button type="button" data-action="discard">Discard</button>
+              <button type="button" data-action="export-staged">Export preview</button>
+            </div>
+          </div>
+          <button type="button" class="undo" data-action="undo" hidden>Undo Right-Click import</button>
+          <button type="button" data-action="export">Export active</button>
+        </div>
+
+        <article class="setting-card shortcuts">
+          <div class="setting-heading"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h1m3 0h1m3 0h1m3 0h1M6 12h1m3 0h1m3 0h1m3 0h1M8 16h8"/></svg></span><h3>Chrome Shortcuts</h3></div>
+          <button type="button" class="setting-button" id="shortcuts">Assign shortcuts <span aria-hidden="true">↗</span></button>
+          <p id="assignments" class="subtle" aria-live="polite"></p>
+        </article>
+        <article class="setting-card debug-card">
+          <label class="debug-control"><span class="setting-icon" aria-hidden="true">›_</span><strong>Debug Mode</strong><input type="checkbox" id="debug-mode" aria-controls="advanced-tools"></label>
+        </article>
+        <section id="advanced-tools" hidden>
+          <div class="command-disclosure">
+            <strong>Advanced Commands — limited access</strong>
+            <p>These tools support ReDown’s saving, configuration and diagnostics. Only documented commands are accepted.</p>
+            <p>No arbitrary code, shell commands, unrestricted network requests or access to OAuth tokens. Commands cannot bypass user consent, permissions or confirmation. Diagnostic output excludes credentials and private payloads.</p>
+            <p>Google Drive access is limited to files authorized for ReDown. Debug Mode does not grant additional permissions.</p>
+          </div>
+          <details id="console" class="advanced">
+            <summary>Advanced Commands</summary>
+            <form id="command-form"><label for="command">Command</label><div class="row">
+              <input id="command" type="text" maxlength="4096" placeholder="help" spellcheck="false" autocomplete="off">
+              <button type="submit">Run</button>
+            </div></form>
+            <pre id="command-result" role="status" hidden></pre>
+          </details>
+        </section>
+      </div>
+      <details class="credits">
+        <summary>Artwork credits</summary>
+        <p>Ani-Lab reference: <a href="https://www.flaticon.com/free-icons/cat" target="_blank" rel="noopener noreferrer">Cat icons created by Magnific - Flaticon</a>.</p>
+      </details>
+    </section>
+  </div>
+  <footer class="foot"><span>Tinker &amp; Co.</span><span>Alpha <span id="version"></span></span></footer>
 </main>
 </body>
 </html>

@@ -12,10 +12,19 @@ const errors = {
   MANIFEST_INVALID: 'Check the selected Manifest format and field.',
   MANIFEST_ACTIVATION_UNAVAILABLE: 'The staged Manifest contains an unavailable capability.',
   GOOGLE_REGISTRATION_REQUIRED: 'This experimental build has no registered Google Drive client.',
+  GOOGLE_PROFILE_RESET_UNCONFIRMED: 'Chrome could not clear prior Google access. Restart Chrome and try Connect again.',
   GOOGLE_AUTH_REQUIRED: 'Reconnect Google Drive to continue.',
   SAVE_QUEUE_FULL: 'The save queue is full. Retry after pending saves finish.',
   DOWNLOAD_DISK_FULL: 'The download stopped because the destination disk is full.',
   DOWNLOAD_CANCELLED: 'The download was cancelled in Chrome.',
+  SCREENSHOT_PAGE_UNSUPPORTED: 'Use the shortcut on the active web page in the focused Chrome window.',
+  SCREENSHOT_DOCUMENT_CHANGED: 'The active document changed or Chrome could not verify it. Return to the page and try again.',
+  SCREENSHOT_ACCESS_UNAVAILABLE: 'Chrome did not grant access to this page. Try the assigned shortcut on an ordinary web page.',
+  CAPTURE_UNAVAILABLE: 'Chrome declined the capture. Use an ordinary web page and try the shortcut again.',
+  SCREENSHOT_NO_MATCHING_RULES: 'No Screenshot rule matches this page and binding. Review the active Manifest in Settings.',
+  SCREENSHOT_DESTINATION_DISABLED: 'Enable the Local ReDown Folder or apply a Manifest with an enabled destination.',
+  SCREENSHOT_DESTINATION_UNAVAILABLE: 'No matching Screenshot destination can accept this save. Check your Manifest and provider connection.',
+  GOOGLE_DESTINATION_UNAVAILABLE: 'This Drive destination is unavailable for the authorized account.',
   SOURCE_UNSUPPORTED: 'Choose an HTTP or HTTPS file in the current frame.',
   DOWNLOAD_URL_UNAVAILABLE: 'Chrome did not expose source evidence. Check the saved file in Chrome Downloads.',
   DOWNLOAD_ITEM_UNAVAILABLE: 'Chrome did not return the download item. Check Chrome Downloads.'
@@ -45,7 +54,7 @@ function renderManifests() {
     const host = kind === 'menu' ? state.menuReady ? 'Ready · Chrome acknowledged' :
       haveDestinations ? 'Awaiting Chrome menu acknowledgment' : 'No enabled destinations are ready'
       : !assigned.length ? 'Assign a Chrome shortcut'
-        : revision > 0 && !activeRules ? 'No active Screenshot rules' : 'Ready · ' + assigned.join(' or ');
+        : revision > 0 && !activeRules ? 'No active Screenshot rules' : 'Assigned · ' + assigned.join(' or ');
     $(kind + '-status').textContent = host + (revision ? ' · revision ' + revision : '');
     const draft = panel.querySelector('.draft');
     draft.hidden = !preview;
@@ -59,6 +68,16 @@ function renderManifests() {
         (preview.inactive.length ? ' Inactive preferences are preserved in export.' : '');
       panel.querySelector('[data-action="apply"]').hidden = !preview.ready || expired;
       panel.querySelector('[data-action="apply"]').textContent = preview.unavailable.length ? 'Apply available settings' : 'Apply preview';
+    }
+    const targets = panel.querySelector('.preview-targets');
+    if (targets) {
+      const rows = preview?.targets ?? [];
+      targets.replaceChildren(...rows.map(row => {
+        const item = document.createElement('li');
+        item.textContent = row.label + (row.ready ? ' · when a rule matches' : ' · unavailable here');
+        return item;
+      }));
+      targets.hidden = !rows.length;
     }
     panel.querySelector('.undo').hidden = !undo;
   }
@@ -130,7 +149,8 @@ async function refresh() {
   $('advanced-tools').hidden = !state.debug;
   if (!state.debug) clearConsole();
   $('assignments').textContent = state.assignments.map((row, index) =>
-    'Binding ' + (index + 1) + ' · ' + (row.shortcut || 'Unassigned')).join('  |  ');
+    'Binding ' + (index + 1) + ' · ' + (row.shortcut || 'Unassigned')).join('  |  ') +
+    (state.assignments.some(row => !row.shortcut) ? '. Assign any missing binding you want to use in Chrome.' : '');
   const rejected = state.capacity?.rejected ?? 0;
   $('capacity').textContent = rejected ? rejected + ' saves were declined during this worker session. Retry when space is available.' : '';
 }
@@ -312,10 +332,14 @@ for (const card of document.querySelectorAll('.provider')) {
 }
 
 let timer;
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== 'local' || !(changes['redown-mini.operations.v1'] || changes['redown-mini.config.v1'])) return;
+function refreshSoon() {
   clearTimeout(timer);
   timer = setTimeout(() => { if (!busy) refresh().catch(error => { notice.textContent = explain(error); }); }, 150);
+}
+window.addEventListener('focus', refreshSoon);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshSoon(); });
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && (changes['redown-mini.operations.v1'] || changes['redown-mini.config.v1'])) refreshSoon();
 });
 
 void perform(async () => {
