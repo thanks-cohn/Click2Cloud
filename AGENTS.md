@@ -4,6 +4,8 @@
 
 Owner chooses the existing-product-identity evolution: legitimately reuse original matched public key, Chrome extension ID and Google client as the default profile; separate identity is no longer mandatory for this fork. Restore original native Alt+Q and Ctrl+Shift+Y suggested defaults and Shelf-centered screenshot configuration. Keep independent/unregistered alternatives, Local independence, strong authority and verification, and 0.1.8 UI/functionality. No real account changes or store submission; isolated profile and truthful physical/live gates. The explicit XII.2 narrow override permits pushing the completed reviewed checkpoint to this execution branch only; no merge, force push or tag changes. Read the complete work order before changing runtime.
 
+**Mandatory audit amendments:** Read XII.2 §5 in full; it is normative and controls any conflict with earlier directions. Before real-account testing, resolve same-ID cache/startup hazards and define version, migration/recovery and three-profile build/package contracts. Restore actual ordinary-user Shelf screenshot editing and native suggested defaults, not just Manifest import or debug commands. Preserve evidence and Local independence; qualify actual behavior separately from controlled tests. Store readiness requires a separate explicit gap report. No new OAuth registration or external submission without owner authorization. The default install command must produce the verified original-identity artifact, never silently fall back to Local-only.
+
 **Repair, not reinvent. Simple operations must not fail. Knowledge must compound, not redundant data.**
 
 ---
