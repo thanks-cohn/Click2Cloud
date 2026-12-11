@@ -93,6 +93,11 @@ test('actual worker listener delivers each native choice once and separates repl
   assert.equal(captures, 1);
   assert.equal(sourceFetches, 4);
   api.commands.onCommand.emit('screenshot.capture.ctrl-shift-y', tab);
+  await awaitEffects(4, 4);
+  assert.equal(captures, 1);
+  assert.equal((await operations.list())[0].code, 'SCREENSHOT_CAPTURE_BUSY');
+  await sleep(570);
+  api.commands.onCommand.emit('screenshot.capture.ctrl-shift-y', tab);
   await awaitEffects(6, 6);
   assert.equal(captures, 2);
   assert.equal(sourceFetches, 4);
@@ -123,12 +128,14 @@ test('actual worker listener delivers each native choice once and separates repl
   publishGate = new Promise(resolve => { published = resolve; });
   api.contextMenus.onClicked.emit(gesture(selection.at(-1)), tab);
   api.contextMenus.onClicked.emit(gesture(selection[0]), tab);
+  await sleep(570);
   api.commands.onCommand.emit('screenshot.capture.alt-q', tab);
   const deadline = Date.now() + 4000;
   while (downloaded.length < 10 && Date.now() < deadline) await sleep(5);
   assert.equal(downloaded.length, 10, 'Local native and both Local screenshot writes occur before passive Google restore');
   assert.equal(received.length, 6);
   restored();
+  await sleep(570);
   api.commands.onCommand.emit('screenshot.capture.ctrl-shift-y', tab);
   while (downloaded.length < 12 && Date.now() < deadline) await sleep(5);
   assert.equal(downloaded.length, 12, 'another visible-tab capture delivers Local while the earlier Drive PUTs are stalled');

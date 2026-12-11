@@ -24,6 +24,7 @@ export function start(api, options = {}) {
   let feedback;
   let badgeTimer;
   let nextCapture = 0;
+  let captureTicket;
   const handledClicks = new WeakSet();
 
   async function project() {
@@ -81,28 +82,40 @@ export function start(api, options = {}) {
     if (!commands.includes(command)) return;
     const oversizedUrl = typeof tab?.url === 'string' && tab.url.length > 8192;
     const delivered = { id: tab?.id, windowId: tab?.windowId, url: oversizedUrl ? null : tab?.url };
-    const watch = watchVisibleDocument(api, delivered);
+    // Chrome cannot capture the pixels from an earlier gesture. Reject a
+    // command during the capture pacing window instead of queuing its pixels.
+    const ticket = !oversizedUrl && !captureTicket && Date.now() >= nextCapture ? {} : null;
+    const watch = ticket ? watchVisibleDocument(api, delivered) : null;
+    if (ticket) captureTicket = ticket;
+    const releaseCapture = () => { if (ticket && captureTicket === ticket) captureTicket = undefined; };
+    const plan = ticket ? async () => {
+      const [state, gesture] = await Promise.all([snapshot(true), activeDocument(api, delivered)]);
+      watch.pin(gesture);
+      watch.verify();
+      const targets = screenshotOutputs(state.screenshot, state.menu, gesture.url, command, state.readiness);
+      const recovery = targets.some(target => target.provider === 'google' && target.code) ? restoreGoogle() : null;
+      return { ...state, gesture, recovery };
+    } : undefined;
     background(operations.run('screenshot', null, async state => {
       if (oversizedUrl) throw issue('SCREENSHOT_PAGE_UNSUPPORTED');
-      const gesture = state.gesture;
-      const wait = nextCapture - Date.now();
-      if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
+      if (!ticket) throw issue('SCREENSHOT_CAPTURE_BUSY');
       watch.verify();
-      nextCapture = Date.now() + 550;
-      const result = await capture(api, delivered, command, state.screenshot, state.menu, state.readiness, gesture, watch);
+      const gesture = state.gesture;
+      let result;
+      try {
+        result = await capture(api, delivered, command, state.screenshot, state.menu, state.readiness, gesture, watch);
+      } finally {
+        nextCapture = Date.now() + 550;
+      }
       const resolveGoogle = state.recovery ? async () => {
         const readiness = { ...await state.recovery, ...state.readiness };
         return screenshotOutputs(state.screenshot, state.menu, gesture.url, command, readiness);
       } : undefined;
-      return { ...result, resolveGoogle, revision: state.screenshot.revision };
-    }, 'screenshot', async () => {
-      const [state, gesture] = await Promise.all([snapshot(true), oversizedUrl ? null : activeDocument(api, delivered)]);
-      if (gesture) watch.pin(gesture);
-      watch.verify();
-      const targets = gesture ? screenshotOutputs(state.screenshot, state.menu, gesture.url, command, state.readiness) : [];
-      const recovery = targets.some(target => target.provider === 'google' && target.code) ? restoreGoogle() : null;
-      return { ...state, gesture, recovery };
-    }).finally(watch.close));
+      return { ...result, releaseCapture, resolveGoogle, revision: state.screenshot.revision };
+    }, 'screenshot', plan).finally(() => {
+      watch?.close();
+      releaseCapture();
+    }));
   });
 
   api.contextMenus.onClicked.addListener((info, tab) => {

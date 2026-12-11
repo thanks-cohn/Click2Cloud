@@ -366,6 +366,7 @@ export function createOperations(storage, downloads, { extensionId, google, cloc
         const prepared = lane === 'screenshot' ? await acquisition.screenshot(preparePayload) : await preparePayload();
         if (!prepared.payload) return prepared;
         const { row, payload, bytes } = prepared;
+        payload.releaseCapture?.();
         const locals = async () => {
           for (const output of row.outputs) {
             if (output.state === 'prepared' && (!output.provider || output.provider === 'local')) await dispatchLocal(row, output, payload.data);

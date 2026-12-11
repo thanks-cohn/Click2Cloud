@@ -26,6 +26,7 @@ const errors = {
   GOOGLE_FOLDER_AMBIGUOUS: 'Multiple eligible folders or incomplete results. Review managed folders before retrying.',
   GOOGLE_DESTINATION_UNAVAILABLE: 'The selected Google Drive destination is unavailable. Check Providers.',
   SCREENSHOT_DESTINATION_DISABLED: 'Enable a destination in Providers to save screenshots.',
+  SCREENSHOT_CAPTURE_BUSY: 'Use the shortcut again once the current capture finishes.',
   SCREENSHOT_DOCUMENT_CHANGED: 'The active page changed before capture. Use the shortcut again on the intended page.',
   SAVE_QUEUE_FULL: 'The save queue is full. Retry after pending saves finish.',
   DOWNLOAD_DISK_FULL: 'The download stopped because the destination disk is full.',
