@@ -1,0 +1,202 @@
+import { issue, manifestLimit, screenshotPlan } from './contract.mjs';
+import { inspectManifest } from './portable.mjs';
+
+export const apiVersion = 1;
+const choice = (...choices) => ({ enum: choices });
+const kind = choice('screenshot', 'menu');
+const manifestText = { type: 'string', minLength: 1, maxLength: manifestLimit };
+const token = { type: 'string', minLength: 1, maxLength: 80, pattern: '^[a-z0-9-]+$' };
+const revision = { type: 'integer', minimum: 0 };
+const setting = choice('screenshot.dedup', 'screenshot.diagnosticsEnabled', 'screenshot.activeCardLimit');
+const boolean = { type: 'boolean' };
+const settings = {
+  'screenshot.dedup': { field: 'dedup', type: boolean, description: 'Combine matching Local screenshot rules into one output.' },
+  'screenshot.diagnosticsEnabled': { field: 'diagnosticsEnabled', type: boolean, description: 'Portable diagnostics preference. Mini retains the Local receipts required for reconciliation.' },
+  'screenshot.activeCardLimit': { field: 'activeCardLimit', type: choice(1, 2, 3, 4), description: 'Maximum active user cards per screenshot binding.' }
+};
+
+const operations = {
+  help: ['read', {}, [], 'List operation schemas and availability.'],
+  status: ['read', {}, [], 'Read versions, assignments, active and staged readiness and recent activity.'],
+  'manifest.list': ['read', {}, [], 'List the two v1 portable formats.'],
+  'manifest.validate': ['read', { kind, text: manifestText }, ['kind', 'text'], 'Validate portable intent and report Local availability.'],
+  'manifest.preview': ['stage', { kind, text: manifestText }, ['kind', 'text'], 'Stage a validated original-format document without activation.'],
+  'manifest.apply': ['write', { kind, target: token, revision, confirmed: choice(true) },
+    ['kind', 'target', 'revision', 'confirmed'], 'Apply an exact, current, supported preview.'],
+  'manifest.export': ['read', { kind, view: choice('active', 'staged', 'effective') }, ['kind'], 'Export the requested portable view.'],
+  'manifest.discard': ['stage', { kind, target: token, revision }, ['kind', 'target', 'revision'], 'Discard the exact preview.'],
+  'manifest.undo': ['write', { kind, target: token, revision, confirmed: choice(true) },
+    ['kind', 'target', 'revision', 'confirmed'], 'Restore the previous committed configuration.'],
+  'settings.list': ['read', {}, [], 'List typed settings backed by Screenshot Manifest v1.'],
+  'settings.get': ['read', { name: setting }, ['name'], 'Read one setting and its current revision.'],
+  'settings.set': ['stage', { name: setting, value: { oneOf: [boolean, choice(1, 2, 3, 4)] }, revision },
+    ['name', 'value', 'revision'], 'Stage a change to one Screenshot setting. Apply via manifest.apply.'],
+  'rules.list': ['read', {}, [], 'Read the active Screenshot rules.'],
+  'rules.explain': ['read', {
+    url: { type: 'string', minLength: 1, maxLength: 8192 },
+    command: choice('screenshot.capture.alt-q', 'screenshot.capture.ctrl-shift-y')
+  }, ['url', 'command'], 'Calculate Local Screenshot claims without capture or download.'],
+  'connections.list': ['read', {}, [], 'Read Local and provider availability.'],
+  'operations.list': ['read', {}, [], 'Read recorded, redacted Local activity.'],
+  'operations.reconcile': ['reconcile', {}, [], 'Query Chrome and settle existing operations without new downloads.'],
+  'menu.reconcile': ['reconcile', {}, [], 'Project the current Local menu and return Chrome acknowledgement.'],
+  diagnostics: ['read', { operationId: token }, ['operationId'], 'Read redacted download predicates and build identity.'],
+};
+
+const offline = new Set(['help', 'manifest.list', 'manifest.validate', 'settings.list']);
+const schema = (properties, required) => ({ type: 'object', additionalProperties: false, properties, required });
+
+export const manifests = Object.freeze([
+  { kind: 'screenshot', schemaVersion: 1, name: 'Screenshot Manifest' },
+  { kind: 'menu', schemaVersion: 1, name: 'Right-Click Menu Manifest' }
+]);
+
+export function help() {
+  return Object.entries(operations).map(([id, [effect, fields, required, description]]) => ({
+    id, version: apiVersion, effect, description, authority: 'extension Shelf',
+    offline: offline.has(id), inputSchema: schema(fields, required), response: effect === 'read' ? 'readback' : 'receipt',
+    evidence: id.startsWith('manifest.') ? ['X-SSM', 'X-MM']
+      : id.includes('operations') || id === 'diagnostics' ? ['XI-LOCAL-PROOF'] : ['X-UI']
+  }));
+}
+
+function invalid(code, field) {
+  throw Object.assign(issue(code), { field });
+}
+
+function object(value) {
+  return value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
+}
+
+function check(spec, value) {
+  if (spec.oneOf) return spec.oneOf.filter(option => check(option, value)).length === 1;
+  if (spec.enum) return spec.enum.includes(value);
+  if (spec.type === 'boolean') return typeof value === 'boolean';
+  if (spec.type === 'integer') return Number.isSafeInteger(value) && value >= spec.minimum;
+  return typeof value === 'string' && value.length >= spec.minLength && value.length <= spec.maxLength &&
+    (!spec.pattern || new RegExp(spec.pattern, 'u').test(value));
+}
+
+export function validateRequest(request) {
+  if (!object(request) || Object.keys(request).length !== 3 || request.version !== apiVersion ||
+      !Object.hasOwn(request, 'version') || typeof request.operation !== 'string' || !Object.hasOwn(request, 'operation') ||
+      !Object.hasOwn(request, 'params') || !object(request.params)) invalid('INVALID_REQUEST', '$');
+  const { operation, params } = request;
+  if (!Object.hasOwn(operations, operation)) invalid('OPERATION_UNSUPPORTED', '$.operation');
+  const [, fields, required] = operations[operation];
+  for (const key of required) if (!Object.hasOwn(params, key)) invalid('INVALID_REQUEST', '$.params.' + key);
+  for (const [key, value] of Object.entries(params)) {
+    if (!Object.hasOwn(fields, key)) invalid('INVALID_REQUEST', '$.params');
+    if (!check(fields[key], value)) invalid('INVALID_REQUEST', '$.params.' + key);
+  }
+  if (operation === 'settings.set' && !check(settings[params.name].type, params.value)) {
+    invalid('INVALID_REQUEST', '$.params.value');
+  }
+  return request;
+}
+
+export function commandRequest(input) {
+  if (typeof input !== 'string' || input.length > 4096) invalid('COMMAND_SIZE', '$');
+  const match = /^([a-z]+(?:\.[a-z]+)*)(?:\s+([\s\S]+))?$/u.exec(input.trim());
+  if (!match) invalid('COMMAND_INVALID', '$');
+  let params = {};
+  try { if (match[2]) params = JSON.parse(match[2]); }
+  catch { invalid('COMMAND_INVALID', '$.params'); }
+  return validateRequest({ version: apiVersion, operation: match[1], params });
+}
+
+function readiness(plan) {
+  return { ready: Boolean(plan.value), unavailable: plan.unavailable, inactive: plan.inactive };
+}
+
+export function runOffline(request) {
+  const { operation, params } = validateRequest(request);
+  if (!offline.has(operation)) invalid('INSTALLED_OPERATION_REQUIRED', '$.operation');
+  if (operation === 'help') return help();
+  if (operation === 'manifest.list') return manifests;
+  if (operation === 'settings.list') return settings;
+  return readiness(inspectManifest(params.kind, params.text));
+}
+
+export function createApi({ config, menu, assignments, operations: journal, version, extensionId }) {
+  const manifest = action => params => config.applyAction({ ...params, action, portable: true });
+  const statusRow = row => ({ revision: row.revision, undo: row.undo?.id ?? null,
+    preview: row.preview && { id: row.preview.id, revision: row.preview.revision,
+      ready: Boolean(row.preview.value), unavailable: row.preview.unavailable ?? [], inactive: row.preview.inactive ?? [],
+      expires: row.preview.expires } });
+  const activation = async (params, action) => {
+    const receipt = await manifest(action)(params);
+    if (params.kind !== 'menu' || receipt.unchanged) return receipt;
+    return { ...receipt, menuReady: await menu.project(receipt.after).then(() => true, () => false) };
+  };
+  const implementation = {
+    help,
+    status: async () => {
+      const state = await config.read();
+      return { apiVersion, version, menuReady: menu.admits('redown-mini.local.' + state.menu.revision, state.menu.revision),
+        assignments: await assignments(),
+        config: {
+          screenshot: { ...statusRow(state.screenshot), activeRules: state.screenshot.value.rules.filter((rule, index) =>
+            rule.active && index !== state.screenshot.value.automaticRule).length },
+          menu: statusRow(state.menu)
+        },
+        operations: await journal.list() };
+    },
+    'manifest.list': () => manifests,
+    'manifest.validate': async ({ kind, text }) => {
+      const state = await config.read();
+      return readiness(inspectManifest(kind, text, { version, priorLimit: state.screenshot.value.activeCardLimit }));
+    },
+    'manifest.preview': async params => statusRow({ preview: await manifest('preview')(params) }).preview,
+    'manifest.apply': params => activation(params, 'commit'),
+    'manifest.export': manifest('export'),
+    'manifest.discard': manifest('discard'),
+    'manifest.undo': params => activation(params, 'undo'),
+    'settings.list': () => settings,
+    'settings.get': async ({ name }) => {
+      const { screenshot } = await config.read();
+      return { name, value: screenshot.value[settings[name].field], revision: screenshot.revision };
+    },
+    'settings.set': async ({ name, value, revision }) => {
+      const { screenshot } = await config.read();
+      if (revision !== screenshot.revision) throw issue('CONFIG_REVISION_CHANGED');
+      const next = screenshot.intent ? JSON.parse(screenshot.intent.replace(/^\uFEFF/u, '')) : structuredClone(screenshot.value);
+      if (revision === 0) next.rules = [{ name: 'Default Screenshots', active: true, websites: [],
+        destinations: [{ provider: 'local' }] }];
+      next[settings[name].field] = value;
+      const preview = await config.applyAction({ kind: 'screenshot', text: JSON.stringify(next),
+        action: 'preview', portable: true, expectedRevision: revision, preserveDraft: true });
+      return statusRow({ preview }).preview;
+    },
+    'rules.list': async () => {
+      const { screenshot } = await config.read();
+      return { revision: screenshot.revision, implicitLocal: screenshot.revision === 0, rules: screenshot.value.rules };
+    },
+    'rules.explain': async ({ url, command }) => {
+      const { screenshot } = await config.read();
+      return { revision: screenshot.revision, claims: screenshotPlan(screenshot.value, screenshot.revision, url, command) };
+    },
+    'connections.list': () => ['local', 'google', 'dropbox', 'onedrive', 'cloudflare'].map(provider =>
+      ({ provider, availability: provider === 'local' ? 'available' : 'unavailable' })),
+    'operations.list': () => journal.list(),
+    'operations.reconcile': async () => { await journal.reconcile(); return journal.list(); },
+    'menu.reconcile': async () => {
+      const { menu: row } = await config.read();
+      await menu.project(row.revision);
+      return { menuReady: true, revision: row.revision };
+    },
+    diagnostics: async ({ operationId }) => {
+      const chrome = globalThis.navigator?.userAgentData;
+      const brands = chrome?.getHighEntropyValues
+        ? (await chrome.getHighEntropyValues(['fullVersionList']).catch(() => null))?.fullVersionList
+        : null;
+      return { version, extensionId, chrome: brands?.find(row => ['Chromium', 'Google Chrome'].includes(row.brand))?.version ??
+        /\bChrome\/([\d.]+)/u.exec(globalThis.navigator?.userAgent ?? '')?.[1] ?? null,
+        operationId, outputs: await journal.inspect(operationId) };
+    }
+  };
+  return async request => {
+    const { operation, params } = validateRequest(request);
+    return implementation[operation](params);
+  };
+}

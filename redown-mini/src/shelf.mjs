@@ -1,138 +1,195 @@
-const $ = id => document.getElementById(id);
-const choice = $('kind');
-const editor = $('manifest');
-const notice = $('notice');
-let view;
-let busy = false;
+import { apiVersion, commandRequest } from './api.mjs';
+import { manifestLimit } from './contract.mjs';
 
-const messages = {
-  PROVIDER_UNSUPPORTED: 'The document includes a provider this build cannot configure.',
-  MENU_SCOPE_UNSUPPORTED: 'The document includes routes or preferences this build cannot apply.',
-  CONFIG_REVISION_CHANGED: 'Configuration changed. Refresh and preview again.',
-  PREVIEW_UNAVAILABLE: 'The preview expired or was replaced. Preview again.',
-  SCREENSHOT_CARD_LIMIT_EXCEEDED: 'Active rules exceed the limit for at least one screenshot binding.',
-  MANIFEST_INVALID: 'Check the document against the selected format.',
+const $ = id => document.getElementById(id);
+const panels = [...document.querySelectorAll('.manifest')];
+const notice = $('notice');
+const errors = {
+  CONFIG_REVISION_CHANGED: 'Configuration changed. Upload or preview the file again.',
+  PREVIEW_UNAVAILABLE: 'The preview expired or was replaced. Upload or preview it again.',
+  PREVIEW_ALREADY_STAGED: 'Apply or discard the existing Screenshot preview before editing settings.',
   MANIFEST_SIZE: 'Choose a JSON document no larger than 2 MiB.',
-  MANIFEST_VERSION_UNSUPPORTED: 'This build accepts manifest version 1.'
+  MANIFEST_INVALID: 'Check the selected Manifest format and field.',
+  MANIFEST_VALIDATION_UNAVAILABLE: 'This version cannot validate the listed portable preference.',
+  MANIFEST_ACTIVATION_UNAVAILABLE: 'The staged Manifest contains an unavailable capability.',
+  SOURCE_UNSUPPORTED: 'Choose an HTTP or HTTPS file in the current frame.',
+  DOWNLOAD_URL_UNAVAILABLE: 'Chrome did not expose source evidence. Check the saved file in Chrome Downloads.',
+  DOWNLOAD_ITEM_UNAVAILABLE: 'Chrome did not return the download item. Check Chrome Downloads.'
 };
 
-async function request(action, fields = {}) {
-  const response = await chrome.runtime.sendMessage({ action, ...fields });
-  if (!response?.ok) throw Error(response?.code || 'SHELF_UNAVAILABLE');
+let state;
+let busy = false;
+let exportResult;
+
+async function request(operation, params = {}) {
+  const response = await chrome.runtime.sendMessage({ version: apiVersion, operation, params });
+  if (!response?.ok || response.version !== apiVersion) throw Object.assign(
+    Error(response?.code || 'SHELF_UNAVAILABLE'), { field: response?.field }
+  );
   return response.value;
 }
 
-function renderConfig() {
-  if (!view) return;
-  const config = view.config[choice.value];
-  $('config-status').textContent = choice.value === 'screenshot' && config.revision === 0
-    ? 'Fresh setup uses an implicit Local screenshot rule.' : `Configuration revision ${config.revision}`;
-  $('draft').hidden = !config.preview;
-  if (config.preview) {
-    $('draft-result').textContent = JSON.stringify(config.preview.value, null, 2);
-    $('draft-revision').textContent = `Applies to revision ${config.preview.revision}.`;
-  }
-  $('undo').hidden = !config.undo;
+function explain(error) {
+  return (errors[error.message] ?? error.message) + (error.field ? ' ' + error.field : '');
 }
 
-function renderOperations() {
-  const activity = $('activity');
-  activity.replaceChildren();
-  $('empty').hidden = view.operations.length > 0;
-  for (const row of view.operations) {
+function renderManifests() {
+  for (const panel of panels) {
+    const kind = panel.dataset.kind;
+    const { revision, preview, undo, activeRules } = state.config[kind];
+    const assigned = state.assignments.map(item => item.shortcut).filter(Boolean);
+    const host = kind === 'menu' ? state.menuReady ? 'Ready · Chrome acknowledged' : 'Awaiting Chrome menu acknowledgment'
+      : !assigned.length ? 'Assign a Chrome shortcut'
+        : revision > 0 && !activeRules ? 'No active Screenshot rules' : 'Ready · ' + assigned.join(' or ');
+    $(kind + '-status').textContent = host + (revision ? ' · revision ' + revision : '');
+    const draft = panel.querySelector('.draft');
+    draft.hidden = !preview;
+    if (preview) {
+      const expired = preview.expires < Date.now();
+      const description = expired ? 'Preview expired. Choose the file again.'
+        : preview.ready ? 'Ready to apply to revision ' + preview.revision + '.'
+          : 'Staged for export. Unavailable here: ' + preview.unavailable.slice(0, 4).join(', ') +
+            (preview.unavailable.length > 4 ? ' and ' + (preview.unavailable.length - 4) + ' more.' : '.');
+      panel.querySelector('.preview-status').textContent = description +
+        (preview.inactive.length ? ' Inactive preferences are preserved in export.' : '');
+      panel.querySelector('[data-action="apply"]').hidden = !preview.ready || expired;
+    }
+    panel.querySelector('.undo').hidden = !undo;
+  }
+}
+
+function renderActivity() {
+  const list = $('activity');
+  list.replaceChildren();
+  $('empty').hidden = state.operations.length > 0;
+  for (const row of state.operations.slice(0, 10)) {
     const item = document.createElement('li');
-    const label = document.createElement('strong');
-    label.textContent = `${row.kind === 'screenshot' ? 'Screenshot' : 'Right-click save'} · ${row.state === 'complete' ? 'Browser complete' : row.state}`;
-    item.append(label);
+    item.dataset.operationId = row.id;
+    const title = document.createElement('strong');
+    title.textContent = (row.kind === 'screenshot' ? 'Screenshot' : 'Right-click save') + ' · ' +
+      (row.state === 'complete' ? 'Browser complete' : row.state);
+    item.append(title);
     const time = document.createElement('time');
-    time.dateTime = new Date(row.started).toISOString();
     time.textContent = new Date(row.started).toLocaleString();
     item.append(time);
-    if (row.code) item.append(row.code);
+    if (row.code) item.append(errors[row.code] ?? row.code);
     for (const output of row.outputs) {
-      const effect = document.createElement('div');
-      effect.textContent = `${output.state} · ${output.filename}${output.code ? ' · ' + output.code : ''}`;
-      effect.dataset.operationId = row.id;
-      effect.dataset.outputId = output.id;
-      item.append(effect);
+      const line = document.createElement('div');
+      line.dataset.outputId = output.id;
+      line.textContent = (output.actualBasename ?? output.filename) + ' · ' +
+        (output.code ? errors[output.code] ?? output.code : output.state);
+      item.append(line);
     }
-    activity.append(item);
+    list.append(item);
   }
 }
 
 async function refresh() {
-  view = await request('status');
-  $('version').textContent = view.version;
-  $('menu-status').textContent = view.menuReady ? 'Browser acknowledged' : 'Unavailable';
-  view.assignments.forEach(({ shortcut }, index) => {
-    $('binding-' + (index + 1)).textContent = shortcut || 'Unassigned';
-  });
-  renderConfig();
-  renderOperations();
+  state = await request('status');
+  $('version').textContent = state.version;
+  renderManifests();
+  renderActivity();
 }
 
-function button(id, run) {
-  $(id).addEventListener('click', async () => {
-    if (busy) return;
-    busy = true;
-    $(id).disabled = true;
-    choice.disabled = true;
-    editor.readOnly = true;
+async function perform(work) {
+  if (busy) return;
+  busy = true;
+  try {
     notice.textContent = '';
-    try {
-      await run(choice.value);
-    } catch (error) {
-      notice.textContent = messages[error.message] ?? error.message;
-    } finally {
-      busy = false;
-      $(id).disabled = false;
-      choice.disabled = false;
-      editor.readOnly = false;
-    }
-  });
+    await work();
+  } catch (error) {
+    notice.textContent = explain(error);
+  } finally {
+    busy = false;
+  }
 }
 
-choice.addEventListener('change', renderConfig);
-button('refresh', refresh);
-button('shortcuts', () => chrome.tabs.create({ url: 'chrome://extensions/shortcuts' }));
-button('edit', async kind => {
-  const { text } = await request('export', { kind });
-  editor.value = text;
-  editor.focus();
+for (const panel of panels) {
+  const kind = panel.dataset.kind;
+  const input = $(kind + '-file');
+  input.addEventListener('change', () => {
+    const file = input.files[0];
+    input.value = '';
+    if (!file) return;
+    void perform(async () => {
+      if (file.size > manifestLimit) throw Error('MANIFEST_SIZE');
+      let text;
+      try { text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await file.arrayBuffer()); }
+      catch { throw Error('MANIFEST_INVALID'); }
+      const preview = await request('manifest.preview', { kind, text });
+      await refresh();
+      panel.querySelector('[data-action="' + (preview.ready ? 'apply' : 'discard') + '"]').focus();
+    });
+  });
+  for (const button of panel.querySelectorAll('[data-action]')) {
+    button.addEventListener('click', () => void perform(async () => {
+      const action = button.dataset.action;
+      const row = state.config[kind];
+      const target = action === 'undo' ? row.undo : row.preview?.id;
+      if (!target) return;
+      const receipt = await request('manifest.' + action, { kind, target, revision: row.revision,
+        ...(action === 'discard' ? {} : { confirmed: true }) });
+      await refresh();
+      notice.textContent = receipt.menuReady === false ? 'Configuration saved. Chrome menu acknowledgment is pending.'
+        : receipt.unchanged ? 'Manifest already active.' : { apply: 'Manifest applied.', undo: 'Previous configuration restored.',
+          discard: 'Preview discarded.' }[action];
+      input.focus();
+    }));
+  }
+}
+
+$('shortcuts').addEventListener('click', () => void perform(() => chrome.tabs.create({ url: 'chrome://extensions/shortcuts' })));
+$('refresh').addEventListener('click', () => void perform(async () => {
+  await request('operations.reconcile');
+  try { await request('menu.reconcile'); } finally { await refresh(); }
+}));
+
+$('command-form').addEventListener('submit', event => {
+  event.preventDefault();
+  void perform(async () => {
+    const target = $('command-result');
+    target.hidden = true;
+    $('download-export').hidden = true;
+    exportResult = null;
+    const command = commandRequest($('command').value);
+    $('command').value = '';
+    const result = await request(command.operation, command.params);
+    if (command.operation === 'manifest.export') {
+      exportResult = { text: result.text, kind: command.params.kind };
+      $('download-export').hidden = false;
+      target.textContent = 'Manifest ready to download.';
+    } else {
+      const output = command.operation === 'help'
+        ? result.map(entry => entry.id + ' ' + JSON.stringify(entry.inputSchema.properties)).join('\n')
+        : JSON.stringify(result, null, 2);
+      target.textContent = output.length <= 32768 ? output : output.slice(0, 32768) + '\nOutput limit reached.';
+    }
+    target.hidden = false;
+    await refresh();
+  });
 });
-button('save', async kind => {
-  const { text } = await request('export', { kind });
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+
+$('download-export').addEventListener('click', () => {
+  if (!exportResult) return;
+  const url = URL.createObjectURL(new Blob([exportResult.text], { type: 'application/json' }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = `redown-mini-${kind}.json`;
+  link.download = 'redown-mini-' + exportResult.kind + '.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
-button('preview', async kind => {
-  await request('preview', { kind, text: editor.value });
-  await refresh();
-  $('commit').focus();
-});
-for (const action of ['commit', 'discard', 'undo']) {
-  button(action, async kind => {
-    const row = view.config[kind];
-    const result = await request(action, {
-      kind, target: action === 'undo' ? row.undo : row.preview?.id, revision: row.revision
-    });
-    await refresh();
-    notice.textContent = result.menuReady === false ? 'Configuration applied. Browser menu acknowledgment is pending.'
-      : { commit: 'Configuration applied.', discard: 'Preview discarded.', undo: 'Prior configuration restored.' }[action];
-    $('preview').focus();
-  });
-}
 
 let timer;
-chrome.storage.onChanged.addListener(changes => {
-  if (!changes['redown-mini.operations.v1'] || busy) return;
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local' || !(changes['redown-mini.operations.v1'] || changes['redown-mini.config.v1'])) return;
   clearTimeout(timer);
-  timer = setTimeout(() => {
-    if (!busy) refresh().catch(error => { notice.textContent = error.message; });
-  }, 150);
+  timer = setTimeout(() => { if (!busy) refresh().catch(error => { notice.textContent = explain(error); }); }, 150);
 });
-refresh().catch(error => { notice.textContent = error.message; });
+
+void perform(async () => {
+  await refresh();
+  if (!state.menuReady) {
+    await request('menu.reconcile');
+    await refresh();
+  }
+});

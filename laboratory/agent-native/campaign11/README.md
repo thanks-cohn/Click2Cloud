@@ -60,3 +60,36 @@ python3 -B laboratory/agent-native/campaign11/package-check.py HEAD
 The build comparison uses disposable Git checkout indexes and inspects the actual ZIP members. It also removes the Mini attributes in a negative checkout. This validates Git and package byte handling under the two settings on the executing OS. A physical Windows run remains separate.
 
 The isolated Chromium installed gate on 0.1.3 reached the managed Extensions page and failed at `shelf-and-native-ack` with `net::ERR_BLOCKED_BY_CLIENT`. No worker event or fixture request was observed. Current Local proof therefore covers the controlled journal/Chrome contract and wire bytes only.
+
+## Portable intent and typed operations 0.1.4
+
+### ReDown Regular
+
+Batch XI-03 retrieved VIII's executable Manifest contracts, the IX CURRENT/authority contracts and the Local V1 map. The questions were whether Menu parser acceptance establishes trust in an account, how Original separates identity and presentation, and where registry validation ends and effect authority starts. The added direct review spans cover exact target/scope/ancestor identity, presentation IDs and availability precedence, mode/generation validation, registry-derived method contracts, and the first authority and state-resolution boundary. [Original direct records](../campaign5/semantic-review.json)
+
+The pinned .21 registry exports 82 methods. The observed counts are 44 inspect, 18 configure, six provision, five execute, three auth and six restore. Original validates the version and input schema, checks the actor/method, binds state-derived accounts/targets, then authorizes again. A trusted-local gateway adds a bounded host grant. Some operations also require host confirmation and current generation. Browser native authority remains separate. Mini's typed Shelf access uses the same browser-authenticated sender route as Local V1, with no external trusted-local transport.
+
+Original Menu uses optional portable preference sections, binding hints, route and presentation IDs, canonical slot-relative prefixes and mode-specific uniqueness before any account binding. Simple forbids repeated targets; Narrow may represent repeated targets with distinct IDs; Depth scopes match root and can constrain level. Default/Quick collision behavior is defined by Original import-plan, configuration validation and current authority, not by accepting a JSON file. The Screenshot parser round-trips website/target canonicalization and portable pointers with generated internal rule IDs. Active per-binding card rules are checked separately. [Shared structural references](../CAMPAIGN-VIII.md)
+
+### ReDown-Mini
+
+`portable.mjs` validates the v1 document before asking whether this build can activate it. It maps exact original core fields, routes, account hints, orders and preference fields and reports field-specific errors. An available Local preview binds revision, expiring random token and SHA-256 of the source text. Fresh Menu exports with matching default-only metadata accept Local activation and preserve inactive metadata for export. Rich valid documents in the covered grammar can be staged and exported byte-for-byte, while unsupported activation leaves the active state untouched. Advanced Menu `localPreferences` normalization remains incomplete and returns `MANIFEST_VALIDATION_UNAVAILABLE` for recognized fields beyond the supported validators. Compatibility samples include both actual original parsers and both directions of input/export. The full Original format and supported subsets still require deeper differential testing.
+
+`config.mjs` owns active/effective/staged export, write/readback, draft lifetime, immutable preimage and revision fence. A same-intent no-op preserves the prior Undo. Local V1 rows without intent fields continue through the existing value/preimage route. Strictly local Chrome authority and source payloads never enter a Manifest. Menu activation ACK follows configuration commit.
+
+`api.mjs` owns 19 typed operation IDs and effect classification. The GUI and console call the same worker dispatch. `status` and list routes read; explicit `operations.reconcile` can settle journal observations, and `menu.reconcile` can project Chrome. Settings edits stage a Manifest change and require the same apply; they cannot override a pending draft or turn off the implicit Local route merely by editing a virgin setting. The offline CLI shares validation and discovery and has no installed messaging channel. The Shelf exposes file upload, bounded feedback, activity, typed console and the Chrome-owned shortcuts link.
+
+### Shared candidate decisions and instruments
+
+| ID | Decision | Receipt or negative check |
+| --- | --- | --- |
+| XI-MANIFEST-PORTABLE | Validate portable syntax and exact shape first. Valid but unavailable full activation leaves active state intact and retains staged input. Invalid fields reject; a known validator gap is identified separately. Replace supported intent only under an exact confirmed preview. | Both actual .21 parsers, portable fixture exchange, unsupported, BOM, unknown version/field, binding and prefix negatives. |
+| XI-MANIFEST-FENCE | Exact token, fingerprint, current revision, readiness and Shelf authority before apply. No-op reapplication retains prior Undo. A rejected write retains earlier active state and valid preimage. | Storage snapshots, repeated receipt, stale/changed preview, fault and V1 migration tests. |
+| XI-API-SHELF | Closed request shape and authenticated extension ID plus exact Shelf origin. Reads cannot authorize native gestures or launch reconciliation. Typed console and offline CLI share vocabulary and validation. | Foreign sender and invalid command negatives, no-effect read counters and discoverability equality. |
+| XI-SHELF-MINIMAL | Ask for confirmation at the exact activation or Undo action. Ready Local input requires neither an account nor a separate editor. Chrome continues to own assignment and actual native gestures. | File controls and typed ingress source/controlled checks. Installed/physical proof remains open. |
+
+```sh
+node --test laboratory/agent-native/campaign11/manifest-api.test.mjs
+node redown-mini/cli.mjs help
+node redown-mini/cli.mjs manifest.validate screenshot path/to/manifest.json
+```

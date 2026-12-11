@@ -1,8 +1,13 @@
 import { equalData, initialMenu, initialScreenshot, issue, menuManifest, screenshotManifest } from './contract.mjs';
+import { inspectManifest } from './portable.mjs';
 
 export const configKey = 'redown-mini.config.v1';
 const draftLifetime = 15 * 60 * 1000;
 const channels = ['screenshot', 'menu'];
+const fingerprint = async text => {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(hash)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+};
 const initialRecord = value => ({ revision: 0, value, preview: null, undo: null, receipt: null });
 
 export function createConfig(storage, { version, clock = Date.now, id = crypto.randomUUID.bind(crypto) }) {
@@ -34,7 +39,7 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
           : normalize(kind, JSON.stringify(value), value);
         const initial = kind === 'menu' ? initialMenu(value.exportedProductVersion) : initialScreenshot();
         if (!Number.isSafeInteger(row.revision) || row.revision < 0 ||
-          !equalData(canonical, value) ||
+          !equalData(canonical, value) || (row.intent !== undefined && typeof row.intent !== 'string') ||
           (row.revision === 0 && !equalData(value, initial))) throw issue('CONFIG_UNAVAILABLE');
       }
       return stored;
@@ -44,29 +49,43 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
   }
 
   async function write(state) {
-    await storage.set({ [configKey]: state });
+    try { await storage.set({ [configKey]: state }); }
+    catch { throw issue('CONFIG_WRITE_UNAVAILABLE'); }
     if (!equalData(await read(), state)) throw issue('CONFIG_WRITE_UNCONFIRMED');
   }
 
   function applyAction(message) {
     return serialize(async () => {
-      const { kind, action, target, revision, text } = message;
+      const { kind, action, target, revision, text, portable, view } = message;
       if (!channels.includes(kind)) throw issue('INVALID_REQUEST');
       const state = await read();
       const row = state[kind];
       if (action === 'export') {
         const value = kind === 'menu' ? { ...row.value, exportedProductVersion: version } : row.value;
-        return { text: JSON.stringify(value, null, 2) + '\n', revision: row.revision };
+        if (view === 'staged') {
+          if (!row.preview?.intent || row.preview.expires < clock()) throw issue('PREVIEW_UNAVAILABLE');
+          if (await fingerprint(row.preview.intent) !== row.preview.fingerprint) throw issue('PREVIEW_UNAVAILABLE');
+          return { text: row.preview.intent, revision: row.revision };
+        }
+        const exact = view !== 'effective' && row.intent;
+        return { text: exact || JSON.stringify(value, null, 2) + '\n', revision: row.revision };
       }
       if (action === 'preview') {
-        const value = normalize(kind, text, row.value);
-        row.preview = { id: id(), expires: clock() + draftLifetime, revision: row.revision, value };
+        if (message.expectedRevision !== undefined && message.expectedRevision !== row.revision) throw issue('CONFIG_REVISION_CHANGED');
+        if (message.preserveDraft && row.preview?.expires >= clock()) throw issue('PREVIEW_ALREADY_STAGED');
+        const plan = portable ? inspectManifest(kind, text, { version, priorLimit: row.value.activeCardLimit })
+          : { value: normalize(kind, text, row.value) };
+        const intent = portable ? { intent: text, fingerprint: await fingerprint(text),
+          unavailable: plan.unavailable, inactive: plan.inactive } : {};
+        row.preview = { id: id(), expires: clock() + draftLifetime, revision: row.revision, value: plan.value, ...intent };
         await write(state);
         return row.preview;
       }
       if (typeof target !== 'string' || !Number.isSafeInteger(revision)) throw issue('INVALID_REQUEST');
       if (row.receipt?.action === action && row.receipt.target === target &&
           row.receipt.before === revision && row.receipt.after === row.revision) return row.receipt;
+      if (action === 'commit' && row.noop?.target === target &&
+          row.noop.before === revision && row.noop.after === row.revision) return row.noop;
       if (row.revision !== revision) throw issue('CONFIG_REVISION_CHANGED');
       if (action === 'discard') {
         if (row.preview?.id !== target) throw issue('PREVIEW_UNAVAILABLE');
@@ -79,8 +98,29 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
         if (row.preview?.id !== target || row.preview.revision !== row.revision || row.preview.expires < clock()) {
           throw issue('PREVIEW_UNAVAILABLE');
         }
-        row.undo = { id: target, value: row.value, before: row.revision };
-        row.value = normalize(kind, JSON.stringify(row.preview.value), row.value);
+        const { intent } = row.preview;
+        let value;
+        if (intent !== undefined) {
+          if (typeof intent !== 'string' || await fingerprint(intent) !== row.preview.fingerprint) throw issue('PREVIEW_UNAVAILABLE');
+          const plan = inspectManifest(kind, intent, { version, priorLimit: row.value.activeCardLimit });
+          if (!plan.value) throw Object.assign(issue('MANIFEST_ACTIVATION_UNAVAILABLE'), { field: plan.unavailable[0] });
+          if (!equalData(plan.value, row.preview.value)) throw issue('PREVIEW_UNAVAILABLE');
+          value = plan.value;
+        } else {
+          value = normalize(kind, JSON.stringify(row.preview.value), row.value);
+        }
+        if (row.revision > 0 && equalData(value, row.value) &&
+            ((!row.intent && !intent) || (row.intent && intent &&
+              equalData(JSON.parse(row.intent.replace(/^\uFEFF/u, '')), JSON.parse(intent.replace(/^\uFEFF/u, '')))))) {
+          row.noop = { action, target, before: revision, after: revision, unchanged: true };
+          row.preview = null;
+          await write(state);
+          return row.noop;
+        }
+        row.undo = { id: target, value: row.value, before: row.revision, ...(row.intent ? { intent: row.intent } : {}) };
+        row.value = value;
+        if (intent !== undefined) row.intent = intent;
+        else delete row.intent;
       } else {
         if (row.undo?.id !== target || row.receipt?.action !== 'commit' || row.receipt.after !== row.revision ||
             row.undo.before !== row.revision - 1) throw issue('UNDO_UNAVAILABLE');
@@ -89,8 +129,11 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
           ...initialScreenshot(), rules: [{ name: 'Default Screenshots', active: true, websites: [],
             destinations: [{ provider: 'local' }] }]
         })) : normalize(kind, JSON.stringify(row.undo.value), row.value);
+        if (row.undo.intent !== undefined) row.intent = row.undo.intent;
+        else delete row.intent;
         row.undo = null;
       }
+      delete row.noop;
       row.preview = null;
       row.revision++;
       row.receipt = { action, target, before: revision, after: row.revision };

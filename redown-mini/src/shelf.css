@@ -19,7 +19,7 @@ h1 { font-size: 1.45rem; line-height: 1.2; letter-spacing: -0.035em; }
 h2 { font-size: 1.1rem; }
 h3 { font-size: 1rem; }
 main { padding: 0 0.85rem 1.1rem; display: grid; gap: 0.75rem; }
-section {
+section, details {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 1rem;
@@ -32,7 +32,7 @@ section {
 dl, #activity { margin: 0; padding: 0; width: 100%; }
 dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 0.5rem; padding: 0.35rem 0; border-bottom: 1px solid var(--line); }
 dd { margin: 0; color: var(--warm); }
-button, select, textarea {
+button, input {
   font: inherit;
   color: inherit;
   border: 1px solid #68827a;
@@ -40,8 +40,7 @@ button, select, textarea {
   background: #102321;
   padding: 0.35rem 0.55rem;
 }
-textarea, pre { width: 100%; color: #f9efdd; font: 0.86rem/1.5 ui-monospace, monospace; }
-textarea { resize: vertical; }
+pre { width: 100%; color: #f9efdd; font: 0.86rem/1.5 ui-monospace, monospace; }
 button { cursor: pointer; min-height: 2.25rem; }
 button:hover { border-color: var(--warm); }
 button:disabled { opacity: 0.6; cursor: wait; }
@@ -54,6 +53,14 @@ button:disabled { opacity: 0.6; cursor: wait; }
 #activity { list-style: none; }
 #activity > li { border-top: 1px solid var(--line); padding: 0.55rem 0; overflow-wrap: anywhere; }
 #activity time { color: var(--muted); display: block; }
-#draft { padding: 0.65rem; border: 1px solid var(--line); border-radius: 0.5rem; max-width: 100%; width: 100%; min-width: 0; }
+.draft { padding: 0.65rem; border: 1px solid var(--line); border-radius: 0.5rem; max-width: 100%; width: 100%; min-width: 0; }
 pre { max-height: 16rem; white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
+
+.manifest { display: grid; gap: 0.38rem; width: 100%; min-width: 0; }
+.manifest + .manifest { padding-top: 0.75rem; border-top: 1px solid var(--line); }
+.manifest label { font-weight: 650; }
+input[type=file] { width: 100%; min-width: 0; }
+#command { flex: 1; min-width: 0; }
+#command-form { margin-top: 0.5rem; width: 100%; }
+summary { cursor: pointer; }

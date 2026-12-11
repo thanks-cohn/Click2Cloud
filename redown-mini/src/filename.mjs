@@ -64,7 +64,7 @@ export function outputFilename(name, id, contentType, bytes) {
   if (extension && activeSuffix.test(extension)) throw issue('SOURCE_TYPE_UNSAFE');
   const known = suffixes.get(detected ?? mime);
   const chosen = known && !known.includes(extension) ? known[0] : candidate?.[1];
-  const title = (stem || 'Download').slice(0, 96);
-  // The operation suffix also makes reserved Windows device stems ordinary names.
+  const limited = (stem || 'Download').slice(0, 96);
+  const title = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/iu.test(limited) ? '_' + limited.slice(0, 95) : limited;
   return `ReDown-Mini/${title}-${id}${chosen ? '.' + chosen : ''}`;
 }

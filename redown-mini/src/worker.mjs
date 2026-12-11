@@ -1,3 +1,4 @@
+import { apiVersion, createApi } from './api.mjs';
 import { acquire, capture, createMenu, menuId } from './browser.mjs';
 import { commands, issue } from './contract.mjs';
 import { createConfig } from './config.mjs';
@@ -68,37 +69,18 @@ export function start(api) {
     })().finally(() => { nativeSaves--; }));
   });
 
-  async function shelf(message) {
-    if (message?.action === 'status') {
-      const menuReady = await project().then(() => true, () => false);
-      await operations.reconcile();
-      const { screenshot, menu: menuConfig } = await config.read();
-      const assignments = await api.commands.getAll();
-      return {
-        version, menuReady,
-        assignments: commands.map(command => ({ command,
-          shortcut: assignments.find(item => item.name === command)?.shortcut || null })),
-        config: Object.fromEntries(Object.entries({ screenshot, menu: menuConfig }).map(([kind, row]) => [kind, {
-          revision: row.revision, preview: row.preview && {
-            id: row.preview.id, revision: row.preview.revision, value: row.preview.value
-          }, undo: row.undo?.id ?? null, value: row.value
-        }])),
-        operations: await operations.list()
-      };
-    }
-    if (!['export', 'preview', 'commit', 'undo', 'discard'].includes(message?.action)) throw issue('INVALID_REQUEST');
-    const result = await config.applyAction(message);
-    if (message.kind === 'menu' && ['commit', 'undo'].includes(message.action)) {
-      return { ...result, menuReady: await project().then(() => true, () => false) };
-    }
-    return result;
-  }
+  const dispatch = createApi({ config, menu, operations, version, extensionId: api.runtime.id,
+    assignments: async () => {
+      const all = await api.commands.getAll();
+      return commands.map(command => ({ command, shortcut: all.find(item => item.name === command)?.shortcut || null }));
+    } });
 
   api.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (sender.id !== api.runtime.id || sender.url !== shelfUrl) return false;
-    shelf(message).then(
-      value => sendResponse({ ok: true, value }),
-      error => sendResponse({ ok: false, code: error?.code ?? 'BROWSER_BOUNDARY_UNAVAILABLE' })
+    dispatch(message).then(
+      value => sendResponse({ version: apiVersion, ok: true, value }),
+      error => sendResponse({ version: apiVersion, ok: false,
+        code: error?.code ?? 'BROWSER_BOUNDARY_UNAVAILABLE', field: error?.field ?? null })
     );
     return true;
   });

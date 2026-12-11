@@ -6727,6 +6727,151 @@
       ],
       "open": "The HTML heuristic is bounded. MIME/signature agreement for other content types is not established by this code.",
       "next": "The HTML heuristic is bounded. MIME/signature agreement for other content types is not established by this code."
+    },
+    {
+      "id": "review:src/core/menu-identity.mjs:target-key-and-prefix",
+      "batch": "XI-03-portable-intent-and-authority",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/core/menu-identity.mjs",
+      "blob": "1841490b827943d166d67dab41670f1b69c11f66",
+      "lines": [
+        1,
+        39
+      ],
+      "unit": "target-key-and-prefix",
+      "meaning": "Normalize a target to provider, connection, account, bucket and prefix; the bucket alias and path alias are input-only. Empty root is distinct from other paths. Require relative slash segments, no empty/dot/dot-dot, no literal backslash or NUL and at most 1024 encoded bytes before trailing slash. Scope excludes prefix; exact target includes it. Recursive freeze returns immutable normalized results. Account strings identify intent; they do not establish authorization.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "1841490b827943d166d67dab41670f1b69c11f66",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "1841490b827943d166d67dab41670f1b69c11f66",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "1841490b827943d166d67dab41670f1b69c11f66"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "IX-SCOPE-MANIFESTS"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XI-MANIFEST-PORTABLE"
+      ],
+      "open": "Expand independent prefix canonicalization at UTF-8 and malformed component boundaries.",
+      "next": "Expand independent prefix canonicalization at UTF-8 and malformed component boundaries."
+    },
+    {
+      "id": "review:src/core/menu-identity.mjs:presentation-and-availability",
+      "batch": "XI-03-portable-intent-and-authority",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/core/menu-identity.mjs",
+      "blob": "1841490b827943d166d67dab41670f1b69c11f66",
+      "lines": [
+        40,
+        110
+      ],
+      "unit": "presentation-and-availability",
+      "meaning": "Stable IDs derive from FNV-1a 64 over UTF-8 in an explicit namespace. Revision is safe nonnegative, expected mismatch fences update. Simple rejects duplicate exact targets, Nested can retain repeated targets, and all presentation IDs must be distinct. Defaults include derived ID, inferred order use via original input order, no implicit label/flags in returned destination. Labels/flags/order validated, legacy aliases join by prefix ancestor and explicit levels override them. Availability is first of ordered accumulated authorization, staleness, discovery, write and Worker blockers; exact scope/folder joins use canonical keys. Intent retains original root-relative normalized target.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "1841490b827943d166d67dab41670f1b69c11f66",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "1841490b827943d166d67dab41670f1b69c11f66",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "1841490b827943d166d67dab41670f1b69c11f66"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "IX-SCOPE-NATIVE"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XI-MANIFEST-PORTABLE"
+      ],
+      "open": "Qualify each original native mode and capture realized presentation hierarchy against independent fixtures.",
+      "next": "Qualify each original native mode and capture realized presentation hierarchy against independent fixtures."
+    },
+    {
+      "id": "review:src/persistence/schema.mjs:portable-mode-validation",
+      "batch": "XI-03-portable-intent-and-authority",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/persistence/schema.mjs",
+      "blob": "0d4f233ea4167aa15de0e89b3b8ac162a3190744",
+      "lines": [
+        1,
+        37
+      ],
+      "unit": "portable-mode-validation",
+      "meaning": "Closed-mode validation only admits named mode modules and matching optional mode/schemaVersion. Revisions nonnegative; absent/null destinations or scopes give empty list at this seam. Validate target object and limits before invoking mode-specific config creation, which owns conflicts/defaults. Generation applied may be null, otherwise safe nonnegative and at most desired. Schema validation does not grant live authority.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "0d4f233ea4167aa15de0e89b3b8ac162a3190744",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "0d4f233ea4167aa15de0e89b3b8ac162a3190744",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "0d4f233ea4167aa15de0e89b3b8ac162a3190744"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "IX-SCOPE-CURRENT"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XI-MANIFEST-PORTABLE"
+      ],
+      "open": "Independently qualify full replacement failure transaction, migration and restart across CURRENT owners.",
+      "next": "Independently qualify full replacement failure transaction, migration and restart across CURRENT owners."
+    },
+    {
+      "id": "review:src/api/service.mjs:tool-registry-contract",
+      "batch": "XI-03-portable-intent-and-authority",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/api/service.mjs",
+      "blob": "aecc598d13603e8bc5b33d247ac55e4e06a9efee",
+      "lines": [
+        23,
+        109
+      ],
+      "unit": "tool-registry-contract",
+      "meaning": "Menu and Screenshot definitions plus explicit method vocabulary generate 82 trusted-local contracts and published input/envelope schemas. classify inspect/configure/provision/execute/auth/restore. Only inspect and requestRestorePreview are tagged read-only. Validation rejects unknown or proto keys, missing fields, multiple matching union branches, excess array lengths, untyped boolean/integer/string and unbounded single-line controls. Tool list is discoverable metadata; dispatch still independently performs authority checks.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ca8a196e6ef7e2425a452e13b771a83c8ab112b6",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "aecc598d13603e8bc5b33d247ac55e4e06a9efee",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "aecc598d13603e8bc5b33d247ac55e4e06a9efee"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "IX-SCOPE-TRUSTED"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "npm run check:api-docs"
+      ],
+      "open": "Map every Original method to desired capabilities and a scoped Mini equivalent or an explicit authorization/platform gap.",
+      "next": "Map every Original method to desired capabilities and a scoped Mini equivalent or an explicit authorization/platform gap."
+    },
+    {
+      "id": "review:src/api/service.mjs:request-and-target-authority",
+      "batch": "XI-03-portable-intent-and-authority",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/api/service.mjs",
+      "blob": "aecc598d13603e8bc5b33d247ac55e4e06a9efee",
+      "lines": [
+        352,
+        381
+      ],
+      "unit": "request-and-target-authority",
+      "meaning": "Ingress requires exact protocol and known method, defaults omitted parameters to empty, validates closed request and calls authorize before business work. Some methods deliberately avoid CURRENT read; others load it before binding resolution. Resolve deferred IDs and generational menu items against trusted state; Cloudflare initialization and provider action lookups bind actor-visible accounts or exact target, never a label alone. Existing diagnostics start trace only for non-inspectOnly methods; registry inspect and actual diagnostics emission are distinct.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "ca8a196e6ef7e2425a452e13b771a83c8ab112b6",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "aecc598d13603e8bc5b33d247ac55e4e06a9efee",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "aecc598d13603e8bc5b33d247ac55e4e06a9efee"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "IX-SCOPE-TRUSTED"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "npm run check:api-docs"
+      ],
+      "open": "Follow second authorization, host confirmation and transaction fences per operation family before claiming API parity.",
+      "next": "Follow second authorization, host confirmation and transaction fences per operation family before claiming API parity."
     }
   ]
 }
