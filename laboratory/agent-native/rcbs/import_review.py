@@ -166,20 +166,24 @@ def record_references(row):
     return [row["Canonical scope ID"]]
 
 
+def matches_text_checkout(raw, canonical):
+    return raw == canonical or (b"\r" not in canonical and raw == canonical.replace(b"\n", b"\r\n"))
+
+
 def canonical_references(rows, pinned=False):
     sources = {}
     for path in REVIEW_SOURCES:
         current = (AGENT / path).read_bytes()
         if pinned:
             original = git("show", ORIGINAL + ":laboratory/agent-native/" + path)
-            checked(original == current, "Canonical original record bytes changed: " + path)
+            checked(matches_text_checkout(current, original), "Canonical original record bytes changed: " + path)
         for index, item in enumerate(jsonl(current), 1):
             checked(item["id"] not in sources, "Duplicate original authority " + item["id"])
             sources[item["id"]] = {"path": path, "line": index, "original": ORIGINAL}
 
     path = AGENT / SCOPE
     if pinned:
-        checked(path.read_bytes() == git("show", ORIGINAL + ":laboratory/agent-native/" + SCOPE),
+        checked(matches_text_checkout(path.read_bytes(), git("show", ORIGINAL + ":laboratory/agent-native/" + SCOPE)),
                 "Original scope file drifted")
     scopes = {row["id"]: number for number, row in enumerate(csv.DictReader(path.read_text().splitlines(), delimiter="\t"), 2)}
     checked({row["Canonical scope ID"] for row in rows["coverage-gaps.jsonl"]} == set(scopes),

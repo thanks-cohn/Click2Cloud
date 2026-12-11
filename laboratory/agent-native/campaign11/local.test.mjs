@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { dispositionFilename, outputFilename } from '../../../redown-mini/src/filename.mjs';
+import { sanitizeFilename } from '../../../src/basic/lib/source.js';
 import { start } from '../../../redown-mini/src/worker.mjs';
 import { createOperations, journalKey } from '../../../redown-mini/src/operations.mjs';
 
@@ -29,6 +30,18 @@ test('filename table covers inference, alias, misleading suffix, active content 
   assert.throws(() => outputFilename('selected.png.exe', 'test', 'image/png', png), { code: 'SOURCE_TYPE_UNSAFE' });
   assert.throws(() => outputFilename('selected', 'test', 'image/jpeg', png), { code: 'SOURCE_TYPE_CONFLICT' });
   assert.throws(() => outputFilename('selected', 'test', 'image/svg+xml', Buffer.from('<svg />')), { code: 'SOURCE_TYPE_UNSAFE' });
+});
+
+test('ZIP format detection preserves Office and EPUB names without treating MIME as byte proof', () => {
+  const archive = Buffer.from([80, 75, 3, 4, 0, 0, 8, 0]);
+  const modernWord = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  assert.equal(sanitizeFilename('report.docx', modernWord), 'report.docx');
+  assert.equal(outputFilename('report.docx', 'fixture', modernWord, archive), 'ReDown-Mini/report-fixture.docx');
+  assert.equal(outputFilename('report', 'fixture', modernWord, archive), 'ReDown-Mini/report-fixture.docx');
+  assert.equal(outputFilename('book.epub', 'fixture', 'application/octet-stream', archive), 'ReDown-Mini/book-fixture.epub');
+  assert.equal(outputFilename('book', 'fixture', 'application/epub+zip', archive), 'ReDown-Mini/book-fixture.epub');
+  assert.equal(outputFilename('bundle', 'fixture', 'application/zip', archive), 'ReDown-Mini/bundle-fixture.zip');
+  assert.throws(() => outputFilename('a.png', 'fixture', 'image/png', archive), { code: 'SOURCE_TYPE_CONFLICT' });
 });
 
 test('readable disposition precedence, quoted separators and malformed alternatives', () => {
@@ -172,7 +185,7 @@ test('normal worker command and native callbacks dispatch correct fixture effect
   const calls = [];
   const io = {
     runtime: { id: extensionId, getURL: path => 'chrome-extension://' + extensionId + '/' + path,
-      getManifest: () => ({ version: '0.1.5' }), onInstalled: event(), onStartup: event(), onMessage: event() },
+      getManifest: () => ({ version: '0.1.6' }), onInstalled: event(), onStartup: event(), onMessage: event() },
     windows: { getLastFocused: async () => ({ id: 2, focused: true }), onFocusChanged: event() },
     tabs: { query: async () => [tab], captureVisibleTab: async () => pngUrl, onActivated: event(), onUpdated: event() },
     commands: { onCommand: event() },

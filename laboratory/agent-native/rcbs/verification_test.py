@@ -38,6 +38,12 @@ class ReviewIntegrity(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Canonical import copy differs"):
                     rcbs.import_or_verify(rcbs.ARCHIVE, admit=True)
 
+    def test_reference_compatibility_accepts_only_uniform_crlf_checkout(self):
+        canonical = b"first\nsecond\n"
+        self.assertTrue(rcbs.matches_text_checkout(b"first\r\nsecond\r\n", canonical))
+        self.assertFalse(rcbs.matches_text_checkout(b"first\r\nsecond\n", canonical))
+        self.assertFalse(rcbs.matches_text_checkout(b"first\r\nchanged\r\n", canonical))
+
     def test_proposed_row_without_canonical_authority_rejected(self):
         rows = rcbs.saved_rows()
         rows["rule-review.jsonl"][0]["Original record ID(s)"] = "UNKNOWN-AUTHORITY"

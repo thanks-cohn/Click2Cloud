@@ -6,6 +6,16 @@ const suffixes = new Map([
   ['text/plain', ['txt', 'text']], ['application/zip', ['zip']],
   ['video/mp4', ['mp4', 'm4v']], ['audio/mpeg', ['mp3']]
 ]);
+const zipFormats = new Map([
+  ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'docx'],
+  ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'xlsx'],
+  ['application/vnd.openxmlformats-officedocument.presentationml.presentation', 'pptx'],
+  ['application/vnd.oasis.opendocument.text', 'odt'],
+  ['application/vnd.oasis.opendocument.spreadsheet', 'ods'],
+  ['application/vnd.oasis.opendocument.presentation', 'odp'],
+  ['application/epub+zip', 'epub'], ['application/vnd.comicbook+zip', 'cbz']
+]);
+const zipSuffixes = new Set(zipFormats.values());
 const mimeAliases = new Map([['image/jpg', 'image/jpeg'], ['image/pjpeg', 'image/jpeg'],
   ['application/x-zip-compressed', 'application/zip']]);
 const activeSuffix = /^(?:apk|app|bat|cmd|com|cpl|dll|exe|hta|html?|inf|iso|jar|js|jse|lnk|msi|msp|ps1|reg|scr|svgz?|url|vb[es]?|ws[cfh]|xhtml)$/iu;
@@ -54,16 +64,20 @@ export function outputFilename(name, id, contentType, bytes) {
   const mime = mimeAliases.get(declared) ?? declared;
   const detected = signature(bytes);
   const generic = mime === 'application/octet-stream';
+  const zipFormat = zipFormats.get(mime);
+  const zipCompatible = detected === 'application/zip' && (zipFormat || mime.endsWith('+zip'));
   if (activeMime.test(mime)) throw issue('SOURCE_TYPE_UNSAFE');
-  if (detected && !generic && mime !== detected) throw issue('SOURCE_TYPE_CONFLICT');
+  if (detected && !generic && mime !== detected && !zipCompatible) throw issue('SOURCE_TYPE_CONFLICT');
   const safe = String(name ?? '').normalize('NFC').replace(/[^a-z0-9._-]+/giu, '-')
     .replace(/^[.-]+|[.-]+$/gu, '') || 'Download';
   const candidate = /\.([a-z0-9]{1,12})$/iu.exec(safe);
   const extension = candidate?.[1].toLowerCase();
   const stem = (candidate ? safe.slice(0, -candidate[0].length) : safe).replace(/[-.]+$/u, '');
   if (extension && activeSuffix.test(extension)) throw issue('SOURCE_TYPE_UNSAFE');
-  const known = suffixes.get(detected ?? mime);
-  const chosen = known && !known.includes(extension) ? known[0] : candidate?.[1];
+  const preserveZipSuffix = (detected === 'application/zip' || mime === 'application/zip') &&
+    !zipFormat && zipSuffixes.has(extension);
+  const allowed = zipFormat ? [zipFormat] : suffixes.get(detected ?? mime);
+  const chosen = allowed && !allowed.includes(extension) && !preserveZipSuffix ? allowed[0] : candidate?.[1];
   const limited = (stem || 'Download').slice(0, 96);
   const title = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/iu.test(limited) ? '_' + limited.slice(0, 95) : limited;
   return `ReDown-Mini/${title}-${id}${chosen ? '.' + chosen : ''}`;

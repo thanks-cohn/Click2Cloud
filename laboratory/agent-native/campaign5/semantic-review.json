@@ -7268,6 +7268,72 @@
       ],
       "open": "Original first-connection, scoped provider proof and Local recovery physical behavior remain separate from portable and route fixtures.",
       "next": "Original first-connection, scoped provider proof and Local recovery physical behavior remain separate from portable and route fixtures."
+    },
+    {
+      "id": "review:src/basic/lib/preview.mjs:preview-type-projection",
+      "batch": "XI-06-preserve-local-container-naming",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/basic/lib/preview.mjs",
+      "blob": "f1e871909136dc22441410d3e6a86249d2de839f",
+      "lines": [
+        1,
+        25
+      ],
+      "unit": "preview-type-projection",
+      "meaning": "Retained and live preview have separate 256 KiB and 4 MiB byte limits. An allowed declared image MIME wins; unknown specific MIME maps to no preview, while empty/octet-stream may use permitted lowercase filename suffix. Encoding preserves bytes with native base64 or a bounded-chunk conversion. This module serves image preview, not original Local extension or ZIP subtype classification.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "f1e871909136dc22441410d3e6a86249d2de839f",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "f1e871909136dc22441410d3e6a86249d2de839f",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "f1e871909136dc22441410d3e6a86249d2de839f"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "IX-SCOPE-SOURCE"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/basic/lib/source.js:acquireSource"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XI-LOCAL"
+      ],
+      "open": "Actual browser image rendering and deep ZIP subtype parsing have different owners and require separate evidence.",
+      "next": "Actual browser image rendering and deep ZIP subtype parsing have different owners and require separate evidence."
+    },
+    {
+      "id": "review:src/basic/lib/preview.mjs:preview-byte-and-type-validation",
+      "batch": "XI-06-preserve-local-container-naming",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/basic/lib/preview.mjs",
+      "blob": "f1e871909136dc22441410d3e6a86249d2de839f",
+      "lines": [
+        71,
+        92
+      ],
+      "unit": "preview-byte-and-type-validation",
+      "meaning": "AVIF takes its own dimensions parser. Other recognized image MIME must match actual byte type and validated dimensions; mismatch is rejected. Decoder requires exact allowlisted data URL prefix and encoded budget, catches invalid base64, checks decoded ceiling and independently calls image validation. This stronger byte contract does not run in the original Local filename path.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "f1e871909136dc22441410d3e6a86249d2de839f",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "f1e871909136dc22441410d3e6a86249d2de839f",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "f1e871909136dc22441410d3e6a86249d2de839f"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "IX-SCOPE-SOURCE"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/basic/lib/source.js:acquireSource"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XI-LOCAL"
+      ],
+      "open": "Actual browser image rendering and deep ZIP subtype parsing have different owners and require separate evidence.",
+      "next": "Actual browser image rendering and deep ZIP subtype parsing have different owners and require separate evidence."
     }
   ]
 }

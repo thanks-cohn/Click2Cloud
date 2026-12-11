@@ -49,7 +49,7 @@ function harness(seed = {}) {
   const id = 'synthetic-mini';
   const url = 'chrome-extension://synthetic-mini/shelf.html';
   const make = () => ({
-    runtime: { id, getManifest: () => ({ version: '0.1.5' }), getURL: () => url,
+    runtime: { id, getManifest: () => ({ version: '0.1.6' }), getURL: () => url,
       onMessage: constEvent(), onInstalled: constEvent(), onStartup: constEvent() },
     storage: { local: storage },
     commands: { onCommand: constEvent(), getAll: async () => [{ name: 'screenshot.capture.alt-q', shortcut: 'Alt+Q' }] },
