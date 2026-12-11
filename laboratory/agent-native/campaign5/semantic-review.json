@@ -6628,6 +6628,105 @@
       "open": "Actual installed host/Chrome, physical filesystem, full Python contract dictionary and later interoperability remain open.",
       "next": "Qualify an existing diagnostic-only session in an authorized fixture, then exercise scoped file selection readback without enabling public access.",
       "batch": "IX-golden-reference"
+    },
+    {
+      "id": "review:src/basic/lib/source.js:filename-canonicalization",
+      "batch": "XI-01-Local-inventory",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/basic/lib/source.js",
+      "blob": "3e87f307873db4a80837a10f53066660eb784ff0",
+      "lines": [
+        65,
+        102
+      ],
+      "unit": "filename-canonicalization",
+      "meaning": "The exact MIME map uses leading dots. NFC normalization replaces path separators, control, Windows forbidden, URL-punctuation and bidirectional characters; trim rules run in order. Existing 1–12 ASCII alphanumeric suffix wins over MIME regardless of observed bytes; otherwise exact map or no extension. Bound total name to 150 UTF-16 code units and prefix a reserved device stem. Disposition checks UTF-8 with empty language, decodes, falls through on URI error to quoted then unquoted filename. The trimmed value is used only when truthy downstream.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "3e87f307873db4a80837a10f53066660eb784ff0",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "3e87f307873db4a80837a10f53066660eb784ff0",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "3e87f307873db4a80837a10f53066660eb784ff0"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "IX-SCOPE-SOURCE"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/chrome/local-save-downloads.mjs:deliver"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "X-SOURCE"
+      ],
+      "open": "Observed browser header exposure, nonempty language and malformed multi-parameter use are unqualified; filename/MIME conflict is a proposed Mini correction.",
+      "next": "Observed browser header exposure, nonempty language and malformed multi-parameter use are unqualified; filename/MIME conflict is a proposed Mini correction."
+    },
+    {
+      "id": "review:src/basic/lib/source.js:source-admission-and-length",
+      "batch": "XI-01-Local-inventory",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/basic/lib/source.js",
+      "blob": "3e87f307873db4a80837a10f53066660eb784ff0",
+      "lines": [
+        103,
+        184
+      ],
+      "unit": "source-admission-and-length",
+      "meaning": "A validated initial public source is read under caller and 45-second timeout abort. Analyzer rejects bad HTTP and partial content before MIME/length, forbids HTML/XHTML MIME, treats an absent length as unknown, rejects malformed, negative or over-limit declared lengths and missing body. Content-Encoding changes the comparison to unknown decoded length. Use fixed declared/max buffer or growable doubling bounded by 32 MiB; abort between reads, reject byte overflow or declared overrun before writing chunks; release body in finally.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "3e87f307873db4a80837a10f53066660eb784ff0",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "3e87f307873db4a80837a10f53066660eb784ff0",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "3e87f307873db4a80837a10f53066660eb784ff0"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "IX-SCOPE-SOURCE"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/chrome/local-save-downloads.mjs:deliver"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "X-SOURCE"
+      ],
+      "open": "No actual provider or browser data acquired by XI. Browser-specific stream and compression combinations remain independently unverified.",
+      "next": "No actual provider or browser data acquired by XI. Browser-specific stream and compression combinations remain independently unverified."
+    },
+    {
+      "id": "review:src/basic/lib/source.js:sniff-and-result",
+      "batch": "XI-01-Local-inventory",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/basic/lib/source.js",
+      "blob": "3e87f307873db4a80837a10f53066660eb784ff0",
+      "lines": [
+        185,
+        244
+      ],
+      "unit": "sniff-and-result",
+      "meaning": "Empty bytes reject. Resizable backing store is made fixed for platform consumers. Probe first 4096 bytes with UTF-16LE/BE BOM or UTF-8 default; trim BOM/whitespace and reject HTML patterns including initial comment/XML forms. Exact decoded length required when known. URL path component percent-decoded or download. Pick disposition, then explicit input, then URL, and sanitize. Preview limited to supported image MIME and retained byte threshold; still return exact bytes/type. Caller abort takes precedence over recognized error; then timeout vs generic read failure. Clear timer and abort owned signal on exit.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "3e87f307873db4a80837a10f53066660eb784ff0",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "3e87f307873db4a80837a10f53066660eb784ff0",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "3e87f307873db4a80837a10f53066660eb784ff0"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "IX-SCOPE-TRANSFER"
+        },
+        {
+          "kind": "used-by",
+          "target": "src/chrome/local-save-downloads.mjs:deliver"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "X-SOURCE"
+      ],
+      "open": "The HTML heuristic is bounded. MIME/signature agreement for other content types is not established by this code.",
+      "next": "The HTML heuristic is bounded. MIME/signature agreement for other content types is not established by this code."
     }
   ]
 }

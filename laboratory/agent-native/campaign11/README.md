@@ -1,0 +1,45 @@
+# Campaign XI · ReDown-Mini V2
+
+[Current Version](../CURRENT-VERSION.md) · [Work order and permanent completion standard](../../CODEX_CAMPAIGN_XI_MINI_MANIFEST_API.md) · [Local V1](../campaign10/README.md)
+
+## ReDown Regular
+
+[Whole-product scope](../campaign9/scope.tsv) provides the 20 original domain IDs and [Reconstruction Reference](../RECONSTRUCTION-REFERENCE.md) gives their contracts. The baseline for original observations is the exact qualified .21 runtime `92e7c980afa7925f8c452aa9ef1b15cee567154e`; .14 `987fe3d4c228443814f7a1f2206c15a64f14d1fe` and Base v4 .12 `fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4` have identical blobs on both Local source paths discussed below.
+
+Batch XI-01 asked which authority selects a URL, which information determines its filename and what evidence identifies a native download after browser renaming or loss of the returned ID. Original [direct source review](../campaign5/semantic-review.json) adds the three nonoverlapping spans 65–102, 103–184 and 185–244 of `src/basic/lib/source.js`, complementing the inherited 1–64 span. Reuse the prior 105–177 and 178–234 spans in `src/chrome/local-save-downloads.mjs`. Original Local is authorized through the browser source-permission check for each public hop. It uses a source limit of 32 MiB and a 45-second acquisition budget, respects an outer abort, rejects private IP literals and local names, and disallows redirect downgrade. Mini acquisition uses the authorized selected frame, 12 MiB and 15 seconds, and rejects redirects. Original filename selection is disposition, explicit name, then final URL basename, with existing suffix before MIME fallback. The MIME fallback alone gives no byte-type proof.
+
+Original handoff sets a Media Type parameter before `base64` in the data URL. Chrome item owner plus the exact marker authorizes readback, known ID is searched first, and ID-less recovery searches for the marker. Chrome actual path/name may differ from the requested name. Known completed size mismatch fails. The original comparator does not rehash bytes. A confirmed ID still requires owned readback, callbacks can arrive before or after the download call returns, and late readback does not send again. The original catch path may report rejection before a late Chrome effect is observed. These are source conclusions. Chrome behavior under URL withholding/truncation or provider metadata changes remains a separate question.
+
+## ReDown-Mini
+
+Local V1 is the immutable annotated tag [redown-mini-local-v1](https://github.com/thanks-cohn/Click2Cloud/tree/redown-mini-local-v1). [V1 source census](v1-semantics.tsv) explains the 38 contiguous audit units, covering 1,437 text lines across 12 paths and one binary asset. [Exact per-record anchors](v1-anchors.json) include the V1 Git revision and blob IDs. The separate Acorn syntax witness counts and Python keyword inventory catch structural drift. Span and syntax counts describe what was accounted for. Field-level causal completeness, branch outcome verification and installed qualification have separate denominators and remain open.
+
+```sh
+npm ci --prefix laboratory/agent-native/parser --ignore-scripts --no-audit --no-fund
+node laboratory/agent-native/campaign11/coverage.mjs
+```
+
+The V1 repairs must preserve two distinct observations. A missing suffix follows directly from Mini source: `browser.mjs` returns the URL basename, and `operations.mjs` only preserves an existing suffix. An uncertain save has several possible failed predicates because V1 collapses exact path, owner, item, URL digest and search errors. The owner's successful disk saves lack the corresponding Chrome item and raw operation receipt, so their exact failed predicate remains open.
+
+## Shared rules and qualification
+
+The [pinned prior RCBS work order](https://github.com/thanks-cohn/Click2Cloud/blob/f8058fde97e02ffcfffafb12a6889a589dfb3c7a/laboratory/CODEX_RCBS_V0.1_INTEGRATION.md) resolves to blob `46861651285d7c40c171db4a3ea05260cc2319ec`. The current environment had no `RCBS_v0.1_Canonical_Review_Import.zip` to validate against SHA-256 `6d84071ed76bc5ad1f6d7725868c197341b9dfe2726ea2cfeecdeffa51bbdadb`. Status is **awaiting exact input**. The 132 review, 18 collision and 20 scope rows remain unimported. Any XI rules below are separate proposals with owner review pending.
+
+[Qualification](../evidence/campaign-x/qualification.json) retains the original X receipts. The [seven-day design](https://github.com/thanks-cohn/Click2Cloud/blob/868f6d04bd64ed90884c8a543b89d24e5aefb777/laboratory/automation-7-day-certified/README.md) remains **NOT_RUN**. The existing installed runner, controlled adapters, physical menu/shortcut action and independent disk oracle establish distinct tiers.
+
+### XI-02 Local decisions under review
+
+| ID | Conditions and precedence | Outcome and forbidden effect | Verification |
+| --- | --- | --- | --- |
+| XI-LOCAL-NAME | Readable, valid UTF-8 disposition, then plain disposition, then explicit source name if present, then URL basename, then a fallback. Reconcile safe suffix with recognized MIME and recognized signature. | Preserve a compatible suffix, infer a known safe suffix when missing, correct an innocuous mismatched suffix, reject active suffixes or conflicting recognized evidence. For unknown type preserve ordinary suffixes or omit an inferred suffix. Truncate stem separately from immutable output ID and extension. Do not rewrite the source bytes. | Compare independently expected names, saved bytes, and admitted/rejected effect counts. |
+| XI-LOCAL-PROOF | Known Chrome ID first. Fresh writes carry a per-output marker. Original V1 rows use exact legacy path/owner/digest; new rows require exact owner/marker/digest and ID consistency. | Persist requested target and separately observed actual target and browser state. Missing/ambiguous proof is uncertain; exact match and Chrome completion is browser evidence. Reconciliation sends zero downloads. | Positive and negative fixtures for candidate count, marker, owner, actual name, size, ID and restart; disk hash in physical pilot. |
+| XI-BUILD-LF | Applies only to Mini source/build inputs. | Canonical LF text, binary icon identical, two clean checkouts yield exact members and deterministic archives. Windows mode checks use platform-available file semantics with canonical 0644 ZIP metadata. | Compare immutable Git blobs and package bytes across both autocrlf settings; deliberately disable the Mini rule for a negative control. |
+
+Owner field reports on 2026-12-11 local time were 1:59:24 AM `HY3s6cBWUAAYFJZ-59f7aaee-0e83-4884-84bc-872e7e9edc139d-1` and 1:59:02 AM `images-44095281-876e-4906-8564-d0dd51f509a8-1`, both extensionless and `DOWNLOAD_EVIDENCE_UNAVAILABLE`. A separate 1:58:55 AM `SOURCE_UNSUPPORTED` observation has no selected URL/context. Windows built V1 successfully and reported member digest `b1428c1becf23208e1c614f392dfb3d2b612a43acfff58ba225b189bd4fc08ad`; nine text member lengths fit CRLF conversion. These are user-reported and prior-review observations. No Chrome item, final path, verified bytes or Windows ZIP digest was supplied. The clean Linux rebuild reproduces V1's audited member/ZIP digests.
+
+### Closure order
+
+1. Close the V1 census gaps and retain specific platform uncertainties. Establish Local naming, reconciliation and build correctness with exact versioned receipts.
+2. Extend the existing Regular/Mini scope mappings with exact owned abilities and independently testable rules. Implement portable intent, Local activation and one typed Shelf/API/CLI boundary.
+3. Qualify on an isolated installed path, using actual menu, shortcuts, files and restart. Bring in the exact RCBS attachment and owner decisions when available.
+4. Continue Original extraction and Mini equivalents through each of the 20 anchored domains, including provider authorities and mixed outputs, before broader owner-approved physical/live and endurance gates. Each admitted ability retains a disposition and versioned evidence.
