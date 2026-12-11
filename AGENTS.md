@@ -1,3 +1,13 @@
+# Campaign XII.2 — active branch-specific execution order
+
+**Active only on `redown-mini-xii-2-oauth-transplant`.** On owner submission execute [Campaign XII.2 — Original OAuth transplant and native screenshot defaults](laboratory/CODEX_CAMPAIGN_XII_2_OAUTH_TRANSPLANT.md) from verified immutable `fork-starting-point` at `4afb776e8115dab7031d72a51eb4b3fda011592a`. The request is already on this branch. Preserve both tags, previous branches, Regular protected paths and all inherited knowledge and evidence. Earlier execution orders below are historical; standing charter, conservation, RCBS, instruments, Snowball and Universal Agent Readiness remain binding.
+
+Owner chooses the existing-product-identity evolution: legitimately reuse original matched public key, Chrome extension ID and Google client as the default profile; separate identity is no longer mandatory for this fork. Restore original native Alt+Q and Ctrl+Shift+Y suggested defaults and Shelf-centered screenshot configuration. Keep independent/unregistered alternatives, Local independence, strong authority and verification, and 0.1.8 UI/functionality. No real account changes or store submission; isolated profile and truthful physical/live gates. The explicit XII.2 narrow override permits pushing the completed reviewed checkpoint to this execution branch only; no merge, force push or tag changes. Read the complete work order before changing runtime.
+
+**Repair, not reinvent. Simple operations must not fail. Knowledge must compound, not redundant data.**
+
+---
+
 # Campaign XII.1 — active branch-specific execution order
 
 **Active only on `redown-mini-xii-1-polish`.** On owner submission execute [Campaign XII.1](laboratory/CODEX_CAMPAIGN_XII_1_STANDALONE_POLISH.md), descending from exact foundation `ffbcf6145ebba66939a105621f535b8e31853115`. The request is already on the execution branch; do not import an older carrier, reset to Local V2 or merge. Verify clean ancestry and preserve Regular, old branch, tags, evidence and protected source/build/test/Worker bytes. Earlier campaign execution directions below are historical; all standing charter, knowledge, conservation, RCBS, permanent instruments, Snowball, Universal Agent Readiness and safety obligations remain binding. Explicit narrow overrides and conflict rulings in XII.1 control.
