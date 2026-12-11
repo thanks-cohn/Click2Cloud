@@ -7,6 +7,7 @@
     {"id":"X-GOOGLE-WRONG-PARENT","condition":"provider metadata returns a different managed parent","expected":["unknown","GOOGLE_PROOF_UNCERTAIN",1,null]},
     {"id":"X-GOOGLE-SESSION","condition":"session Location points outside the admitted Google route","expected":["blocked","UPLOAD_ENDPOINT_INVALID",0,null]},
     {"id":"X-GOOGLE-REVOKED","condition":"lease is revoked after the durable submission fence","expected":["unknown","AUTH_ACCOUNT_CHANGED",0,null]},
+    {"id":"X-GOOGLE-INCOMPLETE","condition":"one candidate in an incomplete search after a lost response","expected":["unknown","SCREENSHOT_EVIDENCE_UNAVAILABLE",1,null]},
     {"id":"X-GOOGLE-RACE","condition":"two callers start the same exact intent while the session request is pending","expected":["confirmed",null,1,"content-readback"]}
   ]
 }
