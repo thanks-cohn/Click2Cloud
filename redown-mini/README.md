@@ -1,6 +1,6 @@
 # ReDown-Mini — Experimental
 
-The Campaign XI candidate, **0.1.5**, saves selected web files and visible-tab screenshots to Local. It has a Manifest-first Shelf, two assignable Chrome screenshot commands, a native Local save item and a typed command console. [Behavior, compatibility and qualification](../laboratory/agent-native/campaign11/README.md)
+The Campaign XI candidate, **0.1.6**, saves selected web files and visible-tab screenshots to Local. It has a Manifest-first Shelf, two assignable Chrome screenshot commands, a native Local save item and a typed command console. [Behavior, compatibility and qualification](../laboratory/agent-native/campaign11/README.md)
 
 ## Build and load
 

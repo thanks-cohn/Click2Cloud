@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "revision": "941b8b2bc8d087425e3665f140845749eeaf054b",
+  "revision": "8b5c893f33578775701fd0f25989b71278210400",
   "kind": "XI milestone",
   "totalPaths": 19,
   "totalSpans": 53,
-  "totalTextLines": 2346,
-  "totalSyntaxWitnesses": 4672,
+  "totalTextLines": 2360,
+  "totalSyntaxWitnesses": 4689,
   "spans": [
     {
       "id": "XI2-LF",
@@ -318,35 +318,35 @@
     {
       "id": "XI2-NAME-TYPE",
       "path": "src/filename.mjs",
-      "blob": "dd6471807e0399571568a5c342ee6189b60edff7",
+      "blob": "60c80412cf776fe37f9e6752a1e8a4295a156716",
       "lines": [
         1,
-        26
+        36
       ],
-      "witnesses": 47,
-      "witnessSha256": "05244015a8939392fa37f88122dfc3707b58dee9ce585db47f317296d44b9fda"
+      "witnesses": 50,
+      "witnessSha256": "cdfdfb0b1737ed9b9ce217e25580ac8c268ad7d801e10ce0802f34d556ed0ed8"
     },
     {
       "id": "XI2-NAME-DISPOSITION",
       "path": "src/filename.mjs",
-      "blob": "dd6471807e0399571568a5c342ee6189b60edff7",
+      "blob": "60c80412cf776fe37f9e6752a1e8a4295a156716",
       "lines": [
-        27,
-        51
+        37,
+        61
       ],
       "witnesses": 41,
-      "witnessSha256": "f3f68c8da0b478eed3f341c9e0d3ebd7f89f999d577f2ad7ad7e0b71362c71a2"
+      "witnessSha256": "a4bc8349e7bd66c80a26750f12e65f6c273e7333a0f0225eb3aca0a8cfb2d0f2"
     },
     {
       "id": "XI2-NAME-OUTPUT",
       "path": "src/filename.mjs",
-      "blob": "dd6471807e0399571568a5c342ee6189b60edff7",
+      "blob": "60c80412cf776fe37f9e6752a1e8a4295a156716",
       "lines": [
-        52,
-        70
+        62,
+        84
       ],
-      "witnesses": 63,
-      "witnessSha256": "8eaa7f3a95c5e23a2c647e9afa7c0acf051019140dc2f63cefee8dab0a0a3249"
+      "witnesses": 77,
+      "witnessSha256": "8b487920b2ce475cbfa697b187cb758c28d3ac124cdf31727eeaddd4501423da"
     },
     {
       "id": "XI-V1-ICON",
@@ -362,7 +362,7 @@
     {
       "id": "XI2-MV3",
       "path": "src/manifest.json",
-      "blob": "f8abe95f4783146f326cabea6c7167bc6a79ba1e",
+      "blob": "6194024ba4e3939918d4c3475ae7cbb0211882aa",
       "lines": [
         1,
         17

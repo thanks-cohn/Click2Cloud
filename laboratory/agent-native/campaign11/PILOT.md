@@ -31,7 +31,7 @@ Use the displayed loopback address in the disposable profile. Make two tightly c
 {
   "schemaVersion": 1,
   "profile": "mini-v2",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "extensionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "downloadRoot": "C:\\ReDown-Test\\downloads",
   "fixtureLocator": "fixture.png",

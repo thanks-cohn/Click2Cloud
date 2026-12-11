@@ -1,6 +1,6 @@
 {
-  "version": "0.1.5",
-  "manifestSha256": "c7a149d71c243e4039a63c461298afe71ba54a94cf5a96d39ab4d98552da297b",
+  "version": "0.1.6",
+  "manifestSha256": "da71b248bcb7702868ee55a75574660e6f75cd72175a83761be5ee8826d83efb",
   "tier": "installed-headless",
   "stages": [],
   "status": "FAIL",

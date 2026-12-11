@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "candidateVersion": "0.1.5",
-  "candidateSource": "941b8b2bc8d087425e3665f140845749eeaf054b",
+  "candidateVersion": "0.1.6",
+  "candidateSource": "8b5c893f33578775701fd0f25989b71278210400",
   "entrypoint": "laboratory/agent-native/campaign11/README.md",
   "scope": "laboratory/agent-native/campaign11/venture.tsv",
   "rules": "laboratory/agent-native/campaign11/rules.jsonl",

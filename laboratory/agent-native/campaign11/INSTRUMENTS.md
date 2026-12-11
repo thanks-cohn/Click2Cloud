@@ -12,7 +12,7 @@
 | XI-X-GOOGLE | Pinned X or current offline Mini | Eleven retained Google settlement fixtures. No packaged or live Google route. |
 | XI-INSTALLED | Exact built Mini package, isolated Chromium | Actual worker and GUI, file upload, confirmed apply, exported bytes, restart. First failed stage retained. Loopback-only namespace and disposable settings. |
 | XI-RCBS-IMPORT | Immutable v0.1 owner input | Exact archive, manifest and workbook hashes, OOXML cell comparison, closed row identities and original VIII/IX locators. Negative corrupted archive, altered export and missing reference. |
-| XI-RCBS-ROUTING | Regular .21 and Mini 0.1.5 | 108 existing finite VIII conditions in both actual engines plus collision controls. Workbook review state is unchanged. |
+| XI-RCBS-ROUTING | Regular .21 and Mini 0.1.6 | 108 existing finite VIII conditions in both actual engines plus collision controls. Workbook review state is unchanged. |
 | XI-PHYSICAL | Original .12/.14/.21 and XI isolated desktop, explicit calibrated profile | Real PyAutoGUI navigation, native menu and shortcuts. Independently verify file suffix, one effect, pinned fixture SHA-256 or screenshot size and calibration pixels. A missing/ambiguous visual locator fails without retry. |
 
 Run from the repository root with the existing locked dependencies where required.
@@ -25,7 +25,7 @@ node --test laboratory/agent-native/campaign10/google.test.mjs
 python3 -B laboratory/agent-native/campaign11/package-check.py HEAD
 python3 -B laboratory/agent-native/campaign11/package-check.py --reproduce-v1
 node laboratory/agent-native/campaign11/coverage.mjs
-node laboratory/agent-native/campaign11/coverage.mjs --candidate-json 941b8b2bc8d087425e3665f140845749eeaf054b
+node laboratory/agent-native/campaign11/coverage.mjs --candidate-json 8b5c893f33578775701fd0f25989b71278210400
 node redown-mini/build.mjs
 bash laboratory/agent-native/campaign10/installed.sh "$(mktemp -d)" campaign11
 ```

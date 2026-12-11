@@ -5,9 +5,9 @@
   "incoming": "7cdf31489e32d68596cc0c07a9f5d97077f5a97c",
   "carrier": "006a5a3f155e1bbd2ff1fa3186fa9eb05a7ff451",
   "candidate": {
-    "sourceRevision": "941b8b2bc8d087425e3665f140845749eeaf054b",
-    "sourceTree": "164570e6005b5183aa112354aee7cf01c915c806",
-    "version": "0.1.5",
+    "sourceRevision": "8b5c893f33578775701fd0f25989b71278210400",
+    "sourceTree": "c219ffe4af0dd3fb89a30613f0aab9c97a4bf281",
+    "version": "0.1.6",
     "permissions": [
       "activeTab",
       "scripting",
@@ -45,8 +45,8 @@
       {
         "path": "filename.mjs",
         "mode": "0644",
-        "bytes": 3813,
-        "sha256": "d17f692d2c005f3c9b5f16b4324f3f539bffd809f29ff1a82d3437b2d7d3c859"
+        "bytes": 4759,
+        "sha256": "995d841312e4b6b9db5b901eb7c05d39fc0b5c0e2091c9679351cc7b249d6868"
       },
       {
         "path": "icon.png",
@@ -58,7 +58,7 @@
         "path": "manifest.json",
         "mode": "0644",
         "bytes": 785,
-        "sha256": "c7a149d71c243e4039a63c461298afe71ba54a94cf5a96d39ab4d98552da297b"
+        "sha256": "da71b248bcb7702868ee55a75574660e6f75cd72175a83761be5ee8826d83efb"
       },
       {
         "path": "menu-preferences.mjs",
@@ -103,10 +103,10 @@
         "sha256": "b243140edf4f5ff4b55abf113427ca1b317385ce8901c1aa070e4bee739e3842"
       }
     ],
-    "membersSha256": "76f7c3ec4ad62832f39060c5ecf79ec57e977a6f28808b61d3e139c58d39ffc8",
-    "zipSha256": "bcae4fe189fb55ce26352ac6f3bf03e0859e59ec817ed49ee0f9f10072a9dc5a",
-    "zipBytes": 100383,
-    "artifact": "redown-mini/dist/redown-mini-0.1.5-unpacked.zip"
+    "membersSha256": "6a697ce37277e72311b0f7e5bdc9d27fa5e5f21394a61f52576c3a9a08deb796",
+    "zipSha256": "15b86c87e044d0621eb2a8770541c7b4099119c063fd767d52f14ea47d54db9d",
+    "zipBytes": 101329,
+    "artifact": "redown-mini/dist/redown-mini-0.1.6-unpacked.zip"
   },
   "regular": {
     "archiveDigest": "2ef1e64915fe7db32c472ca54d5684bd2c3cd4b87d6139751a800daca23c3f4a",
@@ -145,23 +145,23 @@
       "profile": "Linux Git checkout with core.autocrlf=true, pinned 7cdf31489e32d68596cc0c07a9f5d97077f5a97c"
     },
     "candidate": {
-      "revision": "941b8b2bc8d087425e3665f140845749eeaf054b",
+      "revision": "8b5c893f33578775701fd0f25989b71278210400",
       "autocrlfFalse": {
-        "sha256": "bcae4fe189fb55ce26352ac6f3bf03e0859e59ec817ed49ee0f9f10072a9dc5a",
-        "membersSha256": "76f7c3ec4ad62832f39060c5ecf79ec57e977a6f28808b61d3e139c58d39ffc8",
-        "bytes": 100383,
+        "sha256": "15b86c87e044d0621eb2a8770541c7b4099119c063fd767d52f14ea47d54db9d",
+        "membersSha256": "6a697ce37277e72311b0f7e5bdc9d27fa5e5f21394a61f52576c3a9a08deb796",
+        "bytes": 101329,
         "noncanonical": []
       },
       "autocrlfTrue": {
-        "sha256": "bcae4fe189fb55ce26352ac6f3bf03e0859e59ec817ed49ee0f9f10072a9dc5a",
-        "membersSha256": "76f7c3ec4ad62832f39060c5ecf79ec57e977a6f28808b61d3e139c58d39ffc8",
-        "bytes": 100383,
+        "sha256": "15b86c87e044d0621eb2a8770541c7b4099119c063fd767d52f14ea47d54db9d",
+        "membersSha256": "6a697ce37277e72311b0f7e5bdc9d27fa5e5f21394a61f52576c3a9a08deb796",
+        "bytes": 101329,
         "noncanonical": []
       },
       "negativeWithoutAttributes": {
-        "sha256": "111364be8bb5578ca2d49907c7091479d42abef744d824cbeba41bb2cfdcdbdd",
-        "membersSha256": "d43c7741227ec459ddfd2ad2dfc01f5d601259dd5c02f22b0ada416fead24df7",
-        "bytes": 102326,
+        "sha256": "6f54109d36781008902a09559c3ee2bc2cb00001b9d6012f7fe9d93e6955d1f6",
+        "membersSha256": "342d916ac05c0800c69755e34089b2d05b42611c315e93dbbea74fe25f566913",
+        "bytes": 103286,
         "noncanonical": [
           "api.mjs",
           "browser.mjs",
@@ -208,8 +208,8 @@
       "todo": 0
     },
     "candidateXI": {
-      "tests": 29,
-      "pass": 29,
+      "tests": 30,
+      "pass": 30,
       "fail": 0,
       "cancelled": 0,
       "skipped": 0,
@@ -321,12 +321,12 @@
         "lines": 6230
       },
       "current": {
-        "paths": 58,
-        "spans": 182,
-        "lines": 7052
+        "paths": 59,
+        "spans": 184,
+        "lines": 7099
       }
     },
-    "newRegularReviewRecords": 20,
+    "newRegularReviewRecords": 22,
     "mini": {
       "v1": {
         "totalPaths": 13,
@@ -337,8 +337,8 @@
       "v2": {
         "totalPaths": 19,
         "totalSpans": 53,
-        "totalTextLines": 2346,
-        "totalSyntaxWitnesses": 4672
+        "totalTextLines": 2360,
+        "totalSyntaxWitnesses": 4689
       }
     },
     "dispositions": {
@@ -489,9 +489,9 @@
       "archiveSha256": "6d84071ed76bc5ad1f6d7725868c197341b9dfe2726ea2cfeecdeffa51bbdadb",
       "originalLinkedRecords": 40,
       "xiProposalAnchorLinks": 22,
-      "controlledArchiveNegativeChecks": 4,
       "workbookOwnerDecision": "Pending",
-      "workbookQualification": "Not run"
+      "workbookQualification": "Not run",
+      "controlledArchiveChecks": 5
     },
     "ownerWindowsDownloadDiagnosis": "OPEN: exact Chrome item metadata and independent physical saved file absent",
     "wholeProductCompletion": "OPEN: scope includes new unknowns, pending abilities, owner decisions and unqualified mechanisms"
@@ -516,6 +516,15 @@
     "errors": 0,
     "archive": "laboratory/agent-native/evidence/campaign-x/follow-through.zip:research-integrated.log",
     "v1": "7cdf31489e32d68596cc0c07a9f5d97077f5a97c",
-    "xiRuntimeAndInitialKnowledgeClosure": "83fc57a8bdf423f99fb51fc89e404721a819b24a"
+    "xiRuntimeAndInitialKnowledgeClosure": "83fc57a8bdf423f99fb51fc89e404721a819b24a",
+    "xiAfterRCBSIntake": "61f72cbfdae0c1199a3e9b135ebeb60989a3cab8"
+  },
+  "priorCandidate": {
+    "sourceRevision": "941b8b2bc8d087425e3665f140845749eeaf054b",
+    "sourceTree": "164570e6005b5183aa112354aee7cf01c915c806",
+    "version": "0.1.5",
+    "zipSha256": "bcae4fe189fb55ce26352ac6f3bf03e0859e59ec817ed49ee0f9f10072a9dc5a",
+    "membersSha256": "76f7c3ec4ad62832f39060c5ecf79ec57e977a6f28808b61d3e139c58d39ffc8",
+    "qualificationRevision": "61f72cbfdae0c1199a3e9b135ebeb60989a3cab8"
   }
 }

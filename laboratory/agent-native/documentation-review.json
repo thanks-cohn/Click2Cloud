@@ -10,7 +10,7 @@
       "originalVersion": "0.1",
       "reason": "Introduces the verified exact review input, original canonical record references, owner queue and instrument routes.",
       "reviewDepth": "archive and worksheet verification",
-      "sourceApplicability": "941b8b2bc8d087425e3665f140845749eeaf054b",
+      "sourceApplicability": "8b5c893f33578775701fd0f25989b71278210400",
       "successor": null
     },
     "laboratory/CODEX_CAMPAIGN_XI_MINI_MANIFEST_API.md": {
@@ -23,7 +23,7 @@
       "originalVersion": "Campaign XI",
       "reason": "Exact strengthened Campaign XI import and standing venture standard.",
       "reviewDepth": "claim review",
-      "sourceApplicability": "941b8b2bc8d087425e3665f140845749eeaf054b",
+      "sourceApplicability": "8b5c893f33578775701fd0f25989b71278210400",
       "successor": null
     },
     "laboratory/agent-native/campaign11/INSTRUMENTS.md": {
@@ -36,7 +36,7 @@
       "originalVersion": "Campaign XI",
       "reason": "Versioned standalone, controlled, installed and physical verification paths.",
       "reviewDepth": "claim review",
-      "sourceApplicability": "941b8b2bc8d087425e3665f140845749eeaf054b",
+      "sourceApplicability": "8b5c893f33578775701fd0f25989b71278210400",
       "successor": null
     },
     "laboratory/agent-native/campaign11/PILOT.md": {
@@ -49,7 +49,7 @@
       "originalVersion": "Campaign XI",
       "reason": "Owner-run isolated diagnostic and physical file pilot.",
       "reviewDepth": "claim review",
-      "sourceApplicability": "941b8b2bc8d087425e3665f140845749eeaf054b",
+      "sourceApplicability": "8b5c893f33578775701fd0f25989b71278210400",
       "successor": null
     },
     "laboratory/agent-native/campaign11/README.md": {
@@ -62,7 +62,7 @@
       "originalVersion": "Campaign XI",
       "reason": "Contemporary Regular and Mini research, tested boundaries and next steps.",
       "reviewDepth": "claim review",
-      "sourceApplicability": "941b8b2bc8d087425e3665f140845749eeaf054b",
+      "sourceApplicability": "8b5c893f33578775701fd0f25989b71278210400",
       "successor": null
     },
     "laboratory/agent-native/campaign11/catalog.json": {
@@ -75,7 +75,7 @@
       "originalVersion": "Campaign XI",
       "reason": "Machine-readable candidate and instrument locators.",
       "reviewDepth": "claim review",
-      "sourceApplicability": "941b8b2bc8d087425e3665f140845749eeaf054b",
+      "sourceApplicability": "8b5c893f33578775701fd0f25989b71278210400",
       "successor": null
     },
     "laboratory/agent-native/campaign11/rules.jsonl": {
@@ -88,7 +88,7 @@
       "originalVersion": "Campaign XI",
       "reason": "Source-grounded rule proposals awaiting exact owner review.",
       "reviewDepth": "claim review",
-      "sourceApplicability": "941b8b2bc8d087425e3665f140845749eeaf054b",
+      "sourceApplicability": "8b5c893f33578775701fd0f25989b71278210400",
       "successor": null
     },
     "laboratory/agent-native/campaign11/v1-semantics.tsv": {
@@ -114,7 +114,7 @@
       "originalVersion": "Campaign XI",
       "reason": "Candidate audit units backed by versioned lines and syntax witnesses.",
       "reviewDepth": "claim review",
-      "sourceApplicability": "941b8b2bc8d087425e3665f140845749eeaf054b",
+      "sourceApplicability": "8b5c893f33578775701fd0f25989b71278210400",
       "successor": null
     },
     "laboratory/agent-native/campaign11/venture.tsv": {
@@ -127,7 +127,7 @@
       "originalVersion": "Campaign XI",
       "reason": "Coverage and applicability across inherited scope, candidate and profiles.",
       "reviewDepth": "claim review",
-      "sourceApplicability": "941b8b2bc8d087425e3665f140845749eeaf054b",
+      "sourceApplicability": "8b5c893f33578775701fd0f25989b71278210400",
       "successor": null
     },
     "1.0.6/MANIFEST_PARITY.md": {
