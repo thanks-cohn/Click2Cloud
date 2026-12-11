@@ -1,5 +1,6 @@
 import { commands, initialMenu, issue, manifestLimit, ordinaryPage, screenshotManifest } from './contract.mjs';
 import { inactivePreference, preferenceFields, validPreference } from './menu-preferences.mjs';
+import { googleDrive, localDownloads } from './destinations.mjs';
 
 const text = (value, max = Infinity) =>
   typeof value === 'string' && Boolean(value) && value.length <= max && !/[\x00-\x1f\x7f]/u.test(value);
@@ -44,7 +45,7 @@ function parse(kind, input) {
     }
   }
   requireField(plain(parsed), '$');
-  requireField(parsed.schemaVersion === 1, '$.schemaVersion',
+  requireField([1, 2].includes(parsed.schemaVersion), '$.schemaVersion',
     Number.isSafeInteger(parsed.schemaVersion) ? 'MANIFEST_VERSION_UNSUPPORTED' : 'MANIFEST_INVALID');
   return parsed;
 }
@@ -232,9 +233,7 @@ function menuPreferences(prefs, target) {
   }
 }
 
-export function inspectManifest(kind, input, { version = '0.1.0', priorLimit = 3 } = {}) {
-  requireField(['screenshot', 'menu'].includes(kind), '$.kind');
-  const raw = parse(kind, input);
+function inspectLegacy(kind, raw, version, priorLimit) {
   let value = null;
   const unavailable = [];
   const inactive = [];
@@ -286,4 +285,130 @@ export function inspectManifest(kind, input, { version = '0.1.0', priorLimit = 3
       preferences: Object.fromEntries(core.map(key => [key, raw.preferences[key]])) };
   }
   return { value, unavailable, inactive };
+}
+
+const targetsOf = raw => [
+  ...raw.rules.flatMap((rule, index) => rule.destinations.map((target, i) => [target, ['rules', index, 'destinations', i]])),
+  ...(raw.defaultTarget ? [[raw.defaultTarget, ['defaultTarget']]] : [])
+];
+
+function locate(value, path) {
+  return path.reduce((entry, key) => entry?.[key], value);
+}
+
+function extended(kind, raw, version, priorLimit) {
+  const legacy = structuredClone(raw);
+  legacy.schemaVersion = 1;
+  delete legacy.localDownloads;
+  delete legacy.googleDrive;
+  requireField(Object.hasOwn(raw, 'localDownloads'), '$.localDownloads');
+  try { localDownloads(raw.localDownloads); }
+  catch { requireField(false, '$.localDownloads'); }
+  if (kind === 'menu' && Object.hasOwn(raw, 'googleDrive')) {
+    try { googleDrive(raw.googleDrive); }
+    catch { requireField(false, '$.googleDrive'); }
+  } else requireField(!Object.hasOwn(raw, 'googleDrive'), '$.googleDrive');
+  const excluded = [];
+  const unavailable = [];
+  const inactive = raw.localDownloads.positions.filter(row => !['general', 'redown'].includes(row.id))
+    .map(row => '$.localDownloads.positions.' + row.id);
+  if (kind === 'screenshot') {
+    requireField(Array.isArray(raw.rules) && raw.rules.length <= 256 && raw.rules.every(rule =>
+      plain(rule) && Array.isArray(rule.destinations) && rule.destinations.length <= 32 &&
+      Array.isArray(rule.websites) && rule.websites.length <= 64), '$.rules');
+    for (const [target, path] of targetsOf(raw)) {
+      const field = '$.' + path.join('.');
+      if (target?.provider === 'local') {
+        record(target, ['provider', 'positionId'], ['provider', 'positionId'], field);
+        const row = raw.localDownloads.positions.find(position => position.id === target.positionId);
+        requireField(Boolean(row), field + '.positionId');
+        if (!row.enabled || !['general', 'redown'].includes(row.id)) unavailable.push(field);
+        delete locate(legacy, path).positionId;
+        excluded.push({ path, positionId: target.positionId });
+      } else if (target?.provider !== 'google' || !target.location) unavailable.push(field);
+    }
+    screenshot(legacy);
+    const limit = raw.activeCardLimit ?? priorLimit;
+    requireField(commands.every(command => raw.rules.filter((rule, index) => index !== raw.automaticRule &&
+      rule.active && (!rule.shortcut || rule.shortcut === command)).length + (raw.defaultTarget ? 1 : 0) <= limit),
+    '$.activeCardLimit', 'SCREENSHOT_CARD_LIMIT_EXCEEDED');
+  } else {
+    const old = inspectLegacy(kind, legacy, version, priorLimit);
+    unavailable.push(...old.unavailable);
+    inactive.push(...old.inactive);
+  }
+  return { legacy, excluded, value: raw, unavailable, inactive };
+}
+
+export function inspectManifest(kind, input, { version = '0.1.0', priorLimit = 3 } = {}) {
+  requireField(['screenshot', 'menu'].includes(kind), '$.kind');
+  const raw = parse(kind, input);
+  if (raw.schemaVersion === 1) return inspectLegacy(kind, raw, version, priorLimit);
+  const { value, unavailable, inactive } = extended(kind, raw, version, priorLimit);
+  return { value, unavailable, inactive };
+}
+
+const canonical = value => JSON.stringify(value, (_key, entry) => plain(entry)
+  ? Object.fromEntries(Object.keys(entry).sort().map(key => [key, entry[key]])) : entry);
+async function checksum(text) {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(bytes), value => value.toString(16).padStart(2, '0')).join('');
+}
+
+export async function convertManifest(kind, input) {
+  requireField(['screenshot', 'menu'].includes(kind), '$.kind');
+  const raw = parse(kind, input);
+  requireField(raw.schemaVersion === 2, '$.schemaVersion');
+  const { legacy, excluded } = extended(kind, raw, '0.1.7', 3);
+  const projection = canonical(legacy);
+  const extraction = { schemaVersion: 1, kind, localDownloads: raw.localDownloads,
+    ...(raw.googleDrive && { googleDrive: raw.googleDrive }), localReferences: excluded,
+    legacySha256: await checksum(projection), extendedSha256: await checksum(canonical(raw)) };
+  return { projection, extraction: canonical(extraction), receipt: {
+    from: 2, to: 1, legacySha256: extraction.legacySha256, extendedSha256: extraction.extendedSha256,
+    included: Object.keys(legacy).sort(), excluded: [
+      { field: 'localDownloads', reason: 'LEGACY_SCHEMA_CLOSED' },
+      ...(raw.googleDrive ? [{ field: 'googleDrive', reason: 'LEGACY_SCHEMA_CLOSED' }] : []),
+      ...excluded.map(({ path }) => ({ field: path.join('.') + '.positionId', reason: 'LEGACY_LOCAL_IS_IMPLICIT' }))
+    ]
+  } };
+}
+
+export async function recombineManifest(kind, projection, extractionText) {
+  requireField(['screenshot', 'menu'].includes(kind), '$.kind');
+  const raw = parse(kind, projection);
+  requireField(raw.schemaVersion === 1, '$.schemaVersion');
+  inspectLegacy(kind, raw, '0.1.7', 3);
+  requireField(typeof extractionText === 'string' && extractionText.length <= manifestLimit, '$.extraction');
+  let extraction;
+  try { extraction = JSON.parse(extractionText); }
+  catch { requireField(false, '$.extraction'); }
+  record(extraction, ['schemaVersion', 'kind', 'localDownloads', 'googleDrive', 'localReferences', 'legacySha256', 'extendedSha256'],
+    ['schemaVersion', 'kind', 'localDownloads', 'localReferences', 'legacySha256', 'extendedSha256'], '$.extraction');
+  requireField(extraction.kind === kind && extraction.schemaVersion === 1 && Array.isArray(extraction.localReferences) &&
+    await checksum(canonical(raw)) === extraction.legacySha256, '$.extraction', 'MANIFEST_CONVERSION_CONFLICT');
+  const allowed = new Map(kind === 'screenshot' ? targetsOf(raw).filter(([target]) => target.provider === 'local')
+    .map(([target, path]) => [JSON.stringify(path), target]) : []);
+  for (const ref of extraction.localReferences) {
+    record(ref, ['path', 'positionId'], ['path', 'positionId'], '$.extraction.localReferences');
+    const key = JSON.stringify(ref.path);
+    requireField(allowed.has(key), '$.extraction.localReferences', 'MANIFEST_CONVERSION_CONFLICT');
+    allowed.get(key).positionId = ref.positionId;
+    allowed.delete(key);
+  }
+  raw.schemaVersion = 2;
+  raw.localDownloads = extraction.localDownloads;
+  if (Object.hasOwn(extraction, 'googleDrive')) raw.googleDrive = extraction.googleDrive;
+  const text = canonical(raw);
+  requireField(await checksum(text) === extraction.extendedSha256, '$.extraction', 'MANIFEST_CONVERSION_CONFLICT');
+  inspectManifest(kind, text);
+  return { text, sha256: extraction.extendedSha256 };
+}
+
+export function compareManifests(kind, left, right) {
+  inspectManifest(kind, left);
+  inspectManifest(kind, right);
+  const a = parse(kind, left);
+  const b = parse(kind, right);
+  return { equal: canonical(a) === canonical(b), leftVersion: a.schemaVersion, rightVersion: b.schemaVersion };
 }

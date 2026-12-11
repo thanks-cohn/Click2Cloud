@@ -5,9 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
-const names = ['api.mjs', 'browser.mjs', 'config.mjs', 'contract.mjs', 'filename.mjs', 'icon.png', 'manifest.json', 'menu-preferences.mjs',
+const names = ['api.mjs', 'browser.mjs', 'config.mjs', 'contract.mjs', 'destinations.mjs', 'filename.mjs', 'google.mjs', 'icon.png', 'manifest.json', 'menu-preferences.mjs',
   'operations.mjs', 'portable.mjs', 'shelf.css', 'shelf.html', 'shelf.mjs', 'worker.mjs'];
-const permissions = ['activeTab', 'scripting', 'contextMenus', 'downloads', 'sidePanel', 'storage'];
+const permissions = ['activeTab', 'scripting', 'contextMenus', 'downloads', 'sidePanel', 'storage', 'identity'];
+const hostPermissions = ['https://www.googleapis.com/*'];
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => JSON.stringify(value, null, 2) + '\n';
 
@@ -21,9 +22,10 @@ try {
     contents.set(name, await readFile(path));
   }
   const manifest = JSON.parse(contents.get('manifest.json'));
-  if (manifest.manifest_version !== 3 || manifest.name !== 'ReDown-Mini — Experimental' ||
+  if (manifest.manifest_version !== 3 || manifest.name !== 'ReDown' ||
       !/^0\.[1-9][0-9]*\.[0-9]+$/u.test(manifest.version) ||
-      manifest.key || manifest.host_permissions || manifest.optional_permissions ||
+      manifest.key || manifest.oauth2 || manifest.optional_permissions || manifest.optional_host_permissions ||
+      JSON.stringify(manifest.host_permissions) !== JSON.stringify(hostPermissions) ||
       manifest.externally_connectable || JSON.stringify(manifest.permissions) !== JSON.stringify(permissions)) {
     throw Error('Unexpected manifest identity or authority');
   }
@@ -54,7 +56,7 @@ try {
   const receipt = {
     schemaVersion: 1, product: manifest.name, version: manifest.version,
     identity: 'unpacked-path', git, inputsSha256: membersSha256,
-    dependencies: [], permissions, membersSha256, members
+    dependencies: [], permissions, hostPermissions, membersSha256, members
   };
   const dist = join(root, 'dist');
   await mkdir(dist, { recursive: true });

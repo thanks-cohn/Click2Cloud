@@ -1,15 +1,16 @@
 {
   "manifest_version": 3,
-  "name": "ReDown-Mini — Experimental",
-  "description": "Save selected web files and visible-tab screenshots to Local.",
-  "version": "0.1.6",
+  "name": "ReDown",
+  "description": "Save selected web files and visible-tab screenshots to Local or authorized Google Drive destinations.",
+  "version": "0.1.7",
   "minimum_chrome_version": "116",
   "incognito": "not_allowed",
   "icons": { "16": "icon.png", "32": "icon.png", "128": "icon.png" },
-  "action": { "default_title": "Open ReDown-Mini Shelf" },
+  "action": { "default_title": "Open ReDown" },
   "side_panel": { "default_path": "shelf.html" },
   "background": { "service_worker": "worker.mjs", "type": "module" },
-  "permissions": ["activeTab", "scripting", "contextMenus", "downloads", "sidePanel", "storage"],
+  "permissions": ["activeTab", "scripting", "contextMenus", "downloads", "sidePanel", "storage", "identity"],
+  "host_permissions": ["https://www.googleapis.com/*"],
   "commands": {
     "screenshot.capture.alt-q": { "description": "Save screenshot using binding 1" },
     "screenshot.capture.ctrl-shift-y": { "description": "Save screenshot using binding 2" }

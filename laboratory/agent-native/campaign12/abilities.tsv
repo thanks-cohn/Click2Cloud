@@ -1,0 +1,9 @@
+id	domain	ability	disposition	rule
+XII-ABILITY-01	IX-SCOPE-TRANSFER	Reconcile aligned Chromium history prefixes against independently acquired proof	implemented-unqualified	XII-CHROME-PREFIX
+XII-ABILITY-02	IX-SCOPE-TRANSFER	Deliver Local independently of Google and identify each exact relative output	implemented-unqualified	XII-LOCAL-INDEPENDENT
+XII-ABILITY-03	IX-SCOPE-MANIFESTS	Exchange and restore explicit Local positions across both Manifest versions	implemented-unqualified	XII-MANIFEST-ROUNDTRIP
+XII-ABILITY-04	IX-SCOPE-NATIVE	Adapt and acknowledge the four-position menu across readiness and selection	implemented-unqualified	XII-ADAPTIVE-NATIVE
+XII-ABILITY-05	IX-SCOPE-BASIC	Publish to an actor's exact Drive root or prepared managed folder	implemented-unqualified	XII-GOOGLE-AUTHORITY
+XII-ABILITY-06	IX-SCOPE-TRANSFER	Admit bounded rapid saves with independent per-destination settlement	implemented-unqualified	XII-QUEUE-BOUND
+XII-ABILITY-07	IX-SCOPE-UI	Use Providers, History and Settings with collapsed diagnostics and touch or keyboard disclosure	implemented-unqualified	XII-SHELF-DISCLOSURE
+XII-ABILITY-08	IX-SCOPE-BASIC	Qualify an independently registered Google Drive OAuth client against real provider behavior	blocked-qualification	XII-GOOGLE-AUTHORITY

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 2,
+  "localDownloads": {
+    "schemaVersion": 1,
+    "positions": [
+      {
+        "id": "general",
+        "path": "",
+        "label": "General Downloads",
+        "enabled": true
+      },
+      {
+        "id": "redown",
+        "path": "ReDown",
+        "label": "ReDown Folder",
+        "enabled": true
+      }
+    ]
+  },
+  "dedup": true,
+  "rules": [
+    {
+      "name": "ReDown screenshots",
+      "active": true,
+      "websites": [
+        {
+          "kind": "all"
+        }
+      ],
+      "destinations": [
+        {
+          "provider": "local",
+          "positionId": "general"
+        },
+        {
+          "provider": "local",
+          "positionId": "redown"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import { byteLimit, equalData, issue } from './contract.mjs';
 import { outputFilename } from './filename.mjs';
+import { localFilename, relativePath } from './destinations.mjs';
 
 export const journalKey = 'redown-mini.operations.v1';
 const limit = 100;
@@ -13,12 +14,24 @@ const dataPattern = /^data:([a-z0-9.+-]+\/[a-z0-9.+-]+)(?:;redown-mini=([a-z0-9-
 const dataParts = url => typeof url === 'string' && url.length <= Math.ceil(byteLimit / 3) * 4 + 256
   ? dataPattern.exec(url) : null;
 
+// Chromium's history URL retention ends on the last whole Base64 frame
+// inside its 8192-byte limit. Our marked data URL has an ASCII header.
+const historyUrlLimit = 8192;
+const historyPrefixLength = headerLength => Math.floor((historyUrlLimit - headerLength) / 4) * 3;
+const markedUrl = (url, id) => url.replace(';base64,', ';redown-mini=' + id + ';base64,');
+
+async function historyProof(bytes, mime, id) {
+  const length = historyPrefixLength(markedUrl('data:' + mime + ';base64,', id).length);
+  return bytes.length > length ? { mime, length, sha256: await sha256(bytes.subarray(0, length)) } : null;
+}
+
 export function unpackBytes(url, png = false) {
   const parts = dataParts(url);
   if (!parts) throw issue('BYTES_INVALID');
   let bytes;
   try {
-    bytes = Uint8Array.from(atob(parts[3]), character => character.charCodeAt(0));
+    bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(parts[3]) :
+      Uint8Array.from(atob(parts[3]), character => character.charCodeAt(0));
   } catch {
     throw issue('BYTES_INVALID');
   }
@@ -34,6 +47,12 @@ const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 const markerPrefix = 'redown-mini=';
 const basename = path => path.replaceAll('\\', '/').split('/').at(-1);
 
+function browserDeadline(work, code) {
+  let timer;
+  const timeout = new Promise((_resolve, reject) => { timer = setTimeout(() => reject(issue(code)), 15000); });
+  return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
+}
+
 function codeOf(error, fallback) {
   return typeof error?.code === 'string' && /^[A-Z][A-Z_]+$/u.test(error.code) ? error.code : fallback;
 }
@@ -46,7 +65,16 @@ function summarize(row) {
   return states.includes('complete') ? 'partial' : 'failed';
 }
 
-export function createOperations(storage, downloads, { extensionId, clock = Date.now,
+function validFilename(output) {
+  if (typeof output.filename !== 'string') return false;
+  if (!/^[a-z0-9._-]+$/iu.test(basename(output.filename)) || ['.', '..'].includes(basename(output.filename))) return false;
+  if (!output.provider) return /^ReDown-Mini\/[a-z0-9._-]+$/iu.test(output.filename);
+  if (output.provider !== 'local') return /^[a-z0-9._-]+$/iu.test(output.filename);
+  try { return localFilename(relativePath(output.path), basename(output.filename)) === output.filename; }
+  catch { return false; }
+}
+
+export function createOperations(storage, downloads, { extensionId, google, clock = Date.now,
   id = crypto.randomUUID.bind(crypto) }) {
   let pending = Promise.resolve();
   const inFlight = new Set();
@@ -58,7 +86,7 @@ export function createOperations(storage, downloads, { extensionId, clock = Date
         all.some(row => !row || typeof row.id !== 'string' || !validStates.has(row.state) ||
           !Array.isArray(row.outputs) || row.outputs.length > 4 ||
           row.outputs.some((output, index) => output?.index !== index || !validStates.has(output?.state) || typeof output.filename !== 'string' ||
-            !/^ReDown-Mini\/[a-z0-9._-]+$/iu.test(output.filename) || !/^[a-f0-9]{64}$/u.test(output.sha256) ||
+            !validFilename(output) || !/^[a-f0-9]{64}$/u.test(output.sha256) ||
             (output.proofVersion !== undefined && (output.proofVersion !== 1 ||
               !outputIdPattern.test(output.id) || output.id !== row.id + '-' + (index + 1)))))) {
       throw issue('JOURNAL_UNAVAILABLE');
@@ -91,25 +119,42 @@ export function createOperations(storage, downloads, { extensionId, clock = Date
     });
   }
 
-  async function proofFailure(item, output) {
+  async function prove(item, output) {
+    const fail = failure => ({ failure });
     if (!Number.isSafeInteger(item?.id) || item.id < 0 ||
-        (output.downloadId != null && output.downloadId !== item.id)) return 'DOWNLOAD_ID_MISMATCH';
-    if (item.byExtensionId !== extensionId) return 'DOWNLOAD_OWNER_MISMATCH';
-    if (typeof item.filename !== 'string' || !basename(item.filename)) return 'DOWNLOAD_FILENAME_UNAVAILABLE';
+        (output.downloadId != null && output.downloadId !== item.id)) return fail('DOWNLOAD_ID_MISMATCH');
+    if (item.byExtensionId !== extensionId) return fail('DOWNLOAD_OWNER_MISMATCH');
+    if (typeof item.filename !== 'string' || !basename(item.filename)) return fail('DOWNLOAD_FILENAME_UNAVAILABLE');
     if (!output.proofVersion && !item.filename.replaceAll('\\', '/').endsWith('/' + output.filename)) {
-      return 'DOWNLOAD_LEGACY_PATH_MISMATCH';
+      return fail('DOWNLOAD_LEGACY_PATH_MISMATCH');
     }
-    if (typeof item.url !== 'string' || !item.url) return 'DOWNLOAD_URL_UNAVAILABLE';
+    if (typeof item.url !== 'string' || !item.url) return fail('DOWNLOAD_URL_UNAVAILABLE');
     const parts = dataParts(item.url);
-    if (!parts) return 'DOWNLOAD_URL_INVALID';
-    if (parts[2] !== (output.proofVersion ? output.id : undefined)) return 'DOWNLOAD_MARKER_MISMATCH';
+    if (!parts) return fail('DOWNLOAD_URL_INVALID');
+    if (parts[2] !== (output.proofVersion ? output.id : undefined)) return fail('DOWNLOAD_MARKER_MISMATCH');
     try {
-      const bytes = unpackBytes(item.url);
-      if (bytes.length !== output.bytes || await sha256(bytes) !== output.sha256) return 'DOWNLOAD_SOURCE_MISMATCH';
+      const headerLength = item.url.length - parts[3].length;
+      const expected = output.historyPrefix;
+      const candidate = expected && expected.mime === parts[1] && expected.length > 0 &&
+        expected.length === historyPrefixLength(headerLength) && output.bytes > expected.length &&
+        parts[3].length % 4 === 0 && !parts[3].endsWith('=') && parts[3].length === expected.length / 3 * 4;
+      const decodedLength = Math.floor(parts[3].replace(/=+$/u, '').length * 3 / 4);
+      if (decodedLength !== output.bytes && !candidate) {
+        // Preserve the malformed-URL error for incomplete Base64 frames.
+        if (parts[3].length % 4 === 1 || /=[^=]|={3}/u.test(parts[3])) return fail('DOWNLOAD_URL_INVALID');
+        return { failure: 'DOWNLOAD_SOURCE_MISMATCH', decodedLength };
+      }
+      const digest = await sha256(unpackBytes(item.url));
+      if (decodedLength === output.bytes && digest === output.sha256) {
+        return { evidence: 'browser-source-digest', decodedLength };
+      }
+      if (candidate && digest === expected.sha256) {
+        return { evidence: 'browser-source-truncated-prefix', decodedLength };
+      }
+      return { failure: 'DOWNLOAD_SOURCE_MISMATCH', decodedLength };
     } catch {
-      return 'DOWNLOAD_URL_INVALID';
+      return fail('DOWNLOAD_URL_INVALID');
     }
-    return null;
   }
 
   function query(output) {
@@ -122,8 +167,19 @@ export function createOperations(storage, downloads, { extensionId, clock = Date
 
   async function observe(row, output) {
     if (!['submitted', 'uncertain', 'accepted'].includes(output.state)) return output;
+    if (output.provider === 'google') {
+      if (!['submitted', 'acknowledged'].includes(output.providerStage)) {
+        return settle(row.id, output.index, { state: 'failed', code: 'INTERRUPTED_BEFORE_PUBLICATION' });
+      }
+      try {
+        const proof = await google.reconcile(output);
+        return settle(row.id, output.index, { ...proof, state: 'complete', code: null });
+      } catch (error) {
+        return settle(row.id, output.index, { state: 'uncertain', code: codeOf(error, 'GOOGLE_EVIDENCE_UNAVAILABLE') });
+      }
+    }
     const search = query(output);
-    const candidates = await downloads.search(search).catch(() => null);
+    const candidates = await browserDeadline(downloads.search(search), 'DOWNLOAD_SEARCH_UNAVAILABLE').catch(() => null);
     let effect = { state: 'uncertain', code: 'DOWNLOAD_SEARCH_UNAVAILABLE' };
     if (Array.isArray(candidates)) {
       if (candidates.length >= search.limit) effect.code = 'DOWNLOAD_AMBIGUOUS';
@@ -132,22 +188,29 @@ export function createOperations(storage, downloads, { extensionId, clock = Date
         let failure = null;
         const matches = [];
         for (const item of candidates) {
-          const reason = await proofFailure(item, output);
-          if (reason) failure ??= reason;
-          else matches.push(item);
+          const proof = await prove(item, output);
+          if (proof.failure) failure ??= proof.failure;
+          else matches.push({ item, proof });
         }
         effect.code = matches.length > 1 ? 'DOWNLOAD_AMBIGUOUS' : failure;
         if (matches.length === 1) {
-          const item = matches[0];
+          const { item, proof } = matches[0];
           const size = Number.isSafeInteger(item.fileSize) && item.fileSize >= 0 ? item.fileSize : null;
-          effect = { state: 'accepted', code: null, downloadId: item.id, observedPath: item.filename,
-            observedSize: size, observedState: item.state ?? null, evidence: 'browser-source-digest' };
+          const actual = item.filename.replaceAll('\\', '/');
+          effect = { state: 'accepted', code: null, downloadId: item.id, observedBasename: basename(actual).slice(0, 256),
+            targetMatches: actual.endsWith('/' + output.filename),
+            observedSize: size, observedState: item.state ?? null, evidence: proof.evidence };
           if (item.state === 'complete') {
-            effect.state = size === null || size === output.bytes ? 'complete' : 'failed';
-            effect.code = effect.state === 'complete' ? null : 'LOCAL_DOWNLOAD_SIZE_MISMATCH';
+            if (size === null && proof.evidence === 'browser-source-truncated-prefix') {
+              effect.state = 'uncertain';
+              effect.code = 'DOWNLOAD_SIZE_UNAVAILABLE';
+            } else {
+              effect.state = size === null || size === output.bytes ? 'complete' : 'failed';
+              effect.code = effect.state === 'complete' ? null : 'LOCAL_DOWNLOAD_SIZE_MISMATCH';
+            }
           } else if (item.state === 'interrupted') {
             effect.state = 'failed';
-            effect.code = 'DOWNLOAD_INTERRUPTED';
+            effect.code = ({ FILE_NO_SPACE: 'DOWNLOAD_DISK_FULL', USER_CANCELED: 'DOWNLOAD_CANCELLED' })[item.error] ?? 'DOWNLOAD_INTERRUPTED';
           } else if (item.state !== 'in_progress') {
             effect.state = 'uncertain';
             effect.code = 'DOWNLOAD_STATE_UNAVAILABLE';
@@ -161,64 +224,151 @@ export function createOperations(storage, downloads, { extensionId, clock = Date
     })).outputs[output.index];
   }
 
-  async function run(kind, revision, prepare) {
+  async function settle(id, index, fields) {
+    return (await update(id, current => {
+      const latest = current.outputs[index];
+      if (!terminal.has(latest.state)) Object.assign(latest, fields);
+    })).outputs[index];
+  }
+
+  async function dispatchLocal(row, output, data) {
+    const submitted = await update(row.id, current => { current.outputs[output.index].state = 'submitted'; });
+    let downloadId = null;
+    try {
+      downloadId = await browserDeadline(downloads.download({ url: markedUrl(data, output.id), filename: output.filename,
+        conflictAction: 'uniquify', saveAs: false }), 'DOWNLOAD_ACK_TIMEOUT');
+    } catch {
+      // Chrome can accept a request whose reply was lost. Reconcile read-only.
+    }
+    const acknowledged = await update(row.id, current => {
+      if (Number.isSafeInteger(downloadId) && downloadId >= 0) current.outputs[output.index].downloadId = downloadId;
+    });
+    return observe(submitted, acknowledged.outputs[output.index]);
+  }
+
+  function semaphore(limit) {
+    let active = 0;
+    const pending = [];
+    return async procedure => {
+      if (active === limit) await new Promise(resolve => pending.push(resolve));
+      else active++;
+      try { return await procedure(); }
+      finally {
+        if (pending.length) pending.shift()();
+        else active--;
+      }
+    };
+  }
+  const providerSlot = semaphore(1);
+  const acquisition = { local: semaphore(2), google: semaphore(1), screenshot: semaphore(1) };
+  const maxPending = { local: 24, google: 12, screenshot: 4 };
+  const counts = { local: 0, google: 0, screenshot: 0 };
+  const metrics = { accepted: 0, settledOnReturn: 0, rejected: 0, highWater: 0, peakDecodedBytes: 0 };
+  let decodedBytes = 0;
+
+  async function dispatchGoogle(row, output, bytes) {
+    return providerSlot(async () => {
+      let published = false;
+      try {
+        const proof = await google.publish(output, bytes, async fields => {
+          await settle(row.id, output.index, { state: 'submitted', ...fields });
+          published = true;
+        });
+        return settle(row.id, output.index, { ...proof, state: 'complete', code: null });
+      } catch (error) {
+        return settle(row.id, output.index, { state: published ? 'uncertain' : 'failed', code: codeOf(error, 'GOOGLE_DELIVERY_UNAVAILABLE') });
+      }
+    });
+  }
+
+  async function run(kind, revision, prepare, lane = kind === 'screenshot' ? 'screenshot' : 'local', plan) {
+    if (counts[lane] >= maxPending[lane]) {
+      metrics.rejected++;
+      throw issue('SAVE_QUEUE_FULL');
+    }
     const operationId = id();
     if (!outputIdPattern.test(operationId) || operationId.length > 77) throw issue('OPERATION_ID_INVALID');
+    counts[lane]++;
+    metrics.highWater = Math.max(metrics.highWater, Object.values(counts).reduce((sum, count) => sum + count, 0));
     inFlight.add(operationId);
+    let admitted = false;
+    let heldBytes = 0;
     try {
       await mutate(all => {
+        const unresolved = entry => inFlight.has(entry.id) || ['pending', 'preparing'].includes(summarize(entry));
+        if (all.some(entry => entry.id === operationId)) throw issue('OPERATION_REPLAY');
+        if (lane !== 'local' && all.filter(entry => entry.lane === lane && unresolved(entry)).length >= limit / 4) {
+          throw issue('JOURNAL_CAPACITY');
+        }
         if (all.length >= limit) {
-          const oldest = all.findIndex(row => !inFlight.has(row.id) && !['pending', 'preparing'].includes(summarize(row)));
+          const oldest = all.findIndex(entry => !unresolved(entry));
           if (oldest < 0) throw issue('JOURNAL_CAPACITY');
           all.splice(oldest, 1);
         }
         const now = clock();
-        all.push({ id: operationId, kind, revision, started: now, updated: now, state: 'preparing', code: null, outputs: [] });
+        all.push({ id: operationId, kind, lane, revision, started: now, updated: now, state: 'preparing', code: null, outputs: [] });
       });
-      let payload;
-      let row;
-      try {
-        payload = await prepare();
-        const bytes = unpackBytes(payload.data, kind === 'screenshot');
-        const [, mime, mark] = dataParts(payload.data);
-        if (mark) throw issue('BYTES_INVALID');
-        if (!payload.claims.length || payload.claims.length > 4) throw issue('PLAN_INVALID');
-        const digest = await sha256(bytes);
-        row = await update(operationId, current => {
-          const outputs = payload.claims.map((contributors, index) => ({
-            id: operationId + '-' + (index + 1), index, contributors,
-            filename: outputFilename(payload.name, operationId + '-' + (index + 1), mime, bytes),
-            proofVersion: 1,
-            sha256: digest, bytes: bytes.length, state: 'prepared', downloadId: null, code: null
-          }));
-          current.outputs = outputs;
-          current.state = 'prepared';
-        });
-      } catch (error) {
-        return await update(operationId, current => {
-          current.state = 'rejected';
-          current.code = codeOf(error, 'SOURCE_UNAVAILABLE');
-        });
-      }
-      for (const output of row.outputs) {
-        const submitted = await update(operationId, current => {
-          current.outputs[output.index].state = 'submitted';
-        });
-        let downloadId = null;
+      metrics.accepted++;
+      admitted = true;
+      const snapshot = plan ? await plan().then(value => ({ value }), error => ({ error })) : {};
+      const result = await acquisition[lane](async () => {
+        let payload;
+        let bytes;
+        let row;
         try {
-          downloadId = await downloads.download({
-            url: payload.data.replace(';base64,', ';' + markerPrefix + output.id + ';base64,'), filename: output.filename, conflictAction: 'uniquify', saveAs: false
+          if (snapshot.error) throw snapshot.error;
+          payload = await prepare(snapshot.value);
+          bytes = unpackBytes(payload.data, kind === 'screenshot');
+          heldBytes = bytes.length;
+          decodedBytes += heldBytes;
+          metrics.peakDecodedBytes = Math.max(metrics.peakDecodedBytes, decodedBytes);
+          const [, mime, mark] = dataParts(payload.data);
+          if (mark) throw issue('BYTES_INVALID');
+          if (!payload.claims.length || payload.claims.length > 4) throw issue('PLAN_INVALID');
+          const digest = await sha256(bytes);
+          const prefixes = await Promise.all(payload.claims.map((_, index) =>
+            (payload.targets?.[index]?.provider ?? 'local') === 'local' && historyProof(bytes, mime, operationId + '-' + (index + 1))));
+          row = await update(operationId, current => {
+            const outputs = payload.claims.map((contributors, index) => {
+              const target = payload.targets?.[index];
+              const outputId = operationId + '-' + (index + 1);
+              let filename = outputFilename(payload.name, outputId, mime, bytes);
+              if (target) filename = localFilename(target.path ?? '', basename(filename));
+              return { id: outputId, index, contributors, filename, mime,
+                ...(target && { provider: target.provider, position: target.id, ...(target.provider === 'local' && { path: target.path ?? '' }),
+                  ...(target.authority && { authority: target.authority }) }),
+                proofVersion: 1, ...(prefixes[index] && { historyPrefix: prefixes[index] }),
+                sha256: digest, bytes: bytes.length, state: target?.code ? 'failed' : 'prepared',
+                downloadId: null, code: target?.code ?? null };
+            });
+            current.outputs = outputs;
+            if (Number.isSafeInteger(payload.revision)) current.revision = payload.revision;
+            current.state = 'prepared';
           });
-        } catch {
-          // Chrome can accept a request whose reply was lost. Reconcile read-only.
+        } catch (error) {
+          return await update(operationId, current => {
+            current.state = 'rejected';
+            current.code = codeOf(error, 'SOURCE_UNAVAILABLE');
+          });
         }
-        const acknowledged = await update(operationId, current => {
-          if (Number.isSafeInteger(downloadId) && downloadId >= 0) current.outputs[output.index].downloadId = downloadId;
-        });
-        await observe(submitted, acknowledged.outputs[output.index]);
-      }
-      return (await read()).find(entry => entry.id === operationId);
+        const locals = async () => {
+          for (const output of row.outputs) {
+            if (output.state === 'prepared' && (!output.provider || output.provider === 'local')) await dispatchLocal(row, output, payload.data);
+          }
+        };
+        const remotes = row.outputs.filter(output => output.state === 'prepared' && output.provider === 'google');
+        await Promise.all([locals().finally(() => { payload.data = null; }),
+          ...remotes.map(output => dispatchGoogle(row, output, bytes))]);
+        return (await read()).find(entry => entry.id === operationId);
+      });
+      if (result && !['preparing', 'pending'].includes(summarize(result))) metrics.settledOnReturn++;
+      return result;
+    } catch (error) {
+      if (!admitted) metrics.rejected++;
+      throw error;
     } finally {
+      decodedBytes -= heldBytes;
+      counts[lane]--;
       inFlight.delete(operationId);
       // onChanged may have arrived while the row was in flight. Queue a
       // pass after release so an early event cannot be the last observation.
@@ -227,8 +377,9 @@ export function createOperations(storage, downloads, { extensionId, clock = Date
   }
 
   let reconciling;
+  let remoteReconciliation;
   let needsPass = false;
-  function reconcile() {
+  function reconcile(includeGoogle = false) {
     needsPass = true;
     reconciling ??= (async () => {
       while (needsPass) {
@@ -236,7 +387,16 @@ export function createOperations(storage, downloads, { extensionId, clock = Date
         await reconcileRows();
       }
     })().finally(() => { reconciling = null; });
-    return reconciling;
+    if (!includeGoogle) return reconciling;
+    remoteReconciliation ??= (async () => {
+      const rows = await read();
+      for (const row of rows.filter(row => !inFlight.has(row.id))) {
+        for (const output of row.outputs.filter(output => output.provider === 'google' && !terminal.has(output.state))) {
+          await providerSlot(() => observe(row, output));
+        }
+      }
+    })().finally(() => { remoteReconciliation = null; });
+    return Promise.all([reconciling, remoteReconciliation]);
   }
 
   async function reconcileRows() {
@@ -254,7 +414,7 @@ export function createOperations(storage, downloads, { extensionId, clock = Date
           }
         });
       }
-      for (const output of row.outputs) await observe(row, output);
+      for (const output of row.outputs) if (output.provider !== 'google') await observe(row, output);
     }
   }
 
@@ -265,7 +425,9 @@ export function createOperations(storage, downloads, { extensionId, clock = Date
       outputs: row.outputs.map(output => ({
         id: output.id, index: output.index, contributors: output.contributors, filename: output.filename,
         bytes: output.bytes, state: output.state, code: output.code, downloadId: output.downloadId,
-        actualBasename: typeof output.observedPath === 'string' ? basename(output.observedPath).slice(0, 256) : null,
+        provider: output.provider ?? 'local', position: output.position ?? 'legacy',
+        actualBasename: output.observedBasename ?? (typeof output.observedPath === 'string' ? basename(output.observedPath).slice(0, 256) : null),
+        targetMatches: output.targetMatches ?? null,
         observedSize: output.observedSize ?? null, observedState: output.observedState ?? null,
         evidence: output.evidence ?? null, proofVersion: output.proofVersion ?? null
       }))
@@ -276,12 +438,17 @@ export function createOperations(storage, downloads, { extensionId, clock = Date
     const row = (await read()).find(value => value.id === operationId);
     if (!row) throw issue('OPERATION_UNAVAILABLE');
     return Promise.all(row.outputs.map(async output => {
+      if (output.provider && output.provider !== 'local') {
+        return { outputId: output.id, provider: output.provider, journalState: output.state, code: output.code,
+          evidence: output.evidence ?? null };
+      }
       const selection = query(output);
-      const items = await downloads.search(selection).catch(() => null);
+      const items = await browserDeadline(downloads.search(selection), 'DOWNLOAD_SEARCH_UNAVAILABLE').catch(() => null);
       const item = items?.length === 1 ? items[0] : null;
       let candidate = null;
       if (item) {
-        const failure = await proofFailure(item, output);
+        const proof = await prove(item, output);
+        const failure = proof.failure ?? null;
         const ownerMatches = item.byExtensionId === extensionId;
         const ownCandidate = ownerMatches && (failure === null || output.downloadId === item.id);
         candidate = {
@@ -290,7 +457,8 @@ export function createOperations(storage, downloads, { extensionId, clock = Date
           state: ['in_progress', 'complete', 'interrupted'].includes(item.state) ? item.state : null,
           size: Number.isSafeInteger(item.fileSize) && item.fileSize >= 0 ? item.fileSize : null,
           ownerMatches, urlAvailable: typeof item.url === 'string' && Boolean(item.url),
-          markerMatches: Boolean(output.proofVersion && dataParts(item.url)?.[2] === output.id), failure
+          markerMatches: Boolean(output.proofVersion && dataParts(item.url)?.[2] === output.id), failure,
+          evidence: proof.evidence ?? null, decodedLength: proof.decodedLength ?? null
         };
       }
       return {
@@ -301,5 +469,5 @@ export function createOperations(storage, downloads, { extensionId, clock = Date
     }));
   }
 
-  return { run, reconcile, list, inspect };
+  return { run, reconcile, list, inspect, capacity: () => ({ ...metrics, pending: { ...counts } }) };
 }

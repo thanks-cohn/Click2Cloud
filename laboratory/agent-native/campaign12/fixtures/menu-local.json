@@ -1,0 +1,43 @@
+{
+  "kind": "click2cloud.menu-manifest",
+  "schemaVersion": 2,
+  "purpose": "personal-restore",
+  "exportedProductVersion": "0.1.7",
+  "bindings": [],
+  "simple": [],
+  "narrow": [],
+  "depth": [],
+  "preferences": {
+    "show": {
+      "simple": true,
+      "nested": true,
+      "depth": false,
+      "flat": false
+    },
+    "providerVisibility": {
+      "cloudflare": true,
+      "google-drive": true,
+      "dropbox": true,
+      "onedrive": true
+    },
+    "placement": {},
+    "defaultTarget": null
+  },
+  "localDownloads": {
+    "schemaVersion": 1,
+    "positions": [
+      {
+        "id": "general",
+        "path": "",
+        "label": "General Downloads",
+        "enabled": true
+      },
+      {
+        "id": "redown",
+        "path": "ReDown",
+        "label": "ReDown Folder",
+        "enabled": true
+      }
+    ]
+  }
+}

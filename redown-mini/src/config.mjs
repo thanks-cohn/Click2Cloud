@@ -1,5 +1,6 @@
 import { equalData, initialMenu, initialScreenshot, issue, menuManifest, screenshotManifest } from './contract.mjs';
 import { inspectManifest } from './portable.mjs';
+import { defaultGoogleDrive, defaultLocalDownloads } from './destinations.mjs';
 
 export const configKey = 'redown-mini.config.v1';
 const draftLifetime = 15 * 60 * 1000;
@@ -9,6 +10,11 @@ const fingerprint = async text => {
   return [...new Uint8Array(hash)].map(byte => byte.toString(16).padStart(2, '0')).join('');
 };
 const initialRecord = value => ({ revision: 0, value, preview: null, undo: null, receipt: null });
+
+function virginScreenshot() {
+  return { ...initialScreenshot(), schemaVersion: 2, localDownloads: defaultLocalDownloads(),
+    rules: [{ name: 'Default Screenshots', active: true, websites: [], destinations: [{ provider: 'local', positionId: 'redown' }] }] };
+}
 
 export function createConfig(storage, { version, clock = Date.now, id = crypto.randomUUID.bind(crypto) }) {
   let pending = Promise.resolve();
@@ -20,6 +26,9 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
   }
 
   function normalize(kind, value, current) {
+    if (JSON.parse(value).schemaVersion === 2) {
+      return inspectManifest(kind, value, { version, priorLimit: current.activeCardLimit }).value;
+    }
     return kind === 'screenshot'
       ? screenshotManifest(value, current.activeCardLimit)
       : menuManifest(value, version);
@@ -35,7 +44,7 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
       for (const kind of channels) {
         const row = stored[kind];
         const value = row.value;
-        const canonical = kind === 'menu' ? menuManifest(JSON.stringify(value), value.exportedProductVersion)
+        const canonical = kind === 'menu' && value.schemaVersion === 1 ? menuManifest(JSON.stringify(value), value.exportedProductVersion)
           : normalize(kind, JSON.stringify(value), value);
         const initial = kind === 'menu' ? initialMenu(value.exportedProductVersion) : initialScreenshot();
         if (!Number.isSafeInteger(row.revision) || row.revision < 0 ||
@@ -61,7 +70,10 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
       const state = await read();
       const row = state[kind];
       if (action === 'export') {
-        const value = kind === 'menu' ? { ...row.value, exportedProductVersion: version } : row.value;
+        let value = kind === 'menu' ? { ...row.value, exportedProductVersion: version } : row.value;
+        if (row.revision === 0) value = kind === 'screenshot' ? virginScreenshot() : {
+          ...value, schemaVersion: 2, localDownloads: defaultLocalDownloads(), googleDrive: defaultGoogleDrive()
+        };
         if (view === 'staged') {
           if (!row.preview?.intent || row.preview.expires < clock()) throw issue('PREVIEW_UNAVAILABLE');
           if (await fingerprint(row.preview.intent) !== row.preview.fingerprint) throw issue('PREVIEW_UNAVAILABLE');
@@ -104,6 +116,9 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
           if (typeof intent !== 'string' || await fingerprint(intent) !== row.preview.fingerprint) throw issue('PREVIEW_UNAVAILABLE');
           const plan = inspectManifest(kind, intent, { version, priorLimit: row.value.activeCardLimit });
           if (!plan.value) throw Object.assign(issue('MANIFEST_ACTIVATION_UNAVAILABLE'), { field: plan.unavailable[0] });
+          if (plan.unavailable.length && message.allowPartial !== true) {
+            throw Object.assign(issue('MANIFEST_PARTIAL_CONFIRMATION_REQUIRED'), { field: plan.unavailable[0] });
+          }
           if (!equalData(plan.value, row.preview.value)) throw issue('PREVIEW_UNAVAILABLE');
           value = plan.value;
         } else {
@@ -125,10 +140,8 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
         if (row.undo?.id !== target || row.receipt?.action !== 'commit' || row.receipt.after !== row.revision ||
             row.undo.before !== row.revision - 1) throw issue('UNDO_UNAVAILABLE');
         // A previously virgin value becomes explicit Local on Undo at a new revision.
-        row.value = row.undo.before === 0 && kind === 'screenshot' ? screenshotManifest(JSON.stringify({
-          ...initialScreenshot(), rules: [{ name: 'Default Screenshots', active: true, websites: [],
-            destinations: [{ provider: 'local' }] }]
-        })) : normalize(kind, JSON.stringify(row.undo.value), row.value);
+        row.value = row.undo.before === 0 && kind === 'screenshot' ? virginScreenshot() :
+          normalize(kind, JSON.stringify(row.undo.value), row.value);
         if (row.undo.intent !== undefined) row.intent = row.undo.intent;
         else delete row.intent;
         row.undo = null;

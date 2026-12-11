@@ -1,5 +1,6 @@
 import { byteLimit, issue, nativeSource, ordinaryPage, screenshotPlan } from './contract.mjs';
 import { dispositionFilename } from './filename.mjs';
+import { menuProjection, screenshotOutputs } from './destinations.mjs';
 
 export async function activeDocument(api, delivered) {
   const window = await api.windows.getLastFocused({ windowTypes: ['normal'] });
@@ -16,9 +17,10 @@ export async function activeDocument(api, delivered) {
   return { tabId: tab.id, windowId: window.id, documentId: report.documentId, url: tab.url };
 }
 
-export async function capture(api, delivered, command, config) {
+export async function capture(api, delivered, command, config, menu, readiness = {}) {
   const before = await activeDocument(api, delivered);
-  const claims = screenshotPlan(config.value, config.revision, before.url, command);
+  const targets = menu && screenshotOutputs(config, menu, before.url, command, readiness);
+  const claims = targets ? targets.map(target => target.contributors) : screenshotPlan(config.value, config.revision, before.url, command);
   let invalidated = false;
   const focus = windowId => { if (windowId !== before.windowId) invalidated = true; };
   const activate = ({ tabId, windowId }) => {
@@ -36,7 +38,7 @@ export async function capture(api, delivered, command, config) {
       .catch(() => { throw issue('CAPTURE_UNAVAILABLE'); });
     const after = await activeDocument(api, delivered).catch(() => null);
     if (invalidated || JSON.stringify(before) !== JSON.stringify(after)) throw issue('SCREENSHOT_DOCUMENT_CHANGED');
-    return { data, claims, name: 'Screenshot.png' };
+    return { data, claims, name: 'Screenshot.png', ...(targets && { targets }) };
   } finally {
     for (const [event, listener] of watch) event.removeListener(listener);
   }
@@ -130,7 +132,8 @@ export function menuId(revision) {
 }
 
 export function createMenu(api) {
-  let acknowledged = null;
+  let acknowledged = new Map();
+  let generation;
   let pending = Promise.resolve();
 
   function acknowledge(invoke) {
@@ -149,26 +152,37 @@ export function createMenu(api) {
     });
   }
 
-  function project(revision) {
+  function project(revision, value = {}, readiness = {}) {
+    const signature = JSON.stringify([revision, value.localDownloads ?? null, value.googleDrive ?? null, readiness]);
     const work = pending.then(async () => {
-      const id = menuId(revision);
-      if (acknowledged === id) return;
-      acknowledged = null;
+      if (generation === signature) return;
+      acknowledged = new Map();
+      generation = undefined;
       await acknowledge(done => api.contextMenus.removeAll(done));
-      await acknowledge(done => api.contextMenus.create({
-        id, title: 'Save to Local with ReDown-Mini',
-        contexts: ['image', 'link', 'video', 'audio'],
-        documentUrlPatterns: ['http://*/*', 'https://*/*']
-      }, done));
-      acknowledged = id;
+      const tree = menuProjection(value, readiness);
+      let failed = false;
+      async function create(node, parentId) {
+        const id = node.provider ? menuId(revision) + '.' + node.provider + '.' + node.id +
+          (node.authority ? '.' + node.authority.epoch : '') : menuId(revision) + '.' + node.id;
+        try {
+          await acknowledge(done => api.contextMenus.create({
+            id, title: node.title, ...(parentId && { parentId }),
+            contexts: ['image', 'link', 'video', 'audio'],
+            documentUrlPatterns: ['http://*/*', 'https://*/*']
+          }, done));
+        } catch { failed = true; return; }
+        if (node.provider) acknowledged.set(id, { revision, target: node });
+        for (const child of node.children ?? []) await create(child, id);
+      }
+      for (const node of tree) await create(node);
+      if (failed) throw issue('MENU_PARTIAL_ACK');
+      generation = signature;
     });
     pending = work.catch(() => {});
     return work;
   }
 
-  function admits(id, revision) {
-    return id === menuId(revision) && id === acknowledged;
-  }
-
-  return { project, admits };
+  const target = (id, revision) => acknowledged.get(id)?.revision === revision ? acknowledged.get(id).target : null;
+  return { project, target, ready: revision => [...acknowledged.values()].some(row => row.revision === revision),
+    admits: (id, revision) => Boolean(target(id, revision)) };
 }

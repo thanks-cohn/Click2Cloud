@@ -1,26 +1,49 @@
 import { apiVersion, createApi } from './api.mjs';
-import { acquire, capture, createMenu, menuId } from './browser.mjs';
+import { acquire, capture, createMenu } from './browser.mjs';
 import { commands, issue } from './contract.mjs';
 import { createConfig } from './config.mjs';
+import { createGoogle } from './google.mjs';
 import { createOperations } from './operations.mjs';
 
-export function start(api) {
-  const version = api.runtime.getManifest().version;
-  const config = createConfig(api.storage.local, { version });
-  const operations = createOperations(api.storage.local, api.downloads, { extensionId: api.runtime.id });
+const debugKey = 'redown-mini.debug.v1';
+
+export function start(api, options = {}) {
+  const manifest = api.runtime.getManifest();
+  const version = manifest.version;
+  const storage = api.storage.local;
+  const config = createConfig(storage, { version });
+  const google = options.google ?? createGoogle({ registration: manifest.oauth2, identity: api.identity, storage,
+    changed: () => background(project()) });
+  const operations = createOperations(storage, api.downloads, { extensionId: api.runtime.id, google });
   const menu = createMenu(api);
   const shelfUrl = api.runtime.getURL('shelf.html');
-  let captures = 0;
-  let nativeSaves = 0;
+  let feedback;
+  let badgeTimer;
+  let nextCapture = 0;
+  const handledClicks = new WeakSet();
 
   async function project() {
     const { menu: row } = await config.read();
-    await menu.project(row.revision);
+    await menu.project(row.revision, row.value, google.readiness());
     return row.revision;
   }
 
   function background(work) {
-    work.catch(error => console.warn('ReDown-Mini', error?.code ?? 'BROWSER_BOUNDARY_UNAVAILABLE'));
+    work.catch(error => {
+      const code = error?.code ?? 'BROWSER_BOUNDARY_UNAVAILABLE';
+      console.warn('ReDown', code);
+      if (['SAVE_QUEUE_FULL', 'JOURNAL_CAPACITY'].includes(code) && !feedback && api.action) {
+        feedback = Promise.all([
+          api.action.setBadgeText({ text: 'Busy' }),
+          api.action.setTitle({ title: 'ReDown save queue full. Retry after pending saves finish.' })
+        ]).finally(() => { feedback = undefined; });
+        void feedback.catch(() => {});
+        clearTimeout(badgeTimer);
+        badgeTimer = setTimeout(() => {
+          void Promise.all([api.action.setBadgeText({ text: '' }), api.action.setTitle({ title: 'Open ReDown' })]).catch(() => {});
+        }, 5000);
+      }
+    });
   }
 
   function initialize() {
@@ -31,45 +54,55 @@ export function start(api) {
 
   api.runtime.onInstalled.addListener(initialize);
   api.runtime.onStartup.addListener(initialize);
-  api.downloads.onChanged.addListener(() => background(operations.reconcile()));
+  api.downloads.onChanged.addListener(delta => {
+    if (!delta || delta.state || delta.filename) background(operations.reconcile());
+  });
+
+  async function snapshot() {
+    const state = await config.read();
+    return { ...state, readiness: google.readiness() };
+  }
 
   api.commands.onCommand.addListener((command, tab) => {
     if (!commands.includes(command)) return;
-    if (captures >= 2) {
-      background(operations.run('screenshot', null, () => { throw issue('SCREENSHOT_BUSY'); }));
-      return;
-    }
-    captures++;
-    background((async () => {
-      const { screenshot } = await config.read();
-      await operations.run('screenshot', screenshot.revision, () => capture(api, tab, command, screenshot));
-    })().finally(() => { captures--; }));
+    background(operations.run('screenshot', null, async state => {
+      const wait = nextCapture - Date.now();
+      if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
+      nextCapture = Date.now() + 550;
+      const result = await capture(api, tab, command, state.screenshot, state.menu, state.readiness);
+      return { ...result, revision: state.screenshot.revision };
+    }, 'screenshot', snapshot));
   });
 
   api.contextMenus.onClicked.addListener((info, tab) => {
-    if (!String(info.menuItemId).startsWith('redown-mini.local.')) return;
-    if (nativeSaves >= 2) {
-      background(operations.run('native', null, () => { throw issue('NATIVE_SAVE_BUSY'); }));
-      return;
-    }
-    nativeSaves++;
-    background((async () => {
-      const { menu: row } = await config.read();
-      await operations.run('native', row.revision, async () => {
-        // Re-establish acknowledgment on a cold worker before accepting the gesture.
-        if (menuId(row.revision) !== info.menuItemId) throw issue('MENU_AUTHORITY_REQUIRED');
-        await menu.project(row.revision);
-        const admitted = async () =>
-          menu.admits(info.menuItemId, (await config.read()).menu.revision);
-        if (!await admitted()) throw issue('MENU_AUTHORITY_REQUIRED');
-        const bytes = await acquire(api, info, tab);
-        if (!await admitted()) throw issue('MENU_AUTHORITY_REQUIRED');
-        return bytes;
-      });
-    })().finally(() => { nativeSaves--; }));
+    const item = String(info.menuItemId);
+    const match = /^redown-mini\.local\.(\d+)\.(local|google)\./u.exec(item);
+    if (!match || handledClicks.has(info)) return;
+    handledClicks.add(info);
+    const lane = match[2];
+    background(operations.run('native', Number(match[1]), async state => {
+      const { menu: row, readiness } = state;
+      if (row.revision !== Number(match[1])) throw issue('MENU_AUTHORITY_REQUIRED');
+      // A cold worker rebuilds the exact acknowledged generation. A provider
+      // subtree failure cannot veto an acknowledged sibling.
+      await menu.project(row.revision, row.value, readiness).catch(() => {});
+      const target = menu.target(item, row.revision);
+      if (!target || target.provider !== lane) throw issue('MENU_AUTHORITY_REQUIRED');
+      if ((await config.read()).menu.revision !== row.revision) throw issue('MENU_AUTHORITY_REQUIRED');
+      const payload = await acquire(api, info, tab);
+      if (!menu.admits(item, (await config.read()).menu.revision)) throw issue('MENU_AUTHORITY_REQUIRED');
+      return { ...payload, targets: [target], revision: row.revision };
+    }, lane, snapshot));
   });
 
-  const dispatch = createApi({ config, menu, operations, version, extensionId: api.runtime.id,
+  const debug = { get: async () => (await storage.get(debugKey))[debugKey] === true,
+    set: async enabled => {
+      await storage.set({ [debugKey]: enabled });
+      if (await debug.get() !== enabled) throw issue('DEBUG_WRITE_UNCONFIRMED');
+      return { enabled };
+    } };
+  const dispatch = createApi({ config, menu, operations, version, extensionId: api.runtime.id, google, debug,
+    shortcuts: async () => { await api.tabs.create({ url: 'chrome://extensions/shortcuts' }); return { opened: true }; },
     assignments: async () => {
       const all = await api.commands.getAll();
       return commands.map(command => ({ command, shortcut: all.find(item => item.name === command)?.shortcut || null }));
@@ -77,7 +110,9 @@ export function start(api) {
 
   api.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (sender.id !== api.runtime.id || sender.url !== shelfUrl) return false;
-    dispatch(message).then(
+    const surface = message?.surface === 'console' ? 'console' : 'shelf';
+    const request = surface === 'console' ? message.request : message;
+    dispatch(request, surface).then(
       value => sendResponse({ version: apiVersion, ok: true, value }),
       error => sendResponse({ version: apiVersion, ok: false,
         code: error?.code ?? 'BROWSER_BOUNDARY_UNAVAILABLE', field: error?.field ?? null })
@@ -85,6 +120,7 @@ export function start(api) {
     return true;
   });
 
+  if (google.status().state !== 'unregistered') background(google.connect(false).catch(() => {}));
   return { operations };
 }
 

@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:redown:campaign-xii:menu:v2",
+  "$comment": "Structural view. Runtime inspectManifest also checks cross-field authority, canonical paths and size independently of readiness.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "$ref": "urn:redown:campaign-viii:menu-manifest:v1:structure#/properties/kind"
+    },
+    "schemaVersion": {
+      "const": 2
+    },
+    "purpose": {
+      "$ref": "urn:redown:campaign-viii:menu-manifest:v1:structure#/properties/purpose"
+    },
+    "exportedProductVersion": {
+      "$ref": "urn:redown:campaign-viii:menu-manifest:v1:structure#/properties/exportedProductVersion"
+    },
+    "bindings": {
+      "$ref": "urn:redown:campaign-viii:menu-manifest:v1:structure#/properties/bindings"
+    },
+    "simple": {
+      "$ref": "urn:redown:campaign-viii:menu-manifest:v1:structure#/properties/simple"
+    },
+    "narrow": {
+      "$ref": "urn:redown:campaign-viii:menu-manifest:v1:structure#/properties/narrow"
+    },
+    "depth": {
+      "$ref": "urn:redown:campaign-viii:menu-manifest:v1:structure#/properties/depth"
+    },
+    "preferences": {
+      "$ref": "urn:redown:campaign-viii:menu-manifest:v1:structure#/properties/preferences"
+    },
+    "localDownloads": {
+      "$ref": "urn:redown:campaign-xii:local-downloads:v1"
+    },
+    "googleDrive": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "positions": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "enum": [
+                  "general-cloud",
+                  "redown-folder"
+                ]
+              },
+              "enabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "enabled"
+            ]
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "positions"
+      ]
+    }
+  },
+  "required": [
+    "kind",
+    "schemaVersion",
+    "purpose",
+    "exportedProductVersion",
+    "bindings",
+    "simple",
+    "narrow",
+    "depth",
+    "preferences",
+    "localDownloads"
+  ]
+}

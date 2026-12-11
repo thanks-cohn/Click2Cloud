@@ -1,5 +1,6 @@
 import { issue, manifestLimit, screenshotPlan } from './contract.mjs';
-import { inspectManifest } from './portable.mjs';
+import { compareManifests, convertManifest, inspectManifest, recombineManifest } from './portable.mjs';
+import { defaultGoogleDrive, defaultLocalDownloads, providerPositions, screenshotOutputs } from './destinations.mjs';
 
 export const apiVersion = 1;
 const choice = (...choices) => ({ enum: choices });
@@ -18,10 +19,13 @@ const settings = {
 const operations = {
   help: ['read', {}, [], 'List operation schemas and availability.'],
   status: ['read', {}, [], 'Read versions, assignments, active and staged readiness and recent activity.'],
-  'manifest.list': ['read', {}, [], 'List the two v1 portable formats.'],
+  'manifest.list': ['read', {}, [], 'List both portable formats and their supported versions.'],
   'manifest.validate': ['read', { kind, text: manifestText }, ['kind', 'text'], 'Validate portable intent and report Local availability.'],
+  'manifest.convert': ['read', { kind, text: manifestText }, ['kind', 'text'], 'Project v2 to v1 with reversible extraction.'],
+  'manifest.recombine': ['read', { kind, text: manifestText, extraction: manifestText }, ['kind', 'text', 'extraction'], 'Recombine an unchanged projection and extraction.'],
+  'manifest.compare': ['read', { kind, text: manifestText, other: manifestText }, ['kind', 'text', 'other'], 'Compare canonical Manifest documents.'],
   'manifest.preview': ['stage', { kind, text: manifestText }, ['kind', 'text'], 'Stage a validated original-format document without activation.'],
-  'manifest.apply': ['write', { kind, target: token, revision, confirmed: choice(true) },
+  'manifest.apply': ['write', { kind, target: token, revision, confirmed: choice(true), allowPartial: choice(true) },
     ['kind', 'target', 'revision', 'confirmed'], 'Apply an exact, current, supported preview.'],
   'manifest.export': ['read', { kind, view: choice('active', 'staged', 'effective') }, ['kind'], 'Export the requested portable view.'],
   'manifest.discard': ['stage', { kind, target: token, revision }, ['kind', 'target', 'revision'], 'Discard the exact preview.'],
@@ -37,18 +41,26 @@ const operations = {
     command: choice('screenshot.capture.alt-q', 'screenshot.capture.ctrl-shift-y')
   }, ['url', 'command'], 'Calculate Local Screenshot claims without capture or download.'],
   'connections.list': ['read', {}, [], 'Read Local and provider availability.'],
+  'destinations.set': ['write', { provider: choice('local', 'google'), id: token, enabled: boolean, revision, confirmed: choice(true) },
+    ['provider', 'id', 'enabled', 'revision', 'confirmed'], 'Enable or disable one destination without changing its grant.'],
+  'google.connect': ['write', { confirmed: choice(true) }, ['confirmed'], 'Start Chrome-owned consent for Google Drive.'],
+  'google.disconnect': ['write', { confirmed: choice(true) }, ['confirmed'], 'Disconnect the current authorization.'],
+  'google.folder': ['write', { confirmed: choice(true) }, ['confirmed'], 'Prepare or reconcile the exact managed folder.'],
+  'shortcuts.open': ['write', { confirmed: choice(true) }, ['confirmed'], 'Open Chrome shortcut assignment.'],
+  'debug.set': ['write', { enabled: boolean, confirmed: choice(true) }, ['enabled', 'confirmed'], 'Set diagnostic visibility locally.'],
   'operations.list': ['read', {}, [], 'Read recorded, redacted Local activity.'],
   'operations.reconcile': ['reconcile', {}, [], 'Query Chrome and settle existing operations without new downloads.'],
   'menu.reconcile': ['reconcile', {}, [], 'Project the current Local menu and return Chrome acknowledgement.'],
   diagnostics: ['read', { operationId: token }, ['operationId'], 'Read redacted download predicates and build identity.'],
 };
 
-const offline = new Set(['help', 'manifest.list', 'manifest.validate', 'settings.list']);
+const offline = new Set(['help', 'manifest.list', 'manifest.validate', 'manifest.convert', 'manifest.recombine', 'manifest.compare', 'settings.list']);
+export const consoleOperations = Object.freeze(['help', 'status', 'diagnostics', 'operations.list']);
 const schema = (properties, required) => ({ type: 'object', additionalProperties: false, properties, required });
 
 export const manifests = Object.freeze([
-  { kind: 'screenshot', schemaVersion: 1, name: 'Screenshot Manifest' },
-  { kind: 'menu', schemaVersion: 1, name: 'Right-Click Menu Manifest' }
+  { kind: 'screenshot', schemaVersion: 1, versions: [1, 2], name: 'Screenshot Manifest' },
+  { kind: 'menu', schemaVersion: 1, versions: [1, 2], name: 'Right-Click Menu Manifest' }
 ]);
 
 export function help() {
@@ -115,10 +127,15 @@ export function runOffline(request) {
   if (operation === 'help') return help();
   if (operation === 'manifest.list') return manifests;
   if (operation === 'settings.list') return settings;
+  if (operation === 'manifest.convert') return convertManifest(params.kind, params.text);
+  if (operation === 'manifest.recombine') return recombineManifest(params.kind, params.text, params.extraction);
+  if (operation === 'manifest.compare') return compareManifests(params.kind, params.text, params.other);
   return readiness(inspectManifest(params.kind, params.text));
 }
 
-export function createApi({ config, menu, assignments, operations: journal, version, extensionId }) {
+export function createApi({ config, menu, assignments, operations: journal, version, extensionId, google,
+  debug = { get: async () => false, set: async () => { throw issue('OPERATION_UNAVAILABLE'); } }, shortcuts }) {
+  const readinessOf = () => google?.readiness() ?? {};
   const manifest = action => params => config.applyAction({ ...params, action, portable: true });
   const statusRow = row => ({ revision: row.revision, undo: row.undo?.id ?? null,
     preview: row.preview && { id: row.preview.id, revision: row.preview.revision,
@@ -127,14 +144,26 @@ export function createApi({ config, menu, assignments, operations: journal, vers
   const activation = async (params, action) => {
     const receipt = await manifest(action)(params);
     if (params.kind !== 'menu' || receipt.unchanged) return receipt;
-    return { ...receipt, menuReady: await menu.project(receipt.after).then(() => true, () => false) };
+    const { menu: row } = await config.read();
+    return { ...receipt, menuReady: await menu.project(row.revision, row.value, readinessOf()).then(() => true, () => false) };
   };
+  async function changeConnection(action) {
+    if (!google) throw issue('GOOGLE_REGISTRATION_REQUIRED');
+    try { return await google[action](); }
+    finally {
+      const { menu: row } = await config.read();
+      await menu.project(row.revision, row.value, readinessOf()).catch(() => {});
+    }
+  }
   const implementation = {
     help,
     status: async () => {
       const state = await config.read();
-      return { apiVersion, version, menuReady: menu.admits('redown-mini.local.' + state.menu.revision, state.menu.revision),
+      return { apiVersion, version, menuReady: menu.ready ? menu.ready(state.menu.revision) : menu.admits('redown-mini.local.' + state.menu.revision, state.menu.revision),
         assignments: await assignments(),
+        debug: await debug.get(), google: google?.status() ?? { state: 'unregistered' },
+        positions: providerPositions(state.menu.value, readinessOf()).map(({ authority, ...row }) => row),
+        capacity: journal.capacity?.(),
         config: {
           screenshot: { ...statusRow(state.screenshot), activeRules: state.screenshot.value.rules.filter((rule, index) =>
             rule.active && index !== state.screenshot.value.automaticRule).length },
@@ -147,6 +176,9 @@ export function createApi({ config, menu, assignments, operations: journal, vers
       const state = await config.read();
       return readiness(inspectManifest(kind, text, { version, priorLimit: state.screenshot.value.activeCardLimit }));
     },
+    'manifest.convert': ({ kind, text }) => convertManifest(kind, text),
+    'manifest.recombine': ({ kind, text, extraction }) => recombineManifest(kind, text, extraction),
+    'manifest.compare': ({ kind, text, other }) => compareManifests(kind, text, other),
     'manifest.preview': async params => statusRow({ preview: await manifest('preview')(params) }).preview,
     'manifest.apply': params => activation(params, 'commit'),
     'manifest.export': manifest('export'),
@@ -160,9 +192,8 @@ export function createApi({ config, menu, assignments, operations: journal, vers
     'settings.set': async ({ name, value, revision }) => {
       const { screenshot } = await config.read();
       if (revision !== screenshot.revision) throw issue('CONFIG_REVISION_CHANGED');
-      const next = screenshot.intent ? JSON.parse(screenshot.intent.replace(/^\uFEFF/u, '')) : structuredClone(screenshot.value);
-      if (revision === 0) next.rules = [{ name: 'Default Screenshots', active: true, websites: [],
-        destinations: [{ provider: 'local' }] }];
+      const next = revision === 0 ? JSON.parse((await manifest('export')({ kind: 'screenshot', view: 'effective' })).text)
+        : screenshot.intent ? JSON.parse(screenshot.intent.replace(/^\uFEFF/u, '')) : structuredClone(screenshot.value);
       next[settings[name].field] = value;
       const preview = await config.applyAction({ kind: 'screenshot', text: JSON.stringify(next),
         action: 'preview', portable: true, expectedRevision: revision, preserveDraft: true });
@@ -173,16 +204,43 @@ export function createApi({ config, menu, assignments, operations: journal, vers
       return { revision: screenshot.revision, implicitLocal: screenshot.revision === 0, rules: screenshot.value.rules };
     },
     'rules.explain': async ({ url, command }) => {
-      const { screenshot } = await config.read();
-      return { revision: screenshot.revision, claims: screenshotPlan(screenshot.value, screenshot.revision, url, command) };
+      const { screenshot, menu: row } = await config.read();
+      if (screenshot.value.schemaVersion === 1) {
+        return { revision: screenshot.revision, claims: screenshotPlan(screenshot.value, screenshot.revision, url, command) };
+      }
+      return { revision: screenshot.revision, outputs: screenshotOutputs(screenshot, row, url, command, readinessOf())
+        .map(({ authority, ...target }) => target) };
     },
-    'connections.list': () => ['local', 'google', 'dropbox', 'onedrive', 'cloudflare'].map(provider =>
-      ({ provider, availability: provider === 'local' ? 'available' : 'unavailable' })),
+    'connections.list': () => [{ provider: 'local', availability: 'available' },
+      { provider: 'google', availability: google?.status().state ?? 'unregistered' }],
+    'destinations.set': async ({ provider, id, enabled, revision }) => {
+      const { menu: row } = await config.read();
+      if (row.revision !== revision) throw issue('CONFIG_REVISION_CHANGED');
+      if (row.value.schemaVersion === 2 && !providerPositions(row.value).some(position => position.provider === provider && position.id === id)) {
+        throw issue('DESTINATION_INVALID');
+      }
+      const value = row.intent ? JSON.parse(row.intent) : structuredClone(row.value);
+      value.schemaVersion = 2;
+      value.localDownloads ??= defaultLocalDownloads();
+      value.googleDrive ??= defaultGoogleDrive();
+      const block = value[provider === 'local' ? 'localDownloads' : 'googleDrive'];
+      const target = block.positions.find(position => position.id === id);
+      if (!target) throw issue('DESTINATION_INVALID');
+      target.enabled = enabled;
+      const preview = await config.applyAction({ kind: 'menu', text: JSON.stringify(value), action: 'preview',
+        portable: true, expectedRevision: revision, preserveDraft: true });
+      return activation({ kind: 'menu', target: preview.id, revision, allowPartial: true }, 'commit');
+    },
+    'google.connect': () => changeConnection('connect'),
+    'google.disconnect': () => changeConnection('disconnect'),
+    'google.folder': () => changeConnection('prepareFolder'),
+    'shortcuts.open': () => shortcuts(),
+    'debug.set': ({ enabled }) => debug.set(enabled),
     'operations.list': () => journal.list(),
-    'operations.reconcile': async () => { await journal.reconcile(); return journal.list(); },
+    'operations.reconcile': async () => { await journal.reconcile(true); return journal.list(); },
     'menu.reconcile': async () => {
       const { menu: row } = await config.read();
-      await menu.project(row.revision);
+      await menu.project(row.revision, row.value, readinessOf());
       return { menuReady: true, revision: row.revision };
     },
     diagnostics: async ({ operationId }) => {
@@ -195,8 +253,23 @@ export function createApi({ config, menu, assignments, operations: journal, vers
         operationId, outputs: await journal.inspect(operationId) };
     }
   };
-  return async request => {
+  return async (request, surface) => {
     const { operation, params } = validateRequest(request);
-    return implementation[operation](params);
+    if ((surface === 'console' || operation === 'diagnostics') &&
+        (!consoleOperations.includes(operation) || !await debug.get())) {
+      throw issue('COMMAND_UNAVAILABLE');
+    }
+    if (surface === 'console' && operation === 'help') return help().filter(row => consoleOperations.includes(row.id));
+    const result = await implementation[operation](params);
+    if (surface !== 'console') return result;
+    const redactRows = rows => rows.map(row => ({ ...row, outputs: row.outputs.map(({ filename, actualBasename, ...value }) => value) }));
+    if (operation === 'status') return { ...result, operations: redactRows(result.operations) };
+    if (operation === 'operations.list') return redactRows(result);
+    if (operation === 'diagnostics') return { ...result, outputs: result.outputs.map(({ requestedBasename, candidate, ...row }) => {
+      if (!candidate) return row;
+      const { basename, ...proof } = candidate;
+      return { ...row, candidate: proof };
+    }) };
+    return result;
   };
 }

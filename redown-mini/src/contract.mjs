@@ -56,7 +56,7 @@ function manifestJSON(text, bomAllowed) {
   }
 }
 
-function normalizeSite(site) {
+export function normalizeSite(site) {
   closed(site, site?.kind === 'all' ? ['kind'] : ['kind', 'value']);
   const { kind, value } = site;
   if (kind === 'all') return { kind };
@@ -185,17 +185,26 @@ export function menuManifest(text, version) {
   };
 }
 
-export function screenshotPlan(config, revision, rawUrl, command) {
+export function matchingScreenshotRules(config, revision, rawUrl, command) {
   const url = siteUrl(rawUrl);
   if (!url) throw issue('SCREENSHOT_PAGE_UNSUPPORTED');
   if (!commands.includes(command)) throw issue('SCREENSHOT_COMMAND_UNSUPPORTED');
   if (revision === 0) return [Object.freeze([])];
-  if (cardCount(config, command) > config.activeCardLimit) throw issue('SCREENSHOT_CARD_LIMIT_EXCEEDED');
+  if (cardCount(config, command) > (config.activeCardLimit ?? 3)) throw issue('SCREENSHOT_CARD_LIMIT_EXCEEDED');
   const matches = config.rules.flatMap((rule, index) =>
     index !== config.automaticRule && rule.active && (!rule.shortcut || rule.shortcut === command) &&
-    (!rule.websites.length || rule.websites.some(site => site.kind === 'all' ||
-      (site.kind === 'url' ? site.value === url.href : site.value === url.hostname ||
-        (site.kind === 'domain' && url.hostname.endsWith('.' + site.value))))) ? [index] : []);
+    (!rule.websites.length || rule.websites.some(entry => {
+      const site = config.schemaVersion === 2 ? normalizeSite(entry) : entry;
+      return site.kind === 'all' || (site.kind === 'url' ? site.value === url.href : site.value === url.hostname ||
+        (site.kind === 'domain' && url.hostname.endsWith('.' + site.value)));
+    })) ? [index] : []);
+  if (config.schemaVersion === 2 && config.defaultTarget) matches.unshift(-1);
   if (!matches.length) throw issue('SCREENSHOT_NO_MATCHING_RULES');
+  return matches;
+}
+
+export function screenshotPlan(config, revision, rawUrl, command) {
+  const matches = matchingScreenshotRules(config, revision, rawUrl, command);
+  if (revision === 0) return matches;
   return config.dedup ? [matches] : matches.map(index => [index]);
 }

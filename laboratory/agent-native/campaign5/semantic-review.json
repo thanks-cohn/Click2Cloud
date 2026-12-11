@@ -7334,6 +7334,209 @@
       ],
       "open": "Actual browser image rendering and deep ZIP subtype parsing have different owners and require separate evidence.",
       "next": "Actual browser image rendering and deep ZIP subtype parsing have different owners and require separate evidence."
+    },
+    {
+      "id": "review:xii:inventory-normalization",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/core/menu-spec.mjs",
+      "blob": "d561bbe8d90d9152dd547918ae5fc0ed6c3992ca",
+      "lines": [
+        14,
+        52
+      ],
+      "unit": "inventory-normalization",
+      "meaning": "Scope identity is provider, connection, account and bucket after normalized root. Duplicate scope and contradictory explicit folder observations reject. Missing ancestors are structural and carry inherited writability, while explicit folder observation replaces the inferred row and can add Worker readiness. Completeness, readiness, authorization and stale flags are independent; sorted frozen inventory keeps revision.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "d561bbe8d90d9152dd547918ae5fc0ed6c3992ca",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "d561bbe8d90d9152dd547918ae5fc0ed6c3992ca",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "d561bbe8d90d9152dd547918ae5fc0ed6c3992ca"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:local-save"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XII original extraction",
+        "XII controlled candidate"
+      ],
+      "open": "Actual Chrome and live Google qualification are separate.",
+      "next": "Compare the pinned source and controlled observations in campaign12/README.md."
+    },
+    {
+      "id": "review:xii:mode-budgets-and-identity",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/core/menu-spec.mjs",
+      "blob": "d561bbe8d90d9152dd547918ae5fc0ed6c3992ca",
+      "lines": [
+        53,
+        114
+      ],
+      "unit": "mode-budgets-and-identity",
+      "meaning": "Narrow aliases Nested. Standalone modes invoke their own config/project pair; composite folds only shown modes and adds source mode. Separate Depth inventory is selected only for Depth or shown composite Depth. Provider visibility filters presentation without altering authorization or storage. The composite budget reserves two rows for Local and its possible divider. Row identity and action identity are separate, sibling label conflicts are qualified by an ordinal in composite, and a missing parent drops a row with a budget omission. The explicit provider-setup exception can keep a Cloudflare row visible while setup is pending; execution still owns readiness.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "d561bbe8d90d9152dd547918ae5fc0ed6c3992ca",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "d561bbe8d90d9152dd547918ae5fc0ed6c3992ca",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "d561bbe8d90d9152dd547918ae5fc0ed6c3992ca"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:local-save"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XII original extraction",
+        "XII controlled candidate"
+      ],
+      "open": "Actual Chrome and live Google qualification are separate.",
+      "next": "Compare the pinned source and controlled observations in campaign12/README.md."
+    },
+    {
+      "id": "review:xii:default-and-flat-composition",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/core/menu-spec.mjs",
+      "blob": "d561bbe8d90d9152dd547918ae5fc0ed6c3992ca",
+      "lines": [
+        197,
+        237
+      ],
+      "unit": "default-and-flat-composition",
+      "meaning": "A sole eligible Default may become the direct Cloudflare entry. An available sibling produces a branch and a separate Home leaf, with its redundant top-level placement suppressed. Flat peers keep supplied native IDs and sort by order and ID. Exact placement maps connect children to prior parents. Duplicate natural bucket names gain scope labels. Unreferenced composite branches are pruned after walking the retained ancestor chain.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "d561bbe8d90d9152dd547918ae5fc0ed6c3992ca",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "d561bbe8d90d9152dd547918ae5fc0ed6c3992ca",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "d561bbe8d90d9152dd547918ae5fc0ed6c3992ca"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:local-save"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XII original extraction",
+        "XII controlled candidate"
+      ],
+      "open": "Actual Chrome and live Google qualification are separate.",
+      "next": "Compare the pinned source and controlled observations in campaign12/README.md."
+    },
+    {
+      "id": "review:xii:coverage-and-failure",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/core/menu-spec.mjs",
+      "blob": "d561bbe8d90d9152dd547918ae5fc0ed6c3992ca",
+      "lines": [
+        247,
+        257
+      ],
+      "unit": "coverage-and-failure",
+      "meaning": "Coverage distinguishes row truncation, omission truncation, inventory incompleteness and stale observation. With enabled composite Depth, scope accounting unions unmatched Depth scopes with the normal inventory. The projection returns a frozen generation, revision, rows and omissions. Projection exceptions are emitted through bounded advisory diagnostics before propagation.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "d561bbe8d90d9152dd547918ae5fc0ed6c3992ca",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "d561bbe8d90d9152dd547918ae5fc0ed6c3992ca",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "d561bbe8d90d9152dd547918ae5fc0ed6c3992ca"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:local-save"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XII original extraction",
+        "XII controlled candidate"
+      ],
+      "open": "Actual Chrome and live Google qualification are separate.",
+      "next": "Compare the pinned source and controlled observations in campaign12/README.md."
+    },
+    {
+      "id": "review:xii:provider-location-and-fallback",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/basic/lib/destinations.js",
+      "blob": "436bf324a2c04011a06fa422967323b7f8afbdd9",
+      "lines": [
+        3,
+        52
+      ],
+      "unit": "provider-location-and-fallback",
+      "meaning": "Basic menu location is independently scoped to provider, account and optional root, with a ReDown Folder preference default. Folder access failure is reported when authorization fails. No explicit location returns provider root identity alone; a verified managed folder adds exact folder data; unavailable requested managed location resolves General Cloud with a fallback reason.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "436bf324a2c04011a06fa422967323b7f8afbdd9",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "436bf324a2c04011a06fa422967323b7f8afbdd9",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "436bf324a2c04011a06fa422967323b7f8afbdd9"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:authentication"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XII original extraction",
+        "XII controlled candidate"
+      ],
+      "open": "Actual Chrome and live Google qualification are separate.",
+      "next": "Compare the pinned source and controlled observations in campaign12/README.md."
+    },
+    {
+      "id": "review:xii:managed-folder-commit",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/basic/lib/destinations.js",
+      "blob": "436bf324a2c04011a06fa422967323b7f8afbdd9",
+      "lines": [
+        54,
+        137
+      ],
+      "unit": "managed-folder-commit",
+      "meaning": "Per-provider serialized records and a freshness window separate repeated review of ready and failed states. The exact identity drives lookup. An unresolved attempt without adapter resume blocks another create. The pipeline discovers, reserves, persists an attempt, gates auth again, creates, rereads and then commits ready. A post-dispatch uncertainty retains the attempt, including prior folder state where present, while definite rejection can leave no new attempt.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "436bf324a2c04011a06fa422967323b7f8afbdd9",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "436bf324a2c04011a06fa422967323b7f8afbdd9",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "436bf324a2c04011a06fa422967323b7f8afbdd9"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:authentication"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XII original extraction",
+        "XII controlled candidate"
+      ],
+      "open": "Actual Chrome and live Google qualification are separate.",
+      "next": "Compare the pinned source and controlled observations in campaign12/README.md."
+    },
+    {
+      "id": "review:xii:managed-folder-recovery-and-portability",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/basic/lib/destinations.js",
+      "blob": "436bf324a2c04011a06fa422967323b7f8afbdd9",
+      "lines": [
+        139,
+        189
+      ],
+      "unit": "managed-folder-recovery-and-portability",
+      "meaning": "Preparation key is provider plus grant identity; concurrent reentry joins the existing preparation. Invalidation only changes the matching ready folder then requests a fresh prepare. Portable menu-location reads validate each exact storage key and tuple; writes replace selected routes and remove obsolete keys. Account tokens, folder reservations and readiness cache are excluded from this portable namespace.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "436bf324a2c04011a06fa422967323b7f8afbdd9",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "436bf324a2c04011a06fa422967323b7f8afbdd9",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "436bf324a2c04011a06fa422967323b7f8afbdd9"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:authentication"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "XII original extraction",
+        "XII controlled candidate"
+      ],
+      "open": "Actual Chrome and live Google qualification are separate.",
+      "next": "Compare the pinned source and controlled observations in campaign12/README.md."
     }
   ]
 }

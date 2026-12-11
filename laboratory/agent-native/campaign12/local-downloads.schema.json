@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:redown:campaign-xii:local-downloads:v1",
+  "$comment": "The runtime also enforces UTF-8 byte limits, NFC, case-alias uniqueness, reserved names and built-in path identity.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "positions": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,39}$"
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 180
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "path",
+          "label",
+          "enabled"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "positions"
+  ]
+}

@@ -144,6 +144,10 @@ Use the planner and evidence chains from the [Campaign III guide](CAMPAIGN-III.m
 
 The [Campaign IV guide](CAMPAIGN-IV.md) links the coverage, acquisition and qualification views.
 
+## Campaign XII controlled evidence
+
+[Campaign XII instruments](campaign12/README.md#reproduction-and-gates) cover aligned browser-history prefixes, destination masks and partial acknowledgment, both Manifest formats against exact original parsers, bounded provider lanes, controlled Drive proof and Chromium Shelf interaction. The [physical owner pilot](campaign12/PILOT.md) uses existing calibrated PyAutoGUI controls.
+
 ## Campaign V direct review
 
 The [Campaign V guide](CAMPAIGN-V.md) links exact source reviews, unresolved relationships and reusable probes. Use `campaign5 catalog` for reviewed research entry points.
