@@ -1,6 +1,6 @@
 import { equalData, initialMenu, initialScreenshot, issue, menuManifest, screenshotManifest } from './contract.mjs';
 import { inspectManifest } from './portable.mjs';
-import { defaultGoogleDrive, defaultLocalDownloads } from './destinations.mjs';
+import { defaultGoogleDrive, defaultLocalDownloads, providerPositions, usesDefaultScreenshot } from './destinations.mjs';
 
 export const configKey = 'redown-mini.config.v1';
 const draftLifetime = 15 * 60 * 1000;
@@ -11,9 +11,20 @@ const fingerprint = async text => {
 };
 const initialRecord = value => ({ revision: 0, value, preview: null, undo: null, receipt: null });
 
-function virginScreenshot() {
-  return { ...initialScreenshot(), schemaVersion: 2, localDownloads: defaultLocalDownloads(),
-    rules: [{ name: 'Default Screenshots', active: true, websites: [], destinations: [{ provider: 'local', positionId: 'redown' }] }] };
+function defaultScreenshot(menu, readiness) {
+  const actor = readiness?.['general-cloud']?.accountId;
+  const destinations = [];
+  const omitted = [];
+  for (const target of providerPositions(menu).filter(target => target.enabled)) {
+    if (target.provider === 'local') destinations.push({ provider: 'local', positionId: target.id });
+    else if (actor) destinations.push({ provider: 'google', accountId: actor, location: target.id });
+    else omitted.push(target.id);
+  }
+  return {
+    value: { ...initialScreenshot(), schemaVersion: 2, localDownloads: menu.localDownloads ?? defaultLocalDownloads(),
+      rules: destinations.length ? [{ name: 'Default Screenshots', active: true, websites: [], destinations }] : [] },
+    omitted
+  };
 }
 
 export function createConfig(storage, { version, clock = Date.now, id = crypto.randomUUID.bind(crypto) }) {
@@ -49,6 +60,8 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
         const initial = kind === 'menu' ? initialMenu(value.exportedProductVersion) : initialScreenshot();
         if (!Number.isSafeInteger(row.revision) || row.revision < 0 ||
           !equalData(canonical, value) || (row.intent !== undefined && typeof row.intent !== 'string') ||
+            (row.usesProviderDefaults !== undefined && (kind !== 'screenshot' || row.usesProviderDefaults !== true ||
+              row.intent !== undefined || !equalData(value, initialScreenshot()))) ||
           (row.revision === 0 && !equalData(value, initial))) throw issue('CONFIG_UNAVAILABLE');
       }
       return stored;
@@ -71,7 +84,9 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
       const row = state[kind];
       if (action === 'export') {
         let value = kind === 'menu' ? { ...row.value, exportedProductVersion: version } : row.value;
-        if (row.revision === 0) value = kind === 'screenshot' ? virginScreenshot() : {
+        const defaults = kind === 'screenshot' && usesDefaultScreenshot(row) ? defaultScreenshot(state.menu.value, message.readiness) : null;
+        if (defaults) value = defaults.value;
+        else if (row.revision === 0) value = {
           ...value, schemaVersion: 2, localDownloads: defaultLocalDownloads(), googleDrive: defaultGoogleDrive()
         };
         if (view === 'staged') {
@@ -80,7 +95,8 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
           return { text: row.preview.intent, revision: row.revision };
         }
         const exact = view !== 'effective' && row.intent;
-        return { text: exact || JSON.stringify(value, null, 2) + '\n', revision: row.revision };
+        return { text: exact || JSON.stringify(value, null, 2) + '\n', revision: row.revision,
+          ...(defaults && { usesProviderDefaults: true, omitted: defaults.omitted }) };
       }
       if (action === 'preview') {
         if (message.expectedRevision !== undefined && message.expectedRevision !== row.revision) throw issue('CONFIG_REVISION_CHANGED');
@@ -124,7 +140,7 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
         } else {
           value = normalize(kind, JSON.stringify(row.preview.value), row.value);
         }
-        if (row.revision > 0 && equalData(value, row.value) &&
+        if (row.revision > 0 && !(kind === 'screenshot' && usesDefaultScreenshot(row)) && equalData(value, row.value) &&
             ((!row.intent && !intent) || (row.intent && intent &&
               equalData(JSON.parse(row.intent.replace(/^\uFEFF/u, '')), JSON.parse(intent.replace(/^\uFEFF/u, '')))))) {
           row.noop = { action, target, before: revision, after: revision, unchanged: true };
@@ -132,16 +148,17 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
           await write(state);
           return row.noop;
         }
-        row.undo = { id: target, value: row.value, before: row.revision, ...(row.intent ? { intent: row.intent } : {}) };
+        row.undo = { id: target, value: row.value, before: row.revision, ...(row.intent ? { intent: row.intent } : {}),
+          ...(kind === 'screenshot' && usesDefaultScreenshot(row) && { usesProviderDefaults: true }) };
+        delete row.usesProviderDefaults;
         row.value = value;
         if (intent !== undefined) row.intent = intent;
         else delete row.intent;
       } else {
         if (row.undo?.id !== target || row.receipt?.action !== 'commit' || row.receipt.after !== row.revision ||
             row.undo.before !== row.revision - 1) throw issue('UNDO_UNAVAILABLE');
-        // A previously virgin value becomes explicit Local on Undo at a new revision.
-        row.value = row.undo.before === 0 && kind === 'screenshot' ? virginScreenshot() :
-          normalize(kind, JSON.stringify(row.undo.value), row.value);
+        row.value = normalize(kind, JSON.stringify(row.undo.value), row.value);
+        if (kind === 'screenshot' && (row.undo.before === 0 || row.undo.usesProviderDefaults)) row.usesProviderDefaults = true;
         if (row.undo.intent !== undefined) row.intent = row.undo.intent;
         else delete row.intent;
         row.undo = null;

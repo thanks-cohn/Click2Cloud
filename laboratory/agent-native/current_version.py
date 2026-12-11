@@ -78,7 +78,7 @@ def file_orientation():
     if MINI_XII.is_file():
         value["campaignXII"] = {"entrypoint": MINI_XII.relative_to(source.ROOT).as_posix(),
                                "rules": "laboratory/agent-native/campaign12/rules.jsonl",
-                               "qualification": "laboratory/agent-native/evidence/campaign-xii/qualification.json"}
+                               "qualification": "laboratory/agent-native/evidence/campaign-xii/completion/qualification.json"}
     print(source.encode(value).decode(), end="")
     return 0
 
@@ -176,8 +176,8 @@ def render(model):
                        "[Venture coverage](campaign11/venture.tsv) · [RCBS review](rcbs/README.md) · "
                        "[Qualification](evidence/campaign-xi/qualification.json)", ""]
     if MINI_XII.is_file():
-        output[6:6] = ["[Campaign XII · ReDown 0.1.7 experimental](campaign12/README.md) · "
-                       "[Windows pilot](campaign12/PILOT.md) · [XII qualification](evidence/campaign-xii/qualification.json)", ""]
+        output[6:6] = ["[Campaign XII · ReDown 0.1.8 experimental](campaign12/README.md) · "
+                       "[Windows pilot](campaign12/PILOT.md) · [XII qualification](evidence/campaign-xii/completion/qualification.json)", ""]
     if (source.HERE / "RECONSTRUCTION-REFERENCE.md").is_file():
         output.extend(("[Reconstruction Reference](RECONSTRUCTION-REFERENCE.md) · "
                        "[Golden comparisons](evidence/campaign-ix/golden-trees.json) · "

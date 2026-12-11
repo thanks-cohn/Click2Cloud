@@ -103,11 +103,15 @@ export function menuProjection(value, readiness = {}) {
   }) }];
 }
 
+export const usesDefaultScreenshot = row => row.revision === 0 || row.usesProviderDefaults === true;
+
 export function screenshotOutputs(screenshot, menu, rawUrl, command, readiness = {}) {
-  if (screenshot.revision === 0) {
-    const target = providerPositions(menu.value).find(position => position.provider === 'local' && position.id === 'redown');
-    if (!target.enabled) throw issue('SCREENSHOT_DESTINATION_DISABLED');
-    return [{ ...target, contributors: [] }];
+  if (usesDefaultScreenshot(screenshot)) {
+    matchingScreenshotRules(screenshot.value, 0, rawUrl, command);
+    const targets = providerPositions(menu.value, readiness).filter(position => position.enabled);
+    if (!targets.length) throw issue('SCREENSHOT_DESTINATION_DISABLED');
+    return targets.map(target => ({ ...target, contributors: [],
+      ...(!target.ready && { code: 'GOOGLE_DESTINATION_UNAVAILABLE' }) }));
   }
   const value = screenshot.value;
   if (value.schemaVersion === 1) {
@@ -148,7 +152,7 @@ export function screenshotOutputs(screenshot, menu, rawUrl, command, readiness =
       }
     }
   }
-  if (!outputs.size || [...outputs.values()].every(row => row.code)) throw issue('SCREENSHOT_DESTINATION_UNAVAILABLE');
+  if (!outputs.size) throw issue('SCREENSHOT_DESTINATION_UNAVAILABLE');
   return [...outputs.values()].sort((a, b) => {
     const order = ['local:general', 'local:redown', 'google:general-cloud', 'google:redown-folder'];
     const rank = row => (order.indexOf(row.provider + ':' + row.id) + 5) % 5;

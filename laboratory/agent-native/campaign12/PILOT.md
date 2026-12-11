@@ -1,29 +1,45 @@
-# Windows CMD pilot · ReDown 0.1.7
+# ReDown 0.1.8 owner pilot for Windows Chrome
 
-Use a disposable Chrome profile that permits unpacked installation and a new Downloads directory that you control. Use the exact delivered ZIP, or build the recorded runtime revision with the following commands. Compare both digests with the [delivery receipt](../evidence/campaign-xii/qualification.json).
+Use Chrome Developer Mode and the 0.1.8 unpacked package on the owner’s authorized installation. The owner manages removal of Regular ReDown before loading this candidate. Both builds intentionally have the extension ID `ajppphdiamdobknpamcheohmdbdbeoal`. No manual OAuth edits, preloaded grants or imported user Manifests are needed for ordinary saving.
+
+## Build in Windows CMD
+
+Install Git, Node.js 22 or newer and Python 3. In a checkout of the delivered candidate commit run the following from the repository root. The companion build-source ZIP may also be extracted and built directly if Git is unavailable. A Git build receipt includes the commit and tree. The source ZIP receipt has a null Git field.
 
 ```cmd
-node redown-mini\build.mjs && py -3 -B redown-mini\package.py
-py -3 -B laboratory\agent-native\campaign11\package-check.py HEAD
-py -3 -B laboratory\agent-native\campaign11\physical.py fixture
+node --version && py -3 --version && node redown-mini\build.mjs && py -3 -B redown-mini\package.py && certutil -hashfile redown-mini\dist\redown-mini-0.1.8-unpacked.zip SHA256
 ```
 
-In Chrome Extensions, load the exact `redown-mini\dist\unpacked` folder. Record Chrome version, extension ID and whether this is a fresh install or an update at the same path. In ReDown Settings, assign both Chrome shortcuts. Start with empty Downloads and leave only Local ReDown enabled. Use native right-click on the fixed loopback image and activate one menu item. Use both Screenshot shortcuts. Verify the first save works with the Shelf closed and with Google Drive disconnected. Add Local General Downloads by applying the [two-Local menu sample](fixtures/menu-local.json). Repeat for both native leaves. Apply the [two-Local Screenshot sample](fixtures/screenshot-local.json). A screenshot gesture should produce exactly two distinct files in the intended relative locations. For the four-position fixtures in this unregistered build, only the two Local positions can deliver.
+Compare the ZIP and member hashes with the delivery receipt. Load `redown-mini\dist\unpacked` or the extracted unpacked ZIP through **Chrome → Extensions → Developer Mode → Load unpacked**. Verify ReDown 0.1.8 and the extension ID above. Confirm the bindings shown in Settings. The suggested shortcuts are **Alt+Q** and **Ctrl+Shift+Y**. Use **Assign shortcuts** if Chrome left either unassigned or another extension uses it.
 
-For the field-specific short and long JPEG observations, serve the deterministic JPEG fixture in a second CMD window. Use the printed loopback address. Verify both independent SHA-256 values against the printed oracle after Chrome save and again after restart. Use the inherited PNG fixture for automated single-output screenshot checks.
+## First-run Local and native proof
+
+In a second CMD window start the fixed-byte loopback fixture. Keep it running and open the URL printed by the command.
 
 ```cmd
 py -3 -B laboratory\agent-native\campaign12\jpeg-fixture.py
 ```
 
-For calibrated PyAutoGUI clicks, follow the [XI fixture and calibration](../campaign11/PILOT.md#calibrated-pyautogui-journey). The historical script calls its Mini instrument profile `mini-v2`. Use version `0.1.7`, the actual v0.1.7 extension ID, and fresh screenshots of each displayed native label. Use the authorized controlled fixture and one exact selected leaf per plan. Keep short, large, repeated and unrelated-image controls separate.
+1. With the Shelf closed and Google disconnected, right-click the short JPEG and choose **Save to Local · ReDown Folder**. Use each shortcut once on the fixture page. History should show one output per gesture in `Downloads\ReDown`.
+2. In Providers, enable only **General Downloads** and close the Shelf. Repeat a native save and a screenshot. Expect one output per gesture in the Downloads root. Repeat with the large JPEG and after fully quitting and restarting Chrome. Repeat the same image twice to check that separate gestures produce separate names.
+3. For each JPEG, compare its byte count and SHA-256 with the fixture’s printed manifest. For screenshots, compare against the SHA-256 in the operation’s **Save evidence**. Confirm the filename extension in Explorer and its path in Chrome Downloads. A file hash is separate from app or browser metadata.
 
 ```cmd
-py -3 -B laboratory\agent-native\campaign11\physical.py check-plan C:\ReDown-Test\plan.json && py -3 -B laboratory\agent-native\campaign11\physical.py native C:\ReDown-Test\plan.json
-py -3 -B laboratory\agent-native\campaign11\physical.py binding-1 C:\ReDown-Test\plan.json && py -3 -B laboratory\agent-native\campaign11\physical.py binding-2 C:\ReDown-Test\plan.json
-certutil -hashfile "C:\ReDown-Test\downloads\ReDown\FIXTURE-BASENAME.jpg" SHA256
+dir "C:\path\to\downloaded-file.jpg" && certutil -hashfile "C:\path\to\downloaded-file.jpg" SHA256
 ```
 
-Record requested and actual basename for synthetic fixtures only. In History, find the operation, then enable Debug Mode in Settings and run `diagnostics {"operationId":"YOUR-CONTROLLED-OPERATION-ID"}`. Take one observation immediately and another after a natural worker idle and complete Chrome restart. Refresh existing history, check that a second physical file did not appear, and independently reopen and hash the fixture. A new verified prefix tier still uses Chrome source metadata and reported size. Preserve unknown results, disk full, cancellations and failed evidence as separate outcomes.
+If History is pending, record the Chrome version and operation ID. Refresh History. In Settings, enable Debug Mode and run `diagnostics {"operationId":"the-id"}`. Record the redacted observation before and after a full restart. An aligned, exact owned retained prefix with matching browser size can establish browser completion. Compare the physical SHA-256 independently. For a failure, keep the original row and record its status rather than repeating that gesture automatically.
 
-Use each advanced diagnostic only with explicit synthetic fixtures. The package has no registered Drive client. Registration, connection to an actual Google account, hosted testing and store review remain separately authorized work.
+## Live Google and four-way proof
+
+1. In Providers click **Connect** and authorize Drive file access in Chrome using the intended account. Local remains available. Confirm Google shows Connected, both Google choices are initially off, and General Cloud is ready.
+2. Enable only Google’s **General Cloud**, disable both Local choices and close the Shelf. Right-click the fixture JPEG and use both shortcuts. Repeat with only Google’s **ReDown Folder** enabled. Selection starts preparation. Wait for **Folder ready**, then close the Shelf and save. Expect each Google-only gesture to make one Drive object and leave Chrome Downloads unchanged. An existing app-marked, writable Regular folder named `redown` under My Drive can be reused. Keep any ambiguity or permission error for review.
+3. Enable all four choices. Right-click once per position. Each leaf should make exactly one output. Use each screenshot shortcut. Each gesture should make two physical Local files and two Drive objects from one capture. Compare all four screenshot hashes. For each Drive file record the object ID and parent in My Drive, then download the exact object for the pilot and compare its size and SHA-256 with History. Verify the Google-only Downloads check before manually downloading the Drive readback.
+4. Quit Chrome fully, reopen it, leave the Shelf closed and repeat the first Google native click and screenshot. Then log out via Providers, verify Google entries disappear while enabled Local entries still work, and confirm Google checkboxes keep their previous selections.
+5. Finish with zero selected positions and then offline Local using the loopback fixture. Zero selection should make zero files. Local-only gestures work without Drive. A source that needs the Internet still requires its own connection.
+
+## Manifest controls
+
+Use the supplied [fixtures](fixtures). Upload each in Settings, check the preview, apply, export, change again, and Undo. Confirm the new native leaves have Chrome acknowledgment. Apply the screenshot Manifest after enabling more checkbox targets and verify its explicit routes take precedence. Undo the first Screenshot Manifest to restore checkbox-based behavior. Test both Local v2 samples and both four-position samples. For the Google screenshot sample, replace `fixture-drive-actor` with the account ID from your own default Screenshot export taken while connected with Google choices enabled. A sample ID never binds to another account. Export and share account-bound samples only with authorized people. The v1 projection uses the historical Local path `Downloads\ReDown-Mini` where applicable.
+
+The packaged candidate, controlled transport qualification, installed Chrome, Windows disk verification and live Drive qualification have separate receipts.

@@ -19,29 +19,30 @@
     <button id="t-history" role="tab" aria-controls="history" aria-selected="false" tabindex="-1">History</button>
     <button id="t-settings" role="tab" aria-controls="settings" aria-selected="false" tabindex="-1">Settings</button>
   </nav>
+  <p id="loading" class="loading" role="status" hidden><span>Loading</span><span id="loading-dots" aria-hidden="true">.</span></p>
   <p id="notice" class="notice" role="status" aria-live="polite"></p>
   <section id="providers" class="page" role="tabpanel" aria-labelledby="t-providers">
     <p class="provider-tagline">Save Local or with Google!</p>
     <p id="providers-status" class="subtle" role="status"></p>
     <article class="provider drive disconnected" id="drive-card">
       <div class="heading">
-        <span class="logo drive-icon" aria-hidden="true">G</span>
+        <span class="logo drive-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 10h7l3 3h8v12H7Z"/><path d="M7 10V7h7l3 3h8v3"/></svg></span>
         <div class="provider-copy"><h2>Google Drive</h2><span class="state" id="drive-state">Not connected</span></div>
         <button class="action" id="connect" type="button">Connect</button>
         <button class="expand" type="button" aria-label="Google Drive destinations" aria-expanded="false" aria-controls="drive-details"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg></button>
       </div>
       <div class="details" id="drive-details" inert aria-hidden="true"><div class="detail-inner">
         <div class="choices">
-          <label class="choice"><input type="checkbox" data-provider="google" data-id="general-cloud"><span>General Cloud<small>My Drive/</small></span></label>
-          <label class="choice"><input type="checkbox" data-provider="google" data-id="redown-folder"><span>ReDown Folder<small>My Drive/ReDown/</small></span></label>
+          <label class="choice"><input type="checkbox" data-provider="google" data-id="general-cloud"><span>General Cloud<small id="google-general-state">My Drive/</small></span></label>
+          <label class="choice"><input type="checkbox" data-provider="google" data-id="redown-folder"><span>ReDown Folder<small id="google-folder-state">My Drive/ · managed folder</small></span></label>
         </div>
         <p class="subtle" id="drive-note"></p>
-        <button type="button" id="prepare-folder" hidden>Prepare ReDown folder</button>
+        <button type="button" id="prepare-folder" hidden>Retry folder preparation</button>
       </div></div>
     </article>
     <article class="provider local" id="local-card">
       <div class="heading">
-        <span class="logo" aria-hidden="true"><svg viewBox="0 0 40 40" class="cat"><path d="M8 24V9l9 6h6l9-6v15c0 7-6 11-12 11S8 31 8 24Z"/><path d="M15 24h1m8 0h1m-7 4 2 2 2-2M6 28h7m14 0h7"/></svg></span>
+        <span class="logo local-art" aria-hidden="true"><svg viewBox="0 0 40 40" class="cat"><path d="M8 24V9l9 6h6l9-6v15c0 7-6 11-12 11S8 31 8 24Z"/><path d="M15 24h1m8 0h1m-7 4 2 2 2-2M6 28h7m14 0h7"/></svg></span>
         <div class="provider-copy"><h2>Local</h2><span class="state ready">Connected</span></div>
         <button class="expand" type="button" aria-label="Local destinations" aria-expanded="false" aria-controls="local-details"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg></button>
       </div>
@@ -53,7 +54,7 @@
       </div></div>
     </article>
     <aside class="coming" aria-label="Google Cloud coming soon">
-      <span class="coming-icon" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M11 26a6 6 0 1 1 1-12 8 8 0 0 1 14 2 5 5 0 0 1 0 10Z"/><path class="cloud-accent" d="M12 14a8 8 0 0 1 14 2"/></svg></span>
+      <span class="coming-icon" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M11 26a6 6 0 1 1 1-12 8 8 0 0 1 14 2 5 5 0 0 1 0 10Z"/><path class="cloud-accent" d="M12 14a8 8 0 0 1 7-3"/><path class="cloud-accent-alt" d="M19 11a8 8 0 0 1 7 5"/></svg></span>
       <div class="coming-copy"><strong>Google Cloud</strong><small>Future concept</small></div><span class="soon">Coming soon</span>
     </aside>
   </section>
@@ -62,6 +63,9 @@
     <p id="capacity" class="subtle"></p>
     <p id="empty">No recorded saves.</p>
     <ol id="activity" aria-label="Saved operations"></ol>
+    <nav id="history-pages" class="row history-pages" aria-label="History pages" hidden>
+      <button id="history-prev" type="button">Prev</button><span id="history-page" role="status"></span><button id="history-next" type="button">Next</button>
+    </nav>
   </section>
   <section id="settings" class="page" role="tabpanel" aria-labelledby="t-settings" hidden>
     <h2>Settings<span class="heading-dot">.</span></h2>

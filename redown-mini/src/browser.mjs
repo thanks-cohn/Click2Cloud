@@ -5,42 +5,64 @@ import { menuProjection, screenshotOutputs } from './destinations.mjs';
 export async function activeDocument(api, delivered) {
   const window = await api.windows.getLastFocused({ windowTypes: ['normal'] });
   const [tab] = window.focused ? await api.tabs.query({ active: true, windowId: window.id }) : [];
-  if (!tab || tab.id !== delivered?.id || tab.windowId !== delivered.windowId || !ordinaryPage(tab.url)) {
+  if (!tab || !Number.isSafeInteger(tab.id) || tab.pendingUrl || !ordinaryPage(tab.url) ||
+      (Number.isSafeInteger(delivered?.id) && tab.id !== delivered.id) ||
+      (Number.isSafeInteger(delivered?.windowId) && tab.windowId !== delivered.windowId)) {
     throw issue('SCREENSHOT_PAGE_UNSUPPORTED');
   }
   const [report] = await api.scripting.executeScript({
     target: { tabId: tab.id }, func: () => location.href
   }).catch(() => []);
-  if (!report?.documentId || report.result !== tab.url || (delivered.url && delivered.url !== tab.url)) {
+  if (!report?.documentId || report.result !== tab.url || (delivered?.url && delivered.url !== tab.url)) {
     throw issue('SCREENSHOT_DOCUMENT_CHANGED');
   }
   return { tabId: tab.id, windowId: window.id, documentId: report.documentId, url: tab.url };
 }
 
-export async function capture(api, delivered, command, config, menu, readiness = {}) {
-  const before = await activeDocument(api, delivered);
-  const targets = menu && screenshotOutputs(config, menu, before.url, command, readiness);
-  const claims = targets ? targets.map(target => target.contributors) : screenshotPlan(config.value, config.revision, before.url, command);
-  let invalidated = false;
-  const focus = windowId => { if (windowId !== before.windowId) invalidated = true; };
-  const activate = ({ tabId, windowId }) => {
-    if (windowId === before.windowId && tabId !== before.tabId) invalidated = true;
+// Same watch-and-corroborate lifetime as Regular's visible-tab source,
+// using activeTab plus scripting for document ID instead of webNavigation.
+export function watchVisibleDocument(api, delivered) {
+  let tabId = delivered?.id;
+  let windowId = delivered?.windowId;
+  let changed = false;
+  const watching = [
+    [api.windows.onFocusChanged, id => { if (id !== windowId) changed = true; }],
+    [api.tabs.onActivated, entry => {
+      if ((!Number.isSafeInteger(windowId) || entry.windowId === windowId) && entry.tabId !== tabId) changed = true;
+    }],
+    [api.tabs.onUpdated, (id, change) => {
+      if ((!Number.isSafeInteger(tabId) || id === tabId) && (change.url !== undefined || change.status === 'loading' || change.discarded)) changed = true;
+    }],
+    [api.tabs.onRemoved, id => { if (id === tabId) changed = true; }],
+    [api.tabs.onReplaced, (_added, removed) => { if (removed === tabId) changed = true; }]
+  ];
+  for (const [event, listener] of watching) event?.addListener(listener);
+  return {
+    pin(document) { tabId = document.tabId; windowId = document.windowId; },
+    verify() { if (changed) throw issue('SCREENSHOT_DOCUMENT_CHANGED'); },
+    close() { for (const [event, listener] of watching) event?.removeListener(listener); }
   };
-  const update = (tabId, change) => {
-    if (tabId === before.tabId && (change.url || change.status === 'loading')) invalidated = true;
-  };
-  const watch = [[api.windows.onFocusChanged, focus], [api.tabs.onActivated, activate], [api.tabs.onUpdated, update]];
-  for (const [event, listener] of watch) event.addListener(listener);
+}
+
+export async function capture(api, delivered, command, config, menu, readiness = {}, gestureDocument, gestureWatch) {
+  const watch = gestureWatch ?? watchVisibleDocument(api, delivered);
   try {
-    const ready = await activeDocument(api, delivered).catch(() => null);
-    if (invalidated || JSON.stringify(before) !== JSON.stringify(ready)) throw issue('SCREENSHOT_DOCUMENT_CHANGED');
+    const before = gestureDocument ?? await activeDocument(api, delivered);
+    watch.pin(before);
+    const targets = menu && screenshotOutputs(config, menu, before.url, command, readiness);
+    const claims = targets ? targets.map(target => target.contributors) : screenshotPlan(config.value, config.revision, before.url, command);
+    async function verify() {
+      const observed = await activeDocument(api, delivered).catch(() => null);
+      watch.verify();
+      if (JSON.stringify(before) !== JSON.stringify(observed)) throw issue('SCREENSHOT_DOCUMENT_CHANGED');
+    }
+    await verify();
     const data = await api.tabs.captureVisibleTab(before.windowId, { format: 'png' })
       .catch(() => { throw issue('CAPTURE_UNAVAILABLE'); });
-    const after = await activeDocument(api, delivered).catch(() => null);
-    if (invalidated || JSON.stringify(before) !== JSON.stringify(after)) throw issue('SCREENSHOT_DOCUMENT_CHANGED');
+    await verify();
     return { data, claims, name: 'Screenshot.png', ...(targets && { targets }) };
   } finally {
-    for (const [event, listener] of watch) event.removeListener(listener);
+    watch.close();
   }
 }
 

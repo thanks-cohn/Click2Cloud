@@ -1,16 +1,16 @@
 # ReDown experimental build
 
-The independent ReDown 0.1.x engineering branch runs as an unpacked Chrome Manifest V3 extension. Build, test and install it separately from Regular ReDown. The public product title is **ReDown**. The directory name remains `redown-mini` for engineering use.
+The independent ReDown 0.1.x engineering branch runs as an unpacked Chrome Manifest V3 extension. It builds independently and uses the original ReDown Chrome extension ID and Google OAuth client. The public product title is **ReDown**. The directory name remains `redown-mini` for engineering use.
 
 ```cmd
 node redown-mini\build.mjs && py -3 -B redown-mini\package.py
 ```
 
-The build produces `redown-mini/dist/unpacked` and a ZIP under `redown-mini/dist`. On Linux, run `node redown-mini/build.mjs` followed by `python3 -B redown-mini/package.py`. Use a disposable Chrome profile where unpacked installation is allowed. Keep the same unpacked path to test an update.
+The build produces `redown-mini/dist/unpacked` and a ZIP under `redown-mini/dist`. On Linux, run `node redown-mini/build.mjs` followed by `python3 -B redown-mini/package.py`. The owner manages uninstalling Regular ReDown before loading this unpacked candidate. See the Windows pilot for Chrome setup and verification.
 
-- **Providers** shows Drive and Local. Local starts independent of any account, with Downloads/ReDown enabled. Reveal the choices through hover, focus or the disclosure button. The experimental package ships without a Google OAuth client.
-- **History** shows the output of each save, including distinctions between Chrome metadata, uncertainty, and verified provider evidence.
-- **Settings** uploads, previews, applies, exports and undoes either Manifest. Use **Assign shortcuts** for Chrome's shortcut assignment. Debug Mode is off by default.
+- **Providers** shows Drive and Local. Local starts independent of any account, with Downloads/ReDown enabled. Reveal the choices through hover, focus or the disclosure button. Connect invokes Chrome consent for the existing client and Drive file scope. Enable either Drive position explicitly. Selecting ReDown Folder prepares or reuses its verified managed folder.
+- **History** shows 25 operations per page, newest first, with output evidence, including distinctions between Chrome metadata, uncertainty, and verified provider evidence.
+- **Settings** uploads, previews, applies, exports and undoes either Manifest. Use **Assign shortcuts** for Chrome's shortcut assignment. Debug Mode is off by default. Until you apply a Screenshot Manifest, shortcuts follow your enabled destinations.
 
 [Campaign XII](../laboratory/agent-native/campaign12/README.md) · [Sample Manifests](../laboratory/agent-native/campaign12/fixtures) · [Windows CMD pilot](../laboratory/agent-native/campaign12/PILOT.md)
 

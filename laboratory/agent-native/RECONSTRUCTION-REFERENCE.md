@@ -4,7 +4,7 @@
 
 [Campaign X · ReDown-Mini](campaign10/README.md) links the reconstruction contract, Mini source, comparative observations and remaining scope.
 
-[Campaign XII](campaign12/README.md) links newly reviewed Regular menu and Google destination spans, controlled Chrome/Drive proof and the new Mini Manifest semantics.
+[Campaign XII](campaign12/README.md) links original Google, screenshot, queue, History and notice anchors with exact current Mini rules and qualification. The prior candidate and field observations remain indexed from the same entry.
 
 [Campaign XI](campaign11/README.md) adds dedicated Regular and Mini acquisition views, the [venture coverage ledger](campaign11/venture.tsv), [canonical RCBS review](rcbs/README.md) and [permanent instruments](campaign11/INSTRUMENTS.md).
 

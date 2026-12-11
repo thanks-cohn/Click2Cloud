@@ -1,6 +1,6 @@
-import { issue, manifestLimit, screenshotPlan } from './contract.mjs';
+import { issue, manifestLimit } from './contract.mjs';
 import { compareManifests, convertManifest, inspectManifest, recombineManifest } from './portable.mjs';
-import { defaultGoogleDrive, defaultLocalDownloads, providerPositions, screenshotOutputs } from './destinations.mjs';
+import { defaultGoogleDrive, defaultLocalDownloads, providerPositions, screenshotOutputs, usesDefaultScreenshot } from './destinations.mjs';
 
 export const apiVersion = 1;
 const choice = (...choices) => ({ enum: choices });
@@ -39,7 +39,7 @@ const operations = {
   'rules.explain': ['read', {
     url: { type: 'string', minLength: 1, maxLength: 8192 },
     command: choice('screenshot.capture.alt-q', 'screenshot.capture.ctrl-shift-y')
-  }, ['url', 'command'], 'Calculate Local Screenshot claims without capture or download.'],
+  }, ['url', 'command'], 'Explain active Screenshot targets and readiness without capture.'],
   'connections.list': ['read', {}, [], 'Read Local and provider availability.'],
   'destinations.set': ['write', { provider: choice('local', 'google'), id: token, enabled: boolean, revision, confirmed: choice(true) },
     ['provider', 'id', 'enabled', 'revision', 'confirmed'], 'Enable or disable one destination without changing its grant.'],
@@ -48,7 +48,7 @@ const operations = {
   'google.folder': ['write', { confirmed: choice(true) }, ['confirmed'], 'Prepare or reconcile the exact managed folder.'],
   'shortcuts.open': ['write', { confirmed: choice(true) }, ['confirmed'], 'Open Chrome shortcut assignment.'],
   'debug.set': ['write', { enabled: boolean, confirmed: choice(true) }, ['enabled', 'confirmed'], 'Set diagnostic visibility locally.'],
-  'operations.list': ['read', {}, [], 'Read recorded, redacted Local activity.'],
+  'operations.list': ['read', {}, [], 'Read recorded Local and Google Drive activity.'],
   'operations.reconcile': ['reconcile', {}, [], 'Query Chrome and settle existing operations without new downloads.'],
   'menu.reconcile': ['reconcile', {}, [], 'Project the current Local menu and return Chrome acknowledgement.'],
   diagnostics: ['read', { operationId: token }, ['operationId'], 'Read redacted download predicates and build identity.'],
@@ -136,17 +136,29 @@ export function runOffline(request) {
 export function createApi({ config, menu, assignments, operations: journal, version, extensionId, google,
   debug = { get: async () => false, set: async () => { throw issue('OPERATION_UNAVAILABLE'); } }, shortcuts }) {
   const readinessOf = () => google?.readiness() ?? {};
-  const manifest = action => params => config.applyAction({ ...params, action, portable: true });
+  const manifest = action => params => config.applyAction({ ...params, action, portable: true,
+    ...(action === 'export' && { readiness: readinessOf() }) });
   const statusRow = row => ({ revision: row.revision, undo: row.undo?.id ?? null,
     preview: row.preview && { id: row.preview.id, revision: row.preview.revision,
       ready: Boolean(row.preview.value), unavailable: row.preview.unavailable ?? [], inactive: row.preview.inactive ?? [],
       expires: row.preview.expires } });
-  const activation = async (params, action) => {
+  const activation = async (params, action, prepareFolder = true) => {
     const receipt = await manifest(action)(params);
     if (params.kind !== 'menu' || receipt.unchanged) return receipt;
     const { menu: row } = await config.read();
-    return { ...receipt, menuReady: await menu.project(row.revision, row.value, readinessOf()).then(() => true, () => false) };
+    const menuReady = await menu.project(row.revision, row.value, readinessOf()).then(() => true, () => false);
+    const folderError = prepareFolder ? await prepareSelectedFolder(row) : null;
+    return { ...receipt, menuReady: folderError || !folderSelected(row) ? menuReady : menu.ready?.(row.revision) ?? menuReady,
+      ...(folderError && { folderError }) };
   };
+  const folderSelected = row => providerPositions(row.value).some(position =>
+    position.provider === 'google' && position.id === 'redown-folder' && position.enabled);
+  async function prepareSelectedFolder(row) {
+    if (google?.status().state !== 'connected' || google.status().folderReady || !folderSelected(row)) return null;
+    try { await changeConnection('prepareFolder'); }
+    catch (error) { return error.code ?? 'GOOGLE_FOLDER_UNVERIFIED'; }
+    return null;
+  }
   async function changeConnection(action) {
     if (!google) throw issue('GOOGLE_REGISTRATION_REQUIRED');
     try { return await google[action](); }
@@ -165,7 +177,7 @@ export function createApi({ config, menu, assignments, operations: journal, vers
         positions: providerPositions(state.menu.value, readinessOf()).map(({ authority, ...row }) => row),
         capacity: journal.capacity?.(),
         config: {
-          screenshot: { ...statusRow(state.screenshot), activeRules: state.screenshot.value.rules.filter((rule, index) =>
+          screenshot: { ...statusRow(state.screenshot), providerDefaults: usesDefaultScreenshot(state.screenshot), activeRules: state.screenshot.value.rules.filter((rule, index) =>
             rule.active && index !== state.screenshot.value.automaticRule).length },
           menu: statusRow(state.menu)
         },
@@ -192,7 +204,7 @@ export function createApi({ config, menu, assignments, operations: journal, vers
     'settings.set': async ({ name, value, revision }) => {
       const { screenshot } = await config.read();
       if (revision !== screenshot.revision) throw issue('CONFIG_REVISION_CHANGED');
-      const next = revision === 0 ? JSON.parse((await manifest('export')({ kind: 'screenshot', view: 'effective' })).text)
+      const next = usesDefaultScreenshot(screenshot) ? JSON.parse((await manifest('export')({ kind: 'screenshot', view: 'effective' })).text)
         : screenshot.intent ? JSON.parse(screenshot.intent.replace(/^\uFEFF/u, '')) : structuredClone(screenshot.value);
       next[settings[name].field] = value;
       const preview = await config.applyAction({ kind: 'screenshot', text: JSON.stringify(next),
@@ -201,13 +213,10 @@ export function createApi({ config, menu, assignments, operations: journal, vers
     },
     'rules.list': async () => {
       const { screenshot } = await config.read();
-      return { revision: screenshot.revision, implicitLocal: screenshot.revision === 0, rules: screenshot.value.rules };
+      return { revision: screenshot.revision, providerDefaults: usesDefaultScreenshot(screenshot), rules: screenshot.value.rules };
     },
     'rules.explain': async ({ url, command }) => {
       const { screenshot, menu: row } = await config.read();
-      if (screenshot.value.schemaVersion === 1) {
-        return { revision: screenshot.revision, claims: screenshotPlan(screenshot.value, screenshot.revision, url, command) };
-      }
       const outputs = screenshotOutputs(screenshot, row, url, command, readinessOf()).map(({ authority, ...target }) => target);
       return { revision: screenshot.revision, claims: outputs.map(target => target.contributors), outputs };
     },
@@ -229,9 +238,15 @@ export function createApi({ config, menu, assignments, operations: journal, vers
       target.enabled = enabled;
       const preview = await config.applyAction({ kind: 'menu', text: JSON.stringify(value), action: 'preview',
         portable: true, expectedRevision: revision, preserveDraft: true });
-      return activation({ kind: 'menu', target: preview.id, revision, allowPartial: true }, 'commit');
+      return activation({ kind: 'menu', target: preview.id, revision, allowPartial: true }, 'commit',
+        provider === 'google' && id === 'redown-folder' && enabled);
     },
-    'google.connect': () => changeConnection('connect'),
+    'google.connect': async () => {
+      await changeConnection('connect');
+      const { menu: row } = await config.read();
+      const folderError = await prepareSelectedFolder(row);
+      return { ...google.status(), ...(folderError && { folderError }) };
+    },
     'google.disconnect': () => changeConnection('disconnect'),
     'google.folder': () => changeConnection('prepareFolder'),
     'shortcuts.open': () => shortcuts(),
@@ -262,7 +277,7 @@ export function createApi({ config, menu, assignments, operations: journal, vers
     if (surface === 'console' && operation === 'help') return help().filter(row => consoleOperations.includes(row.id));
     const result = await implementation[operation](params);
     if (surface !== 'console') return result;
-    const redactRows = rows => rows.map(row => ({ ...row, outputs: row.outputs.map(({ filename, actualBasename, ...value }) => value) }));
+    const redactRows = rows => rows.map(row => ({ ...row, outputs: row.outputs.map(({ filename, actualBasename, objectId, sha256, ...value }) => value) }));
     if (operation === 'status') return { ...result, operations: redactRows(result.operations) };
     if (operation === 'operations.list') return redactRows(result);
     if (operation === 'diagnostics') return { ...result, outputs: result.outputs.map(({ requestedBasename, candidate, ...row }) => {

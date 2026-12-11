@@ -45,6 +45,64 @@ test('all 16 selections and all four independent Drive readiness masks order and
   }
 });
 
+test('beginner screenshot follows individual and mixed checkbox intent, reports unavailable, exports and returns to defaults on Undo', async () => {
+  const disk = storage();
+  const config = createConfig(disk, { version: '0.1.8' });
+  let session = {};
+  let preparations = 0;
+  const google = {
+    readiness: () => session,
+    status: () => ({ state: session['general-cloud'] ? 'connected' : 'disconnected', folderReady: Boolean(session['redown-folder']) }),
+    async connect() { session = { 'general-cloud': ready['general-cloud'] }; },
+    async prepareFolder() { preparations++; session = ready; }
+  };
+  const dispatch = createApi({ config, google, menu: { project: async () => {}, ready: () => true },
+    assignments: async () => [], operations: { list: async () => [] }, version: '0.1.8' });
+  const call = (operation, params = {}) => dispatch({ version: apiVersion, operation, params }, 'shelf');
+  const explain = () => call('rules.explain', { url: 'https://fixture.test/', command: 'screenshot.capture.alt-q' });
+  const selected = async () => (await explain()).outputs.map(row => row.provider + ':' + row.id);
+  async function set(position, enabled) {
+    const [provider, id] = position.split(':');
+    const revision = (await config.read()).menu.revision;
+    return call('destinations.set', { provider, id, enabled, revision, confirmed: true });
+  }
+  assert.deepEqual(await selected(), [calls[1]]);
+  await set(calls[1], false);
+  await assert.rejects(explain, { code: 'SCREENSHOT_DESTINATION_DISABLED' });
+  await set(calls[0], true);
+  assert.deepEqual(await selected(), [calls[0]]);
+  await set(calls[0], false);
+  await call('google.connect', { confirmed: true });
+  assert.equal(preparations, 0);
+  await set(calls[2], true);
+  assert.deepEqual(await selected(), [calls[2]]);
+  await set(calls[2], false);
+  await set(calls[3], true);
+  assert.equal(preparations, 1);
+  assert.deepEqual(await selected(), [calls[3]]);
+  assert.equal((await explain()).outputs[0].code, undefined);
+  for (const position of calls.slice(0, 3)) await set(position, true);
+  assert.deepEqual(await selected(), calls);
+  const exported = await call('manifest.export', { kind: 'screenshot', view: 'effective' });
+  const value = inspectManifest('screenshot', exported.text).value;
+  assert.equal(value.rules[0].destinations.length, 4);
+  assert.deepEqual(value.rules[0].destinations.slice(2).map(row => row.accountId), ['fixture-drive-actor', 'fixture-drive-actor']);
+  session = {};
+  assert.deepEqual((await explain()).outputs.map(row => row.code ?? null),
+    [null, null, 'GOOGLE_DESTINATION_UNAVAILABLE', 'GOOGLE_DESTINATION_UNAVAILABLE']);
+  assert.deepEqual((await call('manifest.export', { kind: 'screenshot' })).omitted, ['general-cloud', 'redown-folder']);
+  const explicit = JSON.parse(screenshotLocalText);
+  explicit.rules[0].destinations = [{ provider: 'local', positionId: 'general' }];
+  const text = JSON.stringify(explicit);
+  const preview = await call('manifest.preview', { kind: 'screenshot', text });
+  await call('manifest.apply', { kind: 'screenshot', revision: preview.revision, target: preview.id, confirmed: true });
+  assert.deepEqual(await selected(), [calls[0]]);
+  assert.equal((await call('manifest.export', { kind: 'screenshot' })).text, text);
+  await call('manifest.undo', { kind: 'screenshot', revision: 1, target: preview.id, confirmed: true });
+  await set(calls[1], false);
+  assert.deepEqual(await selected(), [calls[0], calls[2], calls[3]]);
+});
+
 test('serial Native ACK, Google subtree rejection, stale revision and zero actions', async () => {
   const wire = [];
   const api = { runtime: {}, contextMenus: {

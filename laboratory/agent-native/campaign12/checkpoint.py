@@ -13,6 +13,9 @@ from graft4_package import metadata, package_files
 
 BASE = "46038a09d5e735bdaa091acede8f6c8fd688f0d0"
 CARRIER = "ecaf0b7c53a5c65187c02e7d45bc2826068432b2"
+REVISED_ORDER = "2e4fb994abe7c20925fe8347c891846793919e2e"
+BEFORE = "ffbcf6145ebba66939a105621f535b8e31853115"
+ORDER = "laboratory/CODEX_CAMPAIGN_XII_GOOGLE_ONLY.md"
 REGULAR = "92e7c980afa7925f8c452aa9ef1b15cee567154e"
 LOCAL_TAG = "b50d5ba0374a375b8b13d1027d210a7be4cf6034"
 IMPORTS = {"AGENTS.md", "laboratory/CODEX_CAMPAIGN_XII_GOOGLE_ONLY.md"}
@@ -61,7 +64,8 @@ def admission(tree):
             reason = "Campaign XII non-shipping knowledge or instrument"
         changes[path] = {"before": before.get(path), "after": after.get(path), "reason": reason,
                          "reference": "laboratory/agent-native/campaign12/README.md"}
-    return {"schemaVersion": 1, "baseline": BASE, "carrier": CARRIER, "paths": changes}
+    return {"schemaVersion": 1, "baseline": BASE, "carrier": CARRIER, "revisedWorkOrder": REVISED_ORDER,
+            "candidateBefore": BEFORE, "paths": changes}
 
 
 def verify_conservation(head):
@@ -70,8 +74,15 @@ def verify_conservation(head):
     require(commits and not git("rev-list", "--merges", BASE + ".." + head).strip(), "Expected linear Campaign XII lineage")
     first = records(commits[0])
     require(git("rev-parse", commits[0] + "^").decode().strip() == BASE, "Campaign XII must start at Local V2")
-    require(diff(base, first) == IMPORTS and all(first[key] == carrier[key] == current[key] for key in IMPORTS),
-            "Campaign XII request import differs from the immutable carrier")
+    require(diff(base, first) == IMPORTS and all(first[key] == carrier[key] for key in IMPORTS),
+            "Original Campaign XII import differs from its immutable carrier")
+    previous, revised = map(records, (BEFORE, REVISED_ORDER))
+    subprocess.check_call(["git", "merge-base", "--is-ancestor", BEFORE, head], cwd=ROOT)
+    require(current[ORDER] == revised[ORDER] and current["AGENTS.md"] == previous["AGENTS.md"],
+            "Revised request or branch instructions differ")
+    old_evidence = {path for path in previous if path.startswith("laboratory/agent-native/evidence/campaign-xii/")}
+    require(all(current.get(path) == previous[path] for path in old_evidence), "0.1.7 evidence changed")
+    require(len(old_evidence) > 0, "0.1.7 evidence unavailable")
     require(git("rev-parse", "redown-mini-local-v2").decode().strip() == LOCAL_TAG and
             git("rev-parse", "redown-mini-local-v2^{commit}").decode().strip() == BASE, "Local V2 tag changed")
     require(git("rev-parse", "redown-mini-local-v1^{commit}").decode().strip() ==
@@ -85,14 +96,15 @@ def verify_conservation(head):
     protected = {path for path in regular if path.startswith(("src/", "extension/", "tests/", "scripts/", "right2cloud-module/", ".github/"))
                  or path in {"package.json", "package-lock.json", ".gitattributes"}}
     require(all(current.get(path) == regular[path] for path in protected), "Protected Regular source differs")
-    return {"status": "PASS", "head": head, "immutableImport": commits[0], "protectedSourcePaths": len(protected),
+    return {"status": "PASS", "head": head, "immutableImport": commits[0], "revisedWorkOrder": REVISED_ORDER,
+            "candidateBefore": BEFORE, "historicalEvidenceFilesPreserved": len(old_evidence), "protectedSourcePaths": len(protected),
             "inheritedPaths": len(base), "changedAndNewPaths": len(changed), "removedPaths": 0}
 
 
-def verify_archive():
-    build = json.loads((DELIVERY / "build-receipt.json").read_bytes())
-    qualified = json.loads((DELIVERY / "qualification.json").read_bytes())["candidate"]
-    archive = DELIVERY / qualified["zip"]
+def verify_archive(directory):
+    build = json.loads((directory / "build-receipt.json").read_bytes())
+    qualified = json.loads((directory / "qualification.json").read_bytes())["candidate"]
+    archive = directory / qualified["zip"]
     require(build["git"]["dirty"] is False and qualified["runtimeRevision"] == build["git"]["revision"], "Candidate source receipt differs")
     require(sha256(archive.read_bytes()).hexdigest() == qualified["zipSha256"], "Candidate ZIP checksum differs")
     require(build["membersSha256"] == qualified["membersSha256"], "Candidate member digest differs")
@@ -130,7 +142,8 @@ def verify():
     for row in workers:
         assert sha256((ROOT / row["path"]).read_bytes()).hexdigest() == row["sha256"]
     assert len(workers) == 16
-    return conservation | {"candidate": verify_archive(),
+    return conservation | {"candidateBeforePackage": verify_archive(DELIVERY),
+                            "candidate": verify_archive(DELIVERY / "completion"),
                             "regular": {"members": len(observed), "archivedMembersSha256": archived_digest,
                                        "buildMetadataDifference": differences, "workers": len(workers),
                                        "workerDigest": identity["workerCodeDigest"]}}

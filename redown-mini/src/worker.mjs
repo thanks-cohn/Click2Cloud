@@ -1,7 +1,8 @@
 import { apiVersion, createApi } from './api.mjs';
-import { acquireSelected, capture, createMenu } from './browser.mjs';
+import { acquireSelected, activeDocument, capture, createMenu, watchVisibleDocument } from './browser.mjs';
 import { commands, issue, nativeSource } from './contract.mjs';
 import { createConfig } from './config.mjs';
+import { screenshotOutputs } from './destinations.mjs';
 import { createGoogle } from './google.mjs';
 import { createOperations } from './operations.mjs';
 
@@ -13,7 +14,10 @@ export function start(api, options = {}) {
   const storage = api.storage.local;
   const config = createConfig(storage, { version });
   const google = options.google ?? createGoogle({ registration: manifest.oauth2, identity: api.identity, storage,
-    changed: () => background(project()) });
+    changed: () => {
+      background(project());
+      void api.runtime.sendMessage?.({ event: 'redown-google-status' })?.catch(() => {});
+    } });
   const operations = createOperations(storage, api.downloads, { extensionId: api.runtime.id, google });
   const menu = createMenu(api);
   const shelfUrl = api.runtime.getURL('shelf.html');
@@ -64,22 +68,41 @@ export function start(api, options = {}) {
     const { menu: row, screenshot } = await config.read();
     const { schemaVersion, localDownloads, googleDrive } = row.value;
     return { menu: { revision: row.revision, value: { schemaVersion, localDownloads, googleDrive } },
-      readiness: google.readiness(), ...(withScreenshot && { screenshot: { revision: screenshot.revision, value: screenshot.value } }) };
+      readiness: google.readiness(), ...(withScreenshot && { screenshot: { revision: screenshot.revision, value: screenshot.value,
+        usesProviderDefaults: screenshot.usesProviderDefaults } }) };
+  }
+
+  async function restoreGoogle() {
+    try { return await google.restore?.() ?? google.readiness(); }
+    catch { return {}; }
   }
 
   api.commands.onCommand.addListener((command, tab) => {
     if (!commands.includes(command)) return;
     const oversizedUrl = typeof tab?.url === 'string' && tab.url.length > 8192;
-    const delivered = { id: tab?.id, windowId: tab?.windowId,
-      url: oversizedUrl ? null : tab?.url };
+    const delivered = { id: tab?.id, windowId: tab?.windowId, url: oversizedUrl ? null : tab?.url };
+    const watch = watchVisibleDocument(api, delivered);
     background(operations.run('screenshot', null, async state => {
       if (oversizedUrl) throw issue('SCREENSHOT_PAGE_UNSUPPORTED');
+      const gesture = state.gesture;
       const wait = nextCapture - Date.now();
       if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
+      watch.verify();
       nextCapture = Date.now() + 550;
-      const result = await capture(api, delivered, command, state.screenshot, state.menu, state.readiness);
-      return { ...result, revision: state.screenshot.revision };
-    }, 'screenshot', () => snapshot(true)));
+      const result = await capture(api, delivered, command, state.screenshot, state.menu, state.readiness, gesture, watch);
+      const resolveGoogle = state.recovery ? async () => {
+        const readiness = { ...await state.recovery, ...state.readiness };
+        return screenshotOutputs(state.screenshot, state.menu, gesture.url, command, readiness);
+      } : undefined;
+      return { ...result, resolveGoogle, revision: state.screenshot.revision };
+    }, 'screenshot', async () => {
+      const [state, gesture] = await Promise.all([snapshot(true), oversizedUrl ? null : activeDocument(api, delivered)]);
+      if (gesture) watch.pin(gesture);
+      watch.verify();
+      const targets = gesture ? screenshotOutputs(state.screenshot, state.menu, gesture.url, command, state.readiness) : [];
+      const recovery = targets.some(target => target.provider === 'google' && target.code) ? restoreGoogle() : null;
+      return { ...state, gesture, recovery };
+    }).finally(watch.close));
   });
 
   api.contextMenus.onClicked.addListener((info, tab) => {
@@ -93,16 +116,20 @@ export function start(api, options = {}) {
     try { source = nativeSource(info); }
     catch { /* Keep only the bounded typed rejection in the queued closure. */ }
     background(operations.run('native', Number(match[1]), async state => {
-      const { menu: row, readiness } = state;
+      const { menu: row } = state;
       if (row.revision !== Number(match[1])) throw issue('MENU_AUTHORITY_REQUIRED');
       // A cold worker rebuilds the exact acknowledged generation. A provider
       // subtree failure cannot veto an acknowledged sibling.
+      const readiness = lane === 'google' ? await restoreGoogle() : google.readiness();
       await menu.project(row.revision, row.value, readiness).catch(() => {});
       const target = menu.target(item, row.revision);
       if (!target || target.provider !== lane) throw issue('MENU_AUTHORITY_REQUIRED');
       if ((await config.read()).menu.revision !== row.revision) throw issue('MENU_AUTHORITY_REQUIRED');
       const payload = await acquireSelected(api, source, tabId);
-      if (!menu.admits(item, (await config.read()).menu.revision)) throw issue('MENU_AUTHORITY_REQUIRED');
+      if ((await config.read()).menu.revision !== row.revision ||
+          (lane === 'google' && google.readiness()[target.id]?.epoch !== target.authority.epoch)) {
+        throw issue('MENU_AUTHORITY_REQUIRED');
+      }
       return { ...payload, targets: [target], revision: row.revision };
     }, lane, snapshot));
   });
@@ -132,9 +159,9 @@ export function start(api, options = {}) {
     return true;
   });
 
-  if (google.status().state !== 'unregistered') background(google.connect(false).catch(() => {}));
-  api.identity?.onSignInChanged?.addListener((_account, signedIn) => {
-    if (!signedIn && google.status().state === 'connected') google.invalidate();
+  if (google.status().state !== 'unregistered') background(restoreGoogle().then(project));
+  api.identity?.onSignInChanged?.addListener(() => {
+    if (google.status().state === 'connected') google.invalidate();
   });
   return { operations };
 }

@@ -259,12 +259,13 @@ export function createOperations(storage, downloads, { extensionId, google, cloc
       }
     };
   }
-  const providerSlot = semaphore(1);
-  const acquisition = { local: semaphore(2), google: semaphore(1), screenshot: semaphore(1) };
+  const providerSlot = semaphore(2);
+  const acquisition = { local: semaphore(2), google: semaphore(2), screenshot: semaphore(1) };
   const maxPending = { local: 24, google: 12, screenshot: 4 };
   const counts = { local: 0, google: 0, screenshot: 0 };
   const metrics = { accepted: 0, settledOnReturn: 0, rejected: 0, highWater: 0, peakDecodedBytes: 0 };
   let decodedBytes = 0;
+  let screenshotDrive = 0;
 
   async function dispatchGoogle(row, output, bytes) {
     return providerSlot(async () => {
@@ -289,7 +290,14 @@ export function createOperations(storage, downloads, { extensionId, google, cloc
     const operationId = id();
     if (!outputIdPattern.test(operationId) || operationId.length > 77) throw issue('OPERATION_ID_INVALID');
     counts[lane]++;
-    metrics.highWater = Math.max(metrics.highWater, Object.values(counts).reduce((sum, count) => sum + count, 0));
+    metrics.highWater = Math.max(metrics.highWater, inFlight.size + 1);
+    let holdsAdmission = true;
+    function releaseAdmission() {
+      if (!holdsAdmission) return;
+      holdsAdmission = false;
+      counts[lane]--;
+    }
+    const planned = plan ? Promise.resolve().then(plan).then(value => ({ value }), error => ({ error })) : {};
     inFlight.add(operationId);
     let admitted = false;
     let heldBytes = 0;
@@ -310,8 +318,8 @@ export function createOperations(storage, downloads, { extensionId, google, cloc
       });
       metrics.accepted++;
       admitted = true;
-      const snapshot = plan ? await plan().then(value => ({ value }), error => ({ error })) : {};
-      const result = await acquisition[lane](async () => {
+      const snapshot = await planned;
+      const preparePayload = async () => {
         let payload;
         let bytes;
         let row;
@@ -338,7 +346,8 @@ export function createOperations(storage, downloads, { extensionId, google, cloc
                 ...(target && { provider: target.provider, position: target.id, ...(target.provider === 'local' && { path: target.path ?? '' }),
                   ...(target.authority && { authority: target.authority }) }),
                 proofVersion: 1, ...(prefixes[index] && { historyPrefix: prefixes[index] }),
-                sha256: digest, bytes: bytes.length, state: target?.code ? 'failed' : 'prepared',
+                sha256: digest, bytes: bytes.length,
+                state: target?.code && !(target.provider === 'google' && payload.resolveGoogle) ? 'failed' : 'prepared',
                 downloadId: null, code: target?.code ?? null };
             });
             current.outputs = outputs;
@@ -351,16 +360,45 @@ export function createOperations(storage, downloads, { extensionId, google, cloc
             current.code = codeOf(error, 'SOURCE_UNAVAILABLE');
           });
         }
+        return { row, payload, bytes };
+      };
+      const deliver = async () => {
+        const prepared = lane === 'screenshot' ? await acquisition.screenshot(preparePayload) : await preparePayload();
+        if (!prepared.payload) return prepared;
+        const { row, payload, bytes } = prepared;
         const locals = async () => {
           for (const output of row.outputs) {
             if (output.state === 'prepared' && (!output.provider || output.provider === 'local')) await dispatchLocal(row, output, payload.data);
           }
         };
-        const remotes = row.outputs.filter(output => output.state === 'prepared' && output.provider === 'google');
-        await Promise.all([locals().finally(() => { payload.data = null; }),
-          ...remotes.map(output => dispatchGoogle(row, output, bytes))]);
+        const remotes = async () => {
+          const outputs = row.outputs.filter(output => output.state === 'prepared' && output.provider === 'google');
+          if (!outputs.length) return;
+          if (lane === 'screenshot' && screenshotDrive >= maxPending.screenshot) {
+            await Promise.all(outputs.map(output => settle(row.id, output.index, { state: 'failed', code: 'GOOGLE_QUEUE_FULL' })));
+            return;
+          }
+          if (lane === 'screenshot') screenshotDrive++;
+          try {
+            const resolved = outputs.some(output => !output.authority) ? payload.resolveGoogle?.() : null;
+            await Promise.all(outputs.map(async output => {
+              if (output.authority) return dispatchGoogle(row, output, bytes);
+              const target = (await resolved)?.find(target => target.provider === 'google' && target.id === output.position);
+              if (!target?.authority) return settle(row.id, output.index, { state: 'failed', code: output.code });
+              const bound = await settle(row.id, output.index, { authority: target.authority, code: null });
+              return dispatchGoogle(row, bound, bytes);
+            }));
+          } finally {
+            if (lane === 'screenshot') screenshotDrive--;
+          }
+        };
+        await Promise.all([locals().finally(() => {
+          payload.data = null;
+          if (lane === 'screenshot') releaseAdmission();
+        }), remotes()]);
         return (await read()).find(entry => entry.id === operationId);
-      });
+      };
+      const result = await (lane === 'screenshot' ? deliver() : acquisition[lane](deliver));
       if (result && !['preparing', 'pending'].includes(summarize(result))) metrics.settledOnReturn++;
       return result;
     } catch (error) {
@@ -368,7 +406,7 @@ export function createOperations(storage, downloads, { extensionId, google, cloc
       throw error;
     } finally {
       decodedBytes -= heldBytes;
-      counts[lane]--;
+      releaseAdmission();
       inFlight.delete(operationId);
       // onChanged may have arrived while the row was in flight. Queue a
       // pass after release so an early event cannot be the last observation.
@@ -420,12 +458,13 @@ export function createOperations(storage, downloads, { extensionId, google, cloc
   }
 
   async function list() {
-    return (await read()).slice(-25).reverse().map(row => ({
+    return (await read()).reverse().map(row => ({
       id: row.id, kind: row.kind, revision: row.revision, started: row.started, updated: row.updated,
       code: row.code, state: summarize(row),
       outputs: row.outputs.map(output => ({
         id: output.id, index: output.index, contributors: output.contributors, filename: output.filename,
-        bytes: output.bytes, state: output.state, code: output.code, downloadId: output.downloadId,
+        bytes: output.bytes, sha256: output.sha256, state: output.state, code: output.code, downloadId: output.downloadId,
+        objectId: output.objectId ?? null,
         provider: output.provider ?? 'local', position: output.position ?? 'legacy',
         actualBasename: output.observedBasename ?? (typeof output.observedPath === 'string' ? basename(output.observedPath).slice(0, 256) : null),
         targetMatches: output.targetMatches ?? null,
@@ -470,5 +509,5 @@ export function createOperations(storage, downloads, { extensionId, google, cloc
     }));
   }
 
-  return { run, reconcile, list, inspect, capacity: () => ({ ...metrics, pending: { ...counts } }) };
+  return { run, reconcile, list, inspect, capacity: () => ({ ...metrics, pending: { ...counts, screenshotDrive } }) };
 }

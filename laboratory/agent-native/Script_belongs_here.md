@@ -12,6 +12,14 @@ Find safe entry points and evidence for a source question. Runner authorization 
 
 [Campaign XII instruments](campaign12/README.md#reproduction-and-gates) cover browser history prefixes, provider isolation, portable Manifests and bounded saves. [Windows pilot](campaign12/PILOT.md)
 
+| Instrument | Invocation | Observable result |
+| --- | --- | --- |
+| XII same-client parity and negative authority | `node --test laboratory/agent-native/campaign12/package-identity.test.mjs` | Golden public key and client, original shortcut suggestions, and rejected key/client/scope/permission changes. |
+| XII controlled first-action and save evidence | `node --test laboratory/agent-native/campaign12/*.test.mjs` | Exact operation and effect counts, managed folder reuse, restored first action, partial failure and evidence tiers. |
+| XII five single-destination workloads | `node laboratory/agent-native/campaign12/single-destination.mjs [source-root]` | Lane-specific accounting with fixed fixture byte length and Drive latency, no network or real download. |
+| XII isolated Shelf and installed smoke | `bash laboratory/agent-native/campaign12/shelf.sh [installed]` | Controlled packaged UI by default. With `installed`, the first observed managed Chromium stage and actual ACK/shortcut readback when permitted. |
+
+
 | Capability | Domain | Access | Status | Exact entry |
 | --- | --- | --- | --- | --- |
 | `cap:authentication` | authorization | source-only | existing-unverified | [src/auth/cloudflare-oauth.mjs:48](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/auth/cloudflare-oauth.mjs#L48) |

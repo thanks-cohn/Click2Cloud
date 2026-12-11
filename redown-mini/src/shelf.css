@@ -28,7 +28,7 @@ button:disabled { cursor:default; opacity:.56 }
 .provider { padding:11px 9px; margin-bottom:13px; border:2px solid; border-radius:9px; box-shadow:3px 3px 0 var(--ink); transition:background 220ms ease,box-shadow 240ms cubic-bezier(.22,1,.36,1) }
 .local { background:#fff0c9; margin-bottom:20px }
 .drive { background:#e1f1e3 }
-.drive.disconnected { background:#edf0fa }
+.drive.disconnected { background:#e3ebff }
 .drive.disconnected .action { background:var(--blue) }
 .heading { display:flex; gap:8px; align-items:center; min-height:43px }
 .provider-copy { flex:1; min-width:0 }
@@ -38,7 +38,8 @@ button:disabled { cursor:default; opacity:.56 }
 .state.ready { color:#145839 }
 .state.ready::before { content:'● '; }
 .logo { display:grid; place-items:center; flex:none; width:clamp(30px,12vw,43px); aspect-ratio:1; border:2px solid; box-shadow:1px 1px; border-radius:7px; background:var(--paper) }
-.drive-icon { font-weight:900; font-size:1.15rem; color:#315188; border-color:var(--ink) }
+.drive-icon svg { width:72%; fill:none; stroke:#315188; stroke-width:2; stroke-linejoin:round }
+.local-art { border:0; box-shadow:none; background:transparent }
 .cat { width:100%; height:100%; fill:#f6cf72; stroke:var(--ink); stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
 .action { font-size:.68rem; flex:0 1 auto; max-width:32% }
 .expand { display:grid; place-items:center; box-shadow:none; background:transparent; border:0; padding:0; min-height:28px; width:22px; flex:none }
@@ -58,6 +59,7 @@ button:disabled { cursor:default; opacity:.56 }
 .coming-icon { flex:none; width:29px; height:29px }
 .coming-icon svg { width:100%; fill:none; stroke:#3867ad; stroke-width:2.6; stroke-linecap:round }
 .coming-icon .cloud-accent { stroke:#a74237 }
+.coming-icon .cloud-accent-alt { stroke:#936b14 }
 .coming-copy { flex:1; min-width:min-content }
 .coming-copy small { display:block; color:var(--quiet) }
 .soon { border:1px solid #a5aab2; border-radius:10px; padding:3px 5px; font-weight:800; font-size:.59rem; text-align:center }
@@ -95,3 +97,8 @@ button:disabled { cursor:default; opacity:.56 }
 .advanced input { flex:1; min-width:0; padding:5px }
 pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:.69rem }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; transform:none!important } }
+
+.loading { align-self:flex-end; margin:7px 13px 0; min-width:6.25em; padding:3px 9px; border:1px solid; border-radius:12px; box-shadow:1px 1px; background:#fff0c9; font-size:.72rem; font-weight:780 }
+.history-pages { margin-top:12px }
+#activity details { margin-top:4px }
+#activity code { font-size:.7rem; overflow-wrap:anywhere }

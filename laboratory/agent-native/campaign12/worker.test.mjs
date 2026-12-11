@@ -21,13 +21,17 @@ test('actual worker listener delivers each native choice once and separates repl
   let connected = true;
   let captures = 0;
   let sourceFetches = 0;
+  let restoreGate;
+  let publishGate;
   const readiness = () => connected ? Object.fromEntries(['general-cloud', 'redown-folder'].map(name =>
     [name, { parentId: 'parent-' + name, accountId: 'fixture-drive-actor', epoch: 'test-epoch' }])) : {};
-  const google = { status: () => ({ state: connected ? 'connected' : 'disconnected' }), readiness,
-    connect: async () => {}, disconnect: async () => { connected = false; },
+  const google = { status: () => ({ state: connected ? 'connected' : 'disconnected', folderReady: connected }), readiness,
+    async restore() { if (restoreGate) await restoreGate; return readiness(); },
+    connect: async () => { connected = true; }, disconnect: async () => { connected = false; },
     async publish(output, bytes, checkpoint) {
       assert.deepEqual(Buffer.from(bytes), fixture);
       await checkpoint({ providerStage: 'submitted' });
+      if (publishGate) await publishGate;
       received.push(output.position);
       return { objectId: output.id, evidence: 'provider-checksum' };
     } };
@@ -108,4 +112,29 @@ test('actual worker listener delivers each native choice once and separates repl
   assert.equal(captures, 2);
   const codes = (await operations.list()).slice(0, 2).map(row => row.code);
   assert.deepEqual(codes.sort(), ['SCREENSHOT_PAGE_UNSUPPORTED', 'SOURCE_UNSUPPORTED']);
+
+  await ask('google.connect', { confirmed: true });
+  const screenshot = (await ask('status')).config.screenshot;
+  await ask('manifest.undo', { kind: 'screenshot', revision: screenshot.revision, target: screenshot.undo, confirmed: true });
+  assert.equal((await ask('status')).config.screenshot.providerDefaults, true);
+  connected = false;
+  let restored, published;
+  restoreGate = new Promise(resolve => { restored = () => { connected = true; resolve(); }; });
+  publishGate = new Promise(resolve => { published = resolve; });
+  api.contextMenus.onClicked.emit(gesture(selection.at(-1)), tab);
+  api.contextMenus.onClicked.emit(gesture(selection[0]), tab);
+  api.commands.onCommand.emit('screenshot.capture.alt-q', tab);
+  const deadline = Date.now() + 4000;
+  while (downloaded.length < 10 && Date.now() < deadline) await sleep(5);
+  assert.equal(downloaded.length, 10, 'Local native and both Local screenshot writes occur before passive Google restore');
+  assert.equal(received.length, 6);
+  restored();
+  api.commands.onCommand.emit('screenshot.capture.ctrl-shift-y', tab);
+  while (downloaded.length < 12 && Date.now() < deadline) await sleep(5);
+  assert.equal(downloaded.length, 12, 'another visible-tab capture delivers Local while the earlier Drive PUTs are stalled');
+  assert.equal(received.length, 6);
+  published();
+  await awaitEffects(12, 11);
+  assert.equal(captures, 4);
+
 });

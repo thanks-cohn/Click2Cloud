@@ -15,12 +15,15 @@ function fixture(options = {}) {
   const objects = new Map();
   let actor = 'fixture-actor';
   let upload;
+  let rootFault;
+  let probeFault;
+  let invalidations = 0;
   const identity = {
     async getAuthToken(request) {
       identityCalls.push(structuredClone(request));
-      return { token: 'controlled-token', grantedScopes: options.scopes ?? [scope] };
+      return options.legacyToken ? 'controlled-token' : { token: 'controlled-token', grantedScopes: options.scopes ?? [scope] };
     },
-    async removeCachedAuthToken() {}
+    async removeCachedAuthToken() { invalidations++; }
   };
   const storage = { async get(key) { return { [key]: structuredClone(disk[key]) }; },
     async set(update) { Object.assign(disk, structuredClone(update)); } };
@@ -33,18 +36,19 @@ function fixture(options = {}) {
     const { pathname: path, searchParams: parameters } = url;
     const method = init.method ?? 'GET';
     calls.push({ path, method, q: parameters.get('q') });
-    if (path.endsWith('/about')) return json({ user: { permissionId: actor } });
-    if (path.endsWith('/root')) return json({ id: 'root-fixture', mimeType: type, trashed: false });
+    if (path.endsWith('/about')) return probeFault?.() ?? json({ user: { permissionId: actor } });
+    if (path.endsWith('/root')) return rootFault?.() ?? json({ id: 'root-fixture', mimeType: type, trashed: false });
     if (path.endsWith('/generateIds')) return json({ ids: ['folder-1'] });
     if (path === '/drive/v3/files' && method === 'POST') {
       const metadata = JSON.parse(init.body);
-      objects.set(metadata.id, { ...metadata, trashed: false });
+      objects.set(metadata.id, { ...metadata, trashed: false, capabilities: { canAddChildren: true } });
       if (options.loseFolder) throw Error('lost folder reply');
-      return json({ id: metadata.id });
+      return options.folderConflict ? json({}, 409) : json({ id: metadata.id });
     }
     if (path === '/drive/v3/files' && method === 'GET') {
       const q = parameters.get('q') ?? '';
-      const found = [...objects.values()].filter(item => q.includes(item.appProperties.redownOutput ?? item.appProperties.redown))
+      const found = [...objects.values()].filter(item => Object.entries(item.appProperties)
+        .some(([key, value]) => q.includes("key='" + key + "' and value='" + value + "'")))
         .map(item => ({ id: item.id }));
       return json({ files: found, ...(options.incomplete ? { nextPageToken: 'page-2' } : {}) });
     }
@@ -72,11 +76,13 @@ function fixture(options = {}) {
   const open = (configured = true) => createGoogle({ registration: configured ? registration : undefined, identity, storage, request });
   const output = authority => ({ authority, mime: 'application/octet-stream', filename: 'fixture.bin',
     id: randomUUID() + '-1', bytes: bytes.length, sha256: hash(bytes) });
-  return { disk, calls, identityCalls, open, output, objects, switch: value => { actor = value; } };
+  return { disk, calls, identityCalls, open, output, objects, switch: value => { actor = value; },
+    fault: (kind, callback) => { if (kind === 'root') rootFault = callback; else probeFault = callback; },
+    invalidations: () => invalidations };
 }
 const writes = (h, method) => h.calls.filter(call => call.method === method).length;
 
-test('an unregistered shipping adapter never starts Chrome OAuth or traffic', async () => {
+test('a missing OAuth configuration never starts Chrome OAuth or traffic', async () => {
   const h = fixture();
   const engine = h.open(false);
   await assert.rejects(engine.connect(), { code: 'GOOGLE_REGISTRATION_REQUIRED' });
@@ -165,4 +171,58 @@ test('wrong scope, changed actor, incomplete discovery, malicious session and sa
   await assert.rejects(engine.publish(output, bytes, async () => {}), { code: 'GOOGLE_AUTH_CHANGED' });
   assert.deepEqual(engine.readiness(), {});
   assert.equal(writes(h, 'PUT'), 0);
+});
+
+test('the original writable managed folder is reused, with no name-only adoption or second creation', async () => {
+  const h = fixture({ legacyToken: true });
+  h.objects.set('old', { id: 'old', name: 'redown', mimeType: type, trashed: false, parents: ['root-fixture'],
+    capabilities: { canAddChildren: true }, appProperties: { redownDestination: 'v1' } });
+  const engine = h.open();
+  await engine.connect();
+  await engine.prepareFolder();
+  assert.equal(engine.readiness()['redown-folder'].parentId, 'old');
+  assert.equal(writes(h, 'POST'), 0);
+  const restarted = h.open();
+  await restarted.restore();
+  assert.equal(restarted.readiness()['redown-folder'].parentId, 'old');
+  h.objects.get('old').capabilities.canAddChildren = false;
+  await assert.rejects(engine.publish(h.output(engine.readiness()['redown-folder']), bytes, async () => {}), {
+    code: 'GOOGLE_FOLDER_UNVERIFIED'
+  });
+  assert.equal(writes(h, 'PUT'), 0);
+});
+
+test('a 401 renews once passively while quota, permission and transient network faults never discard a valid connection', async () => {
+  const h = fixture();
+  const engine = h.open();
+  let tries = 0;
+  h.fault('root', () => tries++ === 0 ? json({ error: { errors: [{ reason: 'rateLimitExceeded' }] } }, 403) : undefined);
+  await engine.connect();
+  assert.equal(tries, 2);
+  tries = 0;
+  h.fault('about', () => tries++ === 0 ? json({}, 401) : undefined);
+  await engine.publish(h.output(engine.readiness()['general-cloud']), bytes, async () => {});
+  assert.equal(h.invalidations(), 1);
+  assert.equal(h.identityCalls.at(-1).interactive, false);
+  for (const [fault, code] of [
+    [() => json({}, 403), 'GOOGLE_ACCESS_DENIED'],
+    [() => json({}, 429), 'GOOGLE_QUOTA'],
+    [() => { throw Error('controlled network outage'); }, 'GOOGLE_NETWORK'],
+  ]) {
+    h.fault('about', fault);
+    await assert.rejects(engine.publish(h.output(engine.readiness()['general-cloud']), bytes, async () => {}), { code });
+    assert.equal(engine.status().state, 'connected');
+  }
+  assert.equal(writes(h, 'PUT'), 1);
+});
+
+
+test('Drive folder create conflict is not success without exact reservation readback', async () => {
+  const h = fixture({ folderConflict: true });
+  const engine = h.open();
+  await engine.connect();
+  await engine.prepareFolder();
+  assert.equal(engine.readiness()['redown-folder'].parentId, 'folder-1');
+  assert.equal(writes(h, 'POST'), 1);
+  assert.ok(h.calls.some(call => call.path === '/drive/v3/files/folder-1' && call.method === 'GET'));
 });

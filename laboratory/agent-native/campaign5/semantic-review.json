@@ -7537,6 +7537,209 @@
       ],
       "open": "Actual Chrome and live Google qualification are separate.",
       "next": "Compare the pinned source and controlled observations in campaign12/README.md."
+    },
+    {
+      "id": "review:xii:drive-marker-discovery",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/basic/providers/index.js",
+      "blob": "86f9cc2e7ea4bf9e335bf5ead3ec5461b5eea6af",
+      "lines": [
+        243,
+        317
+      ],
+      "unit": "drive-marker-discovery",
+      "meaning": "The writable legacy folder is named redown and has redownDestination=v1. Direct ID lookup, exact root listing, marker and write capability verification, incompleteSearch and pagination are separate predicates. A known inaccessible folder is protected from replacement. A delayed search result can be recovered using exact parent and ID.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "86f9cc2e7ea4bf9e335bf5ead3ec5461b5eea6af",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "86f9cc2e7ea4bf9e335bf5ead3ec5461b5eea6af",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "86f9cc2e7ea4bf9e335bf5ead3ec5461b5eea6af"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:basic-adapters"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "Campaign XII 0.1.8",
+        "XII-GOOGLE-LEGACY-FOLDER"
+      ],
+      "open": "Browser and provider behavior retain their own qualification gates.",
+      "next": "See the rule and its controlled or owner-run evidence in campaign12/README.md."
+    },
+    {
+      "id": "review:xii:drive-id-before-create",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/basic/providers/index.js",
+      "blob": "86f9cc2e7ea4bf9e335bf5ead3ec5461b5eea6af",
+      "lines": [
+        319,
+        338
+      ],
+      "unit": "drive-id-before-create",
+      "meaning": "Reserve one file ID, create a root folder using the exact marker, and treat a conflict as a readback referral. A returned ID must match the reservation. A conflict never independently proves creation.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "86f9cc2e7ea4bf9e335bf5ead3ec5461b5eea6af",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "86f9cc2e7ea4bf9e335bf5ead3ec5461b5eea6af",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "86f9cc2e7ea4bf9e335bf5ead3ec5461b5eea6af"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:basic-adapters"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "Campaign XII 0.1.8",
+        "XII-GOOGLE-LEGACY-FOLDER"
+      ],
+      "open": "Browser and provider behavior retain their own qualification gates.",
+      "next": "See the rule and its controlled or owner-run evidence in campaign12/README.md."
+    },
+    {
+      "id": "review:xii:history-pagination",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/history/model.mjs",
+      "blob": "65b98b29df01f7265c4de586d6cba6692b187770",
+      "lines": [
+        73,
+        75
+      ],
+      "unit": "history-pagination",
+      "meaning": "Filter the customer projection, clamp a 1-based page to the available page count with minimum one, and slice exactly 25 inputs. Grouping is independent of page boundaries and page size is independent of durable retention.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "65b98b29df01f7265c4de586d6cba6692b187770",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "65b98b29df01f7265c4de586d6cba6692b187770",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "65b98b29df01f7265c4de586d6cba6692b187770"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:history-projection"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "Campaign XII 0.1.8",
+        "XII-HISTORY-PAGE"
+      ],
+      "open": "Browser and provider behavior retain their own qualification gates.",
+      "next": "See the rule and its controlled or owner-run evidence in campaign12/README.md."
+    },
+    {
+      "id": "review:xii:history-retention",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/queue/store.mjs",
+      "blob": "f81bf71fb979346952dbee48591c20e117c39ff5",
+      "lines": [
+        167,
+        206
+      ],
+      "unit": "history-retention",
+      "meaning": "Archive exclusion markers and queue-expiry watermarks enforce retention independently of presentation. Chronological deletion and queue group expiry use bounded cursors and separate policy. Filtering or selecting another History page performs no deletion.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "f81bf71fb979346952dbee48591c20e117c39ff5",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "f81bf71fb979346952dbee48591c20e117c39ff5",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "f81bf71fb979346952dbee48591c20e117c39ff5"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:history-projection"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "Campaign XII 0.1.8",
+        "XII-HISTORY-PAGE"
+      ],
+      "open": "Browser and provider behavior retain their own qualification gates.",
+      "next": "See the rule and its controlled or owner-run evidence in campaign12/README.md."
+    },
+    {
+      "id": "review:xii:notification-single-surface",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/chrome/save-notice.mjs",
+      "blob": "5bb597bae6bdbcf9999bcf6330b132040d4be334",
+      "lines": [
+        29,
+        72
+      ],
+      "unit": "notification-single-surface",
+      "meaning": "Serialize concurrent notice updates per surface, recheck eligibility after observing visibility, and clear only the currently owned active notice. Teardown is independent of save settlement and a stopped renderer cannot block a subsequent result.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "5bb597bae6bdbcf9999bcf6330b132040d4be334",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "5bb597bae6bdbcf9999bcf6330b132040d4be334",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "5bb597bae6bdbcf9999bcf6330b132040d4be334"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:notices"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "Campaign XII 0.1.8",
+        "XII-LOADING-LIFETIME"
+      ],
+      "open": "Browser and provider behavior retain their own qualification gates.",
+      "next": "See the rule and its controlled or owner-run evidence in campaign12/README.md."
+    },
+    {
+      "id": "review:xii:notification-admission",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/chrome/save-notice.mjs",
+      "blob": "5bb597bae6bdbcf9999bcf6330b132040d4be334",
+      "lines": [
+        244,
+        272
+      ],
+      "unit": "notification-admission",
+      "meaning": "Reject invalid notices, suppress duplicate IDs, retain a bounded seen set, and bound pending work before dispatch. Verified and storage-full notices remain distinct. Mini uses one activity indicator for pending work and keeps settlement and rejection feedback independent.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "5bb597bae6bdbcf9999bcf6330b132040d4be334",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "5bb597bae6bdbcf9999bcf6330b132040d4be334",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "5bb597bae6bdbcf9999bcf6330b132040d4be334"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:notices"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "Campaign XII 0.1.8",
+        "XII-LOADING-LIFETIME"
+      ],
+      "open": "Browser and provider behavior retain their own qualification gates.",
+      "next": "See the rule and its controlled or owner-run evidence in campaign12/README.md."
+    },
+    {
+      "id": "review:xii:text-loading-fallback",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "path": "src/explorer/loading-visual.mjs",
+      "blob": "1ddf86a95596af3bfff37ee8c0a05c3322007a54",
+      "lines": [
+        8,
+        52
+      ],
+      "unit": "text-loading-fallback",
+      "meaning": "The renderer owns one indicator for the pending read, has a plain Loading fallback, pauses when hidden or out of view, respects reduced motion and disposes the visual and listeners together. Mini adapts the ownership and fallback to its Shelf without the optional Explorer artwork modules.",
+      "lineageBlobs": {
+        "fd22de6fd0573eeca6cdcff5d2dfd4112d146cc4": "1ddf86a95596af3bfff37ee8c0a05c3322007a54",
+        "987fe3d4c228443814f7a1f2206c15a64f14d1fe": "1ddf86a95596af3bfff37ee8c0a05c3322007a54",
+        "92e7c980afa7925f8c452aa9ef1b15cee567154e": "1ddf86a95596af3bfff37ee8c0a05c3322007a54"
+      },
+      "links": [
+        {
+          "kind": "mechanism",
+          "target": "cap:notices"
+        }
+      ],
+      "controlledEvidenceRoute": [
+        "Campaign XII 0.1.8",
+        "XII-LOADING-LIFETIME"
+      ],
+      "open": "Browser and provider behavior retain their own qualification gates.",
+      "next": "See the rule and its controlled or owner-run evidence in campaign12/README.md."
     }
   ]
 }
