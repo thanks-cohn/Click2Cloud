@@ -90,7 +90,7 @@ def validate(catalog):
         if tree != profile["tree"]:
             raise ValueError("Wrong profile tree: " + name)
     vectors = json.loads((HERE / "vectors.json").read_bytes())
-    cases = vectors["vectors"] + vectors["manifestVectors"] + vectors["sourceVectors"]
+    cases = vectors["vectors"] + vectors["manifestVectors"] + vectors["sourceVectors"] + vectors["lifecycleVectors"]
     google = json.loads((HERE / "google-vectors.json").read_bytes())
     cases += [row | {"requirement": google["contract"]} for row in google["additional"]]
     if len({row["id"] for row in cases}) != len(cases) or any(row["requirement"] not in records for row in cases):

@@ -1,6 +1,6 @@
 # Local milestone mechanism reference
 
-Contract, storage and fixture version 1 · Product and Chrome version 0.1.1 · Instrument catalog 1. [Contract](CONTRACT.md) · [Relationships](catalog.json)
+Contract, storage and fixture version 1 · Product and Chrome version 0.1.2 · Instrument catalog 1. [Contract](CONTRACT.md) · [Relationships](catalog.json)
 
 | Runtime owner | Authoritative inputs and outputs | Dependents and failure |
 | --- | --- | --- |
@@ -37,3 +37,7 @@ Earlier Shelf P0, appearance P0, Google lifetime and Cloudflare root issues reta
 Original’s shared Local reader rejects 206 and Content-Range, HTML declarations, common HTML masquerading as binary, and inconsistent unencoded lengths. It also sets no-referrer. Mini’s first implementation admitted these response shapes. The 0.1.1 reader adds the corresponding independent gates before any file request and the declared-length cap before streaming. It also validates persisted Menu Manifest values with their own format/exporter stamp, so updating an unpacked installation preserves configuration and Undo while fresh exports report the current product version. [Frozen completion guard and exact Original owner](CONTRACT.md#x-source--complete-native-response) · [Fixed shared response cases](source.test.mjs)
 
 Original public-address permission is per hop, and its filename precedence includes Content-Disposition and MIME defaults. Mini’s gesture-scoped frame fetch uses native CORS and does not apply that Original public-address predicate. Its no-redirect, 12 MiB policy, filename slug plus operation ID and lack of Content-Disposition parsing produce explicit compatibility gaps. The five shared source cases isolate media response integrity from browser-origin, scheme and redirect behavior.
+
+### X-D08 · Semantic storage proof in 0.1.2
+
+A fixture that recursively reorders object keys reproduced a 0.1.1 failure before a normal manifest commit. Chrome Storage Local stores structured values, so persistence owners share a structural comparison in 0.1.2. Arrays still compare positionally, preserving rule and output order. The Mini and offline Google journals, config snapshot and confirmation tests now tolerate an equivalent readback while denying changed values or missing keys. [Frozen contract](CONTRACT.md#x-storage-order--structured-records-and-browser-readback)

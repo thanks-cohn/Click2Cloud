@@ -55,33 +55,49 @@ def check_paths(before, after, admission):
         raise ValueError("Unaccounted path or blob: " + ", ".join(errors))
 
 
-def check_archived_evidence():
+def check_archive(metadata):
     from zipfile import ZipFile
 
-    qualification = json.loads((EVIDENCE / "qualification.json").read_bytes())
-    metadata = qualification["archive"]
-    path = EVIDENCE / metadata["name"]
+    name = metadata["name"]
+    if Path(name).name != name or not name.endswith(".zip"):
+        raise ValueError("Invalid evidence archive locator")
+    path = EVIDENCE / name
     if sha(path.read_bytes()) != metadata["sha256"]:
         raise ValueError("Evidence archive digest mismatch")
     with ZipFile(path) as archive:
         if len(archive.namelist()) != len(metadata["members"]) or set(archive.namelist()) != set(metadata["members"]):
             raise ValueError("Evidence member set mismatch")
-        for name, expected in metadata["members"].items():
-            raw = archive.read(name)
+        for member, expected in metadata["members"].items():
+            raw = archive.read(member)
             if len(raw) != expected["bytes"] or sha(raw) != expected["sha256"]:
-                raise ValueError("Evidence member readback failed: " + name)
-        build = json.loads(archive.read(qualification["mini"]["receipt"]))
-        members = build["members"]
-        encoded = (json.dumps(members, ensure_ascii=False, indent=2) + "\n").encode()
-        if sha(encoded) != build["membersSha256"] or build["membersSha256"] != qualification["mini"]["membersSha256"]:
-            raise ValueError("Mini member manifest mismatch")
-        if build["git"]["dirty"] or build["git"]["revision"] != qualification["mini"]["runtimeRevision"] or build["dependencies"]:
-            raise ValueError("Mini build provenance differs")
-        for row in members:
-            path = "redown-mini/src/" + row["path"]
-            raw = source.git("show", build["git"]["revision"] + ":" + path)
-            if sha(raw) != row["sha256"] or len(raw) != row["bytes"] or row["mode"] != "0644":
-                raise ValueError("Mini member differs from source: " + path)
+                raise ValueError("Evidence member readback failed: " + member)
+    return path
+
+
+def check_mini_build(path, release):
+    from zipfile import ZipFile
+
+    with ZipFile(path) as archive:
+        build = json.loads(archive.read(release["receipt"]))
+    members = build["members"]
+    encoded = (json.dumps(members, ensure_ascii=False, indent=2) + "\n").encode()
+    if sha(encoded) != build["membersSha256"] or build["membersSha256"] != release["membersSha256"]:
+        raise ValueError("Mini member manifest mismatch")
+    if build["git"]["dirty"] or build["git"]["revision"] != release["runtimeRevision"] or build["dependencies"]:
+        raise ValueError("Mini build provenance differs")
+    for row in members:
+        path = "redown-mini/src/" + row["path"]
+        raw = source.git("show", build["git"]["revision"] + ":" + path)
+        if sha(raw) != row["sha256"] or len(raw) != row["bytes"] or row["mode"] != "0644":
+            raise ValueError("Mini member differs from source: " + path)
+
+
+
+def check_archived_evidence():
+    qualification = json.loads((EVIDENCE / "qualification.json").read_bytes())
+    check_mini_build(check_archive(qualification["archive"]), qualification["mini"])
+    if follow := qualification.get("followThrough"):
+        check_mini_build(check_archive(follow["archive"]), follow["currentMini"])
     return qualification
 
 

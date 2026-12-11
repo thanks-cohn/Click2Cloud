@@ -2,7 +2,7 @@
 
 ## Contract X-GOOGLE-OFFLINE, version 1
 
-This slice implements the Google file publication protocol behind injected request, authorization and journal boundaries. It covers General Cloud and an already admitted managed folder. Package 0.1.1 continues to report Google and all provider destinations as unavailable. Chrome OAuth, account onboarding, managed-folder creation, recovery from a rejected prewrite session, live calls and UI integration require further work.
+This slice implements the Google file publication protocol behind injected request, authorization and journal boundaries. It covers General Cloud and an already admitted managed folder. Package 0.1.2 continues to report Google and all provider destinations as unavailable. Chrome OAuth, account onboarding, managed-folder creation, recovery from a rejected prewrite session, live calls and UI integration require further work.
 
 The two golden originals share the relevant runtime blobs. In `src/basic/lib/auth.js:7,214–218,408–467,598–644,783–808`, scope is `drive.file`, account identity is Drive `user.permissionId`, and a browser token plus recent verified sessions are checked against the current epoch. Mini does not reuse the original ID, account, client or token. The offline grant is an injected result of the account/scope owner; it proves the exact current account, parent, scope, intent and read or write action. The separate identity and production registration remain open.
 

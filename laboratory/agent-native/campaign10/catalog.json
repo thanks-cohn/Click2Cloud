@@ -2,24 +2,31 @@
   "schemaVersion": 1,
   "product": {
     "name": "ReDown-Mini — Experimental",
-    "chrome": "0.1.1",
+    "chrome": "0.1.2",
     "status": "LOCAL_PARTIAL",
     "contract": 1,
     "storage": 1,
     "instrument": 1,
-    "revision": "6b71d101e39ad45aeaa867caebfcb78ea4486284",
-    "tree": "ef6ba96351a151461459013712f700a1ae8b759d",
-    "previousMilestone": {
-      "chrome": "0.1.0",
-      "runtimeRevision": "0b4b82609970d6414f37190b950738df34841d2a"
-    },
+    "revision": "83f80efcf451a72718aa7f1ab78495672e711584",
+    "tree": "190a53fe871f9287f53ddbeb652d5cb31939364c",
     "offlineGoogle": {
       "status": "controlled",
-      "revision": "8d74289aea677daddfa9de60a1fed7330589e2e5",
-      "tree": "9223e3303a785286912512fcd96629bf1aef6a88",
+      "revision": "d70672c949d9c1e43fc103aaab87a788da38232c",
+      "tree": "84b2300429c367143b84c434954925dcb33060a2",
       "contract": 1,
       "packaged": false
-    }
+    },
+    "previousMilestones": [
+      {
+        "chrome": "0.1.0",
+        "runtimeRevision": "0b4b82609970d6414f37190b950738df34841d2a"
+      },
+      {
+        "chrome": "0.1.1",
+        "runtimeRevision": "6b71d101e39ad45aeaa867caebfcb78ea4486284",
+        "tree": "ef6ba96351a151461459013712f700a1ae8b759d"
+      }
+    ]
   },
   "orientation": {
     "readme": "laboratory/agent-native/campaign10/README.md",
@@ -370,6 +377,10 @@
         {
           "kind": "qualifies",
           "id": "X-UI"
+        },
+        {
+          "kind": "qualifies",
+          "id": "X-STORAGE-ORDER"
         }
       ],
       "run": "node --test laboratory/agent-native/campaign10/local.test.mjs",
@@ -606,6 +617,29 @@
           "path": "src/basic/providers/index.js",
           "line": 516,
           "sha256": "dc7642c11536377bd3af4e6a1ef2c0893496d67c5a0110b89f5e28ff284d2943"
+        }
+      ]
+    },
+    {
+      "id": "X-STORAGE-ORDER",
+      "kind": "requirement",
+      "name": "Equivalent object-order readback preserves authoritative state",
+      "status": "controlled-pass",
+      "document": "laboratory/agent-native/campaign10/CONTRACT.md",
+      "paths": [
+        "redown-mini/src/contract.mjs",
+        "redown-mini/src/config.mjs",
+        "redown-mini/src/operations.mjs",
+        "laboratory/agent-native/campaign10/local.test.mjs"
+      ],
+      "relations": [
+        {
+          "kind": "depends-on",
+          "id": "X-MM"
+        },
+        {
+          "kind": "depends-on",
+          "id": "X-OWN"
         }
       ]
     }

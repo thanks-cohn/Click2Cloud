@@ -2,7 +2,7 @@
 
 [Current Version](../CURRENT-VERSION.md) · [Original reconstruction reference](../RECONSTRUCTION-REFERENCE.md) · [Mini build and installation](../../../redown-mini/README.md) · [Owner work order](../../CODEX_CAMPAIGN_X_REDOWN_MINI.md)
 
-ReDown-Mini 0.1.1 is the experimental MV3 Local milestone. ReDown 1.0.21 Alpha 1 / Chrome 3.35.21 remains qualified. Original .14 is the product/UX reference and Base v4 .12 is the positive historical reference. Both portable formats work within the Local scope in [contract 1](CONTRACT.md). [Remaining capabilities](scope.tsv)
+ReDown-Mini 0.1.2 is the experimental MV3 Local milestone. ReDown 1.0.21 Alpha 1 / Chrome 3.35.21 remains qualified. Original .14 is the product/UX reference and Base v4 .12 is the positive historical reference. Both portable formats work within the Local scope in [contract 1](CONTRACT.md). [Remaining capabilities](scope.tsv)
 
 ## File-only and CLI lookup
 

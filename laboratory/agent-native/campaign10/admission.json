@@ -79,7 +79,7 @@
       "oldLocator": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab:laboratory/agent-native/Script_belongs_here.index.json",
       "retainedSha256": "8731eb9a097497190563a2be3ab384ae6f3a5f58e51e9272c09e692ea7a403c6",
       "newLocator": "laboratory/agent-native/Script_belongs_here.index.json",
-      "newSha256": "7b64f9f7ad1f0276ecfb961368ec6f2418234a012ece0a2aa493ed3ffe2f6af1"
+      "newSha256": "01b682f72ecade40b4147be1890838148ef614da7bcac28fd0acfe6935203cf5"
     },
     {
       "path": "laboratory/agent-native/Script_belongs_here.md",
@@ -105,7 +105,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/campaign10/CONTRACT.md",
-      "newSha256": "aab228f1373aed0503338500c78e3d3a4c49d8a8e8689927e8743cfeaeb67da7"
+      "newSha256": "1030b7e699c7949daa3fe596d975ca13691b3438955b7315e7c80bbdab2e577a"
     },
     {
       "path": "laboratory/agent-native/campaign10/GOOGLE-PUBLICATION.md",
@@ -118,7 +118,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/campaign10/GOOGLE-PUBLICATION.md",
-      "newSha256": "5a8f74d2fc608d25b1fb9124127164a01f2f26039a4452b0ffe344831ef9e217"
+      "newSha256": "e7739e0bcec366ec317fc6a6592afc4b5d20ac0b1164625c6f924d4251355c81"
     },
     {
       "path": "laboratory/agent-native/campaign10/MECHANISMS.md",
@@ -131,7 +131,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/campaign10/MECHANISMS.md",
-      "newSha256": "2a7897a5c5fb03c98c8e17fb6ffc84c1a4e5f97f78764d984468926885724740"
+      "newSha256": "66fdc30c164ca0d3b2283ab5318f8d73c912bf3822d090aec1b192b10731b07f"
     },
     {
       "path": "laboratory/agent-native/campaign10/README.md",
@@ -144,7 +144,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/campaign10/README.md",
-      "newSha256": "92113fe610f2c6f9a677289e99ae8d7847ea2d249d3bd6095403409bcaa26aef"
+      "newSha256": "be3af520c9ce0fc2934488af3d5ad96d193946ab34b2c0f50fc2ed2a39b47f03"
     },
     {
       "path": "laboratory/agent-native/campaign10/admission.json",
@@ -170,7 +170,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/campaign10/audit.py",
-      "newSha256": "0e5ea747c46eb11de9a63f8c7434801444a3bb9d8d9d8d862411214bf8414671"
+      "newSha256": "b146ae134d1417998d0b63969a28f6b015756458ddaf05a04f3ee6b45e72243f"
     },
     {
       "path": "laboratory/agent-native/campaign10/audit.test.py",
@@ -196,7 +196,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/campaign10/catalog.json",
-      "newSha256": "d2182e63506a146b663ef83094d454a1b563e216e1335698266c2db8b0016039"
+      "newSha256": "429d000df421bb6a7c7504b90dcb7da68217b61794256cd3e3e8ccd6e015a600"
     },
     {
       "path": "laboratory/agent-native/campaign10/google-vectors.json",
@@ -222,7 +222,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/campaign10/google.test.mjs",
-      "newSha256": "df3c2dee69f567f56864746b63324db5883d6d783b01c0342580af36779f0512"
+      "newSha256": "e498c449375a4da388502f39c789683ba6b7f7d702c9a6d51c81d7c3cb96944f"
     },
     {
       "path": "laboratory/agent-native/campaign10/installed.mjs",
@@ -261,7 +261,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/campaign10/local.test.mjs",
-      "newSha256": "06667895de56adda8c7b5f1a7150a84053e024f93ed9d1fefa564e45bb6f2647"
+      "newSha256": "0079d739e3d696b91fcfdcddceba059e664ac77515ca2bb26f5e12598b5b41b6"
     },
     {
       "path": "laboratory/agent-native/campaign10/records.py",
@@ -274,7 +274,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/campaign10/records.py",
-      "newSha256": "cb43efa7fcdf773c705c82aed5906804d4a00e8a24601324345755a82fc9e737"
+      "newSha256": "2252047c6558cea9bf3f15a675403166cca40516d6e03bab594d2f4633271a97"
     },
     {
       "path": "laboratory/agent-native/campaign10/replay.py",
@@ -326,7 +326,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/campaign10/vectors.json",
-      "newSha256": "2b709dda590899626d4ed87f1bac4886a816b318557a9a7332eb7d68cfe1e84a"
+      "newSha256": "79fb5d50bedd2369a90531236005a0979b578925554fa6040c0e37b15a9a1137"
     },
     {
       "path": "laboratory/agent-native/campaign2/capabilities.py",
@@ -404,7 +404,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/evidence/campaign-x/documentation.json.gz",
-      "newSha256": "689eef040945e08a82a49f0b57a2f8d66a4cb1df91241e0ef5b085e619737d9d"
+      "newSha256": "6efa7256edd172c214ecd116ed8b521e71550abc4b455d50e5e52d444ef2039a"
     },
     {
       "path": "laboratory/agent-native/evidence/campaign-x/incoming-git-tree.tsv.gz",
@@ -443,7 +443,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/evidence/campaign-x/output-manifest.json",
-      "newSha256": "0255113c2aca80e0c77c2700bdd8a1d10012317c3b9fe0c91a8be1d4d16b408e"
+      "newSha256": "1b93715e639a0c3214553128f8e9649daad2dda6570345b82af5d4dcbafd76a2"
     },
     {
       "path": "laboratory/agent-native/evidence/campaign-x/qualification.json",
@@ -482,7 +482,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "redown-mini/README.md",
-      "newSha256": "20594ad147f4c309df807aef353af57f41428d1ea637fb2de542176a742b934f"
+      "newSha256": "3b886759c6df7d6aa0526fb2ae7914798ded8a74ef333d2d72a10e31502da03d"
     },
     {
       "path": "redown-mini/build.mjs",
@@ -508,7 +508,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "redown-mini/offline/google-publication.mjs",
-      "newSha256": "99e13413475043c8a4eccf802d2f0f809a227fba7e0d4f6d5a872e9c57a75432"
+      "newSha256": "0c726fc96d9187919b471ea36d78584b2d7cd01173213e5e00055d19deb2de41"
     },
     {
       "path": "redown-mini/package.py",
@@ -547,7 +547,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "redown-mini/src/config.mjs",
-      "newSha256": "03c8051d4d6c881baab5b36666412d82d9f1f0b348c4c3cd3d4722dd07b375d7"
+      "newSha256": "141a7d65ee33637593f58578417d93642fcd53ee9997561507e11eda3f1bc7ef"
     },
     {
       "path": "redown-mini/src/contract.mjs",
@@ -560,7 +560,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "redown-mini/src/contract.mjs",
-      "newSha256": "06f5919d69694fd27eb382732b8c7b5ab71fa49931cda25f91c33fcc850f2782"
+      "newSha256": "1d587287d071c9e85412ba174a687fd1ca995bcb08100dee1844884ea0984e4f"
     },
     {
       "path": "redown-mini/src/icon.png",
@@ -586,7 +586,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "redown-mini/src/manifest.json",
-      "newSha256": "20104249a72e58193a31d7d8a418c147fc1cf34874463a0f588f825221dbfae2"
+      "newSha256": "1b60653f8ddb9d7823c67d9d42af6cb8a69f498d5d04ab9f88034289e371a49e"
     },
     {
       "path": "redown-mini/src/operations.mjs",
@@ -599,7 +599,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "redown-mini/src/operations.mjs",
-      "newSha256": "83155274c747311dab0867cb92bfc94566b4771f6cbbe42648dfe492a35de678"
+      "newSha256": "235430e99d9fb1d2cc673005ba77d8a0fc99d1cebe888f6df7db2e78443b3c20"
     },
     {
       "path": "redown-mini/src/shelf.css",

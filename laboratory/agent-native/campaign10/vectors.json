@@ -184,5 +184,13 @@
       "input": "Unencoded response with mismatched length",
       "expected": "SOURCE_LENGTH_MISMATCH"
     }
+  ],
+  "lifecycleVectors": [
+    {
+      "id": "X-STORAGE-ORDER",
+      "requirement": "X-STORAGE-ORDER",
+      "input": "Same structured values with recursively reordered object keys",
+      "expected": "preview, exact commit, same rule order, deduplicated complete Local save"
+    }
   ]
 }
