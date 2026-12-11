@@ -1,3 +1,13 @@
+# Campaign XII.1 — active branch-specific execution order
+
+**Active only on `redown-mini-xii-1-polish`.** On owner submission execute [Campaign XII.1](laboratory/CODEX_CAMPAIGN_XII_1_STANDALONE_POLISH.md), descending from exact foundation `ffbcf6145ebba66939a105621f535b8e31853115`. The request is already on the execution branch; do not import an older carrier, reset to Local V2 or merge. Verify clean ancestry and preserve Regular, old branch, tags, evidence and protected source/build/test/Worker bytes. Earlier campaign execution directions below are historical; all standing charter, knowledge, conservation, RCBS, permanent instruments, Snowball, Universal Agent Readiness and safety obligations remain binding. Explicit narrow overrides and conflict rulings in XII.1 control.
+
+Scope: finish independently installable ReDown (Local + Google Drive), replaceable legitimate OAuth configuration with distinct identity, actual Screenshot Manifest and shortcut correctness, stable side-panel hover layout, approved artwork, refined cards and teaser, footer Tinker & Co. / Alpha manifest version. Read §10: independent whole-product Regular extraction plus exhaustive Mini semantic census is mandatory in every batch, including when live testing is blocked; no denominator shrink, no undocumented mechanisms, no rival documentation. Use exact inherited pins and tests. No real account/registration changes without separate owner authorization, no policy bypass, no publication/merge/auto-push. Report actual vs controlled evidence and blockers, not claims of readiness from passing build/tests. Preserve the extensible foundation.
+
+**Repair, not reinvent. Simple operations must not fail. Knowledge must compound, not redundant data.**
+
+---
+
 # Campaign XII — ReDown-Mini Google-only cloud edition
 
 **Everything should always be organized in the best manner possible, according to first principles, best practices, and standardized engineering formats and principles.** Preserve working behavior. Repair, not reinvent. Simple operations must not fail. Knowledge must compound, not redundant data.
