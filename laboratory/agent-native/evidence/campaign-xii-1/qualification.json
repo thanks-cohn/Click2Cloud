@@ -317,7 +317,17 @@
       "Unknown evidence target",
       "Unknown rule conflict link",
       "Duplicate rule identifier"
-    ]
+    ],
+    "historicalResearch": {
+      "testsPerCheckout": 73,
+      "failuresPerCheckout": 13,
+      "errorsPerCheckout": 0,
+      "matchesExactFoundationAndFrozenXI": true,
+      "newFailureIdentities": [],
+      "historicalFailureIdentities": "../campaign-xi/qualification.json#historicalResearch",
+      "failureIdentitySha256": "4026a803700f9f20eb33fbe078fa2cefdfdb74a977e4a50007483a650ed0ebba",
+      "candidateEvidenceCommit": "f9a6745f9c7aa4c3d3eb6b94aa921bbc8481a4cd"
+    }
   },
   "qualification": {
     "buildable": "PASS",
