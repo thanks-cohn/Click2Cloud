@@ -1,4 +1,5 @@
 import { byteLimit, equalData, issue } from './contract.mjs';
+import { outputFilename } from './filename.mjs';
 
 export const journalKey = 'redown-mini.operations.v1';
 const limit = 100;
@@ -7,11 +8,20 @@ const validStates = new Set(['preparing', 'prepared', 'submitted', 'uncertain', 
 const hex = data => [...new Uint8Array(data)].map(byte => byte.toString(16).padStart(2, '0')).join('');
 export const sha256 = async bytes => hex(await crypto.subtle.digest('SHA-256', bytes));
 
+const outputIdPattern = /^[a-z0-9-]{1,80}$/u;
+const dataPattern = /^data:([a-z0-9.+-]+\/[a-z0-9.+-]+)(?:;redown-mini=([a-z0-9-]{1,80}))?;base64,([a-zA-Z0-9+/=]+)$/u;
+const dataParts = url => typeof url === 'string' && url.length <= Math.ceil(byteLimit / 3) * 4 + 256
+  ? dataPattern.exec(url) : null;
+
 export function unpackBytes(url, png = false) {
-  const parts = typeof url === 'string' && url.length <= Math.ceil(byteLimit / 3) * 4 + 128
-    ? /^data:([a-z0-9.+-]+\/[a-z0-9.+-]+);base64,([a-zA-Z0-9+/=]+)$/u.exec(url) : null;
+  const parts = dataParts(url);
   if (!parts) throw issue('BYTES_INVALID');
-  const bytes = Uint8Array.from(atob(parts[2]), character => character.charCodeAt(0));
+  let bytes;
+  try {
+    bytes = Uint8Array.from(atob(parts[3]), character => character.charCodeAt(0));
+  } catch {
+    throw issue('BYTES_INVALID');
+  }
   const signature = [137, 80, 78, 71, 13, 10, 26, 10];
   if (!bytes.length || bytes.length > byteLimit || (png &&
       (parts[1] !== 'image/png' || !signature.every((byte, index) => bytes[index] === byte)))) {
@@ -20,12 +30,9 @@ export function unpackBytes(url, png = false) {
   return bytes;
 }
 
-export function outputFilename(name, id) {
-  const safe = name.replace(/[^a-z0-9._-]+/giu, '-').replace(/^[.-]+|[.-]+$/gu, '').slice(0, 96) || 'Download';
-  const extension = /\.[a-zA-Z0-9]{1,12}$/u.exec(safe)?.[0] ?? '';
-  const title = extension ? safe.slice(0, -extension.length) : safe;
-  return `ReDown-Mini/${title}-${id}${extension}`;
-}
+const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+const markerPrefix = 'redown-mini=';
+const basename = path => path.replaceAll('\\', '/').split('/').at(-1);
 
 function codeOf(error, fallback) {
   return typeof error?.code === 'string' && /^[A-Z][A-Z_]+$/u.test(error.code) ? error.code : fallback;
@@ -51,7 +58,9 @@ export function createOperations(storage, downloads, { extensionId, clock = Date
         all.some(row => !row || typeof row.id !== 'string' || !validStates.has(row.state) ||
           !Array.isArray(row.outputs) || row.outputs.length > 4 ||
           row.outputs.some((output, index) => output?.index !== index || !validStates.has(output?.state) || typeof output.filename !== 'string' ||
-            !/^ReDown-Mini\/[a-z0-9._-]+$/iu.test(output.filename) || !/^[a-f0-9]{64}$/u.test(output.sha256)))) {
+            !/^ReDown-Mini\/[a-z0-9._-]+$/iu.test(output.filename) || !/^[a-f0-9]{64}$/u.test(output.sha256) ||
+            (output.proofVersion !== undefined && (output.proofVersion !== 1 ||
+              !outputIdPattern.test(output.id) || output.id !== row.id + '-' + (index + 1)))))) {
       throw issue('JOURNAL_UNAVAILABLE');
     }
     return all;
@@ -82,51 +91,79 @@ export function createOperations(storage, downloads, { extensionId, clock = Date
     });
   }
 
-  async function owned(item, output) {
-    if (item?.byExtensionId !== extensionId || !Number.isSafeInteger(item.id) ||
-        typeof item.filename !== 'string' ||
-        !item.filename.replaceAll('\\', '/').endsWith('/' + output.filename)) return false;
-    try {
-      return await sha256(unpackBytes(item.url)) === output.sha256;
-    } catch {
-      return false;
+  async function proofFailure(item, output) {
+    if (!Number.isSafeInteger(item?.id) || item.id < 0 ||
+        (output.downloadId != null && output.downloadId !== item.id)) return 'DOWNLOAD_ID_MISMATCH';
+    if (item.byExtensionId !== extensionId) return 'DOWNLOAD_OWNER_MISMATCH';
+    if (typeof item.filename !== 'string' || !basename(item.filename)) return 'DOWNLOAD_FILENAME_UNAVAILABLE';
+    if (!output.proofVersion && !item.filename.replaceAll('\\', '/').endsWith('/' + output.filename)) {
+      return 'DOWNLOAD_LEGACY_PATH_MISMATCH';
     }
+    if (typeof item.url !== 'string' || !item.url) return 'DOWNLOAD_URL_UNAVAILABLE';
+    const parts = dataParts(item.url);
+    if (!parts) return 'DOWNLOAD_URL_INVALID';
+    if (parts[2] !== (output.proofVersion ? output.id : undefined)) return 'DOWNLOAD_MARKER_MISMATCH';
+    try {
+      const bytes = unpackBytes(item.url);
+      if (bytes.length !== output.bytes || await sha256(bytes) !== output.sha256) return 'DOWNLOAD_SOURCE_MISMATCH';
+    } catch {
+      return 'DOWNLOAD_URL_INVALID';
+    }
+    return null;
+  }
+
+  function query(output) {
+    if (Number.isSafeInteger(output.downloadId)) return { id: output.downloadId, limit: 2 };
+    if (output.proofVersion) {
+      return { urlRegex: '^data:[^,;]+;' + markerPrefix + escapeRegex(output.id) + ';base64,', limit: 2 };
+    }
+    return { filenameRegex: escapeRegex(basename(output.filename)) + '$', limit: 8 };
   }
 
   async function observe(row, output) {
     if (!['submitted', 'uncertain', 'accepted'].includes(output.state)) return output;
-    const filenameRegex = '/' + output.filename.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&') + '$';
-    // Downloads returns an absolute platform path. Search on the unique basename,
-    // then compare the full requested suffix and owner in the observation.
-    const basenameRegex = filenameRegex.split('/').at(-1);
-    const candidates = await downloads.search({ filenameRegex: basenameRegex, limit: 8 }).catch(() => []);
-    const matches = [];
-    for (const item of candidates) {
-      if (await owned(item, output)) matches.push(item);
-    }
-    let effect = { state: 'uncertain', code: 'DOWNLOAD_EVIDENCE_UNAVAILABLE', downloadId: output.downloadId };
-    if (candidates.length < 8 && matches.length === 1 &&
-        (output.downloadId === null || output.downloadId === matches[0].id)) {
-      const item = matches[0];
-      effect = { state: 'accepted', code: null, downloadId: item.id };
-      if (item.state === 'complete') {
-        const lengthMatches = !(item.fileSize >= 0) || item.fileSize === output.bytes;
-        effect.state = lengthMatches ? 'complete' : 'failed';
-        effect.code = lengthMatches ? null : 'LOCAL_DOWNLOAD_SIZE_MISMATCH';
-      }
-      if (item.state === 'interrupted') {
-        effect.state = 'failed';
-        effect.code = 'DOWNLOAD_INTERRUPTED';
+    const search = query(output);
+    const candidates = await downloads.search(search).catch(() => null);
+    let effect = { state: 'uncertain', code: 'DOWNLOAD_SEARCH_UNAVAILABLE' };
+    if (Array.isArray(candidates)) {
+      if (candidates.length >= search.limit) effect.code = 'DOWNLOAD_AMBIGUOUS';
+      else if (!candidates.length) effect.code = 'DOWNLOAD_ITEM_UNAVAILABLE';
+      else {
+        let failure = null;
+        const matches = [];
+        for (const item of candidates) {
+          const reason = await proofFailure(item, output);
+          if (reason) failure ??= reason;
+          else matches.push(item);
+        }
+        effect.code = matches.length > 1 ? 'DOWNLOAD_AMBIGUOUS' : failure;
+        if (matches.length === 1) {
+          const item = matches[0];
+          const size = Number.isSafeInteger(item.fileSize) && item.fileSize >= 0 ? item.fileSize : null;
+          effect = { state: 'accepted', code: null, downloadId: item.id, observedPath: item.filename,
+            observedSize: size, observedState: item.state ?? null, evidence: 'browser-source-digest' };
+          if (item.state === 'complete') {
+            effect.state = size === null || size === output.bytes ? 'complete' : 'failed';
+            effect.code = effect.state === 'complete' ? null : 'LOCAL_DOWNLOAD_SIZE_MISMATCH';
+          } else if (item.state === 'interrupted') {
+            effect.state = 'failed';
+            effect.code = 'DOWNLOAD_INTERRUPTED';
+          } else if (item.state !== 'in_progress') {
+            effect.state = 'uncertain';
+            effect.code = 'DOWNLOAD_STATE_UNAVAILABLE';
+          }
+        }
       }
     }
     return (await update(row.id, current => {
       const latest = current.outputs[output.index];
-      if (!terminal.has(latest.state)) Object.assign(latest, effect);
+      if (!terminal.has(latest.state) && latest.downloadId === output.downloadId) Object.assign(latest, effect);
     })).outputs[output.index];
   }
 
   async function run(kind, revision, prepare) {
     const operationId = id();
+    if (!outputIdPattern.test(operationId) || operationId.length > 77) throw issue('OPERATION_ID_INVALID');
     inFlight.add(operationId);
     try {
       await mutate(all => {
@@ -143,15 +180,19 @@ export function createOperations(storage, downloads, { extensionId, clock = Date
       try {
         payload = await prepare();
         const bytes = unpackBytes(payload.data, kind === 'screenshot');
+        const [, mime, mark] = dataParts(payload.data);
+        if (mark) throw issue('BYTES_INVALID');
         if (!payload.claims.length || payload.claims.length > 4) throw issue('PLAN_INVALID');
         const digest = await sha256(bytes);
         row = await update(operationId, current => {
-          current.state = 'prepared';
-          current.outputs = payload.claims.map((contributors, index) => ({
+          const outputs = payload.claims.map((contributors, index) => ({
             id: operationId + '-' + (index + 1), index, contributors,
-            filename: outputFilename(payload.name, operationId + '-' + (index + 1)),
+            filename: outputFilename(payload.name, operationId + '-' + (index + 1), mime, bytes),
+            proofVersion: 1,
             sha256: digest, bytes: bytes.length, state: 'prepared', downloadId: null, code: null
           }));
+          current.outputs = outputs;
+          current.state = 'prepared';
         });
       } catch (error) {
         return await update(operationId, current => {
@@ -166,48 +207,99 @@ export function createOperations(storage, downloads, { extensionId, clock = Date
         let downloadId = null;
         try {
           downloadId = await downloads.download({
-            url: payload.data, filename: output.filename, conflictAction: 'uniquify', saveAs: false
+            url: payload.data.replace(';base64,', ';' + markerPrefix + output.id + ';base64,'), filename: output.filename, conflictAction: 'uniquify', saveAs: false
           });
         } catch {
           // Chrome can accept a request whose reply was lost. Reconcile read-only.
         }
         const acknowledged = await update(operationId, current => {
-          if (Number.isSafeInteger(downloadId)) current.outputs[output.index].downloadId = downloadId;
+          if (Number.isSafeInteger(downloadId) && downloadId >= 0) current.outputs[output.index].downloadId = downloadId;
         });
         await observe(submitted, acknowledged.outputs[output.index]);
       }
       return (await read()).find(entry => entry.id === operationId);
     } finally {
       inFlight.delete(operationId);
+      // onChanged may have arrived while the row was in flight. Queue a
+      // pass after release so an early event cannot be the last observation.
+      void reconcile().catch(() => {});
     }
   }
 
   let reconciling;
+  let needsPass = false;
   function reconcile() {
+    needsPass = true;
     reconciling ??= (async () => {
-      for (const row of await read()) {
-        if (inFlight.has(row.id)) continue;
-        if (row.state === 'preparing' || row.outputs.some(output => output.state === 'prepared')) {
-          await update(row.id, latest => {
-            if (!latest.outputs.length) {
-              latest.state = 'failed';
-              latest.code = 'INTERRUPTED_BEFORE_SUBMIT';
-            }
-            for (const output of latest.outputs.filter(entry => entry.state === 'prepared')) {
-              output.state = 'failed';
-              output.code = 'INTERRUPTED_BEFORE_SUBMIT';
-            }
-          });
-        }
-        for (const output of row.outputs) await observe(row, output);
+      while (needsPass) {
+        needsPass = false;
+        await reconcileRows();
       }
     })().finally(() => { reconciling = null; });
     return reconciling;
   }
 
-  async function list() {
-    return (await read()).slice(-25).reverse().map(row => ({ ...row, state: summarize(row) }));
+  async function reconcileRows() {
+    for (const row of await read()) {
+      if (inFlight.has(row.id)) continue;
+      if (row.state === 'preparing' || row.outputs.some(output => output.state === 'prepared')) {
+        await update(row.id, latest => {
+          if (!latest.outputs.length) {
+            latest.state = 'failed';
+            latest.code = 'INTERRUPTED_BEFORE_SUBMIT';
+          }
+          for (const output of latest.outputs.filter(entry => entry.state === 'prepared')) {
+            output.state = 'failed';
+            output.code = 'INTERRUPTED_BEFORE_SUBMIT';
+          }
+        });
+      }
+      for (const output of row.outputs) await observe(row, output);
+    }
   }
 
-  return { run, reconcile, list };
+  async function list() {
+    return (await read()).slice(-25).reverse().map(row => ({
+      id: row.id, kind: row.kind, revision: row.revision, started: row.started, updated: row.updated,
+      code: row.code, state: summarize(row),
+      outputs: row.outputs.map(output => ({
+        id: output.id, index: output.index, contributors: output.contributors, filename: output.filename,
+        bytes: output.bytes, state: output.state, code: output.code, downloadId: output.downloadId,
+        actualBasename: typeof output.observedPath === 'string' ? basename(output.observedPath).slice(0, 256) : null,
+        observedSize: output.observedSize ?? null, observedState: output.observedState ?? null,
+        evidence: output.evidence ?? null, proofVersion: output.proofVersion ?? null
+      }))
+    }));
+  }
+
+  async function inspect(operationId) {
+    const row = (await read()).find(value => value.id === operationId);
+    if (!row) throw issue('OPERATION_UNAVAILABLE');
+    return Promise.all(row.outputs.map(async output => {
+      const selection = query(output);
+      const items = await downloads.search(selection).catch(() => null);
+      const item = items?.length === 1 ? items[0] : null;
+      let candidate = null;
+      if (item) {
+        const failure = await proofFailure(item, output);
+        const ownerMatches = item.byExtensionId === extensionId;
+        const ownCandidate = ownerMatches && (failure === null || output.downloadId === item.id);
+        candidate = {
+          id: Number.isSafeInteger(item.id) ? item.id : null,
+          basename: ownCandidate && typeof item.filename === 'string' ? basename(item.filename).slice(0, 256) : null,
+          state: ['in_progress', 'complete', 'interrupted'].includes(item.state) ? item.state : null,
+          size: Number.isSafeInteger(item.fileSize) && item.fileSize >= 0 ? item.fileSize : null,
+          ownerMatches, urlAvailable: typeof item.url === 'string' && Boolean(item.url),
+          markerMatches: Boolean(output.proofVersion && dataParts(item.url)?.[2] === output.id), failure
+        };
+      }
+      return {
+        outputId: output.id, requestedBasename: basename(output.filename), journalState: output.state,
+        search: items === null ? 'unavailable' : 'available',
+        resultCount: Array.isArray(items) ? Math.min(items.length, selection.limit) : null, candidate
+      };
+    }));
+  }
+
+  return { run, reconcile, list, inspect };
 }

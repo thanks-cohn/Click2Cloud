@@ -43,3 +43,20 @@ Owner field reports on 2026-12-11 local time were 1:59:24 AM `HY3s6cBWUAAYFJZ-59
 2. Extend the existing Regular/Mini scope mappings with exact owned abilities and independently testable rules. Implement portable intent, Local activation and one typed Shelf/API/CLI boundary.
 3. Qualify on an isolated installed path, using actual menu, shortcuts, files and restart. Bring in the exact RCBS attachment and owner decisions when available.
 4. Continue Original extraction and Mini equivalents through each of the 20 anchored domains, including provider authorities and mixed outputs, before broader owner-approved physical/live and endurance gates. Each admitted ability retains a disposition and versioned evidence.
+
+## Local repair milestone 0.1.3
+
+Mini applies the candidate Local rules above. `filename.mjs` owns bounded disposition parsing, MIME aliases, recognized byte signatures and deterministic naming. Signature inference is limited to PNG, JPEG, GIF, WebP, PDF and ZIP. The declared MIME stays on the wire, and a recognized conflict blocks the effect. The conservative active-content list is a transfer guard, with owner review of exact policy pending. Direct Chrome ingress has no separate requested-name field, so disposition falls through to the URL basename. Encoded invalid sequences retain the existing basename handling.
+
+Chrome writes have a unique per-output marker and durable requested filename, size and SHA-256 before the first submission. A known ID directs the search, then exact owner, marker and digest establish Chrome receipt ownership. Missing ID uses a marker query and requires a unique result. Legacy V1 rows still require the exact requested path suffix and unmarked URL. Renaming is accepted only for a fresh marker with full proof. Actual path is held in local journal, and ordinary response projects basename only. Read-only diagnosis never returns the URL, source bytes or full path. Current evidence failures are distinguished by query, ID, owner, path, marker, URL, bytes, ambiguity and browser state. A post-release reconciliation covers events observed while the operation was active. It searches only the existing browser records.
+
+```sh
+node --test laboratory/agent-native/campaign11/local.test.mjs
+node laboratory/agent-native/campaign10/source.test.mjs mini
+node laboratory/agent-native/campaign10/source.test.mjs original
+python3 -B laboratory/agent-native/campaign11/package-check.py HEAD
+```
+
+The build comparison uses disposable Git checkout indexes and inspects the actual ZIP members. It also removes the Mini attributes in a negative checkout. This validates Git and package byte handling under the two settings on the executing OS. A physical Windows run remains separate.
+
+The isolated Chromium installed gate on 0.1.3 reached the managed Extensions page and failed at `shelf-and-native-ack` with `net::ERR_BLOCKED_BY_CLIENT`. No worker event or fixture request was observed. Current Local proof therefore covers the controlled journal/Chrome contract and wire bytes only.

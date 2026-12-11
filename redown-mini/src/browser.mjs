@@ -1,4 +1,5 @@
 import { byteLimit, issue, nativeSource, ordinaryPage, screenshotPlan } from './contract.mjs';
+import { dispositionFilename } from './filename.mjs';
 
 export async function activeDocument(api, delivered) {
   const window = await api.windows.getLastFocused({ windowTypes: ['normal'] });
@@ -95,7 +96,7 @@ async function acquireInFrame(source, expectedFrame, sizeLimit) {
     const blob = new Blob(chunks, { type: /^[a-z0-9.+-]+\/[a-z0-9.+-]+$/u.test(mime) ? mime : 'application/octet-stream' });
     return await new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onload = () => resolve({ data: reader.result });
+      reader.onload = () => resolve({ data: reader.result, disposition: download.headers.get('content-disposition')?.slice(0, 8193) });
       reader.onerror = () => reject(reader.error);
       reader.readAsDataURL(blob);
     });
@@ -121,7 +122,7 @@ export async function acquire(api, info, tab) {
   } catch {
     // Keep the encoded basename if the server used non-UTF-8 escapes.
   }
-  return { name, claims: [[]], data: report.result?.data };
+  return { name: dispositionFilename(report.result?.disposition) ?? name, claims: [[]], data: report.result?.data };
 }
 
 export function menuId(revision) {

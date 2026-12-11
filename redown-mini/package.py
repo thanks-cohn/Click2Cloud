@@ -2,6 +2,7 @@
 
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from zipfile import ZIP_STORED, ZipFile, ZipInfo
@@ -27,7 +28,8 @@ def package():
         with ZipFile(stage, "w", compression=ZIP_STORED) as archive:
             for name, row in expected.items():
                 path = source / name
-                if path.is_symlink() or not path.is_file() or path.stat().st_mode & 0o777 != 0o644:
+                if path.is_symlink() or not path.is_file() or (
+                    os.name != "nt" and path.stat().st_mode & 0o777 != 0o644):
                     raise ValueError("Unexpected member type or mode: " + name)
                 data = path.read_bytes()
                 if len(data) != row["bytes"] or digest(data) != row["sha256"]:
