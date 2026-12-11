@@ -21,13 +21,13 @@
   },
   {
     "path": "controlled-throughput-after.json",
-    "bytes": 5079,
-    "sha256": "c204d3b87674ece20de9f1e997ebdbb4e6b62b15f528a50d9714f8c170933453"
+    "bytes": 5076,
+    "sha256": "b79c45dc2504f767bc53b56f23d22f88614d5483d2cd1325485253121274326c"
   },
   {
     "path": "controlled-throughput-before.json",
-    "bytes": 4770,
-    "sha256": "44f9117de2499d7d4eacb1852fb4fcbc5a88944c172377340878ce81d4f946f0"
+    "bytes": 4776,
+    "sha256": "cd15c5994189f8f7a1efb411503b7c85abdd01c56f3bc703012e31e65b25f72d"
   },
   {
     "path": "cross-milestone-after.log.gz",
@@ -46,8 +46,8 @@
   },
   {
     "path": "current-version-validate.json",
-    "bytes": 352,
-    "sha256": "a660f69132b6885931c6085178cb884a99c4b620383abe8c897358b748af952a"
+    "bytes": 5701,
+    "sha256": "2b724bb2b55025f3191e1ceec0654e8199163403a4d4d9576f9404cabdcdc31b"
   },
   {
     "path": "documentation.json.gz",
@@ -56,8 +56,8 @@
   },
   {
     "path": "historical-research.log.gz",
-    "bytes": 4384,
-    "sha256": "d87ea22ad43ccee690a7b1498c37321073213bfd5ead1099037de5530e6fa1ff"
+    "bytes": 3087,
+    "sha256": "a592666307c8fb1281bdb58aee18e6f377a03ec7c918643ce2a8ebefdf2df02d"
   },
   {
     "path": "installed.json",
@@ -86,8 +86,8 @@
   },
   {
     "path": "qualification.json",
-    "bytes": 15472,
-    "sha256": "7d02bf582595f674832af6305a9cc41b294f0afd8e7bd1536e060a7665164f59"
+    "bytes": 10523,
+    "sha256": "c096ed90be34677fa0eb24221fc4eb950711ba5c75f05a34dff5ad85b8af935e"
   },
   {
     "path": "rcbs-import.log.gz",

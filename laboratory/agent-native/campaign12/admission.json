@@ -253,13 +253,13 @@
     },
     "laboratory/agent-native/evidence/campaign-xii/completion/controlled-throughput-after.json": {
       "before": null,
-      "after": "100644 blob 528bd463f221f5dbdc5f379c8e34379deab66187",
+      "after": "100644 blob 0aff53b30344d53b845332e2bdedb62e84f4b79a",
       "reason": "Campaign XII package, reproducibility or qualification evidence",
       "reference": "laboratory/agent-native/campaign12/README.md"
     },
     "laboratory/agent-native/evidence/campaign-xii/completion/controlled-throughput-before.json": {
       "before": null,
-      "after": "100644 blob ddedb022f8b443cd266c6c2dee244f534f91c3fa",
+      "after": "100644 blob 08c67a70f3895373c7074311e13ddca6d33e640b",
       "reason": "Campaign XII package, reproducibility or qualification evidence",
       "reference": "laboratory/agent-native/campaign12/README.md"
     },
@@ -283,7 +283,7 @@
     },
     "laboratory/agent-native/evidence/campaign-xii/completion/current-version-validate.json": {
       "before": null,
-      "after": "100644 blob 07a710a5aec8c0a2378f4c1c2d87ec68ec31cdd0",
+      "after": "100644 blob e22b017b8b9b975816b6aaf7142b44334ea4f8e5",
       "reason": "Campaign XII package, reproducibility or qualification evidence",
       "reference": "laboratory/agent-native/campaign12/README.md"
     },
@@ -295,7 +295,7 @@
     },
     "laboratory/agent-native/evidence/campaign-xii/completion/historical-research.log.gz": {
       "before": null,
-      "after": "100644 blob 2d3dc6b6e2e4fd2d57d049456e04f8cfe53a6a20",
+      "after": "100644 blob 3f616dd3eabee5ab61aaa822ac767644f908a5d7",
       "reason": "Campaign XII package, reproducibility or qualification evidence",
       "reference": "laboratory/agent-native/campaign12/README.md"
     },
@@ -325,7 +325,7 @@
     },
     "laboratory/agent-native/evidence/campaign-xii/completion/output-manifest.json": {
       "before": null,
-      "after": "100644 blob f4ea934761a45dec9c3e27b7999d9e7aa022c087",
+      "after": "100644 blob 45600c0cd0bb62bedfa05ba59daa9a17d74ef54a",
       "reason": "Campaign XII package, reproducibility or qualification evidence",
       "reference": "laboratory/agent-native/campaign12/README.md"
     },
@@ -337,7 +337,7 @@
     },
     "laboratory/agent-native/evidence/campaign-xii/completion/qualification.json": {
       "before": null,
-      "after": "100644 blob 34ca1c374b78f240e0dc7d4c5423ffd8f5f457fa",
+      "after": "100644 blob 3ffc8909ad0df8808cea6f71df74cce09af2a604",
       "reason": "Campaign XII package, reproducibility or qualification evidence",
       "reference": "laboratory/agent-native/campaign12/README.md"
     },

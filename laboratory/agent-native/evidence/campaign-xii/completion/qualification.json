@@ -126,33 +126,16 @@
         "test_active_revision_and_inherited_denominators (test_query.QueryTests.test_active_revision_and_inherited_denominators)",
         "test_altered_expectation_cannot_pass_the_same_observation (test_topology.ProofTests.test_altered_expectation_cannot_pass_the_same_observation)",
         "test_bounded_dependents_and_historical_boundary (test_source_index.SourceIndexTests.test_bounded_dependents_and_historical_boundary)",
-        "test_catalog_and_obsolete_instruction (test_graft4_knowledge.KnowledgeTests.test_catalog_and_obsolete_instruction)",
-        "test_change_family_links_and_negative_snapshot (test_graft4_knowledge.KnowledgeTests.test_change_family_links_and_negative_snapshot)",
-        "test_controlled_reset_displaces_undo (test_graft4_knowledge.KnowledgeTests.test_controlled_reset_displaces_undo)",
         "test_diff_projection_separates_scope_and_physical_paths (test_query.QueryTests.test_diff_projection_separates_scope_and_physical_paths)",
         "test_exact_ambiguity_and_pagination (test_source_index.SourceIndexTests.test_exact_ambiguity_and_pagination)",
-        "test_exact_screenshot_owner_and_dependents (test_graft4_knowledge.KnowledgeTests.test_exact_screenshot_owner_and_dependents)",
-        "test_generated_outputs_reproducible (test_graft4_knowledge.KnowledgeTests.test_generated_outputs_reproducible)",
         "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/app.css', kind='resource', name='./fonts/GeistPixel-Square.woff2')",
         "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='channel-test', name='screenshot')",
         "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/background.mjs', kind='event-listen', name='chrome.commands.onCommand')",
         "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='localSaves.screenshot')",
         "test_independent_source_sample (test_source_index.SourceIndexTests.test_independent_source_sample) (path='extension/screenshot-background.mjs', kind='calls', name='runner.start')",
-        "test_optional_presentation_proof_carries_no_installed_claim (test_graft4_knowledge.KnowledgeTests.test_optional_presentation_proof_carries_no_installed_claim)",
-        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'access'))",
-        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'changes', '--snapshot', 'final', '--summary', '--limit', '1'))",
-        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'coverage'))",
-        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'get', 'recoverOperations', '--type', 'api'))",
-        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'issues', 'C2C-RECOVERY-APPEARANCE'))",
-        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'orient'))",
-        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'validate'))",
-        "test_reciprocal_requirement_source_and_api_schema (test_graft4_knowledge.KnowledgeTests.test_reciprocal_requirement_source_and_api_schema)",
         "test_retained_proof_rejects_stale_obligation_probe_and_observation (test_topology.ProofTests.test_retained_proof_rejects_stale_obligation_probe_and_observation)",
-        "test_reverse_undo_is_exact_and_reciprocal (test_campaign2.CampaignII.test_reverse_undo_is_exact_and_reciprocal)",
-        "test_root_readiness_does_not_claim_actual_customer_cause (test_graft4_knowledge.KnowledgeTests.test_root_readiness_does_not_claim_actual_customer_cause)",
         "test_scoped_source_reference (test_topology.TopologyTests.test_scoped_source_reference)",
-        "test_topology_opt_in_preserves_existing_lookup_and_paging (test_query.QueryTests.test_topology_opt_in_preserves_existing_lookup_and_paging)",
-        "test_wrong_revision_missing_and_ambiguous (test_campaign2.CampaignII.test_wrong_revision_missing_and_ambiguous)"
+        "test_topology_opt_in_preserves_existing_lookup_and_paging (test_query.QueryTests.test_topology_opt_in_preserves_existing_lookup_and_paging)"
       ],
       "errorIdentities": [],
       "previousFailureIdentitiesPreserved": [
@@ -170,26 +153,13 @@
         "test_scoped_source_reference (test_topology.TopologyTests.test_scoped_source_reference)",
         "test_topology_opt_in_preserves_existing_lookup_and_paging (test_query.QueryTests.test_topology_opt_in_preserves_existing_lookup_and_paging)"
       ],
-      "additionalComparedWithPublishedHistoricalRun": [
-        "test_catalog_and_obsolete_instruction (test_graft4_knowledge.KnowledgeTests.test_catalog_and_obsolete_instruction)",
-        "test_change_family_links_and_negative_snapshot (test_graft4_knowledge.KnowledgeTests.test_change_family_links_and_negative_snapshot)",
-        "test_controlled_reset_displaces_undo (test_graft4_knowledge.KnowledgeTests.test_controlled_reset_displaces_undo)",
-        "test_exact_screenshot_owner_and_dependents (test_graft4_knowledge.KnowledgeTests.test_exact_screenshot_owner_and_dependents)",
-        "test_generated_outputs_reproducible (test_graft4_knowledge.KnowledgeTests.test_generated_outputs_reproducible)",
-        "test_optional_presentation_proof_carries_no_installed_claim (test_graft4_knowledge.KnowledgeTests.test_optional_presentation_proof_carries_no_installed_claim)",
-        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'access'))",
-        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'changes', '--snapshot', 'final', '--summary', '--limit', '1'))",
-        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'coverage'))",
-        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'get', 'recoverOperations', '--type', 'api'))",
-        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'issues', 'C2C-RECOVERY-APPEARANCE'))",
-        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'orient'))",
-        "test_portable_queries_in_clean_processes (test_campaign8.CampaignEight.test_portable_queries_in_clean_processes) (args=('current', 'validate'))",
-        "test_reciprocal_requirement_source_and_api_schema (test_graft4_knowledge.KnowledgeTests.test_reciprocal_requirement_source_and_api_schema)",
-        "test_reverse_undo_is_exact_and_reciprocal (test_campaign2.CampaignII.test_reverse_undo_is_exact_and_reciprocal)",
-        "test_root_readiness_does_not_claim_actual_customer_cause (test_graft4_knowledge.KnowledgeTests.test_root_readiness_does_not_claim_actual_customer_cause)",
-        "test_wrong_revision_missing_and_ambiguous (test_campaign2.CampaignII.test_wrong_revision_missing_and_ambiguous)"
-      ],
-      "environmentMatchedBeforeAfter": "see paired log where available"
+      "additionalComparedWithPublishedHistoricalRun": [],
+      "cleanRunAfterFetchingPinnedObjects": true,
+      "beforeAfterEnvironmentProbe": {
+        "tests": 73,
+        "identicalFailureIdentities": 14,
+        "additionalFailureResolvedByFetchingMissingHistoricalObject": "e6e30aa6c7bc72bfe1b7ea3ae12c706c469453d3"
+      }
     },
     "crossMilestoneNonApplicableOrHistorical": {
       "sameFailureIdentities": [
