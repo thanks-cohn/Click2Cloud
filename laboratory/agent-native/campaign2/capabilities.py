@@ -137,6 +137,9 @@ def knowledge_fingerprint():
         from campaign3 import discovery
 
         paths.extend(discovery.inputs())
+    mini = BASE / "campaign10/catalog.json"
+    if mini.is_file():
+        paths.append(mini)
     if current := appearance_evidence():
         paths.append(ROOT / current["artifact"])
     return extract.digest(source.encode([(path.resolve().relative_to(ROOT).as_posix(), extract.digest(path.read_bytes()))

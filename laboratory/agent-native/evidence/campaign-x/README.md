@@ -36,3 +36,5 @@ python3 -B laboratory/agent-native/campaign10/audit.test.py
 python3 -B laboratory/agent-native/query.py current rebuild --check
 python3 -B laboratory/agent-native/query.py current validate
 ```
+
+The first full research comparison after the catalog repair exposed a second compatibility issue. Campaign II's query validated the updated Script_belongs_here fingerprint against IX's immutable output manifest, which rejected the active catalog and downstream queries. The active generator now reads the X instrument definitions as its source of truth and writes a separate X output manifest. It includes the X catalog in the input fingerprint. Replaying the original IX checkout continues to validate at its own checkpoint.

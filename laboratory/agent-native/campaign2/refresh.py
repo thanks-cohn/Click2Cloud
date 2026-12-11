@@ -16,10 +16,15 @@ from campaign2 import capabilities as caps, extract
 ROOT = source.ROOT
 HERE = caps.HERE
 CURRENT_STORE = source.HERE / next(row["store"] for row in caps.read(caps.VERSIONS)["versions"] if row["id"] == "current")
+MINI_CATALOG = source.HERE / "campaign10/catalog.json"
+CHECKPOINT_STORE = CURRENT_STORE
+if MINI_CATALOG.is_file():
+    CHECKPOINT_STORE = source.HERE / "evidence/campaign-x"
+elif (source.HERE / "RECONSTRUCTION-REFERENCE.md").is_file():
+    CHECKPOINT_STORE = source.HERE / "evidence/campaign-ix"
 OUTPUTS = {
     "inventory": CURRENT_STORE / "inventory.json.gz",
-    "checkpoint": ((source.HERE / "evidence/campaign-ix") if
-                   (source.HERE / "RECONSTRUCTION-REFERENCE.md").is_file() else CURRENT_STORE) / "output-manifest.json",
+    "checkpoint": CHECKPOINT_STORE / "output-manifest.json",
     "index": caps.INDEX,
     "reference": caps.DOCUMENT,
     "routes": caps.ROUTES,
@@ -233,6 +238,21 @@ def process(args, revision, versions):
                 "logic, formats and source-to-evidence links. Use `current navigate --kind logic` to find "
                 "forward and reverse relationships. The [replayer](campaign8/replay.py) verifies the two "
                 "pinned profiles against one independently defined Local byte and storage oracle.\n").encode("utf-8")
+        if MINI_CATALOG.is_file():
+            mini = caps.read(MINI_CATALOG)
+            model["discovery"]["campaignX"] = {
+                "guide": mini["orientation"]["readme"],
+                "catalog": MINI_CATALOG.relative_to(ROOT).as_posix(),
+                "records": [row["id"] for row in mini["records"] if row["kind"] == "instrument"],
+                "lookup": "python3 -B laboratory/agent-native/campaign10/records.py orient",
+            }
+            anchor = b"[Current Version](CURRENT-VERSION.md) links current evidence and research continuation.\n"
+            first, found, remainder = outputs[OUTPUTS["reference"]].partition(anchor)
+            if not found:
+                raise ValueError("Missing Script_belongs_here orientation anchor")
+            mini_link = ("\n[Campaign X · ReDown-Mini](campaign10/README.md) adds the pinned Local replay, "
+                         "independent byte checks and installed Chromium gate. [Instrument records](campaign10/catalog.json)\n")
+            outputs[OUTPUTS["reference"]] = first + found + mini_link.encode() + remainder
         model["payloadSha256"] = extract.digest(source.encode(model))
         outputs[OUTPUTS["index"]] = source.encode(model)
         outputs[OUTPUTS["reference"]] += discovery.view(model["discovery"])

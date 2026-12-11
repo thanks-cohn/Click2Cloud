@@ -79,7 +79,7 @@
       "oldLocator": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab:laboratory/agent-native/Script_belongs_here.index.json",
       "retainedSha256": "8731eb9a097497190563a2be3ab384ae6f3a5f58e51e9272c09e692ea7a403c6",
       "newLocator": "laboratory/agent-native/Script_belongs_here.index.json",
-      "newSha256": "8d0afead952cc12acd3ee73d17dc769b15abccee2000296a38d3d080ee43cbc6"
+      "newSha256": "5e86bfb898293226d7481c732a631042ed1a30188aa04eb2c5eea058729d0485"
     },
     {
       "path": "laboratory/agent-native/Script_belongs_here.md",
@@ -92,7 +92,7 @@
       "oldLocator": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab:laboratory/agent-native/Script_belongs_here.md",
       "retainedSha256": "3e8b026b04f2343874c3630b763800c22bd43c87b74bf489f4c28263bed04eb7",
       "newLocator": "laboratory/agent-native/Script_belongs_here.md",
-      "newSha256": "76e22dc81e9d78f574935755707557d1bf709902b75e35c2a8b0980a31b81f67"
+      "newSha256": "8ea702026183318807e957ba9d09904864002db090095d8a5c8c2ab1439ce7e8"
     },
     {
       "path": "laboratory/agent-native/campaign10/CONTRACT.md",
@@ -290,6 +290,32 @@
       "newSha256": "2b709dda590899626d4ed87f1bac4886a816b318557a9a7332eb7d68cfe1e84a"
     },
     {
+      "path": "laboratory/agent-native/campaign2/capabilities.py",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-AUDIT"
+      ],
+      "reason": "Maintain the X knowledge checkpoint and immutable previous evidence",
+      "documentation": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "oldLocator": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab:laboratory/agent-native/campaign2/capabilities.py",
+      "retainedSha256": "103b3da186fb76fa913e8c1c9ea9d3618e31e1f685e7ca79043b93b440db6f09",
+      "newLocator": "laboratory/agent-native/campaign2/capabilities.py",
+      "newSha256": "118b705a25fc18157762fce73c1d078586484158eddda06d58a9736dcc28a9e3"
+    },
+    {
+      "path": "laboratory/agent-native/campaign2/refresh.py",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-AUDIT"
+      ],
+      "reason": "Maintain the X knowledge checkpoint and immutable previous evidence",
+      "documentation": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "oldLocator": "e319f4fd1fa1de64006a4e50b2e90ce751fd33ab:laboratory/agent-native/campaign2/refresh.py",
+      "retainedSha256": "193c4ec64c900fd1f6f28c737310d5c83592f60145c06482167293f9862cd00d",
+      "newLocator": "laboratory/agent-native/campaign2/refresh.py",
+      "newSha256": "4bd07d8511c040f444ecdc6c3f9a3dc7b81f487a7f6b1e88f8025e7e5243e6a6"
+    },
+    {
       "path": "laboratory/agent-native/continuation.json",
       "owner": "Campaign X Local maintainers",
       "recordIds": [
@@ -326,7 +352,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/evidence/campaign-x/README.md",
-      "newSha256": "f499743fc41fda93eca1decd81a1c46aa61e6e5d9c7fc84308fbaf12c53f4b90"
+      "newSha256": "e2a3a441b904ca95d49900da1802615bd15c3adcff8ac65b1ddc675ae4496ea7"
     },
     {
       "path": "laboratory/agent-native/evidence/campaign-x/documentation.json.gz",
@@ -339,7 +365,7 @@
       "oldLocator": null,
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/evidence/campaign-x/documentation.json.gz",
-      "newSha256": "863882fe0a644ae1549ee262a0975f379ffac159fabf2521adf4147240a127ac"
+      "newSha256": "7406828c230a5af25a703ec70b89f99cff31197e8934805525795fdb6810609d"
     },
     {
       "path": "laboratory/agent-native/evidence/campaign-x/incoming-git-tree.tsv.gz",
@@ -366,6 +392,19 @@
       "retainedSha256": null,
       "newLocator": "laboratory/agent-native/evidence/campaign-x/observations.zip",
       "newSha256": "8ee071faab5e69404077c1d2ced8fd6a83f1a7a2d4cd5ae7f260f24d4b3f681f"
+    },
+    {
+      "path": "laboratory/agent-native/evidence/campaign-x/output-manifest.json",
+      "owner": "Campaign X Local maintainers",
+      "recordIds": [
+        "X-INSTR-AUDIT"
+      ],
+      "reason": "Maintain the X knowledge checkpoint and immutable previous evidence",
+      "documentation": "laboratory/agent-native/evidence/campaign-x/README.md",
+      "oldLocator": null,
+      "retainedSha256": null,
+      "newLocator": "laboratory/agent-native/evidence/campaign-x/output-manifest.json",
+      "newSha256": "8f6f2fa0691d9f127023559b2ca39dd96bdfac47bc9719f708d952fcf98b94cd"
     },
     {
       "path": "laboratory/agent-native/evidence/campaign-x/qualification.json",
