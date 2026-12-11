@@ -101,3 +101,25 @@ Regular's Menu exporter can attach a canonical snapshot of 16 families of local 
 Mini's `menu-preferences.mjs` validates the serialized shapes for all 16 observed families. The real default Regular snapshot can activate Local. Its inactive fields are preserved verbatim and listed in preview. Customized unsupported preferences stay staged and export unchanged; unknown or malformed preference values give an exact field error. The controlled fixture uses Regular's actual snapshot and export, Regular parse after Mini exchange, and invalid History visibility and customized Queue/palette cases. This is supported format coverage, with deeper equivalence and property testing still open. No appearance, provider, History/Queue retention or keyboard configuration is applied through these portable fields.
 
 The installed probe now has a selectable XI lane. The original invocation still defaults to its V1 procedure. The XI lane checks the two file controls, confirmed apply, typed export, actual output bytes and reopen. The calibrated PyAutoGUI pilot reuses the same source fixture across the four named profiles, with separate actual native/assigned shortcut action and independent physical file verification. See [instruments](INSTRUMENTS.md).
+
+
+## Coverage and continuation
+
+[Section 7 coverage](venture.tsv) refines the existing IX scope without changing domain IDs. The ledger accounts for 149 named abilities across 20 domains. Current dispositions include 34 implemented with qualification remaining, 110 pending implementation, and five blocked at qualification. All entries retain an original owner, scope and dependency-ordered continuation. The observed scope is an extensible denominator.
+
+Original direct review at the exact .21 blob baseline increases from 162 nonoverlapping spans, 6,230 lines and 48 paths to 178 spans, 6,866 lines and 58 paths. This counts unique exact spans, with 16 newly reviewed units and no rewritten prior records. The independent Base v4 ratchet still reports 101 net unresolved mechanism hunks at the X handoff. A new causal review of unchanged or shared-blobs does not discharge an unrelated delta hunk. Local V1 and XI have separate exact [baseline](v1-anchors.json) and [candidate](v2-anchors.json) census records, including syntax witnesses and the remaining distinction between span accounting and exhaustive per-branch behavioral proof.
+
+The file-only and CLI routes work without prior chat context. The Current Version identifies this guide, the data view and exact candidate. For an original-to-Mini reverse lookup use the domain table, direct review and narrower rule IDs.
+
+```sh
+python3 -B laboratory/agent-native/campaign11/venture.py orient
+python3 -B laboratory/agent-native/campaign11/venture.py get XI-LOCAL-PROOF
+python3 -B laboratory/agent-native/campaign11/venture.py related src/chrome/local-save-downloads.mjs
+python3 -B laboratory/agent-native/campaign11/venture.py domain IX-SCOPE-MANIFESTS
+python3 -B laboratory/agent-native/campaign11/venture.py next
+node laboratory/agent-native/campaign11/registry-report.mjs
+```
+
+The trusted-interface view reports exact compiled method counts and scoped Mini overlaps. The grant and permission comparison is still open. The requirement records are [XI RCBS proposals](rules.jsonl). Review priority is Local unsafe filename/ownership, full versus inactive portable application, typed authority and minimal consent, then build reproducibility. All seven remain pending owner decision and are independent of the missing v0.1 archive. Exact-name and alternate-term Google Drive searches returned no attachment.
+
+The historical V1 Git checkout replay now reproduces the owner-reported CRLF member digest exactly. The candidate's two clean checkout modes produce the same 14 members and ZIP. Original's root attributes and protected published bytes were independently restored and verified after the newline repair was moved into the Mini directory. [Permanent instrument routes](INSTRUMENTS.md) · [Qualification](../evidence/campaign-xi/qualification.json)

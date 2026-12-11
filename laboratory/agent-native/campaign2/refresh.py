@@ -17,8 +17,11 @@ ROOT = source.ROOT
 HERE = caps.HERE
 CURRENT_STORE = source.HERE / next(row["store"] for row in caps.read(caps.VERSIONS)["versions"] if row["id"] == "current")
 MINI_CATALOG = source.HERE / "campaign10/catalog.json"
+XI_CATALOG = source.HERE / "campaign11/catalog.json"
 CHECKPOINT_STORE = CURRENT_STORE
-if MINI_CATALOG.is_file():
+if XI_CATALOG.is_file():
+    CHECKPOINT_STORE = source.HERE / "evidence/campaign-xi"
+elif MINI_CATALOG.is_file():
     CHECKPOINT_STORE = source.HERE / "evidence/campaign-x"
 elif (source.HERE / "RECONSTRUCTION-REFERENCE.md").is_file():
     CHECKPOINT_STORE = source.HERE / "evidence/campaign-ix"
@@ -252,6 +255,15 @@ def process(args, revision, versions):
                 raise ValueError("Missing Script_belongs_here orientation anchor")
             mini_link = ("\n[Campaign X · ReDown-Mini](campaign10/README.md) adds the pinned Local replay, "
                          "independent byte checks and installed Chromium gate. [Instrument records](campaign10/catalog.json)\n")
+            if XI_CATALOG.is_file():
+                model["discovery"]["campaignXI"] = {
+                    "catalog": XI_CATALOG.relative_to(ROOT).as_posix(),
+                    "lookup": "python3 -B laboratory/agent-native/campaign11/venture.py orient",
+                    "records": [row["id"] for row in caps.read(XI_CATALOG)["instruments"]],
+                }
+                mini_link += ("\n[Campaign XI instruments](campaign11/INSTRUMENTS.md) extend the profile and byte oracles "
+                              "with Manifest/API, Local evidence, clean checkout and a calibrated "
+                              "[physical pilot](campaign11/PILOT.md). [Instrument records](campaign11/catalog.json)\n")
             outputs[OUTPUTS["reference"]] = first + found + mini_link.encode() + remainder
         model["payloadSha256"] = extract.digest(source.encode(model))
         outputs[OUTPUTS["index"]] = source.encode(model)

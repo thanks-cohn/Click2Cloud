@@ -1,0 +1,12 @@
+{
+  "version": "0.1.5",
+  "manifestSha256": "c7a149d71c243e4039a63c461298afe71ba54a94cf5a96d39ab4d98552da297b",
+  "tier": "installed-headless",
+  "stages": [],
+  "status": "FAIL",
+  "extensionId": "nabdgbjfngilcpmgmeaoafhbolfiboao",
+  "initialWorkerObserved": false,
+  "managerText": "- banner:\n  - heading \"Extensions\" [level=1]\n  - searchbox \"Search extensions\"\n  - text: Developer mode\n  - switch \"Developer mode\"\n- navigation:\n  - menu:\n    - menuitem \"My extensions\":\n      - img\n      - text: My extensions\n    - menuitem \"Keyboard shortcuts\":\n      - img\n      - text: Keyboard shortcuts\n  - img\n  - text: Discover more extensions and themes on the\n  - link \"Chrome Web Store\":\n    - /url: https://chromewebstore.google.com/category/extensions?utm_source=ext_sidebar&hl=en-US\n- main:\n  - img\n  - text: Your\n  - link \"browser is managed\":\n    - /url: chrome://management\n  - text: by your organization\n  - heading \"All Extensions\" [level=2]\n  - img\n  - img \"Not from Chrome Web Store.\":\n    - img\n  - heading \"Chromium PDF Viewer\" [level=3]\n  - button \"Details\"\n  - button \"Remove\"\n  - switch \"On, extension enabled\" [checked] [disabled]",
+  "firstFailedStage": "shelf-and-native-ack",
+  "error": "page.goto: net::ERR_BLOCKED_BY_CLIENT at chrome-extension://nabdgbjfngilcpmgmeaoafhbolfiboao/shelf.html\nCall log:\n  - navigating to \"chrome-extension://nabdgbjfngilcpmgmeaoafhbolfiboao/shelf.html\", waiting until \"load\"\n"
+}

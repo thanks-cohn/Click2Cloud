@@ -21,6 +21,7 @@ STATUSES = {"verified", "works", "partial", "broken", "unverified", "blocked", "
 NAVIGATION = {"journey": "PyAutoGUI", "reuse": "Snowball ledger", "task": "Current continuation"}
 SCRIPTS = "Script_belongs_here.index.json"
 MINI_CATALOG = source.HERE / "campaign10/catalog.json"
+MINI_XI = source.HERE / "campaign11/catalog.json"
 
 
 def read(path):
@@ -71,6 +72,8 @@ def file_orientation():
     if MINI_CATALOG.is_file():
         mini = read(MINI_CATALOG)
         value["experimental"] = mini["product"] | {"entrypoint": mini["orientation"]["readme"]}
+    if MINI_XI.is_file():
+        value["campaignXI"] = read(MINI_XI)
     print(source.encode(value).decode(), end="")
     return 0
 
@@ -159,6 +162,10 @@ def render(model):
     if MINI_CATALOG.is_file():
         output[4:4] = ["[Campaign X · ReDown-Mini](campaign10/README.md) is the separate experimental Local implementation. "
                        "[Mini installation](../../redown-mini/README.md)", ""]
+    if MINI_XI.is_file():
+        output[6:6] = ["[Campaign XI · ReDown-Mini V2](campaign11/README.md) · "
+                       "[Venture coverage](campaign11/venture.tsv) · [RCBS proposals](campaign11/rules.jsonl) · "
+                       "[Qualification](evidence/campaign-xi/qualification.json)", ""]
     if (source.HERE / "RECONSTRUCTION-REFERENCE.md").is_file():
         output.extend(("[Reconstruction Reference](RECONSTRUCTION-REFERENCE.md) · "
                        "[Golden comparisons](evidence/campaign-ix/golden-trees.json) · "

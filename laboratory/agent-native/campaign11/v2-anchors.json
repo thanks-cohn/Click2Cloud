@@ -1,0 +1,594 @@
+{
+  "schemaVersion": 1,
+  "revision": "941b8b2bc8d087425e3665f140845749eeaf054b",
+  "kind": "XI milestone",
+  "totalPaths": 19,
+  "totalSpans": 53,
+  "totalTextLines": 2346,
+  "totalSyntaxWitnesses": 4672,
+  "spans": [
+    {
+      "id": "XI2-LF",
+      "path": ".gitattributes",
+      "blob": "4747bc16b0cbddc8928bf0cfc9b13a3d2b990680",
+      "lines": [
+        1,
+        6
+      ],
+      "witnesses": 0,
+      "witnessSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "XI2-BUILD",
+      "path": "build.mjs",
+      "blob": "b34bb95d45f496719c45069306ef265b11287a45",
+      "lines": [
+        1,
+        78
+      ],
+      "witnesses": 173,
+      "witnessSha256": "e84477d66cb8484a578bb5355423c1c81f83cfcca9e6ba38f635c2a94132396d"
+    },
+    {
+      "id": "XI2-CLI",
+      "path": "cli.mjs",
+      "blob": "0c8736b7066c6c924e793bb33f5ad27fe2c0837f",
+      "lines": [
+        1,
+        33
+      ],
+      "witnesses": 73,
+      "witnessSha256": "f252f778fd4bf0b6edd3843f92454ccbc28dd039fe4d8abf2af0dd07c26d853f"
+    },
+    {
+      "id": "XI-V1-GOOGLE-PLAN",
+      "path": "offline/google-publication.mjs",
+      "blob": "d9b650ec5f9d9b035577feb2ba163e9bce612faf",
+      "lines": [
+        1,
+        32
+      ],
+      "witnesses": 67,
+      "witnessSha256": "cd24d6c3547118f76512c5e129583d38ef5a1e6a57aa5b541d6ba73f53af1fa3"
+    },
+    {
+      "id": "XI-V1-GOOGLE-BOUNDARY",
+      "path": "offline/google-publication.mjs",
+      "blob": "d9b650ec5f9d9b035577feb2ba163e9bce612faf",
+      "lines": [
+        33,
+        110
+      ],
+      "witnesses": 132,
+      "witnessSha256": "2a542af03bf524c21291b2fc87b14d7a307263d1e0f7149e524a21a2cc63dc19"
+    },
+    {
+      "id": "XI-V1-GOOGLE-PROOF",
+      "path": "offline/google-publication.mjs",
+      "blob": "d9b650ec5f9d9b035577feb2ba163e9bce612faf",
+      "lines": [
+        111,
+        167
+      ],
+      "witnesses": 118,
+      "witnessSha256": "f7adfd3444389dfd2b56eaf63a1375b5b25cd7479e39b8bf8a81e6bd2ac23f11"
+    },
+    {
+      "id": "XI-V1-GOOGLE-PUBLISH",
+      "path": "offline/google-publication.mjs",
+      "blob": "d9b650ec5f9d9b035577feb2ba163e9bce612faf",
+      "lines": [
+        168,
+        211
+      ],
+      "witnesses": 114,
+      "witnessSha256": "16e76b7f8567b226ae2459e0c0fb1604d0607138f27c4baa09076398b4787ac1"
+    },
+    {
+      "id": "XI-V1-GOOGLE-RECONCILE",
+      "path": "offline/google-publication.mjs",
+      "blob": "d9b650ec5f9d9b035577feb2ba163e9bce612faf",
+      "lines": [
+        212,
+        230
+      ],
+      "witnesses": 42,
+      "witnessSha256": "0915a4ed4dd00fc678a186a01a6fe3016b3aa4f2bacaf8c2ad23e7b1dbeb3a89"
+    },
+    {
+      "id": "XI2-ZIP",
+      "path": "package.py",
+      "blob": "482004a0aeb4d00bafc19dffb00c59ad3d857146",
+      "lines": [
+        1,
+        56
+      ],
+      "witnesses": 20,
+      "witnessSha256": "f98be1e236fbb85ce25864dd4951f08ffb7edefdf194058de82a10164571faa3"
+    },
+    {
+      "id": "XI2-API-REGISTRY",
+      "path": "src/api.mjs",
+      "blob": "2b74e6bc1623ff13403dcd5e510d1dd498d36f64",
+      "lines": [
+        1,
+        62
+      ],
+      "witnesses": 126,
+      "witnessSha256": "10330e5a6cb15aea9db50be5e2d9306a5cb13e085c3deb0da6bcac1c8ff05380"
+    },
+    {
+      "id": "XI2-API-CHECK",
+      "path": "src/api.mjs",
+      "blob": "2b74e6bc1623ff13403dcd5e510d1dd498d36f64",
+      "lines": [
+        63,
+        120
+      ],
+      "witnesses": 135,
+      "witnessSha256": "e46a4f7e28c60a2ba5e1664002c669d978762c5a2cf38dd204b8367c8137d9b6"
+    },
+    {
+      "id": "XI2-API-CONFIG",
+      "path": "src/api.mjs",
+      "blob": "2b74e6bc1623ff13403dcd5e510d1dd498d36f64",
+      "lines": [
+        121,
+        162
+      ],
+      "witnesses": 132,
+      "witnessSha256": "5d8597c6d43af4c0b2142e08fb9f13deef9d2737fe539a54d70a7cf6f92c52c1"
+    },
+    {
+      "id": "XI2-API-OPERATIONS",
+      "path": "src/api.mjs",
+      "blob": "2b74e6bc1623ff13403dcd5e510d1dd498d36f64",
+      "lines": [
+        163,
+        202
+      ],
+      "witnesses": 122,
+      "witnessSha256": "ec3ef76241f813d7aac8b283d0e47592f00101183f28134084c41c3e123bb564"
+    },
+    {
+      "id": "XI2-DOCUMENT",
+      "path": "src/browser.mjs",
+      "blob": "cabfe621131c5fa4c2c2de4164efba3bfe1ee286",
+      "lines": [
+        1,
+        18
+      ],
+      "witnesses": 44,
+      "witnessSha256": "4674d1aa6648cefa7fc44101b1dd37204ee85df1e32e7d6e70de66adf25a1478"
+    },
+    {
+      "id": "XI2-CAPTURE",
+      "path": "src/browser.mjs",
+      "blob": "cabfe621131c5fa4c2c2de4164efba3bfe1ee286",
+      "lines": [
+        19,
+        44
+      ],
+      "witnesses": 71,
+      "witnessSha256": "d4e4b8b30a0b71fb99b9db4921037df419290614def80df9c867ec0f6244b704"
+    },
+    {
+      "id": "XI2-FRAME-ACCESS",
+      "path": "src/browser.mjs",
+      "blob": "cabfe621131c5fa4c2c2de4164efba3bfe1ee286",
+      "lines": [
+        45,
+        71
+      ],
+      "witnesses": 70,
+      "witnessSha256": "f2aaaab7cb019012fcc47a601bb0d36a0c99bc2e3728e156c34eabb5773a2dd8"
+    },
+    {
+      "id": "XI2-FRAME-BYTES",
+      "path": "src/browser.mjs",
+      "blob": "cabfe621131c5fa4c2c2de4164efba3bfe1ee286",
+      "lines": [
+        72,
+        107
+      ],
+      "witnesses": 72,
+      "witnessSha256": "e57503b00ba3e2723545db180941406798e2acbdd2cedb7d6e7961e8f4832bf0"
+    },
+    {
+      "id": "XI2-FRAME-RESULT",
+      "path": "src/browser.mjs",
+      "blob": "cabfe621131c5fa4c2c2de4164efba3bfe1ee286",
+      "lines": [
+        108,
+        127
+      ],
+      "witnesses": 67,
+      "witnessSha256": "298121e5d0a14eac04a346bfd884a7ee807bc5188b155ca42cbb1661239a7411"
+    },
+    {
+      "id": "XI2-MENU",
+      "path": "src/browser.mjs",
+      "blob": "cabfe621131c5fa4c2c2de4164efba3bfe1ee286",
+      "lines": [
+        128,
+        174
+      ],
+      "witnesses": 60,
+      "witnessSha256": "b91ca1dc0c27e3974412a675c0538d9e91aa3de0020697d56f99b01657e6ba88"
+    },
+    {
+      "id": "XI2-CONFIG-STATE",
+      "path": "src/config.mjs",
+      "blob": "82b41281b3fcc85bda144c956e1fe7d3d8b54687",
+      "lines": [
+        1,
+        56
+      ],
+      "witnesses": 106,
+      "witnessSha256": "da10908088442cc86af17b668074b6f925a5ec4c148d645e91f58c48242e3a2a"
+    },
+    {
+      "id": "XI2-CONFIG-ACTIONS",
+      "path": "src/config.mjs",
+      "blob": "82b41281b3fcc85bda144c956e1fe7d3d8b54687",
+      "lines": [
+        57,
+        146
+      ],
+      "witnesses": 256,
+      "witnessSha256": "0c604beae3a84640003e81ad9525cbedbc4e52c28c9a929ed939d871c4424643"
+    },
+    {
+      "id": "XI-V1-VALUES",
+      "path": "src/contract.mjs",
+      "blob": "02f3be08346a3117bc8ed9df60bb0fdfd225830f",
+      "lines": [
+        1,
+        19
+      ],
+      "witnesses": 44,
+      "witnessSha256": "4ea38767f9e8055fdf77ec2f513249e64dfc8269ede4ea99226968754bd24069"
+    },
+    {
+      "id": "XI-V1-SOURCE-URL",
+      "path": "src/contract.mjs",
+      "blob": "02f3be08346a3117bc8ed9df60bb0fdfd225830f",
+      "lines": [
+        20,
+        43
+      ],
+      "witnesses": 40,
+      "witnessSha256": "f197743e6df6737ac8e0cf26ce06c9ad43f67e9fcedcb133dd4ed658600b5e6e"
+    },
+    {
+      "id": "XI-V1-JSON",
+      "path": "src/contract.mjs",
+      "blob": "02f3be08346a3117bc8ed9df60bb0fdfd225830f",
+      "lines": [
+        44,
+        58
+      ],
+      "witnesses": 28,
+      "witnessSha256": "1cc461627521ed66cd11cf27851e381082badb591ca7128ff92df5ce6fdfb5a5"
+    },
+    {
+      "id": "XI-V1-RULE",
+      "path": "src/contract.mjs",
+      "blob": "02f3be08346a3117bc8ed9df60bb0fdfd225830f",
+      "lines": [
+        59,
+        108
+      ],
+      "witnesses": 115,
+      "witnessSha256": "7055018b9dd115e7d106c66f53e51f48edf3995225806c7078b4542305cef560"
+    },
+    {
+      "id": "XI-V1-SSM",
+      "path": "src/contract.mjs",
+      "blob": "02f3be08346a3117bc8ed9df60bb0fdfd225830f",
+      "lines": [
+        109,
+        143
+      ],
+      "witnesses": 79,
+      "witnessSha256": "349bc6b98c5784f76099fb8116d2f5d40de3becc62928a57737e47f858c871ff"
+    },
+    {
+      "id": "XI-V1-MM",
+      "path": "src/contract.mjs",
+      "blob": "02f3be08346a3117bc8ed9df60bb0fdfd225830f",
+      "lines": [
+        144,
+        187
+      ],
+      "witnesses": 112,
+      "witnessSha256": "f997b31e906f1f75074f57ac855b583ca1c348268d3754d53e1d09a41e28444c"
+    },
+    {
+      "id": "XI-V1-PLAN",
+      "path": "src/contract.mjs",
+      "blob": "02f3be08346a3117bc8ed9df60bb0fdfd225830f",
+      "lines": [
+        188,
+        201
+      ],
+      "witnesses": 45,
+      "witnessSha256": "3068bc5a5b07d865d2f97d03dbd153af23a2a1893bfae5322d7db17451008d5f"
+    },
+    {
+      "id": "XI2-NAME-TYPE",
+      "path": "src/filename.mjs",
+      "blob": "dd6471807e0399571568a5c342ee6189b60edff7",
+      "lines": [
+        1,
+        26
+      ],
+      "witnesses": 47,
+      "witnessSha256": "05244015a8939392fa37f88122dfc3707b58dee9ce585db47f317296d44b9fda"
+    },
+    {
+      "id": "XI2-NAME-DISPOSITION",
+      "path": "src/filename.mjs",
+      "blob": "dd6471807e0399571568a5c342ee6189b60edff7",
+      "lines": [
+        27,
+        51
+      ],
+      "witnesses": 41,
+      "witnessSha256": "f3f68c8da0b478eed3f341c9e0d3ebd7f89f999d577f2ad7ad7e0b71362c71a2"
+    },
+    {
+      "id": "XI2-NAME-OUTPUT",
+      "path": "src/filename.mjs",
+      "blob": "dd6471807e0399571568a5c342ee6189b60edff7",
+      "lines": [
+        52,
+        70
+      ],
+      "witnesses": 63,
+      "witnessSha256": "8eaa7f3a95c5e23a2c647e9afa7c0acf051019140dc2f63cefee8dab0a0a3249"
+    },
+    {
+      "id": "XI-V1-ICON",
+      "path": "src/icon.png",
+      "blob": "18dacc05853770f8e767017772dc5f2100d7ea73",
+      "lines": [
+        0,
+        0
+      ],
+      "witnesses": 0,
+      "witnessSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "XI2-MV3",
+      "path": "src/manifest.json",
+      "blob": "f8abe95f4783146f326cabea6c7167bc6a79ba1e",
+      "lines": [
+        1,
+        17
+      ],
+      "witnesses": 0,
+      "witnessSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "XI2-LOCAL-PREFERENCE-TYPES",
+      "path": "src/menu-preferences.mjs",
+      "blob": "bb43cd0c30ffd9fc36750d225f1f5bba071562be",
+      "lines": [
+        1,
+        96
+      ],
+      "witnesses": 288,
+      "witnessSha256": "8e72338ceb617383dc3569ecd9f37ba056ebeabffaf123261c8bebc9cecfe822"
+    },
+    {
+      "id": "XI2-LOCAL-PREFERENCE-ACTIVE",
+      "path": "src/menu-preferences.mjs",
+      "blob": "bb43cd0c30ffd9fc36750d225f1f5bba071562be",
+      "lines": [
+        97,
+        123
+      ],
+      "witnesses": 83,
+      "witnessSha256": "71dd12b64a13c7a802d9f0897f4f7018d68bbcc0a32f8a0697da0dd57d6fd8b9"
+    },
+    {
+      "id": "XI2-OP-DATA",
+      "path": "src/operations.mjs",
+      "blob": "d5cfec59d44311f5c5bbc07bfff5bbf370f3b7af",
+      "lines": [
+        1,
+        48
+      ],
+      "witnesses": 90,
+      "witnessSha256": "815afa45efbe118022ce5503d7cd24c8ca97303793ee7a0c415cd877b0204291"
+    },
+    {
+      "id": "XI2-OP-JOURNAL",
+      "path": "src/operations.mjs",
+      "blob": "d5cfec59d44311f5c5bbc07bfff5bbf370f3b7af",
+      "lines": [
+        49,
+        93
+      ],
+      "witnesses": 107,
+      "witnessSha256": "9257555285af9ab7408eaf4b973cca492dea0f113a67ccd1d7ee01610b151150"
+    },
+    {
+      "id": "XI2-OP-PROOF",
+      "path": "src/operations.mjs",
+      "blob": "d5cfec59d44311f5c5bbc07bfff5bbf370f3b7af",
+      "lines": [
+        94,
+        163
+      ],
+      "witnesses": 145,
+      "witnessSha256": "63d9ffe10550b408f60c6705ed9e8d38ed29704bd8e70e724ac1adaffd025725"
+    },
+    {
+      "id": "XI2-OP-DELIVERY",
+      "path": "src/operations.mjs",
+      "blob": "d5cfec59d44311f5c5bbc07bfff5bbf370f3b7af",
+      "lines": [
+        164,
+        229
+      ],
+      "witnesses": 128,
+      "witnessSha256": "b51e177a6b398ef563a2fab0d442e329b27bab6ac915f05920291fc29f535049"
+    },
+    {
+      "id": "XI2-OP-RECONCILE",
+      "path": "src/operations.mjs",
+      "blob": "d5cfec59d44311f5c5bbc07bfff5bbf370f3b7af",
+      "lines": [
+        230,
+        260
+      ],
+      "witnesses": 45,
+      "witnessSha256": "ec821718b60384755ed43b019b8bd61300fcc64a3600d1cb0297da327d86ff91"
+    },
+    {
+      "id": "XI2-OPERATIONS-VIEW",
+      "path": "src/operations.mjs",
+      "blob": "d5cfec59d44311f5c5bbc07bfff5bbf370f3b7af",
+      "lines": [
+        261,
+        305
+      ],
+      "witnesses": 118,
+      "witnessSha256": "26230af61e3dcd386a030ecb7293b33a854145989c5f2cb468c67d115924020c"
+    },
+    {
+      "id": "XI2-PORTABLE-PARSE",
+      "path": "src/portable.mjs",
+      "blob": "ff04be78ca4ce2579f96f2075fecb8b4d57d6b10",
+      "lines": [
+        1,
+        59
+      ],
+      "witnesses": 108,
+      "witnessSha256": "31738f0f4b701b7df6526daa9cb18c5cb2060ea8701045c20759db167169940b"
+    },
+    {
+      "id": "XI2-PORTABLE-SCREENSHOT",
+      "path": "src/portable.mjs",
+      "blob": "ff04be78ca4ce2579f96f2075fecb8b4d57d6b10",
+      "lines": [
+        60,
+        119
+      ],
+      "witnesses": 126,
+      "witnessSha256": "03fe1172fe5c38006d92ae2b47275ab35f3c3190fa865b3b12945b1c74469d15"
+    },
+    {
+      "id": "XI2-PORTABLE-ROUTES",
+      "path": "src/portable.mjs",
+      "blob": "ff04be78ca4ce2579f96f2075fecb8b4d57d6b10",
+      "lines": [
+        120,
+        192
+      ],
+      "witnesses": 115,
+      "witnessSha256": "676200c953bf59fdc347952f6fc1e39bcbcc31d21ec7bbab548fede0c40683f8"
+    },
+    {
+      "id": "XI2-PORTABLE-PREFS",
+      "path": "src/portable.mjs",
+      "blob": "ff04be78ca4ce2579f96f2075fecb8b4d57d6b10",
+      "lines": [
+        193,
+        234
+      ],
+      "witnesses": 73,
+      "witnessSha256": "8ae4f1869ab0c13720e736110947e60741ecb7da2850f7de093150b15bccc62b"
+    },
+    {
+      "id": "XI2-PORTABLE-INSPECT",
+      "path": "src/portable.mjs",
+      "blob": "ff04be78ca4ce2579f96f2075fecb8b4d57d6b10",
+      "lines": [
+        235,
+        289
+      ],
+      "witnesses": 119,
+      "witnessSha256": "74bd9fc539a3314ed772e08680d213faae6c7f0703ac4b1282ab51cf14978884"
+    },
+    {
+      "id": "XI2-SHELF-STYLE",
+      "path": "src/shelf.css",
+      "blob": "b8a1ef43493f4f04a3d9d13c846088f1ad5762ba",
+      "lines": [
+        1,
+        66
+      ],
+      "witnesses": 0,
+      "witnessSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "XI2-SHELF-MARKUP",
+      "path": "src/shelf.html",
+      "blob": "5e5f4e649380cc4fb2cc0de0d326579c85719cf0",
+      "lines": [
+        1,
+        65
+      ],
+      "witnesses": 0,
+      "witnessSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "XI2-SHELF-READ",
+      "path": "src/shelf.mjs",
+      "blob": "1b6e8632ae9d6f29f5dceccd73c3db378c66f050",
+      "lines": [
+        1,
+        92
+      ],
+      "witnesses": 136,
+      "witnessSha256": "6abf500c8014556a428e45c960eb616b67571ba33812d858ecb4b1ed91e275ad"
+    },
+    {
+      "id": "XI2-SHELF-WRITE",
+      "path": "src/shelf.mjs",
+      "blob": "1b6e8632ae9d6f29f5dceccd73c3db378c66f050",
+      "lines": [
+        93,
+        149
+      ],
+      "witnesses": 112,
+      "witnessSha256": "cb134d14a823a432f55d5acda3be167b2e177a1ba0b8de5c8ee0ab77018df847"
+    },
+    {
+      "id": "XI2-SHELF-CONSOLE",
+      "path": "src/shelf.mjs",
+      "blob": "1b6e8632ae9d6f29f5dceccd73c3db378c66f050",
+      "lines": [
+        150,
+        194
+      ],
+      "witnesses": 79,
+      "witnessSha256": "3e426a79a17573e58da57f1acf2020bf11bf08caab45b44e7e4de2193b3fa1f6"
+    },
+    {
+      "id": "XI2-WORKER-NATIVE",
+      "path": "src/worker.mjs",
+      "blob": "03ef2c00bd16c192da264de201d273bc411725f6",
+      "lines": [
+        1,
+        71
+      ],
+      "witnesses": 130,
+      "witnessSha256": "bb0ac3355a66aeecf44412d8ef20d6d98c74d03ea31f78c46c77f1e4e4765145"
+    },
+    {
+      "id": "XI2-WORKER-API",
+      "path": "src/worker.mjs",
+      "blob": "03ef2c00bd16c192da264de201d273bc411725f6",
+      "lines": [
+        72,
+        91
+      ],
+      "witnesses": 56,
+      "witnessSha256": "f7f3d58819a883e07d8a761c6787902c7b8ee4ad7942508d477bac23e7c4e5b6"
+    }
+  ]
+}

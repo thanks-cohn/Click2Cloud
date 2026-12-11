@@ -11,7 +11,6 @@ const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8'
 const read = filename => readFileSync(new URL(filename, import.meta.url), 'utf8');
 const sha = value => createHash('sha256').update(value).digest('hex');
 const fail = message => { throw Error(message); };
-const evidence = Object.keys(JSON.parse(git('show', v1 + ':laboratory/agent-native/campaign10/catalog.json')));
 
 function witness(text, path) {
   if (path.endsWith('.py')) {
@@ -43,10 +42,10 @@ function witness(text, path) {
   return facts.sort((a, b) => a[0] - b[0] || (a[2] ?? 0) - (b[2] ?? 0) || a[1].localeCompare(b[1], 'en'));
 }
 
-function catalog(tsv, revision, baseline = false) {
+function catalog(tsv, revision, baseline = false, inheritedIDs = []) {
   const rows = tsv.trimEnd().split('\n').slice(1).map(line => line.split('\t'));
   const ids = new Set(rows.map(row => row[0]));
-  if (ids.size !== rows.length || evidence.length === 0) fail('Duplicate semantic ID or missing X catalog');
+  if (ids.size !== rows.length) fail('Duplicate semantic ID');
   const paths = git('ls-tree', '-r', '--name-only', revision, '--', 'redown-mini').trimEnd().split('\n')
     .map(path => path.slice('redown-mini/'.length)).filter(path => path !== 'README.md');
   if (new Set(rows.map(row => row[1])).size !== paths.length || rows.some(row => !paths.includes(row[1]))) {
@@ -55,8 +54,7 @@ function catalog(tsv, revision, baseline = false) {
   const domains = new Set(git('show', v1 + ':laboratory/agent-native/campaign9/scope.tsv')
     .split('\n').slice(1).map(line => line.split('\t')[0]));
   const prior = JSON.parse(git('show', v1 + ':laboratory/agent-native/campaign10/catalog.json'));
-  const priorIds = new Set(Object.values(prior).flatMap(section => Array.isArray(section)
-    ? section.filter(row => row && typeof row === 'object').map(row => row.id) : []));
+  const priorIds = new Set([...prior.records.map(row => row.id), ...inheritedIDs]);
   const stats = [];
   for (const path of paths) {
     const locator = revision + ':redown-mini/' + path;
@@ -100,6 +98,20 @@ for (const [name, changed] of [
 }
 if (process.argv[2] === '--baseline-json') {
   console.log(JSON.stringify(baseline, null, 2));
+} else if (process.argv[2] === '--candidate-json') {
+  const revision = git('rev-parse', (process.argv[3] ?? 'HEAD') + '^{commit}').trim();
+  const delta = read('v2-semantics.tsv').trimEnd().split('\n').slice(1);
+  const changed = new Set(delta.map(line => line.split('\t')[1]));
+  const [header, ...original] = tsv.trimEnd().split('\n');
+  const inherited = original.filter(line => !changed.has(line.split('\t')[1]));
+  for (const line of inherited) {
+    const [, path] = line.split('\t');
+    if (git('rev-parse', v1 + ':redown-mini/' + path) !== git('rev-parse', revision + ':redown-mini/' + path)) {
+      fail('Changed file lacks a contemporary review overlay: ' + path);
+    }
+  }
+  console.log(JSON.stringify(catalog([header, ...inherited, ...delta].join('\n'),
+    revision, false, baseline.spans.map(row => row.id)), null, 2));
 } else {
   if (JSON.stringify(JSON.parse(read('v1-anchors.json'))) !== JSON.stringify(baseline)) fail('Frozen V1 anchors or witnesses changed');
   console.log(JSON.stringify(Object.fromEntries(Object.entries(baseline).filter(([key]) => key !== 'spans'))));

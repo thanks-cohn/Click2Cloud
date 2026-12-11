@@ -1,10 +1,10 @@
 # Documentation catalog
 
-Generated view of the [versioned catalog](evidence/campaign-x/documentation.json.gz).
+Generated view of the [versioned catalog](evidence/campaign-xi/documentation.json.gz).
 
 Use the current query for individual documents or the full paginated census.
 
-2518 records. 104 have claim or applicability review.
+2527 records. 113 have claim or applicability review.
 
 | Document | Applicability | Accuracy | Authority |
 |---|---|---|---|
@@ -48,11 +48,12 @@ Use the current query for individual documents or the full paginated census.
 | [Campaign 005 — ReDown unified engineering reference, discovery and verification](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/CODEX_AGENT_NATIVE_CAMPAIGN_005.md) | SUPERSEDED | VERIFIED | historical instruction |
 | [Campaign III — ReDown / Click2Cloud: compounding research infrastructure](../../laboratory/CODEX_CAMPAIGN_III_RESEARCH_FLYWHEEL.md) | CURRENT | VERIFIED | active owner rule/work order |
 | [Campaign IV — ReDown 1.0.17 Alpha 1: Knowledge production and self-sustaining understanding](../../laboratory/CODEX_CAMPAIGN_IV_KNOWLEDGE_PRODUCTION.md) | HISTORICAL_VALID | VERIFIED | historical instruction |
-| [Campaign IX — ReDown 1.0.22 Alpha 1: Golden Reference Extraction, Predictability and Reconstruction Readiness](../../laboratory/CODEX_CAMPAIGN_IX_GOLDEN_REFERENCE_EXTRACTION.md) | CURRENT | PARTIAL | active owner rule/work order |
+| [Campaign IX — ReDown 1.0.22 Alpha 1: Golden Reference Extraction, Predictability and Reconstruction Readiness](../../laboratory/CODEX_CAMPAIGN_IX_GOLDEN_REFERENCE_EXTRACTION.md) | HISTORICAL_VALID | PARTIAL | historical instruction |
 | [Campaign VIII — ReDown 1.0.21 Alpha 1: Versioned logic extraction and minimum complete behavioral specification](../../laboratory/CODEX_CAMPAIGN_VIII_VERSIONED_LOGIC_EXTRACTION.md) | HISTORICAL_VALID | VERIFIED | historical instruction |
 | [Campaign VII — ReDown 1.0.20 Alpha 1: Consolidation and extension of the compounding understanding vision](../../laboratory/CODEX_CAMPAIGN_VII_SYSTEM_UNDERSTANDING.md) | HISTORICAL_VALID | VERIFIED | historical instruction |
 | [Campaign VI — ReDown 1.0.19 Alpha 1: Compounding transparency and knowledge production](../../laboratory/CODEX_CAMPAIGN_VI_COMPOUNDING_TRANSPARENCY.md) | HISTORICAL_VALID | VERIFIED | historical instruction |
 | [Campaign V — ReDown 1.0.18 Alpha 1: Semantic saturation, script entry points and repair-risk reduction](../../laboratory/CODEX_CAMPAIGN_V_SEMANTIC_RESEARCH.md) | HISTORICAL_VALID | VERIFIED | historical instruction |
+| [Campaign XI — ReDown-Mini V2: complete knowledge, dependable Local, shared Manifests and API-first operation](../../laboratory/CODEX_CAMPAIGN_XI_MINI_MANIFEST_API.md) | CURRENT | VERIFIED | active owner rule/work order |
 | [Campaign I.2 — Bounded repairs, comparative forensics and engineering knowledge completion](../../laboratory/CODEX_GRAFT_4_CAMPAIGN_I2.md) | CURRENT | VERIFIED | active owner rule/work order |
 | [Codex request B — Graft-4 operational machinery forensic investigation](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/CODEX_GRAFT_4_HIGH_RISK.md) | SUPERSEDED | MIXED | historical instruction |
 | [Campaign I — Whole-system investigation and consolidated engineering knowledge](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md) | SUPERSEDED | MIXED | historical instruction |
@@ -83,6 +84,14 @@ Use the current query for individual documents or the full paginated census.
 | [ReDown engineering reference](../../laboratory/agent-native/REFERENCE.md) | CURRENT | MIXED | current reference |
 | [STI 001 — deterministic retrieval regression](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/agent-native/STI-001.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [Script_belongs_here](../../laboratory/agent-native/Script_belongs_here.md) | CURRENT | PARTIAL | current reference |
+| [Campaign XI instrument routes](../../laboratory/agent-native/campaign11/INSTRUMENTS.md) | CURRENT | PARTIAL | current reference |
+| [Owner Local pilot](../../laboratory/agent-native/campaign11/PILOT.md) | CURRENT | PARTIAL | proposal |
+| [Campaign XI · ReDown-Mini V2](../../laboratory/agent-native/campaign11/README.md) | CURRENT | PARTIAL | current reference |
+| [catalog.json](../../laboratory/agent-native/campaign11/catalog.json) | CURRENT | PARTIAL | current reference |
+| [rules.jsonl](../../laboratory/agent-native/campaign11/rules.jsonl) | CURRENT | PARTIAL | proposal |
+| [v1-semantics.tsv](../../laboratory/agent-native/campaign11/v1-semantics.tsv) | HISTORICAL_VALID | PARTIAL | evidence |
+| [v2-semantics.tsv](../../laboratory/agent-native/campaign11/v2-semantics.tsv) | CURRENT | PARTIAL | current reference |
+| [venture.tsv](../../laboratory/agent-native/campaign11/venture.tsv) | CURRENT | PARTIAL | current reference |
 | [logic.jsonl](../../laboratory/agent-native/campaign8/logic.jsonl) | CURRENT | PARTIAL | current reference |
 | [menu-manifest.schema.json](../../laboratory/agent-native/campaign8/menu-manifest.schema.json) | CURRENT | PARTIAL | current reference |
 | [screenshot-manifest.schema.json](../../laboratory/agent-native/campaign8/screenshot-manifest.schema.json) | CURRENT | PARTIAL | current reference |

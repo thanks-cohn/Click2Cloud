@@ -9,6 +9,8 @@ import tempfile
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[3]
+LOCAL_V1 = "7cdf31489e32d68596cc0c07a9f5d97077f5a97c"
+OWNER_V1 = "b1428c1becf23208e1c614f392dfb3d2b612a43acfff58ba225b189bd4fc08ad"
 
 
 def git(*args, cwd=ROOT, env=None):
@@ -53,7 +55,22 @@ def build(root, revision, negative=False):
     return {key: result[key] for key in ("sha256", "membersSha256", "bytes")} | {"noncanonical": mismatches}
 
 
+def reproduce_v1():
+    with tempfile.TemporaryDirectory(prefix="redown-mini-v1-crlf-") as directory:
+        root = checkout(Path(directory) / "legacy", LOCAL_V1, "true")
+        subprocess.run(["node", "redown-mini/build.mjs"], cwd=root, check=True, stdout=subprocess.DEVNULL, timeout=30)
+        receipt = json.loads((root / "redown-mini/dist/build-receipt.json").read_bytes())
+    actual = receipt["membersSha256"]
+    if actual != OWNER_V1:
+        raise ValueError("Historical CRLF member digest differs")
+    return {"revision": LOCAL_V1, "ownerReportedMembersSha256": OWNER_V1,
+            "reproducedMembersSha256": actual, "coreAutocrlf": True, "platform": sys.platform}
+
+
 def main():
+    if sys.argv[1:] == ["--reproduce-v1"]:
+        print(json.dumps(reproduce_v1(), indent=2))
+        return
     revision = git("rev-parse", (sys.argv[1] if len(sys.argv) == 2 else "HEAD") + "^{commit}").decode().strip()
     with tempfile.TemporaryDirectory(prefix="redown-mini-checkout-") as directory:
         base = Path(directory)

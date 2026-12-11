@@ -1,29 +1,40 @@
 # ReDown-Mini — Experimental
 
-Version 0.1.2 is the Campaign X Local milestone. It has its own Chrome MV3 Shelf, native Local save entry, two assignable visible-tab screenshot commands, and two Local-scoped portable manifest editors. [Behavior, evidence and remaining work](../laboratory/agent-native/campaign10/README.md)
+The Campaign XI candidate, **0.1.5**, saves selected web files and visible-tab screenshots to Local. It has a Manifest-first Shelf, two assignable Chrome screenshot commands, a native Local save item and a typed command console. [Behavior, compatibility and qualification](../laboratory/agent-native/campaign11/README.md)
 
 ## Build and load
 
-Run from the repository root with Node 22 or later. Python 3.10 or later is needed only for the optional ZIP.
+Run from the checkout with Node 22+ and Python 3.10+ for the optional ZIP.
 
 ```sh
 node redown-mini/build.mjs
 python3 -B redown-mini/package.py
 ```
 
-Open `chrome://extensions` in a dedicated, disposable Chrome 116+ test profile where loading an unpacked extension is permitted. Use **Load unpacked** and select `redown-mini/dist/unpacked`. The ZIP can be extracted to a folder for the same procedure. Set Chrome’s download directory to an owned test location. An unpacked installation derives its identity from the absolute path. Keep the path fixed across experiments that need the same test storage. The build receipt is at `redown-mini/dist/build-receipt.json`.
+Open `chrome://extensions` in a dedicated disposable Chrome 116+ profile where unpacked extensions are allowed. Select **Load unpacked** and choose `redown-mini/dist/unpacked`. The ZIP expands to the same files. The absolute unpacked path identifies the installation. Use the same path to test upgrading Local V1 storage and a distinct path for side-by-side use. Set Chrome’s download directory to an owned test location. The build writes `redown-mini/dist/build-receipt.json`.
 
-Click the toolbar’s ReDown-Mini action to open the Shelf. Assign either screenshot binding under **Assign Chrome shortcuts**, then press it on an active HTTP(S) tab. The default is one Local screenshot until you apply Screenshot settings. Right-click an image, link, video or audio source and choose **Save to Local with ReDown-Mini**. Web sources must pass a bounded anonymous same-origin or CORS fetch without redirects. Completed files use `ReDown-Mini/` under Chrome’s Downloads destination, with an operation-correlated filename.
+## Save and configure
 
-**Rules and manifests** loads current JSON for editing or accepts pasted JSON. Preview, inspect the normalized document, and confirm to apply. Use Export for a portable copy or Undo last apply to restore the prior effective configuration. Screenshot rules support exact host, domain including subdomains, exact URL and any-site conditions, with independent bindings and deduplication. Menu support is limited to the empty-binding v1 shape. Unsupported imports leave the current configuration intact.
+Open the Shelf from the toolbar. Use either Manifest upload, review the staged status, and click **Apply preview** for available Local intent. You can discard the draft or Undo the prior apply. Valid rich Manifests with unsupported settings or destinations stay staged for export. Configuration and browser readiness are displayed separately.
 
-**Recent activity** distinguishes unresolved submissions from browser-reported completion. Refresh reconciles Chrome’s existing records without resending. Independently check saved bytes if they matter to the task. The browser controls its own download and shortcut policies.
+Assign shots under **Assign Chrome shortcuts**. Without an active imported Screenshot Manifest, the default is one Local screenshot on an active ordinary HTTP(S) tab. Right-click an image, link, video or audio source and choose **Save to Local with ReDown-Mini**. Selected sources must pass anonymous bounded selected-frame acquisition. Screenshot and Local modes generate operation-correlated filenames in the Chrome download directory. The actual basename can differ from the requested one when Chrome renames an output.
 
-## Verification
+**Recent activity** shows journal progress and browser-reported completion. **Refresh activity** checks existing browser records and native menu acknowledgment. To diagnose an exact operation, use `diagnostics {"operationId":"..."}` in the Shelf console. [Owner pilot and Windows CMD commands](../laboratory/agent-native/campaign11/PILOT.md)
 
-```sh
-node --test laboratory/agent-native/campaign10/local.test.mjs
-python3 -B laboratory/agent-native/campaign10/records.py orient
+## Commands and verification
+
+Type `help` in the Shelf console to discover available operations. Commands use an operation name with an optional JSON object.
+
+```text
+manifest.export {"kind":"menu","view":"staged"}
 ```
 
-The independent profile replay, installed gate and test fixtures are documented in the [Campaign X instrument registry](../laboratory/agent-native/campaign10/README.md#run-the-instruments).
+The offline CLI runs with local files and has no installed extension connection.
+
+```sh
+node redown-mini/cli.mjs help
+node redown-mini/cli.mjs manifest.validate screenshot path/to/manifest.json
+node --test laboratory/agent-native/campaign11/local.test.mjs laboratory/agent-native/campaign11/manifest-api.test.mjs
+```
+
+[Permanent instruments](../laboratory/agent-native/campaign11/INSTRUMENTS.md) · [Venture coverage](../laboratory/agent-native/campaign11/venture.tsv) · [Immutable Local V1 reference](../laboratory/agent-native/campaign10/README.md)

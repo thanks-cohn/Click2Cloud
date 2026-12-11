@@ -37,7 +37,10 @@ INDEX = STORE / "source-index.json.gz"
 MEMBERS = STORE / "package-members.sha256"
 IX_REFERENCE = HERE / "RECONSTRUCTION-REFERENCE.md"
 X_REFERENCE = HERE / "campaign10/catalog.json"
-if X_REFERENCE.is_file():
+XI_REFERENCE = HERE / "campaign11/catalog.json"
+if XI_REFERENCE.is_file():
+    CATALOG = HERE / "evidence/campaign-xi/documentation.json.gz"
+elif X_REFERENCE.is_file():
     CATALOG = HERE / "evidence/campaign-x/documentation.json.gz"
 else:
     CATALOG = (HERE / "evidence/campaign-ix" if IX_REFERENCE.is_file() else STORE) / "documentation.json.gz"
@@ -100,6 +103,16 @@ if X_REFERENCE.is_file():
                       "laboratory/agent-native/campaign10/google-vectors.json",
                       "laboratory/agent-native/campaign10/scope.tsv",
                       "laboratory/agent-native/campaign10/vectors.json")
+if XI_REFERENCE.is_file():
+    CURRENT_PATHS += ("laboratory/CODEX_CAMPAIGN_XI_MINI_MANIFEST_API.md",
+                      "laboratory/agent-native/campaign11/README.md",
+                      "laboratory/agent-native/campaign11/catalog.json",
+                      "laboratory/agent-native/campaign11/INSTRUMENTS.md",
+                      "laboratory/agent-native/campaign11/PILOT.md",
+                      "laboratory/agent-native/campaign11/rules.jsonl",
+                      "laboratory/agent-native/campaign11/venture.tsv",
+                      "laboratory/agent-native/campaign11/v1-semantics.tsv",
+                      "laboratory/agent-native/campaign11/v2-semantics.tsv")
 APPLICABILITY = {"CURRENT", "HISTORICAL_VALID", "SUPERSEDED", "OBSOLETE/NOT_APPLICABLE", "DRAFT/PROPOSAL", "UNKNOWN/UNREVIEWED"}
 ACCURACY = {"VERIFIED", "PARTIAL", "UNVERIFIED", "FAULTY/CONTRADICTED", "STALE", "MIXED"}
 AUTHORITY = {"active owner rule/work order", "current reference", "historical instruction", "evidence", "proposal", "unresolved"}
@@ -268,10 +281,13 @@ def catalog(model):
     paths = {row["path"] for row in rows}
     if len(aliases) != len(set(aliases)) or set(aliases) & (paths | {row["id"] for row in rows}):
         raise ValueError("Duplicate or shadowing documentation alias")
+    current_pins = {PIN}
+    if XI_REFERENCE.is_file():
+        current_pins.add(source.identity(ROOT, read(XI_REFERENCE)["candidateSource"]))
     for row in rows:
         if ((row["successor"] and row["successor"] not in paths)
                 or any(not (ROOT / erratum["evidencePath"]).is_file() for erratum in row["errata"])
-                or (row["applicability"] == "CURRENT" and row["sourceApplicability"] != PIN)):
+                or (row["applicability"] == "CURRENT" and row["sourceApplicability"] not in current_pins)):
             raise ValueError("Catalog link or applicability is invalid: " + row["path"])
     return {"schemaVersion": 1, "runtimeRevision": PIN, "knowledgeVersion": KNOWLEDGE_VERSION, "documents": rows}
 
@@ -794,6 +810,17 @@ def run(args):
                     raise ValueError("Unmatched conservation records: " + ", ".join(conservation["unmatched"][:12]))
                 result["conservation"] = {key: conservation[key] for key in (
                     "baseline", "incomingPaths", "byteAndModeIdentical", "unmatched")}
+            elif XI_REFERENCE.is_file():
+                from campaign9.conservation import reconcile
+                from campaign10 import audit
+                from campaign11 import conservation as mini_conservation
+
+                inherited = reconcile(audit.INCOMING)
+                if inherited["unmatched"]:
+                    raise ValueError("Incoming Campaign IX evidence is not conserved")
+                audit.check_archived_evidence()
+                admission = read(mini_conservation.HERE / "admission.json")["paths"]
+                result["conservation"] = mini_conservation.check(result["knowledgeRevision"], admission)
             elif X_REFERENCE.is_file():
                 from campaign9.conservation import reconcile
                 from campaign10 import audit

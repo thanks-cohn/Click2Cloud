@@ -4,6 +4,8 @@
 
 [Campaign X · ReDown-Mini](campaign10/README.md) is the separate experimental Local implementation. [Mini installation](../../redown-mini/README.md)
 
+[Campaign XI · ReDown-Mini V2](campaign11/README.md) · [Venture coverage](campaign11/venture.tsv) · [RCBS proposals](campaign11/rules.jsonl) · [Qualification](evidence/campaign-xi/qualification.json)
+
 [Machine-readable reference](current-version.json) · [JSON Schema](current-version.schema.json) · [Issue register](../../bugs-and-issues/README.md) · [Operation and state reference](REFERENCE.md)
 
 [Reconstruction Reference](RECONSTRUCTION-REFERENCE.md) · [Golden comparisons](evidence/campaign-ix/golden-trees.json) · [Reconstruction contracts](campaign9/contracts.jsonl)
