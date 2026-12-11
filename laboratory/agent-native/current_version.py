@@ -22,6 +22,7 @@ NAVIGATION = {"journey": "PyAutoGUI", "reuse": "Snowball ledger", "task": "Curre
 SCRIPTS = "Script_belongs_here.index.json"
 MINI_CATALOG = source.HERE / "campaign10/catalog.json"
 MINI_XI = source.HERE / "campaign11/catalog.json"
+MINI_XII = source.HERE / "campaign12/README.md"
 
 
 def read(path):
@@ -74,6 +75,10 @@ def file_orientation():
         value["experimental"] = mini["product"] | {"entrypoint": mini["orientation"]["readme"]}
     if MINI_XI.is_file():
         value["campaignXI"] = read(MINI_XI)
+    if MINI_XII.is_file():
+        value["campaignXII"] = {"entrypoint": MINI_XII.relative_to(source.ROOT).as_posix(),
+                               "rules": "laboratory/agent-native/campaign12/rules.jsonl",
+                               "qualification": "laboratory/agent-native/evidence/campaign-xii/qualification.json"}
     print(source.encode(value).decode(), end="")
     return 0
 
@@ -150,6 +155,10 @@ def navigation_rows(model, kind, term):
         matched.extend(row | {"kind": kinds[row["kind"]]} for row in read(MINI_CATALOG)["records"]
                        if kind in (None, kinds[row["kind"]])
                        and term in json.dumps(row, ensure_ascii=False).casefold())
+    if MINI_XII.is_file() and kind in (None, "contract"):
+        rules = (MINI_XII.parent / "rules.jsonl").read_text(encoding="utf-8").splitlines()
+        matched.extend(json.loads(row) | {"kind": "contract", "authority": "Campaign XII pending review"}
+                       for row in rules if term in row.casefold())
     return matched
 
 
@@ -166,6 +175,9 @@ def render(model):
         output[6:6] = ["[Campaign XI · ReDown-Mini V2](campaign11/README.md) · "
                        "[Venture coverage](campaign11/venture.tsv) · [RCBS review](rcbs/README.md) · "
                        "[Qualification](evidence/campaign-xi/qualification.json)", ""]
+    if MINI_XII.is_file():
+        output[6:6] = ["[Campaign XII · ReDown 0.1.7 experimental](campaign12/README.md) · "
+                       "[Windows pilot](campaign12/PILOT.md) · [XII qualification](evidence/campaign-xii/qualification.json)", ""]
     if (source.HERE / "RECONSTRUCTION-REFERENCE.md").is_file():
         output.extend(("[Reconstruction Reference](RECONSTRUCTION-REFERENCE.md) · "
                        "[Golden comparisons](evidence/campaign-ix/golden-trees.json) · "

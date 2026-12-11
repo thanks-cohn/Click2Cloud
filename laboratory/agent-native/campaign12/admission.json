@@ -1,0 +1,361 @@
+{
+  "schemaVersion": 1,
+  "baseline": "46038a09d5e735bdaa091acede8f6c8fd688f0d0",
+  "carrier": "ecaf0b7c53a5c65187c02e7d45bc2826068432b2",
+  "paths": {
+    "AGENTS.md": {
+      "before": "100644 blob b7015b3da1f877377181024ff78f3b4e7a2ba033",
+      "after": "100644 blob 6d3b003f16ee1f1b05a7b57ec5a23efb9c7d2b67",
+      "reason": "Exact owner-request carrier import",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/CODEX_CAMPAIGN_XII_GOOGLE_ONLY.md": {
+      "before": null,
+      "after": "100644 blob 1f79a23ad3635bd03fa5919fcbe6b4827884b8f1",
+      "reason": "Exact owner-request carrier import",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/CURRENT-VERSION.md": {
+      "before": "100644 blob 4d798de2a68ff4f0dcbd3b2a0f6ed07f534fe4ea",
+      "after": "100644 blob bc2e2292331acbc322bd91f6ccb34268b5276d0b",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/DOCUMENTATION.md": {
+      "before": "100644 blob ed69505ef206e4cc923411daf28be18319a9b941",
+      "after": "100644 blob 9898c387576a0f9aae7c4e30af1021ffdce37a10",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/RECONSTRUCTION-REFERENCE.md": {
+      "before": "100644 blob 0c8dd77bc8ab5a6f9c01fd45ed71d3fc70bcb8b7",
+      "after": "100644 blob 145c44302b0f3ef95a1cb5335ae4eb8cbc4c4e2d",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/Script_belongs_here.index.json": {
+      "before": "100644 blob 2de5e84f531990981f800f0a1ea33f9ba16ae25a",
+      "after": "100644 blob 5cbae09a963fe39a448bc968803e431aa4f3a872",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/Script_belongs_here.md": {
+      "before": "100644 blob 531c8c7e37f053b5b2e4c0d203f17eae4b2053bf",
+      "after": "100644 blob 8f99a298fa0a33fd908566ad5c10d5e0594e57de",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/PILOT.md": {
+      "before": null,
+      "after": "100644 blob 8a80f8e91e6ba17caf856e593c48088c002be290",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/PUBLIC-REVIEW.md": {
+      "before": null,
+      "after": "100644 blob 68747ec9d405e9efe9fc691df3e1e6a9b20f4b23",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/README.md": {
+      "before": null,
+      "after": "100644 blob 637807dfecb6f29239aacf9a940c79034f90a3e6",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/abilities.tsv": {
+      "before": null,
+      "after": "100644 blob 1bcd87aeba9d3d2d3880d7ea50f1035ca3247a75",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/candidate.test.mjs": {
+      "before": null,
+      "after": "100644 blob fed6dc9408c9e622ad5f1fa41080757ba5c3e240",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/checkpoint.py": {
+      "before": null,
+      "after": "100644 blob 185ae52d0b480e9a27abaea81a59fb3b4271ebb4",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/fixtures/menu-all.json": {
+      "before": null,
+      "after": "100644 blob 23e5f800f66b83b959ba09f49a30e14f491feff6",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/fixtures/menu-local.json": {
+      "before": null,
+      "after": "100644 blob 7bcf706c4274bb7bc2835b1fa0203c07c6fcf39d",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/fixtures/screenshot-all.json": {
+      "before": null,
+      "after": "100644 blob f8d4ba138d84811803dd27c194510bb55dd22441",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/fixtures/screenshot-local.json": {
+      "before": null,
+      "after": "100644 blob e3ae6b54fa9397dc623525015958681c74d3f599",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/google.test.mjs": {
+      "before": null,
+      "after": "100644 blob 1f3fbb29318c60118ebedda1b9ad198b4de27651",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/inventory.mjs": {
+      "before": null,
+      "after": "100644 blob c1ea42474e739c8143b7520c1a52eadc6bf27721",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/jpeg-fixture.py": {
+      "before": null,
+      "after": "100644 blob 6c0a71aa4c2fee6b54f6dd9f18b6f3fb8f424ddd",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/local-downloads.schema.json": {
+      "before": null,
+      "after": "100644 blob b8dd399d605e338c64b85c296bf9177b091bd5e6",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/local-proof.test.mjs": {
+      "before": null,
+      "after": "100644 blob c75c07608888457e007659736f483e2f94ab78ea",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/menu-manifest.schema.json": {
+      "before": null,
+      "after": "100644 blob 804d8ade258f34a9a5522c176563d449963291f1",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/parser-check.mjs": {
+      "before": null,
+      "after": "100644 blob 016667d3fc2aa294c9ce4c7071b801a9840d7951",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/rules.jsonl": {
+      "before": null,
+      "after": "100644 blob 55b5c3370e76c1c6fcca273c856d0847e063ecbb",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/screenshot-manifest.schema.json": {
+      "before": null,
+      "after": "100644 blob 80f5c905960152a9211925b9d4c12900c5907337",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/shelf.mjs": {
+      "before": null,
+      "after": "100644 blob 8850628b5a60aed0a517f4e2daca7214acf9f461",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/shelf.sh": {
+      "before": null,
+      "after": "100644 blob e36d38f6b02f6459386d4f2704605e5436506297",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign12/worker.test.mjs": {
+      "before": null,
+      "after": "100644 blob 38b1e1009b68f6052ba847a54afd21bc14204e3e",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign2/refresh.py": {
+      "before": "100644 blob 095b54309ab14eadcbe064ad9a870ccf04a8f7c3",
+      "after": "100644 blob 25bd995c525bb8b55e8e5853d0bc3f3c6ca3f8e2",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/campaign5/semantic-review.json": {
+      "before": "100644 blob 77c1dc0bb34b836c55199e593aaf6d59da59d092",
+      "after": "100644 blob 099d5c3ff4a3ecc992901c436b37f2d0596c72c3",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/current_version.py": {
+      "before": "100644 blob c97482dfdb094dee275797457a5ae1d960571fc2",
+      "after": "100644 blob f59ae70ad582f408753a5c4bc59c6594f99f92c1",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/evidence/campaign-xii/build-receipt.json": {
+      "before": null,
+      "after": "100644 blob cce50f06b028c79b7a86f03a8ab54168cf7583d6",
+      "reason": "Campaign XII package, reproducibility or qualification evidence",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/evidence/campaign-xii/checkout-reproducibility.json": {
+      "before": null,
+      "after": "100644 blob beef8a22b8e7d3c585c830c8bd1072f2b19d4707",
+      "reason": "Campaign XII package, reproducibility or qualification evidence",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/evidence/campaign-xii/documentation.json.gz": {
+      "before": null,
+      "after": "100644 blob 503013e07a43b3a85cd5482f117d9b821bcf8bc9",
+      "reason": "Campaign XII package, reproducibility or qualification evidence",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/evidence/campaign-xii/installed.json": {
+      "before": null,
+      "after": "100644 blob 06edf498c464c19434bd94f18af0a593c195bc65",
+      "reason": "Campaign XII package, reproducibility or qualification evidence",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/evidence/campaign-xii/mini-source-inventory.json": {
+      "before": null,
+      "after": "100644 blob 69c774314eeb46f250f816a42bcf7dd61c79c4a0",
+      "reason": "Campaign XII package, reproducibility or qualification evidence",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/evidence/campaign-xii/original-parser-comparison.json": {
+      "before": null,
+      "after": "100644 blob 78e4436262b4117e1189ac57e44d02854480bfe6",
+      "reason": "Campaign XII package, reproducibility or qualification evidence",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/evidence/campaign-xii/output-manifest.json": {
+      "before": null,
+      "after": "100644 blob b3f6641ec1672031d3885d559a9b24ae18fccf74",
+      "reason": "Campaign XII package, reproducibility or qualification evidence",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/evidence/campaign-xii/qualification.json": {
+      "before": null,
+      "after": "100644 blob 3ac45cc079a83559d7aefdb56a5b72818b54829c",
+      "reason": "Campaign XII package, reproducibility or qualification evidence",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/evidence/campaign-xii/redown-mini-0.1.7-unpacked.zip": {
+      "before": null,
+      "after": "100644 blob a11a10fc17845fb7e3caa23e939611d85a30027d",
+      "reason": "Campaign XII package, reproducibility or qualification evidence",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/evidence/campaign-xii/shelf-dom.json": {
+      "before": null,
+      "after": "100644 blob dfaf6aa8eee727e907e73fb64b90d072b07e8264",
+      "reason": "Campaign XII package, reproducibility or qualification evidence",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "laboratory/agent-native/graft4_knowledge.py": {
+      "before": "100644 blob 0f165ce8a8b44a761afab45cd9e3ddceb4030fd8",
+      "after": "100644 blob 7e4bde6e33241174be5d21128e9885c537a224ff",
+      "reason": "Campaign XII non-shipping knowledge or instrument",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "redown-mini/README.md": {
+      "before": "100644 blob d9be27389e514aa1678b9adf4f172301b6859120",
+      "after": "100644 blob b36394ee10c3728d9259ce2c9ba9659f61167714",
+      "reason": "Independent Mini candidate source, packaging or user instructions",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "redown-mini/build.mjs": {
+      "before": "100644 blob b34bb95d45f496719c45069306ef265b11287a45",
+      "after": "100644 blob d5d89ddc2d2b657321bbeb162fc09cff715050bc",
+      "reason": "Independent Mini candidate source, packaging or user instructions",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "redown-mini/cli.mjs": {
+      "before": "100644 blob 0c8736b7066c6c924e793bb33f5ad27fe2c0837f",
+      "after": "100644 blob 78390e64d62a28ce3d60d1c6b5233bc5aad3de58",
+      "reason": "Independent Mini candidate source, packaging or user instructions",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "redown-mini/src/api.mjs": {
+      "before": "100644 blob 2b74e6bc1623ff13403dcd5e510d1dd498d36f64",
+      "after": "100644 blob 5f115922cc095646cc6478991e134846b6282656",
+      "reason": "Independent Mini candidate source, packaging or user instructions",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "redown-mini/src/browser.mjs": {
+      "before": "100644 blob cabfe621131c5fa4c2c2de4164efba3bfe1ee286",
+      "after": "100644 blob 52e2dad7334c8efa0aee548b23383e5fd190574c",
+      "reason": "Independent Mini candidate source, packaging or user instructions",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "redown-mini/src/config.mjs": {
+      "before": "100644 blob 82b41281b3fcc85bda144c956e1fe7d3d8b54687",
+      "after": "100644 blob dc1a42637f863340e009b18b94a1ae1cdd550bfb",
+      "reason": "Independent Mini candidate source, packaging or user instructions",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "redown-mini/src/contract.mjs": {
+      "before": "100644 blob 02f3be08346a3117bc8ed9df60bb0fdfd225830f",
+      "after": "100644 blob ca868ec3e372a423189fc37b1970a78d580a5bf8",
+      "reason": "Independent Mini candidate source, packaging or user instructions",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "redown-mini/src/destinations.mjs": {
+      "before": null,
+      "after": "100644 blob fd6f25d2827c0c548a505c81d781579ffe01956f",
+      "reason": "Independent Mini candidate source, packaging or user instructions",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "redown-mini/src/google.mjs": {
+      "before": null,
+      "after": "100644 blob 41a7f92feb46d53336c9914c6e4e4dac291dbc70",
+      "reason": "Independent Mini candidate source, packaging or user instructions",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "redown-mini/src/manifest.json": {
+      "before": "100644 blob 6194024ba4e3939918d4c3475ae7cbb0211882aa",
+      "after": "100644 blob ac332979315d58ed5d9154a9842662f8586327ca",
+      "reason": "Independent Mini candidate source, packaging or user instructions",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "redown-mini/src/operations.mjs": {
+      "before": "100644 blob d5cfec59d44311f5c5bbc07bfff5bbf370f3b7af",
+      "after": "100644 blob 6608059b62aac39693ddd57647669ceeef324a3d",
+      "reason": "Independent Mini candidate source, packaging or user instructions",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "redown-mini/src/portable.mjs": {
+      "before": "100644 blob ff04be78ca4ce2579f96f2075fecb8b4d57d6b10",
+      "after": "100644 blob b9fbc9c9e5c191c21d5ac40a8f988c83a00e497d",
+      "reason": "Independent Mini candidate source, packaging or user instructions",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "redown-mini/src/shelf.css": {
+      "before": "100644 blob b8a1ef43493f4f04a3d9d13c846088f1ad5762ba",
+      "after": "100644 blob 40fd3ac6e659944a8976bf7c8e0f3d02ab67435d",
+      "reason": "Independent Mini candidate source, packaging or user instructions",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "redown-mini/src/shelf.html": {
+      "before": "100644 blob 5e5f4e649380cc4fb2cc0de0d326579c85719cf0",
+      "after": "100644 blob 561747d2adf6e50a4f5767f75bf23ff099a23892",
+      "reason": "Independent Mini candidate source, packaging or user instructions",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "redown-mini/src/shelf.mjs": {
+      "before": "100644 blob 1b6e8632ae9d6f29f5dceccd73c3db378c66f050",
+      "after": "100644 blob 2fe6adbaa5a4517a83ec43989b69fd61a721b622",
+      "reason": "Independent Mini candidate source, packaging or user instructions",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    },
+    "redown-mini/src/worker.mjs": {
+      "before": "100644 blob 03ef2c00bd16c192da264de201d273bc411725f6",
+      "after": "100644 blob 6661838317f8b8a465caa4e608e96816b05d9d46",
+      "reason": "Independent Mini candidate source, packaging or user instructions",
+      "reference": "laboratory/agent-native/campaign12/README.md"
+    }
+  }
+}

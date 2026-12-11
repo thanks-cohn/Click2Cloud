@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "revision": "7c390d8ac9c2415aca570832aaa94caee86dd98a",
+  "paths": 21,
+  "textLines": 3518,
+  "syntaxWitnesses": 7279,
+  "files": [
+    {
+      "path": "redown-mini/.gitattributes",
+      "blob": "4747bc16b0cbddc8928bf0cfc9b13a3d2b990680",
+      "lines": 6,
+      "syntaxWitnesses": 0
+    },
+    {
+      "path": "redown-mini/build.mjs",
+      "blob": "d5d89ddc2d2b657321bbeb162fc09cff715050bc",
+      "lines": 80,
+      "syntaxWitnesses": 179
+    },
+    {
+      "path": "redown-mini/cli.mjs",
+      "blob": "78390e64d62a28ce3d60d1c6b5233bc5aad3de58",
+      "lines": 41,
+      "syntaxWitnesses": 92
+    },
+    {
+      "path": "redown-mini/offline/google-publication.mjs",
+      "blob": "d9b650ec5f9d9b035577feb2ba163e9bce612faf",
+      "lines": 230,
+      "syntaxWitnesses": 473
+    },
+    {
+      "path": "redown-mini/package.py",
+      "blob": "482004a0aeb4d00bafc19dffb00c59ad3d857146",
+      "lines": 56,
+      "syntaxWitnesses": 20
+    },
+    {
+      "path": "redown-mini/src/api.mjs",
+      "blob": "5f115922cc095646cc6478991e134846b6282656",
+      "lines": 275,
+      "syntaxWitnesses": 792
+    },
+    {
+      "path": "redown-mini/src/browser.mjs",
+      "blob": "52e2dad7334c8efa0aee548b23383e5fd190574c",
+      "lines": 191,
+      "syntaxWitnesses": 444
+    },
+    {
+      "path": "redown-mini/src/config.mjs",
+      "blob": "dc1a42637f863340e009b18b94a1ae1cdd550bfb",
+      "lines": 159,
+      "syntaxWitnesses": 392
+    },
+    {
+      "path": "redown-mini/src/contract.mjs",
+      "blob": "ca868ec3e372a423189fc37b1970a78d580a5bf8",
+      "lines": 216,
+      "syntaxWitnesses": 491
+    },
+    {
+      "path": "redown-mini/src/destinations.mjs",
+      "blob": "fd6f25d2827c0c548a505c81d781579ffe01956f",
+      "lines": 157,
+      "syntaxWitnesses": 371
+    },
+    {
+      "path": "redown-mini/src/filename.mjs",
+      "blob": "60c80412cf776fe37f9e6752a1e8a4295a156716",
+      "lines": 84,
+      "syntaxWitnesses": 168
+    },
+    {
+      "path": "redown-mini/src/google.mjs",
+      "blob": "41a7f92feb46d53336c9914c6e4e4dac291dbc70",
+      "lines": 298,
+      "syntaxWitnesses": 665
+    },
+    {
+      "path": "redown-mini/src/icon.png",
+      "blob": "18dacc05853770f8e767017772dc5f2100d7ea73",
+      "type": "binary",
+      "lines": 0,
+      "syntaxWitnesses": 0
+    },
+    {
+      "path": "redown-mini/src/manifest.json",
+      "blob": "ac332979315d58ed5d9154a9842662f8586327ca",
+      "lines": 18,
+      "syntaxWitnesses": 0
+    },
+    {
+      "path": "redown-mini/src/menu-preferences.mjs",
+      "blob": "bb43cd0c30ffd9fc36750d225f1f5bba071562be",
+      "lines": 123,
+      "syntaxWitnesses": 371
+    },
+    {
+      "path": "redown-mini/src/operations.mjs",
+      "blob": "6608059b62aac39693ddd57647669ceeef324a3d",
+      "lines": 474,
+      "syntaxWitnesses": 1065
+    },
+    {
+      "path": "redown-mini/src/portable.mjs",
+      "blob": "b9fbc9c9e5c191c21d5ac40a8f988c83a00e497d",
+      "lines": 414,
+      "syntaxWitnesses": 806
+    },
+    {
+      "path": "redown-mini/src/shelf.css",
+      "blob": "40fd3ac6e659944a8976bf7c8e0f3d02ab67435d",
+      "lines": 97,
+      "syntaxWitnesses": 0
+    },
+    {
+      "path": "redown-mini/src/shelf.html",
+      "blob": "561747d2adf6e50a4f5767f75bf23ff099a23892",
+      "lines": 130,
+      "syntaxWitnesses": 0
+    },
+    {
+      "path": "redown-mini/src/shelf.mjs",
+      "blob": "2fe6adbaa5a4517a83ec43989b69fd61a721b622",
+      "lines": 327,
+      "syntaxWitnesses": 614
+    },
+    {
+      "path": "redown-mini/src/worker.mjs",
+      "blob": "6661838317f8b8a465caa4e608e96816b05d9d46",
+      "lines": 142,
+      "syntaxWitnesses": 336
+    }
+  ],
+  "tier": "structure only; use the campaign rule, source and test links for reviewed behavior"
+}

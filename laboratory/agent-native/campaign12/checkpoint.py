@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from zipfile import ZipFile
 
 AGENT = Path(__file__).resolve().parents[1]
 ROOT = AGENT.parents[1]
@@ -15,7 +16,11 @@ CARRIER = "ecaf0b7c53a5c65187c02e7d45bc2826068432b2"
 REGULAR = "92e7c980afa7925f8c452aa9ef1b15cee567154e"
 LOCAL_TAG = "b50d5ba0374a375b8b13d1027d210a7be4cf6034"
 IMPORTS = {"AGENTS.md", "laboratory/CODEX_CAMPAIGN_XII_GOOGLE_ONLY.md"}
-KNOWLEDGE = {"CURRENT-VERSION.md", "RECONSTRUCTION-REFERENCE.md", "Script_belongs_here.md", "campaign5/semantic-review.json"}
+ADMISSION = "laboratory/agent-native/campaign12/admission.json"
+DELIVERY = AGENT / "evidence/campaign-xii"
+KNOWLEDGE = {"CURRENT-VERSION.md", "DOCUMENTATION.md", "RECONSTRUCTION-REFERENCE.md", "Script_belongs_here.md",
+             "Script_belongs_here.index.json", "campaign2/refresh.py", "campaign5/semantic-review.json",
+             "current_version.py", "graft4_knowledge.py"}
 
 
 def git(*args):
@@ -37,24 +42,74 @@ def allowed(path):
             path in {"laboratory/agent-native/" + name for name in KNOWLEDGE})
 
 
-def verify():
-    head = git("rev-parse", "HEAD").decode().strip()
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def admission(tree):
+    before, after = records(BASE), records(tree)
+    changes = {}
+    for path in sorted(diff(before, after) - {ADMISSION}):
+        if path in IMPORTS:
+            reason = "Exact owner-request carrier import"
+        elif path.startswith("redown-mini/"):
+            reason = "Independent Mini candidate source, packaging or user instructions"
+        elif path.startswith("laboratory/agent-native/evidence/campaign-xii/"):
+            reason = "Campaign XII package, reproducibility or qualification evidence"
+        else:
+            reason = "Campaign XII non-shipping knowledge or instrument"
+        changes[path] = {"before": before.get(path), "after": after.get(path), "reason": reason,
+                         "reference": "laboratory/agent-native/campaign12/README.md"}
+    return {"schemaVersion": 1, "baseline": BASE, "carrier": CARRIER, "paths": changes}
+
+
+def verify_conservation(head):
     base, carrier, current = map(records, (BASE, CARRIER, head))
     commits = git("rev-list", "--reverse", BASE + ".." + head).decode().splitlines()
-    assert commits and not git("rev-list", "--merges", BASE + ".." + head).strip()
+    require(commits and not git("rev-list", "--merges", BASE + ".." + head).strip(), "Expected linear Campaign XII lineage")
     first = records(commits[0])
-    assert git("rev-parse", commits[0] + "^").decode().strip() == BASE
-    assert diff(base, first) == IMPORTS and all(first[key] == carrier[key] == current[key] for key in IMPORTS)
-    assert git("rev-parse", "redown-mini-local-v2").decode().strip() == LOCAL_TAG
-    assert git("rev-parse", "redown-mini-local-v2^{commit}").decode().strip() == BASE
-    assert git("rev-parse", "redown-mini-local-v1^{commit}").decode().strip() == "7cdf31489e32d68596cc0c07a9f5d97077f5a97c"
+    require(git("rev-parse", commits[0] + "^").decode().strip() == BASE, "Campaign XII must start at Local V2")
+    require(diff(base, first) == IMPORTS and all(first[key] == carrier[key] == current[key] for key in IMPORTS),
+            "Campaign XII request import differs from the immutable carrier")
+    require(git("rev-parse", "redown-mini-local-v2").decode().strip() == LOCAL_TAG and
+            git("rev-parse", "redown-mini-local-v2^{commit}").decode().strip() == BASE, "Local V2 tag changed")
+    require(git("rev-parse", "redown-mini-local-v1^{commit}").decode().strip() ==
+            "7cdf31489e32d68596cc0c07a9f5d97077f5a97c", "Local V1 tag changed")
     changed = diff(base, current)
-    assert not base.keys() - current.keys()
-    assert all(map(allowed, changed)), sorted(path for path in changed if not allowed(path))
+    require(not base.keys() - current.keys(), "A Campaign XI path is missing")
+    require(all(map(allowed, changed)), "Unexpected changes: " + ", ".join(sorted(path for path in changed if not allowed(path))))
+    if ADMISSION in current:
+        require(json.loads(git("show", head + ":" + ADMISSION)) == admission(head), "Campaign XII Git admission differs")
     regular = records(REGULAR)
     protected = {path for path in regular if path.startswith(("src/", "extension/", "tests/", "scripts/", "right2cloud-module/", ".github/"))
                  or path in {"package.json", "package-lock.json", ".gitattributes"}}
-    assert all(current.get(path) == regular[path] for path in protected)
+    require(all(current.get(path) == regular[path] for path in protected), "Protected Regular source differs")
+    return {"status": "PASS", "head": head, "immutableImport": commits[0], "protectedSourcePaths": len(protected),
+            "inheritedPaths": len(base), "changedAndNewPaths": len(changed), "removedPaths": 0}
+
+
+def verify_archive():
+    build = json.loads((DELIVERY / "build-receipt.json").read_bytes())
+    qualified = json.loads((DELIVERY / "qualification.json").read_bytes())["candidate"]
+    archive = DELIVERY / qualified["zip"]
+    require(build["git"]["dirty"] is False and qualified["runtimeRevision"] == build["git"]["revision"], "Candidate source receipt differs")
+    require(sha256(archive.read_bytes()).hexdigest() == qualified["zipSha256"], "Candidate ZIP checksum differs")
+    require(build["membersSha256"] == qualified["membersSha256"], "Candidate member digest differs")
+    with ZipFile(archive) as package:
+        require(package.namelist() == [item["path"] for item in build["members"]], "Candidate ZIP membership differs")
+        for item in build["members"]:
+            name = item["path"]
+            content = package.read(name)
+            require(sha256(content).hexdigest() == item["sha256"] and
+                    git("show", qualified["runtimeRevision"] + ":redown-mini/src/" + name) == content and
+                    package.getinfo(name).external_attr >> 16 == 0o100644, "Candidate file differs: " + name)
+    return {"members": len(build["members"]), "zipSha256": qualified["zipSha256"], "membersSha256": build["membersSha256"]}
+
+
+def verify():
+    head = git("rev-parse", "HEAD").decode().strip()
+    conservation = verify_conservation(head)
 
     archived = AGENT / "evidence/campaign-viii/package-members.sha256"
     members = archived.read_bytes()
@@ -75,11 +130,14 @@ def verify():
     for row in workers:
         assert sha256((ROOT / row["path"]).read_bytes()).hexdigest() == row["sha256"]
     assert len(workers) == 16
-    return {"status": "PASS", "head": head, "immutableImport": commits[0], "protectedSourcePaths": len(protected),
-            "inheritedPaths": len(base), "changedAndNewPaths": len(changed), "removedPaths": 0,
-            "regular": {"members": len(observed), "archivedMembersSha256": archived_digest,
-                        "buildMetadataDifference": differences, "workers": len(workers), "workerDigest": identity["workerCodeDigest"]}}
+    return conservation | {"candidate": verify_archive(),
+                            "regular": {"members": len(observed), "archivedMembersSha256": archived_digest,
+                                       "buildMetadataDifference": differences, "workers": len(workers),
+                                       "workerDigest": identity["workerCodeDigest"]}}
 
 
 if __name__ == "__main__":
-    print(json.dumps(verify(), indent=2))
+    if len(sys.argv) == 3 and sys.argv[1] == "--admit-tree":
+        print(json.dumps(admission(sys.argv[2]), indent=2))
+    else:
+        print(json.dumps(verify(), indent=2))

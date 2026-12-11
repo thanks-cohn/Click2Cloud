@@ -10,6 +10,8 @@ Find safe entry points and evidence for a source question. Runner authorization 
 
 [Campaign XI instruments](campaign11/INSTRUMENTS.md) extend the profile and byte oracles with Manifest/API, Local evidence, clean checkout and a calibrated [physical pilot](campaign11/PILOT.md). [Instrument records](campaign11/catalog.json)
 
+[Campaign XII instruments](campaign12/README.md#reproduction-and-gates) cover browser history prefixes, provider isolation, portable Manifests and bounded saves. [Windows pilot](campaign12/PILOT.md)
+
 | Capability | Domain | Access | Status | Exact entry |
 | --- | --- | --- | --- | --- |
 | `cap:authentication` | authorization | source-only | existing-unverified | [src/auth/cloudflare-oauth.mjs:48](https://github.com/thanks-cohn/Click2Cloud/blob/987fe3d4c228443814f7a1f2206c15a64f14d1fe/src/auth/cloudflare-oauth.mjs#L48) |
@@ -143,10 +145,6 @@ Use the planner and evidence chains from the [Campaign III guide](CAMPAIGN-III.m
 ## Campaign IV evidence production
 
 The [Campaign IV guide](CAMPAIGN-IV.md) links the coverage, acquisition and qualification views.
-
-## Campaign XII controlled evidence
-
-[Campaign XII instruments](campaign12/README.md#reproduction-and-gates) cover aligned browser-history prefixes, destination masks and partial acknowledgment, both Manifest formats against exact original parsers, bounded provider lanes, controlled Drive proof and Chromium Shelf interaction. The [physical owner pilot](campaign12/PILOT.md) uses existing calibrated PyAutoGUI controls.
 
 ## Campaign V direct review
 

@@ -18,8 +18,11 @@ HERE = caps.HERE
 CURRENT_STORE = source.HERE / next(row["store"] for row in caps.read(caps.VERSIONS)["versions"] if row["id"] == "current")
 MINI_CATALOG = source.HERE / "campaign10/catalog.json"
 XI_CATALOG = source.HERE / "campaign11/catalog.json"
+XII_REFERENCE = source.HERE / "campaign12/README.md"
 CHECKPOINT_STORE = CURRENT_STORE
-if XI_CATALOG.is_file():
+if XII_REFERENCE.is_file():
+    CHECKPOINT_STORE = source.HERE / "evidence/campaign-xii"
+elif XI_CATALOG.is_file():
     CHECKPOINT_STORE = source.HERE / "evidence/campaign-xi"
 elif MINI_CATALOG.is_file():
     CHECKPOINT_STORE = source.HERE / "evidence/campaign-x"
@@ -264,6 +267,16 @@ def process(args, revision, versions):
                 mini_link += ("\n[Campaign XI instruments](campaign11/INSTRUMENTS.md) extend the profile and byte oracles "
                               "with Manifest/API, Local evidence, clean checkout and a calibrated "
                               "[physical pilot](campaign11/PILOT.md). [Instrument records](campaign11/catalog.json)\n")
+            if XII_REFERENCE.is_file():
+                model["discovery"]["campaignXII"] = {
+                    "guide": XII_REFERENCE.relative_to(ROOT).as_posix(),
+                    "rules": "laboratory/agent-native/campaign12/rules.jsonl",
+                    "instruments": "laboratory/agent-native/campaign12/README.md#reproduction-and-gates",
+                    "qualification": "laboratory/agent-native/evidence/campaign-xii/qualification.json",
+                }
+                mini_link += ("\n[Campaign XII instruments](campaign12/README.md#reproduction-and-gates) cover "
+                              "browser history prefixes, provider isolation, portable Manifests and bounded saves. "
+                              "[Windows pilot](campaign12/PILOT.md)\n")
             outputs[OUTPUTS["reference"]] = first + found + mini_link.encode() + remainder
         model["payloadSha256"] = extract.digest(source.encode(model))
         outputs[OUTPUTS["index"]] = source.encode(model)

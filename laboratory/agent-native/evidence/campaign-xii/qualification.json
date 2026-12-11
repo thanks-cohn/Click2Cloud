@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "status": "CONTROLLED_PARTIAL_MILESTONE",
+  "executionBranch": "redown-mini-google-only",
+  "request": "ecaf0b7c53a5c65187c02e7d45bc2826068432b2",
+  "design": {
+    "revision": "6d159c41aea1fa7e154ed94212ad34a0f4ddc901",
+    "tree": "db6f58265cdd060e6940f3e11f4a70e254a93868"
+  },
+  "candidate": {
+    "runtimeRevision": "7c390d8ac9c2415aca570832aaa94caee86dd98a",
+    "runtimeTree": "2caa600c68c99e0fd424be40ce2d65b3e77949e7",
+    "product": "ReDown",
+    "version": "0.1.7",
+    "zip": "redown-mini-0.1.7-unpacked.zip",
+    "zipSha256": "13ec63b466cbad8cb7dbe6cde6594b2974f068f07987bdc11508f7f49440be43",
+    "membersSha256": "54d2cc51e0bdaba7463815eac642807a4e1ecfacdd060f7f6c1977232d3f35a7",
+    "zipBytes": 169843,
+    "members": 16,
+    "permissions": [
+      "activeTab",
+      "scripting",
+      "contextMenus",
+      "downloads",
+      "sidePanel",
+      "storage",
+      "identity"
+    ],
+    "hostPermissions": [
+      "https://www.googleapis.com/*"
+    ],
+    "dependencies": [],
+    "oauthClient": "UNREGISTERED",
+    "identity": "independent unpacked path",
+    "packagedMembers": "build-receipt.json",
+    "checkoutReproducibility": "checkout-reproducibility.json"
+  },
+  "regular": {
+    "full": 1119,
+    "focused": 864,
+    "api": 16,
+    "apiDocMethods": 82,
+    "apiDocShortcutCommands": 3,
+    "aestheticMasks": 29,
+    "aestheticEligible": 16,
+    "identity": {
+      "product": "ReDown 1.0.21 Alpha 1",
+      "chrome": "3.35.21",
+      "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+      "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "api": "3+1.1",
+      "protocol": "click2cloud-remote-2"
+    },
+    "protectedMembers": 363,
+    "protectedMemberListSha256": "2ef1e64915fe7db32c472ca54d5684bd2c3cd4b87d6139751a800daca23c3f4a",
+    "expectedGeneratedBuildDifference": "src/build-info.mjs",
+    "workerModules": 16,
+    "workerDigest": "ZLDPfOh3NG2cKdejwA6W9gSEti4UsXg5Utaklvkw0aI"
+  },
+  "verification": {
+    "candidateTests": 21,
+    "candidateFailures": 0,
+    "googleAdapterTests": 5,
+    "originalParserControlledCases": 12,
+    "shelfDOM": "shelf-dom.json",
+    "stress": {
+      "processVirtualAddressLimitBytes": 4294967296,
+      "nodeOldSpaceMiB": 192,
+      "cases": [
+        {
+          "total": 100,
+          "accepted": 36,
+          "settledOnReturn": 36,
+          "rejected": 64,
+          "highWater": 36,
+          "peakDecodedBytes": 1048603,
+          "pending": {
+            "local": 0,
+            "google": 0,
+            "screenshot": 0
+          },
+          "local": 24,
+          "google": 12,
+          "milliseconds": 2529,
+          "maxRssKiB": 204028
+        },
+        {
+          "total": 500,
+          "accepted": 36,
+          "settledOnReturn": 36,
+          "rejected": 464,
+          "highWater": 36,
+          "peakDecodedBytes": 1048603,
+          "pending": {
+            "local": 0,
+            "google": 0,
+            "screenshot": 0
+          },
+          "local": 24,
+          "google": 12,
+          "milliseconds": 1357,
+          "maxRssKiB": 254472
+        }
+      ],
+      "physical4GBDevice": "NOT_RUN"
+    },
+    "frozenXIVerification": {
+      "version": "0.1.6",
+      "passed": 30,
+      "sourceReplayCasesPerProfile": 5,
+      "historicalGoogleCasesPassed": 11,
+      "XIAssertionsOnXII": {
+        "passed": 26,
+        "intentionalContractDifferences": {
+          "nativeCallback": "Four qualified leaf IDs and the new Downloads/ReDown setup replace the XI one-leaf assertion. The new worker fixture asserts the exact destinations, amount and loss/duplicate behavior.",
+          "undoExport": "A virgin XII default that is restored by Undo exports its explicit v2 position. Convert the document before sending it to an original v1-only parser.",
+          "extendedMissingLocalBlock": "Schema v2 is supported. A v2 input without the required Local block is structurally invalid, rather than an unknown schema version.",
+          "diagnosticDefaultAuthority": "Diagnostics require Debug Mode. XI expected an operation lookup before the Debug Mode gate."
+        }
+      }
+    },
+    "localV1WindowsLineEndingReproduction": {
+      "revision": "7cdf31489e32d68596cc0c07a9f5d97077f5a97c",
+      "ownerReportedMembersSha256": "b1428c1becf23208e1c614f392dfb3d2b612a43acfff58ba225b189bd4fc08ad",
+      "reproducedMembersSha256": "b1428c1becf23208e1c614f392dfb3d2b612a43acfff58ba225b189bd4fc08ad",
+      "coreAutocrlf": true,
+      "platform": "linux"
+    },
+    "rcbs": {
+      "archiveChecks": 5,
+      "controlledRoutingTests": 4,
+      "routingPartitions": 108,
+      "originalRules": 132,
+      "collisions": 18,
+      "scopeRecords": 20,
+      "pendingWorkbookDecisions": 150,
+      "inheritedXIProposals": 7,
+      "newPendingXIIProposals": 8
+    },
+    "schemaValidationFixtures": 4
+  },
+  "research": {
+    "directRegular": {
+      "before": {
+        "lines": 7099,
+        "spans": 184,
+        "paths": 59
+      },
+      "after": {
+        "lines": 7437,
+        "spans": 191,
+        "paths": 60
+      }
+    },
+    "miniStructure": "mini-source-inventory.json",
+    "abilitiesBefore": 149,
+    "abilitiesAfter": 157,
+    "domains": 20,
+    "baseV4UnresolvedMechanismHunksBefore": 101,
+    "baseV4UnresolvedMechanismHunksAfter": 101,
+    "historicalRegression": {
+      "tests": 73,
+      "failures": 13,
+      "errors": 0,
+      "newFailures": 0,
+      "failureIdentities": "../campaign-xi/qualification.json#historicalResearch",
+      "failureSetSha256": "df0a73468d48edf076235d1086c00a7f4adc6c4e211a0e541f9f44f6759d2bbe"
+    },
+    "fileOnlyLookup": {
+      "coldProcessMs": 329.34,
+      "warmFileCacheMs": 385.73,
+      "orientationBytes": 3697,
+      "heldOutContractBytes": 958,
+      "heldOutId": "XII-CHROME-PREFIX"
+    },
+    "typedOperations": 28
+  },
+  "exclusionsAndGates": {
+    "installedChromium": "BLOCKED_BY_CLIENT",
+    "installedEvidence": "installed.json",
+    "WindowsNativeAndIndependentDisk": "NOT_RUN",
+    "liveDrive": "NOT_RUN",
+    "artworkRights": "OPEN",
+    "sevenDaySixHostPlan": "NOT_RUN",
+    "exhaustiveSemanticClosure": "OPEN",
+    "publication": "NOT_AUTHORIZED",
+    "fieldSpecificChromeCause": "UNVERIFIED"
+  }
+}

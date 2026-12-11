@@ -35,11 +35,13 @@ Native Local positions are Downloads root and Downloads/ReDown. Explicit v1 Scre
 | --- | --- |
 | Provider status and menu | The pure projection walks the enabled and ready set. Local precedes Google, with General preceding ReDown. Zero targets produce no actions. One is a direct leaf. Multiple use a ReDown group with provider submenus only when needed. Real Chrome groups extension roots independently. Register ancestors before leaves, record only acknowledged actions, check the exact revision at click and after acquisition. A failed Google branch can leave acknowledged Local siblings available. |
 | Screenshot | Capture one visible approved document and preserve the exact page, tab, window and frame check. v2 matches sites and configured bindings, deduplicates canonical positions and selects a verified Google actor only when explicitly listed. The plan remains fixed through processing. Explicit v2 positions include disabled and unsupported intent but yield no effects for it. Physical evidence for the assigned Chrome keystrokes remains open. |
-| Queue | The maximum scheduled requests are 24 Local native, 12 Google native and 4 screenshot. Active acquisitions are 2/1/1 with an individual 12 MiB decoded cap and separate one-publication Drive semaphore. Chrome captures are paced 550 ms apart. Oversubscription rejects before acquisition; an action badge and History counts show pressure. Volatile byte buffers are released after output handoff or controlled failure. An interrupted queued/prepared request retains a durable failure; an already submitted one stays observational until proof. This is explicit bounded admission, not crash-resumable payload storage. |
+| Queue | The maximum scheduled requests are 24 Local native, 12 Google native and 4 screenshot. Active acquisitions are 2/1/1 with an individual 12 MiB decoded cap and separate one-publication Drive semaphore. Chrome captures are paced 550 ms apart. Oversubscription rejects before acquisition; an action badge and History counts show pressure. Volatile byte buffers are released after output handoff or controlled failure. Only bounded, normalized source/frame identifiers and the route configuration relevant to each ingress remain in queued closures. An interrupted queued/prepared request retains a durable failure; an already submitted one stays observational until proof. This is explicit bounded admission, not crash-resumable payload storage. |
 | Replay and retention | A duplicate invocation for the same operation ID is refused. A repeat with a new browser event is a distinct gesture even for identical bytes. Chrome exposes no durable gesture ID to reliably deduplicate separate marshalled deliveries. The output journal retains up to 100 operations, protects unsettled rows and prunes old terminal rows under pressure. Non-Local lanes have separate unresolved ceilings. Saturated or genuinely uncertain effects require user action or observation. |
 | Chrome and disk | The download wrapper uses bounded waits, gives "uncertain" for missing proof and keeps disk-full and cancellation distinct. Chromium's download APIs, browser-prompt decisions, network latency and user-selected absolute path remain external variability. Browser-confirmed delivery is distinct from independent disk SHA-256. |
 
 ### Portable Manifests
+
+The packaged v2 Screenshot respects a destination disabled by an explicitly applied v2 menu/configuration. A virgin menu provides the default Local action, while an explicit Screenshot Manifest can declare its own Local positions.
 
 The [v2 Menu structure](menu-manifest.schema.json), [v2 Screenshot structure](screenshot-manifest.schema.json) and [Local position block](local-downloads.schema.json) refer to the frozen VIII v1 structures. The runtime additionally validates field relationships and semantic paths. Menu v2 adds a versioned `localDownloads` block and optional `googleDrive` choices. Screenshot v2 is self-contained with the same Local positions keyed by `positionId`; its Google targets retain `accountId` and `location`. Additional finite paths can be represented without turning them into executable physical destinations. The Offline CLI parses and compares typed input and projects v2 to genuine legacy v1. Conversion emits a separate Local extraction with loss reasons and hashes. Legacy parsers see only v1 and therefore cannot interpret explicit Local paths. Recombination checks hashes and restores canonical semantics. Both previews, active export, exact Apply revision, Undo and partial confirmation share a typed registry. [Fixture sets](fixtures) · [Cross-version probe](parser-check.mjs) · [CLI](../../../redown-mini/cli.mjs)
 
@@ -63,11 +65,16 @@ The actual Ani-Lab source was retrieved and inspected at commit `6d159c41aea1fa7
 
 ## Reproduction and gates
 
+The [exact package receipt](../evidence/campaign-xii/qualification.json) links the preserved ZIP, clean-build inputs, protected Regular results, browser observations and open gates. The Mini structural census advances from 19 paths, 2,360 text lines and 4,689 syntax witnesses to 21 paths, 3,518 text lines and 7,279 witnesses. These counts measure code inventory; full new branch/state semantics remain open. The Base v4 audit still has 101 unresolved mechanism hunks across 39 paths. The newly reviewed menu and folder sources are identical in that direct comparison, so the additional review does not resolve a delta hunk. All 13 historical research failure identities matched the frozen XI result across 73 tests.
+
 ```sh
 node redown-mini/build.mjs
 python3 -B redown-mini/package.py
 node --max-old-space-size=192 --test laboratory/agent-native/campaign12/*.test.mjs
 node laboratory/agent-native/campaign12/parser-check.mjs
+bash laboratory/agent-native/campaign12/shelf.sh
+node laboratory/agent-native/campaign12/inventory.mjs
+python3 -B laboratory/agent-native/campaign12/checkpoint.py
 python3 -B laboratory/agent-native/campaign11/package-check.py HEAD
 python3 -B laboratory/agent-native/campaign11/venture.py validate
 python3 -B laboratory/agent-native/rcbs/verification_test.py

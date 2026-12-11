@@ -38,7 +38,10 @@ MEMBERS = STORE / "package-members.sha256"
 IX_REFERENCE = HERE / "RECONSTRUCTION-REFERENCE.md"
 X_REFERENCE = HERE / "campaign10/catalog.json"
 XI_REFERENCE = HERE / "campaign11/catalog.json"
-if XI_REFERENCE.is_file():
+XII_REFERENCE = HERE / "campaign12/README.md"
+if XII_REFERENCE.is_file():
+    CATALOG = HERE / "evidence/campaign-xii/documentation.json.gz"
+elif XI_REFERENCE.is_file():
     CATALOG = HERE / "evidence/campaign-xi/documentation.json.gz"
 elif X_REFERENCE.is_file():
     CATALOG = HERE / "evidence/campaign-x/documentation.json.gz"
@@ -826,7 +829,13 @@ def run(args):
                     raise ValueError("Incoming Campaign IX evidence is not conserved")
                 audit.check_archived_evidence()
                 admission = read(mini_conservation.HERE / "admission.json")["paths"]
-                result["conservation"] = mini_conservation.check(result["knowledgeRevision"], admission)
+                if XII_REFERENCE.is_file():
+                    from campaign12 import checkpoint
+
+                    result["inheritedXIConservation"] = mini_conservation.check(checkpoint.BASE, admission)
+                    result["conservation"] = checkpoint.verify_conservation(result["knowledgeRevision"])
+                else:
+                    result["conservation"] = mini_conservation.check(result["knowledgeRevision"], admission)
                 result["rcbs"] = import_review.import_or_verify(import_review.ARCHIVE)
             elif X_REFERENCE.is_file():
                 from campaign9.conservation import reconcile
