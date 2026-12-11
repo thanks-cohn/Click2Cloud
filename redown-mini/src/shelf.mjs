@@ -41,7 +41,9 @@ function renderManifests() {
     const kind = panel.dataset.kind;
     const { revision, preview, undo, activeRules } = state.config[kind];
     const assigned = state.assignments.map(item => item.shortcut).filter(Boolean);
-    const host = kind === 'menu' ? state.menuReady ? 'Ready · Chrome acknowledged' : 'Awaiting Chrome menu acknowledgment'
+    const haveDestinations = state.positions.some(row => row.enabled && row.ready);
+    const host = kind === 'menu' ? state.menuReady ? 'Ready · Chrome acknowledged' :
+      haveDestinations ? 'Awaiting Chrome menu acknowledgment' : 'No enabled destinations are ready'
       : !assigned.length ? 'Assign a Chrome shortcut'
         : revision > 0 && !activeRules ? 'No active Screenshot rules' : 'Ready · ' + assigned.join(' or ');
     $(kind + '-status').textContent = host + (revision ? ' · revision ' + revision : '');
@@ -104,6 +106,7 @@ function renderProviders() {
     ? 'Google Drive requires a registered client. Local is ready.' : connected ?
       'Limited to files authorized for ReDown.' : 'Connect Google Drive to enable cloud saving.';
   $('prepare-folder').hidden = !connected || state.google.folderReady;
+  $('providers-status').textContent = state.positions.some(row => row.enabled && row.ready) ? '' : 'No save destinations are ready.';
   for (const input of document.querySelectorAll('[data-provider]')) {
     const row = state.positions.find(entry => entry.provider === input.dataset.provider && entry.id === input.dataset.id);
     input.checked = row?.enabled === true;
