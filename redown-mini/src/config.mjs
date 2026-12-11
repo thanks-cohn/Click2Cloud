@@ -1,4 +1,4 @@
-import { initialMenu, initialScreenshot, issue, menuManifest, screenshotManifest } from './contract.mjs';
+import { equalData, initialMenu, initialScreenshot, issue, menuManifest, screenshotManifest } from './contract.mjs';
 
 export const configKey = 'redown-mini.config.v1';
 const draftLifetime = 15 * 60 * 1000;
@@ -34,8 +34,8 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
           : normalize(kind, JSON.stringify(value), value);
         const initial = kind === 'menu' ? initialMenu(value.exportedProductVersion) : initialScreenshot();
         if (!Number.isSafeInteger(row.revision) || row.revision < 0 ||
-          JSON.stringify(canonical) !== JSON.stringify(value) ||
-          (row.revision === 0 && JSON.stringify(value) !== JSON.stringify(initial))) throw issue('CONFIG_UNAVAILABLE');
+          !equalData(canonical, value) ||
+          (row.revision === 0 && !equalData(value, initial))) throw issue('CONFIG_UNAVAILABLE');
       }
       return stored;
     } catch {
@@ -45,7 +45,7 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
 
   async function write(state) {
     await storage.set({ [configKey]: state });
-    if (JSON.stringify(await read()) !== JSON.stringify(state)) throw issue('CONFIG_WRITE_UNCONFIRMED');
+    if (!equalData(await read(), state)) throw issue('CONFIG_WRITE_UNCONFIRMED');
   }
 
   function applyAction(message) {

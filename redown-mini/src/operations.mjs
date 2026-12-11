@@ -1,4 +1,4 @@
-import { byteLimit, issue } from './contract.mjs';
+import { byteLimit, equalData, issue } from './contract.mjs';
 
 export const journalKey = 'redown-mini.operations.v1';
 const limit = 100;
@@ -64,7 +64,7 @@ export function createOperations(storage, downloads, { extensionId, clock = Date
       const result = update(all);
       if (JSON.stringify(all) === before) return structuredClone(result);
       await storage.set({ [journalKey]: all });
-      if (JSON.stringify(await read()) !== JSON.stringify(all)) throw issue('JOURNAL_WRITE_UNCONFIRMED');
+      if (!equalData(await read(), all)) throw issue('JOURNAL_WRITE_UNCONFIRMED');
       return structuredClone(result);
     });
     pending = next.catch(() => {});

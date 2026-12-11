@@ -4,6 +4,19 @@ export const byteLimit = 12 * 1024 * 1024;
 export const manifestLimit = 2 * 1024 * 1024;
 export const issue = code => Object.assign(new Error(code), { code });
 
+
+// Chrome Storage Local preserves JSON values. Object insertion order is incidental.
+export function equalData(a, b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+  if (Array.isArray(a) || Array.isArray(b)) {
+    return Array.isArray(a) && Array.isArray(b) && a.length === b.length &&
+      a.every((item, index) => equalData(item, b[index]));
+  }
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && equalData(a[key], b[key]));
+}
+
 export function ordinaryPage(raw) {
   try {
     const url = new URL(raw);

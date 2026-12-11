@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { start } from '../../../redown-mini/src/worker.mjs';
 import { createConfig, configKey } from '../../../redown-mini/src/config.mjs';
 import { createOperations, journalKey } from '../../../redown-mini/src/operations.mjs';
-import { screenshotPlan, screenshotManifest } from '../../../redown-mini/src/contract.mjs';
+import { equalData, screenshotPlan, screenshotManifest } from '../../../redown-mini/src/contract.mjs';
 
 const readJSON = async path => JSON.parse(await readFile(new URL(path, import.meta.url)));
 const catalog = await readJSON('./vectors.json');
@@ -359,4 +359,12 @@ test('X-STORAGE-ORDER, semantic Chrome storage readback preserves manifests and 
     return rows[0]?.state === 'complete' && rows;
   });
   fileOracle(f.downloads, row, 1);
+});
+
+test('structured readback keeps exact values, key set and ordered arrays', () => {
+  assert.equal(equalData({ proof: 'sha256', target: ['first', 'second'] },
+    { target: ['first', 'second'], proof: 'sha256' }), true);
+  assert.equal(equalData({ proof: 'sha256' }, { proof: 'wrong' }), false);
+  assert.equal(equalData({ proof: 'sha256' }, {}), false);
+  assert.equal(equalData({ target: ['first', 'second'] }, { target: ['second', 'first'] }), false);
 });
