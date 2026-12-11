@@ -10,6 +10,12 @@ py -3 -B laboratory\agent-native\campaign11\physical.py fixture
 
 In Chrome Extensions, load the exact `redown-mini\dist\unpacked` folder. Record Chrome version, extension ID and whether this is a fresh install or an update at the same path. In ReDown Settings, assign both Chrome shortcuts. Start with empty Downloads and leave only Local ReDown enabled. Use native right-click on the fixed loopback image and activate one menu item. Use both Screenshot shortcuts. Verify the first save works with the Shelf closed and with Google Drive disconnected. Add Local General Downloads by applying the [two-Local menu sample](fixtures/menu-local.json). Repeat for both native leaves. Apply the [two-Local Screenshot sample](fixtures/screenshot-local.json). A screenshot gesture should produce exactly two distinct files in the intended relative locations. For the four-position fixtures in this unregistered build, only the two Local positions can deliver.
 
+For the field-specific short and long JPEG observations, serve the deterministic JPEG fixture in a second CMD window. Use the printed loopback address. Verify both independent SHA-256 values against the printed oracle after Chrome save and again after restart. Use the inherited PNG fixture for automated single-output screenshot checks.
+
+```cmd
+py -3 -B laboratory\agent-native\campaign12\jpeg-fixture.py
+```
+
 For calibrated PyAutoGUI clicks, follow the [XI fixture and calibration](../campaign11/PILOT.md#calibrated-pyautogui-journey). The historical script calls its Mini instrument profile `mini-v2`. Use version `0.1.7`, the actual v0.1.7 extension ID, and fresh screenshots of each displayed native label. Use the authorized controlled fixture and one exact selected leaf per plan. Keep short, large, repeated and unrelated-image controls separate.
 
 ```cmd

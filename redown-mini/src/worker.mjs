@@ -31,6 +31,7 @@ export function start(api, options = {}) {
   function background(work) {
     work.catch(error => {
       const code = error?.code ?? 'BROWSER_BOUNDARY_UNAVAILABLE';
+      if (['SAVE_QUEUE_FULL', 'JOURNAL_CAPACITY'].includes(code) && badgeTimer) return;
       console.warn('ReDown', code);
       if (['SAVE_QUEUE_FULL', 'JOURNAL_CAPACITY'].includes(code) && !feedback && api.action) {
         feedback = Promise.all([
@@ -40,6 +41,7 @@ export function start(api, options = {}) {
         void feedback.catch(() => {});
         clearTimeout(badgeTimer);
         badgeTimer = setTimeout(() => {
+          badgeTimer = undefined;
           void Promise.all([api.action.setBadgeText({ text: '' }), api.action.setTitle({ title: 'Open ReDown' })]).catch(() => {});
         }, 5000);
       }
@@ -121,6 +123,9 @@ export function start(api, options = {}) {
   });
 
   if (google.status().state !== 'unregistered') background(google.connect(false).catch(() => {}));
+  api.identity?.onSignInChanged?.addListener((_account, signedIn) => {
+    if (!signedIn && google.status().state === 'connected') google.invalidate();
+  });
   return { operations };
 }
 

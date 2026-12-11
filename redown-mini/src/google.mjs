@@ -122,6 +122,12 @@ export function createGoogle({ registration, identity, storage, request = fetch,
       folderReady: Boolean(current?.folder) };
   }
 
+  function invalidate() {
+    generation++;
+    current = undefined;
+    changed();
+  }
+
   function connect(interactive = true) {
     if (!registered) return Promise.reject(issue('GOOGLE_REGISTRATION_REQUIRED'));
     if (disconnecting) return Promise.reject(issue('GOOGLE_CONNECT_BUSY'));
@@ -155,9 +161,7 @@ export function createGoogle({ registration, identity, storage, request = fetch,
     disconnecting = (async () => {
       const token = current?.token;
       const suspended = connecting;
-      generation++;
-      current = undefined;
-      changed();
+      invalidate();
       await suspended?.catch(() => {});
       await persist(connectionKey, null);
       if (token) await identity.removeCachedAuthToken({ token }).catch(() => {});
@@ -290,5 +294,5 @@ export function createGoogle({ registration, identity, storage, request = fetch,
     return verify(output.authority, output, output.objectId, await context(output.authority));
   }
 
-  return { connect, disconnect, prepareFolder, publish, reconcile, readiness, status };
+  return { connect, disconnect, invalidate, prepareFolder, publish, reconcile, readiness, status };
 }

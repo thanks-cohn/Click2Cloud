@@ -208,8 +208,8 @@ export function createApi({ config, menu, assignments, operations: journal, vers
       if (screenshot.value.schemaVersion === 1) {
         return { revision: screenshot.revision, claims: screenshotPlan(screenshot.value, screenshot.revision, url, command) };
       }
-      return { revision: screenshot.revision, outputs: screenshotOutputs(screenshot, row, url, command, readinessOf())
-        .map(({ authority, ...target }) => target) };
+      const outputs = screenshotOutputs(screenshot, row, url, command, readinessOf()).map(({ authority, ...target }) => target);
+      return { revision: screenshot.revision, claims: outputs.map(target => target.contributors), outputs };
     },
     'connections.list': () => [{ provider: 'local', availability: 'available' },
       { provider: 'google', availability: google?.status().state ?? 'unregistered' }],

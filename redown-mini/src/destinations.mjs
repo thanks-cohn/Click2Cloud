@@ -81,7 +81,7 @@ export function providerPositions(value, readiness = {}) {
   return [
     ...localPositions.map(position => {
       const configuration = local.positions.find(row => row.id === position.id);
-      return { ...position, ...configuration, provider: 'local', enabled: configuration?.enabled === true, ready: true };
+      return { ...position, provider: 'local', enabled: configuration?.enabled === true, ready: true };
     }),
     ...googlePositions.map(position => ({
       ...position, provider: 'google', enabled: google.positions.find(row => row.id === position.id)?.enabled === true,
