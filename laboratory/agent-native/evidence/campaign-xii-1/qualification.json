@@ -101,7 +101,11 @@
         "tests": 11,
         "pass": 11,
         "fail": 0
-      }
+      },
+      "frozenXISourceReplay": 5,
+      "regularSourceReplay": 5,
+      "candidateSourceFixture": 5,
+      "candidateSourceFixtureCommand": "node --test-reporter=tap laboratory/agent-native/campaign10/source.test.mjs mini"
     },
     "regression": {
       "input": "xii1-screenshot.test.mjs",
@@ -142,7 +146,43 @@
           469
         ]
       }
-    }
+    },
+    "stressObservations": [
+      {
+        "total": 100,
+        "accepted": 36,
+        "settledOnReturn": 36,
+        "rejected": 64,
+        "highWater": 36,
+        "peakDecodedBytes": 1048603,
+        "pending": {
+          "local": 0,
+          "google": 0,
+          "screenshot": 0
+        },
+        "local": 24,
+        "google": 12,
+        "milliseconds": 5693,
+        "maxRssKiB": 238024
+      },
+      {
+        "total": 500,
+        "accepted": 36,
+        "settledOnReturn": 36,
+        "rejected": 464,
+        "highWater": 36,
+        "peakDecodedBytes": 2097179,
+        "pending": {
+          "local": 0,
+          "google": 0,
+          "screenshot": 0
+        },
+        "local": 24,
+        "google": 12,
+        "milliseconds": 2699,
+        "maxRssKiB": 255884
+      }
+    ]
   },
   "research": {
     "regular": {
@@ -164,7 +204,9 @@
         "hunks": 101,
         "paths": 39,
         "newlyResolved": 0
-      }
+      },
+      "countingMethod": "Pinned unique line coverage with overlapping lines counted once. Source blobs revalidated at .21.",
+      "openQuestionsInNewRecords": 9
     },
     "mini": {
       "revision": "847668715c14ab9111a4c03f46c2e4ede7526150",
@@ -193,7 +235,89 @@
       "inheritedXIPending": 7,
       "inheritedXIIPending": 8,
       "newXII1Pending": 6
-    }
+    },
+    "retrieval": {
+      "profile": "new process and OS-cache warm process; cache was not purged",
+      "fileOnly": {
+        "firstProcessView": {
+          "elapsedMs": 3.98,
+          "bytesRead": 433006,
+          "filesRead": 4,
+          "regular": {
+            "id": "review:xii1:history-exact-lookup",
+            "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+            "blob": "7fc8676f49477492e0af50d869da3a9f804ed96e",
+            "lines": [
+              1,
+              14
+            ]
+          },
+          "mini": {
+            "id": "XII1-OAUTH-REPLACEMENT",
+            "instrument": "xii1-oauth.test.mjs"
+          }
+        },
+        "warmRepeat": {
+          "elapsedMs": 3.33,
+          "bytesRead": 433006,
+          "filesRead": 4,
+          "regular": {
+            "id": "review:xii1:history-exact-lookup",
+            "revision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+            "blob": "7fc8676f49477492e0af50d869da3a9f804ed96e",
+            "lines": [
+              1,
+              14
+            ]
+          },
+          "mini": {
+            "id": "XII1-OAUTH-REPLACEMENT",
+            "instrument": "xii1-oauth.test.mjs"
+          }
+        }
+      },
+      "cli": {
+        "orientation": [
+          {
+            "elapsedMs": 305.34,
+            "responseBytes": 3873
+          },
+          {
+            "elapsedMs": 274.6,
+            "responseBytes": 3873
+          }
+        ],
+        "mini": [
+          {
+            "elapsedMs": 209.2,
+            "responseBytes": 1032
+          },
+          {
+            "elapsedMs": 256.98,
+            "responseBytes": 1032
+          }
+        ],
+        "regular": [
+          {
+            "elapsedMs": 6693.47,
+            "responseBytes": 2765
+          },
+          {
+            "elapsedMs": 5828.03,
+            "responseBytes": 2765
+          }
+        ]
+      }
+    },
+    "knowledgeAdmissionNegativeControls": [
+      "Missing new Regular source review",
+      "Incorrect pinned source blob",
+      "Unexpected review applicability",
+      "Incorrect pinned line range",
+      "Unknown evidence target",
+      "Unknown rule conflict link",
+      "Duplicate rule identifier"
+    ]
   },
   "qualification": {
     "buildable": "PASS",
@@ -205,6 +329,19 @@
     "OAuthSubmission": "OPEN: owner Console, current requirements, project, verified domains, policy URL and logo",
     "WebStoreSubmission": "OPEN: native and physical qualification, listing and rights",
     "sixHostSevenDay": "NOT_RUN",
-    "publication": "NOT_REQUESTED"
+    "publication": "NOT_REQUESTED",
+    "qualificationReportSectionCoverage": {
+      "1": "Foundation and protected Regular package verified by path, mode and archive hashes.",
+      "2": "Unregistered Local and replaceable OAuth profile pass controlled checks. Owner Console mapping and Google effects remain open.",
+      "3": "Confirmed v2 limit and capture observation failure partitions have regressions. Owner field symptom and native shortcut behavior remain open.",
+      "4": "Six measured controlled DOM partitions, wheel and keyboard checks pass. Installed Chrome visual verification remains open.",
+      "5": "Pinned artwork inspected. Shelf, fallbacks and teaser shipped pending authentic asset rights.",
+      "6": "Exact footer and manifest version checked in controlled renderer.",
+      "7": "Deterministic, packaged DOM, negative installed attempt and protected Regular regression runs recorded with distinct evidence tiers.",
+      "8": "Google Console and store preparation, disclosures and proof requirements recorded. Live requirements and submissions remain open.",
+      "9": "Independent ZIP, unpacked build and receipts, Windows CMD pilot, causal records and regression fixtures delivered.",
+      "10": "Nine new Regular review records, Mini structural inventory and six pending decision groups. Exhaustive Mini semantic closure and remaining Regular questions open.",
+      "11": "Audited scope, exact request lineage and immutable founder tag checked. No live registration or publication attempted."
+    }
   }
 }

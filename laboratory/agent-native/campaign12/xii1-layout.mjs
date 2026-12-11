@@ -119,6 +119,18 @@ try {
         return pane.scrollHeight > pane.clientHeight || document.documentElement.scrollHeight > innerHeight;
       });
       assert.ok(operationalScroll, 'settings remain scrollable');
+      if (height > 416) {
+        assert.deepEqual((await measurement()).foot, before.foot, 'footer stays aligned after selecting Settings');
+        if (!touch) {
+          const { x, y, width, height } = await page.locator('.content').boundingBox();
+          await page.mouse.move(x + width / 2, y + height / 2);
+          await page.mouse.wheel(0, 180);
+          await page.waitForFunction(() => document.querySelector('.content').scrollTop > 0);
+          const scrolled = await measurement();
+          assert.equal(scrolled.root[0], 0, 'wheel moved only the content region');
+          assert.deepEqual(scrolled.foot, before.foot);
+        }
+      }
     }
     await page.close();
   }

@@ -12,7 +12,7 @@
 Campaign IX uses Base v4 as the historical positive reference, .14 for substantive product and UX, and .21 for current engineering evidence. The rejected .12 is a negative comparison. The preserved system includes Local, Screenshot, native menus, all Basic and R2 routes, file management, Python Lab, settings, diagnostics and artwork. The inventory below is the scope for future reconstruction. Individual records state what an implementer can already predict. Proposals are pending owner approval.
 
 
-The [XII.1 Regular review](campaign12/README.md#regular-redown-1) adds independently referenced source contracts for browser shortcuts, Explorer coalescing, exact History navigation, queue proof, backup, Dropbox and OneDrive. [Semantic anchors](campaign5/semantic-review.json)
+The [XII.1 Regular review](campaign12/README.md#regular-redown) adds independently referenced source contracts for browser shortcuts, Explorer coalescing, exact History navigation, queue proof, backup, Dropbox and OneDrive. [Semantic anchors](campaign5/semantic-review.json)
 
 ## Start here
 
