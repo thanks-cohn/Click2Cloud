@@ -358,6 +358,12 @@ def emit(value, code):
 
 
 def main():
+    import sys
+    if sys.argv[1:2] == ["xiii"]:
+        import runpy, pathlib
+        del sys.argv[1]
+        runpy.run_path(str(pathlib.Path(__file__).parent / "campaign13/knowledge.py"), run_name="__main__")
+        return 0
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     import current_reference

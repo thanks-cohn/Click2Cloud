@@ -1,3 +1,5 @@
+Campaign XIII • [current Mini knowledge](campaign13/KNOWLEDGE.md) and [source query](campaign13/knowledge.py). Run python laboratory/agent-native/query.py xiii SCREENSHOT_CAPTURE_BUSY.
+
 # Script_belongs_here
 
 **Mini 0.1.9** · [Run the tests and PyAutoGUI tab walk](campaign12/XII.3.md#instruments) · [Machine-readable navigation](evidence/campaign-xii/0.1.9/qualification.json) · [Notifications](campaign12/NOTIFICATIONS.md). The inherited index below is pinned to Regular.

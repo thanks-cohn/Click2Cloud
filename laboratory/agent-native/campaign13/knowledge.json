@@ -1,0 +1,1127 @@
+{
+ "schemaVersion": 1,
+ "version": "0.1.10",
+ "acquired": "2026-12-12",
+ "files": [
+  {
+   "path": "redown-mini/src/api.mjs",
+   "sha256": "1a9fe145e703afd165e0522ca0a209a2e55c6638a72f8f631064781669f30aba",
+   "lines": 294,
+   "symbols": {
+    "help": [
+     67
+    ],
+    "invalid": [
+     76
+    ],
+    "object": [
+     80
+    ],
+    "check": [
+     84
+    ],
+    "validateRequest": [
+     93
+    ],
+    "INVALID_REQUEST": [
+     96,
+     100,
+     102,
+     103,
+     106
+    ],
+    "OPERATION_UNSUPPORTED": [
+     98
+    ],
+    "commandRequest": [
+     111
+    ],
+    "COMMAND_SIZE": [
+     112
+    ],
+    "COMMAND_INVALID": [
+     114,
+     117
+    ],
+    "readiness": [
+     121
+    ],
+    "runOffline": [
+     125
+    ],
+    "INSTALLED_OPERATION_REQUIRED": [
+     127
+    ],
+    "createApi": [
+     137
+    ],
+    "OPERATION_UNAVAILABLE": [
+     138
+    ],
+    "prepareSelectedFolder": [
+     146
+    ],
+    "GOOGLE_FOLDER_UNVERIFIED": [
+     149
+    ],
+    "activation": [
+     152
+    ],
+    "changeConnection": [
+     161
+    ],
+    "GOOGLE_REGISTRATION_REQUIRED": [
+     162
+    ],
+    "CONFIG_REVISION_CHANGED": [
+     209,
+     232
+    ],
+    "DESTINATION_INVALID": [
+     241
+    ],
+    "CONFIG_UNAVAILABLE": [
+     251
+    ],
+    "COMMAND_UNAVAILABLE": [
+     279
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/browser.mjs",
+   "sha256": "577fc1a27ad77a7f24576de01299cebd53c5a21954e78810b657a1792c28ee48",
+   "lines": 213,
+   "symbols": {
+    "activeDocument": [
+     5
+    ],
+    "SCREENSHOT_PAGE_UNSUPPORTED": [
+     11
+    ],
+    "SCREENSHOT_DOCUMENT_CHANGED": [
+     17,
+     42,
+     57
+    ],
+    "watchVisibleDocument": [
+     24
+    ],
+    "capture": [
+     47
+    ],
+    "verify": [
+     54
+    ],
+    "CAPTURE_UNAVAILABLE": [
+     61
+    ],
+    "into": [
+     69
+    ],
+    "acquireInFrame": [
+     70
+    ],
+    "SOURCE_DOCUMENT_CHANGED": [
+     71,
+     145
+    ],
+    "SOURCE_UNAVAILABLE": [
+     79,
+     85,
+     111,
+     128,
+     142
+    ],
+    "rejectResponse": [
+     81
+    ],
+    "SOURCE_PARTIAL_REJECTED": [
+     86
+    ],
+    "SOURCE_HTML_REJECTED": [
+     88,
+     115
+    ],
+    "SOURCE_LENGTH_MISMATCH": [
+     92,
+     118
+    ],
+    "SOURCE_TOO_LARGE": [
+     94,
+     107
+    ],
+    "acquire": [
+     132
+    ],
+    "acquireSelected": [
+     136
+    ],
+    "SOURCE_UNSUPPORTED": [
+     137
+    ],
+    "menuId": [
+     155
+    ],
+    "createMenu": [
+     159
+    ],
+    "acknowledge": [
+     164
+    ],
+    "MENU_ACK_TIMEOUT": [
+     166
+    ],
+    "MENU_UNAVAILABLE": [
+     170
+    ],
+    "project": [
+     180
+    ],
+    "create": [
+     189
+    ],
+    "MENU_PARTIAL_ACK": [
+     203
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/config.mjs",
+   "sha256": "a0e94855796eec68d9b95185b7808391313d9f16acfbc27de5ae360f89c6d28e",
+   "lines": 211,
+   "symbols": {
+    "defaultScreenshot": [
+     14
+    ],
+    "createConfig": [
+     30
+    ],
+    "serialize": [
+     33
+    ],
+    "normalize": [
+     39
+    ],
+    "read": [
+     48
+    ],
+    "CONFIG_UNAVAILABLE": [
+     55,
+     66,
+     79
+    ],
+    "write": [
+     83
+    ],
+    "CONFIG_WRITE_UNAVAILABLE": [
+     85
+    ],
+    "CONFIG_WRITE_UNCONFIRMED": [
+     86
+    ],
+    "applyAction": [
+     89
+    ],
+    "INVALID_REQUEST": [
+     92,
+     143,
+     155
+    ],
+    "CONFIG_REVISION_CHANGED": [
+     96,
+     133,
+     148
+    ],
+    "MANIFEST_ACTIVATION_UNAVAILABLE": [
+     98,
+     165
+    ],
+    "SCREENSHOT_RULES_ACTIVE": [
+     101
+    ],
+    "DESTINATION_INVALID": [
+     108
+    ],
+    "PREVIEW_UNAVAILABLE": [
+     124,
+     125,
+     150,
+     158,
+     163,
+     169
+    ],
+    "PREVIEW_ALREADY_STAGED": [
+     134
+    ],
+    "MANIFEST_PARTIAL_CONFIRMATION_REQUIRED": [
+     167
+    ],
+    "UNDO_UNAVAILABLE": [
+     192
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/contract.mjs",
+   "sha256": "108dc4eec9eb8508e561188253f6e4083402921450d03cbbcdbdce5f93d078df",
+   "lines": 217,
+   "symbols": {
+    "equalData": [
+     10
+    ],
+    "ordinaryPage": [
+     21
+    ],
+    "nativeSource": [
+     31
+    ],
+    "SOURCE_UNSUPPORTED": [
+     35,
+     41
+    ],
+    "siteUrl": [
+     45
+    ],
+    "closed": [
+     51
+    ],
+    "MANIFEST_INVALID": [
+     53,
+     62,
+     70,
+     73,
+     76,
+     78,
+     85,
+     94,
+     128,
+     167,
+     170,
+     174,
+     176,
+     183
+    ],
+    "manifestJSON": [
+     56
+    ],
+    "MANIFEST_SIZE": [
+     58
+    ],
+    "normalizeSite": [
+     66
+    ],
+    "validateLocal": [
+     82
+    ],
+    "PROVIDER_UNSUPPORTED": [
+     83,
+     130
+    ],
+    "normalizeRule": [
+     88
+    ],
+    "cardCount": [
+     107
+    ],
+    "screenshotManifest": [
+     116
+    ],
+    "MANIFEST_VERSION_UNSUPPORTED": [
+     122,
+     163
+    ],
+    "SCREENSHOT_CARD_LIMIT_EXCEEDED": [
+     146,
+     200
+    ],
+    "menuManifest": [
+     160
+    ],
+    "MENU_SCOPE_UNSUPPORTED": [
+     171,
+     178
+    ],
+    "matchingScreenshotRules": [
+     195
+    ],
+    "SCREENSHOT_PAGE_UNSUPPORTED": [
+     197
+    ],
+    "SCREENSHOT_COMMAND_UNSUPPORTED": [
+     198
+    ],
+    "SCREENSHOT_NO_MATCHING_RULES": [
+     209
+    ],
+    "screenshotPlan": [
+     213
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/destinations.mjs",
+   "sha256": "e9666e98ba7f129a0faeccb9fdf73d95600f5bcc594473fd881de4c922db6019",
+   "lines": 168,
+   "symbols": {
+    "DESTINATION_INVALID": [
+     17
+    ],
+    "relativePath": [
+     24
+    ],
+    "localDownloads": [
+     34
+    ],
+    "googleDrive": [
+     53
+    ],
+    "localPosition": [
+     65
+    ],
+    "localFilename": [
+     70
+    ],
+    "providerPositions": [
+     74
+    ],
+    "routes": [
+     91
+    ],
+    "menuProjection": [
+     97
+    ],
+    "wantsFolder": [
+     112
+    ],
+    "screenshotOutputs": [
+     123
+    ],
+    "SCREENSHOT_DESTINATION_DISABLED": [
+     128,
+     156
+    ],
+    "GOOGLE_DESTINATION_UNAVAILABLE": [
+     130,
+     157
+    ],
+    "SCREENSHOT_DESTINATION_UNAVAILABLE": [
+     162
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/filename.mjs",
+   "sha256": "995d841312e4b6b9db5b901eb7c05d39fc0b5c0e2091c9679351cc7b249d6868",
+   "lines": 84,
+   "symbols": {
+    "signature": [
+     24
+    ],
+    "dispositionFilename": [
+     37
+    ],
+    "outputFilename": [
+     62
+    ],
+    "SOURCE_TYPE_UNSAFE": [
+     69,
+     76
+    ],
+    "SOURCE_TYPE_CONFLICT": [
+     70
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/google.mjs",
+   "sha256": "04b8d871655d0487f8a3e1f6f1fc41087ad3b24f996a5646d092d04d51e18087",
+   "lines": 451,
+   "symbols": {
+    "GOOGLE_NETWORK": [
+     15,
+     86,
+     313
+    ],
+    "GOOGLE_QUOTA": [
+     15,
+     92,
+     98
+    ],
+    "GOOGLE_PROVIDER_UNAVAILABLE": [
+     15,
+     99,
+     313
+    ],
+    "bounded": [
+     24
+    ],
+    "GOOGLE_RESPONSE_INVALID": [
+     25,
+     114
+    ],
+    "GOOGLE_RESPONSE_TOO_LARGE": [
+     33
+    ],
+    "endpoint": [
+     43
+    ],
+    "GOOGLE_SESSION_INVALID": [
+     48
+    ],
+    "createGoogle": [
+     51
+    ],
+    "persist": [
+     63
+    ],
+    "GOOGLE_STATE_UNCONFIRMED": [
+     65
+    ],
+    "assertEpoch": [
+     68
+    ],
+    "GOOGLE_AUTH_CHANGED": [
+     69,
+     171,
+     216,
+     362
+    ],
+    "send": [
+     72
+    ],
+    "GOOGLE_ORIGIN_INVALID": [
+     74
+    ],
+    "GOOGLE_ACCESS_DENIED": [
+     92
+    ],
+    "GOOGLE_TOKEN_EXPIRED": [
+     95,
+     160,
+     327
+    ],
+    "GOOGLE_OBJECT_NOT_FOUND": [
+     96,
+     154,
+     269,
+     423
+    ],
+    "GOOGLE_OBJECT_CONFLICT": [
+     97,
+     313
+    ],
+    "GOOGLE_HTTP_REJECTED": [
+     99
+    ],
+    "json": [
+     110
+    ],
+    "browserGrant": [
+     117
+    ],
+    "GOOGLE_AUTH_TIMEOUT": [
+     119
+    ],
+    "GOOGLE_CHROME_SIGN_IN": [
+     124,
+     327
+    ],
+    "GOOGLE_CLIENT_REJECTED": [
+     125
+    ],
+    "GOOGLE_CONSENT_CANCELLED": [
+     126
+    ],
+    "GOOGLE_AUTH_REQUIRED": [
+     126,
+     131,
+     144,
+     222,
+     327,
+     341
+    ],
+    "GOOGLE_SCOPE_REQUIRED": [
+     132,
+     327
+    ],
+    "auth": [
+     136
+    ],
+    "GOOGLE_REGISTRATION_REQUIRED": [
+     137,
+     199
+    ],
+    "GOOGLE_ABOUT_NOT_FOUND": [
+     154
+    ],
+    "GOOGLE_ACTOR_UNVERIFIED": [
+     168
+    ],
+    "readiness": [
+     177
+    ],
+    "status": [
+     186
+    ],
+    "invalidate": [
+     191
+    ],
+    "connect": [
+     198
+    ],
+    "GOOGLE_CONNECT_BUSY": [
+     200
+    ],
+    "restore": [
+     229
+    ],
+    "disconnect": [
+     237
+    ],
+    "writable": [
+     257
+    ],
+    "lookup": [
+     263
+    ],
+    "GOOGLE_FOLDER_UNVERIFIED": [
+     266,
+     279,
+     291,
+     294,
+     302,
+     311,
+     317,
+     347
+    ],
+    "resolveFolder": [
+     274
+    ],
+    "GOOGLE_FOLDER_AMBIGUOUS": [
+     288,
+     290
+    ],
+    "authorized": [
+     324
+    ],
+    "prepareFolder": [
+     335
+    ],
+    "context": [
+     359
+    ],
+    "verify": [
+     368
+    ],
+    "GOOGLE_EVIDENCE_UNAVAILABLE": [
+     376,
+     379
+    ],
+    "GOOGLE_OBJECT_MISMATCH": [
+     383
+    ],
+    "GOOGLE_BYTES_MISMATCH": [
+     388,
+     391
+    ],
+    "publish": [
+     397
+    ],
+    "GOOGLE_INTENT_INVALID": [
+     400,
+     406,
+     446
+    ],
+    "GOOGLE_ACK_UNAVAILABLE": [
+     438
+    ],
+    "reconcile": [
+     443
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/manifest.json",
+   "sha256": "f3cd902b8498ce622ae44b132682962ed6e8d668182da9fee38fbec5909782de",
+   "lines": 57,
+   "symbols": {}
+  },
+  {
+   "path": "redown-mini/src/menu-preferences.mjs",
+   "sha256": "95d7c94da6a1bd8e33ca2da6409de881d85f8727d03506baa8cbd5f7b80273d1",
+   "lines": 123,
+   "symbols": {
+    "fields": [
+     8
+    ],
+    "timezone": [
+     13
+    ],
+    "validPreference": [
+     93
+    ],
+    "inactivePreference": [
+     121
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/notifications.mjs",
+   "sha256": "933c21b063a43665449655b37bcddcadb130beed700f28095bba267fa5f7afbd",
+   "lines": 73,
+   "symbols": {
+    "rule": [
+     3
+    ],
+    "SAVE_QUEUE_FULL": [
+     10
+    ],
+    "JOURNAL_CAPACITY": [
+     10
+    ],
+    "SCREENSHOT_DESTINATION_DISABLED": [
+     12
+    ],
+    "SCREENSHOT_NO_MATCHING_RULES": [
+     13
+    ],
+    "SCREENSHOT_CAPTURE_BUSY": [
+     14
+    ],
+    "CONFIG_REVISION_CHANGED": [
+     40
+    ],
+    "PREVIEW_UNAVAILABLE": [
+     40
+    ],
+    "PREVIEW_ALREADY_STAGED": [
+     41
+    ],
+    "decide": [
+     47
+    ],
+    "presenter": [
+     55
+    ],
+    "dismiss": [
+     57
+    ],
+    "notify": [
+     62
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/operations.mjs",
+   "sha256": "fc77bc76245d7b0b6a1c6664b0a0b093fd740643d0d2a6496a17f3f14aa09418",
+   "lines": 529,
+   "symbols": {
+    "historyProof": [
+     23
+    ],
+    "unpackBytes": [
+     28
+    ],
+    "BYTES_INVALID": [
+     30,
+     36,
+     41,
+     347
+    ],
+    "browserDeadline": [
+     50
+    ],
+    "codeOf": [
+     56
+    ],
+    "summarize": [
+     60
+    ],
+    "validFilename": [
+     68
+    ],
+    "createOperations": [
+     77
+    ],
+    "read": [
+     82
+    ],
+    "JOURNAL_UNAVAILABLE": [
+     92
+    ],
+    "mutate": [
+     97
+    ],
+    "JOURNAL_WRITE_UNCONFIRMED": [
+     104
+    ],
+    "feedbackState": [
+     111
+    ],
+    "update": [
+     115
+    ],
+    "OPERATION_UNAVAILABLE": [
+     119,
+     495
+    ],
+    "prove": [
+     135
+    ],
+    "DOWNLOAD_ID_MISMATCH": [
+     138
+    ],
+    "DOWNLOAD_OWNER_MISMATCH": [
+     139
+    ],
+    "DOWNLOAD_FILENAME_UNAVAILABLE": [
+     140
+    ],
+    "DOWNLOAD_LEGACY_PATH_MISMATCH": [
+     142
+    ],
+    "DOWNLOAD_URL_UNAVAILABLE": [
+     144
+    ],
+    "DOWNLOAD_URL_INVALID": [
+     146,
+     157,
+     169
+    ],
+    "DOWNLOAD_MARKER_MISMATCH": [
+     147
+    ],
+    "DOWNLOAD_SOURCE_MISMATCH": [
+     158,
+     167
+    ],
+    "query": [
+     173
+    ],
+    "observe": [
+     181
+    ],
+    "INTERRUPTED_BEFORE_PUBLICATION": [
+     185
+    ],
+    "GOOGLE_EVIDENCE_UNAVAILABLE": [
+     191
+    ],
+    "DOWNLOAD_SEARCH_UNAVAILABLE": [
+     195,
+     196,
+     502
+    ],
+    "DOWNLOAD_AMBIGUOUS": [
+     198,
+     208
+    ],
+    "DOWNLOAD_ITEM_UNAVAILABLE": [
+     199
+    ],
+    "DOWNLOAD_SIZE_UNAVAILABLE": [
+     219
+    ],
+    "LOCAL_DOWNLOAD_SIZE_MISMATCH": [
+     222
+    ],
+    "DOWNLOAD_DISK_FULL": [
+     226
+    ],
+    "DOWNLOAD_CANCELLED": [
+     226
+    ],
+    "DOWNLOAD_INTERRUPTED": [
+     226
+    ],
+    "DOWNLOAD_STATE_UNAVAILABLE": [
+     229
+    ],
+    "settle": [
+     240
+    ],
+    "dispatchLocal": [
+     247
+    ],
+    "DOWNLOAD_ACK_TIMEOUT": [
+     252
+    ],
+    "semaphore": [
+     262
+    ],
+    "dispatchGoogle": [
+     283
+    ],
+    "GOOGLE_DELIVERY_UNAVAILABLE": [
+     293
+    ],
+    "run": [
+     298
+    ],
+    "SAVE_QUEUE_FULL": [
+     301
+    ],
+    "OPERATION_ID_INVALID": [
+     305
+    ],
+    "releaseAdmission": [
+     309
+    ],
+    "OPERATION_REPLAY": [
+     321
+    ],
+    "JOURNAL_CAPACITY": [
+     323,
+     327
+    ],
+    "PLAN_INVALID": [
+     348
+    ],
+    "SOURCE_UNAVAILABLE": [
+     373
+    ],
+    "GOOGLE_QUEUE_FULL": [
+     392
+    ],
+    "reconcile": [
+     436
+    ],
+    "reconcileRows": [
+     456
+    ],
+    "INTERRUPTED_BEFORE_SUBMIT": [
+     464,
+     468
+    ],
+    "list": [
+     476
+    ],
+    "inspect": [
+     493
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/portable.mjs",
+   "sha256": "f4aa8961269d6d55bad59725728e67ab9c3e33f32e85595acf187ccc8b4a55b4",
+   "lines": 424,
+   "symbols": {
+    "requireField": [
+     13
+    ],
+    "MANIFEST_INVALID": [
+     13,
+     49,
+     260
+    ],
+    "record": [
+     17
+    ],
+    "optional": [
+     23
+    ],
+    "parse": [
+     27
+    ],
+    "MANIFEST_SIZE": [
+     29
+    ],
+    "MANIFEST_VERSION_UNSUPPORTED": [
+     49
+    ],
+    "prefix": [
+     53
+    ],
+    "screenshotTarget": [
+     61
+    ],
+    "screenshot": [
+     80
+    ],
+    "unique": [
+     121
+    ],
+    "menuRoutes": [
+     126
+    ],
+    "target": [
+     140
+    ],
+    "menuPreferences": [
+     194
+    ],
+    "inspectLegacy": [
+     236
+    ],
+    "SCREENSHOT_CARD_LIMIT_EXCEEDED": [
+     259,
+     344
+    ],
+    "locate": [
+     305
+    ],
+    "extended": [
+     309
+    ],
+    "inspectManifest": [
+     353
+    ],
+    "checksum": [
+     363
+    ],
+    "convertManifest": [
+     368
+    ],
+    "LEGACY_SCHEMA_CLOSED": [
+     380,
+     381
+    ],
+    "LEGACY_LOCAL_IS_IMPLICIT": [
+     382
+    ],
+    "recombineManifest": [
+     387
+    ],
+    "MANIFEST_CONVERSION_CONFLICT": [
+     399,
+     405,
+     413
+    ],
+    "compareManifests": [
+     418
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/shelf.css",
+   "sha256": "baed68f62c03a0293ea6703952c81a1ae044933650dcb2251419a99e2c849255",
+   "lines": 131,
+   "symbols": {}
+  },
+  {
+   "path": "redown-mini/src/shelf.html",
+   "sha256": "6c019b697117df12c1eff912a830462c0a6f4a79fb2c38efaf3e37974f9c7ad6",
+   "lines": 162,
+   "symbols": {}
+  },
+  {
+   "path": "redown-mini/src/shelf.mjs",
+   "sha256": "f03e3897f2424e7668beb891896cc48b8e5128a5a61711f06200f846c67cce02",
+   "lines": 427,
+   "symbols": {
+    "report": [
+     16
+    ],
+    "renderLoading": [
+     68
+    ],
+    "request": [
+     87
+    ],
+    "SHELF_UNAVAILABLE": [
+     91
+    ],
+    "explain": [
+     96
+    ],
+    "renderManifests": [
+     100
+    ],
+    "renderActivity": [
+     129
+    ],
+    "renderProviders": [
+     184
+    ],
+    "clearConsole": [
+     217
+    ],
+    "refresh": [
+     225
+    ],
+    "perform": [
+     245
+    ],
+    "downloadManifest": [
+     259
+    ],
+    "MANIFEST_SIZE": [
+     279
+    ],
+    "MANIFEST_INVALID": [
+     282
+    ],
+    "select": [
+     389
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/worker.mjs",
+   "sha256": "05d291a194ad7d280c06d66bc690b9e73153578217f0689a5db297101502cf85",
+   "lines": 190,
+   "symbols": {
+    "start": [
+     12
+    ],
+    "badge": [
+     22
+    ],
+    "outcome": [
+     29
+    ],
+    "project": [
+     40
+    ],
+    "background": [
+     46
+    ],
+    "BROWSER_BOUNDARY_UNAVAILABLE": [
+     49,
+     173
+    ],
+    "initialize": [
+     55
+    ],
+    "snapshot": [
+     67
+    ],
+    "restoreGoogle": [
+     74
+    ],
+    "SCREENSHOT_PAGE_UNSUPPORTED": [
+     103
+    ],
+    "SCREENSHOT_CAPTURE_BUSY": [
+     104
+    ],
+    "MENU_AUTHORITY_REQUIRED": [
+     136,
+     142,
+     143,
+     147
+    ],
+    "DEBUG_WRITE_UNCONFIRMED": [
+     156
+    ]
+   }
+  },
+  {
+   "path": "campaign13/KNOWLEDGE.md",
+   "sha256": "acb71158bfa4f5ca8b31f73a15aeb2ca945e56115ce90866b5551a2487758b7e",
+   "lines": 24,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/knowledge.py",
+   "sha256": "484dcf463c203ee0482831b0e7285a3f2086c8b91a0c814f10f1d3a04626f5b0",
+   "lines": 37,
+   "symbols": {
+    "inventory": [
+     10
+    ]
+   }
+  }
+ ]
+}
