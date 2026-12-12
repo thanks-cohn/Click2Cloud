@@ -44,7 +44,7 @@ export function watchVisibleDocument(api, delivered) {
   };
 }
 
-export async function capture(api, delivered, command, config, readiness = {}, gestureDocument, gestureWatch) {
+export async function capture(api, delivered, command, config, readiness = {}, gestureDocument, gestureWatch, observe = () => {}) {
   const watch = gestureWatch ?? watchVisibleDocument(api, delivered);
   try {
     const before = gestureDocument ?? await activeDocument(api, delivered);
@@ -57,8 +57,14 @@ export async function capture(api, delivered, command, config, readiness = {}, g
       if (JSON.stringify(before) !== JSON.stringify(observed)) throw issue('SCREENSHOT_DOCUMENT_CHANGED');
     }
     await verify();
+    const startedAt = Date.now();
+    observe('capture.begin',{api:'tabs.captureVisibleTab'});
     const data = await api.tabs.captureVisibleTab(before.windowId, { format: 'png' })
-      .catch(() => { throw issue('CAPTURE_UNAVAILABLE'); });
+      .catch(() => {
+        observe('api',{api:'tabs.captureVisibleTab',startedAt,state:'failed',code:'CAPTURE_UNAVAILABLE'});
+        throw issue('CAPTURE_UNAVAILABLE');
+      });
+    observe('api',{api:'tabs.captureVisibleTab',startedAt,state:'returned'});
     await verify();
     return { data, claims, name: 'Screenshot.png', targets };
   } finally {

@@ -74,7 +74,7 @@ function validFilename(output) {
   catch { return false; }
 }
 
-export function createOperations(storage, downloads, { extensionId, google, outcome, clock = Date.now,
+export function createOperations(storage, downloads, { extensionId, google, outcome, emit = () => {}, clock = Date.now,
   id = crypto.randomUUID.bind(crypto) }) {
   let pending = Promise.resolve();
   const inFlight = new Set();
@@ -113,18 +113,29 @@ export function createOperations(storage, downloads, { extensionId, google, outc
   }
 
   async function update(id, change) {
-    let previous;
+    let previous, oldOutputs;
     const result = await mutate(all => {
       const row = all.find(entry => entry.id === id);
       if (!row) throw issue('OPERATION_UNAVAILABLE');
       previous = feedbackState(row);
+      oldOutputs = row.outputs.map(o=>[o.state,o.providerStage,o.code,o.downloadId,o.authority?.parentId].join('|'));
       const before = JSON.stringify(row);
       change(row);
       if (JSON.stringify(row) !== before) row.updated = clock();
       return row;
     });
     const state = feedbackState(result);
+    emit('operations','journal',{operationId:id,state,revision:result.revision,outputs:result.outputs.length});
+    for (const o of result.outputs) {
+      if (oldOutputs[o.index] === [o.state,o.providerStage,o.code,o.downloadId,o.authority?.parentId].join('|')) continue;
+      emit('operations','output',{operationId:id,outputId:o.id,provider:o.provider??'local',destination:o.position??'legacy',
+        filename:o.filename,actual:o.observedBasename,sha256:o.sha256,mime:o.mime,bytes:o.bytes,observedSize:o.observedSize,
+        targetMatches:o.targetMatches,downloadId:o.downloadId,objectId:o.objectId,parentId:o.authority?.parentId,
+        stage:o.providerStage,proof:o.evidence,state:o.state,code:o.code,revision:result.revision});
+    }
     if (state !== previous) {
+      if (!['pending','preparing','prepared'].includes(state))
+        emit('operations','terminal',{operationId:id,state,code:result.code,startedAt:result.started});
       try {
         outcome?.({ type: 'save', kind: result.kind, operationId: id, state, code: result.code }, result.started);
       } catch { /* A closed presentation surface cannot change a durable outcome. */ }
@@ -191,8 +202,11 @@ export function createOperations(storage, downloads, { extensionId, google, outc
         return settle(row.id, output.index, { state: 'uncertain', code: codeOf(error, 'GOOGLE_EVIDENCE_UNAVAILABLE') });
       }
     }
+    const startedAt = Date.now();
     const search = query(output);
     const candidates = await browserDeadline(downloads.search(search), 'DOWNLOAD_SEARCH_UNAVAILABLE').catch(() => null);
+    emit('browser','api',{provider:'local',api:'downloads.search',operationId:row.id,outputId:output.id,
+      state:candidates?'returned':'failed',startedAt,code:candidates?null:'DOWNLOAD_SEARCH_UNAVAILABLE'});
     let effect = { state: 'uncertain', code: 'DOWNLOAD_SEARCH_UNAVAILABLE' };
     if (Array.isArray(candidates)) {
       if (candidates.length >= search.limit) effect.code = 'DOWNLOAD_AMBIGUOUS';
@@ -245,7 +259,9 @@ export function createOperations(storage, downloads, { extensionId, google, outc
   }
 
   async function dispatchLocal(row, output, data) {
+    emit('operations','dispatch',{provider:'local',operationId:row.id,outputId:output.id});
     const submitted = await update(row.id, current => { current.outputs[output.index].state = 'submitted'; });
+    const startedAt = Date.now();
     let downloadId = null;
     try {
       downloadId = await browserDeadline(downloads.download({ url: markedUrl(data, output.id), filename: output.filename,
@@ -253,6 +269,8 @@ export function createOperations(storage, downloads, { extensionId, google, outc
     } catch {
       // Chrome can accept a request whose reply was lost. Reconcile read-only.
     }
+    emit('browser','api',{provider:'local',api:'downloads.download',operationId:row.id,outputId:output.id,
+      state:Number.isSafeInteger(downloadId)?'acknowledged':'uncertain',startedAt,downloadId});
     const acknowledged = await update(row.id, current => {
       if (Number.isSafeInteger(downloadId) && downloadId >= 0) current.outputs[output.index].downloadId = downloadId;
     });
@@ -282,6 +300,7 @@ export function createOperations(storage, downloads, { extensionId, google, outc
 
   async function dispatchGoogle(row, output, bytes) {
     return providerSlot(async () => {
+      emit('operations','dispatch',{provider:'google',operationId:row.id,outputId:output.id});
       let published = false;
       try {
         const proof = await google.publish(output, bytes, async fields => {
@@ -296,12 +315,14 @@ export function createOperations(storage, downloads, { extensionId, google, outc
   }
 
   async function run(kind, revision, prepare, lane = kind === 'screenshot' ? 'screenshot' : 'local', plan) {
+    const operationId = id();
+    emit('operations','attempt',{operationId,kind,lane,revision,pending:counts[lane]});
     if (counts[lane] >= maxPending[lane]) {
       metrics.rejected++;
+      emit('operations','rejection',{operationId,code:'SAVE_QUEUE_FULL'});
       throw issue('SAVE_QUEUE_FULL');
     }
     const started = clock();
-    const operationId = id();
     if (!outputIdPattern.test(operationId) || operationId.length > 77) throw issue('OPERATION_ID_INVALID');
     counts[lane]++;
     metrics.highWater = Math.max(metrics.highWater, inFlight.size + 1);
@@ -331,6 +352,7 @@ export function createOperations(storage, downloads, { extensionId, google, outc
       });
       metrics.accepted++;
       admitted = true;
+      emit('operations','admitted',{operationId,lane,pending:counts[lane],highWater:metrics.highWater});
       const snapshot = await planned;
       const preparePayload = async () => {
         let payload;
@@ -338,11 +360,15 @@ export function createOperations(storage, downloads, { extensionId, google, outc
         let row;
         try {
           if (snapshot.error) throw snapshot.error;
-          payload = await prepare(snapshot.value);
+          emit('operations','queue',{operationId,lane,startedAt:started,pending:counts[lane]});
+          const acquiring=Date.now();
+          payload = await prepare(snapshot.value,operationId);
+          emit('operations','source',{operationId,startedAt:acquiring,revision:payload.revision,outputs:payload.claims.length});
           bytes = unpackBytes(payload.data, kind === 'screenshot');
           heldBytes = bytes.length;
           decodedBytes += heldBytes;
           metrics.peakDecodedBytes = Math.max(metrics.peakDecodedBytes, decodedBytes);
+          emit('operations','queue',{operationId,decodedBytes,bytes:heldBytes});
           const [, mime, mark] = dataParts(payload.data);
           if (mark) throw issue('BYTES_INVALID');
           if (!payload.claims.length) throw issue('PLAN_INVALID');
@@ -418,6 +444,7 @@ export function createOperations(storage, downloads, { extensionId, google, outc
       if (result && !['preparing', 'pending'].includes(summarize(result))) metrics.settledOnReturn++;
       return result;
     } catch (error) {
+      emit('operations','rejection',{operationId,code:codeOf(error,'JOURNAL_UNAVAILABLE')});
       if (!admitted) metrics.rejected++;
       throw error;
     } finally {
@@ -434,13 +461,14 @@ export function createOperations(storage, downloads, { extensionId, google, outc
   let remoteReconciliation;
   let needsPass = false;
   function reconcile(includeGoogle = false) {
+    emit('operations','reconcile',{state:'begin',kind:includeGoogle?'all':'local'});
     needsPass = true;
     reconciling ??= (async () => {
       while (needsPass) {
         needsPass = false;
         await reconcileRows();
       }
-    })().finally(() => { reconciling = null; });
+    })().finally(() => { reconciling = null; emit('operations','reconcile',{state:'end',kind:'local'}); });
     if (!includeGoogle) return reconciling;
     remoteReconciliation ??= (async () => {
       const rows = await read();
@@ -449,7 +477,7 @@ export function createOperations(storage, downloads, { extensionId, google, outc
           await providerSlot(() => observe(row, output));
         }
       }
-    })().finally(() => { remoteReconciliation = null; });
+    })().finally(() => { remoteReconciliation = null; emit('operations','reconcile',{state:'end',kind:'google'}); });
     return Promise.all([reconciling, remoteReconciliation]);
   }
 

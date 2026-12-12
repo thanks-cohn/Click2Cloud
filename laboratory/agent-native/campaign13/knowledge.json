@@ -90,8 +90,8 @@
   },
   {
    "path": "redown-mini/src/browser.mjs",
-   "sha256": "577fc1a27ad77a7f24576de01299cebd53c5a21954e78810b657a1792c28ee48",
-   "lines": 213,
+   "sha256": "dcc0bc57884da12896795cbc8d06768edeacbc31e00233744aadb5fe34ce9136",
+   "lines": 219,
    "symbols": {
     "activeDocument": [
      5
@@ -114,75 +114,76 @@
      54
     ],
     "CAPTURE_UNAVAILABLE": [
-     61
+     64,
+     65
     ],
     "into": [
-     69
+     75
     ],
     "acquireInFrame": [
-     70
+     76
     ],
     "SOURCE_DOCUMENT_CHANGED": [
-     71,
-     145
+     77,
+     151
     ],
     "SOURCE_UNAVAILABLE": [
-     79,
      85,
-     111,
-     128,
-     142
+     91,
+     117,
+     134,
+     148
     ],
     "rejectResponse": [
-     81
+     87
     ],
     "SOURCE_PARTIAL_REJECTED": [
-     86
+     92
     ],
     "SOURCE_HTML_REJECTED": [
-     88,
-     115
+     94,
+     121
     ],
     "SOURCE_LENGTH_MISMATCH": [
-     92,
-     118
+     98,
+     124
     ],
     "SOURCE_TOO_LARGE": [
-     94,
-     107
+     100,
+     113
     ],
     "acquire": [
-     132
+     138
     ],
     "acquireSelected": [
-     136
+     142
     ],
     "SOURCE_UNSUPPORTED": [
-     137
+     143
     ],
     "menuId": [
-     155
+     161
     ],
     "createMenu": [
-     159
+     165
     ],
     "acknowledge": [
-     164
-    ],
-    "MENU_ACK_TIMEOUT": [
-     166
-    ],
-    "MENU_UNAVAILABLE": [
      170
     ],
+    "MENU_ACK_TIMEOUT": [
+     172
+    ],
+    "MENU_UNAVAILABLE": [
+     176
+    ],
     "project": [
-     180
+     186
     ],
     "create": [
-     189
+     195
     ],
     "MENU_PARTIAL_ACK": [
-     203
+     209
     ]
    }
   },
@@ -435,30 +436,30 @@
   },
   {
    "path": "redown-mini/src/google.mjs",
-   "sha256": "04b8d871655d0487f8a3e1f6f1fc41087ad3b24f996a5646d092d04d51e18087",
-   "lines": 451,
+   "sha256": "2e5ec9ee1771847d67f2ed8eec7bc0687dff1a6233f91376baf808ae8cc5ace8",
+   "lines": 466,
    "symbols": {
     "GOOGLE_NETWORK": [
      15,
-     86,
-     313
+     94,
+     326
     ],
     "GOOGLE_QUOTA": [
      15,
-     92,
-     98
+     100,
+     106
     ],
     "GOOGLE_PROVIDER_UNAVAILABLE": [
      15,
-     99,
-     313
+     107,
+     326
     ],
     "bounded": [
      24
     ],
     "GOOGLE_RESPONSE_INVALID": [
      25,
-     114
+     123
     ],
     "GOOGLE_RESPONSE_TOO_LARGE": [
      33
@@ -483,9 +484,9 @@
     ],
     "GOOGLE_AUTH_CHANGED": [
      69,
-     171,
-     216,
-     362
+     182,
+     228,
+     377
     ],
     "send": [
      72
@@ -493,151 +494,161 @@
     "GOOGLE_ORIGIN_INVALID": [
      74
     ],
+    "google": [
+     82,
+     91,
+     109,
+     170,
+     175,
+     216,
+     237,
+     366
+    ],
     "GOOGLE_ACCESS_DENIED": [
-     92
+     100
     ],
     "GOOGLE_TOKEN_EXPIRED": [
-     95,
-     160,
-     327
+     103,
+     169,
+     340
     ],
     "GOOGLE_OBJECT_NOT_FOUND": [
-     96,
-     154,
-     269,
-     423
-    ],
-    "GOOGLE_OBJECT_CONFLICT": [
-     97,
-     313
-    ],
-    "GOOGLE_HTTP_REJECTED": [
-     99
-    ],
-    "json": [
-     110
-    ],
-    "browserGrant": [
-     117
-    ],
-    "GOOGLE_AUTH_TIMEOUT": [
-     119
-    ],
-    "GOOGLE_CHROME_SIGN_IN": [
-     124,
-     327
-    ],
-    "GOOGLE_CLIENT_REJECTED": [
-     125
-    ],
-    "GOOGLE_CONSENT_CANCELLED": [
-     126
-    ],
-    "GOOGLE_AUTH_REQUIRED": [
-     126,
-     131,
-     144,
-     222,
-     327,
-     341
-    ],
-    "GOOGLE_SCOPE_REQUIRED": [
-     132,
-     327
-    ],
-    "auth": [
-     136
-    ],
-    "GOOGLE_REGISTRATION_REQUIRED": [
-     137,
-     199
-    ],
-    "GOOGLE_ABOUT_NOT_FOUND": [
-     154
-    ],
-    "GOOGLE_ACTOR_UNVERIFIED": [
-     168
-    ],
-    "readiness": [
-     177
-    ],
-    "status": [
-     186
-    ],
-    "invalidate": [
-     191
-    ],
-    "connect": [
-     198
-    ],
-    "GOOGLE_CONNECT_BUSY": [
-     200
-    ],
-    "restore": [
-     229
-    ],
-    "disconnect": [
-     237
-    ],
-    "writable": [
-     257
-    ],
-    "lookup": [
-     263
-    ],
-    "GOOGLE_FOLDER_UNVERIFIED": [
-     266,
-     279,
-     291,
-     294,
-     302,
-     311,
-     317,
-     347
-    ],
-    "resolveFolder": [
-     274
-    ],
-    "GOOGLE_FOLDER_AMBIGUOUS": [
-     288,
-     290
-    ],
-    "authorized": [
-     324
-    ],
-    "prepareFolder": [
-     335
-    ],
-    "context": [
-     359
-    ],
-    "verify": [
-     368
-    ],
-    "GOOGLE_EVIDENCE_UNAVAILABLE": [
-     376,
-     379
-    ],
-    "GOOGLE_OBJECT_MISMATCH": [
-     383
-    ],
-    "GOOGLE_BYTES_MISMATCH": [
-     388,
-     391
-    ],
-    "publish": [
-     397
-    ],
-    "GOOGLE_INTENT_INVALID": [
-     400,
-     406,
-     446
-    ],
-    "GOOGLE_ACK_UNAVAILABLE": [
+     104,
+     163,
+     282,
      438
     ],
+    "GOOGLE_OBJECT_CONFLICT": [
+     105,
+     326
+    ],
+    "GOOGLE_HTTP_REJECTED": [
+     107
+    ],
+    "json": [
+     119
+    ],
+    "browserGrant": [
+     126
+    ],
+    "GOOGLE_AUTH_TIMEOUT": [
+     128
+    ],
+    "GOOGLE_CHROME_SIGN_IN": [
+     133,
+     340
+    ],
+    "GOOGLE_CLIENT_REJECTED": [
+     134
+    ],
+    "GOOGLE_CONSENT_CANCELLED": [
+     135
+    ],
+    "GOOGLE_AUTH_REQUIRED": [
+     135,
+     140,
+     153,
+     234,
+     340,
+     354
+    ],
+    "GOOGLE_SCOPE_REQUIRED": [
+     141,
+     340
+    ],
+    "auth": [
+     145
+    ],
+    "GOOGLE_REGISTRATION_REQUIRED": [
+     146,
+     210
+    ],
+    "GOOGLE_ABOUT_NOT_FOUND": [
+     163
+    ],
+    "GOOGLE_ACTOR_UNVERIFIED": [
+     179
+    ],
+    "readiness": [
+     188
+    ],
+    "status": [
+     197
+    ],
+    "invalidate": [
+     202
+    ],
+    "connect": [
+     209
+    ],
+    "GOOGLE_CONNECT_BUSY": [
+     211
+    ],
+    "restore": [
+     242
+    ],
+    "disconnect": [
+     250
+    ],
+    "writable": [
+     270
+    ],
+    "lookup": [
+     276
+    ],
+    "GOOGLE_FOLDER_UNVERIFIED": [
+     279,
+     292,
+     304,
+     307,
+     315,
+     324,
+     330,
+     360
+    ],
+    "resolveFolder": [
+     287
+    ],
+    "GOOGLE_FOLDER_AMBIGUOUS": [
+     301,
+     303
+    ],
+    "authorized": [
+     337
+    ],
+    "prepareFolder": [
+     348
+    ],
+    "context": [
+     374
+    ],
+    "verify": [
+     383
+    ],
+    "GOOGLE_EVIDENCE_UNAVAILABLE": [
+     391,
+     394
+    ],
+    "GOOGLE_OBJECT_MISMATCH": [
+     398
+    ],
+    "GOOGLE_BYTES_MISMATCH": [
+     403,
+     406
+    ],
+    "publish": [
+     412
+    ],
+    "GOOGLE_INTENT_INVALID": [
+     415,
+     421,
+     461
+    ],
+    "GOOGLE_ACK_UNAVAILABLE": [
+     453
+    ],
     "reconcile": [
-     443
+     458
     ]
    }
   },
@@ -714,8 +725,8 @@
   },
   {
    "path": "redown-mini/src/operations.mjs",
-   "sha256": "fc77bc76245d7b0b6a1c6664b0a0b093fd740643d0d2a6496a17f3f14aa09418",
-   "lines": 529,
+   "sha256": "da987c457fabb87d3420058beff549cd95979141f03e320dd8b1316e1c95d582",
+   "lines": 557,
    "symbols": {
     "historyProof": [
      23
@@ -727,7 +738,7 @@
      30,
      36,
      41,
-     347
+     373
     ],
     "browserDeadline": [
      50
@@ -748,7 +759,8 @@
      82
     ],
     "JOURNAL_UNAVAILABLE": [
-     92
+     92,
+     447
     ],
     "mutate": [
      97
@@ -764,141 +776,164 @@
     ],
     "OPERATION_UNAVAILABLE": [
      119,
-     495
+     523
+    ],
+    "operations": [
+     128,
+     131,
+     138,
+     262,
+     303,
+     319,
+     322,
+     355,
+     363,
+     366,
+     371,
+     447,
+     464,
+     471,
+     480
     ],
     "prove": [
-     135
+     146
     ],
     "DOWNLOAD_ID_MISMATCH": [
-     138
+     149
     ],
     "DOWNLOAD_OWNER_MISMATCH": [
-     139
+     150
     ],
     "DOWNLOAD_FILENAME_UNAVAILABLE": [
-     140
+     151
     ],
     "DOWNLOAD_LEGACY_PATH_MISMATCH": [
-     142
+     153
     ],
     "DOWNLOAD_URL_UNAVAILABLE": [
-     144
+     155
     ],
     "DOWNLOAD_URL_INVALID": [
-     146,
      157,
-     169
+     168,
+     180
     ],
     "DOWNLOAD_MARKER_MISMATCH": [
-     147
+     158
     ],
     "DOWNLOAD_SOURCE_MISMATCH": [
-     158,
-     167
+     169,
+     178
     ],
     "query": [
-     173
+     184
     ],
     "observe": [
-     181
+     192
     ],
     "INTERRUPTED_BEFORE_PUBLICATION": [
-     185
+     196
     ],
     "GOOGLE_EVIDENCE_UNAVAILABLE": [
-     191
+     202
     ],
     "DOWNLOAD_SEARCH_UNAVAILABLE": [
-     195,
-     196,
-     502
+     207,
+     209,
+     210,
+     530
+    ],
+    "browser": [
+     208,
+     272
     ],
     "DOWNLOAD_AMBIGUOUS": [
-     198,
-     208
-    ],
-    "DOWNLOAD_ITEM_UNAVAILABLE": [
-     199
-    ],
-    "DOWNLOAD_SIZE_UNAVAILABLE": [
-     219
-    ],
-    "LOCAL_DOWNLOAD_SIZE_MISMATCH": [
+     212,
      222
     ],
+    "DOWNLOAD_ITEM_UNAVAILABLE": [
+     213
+    ],
+    "DOWNLOAD_SIZE_UNAVAILABLE": [
+     233
+    ],
+    "LOCAL_DOWNLOAD_SIZE_MISMATCH": [
+     236
+    ],
     "DOWNLOAD_DISK_FULL": [
-     226
-    ],
-    "DOWNLOAD_CANCELLED": [
-     226
-    ],
-    "DOWNLOAD_INTERRUPTED": [
-     226
-    ],
-    "DOWNLOAD_STATE_UNAVAILABLE": [
-     229
-    ],
-    "settle": [
      240
     ],
+    "DOWNLOAD_CANCELLED": [
+     240
+    ],
+    "DOWNLOAD_INTERRUPTED": [
+     240
+    ],
+    "DOWNLOAD_STATE_UNAVAILABLE": [
+     243
+    ],
+    "settle": [
+     254
+    ],
     "dispatchLocal": [
-     247
+     261
     ],
     "DOWNLOAD_ACK_TIMEOUT": [
-     252
+     268
     ],
     "semaphore": [
-     262
+     280
     ],
     "dispatchGoogle": [
-     283
-    ],
-    "GOOGLE_DELIVERY_UNAVAILABLE": [
-     293
-    ],
-    "run": [
-     298
-    ],
-    "SAVE_QUEUE_FULL": [
      301
     ],
+    "GOOGLE_DELIVERY_UNAVAILABLE": [
+     312
+    ],
+    "run": [
+     317
+    ],
+    "SAVE_QUEUE_FULL": [
+     322,
+     323
+    ],
     "OPERATION_ID_INVALID": [
-     305
+     326
     ],
     "releaseAdmission": [
-     309
+     330
     ],
     "OPERATION_REPLAY": [
-     321
+     342
     ],
     "JOURNAL_CAPACITY": [
-     323,
-     327
-    ],
-    "PLAN_INVALID": [
+     344,
      348
     ],
+    "PLAN_INVALID": [
+     374
+    ],
     "SOURCE_UNAVAILABLE": [
-     373
+     399
     ],
     "GOOGLE_QUEUE_FULL": [
-     392
+     418
     ],
     "reconcile": [
-     436
+     463
     ],
     "reconcileRows": [
-     456
+     484
     ],
     "INTERRUPTED_BEFORE_SUBMIT": [
-     464,
-     468
+     492,
+     496
     ],
     "list": [
-     476
+     504
     ],
     "inspect": [
-     493
+     521
     ]
    }
   },
@@ -994,6 +1029,76 @@
    }
   },
   {
+   "path": "redown-mini/src/recorder.mjs",
+   "sha256": "ba55f34926a5822ec4ae34ccdcb230c13c806275452d3f885cabb96f26cf7ed8",
+   "lines": 248,
+   "symbols": {
+    "openDB": [
+     18
+    ],
+    "registry": [
+     27
+    ],
+    "PROVIDER_INVALID": [
+     33
+    ],
+    "envelope": [
+     41
+    ],
+    "recorder": [
+     63
+    ],
+    "append": [
+     73
+    ],
+    "persist": [
+     85
+    ],
+    "RECORDING_STORAGE": [
+     89
+    ],
+    "advance": [
+     97
+    ],
+    "commit": [
+     112
+    ],
+    "list": [
+     145
+    ],
+    "flush": [
+     149
+    ],
+    "schedule": [
+     157
+    ],
+    "emit": [
+     162
+    ],
+    "control": [
+     171
+    ],
+    "RECORDING_UNAVAILABLE": [
+     175
+    ],
+    "RECORDING_INVALID": [
+     182
+    ],
+    "REPORT_LIMIT": [
+     183
+    ],
+    "REPORT_LOCKED": [
+     195
+    ],
+    "REPORT_GAP": [
+     215
+    ],
+    "exportReport": [
+     220
+    ]
+   }
+  },
+  {
    "path": "redown-mini/src/shelf.css",
    "sha256": "baed68f62c03a0293ea6703952c81a1ae044933650dcb2251419a99e2c849255",
    "lines": 131,
@@ -1059,58 +1164,69 @@
   },
   {
    "path": "redown-mini/src/worker.mjs",
-   "sha256": "05d291a194ad7d280c06d66bc690b9e73153578217f0689a5db297101502cf85",
-   "lines": 190,
+   "sha256": "29b1fa3896447670be213ebff4a5cf0e8ebd3635bd6718ad1f1b8c2758fb8118",
+   "lines": 199,
    "symbols": {
     "start": [
-     12
+     13
     ],
     "badge": [
-     22
+     25
     ],
     "outcome": [
-     29
+     32
+    ],
+    "worker": [
+     33,
+     90,
+     96,
+     99,
+     105,
+     138
     ],
     "project": [
-     40
+     44
     ],
     "background": [
-     46
+     50
     ],
     "BROWSER_BOUNDARY_UNAVAILABLE": [
-     49,
-     173
+     53,
+     182
     ],
     "initialize": [
-     55
+     59
     ],
     "snapshot": [
-     67
+     71
     ],
     "restoreGoogle": [
-     74
+     78
     ],
     "SCREENSHOT_PAGE_UNSUPPORTED": [
-     103
+     110
     ],
     "SCREENSHOT_CAPTURE_BUSY": [
-     104
+     111
+    ],
+    "browser": [
+     117
     ],
     "MENU_AUTHORITY_REQUIRED": [
-     136,
-     142,
-     143,
-     147
+     145,
+     151,
+     152,
+     156
     ],
     "DEBUG_WRITE_UNCONFIRMED": [
-     156
+     165
     ]
    }
   },
   {
    "path": "campaign13/KNOWLEDGE.md",
-   "sha256": "acb71158bfa4f5ca8b31f73a15aeb2ca945e56115ce90866b5551a2487758b7e",
-   "lines": 24,
+   "sha256": "b17f4159b2c9e466eca012f892ccf911034b912dfc8f75df8412380f3d2a9bba",
+   "lines": 39,
    "symbols": {}
   },
   {
@@ -1120,6 +1236,25 @@
    "symbols": {
     "inventory": [
      10
+    ]
+   }
+  },
+  {
+   "path": "campaign13/recorder.test.mjs",
+   "sha256": "7dfbe712056a45cd61287f4d1dbd3ecabac093de692c45b8b39c00018ca4f4e6",
+   "lines": 61,
+   "symbols": {
+    "worker": [
+     15,
+     59
+    ],
+    "operations": [
+     21,
+     22,
+     23,
+     25,
+     44,
+     49
     ]
    }
   }

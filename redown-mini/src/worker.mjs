@@ -1,3 +1,4 @@
+import { recorder } from './recorder.mjs';
 import { apiVersion, createApi } from './api.mjs';
 import { acquireSelected, activeDocument, capture, createMenu, watchVisibleDocument } from './browser.mjs';
 import { commands, issue, nativeSource } from './contract.mjs';
@@ -12,9 +13,11 @@ const debugKey = 'redown-mini.debug.v1';
 export function start(api, options = {}) {
   const manifest = api.runtime.getManifest();
   const version = manifest.version;
+  const recordings = recorder(version, options.recording);
+  const { emit } = recordings;
   const storage = api.storage.local;
   const config = createConfig(storage, { version });
-  const google = options.google ?? createGoogle({ registration: manifest.oauth2, identity: api.identity, storage,
+  const google = options.google ?? createGoogle({ registration: manifest.oauth2, identity: api.identity, storage, emit,
     changed: () => {
       background(project());
       void api.runtime.sendMessage?.({ event: 'redown-google-status' })?.catch(() => {});
@@ -27,10 +30,11 @@ export function start(api, options = {}) {
     badge({ success: 'OK', warning: '?', error: '!', info: '…' }[row.severity], row.message);
   }, () => badge('', 'Open ReDown'));
   function outcome(event, started = Date.now()) {
+    emit('worker','notification',{kind:event.type,state:event.state,code:event.code,operationId:event.operationId});
     feedback.notify(event, started);
     void api.runtime.sendMessage?.({ event: 'redown-outcome', detail: event, started })?.catch(() => {});
   }
-  const operations = createOperations(storage, api.downloads, { extensionId: api.runtime.id, google, outcome });
+  const operations = createOperations(storage, api.downloads, { extensionId: api.runtime.id, google, outcome, emit });
   const menu = createMenu(api);
   const shelfUrl = api.runtime.getURL('shelf.html');
   let nextCapture = 0;
@@ -83,30 +87,34 @@ export function start(api, options = {}) {
 
   api.commands.onCommand.addListener((command, tab) => {
     if (!commands.includes(command)) return;
+    emit('worker','input',{kind:'screenshot',stage:command});
     const oversizedUrl = typeof tab?.url === 'string' && tab.url.length > 8192;
     const delivered = { id: tab?.id, windowId: tab?.windowId, url: oversizedUrl ? null : tab?.url };
     // Chrome cannot capture the pixels from an earlier gesture. Reject a
     // command during the capture pacing window instead of queuing its pixels.
     const ticket = !oversizedUrl && !captureTicket && Date.now() >= nextCapture ? {} : null;
+    emit('worker','ticket',{state:ticket?'granted':'rejected',remainingMs:Math.max(0,nextCapture-Date.now())});
     const watch = ticket ? watchVisibleDocument(api, delivered) : null;
     if (ticket) captureTicket = ticket;
-    const releaseCapture = () => { if (ticket && captureTicket === ticket) captureTicket = undefined; };
+    const releaseCapture = () => { if (ticket && captureTicket === ticket) { captureTicket = undefined; emit('worker','ticket',{state:'released'}); } };
     const plan = ticket ? async () => {
       const [state, gesture] = await Promise.all([snapshot(true), activeDocument(api, delivered)]);
       watch.pin(gesture);
       watch.verify();
       const targets = screenshotOutputs(state.screenshot, gesture.url, command, state.readiness);
+      emit('worker','snapshot',{revision:state.screenshot.revision,outputs:targets.length});
       const recovery = targets.some(target => target.provider === 'google' && target.code) ? restoreGoogle() : null;
       return { ...state, gesture, recovery };
     } : undefined;
-    background(operations.run('screenshot', null, async state => {
+    background(operations.run('screenshot', null, async (state,operationId) => {
       if (oversizedUrl) throw issue('SCREENSHOT_PAGE_UNSUPPORTED');
       if (!ticket) throw issue('SCREENSHOT_CAPTURE_BUSY');
       watch.verify();
       const gesture = state.gesture;
       let result;
       try {
-        result = await capture(api, delivered, command, state.screenshot, state.readiness, gesture, watch);
+        result = await capture(api, delivered, command, state.screenshot, state.readiness, gesture, watch,
+          (phase,data)=>emit('browser',phase,{...data,operationId}));
       } finally {
         nextCapture = Date.now() + 550;
       }
@@ -127,6 +135,7 @@ export function start(api, options = {}) {
     if (!match || handledClicks.has(info)) return;
     handledClicks.add(info);
     const lane = match[2];
+    emit('worker','input',{kind:'native',provider:lane,revision:Number(match[1])});
     const tabId = tab?.id;
     let source;
     try { source = nativeSource(info); }
@@ -184,7 +193,7 @@ export function start(api, options = {}) {
       background(restoreGoogle(true).then(project));
     }
   });
-  return { operations };
+  return { operations, recordings };
 }
 
 if (globalThis.chrome?.runtime?.id) start(globalThis.chrome);

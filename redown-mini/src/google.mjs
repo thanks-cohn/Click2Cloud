@@ -48,7 +48,7 @@ function endpoint(value) {
   stop('GOOGLE_SESSION_INVALID');
 }
 
-export function createGoogle({ registration, identity, storage, request = fetch, changed = () => {} }) {
+export function createGoogle({ registration, identity, storage, request = fetch, emit = () => {}, changed = () => {} }) {
   const registered = Boolean(identity?.getAuthToken && registration?.client_id &&
     registration?.scopes?.includes(scope));
   let generation = 0;
@@ -75,6 +75,11 @@ export function createGoogle({ registration, identity, storage, request = fetch,
     const safe = !options.method || options.method === 'GET';
     for (let attempt = 0; ; attempt++) {
       assertEpoch(epoch);
+      const info = {provider:'google',method:options.method??'GET',retry:attempt,
+        api:url.pathname.endsWith('/about')?'drive.about':url.pathname.startsWith('/upload/')?
+          (options.method==='PUT'?'drive.upload':'drive.initiate'):url.pathname.endsWith('/generateIds')?
+          'drive.generateIds':url.searchParams.get('alt')==='media'?'drive.media':'drive.files',startedAt:Date.now()};
+      emit('google','api.begin',info);
       let response;
       try {
         response = await request(url.href, { ...options, signal, credentials: 'omit', cache: 'no-store',
@@ -82,7 +87,10 @@ export function createGoogle({ registration, identity, storage, request = fetch,
       } catch {
         assertEpoch(epoch);
       }
-      if (response?.ok && !response.redirected && epoch === generation) return response;
+      if (response?.ok && !response.redirected && epoch === generation) {
+        emit('google','api',{...info,http:response.status,state:'returned'});
+        return response;
+      }
       let code = 'GOOGLE_NETWORK';
       if (response?.status === 403) {
         const data = await bounded(response, 65536)
@@ -98,6 +106,7 @@ export function createGoogle({ registration, identity, storage, request = fetch,
           : response.status === 429 ? 'GOOGLE_QUOTA'
           : response.status >= 500 ? 'GOOGLE_PROVIDER_UNAVAILABLE' : 'GOOGLE_HTTP_REJECTED';
       }
+      emit('google','api',{...info,http:response?.status,state:'failed',code});
       assertEpoch(epoch);
       if (!safe || attempt >= 2 || !transient.has(code) || signal.aborted) stop(code);
       const retryAfter = response?.headers.get('Retry-After');
@@ -158,10 +167,12 @@ export function createGoogle({ registration, identity, storage, request = fetch,
     try { data = await probe(); }
     catch (error) {
       if (error.code !== 'GOOGLE_TOKEN_EXPIRED') throw error;
+      emit('google','auth',{provider:'google',state:'renewal',code:error.code});
       await identity.removeCachedAuthToken({ token }).catch(() => {});
       assertEpoch(epoch);
       token = await browserGrant(false);
       data = await probe();
+      emit('google','auth',{provider:'google',state:'renewed'});
     }
     assertEpoch(epoch);
     const accountId = data.user?.permissionId;
@@ -202,6 +213,7 @@ export function createGoogle({ registration, identity, storage, request = fetch,
       if (interactive && !connectingInteractive) return connecting.catch(() => {}).then(() => current ? status() : connect());
       return connecting;
     }
+    emit('google','auth',{provider:'google',state:interactive?'interactive':'restore'});
     connectingInteractive = interactive;
     connecting = (async () => {
       const operation = ++generation;
@@ -221,7 +233,8 @@ export function createGoogle({ registration, identity, storage, request = fetch,
     })().catch(error => {
       connectionError = error.code ?? 'GOOGLE_AUTH_REQUIRED';
       throw error;
-    }).finally(() => { connecting = undefined; connectingInteractive = undefined; changed(); });
+    }).finally(() => { connecting = undefined; connectingInteractive = undefined;
+      emit('google','auth',{provider:'google',state:status().state,code:connectionError}); changed(); });
     changed();
     return connecting;
   }
@@ -349,7 +362,9 @@ export function createGoogle({ registration, identity, storage, request = fetch,
       }
       throw error;
     }).finally(() => {
-      if (folderWork === work) { folderWork = undefined; changed(); }
+      if (folderWork === work) {
+        emit('google','folder',{provider:'google',state:entry?.folder?'ready':'unavailable',code:folderError});
+        folderWork = undefined; changed(); }
     }).then(status);
     folderWork = work;
     changed();
