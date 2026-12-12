@@ -24,7 +24,7 @@ export function mountReports($, settings) {
       new Date(s.startedAt).toISOString(),
       Math.floor((now-s.startedAt)/1000)+' s elapsed · '+Math.max(0,Math.ceil((s.deadline-now)/1000))+' s remaining',
       (t.attempt||0)+' attempts · '+(t.api||0)+' API results',
-      (t.verified||0)+' receipt proofs · '+(t.acknowledged||0)+' acknowledged',
+      (t.receiptProofs||0)+' receipt proofs · '+(t.acknowledged||0)+' acknowledged',
       (t.failed||0)+' failed · '+(t.rejection||0)+' rejected · '+(t.uncertain||0)+' uncertain',
       s.count+' events · '+s.gaps+' gaps'
     ].join('\n');

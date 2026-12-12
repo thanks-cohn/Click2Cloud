@@ -436,8 +436,8 @@
   },
   {
    "path": "redown-mini/src/google.mjs",
-   "sha256": "de5ad0c57716971584236cd49b4e5f5795b70e072c224efe34ce0be95ee068e0",
-   "lines": 476,
+   "sha256": "017409348ce03cc6b7ff4e1e314bfffd095ff4d21426485abf0cc21010b7c35d",
+   "lines": 481,
    "symbols": {
     "GOOGLE_NETWORK": [
      15,
@@ -503,7 +503,8 @@
      182,
      223,
      245,
-     376
+     376,
+     422
     ],
     "GOOGLE_ACCESS_DENIED": [
      100
@@ -518,7 +519,7 @@
      104,
      170,
      292,
-     448
+     453
     ],
     "GOOGLE_OBJECT_CONFLICT": [
      105,
@@ -624,33 +625,36 @@
     "context": [
      384
     ],
-    "verify": [
+    "publicationRefs": [
      393
     ],
+    "verify": [
+     396
+    ],
     "GOOGLE_EVIDENCE_UNAVAILABLE": [
-     401,
-     404
+     404,
+     407
     ],
     "GOOGLE_OBJECT_MISMATCH": [
-     408
+     411
     ],
     "GOOGLE_BYTES_MISMATCH": [
-     413,
-     416
+     416,
+     419
     ],
     "publish": [
-     422
+     427
     ],
     "GOOGLE_INTENT_INVALID": [
-     425,
-     431,
-     471
+     430,
+     436,
+     476
     ],
     "GOOGLE_ACK_UNAVAILABLE": [
-     463
+     468
     ],
     "reconcile": [
-     468
+     473
     ]
    }
   },
@@ -1119,8 +1123,8 @@
   },
   {
    "path": "redown-mini/src/recorder.mjs",
-   "sha256": "ccfda9f45060709877549bc16d9cdd512ee0f3290843f298f40869c8cf426c54",
-   "lines": 252,
+   "sha256": "3c357932fba86c9ff8efdcf4b54eb9a5b17be686223a174b5eb8d4fbec14cc16",
+   "lines": 255,
    "symbols": {
     "openDB": [
      18
@@ -1153,43 +1157,43 @@
      115
     ],
     "list": [
-     148
+     149
     ],
     "flush": [
-     152
+     153
     ],
     "schedule": [
-     160
+     161
     ],
     "emit": [
-     165
+     166
     ],
     "control": [
-     175
+     176
     ],
     "RECORDING_UNAVAILABLE": [
-     179
+     180
     ],
     "RECORDING_INVALID": [
-     186
-    ],
-    "REPORT_LIMIT": [
      187
     ],
+    "REPORT_LIMIT": [
+     188
+    ],
     "REPORT_LOCKED": [
-     199
+     202
     ],
     "REPORT_GAP": [
-     219
+     222
     ],
     "exportReport": [
-     224
+     227
     ]
    }
   },
   {
    "path": "redown-mini/src/reports.mjs",
-   "sha256": "87e02ba7ed5fee8629206576aba161d229f821a7d7a2cb6bcd88f001557fdd56",
+   "sha256": "2850d1c5b8d40ba5e7a2f2470554b43604fc62537d39392d97d48a2690903792",
    "lines": 106,
    "symbols": {
     "mountReports": [
@@ -1288,8 +1292,8 @@
   },
   {
    "path": "redown-mini/src/worker.mjs",
-   "sha256": "3040f6bbe8eae99e5454b328934bd6567a4437bc508921f45b6a8cc8615985a4",
-   "lines": 229,
+   "sha256": "a9236d4ec7266856edb6c3ad323b829573af45b7be4866428f41ce0a297986c5",
+   "lines": 244,
    "symbols": {
     "start": [
      15
@@ -1303,11 +1307,11 @@
     "worker": [
      39,
      61,
-     98,
      105,
-     108,
-     114,
-     150
+     112,
+     115,
+     121,
+     157
     ],
     "project": [
      50
@@ -1317,55 +1321,55 @@
     ],
     "BROWSER_BOUNDARY_UNAVAILABLE": [
      59,
-     212
+     227
     ],
     "USER_RATE_LIMIT": [
      61,
-     119,
-     157
+     126,
+     164
     ],
     "initialize": [
      66
     ],
     "snapshot": [
-     78
-    ],
-    "restoreGoogle": [
      85
     ],
+    "restoreGoogle": [
+     92
+    ],
     "SCREENSHOT_PAGE_UNSUPPORTED": [
-     121
-    ],
-    "SCREENSHOT_CAPTURE_BUSY": [
-     122
-    ],
-    "browser": [
      128
     ],
+    "SCREENSHOT_CAPTURE_BUSY": [
+     129
+    ],
+    "browser": [
+     135
+    ],
     "MENU_AUTHORITY_REQUIRED": [
-     160,
-     166,
      167,
-     171
+     173,
+     174,
+     178
     ],
     "DEBUG_WRITE_UNCONFIRMED": [
-     181
+     188
     ],
     "shelf": [
-     200
+     207
     ],
     "DEBUG_REQUIRED": [
-     201
+     208
     ],
     "RECORDING_UNAVAILABLE": [
-     204
+     219
     ]
    }
   },
   {
    "path": "campaign13/KNOWLEDGE.md",
-   "sha256": "100cef38d69a669e695ac4d29a5c3413cb35fb594b0444245a6080913e842387",
-   "lines": 81,
+   "sha256": "5cd4eda3010824290b3e4c46d7c529877e02730493af14da5367f2525be50b01",
+   "lines": 86,
    "symbols": {
     "and": [
      67
@@ -2119,6 +2123,12 @@
      36
     ]
    }
+  },
+  {
+   "path": "campaign13/site-check.mjs",
+   "sha256": "ed22ec61ed429648fc7bb62d639ac47ad05a7bb5a1b51a022600f6f67c76089b",
+   "lines": 14,
+   "symbols": {}
   },
   {
    "path": "campaign13/site-pin.json",

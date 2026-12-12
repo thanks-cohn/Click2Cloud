@@ -69,13 +69,13 @@ export function createGoogle({ registration, identity, storage, request = fetch,
     if (epoch !== generation) stop('GOOGLE_AUTH_CHANGED');
   }
 
-  async function send(path, token, epoch, signal, options = {}) {
+  async function send(path, token, epoch, signal, options = {}, refs = {}) {
     const url = new URL(path, origin);
     if (url.origin !== origin) stop('GOOGLE_ORIGIN_INVALID');
     const safe = !options.method || options.method === 'GET';
     for (let attempt = 0; ; attempt++) {
       assertEpoch(epoch);
-      const info = {provider:'google',method:options.method??'GET',retry:attempt,
+      const info = {...refs,provider:'google',method:options.method??'GET',retry:attempt,
         api:url.pathname.endsWith('/about')?'drive.about':url.pathname.startsWith('/upload/')?
           (options.method==='PUT'?'drive.upload':'drive.initiate'):url.pathname.endsWith('/generateIds')?
           'drive.generateIds':url.searchParams.get('alt')==='media'?'drive.media':'drive.files',startedAt:Date.now()};
@@ -123,8 +123,8 @@ export function createGoogle({ registration, identity, storage, request = fetch,
     }
   }
 
-  async function json(path, token, epoch, signal, options) {
-    const response = await send(path, token, epoch, signal, options);
+  async function json(path, token, epoch, signal, options, refs) {
+    const response = await send(path, token, epoch, signal, options, refs);
     const bytes = await bounded(response, 65536);
     try { return JSON.parse(new TextDecoder().decode(bytes)); }
     catch { stop('GOOGLE_RESPONSE_INVALID'); }
@@ -390,6 +390,9 @@ export function createGoogle({ registration, identity, storage, request = fetch,
     return { ...grant, epoch, signal: AbortSignal.timeout(25000) };
   }
 
+  function publicationRefs(output) {
+    return {outputId:output.id,operationId:output.id.replace(/-\d+$/,'')};
+  }
   async function verify(target, output, objectId, grant) {
     const { token, epoch, signal } = grant;
     if (!objectId) {
@@ -397,18 +400,18 @@ export function createGoogle({ registration, identity, storage, request = fetch,
         q: `'${target.parentId}' in parents and trashed = false and appProperties has { key='redownOutput' and value='${output.id}' }`,
         pageSize: '2', fields: 'nextPageToken,incompleteSearch,files(id)'
       });
-      const search = await json(files + '?' + query, token, epoch, signal);
+      const search = await json(files + '?' + query, token, epoch, signal, undefined, publicationRefs(output));
       if (search.files?.length !== 1 || search.nextPageToken || search.incompleteSearch) stop('GOOGLE_EVIDENCE_UNAVAILABLE');
       objectId = search.files[0].id;
     }
     if (!isId(objectId)) stop('GOOGLE_EVIDENCE_UNAVAILABLE');
     const resource = files + '/' + objectId;
-    const data = await json(resource + '?fields=id,name,size,parents,trashed,sha256Checksum,appProperties', token, epoch, signal);
+    const data = await json(resource + '?fields=id,name,size,parents,trashed,sha256Checksum,appProperties', token, epoch, signal, undefined, publicationRefs(output));
     if (data.id !== objectId || data.name !== output.filename || data.size !== String(output.bytes) || data.trashed !== false ||
         (target.parentId !== 'root' && !data.parents?.includes(target.parentId)) || data.appProperties?.redownOutput !== output.id) stop('GOOGLE_OBJECT_MISMATCH');
     let evidence = 'provider-checksum';
     if (data.sha256Checksum == null) {
-      const response = await send(resource + '?alt=media', token, epoch, signal);
+      const response = await send(resource + '?alt=media', token, epoch, signal, undefined, publicationRefs(output));
       const bytes = await bounded(response, output.bytes);
       if (bytes.length !== output.bytes || await sha256(bytes) !== output.sha256) stop('GOOGLE_BYTES_MISMATCH');
       evidence = 'provider-content-readback';
@@ -416,6 +419,8 @@ export function createGoogle({ registration, identity, storage, request = fetch,
       stop('GOOGLE_BYTES_MISMATCH');
     }
     assertEpoch(epoch);
+    emit('google','verified',{...publicationRefs(output),provider:'google',objectId,
+      parentId:data.parents?.length===1?data.parents[0]:null,proof:evidence,sha256:output.sha256,bytes:output.bytes});
     return { objectId, evidence };
   }
 
@@ -439,7 +444,7 @@ export function createGoogle({ registration, identity, storage, request = fetch,
         'X-Upload-Content-Length': String(output.bytes) },
       body: JSON.stringify({ name: output.filename, mimeType: output.mime, parents: [target.parentId],
         appProperties: { redownOutput: output.id } })
-    });
+    }, publicationRefs(output));
     let session;
     try { session = await startSession(); }
     catch (error) {
@@ -459,7 +464,7 @@ export function createGoogle({ registration, identity, storage, request = fetch,
     await checkpoint({ providerStage: 'submitted', authority: target });
     const result = await json(url, token, epoch, signal, {
       method: 'PUT', body: bytes, headers: { 'Content-Type': output.mime, 'Content-Range': `bytes 0-${output.bytes - 1}/${output.bytes}` }
-    });
+    }, publicationRefs(output));
     if (!isId(result.id)) stop('GOOGLE_ACK_UNAVAILABLE');
     await checkpoint({ providerStage: 'acknowledged', objectId: result.id });
     return verify(target, output, result.id, grant);

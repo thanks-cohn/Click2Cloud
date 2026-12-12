@@ -71,7 +71,14 @@ export function start(api, options = {}) {
 
   api.runtime.onInstalled.addListener(initialize);
   api.runtime.onStartup.addListener(initialize);
+  const exportIds = new Set();
+  api.downloads.onCreated?.addListener(item=>{
+    if (item.byExtensionId!==api.runtime.id || !item.url?.startsWith('blob:'+api.runtime.getURL(''))) return;
+    if (exportIds.size>=64) exportIds.delete(exportIds.values().next().value);
+    exportIds.add(item.id);
+  });
   api.downloads.onChanged.addListener(delta => {
+    if (exportIds.has(delta?.id)) return;
     if (!delta || delta.state || delta.filename) background(operations.reconcile());
   });
 
@@ -199,7 +206,15 @@ export function start(api, options = {}) {
         if (action==='binding') return (await api.commands.getAll()).find(c=>c.name==='open.settings')?.shortcut || 'Unassigned';
         if (action==='render') { emit('shelf','render',{stage:options.stage}); return; }
         if (!['status','start','stop','forget'].includes(action) || !(await debug.get())) throw Error('DEBUG_REQUIRED');
-        return recordings.control(action,options);
+        let state=null;
+        if ((action==='start' && options.mode==='heavy') || action==='stop') {
+          const saved=await config.read().catch(()=>null);
+          const auth=google.status();
+          state={observedAt:Date.now(),menuRevision:saved?.menu.revision??null,
+            screenshotRevision:saved?.screenshot.revision??null,google:auth.state,folderReady:auth.folderReady,
+            policies:structuredClone(rates.values),capacity:operations.capacity()};
+        }
+        return recordings.control(action,options,state);
       })().then(value=>sendResponse({value}),error=>sendResponse({error:
         /^[A-Z_]+$/.test(error?.message)?error.message:'RECORDING_UNAVAILABLE'}));
       return true;

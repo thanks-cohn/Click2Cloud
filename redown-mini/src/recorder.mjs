@@ -79,7 +79,7 @@ export function recorder(build, {factory = globalThis.indexedDB, clock = Date.no
     row.sessionId = s.sessionId;
     row.sequence = ++s.count;
     batch.push(row);
-    if (row.phase==='output' && row.state==='complete' && row.proof) s.totals.verified=(s.totals.verified??0)+1;
+    if (row.phase==='output' && row.state==='complete' && row.proof) s.totals.receiptProofs=(s.totals.receiptProofs??0)+1;
     if (row.phase==='output' && row.stage==='acknowledged' && row.state==='submitted' ||
         row.phase==='api' && row.state==='acknowledged') s.totals.acknowledged=(s.totals.acknowledged??0)+1;
     const key = row.phase==='terminal' && row.state==='rejected' ? 'rejection' : row.phase === 'output' ? row.state : row.phase;
@@ -112,7 +112,7 @@ export function recorder(build, {factory = globalThis.indexedDB, clock = Date.no
     }
   }
   const active = () => ['Recording','Finalizing'].includes(current?.state);
-  async function commit(rows,stop=false) {
+  async function commit(rows,stop=false, snapshot=null) {
     if (!active()) return;
     const s = structuredClone(current), batch = [];
     if (lost) {
@@ -132,6 +132,7 @@ export function recorder(build, {factory = globalThis.indexedDB, clock = Date.no
       if ((row.phase === 'terminal' && row.state !== 'uncertain') || row.phase === 'rejection') s.pending = s.pending.filter(x=>x!==id);
       append(s,row,batch);
     }
+    if (stop && s.mode==='heavy' && s.state==='Recording' && snapshot) s.finalState=snapshot;
     advance(s,clock(),batch,stop);
     if (batch.length || s.gaps !== current.gaps || s.state !== current.state) await persist(s,batch);
   }
@@ -172,12 +173,12 @@ export function recorder(build, {factory = globalThis.indexedDB, clock = Date.no
       schedule();
     } catch { lost++; }
   }
-  async function control(action, options={}) {
+  async function control(action, options={}, snapshot=null) {
     await ready;
     while (queued.length) flush();
     return serial(async()=>{
       if (!db) throw Error('RECORDING_UNAVAILABLE');
-      await commit([],action==='stop');
+      await commit([],action==='stop',snapshot);
       if (action === 'start') {
         const {name='',hours=4,mode='light'} = options;
         const now=clock(), deadline=now+Math.round(hours*3600000);
@@ -187,6 +188,8 @@ export function recorder(build, {factory = globalThis.indexedDB, clock = Date.no
         if ((await list()).length>=limits.sessions) throw Error('REPORT_LIMIT');
         const s={schemaVersion:1,build,sessionId:crypto.randomUUID(),name,mode,startedAt:now,last:now,deadline,
           state:'Recording',cutoff:null,endedAt:null,durationMs:null,count:0,gaps:0,totals:{},pending:[],
+          initialState:mode==='heavy'&&snapshot?snapshot:{reason:'not collected'},
+          finalState:{reason:'no explicit detailed stop snapshot'},
           adapters,coverage:mode==='heavy'?'essential and detail':'essential',detail:[...detail],
           clock:'UTC ms, monotonic ms per context',limits};
         const batch=[];
