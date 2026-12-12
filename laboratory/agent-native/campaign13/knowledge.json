@@ -1119,8 +1119,8 @@
   },
   {
    "path": "redown-mini/src/recorder.mjs",
-   "sha256": "989d0fb8f1192d8cef655a7c6c6dd282516a88eef8ea331ad31657ba52f758ce",
-   "lines": 251,
+   "sha256": "ccfda9f45060709877549bc16d9cdd512ee0f3290843f298f40869c8cf426c54",
+   "lines": 252,
    "symbols": {
     "openDB": [
      18
@@ -1165,25 +1165,25 @@
      165
     ],
     "control": [
-     174
+     175
     ],
     "RECORDING_UNAVAILABLE": [
-     178
+     179
     ],
     "RECORDING_INVALID": [
-     185
-    ],
-    "REPORT_LIMIT": [
      186
     ],
+    "REPORT_LIMIT": [
+     187
+    ],
     "REPORT_LOCKED": [
-     198
+     199
     ],
     "REPORT_GAP": [
-     218
+     219
     ],
     "exportReport": [
-     223
+     224
     ]
    }
   },
@@ -1364,15 +1364,293 @@
   },
   {
    "path": "campaign13/KNOWLEDGE.md",
-   "sha256": "91e004836c2f69ae2d50264661deb9917c0d2220c387669d83f824430df70d02",
-   "lines": 57,
-   "symbols": {}
+   "sha256": "afef04d5ebad9372981ab93917f0776a4b1202327fc82a83cd647835c2340344",
+   "lines": 75,
+   "symbols": {
+    "and": [
+     67
+    ]
+   }
   },
   {
    "path": "campaign13/auth.test.mjs",
    "sha256": "5bbb82240aa1b58e26efc3fde04b289978071950c7f5269195eccab2ef7f2e9f",
    "lines": 24,
    "symbols": {}
+  },
+  {
+   "path": "campaign13/bench.mjs",
+   "sha256": "a82564c487e691c00bf72470cc55c2192fe0031cb80c90afb7b0e76eacf6c08f",
+   "lines": 36,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/custom.py",
+   "sha256": "60944c798cfa205c83861913f3087414bd66b56d1c9930c2d18aa54d51d59380",
+   "lines": 88,
+   "symbols": {
+    "inspect_script": [
+     17
+    ],
+    "CUSTOM_PATH": [
+     21
+    ],
+    "CUSTOM_CONTRACT": [
+     29
+    ],
+    "ONLY_STDLIB_SUPPORTED": [
+     30
+    ],
+    "SDK": [
+     37
+    ],
+    "__init__": [
+     38
+    ],
+    "action": [
+     40
+    ],
+    "UNDECLARED_ACTION": [
+     41,
+     67
+    ],
+    "execute": [
+     47
+    ],
+    "TRUST_INVALIDATED": [
+     49
+    ],
+    "CUSTOM_TIMEOUT": [
+     62
+    ],
+    "CUSTOM_LIMIT": [
+     65
+    ],
+    "CUSTOM_FAILED": [
+     72
+    ]
+   }
+  },
+  {
+   "path": "campaign13/desktop.py",
+   "sha256": "3c3a64b01f001876cd8fd4575c85feb86629b1fead31d47156fd3ce2eb4da972",
+   "lines": 173,
+   "symbols": {
+    "foreground": [
+     11
+    ],
+    "NO_WINDOW": [
+     21
+    ],
+    "WAYLAND_DISPLAY": [
+     25
+    ],
+    "XDG_SESSION_TYPE": [
+     25
+    ],
+    "NOT_CHROME": [
+     34,
+     42
+    ],
+    "Desktop": [
+     45
+    ],
+    "__init__": [
+     46
+    ],
+    "focus": [
+     59
+    ],
+    "CASE_TIMEOUT": [
+     61
+    ],
+    "FOCUS_CHANGED": [
+     62
+    ],
+    "boundary": [
+     64
+    ],
+    "address": [
+     75
+    ],
+    "CLIPBOARD_TOO_LARGE": [
+     77
+    ],
+    "WRONG_ADDRESS": [
+     87
+    ],
+    "navigate": [
+     90
+    ],
+    "anchor": [
+     97
+    ],
+    "ANCHOR_INVALID": [
+     99
+    ],
+    "CALIBRATION_REQUIRED": [
+     101
+    ],
+    "ANCHOR_TOO_SMALL": [
+     105
+    ],
+    "ready": [
+     112
+    ],
+    "click": [
+     116
+    ],
+    "key": [
+     121
+    ],
+    "shots": [
+     124
+    ],
+    "native": [
+     135
+    ],
+    "settings": [
+     141
+    ],
+    "record": [
+     147
+    ],
+    "finalize": [
+     157
+    ],
+    "ANCHOR_NOT_UNIQUE": [
+     166
+    ],
+    "FINALIZATION_UNCONFIRMED": [
+     168
+    ],
+    "recovery": [
+     172
+    ],
+    "GOOGLE_TOKEN_EXPIRED": [
+     173
+    ],
+    "GOOGLE_AUTH_REQUIRED": [
+     173
+    ],
+    "GOOGLE_SCOPE_REQUIRED": [
+     173
+    ]
+   }
+  },
+  {
+   "path": "campaign13/evidence.py",
+   "sha256": "0a7ee5d40251dec270b316f435904fe98383e77cd8499d6eca0976b67b7bf7c2",
+   "lines": 174,
+   "symbols": {
+    "digest": [
+     13
+    ],
+    "stamp": [
+     17
+    ],
+    "write": [
+     25
+    ],
+    "Stream": [
+     30
+    ],
+    "__init__": [
+     31,
+     50
+    ],
+    "log": [
+     38
+    ],
+    "close": [
+     45,
+     87
+    ],
+    "Files": [
+     48
+    ],
+    "UNMARKED_DOWNLOADS": [
+     53
+    ],
+    "paths": [
+     61
+    ],
+    "watch": [
+     68
+    ],
+    "VERIFIER_BUSY": [
+     90
+    ],
+    "lines": [
+     92
+    ],
+    "diagnostics": [
+     97
+    ],
+    "mono": [
+     105
+    ],
+    "validate_session": [
+     112
+    ],
+    "INVALID_SESSION": [
+     118
+    ],
+    "OUTPUT_REFERENCE": [
+     122
+    ],
+    "compare": [
+     125
+    ],
+    "attach": [
+     141
+    ]
+   }
+  },
+  {
+   "path": "campaign13/example.journey.json",
+   "sha256": "068e3e89e67df6672d432db3e74570471b7c9e6273bc1e6490a67c872c90ab1f",
+   "lines": 1,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/example.py",
+   "sha256": "fd3de831156f9bae26e4a618e61149ab698b6f9a5efa07a5ddf398ed8e1c8fdf",
+   "lines": 3,
+   "symbols": {
+    "run": [
+     1
+    ]
+   }
+  },
+  {
+   "path": "campaign13/fixtures.py",
+   "sha256": "26bd6aa24067e6e981fffcbc22103a52ae318bdb13ff4b2fed3d15206b859400",
+   "lines": 42,
+   "symbols": {
+    "inspect": [
+     11
+    ],
+    "Handler": [
+     22
+    ],
+    "log_message": [
+     23
+    ],
+    "do_GET": [
+     24
+    ]
+   }
+  },
+  {
+   "path": "campaign13/journeys.py",
+   "sha256": "5516475b7ab454e74b69f370853b98a6142238e6e6fad5c47d6c582870fe8d0e",
+   "lines": 60,
+   "symbols": {
+    "definition": [
+     52
+    ]
+   }
   },
   {
    "path": "campaign13/knowledge.py",
@@ -1401,8 +1679,33 @@
    "symbols": {}
   },
   {
+   "path": "campaign13/quiet.mjs",
+   "sha256": "28a3c9fceffff9a3b736792e4ecbf7ce7412b83368e8fb1d22cf66d120492656",
+   "lines": 104,
+   "symbols": {
+    "event": [
+     15
+    ],
+    "rig": [
+     23
+    ],
+    "apply": [
+     75
+    ],
+    "screenshot.capture.alt-q": [
+     81
+    ],
+    "SCREENSHOT_CAPTURE_BUSY": [
+     96
+    ],
+    "SAVE_QUEUE_FULL": [
+     97
+    ]
+   }
+  },
+  {
    "path": "campaign13/recorder.test.mjs",
-   "sha256": "7dfbe712056a45cd61287f4d1dbd3ecabac093de692c45b8b39c00018ca4f4e6",
+   "sha256": "f8c0114b27b5b1c87dacb3a192360e0864d9f35d310948b26fd0ff7ca79d327f",
    "lines": 61,
    "symbols": {
     "worker": [
@@ -1420,6 +1723,12 @@
    }
   },
   {
+   "path": "campaign13/requirements.txt",
+   "sha256": "663332358d3af3a32a1a9214fb50c34b51e6dd1b6702165d1b917dff3e6f8a7b",
+   "lines": 19,
+   "symbols": {}
+  },
+  {
    "path": "campaign13/scenarios.mjs",
    "sha256": "12b14e717720151cbe116154eda0df76e5f42c5b65a78bc915829fe8fddc8961",
    "lines": 53,
@@ -1432,6 +1741,143 @@
     ],
     "SCREENSHOT_DESTINATION_DISABLED": [
      23
+    ]
+   }
+  },
+  {
+   "path": "campaign13/site-pin.json",
+   "sha256": "f7c480b65955c2e27072e16dcbda113981424d8d11f6731f351478d53306b3d6",
+   "lines": 1116,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/sites.py",
+   "sha256": "28ec9906a18252d1350e646e4acdbe3445f0fe395f8e91bc4d0fbeca895a1fe9",
+   "lines": 116,
+   "symbols": {
+    "canonical": [
+     18
+    ],
+    "URL_SYNTAX": [
+     21
+    ],
+    "URL_BOUNDARY": [
+     27
+    ],
+    "URL_LOOKALIKE": [
+     28
+    ],
+    "allowed": [
+     31
+    ],
+    "defaults": [
+     35
+    ],
+    "make": [
+     38
+    ],
+    "read": [
+     46
+    ],
+    "REGISTRY_VERSION": [
+     51
+    ],
+    "REGISTRY_INVALID": [
+     53
+    ],
+    "website": [
+     58
+    ],
+    "SITE_NAME": [
+     76
+    ],
+    "SITE_CONTRACT": [
+     83
+    ],
+    "SITE_PIN": [
+     88
+    ],
+    "UNKNOWN_SITE": [
+     92
+    ],
+    "CONFIRM_REQUIRED": [
+     96
+    ],
+    "WEBSITE_ARGUMENTS": [
+     99
+    ],
+    "NoRedirect": [
+     103
+    ],
+    "redirect_request": [
+     104
+    ],
+    "verify": [
+     106
+    ],
+    "UNQUALIFIED_SITE": [
+     107
+    ],
+    "NONPUBLIC_SITE": [
+     110
+    ],
+    "FIXTURE_DIGEST": [
+     116
+    ]
+   }
+  },
+  {
+   "path": "campaign13/test_engine.py",
+   "sha256": "7e5fe7336033099f2531bc0cbad9ea3446601efa195c615d1fad2e9b81e86ded",
+   "lines": 67,
+   "symbols": {
+    "Contracts": [
+     9
+    ],
+    "setUp": [
+     10
+    ],
+    "test_J41": [
+     15
+    ],
+    "test_J39": [
+     30
+    ],
+    "run": [
+     35,
+     38,
+     47,
+     49
+    ],
+    "test_J24": [
+     52
+    ],
+    "test_J35": [
+     61
+    ],
+    "GOOGLE_TOKEN_EXPIRED": [
+     63
+    ],
+    "GOOGLE_AUTH_CHANGED": [
+     64
+    ],
+    "GOOGLE_NETWORK": [
+     64
+    ],
+    "GOOGLE_ACCESS_DENIED": [
+     64
+    ],
+    "GOOGLE_QUOTA": [
+     64
+    ],
+    "GOOGLE_CHROME_SIGN_IN": [
+     64
+    ],
+    "GOOGLE_AUTH_REQUIRED": [
+     66
+    ],
+    "GOOGLE_SCOPE_REQUIRED": [
+     67
     ]
    }
   }

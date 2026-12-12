@@ -99,6 +99,17 @@ def verify(effect, p, action):
     return {"basename": effect.name, "sha256": digest, "bytes": effect.stat().st_size}
 
 
+def unique_anchor(gui, template, image=None):
+    """Share exact matching with the guarded Campaign XIII driver."""
+    try:
+        hits = list(gui.locateAll(template, image) if image is not None else gui.locateAllOnScreen(template))
+    except gui.ImageNotFoundException:
+        hits = []
+    if len(hits) != 1:
+        raise ValueError("ANCHOR_NOT_UNIQUE")
+    return gui.center(hits[0])
+
+
 def exercise(path, p, action):
     import pyautogui as gui
     gui.FAILSAFE = True
@@ -108,13 +119,7 @@ def exercise(path, p, action):
 
     def find(name):
         template = str(path.parent / p[name])
-        try:
-            hits = list(gui.locateAllOnScreen(template))
-        except gui.ImageNotFoundException:
-            hits = []
-        if len(hits) != 1:
-            raise ValueError("Expected one exact visible physical locator: " + name)
-        return gui.center(hits[0])
+        return unique_anchor(gui, template)
 
     point = find("fixtureLocator")
     if action == "native":

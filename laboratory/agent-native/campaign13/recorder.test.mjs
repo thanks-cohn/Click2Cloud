@@ -56,6 +56,6 @@ test('J21 J31 expiry, restart and settlement without new admission',async()=>{
 test('J22 overload cannot silently pass',async()=>{
   const r=recorder('test',{factory:new IDBFactory()});
   await r.control('start');
-  for(let i=0;i<700;i++)r.emit('worker','input');
+  for(let i=0;i<4300;i++)r.emit('worker','input');
   assert.ok((await r.control('stop')).current.gaps>=188);
 });

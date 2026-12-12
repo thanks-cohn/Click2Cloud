@@ -1,5 +1,5 @@
 // Private extension-origin storage. No transport, callbacks into saves or provider credentials.
-export const limits = Object.freeze({ sessions: 8, events: 20000, detail: 16000, pending: 512, batch: 128 });
+export const limits = Object.freeze({ sessions: 8, events: 20000, detail: 16000, pending: 4096, batch: 128 });
 const detail = new Set(['worker', 'policy', 'ticket', 'snapshot', 'queue', 'journal', 'reconcile',
   'render', 'notification', 'api.begin', 'source', 'folder', 'capture.begin', 'settings']);
 const fields = {
@@ -158,7 +158,7 @@ export function recorder(build, {factory = globalThis.indexedDB, clock = Date.no
     if (queued.length) schedule();
   }
   function schedule() {
-    if (!scheduled) { scheduled=true; queueMicrotask(flush); }
+    if (!scheduled) { scheduled=true; setTimeout(flush, 5); }
   }
   let outstanding=0, loaded=false;
   ready.then(()=>{ loaded=true; });
@@ -166,6 +166,7 @@ export function recorder(build, {factory = globalThis.indexedDB, clock = Date.no
     try {
       if (!factory || (loaded && !active())) return;
       if (data.provider && data.provider !== 'global' && !Object.hasOwn(adapters,data.provider)) { lost++; return; }
+      if (loaded && current?.mode === 'light' && detail.has(phase)) return;
       if (outstanding + queued.length >= limits.pending) { lost++; return; }
       queued.push(event(producer,phase,data));
       schedule();
