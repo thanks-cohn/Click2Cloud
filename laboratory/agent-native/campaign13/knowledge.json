@@ -436,13 +436,13 @@
   },
   {
    "path": "redown-mini/src/google.mjs",
-   "sha256": "2e5ec9ee1771847d67f2ed8eec7bc0687dff1a6233f91376baf808ae8cc5ace8",
-   "lines": 466,
+   "sha256": "de5ad0c57716971584236cd49b4e5f5795b70e072c224efe34ce0be95ee068e0",
+   "lines": 476,
    "symbols": {
     "GOOGLE_NETWORK": [
      15,
      94,
-     326
+     336
     ],
     "GOOGLE_QUOTA": [
      15,
@@ -452,14 +452,14 @@
     "GOOGLE_PROVIDER_UNAVAILABLE": [
      15,
      107,
-     326
+     336
     ],
     "bounded": [
      24
     ],
     "GOOGLE_RESPONSE_INVALID": [
      25,
-     123
+     130
     ],
     "GOOGLE_RESPONSE_TOO_LARGE": [
      33
@@ -484,9 +484,9 @@
     ],
     "GOOGLE_AUTH_CHANGED": [
      69,
-     182,
-     228,
-     377
+     189,
+     236,
+     387
     ],
     "send": [
      72
@@ -498,157 +498,159 @@
      82,
      91,
      109,
-     170,
-     175,
-     216,
-     237,
-     366
+     114,
+     177,
+     182,
+     223,
+     245,
+     376
     ],
     "GOOGLE_ACCESS_DENIED": [
      100
     ],
     "GOOGLE_TOKEN_EXPIRED": [
      103,
-     169,
-     340
+     111,
+     176,
+     350
     ],
     "GOOGLE_OBJECT_NOT_FOUND": [
      104,
-     163,
-     282,
-     438
+     170,
+     292,
+     448
     ],
     "GOOGLE_OBJECT_CONFLICT": [
      105,
-     326
+     336
     ],
     "GOOGLE_HTTP_REJECTED": [
      107
     ],
     "json": [
-     119
-    ],
-    "browserGrant": [
      126
     ],
+    "browserGrant": [
+     133
+    ],
     "GOOGLE_AUTH_TIMEOUT": [
-     128
-    ],
-    "GOOGLE_CHROME_SIGN_IN": [
-     133,
-     340
-    ],
-    "GOOGLE_CLIENT_REJECTED": [
-     134
-    ],
-    "GOOGLE_CONSENT_CANCELLED": [
      135
     ],
-    "GOOGLE_AUTH_REQUIRED": [
-     135,
+    "GOOGLE_CHROME_SIGN_IN": [
      140,
-     153,
-     234,
-     340,
-     354
+     350
+    ],
+    "GOOGLE_CLIENT_REJECTED": [
+     141
+    ],
+    "GOOGLE_CONSENT_CANCELLED": [
+     142
+    ],
+    "GOOGLE_AUTH_REQUIRED": [
+     142,
+     147,
+     160,
+     242,
+     350,
+     364
     ],
     "GOOGLE_SCOPE_REQUIRED": [
-     141,
-     340
+     148,
+     350
     ],
     "auth": [
-     145
+     152
     ],
     "GOOGLE_REGISTRATION_REQUIRED": [
-     146,
-     210
+     153,
+     217
     ],
     "GOOGLE_ABOUT_NOT_FOUND": [
-     163
+     170
     ],
     "GOOGLE_ACTOR_UNVERIFIED": [
-     179
+     186
     ],
     "readiness": [
-     188
+     195
     ],
     "status": [
-     197
+     204
     ],
     "invalidate": [
-     202
-    ],
-    "connect": [
      209
     ],
+    "connect": [
+     216
+    ],
     "GOOGLE_CONNECT_BUSY": [
-     211
+     218
     ],
     "restore": [
-     242
-    ],
-    "disconnect": [
      250
     ],
+    "disconnect": [
+     258
+    ],
     "writable": [
-     270
+     280
     ],
     "lookup": [
-     276
+     286
     ],
     "GOOGLE_FOLDER_UNVERIFIED": [
-     279,
-     292,
-     304,
-     307,
-     315,
-     324,
-     330,
-     360
+     289,
+     302,
+     314,
+     317,
+     325,
+     334,
+     340,
+     370
     ],
     "resolveFolder": [
-     287
+     297
     ],
     "GOOGLE_FOLDER_AMBIGUOUS": [
-     301,
-     303
+     311,
+     313
     ],
     "authorized": [
-     337
+     347
     ],
     "prepareFolder": [
-     348
+     358
     ],
     "context": [
-     374
+     384
     ],
     "verify": [
-     383
+     393
     ],
     "GOOGLE_EVIDENCE_UNAVAILABLE": [
-     391,
-     394
+     401,
+     404
     ],
     "GOOGLE_OBJECT_MISMATCH": [
-     398
+     408
     ],
     "GOOGLE_BYTES_MISMATCH": [
-     403,
-     406
+     413,
+     416
     ],
     "publish": [
-     412
+     422
     ],
     "GOOGLE_INTENT_INVALID": [
-     415,
-     421,
-     461
+     425,
+     431,
+     471
     ],
     "GOOGLE_ACK_UNAVAILABLE": [
-     453
+     463
     ],
     "reconcile": [
-     458
+     468
     ]
    }
   },
@@ -1231,8 +1233,8 @@
   },
   {
    "path": "redown-mini/src/shelf.mjs",
-   "sha256": "eadcd4710865721f2570f05f7951268d495b8f5c5986d04b62d8d70b3b12be38",
-   "lines": 435,
+   "sha256": "447c3fe936d0cbb7788b9ccb9513c2b2ad56bf5400e997a1194beec0e909db7e",
+   "lines": 439,
    "symbols": {
     "report": [
      18
@@ -1258,26 +1260,29 @@
     "renderProviders": [
      186
     ],
+    "GOOGLE_TOKEN_EXPIRED": [
+     197
+    ],
     "clearConsole": [
-     219
+     223
     ],
     "refresh": [
-     227
+     231
     ],
     "perform": [
-     249
+     253
     ],
     "downloadManifest": [
-     263
+     267
     ],
     "MANIFEST_SIZE": [
-     283
+     287
     ],
     "MANIFEST_INVALID": [
-     286
+     290
     ],
     "select": [
-     394
+     398
     ]
    }
   },
@@ -1359,8 +1364,14 @@
   },
   {
    "path": "campaign13/KNOWLEDGE.md",
-   "sha256": "be74d8572b16c79bd3b4bbaae08f3b66205bcf260a4b34c136a380eab659a7b5",
-   "lines": 55,
+   "sha256": "91e004836c2f69ae2d50264661deb9917c0d2220c387669d83f824430df70d02",
+   "lines": 57,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/auth.test.mjs",
+   "sha256": "5bbb82240aa1b58e26efc3fde04b289978071950c7f5269195eccab2ef7f2e9f",
+   "lines": 24,
    "symbols": {}
   },
   {

@@ -58,7 +58,7 @@ export function createGoogle({ registration, identity, storage, request = fetch,
   let disconnecting;
   let folderWork;
   let folderError;
-  let connectionError;
+  let connectionError, authFailure;
 
   async function persist(key, value) {
     await storage.set({ [key]: value });
@@ -108,6 +108,13 @@ export function createGoogle({ registration, identity, storage, request = fetch,
       }
       emit('google','api',{...info,http:response?.status,state:'failed',code});
       assertEpoch(epoch);
+      if (code==='GOOGLE_TOKEN_EXPIRED' && info.api!=='drive.about' && current?.token===token) {
+        connectionError=code;
+        authFailure={http:401,stage:info.api};
+        emit('google','auth',{provider:'google',state:'disconnected',code,http:401,stage:info.api});
+        invalidate();
+        stop(code);
+      }
       if (!safe || attempt >= 2 || !transient.has(code) || signal.aborted) stop(code);
       const retryAfter = response?.headers.get('Retry-After');
       const seconds = retryAfter === null || retryAfter === undefined ? 0 : Number(retryAfter);
@@ -196,7 +203,7 @@ export function createGoogle({ registration, identity, storage, request = fetch,
 
   function status() {
     return { state: !registered ? 'unregistered' : current ? 'connected' : connecting ? 'connecting' : 'disconnected',
-      folderReady: Boolean(current?.folder), folderPending: Boolean(folderWork), folderError, connectionError };
+      folderReady: Boolean(current?.folder), folderPending: Boolean(folderWork), folderError, connectionError, ...(authFailure && {authFailure}) };
   }
 
   function invalidate() {
@@ -222,6 +229,7 @@ export function createGoogle({ registration, identity, storage, request = fetch,
       current = undefined;
       folderError = undefined;
       connectionError = undefined;
+      authFailure = undefined;
       const { token, accountId } = await auth(interactive, interactive ? null : saved.accountId, operation);
       assertEpoch(operation);
       const epoch = interactive ? crypto.randomUUID() : saved.epoch;
@@ -254,10 +262,12 @@ export function createGoogle({ registration, identity, storage, request = fetch,
       const suspended = connecting;
       folderError = undefined;
       connectionError = undefined;
+      authFailure = undefined;
       invalidate();
       await suspended?.catch(() => {});
       await persist(connectionKey, null);
       connectionError = undefined;
+      authFailure = undefined;
       if (token) await identity.removeCachedAuthToken({ token }).catch(() => {});
       return status();
     })().finally(() => { disconnecting = undefined; });

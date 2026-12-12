@@ -194,6 +194,10 @@ function renderProviders() {
     ? state.google.folderPending ? 'Preparing the Drive folder…' : state.folderSelected && state.google.folderReady
       ? 'My Drive/redown is ready.' : 'Choose Drive in Screenshots or Settings.'
     : 'Connect to save files to Google Drive.';
+  if (state.google.authFailure && error==='GOOGLE_TOKEN_EXPIRED') {
+    $('drive-note').textContent+=' HTTP 401 · '+state.google.authFailure.stage+
+      '. Reconnect the same account. Check History before attempting another save.';
+  }
   $('prepare-folder').hidden = !connected || !state.folderSelected || state.google.folderReady || state.google.folderPending;
   const { providerDefaults, hasManifest, activeRules } = state.config.screenshot;
   $('toggle-rules').hidden = !hasManifest;

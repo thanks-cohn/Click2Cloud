@@ -53,3 +53,5 @@ G1 result. redown-mini.rate.v1.screenshot and .native store null or validated ac
 ## N1 • terminal auth • J12, J34–35
 
 google.auth renews About once silently after 401, authorized invalidates exhausted auth. send can also report 401 after About, during session or verification. Before repair this escaped authorized and left visible state connected. Fence on current epoch, invalidate on non-About 401 and expose stage. Never replay a PUT. A discarded grant must not become a different account silently. google.connection.v1 and google.folders.v1 keys under redown-mini retain the prior account and scoped managed folder. 403, 404, 409, 429, 5xx, network, cancellation and timeouts do not justify Connect.
+
+N1 result. auth.test.mjs reproduced a returned PUT 401 with UI still connected. send now invalidates only on a matching token and current generation outside About. Preserve submitted as uncertain. Providers shows stage and HTTP when available. Follow-up auth plus donor Google, journey and worker tests passed 20/20 including non-auth controls and one PUT. Actual Chrome expiry and multi-window recovery remain open.
