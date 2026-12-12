@@ -5,7 +5,16 @@ from ctypes import wintypes
 from dataclasses import dataclass
 from PIL import ImageGrab, ImageChops
 from desktop import Desktop
-from vision import unique, parse, center, inside, catalog, expanded, rectangles
+from vision import (
+    marker_mask,
+    unique,
+    parse,
+    center,
+    inside,
+    catalog,
+    expanded,
+    rectangles,
+)
 from routes import observed_choices, menu_path, route
 
 
@@ -634,6 +643,20 @@ class Physical(Desktop):
             )
         if any(n.role == "item" and not n.offscreen for n in self.nodes("menu")):
             raise ValueError("MENU_OPEN")
+
+    def marker_evidence(self, geometry, action_id):
+        # Only a binary control outline. Do not retain source or desktop RGB pixels.
+        thumb = "card" in geometry
+        l, t, r, b = geometry["card" if thumb else "original"]
+        x, y = geometry["viewport"][:2]
+        box = (x + l, y + t, x + min(r, l + 64), y + min(b, t + 64))
+        mask = marker_mask(self.frame(box), "green" if thumb else "magenta")
+        if not mask.getbbox():
+            raise ValueError("STALE_FRAME")
+        name = "marker-" + action_id + ".png"
+        with (self.stream.path.parent / name).open("xb") as f:
+            mask.convert("1").save(f, format="PNG")
+        return name
 
     def reference(self, geometry):
         box, _ = self.viewport()

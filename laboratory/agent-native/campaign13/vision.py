@@ -54,14 +54,18 @@ def inside(outer, inner, margin=0):
     return l + margin <= x < u <= r - margin and t + margin <= y < v <= b - margin
 
 
-def rectangles(image, color):
+def marker_mask(image, color):
     # Operate on C-level channel masks and long runs, not a Python pixel walk.
     rgb = bytes.fromhex(COLORS[color])
     masks = [
         ch.point([255 if abs(i - c) <= 6 else 0 for i in range(256)])
         for ch, c in zip(image.split(), rgb)
     ]
-    mask = ImageChops.darker(ImageChops.darker(*masks[:2]), masks[2])
+    return ImageChops.darker(ImageChops.darker(*masks[:2]), masks[2])
+
+
+def rectangles(image, color):
+    mask = marker_mask(image, color)
     w, h = mask.size
     data = mask.tobytes()
     if color == "purple":

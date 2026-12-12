@@ -1643,13 +1643,13 @@
   },
   {
    "path": "campaign13/AUDIT.md",
-   "sha256": "9a430b16efaffc5aa2f208b41b8065c66cf8deb7af543169db6d24fe64106c7c",
+   "sha256": "9bca5f5e5a3e6a76e7d19e4448bdb6b029d1ac9179fdc89090347bb7acde21ef",
    "lines": 54,
    "symbols": {}
   },
   {
    "path": "campaign13/KNOWLEDGE.md",
-   "sha256": "b2629a60eb6c7b0ad843bfe38ef6efe2de773189b5aaee6114e85cc3103055fa",
+   "sha256": "6223327719936ce1c1669904e8f94801054ba89d0c5181c469574f35c198d8f8",
    "lines": 166,
    "symbols": {
     "and": [
@@ -1676,8 +1676,8 @@
   },
   {
    "path": "campaign13/acquire.py",
-   "sha256": "1f1c37e3f613db0f2df73a89c359bd58e00167a766160e2c346503cbd53a479a",
-   "lines": 748,
+   "sha256": "92324e6078202597e363cdf7ce65f5fab2838cffd1cec932e63eb86c9e89dc67",
+   "lines": 750,
    "symbols": {
     "durable": [
      15
@@ -1709,7 +1709,7 @@
     ],
     "DRIVE_NOT_CONFIGURED": [
      70,
-     610
+     612
     ],
     "approve_smoke": [
      74
@@ -1735,7 +1735,7 @@
     ],
     "SETTINGS_CHANGED": [
      135,
-     422
+     424
     ],
     "start": [
      142
@@ -1754,11 +1754,11 @@
     ],
     "RESTORE_PENDING": [
      196,
-     533,
-     682,
-     685,
-     686,
-     692
+     535,
+     684,
+     687,
+     688,
+     694
     ],
     "UNRELATED_SETTING_CHANGED": [
      203
@@ -1778,7 +1778,7 @@
     ],
     "WRONG_ROUTE": [
      237,
-     662
+     664
     ],
     "OUTPUT_UNVERIFIED": [
      263
@@ -1794,102 +1794,102 @@
     ],
     "TAB_CHANGED": [
      290,
-     315
+     317
     ],
     "LATE_OR_DUPLICATE": [
-     340
+     342
     ],
     "step": [
-     351
+     353
     ],
     "MENU_DISABLED": [
-     368,
-     646
+     370,
+     648
     ],
     "execute": [
-     408
+     410
     ],
     "NO_HISTORY_OUTPUTS": [
-     413,
-     643
-    ],
-    "NOTIFICATION_UNOBSERVED": [
-     419,
-     644
-    ],
-    "CLEAN_INSTALL_REQUIRED": [
-     425,
+     415,
      645
     ],
+    "NOTIFICATION_UNOBSERVED": [
+     421,
+     646
+    ],
+    "CLEAN_INSTALL_REQUIRED": [
+     427,
+     647
+    ],
     "run": [
-     432
+     434
     ],
     "NOT_RUN": [
-     472,
-     705
+     474,
+     707
     ],
     "log": [
-     490
+     492
     ],
     "update": [
-     493
+     495
     ],
     "save": [
-     497
+     499
     ],
     "guard": [
-     504
+     506
     ],
     "RUN_TIMEOUT": [
-     508
+     510
     ],
     "wait": [
-     518
+     520
     ],
     "NO_PENDING_RECOVERY": [
-     535
-    ],
-    "RECONCILE_FIRST": [
      537
     ],
-    "CONFIRM_DEDICATED_INSTALL": [
-     547
+    "RECONCILE_FIRST": [
+     539
     ],
-    "CONFIRM_START_STATE": [
+    "CONFIRM_DEDICATED_INSTALL": [
      549
     ],
-    "EXISTING_TAB_REQUIRED": [
+    "CONFIRM_START_STATE": [
      551
     ],
+    "EXISTING_TAB_REQUIRED": [
+     553
+    ],
     "KIT_CHANGED": [
-     559
+     561
     ],
     "GRANT_REQUIRED": [
-     571
+     573
     ],
     "NOT_CHROME": [
-     589
+     591
     ],
     "NO_WINDOW": [
-     589
+     591
     ],
     "RECOVERY_ONLY": [
-     604
+     606
     ],
     "DRIVE_CAPACITY": [
-     625
+     627
     ],
     "CONTENT_SCOPE_REQUIRED": [
-     631
+     633
     ],
     "BYTE_MISMATCH": [
-     663
+     665
     ],
     "PIXEL_MISMATCH": [
-     664
+     666
     ],
     "MIME_MISMATCH": [
-     666
+     668
     ]
    }
   },
@@ -1995,8 +1995,8 @@
   },
   {
    "path": "campaign13/daily14.py",
-   "sha256": "996c81f012fca87b735dfcbc6a002f7343acdd5dc4be3f970b6e316f32c9ab0c",
-   "lines": 207,
+   "sha256": "7d3f08aabab4234e527f581ed22ece0b819ec2f67a4333bb84e1a02c980f14af",
+   "lines": 209,
    "symbols": {
     "summary": [
      12
@@ -2037,17 +2037,20 @@
     "STREAM_GAP": [
      183
     ],
-    "MISSING_PROOF": [
+    "MISSING_MARKER": [
      191
     ],
-    "ROUTE_MISMATCH": [
+    "MISSING_PROOF": [
      193
     ],
+    "ROUTE_MISMATCH": [
+     195
+    ],
     "MISSING_PIXELS": [
-     201
+     203
     ],
     "BYTE_MISMATCH": [
-     207
+     209
     ]
    }
   },
@@ -2671,8 +2674,8 @@
   },
   {
    "path": "campaign13/plan14.py",
-   "sha256": "8b46226368608b9f875d0b88fb85d383b6b273a5d6fa6032e01728f11c120b07",
-   "lines": 302,
+   "sha256": "661a415041a04c3a17086dfa81a23ab3faa0fb148b096d1f8c84a52149bc712d",
+   "lines": 306,
    "symbols": {
     "DISPOSABLE_CONSENT": [
      15
@@ -2758,32 +2761,33 @@
      135
     ],
     "CONFLICTING_PLAN": [
-     139
+     139,
+     156
     ],
     "NO_UNSTARTED_CASES": [
-     154
+     158
     ],
     "UNKNOWN_JOURNEY": [
-     164
+     168
     ],
     "CONTROLLED_ONLY": [
-     171
+     175
     ],
     "ROUTE_NOT_SELECTED": [
-     190,
-     206
+     194,
+     210
     ],
     "FOUR_WAY_OPT_IN": [
-     194
+     198
     ],
     "NATIVE_SINGLE_ROUTE": [
-     196
+     200
     ],
     "REPLAY_ROUTE": [
-     205
+     209
     ],
     "PLAN_OVER_BUDGET": [
-     264
+     268
     ]
    }
   },
@@ -3489,8 +3493,8 @@
   },
   {
    "path": "campaign13/test_xiv.py",
-   "sha256": "386462a19dd7bb6ff56e807d266b7b676ec01b5c9e83213e47a0df5a0a0cef9b",
-   "lines": 621,
+   "sha256": "29d6df80638894bbc16512907aa6dca81d9004fdb1e2c00714fa213901cc232c",
+   "lines": 638,
    "symbols": {
     "blob": [
      13
@@ -3509,7 +3513,7 @@
     ],
     "NOT_RUN": [
      45,
-     577
+     594
     ],
     "test_title": [
      52
@@ -3568,8 +3572,8 @@
     ],
     "RESTORE_PENDING": [
      203,
-     543,
-     588
+     560,
+     605
     ],
     "REVIEW_REQUIRED": [
      205
@@ -3598,127 +3602,139 @@
     "test_readiness": [
      290
     ],
-    "test_focus": [
+    "test_provider_only_deadline": [
      308
     ],
+    "CONFLICTING_PLAN": [
+     311
+    ],
+    "test_mask_discards_background": [
+     314
+    ],
+    "test_focus": [
+     322
+    ],
     "FOCUS_CHANGED": [
-     313
+     327
     ],
     "test_installed_build": [
-     316
+     330
     ],
     "Proof": [
-     320
+     334
     ],
     "setUp": [
-     321,
-     547
+     335,
+     564
     ],
     "test_local_pixels": [
-     341
+     355
     ],
     "WRONG_ROUTE": [
-     348
+     362
     ],
     "DOWNLOAD_PENDING": [
-     356
+     370
     ],
     "test_drive": [
-     359
+     373
     ],
     "CONTENT_SCOPE": [
-     374
+     388
     ],
     "GRANT_EXPIRED": [
-     376
+     390
     ],
     "SCOPE_DENIED": [
-     376
+     390
     ],
     "WRONG_ACCOUNT": [
-     381
-    ],
-    "CHECKSUM_MISSING": [
-     392
-    ],
-    "test_session_batches": [
      395
     ],
+    "CHECKSUM_MISSING": [
+     406
+    ],
+    "test_session_batches": [
+     409
+    ],
     "test_synthetic_future_witness": [
-     441
+     455
     ],
     "Future": [
-     442
+     456
     ],
     "preflight": [
-     445
+     459
     ],
     "snapshot": [
-     448
+     462
     ],
     "content": [
-     451
+     465
     ],
     "test_smoke_two_complete": [
-     460
+     474
     ],
     "UI": [
-     473
+     487
     ],
     "settings": [
-     478
-    ],
-    "base": [
-     481
-    ],
-    "select": [
-     484
-    ],
-    "escape": [
-     489
-    ],
-    "title": [
      492
     ],
-    "native_photo": [
+    "base": [
      495
     ],
+    "select": [
+     498
+    ],
+    "escape": [
+     503
+    ],
+    "marker_evidence": [
+     506
+    ],
+    "title": [
+     509
+    ],
+    "native_photo": [
+     512
+    ],
     "key": [
-     508
+     525
     ],
     "RunLifecycle": [
-     546
+     563
     ],
     "test_failed_preflight_keeps_all_and_summary": [
-     574
-    ],
-    "SITE_UNREACHABLE": [
-     575
-    ],
-    "test_stop_pending_no_replay": [
-     583
-    ],
-    "RECONCILE_FIRST": [
      591
     ],
+    "SITE_UNREACHABLE": [
+     592
+    ],
+    "test_stop_pending_no_replay": [
+     600
+    ],
+    "RECONCILE_FIRST": [
+     608
+    ],
     "test_align_or_block": [
-     595
+     612
     ],
     "START_MISMATCH": [
-     606
+     623
     ],
     "test_gate_before_input": [
-     617
+     634
     ],
     "VERIFIED_SMOKE_REQUIRED": [
-     620
+     637
     ]
    }
   },
   {
    "path": "campaign13/vision.py",
-   "sha256": "769d065bd6ce6e2428c1e108af76d0a803c4238fdbaf53110f0f3823959abb8f",
-   "lines": 203,
+   "sha256": "2d01c0be4040fc512a45cce5fb8c974deb68f73d55a65ae727f2deb0fb47b63d",
+   "lines": 207,
    "symbols": {
     "State": [
      14
@@ -3741,309 +3757,316 @@
     "inside": [
      51
     ],
-    "rectangles": [
+    "marker_mask": [
      57
     ],
+    "rectangles": [
+     67
+    ],
     "AMBIGUOUS_GEOMETRY": [
-     95,
-     124
+     99,
+     128
     ],
     "solid": [
-     104
+     108
     ],
     "unique": [
-     124
+     128
     ],
     "catalog": [
-     131
+     135
     ],
     "CARD_NOT_READY": [
-     179
+     183
     ],
     "expanded": [
-     182
-    ],
-    "SOURCE_UNAVAILABLE": [
-     184
-    ],
-    "PHOTO_NOT_READY": [
      186
     ],
+    "SOURCE_UNAVAILABLE": [
+     188
+    ],
+    "PHOTO_NOT_READY": [
+     190
+    ],
     "NO_VIEWER": [
-     187
+     191
     ],
     "NO_ORIGINAL": [
-     189
+     193
     ],
     "IMAGE_ASPECT": [
-     194
+     198
     ],
     "NO_READY_LIGHT": [
-     201
+     205
     ]
    }
   },
   {
    "path": "campaign13/windows14.py",
-   "sha256": "4c761ca3f5611d9a73474d69af13675bf57dfdfc9aa15f64c7512d186805364c",
-   "lines": 646,
+   "sha256": "9f2fc8caf9a8b7421711cea45294c67a2b4708c98450e772135a1110afa9e42f",
+   "lines": 669,
    "symbols": {
     "Node": [
-     13
+     22
     ],
     "prepare": [
-     40
-    ],
-    "WINDOWS_UIA_REQUIRED": [
-     42
-    ],
-    "INTERACTIVE_DESKTOP_REQUIRED": [
-     46
-    ],
-    "Observer": [
      49
     ],
+    "WINDOWS_UIA_REQUIRED": [
+     51
+    ],
+    "INTERACTIVE_DESKTOP_REQUIRED": [
+     55
+    ],
+    "Observer": [
+     58
+    ],
     "__init__": [
-     50,
-     166
+     59,
+     175
     ],
     "title": [
-     66
+     75
     ],
     "DPI_CHANGED": [
-     69
+     78
     ],
     "nodes": [
-     74,
-     206
+     83,
+     215
     ],
     "DOCUMENT_MISSING": [
-     91,
-     192,
-     214
-    ],
-    "OBSERVER_BOUND": [
-     112
-    ],
-    "key_safe": [
-     136
-    ],
-    "FOCUS_UNKNOWN": [
-     142
-    ],
-    "hit": [
-     144
-    ],
-    "FOCUS_CHANGED": [
-     147
-    ],
-    "TARGET_CHANGED": [
-     149
-    ],
-    "find": [
-     154
-    ],
-    "CONTROL_UNKNOWN": [
-     161,
-     191
-    ],
-    "Physical": [
-     165
-    ],
-    "focus": [
-     176
-    ],
-    "poll": [
-     181
-    ],
-    "NO_VIEWER": [
-     193
-    ],
-    "NO_READY_LIGHT": [
-     194
-    ],
-    "NO_ORIGINAL": [
-     195
-    ],
-    "PHOTO_NOT_READY": [
-     196,
-     229
-    ],
-    "CARD_NOT_READY": [
-     197,
-     554
-    ],
-    "MENU_MISSING": [
-     199,
-     621
-    ],
-    "viewport": [
-     212
-    ],
-    "VIEWPORT_UNSAFE": [
-     220
-    ],
-    "frame": [
+     100,
+     201,
      223
     ],
-    "point": [
+    "OBSERVER_BOUND": [
+     121
+    ],
+    "key_safe": [
+     145
+    ],
+    "FOCUS_UNKNOWN": [
+     151
+    ],
+    "hit": [
+     153
+    ],
+    "FOCUS_CHANGED": [
+     156
+    ],
+    "TARGET_CHANGED": [
+     158
+    ],
+    "find": [
+     163
+    ],
+    "CONTROL_UNKNOWN": [
+     170,
+     200
+    ],
+    "Physical": [
+     174
+    ],
+    "focus": [
+     185
+    ],
+    "poll": [
+     190
+    ],
+    "NO_VIEWER": [
+     202
+    ],
+    "NO_READY_LIGHT": [
+     203
+    ],
+    "NO_ORIGINAL": [
+     204
+    ],
+    "PHOTO_NOT_READY": [
+     205,
+     238
+    ],
+    "CARD_NOT_READY": [
+     206,
+     563
+    ],
+    "MENU_MISSING": [
+     208,
+     630
+    ],
+    "viewport": [
+     221
+    ],
+    "VIEWPORT_UNSAFE": [
+     229
+    ],
+    "frame": [
      232
     ],
+    "point": [
+     241
+    ],
     "OUTSIDE_WINDOW": [
-     247
+     256
     ],
     "act": [
-     249
+     258
     ],
     "control": [
-     266
+     275
     ],
     "CONTROL_NOT_VISIBLE": [
-     268,
-     290,
-     419
+     277,
+     299,
+     428
     ],
     "scroll": [
-     271
+     280
     ],
     "show": [
-     278
+     287
     ],
     "panel_nodes": [
-     292
+     301
     ],
     "tab": [
-     295
+     304
     ],
     "check": [
-     300,
-     455,
-     513,
-     546,
-     569
+     309,
+     464,
+     522,
+     555,
+     578
     ],
     "open": [
-     306
+     315
     ],
     "CLOSE_PANEL": [
-     314,
-     491
+     323,
+     500
     ],
     "close": [
-     320
+     329
     ],
     "PANEL_OPEN": [
-     336
-    ],
-    "settings": [
-     341
-    ],
-    "inspect": [
      345
     ],
+    "settings": [
+     350
+    ],
+    "inspect": [
+     354
+    ],
     "RATE_OBSERVATION_REQUIRED": [
-     360
+     369
     ],
     "read": [
-     374
+     383
     ],
     "observe": [
-     380
+     389
     ],
     "UNSTABLE_READ": [
-     403
+     412
     ],
     "toggle": [
-     413
+     422
     ],
     "SETTINGS_CHANGED": [
-     417
+     426
     ],
     "settlement": [
-     424
+     433
     ],
     "provider": [
-     434
+     443
     ],
     "history": [
-     450
+     459
     ],
     "feedback": [
-     466
+     475
     ],
     "base": [
-     483
+     492
     ],
     "START_IN_CATALOG": [
-     485,
-     533
-    ],
-    "CLEAR_SEARCH": [
-     493
-    ],
-    "SELECT_IMAGES_ALL_FORMATS": [
-     497
-    ],
-    "CATALOG_COUNT": [
-     499
-    ],
-    "vision": [
-     503
-    ],
-    "MODE_UNKNOWN": [
-     509,
-     602
-    ],
-    "card": [
-     524
-    ],
-    "visible": [
-     527
-    ],
-    "GRID_MISSING": [
+     494,
      542
     ],
-    "stable": [
-     561
+    "CLEAR_SEARCH": [
+     502
     ],
-    "STALE_FRAME": [
-     565
+    "SELECT_IMAGES_ALL_FORMATS": [
+     506
     ],
-    "expanded": [
-     568
+    "CATALOG_COUNT": [
+     508
     ],
-    "select": [
-     577
+    "vision": [
+     512
     ],
-    "escape": [
-     586
-    ],
-    "xy": [
-     595
-    ],
-    "native_photo": [
-     598
-    ],
-    "lookup": [
+    "MODE_UNKNOWN": [
+     518,
      611
     ],
+    "card": [
+     533
+    ],
+    "visible": [
+     536
+    ],
+    "GRID_MISSING": [
+     551
+    ],
+    "stable": [
+     570
+    ],
+    "STALE_FRAME": [
+     574,
+     655
+    ],
+    "expanded": [
+     577
+    ],
+    "select": [
+     586
+    ],
+    "escape": [
+     595
+    ],
+    "xy": [
+     604
+    ],
+    "native_photo": [
+     607
+    ],
+    "lookup": [
+     620
+    ],
     "MENU_AMBIGUOUS": [
-     622
+     631
     ],
     "MENU_CHANGED": [
-     626
+     635
     ],
     "MENU_OPEN": [
-     636
+     645
+    ],
+    "marker_evidence": [
+     647
     ],
     "reference": [
-     638
+     661
     ],
     "VIEWPORT_CHANGED": [
-     641
+     664
     ],
     "VIEW_UNSTABLE": [
-     645
+     668
     ]
    }
   },

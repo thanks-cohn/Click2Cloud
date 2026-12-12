@@ -305,6 +305,20 @@ class Cases(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "STOPPED"):
             tx.ready("general-cloud", lambda k: "pending")
 
+    def test_provider_only_deadline(self):
+        p = research.dispatch(["plan", "--journey", "J33", "--readiness-timeout=300s"])
+        self.assertGreater(p["cases"][0]["timeout"], 300)
+        with self.assertRaisesRegex(ValueError, "CONFLICTING_PLAN"):
+            research.dispatch(["daily", "--all", "--preview"])
+
+    def test_mask_discards_background(self):
+        im = Image.new("RGB", (90, 60), "navy")
+        ImageDraw.Draw(im).rectangle((0, 0, 88, 59), outline="#FF00A8", width=3)
+        mask = vision.marker_mask(im, "magenta")
+        self.assertEqual(mask.getpixel((0, 1)), 255)
+        self.assertEqual(mask.getpixel((30, 30)), 0)
+        self.assertEqual(mask.mode, "L")
+
     def test_focus(self):
         ui = Mock()
         ui.target = (1, 2, 3, (0, 0, 300, 400))
@@ -488,6 +502,9 @@ class Proof(unittest.TestCase):
 
             def escape(self, **kw):
                 self.fixture = None
+
+            def marker_evidence(self, geometry, action_id):
+                return "controlled-mask"
 
             def title(self):
                 return vision.State(self.fixture, self.index + 1, 2, "READY", True)

@@ -187,6 +187,8 @@ def validate(report, path):
     for a in report["actions"]:
         if a["verdict"] != "PASS":
             continue
+        if a.get("vision") and a.get("markerMask") not in report["artifacts"]:
+            raise ValueError("MISSING_MARKER")
         if proofs.get(a["actionId"]) != a:
             raise ValueError("MISSING_PROOF")
         if sorted(a["routes"]) != sorted(o["destination"] for o in a["outputs"]):

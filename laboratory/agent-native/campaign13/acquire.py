@@ -307,6 +307,8 @@ class Operator:
             vision=state.vision,
             attempts=1,
         )
+        if state.vision:
+            action["markerMask"] = self.ui.marker_evidence(geometry, action["actionId"])
         self.actions.append(action)
         self.pending = True
         self.save(transition="capture", pending=action, attempted=sorted(self.seen))
@@ -319,8 +321,8 @@ class Operator:
         else:
             self.ui.native_photo(geometry, targets[0], self.settings["menu"])
         self.last = time.monotonic()
-        action["feedback"] = self.ui.feedback()
         action["returned"] = ev.stamp()
+        action["feedback"] = self.ui.feedback()
         items = self.settle(targets, stem, before, expected, reference)
         if any(i["objectId"] in self.seen for i in items):
             raise ValueError("DUPLICATE")

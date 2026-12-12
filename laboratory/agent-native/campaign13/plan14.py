@@ -150,6 +150,10 @@ def plan(a, cfg, receipt):
             ids.remove("J03")
     else:
         ids = ["J%02d" % i for i in PROFILES[profile]]
+    if a.command == "daily" and (
+        a.all or a.journey or a.profile or a.tag or a.sequential or old
+    ):
+        raise ValueError("CONFLICTING_PLAN")
     if not ids or len(ids) != len(set(ids)):
         raise ValueError("NO_UNSTARTED_CASES")
     baseline = sorted(cfg.get("routes", []))
@@ -207,7 +211,7 @@ def plan(a, cfg, receipt):
         if not kinds and j != "J33":
             groups = []
         steps = []
-        seconds = 45
+        seconds = 45 + (limit if j == "J33" else 0)
         files = 0
         for group in groups:
             providers = sorted({route(k).provider for k in group})
