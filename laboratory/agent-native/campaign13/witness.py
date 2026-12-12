@@ -1,0 +1,407 @@
+"""Independent, read-only observations. Common code owns attribution and verdicts."""
+
+import hashlib, io, json, re, tempfile, urllib.error, urllib.parse, urllib.request, uuid
+from pathlib import Path
+from typing import Protocol
+from PIL import Image, ImageChops, ImageStat
+from evidence import digest, stamp, validate_session
+from sites import NoRedirect
+from routes import ROUTES, route
+from vision import unique
+
+LIMIT = 32 * 1024**2
+NAME = re.compile(
+    r"^[\w.-]+-([\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12})-([1-9]\d*)(?: \(\d+\))?\.\w+$"
+)
+VERSION = 1
+
+
+class Witness(Protocol):
+    provider: str
+
+    def preflight(self, key): ...
+    def snapshot(self, stem): ...
+    def content(self, row): ...
+
+
+def output(name):
+    match = NAME.fullmatch(name)
+    if not match:
+        raise ValueError("UNCORRELATED_OUTPUT")
+    return str(uuid.UUID(match[1])) + "-" + match[2]
+
+
+def snapshot(provider, items, start):
+    if len(items) > 2048 or len({r["objectId"] for r in items}) != len(items):
+        raise ValueError("LISTING_AMBIGUOUS")
+    return dict(
+        version=VERSION,
+        provider=provider,
+        started=start,
+        ended=stamp(),
+        complete=True,
+        objects=items,
+    )
+
+
+def manifest(data):
+    # Retain a set commitment, not a copy of prior test file names on every step.
+    payload = json.dumps(
+        sorted(data["objects"], key=lambda r: r["objectId"]), sort_keys=True
+    ).encode()
+    return dict(
+        provider=data["provider"],
+        started=data["started"],
+        ended=data["ended"],
+        complete=data["complete"],
+        count=len(data["objects"]),
+        sha256=hashlib.sha256(payload).hexdigest(),
+    )
+
+
+class Local:
+    provider = "local"
+
+    def __init__(self, path):
+        self.root = Path(path).resolve(strict=True)
+        if not (self.root / ".redown-test").is_file():
+            raise ValueError("UNMARKED_DOWNLOADS")
+
+    def preflight(self, key):
+        r = route(key)
+        if r.provider != self.provider:
+            raise ValueError("WRONG_WITNESS")
+        d = self.root / r.parent
+        if d.is_symlink() or d.resolve() != d or d.exists() and not d.is_dir():
+            raise ValueError("UNSAFE_PARENT")
+        return "ready"
+
+    def snapshot(self, stem):
+        start = stamp()
+        items = []
+        for key, r in ROUTES.items():
+            if not r.enabled or r.provider != self.provider:
+                continue
+            self.preflight(key)
+            d = self.root / r.parent
+            if not d.exists():
+                continue
+            for i, f in enumerate(d.iterdir()):
+                if i > 4096:
+                    raise ValueError("LISTING_BOUND")
+                if f.name.endswith(".crdownload"):
+                    raise ValueError("DOWNLOAD_PENDING")
+                if not NAME.fullmatch(f.name):
+                    continue
+                if f.is_symlink() or not f.is_file() or f.resolve() != f:
+                    raise ValueError("UNSAFE_OUTPUT")
+                s = f.stat()
+                items.append(
+                    dict(
+                        name=f.name,
+                        objectId=f"{s.st_dev}-{s.st_ino}",
+                        bytes=s.st_size,
+                        destination=key,
+                        parentId=key,
+                        modified=s.st_mtime_ns,
+                        provider=self.provider,
+                        method="local-content",
+                        algorithm="sha256",
+                    )
+                )
+        return snapshot(self.provider, items, start)
+
+    def content(self, row):
+        self.preflight(row["destination"])
+        f = self.root / route(row["destination"]).parent / row["name"]
+        if not NAME.fullmatch(row["name"]) or f.resolve() != f or f.is_symlink():
+            raise ValueError("UNSAFE_OUTPUT")
+        s = f.stat()
+        if (
+            row["bytes"] > LIMIT
+            or s.st_size != row["bytes"]
+            or row["objectId"] != f"{s.st_dev}-{s.st_ino}"
+            or s.st_mtime_ns != row["modified"]
+        ):
+            raise ValueError("OUTPUT_CHANGED")
+        row["sha256"] = digest(f)
+        with Image.open(f) as im:
+            row["mime"] = Image.MIME[im.format]
+            if im.width * im.height > 12000000:
+                raise ValueError("IMAGE_BOUND")
+            im.verify()
+        if f.stat().st_mtime_ns != s.st_mtime_ns:
+            raise ValueError("OUTPUT_CHANGED")
+        return f
+
+
+def client(token, limit=256):
+    if not token:
+        raise ValueError("GRANT_REQUIRED")
+    opener = urllib.request.build_opener(NoRedirect)
+    remaining = limit
+
+    def get(path, params, stream=False):
+        nonlocal remaining
+        remaining -= 1
+        if remaining < 0:
+            raise ValueError("REQUEST_LIMIT")
+        url = (
+            "https://www.googleapis.com/drive/v3/"
+            + path
+            + "?"
+            + urllib.parse.urlencode(params)
+        )
+        request = urllib.request.Request(
+            url, headers={"Authorization": "Bearer " + token}
+        )
+        try:
+            with opener.open(request, timeout=10) as response:
+                if not stream:
+                    return json.loads(response.read(512 * 1024))
+                out = tempfile.SpooledTemporaryFile(max_size=512 * 1024)
+                try:
+                    while chunk := response.read(65536):
+                        if out.tell() + len(chunk) > LIMIT:
+                            raise ValueError("IMAGE_BOUND")
+                        out.write(chunk)
+                    out.seek(0)
+                    return out
+                except Exception:
+                    out.close()
+                    raise
+        except urllib.error.HTTPError as e:
+            raise ValueError(
+                {
+                    401: "GRANT_EXPIRED",
+                    403: "SCOPE_DENIED",
+                    404: "NOT_VISIBLE",
+                    429: "RATE_LIMIT",
+                }.get(e.code, "DRIVE_UNAVAILABLE")
+            ) from None
+        except OSError:
+            raise ValueError("DRIVE_UNAVAILABLE") from None
+
+    return get
+
+
+def private_id(value):
+    if not re.fullmatch("[A-Za-z0-9_-]{3,200}", value):
+        raise ValueError("IDENTITY_REQUIRED")
+    return value
+
+
+class Drive:
+    provider = "google"
+
+    def __init__(self, setup, get):
+        self.get = get
+        self.ids = setup.get("witness", {})
+        self.parents = {
+            k: private_id(self.ids.get(r.parent, ""))
+            for k, r in ROUTES.items()
+            if r.provider == "google" and self.ids.get(r.parent)
+        }
+        if not self.ids.get("exclusive") or len(set(self.parents.values())) != len(
+            self.parents
+        ):
+            raise ValueError("EXCLUSIVE_SLOT_REQUIRED")
+
+    def preflight(self, key):
+        if key not in self.parents:
+            raise ValueError("PARENT_REQUIRED")
+        who = self.get("about", dict(fields="user(permissionId)"))["user"][
+            "permissionId"
+        ]
+        if who != private_id(self.ids.get("account", "")):
+            raise ValueError("WRONG_ACCOUNT")
+        root = self.get("files/root", dict(fields="id"))["id"]
+        if root != self.ids["root"]:
+            raise ValueError("WRONG_ROOT")
+        parent = self.parents[key]
+        if parent != root:
+            f = self.get(
+                "files/" + parent, dict(fields="id,name,parents,trashed,mimeType")
+            )
+            if (
+                f.get("trashed")
+                or f.get("parents") != [root]
+                or f.get("name") != "redown"
+                or f.get("mimeType") != "application/vnd.google-apps.folder"
+                or f["id"] != parent
+            ):
+                raise ValueError("WRONG_PARENT")
+        probe = private_id(self.ids.get("probe", ""))
+        f = self.get(
+            "files/" + probe, dict(fields="id,name,parents,trashed,sha256Checksum")
+        )
+        if (
+            f.get("trashed")
+            or f["id"] != probe
+            or not NAME.fullmatch(f["name"])
+            or f.get("parents") not in [[p] for p in self.parents.values()]
+            or not f.get("sha256Checksum")
+        ):
+            raise ValueError("VISIBILITY_UNPROVEN")
+        return "ready"
+
+    def snapshot(self, stem):
+        if not re.fullmatch(r"Screenshot|[a-f0-9]{16}", stem):
+            raise ValueError("INVALID_STEM")
+        start = stamp()
+        items = []
+        q = " or ".join(f"'{p}' in parents" for p in self.parents.values())
+        params = dict(
+            q=f"trashed = false and ({q}) and name contains '{stem}-'",
+            spaces="drive",
+            pageSize=100,
+            fields="nextPageToken,incompleteSearch,files(id,name,size,parents,mimeType,sha256Checksum,createdTime,modifiedTime)",
+        )
+        for page in range(16):
+            result = self.get("files", params)
+            if result.get("incompleteSearch"):
+                raise ValueError("PARTIAL_LISTING")
+            for f in result["files"]:
+                if not f["name"].startswith(stem + "-") or not NAME.fullmatch(
+                    f["name"]
+                ):
+                    continue
+                key = unique(
+                    (k for k, v in self.parents.items() if [v] == f.get("parents")),
+                    "WRONG_PARENT",
+                )
+                items.append(
+                    dict(
+                        provider=self.provider,
+                        destination=key,
+                        parentId=self.parents[key],
+                        name=f["name"],
+                        objectId=f["id"],
+                        bytes=int(f.get("size", -1)),
+                        mime=f.get("mimeType"),
+                        algorithm="sha256",
+                        method="drive-metadata",
+                        sha256=f.get("sha256Checksum"),
+                        modified=f.get("modifiedTime"),
+                        created=f.get("createdTime"),
+                    )
+                )
+            if not result.get("nextPageToken"):
+                return snapshot(self.provider, items, start)
+            params["pageToken"] = result["nextPageToken"]
+        raise ValueError("PARTIAL_LISTING")
+
+    def content(self, row):
+        if not self.ids.get("content"):
+            raise ValueError("CONTENT_SCOPE_REQUIRED")
+        stream = self.get(
+            "files/" + private_id(row["objectId"]), {"alt": "media"}, True
+        )
+        if hashlib.file_digest(stream, "sha256").hexdigest() != row["sha256"]:
+            stream.close()
+            raise ValueError("READBACK_CHANGED")
+        stream.seek(0)
+        return stream
+
+
+def delta(before, after):
+    if (
+        not before["complete"]
+        or not after["complete"]
+        or before["provider"] != after["provider"]
+    ):
+        raise ValueError("PARTIAL_LISTING")
+    old = {r["objectId"]: r for r in before["objects"]}
+    latest = {r["objectId"]: r for r in after["objects"]}
+    if any(latest.get(k) != r for k, r in old.items()):
+        raise ValueError("OUTSIDE_ACTIVITY")
+    return [row for k, row in latest.items() if k not in old]
+
+
+def compare_png(source, reference):
+    with Image.open(source) as im:
+        if im.format != "PNG" or im.size != reference.size:
+            raise ValueError("VIEWPORT_MISMATCH")
+        diff = ImageChops.difference(im.convert("RGB"), reference.convert("RGB"))
+        # Whole device-pixel viewport, no masks. Reject significant local changes too.
+        peak = max(
+            max(
+                ImageStat.Stat(
+                    diff.crop((x, y, min(im.width, x + 96), min(im.height, y + 96)))
+                ).mean
+            )
+            for x in range(0, im.width, 96)
+            for y in range(0, im.height, 96)
+        )
+        mean = max(ImageStat.Stat(diff).mean)
+        if peak > 12 or mean > 2:
+            raise ValueError("PIXEL_MISMATCH")
+        return dict(mean=mean, peak=peak, dimensions=im.size)
+
+
+def reconcile(witness, row, expected, key, reference=None):
+    if (
+        row["destination"] != key
+        or witness.provider != route(key).provider
+        or row["provider"] != witness.provider
+    ):
+        raise ValueError("WRONG_ROUTE")
+    item = dict(row, outputId=output(row["name"]))
+    source = witness.content(item) if witness.provider == "local" else None
+    if not item.get("sha256") or item.get("algorithm") != "sha256":
+        raise ValueError("CHECKSUM_MISSING")
+    if item["mime"] != expected["mime"]:
+        raise ValueError("MIME_MISMATCH")
+    if expected["kind"] == "screenshot":
+        if reference is None:
+            raise ValueError("MISSING_REFERENCE")
+        source = source or witness.content(item)
+        try:
+            item["pixels"] = compare_png(source, reference)
+        finally:
+            if hasattr(source, "close"):
+                source.close()
+    elif (item["sha256"], item["bytes"]) != (expected["sha256"], expected["bytes"]):
+        raise ValueError("BYTE_MISMATCH")
+    return item
+
+
+def correlate(data, items):
+    events = validate_session(data)
+    if (
+        not data.get("complete")
+        or data["session"].get("gaps") != 0
+        or data["session"].get("pending")
+    ):
+        raise ValueError("SESSION_GAP")
+    outputs = {e["outputId"]: e for e in events if e["phase"] == "output"}
+    if not items:
+        raise ValueError("NO_OUTPUTS")
+    links = []
+    for start in range(0, len(items), 128):
+        for item in items[start : start + 128]:
+            e = outputs.get(item["outputId"])
+            if (
+                not e
+                or e["state"] != "complete"
+                or any(
+                    item[k] != e.get(k)
+                    for k in ("provider", "bytes", "sha256", "destination")
+                )
+                or item["name"] != (e.get("actual") or e.get("filename"))
+            ):
+                raise ValueError("RECEIPT_MISMATCH")
+            if item["provider"] == "google" and any(
+                item[k] != e.get(k) for k in ("parentId", "objectId")
+            ):
+                raise ValueError("IDENTITY_MISMATCH")
+            links.append(
+                dict(
+                    operation=e["operationId"],
+                    output=e["outputId"],
+                    sequence=e["sequence"],
+                )
+            )
+    if len({r["output"] for r in links}) != len(items):
+        raise ValueError("DUPLICATE")
+    return links

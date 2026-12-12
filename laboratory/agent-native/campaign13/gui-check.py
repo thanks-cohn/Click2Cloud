@@ -19,6 +19,15 @@ with tempfile.TemporaryDirectory() as tmp:
         and view.delay.get() == view.placeholder
     )
     view.issue(["status"])
+    view.setup()
+    root.update()
+    assert set(view.declared) == {"general", "redown", "general-cloud", "redown-folder"}
+    for child in root.winfo_children():
+        if isinstance(child, tk.Toplevel):
+            child.destroy()
+    view.issue(["acquire", "--preview", "--retry=1000ms"])
+    assert "1000ms" in view.console.get("1.0", "end")
+    assert view.site_id() == "photo-v2"
     view.work.current(5)
     view.workload()
     assert "INPUT REQUIRED" in view.console.get("1.0", "end")

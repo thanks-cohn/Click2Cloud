@@ -1,0 +1,194 @@
+[
+  {
+    "section": 1,
+    "sources": [
+      "photos.py",
+      "pin14.py",
+      "photo-v2.json"
+    ],
+    "owner": "verify / inventory",
+    "test": "render14.py",
+    "evidence": "AUDIT.md",
+    "open": "Live Pages raw bytes and upstream JPEG remain blocked."
+  },
+  {
+    "section": 2,
+    "sources": [
+      "windows14.py",
+      "vision.py"
+    ],
+    "owner": "Observer / Physical",
+    "test": "render14.py",
+    "evidence": "AUDIT.md",
+    "open": "UIA and real menu behavior need Windows."
+  },
+  {
+    "section": 3,
+    "sources": [
+      "acquire.py",
+      "research.py",
+      "launcher.py"
+    ],
+    "owner": "Operator.step / capture",
+    "test": "test_xiv.py",
+    "evidence": "AUDIT.md",
+    "open": "Two physical photos, four routes and variant runs open."
+  },
+  {
+    "section": 4,
+    "sources": [
+      "photos.py",
+      "witness.py"
+    ],
+    "owner": "score / reconcile",
+    "test": "test_xiv.py",
+    "evidence": "AUDIT.md",
+    "open": "No independent semantic observer or field readback."
+  },
+  {
+    "section": 5,
+    "sources": [
+      "acquire.py",
+      "daily14.py",
+      "acquisition.schema.json"
+    ],
+    "owner": "run / validate",
+    "test": "test_xiv.py",
+    "evidence": "AUDIT.md",
+    "open": "4 GB resource usage and multi-day growth unmeasured."
+  },
+  {
+    "section": 6,
+    "sources": [
+      "package14.py",
+      "launch.cmd"
+    ],
+    "owner": "build / launcher",
+    "test": "gui-check.py",
+    "evidence": "AUDIT.md",
+    "open": "Windows install and actual input open."
+  },
+  {
+    "section": 7,
+    "sources": [
+      "plan14.py",
+      "coverage.tsv",
+      "daily14.py"
+    ],
+    "owner": "plan / merge",
+    "test": "test_xiv.py",
+    "evidence": "AUDIT.md",
+    "open": "No completed physical streak. Operator, fault and stress sessions separate."
+  },
+  {
+    "section": 8,
+    "sources": [
+      "routes.py",
+      "windows14.py"
+    ],
+    "owner": "Transitions.apply / Physical.toggle",
+    "test": "shelf-check.mjs",
+    "evidence": "AUDIT.md",
+    "open": "Live readback and restoration unqualified."
+  },
+  {
+    "section": 9,
+    "sources": [
+      "launcher.py",
+      "acquire.py"
+    ],
+    "owner": "Launcher.setup / Operator.start",
+    "test": "gui-check.py",
+    "evidence": "AUDIT.md",
+    "open": "Per-profile physical confirmation required."
+  },
+  {
+    "section": 10,
+    "sources": [
+      "routes.py",
+      "windows14.py"
+    ],
+    "owner": "observed_choices / settlement",
+    "test": "test_xiv.py",
+    "evidence": "AUDIT.md",
+    "open": "No retry on indeterminate Shelf transactions."
+  },
+  {
+    "section": 11,
+    "sources": [
+      "routes.py",
+      "witness.py"
+    ],
+    "owner": "Transitions.ready / Drive.preflight",
+    "test": "test_xiv.py",
+    "evidence": "AUDIT.md",
+    "open": "Owner coordination of exclusive test accounts and time slots."
+  },
+  {
+    "section": 12,
+    "sources": [
+      "plan14.py",
+      "routes.py"
+    ],
+    "owner": "timing / duration",
+    "test": "test_xiv.py",
+    "evidence": "AUDIT.md",
+    "open": "Owner must approve larger resource budgets."
+  },
+  {
+    "section": 13,
+    "sources": [
+      "acquire.py",
+      "windows14.py"
+    ],
+    "owner": "durable / restore / native_photo",
+    "test": "test_xiv.py",
+    "evidence": "AUDIT.md",
+    "open": "Cross-origin Chrome acceptance, custom policies and restart proof open."
+  },
+  {
+    "section": 14,
+    "sources": [
+      "routes.py",
+      "witness.py",
+      "drive.py"
+    ],
+    "owner": "Witness / correlate",
+    "test": "test_xiv.py",
+    "evidence": "AUDIT.md",
+    "open": "Operator grant only. Actual visibility and renewal unqualified."
+  },
+  {
+    "section": 15,
+    "sources": [
+      "knowledge.py",
+      "coverage.tsv"
+    ],
+    "owner": "inventory / lookup",
+    "test": "gui-check.py",
+    "evidence": "AUDIT.md",
+    "open": "Live evidence and opaque Chrome behavior remain open."
+  },
+  {
+    "section": 16,
+    "sources": [
+      "routes.py",
+      "../../../redown-mini/src/portable.mjs"
+    ],
+    "owner": "localDownloads / inspectManifest",
+    "test": "manifest14.test.mjs",
+    "evidence": "AUDIT.md",
+    "open": "Custom routes inactive. No provider expansion."
+  },
+  {
+    "section": 17,
+    "sources": [
+      "acquire.py",
+      "../../../redown-mini/src/config.mjs"
+    ],
+    "owner": "Operator.restore / applyAction",
+    "test": "manifest14.test.mjs",
+    "evidence": "AUDIT.md",
+    "open": "Physical destructive tests reserved for disposable profile."
+  }
+]

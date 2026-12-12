@@ -1,43 +1,43 @@
-id	module	check	evidence	assertion	open
-J00	worker.mjs	package-identity.test.mjs	tests.log	key, scope and all suggested commands	installed identity, focus and assignment
-J01	google.mjs	journey.test.mjs	tests.log	one interactive grant in synthetic worker	actual consent and second Connect
-J02	google.mjs	journey.test.mjs	tests.log	cold native uses saved grant	real browser restart
-J03	operations.mjs	quiet.mjs	fanout.json	three Local subsets and single acquisition	disk pixels and route
-J04	google.mjs	journey.test.mjs	tests.log	root versus managed bytes	independent read-only Drive parent and checksum
-J05	destinations.mjs	quiet.mjs	fanout.json	mask 15 yields four siblings with one SHA	physical four-way proof
-J06	destinations.mjs	quiet.mjs	fanout.json	disabled avoids capture	after live reconnect
-J07	browser.mjs	worker.test.mjs	tests.log	one effect per selected leaf, replay fence	native image/link/audio/video across platforms
-J08	worker.mjs	worker.test.mjs	tests.log	separate native and capture routing	physical mixed timing, manual upload absent
-J09	worker.mjs	quiet.mjs	quiet-arms.json	five inputs expose two rejection stages	all physical burst schedules, changing frame comparison
-J10	operations.mjs	quiet.mjs	quiet-arms.json	compare 30 s quiet, refresh, sixth input	owner delay not reproduced
-J11	config.mjs	candidate.test.mjs	tests.log	repeated Apply and Undo, paused provider choices	full physical import and fault partitions
-J12	google.mjs	google.test.mjs	tests.log	no second PUT after lost acknowledgement	real transport and reconnect
-J13	operations.mjs	candidate.test.mjs	tests.log	no dispatch after volatile loss	installed worker and browser interruptions
-J14	operations.mjs	bench.mjs	benchmark.jsonl	105 serial mock saves, History 100	long mixed desktop load
-J15	notifications.mjs	notifications.test.mjs	tests.log	precedence and expiry	does a human see a stale flash
-J16	policy.mjs	policy.test.mjs	tests.log	persistence and reset independent	cold storage failure UI
-J17	rate-ui.mjs	policy.test.mjs	generated.json	fixed boundaries and malformed numbers	installed Chrome API quota
-J18	policy.mjs	policy.test.mjs	tests.log	shared native cap	achievable menu speed
-J19	policy.mjs	policy.test.mjs	tests.log	separate counters	mixed in-flight policy changes
-J20	reports.mjs	shelf-check.mjs	ui.json	start stop and four downloads	installed Shelf controls
-J21	recorder.mjs	recorder.test.mjs	tests.log	restart and deadline before late admission	OS sleep, simultaneous windows
-J22	recorder.mjs	recorder.test.mjs	tests.log	overflow gaps and 112 terminal records	physical quota exhaustion
-J23	google.mjs	auth.test.mjs	tests.log	typed upload errors	sanitization of every possible API failure
-J24	evidence.py	test_engine.py	python.log	ties stay ambiguous, missing stream stays unmatched	true clock skew across devices
-J25	recorder.mjs	recorder.test.mjs	tests.log	common envelope for four providers	live provider parity
-J26	recorder.mjs	recorder.test.mjs	tests.log	equal native IDs do not merge	tenant collision and adversarial scheduler
-J27	recorder.mjs	recorder.test.mjs	tests.log	duplicate registration refused	future adapter routing and backpressure
-J28	navigation.mjs	navigation.test.mjs	tests.log	one take per fresh window	real activation, restricted tabs and remapping
-J29	recorder.mjs	recorder.test.mjs	tests.log	modes and paged JSONL agree	full decision reconstruction
-J30	bench.mjs	bench.mjs	benchmark.jsonl	serial constrained V8 comparison	true 4 GB device, real IDB throughput
-J31	reports.mjs	shelf-check.mjs	ui.json	no command on Settings navigation	early download events across restart
-J32	launch.sh	gui-check.py	python.log	Tk starts and handles missing setup	Windows, turnkey installed login
-J33	research.py	test_engine.py	python.log	default mode preserves owner state	verified live account readiness
-J34	google.mjs	auth.test.mjs	tests.log	terminal PUT 401 invalidates without replay	interactive expiry episode
-J35	desktop.py	auth.test.mjs	tests.log	no generic error triggers login	live cancellation and account mismatch
-J36	launcher.py	gui-check.py	python.log	launcher defaults and blocked handoff	existing connected Chrome window
-J37	research.py	test_engine.py	python.log	shared lock, selection and parsing	cross-platform concurrent desktop clients
-J38	desktop.py	test_engine.py	handoff.jsonl	local window, URL and exact anchor	public deployment and focus theft
-J39	custom.py	test_engine.py	python.log	static trust, execution, timeout and crash	malicious detached children outside contract
-J40	evidence.py	test_engine.py	python.log	late attachment preserves report	installed owner session during recovery
-J41	sites.py	test_engine.py	python.log	persistence, URL and snapshots, simulated manual and automatic sites	second live site and photo catalog
+id	module	check	evidence	assertion	open	journey	xivTier	xivPrerequisite	xivCommand	xivStatus	xivEvidence
+J00	worker.mjs	package-identity.test.mjs	tests.log	key, scope and all suggested commands	installed identity, focus and assignment	Build, window and shortcut preflight	physical	dedicated foreground Windows profile	run --journey J00	BLOCKED	AUDIT.md
+J01	google.mjs	journey.test.mjs	tests.log	one interactive grant in synthetic worker	actual consent and second Connect	Fresh Connect and authorized readiness	operator	DISPOSABLE_CONSENT	plan --journey J01	NOT_RUN	AUDIT.md
+J02	google.mjs	journey.test.mjs	tests.log	cold native uses saved grant	real browser restart	Shelf persistence and restart	operator	RESTART_OPERATOR	plan --journey J02	NOT_RUN	AUDIT.md
+J03	operations.mjs	quiet.mjs	fanout.json	three Local subsets and single acquisition	disk pixels and route	Local screenshot and physical file proof	physical	Local marked directory	run --journey J03	BLOCKED	AUDIT.md
+J04	google.mjs	journey.test.mjs	tests.log	root versus managed bytes	independent read-only Drive parent and checksum	Drive screenshot and parent evidence	physical	Google root and folder grants + content	run --journey J04	BLOCKED	AUDIT.md
+J05	destinations.mjs	quiet.mjs	fanout.json	mask 15 yields four siblings with one SHA	physical four-way proof	Four-way single capture	physical	four verified routes + volume consent	run --journey J05	BLOCKED	AUDIT.md
+J06	destinations.mjs	quiet.mjs	fanout.json	disabled avoids capture	after live reconnect	All destinations off	operator	OFF_NEGATIVE_OPERATOR	plan --journey J06	NOT_RUN	AUDIT.md
+J07	browser.mjs	worker.test.mjs	tests.log	one effect per selected leaf, replay fence	native image/link/audio/video across platforms	Native menu and exact source bytes	physical	enabled menu + independent witness	run --journey J07	BLOCKED	AUDIT.md
+J08	worker.mjs	worker.test.mjs	tests.log	separate native and capture routing	physical mixed timing, manual upload absent	Interleaved menu and capture	physical	menu and saved choices	run --journey J08	BLOCKED	AUDIT.md
+J09	worker.mjs	quiet.mjs	quiet-arms.json	five inputs expose two rejection stages	all physical burst schedules, changing frame comparison	Measured shortcut bursts	operator	STRESS_ONLY	plan --journey J09	NOT_RUN	AUDIT.md
+J10	operations.mjs	quiet.mjs	quiet-arms.json	compare 30 s quiet, refresh, sixth input	owner delay not reproduced	Delayed appearance and quiet controls	operator	STRESS_ONLY	plan --journey J10	NOT_RUN	AUDIT.md
+J11	config.mjs	candidate.test.mjs	tests.log	repeated Apply and Undo, paused provider choices	full physical import and fault partitions	Manifest apply, pause, export and undo	operator	DISPOSABLE_MANIFEST	plan --journey J11	NOT_RUN	AUDIT.md
+J12	google.mjs	google.test.mjs	tests.log	no second PUT after lost acknowledgement	real transport and reconnect	Transport and folder recovery	operator	FAULT_ONLY	plan --journey J12	NOT_RUN	AUDIT.md
+J13	operations.mjs	candidate.test.mjs	tests.log	no dispatch after volatile loss	installed worker and browser interruptions	Volatile interruption recovery	operator	FAULT_ONLY	plan --journey J13	NOT_RUN	AUDIT.md
+J14	operations.mjs	bench.mjs	benchmark.jsonl	105 serial mock saves, History 100	long mixed desktop load	Sustained bounded batches	operator	STRESS_ONLY	plan --journey J14	NOT_RUN	AUDIT.md
+J15	notifications.mjs	notifications.test.mjs	tests.log	precedence and expiry	does a human see a stale flash	Notification and History settlement	physical	visible success badge and History output	run --journey J15	BLOCKED	AUDIT.md
+J16	policy.mjs	policy.test.mjs	tests.log	persistence and reset independent	cold storage failure UI	Concurrency migration and reset	operator	RATE_RESET_OPERATOR	plan --journey J16	NOT_RUN	AUDIT.md
+J17	rate-ui.mjs	policy.test.mjs	generated.json	fixed boundaries and malformed numbers	installed Chrome API quota	Capture window matrix	operator	STRESS_ONLY	plan --journey J17	NOT_RUN	AUDIT.md
+J18	policy.mjs	policy.test.mjs	tests.log	shared native cap	achievable menu speed	Native rate windows	operator	STRESS_ONLY	plan --journey J18	NOT_RUN	AUDIT.md
+J19	policy.mjs	policy.test.mjs	tests.log	separate counters	mixed in-flight policy changes	Mixed lane contention	operator	STRESS_ONLY	plan --journey J19	NOT_RUN	AUDIT.md
+J20	reports.mjs	shelf-check.mjs	ui.json	start stop and four downloads	installed Shelf controls	Session controls and exports	operator	RECORDER_PERMISSION	plan --journey J20	NOT_RUN	AUDIT.md
+J21	recorder.mjs	recorder.test.mjs	tests.log	restart and deadline before late admission	OS sleep, simultaneous windows	Expiry across restart	operator	EXPIRY_OPERATOR	plan --journey J21	NOT_RUN	AUDIT.md
+J22	recorder.mjs	recorder.test.mjs	tests.log	overflow gaps and 112 terminal records	physical quota exhaustion	History rollover and pressure	operator	PRESSURE_ONLY	plan --journey J22	NOT_RUN	AUDIT.md
+J23	google.mjs	auth.test.mjs	tests.log	typed upload errors	sanitization of every possible API failure	API redaction	controlled	controlled donor tests	controlled	NOT_RUN	AUDIT.md
+J24	evidence.py	test_engine.py	python.log	ties stay ambiguous, missing stream stays unmatched	true clock skew across devices	Independent timestamp reconstruction	operator	ATTACH_AFTER_RUN	plan --journey J24	NOT_RUN	AUDIT.md
+J25	recorder.mjs	recorder.test.mjs	tests.log	common envelope for four providers	live provider parity	Provider-neutral session	controlled	controlled donor tests	controlled	NOT_RUN	AUDIT.md
+J26	recorder.mjs	recorder.test.mjs	tests.log	equal native IDs do not merge	tenant collision and adversarial scheduler	Overlapping native IDs	controlled	controlled donor tests	controlled	NOT_RUN	AUDIT.md
+J27	recorder.mjs	recorder.test.mjs	tests.log	duplicate registration refused	future adapter routing and backpressure	Adapter onboarding	controlled	controlled donor tests	controlled	NOT_RUN	AUDIT.md
+J28	navigation.mjs	navigation.test.mjs	tests.log	one take per fresh window	real activation, restricted tabs and remapping	Settings shortcut navigation	physical	dedicated foreground Windows profile	run --journey J28	BLOCKED	AUDIT.md
+J29	recorder.mjs	recorder.test.mjs	tests.log	modes and paged JSONL agree	full decision reconstruction	Mode reconstruction	controlled	controlled donor tests	controlled	NOT_RUN	AUDIT.md
+J30	bench.mjs	bench.mjs	benchmark.jsonl	serial constrained V8 comparison	true 4 GB device, real IDB throughput	Recorder overhead	operator	BENCHMARK_ONLY	plan --journey J30	NOT_RUN	AUDIT.md
+J31	reports.mjs	shelf-check.mjs	ui.json	no command on Settings navigation	early download events across restart	Settlement and export isolation	operator	RECORDER_PERMISSION	plan --journey J31	NOT_RUN	AUDIT.md
+J32	launch.sh	gui-check.py	python.log	Tk starts and handles missing setup	Windows, turnkey installed login	Package bootstrap	physical	separate clean installation	run --journey J32	BLOCKED	AUDIT.md
+J33	research.py	test_engine.py	python.log	default mode preserves owner state	verified live account readiness	Already Connected startup	physical	existing Drive session + visibility	run --journey J33	BLOCKED	AUDIT.md
+J34	google.mjs	auth.test.mjs	tests.log	terminal PUT 401 invalidates without replay	interactive expiry episode	Terminal auth recovery	operator	DISPOSABLE_RECONNECT	plan --journey J34	NOT_RUN	AUDIT.md
+J35	desktop.py	auth.test.mjs	tests.log	no generic error triggers login	live cancellation and account mismatch	Non-auth circuit breaker	operator	AUTH_FAULT_ONLY	plan --journey J35	NOT_RUN	AUDIT.md
+J36	launcher.py	gui-check.py	python.log	launcher defaults and blocked handoff	existing connected Chrome window	Existing window handoff	physical	dedicated foreground Windows profile	run --journey J36	BLOCKED	AUDIT.md
+J37	research.py	test_engine.py	python.log	shared lock, selection and parsing	cross-platform concurrent desktop clients	CLI, GUI and console parity	controlled	controlled donor tests	controlled	NOT_RUN	AUDIT.md
+J38	desktop.py	test_engine.py	handoff.jsonl	local window, URL and exact anchor	public deployment and focus theft	Manual and automatic site verification	physical	dedicated foreground Windows profile	run --journey J38	BLOCKED	AUDIT.md
+J39	custom.py	test_engine.py	python.log	static trust, execution, timeout and crash	malicious detached children outside contract	Trusted SDK	controlled	controlled donor tests	controlled	NOT_RUN	AUDIT.md
+J40	evidence.py	test_engine.py	python.log	late attachment preserves report	installed owner session during recovery	Manual recording ownership	operator	OWNER_EXPORT_REQUIRED	plan --journey J40	NOT_RUN	AUDIT.md
+J41	sites.py	test_engine.py	python.log	persistence, URL and snapshots, simulated manual and automatic sites	second live site and photo catalog	Website registry	controlled	controlled donor tests	controlled	NOT_RUN	AUDIT.md

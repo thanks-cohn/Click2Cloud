@@ -1,6 +1,281 @@
 {
  "schemaVersion": 1,
- "version": "0.1.10",
+ "version": "0.1.11",
+ "extension": "0.1.10",
+ "requirements": [
+  {
+   "section": 1,
+   "sources": [
+    "photos.py",
+    "pin14.py",
+    "photo-v2.json"
+   ],
+   "owner": "verify / inventory",
+   "test": "render14.py",
+   "evidence": "AUDIT.md",
+   "open": "Live Pages raw bytes and upstream JPEG remain blocked."
+  },
+  {
+   "section": 2,
+   "sources": [
+    "windows14.py",
+    "vision.py"
+   ],
+   "owner": "Observer / Physical",
+   "test": "render14.py",
+   "evidence": "AUDIT.md",
+   "open": "UIA and real menu behavior need Windows."
+  },
+  {
+   "section": 3,
+   "sources": [
+    "acquire.py",
+    "research.py",
+    "launcher.py"
+   ],
+   "owner": "Operator.step / capture",
+   "test": "test_xiv.py",
+   "evidence": "AUDIT.md",
+   "open": "Two physical photos, four routes and variant runs open."
+  },
+  {
+   "section": 4,
+   "sources": [
+    "photos.py",
+    "witness.py"
+   ],
+   "owner": "score / reconcile",
+   "test": "test_xiv.py",
+   "evidence": "AUDIT.md",
+   "open": "No independent semantic observer or field readback."
+  },
+  {
+   "section": 5,
+   "sources": [
+    "acquire.py",
+    "daily14.py",
+    "acquisition.schema.json"
+   ],
+   "owner": "run / validate",
+   "test": "test_xiv.py",
+   "evidence": "AUDIT.md",
+   "open": "4 GB resource usage and multi-day growth unmeasured."
+  },
+  {
+   "section": 6,
+   "sources": [
+    "package14.py",
+    "launch.cmd"
+   ],
+   "owner": "build / launcher",
+   "test": "gui-check.py",
+   "evidence": "AUDIT.md",
+   "open": "Windows install and actual input open."
+  },
+  {
+   "section": 7,
+   "sources": [
+    "plan14.py",
+    "coverage.tsv",
+    "daily14.py"
+   ],
+   "owner": "plan / merge",
+   "test": "test_xiv.py",
+   "evidence": "AUDIT.md",
+   "open": "No completed physical streak. Operator, fault and stress sessions separate."
+  },
+  {
+   "section": 8,
+   "sources": [
+    "routes.py",
+    "windows14.py"
+   ],
+   "owner": "Transitions.apply / Physical.toggle",
+   "test": "shelf-check.mjs",
+   "evidence": "AUDIT.md",
+   "open": "Live readback and restoration unqualified."
+  },
+  {
+   "section": 9,
+   "sources": [
+    "launcher.py",
+    "acquire.py"
+   ],
+   "owner": "Launcher.setup / Operator.start",
+   "test": "gui-check.py",
+   "evidence": "AUDIT.md",
+   "open": "Per-profile physical confirmation required."
+  },
+  {
+   "section": 10,
+   "sources": [
+    "routes.py",
+    "windows14.py"
+   ],
+   "owner": "observed_choices / settlement",
+   "test": "test_xiv.py",
+   "evidence": "AUDIT.md",
+   "open": "No retry on indeterminate Shelf transactions."
+  },
+  {
+   "section": 11,
+   "sources": [
+    "routes.py",
+    "witness.py"
+   ],
+   "owner": "Transitions.ready / Drive.preflight",
+   "test": "test_xiv.py",
+   "evidence": "AUDIT.md",
+   "open": "Owner coordination of exclusive test accounts and time slots."
+  },
+  {
+   "section": 12,
+   "sources": [
+    "plan14.py",
+    "routes.py"
+   ],
+   "owner": "timing / duration",
+   "test": "test_xiv.py",
+   "evidence": "AUDIT.md",
+   "open": "Owner must approve larger resource budgets."
+  },
+  {
+   "section": 13,
+   "sources": [
+    "acquire.py",
+    "windows14.py"
+   ],
+   "owner": "durable / restore / native_photo",
+   "test": "test_xiv.py",
+   "evidence": "AUDIT.md",
+   "open": "Cross-origin Chrome acceptance, custom policies and restart proof open."
+  },
+  {
+   "section": 14,
+   "sources": [
+    "routes.py",
+    "witness.py",
+    "drive.py"
+   ],
+   "owner": "Witness / correlate",
+   "test": "test_xiv.py",
+   "evidence": "AUDIT.md",
+   "open": "Operator grant only. Actual visibility and renewal unqualified."
+  },
+  {
+   "section": 15,
+   "sources": [
+    "knowledge.py",
+    "coverage.tsv"
+   ],
+   "owner": "inventory / lookup",
+   "test": "gui-check.py",
+   "evidence": "AUDIT.md",
+   "open": "Live evidence and opaque Chrome behavior remain open."
+  },
+  {
+   "section": 16,
+   "sources": [
+    "routes.py",
+    "../../../redown-mini/src/portable.mjs"
+   ],
+   "owner": "localDownloads / inspectManifest",
+   "test": "manifest14.test.mjs",
+   "evidence": "AUDIT.md",
+   "open": "Custom routes inactive. No provider expansion."
+  },
+  {
+   "section": 17,
+   "sources": [
+    "acquire.py",
+    "../../../redown-mini/src/config.mjs"
+   ],
+   "owner": "Operator.restore / applyAction",
+   "test": "manifest14.test.mjs",
+   "evidence": "AUDIT.md",
+   "open": "Physical destructive tests reserved for disposable profile."
+  }
+ ],
+ "capabilities": {
+  "version": 1,
+  "providers": {
+   "local": {
+    "group": "Local",
+    "witness": "local-sha256",
+    "authorization": "dedicated .redown-test directory",
+    "readiness": "available, marked, writable",
+    "parent": "canonical subdirectory",
+    "limitations": "no external downloads or junctions"
+   },
+   "google": {
+    "group": "Google Drive",
+    "witness": "drive-v3",
+    "authorization": "owner-approved separate read-only test grant",
+    "readiness": "connected, writable parent, visible probe, exclusive slot",
+    "parent": "verified My Drive root or redown ID",
+    "limitations": "metadata cannot verify pixels"
+   }
+  },
+  "routes": [
+   {
+    "provider": "local",
+    "key": "general",
+    "label": "General Downloads",
+    "subtitle": "Downloads",
+    "parent": "",
+    "enabled": true,
+    "roles": [
+     "screenshot",
+     "native"
+    ]
+   },
+   {
+    "provider": "local",
+    "key": "redown",
+    "label": "ReDown Folder",
+    "subtitle": "Downloads/ReDown",
+    "parent": "ReDown",
+    "enabled": true,
+    "roles": [
+     "screenshot",
+     "native"
+    ]
+   },
+   {
+    "provider": "google",
+    "key": "general-cloud",
+    "label": "General Cloud",
+    "subtitle": "My Drive",
+    "parent": "root",
+    "enabled": true,
+    "roles": [
+     "screenshot",
+     "native"
+    ]
+   },
+   {
+    "provider": "google",
+    "key": "redown-folder",
+    "label": "ReDown Folder",
+    "subtitle": "My Drive/redown",
+    "parent": "folder",
+    "enabled": true,
+    "roles": [
+     "screenshot",
+     "native"
+    ]
+   }
+  ]
+ },
+ "cases": [
+  {
+   "id": "A14",
+   "tier": "physical",
+   "result": "BLOCKED",
+   "test": "test_smoke_two_complete",
+   "evidence": "AUDIT.md"
+  }
+ ],
  "acquired": "2026-12-12",
  "files": [
   {
@@ -1367,23 +1642,264 @@
    }
   },
   {
+   "path": "campaign13/AUDIT.md",
+   "sha256": "9a430b16efaffc5aa2f208b41b8065c66cf8deb7af543169db6d24fe64106c7c",
+   "lines": 54,
+   "symbols": {}
+  },
+  {
    "path": "campaign13/KNOWLEDGE.md",
-   "sha256": "32f6d3c75009b37a283e9c677e5c75a79afa73fe8826941abf9bdca53e02c03a",
-   "lines": 125,
+   "sha256": "b2629a60eb6c7b0ad843bfe38ef6efe2de773189b5aaee6114e85cc3103055fa",
+   "lines": 166,
    "symbols": {
     "and": [
-     67,
-     93
+     108,
+     134
     ]
    }
   },
   {
    "path": "campaign13/README.md",
+   "sha256": "3a71d89aff9df63259de46879e7a954ddfdc5617d9952bb899aa2077c7a6bfc3",
+   "lines": 86,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/XIII.md",
    "sha256": "cd96c24203d63d81eaa5603095eefc32cc313d31abac96ef372c8106dc96e0ba",
    "lines": 86,
    "symbols": {
     "run": [
      80
+    ]
+   }
+  },
+  {
+   "path": "campaign13/acquire.py",
+   "sha256": "1f1c37e3f613db0f2df73a89c359bd58e00167a766160e2c346503cbd53a479a",
+   "lines": 748,
+   "symbols": {
+    "durable": [
+     15
+    ],
+    "machine": [
+     24
+    ],
+    "receipt": [
+     31
+    ],
+    "preview": [
+     41
+    ],
+    "verify_build": [
+     45
+    ],
+    "BUILD_MISMATCH": [
+     53,
+     56
+    ],
+    "disk": [
+     59
+    ],
+    "DISK_RESERVE": [
+     65
+    ],
+    "preflight_drive": [
+     68
+    ],
+    "DRIVE_NOT_CONFIGURED": [
+     70,
+     610
+    ],
+    "approve_smoke": [
+     74
+    ],
+    "VERIFIED_SMOKE_REQUIRED": [
+     80
+    ],
+    "SMOKE_MISMATCH": [
+     94,
+     114
+    ],
+    "Operator": [
+     117
+    ],
+    "__init__": [
+     118
+    ],
+    "switch": [
+     131
+    ],
+    "OUTPUT_PENDING": [
+     133
+    ],
+    "SETTINGS_CHANGED": [
+     135,
+     422
+    ],
+    "start": [
+     142
+    ],
+    "ROUTING_MODE_MISMATCH": [
+     164
+    ],
+    "RECOVERY_STATE_CHANGED": [
+     171
+    ],
+    "START_MISMATCH": [
+     173
+    ],
+    "restore": [
+     191
+    ],
+    "RESTORE_PENDING": [
+     196,
+     533,
+     682,
+     685,
+     686,
+     692
+    ],
+    "UNRELATED_SETTING_CHANGED": [
+     203
+    ],
+    "RESTORE_MISMATCH": [
+     211,
+     215
+    ],
+    "settle": [
+     219
+    ],
+    "DOWNLOAD_PENDING": [
+     227
+    ],
+    "OUTSIDE_ACTIVITY": [
+     235
+    ],
+    "WRONG_ROUTE": [
+     237,
+     662
+    ],
+    "OUTPUT_UNVERIFIED": [
+     263
+    ],
+    "capture": [
+     265
+    ],
+    "STALE_CARD": [
+     280
+    ],
+    "STALE_FRAME": [
+     283
+    ],
+    "TAB_CHANGED": [
+     290,
+     315
+    ],
+    "LATE_OR_DUPLICATE": [
+     340
+    ],
+    "step": [
+     351
+    ],
+    "MENU_DISABLED": [
+     368,
+     646
+    ],
+    "execute": [
+     408
+    ],
+    "NO_HISTORY_OUTPUTS": [
+     413,
+     643
+    ],
+    "NOTIFICATION_UNOBSERVED": [
+     419,
+     644
+    ],
+    "CLEAN_INSTALL_REQUIRED": [
+     425,
+     645
+    ],
+    "run": [
+     432
+    ],
+    "NOT_RUN": [
+     472,
+     705
+    ],
+    "log": [
+     490
+    ],
+    "update": [
+     493
+    ],
+    "save": [
+     497
+    ],
+    "guard": [
+     504
+    ],
+    "RUN_TIMEOUT": [
+     508
+    ],
+    "wait": [
+     518
+    ],
+    "NO_PENDING_RECOVERY": [
+     535
+    ],
+    "RECONCILE_FIRST": [
+     537
+    ],
+    "CONFIRM_DEDICATED_INSTALL": [
+     547
+    ],
+    "CONFIRM_START_STATE": [
+     549
+    ],
+    "EXISTING_TAB_REQUIRED": [
+     551
+    ],
+    "KIT_CHANGED": [
+     559
+    ],
+    "GRANT_REQUIRED": [
+     571
+    ],
+    "NOT_CHROME": [
+     589
+    ],
+    "NO_WINDOW": [
+     589
+    ],
+    "RECOVERY_ONLY": [
+     604
+    ],
+    "DRIVE_CAPACITY": [
+     625
+    ],
+    "CONTENT_SCOPE_REQUIRED": [
+     631
+    ],
+    "BYTE_MISMATCH": [
+     663
+    ],
+    "PIXEL_MISMATCH": [
+     664
+    ],
+    "MIME_MISMATCH": [
+     666
+    ]
+   }
+  },
+  {
+   "path": "campaign13/acquisition.schema.json",
+   "sha256": "f6fdc3cb11c7187e65e09c4289ca90c2e304bf0f5c1163131066b97ea2874ad6",
+   "lines": 21,
+   "symbols": {
+    "RESTORE_PENDING": [
+     8
     ]
    }
   },
@@ -1401,8 +1917,8 @@
   },
   {
    "path": "campaign13/check-kit.py",
-   "sha256": "2b7a05a2f16459ca02856ce5d5b4d42d8ebd2fbd1edc9c39d5c64bb89671d38b",
-   "lines": 21,
+   "sha256": "fdd5daf4abef137c58b06d12f61bcc9ce3eedf0b40da02a5c53180350d7962e5",
+   "lines": 27,
    "symbols": {}
   },
   {
@@ -1426,7 +1942,7 @@
   },
   {
    "path": "campaign13/coverage.tsv",
-   "sha256": "070a3060e0e3057ba4c5c7053a12b6d4490a139bca0e520b95a869e47c4c395e",
+   "sha256": "01f7a719e0a4ba3911e8eb3dae991076a77c9daa55aa91f6f019ad6913c0169f",
    "lines": 43,
    "symbols": {}
   },
@@ -1474,6 +1990,64 @@
     ],
     "CUSTOM_FAILED": [
      139
+    ]
+   }
+  },
+  {
+   "path": "campaign13/daily14.py",
+   "sha256": "996c81f012fca87b735dfcbc6a002f7343acdd5dc4be3f970b6e316f32c9ab0c",
+   "lines": 207,
+   "symbols": {
+    "summary": [
+     12
+    ],
+    "PRIVATE_ID": [
+     35
+    ],
+    "merge": [
+     44
+    ],
+    "CONFLICTING_REPORT": [
+     50
+    ],
+    "commands": [
+     68
+    ],
+    "dispatch": [
+     90
+    ],
+    "PARENT_REQUIRED": [
+     106
+    ],
+    "ORIGINAL_REQUIRED": [
+     144
+    ],
+    "validate": [
+     156
+    ],
+    "PIN_MISMATCH": [
+     169
+    ],
+    "PLAN_CHANGED": [
+     173
+    ],
+    "MISSING_STREAM": [
+     175
+    ],
+    "STREAM_GAP": [
+     183
+    ],
+    "MISSING_PROOF": [
+     191
+    ],
+    "ROUTE_MISMATCH": [
+     193
+    ],
+    "MISSING_PIXELS": [
+     201
+    ],
+    "BYTE_MISMATCH": [
+     207
     ]
    }
   },
@@ -1765,14 +2339,14 @@
   },
   {
    "path": "campaign13/gui-check.py",
-   "sha256": "30b2166f7886e89d6262f3b737fa49945dcb971ee6c856de9cb1c1c517a5d409",
-   "lines": 39,
+   "sha256": "254a151634b2b882e4bd5685dc8483b51482697b0e7ef32d30daf5d82f5a8f62",
+   "lines": 48,
    "symbols": {
     "REDOWN_LAB": [
      10
     ],
     "CONFIRM_DEDICATED_INSTALL": [
-     36
+     45
     ]
    }
   },
@@ -1788,124 +2362,158 @@
   },
   {
    "path": "campaign13/knowledge.py",
-   "sha256": "95d5dc1918657650154a7f4b3cbe165b29f057fc2cb72eed922213e24fb49b94",
-   "lines": 148,
+   "sha256": "7a295d4e99f61a4bbf982bd2325159a4d44cbb29367020d4f03bd820afb41a45",
+   "lines": 214,
    "symbols": {
     "inventory": [
      16
+    ],
+    "lookup": [
+     164
     ]
    }
   },
   {
    "path": "campaign13/launch.cmd",
-   "sha256": "c9573a4d7a5512b8f84355c7cbf3702e54148f53c4e6affcd8d7db4307894d94",
+   "sha256": "3bf8943db8a96b904e394674cd197e5b0a5282b37d8b9d610da4700e1cc83d85",
    "lines": 20,
    "symbols": {}
   },
   {
    "path": "campaign13/launch.sh",
-   "sha256": "b2b81326c9e40845d5f34a99cb4306b188883ae8efed2e27ee9fe47803f5b6a3",
+   "sha256": "131d24be62b840bd77c4c382280b90ada750f6aa568091cce83c6f80936851f8",
    "lines": 16,
    "symbols": {}
   },
   {
    "path": "campaign13/launcher.py",
-   "sha256": "e89e3e5ef58351a94c157f902c437a17c169ed133ac72b6a79586d9cf850cb5d",
-   "lines": 534,
+   "sha256": "1ffb8c90c0028bc639b99647bf61405a7a24a53cf6afe91b738982fe248a850f",
+   "lines": 795,
    "symbols": {
     "Launcher": [
-     24
+     26
     ],
     "__init__": [
-     25
+     27
     ],
     "label": [
-     56
+     58
     ],
     "combo": [
-     74
+     76
     ],
     "WM_DELETE_WINDOW": [
-     171
-    ],
-    "close": [
-     173
-    ],
-    "focus_delay": [
-     180
-    ],
-    "blur_delay": [
-     185
-    ],
-    "reload": [
-     190
-    ],
-    "site_id": [
      200
     ],
+    "close": [
+     202
+    ],
+    "focus_delay": [
+     209
+    ],
+    "blur_delay": [
+     214
+    ],
+    "reload": [
+     219
+    ],
+    "site_id": [
+     229
+    ],
     "add": [
-     203
+     232
     ],
     "remove": [
-     221
+     250
+    ],
+    "quick": [
+     254
+    ],
+    "acquire_dialog": [
+     276
     ],
     "setup": [
-     225
+     309
+    ],
+    "entry": [
+     370
+    ],
+    "save": [
+     432
+    ],
+    "reconcile_dialog": [
+     494
     ],
     "workload": [
-     279
+     505
     ],
     "select": [
-     297
-    ],
-    "draw": [
-     312
-    ],
-    "toggle": [
-     321
-    ],
-    "start": [
-     341
-    ],
-    "enter": [
-     380
-    ],
-    "issue": [
-     409
-    ],
-    "NESTED_GUI": [
-     417
-    ],
-    "RUN_LOCKED": [
-     420,
-     443
-    ],
-    "capture": [
-     423
-    ],
-    "TRUST_REQUIRED": [
-     454
-    ],
-    "worker": [
-     462
-    ],
-    "pump": [
-     489
-    ],
-    "log": [
-     506
-    ],
-    "history_move": [
-     513
-    ],
-    "copy": [
-     519
-    ],
-    "open_reports": [
      523
     ],
+    "draw": [
+     538
+    ],
+    "toggle": [
+     547
+    ],
+    "start": [
+     567
+    ],
+    "enter": [
+     608
+    ],
+    "issue": [
+     637
+    ],
+    "NESTED_GUI": [
+     645
+    ],
+    "RUN_LOCKED": [
+     648,
+     688
+    ],
+    "capture": [
+     651
+    ],
+    "TRUST_REQUIRED": [
+     707
+    ],
+    "worker": [
+     715
+    ],
+    "pump": [
+     746
+    ],
+    "RESTORE_PENDING": [
+     755
+    ],
+    "log": [
+     767
+    ],
+    "history_move": [
+     774
+    ],
+    "copy": [
+     780
+    ],
+    "open_reports": [
+     784
+    ],
     "main": [
-     531
+     792
+    ]
+   }
+  },
+  {
+   "path": "campaign13/manifest14.test.mjs",
+   "sha256": "0c3a1e688d62a8bcfbbc05d61a78ed1c3b3e7b7270276c9002b4e3658ae49943",
+   "lines": 57,
+   "symbols": {
+    "apply": [
+     33
+    ],
+    "UNDO_UNAVAILABLE": [
+     53
     ]
    }
   },
@@ -1947,6 +2555,235 @@
     ],
     "ARCHIVE_MISMATCH": [
      110
+    ]
+   }
+  },
+  {
+   "path": "campaign13/package14.py",
+   "sha256": "f75ddee08bfb8f4e02bfb8bf44273ba2571baae403989c253fad2271651be361",
+   "lines": 103,
+   "symbols": {
+    "git": [
+     14
+    ],
+    "build": [
+     18
+    ],
+    "DIRTY_BUILD": [
+     20
+    ],
+    "add": [
+     23
+    ],
+    "PARENT_ARCHIVE": [
+     59
+    ],
+    "CASE_COLLISION": [
+     65
+    ],
+    "EXTENSION_CHANGED": [
+     77
+    ],
+    "ARCHIVE_CORRUPT": [
+     88
+    ]
+   }
+  },
+  {
+   "path": "campaign13/photo-control.json",
+   "sha256": "ec91564f2398fd2188b81c22af33b1df2c6b419154a671e26f68a26eb817b5ed",
+   "lines": 559,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/photo-v2.json",
+   "sha256": "265eca4343d45e1d1d41cd733232c36d4c981ab88f6aa134f6b6474e297375db",
+   "lines": 148,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/photos.py",
+   "sha256": "561e76b263d523afe54d16eae824ec9482d6abaaa821cc921878fd048588287b",
+   "lines": 178,
+   "symbols": {
+    "validate": [
+     25
+    ],
+    "INVALID_PHOTO": [
+     46
+    ],
+    "inventory": [
+     50
+    ],
+    "SITE_VERSION": [
+     61
+    ],
+    "representation": [
+     65
+    ],
+    "verify": [
+     85
+    ],
+    "read": [
+     88
+    ],
+    "SITE_UNREACHABLE": [
+     108
+    ],
+    "PIN_MISMATCH": [
+     120
+    ],
+    "RELEASE_MISMATCH": [
+     125
+    ],
+    "SITE_SIZE": [
+     130
+    ],
+    "blind": [
+     136
+    ],
+    "score": [
+     142
+    ],
+    "NOT_RUN": [
+     148
+    ],
+    "OBSERVER_ID": [
+     153
+    ],
+    "NOT_ASSESSED": [
+     170
+    ]
+   }
+  },
+  {
+   "path": "campaign13/pin14.py",
+   "sha256": "85b84cf1defc8347168aefddde8be40274e13ce0c94d8b6dc383178881f76660",
+   "lines": 77,
+   "symbols": {
+    "entry": [
+     10
+    ],
+    "build": [
+     15
+    ]
+   }
+  },
+  {
+   "path": "campaign13/plan14.py",
+   "sha256": "8b46226368608b9f875d0b88fb85d383b6b273a5d6fa6032e01728f11c120b07",
+   "lines": 302,
+   "symbols": {
+    "DISPOSABLE_CONSENT": [
+     15
+    ],
+    "RESTART_OPERATOR": [
+     16
+    ],
+    "OFF_NEGATIVE_OPERATOR": [
+     17
+    ],
+    "STRESS_ONLY": [
+     18,
+     19,
+     23,
+     25,
+     26,
+     27
+    ],
+    "DISPOSABLE_MANIFEST": [
+     20
+    ],
+    "FAULT_ONLY": [
+     21,
+     22
+    ],
+    "RATE_RESET_OPERATOR": [
+     24
+    ],
+    "RECORDER_PERMISSION": [
+     28,
+     33
+    ],
+    "EXPIRY_OPERATOR": [
+     29
+    ],
+    "PRESSURE_ONLY": [
+     30
+    ],
+    "ATTACH_AFTER_RUN": [
+     31
+    ],
+    "BENCHMARK_ONLY": [
+     32
+    ],
+    "DISPOSABLE_RECONNECT": [
+     34
+    ],
+    "AUTH_FAULT_ONLY": [
+     35
+    ],
+    "OWNER_EXPORT_REQUIRED": [
+     36
+    ],
+    "add_flags": [
+     48
+    ],
+    "plan": [
+     72
+    ],
+    "REPLAY_VERSION": [
+     78
+    ],
+    "REVIEW_REQUIRED": [
+     82
+    ],
+    "INVALID_TIME": [
+     91
+    ],
+    "COUNT_LIMIT": [
+     95,
+     111
+    ],
+    "RESOURCE_LIMIT": [
+     102
+    ],
+    "DUPLICATE_ROUTE": [
+     105
+    ],
+    "INVALID_REPLAY": [
+     124
+    ],
+    "NOT_RUN": [
+     135
+    ],
+    "CONFLICTING_PLAN": [
+     139
+    ],
+    "NO_UNSTARTED_CASES": [
+     154
+    ],
+    "UNKNOWN_JOURNEY": [
+     164
+    ],
+    "CONTROLLED_ONLY": [
+     171
+    ],
+    "ROUTE_NOT_SELECTED": [
+     190,
+     206
+    ],
+    "FOUR_WAY_OPT_IN": [
+     194
+    ],
+    "NATIVE_SINGLE_ROUTE": [
+     196
+    ],
+    "REPLAY_ROUTE": [
+     205
+    ],
+    "PLAN_OVER_BUDGET": [
+     264
     ]
    }
   },
@@ -2005,6 +2842,22 @@
    }
   },
   {
+   "path": "campaign13/render14.py",
+   "sha256": "f5d0c71058b6dfb9f1b4d69d42950d2a947bf7a876785a75504b5c6b5fccfb49",
+   "lines": 79,
+   "symbols": {
+    "run": [
+     10
+    ],
+    "ASSET_CHANGED": [
+     15
+    ],
+    "respond": [
+     22
+    ]
+   }
+  },
+  {
    "path": "campaign13/report.schema.json",
    "sha256": "2f8d1b48ea566f32eb0948733185d715585f1512e6d7dae74f989630c47b2b38",
    "lines": 1,
@@ -2016,276 +2869,399 @@
   },
   {
    "path": "campaign13/requirements.txt",
-   "sha256": "663332358d3af3a32a1a9214fb50c34b51e6dd1b6702165d1b917dff3e6f8a7b",
-   "lines": 19,
+   "sha256": "884900a54925911c97b3be18b08706fd7413da690001abb548ac716d57988d8c",
+   "lines": 20,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/requirements14.json",
+   "sha256": "1648b77b72cf5ff7aad1d55656357a4b31b637ae079d9d69bf4c2ba44701f334",
+   "lines": 194,
    "symbols": {}
   },
   {
    "path": "campaign13/research.py",
-   "sha256": "e3c18fe89d89818d1d5aa7a23c8b8ebc340cea3c21daacf33bbd3c2cd089f2bb",
-   "lines": 919,
+   "sha256": "a8983a347ae613831fd4de1bc2f02de6dc6c84435b047f3a4412c25e57c530a7",
+   "lines": 1030,
    "symbols": {
     "REDOWN_LAB": [
-     25
+     26
     ],
     "Abort": [
-     34
+     35
     ],
     "error": [
-     38,
-     74
-    ],
-    "lock": [
-     43
-    ],
-    "LOCK_OWNER": [
-     48
-    ],
-    "RUN_LOCKED": [
-     61
-    ],
-    "command": [
-     65
-    ],
-    "Parser": [
-     73
-    ],
-    "INVALID_ARGUMENTS": [
+     39,
      75
     ],
+    "lock": [
+     44
+    ],
+    "LOCK_OWNER": [
+     49
+    ],
+    "RUN_LOCKED": [
+     62
+    ],
+    "command": [
+     66
+    ],
+    "Parser": [
+     74
+    ],
+    "INVALID_ARGUMENTS": [
+     76
+    ],
     "parser": [
-     78
+     79
     ],
     "config": [
-     158
-    ],
-    "preflight": [
      163
     ],
+    "preflight": [
+     168
+    ],
     "WAYLAND_DISPLAY": [
-     170
+     176
     ],
     "plan": [
-     183
-    ],
-    "INVALID_TIME": [
      189
     ],
+    "INVALID_TIME": [
+     195
+    ],
     "TRUST_REQUIRED": [
-     198
+     204
     ],
     "REPLAY_CONFIGURATION": [
-     222
+     228
     ],
     "EXPLICIT_REAPPROVAL_REQUIRED": [
-     224
-    ],
-    "INVALID_REPLAY": [
      230
     ],
+    "INVALID_REPLAY": [
+     236
+    ],
     "NOT_RUN": [
-     236,
-     446,
-     506,
-     914
+     242,
+     455,
+     516,
+     1022
     ],
     "NO_REMAINING": [
-     239
+     245
     ],
     "CONTROLLED_SUITE_REQUIRED": [
-     253
-    ],
-    "SITE_UNQUALIFIED": [
-     255,
-     418
-    ],
-    "SITE_CAPABILITY": [
-     257
-    ],
-    "SITE_INCOMPATIBLE": [
      259
     ],
-    "FRESH_OPT_IN": [
+    "SITE_UNQUALIFIED": [
      261,
-     481,
-     509
+     427
+    ],
+    "SITE_CAPABILITY": [
+     263
+    ],
+    "SITE_INCOMPATIBLE": [
+     265
+    ],
+    "FRESH_OPT_IN": [
+     267,
+     490,
+     519
     ],
     "OWNER_RECORDING_PRESERVED": [
-     263,
-     479,
-     510
+     269,
+     488,
+     520
     ],
     "STRESS_OPT_IN": [
-     265,
-     275,
-     480,
-     511
+     271,
+     281,
+     489,
+     521
     ],
     "EXISTING_REQUIRED": [
-     267,
-     482,
-     512
+     273,
+     491,
+     522
     ],
     "ATTACH_AFTER_RUN": [
-     269
+     275
     ],
     "state": [
-     303
+     312
     ],
     "run": [
-     314
+     323
     ],
     "update": [
-     331
+     340
     ],
     "guard": [
-     354
+     363
     ],
     "RUN_TIMEOUT": [
-     356,
-     366
-    ],
-    "wait": [
-     369
-    ],
-    "authorize": [
+     365,
      375
     ],
+    "wait": [
+     378
+    ],
+    "authorize": [
+     384
+    ],
     "CONSENT_TIMEOUT": [
-     388
+     397
     ],
     "CONFIRM_DEDICATED_INSTALL": [
-     401
-    ],
-    "QUALIFICATION_PROFILE_REQUIRED": [
-     403,
-     638
-    ],
-    "DISK_BUDGET": [
      410
     ],
+    "QUALIFICATION_PROFILE_REQUIRED": [
+     412,
+     649
+    ],
+    "DISK_BUDGET": [
+     419
+    ],
     "DRIVE_BUDGET": [
-     415
+     424
     ],
     "WINDOW_TIMEOUT": [
-     433
+     442
     ],
     "WRONG_ADDRESS": [
-     470
+     479
     ],
     "FOCUS_CHANGED": [
-     470
+     479
     ],
     "INTERRUPTED_CHECK_RECEIPTS": [
-     502
+     511
     ],
     "VERIFIER_BUSY": [
-     523
+     534
     ],
     "exercise": [
-     596
+     607
     ],
     "blocked": [
-     599
+     610
     ],
     "passed": [
-     602
+     613
     ],
     "OWNER_MODE_REQUIRED": [
-     621
+     632
     ],
     "INSTALL_OWNER_ATTESTED": [
-     624
-    ],
-    "EXPORT_PENDING": [
-     630
-    ],
-    "NO_OWNED_SESSION": [
-     630
-    ],
-    "RESTART_OR_RECEIPT_NOT_OBSERVED": [
      635
     ],
+    "EXPORT_PENDING": [
+     641
+    ],
+    "NO_OWNED_SESSION": [
+     641
+    ],
+    "RESTART_OR_RECEIPT_NOT_OBSERVED": [
+     646
+    ],
     "NO_TERMINAL_AUTH": [
-     642
+     653
     ],
     "AUTH_BUDGET": [
-     644
+     655
     ],
     "UI_ONLY_ACCOUNT_OWNER_CONFIRMED": [
-     662
+     673
     ],
     "DRIVE_UNCONFIRMED": [
-     665,
-     669,
-     714,
-     854
+     676,
+     680,
+     725,
+     915
     ],
     "UI_READINESS_ONLY": [
-     667
+     678
     ],
     "CHECK_ROUTE_RESTORATION": [
-     694
-    ],
-    "RECONSTRUCT_ROUTE_VARIANTS": [
-     695
-    ],
-    "PREPARE_LOCAL_ONLY": [
-     701
-    ],
-    "PREPARE_DRIVE_ONLY": [
      705
     ],
+    "RECONSTRUCT_ROUTE_VARIANTS": [
+     706
+    ],
+    "PREPARE_LOCAL_ONLY": [
+     712
+    ],
+    "PREPARE_DRIVE_ONLY": [
+     716
+    ],
     "PREPARE_ALL_OFF": [
-     707
+     718
     ],
     "PREPARE_ALL_FOUR": [
-     709
+     720
     ],
     "NO_FILE_OBSERVED": [
-     730
+     741
     ],
     "LOCAL_ROUTE_OR_DIGEST": [
-     735
+     746
     ],
     "FRAME_MARKERS_REQUIRED": [
-     737
+     748
     ],
     "NATIVE_BYTES": [
-     750
+     761
     ],
     "UNEXPECTED_FILE": [
-     753
+     764
     ],
     "INDEPENDENT_RECONSTRUCTION_REQUIRED": [
-     754
+     765
     ],
     "dispatch": [
-     757
+     768
+    ],
+    "CUSTOM_PROFILE": [
+     775
+    ],
+    "CUSTOM_REQUIRES_LEGACY_SITE": [
+     777
+    ],
+    "LEGACY_PROFILE": [
+     796
     ],
     "NO_ACTIVE_RUN": [
-     820
+     881
     ],
     "CONFIRM_INSTALL": [
-     839
+     900
     ],
     "UNMARKED_DOWNLOADS": [
-     842
+     903
     ],
     "UNKNOWN_ROUTE": [
-     849
+     910
+    ],
+    "MODE_UNKNOWN": [
+     919
+    ],
+    "WITNESS_FIELDS": [
+     928
+    ],
+    "SETUP_FIELDS": [
+     944
     ],
     "results": [
-     862
+     952
     ],
     "CASE_MISMATCH": [
-     895
+     985
     ],
     "HASH_MISMATCH": [
-     898
+     990
     ],
     "UNKNOWN_COMMAND": [
-     900
+     992
+    ],
+    "INTERACTIVE_GRANT_REQUIRED": [
+     1007
+    ]
+   }
+  },
+  {
+   "path": "campaign13/routes.py",
+   "sha256": "04a7d744b5120ddeac4f2312e6226fcd6da9bed2c4be3bce66f8816f928b05c5",
+   "lines": 236,
+   "symbols": {
+    "Route": [
+     29
+    ],
+    "group": [
+     39
+    ],
+    "route": [
+     61
+    ],
+    "UNKNOWN_ROUTE": [
+     64
+    ],
+    "INACTIVE_ROUTE": [
+     66
+    ],
+    "menu_path": [
+     70
+    ],
+    "MENU_DISABLED": [
+     73
+    ],
+    "observed_choices": [
+     81
+    ],
+    "IMPORTED_RULES": [
+     87
+    ],
+    "WRONG_CARD": [
+     89
+    ],
+    "ROW_UNKNOWN": [
+     101
+    ],
+    "CHECK_UNKNOWN": [
+     104
+    ],
+    "GROUP_UNKNOWN": [
+     106
+    ],
+    "duration": [
+     111
+    ],
+    "DURATION_UNITS": [
+     114
+    ],
+    "DURATION_RANGE": [
+     117
+    ],
+    "timing": [
+     121
+    ],
+    "RETRY_BUDGET": [
+     143
+    ],
+    "Transitions": [
+     147
+    ],
+    "__init__": [
+     150
+    ],
+    "ready": [
+     157
+    ],
+    "READINESS_TIMEOUT": [
+     170,
+     181
+    ],
+    "PROVIDER_UNAVAILABLE": [
+     179
+    ],
+    "apply": [
+     184
+    ],
+    "SETTINGS_CHANGED": [
+     193
+    ],
+    "SETTING_TIMEOUT": [
+     219
+    ],
+    "WRITE_UNCERTAIN": [
+     224,
+     231
+    ],
+    "RETRIES_EXHAUSTED": [
+     233
+    ],
+    "READBACK_MISMATCH": [
+     235
     ]
    }
   },
@@ -2313,8 +3289,8 @@
   },
   {
    "path": "campaign13/shelf-check.mjs",
-   "sha256": "05c7023af2a17d6ca1a197e492760e39e931fd88aa96b376d151db5738b06b9f",
-   "lines": 113,
+   "sha256": "f46ef040b418a5651d4b684391d1ba76abe0a45a3702204febcd728041c3124e",
+   "lines": 130,
    "symbols": {
     "open.settings": [
      59
@@ -2417,13 +3393,13 @@
   },
   {
    "path": "campaign13/stream.schema.json",
-   "sha256": "ee68e25f0b3de2a5c1a157712e23c22bdabf0b9df263ac87542a4c9127653df1",
-   "lines": 1,
+   "sha256": "27cf0ea5d033e0b975d908f37741d1559a879c3ca11aae83fb15511deb8d2859",
+   "lines": 43,
    "symbols": {}
   },
   {
    "path": "campaign13/test_engine.py",
-   "sha256": "cbdc78d7005c237f7758d271bf3c5e31b10c5fef468d0b06ab28782bcc618bd2",
+   "sha256": "c3c86b19ca4faf031b7cf4c1527604159321024b9f6071de4210c74bc80307a8",
    "lines": 232,
    "symbols": {
     "Contracts": [
@@ -2508,6 +3484,756 @@
     ],
     "NOT_VISIBLE": [
      216
+    ]
+   }
+  },
+  {
+   "path": "campaign13/test_xiv.py",
+   "sha256": "386462a19dd7bb6ff56e807d266b7b676ec01b5c9e83213e47a0df5a0a0cef9b",
+   "lines": 621,
+   "symbols": {
+    "blob": [
+     13
+    ],
+    "sha": [
+     19
+    ],
+    "Site": [
+     23
+    ],
+    "test_new_pin_and_migration": [
+     24
+    ],
+    "test_blind": [
+     42
+    ],
+    "NOT_RUN": [
+     45,
+     577
+    ],
+    "test_title": [
+     52
+    ],
+    "test_wrap_filtered": [
+     70
+    ],
+    "test_geometry": [
+     77
+    ],
+    "rect": [
+     82
+    ],
+    "test_bad_release": [
+     110
+    ],
+    "PIN_MISMATCH": [
+     116
+    ],
+    "Clock": [
+     120
+    ],
+    "__init__": [
+     121,
+     135
+    ],
+    "now": [
+     124
+    ],
+    "wait": [
+     127
+    ],
+    "Settings": [
+     131
+    ],
+    "read": [
+     140
+    ],
+    "toggle": [
+     143
+    ],
+    "settlement": [
+     148
+    ],
+    "tx": [
+     151
+    ],
+    "Cases": [
+     159
+    ],
+    "test_flags_plan": [
+     160
+    ],
+    "test_plan_replay": [
+     185
+    ],
+    "RESTORE_PENDING": [
+     203,
+     543,
+     588
+    ],
+    "REVIEW_REQUIRED": [
+     205
+    ],
+    "test_distinct_rows": [
+     208
+    ],
+    "test_fresh_row_scroll": [
+     229
+    ],
+    "test_menu": [
+     241
+    ],
+    "INACTIVE_ROUTE": [
+     259
+    ],
+    "test_cooldown": [
+     262
+    ],
+    "test_slow_settle": [
+     270
+    ],
+    "test_no_blind_toggle": [
+     276
+    ],
+    "test_readiness": [
+     290
+    ],
+    "test_focus": [
+     308
+    ],
+    "FOCUS_CHANGED": [
+     313
+    ],
+    "test_installed_build": [
+     316
+    ],
+    "Proof": [
+     320
+    ],
+    "setUp": [
+     321,
+     547
+    ],
+    "test_local_pixels": [
+     341
+    ],
+    "WRONG_ROUTE": [
+     348
+    ],
+    "DOWNLOAD_PENDING": [
+     356
+    ],
+    "test_drive": [
+     359
+    ],
+    "CONTENT_SCOPE": [
+     374
+    ],
+    "GRANT_EXPIRED": [
+     376
+    ],
+    "SCOPE_DENIED": [
+     376
+    ],
+    "WRONG_ACCOUNT": [
+     381
+    ],
+    "CHECKSUM_MISSING": [
+     392
+    ],
+    "test_session_batches": [
+     395
+    ],
+    "test_synthetic_future_witness": [
+     441
+    ],
+    "Future": [
+     442
+    ],
+    "preflight": [
+     445
+    ],
+    "snapshot": [
+     448
+    ],
+    "content": [
+     451
+    ],
+    "test_smoke_two_complete": [
+     460
+    ],
+    "UI": [
+     473
+    ],
+    "settings": [
+     478
+    ],
+    "base": [
+     481
+    ],
+    "select": [
+     484
+    ],
+    "escape": [
+     489
+    ],
+    "title": [
+     492
+    ],
+    "native_photo": [
+     495
+    ],
+    "key": [
+     508
+    ],
+    "RunLifecycle": [
+     546
+    ],
+    "test_failed_preflight_keeps_all_and_summary": [
+     574
+    ],
+    "SITE_UNREACHABLE": [
+     575
+    ],
+    "test_stop_pending_no_replay": [
+     583
+    ],
+    "RECONCILE_FIRST": [
+     591
+    ],
+    "test_align_or_block": [
+     595
+    ],
+    "START_MISMATCH": [
+     606
+    ],
+    "test_gate_before_input": [
+     617
+    ],
+    "VERIFIED_SMOKE_REQUIRED": [
+     620
+    ]
+   }
+  },
+  {
+   "path": "campaign13/vision.py",
+   "sha256": "769d065bd6ce6e2428c1e108af76d0a803c4238fdbaf53110f0f3823959abb8f",
+   "lines": 203,
+   "symbols": {
+    "State": [
+     14
+    ],
+    "parse": [
+     22
+    ],
+    "TAB_CHANGED": [
+     30
+    ],
+    "PHOTO_POSITION": [
+     34
+    ],
+    "adjacent": [
+     38
+    ],
+    "center": [
+     46
+    ],
+    "inside": [
+     51
+    ],
+    "rectangles": [
+     57
+    ],
+    "AMBIGUOUS_GEOMETRY": [
+     95,
+     124
+    ],
+    "solid": [
+     104
+    ],
+    "unique": [
+     124
+    ],
+    "catalog": [
+     131
+    ],
+    "CARD_NOT_READY": [
+     179
+    ],
+    "expanded": [
+     182
+    ],
+    "SOURCE_UNAVAILABLE": [
+     184
+    ],
+    "PHOTO_NOT_READY": [
+     186
+    ],
+    "NO_VIEWER": [
+     187
+    ],
+    "NO_ORIGINAL": [
+     189
+    ],
+    "IMAGE_ASPECT": [
+     194
+    ],
+    "NO_READY_LIGHT": [
+     201
+    ]
+   }
+  },
+  {
+   "path": "campaign13/windows14.py",
+   "sha256": "4c761ca3f5611d9a73474d69af13675bf57dfdfc9aa15f64c7512d186805364c",
+   "lines": 646,
+   "symbols": {
+    "Node": [
+     13
+    ],
+    "prepare": [
+     40
+    ],
+    "WINDOWS_UIA_REQUIRED": [
+     42
+    ],
+    "INTERACTIVE_DESKTOP_REQUIRED": [
+     46
+    ],
+    "Observer": [
+     49
+    ],
+    "__init__": [
+     50,
+     166
+    ],
+    "title": [
+     66
+    ],
+    "DPI_CHANGED": [
+     69
+    ],
+    "nodes": [
+     74,
+     206
+    ],
+    "DOCUMENT_MISSING": [
+     91,
+     192,
+     214
+    ],
+    "OBSERVER_BOUND": [
+     112
+    ],
+    "key_safe": [
+     136
+    ],
+    "FOCUS_UNKNOWN": [
+     142
+    ],
+    "hit": [
+     144
+    ],
+    "FOCUS_CHANGED": [
+     147
+    ],
+    "TARGET_CHANGED": [
+     149
+    ],
+    "find": [
+     154
+    ],
+    "CONTROL_UNKNOWN": [
+     161,
+     191
+    ],
+    "Physical": [
+     165
+    ],
+    "focus": [
+     176
+    ],
+    "poll": [
+     181
+    ],
+    "NO_VIEWER": [
+     193
+    ],
+    "NO_READY_LIGHT": [
+     194
+    ],
+    "NO_ORIGINAL": [
+     195
+    ],
+    "PHOTO_NOT_READY": [
+     196,
+     229
+    ],
+    "CARD_NOT_READY": [
+     197,
+     554
+    ],
+    "MENU_MISSING": [
+     199,
+     621
+    ],
+    "viewport": [
+     212
+    ],
+    "VIEWPORT_UNSAFE": [
+     220
+    ],
+    "frame": [
+     223
+    ],
+    "point": [
+     232
+    ],
+    "OUTSIDE_WINDOW": [
+     247
+    ],
+    "act": [
+     249
+    ],
+    "control": [
+     266
+    ],
+    "CONTROL_NOT_VISIBLE": [
+     268,
+     290,
+     419
+    ],
+    "scroll": [
+     271
+    ],
+    "show": [
+     278
+    ],
+    "panel_nodes": [
+     292
+    ],
+    "tab": [
+     295
+    ],
+    "check": [
+     300,
+     455,
+     513,
+     546,
+     569
+    ],
+    "open": [
+     306
+    ],
+    "CLOSE_PANEL": [
+     314,
+     491
+    ],
+    "close": [
+     320
+    ],
+    "PANEL_OPEN": [
+     336
+    ],
+    "settings": [
+     341
+    ],
+    "inspect": [
+     345
+    ],
+    "RATE_OBSERVATION_REQUIRED": [
+     360
+    ],
+    "read": [
+     374
+    ],
+    "observe": [
+     380
+    ],
+    "UNSTABLE_READ": [
+     403
+    ],
+    "toggle": [
+     413
+    ],
+    "SETTINGS_CHANGED": [
+     417
+    ],
+    "settlement": [
+     424
+    ],
+    "provider": [
+     434
+    ],
+    "history": [
+     450
+    ],
+    "feedback": [
+     466
+    ],
+    "base": [
+     483
+    ],
+    "START_IN_CATALOG": [
+     485,
+     533
+    ],
+    "CLEAR_SEARCH": [
+     493
+    ],
+    "SELECT_IMAGES_ALL_FORMATS": [
+     497
+    ],
+    "CATALOG_COUNT": [
+     499
+    ],
+    "vision": [
+     503
+    ],
+    "MODE_UNKNOWN": [
+     509,
+     602
+    ],
+    "card": [
+     524
+    ],
+    "visible": [
+     527
+    ],
+    "GRID_MISSING": [
+     542
+    ],
+    "stable": [
+     561
+    ],
+    "STALE_FRAME": [
+     565
+    ],
+    "expanded": [
+     568
+    ],
+    "select": [
+     577
+    ],
+    "escape": [
+     586
+    ],
+    "xy": [
+     595
+    ],
+    "native_photo": [
+     598
+    ],
+    "lookup": [
+     611
+    ],
+    "MENU_AMBIGUOUS": [
+     622
+    ],
+    "MENU_CHANGED": [
+     626
+    ],
+    "MENU_OPEN": [
+     636
+    ],
+    "reference": [
+     638
+    ],
+    "VIEWPORT_CHANGED": [
+     641
+    ],
+    "VIEW_UNSTABLE": [
+     645
+    ]
+   }
+  },
+  {
+   "path": "campaign13/witness.py",
+   "sha256": "723722b83c2c1b143497005e9f4a0014ef0189c68de34a590f58f0080a5e0e0e",
+   "lines": 407,
+   "symbols": {
+    "Witness": [
+     19
+    ],
+    "preflight": [
+     22,
+     70,
+     210
+    ],
+    "snapshot": [
+     23,
+     34,
+     79,
+     248
+    ],
+    "content": [
+     24,
+     114,
+     294
+    ],
+    "output": [
+     27
+    ],
+    "UNCORRELATED_OUTPUT": [
+     30
+    ],
+    "LISTING_AMBIGUOUS": [
+     36
+    ],
+    "manifest": [
+     47
+    ],
+    "Local": [
+     62
+    ],
+    "__init__": [
+     65,
+     197
+    ],
+    "UNMARKED_DOWNLOADS": [
+     68
+    ],
+    "WRONG_WITNESS": [
+     73
+    ],
+    "UNSAFE_PARENT": [
+     76
+    ],
+    "LISTING_BOUND": [
+     91
+    ],
+    "DOWNLOAD_PENDING": [
+     93
+    ],
+    "UNSAFE_OUTPUT": [
+     97,
+     118
+    ],
+    "OUTPUT_CHANGED": [
+     126,
+     134
+    ],
+    "IMAGE_BOUND": [
+     131,
+     166
+    ],
+    "client": [
+     138
+    ],
+    "GRANT_REQUIRED": [
+     140
+    ],
+    "get": [
+     144
+    ],
+    "REQUEST_LIMIT": [
+     148
+    ],
+    "GRANT_EXPIRED": [
+     176
+    ],
+    "SCOPE_DENIED": [
+     177
+    ],
+    "NOT_VISIBLE": [
+     178
+    ],
+    "RATE_LIMIT": [
+     179
+    ],
+    "DRIVE_UNAVAILABLE": [
+     180,
+     183
+    ],
+    "private_id": [
+     188
+    ],
+    "IDENTITY_REQUIRED": [
+     190
+    ],
+    "Drive": [
+     194
+    ],
+    "EXCLUSIVE_SLOT_REQUIRED": [
+     208
+    ],
+    "PARENT_REQUIRED": [
+     212
+    ],
+    "WRONG_ACCOUNT": [
+     217
+    ],
+    "WRONG_ROOT": [
+     220
+    ],
+    "WRONG_PARENT": [
+     233,
+     271
+    ],
+    "VISIBILITY_UNPROVEN": [
+     245
+    ],
+    "INVALID_STEM": [
+     250
+    ],
+    "PARTIAL_LISTING": [
+     263,
+     292,
+     313
+    ],
+    "CONTENT_SCOPE_REQUIRED": [
+     296
+    ],
+    "READBACK_CHANGED": [
+     302
+    ],
+    "delta": [
+     307
+    ],
+    "OUTSIDE_ACTIVITY": [
+     317
+    ],
+    "compare_png": [
+     321
+    ],
+    "VIEWPORT_MISMATCH": [
+     324
+    ],
+    "PIXEL_MISMATCH": [
+     338
+    ],
+    "reconcile": [
+     342
+    ],
+    "WRONG_ROUTE": [
+     348
+    ],
+    "CHECKSUM_MISSING": [
+     352
+    ],
+    "MIME_MISMATCH": [
+     354
+    ],
+    "MISSING_REFERENCE": [
+     357
+    ],
+    "BYTE_MISMATCH": [
+     365
+    ],
+    "correlate": [
+     369
+    ],
+    "SESSION_GAP": [
+     376
+    ],
+    "NO_OUTPUTS": [
+     379
+    ],
+    "RECEIPT_MISMATCH": [
+     393
+    ],
+    "IDENTITY_MISMATCH": [
+     397
     ]
    }
   }
@@ -2905,7 +4631,13 @@
    "check": "package-identity.test.mjs",
    "evidence": "tests.log",
    "assertion": "key, scope and all suggested commands",
-   "open": "installed identity, focus and assignment"
+   "open": "installed identity, focus and assignment",
+   "journey": "Build, window and shortcut preflight",
+   "xivTier": "physical",
+   "xivPrerequisite": "dedicated foreground Windows profile",
+   "xivCommand": "run --journey J00",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J01",
@@ -2913,7 +4645,13 @@
    "check": "journey.test.mjs",
    "evidence": "tests.log",
    "assertion": "one interactive grant in synthetic worker",
-   "open": "actual consent and second Connect"
+   "open": "actual consent and second Connect",
+   "journey": "Fresh Connect and authorized readiness",
+   "xivTier": "operator",
+   "xivPrerequisite": "DISPOSABLE_CONSENT",
+   "xivCommand": "plan --journey J01",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J02",
@@ -2921,7 +4659,13 @@
    "check": "journey.test.mjs",
    "evidence": "tests.log",
    "assertion": "cold native uses saved grant",
-   "open": "real browser restart"
+   "open": "real browser restart",
+   "journey": "Shelf persistence and restart",
+   "xivTier": "operator",
+   "xivPrerequisite": "RESTART_OPERATOR",
+   "xivCommand": "plan --journey J02",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J03",
@@ -2929,7 +4673,13 @@
    "check": "quiet.mjs",
    "evidence": "fanout.json",
    "assertion": "three Local subsets and single acquisition",
-   "open": "disk pixels and route"
+   "open": "disk pixels and route",
+   "journey": "Local screenshot and physical file proof",
+   "xivTier": "physical",
+   "xivPrerequisite": "Local marked directory",
+   "xivCommand": "run --journey J03",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J04",
@@ -2937,7 +4687,13 @@
    "check": "journey.test.mjs",
    "evidence": "tests.log",
    "assertion": "root versus managed bytes",
-   "open": "independent read-only Drive parent and checksum"
+   "open": "independent read-only Drive parent and checksum",
+   "journey": "Drive screenshot and parent evidence",
+   "xivTier": "physical",
+   "xivPrerequisite": "Google root and folder grants + content",
+   "xivCommand": "run --journey J04",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J05",
@@ -2945,7 +4701,13 @@
    "check": "quiet.mjs",
    "evidence": "fanout.json",
    "assertion": "mask 15 yields four siblings with one SHA",
-   "open": "physical four-way proof"
+   "open": "physical four-way proof",
+   "journey": "Four-way single capture",
+   "xivTier": "physical",
+   "xivPrerequisite": "four verified routes + volume consent",
+   "xivCommand": "run --journey J05",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J06",
@@ -2953,7 +4715,13 @@
    "check": "quiet.mjs",
    "evidence": "fanout.json",
    "assertion": "disabled avoids capture",
-   "open": "after live reconnect"
+   "open": "after live reconnect",
+   "journey": "All destinations off",
+   "xivTier": "operator",
+   "xivPrerequisite": "OFF_NEGATIVE_OPERATOR",
+   "xivCommand": "plan --journey J06",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J07",
@@ -2961,7 +4729,13 @@
    "check": "worker.test.mjs",
    "evidence": "tests.log",
    "assertion": "one effect per selected leaf, replay fence",
-   "open": "native image/link/audio/video across platforms"
+   "open": "native image/link/audio/video across platforms",
+   "journey": "Native menu and exact source bytes",
+   "xivTier": "physical",
+   "xivPrerequisite": "enabled menu + independent witness",
+   "xivCommand": "run --journey J07",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J08",
@@ -2969,7 +4743,13 @@
    "check": "worker.test.mjs",
    "evidence": "tests.log",
    "assertion": "separate native and capture routing",
-   "open": "physical mixed timing, manual upload absent"
+   "open": "physical mixed timing, manual upload absent",
+   "journey": "Interleaved menu and capture",
+   "xivTier": "physical",
+   "xivPrerequisite": "menu and saved choices",
+   "xivCommand": "run --journey J08",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J09",
@@ -2977,7 +4757,13 @@
    "check": "quiet.mjs",
    "evidence": "quiet-arms.json",
    "assertion": "five inputs expose two rejection stages",
-   "open": "all physical burst schedules, changing frame comparison"
+   "open": "all physical burst schedules, changing frame comparison",
+   "journey": "Measured shortcut bursts",
+   "xivTier": "operator",
+   "xivPrerequisite": "STRESS_ONLY",
+   "xivCommand": "plan --journey J09",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J10",
@@ -2985,7 +4771,13 @@
    "check": "quiet.mjs",
    "evidence": "quiet-arms.json",
    "assertion": "compare 30 s quiet, refresh, sixth input",
-   "open": "owner delay not reproduced"
+   "open": "owner delay not reproduced",
+   "journey": "Delayed appearance and quiet controls",
+   "xivTier": "operator",
+   "xivPrerequisite": "STRESS_ONLY",
+   "xivCommand": "plan --journey J10",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J11",
@@ -2993,7 +4785,13 @@
    "check": "candidate.test.mjs",
    "evidence": "tests.log",
    "assertion": "repeated Apply and Undo, paused provider choices",
-   "open": "full physical import and fault partitions"
+   "open": "full physical import and fault partitions",
+   "journey": "Manifest apply, pause, export and undo",
+   "xivTier": "operator",
+   "xivPrerequisite": "DISPOSABLE_MANIFEST",
+   "xivCommand": "plan --journey J11",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J12",
@@ -3001,7 +4799,13 @@
    "check": "google.test.mjs",
    "evidence": "tests.log",
    "assertion": "no second PUT after lost acknowledgement",
-   "open": "real transport and reconnect"
+   "open": "real transport and reconnect",
+   "journey": "Transport and folder recovery",
+   "xivTier": "operator",
+   "xivPrerequisite": "FAULT_ONLY",
+   "xivCommand": "plan --journey J12",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J13",
@@ -3009,7 +4813,13 @@
    "check": "candidate.test.mjs",
    "evidence": "tests.log",
    "assertion": "no dispatch after volatile loss",
-   "open": "installed worker and browser interruptions"
+   "open": "installed worker and browser interruptions",
+   "journey": "Volatile interruption recovery",
+   "xivTier": "operator",
+   "xivPrerequisite": "FAULT_ONLY",
+   "xivCommand": "plan --journey J13",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J14",
@@ -3017,7 +4827,13 @@
    "check": "bench.mjs",
    "evidence": "benchmark.jsonl",
    "assertion": "105 serial mock saves, History 100",
-   "open": "long mixed desktop load"
+   "open": "long mixed desktop load",
+   "journey": "Sustained bounded batches",
+   "xivTier": "operator",
+   "xivPrerequisite": "STRESS_ONLY",
+   "xivCommand": "plan --journey J14",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J15",
@@ -3025,7 +4841,13 @@
    "check": "notifications.test.mjs",
    "evidence": "tests.log",
    "assertion": "precedence and expiry",
-   "open": "does a human see a stale flash"
+   "open": "does a human see a stale flash",
+   "journey": "Notification and History settlement",
+   "xivTier": "physical",
+   "xivPrerequisite": "visible success badge and History output",
+   "xivCommand": "run --journey J15",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J16",
@@ -3033,7 +4855,13 @@
    "check": "policy.test.mjs",
    "evidence": "tests.log",
    "assertion": "persistence and reset independent",
-   "open": "cold storage failure UI"
+   "open": "cold storage failure UI",
+   "journey": "Concurrency migration and reset",
+   "xivTier": "operator",
+   "xivPrerequisite": "RATE_RESET_OPERATOR",
+   "xivCommand": "plan --journey J16",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J17",
@@ -3041,7 +4869,13 @@
    "check": "policy.test.mjs",
    "evidence": "generated.json",
    "assertion": "fixed boundaries and malformed numbers",
-   "open": "installed Chrome API quota"
+   "open": "installed Chrome API quota",
+   "journey": "Capture window matrix",
+   "xivTier": "operator",
+   "xivPrerequisite": "STRESS_ONLY",
+   "xivCommand": "plan --journey J17",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J18",
@@ -3049,7 +4883,13 @@
    "check": "policy.test.mjs",
    "evidence": "tests.log",
    "assertion": "shared native cap",
-   "open": "achievable menu speed"
+   "open": "achievable menu speed",
+   "journey": "Native rate windows",
+   "xivTier": "operator",
+   "xivPrerequisite": "STRESS_ONLY",
+   "xivCommand": "plan --journey J18",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J19",
@@ -3057,7 +4897,13 @@
    "check": "policy.test.mjs",
    "evidence": "tests.log",
    "assertion": "separate counters",
-   "open": "mixed in-flight policy changes"
+   "open": "mixed in-flight policy changes",
+   "journey": "Mixed lane contention",
+   "xivTier": "operator",
+   "xivPrerequisite": "STRESS_ONLY",
+   "xivCommand": "plan --journey J19",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J20",
@@ -3065,7 +4911,13 @@
    "check": "shelf-check.mjs",
    "evidence": "ui.json",
    "assertion": "start stop and four downloads",
-   "open": "installed Shelf controls"
+   "open": "installed Shelf controls",
+   "journey": "Session controls and exports",
+   "xivTier": "operator",
+   "xivPrerequisite": "RECORDER_PERMISSION",
+   "xivCommand": "plan --journey J20",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J21",
@@ -3073,7 +4925,13 @@
    "check": "recorder.test.mjs",
    "evidence": "tests.log",
    "assertion": "restart and deadline before late admission",
-   "open": "OS sleep, simultaneous windows"
+   "open": "OS sleep, simultaneous windows",
+   "journey": "Expiry across restart",
+   "xivTier": "operator",
+   "xivPrerequisite": "EXPIRY_OPERATOR",
+   "xivCommand": "plan --journey J21",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J22",
@@ -3081,7 +4939,13 @@
    "check": "recorder.test.mjs",
    "evidence": "tests.log",
    "assertion": "overflow gaps and 112 terminal records",
-   "open": "physical quota exhaustion"
+   "open": "physical quota exhaustion",
+   "journey": "History rollover and pressure",
+   "xivTier": "operator",
+   "xivPrerequisite": "PRESSURE_ONLY",
+   "xivCommand": "plan --journey J22",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J23",
@@ -3089,7 +4953,13 @@
    "check": "auth.test.mjs",
    "evidence": "tests.log",
    "assertion": "typed upload errors",
-   "open": "sanitization of every possible API failure"
+   "open": "sanitization of every possible API failure",
+   "journey": "API redaction",
+   "xivTier": "controlled",
+   "xivPrerequisite": "controlled donor tests",
+   "xivCommand": "controlled",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J24",
@@ -3097,7 +4967,13 @@
    "check": "test_engine.py",
    "evidence": "python.log",
    "assertion": "ties stay ambiguous, missing stream stays unmatched",
-   "open": "true clock skew across devices"
+   "open": "true clock skew across devices",
+   "journey": "Independent timestamp reconstruction",
+   "xivTier": "operator",
+   "xivPrerequisite": "ATTACH_AFTER_RUN",
+   "xivCommand": "plan --journey J24",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J25",
@@ -3105,7 +4981,13 @@
    "check": "recorder.test.mjs",
    "evidence": "tests.log",
    "assertion": "common envelope for four providers",
-   "open": "live provider parity"
+   "open": "live provider parity",
+   "journey": "Provider-neutral session",
+   "xivTier": "controlled",
+   "xivPrerequisite": "controlled donor tests",
+   "xivCommand": "controlled",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J26",
@@ -3113,7 +4995,13 @@
    "check": "recorder.test.mjs",
    "evidence": "tests.log",
    "assertion": "equal native IDs do not merge",
-   "open": "tenant collision and adversarial scheduler"
+   "open": "tenant collision and adversarial scheduler",
+   "journey": "Overlapping native IDs",
+   "xivTier": "controlled",
+   "xivPrerequisite": "controlled donor tests",
+   "xivCommand": "controlled",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J27",
@@ -3121,7 +5009,13 @@
    "check": "recorder.test.mjs",
    "evidence": "tests.log",
    "assertion": "duplicate registration refused",
-   "open": "future adapter routing and backpressure"
+   "open": "future adapter routing and backpressure",
+   "journey": "Adapter onboarding",
+   "xivTier": "controlled",
+   "xivPrerequisite": "controlled donor tests",
+   "xivCommand": "controlled",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J28",
@@ -3129,7 +5023,13 @@
    "check": "navigation.test.mjs",
    "evidence": "tests.log",
    "assertion": "one take per fresh window",
-   "open": "real activation, restricted tabs and remapping"
+   "open": "real activation, restricted tabs and remapping",
+   "journey": "Settings shortcut navigation",
+   "xivTier": "physical",
+   "xivPrerequisite": "dedicated foreground Windows profile",
+   "xivCommand": "run --journey J28",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J29",
@@ -3137,7 +5037,13 @@
    "check": "recorder.test.mjs",
    "evidence": "tests.log",
    "assertion": "modes and paged JSONL agree",
-   "open": "full decision reconstruction"
+   "open": "full decision reconstruction",
+   "journey": "Mode reconstruction",
+   "xivTier": "controlled",
+   "xivPrerequisite": "controlled donor tests",
+   "xivCommand": "controlled",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J30",
@@ -3145,7 +5051,13 @@
    "check": "bench.mjs",
    "evidence": "benchmark.jsonl",
    "assertion": "serial constrained V8 comparison",
-   "open": "true 4 GB device, real IDB throughput"
+   "open": "true 4 GB device, real IDB throughput",
+   "journey": "Recorder overhead",
+   "xivTier": "operator",
+   "xivPrerequisite": "BENCHMARK_ONLY",
+   "xivCommand": "plan --journey J30",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J31",
@@ -3153,7 +5065,13 @@
    "check": "shelf-check.mjs",
    "evidence": "ui.json",
    "assertion": "no command on Settings navigation",
-   "open": "early download events across restart"
+   "open": "early download events across restart",
+   "journey": "Settlement and export isolation",
+   "xivTier": "operator",
+   "xivPrerequisite": "RECORDER_PERMISSION",
+   "xivCommand": "plan --journey J31",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J32",
@@ -3161,7 +5079,13 @@
    "check": "gui-check.py",
    "evidence": "python.log",
    "assertion": "Tk starts and handles missing setup",
-   "open": "Windows, turnkey installed login"
+   "open": "Windows, turnkey installed login",
+   "journey": "Package bootstrap",
+   "xivTier": "physical",
+   "xivPrerequisite": "separate clean installation",
+   "xivCommand": "run --journey J32",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J33",
@@ -3169,7 +5093,13 @@
    "check": "test_engine.py",
    "evidence": "python.log",
    "assertion": "default mode preserves owner state",
-   "open": "verified live account readiness"
+   "open": "verified live account readiness",
+   "journey": "Already Connected startup",
+   "xivTier": "physical",
+   "xivPrerequisite": "existing Drive session + visibility",
+   "xivCommand": "run --journey J33",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J34",
@@ -3177,7 +5107,13 @@
    "check": "auth.test.mjs",
    "evidence": "tests.log",
    "assertion": "terminal PUT 401 invalidates without replay",
-   "open": "interactive expiry episode"
+   "open": "interactive expiry episode",
+   "journey": "Terminal auth recovery",
+   "xivTier": "operator",
+   "xivPrerequisite": "DISPOSABLE_RECONNECT",
+   "xivCommand": "plan --journey J34",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J35",
@@ -3185,7 +5121,13 @@
    "check": "auth.test.mjs",
    "evidence": "tests.log",
    "assertion": "no generic error triggers login",
-   "open": "live cancellation and account mismatch"
+   "open": "live cancellation and account mismatch",
+   "journey": "Non-auth circuit breaker",
+   "xivTier": "operator",
+   "xivPrerequisite": "AUTH_FAULT_ONLY",
+   "xivCommand": "plan --journey J35",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J36",
@@ -3193,7 +5135,13 @@
    "check": "gui-check.py",
    "evidence": "python.log",
    "assertion": "launcher defaults and blocked handoff",
-   "open": "existing connected Chrome window"
+   "open": "existing connected Chrome window",
+   "journey": "Existing window handoff",
+   "xivTier": "physical",
+   "xivPrerequisite": "dedicated foreground Windows profile",
+   "xivCommand": "run --journey J36",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J37",
@@ -3201,7 +5149,13 @@
    "check": "test_engine.py",
    "evidence": "python.log",
    "assertion": "shared lock, selection and parsing",
-   "open": "cross-platform concurrent desktop clients"
+   "open": "cross-platform concurrent desktop clients",
+   "journey": "CLI, GUI and console parity",
+   "xivTier": "controlled",
+   "xivPrerequisite": "controlled donor tests",
+   "xivCommand": "controlled",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J38",
@@ -3209,7 +5163,13 @@
    "check": "test_engine.py",
    "evidence": "handoff.jsonl",
    "assertion": "local window, URL and exact anchor",
-   "open": "public deployment and focus theft"
+   "open": "public deployment and focus theft",
+   "journey": "Manual and automatic site verification",
+   "xivTier": "physical",
+   "xivPrerequisite": "dedicated foreground Windows profile",
+   "xivCommand": "run --journey J38",
+   "xivStatus": "BLOCKED",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J39",
@@ -3217,7 +5177,13 @@
    "check": "test_engine.py",
    "evidence": "python.log",
    "assertion": "static trust, execution, timeout and crash",
-   "open": "malicious detached children outside contract"
+   "open": "malicious detached children outside contract",
+   "journey": "Trusted SDK",
+   "xivTier": "controlled",
+   "xivPrerequisite": "controlled donor tests",
+   "xivCommand": "controlled",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J40",
@@ -3225,7 +5191,13 @@
    "check": "test_engine.py",
    "evidence": "python.log",
    "assertion": "late attachment preserves report",
-   "open": "installed owner session during recovery"
+   "open": "installed owner session during recovery",
+   "journey": "Manual recording ownership",
+   "xivTier": "operator",
+   "xivPrerequisite": "OWNER_EXPORT_REQUIRED",
+   "xivCommand": "plan --journey J40",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   },
   {
    "id": "J41",
@@ -3233,7 +5205,13 @@
    "check": "test_engine.py",
    "evidence": "python.log",
    "assertion": "persistence, URL and snapshots, simulated manual and automatic sites",
-   "open": "second live site and photo catalog"
+   "open": "second live site and photo catalog",
+   "journey": "Website registry",
+   "xivTier": "controlled",
+   "xivPrerequisite": "controlled donor tests",
+   "xivCommand": "controlled",
+   "xivStatus": "NOT_RUN",
+   "xivEvidence": "AUDIT.md"
   }
  ]
 }

@@ -1,4 +1,4 @@
-"""Campaign XIII command dispatcher. No GUI imports in the CLI."""
+"""Campaign XIII / XIV command dispatcher. No GUI imports in the CLI."""
 
 import argparse
 import contextlib
@@ -15,6 +15,7 @@ import time
 import uuid
 from pathlib import Path
 import custom
+import plan14, daily14
 from checks import controlled
 import evidence as ev
 import sites
@@ -92,8 +93,12 @@ def parser():
         "preflight",
     ]:
         sub.add_parser(name)
-    for name in ["run", "plan"]:
+    daily14.commands(sub)
+    for name in ["run", "plan", "acquire", "daily", "recover"]:
         q = sub.add_parser(name, allow_abbrev=False)
+        plan14.add_flags(q)
+        if name == "recover":
+            q.add_argument("--resolved", action="store_true")
         group = q.add_mutually_exclusive_group()
         group.add_argument("--all", action="store_true")
         group.add_argument("--profile", choices=PROFILES)
@@ -164,6 +169,7 @@ def preflight():
     import importlib.util
 
     return dict(
+        kit=plan14.KIT,
         version=BUILD,
         extensionId=IDENTITY,
         os=platform.system(),
@@ -276,28 +282,31 @@ def plan(a):
     receipt = HERE.parents[2] / "build-receipt.json"
     if not receipt.is_file():
         receipt = HERE.parents[2] / "redown-mini/dist/build-receipt.json"
-    return dict(
-        schemaVersion=1,
-        build=BUILD,
-        extensionId=IDENTITY,
-        buildHash=ev.digest(receipt) if receipt.exists() else None,
-        site=site,
-        profile=profile,
-        connection=a.connection_mode,
-        qualification=a.qualification,
-        navigation=a.navigation,
-        delay=a.delay,
-        minimize=not a.no_minimize,
-        timeout=a.timeout,
-        seed=a.seed,
-        customHash=info and info["sha256"],
-        cases=rows,
-        files=files,
-        maxBytes=files * 32 * 1024**2,
-        requestEstimate=files * 24,
-        durationBudget=sum(i["timeout"] for i in rows) + a.timeout + a.delay + 120,
-        recorderOwner="qualification" if a.qualification else "owner",
-    ), info
+    return (
+        dict(
+            schemaVersion=1,
+            build=BUILD,
+            extensionId=IDENTITY,
+            buildHash=ev.digest(receipt) if receipt.exists() else None,
+            site=site,
+            profile=profile,
+            connection=a.connection_mode,
+            qualification=a.qualification,
+            navigation=a.navigation,
+            delay=a.delay,
+            minimize=not a.no_minimize,
+            timeout=a.timeout,
+            seed=a.seed,
+            customHash=info and info["sha256"],
+            cases=rows,
+            files=files,
+            maxBytes=files * 32 * 1024**2,
+            requestEstimate=files * 24,
+            durationBudget=sum(i["timeout"] for i in rows) + a.timeout + a.delay + 120,
+            recorderOwner="qualification" if a.qualification else "owner",
+        ),
+        info,
+    )
 
 
 def state():
@@ -503,16 +512,18 @@ def run(a, notify):
                 rows.append(
                     dict(
                         id=case["id"],
-                        status="NOT_RUN"
-                        if reason
-                        in [
-                            "FRESH_OPT_IN",
-                            "OWNER_RECORDING_PRESERVED",
-                            "STRESS_OPT_IN",
-                            "EXISTING_REQUIRED",
-                            "STOPPED",
-                        ]
-                        else "BLOCKED",
+                        status=(
+                            "NOT_RUN"
+                            if reason
+                            in [
+                                "FRESH_OPT_IN",
+                                "OWNER_RECORDING_PRESERVED",
+                                "STRESS_OPT_IN",
+                                "EXISTING_REQUIRED",
+                                "STOPPED",
+                            ]
+                            else "BLOCKED"
+                        ),
                         reason="INTERRUPTED" if reason == "STOPPED" else reason,
                     )
                 )
@@ -754,12 +765,58 @@ def exercise(case, d, watch, test, planrow, info, guard, wait, owned, authorize)
     return blocked("INDEPENDENT_RECONSTRUCTION_REQUIRED", observed=results)
 
 
-def dispatch(argv, notify=lambda _: None):
+def dispatch(argv, notify=lambda _: None, token=None):
     a = parser().parse_args(argv)
     c = a.command
+    if c == "run" and a.preview:
+        c = a.command = "plan"
+    if c in ("run", "plan", "acquire", "daily", "recover") and a.custom:
+        if c not in ("run", "plan"):
+            raise ValueError("CUSTOM_PROFILE")
+        if a.website == "photo-v2":
+            raise ValueError("CUSTOM_REQUIRES_LEGACY_SITE")
+    if c in ("run", "plan", "acquire", "daily", "recover") and not a.custom:
+        import acquire
+
+        legacy = a.website and a.website != "photo-v2"
+        if a.replay or a.remaining:
+            old = json.loads((a.replay or a.remaining).read_bytes())
+            legacy = "kit" not in (old if a.replay else old["plan"])
+        if legacy and (
+            c not in ("run", "plan")
+            or a.retry
+            or a.readiness_timeout
+            or a.route
+            or a.count
+            or a.kind
+            or a.daily
+            or a.match_start
+            or a.max_retries is not None
+        ):
+            raise ValueError("LEGACY_PROFILE")
+        if not legacy:
+            if c == "plan" or a.preview:
+                return acquire.preview(sys.modules[__name__], a)
+            return acquire.run(sys.modules[__name__], a, notify, token)
+    if c in (
+        "pin",
+        "witness",
+        "lookup",
+        "blind",
+        "score",
+        "reconcile",
+        "sanitize",
+        "merge",
+    ):
+        return daily14.dispatch(sys.modules[__name__], a, token)
     if c == "help":
         return {
             "usage": parser().format_help(),
+            "acquisition": "acquire --sequential --count 2 --kind all --route general --retry=1000ms [--preview]",
+            "daily": "daily --route general --readiness-timeout=120s --max-retries=2",
+            "full": "run --all --retry=10s --readiness-timeout=120s --max-retries=2",
+            "recovery": "recover --review RUN [--resolved] after independent review",
+            "research": "pin | witness | reconcile REPORT SESSION | blind REPORT | score REPORT OBSERVATIONS | sanitize REPORT | merge FILE ... | lookup TERM",
             "run": "run --all | --journey J03 --journey J04 | --custom FILE --trust HASH",
             "schemaVersion": 1,
             "website": "website list | add NAME URL | select ID | import FILE | show ID | remove ID confirm",
@@ -780,6 +837,10 @@ def dispatch(argv, notify=lambda _: None):
         return state()
     if c == "preflight":
         return preflight()
+    if c == "website" and a.op in ("show", "validate") and a.args == ["photo-v2"]:
+        import photos
+
+        return photos.PROFILE
     if c == "calibrate":
         from desktop import calibrate
 
@@ -852,6 +913,35 @@ def dispatch(argv, notify=lambda _: None):
                 "redown-folder",
             } and not data.get("drive"):
                 raise ValueError("DRIVE_UNCONFIRMED")
+            if data.get("confirmed"):
+                plan14.timing(argparse.Namespace(), data)
+                if data["mode"] not in ("saved", "paused", "imported", "unknown"):
+                    raise ValueError("MODE_UNKNOWN")
+                if set(data.get("witness", {})) - {
+                    "root",
+                    "folder",
+                    "account",
+                    "probe",
+                    "exclusive",
+                    "content",
+                }:
+                    raise ValueError("WITNESS_FIELDS")
+            if set(data) - {
+                "identity",
+                "version",
+                "dedicated",
+                "downloads",
+                "routes",
+                "drive",
+                "driveFreeBytes",
+                "qualification",
+                "confirmed",
+                "mode",
+                "timing",
+                "witness",
+                "chrome",
+            }:
+                raise ValueError("SETUP_FIELDS")
             ev.write(HOME / "setup.json", data)
             return {"setup": "saved"}
     if c == "attach":
@@ -893,6 +983,8 @@ def dispatch(argv, notify=lambda _: None):
                 x["id"] for x in data["plan"]["cases"]
             ]:
                 raise ValueError("CASE_MISMATCH")
+            if data.get("kit") == plan14.KIT:
+                daily14.validate(data, a.path)
             for name, h in data["artifacts"].items():
                 if Path(name).name != name or ev.digest(a.path.parent / name) != h:
                     raise ValueError("HASH_MISMATCH")
@@ -902,17 +994,36 @@ def dispatch(argv, notify=lambda _: None):
 
 if __name__ == "__main__":
     try:
+        token = None
+        if len(sys.argv) > 1 and (
+            sys.argv[1] == "witness"
+            or "--drive-witness" in sys.argv
+            and sys.argv[1] != "plan"
+            and "--preview" not in sys.argv
+        ):
+            import getpass
+
+            if not sys.stdin.isatty():
+                raise ValueError("INTERACTIVE_GRANT_REQUIRED")
+            token = getpass.getpass(
+                "Separate read-only Drive witness grant (never a Chrome token): "
+            )
         result = dispatch(
-            sys.argv[1:], lambda msg: print(msg, file=sys.stderr, flush=True)
+            sys.argv[1:], lambda msg: print(msg, file=sys.stderr, flush=True), token
         )
         print(json.dumps(result, indent=2))
         counts = result.get("counts", {}) if isinstance(result, dict) else {}
         sys.exit(
             1
             if counts.get("FAIL")
-            else 3
-            if counts.get("BLOCKED") or counts.get("NOT_RUN")
-            else 0
+            else (
+                3
+                if counts.get("BLOCKED")
+                or counts.get("NOT_RUN")
+                or isinstance(result, dict)
+                and result.get("blocker")
+                else 0
+            )
         )
     except Exception as e:
         print(json.dumps(dict(error=error(e))), file=sys.stderr)

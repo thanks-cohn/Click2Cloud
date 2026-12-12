@@ -104,14 +104,95 @@ def inventory():
         )
     if detail - {p["phase"] for p in producers}:
         raise ValueError("Unmapped heavy producer")
+    from routes import ROUTES, PROVIDERS, VERSION
+    from dataclasses import asdict
+
+    capabilities = json.loads(
+        json.dumps(
+            dict(
+                version=VERSION,
+                providers=PROVIDERS,
+                routes=[asdict(r) for r in ROUTES.values()],
+            )
+        )
+    )
+    sections = json.loads((here / "requirements14.json").read_bytes())
+    if [item["section"] for item in sections] != list(range(1, 18)):
+        raise ValueError("Requirements inventory")
+    for item in sections:
+        for file in item["sources"] + [item["evidence"], item["test"]]:
+            if not (here / file).is_file():
+                raise ValueError("Missing reference " + file)
+        if not item["open"] or not item["owner"]:
+            raise ValueError("Missing ownership")
+    for row in coverage:
+        if (
+            not row["xivTier"]
+            or not row["xivPrerequisite"]
+            or not (here / row["xivEvidence"]).exists()
+        ):
+            raise ValueError("Coverage gap")
+    for name in ["README.md", "AUDIT.md"]:
+        for target in re.findall(r"\]\(([^)]+)\)", (here / name).read_text()):
+            if (
+                not target.startswith("https://")
+                and not (here / target.split("#")[0]).is_file()
+            ):
+                raise ValueError("Missing link " + target)
     return dict(
         schemaVersion=1,
-        version="0.1.10",
+        version="0.1.11",
+        extension="0.1.10",
+        requirements=sections,
+        capabilities=capabilities,
+        cases=[
+            dict(
+                id="A14",
+                tier="physical",
+                result="BLOCKED",
+                test="test_smoke_two_complete",
+                evidence="AUDIT.md",
+            )
+        ],
         acquired="2026-12-12",
         files=rows,
         producers=producers,
         coverage=coverage,
     )
+
+
+def lookup(term):
+    data = json.loads(index.read_bytes())
+    if not term or len(term) > 100:
+        raise ValueError("QUERY")
+    key = term.casefold()
+    found = []
+    for group in ("coverage", "producers", "requirements", "cases"):
+        found.extend(
+            r
+            for r in data[group]
+            if key in json.dumps(r).casefold()
+            or group == "requirements"
+            and key == "section " + str(r["section"])
+        )
+    for row in data["capabilities"]["routes"]:
+        if key in json.dumps(row).casefold():
+            found.append(row)
+    for row in data["files"]:
+        symbols = {
+            name: lines
+            for name, lines in row["symbols"].items()
+            if key in name.casefold()
+        }
+        if symbols or key in row["path"].casefold():
+            found.append(dict(path=row["path"], symbols=symbols))
+    for name in ("README.md", "AUDIT.md", "KNOWLEDGE.md"):
+        found.extend(
+            line
+            for line in (here / name).read_text().splitlines()
+            if key in line.casefold()
+        )
+    return found
 
 
 if __name__ == "__main__":
@@ -129,20 +210,5 @@ if __name__ == "__main__":
             ).is_file():
                 sys.exit("Missing evidence " + item["evidence"])
     else:
-        data = json.loads(index.read_text())
-        for row in data["coverage"] + data["producers"]:
-            if term.lower() in json.dumps(row).lower():
-                print(json.dumps(row))
-        for row in data["files"]:
-            if term.lower() in json.dumps(row).lower():
-                print(
-                    row["path"],
-                    {
-                        k: v
-                        for k, v in row["symbols"].items()
-                        if term.lower() in k.lower()
-                    },
-                )
-        for line in (here / "KNOWLEDGE.md").read_text().splitlines():
-            if term.lower() in line.lower():
-                print(line)
+        for item in lookup(term):
+            print(json.dumps(item, ensure_ascii=True))

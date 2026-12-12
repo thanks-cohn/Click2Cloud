@@ -1,3 +1,5 @@
+Campaign XIV · [Current Mini 0.1.11 guide](campaign13/README.md) · [Audit](campaign13/AUDIT.md) · [42 journeys](campaign13/coverage.tsv). Run `launch.cmd lookup J04` in the extracted kit. Earlier entries are historical.
+
 Campaign XIII • [current Mini knowledge](campaign13/KNOWLEDGE.md) and [source query](campaign13/knowledge.py). Run python laboratory/agent-native/query.py xiii SCREENSHOT_CAPTURE_BUSY.
 
 # Script_belongs_here

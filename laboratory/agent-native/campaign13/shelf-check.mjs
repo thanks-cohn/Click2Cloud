@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const { chromium } = createRequire(import.meta.url)('playwright-core');
-const dir = new URL('../../../redown-mini/dist/unpacked/', import.meta.url);
+const dir = new URL('../../../redown-mini/src/', import.meta.url);
 const manifest = JSON.parse(await readFile(new URL('manifest.json', dir)));
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? '/usr/bin/chromium' });
 try {
@@ -63,6 +63,22 @@ try {
   await page.locator('#version').getByText(manifest.version).waitFor();
   await page.evaluate(() => window.navigateSettings());
   await page.locator('#settings').waitFor();
+  // Controlled only. Assert one persisted change per text/input click, both groups.
+  await page.click('#t-screenshots');
+  for (const key of ['general', 'redown', 'general-cloud', 'redown-folder']) {
+    const box = page.locator('#screenshot-' + key);
+    const before = await box.isChecked();
+    const flip = async (locator, expected) => {
+      await locator.click();
+      await page.locator('#loading').waitFor({state:'hidden'});
+      await page.click('#t-settings');
+      await page.click('#t-screenshots');
+      assert.equal(await box.isChecked(), expected);
+    };
+    await flip(box.locator('..').locator('span'), !before);
+    await flip(box, before);
+  }
+  await page.click('#t-settings');
   await page.check('#debug-mode');
   await page.locator('#recordings').waitFor();
   const rate = page.locator('#rate-screenshot');
@@ -104,6 +120,7 @@ try {
       version: manifest.version,
       browser: browser.version(),
       settings: 'PASS',
+      labelAndCheckboxPairs: 4,
       policyWarning: 'PASS',
       exports: 4,
     }),

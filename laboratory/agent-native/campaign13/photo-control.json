@@ -1,0 +1,559 @@
+[
+ {
+  "id": "IMG-0032257BF3",
+  "title": "Elephants in close view",
+  "category": "Images",
+  "subject": "animals",
+  "primary_object": "elephant",
+  "description": "Elephants in close view.",
+  "format": "jpeg",
+  "mime": "image/jpeg",
+  "width": 1024,
+  "height": 768,
+  "mapped_url": "https://open-images-dataset.s3.amazonaws.com/validation/0032257bf3cd56d0.jpg",
+  "url": "https://open-images-dataset.s3.amazonaws.com/validation/0032257bf3cd56d0.jpg",
+  "source_image_id": "0032257bf3cd56d0",
+  "original_source_url": "https://farm1.staticflickr.com/4127/5219758675_8b5cb85ba5_o.jpg",
+  "source_url": "https://www.flickr.com/photos/wakxy/5219758675/",
+  "original_source_title": "Untitled",
+  "source": "Open Images / joaquin uy",
+  "attribution": {
+   "creator": "joaquin uy",
+   "profile": "https://www.flickr.com/people/wakxy/",
+   "image_page": "https://www.flickr.com/photos/wakxy/5219758675/"
+  },
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0/",
+  "size_bytes": 437858,
+  "sha256": "b99fbe6c0f8dc4ae5c5c4dbd5e21178af23b4e7fdf90e440b95a6fa742f7a92d",
+  "filename": "0032257bf3cd56d0.jpg",
+  "tags": [
+   "animals",
+   "elephant",
+   "photograph",
+   "landscape"
+  ],
+  "availability": "verified",
+  "scenarios": [
+   "thumbnail-original",
+   "linked-image",
+   "scroll",
+   "related-preview",
+   "semantic-verification"
+  ],
+  "verified_reference_caption": "In this image I can see two elephants with saddles. There are buildings, trees, plants and there is grass. Also there is water.",
+  "source_captions": [
+   {
+    "dataset_id": "open_image",
+    "image_id": "0032257bf3cd56d0",
+    "annotator_id": 120,
+    "caption": "In this image I can see two elephants with saddles. There are buildings, trees, plants and there is grass. Also there is water."
+   }
+  ],
+  "expected_visible_objects": [
+   "elephant"
+  ],
+  "object_annotations": [
+   {
+    "label": "elephant",
+    "visible_boxes": [
+     [
+      0.125,
+      0.175,
+      0.946875,
+      1
+     ]
+    ],
+    "counts_verified": null,
+    "verified_color": null,
+    "evidence": [
+     "Open Images human boxes",
+     "Open Images verified positive image labels",
+     "Localized Narratives human caption",
+     "YOLOv5n detection corroboration"
+    ]
+   }
+  ],
+  "verified_counts": {},
+  "colors": [],
+  "scene_characteristics": [],
+  "spatial_relationships": [],
+  "visual_complexity": "low",
+  "semantic_verification_status": "human-sources-and-detector",
+  "detector_evidence": {
+   "elephant": [
+    {
+     "confidence": 0.879,
+     "box": [
+      0,
+      0.3443,
+      0.1534,
+      0.6734
+     ]
+    },
+    {
+     "confidence": 0.536,
+     "box": [
+      0.1152,
+      0.1266,
+      0.9395,
+      1
+     ]
+    }
+   ]
+  },
+  "perceptual_hash": "2f38c6cb0a3171f8",
+  "difference_hash": "27a797bb2b4b4bcf",
+  "thumbnail": "photo-thumbs/0032257bf3cd56d0.webp",
+  "thumbnail_sha256": "a3f447195c17b2014b75a0d7ff8acb4921dccaade49019b735cd50c874e74f1f",
+  "thumbnail_size_bytes": 19152,
+  "source_original_width": 1024,
+  "source_original_height": 768,
+  "source_mirror_sha256": "b99fbe6c0f8dc4ae5c5c4dbd5e21178af23b4e7fdf90e440b95a6fa742f7a92d",
+  "source_mirror_size_bytes": 437858,
+  "split": "held-out",
+  "activities": [],
+  "count_evidence": {},
+  "related_ids": [
+   "IMG-6D46D43A5A",
+   "IMG-BC45EDF5E7",
+   "IMG-D8DC53FF87",
+   "IMG-E47734B6EC",
+   "IMG-01BAC85F96",
+   "IMG-02B7E70979",
+   "IMG-03DDE11BBA",
+   "IMG-0755C308C0",
+   "IMG-08F564CEAD",
+   "IMG-0A389D8525",
+   "IMG-0D2EB36237",
+   "IMG-0E7294D6CE",
+   "IMG-0F31CD0C80",
+   "IMG-126197043E",
+   "IMG-128BBC3D96",
+   "IMG-129D098F40"
+  ]
+ },
+ {
+  "id": "IMG-006389262F",
+  "title": "One pizza in close view",
+  "category": "Images",
+  "subject": "food",
+  "primary_object": "pizza",
+  "description": "One pizza in close view.",
+  "format": "jpeg",
+  "mime": "image/jpeg",
+  "width": 1024,
+  "height": 768,
+  "mapped_url": "https://open-images-dataset.s3.amazonaws.com/validation/006389262f7ba7f1.jpg",
+  "url": "https://open-images-dataset.s3.amazonaws.com/validation/006389262f7ba7f1.jpg",
+  "source_image_id": "006389262f7ba7f1",
+  "original_source_url": "https://farm2.staticflickr.com/3852/14669025680_bf1ec0e606_o.jpg",
+  "source_url": "https://www.flickr.com/photos/stevecavers/14669025680",
+  "original_source_title": "Too many pizzas? Yes. Beef, 'shrooms, onion, garlic, & avocado.",
+  "source": "Open Images / Steve Cavers",
+  "attribution": {
+   "creator": "Steve Cavers",
+   "profile": "https://www.flickr.com/people/stevecavers/",
+   "image_page": "https://www.flickr.com/photos/stevecavers/14669025680"
+  },
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0/",
+  "size_bytes": 407433,
+  "sha256": "90d392c80c71068850037b77d0d4b61ce22ce15e7cd9f4e8908f356ae2ec4050",
+  "filename": "006389262f7ba7f1.jpg",
+  "tags": [
+   "food",
+   "pizza",
+   "photograph",
+   "landscape"
+  ],
+  "availability": "verified",
+  "scenarios": [
+   "thumbnail-original",
+   "linked-image",
+   "scroll",
+   "related-preview",
+   "semantic-verification"
+  ],
+  "verified_reference_caption": "In this image I can see that is a pizza place on a wooden surface.",
+  "source_captions": [
+   {
+    "dataset_id": "open_image",
+    "image_id": "006389262f7ba7f1",
+    "annotator_id": 163,
+    "caption": "In this image I can see that is a pizza place on a wooden surface."
+   }
+  ],
+  "expected_visible_objects": [
+   "pizza"
+  ],
+  "object_annotations": [
+   {
+    "label": "pizza",
+    "visible_boxes": [
+     [
+      0,
+      0.010416667,
+      1,
+      0.99791664
+     ]
+    ],
+    "counts_verified": 1,
+    "verified_color": null,
+    "evidence": [
+     "Open Images human boxes",
+     "Open Images verified positive image labels",
+     "Localized Narratives human caption",
+     "YOLOv5n detection corroboration"
+    ]
+   }
+  ],
+  "verified_counts": {
+   "pizza": 1
+  },
+  "colors": [],
+  "scene_characteristics": [],
+  "spatial_relationships": [],
+  "visual_complexity": "low",
+  "semantic_verification_status": "human-sources-and-detector",
+  "detector_evidence": {
+   "pizza": [
+    {
+     "confidence": 0.598,
+     "box": [
+      0,
+      0.0143,
+      0.9789,
+      0.9888
+     ]
+    }
+   ]
+  },
+  "perceptual_hash": "2fc0f9c1a08ba59e",
+  "difference_hash": "0b176a612fc65917",
+  "thumbnail": "photo-thumbs/006389262f7ba7f1.webp",
+  "thumbnail_sha256": "0568890f8864eaa726652e34cc3b8606d7dc2f05de028ddbcb1e0078cfa4e0e8",
+  "thumbnail_size_bytes": 26404,
+  "source_original_width": 1024,
+  "source_original_height": 768,
+  "source_mirror_sha256": "90d392c80c71068850037b77d0d4b61ce22ce15e7cd9f4e8908f356ae2ec4050",
+  "source_mirror_size_bytes": 407433,
+  "split": "training",
+  "activities": [],
+  "count_evidence": {
+   "pizza": {
+    "independent_human_narrative": true,
+    "individual_human_boxes": 1,
+    "detector_count": 1,
+    "basis": "singular human reference plus an eligible individual box"
+   }
+  },
+  "related_ids": [
+   "IMG-0069E8BE6D",
+   "IMG-1047925FD2",
+   "IMG-21ED709CB1",
+   "IMG-23FBD0B784",
+   "IMG-313AC00FA6",
+   "IMG-350DE344C9",
+   "IMG-5C8C9C8E48",
+   "IMG-698BEC371E",
+   "IMG-9AFF2FC077",
+   "IMG-9DC7D3DCC8",
+   "IMG-C05CA0F378",
+   "IMG-C4C07DC66C",
+   "IMG-D5AA758DBD",
+   "IMG-D7727B7FE7",
+   "IMG-DA9CD4487E",
+   "IMG-E15D7945E8"
+  ]
+ },
+ {
+  "id": "IMG-0B8613DD5B",
+  "title": "Buildings in close view",
+  "category": "Images",
+  "subject": "architecture",
+  "primary_object": "building",
+  "description": "Buildings in close view.",
+  "format": "png",
+  "mime": "image/png",
+  "width": 1024,
+  "height": 555,
+  "mapped_url": "https://open-images-dataset.s3.amazonaws.com/validation/0b8613dd5b9d1700.jpg",
+  "url": "photo-variants/0b8613dd5b9d1700.png",
+  "source_image_id": "0b8613dd5b9d1700",
+  "original_source_url": "https://farm1.staticflickr.com/7489/16030786206_d32e7cf4d5_o.jpg",
+  "source_url": "https://www.flickr.com/photos/aberrocreative/16030786206",
+  "original_source_title": "MidMichigan Innovation Center",
+  "source": "Open Images / Aberro Creative",
+  "attribution": {
+   "creator": "Aberro Creative",
+   "profile": "https://www.flickr.com/people/aberrocreative/",
+   "image_page": "https://www.flickr.com/photos/aberrocreative/16030786206"
+  },
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0/",
+  "size_bytes": 722253,
+  "sha256": "2b254c2f4211b3f7709dad35140313b607ed9b148e66b731bfd1b1794e50a039",
+  "filename": "0b8613dd5b9d1700.png",
+  "tags": [
+   "architecture",
+   "building",
+   "photograph",
+   "landscape"
+  ],
+  "availability": "verified",
+  "scenarios": [
+   "thumbnail-original",
+   "linked-image",
+   "scroll",
+   "related-preview",
+   "semantic-verification"
+  ],
+  "verified_reference_caption": "In this image we can see two buildings,on the left hand side building we can see the building name and a logo and the roof of the building is in round shape and on the roof we can see some lines and below the roof we can see some lights are attached and we can also see some box shaped designs on the walls and in the front we can see some plants and on the right hand side building we can see some lights on the roof and we can also see some plant pots and in between the buildings we can see a blue color door and in the background we can see sky.",
+  "source_captions": [
+   {
+    "dataset_id": "open_image",
+    "image_id": "0b8613dd5b9d1700",
+    "annotator_id": 134,
+    "caption": "In this image we can see two buildings,on the left hand side building we can see the building name and a logo and the roof of the building is in round shape and on the roof we can see some lines and below the roof we can see some lights are attached and we can also see some box shaped designs on the walls and in the front we can see some plants and on the right hand side building we can see some lights on the roof and we can also see some plant pots and in between the buildings we can see a blue color door and in the background we can see sky."
+   }
+  ],
+  "expected_visible_objects": [
+   "plant",
+   "building"
+  ],
+  "object_annotations": [
+   {
+    "label": "plant",
+    "visible_boxes": [
+     [
+      0.29388297,
+      0.7941176,
+      0.5398936,
+      0.9558824
+     ]
+    ],
+    "counts_verified": null,
+    "verified_color": null,
+    "evidence": [
+     "Open Images human boxes",
+     "Open Images verified positive image labels",
+     "Localized Narratives human caption"
+    ]
+   },
+   {
+    "label": "building",
+    "visible_boxes": [
+     [
+      0,
+      0.004901961,
+      0.9946808,
+      0.87990195
+     ]
+    ],
+    "counts_verified": null,
+    "verified_color": null,
+    "evidence": [
+     "Open Images human boxes",
+     "Open Images verified positive image labels",
+     "Localized Narratives human caption"
+    ]
+   }
+  ],
+  "verified_counts": {},
+  "colors": [],
+  "scene_characteristics": [],
+  "spatial_relationships": [],
+  "visual_complexity": "low",
+  "semantic_verification_status": "independent-human-sources",
+  "detector_evidence": {},
+  "perceptual_hash": "39a6369aca153ac9",
+  "difference_hash": "3c8e16c3bb385a1b",
+  "thumbnail": "photo-thumbs/0b8613dd5b9d1700.webp",
+  "thumbnail_sha256": "1102f71197981a402d31edddbe76a331aa11fa730c1c91e5d9c15f8e70dbdac4",
+  "thumbnail_size_bytes": 6826,
+  "source_original_width": 1024,
+  "source_original_height": 555,
+  "source_mirror_sha256": "87fe2ad8f36ce38be2a46a1e316861f9e6226064e47992b7589b50dbf5ba9aaf",
+  "source_mirror_size_bytes": 448276,
+  "split": "training",
+  "activities": [],
+  "count_evidence": {},
+  "related_ids": [
+   "IMG-F244500441",
+   "IMG-0BA133E5D7",
+   "IMG-0E03BF6311",
+   "IMG-0FA22C0DF9",
+   "IMG-1169459EFC",
+   "IMG-24D24E968D",
+   "IMG-2CF3CABAE9",
+   "IMG-2DCF0B0F14",
+   "IMG-3C808B9521",
+   "IMG-3D1477E596",
+   "IMG-403AFF532E",
+   "IMG-4262ED4710",
+   "IMG-5353800AD0",
+   "IMG-5A4201C24C",
+   "IMG-5C0BED3C81",
+   "IMG-63349B9E92"
+  ]
+ },
+ {
+  "id": "IMG-0471D3E80E",
+  "title": "Oranges",
+  "category": "Images",
+  "subject": "food",
+  "primary_object": "orange",
+  "description": "Oranges.",
+  "format": "webp",
+  "mime": "image/webp",
+  "width": 1024,
+  "height": 639,
+  "mapped_url": "https://open-images-dataset.s3.amazonaws.com/validation/0471d3e80e3b5a37.jpg",
+  "url": "photo-variants/0471d3e80e3b5a37.webp",
+  "source_image_id": "0471d3e80e3b5a37",
+  "original_source_url": "https://farm8.staticflickr.com/2525/4160317961_bf1f9a82e9_o.jpg",
+  "source_url": "https://www.flickr.com/photos/maggiejane/4160317961",
+  "original_source_title": "Orange for Endive and Escarole Salad",
+  "source": "Open Images / Maggie Hoffman",
+  "attribution": {
+   "creator": "Maggie Hoffman",
+   "profile": "https://www.flickr.com/people/maggiejane/",
+   "image_page": "https://www.flickr.com/photos/maggiejane/4160317961"
+  },
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0/",
+  "size_bytes": 77936,
+  "sha256": "1d80ba531d4f2b5300f64ad010306dc55a8201e81ed234cde9ab816793527d5e",
+  "filename": "0471d3e80e3b5a37.webp",
+  "tags": [
+   "food",
+   "orange",
+   "photograph",
+   "landscape"
+  ],
+  "availability": "verified",
+  "scenarios": [
+   "thumbnail-original",
+   "linked-image",
+   "scroll",
+   "related-preview",
+   "semantic-verification"
+  ],
+  "verified_reference_caption": "In this picture I can see peeled orange placed on the white surface.",
+  "source_captions": [
+   {
+    "dataset_id": "open_image",
+    "image_id": "0471d3e80e3b5a37",
+    "annotator_id": 87,
+    "caption": "In this picture I can see peeled orange placed on the white surface."
+   }
+  ],
+  "expected_visible_objects": [
+   "orange"
+  ],
+  "object_annotations": [
+   {
+    "label": "orange",
+    "visible_boxes": [
+     [
+      0.09899329,
+      0.14784946,
+      0.45805368,
+      0.69623655
+     ],
+     [
+      0.4647651,
+      0.51344085,
+      0.65268457,
+      0.86290324
+     ]
+    ],
+    "counts_verified": null,
+    "verified_color": null,
+    "evidence": [
+     "Open Images human boxes",
+     "Open Images verified positive image labels",
+     "Localized Narratives human caption",
+     "YOLOv5n detection corroboration"
+    ]
+   }
+  ],
+  "verified_counts": {},
+  "colors": [],
+  "scene_characteristics": [],
+  "spatial_relationships": [],
+  "visual_complexity": "low",
+  "semantic_verification_status": "human-sources-and-detector",
+  "detector_evidence": {
+   "orange": [
+    {
+     "confidence": 0.797,
+     "box": [
+      0.6875,
+      0.436,
+      0.9578,
+      0.6667
+     ]
+    },
+    {
+     "confidence": 0.748,
+     "box": [
+      0.096,
+      0.1405,
+      0.4603,
+      0.7029
+     ]
+    },
+    {
+     "confidence": 0.546,
+     "box": [
+      0.4618,
+      0.518,
+      0.653,
+      0.8642
+     ]
+    },
+    {
+     "confidence": 0.425,
+     "box": [
+      0.4743,
+      0.3135,
+      0.7265,
+      0.58
+     ]
+    }
+   ]
+  },
+  "perceptual_hash": "3d51c0594f4a6b65",
+  "difference_hash": "c0b81f77333b2dcc",
+  "thumbnail": "photo-thumbs/0471d3e80e3b5a37.webp",
+  "thumbnail_sha256": "78bf416ecfa655779489d41e183cd7ddaa5b0302b77344c99d463440b25b73e8",
+  "thumbnail_size_bytes": 6526,
+  "source_original_width": 1024,
+  "source_original_height": 639,
+  "source_mirror_sha256": "2b9eb276eed6eb3a5f13769d5174b0f5b5a9faf46f8e30c07674a6dc1f28653d",
+  "source_mirror_size_bytes": 473504,
+  "split": "training",
+  "activities": [],
+  "count_evidence": {},
+  "related_ids": [
+   "IMG-1EC9C56575",
+   "IMG-52C33ABF08",
+   "IMG-8C7D696104",
+   "IMG-C9EBD63BC7",
+   "IMG-A4AF703FAB",
+   "IMG-006389262F",
+   "IMG-0069E8BE6D",
+   "IMG-009DFE7E81",
+   "IMG-09A786D569",
+   "IMG-09B616A357",
+   "IMG-0EAA47DB47",
+   "IMG-1047925FD2",
+   "IMG-14E47962C0",
+   "IMG-15CEC6633D",
+   "IMG-19BCF0CB83",
+   "IMG-1DAD771AEE"
+  ]
+ }
+]

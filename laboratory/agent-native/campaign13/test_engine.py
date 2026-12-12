@@ -199,7 +199,7 @@ class Frontends(unittest.TestCase):
                 )
                 r.dispatch(["validate", result["report"]])
         with patch.object(r.sites, "verify", side_effect=ValueError("WRONG_ADDRESS")):
-            result = r.dispatch(["run", "--delay", "0", "--journey", "J36"])
+            result = r.dispatch(["run", "--website", "canonical", "--delay", "0", "--journey", "J36"])
             self.assertEqual(result["blocker"], "WRONG_ADDRESS")
 
 
