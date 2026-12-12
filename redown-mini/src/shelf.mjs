@@ -1,3 +1,4 @@
+import { mountReports } from './reports.mjs';
 import { presenter } from './notifications.mjs';
 import { apiVersion, commandRequest } from './api.mjs';
 import { manifestLimit } from './contract.mjs';
@@ -234,6 +235,8 @@ async function refresh() {
   renderLoading();
   $('debug-mode').checked = state.debug;
   $('advanced-tools').hidden = !state.debug;
+  reports.show(state.debug);
+  reports.render('refresh');
   if (!state.debug) clearConsole();
   $('assignments').textContent = state.assignments.map((row, index) =>
     'Binding ' + (index + 1) + ' · ' + (row.shortcut || 'Unassigned')).join('  |  ');
@@ -336,8 +339,9 @@ $('command-form').addEventListener('submit', event => {
   });
 });
 
-$('debug-mode').addEventListener('change', event => {
+$('debug-mode').addEventListener('change', async event => {
   const enabled = event.target.checked;
+  if (!enabled && !await reports.confirmOff()) { event.target.checked = true; return; }
   if (!enabled) { $('advanced-tools').hidden = true; clearConsole(); }
   void perform(async () => {
     try { report('debug.set', await request('debug.set', { enabled, confirmed: true })); }
@@ -407,6 +411,7 @@ tabs.forEach((tab, index) => {
   });
 });
 
+const reports = mountReports($, () => { select($('t-settings')); $('t-settings').focus(); });
 let timer;
 chrome.runtime.onMessage?.addListener(message => {
   if (message?.event === 'redown-outcome') notify(message.detail, message.started);

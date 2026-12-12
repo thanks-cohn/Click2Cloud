@@ -654,8 +654,8 @@
   },
   {
    "path": "redown-mini/src/manifest.json",
-   "sha256": "f3cd902b8498ce622ae44b132682962ed6e8d668182da9fee38fbec5909782de",
-   "lines": 57,
+   "sha256": "9be1d82f558a5dcafde20d2ff10afd0042f9e0693945c8b09fb3b8616053ebe5",
+   "lines": 64,
    "symbols": {}
   },
   {
@@ -674,6 +674,33 @@
     ],
     "inactivePreference": [
      121
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/navigation.mjs",
+   "sha256": "2391c7e19460b4a3bdb0d4c28fbace7385d220605a47d9bd64ee5f79315edb71",
+   "lines": 33,
+   "symbols": {
+    "navigation": [
+     1
+    ],
+    "open": [
+     3
+    ],
+    "worker": [
+     5,
+     14,
+     29
+    ],
+    "SETTINGS_WINDOW_UNAVAILABLE": [
+     5
+    ],
+    "SETTINGS_OPEN_FAILED": [
+     14
+    ],
+    "take": [
+     24
     ]
    }
   },
@@ -1030,8 +1057,8 @@
   },
   {
    "path": "redown-mini/src/recorder.mjs",
-   "sha256": "ba55f34926a5822ec4ae34ccdcb230c13c806275452d3f885cabb96f26cf7ed8",
-   "lines": 248,
+   "sha256": "989d0fb8f1192d8cef655a7c6c6dd282516a88eef8ea331ad31657ba52f758ce",
+   "lines": 251,
    "symbols": {
     "openDB": [
      18
@@ -1052,181 +1079,222 @@
      73
     ],
     "persist": [
-     85
+     88
     ],
     "RECORDING_STORAGE": [
-     89
+     92
     ],
     "advance": [
-     97
+     100
     ],
     "commit": [
-     112
+     115
     ],
     "list": [
-     145
+     148
     ],
     "flush": [
-     149
+     152
     ],
     "schedule": [
-     157
+     160
     ],
     "emit": [
-     162
+     165
     ],
     "control": [
-     171
+     174
     ],
     "RECORDING_UNAVAILABLE": [
-     175
+     178
     ],
     "RECORDING_INVALID": [
-     182
+     185
     ],
     "REPORT_LIMIT": [
-     183
+     186
     ],
     "REPORT_LOCKED": [
-     195
+     198
     ],
     "REPORT_GAP": [
-     215
+     218
     ],
     "exportReport": [
-     220
+     223
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/reports.mjs",
+   "sha256": "87e02ba7ed5fee8629206576aba161d229f821a7d7a2cb6bcd88f001557fdd56",
+   "lines": 106,
+   "symbols": {
+    "mountReports": [
+     3
+    ],
+    "RECORDING_UNAVAILABLE": [
+     6,
+     18
+    ],
+    "navigate": [
+     9
+    ],
+    "counts": [
+     19
+    ],
+    "paint": [
+     32
+    ],
+    "refresh": [
+     57
+    ],
+    "change": [
+     65
+    ],
+    "DURATION_INVALID": [
+     72
     ]
    }
   },
   {
    "path": "redown-mini/src/shelf.css",
-   "sha256": "baed68f62c03a0293ea6703952c81a1ae044933650dcb2251419a99e2c849255",
-   "lines": 131,
+   "sha256": "e16473c2bddc80ab8b9b291e701753c85bf0999464d558d413e7c90f424353e8",
+   "lines": 139,
    "symbols": {}
   },
   {
    "path": "redown-mini/src/shelf.html",
-   "sha256": "6c019b697117df12c1eff912a830462c0a6f4a79fb2c38efaf3e37974f9c7ad6",
-   "lines": 162,
+   "sha256": "4ac491226056377d473dad78a0918002890e0810c54be6b4d97ee9d338f7f11c",
+   "lines": 182,
    "symbols": {}
   },
   {
    "path": "redown-mini/src/shelf.mjs",
-   "sha256": "f03e3897f2424e7668beb891896cc48b8e5128a5a61711f06200f846c67cce02",
-   "lines": 427,
+   "sha256": "7a1c5d8a700d3536816b30007b95939bb4f48986b4c6b164d9871aa2f8f64e0c",
+   "lines": 432,
    "symbols": {
     "report": [
-     16
+     17
     ],
     "renderLoading": [
-     68
+     69
     ],
     "request": [
-     87
+     88
     ],
     "SHELF_UNAVAILABLE": [
-     91
+     92
     ],
     "explain": [
-     96
+     97
     ],
     "renderManifests": [
-     100
+     101
     ],
     "renderActivity": [
-     129
+     130
     ],
     "renderProviders": [
-     184
+     185
     ],
     "clearConsole": [
-     217
+     218
     ],
     "refresh": [
-     225
+     226
     ],
     "perform": [
-     245
+     248
     ],
     "downloadManifest": [
-     259
+     262
     ],
     "MANIFEST_SIZE": [
-     279
-    ],
-    "MANIFEST_INVALID": [
      282
     ],
+    "MANIFEST_INVALID": [
+     285
+    ],
     "select": [
-     389
+     393
     ]
    }
   },
   {
    "path": "redown-mini/src/worker.mjs",
-   "sha256": "29b1fa3896447670be213ebff4a5cf0e8ebd3635bd6718ad1f1b8c2758fb8118",
-   "lines": 199,
+   "sha256": "290078fdb08844654c1b20e590190504f225ea1b79a7efda8ac9d72ee81de9fb",
+   "lines": 216,
    "symbols": {
     "start": [
-     13
+     14
     ],
     "badge": [
-     25
+     29
     ],
     "outcome": [
-     32
+     36
     ],
     "worker": [
-     33,
-     90,
-     96,
-     99,
-     105,
-     138
+     37,
+     95,
+     101,
+     104,
+     110,
+     143
     ],
     "project": [
-     44
+     48
     ],
     "background": [
-     50
+     54
     ],
     "BROWSER_BOUNDARY_UNAVAILABLE": [
-     53,
-     182
+     57,
+     199
     ],
     "initialize": [
-     59
+     63
     ],
     "snapshot": [
-     71
+     75
     ],
     "restoreGoogle": [
-     78
+     82
     ],
     "SCREENSHOT_PAGE_UNSUPPORTED": [
-     110
+     115
     ],
     "SCREENSHOT_CAPTURE_BUSY": [
-     111
+     116
     ],
     "browser": [
-     117
+     122
     ],
     "MENU_AUTHORITY_REQUIRED": [
-     145,
-     151,
-     152,
-     156
+     150,
+     156,
+     157,
+     161
     ],
     "DEBUG_WRITE_UNCONFIRMED": [
-     165
+     170
+    ],
+    "shelf": [
+     187
+    ],
+    "DEBUG_REQUIRED": [
+     188
+    ],
+    "RECORDING_UNAVAILABLE": [
+     191
     ]
    }
   },
   {
    "path": "campaign13/KNOWLEDGE.md",
-   "sha256": "b17f4159b2c9e466eca012f892ccf911034b912dfc8f75df8412380f3d2a9bba",
-   "lines": 39,
+   "sha256": "82fb8f381aadb7a41b213ce151645345a97343b452696f49bde4be2c2b070cb7",
+   "lines": 45,
    "symbols": {}
   },
   {
@@ -1236,6 +1304,16 @@
    "symbols": {
     "inventory": [
      10
+    ]
+   }
+  },
+  {
+   "path": "campaign13/navigation.test.mjs",
+   "sha256": "ab4b2c50e1d0b5c57cc927b18e1d6cabdc12f7d0fda53093760ed5af4b63e711",
+   "lines": 16,
+   "symbols": {
+    "SETTINGS_OPEN_FAILED": [
+     15
     ]
    }
   },

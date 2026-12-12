@@ -129,3 +129,11 @@ html { scrollbar-gutter:stable }
 }
 @media (max-width:365px) or (max-width:23rem) { .tabs { grid-template-columns:repeat(2,minmax(0,1fr)) } }
 @media (max-width:19rem) { .heading { flex-wrap:wrap } .action { max-width:100% } .rail { flex-wrap:wrap } }
+#recordings fieldset { margin:8px 0; min-width:0; border:1px solid; padding:10px }
+#recordings label, #recordings output { display:block; margin:8px 0; font-weight:700 }
+#recordings input:not([type=radio]), #recordings select { display:block; width:100%; margin-top:6px; background:white; color:#111; padding:8px; border:2px solid }
+#recordings input::placeholder, .rate input::placeholder { color:#004cff; opacity:1 }
+.record-buttons { display:grid; grid-template-columns:1fr 1fr; gap:6px }
+#record-counts { height:9.5em; overflow:auto; font:12px/1.5 monospace; white-space:pre-line }
+#record-state { min-height:1.8em }
+#record-error { overflow-wrap:anywhere }

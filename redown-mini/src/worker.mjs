@@ -1,3 +1,4 @@
+import { navigation } from './navigation.mjs';
 import { recorder } from './recorder.mjs';
 import { apiVersion, createApi } from './api.mjs';
 import { acquireSelected, activeDocument, capture, createMenu, watchVisibleDocument } from './browser.mjs';
@@ -13,8 +14,11 @@ const debugKey = 'redown-mini.debug.v1';
 export function start(api, options = {}) {
   const manifest = api.runtime.getManifest();
   const version = manifest.version;
-  const recordings = recorder(version, options.recording);
+  const recordings = recorder(version, {changed:()=>{
+    void api.runtime.sendMessage?.({event:'redown-reports'})?.catch(()=>{});
+  }, ...options.recording});
   const { emit } = recordings;
+  const nav = navigation(api,emit);
   const storage = api.storage.local;
   const config = createConfig(storage, { version });
   const google = options.google ?? createGoogle({ registration: manifest.oauth2, identity: api.identity, storage, emit,
@@ -86,6 +90,7 @@ export function start(api, options = {}) {
   }
 
   api.commands.onCommand.addListener((command, tab) => {
+    if (command === 'open.settings') return nav.open(tab?.windowId);
     if (!commands.includes(command)) return;
     emit('worker','input',{kind:'screenshot',stage:command});
     const oversizedUrl = typeof tab?.url === 'string' && tab.url.length > 8192;
@@ -174,6 +179,18 @@ export function start(api, options = {}) {
 
   api.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (sender.id !== api.runtime.id || sender.url !== shelfUrl) return false;
+    if (message?.channel === 'mini-settings-v1') {
+      (async()=>{
+        const {action,options={}}=message;
+        if (action==='navigate') return nav.take(options.windowId);
+        if (action==='binding') return (await api.commands.getAll()).find(c=>c.name==='open.settings')?.shortcut || 'Unassigned';
+        if (action==='render') { emit('shelf','render',{stage:options.stage}); return; }
+        if (!['status','start','stop','forget'].includes(action) || !(await debug.get())) throw Error('DEBUG_REQUIRED');
+        return recordings.control(action,options);
+      })().then(value=>sendResponse({value}),error=>sendResponse({error:
+        /^[A-Z_]+$/.test(error?.message)?error.message:'RECORDING_UNAVAILABLE'}));
+      return true;
+    }
     const surface = message?.surface === 'console' ? 'console' : 'shelf';
     const request = surface === 'console' ? message.request : message;
     dispatch(request, surface).then(

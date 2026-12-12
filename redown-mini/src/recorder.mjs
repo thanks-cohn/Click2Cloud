@@ -79,7 +79,10 @@ export function recorder(build, {factory = globalThis.indexedDB, clock = Date.no
     row.sessionId = s.sessionId;
     row.sequence = ++s.count;
     batch.push(row);
-    const key = row.phase === 'output' ? row.state : row.phase;
+    if (row.phase==='output' && row.state==='complete' && row.proof) s.totals.verified=(s.totals.verified??0)+1;
+    if (row.phase==='output' && row.stage==='acknowledged' && row.state==='submitted' ||
+        row.phase==='api' && row.state==='acknowledged') s.totals.acknowledged=(s.totals.acknowledged??0)+1;
+    const key = row.phase==='terminal' && row.state==='rejected' ? 'rejection' : row.phase === 'output' ? row.state : row.phase;
     s.totals[key] = (s.totals[key] ?? 0) + 1;
   }
   async function persist(s, rows) {

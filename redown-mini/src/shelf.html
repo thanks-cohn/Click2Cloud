@@ -133,10 +133,30 @@
       <article class="setting-card shortcuts">
         <div class="setting-heading"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h1m3 0h1m3 0h1m3 0h1M6 12h1m3 0h1m3 0h1m3 0h1M8 16h8"/></svg></span><h3>Chrome Shortcuts</h3></div>
         <button type="button" class="setting-button" id="shortcuts">Assign shortcuts <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
-        <p id="assignments" class="subtle"></p>
+        <p id="assignments" class="subtle"></p><p id="settings-key" class="subtle"></p>
       </article>
       <article class="setting-card debug-card">
         <label class="debug-control"><span class="setting-icon" aria-hidden="true">›_</span><strong>Debug Mode</strong><input type="checkbox" id="debug-mode" aria-controls="advanced-tools"></label>
+      </article>
+      <article class="setting-card" id="recordings" hidden>
+        <h3>Recording Sessions</h3>
+        <fieldset id="session-fields">
+          <legend>Recording mode</legend>
+          <label><input type="radio" name="mode" value="light" checked> Lightweight</label>
+          <p>Attempts, file outcomes and API results.</p>
+          <label><input type="radio" name="mode" value="heavy"> Detailed (Heavy)</label>
+          <p>Includes decisions and queue measurements. Uses more memory and disk.</p>
+          <label>Session name (optional)<input type="text" maxlength="80" id="session-name" placeholder="Example: Regression Run 001"></label>
+          <label>Recording duration (hours)<input type="number" id="session-hours" step="any" min="0" placeholder="Example: 4"></label>
+        </fieldset>
+        <p>Blank duration uses 4 hours. Profile-wide, private file identifiers. Up to 8 reports and 20,000 events each. Detail limited after 16,000.</p>
+        <div class="record-buttons"><button id="start-recording">Start Recording</button><button id="stop-recording" disabled>Stop Recording</button></div>
+        <output id="record-state" aria-live="polite">Ready to record</output>
+        <div id="record-counts"></div>
+        <label>Session Reports<select id="session-reports"></select></label>
+        <div class="record-buttons"><button id="export-json" disabled>Export JSON</button><button id="export-jsonl" disabled>Export JSONL</button></div>
+        <button id="forget-report" disabled>Forget selected report</button>
+        <output id="record-error" role="alert"></output>
       </article>
       <section id="advanced-tools" hidden>
         <div class="command-disclosure">
