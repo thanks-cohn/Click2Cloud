@@ -1,3 +1,4 @@
+import { policies } from './policy.mjs';
 import { navigation } from './navigation.mjs';
 import { recorder } from './recorder.mjs';
 import { apiVersion, createApi } from './api.mjs';
@@ -20,6 +21,7 @@ export function start(api, options = {}) {
   const { emit } = recordings;
   const nav = navigation(api,emit);
   const storage = api.storage.local;
+  const rates = policies(storage,emit);
   const config = createConfig(storage, { version });
   const google = options.google ?? createGoogle({ registration: manifest.oauth2, identity: api.identity, storage, emit,
     changed: () => {
@@ -56,6 +58,7 @@ export function start(api, options = {}) {
     work.catch(error => {
       const code = error?.code ?? 'BROWSER_BOUNDARY_UNAVAILABLE';
       console.warn('ReDown', code);
+      if (code==='USER_RATE_LIMIT') emit('worker','rejection',{code});
       if (save) outcome({ type: 'admission', code }, started);
     });
   }
@@ -93,6 +96,7 @@ export function start(api, options = {}) {
     if (command === 'open.settings') return nav.open(tab?.windowId);
     if (!commands.includes(command)) return;
     emit('worker','input',{kind:'screenshot',stage:command});
+    const received=performance.now();
     const oversizedUrl = typeof tab?.url === 'string' && tab.url.length > 8192;
     const delivered = { id: tab?.id, windowId: tab?.windowId, url: oversizedUrl ? null : tab?.url };
     // Chrome cannot capture the pixels from an earlier gesture. Reject a
@@ -111,7 +115,9 @@ export function start(api, options = {}) {
       const recovery = targets.some(target => target.provider === 'google' && target.code) ? restoreGoogle() : null;
       return { ...state, gesture, recovery };
     } : undefined;
-    background(operations.run('screenshot', null, async (state,operationId) => {
+    background(rates.run(async()=>{
+      if (!rates.allow('screenshot',received)) throw issue('USER_RATE_LIMIT');
+      return operations.run('screenshot', null, async (state,operationId) => {
       if (oversizedUrl) throw issue('SCREENSHOT_PAGE_UNSUPPORTED');
       if (!ticket) throw issue('SCREENSHOT_CAPTURE_BUSY');
       watch.verify();
@@ -128,7 +134,8 @@ export function start(api, options = {}) {
         return screenshotOutputs(state.screenshot, gesture.url, command, readiness);
       } : undefined;
       return { ...result, releaseCapture, resolveGoogle, revision: state.screenshot.revision };
-    }, 'screenshot', plan).finally(() => {
+    }, 'screenshot', plan);
+    }).finally(() => {
       watch?.close();
       releaseCapture();
     }), true);
@@ -145,7 +152,10 @@ export function start(api, options = {}) {
     let source;
     try { source = nativeSource(info); }
     catch { /* Keep only the bounded typed rejection in the queued closure. */ }
-    background(operations.run('native', Number(match[1]), async state => {
+    const received=performance.now();
+    background(rates.run(async()=>{
+      if (!rates.allow('native',received)) throw issue('USER_RATE_LIMIT');
+      return operations.run('native', Number(match[1]), async state => {
       const { menu: row } = state;
       if (row.revision !== Number(match[1])) throw issue('MENU_AUTHORITY_REQUIRED');
       // A cold worker rebuilds the exact acknowledged generation. A provider
@@ -161,7 +171,8 @@ export function start(api, options = {}) {
         throw issue('MENU_AUTHORITY_REQUIRED');
       }
       return { ...payload, targets: [target], revision: row.revision };
-    }, lane, snapshot), true);
+    }, lane, snapshot);
+    }), true);
   });
 
   const debug = { get: async () => (await storage.get(debugKey))[debugKey] === true,
@@ -182,6 +193,8 @@ export function start(api, options = {}) {
     if (message?.channel === 'mini-settings-v1') {
       (async()=>{
         const {action,options={}}=message;
+        if (action==='rates') { await rates.ready; return rates.values; }
+        if (action==='rates.set') return rates.set(options.kind,options.value);
         if (action==='navigate') return nav.take(options.windowId);
         if (action==='binding') return (await api.commands.getAll()).find(c=>c.name==='open.settings')?.shortcut || 'Unassigned';
         if (action==='render') { emit('shelf','render',{stage:options.stage}); return; }

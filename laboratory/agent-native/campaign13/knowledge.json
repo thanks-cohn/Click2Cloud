@@ -706,8 +706,8 @@
   },
   {
    "path": "redown-mini/src/notifications.mjs",
-   "sha256": "933c21b063a43665449655b37bcddcadb130beed700f28095bba267fa5f7afbd",
-   "lines": 73,
+   "sha256": "10dce739c6199cffd619409acc0e1eb2ef4b668b61f46b6449e51205bf2eb693",
+   "lines": 74,
    "symbols": {
     "rule": [
      3
@@ -718,35 +718,38 @@
     "JOURNAL_CAPACITY": [
      10
     ],
-    "SCREENSHOT_DESTINATION_DISABLED": [
-     12
+    "USER_RATE_LIMIT": [
+     11
     ],
-    "SCREENSHOT_NO_MATCHING_RULES": [
+    "SCREENSHOT_DESTINATION_DISABLED": [
      13
     ],
-    "SCREENSHOT_CAPTURE_BUSY": [
+    "SCREENSHOT_NO_MATCHING_RULES": [
      14
     ],
+    "SCREENSHOT_CAPTURE_BUSY": [
+     15
+    ],
     "CONFIG_REVISION_CHANGED": [
-     40
-    ],
-    "PREVIEW_UNAVAILABLE": [
-     40
-    ],
-    "PREVIEW_ALREADY_STAGED": [
      41
     ],
+    "PREVIEW_UNAVAILABLE": [
+     41
+    ],
+    "PREVIEW_ALREADY_STAGED": [
+     42
+    ],
     "decide": [
-     47
+     48
     ],
     "presenter": [
-     55
+     56
     ],
     "dismiss": [
-     57
+     58
     ],
     "notify": [
-     62
+     63
     ]
    }
   },
@@ -965,6 +968,41 @@
    }
   },
   {
+   "path": "redown-mini/src/policy.mjs",
+   "sha256": "a4a0578ba368b5594ae2880890cff216ad9369ed40349217cc26dc3a0fa2f59a",
+   "lines": 51,
+   "symbols": {
+    "validate": [
+     2
+    ],
+    "RATE_INVALID": [
+     8,
+     32
+    ],
+    "limiter": [
+     11
+    ],
+    "policies": [
+     21
+    ],
+    "set": [
+     31
+    ],
+    "allow": [
+     40
+    ],
+    "worker": [
+     43
+    ],
+    "RATE_READ_FAILED": [
+     44
+    ],
+    "USER_RATE_LIMIT": [
+     44
+    ]
+   }
+  },
+  {
    "path": "redown-mini/src/portable.mjs",
    "sha256": "f4aa8961269d6d55bad59725728e67ab9c3e33f32e85595acf187ccc8b4a55b4",
    "lines": 424,
@@ -1052,6 +1090,28 @@
     ],
     "compareManifests": [
      418
+    ]
+   }
+  },
+  {
+   "path": "redown-mini/src/rate-ui.mjs",
+   "sha256": "d48ba620c59fbb15d5c847c56ccf2120c3bbbe3de0b966359894e006a22b4400",
+   "lines": 61,
+   "symbols": {
+    "mountRates": [
+     2
+    ],
+    "RATE_STORAGE_UNAVAILABLE": [
+     5
+    ],
+    "preview": [
+     23
+    ],
+    "display": [
+     43
+    ],
+    "save": [
+     50
     ]
    }
   },
@@ -1159,142 +1219,148 @@
   },
   {
    "path": "redown-mini/src/shelf.css",
-   "sha256": "e16473c2bddc80ab8b9b291e701753c85bf0999464d558d413e7c90f424353e8",
-   "lines": 139,
+   "sha256": "7685865fa8851883a71960ab8870b27b0f14245e831bfbd114f072da8477962e",
+   "lines": 143,
    "symbols": {}
   },
   {
    "path": "redown-mini/src/shelf.html",
-   "sha256": "4ac491226056377d473dad78a0918002890e0810c54be6b4d97ee9d338f7f11c",
-   "lines": 182,
+   "sha256": "2fef2be3ecbf6b494f21ae898dd421cfab6fabb2441c46079a2c921aedc7a6c6",
+   "lines": 183,
    "symbols": {}
   },
   {
    "path": "redown-mini/src/shelf.mjs",
-   "sha256": "7a1c5d8a700d3536816b30007b95939bb4f48986b4c6b164d9871aa2f8f64e0c",
-   "lines": 432,
+   "sha256": "eadcd4710865721f2570f05f7951268d495b8f5c5986d04b62d8d70b3b12be38",
+   "lines": 435,
    "symbols": {
     "report": [
-     17
+     18
     ],
     "renderLoading": [
-     69
+     70
     ],
     "request": [
-     88
+     89
     ],
     "SHELF_UNAVAILABLE": [
-     92
+     93
     ],
     "explain": [
-     97
+     98
     ],
     "renderManifests": [
-     101
+     102
     ],
     "renderActivity": [
-     130
+     131
     ],
     "renderProviders": [
-     185
+     186
     ],
     "clearConsole": [
-     218
+     219
     ],
     "refresh": [
-     226
+     227
     ],
     "perform": [
-     248
+     249
     ],
     "downloadManifest": [
-     262
+     263
     ],
     "MANIFEST_SIZE": [
-     282
+     283
     ],
     "MANIFEST_INVALID": [
-     285
+     286
     ],
     "select": [
-     393
+     394
     ]
    }
   },
   {
    "path": "redown-mini/src/worker.mjs",
-   "sha256": "290078fdb08844654c1b20e590190504f225ea1b79a7efda8ac9d72ee81de9fb",
-   "lines": 216,
+   "sha256": "3040f6bbe8eae99e5454b328934bd6567a4437bc508921f45b6a8cc8615985a4",
+   "lines": 229,
    "symbols": {
     "start": [
-     14
+     15
     ],
     "badge": [
-     29
+     31
     ],
     "outcome": [
-     36
+     38
     ],
     "worker": [
-     37,
-     95,
-     101,
-     104,
-     110,
-     143
+     39,
+     61,
+     98,
+     105,
+     108,
+     114,
+     150
     ],
     "project": [
-     48
+     50
     ],
     "background": [
-     54
+     56
     ],
     "BROWSER_BOUNDARY_UNAVAILABLE": [
-     57,
-     199
+     59,
+     212
+    ],
+    "USER_RATE_LIMIT": [
+     61,
+     119,
+     157
     ],
     "initialize": [
-     63
+     66
     ],
     "snapshot": [
-     75
+     78
     ],
     "restoreGoogle": [
-     82
+     85
     ],
     "SCREENSHOT_PAGE_UNSUPPORTED": [
-     115
+     121
     ],
     "SCREENSHOT_CAPTURE_BUSY": [
-     116
-    ],
-    "browser": [
      122
     ],
+    "browser": [
+     128
+    ],
     "MENU_AUTHORITY_REQUIRED": [
-     150,
-     156,
-     157,
-     161
+     160,
+     166,
+     167,
+     171
     ],
     "DEBUG_WRITE_UNCONFIRMED": [
-     170
+     181
     ],
     "shelf": [
-     187
+     200
     ],
     "DEBUG_REQUIRED": [
-     188
+     201
     ],
     "RECORDING_UNAVAILABLE": [
-     191
+     204
     ]
    }
   },
   {
    "path": "campaign13/KNOWLEDGE.md",
-   "sha256": "82fb8f381aadb7a41b213ce151645345a97343b452696f49bde4be2c2b070cb7",
-   "lines": 45,
+   "sha256": "be74d8572b16c79bd3b4bbaae08f3b66205bcf260a4b34c136a380eab659a7b5",
+   "lines": 55,
    "symbols": {}
   },
   {
@@ -1318,6 +1384,12 @@
    }
   },
   {
+   "path": "campaign13/policy.test.mjs",
+   "sha256": "3b4ba7b3b9dd9161660a4e5602b2d0bf4b5864e1c0cdb328e8d3b1539606b4c9",
+   "lines": 24,
+   "symbols": {}
+  },
+  {
    "path": "campaign13/recorder.test.mjs",
    "sha256": "7dfbe712056a45cd61287f4d1dbd3ecabac093de692c45b8b39c00018ca4f4e6",
    "lines": 61,
@@ -1333,6 +1405,22 @@
      25,
      44,
      49
+    ]
+   }
+  },
+  {
+   "path": "campaign13/scenarios.mjs",
+   "sha256": "12b14e717720151cbe116154eda0df76e5f42c5b65a78bc915829fe8fddc8961",
+   "lines": 53,
+   "symbols": {
+    "generate": [
+     6
+    ],
+    "check": [
+     10
+    ],
+    "SCREENSHOT_DESTINATION_DISABLED": [
+     23
     ]
    }
   }

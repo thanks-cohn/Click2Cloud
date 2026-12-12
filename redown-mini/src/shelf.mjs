@@ -1,3 +1,4 @@
+import { mountRates } from './rate-ui.mjs';
 import { mountReports } from './reports.mjs';
 import { presenter } from './notifications.mjs';
 import { apiVersion, commandRequest } from './api.mjs';
@@ -430,3 +431,5 @@ void perform(async () => {
     await refresh();
   }
 });
+
+void mountRates($('concurrency'));

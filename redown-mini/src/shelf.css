@@ -137,3 +137,7 @@ html { scrollbar-gutter:stable }
 #record-counts { height:9.5em; overflow:auto; font:12px/1.5 monospace; white-space:pre-line }
 #record-state { min-height:1.8em }
 #record-error { overflow-wrap:anywhere }
+.rate { min-width:0; margin:10px 0; padding:10px; border:2px solid }
+.rate input,.rate select { width:100%; display:block; padding:6px; margin:4px 0; border:1px solid }
+.rate p { overflow-wrap:anywhere }
+.over-quota { background:#ffe082; color:#191919; padding:8px; font-weight:bold }

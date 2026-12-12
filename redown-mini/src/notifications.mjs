@@ -8,6 +8,7 @@ function rule(id, when, message, severity = 'success') {
 
 export const rules = [
   rule('busy', { type: 'admission', code: ['SAVE_QUEUE_FULL', 'JOURNAL_CAPACITY'] }, 'Save queue full. Wait for pending saves and try again.', 'warning'),
+  rule('rate', { type:'admission', code:'USER_RATE_LIMIT' }, 'Action limit reached. Check Concurrency in Settings.', 'warning'),
   rule('declined', { type: 'admission' }, 'Could not record the save. Check extension storage and History.', 'error'),
   rule('empty', { type: 'save', code: 'SCREENSHOT_DESTINATION_DISABLED' }, 'Choose a destination in Screenshots first.', 'warning'),
   rule('no-rule', { type: 'save', code: 'SCREENSHOT_NO_MATCHING_RULES' }, 'No screenshot rule matches this page and shortcut.', 'info'),

@@ -12,7 +12,11 @@ test('packaged Mini retains the public OAuth identity and includes new runtime d
   const candidate = JSON.parse(await readFile(new URL('src/manifest.json', root)));
   assert.equal(candidate.key, golden.key);
   assert.deepEqual(candidate.oauth2, golden.oauth2);
-  for (const [id, command] of Object.entries(candidate.commands)) assert.deepEqual(command.suggested_key, golden.commands[id].suggested_key);
+  const bindings = ['screenshot.capture.alt-q', 'screenshot.capture.ctrl-shift-y'];
+  assert.deepEqual(Object.keys(candidate.commands).sort(), [...bindings, 'open.settings'].sort());
+  for (const id of bindings) assert.deepEqual(candidate.commands[id].suggested_key, golden.commands[id].suggested_key);
+  assert.deepEqual(candidate.commands['open.settings'].suggested_key, { default:'Ctrl+Shift+8', mac:'MacCtrl+Shift+8' });
+  assert.ok(!candidate.commands['open.settings'].global);
   const staging = await mkdtemp(join(tmpdir(), 'redown-build-fault-'));
   try {
     await cp(new URL('src/', root), join(staging, 'src'), { recursive: true });
