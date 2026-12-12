@@ -1,0 +1,250 @@
+{
+  "build": {
+    "revision": "7efdc5a84d0399bf728c07aff9518b07391deabf",
+    "tree": "5b4775448398184a9d8ed9743aeda482e94c7e8a",
+    "dirty": false
+  },
+  "indexedFiles": 59,
+  "reports": {
+    "example-synthetic": {
+      "counts": {
+        "PASS": 2
+      },
+      "reasons": {
+        "null": 2
+      }
+    },
+    "owner-attempt": {
+      "counts": {
+        "BLOCKED": 39,
+        "NOT_RUN": 3
+      },
+      "reasons": {
+        "CONFIRM_DEDICATED_INSTALL": 19,
+        "FRESH_OPT_IN": 1,
+        "CONTROLLED_SUITE_REQUIRED": 19,
+        "STRESS_OPT_IN": 1,
+        "OWNER_RECORDING_PRESERVED": 1,
+        "ATTACH_AFTER_RUN": 1
+      }
+    },
+    "qualification": {
+      "counts": {
+        "BLOCKED": 40,
+        "NOT_RUN": 2
+      },
+      "reasons": {
+        "CONFIRM_DEDICATED_INSTALL": 20,
+        "CONTROLLED_SUITE_REQUIRED": 19,
+        "STRESS_OPT_IN": 1,
+        "ATTACH_AFTER_RUN": 1,
+        "EXISTING_REQUIRED": 1
+      }
+    },
+    "replay": {
+      "counts": {
+        "BLOCKED": 39,
+        "NOT_RUN": 3
+      },
+      "reasons": {
+        "CONFIRM_DEDICATED_INSTALL": 19,
+        "FRESH_OPT_IN": 1,
+        "CONTROLLED_SUITE_REQUIRED": 19,
+        "STRESS_OPT_IN": 1,
+        "OWNER_RECORDING_PRESERVED": 1,
+        "ATTACH_AFTER_RUN": 1
+      }
+    },
+    "stress-attempt": {
+      "counts": {
+        "BLOCKED": 41,
+        "NOT_RUN": 1
+      },
+      "reasons": {
+        "CONFIRM_DEDICATED_INSTALL": 21,
+        "CONTROLLED_SUITE_REQUIRED": 19,
+        "ATTACH_AFTER_RUN": 1,
+        "EXISTING_REQUIRED": 1
+      }
+    }
+  },
+  "hashedMembers": 1257,
+  "extensionMembers": 22,
+  "siteFiles": 1109,
+  "controlled": {
+    "J06": 6,
+    "J07": 48,
+    "J03": 18,
+    "J04": 66,
+    "J05": 6,
+    "J17": 1600,
+    "worker masks": 16
+  },
+  "producerRows": 48,
+  "sampleCounts": {
+    "browser.api": {
+      "quiet": 5,
+      "refresh": 5,
+      "next": 10
+    },
+    "browser.capture.begin": {
+      "refresh": 1,
+      "next": 2
+    },
+    "google.api": {
+      "adapter": 13,
+      "settled": 13
+    },
+    "google.api.begin": {
+      "adapter": 13,
+      "settled": 13
+    },
+    "google.auth": {
+      "adapter": 5,
+      "settled": 5
+    },
+    "google.folder": {
+      "adapter": 3,
+      "settled": 3
+    },
+    "google.verified": {
+      "adapter": 1,
+      "settled": 1
+    },
+    "operations.admitted": {
+      "quiet": 4,
+      "refresh": 4,
+      "next": 5,
+      "adapter": 3,
+      "settled": 3
+    },
+    "operations.attempt": {
+      "quiet": 5,
+      "refresh": 5,
+      "next": 6,
+      "adapter": 3,
+      "settled": 3
+    },
+    "operations.dispatch": {
+      "quiet": 4,
+      "refresh": 4,
+      "next": 8,
+      "adapter": 2,
+      "settled": 2
+    },
+    "operations.journal": {
+      "refresh": 14,
+      "next": 25,
+      "adapter": 8,
+      "settled": 8
+    },
+    "operations.output": {
+      "quiet": 14,
+      "refresh": 14,
+      "next": 28,
+      "adapter": 7,
+      "settled": 7
+    },
+    "operations.queue": {
+      "refresh": 5,
+      "next": 7,
+      "adapter": 5,
+      "settled": 5
+    },
+    "operations.reconcile": {
+      "refresh": 15,
+      "next": 18,
+      "adapter": 6,
+      "settled": 6
+    },
+    "operations.rejection": {
+      "quiet": 1,
+      "refresh": 1,
+      "next": 1
+    },
+    "operations.source": {
+      "refresh": 1,
+      "next": 2,
+      "adapter": 2,
+      "settled": 2
+    },
+    "operations.terminal": {
+      "quiet": 4,
+      "refresh": 4,
+      "next": 5,
+      "adapter": 3,
+      "settled": 3
+    },
+    "recorder.expiry": {
+      "restart": 1
+    },
+    "recorder.finalize": {
+      "quiet": 1,
+      "refresh": 1,
+      "next": 1,
+      "restart": 1,
+      "settled": 1
+    },
+    "recorder.gap": {
+      "restart": 1
+    },
+    "recorder.start": {
+      "quiet": 1,
+      "refresh": 1,
+      "next": 1,
+      "adapter": 1,
+      "restart": 1,
+      "settled": 1
+    },
+    "recorder.stop": {
+      "quiet": 1,
+      "refresh": 1,
+      "next": 1,
+      "adapter": 1,
+      "settled": 1
+    },
+    "recorder.worker": {
+      "restart": 1
+    },
+    "shelf.render": {
+      "adapter": 1,
+      "settled": 1
+    },
+    "worker.input": {
+      "quiet": 5,
+      "refresh": 5,
+      "next": 6,
+      "adapter": 2,
+      "settled": 2
+    },
+    "worker.notification": {
+      "refresh": 6,
+      "next": 8,
+      "adapter": 6,
+      "settled": 6
+    },
+    "worker.policy": {
+      "refresh": 5,
+      "next": 6,
+      "adapter": 2,
+      "settled": 2
+    },
+    "worker.rejection": {
+      "adapter": 1,
+      "settled": 1
+    },
+    "worker.settings": {
+      "adapter": 1,
+      "settled": 1
+    },
+    "worker.snapshot": {
+      "refresh": 1,
+      "next": 2
+    },
+    "worker.ticket": {
+      "refresh": 6,
+      "next": 8
+    }
+  },
+  "noSampleWitness": []
+}

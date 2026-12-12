@@ -1,0 +1,1339 @@
+{
+  "schemaVersion": 1,
+  "run": "20261212-105535-ade232cb",
+  "build": "0.1.10",
+  "plan": {
+    "schemaVersion": 1,
+    "build": "0.1.10",
+    "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "buildHash": "644aae88bf0b2476f292fd00e1a56f3b8dd2a51313f2b0222f0f069bde806b91",
+    "site": {
+      "id": "canonical",
+      "url": "https://thanks-cohn.github.io/ReDown-Research-Site/",
+      "name": "ReDown Research Laboratory",
+      "revision": "3c52f80d574a8da8c6b1cb2818f492a4bad91206",
+      "source": "https://github.com/thanks-cohn/ReDown-Research-Site",
+      "version": 1,
+      "artifacts": {
+        "index.html": "6e3dc3f50a5892ec744c78ceeba646de0bee861615cf516e0bde185bcb3f85a2",
+        "app.js": "bade517d35848553a455cd21791b9bc78e95dfb2a94a80d3af0e74ca021ba343",
+        "experiments.js": "598d770eeed19d671e526965cf80687d7072a413aa6f334a20beb3098d0863f8",
+        "search.js": "ecc1fbfc345483d2f79ab8251599424ca69a4c5629285d489c18d2c9d6afe81e"
+      },
+      "fragments": [
+        "library",
+        "experiments",
+        "test-burst",
+        "test-screenshot"
+      ],
+      "anchor": "site",
+      "capabilities": [
+        "controls",
+        "search"
+      ],
+      "inventory": "inventory.json",
+      "checksum": "checksums.json",
+      "search": "search-tests.json",
+      "bindings": [
+        "J00",
+        "J01",
+        "J02",
+        "J03",
+        "J04",
+        "J05",
+        "J06",
+        "J07",
+        "J08",
+        "J09",
+        "J10",
+        "J11",
+        "J12",
+        "J13",
+        "J14",
+        "J15",
+        "J16",
+        "J17",
+        "J18",
+        "J19",
+        "J20",
+        "J21",
+        "J22",
+        "J23",
+        "J24",
+        "J25",
+        "J26",
+        "J27",
+        "J28",
+        "J29",
+        "J30",
+        "J31",
+        "J32",
+        "J33",
+        "J34",
+        "J35",
+        "J36",
+        "J37",
+        "J38",
+        "J39",
+        "J40",
+        "J41"
+      ]
+    },
+    "profile": "selected",
+    "connection": "already-connected",
+    "qualification": false,
+    "navigation": "manual",
+    "delay": 0.0,
+    "minimize": true,
+    "timeout": 45,
+    "seed": 13,
+    "customHash": null,
+    "cases": [
+      {
+        "id": "J00",
+        "title": "Build, window and shortcut preflight",
+        "version": 1,
+        "action": "preflight",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "Build, window and shortcut preflight",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": null
+      },
+      {
+        "id": "J01",
+        "title": "Fresh Connect and authorized readiness",
+        "version": 1,
+        "action": "connect",
+        "tier": "separate qualification",
+        "requires": "approved separate qualification environment and compatible site",
+        "timeout": 150,
+        "assertion": "Fresh Connect and authorized readiness",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "FRESH_OPT_IN"
+      },
+      {
+        "id": "J02",
+        "title": "Shelf persistence and restart",
+        "version": 1,
+        "action": "shelf",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "Shelf persistence and restart",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": null
+      },
+      {
+        "id": "J03",
+        "title": "Local screenshot and physical file proof",
+        "version": 1,
+        "action": "local",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "Local screenshot and physical file proof",
+        "expectedFiles": 1,
+        "maxFiles": 4,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": null
+      },
+      {
+        "id": "J04",
+        "title": "Drive screenshot and parent evidence",
+        "version": 1,
+        "action": "drive",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "Drive screenshot and parent evidence",
+        "expectedFiles": 1,
+        "maxFiles": 4,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": null
+      },
+      {
+        "id": "J05",
+        "title": "Four-way single capture",
+        "version": 1,
+        "action": "four",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "Four-way single capture",
+        "expectedFiles": 4,
+        "maxFiles": 4,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": null
+      },
+      {
+        "id": "J06",
+        "title": "All destinations off",
+        "version": 1,
+        "action": "off",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "All destinations off",
+        "expectedFiles": 0,
+        "maxFiles": 4,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": null
+      },
+      {
+        "id": "J07",
+        "title": "Native menu and exact source bytes",
+        "version": 1,
+        "action": "native",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "Native menu and exact source bytes",
+        "expectedFiles": 1,
+        "maxFiles": 1,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": null
+      },
+      {
+        "id": "J08",
+        "title": "Interleaved menu and capture",
+        "version": 1,
+        "action": "mixed",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "Interleaved menu and capture",
+        "expectedFiles": 5,
+        "maxFiles": 5,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": null
+      },
+      {
+        "id": "J09",
+        "title": "Measured shortcut bursts",
+        "version": 1,
+        "action": "burst",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "Measured shortcut bursts",
+        "expectedFiles": 20,
+        "maxFiles": 20,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": null
+      },
+      {
+        "id": "J10",
+        "title": "Delayed appearance and quiet controls",
+        "version": 1,
+        "action": "quiet",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "Delayed appearance and quiet controls",
+        "expectedFiles": 24,
+        "maxFiles": 24,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": null
+      },
+      {
+        "id": "J11",
+        "title": "Manifest apply, pause, export and undo",
+        "version": 1,
+        "action": "controlled",
+        "tier": "controlled",
+        "requires": "approved controlled environment and compatible site",
+        "timeout": 90,
+        "assertion": "Manifest apply, pause, export and undo",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "CONTROLLED_SUITE_REQUIRED"
+      },
+      {
+        "id": "J12",
+        "title": "Transport and folder recovery",
+        "version": 1,
+        "action": "controlled",
+        "tier": "controlled",
+        "requires": "approved controlled environment and compatible site",
+        "timeout": 90,
+        "assertion": "Transport and folder recovery",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "CONTROLLED_SUITE_REQUIRED"
+      },
+      {
+        "id": "J13",
+        "title": "Volatile interruption recovery",
+        "version": 1,
+        "action": "controlled",
+        "tier": "controlled",
+        "requires": "approved controlled environment and compatible site",
+        "timeout": 90,
+        "assertion": "Volatile interruption recovery",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "CONTROLLED_SUITE_REQUIRED"
+      },
+      {
+        "id": "J14",
+        "title": "Sustained bounded batches",
+        "version": 1,
+        "action": "sustained",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "Sustained bounded batches",
+        "expectedFiles": 20,
+        "maxFiles": 20,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "STRESS_OPT_IN"
+      },
+      {
+        "id": "J15",
+        "title": "Notification and History settlement",
+        "version": 1,
+        "action": "history",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "Notification and History settlement",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": null
+      },
+      {
+        "id": "J16",
+        "title": "Concurrency migration and reset",
+        "version": 1,
+        "action": "controlled",
+        "tier": "controlled",
+        "requires": "approved controlled environment and compatible site",
+        "timeout": 90,
+        "assertion": "Concurrency migration and reset",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "CONTROLLED_SUITE_REQUIRED"
+      },
+      {
+        "id": "J17",
+        "title": "Capture window matrix",
+        "version": 1,
+        "action": "controlled",
+        "tier": "controlled",
+        "requires": "approved controlled environment and compatible site",
+        "timeout": 90,
+        "assertion": "Capture window matrix",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "CONTROLLED_SUITE_REQUIRED"
+      },
+      {
+        "id": "J18",
+        "title": "Native rate windows",
+        "version": 1,
+        "action": "controlled",
+        "tier": "controlled",
+        "requires": "approved controlled environment and compatible site",
+        "timeout": 90,
+        "assertion": "Native rate windows",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "CONTROLLED_SUITE_REQUIRED"
+      },
+      {
+        "id": "J19",
+        "title": "Mixed lane contention",
+        "version": 1,
+        "action": "controlled",
+        "tier": "controlled",
+        "requires": "approved controlled environment and compatible site",
+        "timeout": 90,
+        "assertion": "Mixed lane contention",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "CONTROLLED_SUITE_REQUIRED"
+      },
+      {
+        "id": "J20",
+        "title": "Session controls and exports",
+        "version": 1,
+        "action": "record",
+        "tier": "separate qualification",
+        "requires": "approved separate qualification environment and compatible site",
+        "timeout": 90,
+        "assertion": "Session controls and exports",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "OWNER_RECORDING_PRESERVED"
+      },
+      {
+        "id": "J21",
+        "title": "Expiry across restart",
+        "version": 1,
+        "action": "controlled",
+        "tier": "controlled",
+        "requires": "approved controlled environment and compatible site",
+        "timeout": 90,
+        "assertion": "Expiry across restart",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "CONTROLLED_SUITE_REQUIRED"
+      },
+      {
+        "id": "J22",
+        "title": "History rollover and pressure",
+        "version": 1,
+        "action": "controlled",
+        "tier": "controlled",
+        "requires": "approved controlled environment and compatible site",
+        "timeout": 90,
+        "assertion": "History rollover and pressure",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "CONTROLLED_SUITE_REQUIRED"
+      },
+      {
+        "id": "J23",
+        "title": "API redaction",
+        "version": 1,
+        "action": "controlled",
+        "tier": "controlled",
+        "requires": "approved controlled environment and compatible site",
+        "timeout": 90,
+        "assertion": "API redaction",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "CONTROLLED_SUITE_REQUIRED"
+      },
+      {
+        "id": "J24",
+        "title": "Independent timestamp reconstruction",
+        "version": 1,
+        "action": "compare",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "Independent timestamp reconstruction",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "ATTACH_AFTER_RUN"
+      },
+      {
+        "id": "J25",
+        "title": "Provider-neutral session",
+        "version": 1,
+        "action": "controlled",
+        "tier": "controlled",
+        "requires": "approved controlled environment and compatible site",
+        "timeout": 90,
+        "assertion": "Provider-neutral session",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "CONTROLLED_SUITE_REQUIRED"
+      },
+      {
+        "id": "J26",
+        "title": "Overlapping native IDs",
+        "version": 1,
+        "action": "controlled",
+        "tier": "controlled",
+        "requires": "approved controlled environment and compatible site",
+        "timeout": 90,
+        "assertion": "Overlapping native IDs",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "CONTROLLED_SUITE_REQUIRED"
+      },
+      {
+        "id": "J27",
+        "title": "Adapter onboarding",
+        "version": 1,
+        "action": "controlled",
+        "tier": "controlled",
+        "requires": "approved controlled environment and compatible site",
+        "timeout": 90,
+        "assertion": "Adapter onboarding",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "CONTROLLED_SUITE_REQUIRED"
+      },
+      {
+        "id": "J28",
+        "title": "Settings shortcut navigation",
+        "version": 1,
+        "action": "shortcut",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "Settings shortcut navigation",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": null
+      },
+      {
+        "id": "J29",
+        "title": "Mode reconstruction",
+        "version": 1,
+        "action": "controlled",
+        "tier": "controlled",
+        "requires": "approved controlled environment and compatible site",
+        "timeout": 90,
+        "assertion": "Mode reconstruction",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "CONTROLLED_SUITE_REQUIRED"
+      },
+      {
+        "id": "J30",
+        "title": "Recorder overhead",
+        "version": 1,
+        "action": "controlled",
+        "tier": "controlled",
+        "requires": "approved controlled environment and compatible site",
+        "timeout": 90,
+        "assertion": "Recorder overhead",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "CONTROLLED_SUITE_REQUIRED"
+      },
+      {
+        "id": "J31",
+        "title": "Settlement and export isolation",
+        "version": 1,
+        "action": "controlled",
+        "tier": "controlled",
+        "requires": "approved controlled environment and compatible site",
+        "timeout": 90,
+        "assertion": "Settlement and export isolation",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "CONTROLLED_SUITE_REQUIRED"
+      },
+      {
+        "id": "J32",
+        "title": "Package bootstrap",
+        "version": 1,
+        "action": "bootstrap",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "Package bootstrap",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": null
+      },
+      {
+        "id": "J33",
+        "title": "Already Connected startup",
+        "version": 1,
+        "action": "existing",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "Already Connected startup",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": null
+      },
+      {
+        "id": "J34",
+        "title": "Terminal auth recovery",
+        "version": 1,
+        "action": "recover",
+        "tier": "separate qualification",
+        "requires": "approved separate qualification environment and compatible site",
+        "timeout": 150,
+        "assertion": "Terminal auth recovery",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": null
+      },
+      {
+        "id": "J35",
+        "title": "Non-auth circuit breaker",
+        "version": 1,
+        "action": "controlled",
+        "tier": "controlled",
+        "requires": "approved controlled environment and compatible site",
+        "timeout": 90,
+        "assertion": "Non-auth circuit breaker",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "CONTROLLED_SUITE_REQUIRED"
+      },
+      {
+        "id": "J36",
+        "title": "Existing window handoff",
+        "version": 1,
+        "action": "handoff",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "Existing window handoff",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": null
+      },
+      {
+        "id": "J37",
+        "title": "CLI, GUI and console parity",
+        "version": 1,
+        "action": "controlled",
+        "tier": "controlled",
+        "requires": "approved controlled environment and compatible site",
+        "timeout": 90,
+        "assertion": "CLI, GUI and console parity",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "CONTROLLED_SUITE_REQUIRED"
+      },
+      {
+        "id": "J38",
+        "title": "Manual and automatic site verification",
+        "version": 1,
+        "action": "site",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "Manual and automatic site verification",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": null
+      },
+      {
+        "id": "J39",
+        "title": "Trusted SDK",
+        "version": 1,
+        "action": "controlled",
+        "tier": "controlled",
+        "requires": "approved controlled environment and compatible site",
+        "timeout": 90,
+        "assertion": "Trusted SDK",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": "CONTROLLED_SUITE_REQUIRED"
+      },
+      {
+        "id": "J40",
+        "title": "Manual recording ownership",
+        "version": 1,
+        "action": "ownership",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "Manual recording ownership",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": null
+      },
+      {
+        "id": "J41",
+        "title": "Website registry",
+        "version": 1,
+        "action": "registry",
+        "tier": "physical",
+        "requires": "approved physical environment and compatible site",
+        "timeout": 90,
+        "assertion": "Website registry",
+        "expectedFiles": 0,
+        "maxFiles": 0,
+        "setup": "verify prerequisites and target",
+        "teardown": "release input, retain files and record checkpoint",
+        "evidence": [
+          "actions.jsonl",
+          "files.jsonl",
+          "report.json"
+        ],
+        "prerequisite": null
+      }
+    ],
+    "files": 66,
+    "maxBytes": 2214592512,
+    "requestEstimate": 1584,
+    "durationBudget": 4065.0,
+    "recorderOwner": "owner"
+  },
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "start": {
+    "utc": "2026-12-12T10:55:35.209064+00:00",
+    "epochMs": 1797072935209.0645,
+    "monotonicNs": 3583541573096,
+    "uncertaintyNs": 2142,
+    "precisionNs": 1.0
+  },
+  "internal": "external only",
+  "drive": "independent evidence absent",
+  "tier": "desktop attempt",
+  "cases": [
+    {
+      "id": "J00",
+      "status": "BLOCKED",
+      "reason": "CONFIRM_DEDICATED_INSTALL",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J01",
+      "status": "NOT_RUN",
+      "reason": "FRESH_OPT_IN",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J02",
+      "status": "BLOCKED",
+      "reason": "CONFIRM_DEDICATED_INSTALL",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J03",
+      "status": "BLOCKED",
+      "reason": "CONFIRM_DEDICATED_INSTALL",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J04",
+      "status": "BLOCKED",
+      "reason": "CONFIRM_DEDICATED_INSTALL",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J05",
+      "status": "BLOCKED",
+      "reason": "CONFIRM_DEDICATED_INSTALL",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J06",
+      "status": "BLOCKED",
+      "reason": "CONFIRM_DEDICATED_INSTALL",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J07",
+      "status": "BLOCKED",
+      "reason": "CONFIRM_DEDICATED_INSTALL",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J08",
+      "status": "BLOCKED",
+      "reason": "CONFIRM_DEDICATED_INSTALL",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J09",
+      "status": "BLOCKED",
+      "reason": "CONFIRM_DEDICATED_INSTALL",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J10",
+      "status": "BLOCKED",
+      "reason": "CONFIRM_DEDICATED_INSTALL",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J11",
+      "status": "BLOCKED",
+      "reason": "CONTROLLED_SUITE_REQUIRED",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J12",
+      "status": "BLOCKED",
+      "reason": "CONTROLLED_SUITE_REQUIRED",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J13",
+      "status": "BLOCKED",
+      "reason": "CONTROLLED_SUITE_REQUIRED",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J14",
+      "status": "NOT_RUN",
+      "reason": "STRESS_OPT_IN",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J15",
+      "status": "BLOCKED",
+      "reason": "CONFIRM_DEDICATED_INSTALL",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J16",
+      "status": "BLOCKED",
+      "reason": "CONTROLLED_SUITE_REQUIRED",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J17",
+      "status": "BLOCKED",
+      "reason": "CONTROLLED_SUITE_REQUIRED",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J18",
+      "status": "BLOCKED",
+      "reason": "CONTROLLED_SUITE_REQUIRED",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J19",
+      "status": "BLOCKED",
+      "reason": "CONTROLLED_SUITE_REQUIRED",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J20",
+      "status": "NOT_RUN",
+      "reason": "OWNER_RECORDING_PRESERVED",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J21",
+      "status": "BLOCKED",
+      "reason": "CONTROLLED_SUITE_REQUIRED",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J22",
+      "status": "BLOCKED",
+      "reason": "CONTROLLED_SUITE_REQUIRED",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J23",
+      "status": "BLOCKED",
+      "reason": "CONTROLLED_SUITE_REQUIRED",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J24",
+      "status": "BLOCKED",
+      "reason": "ATTACH_AFTER_RUN",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J25",
+      "status": "BLOCKED",
+      "reason": "CONTROLLED_SUITE_REQUIRED",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J26",
+      "status": "BLOCKED",
+      "reason": "CONTROLLED_SUITE_REQUIRED",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J27",
+      "status": "BLOCKED",
+      "reason": "CONTROLLED_SUITE_REQUIRED",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J28",
+      "status": "BLOCKED",
+      "reason": "CONFIRM_DEDICATED_INSTALL",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J29",
+      "status": "BLOCKED",
+      "reason": "CONTROLLED_SUITE_REQUIRED",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J30",
+      "status": "BLOCKED",
+      "reason": "CONTROLLED_SUITE_REQUIRED",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J31",
+      "status": "BLOCKED",
+      "reason": "CONTROLLED_SUITE_REQUIRED",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J32",
+      "status": "BLOCKED",
+      "reason": "CONFIRM_DEDICATED_INSTALL",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J33",
+      "status": "BLOCKED",
+      "reason": "CONFIRM_DEDICATED_INSTALL",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J34",
+      "status": "BLOCKED",
+      "reason": "CONFIRM_DEDICATED_INSTALL",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J35",
+      "status": "BLOCKED",
+      "reason": "CONTROLLED_SUITE_REQUIRED",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J36",
+      "status": "BLOCKED",
+      "reason": "CONFIRM_DEDICATED_INSTALL",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J37",
+      "status": "BLOCKED",
+      "reason": "CONTROLLED_SUITE_REQUIRED",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J38",
+      "status": "BLOCKED",
+      "reason": "CONFIRM_DEDICATED_INSTALL",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J39",
+      "status": "BLOCKED",
+      "reason": "CONTROLLED_SUITE_REQUIRED",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J40",
+      "status": "BLOCKED",
+      "reason": "CONFIRM_DEDICATED_INSTALL",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    },
+    {
+      "id": "J41",
+      "status": "BLOCKED",
+      "reason": "CONFIRM_DEDICATED_INSTALL",
+      "attemptSequences": [],
+      "intervalsMs": [],
+      "durationMs": null
+    }
+  ],
+  "artifacts": {
+    "actions.jsonl": "d3533401c562292221494a5479bcffd5fefc6e12542108acefb5319ea3565fcb",
+    "plan.json": "b631c4adf2a563ffcc6a4596826c5928ea3edf9d6f654cc90b1afb5004b4a8b0",
+    "files.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "preflight": {
+    "version": "0.1.10",
+    "extensionId": "ajppphdiamdobknpamcheohmdbdbeoal",
+    "os": "Linux",
+    "x11": true,
+    "setup": false,
+    "calibration": true,
+    "diskFree": 7479463936,
+    "toolkit": {
+      "tkinter": true,
+      "pyautogui": true,
+      "PIL": true,
+      "psutil": true,
+      "jsonschema": true
+    },
+    "installed": "owner confirmation required",
+    "oauth": "independent proof required"
+  },
+  "blocker": "CONFIRM_DEDICATED_INSTALL",
+  "end": {
+    "utc": "2026-12-12T10:55:35.210200+00:00",
+    "epochMs": 1797072935210.1995,
+    "monotonicNs": 3583542709903,
+    "uncertaintyNs": 264,
+    "precisionNs": 1.0
+  },
+  "counts": {
+    "BLOCKED": 39,
+    "NOT_RUN": 3
+  },
+  "clock": {
+    "contexts": 1,
+    "gaps": [],
+    "wallMinusMonoMs": [
+      1797069351667.4897,
+      1797069351667.4897
+    ],
+    "maxSamplingUncertaintyNs": 504
+  },
+  "attempts": {},
+  "fileObservations": [],
+  "calibration": {
+    "site.png": "964ad037e74505cf6a1251b42a46b850a9e2e5567ee130a97f121cdf0405ba93"
+  },
+  "preparedRoutes": [],
+  "sessionLink": "attach later by time window"
+}

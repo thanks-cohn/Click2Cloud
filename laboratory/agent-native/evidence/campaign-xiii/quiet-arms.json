@@ -2,34 +2,34 @@
   {
     "arm": "quiet",
     "mode": "light",
-    "elapsed": 30007.349942,
+    "elapsed": 30006.331945,
     "before": {
       "captures": 1,
       "local": 2,
       "drive": 2,
       "rows": [
         {
-          "id": "59f13aca-7963-4bdd-849f-5c867de1f439",
+          "id": "d3702f1e-3fab-4b9d-a54c-ba911c01bb56",
           "code": null,
           "outputs": [
-            "59f13aca-7963-4bdd-849f-5c867de1f439-1",
-            "59f13aca-7963-4bdd-849f-5c867de1f439-2",
-            "59f13aca-7963-4bdd-849f-5c867de1f439-3",
-            "59f13aca-7963-4bdd-849f-5c867de1f439-4"
+            "d3702f1e-3fab-4b9d-a54c-ba911c01bb56-1",
+            "d3702f1e-3fab-4b9d-a54c-ba911c01bb56-2",
+            "d3702f1e-3fab-4b9d-a54c-ba911c01bb56-3",
+            "d3702f1e-3fab-4b9d-a54c-ba911c01bb56-4"
           ]
         },
         {
-          "id": "6f2fc86e-c80b-4cd8-9958-cd8c3b1259a5",
+          "id": "b274da49-6f6a-43c7-ab86-6b683819411d",
           "code": "SCREENSHOT_CAPTURE_BUSY",
           "outputs": []
         },
         {
-          "id": "599db098-2085-4158-8b72-04683e5f6262",
+          "id": "8210a26a-fe4a-4f03-9d71-4d440e56e03f",
           "code": "SCREENSHOT_CAPTURE_BUSY",
           "outputs": []
         },
         {
-          "id": "9c45eaa3-70ad-44cf-8a1c-f957aae0e3e6",
+          "id": "2198fc71-7162-4414-8910-167aa08a31df",
           "code": "SCREENSHOT_CAPTURE_BUSY",
           "outputs": []
         }
@@ -41,27 +41,27 @@
       "drive": 2,
       "rows": [
         {
-          "id": "59f13aca-7963-4bdd-849f-5c867de1f439",
+          "id": "d3702f1e-3fab-4b9d-a54c-ba911c01bb56",
           "code": null,
           "outputs": [
-            "59f13aca-7963-4bdd-849f-5c867de1f439-1",
-            "59f13aca-7963-4bdd-849f-5c867de1f439-2",
-            "59f13aca-7963-4bdd-849f-5c867de1f439-3",
-            "59f13aca-7963-4bdd-849f-5c867de1f439-4"
+            "d3702f1e-3fab-4b9d-a54c-ba911c01bb56-1",
+            "d3702f1e-3fab-4b9d-a54c-ba911c01bb56-2",
+            "d3702f1e-3fab-4b9d-a54c-ba911c01bb56-3",
+            "d3702f1e-3fab-4b9d-a54c-ba911c01bb56-4"
           ]
         },
         {
-          "id": "6f2fc86e-c80b-4cd8-9958-cd8c3b1259a5",
+          "id": "b274da49-6f6a-43c7-ab86-6b683819411d",
           "code": "SCREENSHOT_CAPTURE_BUSY",
           "outputs": []
         },
         {
-          "id": "599db098-2085-4158-8b72-04683e5f6262",
+          "id": "8210a26a-fe4a-4f03-9d71-4d440e56e03f",
           "code": "SCREENSHOT_CAPTURE_BUSY",
           "outputs": []
         },
         {
-          "id": "9c45eaa3-70ad-44cf-8a1c-f957aae0e3e6",
+          "id": "2198fc71-7162-4414-8910-167aa08a31df",
           "code": "SCREENSHOT_CAPTURE_BUSY",
           "outputs": []
         }
@@ -72,34 +72,34 @@
   {
     "arm": "next",
     "mode": "heavy",
-    "elapsed": 30000.443012,
+    "elapsed": 30001.299958,
     "before": {
       "captures": 1,
       "local": 2,
       "drive": 2,
       "rows": [
         {
-          "id": "69a053a4-4b74-45ca-9177-aa4e7721c62d",
+          "id": "b14d0e5a-023f-47a6-a1de-9375d73f2c06",
           "code": null,
           "outputs": [
-            "69a053a4-4b74-45ca-9177-aa4e7721c62d-1",
-            "69a053a4-4b74-45ca-9177-aa4e7721c62d-2",
-            "69a053a4-4b74-45ca-9177-aa4e7721c62d-3",
-            "69a053a4-4b74-45ca-9177-aa4e7721c62d-4"
+            "b14d0e5a-023f-47a6-a1de-9375d73f2c06-1",
+            "b14d0e5a-023f-47a6-a1de-9375d73f2c06-2",
+            "b14d0e5a-023f-47a6-a1de-9375d73f2c06-3",
+            "b14d0e5a-023f-47a6-a1de-9375d73f2c06-4"
           ]
         },
         {
-          "id": "b5a614e2-b879-49a6-bf02-695b0fd0e680",
+          "id": "6bb20611-72dd-45fb-9776-2f36eb8b41a6",
           "code": "SCREENSHOT_CAPTURE_BUSY",
           "outputs": []
         },
         {
-          "id": "0b907fa3-8b45-4fcc-99ba-2b78e2deb5ca",
+          "id": "140f5a30-9ac2-4cc3-ae13-781ef4c1221f",
           "code": "SCREENSHOT_CAPTURE_BUSY",
           "outputs": []
         },
         {
-          "id": "8f6cae6e-9161-4f4a-811f-f1f1e1b20e76",
+          "id": "e0730f9f-1146-4839-b52c-099085e2fc84",
           "code": "SCREENSHOT_CAPTURE_BUSY",
           "outputs": []
         }
@@ -111,38 +111,38 @@
       "drive": 4,
       "rows": [
         {
-          "id": "69a053a4-4b74-45ca-9177-aa4e7721c62d",
+          "id": "b14d0e5a-023f-47a6-a1de-9375d73f2c06",
           "code": null,
           "outputs": [
-            "69a053a4-4b74-45ca-9177-aa4e7721c62d-1",
-            "69a053a4-4b74-45ca-9177-aa4e7721c62d-2",
-            "69a053a4-4b74-45ca-9177-aa4e7721c62d-3",
-            "69a053a4-4b74-45ca-9177-aa4e7721c62d-4"
+            "b14d0e5a-023f-47a6-a1de-9375d73f2c06-1",
+            "b14d0e5a-023f-47a6-a1de-9375d73f2c06-2",
+            "b14d0e5a-023f-47a6-a1de-9375d73f2c06-3",
+            "b14d0e5a-023f-47a6-a1de-9375d73f2c06-4"
           ]
         },
         {
-          "id": "b5a614e2-b879-49a6-bf02-695b0fd0e680",
+          "id": "6bb20611-72dd-45fb-9776-2f36eb8b41a6",
           "code": "SCREENSHOT_CAPTURE_BUSY",
           "outputs": []
         },
         {
-          "id": "0b907fa3-8b45-4fcc-99ba-2b78e2deb5ca",
+          "id": "140f5a30-9ac2-4cc3-ae13-781ef4c1221f",
           "code": "SCREENSHOT_CAPTURE_BUSY",
           "outputs": []
         },
         {
-          "id": "8f6cae6e-9161-4f4a-811f-f1f1e1b20e76",
+          "id": "e0730f9f-1146-4839-b52c-099085e2fc84",
           "code": "SCREENSHOT_CAPTURE_BUSY",
           "outputs": []
         },
         {
-          "id": "1c69ba62-0433-438c-930c-3bbfd0d730a4",
+          "id": "eeafa709-9d6a-4d82-83c8-c5da8902bf69",
           "code": null,
           "outputs": [
-            "1c69ba62-0433-438c-930c-3bbfd0d730a4-1",
-            "1c69ba62-0433-438c-930c-3bbfd0d730a4-2",
-            "1c69ba62-0433-438c-930c-3bbfd0d730a4-3",
-            "1c69ba62-0433-438c-930c-3bbfd0d730a4-4"
+            "eeafa709-9d6a-4d82-83c8-c5da8902bf69-1",
+            "eeafa709-9d6a-4d82-83c8-c5da8902bf69-2",
+            "eeafa709-9d6a-4d82-83c8-c5da8902bf69-3",
+            "eeafa709-9d6a-4d82-83c8-c5da8902bf69-4"
           ]
         }
       ]
@@ -152,34 +152,34 @@
   {
     "arm": "refresh",
     "mode": "heavy",
-    "elapsed": 30019.179683000002,
+    "elapsed": 30004.135129,
     "before": {
       "captures": 1,
       "local": 2,
       "drive": 2,
       "rows": [
         {
-          "id": "2855c65c-337c-4028-9468-911b7e6c46fd",
+          "id": "a1b20bd5-df31-43f8-b250-961360aab124",
           "code": null,
           "outputs": [
-            "2855c65c-337c-4028-9468-911b7e6c46fd-1",
-            "2855c65c-337c-4028-9468-911b7e6c46fd-2",
-            "2855c65c-337c-4028-9468-911b7e6c46fd-3",
-            "2855c65c-337c-4028-9468-911b7e6c46fd-4"
+            "a1b20bd5-df31-43f8-b250-961360aab124-1",
+            "a1b20bd5-df31-43f8-b250-961360aab124-2",
+            "a1b20bd5-df31-43f8-b250-961360aab124-3",
+            "a1b20bd5-df31-43f8-b250-961360aab124-4"
           ]
         },
         {
-          "id": "a65ecda2-4fbd-440d-8be5-51db50c48696",
+          "id": "5f3fd5df-3172-4ca9-95cc-3a7155c8f648",
           "code": "SCREENSHOT_CAPTURE_BUSY",
           "outputs": []
         },
         {
-          "id": "caf4f385-fbdc-4172-b2dc-1e60899db94c",
+          "id": "f80f01b3-c1fc-4fba-9f96-de94be90c740",
           "code": "SCREENSHOT_CAPTURE_BUSY",
           "outputs": []
         },
         {
-          "id": "6180f019-a3a1-45b0-a837-e4a950ab1f65",
+          "id": "80ad1edd-deb6-48e5-a2ed-12cd793e99e0",
           "code": "SCREENSHOT_CAPTURE_BUSY",
           "outputs": []
         }
@@ -191,27 +191,27 @@
       "drive": 2,
       "rows": [
         {
-          "id": "2855c65c-337c-4028-9468-911b7e6c46fd",
+          "id": "a1b20bd5-df31-43f8-b250-961360aab124",
           "code": null,
           "outputs": [
-            "2855c65c-337c-4028-9468-911b7e6c46fd-1",
-            "2855c65c-337c-4028-9468-911b7e6c46fd-2",
-            "2855c65c-337c-4028-9468-911b7e6c46fd-3",
-            "2855c65c-337c-4028-9468-911b7e6c46fd-4"
+            "a1b20bd5-df31-43f8-b250-961360aab124-1",
+            "a1b20bd5-df31-43f8-b250-961360aab124-2",
+            "a1b20bd5-df31-43f8-b250-961360aab124-3",
+            "a1b20bd5-df31-43f8-b250-961360aab124-4"
           ]
         },
         {
-          "id": "a65ecda2-4fbd-440d-8be5-51db50c48696",
+          "id": "5f3fd5df-3172-4ca9-95cc-3a7155c8f648",
           "code": "SCREENSHOT_CAPTURE_BUSY",
           "outputs": []
         },
         {
-          "id": "caf4f385-fbdc-4172-b2dc-1e60899db94c",
+          "id": "f80f01b3-c1fc-4fba-9f96-de94be90c740",
           "code": "SCREENSHOT_CAPTURE_BUSY",
           "outputs": []
         },
         {
-          "id": "6180f019-a3a1-45b0-a837-e4a950ab1f65",
+          "id": "80ad1edd-deb6-48e5-a2ed-12cd793e99e0",
           "code": "SCREENSHOT_CAPTURE_BUSY",
           "outputs": []
         }

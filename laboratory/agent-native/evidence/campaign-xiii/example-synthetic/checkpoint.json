@@ -1,0 +1,42 @@
+[
+  {
+    "id": "J36",
+    "status": "PASS",
+    "reason": null,
+    "start": {
+      "utc": "2026-12-12T10:53:07.201103+00:00",
+      "epochMs": 1797072787201.1033,
+      "monotonicNs": 3435533613698,
+      "uncertaintyNs": 214,
+      "precisionNs": 1.0
+    },
+    "scope": "selected browser and fixture",
+    "end": {
+      "utc": "2026-12-12T10:53:07.201810+00:00",
+      "epochMs": 1797072787201.8098,
+      "monotonicNs": 3435534320381,
+      "uncertaintyNs": 228,
+      "precisionNs": 1.0
+    }
+  },
+  {
+    "id": "J40",
+    "status": "PASS",
+    "reason": null,
+    "start": {
+      "utc": "2026-12-12T10:53:07.201985+00:00",
+      "epochMs": 1797072787201.985,
+      "monotonicNs": 3435534495311,
+      "uncertaintyNs": 280,
+      "precisionNs": 1.0
+    },
+    "scope": "no recorder mutation",
+    "end": {
+      "utc": "2026-12-12T10:53:07.202336+00:00",
+      "epochMs": 1797072787202.3354,
+      "monotonicNs": 3435534845748,
+      "uncertaintyNs": 224,
+      "precisionNs": 1.0
+    }
+  }
+]
