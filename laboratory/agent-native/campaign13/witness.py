@@ -374,15 +374,30 @@ def correlate(data, items):
         or data["session"].get("pending")
     ):
         raise ValueError("SESSION_GAP")
-    outputs = {e["outputId"]: e for e in events if e["phase"] == "output"}
+    # The recorder indexes final outputs by provider, operation and output.
+    # The requested My Drive alias and Google's actual parent ID are distinct.
+    outputs = {}
+    proofs = {}
+    for e in events:
+        if e["phase"] not in ("output", "verified") or not e.get("outputId"):
+            continue
+        key = (e["provider"], e["operationId"], e["outputId"])
+        if e["phase"] == "output":
+            outputs[key] = e
+        elif e["provider"] == "google":
+            proofs.setdefault(key, []).append(e)
     if not items:
         raise ValueError("NO_OUTPUTS")
     links = []
     for start in range(0, len(items), 128):
         for item in items[start : start + 128]:
-            e = outputs.get(item["outputId"])
+            oid = output(item["name"])
+            key = (item["provider"], oid.rsplit("-", 1)[0], oid)
+            e = outputs.get(key)
             if (
-                not e
+                oid != item["outputId"]
+                or not e
+                or data["outputs"].get(":".join(key)) != e["sequence"]
                 or e["state"] != "complete"
                 or any(
                     item[k] != e.get(k)
@@ -391,15 +406,40 @@ def correlate(data, items):
                 or item["name"] != (e.get("actual") or e.get("filename"))
             ):
                 raise ValueError("RECEIPT_MISMATCH")
-            if item["provider"] == "google" and any(
-                item[k] != e.get(k) for k in ("parentId", "objectId")
-            ):
-                raise ValueError("IDENTITY_MISMATCH")
+            verified = []
+            if item["provider"] == "google":
+                verified = proofs.get(key, [])
+                requested = e.get("parentId")
+                parent = item.get("parentId")
+                alias = requested == "root"
+                if (
+                    not parent
+                    or parent == "root"
+                    or not item.get("objectId")
+                    or item["objectId"] != e.get("objectId")
+                    or (
+                        alias
+                        and (
+                            route(item["destination"]).parent != "root" or not verified
+                        )
+                    )
+                    or (not alias and requested != parent)
+                    or any(
+                        proof["sequence"] >= e["sequence"]
+                        or any(
+                            item[k] != proof.get(k)
+                            for k in ("objectId", "parentId", "sha256", "bytes")
+                        )
+                        for proof in verified
+                    )
+                ):
+                    raise ValueError("IDENTITY_MISMATCH")
             links.append(
                 dict(
                     operation=e["operationId"],
                     output=e["outputId"],
                     sequence=e["sequence"],
+                    providerProofs=[v["sequence"] for v in verified],
                 )
             )
     if len({r["output"] for r in links}) != len(items):

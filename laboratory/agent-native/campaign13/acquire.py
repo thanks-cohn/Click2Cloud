@@ -71,7 +71,28 @@ def preflight_drive(cfg, token, limit=256):
     return witness.Drive(cfg, witness.client(token, limit))
 
 
-def approve_smoke(lab, args, p, machine_id):
+def bindings(cfg, machine_id, p):
+    # Keep target identity comparable on this installation without exporting
+    # a Windows path, account or Drive folder ID.
+    ids = cfg.get("witness", {})
+    result = {}
+    for case in p["cases"]:
+        for step in case["steps"]:
+            for k in step["routes"]:
+                r = route(k)
+                if r.provider == "local":
+                    target = [str(Path(cfg["downloads"]).resolve() / r.parent)]
+                elif r.provider == "google":
+                    target = [ids.get("account"), ids.get(r.parent)]
+                else:
+                    raise ValueError("UNKNOWN_PROVIDER")
+                result[k] = hashlib.sha256(
+                    json.dumps([machine_id, k, target]).encode()
+                ).hexdigest()
+    return result
+
+
+def approve_smoke(lab, args, p, machine_id, targets, package):
     if p["count"] == 2 and not any(
         c["id"] == "J05" and not c["prerequisite"] for c in p["cases"]
     ):
@@ -88,11 +109,21 @@ def approve_smoke(lab, args, p, machine_id):
             or data["plan"]["buildHash"] != p["buildHash"]
             or data["plan"]["site"] != p["site"]
             or data["plan"]["count"] != 2
+            or data["plan"]["format"] != p["format"]
+            or data.get("installedKit", {}).get("manifest") != package
             or data["restoration"] != "VERIFIED"
             or data["blocker"]
         ):
             raise ValueError("SMOKE_MISMATCH")
-        actions.extend(data["actions"])
+        actions.extend(
+            a
+            for a in data["actions"]
+            if all(
+                data.get("bindings", {}).get(k) == targets.get(k) and k in targets
+                for k in a["routes"]
+            )
+            and (a["kind"] != "screenshot" or data["plan"]["clean"] == p["clean"])
+        )
     for case in p["cases"]:
         if case["prerequisite"]:
             continue
@@ -353,6 +384,11 @@ class Operator:
     def step(self, step, rows):
         targets = step["routes"]
         kinds = step["kinds"]
+        if any(k != "screenshot" for k in kinds):
+            if not self.settings["menuReady"] or not set(targets) <= set(
+                self.settings["menu"]
+            ):
+                raise ValueError("MENU_DISABLED")
         for k in targets:
             self.witnesses[route(k).provider].preflight(k)
         if "screenshot" in kinds:
@@ -363,11 +399,6 @@ class Operator:
         if not kinds:
             self.ui.close()
             return
-        if any(k != "screenshot" for k in kinds):
-            if not self.settings["menuReady"] or not set(targets) <= set(
-                self.settings["menu"]
-            ):
-                raise ValueError("MENU_DISABLED")
         self.ui.close()
         self.ui.base()
         self.ui.vision(True, self.save)
@@ -567,7 +598,15 @@ def run(lab, a, notify, token=None):
                 )
             local = witness.Local(cfg["downloads"])
             disk(p, lab.HOME, local.root)
-            approve_smoke(lab, a, p, mid)
+            report["bindings"] = bindings(cfg, mid, p)
+            approve_smoke(
+                lab,
+                a,
+                p,
+                mid,
+                report["bindings"],
+                report.get("installedKit", {}).get("manifest"),
+            )
             rows = photos.verify(log, guard)
             witnesses = {"local": local}
             report["drive"] = "GRANT_REQUIRED"

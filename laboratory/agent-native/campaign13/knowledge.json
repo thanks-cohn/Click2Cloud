@@ -1643,25 +1643,25 @@
   },
   {
    "path": "campaign13/AUDIT.md",
-   "sha256": "9bca5f5e5a3e6a76e7d19e4448bdb6b029d1ac9179fdc89090347bb7acde21ef",
-   "lines": 54,
+   "sha256": "62d85b90b3b07fb124d254c7a17c08a21fec52436547a359c8ec0b77d85c5030",
+   "lines": 56,
    "symbols": {}
   },
   {
    "path": "campaign13/KNOWLEDGE.md",
-   "sha256": "6223327719936ce1c1669904e8f94801054ba89d0c5181c469574f35c198d8f8",
-   "lines": 166,
+   "sha256": "47831bae3f1380086a9e3d85cdc307f96485801b2a81bc231f6dc56c646cbc7b",
+   "lines": 168,
    "symbols": {
     "and": [
-     108,
-     134
+     110,
+     136
     ]
    }
   },
   {
    "path": "campaign13/README.md",
-   "sha256": "3a71d89aff9df63259de46879e7a954ddfdc5617d9952bb899aa2077c7a6bfc3",
-   "lines": 86,
+   "sha256": "e6332b200126de8e6b40a6ca40b19af8fc45366608f8e5386cfd0df45f26da84",
+   "lines": 90,
    "symbols": {}
   },
   {
@@ -1676,8 +1676,8 @@
   },
   {
    "path": "campaign13/acquire.py",
-   "sha256": "92324e6078202597e363cdf7ce65f5fab2838cffd1cec932e63eb86c9e89dc67",
-   "lines": 750,
+   "sha256": "2ceec2821cd656c3d4325ef8a3533266602ff5621855cd12684080e4bf589045",
+   "lines": 789,
    "symbols": {
     "durable": [
      15
@@ -1709,187 +1709,193 @@
     ],
     "DRIVE_NOT_CONFIGURED": [
      70,
-     612
+     651
     ],
-    "approve_smoke": [
+    "bindings": [
      74
     ],
+    "UNKNOWN_PROVIDER": [
+     88
+    ],
+    "approve_smoke": [
+     95
+    ],
     "VERIFIED_SMOKE_REQUIRED": [
-     80
+     101
     ],
     "SMOKE_MISMATCH": [
-     94,
-     114
+     117,
+     145
     ],
     "Operator": [
-     117
+     148
     ],
     "__init__": [
-     118
+     149
     ],
     "switch": [
-     131
+     162
     ],
     "OUTPUT_PENDING": [
-     133
-    ],
-    "SETTINGS_CHANGED": [
-     135,
-     424
-    ],
-    "start": [
-     142
-    ],
-    "ROUTING_MODE_MISMATCH": [
      164
     ],
-    "RECOVERY_STATE_CHANGED": [
-     171
+    "SETTINGS_CHANGED": [
+     166,
+     455
     ],
-    "START_MISMATCH": [
+    "start": [
      173
     ],
+    "ROUTING_MODE_MISMATCH": [
+     195
+    ],
+    "RECOVERY_STATE_CHANGED": [
+     202
+    ],
+    "START_MISMATCH": [
+     204
+    ],
     "restore": [
-     191
+     222
     ],
     "RESTORE_PENDING": [
-     196,
-     535,
-     684,
-     687,
-     688,
-     694
+     227,
+     566,
+     723,
+     726,
+     727,
+     733
     ],
     "UNRELATED_SETTING_CHANGED": [
-     203
+     234
     ],
     "RESTORE_MISMATCH": [
-     211,
-     215
+     242,
+     246
     ],
     "settle": [
-     219
+     250
     ],
     "DOWNLOAD_PENDING": [
-     227
+     258
     ],
     "OUTSIDE_ACTIVITY": [
-     235
+     266
     ],
     "WRONG_ROUTE": [
-     237,
-     664
+     268,
+     703
     ],
     "OUTPUT_UNVERIFIED": [
-     263
+     294
     ],
     "capture": [
-     265
+     296
     ],
     "STALE_CARD": [
-     280
+     311
     ],
     "STALE_FRAME": [
-     283
+     314
     ],
     "TAB_CHANGED": [
-     290,
-     317
+     321,
+     348
     ],
     "LATE_OR_DUPLICATE": [
-     342
+     373
     ],
     "step": [
-     353
+     384
     ],
     "MENU_DISABLED": [
-     370,
-     648
+     391,
+     687
     ],
     "execute": [
-     410
+     441
     ],
     "NO_HISTORY_OUTPUTS": [
-     415,
-     645
+     446,
+     684
     ],
     "NOTIFICATION_UNOBSERVED": [
-     421,
-     646
+     452,
+     685
     ],
     "CLEAN_INSTALL_REQUIRED": [
-     427,
-     647
+     458,
+     686
     ],
     "run": [
-     434
+     465
     ],
     "NOT_RUN": [
-     474,
-     707
+     505,
+     746
     ],
     "log": [
-     492
+     523
     ],
     "update": [
-     495
+     526
     ],
     "save": [
-     499
+     530
     ],
     "guard": [
-     506
-    ],
-    "RUN_TIMEOUT": [
-     510
-    ],
-    "wait": [
-     520
-    ],
-    "NO_PENDING_RECOVERY": [
      537
     ],
-    "RECONCILE_FIRST": [
-     539
+    "RUN_TIMEOUT": [
+     541
     ],
-    "CONFIRM_DEDICATED_INSTALL": [
-     549
-    ],
-    "CONFIRM_START_STATE": [
+    "wait": [
      551
     ],
+    "NO_PENDING_RECOVERY": [
+     568
+    ],
+    "RECONCILE_FIRST": [
+     570
+    ],
+    "CONFIRM_DEDICATED_INSTALL": [
+     580
+    ],
+    "CONFIRM_START_STATE": [
+     582
+    ],
     "EXISTING_TAB_REQUIRED": [
-     553
+     584
     ],
     "KIT_CHANGED": [
-     561
+     592
     ],
     "GRANT_REQUIRED": [
-     573
+     612
     ],
     "NOT_CHROME": [
-     591
+     630
     ],
     "NO_WINDOW": [
-     591
+     630
     ],
     "RECOVERY_ONLY": [
-     606
+     645
     ],
     "DRIVE_CAPACITY": [
-     627
-    ],
-    "CONTENT_SCOPE_REQUIRED": [
-     633
-    ],
-    "BYTE_MISMATCH": [
-     665
-    ],
-    "PIXEL_MISMATCH": [
      666
     ],
+    "CONTENT_SCOPE_REQUIRED": [
+     672
+    ],
+    "BYTE_MISMATCH": [
+     704
+    ],
+    "PIXEL_MISMATCH": [
+     705
+    ],
     "MIME_MISMATCH": [
-     668
+     707
     ]
    }
   },
@@ -1942,7 +1948,7 @@
   },
   {
    "path": "campaign13/coverage.tsv",
-   "sha256": "01f7a719e0a4ba3911e8eb3dae991076a77c9daa55aa91f6f019ad6913c0169f",
+   "sha256": "8c7b1a923cbdd9896b11a5197b413a3424b2405e33d13c671bba6ef044a7c053",
    "lines": 43,
    "symbols": {}
   },
@@ -1995,62 +2001,86 @@
   },
   {
    "path": "campaign13/daily14.py",
-   "sha256": "7d3f08aabab4234e527f581ed22ece0b819ec2f67a4333bb84e1a02c980f14af",
-   "lines": 209,
+   "sha256": "40f7d589f19ff22686c9edb7ae35f7ede30abe022e08e55163ee7fbbf815727d",
+   "lines": 387,
    "symbols": {
     "summary": [
-     12
+     13
     ],
     "PRIVATE_ID": [
-     35
+     70
+    ],
+    "baseline": [
+     79
     ],
     "merge": [
-     44
+     110
+    ],
+    "SANITIZED_REPORT_REQUIRED": [
+     120
+    ],
+    "DAY_MISMATCH": [
+     122
+    ],
+    "NOT_RUN": [
+     125
+    ],
+    "UNKNOWN_CASE": [
+     128
     ],
     "CONFLICTING_REPORT": [
-     50
+     131
     ],
     "commands": [
-     68
-    ],
-    "dispatch": [
-     90
-    ],
-    "PARENT_REQUIRED": [
-     106
-    ],
-    "ORIGINAL_REQUIRED": [
-     144
-    ],
-    "validate": [
-     156
-    ],
-    "PIN_MISMATCH": [
-     169
-    ],
-    "PLAN_CHANGED": [
-     173
-    ],
-    "MISSING_STREAM": [
      175
     ],
+    "dispatch": [
+     197
+    ],
+    "PARENT_REQUIRED": [
+     213
+    ],
+    "SESSION_MISMATCH": [
+     248
+    ],
+    "ORIGINAL_REQUIRED": [
+     286
+    ],
+    "validate": [
+     298
+    ],
+    "PIN_MISMATCH": [
+     311
+    ],
+    "UNPLANNED_ACTION": [
+     326
+    ],
+    "INCOMPLETE_CASE": [
+     349
+    ],
+    "PLAN_CHANGED": [
+     351
+    ],
+    "MISSING_STREAM": [
+     353
+    ],
     "STREAM_GAP": [
-     183
+     361
     ],
     "MISSING_MARKER": [
-     191
+     369
     ],
     "MISSING_PROOF": [
-     193
+     371
     ],
     "ROUTE_MISMATCH": [
-     195
+     373
     ],
     "MISSING_PIXELS": [
-     203
+     381
     ],
     "BYTE_MISMATCH": [
-     209
+     387
     ]
    }
   },
@@ -2378,8 +2408,8 @@
   },
   {
    "path": "campaign13/launch.cmd",
-   "sha256": "3bf8943db8a96b904e394674cd197e5b0a5282b37d8b9d610da4700e1cc83d85",
-   "lines": 20,
+   "sha256": "7f88eb295cb4e207d371e0bee60f1bc988f141d758462173f43e0f782d355192",
+   "lines": 21,
    "symbols": {}
   },
   {
@@ -2823,6 +2853,25 @@
     ],
     "SAVE_QUEUE_FULL": [
      222
+    ]
+   }
+  },
+  {
+   "path": "campaign13/receipt-check.mjs",
+   "sha256": "677a9de6152c701628f11f917761d96da35e7ef5963b4f4ea4f5f7b991aef763",
+   "lines": 29,
+   "symbols": {
+    "worker": [
+     16
+    ],
+    "operations": [
+     17,
+     18,
+     23,
+     27
+    ],
+    "google": [
+     22
     ]
    }
   },
@@ -3493,8 +3542,8 @@
   },
   {
    "path": "campaign13/test_xiv.py",
-   "sha256": "29d6df80638894bbc16512907aa6dca81d9004fdb1e2c00714fa213901cc232c",
-   "lines": 638,
+   "sha256": "5ee1d02a708c230b8527696762bec4b971fb25d64bfee72084c645f93301060d",
+   "lines": 839,
    "symbols": {
     "blob": [
      13
@@ -3513,7 +3562,7 @@
     ],
     "NOT_RUN": [
      45,
-     594
+     795
     ],
     "test_title": [
      52
@@ -3572,8 +3621,9 @@
     ],
     "RESTORE_PENDING": [
      203,
-     560,
-     605
+     654,
+     710,
+     806
     ],
     "REVIEW_REQUIRED": [
      205
@@ -3625,7 +3675,7 @@
     ],
     "setUp": [
      335,
-     564
+     658
     ],
     "test_local_pixels": [
      355
@@ -3654,80 +3704,109 @@
     "CHECKSUM_MISSING": [
      406
     ],
-    "test_session_batches": [
+    "test_root_receipt_and_independent_clocks": [
      409
     ],
+    "IDENTITY_MISMATCH": [
+     443
+    ],
+    "RECEIPT_MISMATCH": [
+     449
+    ],
+    "SESSION_MISMATCH": [
+     497
+    ],
+    "test_session_batches": [
+     500
+    ],
     "test_synthetic_future_witness": [
-     455
+     549
     ],
     "Future": [
-     456
+     550
     ],
     "preflight": [
-     459
+     553
     ],
     "snapshot": [
-     462
+     556
     ],
     "content": [
-     465
+     559
     ],
     "test_smoke_two_complete": [
-     474
+     568
     ],
     "UI": [
-     487
+     581
     ],
     "settings": [
-     492
+     586
     ],
     "base": [
-     495
+     589
     ],
     "select": [
-     498
-    ],
-    "escape": [
-     503
-    ],
-    "marker_evidence": [
-     506
-    ],
-    "title": [
-     509
-    ],
-    "native_photo": [
-     512
-    ],
-    "key": [
-     525
-    ],
-    "RunLifecycle": [
-     563
-    ],
-    "test_failed_preflight_keeps_all_and_summary": [
-     591
-    ],
-    "SITE_UNREACHABLE": [
      592
     ],
-    "test_stop_pending_no_replay": [
+    "escape": [
+     597
+    ],
+    "marker_evidence": [
      600
     ],
+    "title": [
+     603
+    ],
+    "native_photo": [
+     606
+    ],
+    "key": [
+     619
+    ],
+    "RunLifecycle": [
+     657
+    ],
+    "test_dated_summaries_keep_failures_and_gaps": [
+     685
+    ],
+    "test_smoke_cannot_cross_targets_or_packages": [
+     739
+    ],
+    "SMOKE_MISMATCH": [
+     775,
+     777
+    ],
+    "test_missing_action_cannot_be_reported_as_pass": [
+     780
+    ],
+    "SITE_UNREACHABLE": [
+     781,
+     793
+    ],
+    "INCOMPLETE_CASE": [
+     789
+    ],
+    "test_failed_preflight_keeps_all_and_summary": [
+     792
+    ],
+    "test_stop_pending_no_replay": [
+     801
+    ],
     "RECONCILE_FIRST": [
-     608
+     809
     ],
     "test_align_or_block": [
-     612
+     813
     ],
     "START_MISMATCH": [
-     623
+     824
     ],
     "test_gate_before_input": [
-     634
+     835
     ],
     "VERIFIED_SMOKE_REQUIRED": [
-     637
+     838
     ]
    }
   },
@@ -4072,8 +4151,8 @@
   },
   {
    "path": "campaign13/witness.py",
-   "sha256": "723722b83c2c1b143497005e9f4a0014ef0189c68de34a590f58f0080a5e0e0e",
-   "lines": 407,
+   "sha256": "b5a1b6cddde51f4711997d696246d3f853e80eb65e576eb2d33357ae65f70e4b",
+   "lines": 447,
    "symbols": {
     "Witness": [
      19
@@ -4250,13 +4329,13 @@
      376
     ],
     "NO_OUTPUTS": [
-     379
+     390
     ],
     "RECEIPT_MISMATCH": [
-     393
+     408
     ],
     "IDENTITY_MISMATCH": [
-     397
+     436
     ]
    }
   }
@@ -4994,7 +5073,7 @@
    "journey": "Independent timestamp reconstruction",
    "xivTier": "operator",
    "xivPrerequisite": "ATTACH_AFTER_RUN",
-   "xivCommand": "plan --journey J24",
+   "xivCommand": "reconcile REPORT.json SESSION.json",
    "xivStatus": "NOT_RUN",
    "xivEvidence": "AUDIT.md"
   },

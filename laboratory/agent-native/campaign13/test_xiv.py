@@ -406,6 +406,97 @@ class Proof(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "CHECKSUM_MISSING"):
             witness.reconcile(adapter, dict(item, sha256=None), {}, "general-cloud")
 
+    def test_root_receipt_and_independent_clocks(self):
+        import shutil, subprocess
+
+        if not shutil.which("node"):
+            self.skipTest("Node needed to exercise the extension recorder")
+        raw = subprocess.check_output(["node", str(photos.HERE / "receipt-check.mjs")])
+        data = json.loads(raw)
+        event = next(
+            r
+            for r in data["events"]
+            if r["phase"] == "output" and r["state"] == "complete"
+        )
+        proof = next(r for r in data["events"] if r["phase"] == "verified")
+        item = dict(
+            name=event["filename"],
+            destination="general-cloud",
+            provider="google",
+            objectId="test-object",
+            parentId="test-mydrive-id",
+            sha256="a" * 64,
+            bytes=78,
+            outputId=witness.output(event["filename"]),
+        )
+        self.assertEqual(
+            witness.correlate(data, [item])[0]["providerProofs"], [proof["sequence"]]
+        )
+        for attr, change in [
+            ("parentId", "different"),
+            ("objectId", "other"),
+            ("bytes", 2),
+            ("sha256", "f" * 64),
+            ("phase", "unrelated"),
+        ]:
+            with patch.dict(proof, {attr: change}), self.assertRaisesRegex(
+                ValueError, "IDENTITY_MISMATCH"
+            ):
+                witness.correlate(data, [item])
+        with patch.dict(event, {"operationId": "wrong"}), self.assertRaises(ValueError):
+            witness.correlate(data, [item])
+        with patch.dict(data, {"outputs": {}}), self.assertRaisesRegex(
+            ValueError, "RECEIPT_MISMATCH"
+        ):
+            witness.correlate(data, [item])
+        with self.assertRaisesRegex(ValueError, "DUPLICATE"):
+            witness.correlate(data, [item, item])
+
+        # Controlled data only. The CLI validates the report before this dispatcher.
+        ts = next(r["epochMs"] for r in data["events"] if r["phase"] == "input")
+        report = self.root / "report.json"
+        report.write_text(
+            json.dumps(
+                dict(
+                    run="test",
+                    build="0.1.10",
+                    actions=[dict(outputs=[item])],
+                    start={"epochMs": ts - 60},
+                    end={"epochMs": ts + 200},
+                )
+            )
+        )
+        path = self.root / "session.json"
+        path.write_bytes(raw)
+        (self.root / "actions.jsonl").write_text(
+            json.dumps(
+                dict(
+                    phase="attempt",
+                    kind="screenshot",
+                    sequence=1,
+                    context="test",
+                    epochMs=ts - 10,
+                    monotonicNs=1000000,
+                )
+            )
+            + "\n"
+        )
+        args = argparse.Namespace(command="reconcile", report=report, input=path)
+        proof_path = Path(daily14.dispatch(Mock(), args, None)["file"])
+        comparison = json.loads(proof_path.read_bytes())
+        self.assertEqual(comparison["sessionSha256"], sha(raw))
+        self.assertEqual(comparison["comparison"]["causality"], "unknown")
+        self.assertEqual(
+            comparison["comparison"]["joins"][0]["association"], "candidate"
+        )
+        self.assertNotEqual(
+            daily14.dispatch(Mock(), args, None)["file"], str(proof_path)
+        )
+        data["session"]["state"] = "Recording"
+        path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "SESSION_MISMATCH"):
+            daily14.dispatch(Mock(), args, None)
+
     def test_session_batches(self):
         items = []
         events = []
@@ -444,7 +535,10 @@ class Proof(unittest.TestCase):
                 gaps=0,
             ),
             events=events,
-            outputs={},
+            outputs={
+                f"google:{e['operationId']}:{e['outputId']}": e["sequence"]
+                for e in events
+            },
             complete=True,
         )
         self.assertEqual(len(witness.correlate(data, items)), 132)
@@ -587,6 +681,113 @@ class RunLifecycle(unittest.TestCase):
         path = self.root / "declaration.json"
         path.write_text(json.dumps(self.data))
         research.dispatch(["setup", str(path)])
+
+    def test_dated_summaries_keep_failures_and_gaps(self):
+        # Synthetic summaries only. Same-day failures interrupt the streak.
+        template = dict(
+            version=2,
+            profile="daily",
+            kit="0.1.11",
+            hash="h",
+            machine="a" * 32,
+            series="e" * 64,
+            package="b" * 64,
+            verified=6,
+            physical=True,
+            pending=0,
+            restoration="VERIFIED",
+            interrupted=False,
+            elapsedMs=100,
+            workload=dict(count=2, routes=["general"]),
+            cases=[dict(id=j, status="PASS") for j in daily14.DAILY],
+        )
+        self.assertTrue(daily14.baseline(template))
+        for patch_ in (
+            dict(pending=1),
+            dict(interrupted=True),
+            dict(package=None),
+            dict(verified=5),
+            dict(restoration="RESTORE_PENDING"),
+            dict(cases=template["cases"][:-1]),
+        ):
+            self.assertFalse(daily14.baseline(dict(template, **patch_)))
+        paths = []
+        for i, day in enumerate((1, 2, 2, 3, 5, 6, 7)):
+            date = f"2026-12-{day:02d}"
+            data = dict(
+                template,
+                day=date,
+                start=date + "T00:00:00+00:00",
+                run=f"202612{day:02d}-000000-{i:08d}",
+            )
+            if i == 2:
+                data["cases"] = [*template["cases"][:-1], dict(id="J03", status="FAIL")]
+            if i == 6:
+                data["series"] = "b" * 64
+            path = self.root / f"{i}.json"
+            path.write_text(json.dumps(data))
+            paths.append(path)
+        merged = daily14.merge(paths + [paths[0]])
+        self.assertEqual(merged["runs"], 7)
+        self.assertEqual(merged["firstFailure"]["J03"][-1], "2026-12-02")
+        a, b = merged["dailyBaselines"].values()
+        self.assertEqual(
+            (a["completedDays"], a["lastStreak"], a["longestStreak"]), (4, 2, 2)
+        )
+        self.assertEqual(b["completedDays"], 1)
+
+    def test_smoke_cannot_cross_targets_or_packages(self):
+        p = research.dispatch(
+            ["acquire", "--route", "general-cloud", "--kind", "original", "--preview"]
+        )
+        cfg = dict(self.data, witness=dict(account="test", root="parent"))
+        binding = acquire.bindings(cfg, "host", p)
+        f = self.root / "report.json"
+        f.write_text(
+            json.dumps(
+                dict(
+                    machine="host",
+                    tier="physical",
+                    plan=p,
+                    installedKit={"manifest": "a"},
+                    restoration="VERIFIED",
+                    blocker=None,
+                    bindings=binding,
+                    actions=[
+                        dict(
+                            kind="original",
+                            routes=["general-cloud"],
+                            verdict="PASS",
+                            id=r["id"],
+                        )
+                        for r in SAMPLE[:2]
+                    ],
+                )
+            )
+        )
+        args = (Mock(), argparse.Namespace(smoke=[f]), dict(p, count=5), "host")
+        acquire.approve_smoke(*args, binding, "a")
+        for ids in (
+            dict(account="another", root="parent"),
+            dict(account="test", root="another"),
+        ):
+            changed = acquire.bindings(dict(cfg, witness=ids), "host", p)
+            with self.assertRaisesRegex(ValueError, "SMOKE_MISMATCH"):
+                acquire.approve_smoke(*args, changed, "a")
+        with self.assertRaisesRegex(ValueError, "SMOKE_MISMATCH"):
+            acquire.approve_smoke(*args, binding, "b")
+
+    def test_missing_action_cannot_be_reported_as_pass(self):
+        with patch("photos.verify", side_effect=ValueError("SITE_UNREACHABLE")):
+            path = Path(research.dispatch(["acquire", "--delay", "0"])["report"])
+        data = json.loads(path.read_bytes())
+        data["cases"][0].update(attempted=True, status="PASS")
+        data["counts"] = {"PASS": 1}
+        with self.assertRaisesRegex(ValueError, "TOTALS"):
+            daily14.validate(data, path)
+        data["totals"].update(attempted=1, verified=1)
+        with self.assertRaisesRegex(ValueError, "INCOMPLETE_CASE"):
+            daily14.validate(data, path)
 
     def test_failed_preflight_keeps_all_and_summary(self):
         with patch("photos.verify", side_effect=ValueError("SITE_UNREACHABLE")):

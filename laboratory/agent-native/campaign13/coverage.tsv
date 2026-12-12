@@ -23,7 +23,7 @@ J20	reports.mjs	shelf-check.mjs	ui.json	start stop and four downloads	installed 
 J21	recorder.mjs	recorder.test.mjs	tests.log	restart and deadline before late admission	OS sleep, simultaneous windows	Expiry across restart	operator	EXPIRY_OPERATOR	plan --journey J21	NOT_RUN	AUDIT.md
 J22	recorder.mjs	recorder.test.mjs	tests.log	overflow gaps and 112 terminal records	physical quota exhaustion	History rollover and pressure	operator	PRESSURE_ONLY	plan --journey J22	NOT_RUN	AUDIT.md
 J23	google.mjs	auth.test.mjs	tests.log	typed upload errors	sanitization of every possible API failure	API redaction	controlled	controlled donor tests	controlled	NOT_RUN	AUDIT.md
-J24	evidence.py	test_engine.py	python.log	ties stay ambiguous, missing stream stays unmatched	true clock skew across devices	Independent timestamp reconstruction	operator	ATTACH_AFTER_RUN	plan --journey J24	NOT_RUN	AUDIT.md
+J24	evidence.py	test_engine.py	python.log	ties stay ambiguous, missing stream stays unmatched	true clock skew across devices	Independent timestamp reconstruction	operator	ATTACH_AFTER_RUN	reconcile REPORT.json SESSION.json	NOT_RUN	AUDIT.md
 J25	recorder.mjs	recorder.test.mjs	tests.log	common envelope for four providers	live provider parity	Provider-neutral session	controlled	controlled donor tests	controlled	NOT_RUN	AUDIT.md
 J26	recorder.mjs	recorder.test.mjs	tests.log	equal native IDs do not merge	tenant collision and adversarial scheduler	Overlapping native IDs	controlled	controlled donor tests	controlled	NOT_RUN	AUDIT.md
 J27	recorder.mjs	recorder.test.mjs	tests.log	duplicate registration refused	future adapter routing and backpressure	Adapter onboarding	controlled	controlled donor tests	controlled	NOT_RUN	AUDIT.md

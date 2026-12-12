@@ -5,6 +5,7 @@ set "lab=laboratory\agent-native\campaign13"
 if not exist "%lab%\research.py" set "lab=."
 if not defined REDOWN_LAB set "REDOWN_LAB=%CD%\private"
 set PYTHONDONTWRITEBYTECODE=1
+set "PYTHONUTF8=1"
 py -3 -B "%lab%\check-kit.py" || exit /b 2
 if not exist .venv\.redown-0.1.11 (
   py -3 -m venv .venv || exit /b 2
