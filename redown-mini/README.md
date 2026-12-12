@@ -1,17 +1,21 @@
-# ReDown 0.1.9 for Chrome
+# ReDown 0.1.10 for Chrome
+
+[Campaign XIII pilot and Linux kit](../laboratory/agent-native/campaign13/README.md) · [Evidence](../laboratory/agent-native/evidence/campaign-xiii/) · [0.1.9 rollback](../laboratory/agent-native/evidence/campaign-xii/0.1.9/redown-mini-0.1.9-unpacked.zip)
+
+Ctrl+Shift+8 opens Settings when assigned. Concurrency has separate optional Screenshot and Right Click + limits. Debug Mode reveals Recording Sessions. Recording starts only when requested. Keep exports private.
 
 Save a linked file, image, audio clip, video or visible-tab screenshot to Local or Google Drive. This is the independent Mini build. Automated checks passed with controlled Chrome and Drive services. The owner’s live Google sign-in and uploads still need a Chrome pilot.
 
 ## Install
 
-[Download the unpacked ZIP](../laboratory/agent-native/evidence/campaign-xii/0.1.9/redown-mini-0.1.9-unpacked.zip), extract it, then open `chrome://extensions`, enable Developer mode and choose **Load unpacked**. Select the folder containing `manifest.json`. Use Chrome 116 or later.
+[Download the unpacked ZIP](../laboratory/agent-native/evidence/campaign-xiii/redown-mini-0.1.10-unpacked.zip), extract it, then open `chrome://extensions`, enable Developer mode and choose **Load unpacked**. Select the folder containing `manifest.json`. Use Chrome 116 or later.
 
 Mini and Regular use the same extension ID `ajppphdiamdobknpamcheohmdbdbeoal`. Use a separate Chrome profile if Regular is installed. To upgrade an unpacked Mini, replace the contents of its existing folder and select **Reload**. Keep the current profile and extension data.
 
 To build from the repository root in Windows CMD, use Node.js 22+ and Python 3.
 
 ```cmd
-node redown-mini\build.mjs && py -3 -B redown-mini\package.py && certutil -hashfile redown-mini\dist\redown-mini-0.1.9-unpacked.zip SHA256
+node redown-mini\build.mjs && py -3 -B redown-mini\package.py && certutil -hashfile redown-mini\dist\redown-mini-0.1.10-unpacked.zip SHA256
 ```
 
 On Linux use `node redown-mini/build.mjs && python3 -B redown-mini/package.py`. Load `redown-mini/dist/unpacked`. The build needs no npm install and writes a separate `dist/build-receipt.json`.

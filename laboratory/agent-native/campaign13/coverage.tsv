@@ -1,0 +1,43 @@
+id	module	check	evidence	assertion	open
+J00	worker.mjs	package-identity.test.mjs	tests.log	key, scope and all suggested commands	installed identity, focus and assignment
+J01	google.mjs	journey.test.mjs	tests.log	one interactive grant in synthetic worker	actual consent and second Connect
+J02	google.mjs	journey.test.mjs	tests.log	cold native uses saved grant	real browser restart
+J03	operations.mjs	quiet.mjs	fanout.json	three Local subsets and single acquisition	disk pixels and route
+J04	google.mjs	journey.test.mjs	tests.log	root versus managed bytes	independent read-only Drive parent and checksum
+J05	destinations.mjs	quiet.mjs	fanout.json	mask 15 yields four siblings with one SHA	physical four-way proof
+J06	destinations.mjs	quiet.mjs	fanout.json	disabled avoids capture	after live reconnect
+J07	browser.mjs	worker.test.mjs	tests.log	one effect per selected leaf, replay fence	native image/link/audio/video across platforms
+J08	worker.mjs	worker.test.mjs	tests.log	separate native and capture routing	physical mixed timing, manual upload absent
+J09	worker.mjs	quiet.mjs	quiet-arms.json	five inputs expose two rejection stages	all physical burst schedules, changing frame comparison
+J10	operations.mjs	quiet.mjs	quiet-arms.json	compare 30 s quiet, refresh, sixth input	owner delay not reproduced
+J11	config.mjs	candidate.test.mjs	tests.log	repeated Apply and Undo, paused provider choices	full physical import and fault partitions
+J12	google.mjs	google.test.mjs	tests.log	no second PUT after lost acknowledgement	real transport and reconnect
+J13	operations.mjs	candidate.test.mjs	tests.log	no dispatch after volatile loss	installed worker and browser interruptions
+J14	operations.mjs	bench.mjs	benchmark.jsonl	105 serial mock saves, History 100	long mixed desktop load
+J15	notifications.mjs	notifications.test.mjs	tests.log	precedence and expiry	does a human see a stale flash
+J16	policy.mjs	policy.test.mjs	tests.log	persistence and reset independent	cold storage failure UI
+J17	rate-ui.mjs	policy.test.mjs	generated.json	fixed boundaries and malformed numbers	installed Chrome API quota
+J18	policy.mjs	policy.test.mjs	tests.log	shared native cap	achievable menu speed
+J19	policy.mjs	policy.test.mjs	tests.log	separate counters	mixed in-flight policy changes
+J20	reports.mjs	shelf-check.mjs	ui.json	start stop and four downloads	installed Shelf controls
+J21	recorder.mjs	recorder.test.mjs	tests.log	restart and deadline before late admission	OS sleep, simultaneous windows
+J22	recorder.mjs	recorder.test.mjs	tests.log	overflow gaps and 112 terminal records	physical quota exhaustion
+J23	google.mjs	auth.test.mjs	tests.log	typed upload errors	sanitization of every possible API failure
+J24	evidence.py	test_engine.py	python.log	ties stay ambiguous, missing stream stays unmatched	true clock skew across devices
+J25	recorder.mjs	recorder.test.mjs	tests.log	common envelope for four providers	live provider parity
+J26	recorder.mjs	recorder.test.mjs	tests.log	equal native IDs do not merge	tenant collision and adversarial scheduler
+J27	recorder.mjs	recorder.test.mjs	tests.log	duplicate registration refused	future adapter routing and backpressure
+J28	navigation.mjs	navigation.test.mjs	tests.log	one take per fresh window	real activation, restricted tabs and remapping
+J29	recorder.mjs	recorder.test.mjs	tests.log	modes and paged JSONL agree	full decision reconstruction
+J30	bench.mjs	bench.mjs	benchmark.jsonl	serial constrained V8 comparison	true 4 GB device, real IDB throughput
+J31	reports.mjs	shelf-check.mjs	ui.json	no command on Settings navigation	early download events across restart
+J32	launch.sh	gui-check.py	python.log	Tk starts and handles missing setup	Windows, turnkey installed login
+J33	research.py	test_engine.py	python.log	default mode preserves owner state	verified live account readiness
+J34	google.mjs	auth.test.mjs	tests.log	terminal PUT 401 invalidates without replay	interactive expiry episode
+J35	desktop.py	auth.test.mjs	tests.log	no generic error triggers login	live cancellation and account mismatch
+J36	launcher.py	gui-check.py	python.log	launcher defaults and blocked handoff	existing connected Chrome window
+J37	research.py	test_engine.py	python.log	shared lock, selection and parsing	cross-platform concurrent desktop clients
+J38	desktop.py	test_engine.py	handoff.jsonl	local window, URL and exact anchor	public deployment and focus theft
+J39	custom.py	test_engine.py	python.log	static trust, execution, timeout and crash	malicious detached children outside contract
+J40	evidence.py	test_engine.py	python.log	late attachment preserves report	installed owner session during recovery
+J41	sites.py	test_engine.py	python.log	persistence, URL and snapshots, simulated manual and automatic sites	second live site and photo catalog

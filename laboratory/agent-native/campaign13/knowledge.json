@@ -660,7 +660,7 @@
   },
   {
    "path": "redown-mini/src/manifest.json",
-   "sha256": "9be1d82f558a5dcafde20d2ff10afd0042f9e0693945c8b09fb3b8616053ebe5",
+   "sha256": "16904c79b15ef9ea58292e995058c3986b3b447b75d38def421f442b99c77b29",
    "lines": 64,
    "symbols": {}
   },
@@ -685,8 +685,8 @@
   },
   {
    "path": "redown-mini/src/navigation.mjs",
-   "sha256": "2391c7e19460b4a3bdb0d4c28fbace7385d220605a47d9bd64ee5f79315edb71",
-   "lines": 33,
+   "sha256": "add100eae1b60533fa85fe3c2019c770077835857184b474be3356224bba9667",
+   "lines": 35,
    "symbols": {
     "navigation": [
      1
@@ -697,7 +697,7 @@
     "worker": [
      5,
      14,
-     29
+     31
     ],
     "SETTINGS_WINDOW_UNAVAILABLE": [
      5
@@ -706,7 +706,7 @@
      14
     ],
     "take": [
-     24
+     26
     ]
    }
   },
@@ -975,36 +975,36 @@
   },
   {
    "path": "redown-mini/src/policy.mjs",
-   "sha256": "a4a0578ba368b5594ae2880890cff216ad9369ed40349217cc26dc3a0fa2f59a",
-   "lines": 51,
+   "sha256": "32efc6182efed412261fcb432b3f746eafd80a1106e535913a22484647f25004",
+   "lines": 76,
    "symbols": {
     "validate": [
-     2
+     3
     ],
     "RATE_INVALID": [
-     8,
-     32
+     17,
+     50
     ],
     "limiter": [
-     11
+     20
     ],
     "policies": [
-     21
+     34
     ],
     "set": [
-     31
+     49
     ],
     "allow": [
-     40
+     58
     ],
     "worker": [
-     43
+     61
     ],
     "RATE_READ_FAILED": [
-     44
+     66
     ],
     "USER_RATE_LIMIT": [
-     44
+     66
     ]
    }
   },
@@ -1101,8 +1101,8 @@
   },
   {
    "path": "redown-mini/src/rate-ui.mjs",
-   "sha256": "d48ba620c59fbb15d5c847c56ccf2120c3bbbe3de0b966359894e006a22b4400",
-   "lines": 61,
+   "sha256": "ea9739adc8587f3db315e019d5e2e8d379ff7aa0fb3a319dc7b733801c8163b1",
+   "lines": 83,
    "symbols": {
     "mountRates": [
      2
@@ -1111,115 +1111,115 @@
      5
     ],
     "preview": [
-     23
+     27
     ],
     "display": [
-     43
+     54
     ],
     "save": [
-     50
+     61
     ]
    }
   },
   {
    "path": "redown-mini/src/recorder.mjs",
-   "sha256": "3c357932fba86c9ff8efdcf4b54eb9a5b17be686223a174b5eb8d4fbec14cc16",
-   "lines": 255,
+   "sha256": "cddd16d0bef00e797fc9f3289e1d39d57fc118a02d5f1d170aa37ff4a4ea3108",
+   "lines": 435,
    "symbols": {
     "openDB": [
-     18
+     58
     ],
     "registry": [
-     27
+     67
     ],
     "PROVIDER_INVALID": [
-     33
+     82
     ],
     "envelope": [
-     41
+     91
     ],
     "recorder": [
-     63
+     126
     ],
     "append": [
-     73
-    ],
-    "persist": [
-     88
-    ],
-    "RECORDING_STORAGE": [
-     92
-    ],
-    "advance": [
-     100
-    ],
-    "commit": [
-     115
-    ],
-    "list": [
      149
     ],
-    "flush": [
-     153
+    "persist": [
+     174
     ],
-    "schedule": [
-     161
+    "RECORDING_STORAGE": [
+     178
     ],
-    "emit": [
-     166
-    ],
-    "control": [
-     176
-    ],
-    "RECORDING_UNAVAILABLE": [
-     180
-    ],
-    "RECORDING_INVALID": [
-     187
-    ],
-    "REPORT_LIMIT": [
+    "advance": [
      188
     ],
+    "commit": [
+     203
+    ],
+    "list": [
+     244
+    ],
+    "flush": [
+     248
+    ],
+    "schedule": [
+     263
+    ],
+    "emit": [
+     274
+    ],
+    "control": [
+     292
+    ],
+    "RECORDING_UNAVAILABLE": [
+     296
+    ],
+    "RECORDING_INVALID": [
+     312
+    ],
+    "REPORT_LIMIT": [
+     313
+    ],
     "REPORT_LOCKED": [
-     202
+     347
     ],
     "REPORT_GAP": [
-     222
+     382
     ],
     "exportReport": [
-     227
+     389
     ]
    }
   },
   {
    "path": "redown-mini/src/reports.mjs",
-   "sha256": "2850d1c5b8d40ba5e7a2f2470554b43604fc62537d39392d97d48a2690903792",
-   "lines": 106,
+   "sha256": "2b0ff86d0f19a8c5be7ec0986d42f45576358336a8615684184e7b6587bec55b",
+   "lines": 155,
    "symbols": {
     "mountReports": [
      3
     ],
     "RECORDING_UNAVAILABLE": [
      6,
-     18
+     26
     ],
     "navigate": [
      9
     ],
     "counts": [
-     19
+     28
     ],
     "paint": [
-     32
+     48
     ],
     "refresh": [
-     57
+     82
     ],
     "change": [
-     65
+     97
     ],
     "DURATION_INVALID": [
-     72
+     104
     ]
    }
   },
@@ -1368,8 +1368,8 @@
   },
   {
    "path": "campaign13/KNOWLEDGE.md",
-   "sha256": "7d8095f5b5495b327913110cb905f1d125773afa03f88a15ec64c2fe04a090ca",
-   "lines": 97,
+   "sha256": "948d4f69ae7a3a860c1e2d4479b26da79c46386d37a772820788d12202f42447",
+   "lines": 123,
    "symbols": {
     "and": [
      67,
@@ -1378,306 +1378,328 @@
    }
   },
   {
+   "path": "campaign13/README.md",
+   "sha256": "16702d713f43e5b5e13d0590e0cd54485f084fd5dbc4243ff809be76f260889c",
+   "lines": 84,
+   "symbols": {
+    "run": [
+     80
+    ]
+   }
+  },
+  {
    "path": "campaign13/auth.test.mjs",
-   "sha256": "5bbb82240aa1b58e26efc3fde04b289978071950c7f5269195eccab2ef7f2e9f",
-   "lines": 24,
+   "sha256": "1d1992a11d1d47709a147d387026f3699f2264919b92bd140370fe3428526697",
+   "lines": 41,
    "symbols": {}
   },
   {
    "path": "campaign13/bench.mjs",
-   "sha256": "a82564c487e691c00bf72470cc55c2192fe0031cb80c90afb7b0e76eacf6c08f",
-   "lines": 36,
+   "sha256": "cf93241fc19e5c85358e55bf7291e1d6a4867af5f803674571e1969b5a0cb6fb",
+   "lines": 72,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/check-kit.py",
+   "sha256": "2b7a05a2f16459ca02856ce5d5b4d42d8ebd2fbd1edc9c39d5c64bb89671d38b",
+   "lines": 21,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/coverage.tsv",
+   "sha256": "070a3060e0e3057ba4c5c7053a12b6d4490a139bca0e520b95a869e47c4c395e",
+   "lines": 43,
    "symbols": {}
   },
   {
    "path": "campaign13/custom.py",
-   "sha256": "60944c798cfa205c83861913f3087414bd66b56d1c9930c2d18aa54d51d59380",
-   "lines": 88,
+   "sha256": "ba927b9f60f99d563b7d8197a1f0f28c0fefe411ccd2637e28fab2669381e92f",
+   "lines": 163,
    "symbols": {
     "inspect_script": [
-     17
+     22
     ],
     "CUSTOM_PATH": [
-     21
+     31
     ],
     "CUSTOM_CONTRACT": [
-     29
-    ],
-    "ONLY_STDLIB_SUPPORTED": [
-     30
-    ],
-    "SDK": [
-     37
-    ],
-    "__init__": [
-     38
-    ],
-    "action": [
-     40
-    ],
-    "UNDECLARED_ACTION": [
-     41,
-     67
-    ],
-    "execute": [
-     47
-    ],
-    "TRUST_INVALIDATED": [
      49
     ],
+    "ONLY_STDLIB_SUPPORTED": [
+     51
+    ],
+    "SDK": [
+     76
+    ],
+    "__init__": [
+     77
+    ],
+    "action": [
+     80
+    ],
+    "UNDECLARED_ACTION": [
+     82,
+     133
+    ],
+    "execute": [
+     90
+    ],
+    "TRUST_INVALIDATED": [
+     93
+    ],
     "CUSTOM_TIMEOUT": [
-     62
+     126
     ],
     "CUSTOM_LIMIT": [
-     65
+     130
     ],
     "CUSTOM_FAILED": [
-     72
+     139
     ]
    }
   },
   {
    "path": "campaign13/desktop.py",
-   "sha256": "97b0a657f6691753c2b01fe62376bde4ed56512d87df62c09a4a5d33bbd4b7c3",
-   "lines": 235,
+   "sha256": "c3337786002a13b26cc6552ab70e0730f84a79cfef7f415e8d7f1b9107934b7a",
+   "lines": 331,
    "symbols": {
     "foreground": [
-     11
+     12
     ],
     "NO_WINDOW": [
-     21
+     30
     ],
     "WAYLAND_DISPLAY": [
-     25
+     36
     ],
     "XDG_SESSION_TYPE": [
-     25
+     37
     ],
     "NOT_CHROME": [
-     34,
-     42
+     57,
+     76
     ],
     "Desktop": [
-     45
+     80
     ],
     "__init__": [
-     46
+     81
     ],
     "focus": [
-     61
+     97
     ],
     "CASE_TIMEOUT": [
-     63
+     100
     ],
     "FOCUS_CHANGED": [
-     64
+     102
     ],
     "boundary": [
-     66
+     104
     ],
     "address": [
-     77
+     120
     ],
     "CLIPBOARD_TOO_LARGE": [
-     79
+     123
     ],
     "WRONG_ADDRESS": [
-     89
+     134
     ],
     "navigate": [
-     92
+     137
     ],
     "anchor": [
-     99
+     146
     ],
     "ANCHOR_INVALID": [
-     101
+     150
     ],
     "CALIBRATION_REQUIRED": [
-     103
+     153
     ],
     "ANCHOR_TOO_SMALL": [
-     107
-    ],
-    "ready": [
-     114
-    ],
-    "panel_find": [
-     118
-    ],
-    "ANCHOR_NOT_UNIQUE": [
-     122,
-     174,
-     206
-    ],
-    "CONTROL_NOT_VISIBLE": [
-     126
-    ],
-    "panel_click": [
-     128
-    ],
-    "click": [
-     133
-    ],
-    "key": [
-     138
-    ],
-    "shots": [
-     141
-    ],
-    "native": [
-     152
-    ],
-    "settings": [
      158
     ],
-    "routes": [
-     164
+    "ready": [
+     167
     ],
-    "inspect": [
-     169
+    "panel_find": [
+     171
     ],
-    "CHOICE_AMBIGUOUS": [
-     176
+    "ANCHOR_NOT_UNIQUE": [
+     176,
+     249,
+     287
     ],
-    "PREPARED_STATE_CHANGED": [
-     179
-    ],
-    "UNCONFIRMED_SETTING": [
-     183
-    ],
-    "record": [
+    "CONTROL_NOT_VISIBLE": [
      187
     ],
+    "panel_click": [
+     189
+    ],
+    "click": [
+     194
+    ],
+    "key": [
+     206
+    ],
+    "shots": [
+     214
+    ],
+    "native": [
+     225
+    ],
+    "settings": [
+     231
+    ],
+    "routes": [
+     237
+    ],
+    "inspect": [
+     243
+    ],
+    "CHOICE_AMBIGUOUS": [
+     254
+    ],
+    "PREPARED_STATE_CHANGED": [
+     259
+    ],
+    "UNCONFIRMED_SETTING": [
+     264
+    ],
+    "record": [
+     268
+    ],
     "finalize": [
-     197
+     278
     ],
     "FINALIZATION_UNCONFIRMED": [
-     208
+     291
     ],
     "recovery": [
-     212
+     296
     ],
     "GOOGLE_TOKEN_EXPIRED": [
-     213
+     301
     ],
     "GOOGLE_AUTH_REQUIRED": [
-     213
+     301
     ],
     "GOOGLE_SCOPE_REQUIRED": [
-     213
+     301
     ],
     "calibrate": [
-     215
+     305
     ],
     "CALIBRATION_INPUT": [
-     218
+     310
     ],
     "CROP_SIZE": [
-     220
+     313
     ],
     "CROP_OUTSIDE_WINDOW": [
-     227
+     322
     ]
    }
   },
   {
    "path": "campaign13/drive.py",
-   "sha256": "cb1747eb7ebe9271f3a6b2d491569f159da2b22d22ec404acf6eddd84e14ff2b",
-   "lines": 55,
+   "sha256": "dbe38e2e739830d89381810afac290db103d639ae08a20b3a91b5b04637da43a",
+   "lines": 109,
    "symbols": {
     "observe": [
-     13
+     14
     ],
     "SELECT_SMALLER_SESSION": [
-     16
+     22
     ],
     "TEST_NAME_REQUIRED": [
-     20
+     27
     ],
     "NOT_VISIBLE": [
-     26
+     44
     ],
     "main": [
-     35
+     74
     ],
     "OUTPUT_OR_PARENT_INVALID": [
-     43
+     84
     ],
     "NO_VERIFIER_GRANT": [
-     45
+     89
     ],
     "get": [
-     47
+     92
     ]
    }
   },
   {
    "path": "campaign13/evidence.py",
-   "sha256": "0b584d0ba7ac1ebedd272ba5cb0bac5358b069cbefb9c79aebcc9d480e4f5da4",
-   "lines": 176,
+   "sha256": "47c39eb094ff70e97caf6a998a3e573e097d77c7647f25a82795fe1460e38d5e",
+   "lines": 313,
    "symbols": {
     "digest": [
-     13
+     15
     ],
     "stamp": [
-     17
+     20
     ],
     "write": [
-     25
+     35
     ],
     "Stream": [
-     30
+     44
     ],
     "__init__": [
-     31,
-     50
+     45,
+     74
     ],
     "log": [
-     38
+     52
     ],
     "close": [
-     45,
-     87
+     67,
+     128
     ],
     "Files": [
-     48
+     71
     ],
     "UNMARKED_DOWNLOADS": [
-     53
+     77
     ],
     "paths": [
-     61
+     85
     ],
     "watch": [
-     68
-    ],
-    "VERIFIER_BUSY": [
-     90
-    ],
-    "lines": [
-     92
-    ],
-    "diagnostics": [
      97
     ],
+    "VERIFIER_BUSY": [
+     132
+    ],
+    "lines": [
+     135
+    ],
+    "diagnostics": [
+     142
+    ],
     "mono": [
-     105
+     152
     ],
     "validate_session": [
-     112
+     164
     ],
     "INVALID_SESSION": [
-     118
+     179
     ],
     "OUTPUT_REFERENCE": [
-     122
+     187
     ],
     "compare": [
-     125
+     191
     ],
     "attach": [
-     141
+     243
     ]
    }
   },
@@ -1689,7 +1711,7 @@
   },
   {
    "path": "campaign13/example.py",
-   "sha256": "fd3de831156f9bae26e4a618e61149ab698b6f9a5efa07a5ddf398ed8e1c8fdf",
+   "sha256": "c186b045c7660d8d51a5450b171b8916ed744110359ba3860e732f4784454b18",
    "lines": 3,
    "symbols": {
     "run": [
@@ -1699,218 +1721,258 @@
   },
   {
    "path": "campaign13/fixtures.py",
-   "sha256": "26bd6aa24067e6e981fffcbc22103a52ae318bdb13ff4b2fed3d15206b859400",
-   "lines": 42,
+   "sha256": "9e3b9daa61552ba91409d92fea838d827a2c6856c5263b74b4fe3c0ad204f2a6",
+   "lines": 70,
    "symbols": {
     "inspect": [
-     11
+     13
     ],
     "Handler": [
-     22
+     38
     ],
     "log_message": [
-     23
+     39
     ],
     "do_GET": [
-     24
+     42
     ]
    }
   },
   {
    "path": "campaign13/gui-check.py",
-   "sha256": "f46b4a106080c7b1dddb32aba297f939844791dffa7fc6fe8f3c3959f1b6cae2",
-   "lines": 30,
+   "sha256": "30b2166f7886e89d6262f3b737fa49945dcb971ee6c856de9cb1c1c517a5d409",
+   "lines": 39,
    "symbols": {
     "REDOWN_LAB": [
-     6
+     10
     ],
     "CONFIRM_DEDICATED_INSTALL": [
-     27
+     36
     ]
    }
   },
   {
    "path": "campaign13/journeys.py",
-   "sha256": "5516475b7ab454e74b69f370853b98a6142238e6e6fad5c47d6c582870fe8d0e",
-   "lines": 60,
+   "sha256": "3aedea0341d6888cd372e13a06091551eb4c70a78b1ebfb22482ac05513d7b9d",
+   "lines": 108,
    "symbols": {
     "definition": [
-     52
+     82
     ]
    }
   },
   {
    "path": "campaign13/knowledge.py",
-   "sha256": "484dcf463c203ee0482831b0e7285a3f2086c8b91a0c814f10f1d3a04626f5b0",
-   "lines": 37,
+   "sha256": "95d5dc1918657650154a7f4b3cbe165b29f057fc2cb72eed922213e24fb49b94",
+   "lines": 148,
    "symbols": {
     "inventory": [
-     10
+     16
     ]
    }
   },
   {
+   "path": "campaign13/launch.cmd",
+   "sha256": "c9573a4d7a5512b8f84355c7cbf3702e54148f53c4e6affcd8d7db4307894d94",
+   "lines": 20,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/launch.sh",
+   "sha256": "b2b81326c9e40845d5f34a99cb4306b188883ae8efed2e27ee9fe47803f5b6a3",
+   "lines": 16,
+   "symbols": {}
+  },
+  {
    "path": "campaign13/launcher.py",
-   "sha256": "08105d6dbe07b99b1a000bec2dc42369425fbdd4e495662cf99f38364b5347d0",
-   "lines": 324,
+   "sha256": "8a2b51fdff8a0f4bd3a92e535bccb666e886263f4da8bd10c2f7a76dca210aef",
+   "lines": 534,
    "symbols": {
     "Launcher": [
-     17
+     24
     ],
     "__init__": [
-     18
+     25
     ],
     "label": [
-     40
+     56
     ],
     "combo": [
-     46
+     74
     ],
     "WM_DELETE_WINDOW": [
-     101
+     171
     ],
     "close": [
-     103
+     173
     ],
     "focus_delay": [
-     109
+     180
     ],
     "blur_delay": [
-     113
+     185
     ],
     "reload": [
-     118
+     190
     ],
     "site_id": [
-     126
+     200
     ],
     "add": [
-     129
+     203
     ],
     "remove": [
-     140
+     221
     ],
     "setup": [
-     144
+     225
     ],
     "workload": [
-     165
+     279
     ],
     "select": [
-     174
+     297
     ],
     "draw": [
-     188
-    ],
-    "toggle": [
-     194
-    ],
-    "start": [
-     208
-    ],
-    "enter": [
-     226
-    ],
-    "issue": [
-     239
-    ],
-    "NESTED_GUI": [
-     246
-    ],
-    "RUN_LOCKED": [
-     248,
-     259
-    ],
-    "capture": [
-     250
-    ],
-    "TRUST_REQUIRED": [
-     264
-    ],
-    "worker": [
-     268
-    ],
-    "pump": [
-     286
-    ],
-    "log": [
-     300
-    ],
-    "history_move": [
-     307
-    ],
-    "copy": [
      312
     ],
+    "toggle": [
+     321
+    ],
+    "start": [
+     341
+    ],
+    "enter": [
+     380
+    ],
+    "issue": [
+     409
+    ],
+    "NESTED_GUI": [
+     417
+    ],
+    "RUN_LOCKED": [
+     420,
+     443
+    ],
+    "capture": [
+     423
+    ],
+    "TRUST_REQUIRED": [
+     454
+    ],
+    "worker": [
+     462
+    ],
+    "pump": [
+     489
+    ],
+    "log": [
+     506
+    ],
+    "history_move": [
+     513
+    ],
+    "copy": [
+     519
+    ],
     "open_reports": [
-     316
+     523
     ],
     "main": [
-     321
+     531
     ]
    }
   },
   {
    "path": "campaign13/navigation.test.mjs",
-   "sha256": "ab4b2c50e1d0b5c57cc927b18e1d6cabdc12f7d0fda53093760ed5af4b63e711",
-   "lines": 16,
+   "sha256": "694bb5113a4718530e2a1962469aa1090a8e5e52283354211221661fe0e41458",
+   "lines": 29,
    "symbols": {
     "SETTINGS_OPEN_FAILED": [
-     15
+     28
+    ]
+   }
+  },
+  {
+   "path": "campaign13/package.py",
+   "sha256": "850b76d04edec767094fb4bc8c1413b48f04765112a83f2aead8e1f3ff55532f",
+   "lines": 105,
+   "symbols": {
+    "build": [
+     18
+    ],
+    "SITE_MISMATCH": [
+     21
+    ],
+    "BUILD_DIRTY": [
+     24
+    ],
+    "add": [
+     27
+    ],
+    "MISSING_FILE": [
+     29
+    ],
+    "put": [
+     86
+    ],
+    "ARCHIVE_MISMATCH": [
+     100
     ]
    }
   },
   {
    "path": "campaign13/policy.test.mjs",
-   "sha256": "3b4ba7b3b9dd9161660a4e5602b2d0bf4b5864e1c0cdb328e8d3b1539606b4c9",
-   "lines": 24,
+   "sha256": "4af7e2fb01bd8d5e7699592d16fb0600f0da572916356199485cac93b2a5e2b1",
+   "lines": 30,
    "symbols": {}
   },
   {
    "path": "campaign13/quiet.mjs",
-   "sha256": "af913cda8359a820d25c1c9104019ac56b6fc929440c629d315ae27966554fb9",
-   "lines": 135,
+   "sha256": "ff04d8ab204bfbd59a1c66da8a3c95778b01ccd8bdabd65c7b5bfde7522f5733",
+   "lines": 240,
    "symbols": {
     "event": [
-     15
+     18
     ],
     "rig": [
-     23
+     31
     ],
     "apply": [
-     75
+     147
     ],
     "screenshot.capture.alt-q": [
-     87,
-     108
+     165,
+     198
     ],
     "SCREENSHOT_DESTINATION_DISABLED": [
-     95
+     176
     ],
     "SCREENSHOT_CAPTURE_BUSY": [
-     123
+     221
     ],
     "SAVE_QUEUE_FULL": [
-     124
+     222
     ]
    }
   },
   {
    "path": "campaign13/recorder.test.mjs",
-   "sha256": "f8c0114b27b5b1c87dacb3a192360e0864d9f35d310948b26fd0ff7ca79d327f",
-   "lines": 61,
+   "sha256": "b4957f81fcbd3215981ed32d2671ddb75cd53fd234c5ca358a0fc2df5a2bf0bc",
+   "lines": 84,
    "symbols": {
     "worker": [
-     15,
-     59
+     21,
+     82
     ],
     "operations": [
-     21,
-     22,
-     23,
-     25,
-     44,
-     49
+     27,
+     28,
+     29,
+     39,
+     67,
+     72
     ]
    }
   },
@@ -1932,280 +1994,286 @@
   },
   {
    "path": "campaign13/research.py",
-   "sha256": "530e84a0819d99318dce4c3cba40558a82d681db9f5cd194eb6e86198b2bffe5",
-   "lines": 493,
+   "sha256": "e0ec9c1ee4d66e5e1eb8b4f04ffedc7d0743fa3a70c21345eccdec825c0ccde0",
+   "lines": 907,
    "symbols": {
     "REDOWN_LAB": [
-     23
+     24
     ],
     "Abort": [
-     28
+     33
     ],
     "error": [
-     30,
-     57
+     37,
+     73
     ],
     "lock": [
-     34
+     42
     ],
     "LOCK_OWNER": [
-     36
+     47
     ],
     "RUN_LOCKED": [
-     46
+     60
     ],
     "command": [
-     49
+     64
     ],
     "Parser": [
-     56
+     72
     ],
     "INVALID_ARGUMENTS": [
-     57
+     74
     ],
     "parser": [
-     59
+     77
     ],
     "config": [
-     102
+     156
     ],
     "preflight": [
-     106
+     161
     ],
     "WAYLAND_DISPLAY": [
-     109
+     168
     ],
     "plan": [
-     114
+     181
     ],
     "INVALID_TIME": [
-     115
+     187
     ],
     "TRUST_REQUIRED": [
-     123
+     196
     ],
     "REPLAY_CONFIGURATION": [
-     133
+     220
     ],
     "EXPLICIT_REAPPROVAL_REQUIRED": [
-     134
+     222
     ],
     "INVALID_REPLAY": [
-     139
+     228
     ],
     "NOT_RUN": [
-     142,
-     265,
-     296,
-     490
+     234,
+     444,
+     504,
+     902
     ],
     "NO_REMAINING": [
-     143
-    ],
-    "CONTROLLED_SUITE_REQUIRED": [
-     150
-    ],
-    "SITE_UNQUALIFIED": [
-     151,
-     239
-    ],
-    "SITE_CAPABILITY": [
-     152
-    ],
-    "SITE_INCOMPATIBLE": [
-     153
-    ],
-    "FRESH_OPT_IN": [
-     154,
-     281,
-     296
-    ],
-    "OWNER_RECORDING_PRESERVED": [
-     155,
-     281,
-     296
-    ],
-    "STRESS_OPT_IN": [
-     156,
-     163,
-     281,
-     296
-    ],
-    "EXISTING_REQUIRED": [
-     157,
-     281,
-     296
-    ],
-    "ATTACH_AFTER_RUN": [
-     158
-    ],
-    "state": [
-     172
-    ],
-    "run": [
-     179
-    ],
-    "update": [
-     193
-    ],
-    "guard": [
-     202
-    ],
-    "RUN_TIMEOUT": [
-     203,
-     209
-    ],
-    "wait": [
-     211
-    ],
-    "authorize": [
-     216
-    ],
-    "CONSENT_TIMEOUT": [
-     225
-    ],
-    "CONFIRM_DEDICATED_INSTALL": [
-     232
-    ],
-    "QUALIFICATION_PROFILE_REQUIRED": [
-     233,
-     339
-    ],
-    "DISK_BUDGET": [
-     236
-    ],
-    "DRIVE_BUDGET": [
      237
     ],
-    "WINDOW_TIMEOUT": [
-     253
+    "CONTROLLED_SUITE_REQUIRED": [
+     251
     ],
-    "WRONG_ADDRESS": [
-     275
+    "SITE_UNQUALIFIED": [
+     253,
+     416
     ],
-    "FOCUS_CHANGED": [
-     275
+    "SITE_CAPABILITY": [
+     255
     ],
-    "exercise": [
-     313
+    "SITE_INCOMPATIBLE": [
+     257
     ],
-    "blocked": [
-     315
+    "FRESH_OPT_IN": [
+     259,
+     479,
+     507
     ],
-    "passed": [
-     316
+    "OWNER_RECORDING_PRESERVED": [
+     261,
+     477,
+     508
     ],
-    "OWNER_MODE_REQUIRED": [
-     325
+    "STRESS_OPT_IN": [
+     263,
+     273,
+     478,
+     509
     ],
-    "INSTALL_OWNER_ATTESTED": [
-     327
+    "EXISTING_REQUIRED": [
+     265,
+     480,
+     510
     ],
-    "EXPORT_PENDING": [
-     332
+    "ATTACH_AFTER_RUN": [
+     267
     ],
-    "NO_OWNED_SESSION": [
-     332
+    "state": [
+     301
     ],
-    "RESTART_OR_RECEIPT_NOT_OBSERVED": [
-     337
+    "run": [
+     312
     ],
-    "NO_TERMINAL_AUTH": [
-     341
+    "update": [
+     329
     ],
-    "AUTH_BUDGET": [
-     342
+    "guard": [
+     352
     ],
-    "UI_ONLY_ACCOUNT_OWNER_CONFIRMED": [
-     358
+    "RUN_TIMEOUT": [
+     354,
+     364
     ],
-    "DRIVE_UNCONFIRMED": [
-     360,
-     363,
-     389,
-     461
+    "wait": [
+     367
     ],
-    "UI_READINESS_ONLY": [
-     362
+    "authorize": [
+     373
     ],
-    "CHECK_ROUTE_RESTORATION": [
-     380
-    ],
-    "RECONSTRUCT_ROUTE_VARIANTS": [
-     381
-    ],
-    "PREPARE_LOCAL_ONLY": [
-     384
-    ],
-    "PREPARE_DRIVE_ONLY": [
-     385
-    ],
-    "PREPARE_ALL_OFF": [
+    "CONSENT_TIMEOUT": [
      386
     ],
+    "CONFIRM_DEDICATED_INSTALL": [
+     399
+    ],
+    "QUALIFICATION_PROFILE_REQUIRED": [
+     401,
+     631
+    ],
+    "DISK_BUDGET": [
+     408
+    ],
+    "DRIVE_BUDGET": [
+     413
+    ],
+    "WINDOW_TIMEOUT": [
+     431
+    ],
+    "WRONG_ADDRESS": [
+     468
+    ],
+    "FOCUS_CHANGED": [
+     468
+    ],
+    "INTERRUPTED_CHECK_RECEIPTS": [
+     500
+    ],
+    "VERIFIER_BUSY": [
+     521
+    ],
+    "exercise": [
+     589
+    ],
+    "blocked": [
+     592
+    ],
+    "passed": [
+     595
+    ],
+    "OWNER_MODE_REQUIRED": [
+     614
+    ],
+    "INSTALL_OWNER_ATTESTED": [
+     617
+    ],
+    "EXPORT_PENDING": [
+     623
+    ],
+    "NO_OWNED_SESSION": [
+     623
+    ],
+    "RESTART_OR_RECEIPT_NOT_OBSERVED": [
+     628
+    ],
+    "NO_TERMINAL_AUTH": [
+     635
+    ],
+    "AUTH_BUDGET": [
+     637
+    ],
+    "UI_ONLY_ACCOUNT_OWNER_CONFIRMED": [
+     655
+    ],
+    "DRIVE_UNCONFIRMED": [
+     658,
+     662,
+     707,
+     842
+    ],
+    "UI_READINESS_ONLY": [
+     660
+    ],
+    "CHECK_ROUTE_RESTORATION": [
+     687
+    ],
+    "RECONSTRUCT_ROUTE_VARIANTS": [
+     688
+    ],
+    "PREPARE_LOCAL_ONLY": [
+     694
+    ],
+    "PREPARE_DRIVE_ONLY": [
+     698
+    ],
+    "PREPARE_ALL_OFF": [
+     700
+    ],
     "PREPARE_ALL_FOUR": [
-     387
+     702
     ],
     "NO_FILE_OBSERVED": [
-     402
+     723
     ],
     "LOCAL_ROUTE_OR_DIGEST": [
-     404
+     728
     ],
     "FRAME_MARKERS_REQUIRED": [
-     405
+     730
     ],
     "NATIVE_BYTES": [
-     412
+     743
     ],
     "UNEXPECTED_FILE": [
-     414
+     746
     ],
     "INDEPENDENT_RECONSTRUCTION_REQUIRED": [
-     415
+     747
     ],
     "dispatch": [
-     417
+     750
     ],
     "NO_ACTIVE_RUN": [
-     445
+     808
     ],
     "CONFIRM_INSTALL": [
-     457
+     827
     ],
     "UNMARKED_DOWNLOADS": [
-     459
+     830
     ],
     "UNKNOWN_ROUTE": [
-     460
+     837
     ],
     "results": [
-     467
+     850
     ],
     "CASE_MISMATCH": [
-     479
+     883
     ],
     "HASH_MISMATCH": [
-     481
+     886
     ],
     "UNKNOWN_COMMAND": [
-     483
+     888
     ]
    }
   },
   {
    "path": "campaign13/scenarios.mjs",
-   "sha256": "12b14e717720151cbe116154eda0df76e5f42c5b65a78bc915829fe8fddc8961",
-   "lines": 53,
+   "sha256": "981f91e868d994bc7134b7c26ff442c4d1527442134a3c694d85ce18b9fb3dec",
+   "lines": 88,
    "symbols": {
     "generate": [
-     6
+     11
     ],
     "check": [
-     10
+     15
     ],
     "SCREENSHOT_DESTINATION_DISABLED": [
-     23
+     40
     ]
    }
   },
@@ -2217,18 +2285,18 @@
   },
   {
    "path": "campaign13/shelf-check.mjs",
-   "sha256": "184e0a11087f7b9378c91a398b7e4a8a60c2540448873ef69a674744e550e405",
-   "lines": 74,
+   "sha256": "05c7023af2a17d6ca1a197e492760e39e931fd88aa96b376d151db5738b06b9f",
+   "lines": 113,
    "symbols": {
     "open.settings": [
-     36
+     59
     ]
    }
   },
   {
    "path": "campaign13/site-check.mjs",
-   "sha256": "ed22ec61ed429648fc7bb62d639ac47ad05a7bb5a1b51a022600f6f67c76089b",
-   "lines": 14,
+   "sha256": "2ca8789d562496e8a3b3ce4b5325b26f9ad922e4da035e1424483ccd481dad03",
+   "lines": 24,
    "symbols": {}
   },
   {
@@ -2238,78 +2306,84 @@
    "symbols": {}
   },
   {
+   "path": "campaign13/site-template.json",
+   "sha256": "85b52ca327b5e698297eb51ada1f603875eff1917d49a36e5609b31cabda6375",
+   "lines": 7,
+   "symbols": {}
+  },
+  {
    "path": "campaign13/sites.py",
-   "sha256": "28ec9906a18252d1350e646e4acdbe3445f0fe395f8e91bc4d0fbeca895a1fe9",
-   "lines": 116,
+   "sha256": "ea00d43ed844bb7a646d56cbcc66f2018fd97a2a6a303fe8f7c97469dbaaa8bb",
+   "lines": 223,
    "symbols": {
     "canonical": [
-     18
+     20
     ],
     "URL_SYNTAX": [
-     21
-    ],
-    "URL_BOUNDARY": [
-     27
-    ],
-    "URL_LOOKALIKE": [
      28
     ],
+    "URL_BOUNDARY": [
+     43
+    ],
+    "URL_LOOKALIKE": [
+     45
+    ],
     "allowed": [
-     31
+     49
     ],
     "defaults": [
-     35
+     54
     ],
     "make": [
-     38
-    ],
-    "read": [
-     46
-    ],
-    "REGISTRY_VERSION": [
-     51
-    ],
-    "REGISTRY_INVALID": [
-     53
-    ],
-    "website": [
      58
     ],
-    "SITE_NAME": [
-     76
+    "read": [
+     90
     ],
-    "SITE_CONTRACT": [
-     83
-    ],
-    "SITE_PIN": [
-     88
-    ],
-    "UNKNOWN_SITE": [
-     92
-    ],
-    "CONFIRM_REQUIRED": [
+    "REGISTRY_VERSION": [
      96
     ],
-    "WEBSITE_ARGUMENTS": [
-     99
-    ],
-    "NoRedirect": [
+    "REGISTRY_INVALID": [
      103
     ],
+    "website": [
+     109
+    ],
+    "SITE_NAME": [
+     130
+    ],
+    "SITE_CONTRACT": [
+     155
+    ],
+    "SITE_PIN": [
+     178
+    ],
+    "UNKNOWN_SITE": [
+     183
+    ],
+    "CONFIRM_REQUIRED": [
+     188
+    ],
+    "WEBSITE_ARGUMENTS": [
+     193
+    ],
+    "NoRedirect": [
+     201
+    ],
     "redirect_request": [
-     104
+     202
     ],
     "verify": [
-     106
+     206
     ],
     "UNQUALIFIED_SITE": [
-     107
+     208
     ],
     "NONPUBLIC_SITE": [
-     110
+     214
     ],
     "FIXTURE_DIGEST": [
-     116
+     223
     ]
    }
   },
@@ -2321,93 +2395,817 @@
   },
   {
    "path": "campaign13/test_engine.py",
-   "sha256": "369433c7770426523eca8aa90a230a7c9c6fd0564bd29bae11a3ef72e9e2bf78",
-   "lines": 148,
+   "sha256": "cbdc78d7005c237f7758d271bf3c5e31b10c5fef468d0b06ab28782bcc618bd2",
+   "lines": 232,
    "symbols": {
     "Contracts": [
-     9
+     10
     ],
     "setUp": [
-     10,
-     70
+     11,
+     104
     ],
     "test_J41": [
-     15
+     16
     ],
     "test_J39": [
-     30
+     41
     ],
     "run": [
-     35,
-     38,
      47,
-     49
+     51,
+     62,
+     65
     ],
     "test_J24": [
-     52
-    ],
-    "test_J35": [
-     61
-    ],
-    "GOOGLE_TOKEN_EXPIRED": [
-     63
-    ],
-    "GOOGLE_AUTH_CHANGED": [
-     64
-    ],
-    "GOOGLE_NETWORK": [
-     64
-    ],
-    "GOOGLE_ACCESS_DENIED": [
-     64
-    ],
-    "GOOGLE_QUOTA": [
-     64
-    ],
-    "GOOGLE_CHROME_SIGN_IN": [
-     64
-    ],
-    "GOOGLE_AUTH_REQUIRED": [
-     66
-    ],
-    "GOOGLE_SCOPE_REQUIRED": [
-     67
-    ],
-    "Frontends": [
      69
     ],
-    "test_J37": [
-     82
+    "test_J35": [
+     87
     ],
-    "test_J36_J38_J40": [
-     97
+    "GOOGLE_TOKEN_EXPIRED": [
+     90
     ],
-    "Browser": [
+    "GOOGLE_AUTH_CHANGED": [
+     92
+    ],
+    "GOOGLE_NETWORK": [
+     93
+    ],
+    "GOOGLE_ACCESS_DENIED": [
+     94
+    ],
+    "GOOGLE_QUOTA": [
+     95
+    ],
+    "GOOGLE_CHROME_SIGN_IN": [
+     96
+    ],
+    "GOOGLE_AUTH_REQUIRED": [
+     99
+    ],
+    "GOOGLE_SCOPE_REQUIRED": [
+     100
+    ],
+    "Frontends": [
      103
     ],
+    "test_J37": [
+     117
+    ],
+    "test_J36_J38_J40": [
+     142
+    ],
+    "Browser": [
+     152
+    ],
     "__init__": [
-     105
+     155
     ],
     "ready": [
-     106
+     158
     ],
     "navigate": [
-     107
+     161
     ],
     "WRONG_ADDRESS": [
-     122,
-     124
+     201,
+     203
     ],
     "Witnesses": [
-     126
+     206
     ],
     "test_J03_J04_J05_discrepancy": [
-     127
+     207
     ],
     "NOT_VISIBLE": [
-     133
+     216
     ]
    }
+  }
+ ],
+ "producers": [
+  {
+   "id": "browser.capture.begin",
+   "phase": "capture.begin",
+   "producer": "browser",
+   "source": "browser.mjs",
+   "line": 61,
+   "mode": "heavy"
+  },
+  {
+   "id": "browser.api",
+   "phase": "api",
+   "producer": "browser",
+   "source": "browser.mjs",
+   "line": 64,
+   "mode": "both"
+  },
+  {
+   "id": "browser.api",
+   "phase": "api",
+   "producer": "browser",
+   "source": "browser.mjs",
+   "line": 67,
+   "mode": "both"
+  },
+  {
+   "id": "google.api.begin",
+   "phase": "api.begin",
+   "producer": "google",
+   "source": "google.mjs",
+   "line": 82,
+   "mode": "heavy"
+  },
+  {
+   "id": "google.api",
+   "phase": "api",
+   "producer": "google",
+   "source": "google.mjs",
+   "line": 91,
+   "mode": "both"
+  },
+  {
+   "id": "google.api",
+   "phase": "api",
+   "producer": "google",
+   "source": "google.mjs",
+   "line": 109,
+   "mode": "both"
+  },
+  {
+   "id": "google.auth",
+   "phase": "auth",
+   "producer": "google",
+   "source": "google.mjs",
+   "line": 114,
+   "mode": "both"
+  },
+  {
+   "id": "google.auth",
+   "phase": "auth",
+   "producer": "google",
+   "source": "google.mjs",
+   "line": 177,
+   "mode": "both"
+  },
+  {
+   "id": "google.auth",
+   "phase": "auth",
+   "producer": "google",
+   "source": "google.mjs",
+   "line": 182,
+   "mode": "both"
+  },
+  {
+   "id": "google.auth",
+   "phase": "auth",
+   "producer": "google",
+   "source": "google.mjs",
+   "line": 223,
+   "mode": "both"
+  },
+  {
+   "id": "google.auth",
+   "phase": "auth",
+   "producer": "google",
+   "source": "google.mjs",
+   "line": 245,
+   "mode": "both"
+  },
+  {
+   "id": "google.folder",
+   "phase": "folder",
+   "producer": "google",
+   "source": "google.mjs",
+   "line": 376,
+   "mode": "heavy"
+  },
+  {
+   "id": "google.verified",
+   "phase": "verified",
+   "producer": "google",
+   "source": "google.mjs",
+   "line": 422,
+   "mode": "both"
+  },
+  {
+   "id": "worker.settings",
+   "phase": "settings",
+   "producer": "worker",
+   "source": "navigation.mjs",
+   "line": 5,
+   "mode": "heavy"
+  },
+  {
+   "id": "worker.settings",
+   "phase": "settings",
+   "producer": "worker",
+   "source": "navigation.mjs",
+   "line": 14,
+   "mode": "heavy"
+  },
+  {
+   "id": "worker.settings",
+   "phase": "settings",
+   "producer": "worker",
+   "source": "navigation.mjs",
+   "line": 31,
+   "mode": "heavy"
+  },
+  {
+   "id": "operations.journal",
+   "phase": "journal",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 128,
+   "mode": "heavy"
+  },
+  {
+   "id": "operations.output",
+   "phase": "output",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 131,
+   "mode": "both"
+  },
+  {
+   "id": "operations.terminal",
+   "phase": "terminal",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 138,
+   "mode": "both"
+  },
+  {
+   "id": "browser.api",
+   "phase": "api",
+   "producer": "browser",
+   "source": "operations.mjs",
+   "line": 208,
+   "mode": "both"
+  },
+  {
+   "id": "operations.dispatch",
+   "phase": "dispatch",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 262,
+   "mode": "both"
+  },
+  {
+   "id": "browser.api",
+   "phase": "api",
+   "producer": "browser",
+   "source": "operations.mjs",
+   "line": 272,
+   "mode": "both"
+  },
+  {
+   "id": "operations.dispatch",
+   "phase": "dispatch",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 303,
+   "mode": "both"
+  },
+  {
+   "id": "operations.attempt",
+   "phase": "attempt",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 319,
+   "mode": "both"
+  },
+  {
+   "id": "operations.rejection",
+   "phase": "rejection",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 322,
+   "mode": "both"
+  },
+  {
+   "id": "operations.admitted",
+   "phase": "admitted",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 355,
+   "mode": "both"
+  },
+  {
+   "id": "operations.queue",
+   "phase": "queue",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 363,
+   "mode": "heavy"
+  },
+  {
+   "id": "operations.source",
+   "phase": "source",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 366,
+   "mode": "heavy"
+  },
+  {
+   "id": "operations.queue",
+   "phase": "queue",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 371,
+   "mode": "heavy"
+  },
+  {
+   "id": "operations.rejection",
+   "phase": "rejection",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 447,
+   "mode": "both"
+  },
+  {
+   "id": "operations.reconcile",
+   "phase": "reconcile",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 464,
+   "mode": "heavy"
+  },
+  {
+   "id": "operations.reconcile",
+   "phase": "reconcile",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 471,
+   "mode": "heavy"
+  },
+  {
+   "id": "operations.reconcile",
+   "phase": "reconcile",
+   "producer": "operations",
+   "source": "operations.mjs",
+   "line": 480,
+   "mode": "heavy"
+  },
+  {
+   "id": "worker.policy",
+   "phase": "policy",
+   "producer": "worker",
+   "source": "policy.mjs",
+   "line": 61,
+   "mode": "heavy"
+  },
+  {
+   "id": "recorder.finalize",
+   "phase": "finalize",
+   "producer": "recorder",
+   "source": "recorder.mjs",
+   "line": 198,
+   "mode": "both"
+  },
+  {
+   "id": "recorder.gap",
+   "phase": "gap",
+   "producer": "recorder",
+   "source": "recorder.mjs",
+   "line": 209,
+   "mode": "both"
+  },
+  {
+   "id": "recorder.worker",
+   "phase": "worker",
+   "producer": "recorder",
+   "source": "recorder.mjs",
+   "line": 239,
+   "mode": "heavy"
+  },
+  {
+   "id": "recorder.start",
+   "phase": "start",
+   "producer": "recorder",
+   "source": "recorder.mjs",
+   "line": 340,
+   "mode": "both"
+  },
+  {
+   "id": "worker.notification",
+   "phase": "notification",
+   "producer": "worker",
+   "source": "worker.mjs",
+   "line": 39,
+   "mode": "heavy"
+  },
+  {
+   "id": "worker.rejection",
+   "phase": "rejection",
+   "producer": "worker",
+   "source": "worker.mjs",
+   "line": 61,
+   "mode": "both"
+  },
+  {
+   "id": "worker.input",
+   "phase": "input",
+   "producer": "worker",
+   "source": "worker.mjs",
+   "line": 105,
+   "mode": "both"
+  },
+  {
+   "id": "worker.ticket",
+   "phase": "ticket",
+   "producer": "worker",
+   "source": "worker.mjs",
+   "line": 112,
+   "mode": "heavy"
+  },
+  {
+   "id": "worker.ticket",
+   "phase": "ticket",
+   "producer": "worker",
+   "source": "worker.mjs",
+   "line": 115,
+   "mode": "heavy"
+  },
+  {
+   "id": "worker.snapshot",
+   "phase": "snapshot",
+   "producer": "worker",
+   "source": "worker.mjs",
+   "line": 121,
+   "mode": "heavy"
+  },
+  {
+   "id": "worker.input",
+   "phase": "input",
+   "producer": "worker",
+   "source": "worker.mjs",
+   "line": 157,
+   "mode": "both"
+  },
+  {
+   "id": "shelf.render",
+   "phase": "render",
+   "producer": "shelf",
+   "source": "worker.mjs",
+   "line": 207,
+   "mode": "heavy"
+  },
+  {
+   "id": "recorder.stop",
+   "producer": "recorder",
+   "phase": "stop",
+   "mode": "both",
+   "source": "recorder.mjs",
+   "line": 192
+  },
+  {
+   "id": "recorder.expiry",
+   "producer": "recorder",
+   "phase": "expiry",
+   "mode": "both",
+   "source": "recorder.mjs",
+   "line": 192
+  }
+ ],
+ "coverage": [
+  {
+   "id": "J00",
+   "module": "worker.mjs",
+   "check": "package-identity.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "key, scope and all suggested commands",
+   "open": "installed identity, focus and assignment"
+  },
+  {
+   "id": "J01",
+   "module": "google.mjs",
+   "check": "journey.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "one interactive grant in synthetic worker",
+   "open": "actual consent and second Connect"
+  },
+  {
+   "id": "J02",
+   "module": "google.mjs",
+   "check": "journey.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "cold native uses saved grant",
+   "open": "real browser restart"
+  },
+  {
+   "id": "J03",
+   "module": "operations.mjs",
+   "check": "quiet.mjs",
+   "evidence": "fanout.json",
+   "assertion": "three Local subsets and single acquisition",
+   "open": "disk pixels and route"
+  },
+  {
+   "id": "J04",
+   "module": "google.mjs",
+   "check": "journey.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "root versus managed bytes",
+   "open": "independent read-only Drive parent and checksum"
+  },
+  {
+   "id": "J05",
+   "module": "destinations.mjs",
+   "check": "quiet.mjs",
+   "evidence": "fanout.json",
+   "assertion": "mask 15 yields four siblings with one SHA",
+   "open": "physical four-way proof"
+  },
+  {
+   "id": "J06",
+   "module": "destinations.mjs",
+   "check": "quiet.mjs",
+   "evidence": "fanout.json",
+   "assertion": "disabled avoids capture",
+   "open": "after live reconnect"
+  },
+  {
+   "id": "J07",
+   "module": "browser.mjs",
+   "check": "worker.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "one effect per selected leaf, replay fence",
+   "open": "native image/link/audio/video across platforms"
+  },
+  {
+   "id": "J08",
+   "module": "worker.mjs",
+   "check": "worker.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "separate native and capture routing",
+   "open": "physical mixed timing, manual upload absent"
+  },
+  {
+   "id": "J09",
+   "module": "worker.mjs",
+   "check": "quiet.mjs",
+   "evidence": "quiet-arms.json",
+   "assertion": "five inputs expose two rejection stages",
+   "open": "all physical burst schedules, changing frame comparison"
+  },
+  {
+   "id": "J10",
+   "module": "operations.mjs",
+   "check": "quiet.mjs",
+   "evidence": "quiet-arms.json",
+   "assertion": "compare 30 s quiet, refresh, sixth input",
+   "open": "owner delay not reproduced"
+  },
+  {
+   "id": "J11",
+   "module": "config.mjs",
+   "check": "candidate.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "repeated Apply and Undo, paused provider choices",
+   "open": "full physical import and fault partitions"
+  },
+  {
+   "id": "J12",
+   "module": "google.mjs",
+   "check": "google.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "no second PUT after lost acknowledgement",
+   "open": "real transport and reconnect"
+  },
+  {
+   "id": "J13",
+   "module": "operations.mjs",
+   "check": "candidate.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "no dispatch after volatile loss",
+   "open": "installed worker and browser interruptions"
+  },
+  {
+   "id": "J14",
+   "module": "operations.mjs",
+   "check": "bench.mjs",
+   "evidence": "benchmark.jsonl",
+   "assertion": "105 serial mock saves, History 100",
+   "open": "long mixed desktop load"
+  },
+  {
+   "id": "J15",
+   "module": "notifications.mjs",
+   "check": "notifications.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "precedence and expiry",
+   "open": "does a human see a stale flash"
+  },
+  {
+   "id": "J16",
+   "module": "policy.mjs",
+   "check": "policy.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "persistence and reset independent",
+   "open": "cold storage failure UI"
+  },
+  {
+   "id": "J17",
+   "module": "rate-ui.mjs",
+   "check": "policy.test.mjs",
+   "evidence": "generated.json",
+   "assertion": "fixed boundaries and malformed numbers",
+   "open": "installed Chrome API quota"
+  },
+  {
+   "id": "J18",
+   "module": "policy.mjs",
+   "check": "policy.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "shared native cap",
+   "open": "achievable menu speed"
+  },
+  {
+   "id": "J19",
+   "module": "policy.mjs",
+   "check": "policy.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "separate counters",
+   "open": "mixed in-flight policy changes"
+  },
+  {
+   "id": "J20",
+   "module": "reports.mjs",
+   "check": "shelf-check.mjs",
+   "evidence": "ui.json",
+   "assertion": "start stop and four downloads",
+   "open": "installed Shelf controls"
+  },
+  {
+   "id": "J21",
+   "module": "recorder.mjs",
+   "check": "recorder.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "restart and deadline before late admission",
+   "open": "OS sleep, simultaneous windows"
+  },
+  {
+   "id": "J22",
+   "module": "recorder.mjs",
+   "check": "recorder.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "overflow gaps and 112 terminal records",
+   "open": "physical quota exhaustion"
+  },
+  {
+   "id": "J23",
+   "module": "google.mjs",
+   "check": "auth.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "typed upload errors",
+   "open": "sanitization of every possible API failure"
+  },
+  {
+   "id": "J24",
+   "module": "evidence.py",
+   "check": "test_engine.py",
+   "evidence": "python.log",
+   "assertion": "ties stay ambiguous, missing stream stays unmatched",
+   "open": "true clock skew across devices"
+  },
+  {
+   "id": "J25",
+   "module": "recorder.mjs",
+   "check": "recorder.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "common envelope for four providers",
+   "open": "live provider parity"
+  },
+  {
+   "id": "J26",
+   "module": "recorder.mjs",
+   "check": "recorder.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "equal native IDs do not merge",
+   "open": "tenant collision and adversarial scheduler"
+  },
+  {
+   "id": "J27",
+   "module": "recorder.mjs",
+   "check": "recorder.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "duplicate registration refused",
+   "open": "future adapter routing and backpressure"
+  },
+  {
+   "id": "J28",
+   "module": "navigation.mjs",
+   "check": "navigation.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "one take per fresh window",
+   "open": "real activation, restricted tabs and remapping"
+  },
+  {
+   "id": "J29",
+   "module": "recorder.mjs",
+   "check": "recorder.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "modes and paged JSONL agree",
+   "open": "full decision reconstruction"
+  },
+  {
+   "id": "J30",
+   "module": "bench.mjs",
+   "check": "bench.mjs",
+   "evidence": "benchmark.jsonl",
+   "assertion": "serial constrained V8 comparison",
+   "open": "true 4 GB device, real IDB throughput"
+  },
+  {
+   "id": "J31",
+   "module": "reports.mjs",
+   "check": "shelf-check.mjs",
+   "evidence": "ui.json",
+   "assertion": "no command on Settings navigation",
+   "open": "early download events across restart"
+  },
+  {
+   "id": "J32",
+   "module": "launch.sh",
+   "check": "gui-check.py",
+   "evidence": "python.log",
+   "assertion": "Tk starts and handles missing setup",
+   "open": "Windows, turnkey installed login"
+  },
+  {
+   "id": "J33",
+   "module": "research.py",
+   "check": "test_engine.py",
+   "evidence": "python.log",
+   "assertion": "default mode preserves owner state",
+   "open": "verified live account readiness"
+  },
+  {
+   "id": "J34",
+   "module": "google.mjs",
+   "check": "auth.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "terminal PUT 401 invalidates without replay",
+   "open": "interactive expiry episode"
+  },
+  {
+   "id": "J35",
+   "module": "desktop.py",
+   "check": "auth.test.mjs",
+   "evidence": "tests.log",
+   "assertion": "no generic error triggers login",
+   "open": "live cancellation and account mismatch"
+  },
+  {
+   "id": "J36",
+   "module": "launcher.py",
+   "check": "gui-check.py",
+   "evidence": "python.log",
+   "assertion": "launcher defaults and blocked handoff",
+   "open": "existing connected Chrome window"
+  },
+  {
+   "id": "J37",
+   "module": "research.py",
+   "check": "test_engine.py",
+   "evidence": "python.log",
+   "assertion": "shared lock, selection and parsing",
+   "open": "cross-platform concurrent desktop clients"
+  },
+  {
+   "id": "J38",
+   "module": "desktop.py",
+   "check": "test_engine.py",
+   "evidence": "handoff.jsonl",
+   "assertion": "local window, URL and exact anchor",
+   "open": "public deployment and focus theft"
+  },
+  {
+   "id": "J39",
+   "module": "custom.py",
+   "check": "test_engine.py",
+   "evidence": "python.log",
+   "assertion": "static trust, execution, timeout and crash",
+   "open": "malicious detached children outside contract"
+  },
+  {
+   "id": "J40",
+   "module": "evidence.py",
+   "check": "test_engine.py",
+   "evidence": "python.log",
+   "assertion": "late attachment preserves report",
+   "open": "installed owner session during recovery"
+  },
+  {
+   "id": "J41",
+   "module": "sites.py",
+   "check": "test_engine.py",
+   "evidence": "python.log",
+   "assertion": "persistence, URL and snapshots, simulated manual and automatic sites",
+   "open": "second live site and photo catalog"
   }
  ]
 }

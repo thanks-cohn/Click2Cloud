@@ -95,3 +95,29 @@ I1 fixture result. site-check uses the upstream search function and catalog. qui
 I1 driver corrections. The new Settings cards put recording controls below a typical viewport. Scroll only within the calibrated panel, verify each control, and let qualification change only specified choices on a disposable profile. Only the separate qualification workflow may toggle simple choices. Read all four exact on/off markers before changing a set and verify each change. Save the starting set for restoration. If interrupted do not steal focus for rollback. Avoid automatic action on unknown modal state. UI-based confirmation is distinct from durable readback.
 
 I1 validation. Seven Python tests passed, including new-file detection and empty Drive listing as limited visibility. A simulated missing file is not proof of an absent remote write. New authorization, scroll and preference paths have no installed proof. When a choice is ambiguous the driver stops and reports CHECK_ROUTE_RESTORATION. Inspect the last prepared record and original setup before any manual restoration.
+
+## B1 • package boundary and source provenance
+Use the recursive Mini build and package.py unmodified. Verify every member before copying to redown-mini/src in the portable archive. That folder is the exact unpacked extension. Launch scripts install pinned Python dependencies into a local virtual environment. Knowledge and case indexes use source fingerprints and a separate build receipt, avoiding circular artifact hashes. Nothing under private is packaged. Roll back by loading the historical extension and keeping existing local reports. No acquired-file cleanup.
+
+B1 checkpoint review. Interrupted current work has unknown disposition. Do not include it in automatic remaining selection. Keep the incomplete action history and block until read-only reconciliation. Operator-selected replay is a new run. Offsite and changed focus block further input. The typed case control limit applies even if the browser never acknowledges a gesture. A separate control command is available from another terminal if the launcher is minimized.
+
+### Command and script map
+
+| Owner | Inputs → result | Reuse or rollback |
+|---|---|---|
+| research.py, journeys.py | validated argv → plan and bounded desktop run | launch.sh or launch.cmd, use help and preflight first. Preserve reports when upgrading. |
+| launcher.py, gui-check.py | Tk selections → same dispatcher. Smoke uses disposable setup | start without arguments. Stop before closing. |
+| desktop.py, campaign11/physical.py | X11 or Windows target, approved templates → action observations | calibrate exact crops. Replace stale calibration before the next run. |
+| custom.py, example.py | AST plus .journey.json and explicit approval → SDK calls | inspect with load. Never use a downloaded script without review. |
+| evidence.py, drive.py | immutable streams and scoped metadata → hashes and candidate matches | validate, session, attach and compare. Keep private. |
+| sites.py, fixtures.py, site-check.mjs | offline registry or pinned tree → trusted scope, local server, ordered search check | website list. Ctrl+C only stops temporary HTTP service. |
+| policy.test.mjs, scenarios.mjs, quiet.mjs, bench.mjs | seeded projections, controlled worker and serial mock bytes → generated.json, fanout.json, quiet arms, benchmark | Node 22+ with fake-indexeddb. Separate processes per benchmark mode. |
+| auth, navigation, recorder tests, shelf-check.mjs and test_engine.py | disposable mocks → assertions | node --test, Chromium through playwright-core, Python unittest. No owner profile. |
+| knowledge.py | shipped modules, coverage.tsv and docs → knowledge.json | --check before publication. Regenerate with --write only after review. |
+| package.py, check-kit.py | built site and extension → ZIP and SHA list | verify before bootstrap, keep prior archive. |
+
+### Collision ledger and remaining evidence
+
+P6.1 and P6.7 reserve owner state and require offline time-window attachment. P6.2 and P6.6 require handoff plus profile-specific URL and fixture checks before test actions. P6.3 and P6.8 separate catalog selection from disruptive setup and stress. P6.4 uses one dispatcher and process lock. P6.5 binds local script approval to reviewed bytes. P6.9 distinguishes Linux extraction from Windows acceptance. P6.10 tracks staged commits and unresolved checks in coverage.tsv. Q protects the default while allowing new pinned sites. F forbids driver IDs in runtime. J/M keep recorder off by default and independent of Debug. N limits interactive recovery. L leaves actual provider additions for later qualification. R indexes code and controlled observations separately.
+
+The fingerprint denominator is all included text files in campaign13 and redown-mini/src, excluding knowledge.json itself and nested fixture or private directories. Scan finds literal emitter calls, uppercase codes and named functions. Dynamic dispatch, semantic reachability, exact measured clock precision inside Chrome and raw API exceptions are incompletely mapped. The ledger does not certify complete decision coverage. Each open column is an evidence gap. Repeat an individual journey under its proper initial conditions, inspect timestamp streams and verify files before closing it.

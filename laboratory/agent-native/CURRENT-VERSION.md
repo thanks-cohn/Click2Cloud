@@ -1,5 +1,9 @@
 # Current Version
 
+**Mini 0.1.10 · Campaign XIII partial candidate** · [Owner runbook](campaign13/README.md) · [Knowledge](campaign13/KNOWLEDGE.md) · [Coverage](campaign13/coverage.tsv) · [Evidence](evidence/campaign-xiii/)
+
+## Preserved Mini baseline
+
 **Mini 0.1.9 · Campaign XII.3** · [Install](../../redown-mini/README.md) · [Engineering and issues](campaign12/XII.3.md) · [Windows pilot](campaign12/PILOT.md) · [Notifications](campaign12/NOTIFICATIONS.md) · [Evidence](evidence/campaign-xii/0.1.9/qualification.json)
 
 Runtime `0b1c6562e757d980e9519a849be90bbb8e6b25d4`. Controlled candidate. Installed Chrome and live Google remain unverified.

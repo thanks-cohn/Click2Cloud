@@ -1,0 +1,13 @@
+test_J24 (test_engine.Contracts.test_J24) ... ok
+test_J35 (test_engine.Contracts.test_J35) ... ok
+test_J39 (test_engine.Contracts.test_J39) ... ok
+test_J41 (test_engine.Contracts.test_J41) ... ok
+test_J36_J38_J40 (test_engine.Frontends.test_J36_J38_J40) ... ok
+test_J37 (test_engine.Frontends.test_J37) ... ok
+test_J03_J04_J05_discrepancy (test_engine.Witnesses.test_J03_J04_J05_discrepancy) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.189s
+
+OK
+PASS · Tk defaults, custom trust interlock, All, blocked setup and report
