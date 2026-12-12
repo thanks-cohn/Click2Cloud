@@ -54,6 +54,8 @@ class Desktop:
         self.journey='handoff'
         self.size=gui.size()
         self.deadline=float('inf')
+        self.region_cache={}
+        self.panel=None
         self.focus()
 
     def focus(self):
@@ -113,6 +115,21 @@ class Desktop:
         self.address()
         self.anchor(self.site['anchor'])
 
+    def panel_find(self,name):
+        for i in range(12):
+            try:return self.anchor(name)
+            except ValueError as ex:
+                if str(ex)!='ANCHOR_NOT_UNIQUE' or not self.panel:raise
+            x,y=self.panel
+            self.boundary('scroll',lambda:self.gui.scroll(-3,x=x,y=y),target='shelf',x=x,y=y)
+            time.sleep(.25)
+        raise ValueError('CONTROL_NOT_VISIBLE')
+
+    def panel_click(self,name):
+        x,y=self.panel_find(name)
+        self.boundary('click',lambda:self.gui.click(x,y),target=name,x=x,y=y)
+        time.sleep(.4)
+
     def click(self,name,button='left'):
         x,y=self.anchor(name)
         self.boundary('click',lambda:self.gui.click(x,y,button=button),x=x,y=y,target=name,button=button)
@@ -142,22 +159,45 @@ class Desktop:
         self.ready()
         self.key('settings','ctrl+shift+8')
         time.sleep(.7)
-        self.anchor('settings')
+        self.panel=self.anchor('settings')
+
+    def routes(self,desired,expected):
+        self.settings()
+        self.click('screenshots-tab')
+        self.anchor('saved-choices')
+        options=['general','redown','general-cloud','redown-folder']
+        def inspect(key):
+            matches=[]
+            for suffix in ['-off','-on']:
+                try:self.anchor(key+suffix)
+                except ValueError as ex:
+                    if str(ex)!='ANCHOR_NOT_UNIQUE':raise
+                else:matches.append(suffix)
+            if len(matches)!=1:raise ValueError('CHOICE_AMBIGUOUS')
+            return matches[0]=='-on'
+        selected={key for key in options if inspect(key)}
+        if selected!=expected:raise ValueError('PREPARED_STATE_CHANGED')
+        for key in options:
+            if (key in selected)!=(key in desired):
+                self.click(key+('-on' if key in selected else '-off'))
+                if inspect(key)!=(key in desired):raise ValueError('UNCONFIRMED_SETTING')
+        self.click('fixture-focus')
+        self.ready()
 
     def record(self):
         self.settings()
-        self.click('debug-off')
-        self.click('heavy')
+        self.panel_click('debug-off')
+        self.panel_click('heavy')
         for item,value in [('name','research'),('hours','4')]:
-            self.click(item)
+            self.panel_click(item)
             self.boundary('session-field',lambda:self.gui.write(value),target=item)
-        self.click('start')
-        self.anchor('recording')
+        self.panel_click('start')
+        self.panel_find('recording')
 
     def finalize(self):
         self.settings()
-        self.anchor('recording')
-        self.click('stop')
+        self.panel_find('recording')
+        self.panel_click('stop')
         for _ in range(18):
             try:
                 self.anchor('completed')
@@ -166,8 +206,30 @@ class Desktop:
                 if str(e)!='ANCHOR_NOT_UNIQUE':raise
                 time.sleep(1)
         else:raise ValueError('FINALIZATION_UNCONFIRMED')
-        self.click('export-json')
-        self.click('export-jsonl')
+        self.panel_click('export-json')
+        self.panel_click('export-jsonl')
 
 def recovery(code,disconnected,budget):
     return budget>0 and disconnected and code in {'GOOGLE_TOKEN_EXPIRED','GOOGLE_AUTH_REQUIRED','GOOGLE_SCOPE_REQUIRED'}
+
+def calibrate(site,folder,stream,name,rect,delay):
+    """User-selected crop of a verified test surface, never a full-screen artifact."""
+    from PIL import ImageGrab
+    if not re.fullmatch('[a-z0-9-]{1,60}',name) or not 1<=delay<=300:raise ValueError('CALIBRATION_INPUT')
+    x,y,w,h=rect
+    if min(w,h)<8 or w>500 or h>200 or x<0 or y<0:raise ValueError('CROP_SIZE')
+    time.sleep(delay)
+    import sites
+    sites.verify(site)
+    d=Desktop(site,folder,stream,lambda:None)
+    d.address()
+    l,t,r,b=d.target[3]
+    if x<l or y<t or x+w>r or y+h>b:raise ValueError('CROP_OUTSIDE_WINDOW')
+    d.focus()
+    crop=ImageGrab.grab((x,y,x+w,y+h))
+    d.focus()
+    folder.mkdir(parents=True,exist_ok=True)
+    path=folder/(name+'.png')
+    with path.open('xb') as out:crop.save(out,'PNG')
+    d.anchor(name)
+    return {'name':name,'unique':True}

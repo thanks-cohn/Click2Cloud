@@ -76,6 +76,33 @@ async function rig(arm,mode){
     const preview = await ask('manifest.preview', { kind, text });
     await ask('manifest.apply', { kind, target: preview.id, revision: preview.revision, confirmed: true });
   }
+  if (typeof arm==='number') {
+    const positions=['general','redown','general-cloud','redown-folder'];
+    const expected=positions.filter((x,i)=>arm&(1<<i));
+    for(const [i,id] of positions.entries()){
+      const kind='screenshot';
+      await ask('destinations.set',{kind,id,enabled:expected.includes(id),provider:i<2?'local':'google',
+        revision:(await ask('status')).config.screenshot.revision,confirmed:true});
+    }
+    api.commands.onCommand.emit('screenshot.capture.alt-q',tab);
+    for(let i=0;i<500;i++) {
+      await sleep(10);
+      if(!Object.values(operations.capacity().pending).some(Boolean))break;
+    }
+    const [row]=await operations.list();
+    assert.equal(captures,Number(Boolean(arm)));
+    assert.deepEqual(row.outputs.map(o=>o.position),expected);
+    if(!arm)assert.equal(row.code,'SCREENSHOT_DESTINATION_DISABLED');
+    else {
+      assert.equal(row.state,'complete');
+      assert.equal(new Set(row.outputs.map(o=>o.sha256)).size,1);
+      assert.equal(downloaded.length+received.length,expected.length);
+    }
+    const {current}=await recordings.control('stop');
+    assert.equal(current.gaps,0);
+    return {id:'fanout-'+arm,mask:arm,expected,captures,observed:row.outputs.map(o=>o.position),
+      operationState:row.state,code:row.code,status:'PASS',mode};
+  }
   await apply('menu', testMenu);
   await apply('screenshot', testScreenshot);
   const trigger=()=>api.commands.onCommand.emit('screenshot.capture.alt-q',tab);
@@ -101,4 +128,8 @@ async function rig(arm,mode){
   await writeFile(process.argv[2]+'/'+arm+'.json',JSON.stringify(data));
   return {arm,mode,elapsed,before,after,sessionState:current.state};
 }
-console.log(JSON.stringify(await Promise.all([rig('quiet','light'),rig('next','heavy'),rig('refresh','heavy')]),null,2));
+if(process.argv[2]==='--matrix'){
+  const rows=[];
+  for(let i=0;i<16;i++) rows.push(await rig(i,i%2?'heavy':'light'));
+  console.log(JSON.stringify(rows,null,2));
+}else console.log(JSON.stringify(await Promise.all([rig('quiet','light'),rig('next','heavy'),rig('refresh','heavy')]),null,2));

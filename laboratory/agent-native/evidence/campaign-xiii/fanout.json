@@ -1,0 +1,272 @@
+[
+  {
+    "id": "fanout-0",
+    "mask": 0,
+    "expected": [],
+    "captures": 0,
+    "observed": [],
+    "operationState": "rejected",
+    "code": "SCREENSHOT_DESTINATION_DISABLED",
+    "status": "PASS",
+    "mode": "light"
+  },
+  {
+    "id": "fanout-1",
+    "mask": 1,
+    "expected": [
+      "general"
+    ],
+    "captures": 1,
+    "observed": [
+      "general"
+    ],
+    "operationState": "complete",
+    "code": null,
+    "status": "PASS",
+    "mode": "heavy"
+  },
+  {
+    "id": "fanout-2",
+    "mask": 2,
+    "expected": [
+      "redown"
+    ],
+    "captures": 1,
+    "observed": [
+      "redown"
+    ],
+    "operationState": "complete",
+    "code": null,
+    "status": "PASS",
+    "mode": "light"
+  },
+  {
+    "id": "fanout-3",
+    "mask": 3,
+    "expected": [
+      "general",
+      "redown"
+    ],
+    "captures": 1,
+    "observed": [
+      "general",
+      "redown"
+    ],
+    "operationState": "complete",
+    "code": null,
+    "status": "PASS",
+    "mode": "heavy"
+  },
+  {
+    "id": "fanout-4",
+    "mask": 4,
+    "expected": [
+      "general-cloud"
+    ],
+    "captures": 1,
+    "observed": [
+      "general-cloud"
+    ],
+    "operationState": "complete",
+    "code": null,
+    "status": "PASS",
+    "mode": "light"
+  },
+  {
+    "id": "fanout-5",
+    "mask": 5,
+    "expected": [
+      "general",
+      "general-cloud"
+    ],
+    "captures": 1,
+    "observed": [
+      "general",
+      "general-cloud"
+    ],
+    "operationState": "complete",
+    "code": null,
+    "status": "PASS",
+    "mode": "heavy"
+  },
+  {
+    "id": "fanout-6",
+    "mask": 6,
+    "expected": [
+      "redown",
+      "general-cloud"
+    ],
+    "captures": 1,
+    "observed": [
+      "redown",
+      "general-cloud"
+    ],
+    "operationState": "complete",
+    "code": null,
+    "status": "PASS",
+    "mode": "light"
+  },
+  {
+    "id": "fanout-7",
+    "mask": 7,
+    "expected": [
+      "general",
+      "redown",
+      "general-cloud"
+    ],
+    "captures": 1,
+    "observed": [
+      "general",
+      "redown",
+      "general-cloud"
+    ],
+    "operationState": "complete",
+    "code": null,
+    "status": "PASS",
+    "mode": "heavy"
+  },
+  {
+    "id": "fanout-8",
+    "mask": 8,
+    "expected": [
+      "redown-folder"
+    ],
+    "captures": 1,
+    "observed": [
+      "redown-folder"
+    ],
+    "operationState": "complete",
+    "code": null,
+    "status": "PASS",
+    "mode": "light"
+  },
+  {
+    "id": "fanout-9",
+    "mask": 9,
+    "expected": [
+      "general",
+      "redown-folder"
+    ],
+    "captures": 1,
+    "observed": [
+      "general",
+      "redown-folder"
+    ],
+    "operationState": "complete",
+    "code": null,
+    "status": "PASS",
+    "mode": "heavy"
+  },
+  {
+    "id": "fanout-10",
+    "mask": 10,
+    "expected": [
+      "redown",
+      "redown-folder"
+    ],
+    "captures": 1,
+    "observed": [
+      "redown",
+      "redown-folder"
+    ],
+    "operationState": "complete",
+    "code": null,
+    "status": "PASS",
+    "mode": "light"
+  },
+  {
+    "id": "fanout-11",
+    "mask": 11,
+    "expected": [
+      "general",
+      "redown",
+      "redown-folder"
+    ],
+    "captures": 1,
+    "observed": [
+      "general",
+      "redown",
+      "redown-folder"
+    ],
+    "operationState": "complete",
+    "code": null,
+    "status": "PASS",
+    "mode": "heavy"
+  },
+  {
+    "id": "fanout-12",
+    "mask": 12,
+    "expected": [
+      "general-cloud",
+      "redown-folder"
+    ],
+    "captures": 1,
+    "observed": [
+      "general-cloud",
+      "redown-folder"
+    ],
+    "operationState": "complete",
+    "code": null,
+    "status": "PASS",
+    "mode": "light"
+  },
+  {
+    "id": "fanout-13",
+    "mask": 13,
+    "expected": [
+      "general",
+      "general-cloud",
+      "redown-folder"
+    ],
+    "captures": 1,
+    "observed": [
+      "general",
+      "general-cloud",
+      "redown-folder"
+    ],
+    "operationState": "complete",
+    "code": null,
+    "status": "PASS",
+    "mode": "heavy"
+  },
+  {
+    "id": "fanout-14",
+    "mask": 14,
+    "expected": [
+      "redown",
+      "general-cloud",
+      "redown-folder"
+    ],
+    "captures": 1,
+    "observed": [
+      "redown",
+      "general-cloud",
+      "redown-folder"
+    ],
+    "operationState": "complete",
+    "code": null,
+    "status": "PASS",
+    "mode": "light"
+  },
+  {
+    "id": "fanout-15",
+    "mask": 15,
+    "expected": [
+      "general",
+      "redown",
+      "general-cloud",
+      "redown-folder"
+    ],
+    "captures": 1,
+    "observed": [
+      "general",
+      "redown",
+      "general-cloud",
+      "redown-folder"
+    ],
+    "operationState": "complete",
+    "code": null,
+    "status": "PASS",
+    "mode": "heavy"
+  }
+]

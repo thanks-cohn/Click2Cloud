@@ -244,6 +244,15 @@ class Launcher:
                 self.console.config(state='disabled')
                 return
             if argv[0]=='gui':raise ValueError('NESTED_GUI')
+            if argv[0]=='calibrate':
+                if self.running:raise ValueError('RUN_LOCKED')
+                self.root.iconify()
+                def capture():
+                    try:result=lab.dispatch(argv)
+                    except Exception as e:result={'error':lab.error(e)}
+                    self.events.put(('done',result))
+                threading.Thread(target=capture).start()
+                return
             lab.parser().parse_args(argv)
             self.log('> '+(subprocess.list2cmdline(argv) if os.name=='nt' else shlex.join(argv)))
             if argv[0]=='run':
@@ -262,6 +271,8 @@ class Launcher:
                     self.events.put(('done',result))
                 threading.Thread(target=worker,daemon=False).start()
                 return
+            if argv==['resume'] and self.running:
+                self.root.iconify()
             result=lab.dispatch(argv)
             if argv[0]=='website':self.reload()
             if argv[0]=='load':
@@ -280,7 +291,10 @@ class Launcher:
                 self.root.deiconify()
                 self.status.config(text=str(msg.get('blocker') or msg.get('counts',msg)))
                 self.log(json.dumps(msg,indent=2))
-            else:self.status.config(text=msg)
+            else:
+                self.status.config(text=msg)
+                self.log(msg)
+                if msg.startswith('Complete consent'):self.root.deiconify()
         self.root.after(100,self.pump)
 
     def log(self,text):

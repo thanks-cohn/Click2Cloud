@@ -122,3 +122,27 @@ class Frontends(unittest.TestCase):
         with patch.object(r.sites,'verify',side_effect=ValueError('WRONG_ADDRESS')):
             result=r.dispatch(['run','--delay','0','--journey','J36'])
             self.assertEqual(result['blocker'],'WRONG_ADDRESS')
+
+class Witnesses(unittest.TestCase):
+    def test_J03_J04_J05_discrepancy(self):
+        import drive,time
+        from evidence import attach
+        session=json.loads((sites.HERE/'../evidence/campaign-xiii/quiet.json').resolve().read_bytes())
+        rows=drive.observe(session,'root','managed',lambda q:{'files':[]})
+        self.assertEqual(len(rows),2)
+        self.assertTrue(all(w['reason']=='NOT_VISIBLE' for w in rows))
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            (root/'.redown-test').touch()
+            f=Stream(root/'files.jsonl','filesystem')
+            watcher=Files(root,f)
+            name='test-12345678-aaaa-aaaa-aaaa-000000000000-1.png'
+            (root/name).write_bytes(b'fixture')
+            try:
+                for i in range(20):
+                    if watcher.rows:break
+                    time.sleep(.1)
+                self.assertEqual(watcher.rows[0]['bytes'],7)
+            finally:
+                watcher.close()
+                f.close()

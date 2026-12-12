@@ -151,6 +151,7 @@ def attach(run,path,drive=None):
     local=list(lines(run/'files.jsonl'))
     remote=json.loads(drive.read_bytes()) if drive else []
     proof={}
+    parents={e['outputId']:e['parentId'] for e in events if e['phase']=='verified' and e.get('parentId')}
     for e in events:
         if e['phase']!='output':continue
         key=':'.join([e['provider'],e['operationId'],e['outputId']])
@@ -162,8 +163,9 @@ def attach(run,path,drive=None):
             w=matches[0]
             same=w['sha256']==e['sha256'] and w['bytes']==e['bytes'] and w['destination']==e['destination']
             if e['provider']!='local':
-                same=same and w['provider']==e['provider'] and w['objectId']==e.get('objectId') and w['parentId']==e.get('parentId')
-            result='MATCH' if same else 'CONTRADICTION'
+                same=same and w['provider']==e['provider'] and w['objectId']==e.get('objectId') and w['parentId']==parents.get(e['outputId'],e.get('parentId'))
+                if not w.get('searchComplete') or not w.get('sha256'):same=None
+            result='UNVERIFIED' if same is None else 'MATCH' if same else 'CONTRADICTION'
         proof[key]=dict(observed=result,state=e['state'],ref=e['sequence'],witnesses=matches)
     dest=run/('attachment-'+uuid.uuid4().hex[:10])
     dest.mkdir()

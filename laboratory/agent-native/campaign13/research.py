@@ -69,6 +69,8 @@ def parser():
         group.add_argument('--journey',action='append',choices=REGISTRY)
         group.add_argument('--custom',type=Path)
         group.add_argument('--remaining',type=Path)
+        group.add_argument('--tag',choices=['physical','controlled','separate qualification'])
+        group.add_argument('--replay',type=Path)
         q.add_argument('--trust')
         q.add_argument('--connection-mode',choices=['already-connected','fresh-connection'],default='already-connected')
         q.add_argument('--qualification',action='store_true',help='Isolated test profile, permit visible recording controls')
@@ -79,6 +81,11 @@ def parser():
         q.add_argument('--approve-stress',action='store_true')
         q.add_argument('--seed',type=int,default=13)
         q.add_argument('--no-minimize',action='store_true')
+    q=sub.add_parser('calibrate')
+    q.add_argument('name')
+    q.add_argument('rect',nargs=4,type=int)
+    q.add_argument('--delay',type=int,default=10)
+    q.add_argument('--website')
     q=sub.add_parser('website')
     q.add_argument('op',choices=['list','add','select','edit','remove','validate','show','import'])
     q.add_argument('args',nargs='*')
@@ -119,6 +126,17 @@ def plan(a):
         profile='custom'
     else:
         ids=a.journey
+        if a.tag:ids=[j for j,v in REGISTRY.items() if v['tier']==a.tag]
+        if a.replay:
+            recorded=json.loads(a.replay.read_bytes())
+            if recorded['site']!=site or recorded['connection']!=a.connection_mode or recorded['qualification']!=a.qualification:
+                raise ValueError('REPLAY_CONFIGURATION')
+            if recorded['profile'] in ('custom','stress'):raise ValueError('EXPLICIT_REAPPROVAL_REQUIRED')
+            ids=[row['id'] for row in recorded['cases']]
+            a.seed=recorded['seed']
+            a.delay=recorded['delay']
+            a.navigation=recorded['navigation']
+            if a.navigation not in ('manual','automatic') or not 0<=a.delay<=3600:raise ValueError('INVALID_REPLAY')
         if a.remaining:
             prior=json.loads(a.remaining.read_bytes())
             ids=[r['id'] for r in prior['cases'] if r['status']=='NOT_RUN' and r['reason']=='INTERRUPTED']
@@ -138,6 +156,8 @@ def plan(a):
         elif j=='J14' and not a.approve_stress:reason='STRESS_OPT_IN'
         elif j=='J33' and a.connection_mode!='already-connected':reason='EXISTING_REQUIRED'
         elif j=='J24':reason='ATTACH_AFTER_RUN'
+        if a.qualification and j in ['J03','J04']:
+            item=dict(item,maxFiles=12,timeout=360,expectedFiles=4)
         rows.append(dict(item,prerequisite=reason))
     files=sum(i['maxFiles'] for i in rows if not i['prerequisite'])
     if profile=='stress' and not a.approve_stress and a.command=='run':raise ValueError('STRESS_OPT_IN')
@@ -193,6 +213,16 @@ def run(a,notify):
             while time.monotonic()<end:
                 guard()
                 time.sleep(min(.1,max(0,end-time.monotonic())))
+        def authorize():
+            update('Complete consent manually. Return to the same laboratory tab and confirm the intended test account with Resume.')
+            ev.write(control,dict(command='consent'))
+            limit=time.monotonic()+120
+            while time.monotonic()<limit:
+                choice=json.loads(control.read_bytes())['command']
+                if choice=='stop':raise Abort('STOPPED')
+                if choice=='resume':return
+                time.sleep(.25)
+            raise Abort('CONSENT_TIMEOUT')
         deadline=time.monotonic()+planrow['durationBudget']
         site=planrow['site']
         owned=False
@@ -225,6 +255,7 @@ def run(a,notify):
             desktop.ready()
             report['activation']=actions.log('activated',size=list(desktop.size))
             if a.qualification:
+                desktop.deadline=time.monotonic()+120
                 desktop.record()
                 owned=True
             for case in planrow['cases']:
@@ -238,7 +269,7 @@ def run(a,notify):
                     desktop.deadline=time.monotonic()+case['timeout']
                     actions.log('case-start',journey=j)
                     try:
-                        result.update(exercise(case,desktop,watch,test,planrow,info,guard,wait,owned))
+                        result.update(exercise(case,desktop,watch,test,planrow,info,guard,wait,owned,authorize))
                     except (ValueError,TimeoutError) as e:
                         result.update(status='BLOCKED',reason=error(e))
                         if error(e) in ['WRONG_ADDRESS','FOCUS_CHANGED']:raise Abort(error(e))
@@ -279,7 +310,7 @@ def run(a,notify):
             control.unlink(missing_ok=True)
         return dict(run=runid,report=str(root/'report.json'),counts=report['counts'],blocker=report['blocker'])
 
-def exercise(case,d,watch,test,planrow,info,guard,wait,owned):
+def exercise(case,d,watch,test,planrow,info,guard,wait,owned,authorize):
     action=case['action']
     def blocked(reason,**facts):return dict(status='BLOCKED',reason=reason,**facts)
     def passed(**facts):return dict(status='PASS',reason=None,**facts)
@@ -314,18 +345,48 @@ def exercise(case,d,watch,test,planrow,info,guard,wait,owned):
         d.anchor('disconnected')
         if action=='recover':d.anchor('auth-required')
         test['_connected']=True
-        d.click('connect')
+        x,y=d.anchor('connect')
+        d.focus()
+        d.stream.log('attempt',kind='connect',journey=d.journey,x=x,y=y)
+        d.gui.click(x,y)
         d.stream.log('consent-pause')
-        raise Abort('HUMAN_AUTH_REQUIRED')
+        authorize()
+        d.ready()
+        d.anchor('connected')
+        if 'redown-folder' in test.get('routes',[]):d.anchor('folder-ready')
+        d.stream.log('authorized-ui')
+        return blocked('UI_ONLY_ACCOUNT_OWNER_CONFIRMED')
     if action=='existing':
-        return blocked('READINESS_ATTESTED_ONLY')
+        if not test.get('drive'):return blocked('DRIVE_UNCONFIRMED')
+        d.anchor('connected')
+        return blocked('UI_READINESS_ONLY')
     if action in ['drive','four'] and not test.get('drive'):return blocked('DRIVE_UNCONFIRMED')
+    if owned and action in ['local','drive','four','off']:
+        choices={'local':{'general','redown'},'drive':{'general-cloud','redown-folder'},
+                 'four':{'general','redown','general-cloud','redown-folder'},'off':set()}[action]
+        original=set(test['routes'])
+        current=original
+        test['_changing']=True
+        try:
+            for choice in ([{k} for k in sorted(choices)]+[choices] if len(choices)==2 else [choices]):
+                d.routes(choice,current)
+                current=choice
+                d.stream.log('prepared',routes=sorted(choice),journey=d.journey)
+                d.shots(1,0)
+                wait(3)
+            d.routes(original,current)
+            test['_changing']=False
+        except Exception:
+            raise Abort('CHECK_ROUTE_RESTORATION')
+        return blocked('RECONSTRUCT_ROUTE_VARIANTS')
     if action in ['local','drive','four','off']:
         selected=set(test['routes'])
         if action=='local' and (not selected or not selected<={'general','redown'}):return blocked('PREPARE_LOCAL_ONLY')
         if action=='drive' and (not selected or not selected<={'general-cloud','redown-folder'}):return blocked('PREPARE_DRIVE_ONLY')
         if action=='off' and selected:return blocked('PREPARE_ALL_OFF')
         if action=='four' and len(selected)!=4:return blocked('PREPARE_ALL_FOUR')
+    if set(test.get('routes',[]))&{'general-cloud','redown-folder'} and not test.get('drive'):
+        return blocked('DRIVE_UNCONFIRMED')
     start=len(watch.rows)
     if action in ['native','mixed']:d.native()
     if action in ['local','drive','four','off','mixed']:d.shots(1,0)
@@ -365,6 +426,14 @@ def dispatch(argv,notify=lambda _:None):
     if c=='list-journeys':return list(REGISTRY.values())
     if c=='status':return state()
     if c=='preflight':return preflight()
+    if c=='calibrate':
+        from desktop import calibrate
+        data=sites.read(HOME)
+        with lock():
+            HOME.mkdir(mode=0o700,exist_ok=True)
+            stream=ev.Stream(HOME/('calibrate-'+uuid.uuid4().hex+'.jsonl'),'driver')
+            try:return calibrate(data['sites'][a.website or data['selected']],HOME/'anchors',stream,a.name,a.rect,a.delay)
+            finally:stream.close()
     if c=='reports':return {'folder':str(RUNS),'reports':[p.parent.name for p in sorted(RUNS.glob('*/report.json'))]}
     if c=='clear':return {}
     if c=='plan':return plan(a)[0]
