@@ -1,11 +1,24 @@
 {
-  "version": 1,
+  "version": 2,
+  "series": "465e729e5038ba8f7805587d7990dee25ccbfa5600078fd42a88a993992671b6",
+  "package": null,
+  "workload": {
+    "routes": [
+      "general"
+    ],
+    "count": 2,
+    "format": "all",
+    "clean": false
+  },
+  "pending": 0,
+  "interrupted": true,
+  "physical": true,
   "kit": "0.1.11",
   "extension": "0.1.10",
-  "machine": "464686ab052c4b6d9a5a2934cc3047c8",
-  "run": "20261212-161434-28f9ce0a",
+  "machine": "503309636f4440e5996bac759414b479",
+  "run": "20261212-162437-f903b681",
   "day": "2026-12-12",
-  "start": "2026-12-12T16:14:34.217156+00:00",
+  "start": "2026-12-12T16:24:37.728065+00:00",
   "profile": "all",
   "site": "3175e4142a7769fef17d4e58fbdebb2c469d565c",
   "hash": "644aae88bf0b2476f292fd00e1a56f3b8dd2a51313f2b0222f0f069bde806b91",

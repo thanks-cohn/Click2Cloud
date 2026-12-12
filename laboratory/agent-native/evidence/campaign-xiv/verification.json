@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kit": "0.1.11",
   "extension": "0.1.10",
-  "source": "18c00aaf2d3788fca9d66ef544801c9dd0bc5621",
+  "source": "77bc911a1a13a6b5a1859653b4d6e08977ac41e1",
   "extensionMembers": 22,
   "deployment": "partial Windows candidate",
   "siteRevision": "3175e4142a7769fef17d4e58fbdebb2c469d565c",
@@ -114,12 +114,12 @@
     "GUI": "Xvfb Tk PASS",
     "knowledge": "PASS",
     "lookup": "J04",
-    "tamperCheck": "member SHA-256 and ZIP CRC",
+    "tamperCheck": "Verified every member, ZIP CRC, rejected a modified launch.cmd before install",
     "identicalBuilds": 2,
-    "files": 155,
+    "files": 156,
     "python": {
-      "passed": 35,
-      "total": 35
+      "passed": 39,
+      "total": 39
     },
     "node": {
       "passed": 51,
@@ -135,12 +135,18 @@
       "validate",
       "sanitize",
       "merge"
+    ],
+    "newControls": [
+      "Light recorder export with resolved Drive root, missing and contradictory evidence, J24 clock candidates",
+      "Attempt totals and incomplete-action rejection",
+      "Duplicate daily imports, incomplete dates, gaps and changed workloads",
+      "Smoke isolation across packages, accounts and parent IDs"
     ]
   },
   "repository": {
     "python": {
-      "passed": 35,
-      "total": 35
+      "passed": 39,
+      "total": 39
     },
     "node": {
       "passed": 52,

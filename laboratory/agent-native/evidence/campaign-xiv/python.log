@@ -20,12 +20,16 @@ test_readiness (test_xiv.Cases.test_readiness) ... ok
 test_slow_settle (test_xiv.Cases.test_slow_settle) ... ok
 test_drive (test_xiv.Proof.test_drive) ... ok
 test_local_pixels (test_xiv.Proof.test_local_pixels) ... ok
+test_root_receipt_and_independent_clocks (test_xiv.Proof.test_root_receipt_and_independent_clocks) ... ok
 test_session_batches (test_xiv.Proof.test_session_batches) ... ok
 test_smoke_two_complete (test_xiv.Proof.test_smoke_two_complete) ... ok
 test_synthetic_future_witness (test_xiv.Proof.test_synthetic_future_witness) ... ok
 test_align_or_block (test_xiv.RunLifecycle.test_align_or_block) ... ok
+test_dated_summaries_keep_failures_and_gaps (test_xiv.RunLifecycle.test_dated_summaries_keep_failures_and_gaps) ... ok
 test_failed_preflight_keeps_all_and_summary (test_xiv.RunLifecycle.test_failed_preflight_keeps_all_and_summary) ... ok
 test_gate_before_input (test_xiv.RunLifecycle.test_gate_before_input) ... ok
+test_missing_action_cannot_be_reported_as_pass (test_xiv.RunLifecycle.test_missing_action_cannot_be_reported_as_pass) ... ok
+test_smoke_cannot_cross_targets_or_packages (test_xiv.RunLifecycle.test_smoke_cannot_cross_targets_or_packages) ... ok
 test_stop_pending_no_replay (test_xiv.RunLifecycle.test_stop_pending_no_replay) ... ok
 test_bad_release (test_xiv.Site.test_bad_release) ... ok
 test_blind (test_xiv.Site.test_blind) ... ok
@@ -35,6 +39,6 @@ test_title (test_xiv.Site.test_title) ... ok
 test_wrap_filtered (test_xiv.Site.test_wrap_filtered) ... ok
 
 ----------------------------------------------------------------------
-Ran 35 tests in 3.290s
+Ran 39 tests in 2.714s
 
 OK
