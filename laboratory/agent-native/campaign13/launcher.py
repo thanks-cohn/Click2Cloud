@@ -415,7 +415,7 @@ class Launcher:
                 return
             if argv[0] == "gui":
                 raise ValueError("NESTED_GUI")
-            if argv[0] == "calibrate":
+            if argv[0] in ["calibrate", "controlled"]:
                 if self.running:
                     raise ValueError("RUN_LOCKED")
                 self.root.iconify()

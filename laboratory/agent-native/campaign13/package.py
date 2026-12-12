@@ -44,7 +44,17 @@ def build(site):
         add(site / name, "laboratory/agent-native/campaign13/site/" + name)
     for name in ["launch.sh", "launch.cmd", "README.md"]:
         add(HERE / name, name)
-    add(root / "LICENSE")
+    add(root / "tests/fixtures/images/picture.png")
+    dep = Path(sys.argv[2])
+    if json.loads((dep / "package.json").read_bytes())["version"] != "6.2.4":
+        raise ValueError("TEST_DEPENDENCY")
+    for path in [
+        dep / "LICENSE",
+        dep / "package.json",
+        *(dep / "build/cjs").rglob("*"),
+    ]:
+        if path.is_file():
+            add(path, "node_modules/fake-indexeddb/" + path.relative_to(dep).as_posix())
     add(dist / "build-receipt.json", "build-receipt.json")
     add(root / "laboratory/CODEX_CAMPAIGN_XIII_PHYSICAL_TELEMETRY.md")
     add(HERE.parent / "campaign11/physical.py")

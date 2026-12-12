@@ -15,6 +15,7 @@ import time
 import uuid
 from pathlib import Path
 import custom
+from checks import controlled
 import evidence as ev
 import sites
 from desktop import Desktop, recovery
@@ -81,6 +82,7 @@ def parser():
         "help",
         "status",
         "list-journeys",
+        "controlled",
         "pause",
         "resume",
         "stop",
@@ -564,6 +566,11 @@ def run(a, notify):
             }
             report["preparedRoutes"] = test.get("routes", [])
             report["sessionLink"] = "attach later by time window"
+            if (
+                planrow["profile"] in ("all", "standard", "stress")
+                and report["blocker"] != "STOPPED"
+            ):
+                report["generated"] = controlled(root, planrow["seed"])
             report["artifacts"] = {
                 p.name: ev.digest(p) for p in root.iterdir() if p.is_file()
             }
@@ -757,6 +764,11 @@ def dispatch(argv, notify=lambda _: None):
             "schemaVersion": 1,
             "website": "website list | add NAME URL | select ID | import FILE | show ID | remove ID confirm",
         }
+    if c == "controlled":
+        folder = RUNS / ("controlled-" + uuid.uuid4().hex[:12])
+        folder.mkdir(parents=True)
+        result = controlled(folder, full=True)
+        return dict(report=str(folder), counts={result["status"]: 1}, result=result)
     if c == "gui":
         import launcher
 
