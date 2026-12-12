@@ -1364,8 +1364,8 @@
   },
   {
    "path": "campaign13/KNOWLEDGE.md",
-   "sha256": "afef04d5ebad9372981ab93917f0776a4b1202327fc82a83cd647835c2340344",
-   "lines": 75,
+   "sha256": "100cef38d69a669e695ac4d29a5c3413cb35fb594b0444245a6080913e842387",
+   "lines": 81,
    "symbols": {
     "and": [
      67
@@ -1643,6 +1643,19 @@
    }
   },
   {
+   "path": "campaign13/gui-check.py",
+   "sha256": "f46b4a106080c7b1dddb32aba297f939844791dffa7fc6fe8f3c3959f1b6cae2",
+   "lines": 30,
+   "symbols": {
+    "REDOWN_LAB": [
+     6
+    ],
+    "CONFIRM_DEDICATED_INSTALL": [
+     27
+    ]
+   }
+  },
+  {
    "path": "campaign13/journeys.py",
    "sha256": "5516475b7ab454e74b69f370853b98a6142238e6e6fad5c47d6c582870fe8d0e",
    "lines": 60,
@@ -1659,6 +1672,103 @@
    "symbols": {
     "inventory": [
      10
+    ]
+   }
+  },
+  {
+   "path": "campaign13/launcher.py",
+   "sha256": "1b3c9560fc35436e30cbb84a416ae947316e1e8c746d50a4959bbaf1371688db",
+   "lines": 310,
+   "symbols": {
+    "Launcher": [
+     17
+    ],
+    "__init__": [
+     18
+    ],
+    "label": [
+     40
+    ],
+    "combo": [
+     46
+    ],
+    "WM_DELETE_WINDOW": [
+     101
+    ],
+    "close": [
+     103
+    ],
+    "focus_delay": [
+     109
+    ],
+    "blur_delay": [
+     113
+    ],
+    "reload": [
+     118
+    ],
+    "site_id": [
+     126
+    ],
+    "add": [
+     129
+    ],
+    "remove": [
+     140
+    ],
+    "setup": [
+     144
+    ],
+    "workload": [
+     165
+    ],
+    "select": [
+     174
+    ],
+    "draw": [
+     188
+    ],
+    "toggle": [
+     194
+    ],
+    "start": [
+     208
+    ],
+    "enter": [
+     226
+    ],
+    "issue": [
+     239
+    ],
+    "NESTED_GUI": [
+     246
+    ],
+    "RUN_LOCKED": [
+     250
+    ],
+    "TRUST_REQUIRED": [
+     255
+    ],
+    "worker": [
+     259
+    ],
+    "pump": [
+     275
+    ],
+    "log": [
+     286
+    ],
+    "history_move": [
+     293
+    ],
+    "copy": [
+     298
+    ],
+    "open_reports": [
+     302
+    ],
+    "main": [
+     307
     ]
    }
   },
@@ -1723,10 +1833,260 @@
    }
   },
   {
+   "path": "campaign13/report.schema.json",
+   "sha256": "2f8d1b48ea566f32eb0948733185d715585f1512e6d7dae74f989630c47b2b38",
+   "lines": 1,
+   "symbols": {
+    "NOT_RUN": [
+     1
+    ]
+   }
+  },
+  {
    "path": "campaign13/requirements.txt",
    "sha256": "663332358d3af3a32a1a9214fb50c34b51e6dd1b6702165d1b917dff3e6f8a7b",
    "lines": 19,
    "symbols": {}
+  },
+  {
+   "path": "campaign13/research.py",
+   "sha256": "b397584903adf90586ee315e0001afa981ffb93a4e3bd2075a241f84a429c8c0",
+   "lines": 424,
+   "symbols": {
+    "REDOWN_LAB": [
+     23
+    ],
+    "Abort": [
+     28
+    ],
+    "error": [
+     30,
+     57
+    ],
+    "lock": [
+     34
+    ],
+    "LOCK_OWNER": [
+     36
+    ],
+    "RUN_LOCKED": [
+     46
+    ],
+    "command": [
+     49
+    ],
+    "Parser": [
+     56
+    ],
+    "INVALID_ARGUMENTS": [
+     57
+    ],
+    "parser": [
+     59
+    ],
+    "config": [
+     95
+    ],
+    "preflight": [
+     99
+    ],
+    "WAYLAND_DISPLAY": [
+     102
+    ],
+    "plan": [
+     107
+    ],
+    "INVALID_TIME": [
+     108
+    ],
+    "TRUST_REQUIRED": [
+     116
+    ],
+    "NOT_RUN": [
+     124,
+     234,
+     265,
+     421
+    ],
+    "NO_REMAINING": [
+     125
+    ],
+    "CONTROLLED_SUITE_REQUIRED": [
+     132
+    ],
+    "SITE_UNQUALIFIED": [
+     133,
+     209
+    ],
+    "SITE_CAPABILITY": [
+     134
+    ],
+    "SITE_INCOMPATIBLE": [
+     135
+    ],
+    "FRESH_OPT_IN": [
+     136,
+     250,
+     265
+    ],
+    "OWNER_RECORDING_PRESERVED": [
+     137,
+     250,
+     265
+    ],
+    "STRESS_OPT_IN": [
+     138,
+     143,
+     250,
+     265
+    ],
+    "EXISTING_REQUIRED": [
+     139,
+     250,
+     265
+    ],
+    "ATTACH_AFTER_RUN": [
+     140
+    ],
+    "state": [
+     152
+    ],
+    "run": [
+     159
+    ],
+    "update": [
+     173
+    ],
+    "guard": [
+     182
+    ],
+    "RUN_TIMEOUT": [
+     183,
+     189
+    ],
+    "wait": [
+     191
+    ],
+    "CONFIRM_DEDICATED_INSTALL": [
+     202
+    ],
+    "QUALIFICATION_PROFILE_REQUIRED": [
+     203,
+     308
+    ],
+    "DISK_BUDGET": [
+     206
+    ],
+    "DRIVE_BUDGET": [
+     207
+    ],
+    "WINDOW_TIMEOUT": [
+     223
+    ],
+    "WRONG_ADDRESS": [
+     244
+    ],
+    "FOCUS_CHANGED": [
+     244
+    ],
+    "exercise": [
+     282
+    ],
+    "blocked": [
+     284
+    ],
+    "passed": [
+     285
+    ],
+    "OWNER_MODE_REQUIRED": [
+     294
+    ],
+    "INSTALL_OWNER_ATTESTED": [
+     296
+    ],
+    "EXPORT_PENDING": [
+     301
+    ],
+    "NO_OWNED_SESSION": [
+     301
+    ],
+    "RESTART_OR_RECEIPT_NOT_OBSERVED": [
+     306
+    ],
+    "NO_TERMINAL_AUTH": [
+     310
+    ],
+    "AUTH_BUDGET": [
+     311
+    ],
+    "HUMAN_AUTH_REQUIRED": [
+     319
+    ],
+    "READINESS_ATTESTED_ONLY": [
+     321
+    ],
+    "DRIVE_UNCONFIRMED": [
+     322,
+     392
+    ],
+    "PREPARE_LOCAL_ONLY": [
+     325
+    ],
+    "PREPARE_DRIVE_ONLY": [
+     326
+    ],
+    "PREPARE_ALL_OFF": [
+     327
+    ],
+    "PREPARE_ALL_FOUR": [
+     328
+    ],
+    "NO_FILE_OBSERVED": [
+     341
+    ],
+    "LOCAL_ROUTE_OR_DIGEST": [
+     343
+    ],
+    "FRAME_MARKERS_REQUIRED": [
+     344
+    ],
+    "NATIVE_BYTES": [
+     351
+    ],
+    "UNEXPECTED_FILE": [
+     353
+    ],
+    "INDEPENDENT_RECONSTRUCTION_REQUIRED": [
+     354
+    ],
+    "dispatch": [
+     356
+    ],
+    "NO_ACTIVE_RUN": [
+     376
+    ],
+    "CONFIRM_INSTALL": [
+     388
+    ],
+    "UNMARKED_DOWNLOADS": [
+     390
+    ],
+    "UNKNOWN_ROUTE": [
+     391
+    ],
+    "results": [
+     398
+    ],
+    "CASE_MISMATCH": [
+     410
+    ],
+    "HASH_MISMATCH": [
+     412
+    ],
+    "UNKNOWN_COMMAND": [
+     414
+    ]
+   }
   },
   {
    "path": "campaign13/scenarios.mjs",
@@ -1741,6 +2101,22 @@
     ],
     "SCREENSHOT_DESTINATION_DISABLED": [
      23
+    ]
+   }
+  },
+  {
+   "path": "campaign13/session.schema.json",
+   "sha256": "7e536025254cd9010f49c037af9a7b4e86643672d59d2107ec9feaaed441faf6",
+   "lines": 1,
+   "symbols": {}
+  },
+  {
+   "path": "campaign13/shelf-check.mjs",
+   "sha256": "184e0a11087f7b9378c91a398b7e4a8a60c2540448873ef69a674744e550e405",
+   "lines": 74,
+   "symbols": {
+    "open.settings": [
+     36
     ]
    }
   },
@@ -1827,15 +2203,22 @@
    }
   },
   {
+   "path": "campaign13/stream.schema.json",
+   "sha256": "ee68e25f0b3de2a5c1a157712e23c22bdabf0b9df263ac87542a4c9127653df1",
+   "lines": 1,
+   "symbols": {}
+  },
+  {
    "path": "campaign13/test_engine.py",
-   "sha256": "7e5fe7336033099f2531bc0cbad9ea3446601efa195c615d1fad2e9b81e86ded",
-   "lines": 67,
+   "sha256": "021bf8097c523ec9da8de03becd2e2a68b12ed3cd1435b796074762784e1cf1f",
+   "lines": 124,
    "symbols": {
     "Contracts": [
      9
     ],
     "setUp": [
-     10
+     10,
+     70
     ],
     "test_J41": [
      15
@@ -1878,6 +2261,31 @@
     ],
     "GOOGLE_SCOPE_REQUIRED": [
      67
+    ],
+    "Frontends": [
+     69
+    ],
+    "test_J37": [
+     82
+    ],
+    "test_J36_J38_J40": [
+     97
+    ],
+    "Browser": [
+     103
+    ],
+    "__init__": [
+     105
+    ],
+    "ready": [
+     106
+    ],
+    "navigate": [
+     107
+    ],
+    "WRONG_ADDRESS": [
+     122,
+     124
     ]
    }
   }
