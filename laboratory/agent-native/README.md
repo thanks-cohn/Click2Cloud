@@ -1,5 +1,7 @@
 # ReDown agent-native reference
 
+[Mini 0.1.9](campaign12/XII.3.md) · [Install and pilot](campaign12/PILOT.md) · [Qualification and instrument records](evidence/campaign-xii/0.1.9/qualification.json). Use `python3 -B laboratory/agent-native/query.py current navigate XII3` from the repository root.
+
 [Current Version](CURRENT-VERSION.md) is the entry point for the version, claims, Scripts (Full-Coverage), PyAutoGUI, Snowball ledger and current continuation.
 
 Start with the [Graft-4 engineering reference](REFERENCE.md), [documentation catalog](DOCUMENTATION.md) and [canonical issue register](../../bugs-and-issues/README.md).

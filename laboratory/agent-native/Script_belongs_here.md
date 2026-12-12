@@ -1,5 +1,7 @@
 # Script_belongs_here
 
+**Mini 0.1.9** · [Run the tests and PyAutoGUI tab walk](campaign12/XII.3.md#instruments) · [Machine-readable navigation](evidence/campaign-xii/0.1.9/qualification.json) · [Notifications](campaign12/NOTIFICATIONS.md). The inherited index below is pinned to Regular.
+
 Runtime `92e7c980afa7925f8c452aa9ef1b15cee567154e` · knowledge `graft-4.knowledge.7`
 
 Find safe entry points and evidence for a source question. Runner authorization comes from the active work order.

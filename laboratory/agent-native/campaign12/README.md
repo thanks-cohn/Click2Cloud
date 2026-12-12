@@ -1,5 +1,7 @@
 # Campaign XII · Google Drive and Local
 
+**Active Mini 0.1.9** · [Campaign XII.3](XII.3.md) · [Pilot](PILOT.md) · [Notifications](NOTIFICATIONS.md). Everything below is historical 0.1.7–0.1.8 evidence. The earlier packaging, shared destination, hover and admission procedures are superseded.
+
 [Work order](../../CODEX_CAMPAIGN_XII_GOOGLE_ONLY.md) · [Current Version](../CURRENT-VERSION.md) · [Regular reconstruction](../RECONSTRUCTION-REFERENCE.md) · [Mini install and use](../../../redown-mini/README.md)
 
 ReDown 0.1.8 packages the original Chrome identity and existing Google OAuth client alongside two Local positions, two Google Drive positions and both Manifests. The inherited 0.1.7 controlled milestone and its receipts remain in the original evidence directory. [0.1.8 evidence](../evidence/campaign-xii/completion/qualification.json) · [0.1.7 evidence](../evidence/campaign-xii/qualification.json)

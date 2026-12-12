@@ -1,0 +1,1 @@
+{"tier":"disposable Chromium DOM with controlled extension APIs","status":"PASS","viewportPartitions":4,"historyBoundaries":[0,1,25,26,50,51],"loading":"PASS","manifestJourneys":2,"shortcutDispatches":1,"nativeProjectionRequests":7,"noReflow":true,"chromium":"155.0.8059.79","operationCount":52}

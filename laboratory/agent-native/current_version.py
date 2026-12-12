@@ -23,6 +23,7 @@ SCRIPTS = "Script_belongs_here.index.json"
 MINI_CATALOG = source.HERE / "campaign10/catalog.json"
 MINI_XI = source.HERE / "campaign11/catalog.json"
 MINI_XII = source.HERE / "campaign12/README.md"
+MINI_RELEASE = source.HERE / "evidence/campaign-xii/0.1.9/qualification.json"
 
 
 def read(path):
@@ -79,6 +80,9 @@ def file_orientation():
         value["campaignXII"] = {"entrypoint": MINI_XII.relative_to(source.ROOT).as_posix(),
                                "rules": "laboratory/agent-native/campaign12/rules.jsonl",
                                "qualification": "laboratory/agent-native/evidence/campaign-xii/completion/qualification.json"}
+    if MINI_RELEASE.is_file():
+        value["campaignX"] = value.pop("experimental", None)
+        value["experimental"] = read(MINI_RELEASE)
     print(source.encode(value).decode(), end="")
     return 0
 
@@ -157,8 +161,13 @@ def navigation_rows(model, kind, term):
                        and term in json.dumps(row, ensure_ascii=False).casefold())
     if MINI_XII.is_file() and kind in (None, "contract"):
         rules = (MINI_XII.parent / "rules.jsonl").read_text(encoding="utf-8").splitlines()
-        matched.extend(json.loads(row) | {"kind": "contract", "authority": "Campaign XII pending review"}
+        matched.extend(json.loads(row) | {"kind": "contract", "authority": "Campaign XII historical 0.1.8"}
                        for row in rules if term in row.casefold())
+    if MINI_RELEASE.is_file():
+        release = read(MINI_RELEASE)
+        matched[:0] = [row | {"runtimeRevision": release["runtimeRevision"], "entrypoint": release["entrypoint"]}
+                       for row in release["navigation"] if kind in (None, row["kind"])
+                       and term in json.dumps(row, ensure_ascii=False).casefold()]
     return matched
 
 
@@ -176,8 +185,15 @@ def render(model):
                        "[Venture coverage](campaign11/venture.tsv) · [RCBS review](rcbs/README.md) · "
                        "[Qualification](evidence/campaign-xi/qualification.json)", ""]
     if MINI_XII.is_file():
-        output[6:6] = ["[Campaign XII · ReDown 0.1.8 experimental](campaign12/README.md) · "
-                       "[Windows pilot](campaign12/PILOT.md) · [XII qualification](evidence/campaign-xii/completion/qualification.json)", ""]
+        output[6:6] = ["[Campaign XII · 0.1.8 historical](campaign12/README.md) · "
+                       "[XII qualification](evidence/campaign-xii/completion/qualification.json)", ""]
+    if MINI_RELEASE.is_file():
+        release = read(MINI_RELEASE)
+        output[2:2] = [f"**Mini {release['version']} · Campaign XII.3** · [Install](../../redown-mini/README.md) · "
+                       "[Engineering and issues](campaign12/XII.3.md) · [Windows pilot](campaign12/PILOT.md) · "
+                       "[Notifications](campaign12/NOTIFICATIONS.md) · [Evidence](evidence/campaign-xii/0.1.9/qualification.json)",
+                       "", f"Runtime `{release['runtimeRevision']}`. {release['status']}", "",
+                       "## Regular and earlier Mini references", ""]
     if (source.HERE / "RECONSTRUCTION-REFERENCE.md").is_file():
         output.extend(("[Reconstruction Reference](RECONSTRUCTION-REFERENCE.md) · "
                        "[Golden comparisons](evidence/campaign-ix/golden-trees.json) · "

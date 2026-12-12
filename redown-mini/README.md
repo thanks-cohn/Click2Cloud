@@ -1,18 +1,31 @@
-# ReDown experimental build
+# ReDown 0.1.9 for Chrome
 
-The independent ReDown 0.1.x engineering branch runs as an unpacked Chrome Manifest V3 extension. It builds independently and uses the original ReDown Chrome extension ID and Google OAuth client. The public product title is **ReDown**. The directory name remains `redown-mini` for engineering use.
+Save a linked file, image, audio clip, video or visible-tab screenshot to Local or Google Drive. This is the independent Mini build. Automated checks passed with controlled Chrome and Drive services. The owner’s live Google sign-in and uploads still need a Chrome pilot.
+
+## Install
+
+[Download the unpacked ZIP](../laboratory/agent-native/evidence/campaign-xii/0.1.9/redown-mini-0.1.9-unpacked.zip), extract it, then open `chrome://extensions`, enable Developer mode and choose **Load unpacked**. Select the folder containing `manifest.json`. Use Chrome 116 or later.
+
+Mini and Regular use the same extension ID `ajppphdiamdobknpamcheohmdbdbeoal`. Use a separate Chrome profile if Regular is installed. To upgrade an unpacked Mini, replace the contents of its existing folder and select **Reload**. Keep the current profile and extension data.
+
+To build from the repository root in Windows CMD, use Node.js 22+ and Python 3.
 
 ```cmd
-node redown-mini\build.mjs && py -3 -B redown-mini\package.py
+node redown-mini\build.mjs && py -3 -B redown-mini\package.py && certutil -hashfile redown-mini\dist\redown-mini-0.1.9-unpacked.zip SHA256
 ```
 
-The build produces `redown-mini/dist/unpacked` and a ZIP under `redown-mini/dist`. On Linux, run `node redown-mini/build.mjs` followed by `python3 -B redown-mini/package.py`. The owner manages uninstalling Regular ReDown before loading this unpacked candidate. See the Windows pilot for Chrome setup and verification.
+On Linux use `node redown-mini/build.mjs && python3 -B redown-mini/package.py`. Load `redown-mini/dist/unpacked`. The build needs no npm install and writes a separate `dist/build-receipt.json`.
 
-- **Providers** shows Drive and Local. Local starts independent of any account, with Downloads/ReDown enabled. Reveal the choices through hover, focus or the disclosure button. Connect invokes Chrome consent for the existing client and Drive file scope. Enable either Drive position explicitly. Selecting ReDown Folder prepares or reuses its verified managed folder.
-- **History** shows 25 operations per page, newest first, with output evidence, including distinctions between Chrome metadata, uncertainty, and verified provider evidence.
-- **Settings** uploads, previews, applies, exports and undoes either Manifest. Use **Assign shortcuts** for Chrome's shortcut assignment. Debug Mode is off by default. Until you apply a Screenshot Manifest, shortcuts follow your enabled destinations.
+## Save
 
-[Campaign XII](../laboratory/agent-native/campaign12/README.md) · [Sample Manifests](../laboratory/agent-native/campaign12/fixtures) · [Windows CMD pilot](../laboratory/agent-native/campaign12/PILOT.md)
+- **Providers** opens Google’s existing Chrome consent flow. Select **Connect** once. The requested Drive permission covers files authorized for ReDown. Local needs no Google account. **Log out** removes the saved connection and clears the current cached token.
+- **Settings → Right Click +** chooses native menu items. Right-click an image or file link on an ordinary web page and pick one destination. If a source requires site credentials, blocks browser reads, redirects or returns HTML, try a direct accessible file. In-memory transfers support up to 32 MiB.
+- **Screenshots** starts with Downloads/ReDown on a fresh installation. Pick any combination, then press an assigned shortcut on the page. Clear every choice to stop captures. Applying a Screenshot Manifest replaces simple routing until you pause it or use Undo. The choice lists are separate. Connecting never selects Drive.
+- **History** shows one receipt per gesture and details per output. **Refresh** checks outstanding saves without re-uploading. Check uncertain results before trying again. A Local receipt reports Chrome metadata. A Drive receipt reports a provider checksum or content readback.
+
+General Downloads uses Chrome’s download directory. General Cloud uses My Drive. The managed Drive folder normally appears as `redown`. Previously created Mini folders marked `ReDown` also work. The folder is prepared on selection or connection and recovered on use. A folder failure never reroutes to My Drive.
+
+[Short Windows pilot](../laboratory/agent-native/campaign12/PILOT.md) · [Engineering notes, tests and issues](../laboratory/agent-native/campaign12/XII.3.md) · [Notification decisions](../laboratory/agent-native/campaign12/NOTIFICATIONS.md) · [Sample manifests](../laboratory/agent-native/campaign12/fixtures)
 
 ## Offline Manifest CLI
 

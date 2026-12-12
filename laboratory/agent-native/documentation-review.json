@@ -16,15 +16,15 @@
     "laboratory/CODEX_CAMPAIGN_XI_MINI_MANIFEST_API.md": {
       "accuracy": "VERIFIED",
       "aliases": [],
-      "applicability": "CURRENT",
-      "authority": "active owner rule/work order",
+      "applicability": "SUPERSEDED",
+      "authority": "historical instruction",
       "errata": [],
       "originalAuthority": "active owner rule/work order",
       "originalVersion": "Campaign XI",
-      "reason": "Exact strengthened Campaign XI import and standing venture standard.",
+      "reason": "Superseded by the revised Campaign XII.3 order.",
       "reviewDepth": "claim review",
       "sourceApplicability": "8b5c893f33578775701fd0f25989b71278210400",
-      "successor": null
+      "successor": "laboratory/CODEX_CAMPAIGN_XII_3_FUNCTIONAL_CLOSURE.md"
     },
     "laboratory/agent-native/campaign11/INSTRUMENTS.md": {
       "accuracy": "PARTIAL",
@@ -195,13 +195,13 @@
       "applicability": "CURRENT",
       "authority": "active owner rule/work order",
       "errata": [],
-      "originalAuthority": "active owner rules",
-      "originalVersion": "UNKNOWN",
-      "reason": "The strengthened exact XI carrier opens the current Mini work order. Prior execution mandates are historical and standing obligations remain active.",
+      "originalAuthority": "Campaign XII.3",
+      "originalVersion": "0.1.9",
+      "reason": "Revised owner direction for Mini.",
       "reviewDepth": "applicability review",
-      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "sourceApplicability": "0b1c6562e757d980e9519a849be90bbb8e6b25d4",
       "successor": null,
-      "title": "Campaign IX — owner work order"
+      "title": "Campaign XII.3 · Mini owner direction"
     },
     "Issues_and_Bugs/README.md": {
       "accuracy": "PARTIAL",
@@ -363,15 +363,15 @@
     "codex/postponed/README.md": {
       "accuracy": "VERIFIED",
       "aliases": [],
-      "applicability": "CURRENT",
-      "authority": "active owner rule/work order",
+      "applicability": "SUPERSEDED",
+      "authority": "historical instruction",
       "errata": [],
       "originalAuthority": "active owner rule/work order",
       "originalVersion": "1.0.15",
-      "reason": "Authority role cross-checked against the immutable Campaign II request.",
+      "reason": "Superseded by the revised Campaign XII.3 order.",
       "reviewDepth": "applicability review",
       "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
-      "successor": null,
+      "successor": "laboratory/CODEX_CAMPAIGN_XII_3_FUNCTIONAL_CLOSURE.md",
       "title": "Mandatory resumption register"
     },
     "codex/redown-3.35/SCREENSHOT_MANIFEST_SCHEMA.md": {
@@ -655,15 +655,15 @@
     "laboratory/CODEX_1_0_15_KNOWLEDGE_EXTRACTION.md": {
       "accuracy": "VERIFIED",
       "aliases": [],
-      "applicability": "CURRENT",
-      "authority": "active owner rule/work order",
+      "applicability": "SUPERSEDED",
+      "authority": "historical instruction",
       "errata": [],
       "originalAuthority": "active owner rule/work order",
       "originalVersion": "1.0.15",
-      "reason": "Authority role cross-checked against the immutable Campaign II request.",
+      "reason": "Superseded by the revised Campaign XII.3 order.",
       "reviewDepth": "applicability review",
       "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
-      "successor": null,
+      "successor": "laboratory/CODEX_CAMPAIGN_XII_3_FUNCTIONAL_CLOSURE.md",
       "title": "Campaign II owner work order"
     },
     "laboratory/CODEX_AGENT_NATIVE_CAMPAIGN_005.md": {
@@ -681,24 +681,25 @@
     },
     "laboratory/CODEX_CAMPAIGN_III_RESEARCH_FLYWHEEL.md": {
       "accuracy": "VERIFIED",
-      "applicability": "CURRENT",
-      "authority": "active owner rule/work order",
-      "reason": "The immutable owner request controls the Campaign III research scope.",
+      "applicability": "SUPERSEDED",
+      "authority": "historical instruction",
+      "reason": "Superseded by the revised Campaign XII.3 order.",
       "reviewDepth": "pinned authority and applicability",
-      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "successor": "laboratory/CODEX_CAMPAIGN_XII_3_FUNCTIONAL_CLOSURE.md"
     },
     "laboratory/CODEX_GRAFT_4_CAMPAIGN_I2.md": {
       "accuracy": "VERIFIED",
       "aliases": [],
-      "applicability": "CURRENT",
-      "authority": "active owner rule/work order",
+      "applicability": "SUPERSEDED",
+      "authority": "historical instruction",
       "errata": [],
       "originalAuthority": "UNKNOWN",
       "originalVersion": "1.0.14",
-      "reason": "The pinned I.2 work order authorizes bounded low-risk repairs and a separate candidate identity. §4 remains investigation-only.",
+      "reason": "Superseded by the revised Campaign XII.3 order.",
       "reviewDepth": "applicability review",
       "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
-      "successor": null
+      "successor": "laboratory/CODEX_CAMPAIGN_XII_3_FUNCTIONAL_CLOSURE.md"
     },
     "laboratory/CODEX_GRAFT_4_HIGH_RISK.md": {
       "accuracy": "MIXED",
@@ -781,11 +782,12 @@
     },
     "laboratory/CODEX_STANDING_BASE_V4_DELTA.md": {
       "accuracy": "VERIFIED",
-      "applicability": "CURRENT",
-      "authority": "active owner rule/work order",
-      "reason": "The immutable owner request controls the Campaign III research scope.",
+      "applicability": "SUPERSEDED",
+      "authority": "historical instruction",
+      "reason": "Superseded by the revised Campaign XII.3 order.",
       "reviewDepth": "pinned authority and applicability",
-      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e"
+      "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
+      "successor": "laboratory/CODEX_CAMPAIGN_XII_3_FUNCTIONAL_CLOSURE.md"
     },
     "laboratory/GRAFT_4_CHATGPT_PATCH_HANDOFF.md": {
       "accuracy": "PARTIAL",
@@ -1256,12 +1258,13 @@
       "successor": "laboratory/agent-native/CAMPAIGN-V.md"
     },
     "self-sustaining-and-understanding-aspect/README.md": {
-      "applicability": "CURRENT",
+      "applicability": "SUPERSEDED",
       "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "accuracy": "VERIFIED",
-      "authority": "active owner rule/work order",
+      "authority": "historical instruction",
       "reviewDepth": "work-order or orientation link",
-      "reason": "Pinned Campaign IV work order and qualification references."
+      "reason": "Superseded by the revised Campaign XII.3 order.",
+      "successor": "laboratory/CODEX_CAMPAIGN_XII_3_FUNCTIONAL_CLOSURE.md"
     },
     "laboratory/CODEX_CAMPAIGN_IV_KNOWLEDGE_PRODUCTION.md": {
       "applicability": "HISTORICAL_VALID",
@@ -1545,6 +1548,104 @@
       "reviewDepth": "applicability review",
       "sourceApplicability": "92e7c980afa7925f8c452aa9ef1b15cee567154e",
       "successor": null
+    },
+    "laboratory/CODEX_CAMPAIGN_XII_3_FUNCTIONAL_CLOSURE.md": {
+      "accuracy": "VERIFIED",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "active owner rule/work order",
+      "errata": [],
+      "originalAuthority": "Campaign XII.3",
+      "originalVersion": "0.1.9",
+      "reason": "Revised owner direction for Mini.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "0b1c6562e757d980e9519a849be90bbb8e6b25d4",
+      "successor": null,
+      "title": "CODEX_CAMPAIGN_XII_3_FUNCTIONAL_CLOSURE.md"
+    },
+    "laboratory/agent-native/campaign12/XII.3.md": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "Campaign XII.3",
+      "originalVersion": "0.1.9",
+      "reason": "Mini 0.1.9. Live Chrome and Drive verification remain open. Older evidence retains its original scope.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "0b1c6562e757d980e9519a849be90bbb8e6b25d4",
+      "successor": null,
+      "title": "XII.3.md"
+    },
+    "laboratory/agent-native/campaign12/NOTIFICATIONS.md": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "Campaign XII.3",
+      "originalVersion": "0.1.9",
+      "reason": "Mini 0.1.9. Live Chrome and Drive verification remain open. Older evidence retains its original scope.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "0b1c6562e757d980e9519a849be90bbb8e6b25d4",
+      "successor": null,
+      "title": "NOTIFICATIONS.md"
+    },
+    "laboratory/agent-native/campaign12/PILOT.md": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "Campaign XII.3",
+      "originalVersion": "0.1.9",
+      "reason": "Mini 0.1.9. Live Chrome and Drive verification remain open. Older evidence retains its original scope.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "0b1c6562e757d980e9519a849be90bbb8e6b25d4",
+      "successor": null,
+      "title": "PILOT.md"
+    },
+    "laboratory/agent-native/campaign12/README.md": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "Campaign XII.3",
+      "originalVersion": "0.1.9",
+      "reason": "Mini 0.1.9. Live Chrome and Drive verification remain open. Older evidence retains its original scope.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "0b1c6562e757d980e9519a849be90bbb8e6b25d4",
+      "successor": null,
+      "title": "README.md"
+    },
+    "laboratory/agent-native/evidence/campaign-xii/0.1.9/qualification.json": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "evidence",
+      "errata": [],
+      "originalAuthority": "Campaign XII.3",
+      "originalVersion": "0.1.9",
+      "reason": "Mini 0.1.9. Live Chrome and Drive verification remain open. Older evidence retains its original scope.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "0b1c6562e757d980e9519a849be90bbb8e6b25d4",
+      "successor": null,
+      "title": "qualification.json"
+    },
+    "redown-mini/README.md": {
+      "accuracy": "PARTIAL",
+      "aliases": [],
+      "applicability": "CURRENT",
+      "authority": "current reference",
+      "errata": [],
+      "originalAuthority": "Campaign XII.3",
+      "originalVersion": "0.1.9",
+      "reason": "Mini 0.1.9. Live Chrome and Drive verification remain open. Older evidence retains its original scope.",
+      "reviewDepth": "applicability review",
+      "sourceApplicability": "0b1c6562e757d980e9519a849be90bbb8e6b25d4",
+      "successor": null,
+      "title": "README.md"
     }
   },
   "runtimeRevision": "92e7c980afa7925f8c452aa9ef1b15cee567154e",

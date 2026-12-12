@@ -1,10 +1,10 @@
 # Documentation catalog
 
-Generated view of the [versioned catalog](evidence/campaign-xii/completion/documentation.json.gz).
+Generated view of the [versioned catalog](evidence/campaign-xii/0.1.9/documentation.json.gz).
 
 Use the current query for individual documents or the full paginated census.
 
-2532 records. 114 have claim or applicability review.
+2538 records. 121 have claim or applicability review.
 
 | Document | Applicability | Accuracy | Authority |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Use the current query for individual documents or the full paginated census.
 | [Version and implementation provenance](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/1.0.9/PROVENANCE.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [ReDown 1.0.9 Rule-to-API reference](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/1.0.9/RULE-API-REFERENCE.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [right-click-workings.json](../../11.2026/workings/right-click-workings.json) | CURRENT | MIXED | current reference |
-| [Campaign IX — owner work order](../../AGENTS.md) | CURRENT | VERIFIED | active owner rule/work order |
+| [Campaign XII.3 · Mini owner direction](../../AGENTS.md) | CURRENT | VERIFIED | active owner rule/work order |
 | [Click2Cloud — Issues and Bugs](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/Issues_and_Bugs/README.md) | SUPERSEDED | PARTIAL | historical instruction |
 | [REDOWN 0.3.24 P0 safety risk register](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/P0-safety-risk-register.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [CRITICAL / P0 — Never equate GO TO with OAuth readiness; always expose independent Reconnect](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/Project_direction/CRITICAL_OAUTH_READINESS_SEPARATE_GO_TO_RECONNECT_2026-11-12.md) | HISTORICAL_VALID | PARTIAL | evidence |
@@ -24,7 +24,7 @@ Use the current query for individual documents or the full paginated census.
 | [registry.json](../../bugs-and-issues/registry.json) | CURRENT | PARTIAL | current reference |
 | [schema.json](../../bugs-and-issues/schema.json) | CURRENT | PARTIAL | current reference |
 | [Original machinery draft](../../codex/postponed/CAMPAIGN_I2_MACHINERY_ORIGINAL.md) | DRAFT/PROPOSAL | PARTIAL | proposal |
-| [Mandatory resumption register](../../codex/postponed/README.md) | CURRENT | VERIFIED | active owner rule/work order |
+| [Mandatory resumption register](../../codex/postponed/README.md) | SUPERSEDED | VERIFIED | historical instruction |
 | [Screenshot Manifest v1](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/codex/redown-3.35/SCREENSHOT_MANIFEST_SCHEMA.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [SCREENSHOT_MANIFEST_V1.schema.json](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/codex/redown-3.35/SCREENSHOT_MANIFEST_V1.schema.json) | HISTORICAL_VALID | PARTIAL | evidence |
 | [new-14 delta ledger — owner-authorized preliminary corrections](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/delta-ledger.md) | HISTORICAL_VALID | MIXED | evidence |
@@ -44,23 +44,24 @@ Use the current query for individual documents or the full paginated census.
 | [CODEX P0 — Fix CURRENT Loss and Build the Agent-Native Reliability Ratchet](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/docs/requests/CODEX_P0_CURRENT_LOSS_AGENT_NATIVE_RELIABILITY_RATCHET_2026-11-08.md) | SUPERSEDED | MIXED | historical instruction |
 | [CODEX P0 / ALPHA RELEASE BLOCKER — Forensic investigation, safe recovery, definitive repair and permanent regression protection for missing CURRENT](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/docs/requests/CODEX_P0_CURRENT_STATE_LOSS_FORENSIC_RECOVERY_HARDENING_2026-11-08.md) | SUPERSEDED | MIXED | historical instruction |
 | [Base v4 — protected positive reference](../../laboratory/BASE_V4_REFERENCE.md) | CURRENT | PARTIAL | current reference |
-| [Campaign II owner work order](../../laboratory/CODEX_1_0_15_KNOWLEDGE_EXTRACTION.md) | CURRENT | VERIFIED | active owner rule/work order |
+| [Campaign II owner work order](../../laboratory/CODEX_1_0_15_KNOWLEDGE_EXTRACTION.md) | SUPERSEDED | VERIFIED | historical instruction |
 | [Campaign 005 — ReDown unified engineering reference, discovery and verification](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/CODEX_AGENT_NATIVE_CAMPAIGN_005.md) | SUPERSEDED | VERIFIED | historical instruction |
-| [Campaign III — ReDown / Click2Cloud: compounding research infrastructure](../../laboratory/CODEX_CAMPAIGN_III_RESEARCH_FLYWHEEL.md) | CURRENT | VERIFIED | active owner rule/work order |
+| [Campaign III — ReDown / Click2Cloud: compounding research infrastructure](../../laboratory/CODEX_CAMPAIGN_III_RESEARCH_FLYWHEEL.md) | SUPERSEDED | VERIFIED | historical instruction |
 | [Campaign IV — ReDown 1.0.17 Alpha 1: Knowledge production and self-sustaining understanding](../../laboratory/CODEX_CAMPAIGN_IV_KNOWLEDGE_PRODUCTION.md) | HISTORICAL_VALID | VERIFIED | historical instruction |
 | [Campaign IX — ReDown 1.0.22 Alpha 1: Golden Reference Extraction, Predictability and Reconstruction Readiness](../../laboratory/CODEX_CAMPAIGN_IX_GOLDEN_REFERENCE_EXTRACTION.md) | HISTORICAL_VALID | PARTIAL | historical instruction |
 | [Campaign VIII — ReDown 1.0.21 Alpha 1: Versioned logic extraction and minimum complete behavioral specification](../../laboratory/CODEX_CAMPAIGN_VIII_VERSIONED_LOGIC_EXTRACTION.md) | HISTORICAL_VALID | VERIFIED | historical instruction |
 | [Campaign VII — ReDown 1.0.20 Alpha 1: Consolidation and extension of the compounding understanding vision](../../laboratory/CODEX_CAMPAIGN_VII_SYSTEM_UNDERSTANDING.md) | HISTORICAL_VALID | VERIFIED | historical instruction |
 | [Campaign VI — ReDown 1.0.19 Alpha 1: Compounding transparency and knowledge production](../../laboratory/CODEX_CAMPAIGN_VI_COMPOUNDING_TRANSPARENCY.md) | HISTORICAL_VALID | VERIFIED | historical instruction |
 | [Campaign V — ReDown 1.0.18 Alpha 1: Semantic saturation, script entry points and repair-risk reduction](../../laboratory/CODEX_CAMPAIGN_V_SEMANTIC_RESEARCH.md) | HISTORICAL_VALID | VERIFIED | historical instruction |
-| [Campaign XI — ReDown-Mini V2: complete knowledge, dependable Local, shared Manifests and API-first operation](../../laboratory/CODEX_CAMPAIGN_XI_MINI_MANIFEST_API.md) | CURRENT | VERIFIED | active owner rule/work order |
-| [Campaign I.2 — Bounded repairs, comparative forensics and engineering knowledge completion](../../laboratory/CODEX_GRAFT_4_CAMPAIGN_I2.md) | CURRENT | VERIFIED | active owner rule/work order |
+| [Campaign XII.3 — Make ReDown work](../../laboratory/CODEX_CAMPAIGN_XII_3_FUNCTIONAL_CLOSURE.md) | CURRENT | VERIFIED | active owner rule/work order |
+| [Campaign XI — ReDown-Mini V2: complete knowledge, dependable Local, shared Manifests and API-first operation](../../laboratory/CODEX_CAMPAIGN_XI_MINI_MANIFEST_API.md) | SUPERSEDED | VERIFIED | historical instruction |
+| [Campaign I.2 — Bounded repairs, comparative forensics and engineering knowledge completion](../../laboratory/CODEX_GRAFT_4_CAMPAIGN_I2.md) | SUPERSEDED | VERIFIED | historical instruction |
 | [Codex request B — Graft-4 operational machinery forensic investigation](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/CODEX_GRAFT_4_HIGH_RISK.md) | SUPERSEDED | MIXED | historical instruction |
 | [Campaign I — Whole-system investigation and consolidated engineering knowledge](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/CODEX_GRAFT_4_INVESTIGATION_AND_KNOWLEDGE.md) | SUPERSEDED | MIXED | historical instruction |
 | [Codex request A — Graft-4 isolated presentation and qualification](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/CODEX_GRAFT_4_LOW_RISK.md) | SUPERSEDED | MIXED | historical instruction |
 | [ReDown 1.0.13 Alpha 1 — narrow owner-approved new-13 assignment](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/CODEX_NEW_13.md) | SUPERSEDED | MIXED | historical instruction |
 | [ReDown 1.0.14 Alpha 1 — owner test findings (draft, narrow scope)](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/CODEX_NEW_14.md) | OBSOLETE/NOT_APPLICABLE | MIXED | historical instruction |
-| [Standing owner requirement — Base v4 divergence knowledge ratchet](../../laboratory/CODEX_STANDING_BASE_V4_DELTA.md) | CURRENT | VERIFIED | active owner rule/work order |
+| [Standing owner requirement — Base v4 divergence knowledge ratchet](../../laboratory/CODEX_STANDING_BASE_V4_DELTA.md) | SUPERSEDED | VERIFIED | historical instruction |
 | [Graft-4 — independent Codex audit of provisional ChatGPT patches](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/GRAFT_4_CHATGPT_PATCH_HANDOFF.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [Universal Agent & Customer Journey Laboratory — ledger](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/LEDGER.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [N13-03 authentication notification investigation](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/N13_AUTH_NOTIFICATION_INVESTIGATION.md) | HISTORICAL_VALID | PARTIAL | evidence |
@@ -92,6 +93,10 @@ Use the current query for individual documents or the full paginated census.
 | [v1-semantics.tsv](../../laboratory/agent-native/campaign11/v1-semantics.tsv) | HISTORICAL_VALID | PARTIAL | evidence |
 | [v2-semantics.tsv](../../laboratory/agent-native/campaign11/v2-semantics.tsv) | CURRENT | PARTIAL | current reference |
 | [venture.tsv](../../laboratory/agent-native/campaign11/venture.tsv) | CURRENT | PARTIAL | current reference |
+| [Mini notifications](../../laboratory/agent-native/campaign12/NOTIFICATIONS.md) | CURRENT | PARTIAL | current reference |
+| [ReDown 0.1.9 · Windows Chrome pilot](../../laboratory/agent-native/campaign12/PILOT.md) | CURRENT | PARTIAL | current reference |
+| [Campaign XII · Google Drive and Local](../../laboratory/agent-native/campaign12/README.md) | CURRENT | PARTIAL | current reference |
+| [Campaign XII.3 · ReDown Mini 0.1.9](../../laboratory/agent-native/campaign12/XII.3.md) | CURRENT | PARTIAL | current reference |
 | [logic.jsonl](../../laboratory/agent-native/campaign8/logic.jsonl) | CURRENT | PARTIAL | current reference |
 | [menu-manifest.schema.json](../../laboratory/agent-native/campaign8/menu-manifest.schema.json) | CURRENT | PARTIAL | current reference |
 | [screenshot-manifest.schema.json](../../laboratory/agent-native/campaign8/screenshot-manifest.schema.json) | CURRENT | PARTIAL | current reference |
@@ -102,6 +107,7 @@ Use the current query for individual documents or the full paginated census.
 | [vectors.json](../../laboratory/agent-native/campaign9/vectors.json) | CURRENT | VERIFIED | current reference |
 | [change-families.json](../../laboratory/agent-native/change-families.json) | CURRENT | PARTIAL | current reference |
 | [current-version.json](../../laboratory/agent-native/current-version.json) | CURRENT | VERIFIED | current reference |
+| [qualification.json](../../laboratory/agent-native/evidence/campaign-xii/0.1.9/qualification.json) | CURRENT | PARTIAL | evidence |
 | [qualification-policy.json](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/laboratory/agent-native/qualification-policy.json) | DRAFT/PROPOSAL | PARTIAL | proposal |
 | [ReDown Canonical Behavioral Standard](../../laboratory/agent-native/rcbs/README.md) | CURRENT | VERIFIED | current reference |
 | [version-catalog.json](../../laboratory/agent-native/version-catalog.json) | CURRENT | PARTIAL | current reference |
@@ -111,6 +117,7 @@ Use the current query for individual documents or the full paginated census.
 | [STABILIZATION_1.0.12_ACCESS.json](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/previous-codex-issues/STABILIZATION_1.0.12_ACCESS.json) | HISTORICAL_VALID | PARTIAL | evidence |
 | [ReDown 1.0.12 stabilization behavior and open checks](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/previous-codex-issues/STABILIZATION_1.0.12_BEHAVIOR.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [ReDown 1.0.12 stabilization delta](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/previous-codex-issues/delta-rejected-12.md) | HISTORICAL_VALID | PARTIAL | evidence |
+| [ReDown 0.1.9 for Chrome](../../redown-mini/README.md) | CURRENT | PARTIAL | current reference |
 | [Integrated remote API and trusted ports](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/right2cloud-module/API_CONTRACT.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [V3+1 Scaffold — Independent, Uninstall-Surviving Menu Configuration Recovery](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/scaffold/MENU_DESTINATIONS_DURABLE_RECOVERY.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [Click2Cloud V3+1 — Documentation-Only Scaffold](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/scaffold/README.md) | HISTORICAL_VALID | PARTIAL | evidence |
@@ -120,5 +127,5 @@ Use the current query for individual documents or the full paginated census.
 | [Click2Cloud V3+1 — GUI extraction from REDOWN (Codex handoff)](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/scaffold/gui/README.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [Click2Cloud V3+1 — OAuth extraction from REDOWN (real Chrome testing)](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/scaffold/gui/REDOWN_OAUTH_EXTRACTION.md) | HISTORICAL_VALID | PARTIAL | evidence |
 | [Click2Cloud V3+1 GUI — executable acceptance journeys for Codex](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/scaffold/gui/TEST_JOURNEYS.md) | HISTORICAL_VALID | PARTIAL | evidence |
-| [ReDown — Self-sustaining understanding and compounding investigability](../../self-sustaining-and-understanding-aspect/README.md) | CURRENT | VERIFIED | active owner rule/work order |
+| [ReDown — Self-sustaining understanding and compounding investigability](../../self-sustaining-and-understanding-aspect/README.md) | SUPERSEDED | VERIFIED | historical instruction |
 | [service.d.ts](https://github.com/thanks-cohn/Click2Cloud/blob/2dcbcba4bb4a6b7801605cb47071bcdb940279b0/src/api/service.d.ts) | CURRENT | PARTIAL | current reference |

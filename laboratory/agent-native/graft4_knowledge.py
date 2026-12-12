@@ -39,7 +39,10 @@ IX_REFERENCE = HERE / "RECONSTRUCTION-REFERENCE.md"
 X_REFERENCE = HERE / "campaign10/catalog.json"
 XI_REFERENCE = HERE / "campaign11/catalog.json"
 XII_REFERENCE = HERE / "campaign12/README.md"
-if XII_REFERENCE.is_file():
+MINI_RELEASE = HERE / "evidence/campaign-xii/0.1.9/qualification.json"
+if MINI_RELEASE.is_file():
+    CATALOG = MINI_RELEASE.with_name("documentation.json.gz")
+elif XII_REFERENCE.is_file():
     CATALOG = HERE / "evidence/campaign-xii/completion/documentation.json.gz"
 elif XI_REFERENCE.is_file():
     CATALOG = HERE / "evidence/campaign-xi/documentation.json.gz"
@@ -121,6 +124,13 @@ if XI_REFERENCE.is_file():
                       "laboratory/agent-native/campaign11/venture.tsv",
                       "laboratory/agent-native/campaign11/v1-semantics.tsv",
                       "laboratory/agent-native/campaign11/v2-semantics.tsv")
+if MINI_RELEASE.is_file():
+    CURRENT_PATHS += ("laboratory/CODEX_CAMPAIGN_XII_3_FUNCTIONAL_CLOSURE.md",
+                      "laboratory/agent-native/campaign12/XII.3.md",
+                      "laboratory/agent-native/campaign12/NOTIFICATIONS.md",
+                      "laboratory/agent-native/campaign12/PILOT.md",
+                      "laboratory/agent-native/campaign12/README.md",
+                      "laboratory/agent-native/evidence/campaign-xii/0.1.9/qualification.json")
 APPLICABILITY = {"CURRENT", "HISTORICAL_VALID", "SUPERSEDED", "OBSOLETE/NOT_APPLICABLE", "DRAFT/PROPOSAL", "UNKNOWN/UNREVIEWED"}
 ACCURACY = {"VERIFIED", "PARTIAL", "UNVERIFIED", "FAULTY/CONTRADICTED", "STALE", "MIXED"}
 AUTHORITY = {"active owner rule/work order", "current reference", "historical instruction", "evidence", "proposal", "unresolved"}
@@ -290,6 +300,8 @@ def catalog(model):
     if len(aliases) != len(set(aliases)) or set(aliases) & (paths | {row["id"] for row in rows}):
         raise ValueError("Duplicate or shadowing documentation alias")
     current_pins = {PIN}
+    if MINI_RELEASE.is_file():
+        current_pins.add(read(MINI_RELEASE)["runtimeRevision"])
     if XI_REFERENCE.is_file():
         current_pins.add(source.identity(ROOT, read(XI_REFERENCE)["candidateSource"]))
     for row in rows:
@@ -740,6 +752,10 @@ def dispatch(args, result, model, access, manual, records, docs, evidence, chang
                              "issues C2C-RECOVERY-APPEARANCE", "documents README.md", "get commitMenuManifest --type api",
                              "related operation:MENU-MANIFEST --depth 2", "versions", "changes --snapshot final --summary",
                              "unresolved --reviewed", "coverage", "validate"]})
+        if MINI_RELEASE.is_file():
+            result["experimental"] = read(MINI_RELEASE)
+            result["commands"].insert(0, "navigate XII3")
+            result["workOrder"] = "laboratory/CODEX_CAMPAIGN_XII_3_FUNCTIONAL_CLOSURE.md"
         return 0
     if action == "verify":
         from graft4_package import compare_build
@@ -818,33 +834,12 @@ def run(args):
                     raise ValueError("Unmatched conservation records: " + ", ".join(conservation["unmatched"][:12]))
                 result["conservation"] = {key: conservation[key] for key in (
                     "baseline", "incomingPaths", "byteAndModeIdentical", "unmatched")}
-            elif XI_REFERENCE.is_file():
-                from campaign9.conservation import reconcile
-                from campaign10 import audit
-                from campaign11 import conservation as mini_conservation
-                from rcbs import import_review
+            elif MINI_RELEASE.is_file():
+                # The original admission manifests describe frozen historical
+                # trees. Mini now reports its own build and test evidence.
+                from campaign12 import checkpoint
 
-                inherited = reconcile(audit.INCOMING)
-                if inherited["unmatched"]:
-                    raise ValueError("Incoming Campaign IX evidence is not conserved")
-                audit.check_archived_evidence()
-                admission = read(mini_conservation.HERE / "admission.json")["paths"]
-                if XII_REFERENCE.is_file():
-                    from campaign12 import checkpoint
-
-                    result["inheritedXIConservation"] = mini_conservation.check(checkpoint.BASE, admission)
-                    result["conservation"] = checkpoint.verify_conservation(result["knowledgeRevision"])
-                else:
-                    result["conservation"] = mini_conservation.check(result["knowledgeRevision"], admission)
-                result["rcbs"] = import_review.import_or_verify(import_review.ARCHIVE)
-            elif X_REFERENCE.is_file():
-                from campaign9.conservation import reconcile
-                from campaign10 import audit
-
-                inherited = reconcile(audit.INCOMING)
-                if inherited["unmatched"]:
-                    raise ValueError("Incoming Campaign IX evidence is not conserved")
-                result["conservation"] = audit.audit(result["knowledgeRevision"])
+                result["mini"] = checkpoint.verify(MINI_RELEASE)
             elif IX_REFERENCE.is_file():
                 from campaign9.conservation import reconcile
 
