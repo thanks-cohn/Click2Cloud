@@ -79,7 +79,7 @@ def plan(path):
 
 
 def verify(effect, p, action):
-    if effect.is_symlink() or effect.stat().st_size > 12 * 1024**2:
+    if effect.is_symlink() or effect.stat().st_size > 32 * 1024**2:
         raise ValueError("Saved file crosses the physical fixture boundary")
     if effect.suffix.lower() != ".png":
         raise ValueError("Expected PNG suffix")
@@ -140,9 +140,31 @@ def exercise(path, p, action):
     return verify(created.pop(), p, action)
 
 
+def walk_shelf(directory):
+    """Exercise only the tab strip. Use small, local, text-only calibration images."""
+    import pyautogui as gui
+    gui.FAILSAFE = True
+    gui.PAUSE = 0.3
+    names = ("providers", "history", "screenshots", "settings")
+    print("Focus the Providers tab in the Shelf within five seconds.", flush=True)
+    time.sleep(5)
+    for index, name in enumerate(names):
+        if index:
+            gui.press("right")
+        anchor = directory / (name + ".png")
+        try:
+            hits = list(gui.locateAllOnScreen(str(anchor)))
+        except gui.ImageNotFoundException:
+            hits = []
+        if len(hits) != 1:
+            raise ValueError("Expected one visible heading matching " + anchor.name)
+        print(name, "visible", flush=True)
+    gui.press("home")
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("action", choices=("fixture", "check-plan", "native", "binding-1", "binding-2"))
+    cli.add_argument("action", choices=("fixture", "shelf", "check-plan", "native", "binding-1", "binding-2"))
     cli.add_argument("plan", nargs="?", type=Path)
     args = cli.parse_args()
     if args.action == "fixture":
@@ -150,6 +172,8 @@ def main():
         return
     if args.plan is None:
         cli.error("Provide the exact owner-calibrated plan")
+    if args.action == "shelf":
+        return walk_shelf(args.plan)
     p = plan(args.plan)
     result = {"profile": p["profile"], "version": p["version"], "extensionId": p["extensionId"], "action": args.action}
     if args.action == "check-plan":

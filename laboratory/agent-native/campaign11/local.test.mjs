@@ -213,7 +213,7 @@ test('normal worker command and native callbacks dispatch correct fixture effect
   const { operations } = start(io);
   io.commands.onCommand.fire('unrecognized-command', tab);
   io.contextMenus.onClicked.fire({ menuItemId: 'unknown', pageUrl: tab.url }, tab);
-  io.contextMenus.onClicked.fire({ menuItemId: 'redown-mini.local.0', pageUrl: tab.url,
+  io.contextMenus.onClicked.fire({ menuItemId: 'redown-mini.local.0.local.redown', pageUrl: tab.url,
     srcUrl: 'https://fixture.test/no-extension' }, tab);
   io.commands.onCommand.fire('screenshot.capture.alt-q', tab);
   const deadline = Date.now() + 2000;
@@ -222,7 +222,7 @@ test('normal worker command and native callbacks dispatch correct fixture effect
     if (results.length === 2 && results.every(row => row.state === 'complete')) break;
     await new Promise(resolve => setTimeout(resolve, 15));
   }
-  assert.deepEqual(calls, ['redown-mini.local.0']);
+  assert.deepEqual(calls, ['redown-mini.local.0.local.redown']);
   assert.equal(fixture.wire.length, 2);
   assert.deepEqual(new Set((await operations.list()).map(row => row.state)), new Set(['complete']));
   assert.deepEqual(new Set(fixture.wire.map(item => item.filename.split('/')[1].split('-')[0])), new Set(['expected', 'Screenshot']));

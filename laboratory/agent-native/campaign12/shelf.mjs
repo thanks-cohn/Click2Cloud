@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { access, readFile } from 'node:fs/promises';
-import { chromium } from 'playwright-core';
-import { createApi, apiVersion } from '../../../redown-mini/src/api.mjs';
-import { createConfig } from '../../../redown-mini/src/config.mjs';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright-core');
+import { createApi, apiVersion } from '../../../redown-mini/dist/unpacked/api.mjs';
+import { createConfig } from '../../../redown-mini/dist/unpacked/config.mjs';
 
 const root = new URL('../../../redown-mini/dist/unpacked/', import.meta.url);
 const disk = {};
@@ -28,15 +29,17 @@ const dispatch = createApi({
       googleState = 'connected';
       ready = { 'general-cloud': { epoch: 'controlled', accountId: 'fixture-actor', parentId: 'root' } };
     },
+    prepareFolder: async () => { ready['redown-folder'] = { ...ready['general-cloud'], parentId: 'folder' }; },
     disconnect: async () => { googleState = 'disconnected'; ready = {}; return { state: googleState }; } },
   assignments: async () => [{ shortcut: 'Alt+Q' }, { shortcut: null }],
   operations: { list: async () => rows, reconcile: async () => {}, capacity: () => ({ pending }) }, extensionId: 'dom-fixture', version: packagedVersion,
   debug: { get: async () => debug, set: async enabled => { debug = enabled; return { enabled }; } },
   shortcuts: async () => { shortcuts++; return { opened: true }; }
 });
-const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, chromiumSandbox: true });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? '/usr/bin/chromium', headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 392, height: 680 }, reducedMotion: 'reduce' });
+  page.setDefaultTimeout(5500);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.exposeFunction('fixtureRequest', async message => {
@@ -46,7 +49,9 @@ try {
     catch (error) { return { ok: false, version: apiVersion, code: error.code, field: error.field }; }
   });
   await page.addInitScript(() => {
-    globalThis.chrome = { runtime: { sendMessage: window.fixtureRequest }, storage: { onChanged: { addListener(listener) {
+    globalThis.chrome = { runtime: { sendMessage: window.fixtureRequest, onMessage: { addListener(listener) {
+      window.fixtureNotice = (detail, started) => listener({ event: 'redown-outcome', detail, started });
+    } } }, storage: { onChanged: { addListener(listener) {
       window.fixtureUpdate = () => listener({ 'redown-mini.operations.v1': true }, 'local');
     } } } };
   });
@@ -58,37 +63,23 @@ try {
     if (!contentType) return route.abort();
     await route.fulfill({ contentType, body: await readFile(new URL(url.pathname.slice(1), root)) });
   });
-  const compareArt = await access('/design/index.html').then(() => true, () => false);
-  if (compareArt) {
-    const reference = await browser.newPage({ viewport: { width: 392, height: 680 }, reducedMotion: 'reduce' });
-    await reference.route('**/*', async route => {
-      const url = new URL(route.request().url());
-      if (url.origin !== 'http://design.test' || !/^\/(?:icons\/)?[a-z.-]+$/u.test(url.pathname)) return route.abort();
-      const extension = url.pathname.split('.').at(-1);
-      const contentType = { html: 'text/html', png: 'image/png' }[extension];
-      const body = contentType && await readFile('/design' + url.pathname).catch(() => null);
-      if (!body) return route.abort();
-      await route.fulfill({ contentType, body });
-    });
-    await reference.goto('http://design.test/index.html');
-    assert.deepEqual(await reference.getByRole('tab').allTextContents(), ['Providers', 'History', 'Settings']);
-    await reference.screenshot({ path: '/evidence/ani-lab-reference.png' });
-    await reference.close();
-  }
+  const shot = async name => {
+    if (process.env.CAPTURES) await page.screenshot({ path: process.env.CAPTURES + '/' + name + '.png', fullPage: true });
+  };
   await page.goto('http://fixture.test/shelf.html');
   await page.locator('#version').getByText(packagedVersion).waitFor();
-  assert.deepEqual(await page.getByRole('tab').allTextContents(), ['Providers', 'History', 'Settings']);
+  assert.deepEqual(await page.getByRole('tab').allTextContents(), ['Providers', 'History', 'Screenshots', 'Settings']);
   assert.deepEqual(await page.locator('.provider h2').allTextContents(), ['Google Drive', 'Local']);
-  assert.equal(await page.locator('#local-details').getAttribute('inert'), '');
-  assert.equal(await page.locator('#drive-details').getAttribute('inert'), '');
-  if (compareArt) await page.screenshot({ path: '/evidence/redown-providers.png' });
-  const local = page.getByRole('button', { name: 'Local destinations' });
-  await local.focus();
-  assert.equal(await local.getAttribute('aria-expanded'), 'true');
-  assert.equal(await page.getByRole('checkbox', { name: 'ReDown Folder Downloads/ReDown/' }).isChecked(), true);
+  assert.equal(await page.locator('#providers input').count(), 0);
+  await shot('providers');
+  const before = await page.locator('#local-card').boundingBox();
+  await page.evaluate(() => window.fixtureNotice({ type: 'save', state: 'uncertain' }, Date.now()));
+  await page.locator('#notice[data-id=uncertain]').waitFor();
+  assert.deepEqual(await page.locator('#local-card').boundingBox(), before);
+  await page.evaluate(() => window.fixtureNotice({ type: 'save', state: 'complete', kind: 'native' }, 1));
+  assert.equal(await page.locator('#notice').getAttribute('data-id'), 'uncertain');
   await page.keyboard.press('Escape');
-  assert.equal(await local.getAttribute('aria-expanded'), 'false');
-  assert.equal(await page.locator('#local-details').getAttribute('inert'), '');
+  assert.equal(await page.locator('#notice').isHidden(), true);
   for (const failure of [true, false]) {
     failConnect = failure;
     finishConnect = null;
@@ -100,40 +91,69 @@ try {
     await page.locator('#loading').waitFor({ state: 'hidden' });
     assert.equal(await page.locator('#drive-state').textContent(), failure ? 'Not connected' : 'Connected');
   }
-  if (compareArt) {
-    await page.getByRole('button', { name: 'Google Drive destinations' }).focus();
-    await page.screenshot({ path: '/evidence/redown-connected.png' });
-  }
+  await page.locator('#notice[data-id=login]').waitFor();
+  await shot('connected');
+  await page.locator('#dismiss').click();
   await page.getByRole('button', { name: 'Log out', exact: true }).click();
   await page.getByRole('button', { name: 'Connect', exact: true }).waitFor();
 
   for (const [width, height, scale] of [[392, 680, 100], [320, 320, 100], [280, 240, 150], [320, 300, 200]]) {
     await page.setViewportSize({ width, height });
     await page.evaluate(size => { document.documentElement.style.fontSize = size + '%'; }, scale);
-    const card = page.locator('#local-card');
-    await card.hover();
-    await page.waitForFunction(() => document.querySelector('#local-card .expand').ariaExpanded === 'true');
-    const geometry = await page.evaluate(() => {
-      const card = document.querySelector('#local-card').getBoundingClientRect();
-      const toggle = document.querySelector('#local-card input').getBoundingClientRect();
-      const cloud = document.querySelector('.coming').getBoundingClientRect();
-      return { documentWidth: document.documentElement.scrollWidth, viewport: innerWidth,
-        fits: toggle.left >= card.left && toggle.right <= card.right && toggle.bottom <= card.bottom && cloud.top >= card.bottom };
-    });
-    assert.equal(geometry.fits, true, JSON.stringify({ width, height, scale, geometry }));
-    assert.ok(geometry.documentWidth <= geometry.viewport);
+    const widths = [];
+    for (const name of ['providers', 'history', 'screenshots', 'settings']) {
+      await page.locator('#t-' + name).click();
+      const geometry = await page.evaluate(() => ({
+        shell: document.querySelector('.shell').clientWidth,
+        overflow: [...document.querySelectorAll('.page:not([hidden]), .tabs, .provider, .destinations, .choice, button')]
+          .filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 1).map(el => el.id || el.className)
+      }));
+      assert.deepEqual(geometry.overflow, [], JSON.stringify({ width, scale, name, geometry }));
+      widths.push(geometry.shell);
+    }
+    assert.equal(new Set(widths).size, 1);
   }
+  await page.setViewportSize({ width: 392, height: 780 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = '100%'; });
+  await page.getByRole('tab', { name: 'Screenshots' }).click();
+  await page.keyboard.press('Escape');
+  await shot('screenshots');
+  assert.equal(await page.locator('#screenshot-redown').isChecked(), true);
+  await page.locator('#screenshot-redown').uncheck();
+  await page.getByText('No destinations selected. Capture is off.').waitFor();
+  await page.reload();
+  await page.locator('#version').getByText(packagedVersion).waitFor();
+  await page.getByRole('tab', { name: 'Screenshots' }).click();
+  assert.equal(await page.locator('#screenshot-redown').isChecked(), false);
+  await page.locator('#screenshot-redown').check();
+  await page.locator('#notice[data-id=choice]').waitFor();
+  await shot('popup');
+  await page.keyboard.press('Escape');
+  await page.getByRole('tab', { name: 'Settings' }).click();
+  assert.equal(await page.locator('#menu-redown').isChecked(), true);
+  assert.equal(await page.locator('#menu-choices input').count(), 4);
+  await shot('settings');
+  await page.locator('#menu-general').check();
+  await page.locator('#notice[data-id=choice]').waitFor();
+  assert.equal(await page.locator('#screenshot-general').isChecked(), false);
+  await page.keyboard.press('Escape');
 
   await page.getByRole('tab', { name: 'Providers' }).focus();
   await page.keyboard.press('End');
   await page.getByRole('heading', { name: 'Settings.' }).waitFor();
   assert.equal(await page.locator('#advanced-tools').isHidden(), true);
   for (const kind of ['screenshot', 'menu']) {
+    await page.locator(kind === 'menu' ? '#t-settings' : '#t-screenshots').click();
     const card = page.locator('.manifest[data-kind="' + kind + '"]');
     const value = await readFile(new URL('fixtures/' + kind + '-local.json', import.meta.url));
     await card.locator('input[type=file]').setInputFiles({ name: kind + '.json', mimeType: 'application/json', buffer: value });
     await card.getByRole('button', { name: 'Apply preview' }).click();
     await page.getByText('Manifest applied.', { exact: true }).waitFor();
+    if (kind === 'screenshot') {
+      await page.getByRole('button', { name: 'Use saved choices' }).click();
+      await page.getByRole('button', { name: 'Resume imported rules' }).click();
+      await page.getByRole('button', { name: 'Use saved choices' }).waitFor();
+    }
     const download = page.waitForEvent('download');
     await card.getByRole('button', { name: 'Export active' }).click();
     const file = await download;
@@ -192,7 +212,7 @@ try {
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ tier: 'disposable Chromium DOM with controlled extension APIs', status: 'PASS',
     viewportPartitions: 4, historyBoundaries: [0, 1, 25, 26, 50, 51], loading: 'PASS', manifestJourneys: 2, shortcutDispatches: shortcuts, nativeProjectionRequests: nativeProjects,
-    visualReferenceCaptured: compareArt, chromium: browser.version(), operationCount: operations.length }));
+    noReflow: true, chromium: browser.version(), operationCount: operations.length }));
 } finally {
   await browser.close();
 }

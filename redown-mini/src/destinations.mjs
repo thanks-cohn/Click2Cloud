@@ -21,21 +21,19 @@ const blockedPath = /[\\:%<>"|?*\p{Cc}\p{Cf}]/u;
 const device = /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:[. ]|$)/iu;
 const bytes = text => new TextEncoder().encode(text).length;
 
-// Conservative portable product bounds, independent of the browser's native
-// menu depth and the environment's absolute download directory length.
 export function relativePath(path) {
-  if (typeof path !== 'string' || bytes(path) > 180 || path !== path.normalize('NFC')) invalid();
+  if (typeof path !== 'string' || path !== path.normalize('NFC')) invalid();
   if (path === '') return path;
   for (const part of path.split('/')) {
     if (!part || part === '.' || part === '..' || /[ .]$/u.test(part) ||
-        blockedPath.test(part) || device.test(part) || bytes(part) > 120) invalid();
+        blockedPath.test(part) || device.test(part) || bytes(part) > 255) invalid();
   }
   return path;
 }
 
 export function localDownloads(value) {
   if (!closed(value, ['schemaVersion', 'positions']) || value.schemaVersion !== 1 ||
-      !Array.isArray(value.positions) || value.positions.length > 32) invalid();
+      !Array.isArray(value.positions)) invalid();
   const ids = new Set();
   const paths = new Set();
   for (const row of value.positions) {
@@ -70,9 +68,7 @@ export function localPosition(block, id) {
 }
 
 export function localFilename(path, filename) {
-  const target = path ? path + '/' + filename : filename;
-  if (bytes(target) > 240) throw issue('LOCAL_PATH_TOO_LONG');
-  return target;
+  return path ? path + '/' + filename : filename;
 }
 
 export function providerPositions(value, readiness = {}) {
@@ -90,8 +86,16 @@ export function providerPositions(value, readiness = {}) {
   ];
 }
 
+// A connected account is enough to offer the managed route. Null means
+// resolve before publication, never substitute the General Cloud parent.
+function routes(readiness) {
+  const root = readiness['general-cloud'];
+  if (!root || readiness['redown-folder']) return readiness;
+  return { ...readiness, 'redown-folder': { ...root, parentId: null } };
+}
+
 export function menuProjection(value, readiness = {}) {
-  const leaves = providerPositions(value, readiness).filter(row => row.enabled && row.ready);
+  const leaves = providerPositions(value, routes(readiness)).filter(row => row.enabled && row.ready);
   if (leaves.length < 2) return leaves.map(row => ({ ...row, title: row.provider === 'local'
     ? 'Save to Local · ' + row.label : 'Save to Google Drive · ' + row.label }));
   return [{ id: 'root', title: 'ReDown', children: ['local', 'google'].flatMap(provider => {
@@ -103,25 +107,33 @@ export function menuProjection(value, readiness = {}) {
   }) }];
 }
 
-export const usesDefaultScreenshot = row => row.revision === 0 || row.usesProviderDefaults === true;
+export const usesDefaultScreenshot = row => row.revision === 0 || row.usesProviderDefaults === true || row.paused === true;
 
-export function screenshotOutputs(screenshot, menu, rawUrl, command, readiness = {}) {
+export function wantsFolder({ menu, screenshot }, readiness) {
+  const selected = value => providerPositions(value).some(row => row.id === 'redown-folder' && row.enabled);
+  if (selected(menu.value)) return true;
+  if (usesDefaultScreenshot(screenshot)) return selected(screenshot.choices ?? {});
+  const { rules, automaticRule, defaultTarget } = screenshot.value;
+  const matches = target => target?.provider === 'google' && target.location === 'redown-folder' &&
+    target.accountId === readiness['general-cloud']?.accountId;
+  return matches(defaultTarget) || rules.some((rule, index) =>
+    index !== automaticRule && rule.active && rule.destinations.some(matches));
+}
+
+export function screenshotOutputs(screenshot, rawUrl, command, readiness = {}) {
+  readiness = routes(readiness);
   if (usesDefaultScreenshot(screenshot)) {
     matchingScreenshotRules(screenshot.value, 0, rawUrl, command);
-    const targets = providerPositions(menu.value, readiness).filter(position => position.enabled);
+    const targets = providerPositions(screenshot.choices ?? {}, readiness).filter(position => position.enabled);
     if (!targets.length) throw issue('SCREENSHOT_DESTINATION_DISABLED');
     return targets.map(target => ({ ...target, contributors: [],
       ...(!target.ready && { code: 'GOOGLE_DESTINATION_UNAVAILABLE' }) }));
   }
   const value = screenshot.value;
   if (value.schemaVersion === 1) {
-    if (!providerPositions(menu.value).some(row => row.provider === 'local' && row.id === 'redown' && row.enabled)) {
-      throw issue('SCREENSHOT_DESTINATION_DISABLED');
-    }
     return screenshotPlan(value, screenshot.revision, rawUrl, command).map(contributors => ({ ...historicLocal, contributors }));
   }
   const matches = matchingScreenshotRules(value, screenshot.revision, rawUrl, command);
-  const global = menu.value.schemaVersion === 2 ? providerPositions(menu.value, readiness) : null;
   const outputs = new Map();
   for (const index of matches) {
     for (const target of index === -1 ? [value.defaultTarget] : value.rules[index].destinations) {
@@ -129,20 +141,15 @@ export function screenshotOutputs(screenshot, menu, rawUrl, command, readiness =
       const id = provider === 'local' ? target.positionId : target.location ?? 'unsupported';
       const supported = provider === 'local' ? localPositions : provider === 'google' ? googlePositions : [];
       if (!supported.some(position => position.id === id)) continue;
-      const enabled = !global || global.some(position => position.provider === provider && position.id === id && position.enabled);
-      const position = provider === 'local' && enabled ? localPosition(value.localDownloads, id) : null;
-      const authority = provider === 'google' && enabled ? readiness[id] : null;
+      const position = provider === 'local' ? localPosition(value.localDownloads, id) : null;
+      const authority = provider === 'google' ? readiness[id] : null;
       const authorized = authority && authority.accountId === target.accountId;
-      const key = provider + ':' + id;
+      // Two actors at one location are distinct requested outcomes. Never
+      // credit an unavailable actor with the connected actor's successful PUT.
+      const key = JSON.stringify([provider, id, target.accountId]);
       const existing = outputs.get(key);
-      if (existing?.authority && !authorized) continue;
       if (existing) {
         if (!existing.contributors.includes(index)) existing.contributors.push(index);
-        if (authorized && !existing.authority) {
-          existing.authority = authority;
-          existing.contributors = [index];
-          delete existing.code;
-        }
       } else {
         outputs.set(key, { provider, id, ...(position && { path: position.path }),
           ...(authorized && { authority }),

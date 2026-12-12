@@ -10,7 +10,6 @@
     },
     "positions": {
       "type": "array",
-      "maxItems": 32,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -20,8 +19,7 @@
             "pattern": "^[a-z][a-z0-9-]{0,39}$"
           },
           "path": {
-            "type": "string",
-            "maxLength": 180
+            "type": "string"
           },
           "label": {
             "type": "string",

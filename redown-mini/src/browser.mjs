@@ -1,4 +1,4 @@
-import { byteLimit, issue, nativeSource, ordinaryPage, screenshotPlan } from './contract.mjs';
+import { byteLimit, issue, nativeSource, ordinaryPage } from './contract.mjs';
 import { dispositionFilename } from './filename.mjs';
 import { menuProjection, screenshotOutputs } from './destinations.mjs';
 
@@ -44,13 +44,13 @@ export function watchVisibleDocument(api, delivered) {
   };
 }
 
-export async function capture(api, delivered, command, config, menu, readiness = {}, gestureDocument, gestureWatch) {
+export async function capture(api, delivered, command, config, readiness = {}, gestureDocument, gestureWatch) {
   const watch = gestureWatch ?? watchVisibleDocument(api, delivered);
   try {
     const before = gestureDocument ?? await activeDocument(api, delivered);
     watch.pin(before);
-    const targets = menu && screenshotOutputs(config, menu, before.url, command, readiness);
-    const claims = targets ? targets.map(target => target.contributors) : screenshotPlan(config.value, config.revision, before.url, command);
+    const targets = screenshotOutputs(config, before.url, command, readiness);
+    const claims = targets.map(target => target.contributors);
     async function verify() {
       const observed = await activeDocument(api, delivered).catch(() => null);
       watch.verify();
@@ -60,7 +60,7 @@ export async function capture(api, delivered, command, config, menu, readiness =
     const data = await api.tabs.captureVisibleTab(before.windowId, { format: 'png' })
       .catch(() => { throw issue('CAPTURE_UNAVAILABLE'); });
     await verify();
-    return { data, claims, name: 'Screenshot.png', ...(targets && { targets }) };
+    return { data, claims, name: 'Screenshot.png', targets };
   } finally {
     watch.close();
   }

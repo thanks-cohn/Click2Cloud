@@ -2,8 +2,9 @@ import { apiVersion, createApi } from './api.mjs';
 import { acquireSelected, activeDocument, capture, createMenu, watchVisibleDocument } from './browser.mjs';
 import { commands, issue, nativeSource } from './contract.mjs';
 import { createConfig } from './config.mjs';
-import { screenshotOutputs } from './destinations.mjs';
+import { screenshotOutputs, wantsFolder } from './destinations.mjs';
 import { createGoogle } from './google.mjs';
+import { presenter } from './notifications.mjs';
 import { createOperations } from './operations.mjs';
 
 const debugKey = 'redown-mini.debug.v1';
@@ -18,11 +19,20 @@ export function start(api, options = {}) {
       background(project());
       void api.runtime.sendMessage?.({ event: 'redown-google-status' })?.catch(() => {});
     } });
-  const operations = createOperations(storage, api.downloads, { extensionId: api.runtime.id, google });
+  function badge(text, title) {
+    if (!api.action) return;
+    void Promise.all([api.action.setBadgeText({ text }), api.action.setTitle({ title })]).catch(() => {});
+  }
+  const feedback = presenter(row => {
+    badge({ success: 'OK', warning: '?', error: '!', info: '…' }[row.severity], row.message);
+  }, () => badge('', 'Open ReDown'));
+  function outcome(event, started = Date.now()) {
+    feedback.notify(event, started);
+    void api.runtime.sendMessage?.({ event: 'redown-outcome', detail: event, started })?.catch(() => {});
+  }
+  const operations = createOperations(storage, api.downloads, { extensionId: api.runtime.id, google, outcome });
   const menu = createMenu(api);
   const shelfUrl = api.runtime.getURL('shelf.html');
-  let feedback;
-  let badgeTimer;
   let nextCapture = 0;
   let captureTicket;
   const handledClicks = new WeakSet();
@@ -33,23 +43,12 @@ export function start(api, options = {}) {
     return row.revision;
   }
 
-  function background(work) {
+  function background(work, save = false) {
+    const started = Date.now();
     work.catch(error => {
       const code = error?.code ?? 'BROWSER_BOUNDARY_UNAVAILABLE';
-      if (['SAVE_QUEUE_FULL', 'JOURNAL_CAPACITY'].includes(code) && badgeTimer) return;
       console.warn('ReDown', code);
-      if (['SAVE_QUEUE_FULL', 'JOURNAL_CAPACITY'].includes(code) && !feedback && api.action) {
-        feedback = Promise.all([
-          api.action.setBadgeText({ text: 'Busy' }),
-          api.action.setTitle({ title: 'ReDown save queue full. Retry after pending saves finish.' })
-        ]).finally(() => { feedback = undefined; });
-        void feedback.catch(() => {});
-        clearTimeout(badgeTimer);
-        badgeTimer = setTimeout(() => {
-          badgeTimer = undefined;
-          void Promise.all([api.action.setBadgeText({ text: '' }), api.action.setTitle({ title: 'Open ReDown' })]).catch(() => {});
-        }, 5000);
-      }
+      if (save) outcome({ type: 'admission', code }, started);
     });
   }
 
@@ -69,13 +68,17 @@ export function start(api, options = {}) {
     const { menu: row, screenshot } = await config.read();
     const { schemaVersion, localDownloads, googleDrive } = row.value;
     return { menu: { revision: row.revision, value: { schemaVersion, localDownloads, googleDrive } },
-      readiness: google.readiness(), ...(withScreenshot && { screenshot: { revision: screenshot.revision, value: screenshot.value,
-        usesProviderDefaults: screenshot.usesProviderDefaults } }) };
+      readiness: google.readiness(), ...(withScreenshot && { screenshot }) };
   }
 
-  async function restoreGoogle() {
-    try { return await google.restore?.() ?? google.readiness(); }
-    catch { return {}; }
+  async function restoreGoogle(prepare = false) {
+    try {
+      const readiness = await google.restore?.() ?? google.readiness();
+      if (prepare && readiness['general-cloud'] && !readiness['redown-folder'] && wantsFolder(await config.read(), readiness)) {
+        await google.prepareFolder();
+      }
+    } catch { /* Retain General Cloud if only the optional folder failed. */ }
+    return google.readiness();
   }
 
   api.commands.onCommand.addListener((command, tab) => {
@@ -92,7 +95,7 @@ export function start(api, options = {}) {
       const [state, gesture] = await Promise.all([snapshot(true), activeDocument(api, delivered)]);
       watch.pin(gesture);
       watch.verify();
-      const targets = screenshotOutputs(state.screenshot, state.menu, gesture.url, command, state.readiness);
+      const targets = screenshotOutputs(state.screenshot, gesture.url, command, state.readiness);
       const recovery = targets.some(target => target.provider === 'google' && target.code) ? restoreGoogle() : null;
       return { ...state, gesture, recovery };
     } : undefined;
@@ -103,19 +106,19 @@ export function start(api, options = {}) {
       const gesture = state.gesture;
       let result;
       try {
-        result = await capture(api, delivered, command, state.screenshot, state.menu, state.readiness, gesture, watch);
+        result = await capture(api, delivered, command, state.screenshot, state.readiness, gesture, watch);
       } finally {
         nextCapture = Date.now() + 550;
       }
       const resolveGoogle = state.recovery ? async () => {
         const readiness = { ...await state.recovery, ...state.readiness };
-        return screenshotOutputs(state.screenshot, state.menu, gesture.url, command, readiness);
+        return screenshotOutputs(state.screenshot, gesture.url, command, readiness);
       } : undefined;
       return { ...result, releaseCapture, resolveGoogle, revision: state.screenshot.revision };
     }, 'screenshot', plan).finally(() => {
       watch?.close();
       releaseCapture();
-    }));
+    }), true);
   });
 
   api.contextMenus.onClicked.addListener((info, tab) => {
@@ -140,11 +143,11 @@ export function start(api, options = {}) {
       if ((await config.read()).menu.revision !== row.revision) throw issue('MENU_AUTHORITY_REQUIRED');
       const payload = await acquireSelected(api, source, tabId);
       if ((await config.read()).menu.revision !== row.revision ||
-          (lane === 'google' && google.readiness()[target.id]?.epoch !== target.authority.epoch)) {
+          (lane === 'google' && google.readiness()['general-cloud']?.epoch !== target.authority.epoch)) {
         throw issue('MENU_AUTHORITY_REQUIRED');
       }
       return { ...payload, targets: [target], revision: row.revision };
-    }, lane, snapshot));
+    }, lane, snapshot), true);
   });
 
   const debug = { get: async () => (await storage.get(debugKey))[debugKey] === true,
@@ -172,9 +175,14 @@ export function start(api, options = {}) {
     return true;
   });
 
-  if (google.status().state !== 'unregistered') background(restoreGoogle().then(project));
+  if (google.status().state !== 'unregistered') {
+    background(restoreGoogle(true).then(() => Promise.all([project(), operations.reconcile(true)])));
+  }
   api.identity?.onSignInChanged?.addListener(() => {
-    if (google.status().state === 'connected') google.invalidate();
+    if (google.status().state === 'connected') {
+      google.invalidate();
+      background(restoreGoogle(true).then(project));
+    }
   });
   return { operations };
 }

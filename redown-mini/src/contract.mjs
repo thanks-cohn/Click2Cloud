@@ -1,6 +1,7 @@
 export const commands = Object.freeze(['screenshot.capture.alt-q', 'screenshot.capture.ctrl-shift-y']);
 export const contexts = Object.freeze(['image', 'link', 'video', 'audio']);
-export const byteLimit = 12 * 1024 * 1024;
+// Regular src/basic/lib/source.js uses this in-memory transfer budget.
+export const byteLimit = 32 * 1024 * 1024;
 export const manifestLimit = 2 * 1024 * 1024;
 export const issue = code => Object.assign(new Error(code), { code });
 
@@ -87,7 +88,7 @@ function validateLocal(target) {
 function normalizeRule(rule) {
   closed(rule, ['name', 'active', 'websites', 'destinations', 'shortcut']);
   if (typeof rule.name !== 'string' || !rule.name.trim() || rule.name.length > 256 ||
-      typeof rule.active !== 'boolean' || !Array.isArray(rule.websites) || rule.websites.length > 64 ||
+      typeof rule.active !== 'boolean' || !Array.isArray(rule.websites) ||
       !Array.isArray(rule.destinations) || !rule.destinations.length ||
       (Object.hasOwn(rule, 'shortcut') && rule.shortcut !== null && !commands.includes(rule.shortcut))) {
     throw issue('MANIFEST_INVALID');
@@ -119,7 +120,7 @@ export function screenshotManifest(text, priorLimit = 3) {
   const { schemaVersion, rules, dedup = true, diagnosticsEnabled = true, defaultHandled = false,
     automaticRule, defaultRule, activeCardLimit = priorLimit } = raw;
   if (schemaVersion !== 1) throw issue('MANIFEST_VERSION_UNSUPPORTED');
-  if (!Array.isArray(rules) || rules.length > 256 || ![1, 2, 3, 4].includes(activeCardLimit) ||
+  if (!Array.isArray(rules) || !Number.isSafeInteger(activeCardLimit) || activeCardLimit < 1 ||
       [dedup, diagnosticsEnabled, defaultHandled].some(value => typeof value !== 'boolean') ||
       [automaticRule, defaultRule].some(value => value !== undefined &&
         (!Number.isSafeInteger(value) || value < 0 || value >= rules.length)) ||

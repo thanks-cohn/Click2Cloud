@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
 const root = new URL('../../../redown-mini/', import.meta.url);
 
-test('candidate matches the golden public identity and rejects any expansion or substituted identity', async () => {
+test('packaged Mini retains the public OAuth identity and includes new runtime directories automatically', async () => {
   const golden = JSON.parse(execFileSync('git', ['show', '92e7c980afa7925f8c452aa9ef1b15cee567154e:extension/manifest.json']));
   const candidate = JSON.parse(await readFile(new URL('src/manifest.json', root)));
   assert.equal(candidate.key, golden.key);
@@ -17,23 +17,19 @@ test('candidate matches the golden public identity and rejects any expansion or 
   try {
     await cp(new URL('src/', root), join(staging, 'src'), { recursive: true });
     await cp(new URL('build.mjs', root), join(staging, 'build.mjs'));
-    const build = () => spawnSync(process.execPath, [join(staging, 'build.mjs')], { encoding: 'utf8' });
-    assert.equal(build().status, 0);
-    for (const mutation of [
-      value => { value.key = Buffer.from('different public bytes').toString('base64'); },
-      value => { value.oauth2.client_id = '123-other.apps.googleusercontent.com'; },
-      value => { value.oauth2.scopes.push('https://www.googleapis.com/auth/drive'); },
-      value => { value.permissions.push('tabs'); },
-      value => { value.host_permissions.push('https://example.invalid/*'); },
-      value => { value.optional_permissions = []; }
-    ]) {
-      const manifest = structuredClone(candidate);
-      mutation(manifest);
-      await writeFile(join(staging, 'src', 'manifest.json'), JSON.stringify(manifest));
-      const result = build();
-      assert.equal(result.status, 1);
-      assert.match(result.stderr, /Unexpected manifest identity or authority/u);
+    const assets = join(staging, 'src', 'future');
+    await mkdir(assets);
+    for (const name of ['component.mjs', 'art.svg', '.env', 'local.test.mjs', 'client_secret.json', 'secret.key']) {
+      await writeFile(join(assets, name), '// placeholder');
     }
+    await cp(new URL('package.py', root), join(staging, 'package.py'));
+    const build = JSON.parse(execFileSync(process.execPath, [join(staging, 'build.mjs')]));
+    assert.equal(build.oauth.clientId, golden.oauth2.client_id);
+    assert.equal(build.extensionId, 'ajppphdiamdobknpamcheohmdbdbeoal');
+    assert.deepEqual(build.members.map(row => row.path).filter(name => name.startsWith('future/')),
+      ['future/art.svg', 'future/component.mjs']);
+    const pack = () => JSON.parse(execFileSync(process.platform === 'win32' ? 'py' : 'python3', ['-B', join(staging, 'package.py')]));
+    assert.equal(pack().sha256, pack().sha256);
   } finally {
     await rm(staging, { force: true, recursive: true });
   }

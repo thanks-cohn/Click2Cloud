@@ -122,6 +122,9 @@ test('actual worker listener delivers each native choice once and separates repl
   const screenshot = (await ask('status')).config.screenshot;
   await ask('manifest.undo', { kind: 'screenshot', revision: screenshot.revision, target: screenshot.undo, confirmed: true });
   assert.equal((await ask('status')).config.screenshot.providerDefaults, true);
+  for (const [provider, id] of [['local', 'general'], ['google', 'general-cloud'], ['google', 'redown-folder']]) {
+    await ask('destinations.set', { kind: 'screenshot', provider, id, enabled: true, revision: screenshot.revision + 1, confirmed: true });
+  }
   connected = false;
   let restored, published;
   restoreGate = new Promise(resolve => { restored = () => { connected = true; resolve(); }; });

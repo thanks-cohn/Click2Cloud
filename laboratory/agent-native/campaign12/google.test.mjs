@@ -15,6 +15,7 @@ function fixture(options = {}) {
   const objects = new Map();
   let actor = 'fixture-actor';
   let upload;
+  let serial = 0;
   let rootFault;
   let probeFault;
   let invalidations = 0;
@@ -38,16 +39,16 @@ function fixture(options = {}) {
     calls.push({ path, method, q: parameters.get('q') });
     if (path.endsWith('/about')) return probeFault?.() ?? json({ user: { permissionId: actor } });
     if (path.endsWith('/root')) return rootFault?.() ?? json({ id: 'root-fixture', mimeType: type, trashed: false });
-    if (path.endsWith('/generateIds')) return json({ ids: ['folder-1'] });
+    if (path.endsWith('/generateIds')) return json({ ids: ['folder-' + ++serial] });
     if (path === '/drive/v3/files' && method === 'POST') {
       const metadata = JSON.parse(init.body);
-      objects.set(metadata.id, { ...metadata, trashed: false, capabilities: { canAddChildren: true } });
+      objects.set(metadata.id, { ...metadata, parents: ['root-fixture'], trashed: false, capabilities: { canAddChildren: true } });
       if (options.loseFolder) throw Error('lost folder reply');
       return options.folderConflict ? json({}, 409) : json({ id: metadata.id });
     }
     if (path === '/drive/v3/files' && method === 'GET') {
       const q = parameters.get('q') ?? '';
-      const found = [...objects.values()].filter(item => Object.entries(item.appProperties)
+      const found = [...objects.values()].filter(item => !item.trashed && (!q.includes("'root' in parents") || item.parents.includes('root-fixture')) && Object.entries(item.appProperties)
         .some(([key, value]) => q.includes("key='" + key + "' and value='" + value + "'")))
         .map(item => ({ id: item.id }));
       return json({ files: found, ...(options.incomplete ? { nextPageToken: 'page-2' } : {}) });
@@ -61,7 +62,7 @@ function fixture(options = {}) {
       assert.deepEqual(init.body, bytes);
       options.beforePut?.();
       const uploaded = options.corrupt ? new Uint8Array([9, 9, 9, 9]) : init.body;
-      objects.set('file-1', { ...upload, id: 'file-1', bytes: uploaded, size: '4', trashed: false,
+      objects.set('file-1', { ...upload, parents: upload.parents[0] === 'root' ? ['root-fixture'] : upload.parents, id: 'file-1', bytes: uploaded, size: '4', trashed: false,
         ...(!options.useReadback && { sha256Checksum: hash(uploaded) }) });
       if (options.loseAck) throw Error('lost PUT reply');
       return json({ id: 'file-1' });
@@ -111,6 +112,7 @@ test('explicit consent, scoped actor/root, deliberate folder and exact publicati
   assert.doesNotMatch(JSON.stringify(h.disk), /controlled-token|upload_id/u);
   const restarted = h.open();
   await restarted.connect(false);
+  await restarted.prepareFolder();
   assert.deepEqual(restarted.readiness(), engine.readiness());
   await restarted.disconnect();
   assert.deepEqual(restarted.readiness(), {});
@@ -120,8 +122,7 @@ test('lost folder create reply reconciles exact persisted ID without a second cr
   const h = fixture({ loseFolder: true });
   const engine = h.open();
   await engine.connect();
-  await assert.rejects(engine.prepareFolder());
-  assert.equal(engine.readiness()['redown-folder'], undefined);
+  await engine.prepareFolder();
   await engine.prepareFolder();
   assert.equal(engine.readiness()['redown-folder'].parentId, 'folder-1');
   assert.equal(writes(h, 'POST'), 1);
@@ -184,6 +185,7 @@ test('the original writable managed folder is reused, with no name-only adoption
   assert.equal(writes(h, 'POST'), 0);
   const restarted = h.open();
   await restarted.restore();
+  await restarted.prepareFolder();
   assert.equal(restarted.readiness()['redown-folder'].parentId, 'old');
   h.objects.get('old').capabilities.canAddChildren = false;
   await assert.rejects(engine.publish(h.output(engine.readiness()['redown-folder']), bytes, async () => {}), {
@@ -196,9 +198,11 @@ test('a 401 renews once passively while quota, permission and transient network 
   const h = fixture();
   const engine = h.open();
   let tries = 0;
-  h.fault('root', () => tries++ === 0 ? json({ error: { errors: [{ reason: 'rateLimitExceeded' }] } }, 403) : undefined);
+  h.fault('root', () => json({}, 404));
+  h.fault('about', () => tries++ === 0 ? json({ error: { errors: [{ reason: 'rateLimitExceeded' }] } }, 403) : undefined);
   await engine.connect();
   assert.equal(tries, 2);
+  assert.ok(!h.calls.some(call => call.path.endsWith('/root')));
   tries = 0;
   h.fault('about', () => tries++ === 0 ? json({}, 401) : undefined);
   await engine.publish(h.output(engine.readiness()['general-cloud']), bytes, async () => {});
@@ -225,4 +229,46 @@ test('Drive folder create conflict is not success without exact reservation read
   assert.equal(engine.readiness()['redown-folder'].parentId, 'folder-1');
   assert.equal(writes(h, 'POST'), 1);
   assert.ok(h.calls.some(call => call.path === '/drive/v3/files/folder-1' && call.method === 'GET'));
+});
+
+test('an About failure is distinct from an inaccessible root and never becomes a connection', async () => {
+  const h = fixture();
+  h.fault('about', () => json({}, 404));
+  const google = h.open();
+  await assert.rejects(google.connect(), { code: 'GOOGLE_ABOUT_NOT_FOUND' });
+  assert.equal(google.status().state, 'disconnected');
+  assert.equal(google.status().connectionError, 'GOOGLE_ABOUT_NOT_FOUND');
+});
+
+test('a cold connection reuses its grant and publishes General without a root metadata read', async () => {
+  const h = fixture({ scopes: [scope, 'other-granted-scope'] });
+  h.fault('root', () => json({}, 404));
+  await h.open().connect();
+  const cold = h.open();
+  await cold.restore();
+  const target = cold.readiness()['general-cloud'];
+  assert.equal(target.parentId, 'root');
+  const output = h.output(target);
+  assert.equal((await cold.publish(output, bytes, async () => {})).evidence, 'provider-checksum');
+  assert.deepEqual(h.identityCalls.map(x => x.interactive), [true, false]);
+  assert.equal(h.calls.some(c => c.path.endsWith('/root')), false);
+  assert.deepEqual(h.objects.get('file-1').parents, ['root-fixture']);
+});
+
+for (const state of ['deleted', 'trashed']) test('folder ' + state + ' between saves recovers on the same click', async () => {
+  const h = fixture();
+  const google = h.open();
+  await google.connect();
+  await Promise.all([google.prepareFolder(), google.prepareFolder()]);
+  assert.equal(writes(h, 'POST'), 1);
+  const target = google.readiness()['redown-folder'];
+  if (state === 'deleted') h.objects.delete(target.parentId);
+  else h.objects.get(target.parentId).trashed = true;
+  const stages = [];
+  const proof = await google.publish(h.output(target), bytes, async fields => stages.push(fields));
+  assert.equal(proof.evidence, 'provider-checksum');
+  assert.equal(stages[0].authority.parentId, 'folder-2');
+  assert.deepEqual(h.objects.get('file-1').parents, ['folder-2']);
+  assert.equal(writes(h, 'PUT'), 1);
+  assert.ok(h.calls.filter(call => call.q).every(call => call.q.includes("'root' in parents")));
 });

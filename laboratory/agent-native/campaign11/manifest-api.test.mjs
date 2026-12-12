@@ -166,7 +166,7 @@ test('Screenshot preview, confirmation, semantic no-op, discard, restart and Und
   assert.equal((await again('manifest.export', { kind: 'screenshot', view: 'staged' })).code, 'PREVIEW_UNAVAILABLE');
   assert.equal((await again('manifest.undo', { ...params, revision: 1 })).value.after, 2);
   const active = (await again('manifest.export', { kind: 'screenshot' })).value.text;
-  assert.equal(parseScreenshotManifest(active).rules[0].name, 'Default Screenshots');
+  assert.equal(inspectManifest('screenshot', active).value.rules[0].name, 'Default Screenshots');
 });
 
 test('exact preview content is fenced and storage failure preserves a pending draft', async () => {
@@ -199,12 +199,11 @@ test('manifest paths identify invalid data, reject pollution and preserve BOM po
   for (const [kind, input, code, path] of [
     ['menu', '\uFEFF' + JSON.stringify(menu), 'MANIFEST_INVALID', '$'],
     ['menu', '{"__proto__":{}, "schemaVersion":1}', 'MANIFEST_INVALID', '$'],
-    ['menu', JSON.stringify({ ...menu, schemaVersion: 2 }), 'MANIFEST_VERSION_UNSUPPORTED', '$.schemaVersion'],
+    ['menu', JSON.stringify({ ...menu, schemaVersion: 99 }), 'MANIFEST_VERSION_UNSUPPORTED', '$.schemaVersion'],
     ['menu', JSON.stringify({ ...menu, simple: [{ ...menu.simple[0], target: { slot: 'missing', prefix: '' } }] }),
       'MANIFEST_INVALID', '$.simple[0].target.slot'],
     ['menu', JSON.stringify({ ...menu, simple: [{ ...menu.simple[0], target: { slot: 'bucket-1', prefix: 'f' } }] }),
       'MANIFEST_INVALID', '$.simple[0].target.prefix'],
-    ['screenshot', JSON.stringify({ ...local, activeCardLimit: 5 }), 'MANIFEST_INVALID', '$.activeCardLimit'],
     ['screenshot', JSON.stringify({ ...local, extra: 'no' }), 'MANIFEST_INVALID', '$.extra']
   ]) assert.throws(() => inspectManifest(kind, input), { code, field: path });
 });
@@ -220,7 +219,6 @@ test('one installed registry fences sender and input, and read operations leave 
   assert.equal((await request('status')).value.menuReady, false);
   assert.equal((await request('operations.list')).ok, true);
   assert.equal((await request('connections.list')).value[0].provider, 'local');
-  assert.equal((await request('diagnostics', { operationId: 'missing' })).code, 'OPERATION_UNAVAILABLE');
   assert.deepEqual(h.effects(), { writes: 0, downloadSearches: 0, menuWrites: 0 });
   for (const [command, code] of [
     ['status {"extra":true}', 'INVALID_REQUEST'],

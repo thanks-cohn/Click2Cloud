@@ -1,6 +1,6 @@
 import { issue, manifestLimit } from './contract.mjs';
 import { compareManifests, convertManifest, inspectManifest, recombineManifest } from './portable.mjs';
-import { defaultGoogleDrive, defaultLocalDownloads, providerPositions, screenshotOutputs, usesDefaultScreenshot } from './destinations.mjs';
+import { defaultGoogleDrive, defaultLocalDownloads, providerPositions, screenshotOutputs, usesDefaultScreenshot, wantsFolder } from './destinations.mjs';
 
 export const apiVersion = 1;
 const choice = (...choices) => ({ enum: choices });
@@ -13,7 +13,7 @@ const boolean = { type: 'boolean' };
 const settings = {
   'screenshot.dedup': { field: 'dedup', type: boolean, description: 'Combine matching Local screenshot rules into one output.' },
   'screenshot.diagnosticsEnabled': { field: 'diagnosticsEnabled', type: boolean, description: 'Portable diagnostics preference. Mini retains the Local receipts required for reconciliation.' },
-  'screenshot.activeCardLimit': { field: 'activeCardLimit', type: choice(1, 2, 3, 4), description: 'Maximum active user cards per screenshot binding.' }
+  'screenshot.activeCardLimit': { field: 'activeCardLimit', type: { type: 'integer', minimum: 1 }, description: 'Maximum active user cards per screenshot binding.' }
 };
 
 const operations = {
@@ -33,7 +33,7 @@ const operations = {
     ['kind', 'target', 'revision', 'confirmed'], 'Restore the previous committed configuration.'],
   'settings.list': ['read', {}, [], 'List typed settings backed by Screenshot Manifest v1.'],
   'settings.get': ['read', { name: setting }, ['name'], 'Read one setting and its current revision.'],
-  'settings.set': ['stage', { name: setting, value: { oneOf: [boolean, choice(1, 2, 3, 4)] }, revision },
+  'settings.set': ['stage', { name: setting, value: { oneOf: [boolean, { type: 'integer', minimum: 1 }] }, revision },
     ['name', 'value', 'revision'], 'Stage a change to one Screenshot setting. Apply via manifest.apply.'],
   'rules.list': ['read', {}, [], 'Read the active Screenshot rules.'],
   'rules.explain': ['read', {
@@ -41,7 +41,8 @@ const operations = {
     command: choice('screenshot.capture.alt-q', 'screenshot.capture.ctrl-shift-y')
   }, ['url', 'command'], 'Explain active Screenshot targets and readiness without capture.'],
   'connections.list': ['read', {}, [], 'Read Local and provider availability.'],
-  'destinations.set': ['write', { provider: choice('local', 'google'), id: token, enabled: boolean, revision, confirmed: choice(true) },
+  'screenshot.rules': ['write', { enabled: boolean, revision }, ['enabled', 'revision'], 'Resume or pause imported rules without losing them.'],
+  'destinations.set': ['write', { kind, provider: choice('local', 'google'), id: token, enabled: boolean, revision, confirmed: choice(true) },
     ['provider', 'id', 'enabled', 'revision', 'confirmed'], 'Enable or disable one destination without changing its grant.'],
   'google.connect': ['write', { confirmed: choice(true) }, ['confirmed'], 'Start Chrome-owned consent for Google Drive.'],
   'google.disconnect': ['write', { confirmed: choice(true) }, ['confirmed'], 'Disconnect the current authorization.'],
@@ -50,7 +51,7 @@ const operations = {
   'debug.set': ['write', { enabled: boolean, confirmed: choice(true) }, ['enabled', 'confirmed'], 'Set diagnostic visibility locally.'],
   'operations.list': ['read', {}, [], 'Read recorded Local and Google Drive activity.'],
   'operations.reconcile': ['reconcile', {}, [], 'Query Chrome and settle existing operations without new downloads.'],
-  'menu.reconcile': ['reconcile', {}, [], 'Project the current Local menu and return Chrome acknowledgement.'],
+  'menu.reconcile': ['reconcile', {}, [], 'Project the current native menu and return Chrome acknowledgement.'],
   diagnostics: ['read', { operationId: token }, ['operationId'], 'Read redacted download predicates and build identity.'],
 };
 
@@ -142,42 +143,44 @@ export function createApi({ config, menu, assignments, operations: journal, vers
     preview: row.preview && { id: row.preview.id, revision: row.preview.revision,
       ready: Boolean(row.preview.value), unavailable: row.preview.unavailable ?? [], inactive: row.preview.inactive ?? [],
       expires: row.preview.expires } });
-  const activation = async (params, action, prepareFolder = true) => {
-    const receipt = await manifest(action)(params);
-    if (params.kind !== 'menu' || receipt.unchanged) return receipt;
-    const { menu: row } = await config.read();
-    const menuReady = await menu.project(row.revision, row.value, readinessOf()).then(() => true, () => false);
-    const folderError = prepareFolder ? await prepareSelectedFolder(row) : null;
-    return { ...receipt, menuReady: folderError || !folderSelected(row) ? menuReady : menu.ready?.(row.revision) ?? menuReady,
-      ...(folderError && { folderError }) };
-  };
-  const folderSelected = row => providerPositions(row.value).some(position =>
-    position.provider === 'google' && position.id === 'redown-folder' && position.enabled);
-  async function prepareSelectedFolder(row) {
-    if (google?.status().state !== 'connected' || google.status().folderReady || !folderSelected(row)) return null;
+  async function prepareSelectedFolder(state) {
+    if (google?.status().state !== 'connected' || google.status().folderReady || !wantsFolder(state, readinessOf())) return null;
     try { await changeConnection('prepareFolder'); }
     catch (error) { return error.code ?? 'GOOGLE_FOLDER_UNVERIFIED'; }
     return null;
+  }
+  async function activation(params, action) {
+    const receipt = await manifest(action)(params);
+    const state = await config.read();
+    const row = state.menu;
+    const projected = params.kind === 'menu' ?
+      await menu.project(row.revision, row.value, readinessOf()).then(() => true, () => false) : true;
+    const folderError = await prepareSelectedFolder(state);
+    return { ...receipt, menuReady: projected, ...(folderError && { folderError }) };
   }
   async function changeConnection(action) {
     if (!google) throw issue('GOOGLE_REGISTRATION_REQUIRED');
     try { return await google[action](); }
     finally {
-      const { menu: row } = await config.read();
-      await menu.project(row.revision, row.value, readinessOf()).catch(() => {});
+      // A menu projection failure must not change the result of sign-in.
+      await config.read().then(({ menu: row }) => menu.project(row.revision, row.value, readinessOf())).catch(() => {});
     }
   }
   const implementation = {
     help,
     status: async () => {
       const state = await config.read();
+      const positions = value => providerPositions(value, readinessOf()).map(({ authority, ...row }) => row);
       return { apiVersion, version, menuReady: menu.ready ? menu.ready(state.menu.revision) : menu.admits('redown-mini.local.' + state.menu.revision, state.menu.revision),
         assignments: await assignments(),
         debug: await debug.get(), google: google?.status() ?? { state: 'unregistered' },
-        positions: providerPositions(state.menu.value, readinessOf()).map(({ authority, ...row }) => row),
+        positions: positions(state.menu.value), screenshotPositions: positions(state.screenshot.choices),
+        folderSelected: wantsFolder(state, readinessOf()),
         capacity: journal.capacity?.(),
         config: {
-          screenshot: { ...statusRow(state.screenshot), providerDefaults: usesDefaultScreenshot(state.screenshot), activeRules: state.screenshot.value.rules.filter((rule, index) =>
+          screenshot: { ...statusRow(state.screenshot), providerDefaults: usesDefaultScreenshot(state.screenshot),
+            hasManifest: state.screenshot.revision > 0 && !state.screenshot.usesProviderDefaults,
+            activeRules: state.screenshot.value.rules.filter((rule, index) =>
             rule.active && index !== state.screenshot.value.automaticRule).length },
           menu: statusRow(state.menu)
         },
@@ -216,35 +219,36 @@ export function createApi({ config, menu, assignments, operations: journal, vers
       return { revision: screenshot.revision, providerDefaults: usesDefaultScreenshot(screenshot), rules: screenshot.value.rules };
     },
     'rules.explain': async ({ url, command }) => {
-      const { screenshot, menu: row } = await config.read();
-      const outputs = screenshotOutputs(screenshot, row, url, command, readinessOf()).map(({ authority, ...target }) => target);
+      const { screenshot } = await config.read();
+      const outputs = screenshotOutputs(screenshot, url, command, readinessOf()).map(({ authority, ...target }) => target);
       return { revision: screenshot.revision, claims: outputs.map(target => target.contributors), outputs };
     },
     'connections.list': () => [{ provider: 'local', availability: 'available' },
       { provider: 'google', availability: google?.status().state ?? 'unregistered' }],
-    'destinations.set': async ({ provider, id, enabled, revision }) => {
+    'screenshot.rules': params => activation({ ...params, kind: 'screenshot' }, 'mode'),
+    'destinations.set': async ({ kind = 'menu', provider, id, enabled, revision }) => {
+      if (kind === 'screenshot') return activation({ kind, provider, id, enabled, revision }, 'choose');
       const { menu: row } = await config.read();
       if (row.revision !== revision) throw issue('CONFIG_REVISION_CHANGED');
-      if (row.value.schemaVersion === 2 && !providerPositions(row.value).some(position => position.provider === provider && position.id === id)) {
-        throw issue('DESTINATION_INVALID');
-      }
       const value = row.intent ? JSON.parse(row.intent) : structuredClone(row.value);
       value.schemaVersion = 2;
       value.localDownloads ??= defaultLocalDownloads();
       value.googleDrive ??= defaultGoogleDrive();
       const block = value[provider === 'local' ? 'localDownloads' : 'googleDrive'];
-      const target = block.positions.find(position => position.id === id);
-      if (!target) throw issue('DESTINATION_INVALID');
+      let target = block.positions.find(position => position.id === id);
+      if (!target) {
+        target = (provider === 'local' ? defaultLocalDownloads() : defaultGoogleDrive()).positions.find(row => row.id === id);
+        if (!target) throw issue('DESTINATION_INVALID');
+        block.positions.push(target);
+      }
       target.enabled = enabled;
       const preview = await config.applyAction({ kind: 'menu', text: JSON.stringify(value), action: 'preview',
         portable: true, expectedRevision: revision, preserveDraft: true });
-      return activation({ kind: 'menu', target: preview.id, revision, allowPartial: true }, 'commit',
-        provider === 'google' && id === 'redown-folder' && enabled);
+      return activation({ kind: 'menu', target: preview.id, revision, allowPartial: true }, 'commit');
     },
     'google.connect': async () => {
       await changeConnection('connect');
-      const { menu: row } = await config.read();
-      const folderError = await prepareSelectedFolder(row);
+      const folderError = await config.read().then(prepareSelectedFolder, () => 'CONFIG_UNAVAILABLE');
       return { ...google.status(), ...(folderError && { folderError }) };
     },
     'google.disconnect': () => changeConnection('disconnect'),

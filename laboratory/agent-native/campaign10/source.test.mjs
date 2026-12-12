@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
 const versions = new Set(['original', 'mini']);
-const profile = process.argv[2];
+const profile = process.argv[2] ?? 'mini';
 assert.ok(versions.has(profile), 'Expected explicit original or mini source adapter');
 const packs = await readFile(new URL('../../../tests/fixtures/images/picture.png', import.meta.url));
 const catalog = JSON.parse(await readFile(new URL('vectors.json', import.meta.url)));

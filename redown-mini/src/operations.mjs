@@ -74,7 +74,7 @@ function validFilename(output) {
   catch { return false; }
 }
 
-export function createOperations(storage, downloads, { extensionId, google, clock = Date.now,
+export function createOperations(storage, downloads, { extensionId, google, outcome, clock = Date.now,
   id = crypto.randomUUID.bind(crypto) }) {
   let pending = Promise.resolve();
   const inFlight = new Set();
@@ -84,7 +84,7 @@ export function createOperations(storage, downloads, { extensionId, google, cloc
     if (all === undefined) return [];
     if (!Array.isArray(all) || all.length > limit || new Set(all.map(row => row?.id)).size !== all.length ||
         all.some(row => !row || typeof row.id !== 'string' || !validStates.has(row.state) ||
-          !Array.isArray(row.outputs) || row.outputs.length > 4 ||
+          !Array.isArray(row.outputs) ||
           row.outputs.some((output, index) => output?.index !== index || !validStates.has(output?.state) || typeof output.filename !== 'string' ||
             !validFilename(output) || !/^[a-f0-9]{64}$/u.test(output.sha256) ||
             (output.proofVersion !== undefined && (output.proofVersion !== 1 ||
@@ -108,15 +108,28 @@ export function createOperations(storage, downloads, { extensionId, google, cloc
     return next;
   }
 
-  function update(id, change) {
-    return mutate(all => {
+  function feedbackState(row) {
+    return row.outputs.some(output => output.state === 'uncertain') ? 'uncertain' : summarize(row);
+  }
+
+  async function update(id, change) {
+    let previous;
+    const result = await mutate(all => {
       const row = all.find(entry => entry.id === id);
       if (!row) throw issue('OPERATION_UNAVAILABLE');
+      previous = feedbackState(row);
       const before = JSON.stringify(row);
       change(row);
       if (JSON.stringify(row) !== before) row.updated = clock();
       return row;
     });
+    const state = feedbackState(result);
+    if (state !== previous) {
+      try {
+        outcome?.({ type: 'save', kind: result.kind, operationId: id, state, code: result.code }, result.started);
+      } catch { /* A closed presentation surface cannot change a durable outcome. */ }
+    }
+    return result;
   }
 
   async function prove(item, output) {
@@ -287,6 +300,7 @@ export function createOperations(storage, downloads, { extensionId, google, cloc
       metrics.rejected++;
       throw issue('SAVE_QUEUE_FULL');
     }
+    const started = clock();
     const operationId = id();
     if (!outputIdPattern.test(operationId) || operationId.length > 77) throw issue('OPERATION_ID_INVALID');
     counts[lane]++;
@@ -313,8 +327,7 @@ export function createOperations(storage, downloads, { extensionId, google, cloc
           if (oldest < 0) throw issue('JOURNAL_CAPACITY');
           all.splice(oldest, 1);
         }
-        const now = clock();
-        all.push({ id: operationId, kind, lane, revision, started: now, updated: now, state: 'preparing', code: null, outputs: [] });
+        all.push({ id: operationId, kind, lane, revision, started, updated: clock(), state: 'preparing', code: null, outputs: [] });
       });
       metrics.accepted++;
       admitted = true;
@@ -332,7 +345,7 @@ export function createOperations(storage, downloads, { extensionId, google, cloc
           metrics.peakDecodedBytes = Math.max(metrics.peakDecodedBytes, decodedBytes);
           const [, mime, mark] = dataParts(payload.data);
           if (mark) throw issue('BYTES_INVALID');
-          if (!payload.claims.length || payload.claims.length > 4) throw issue('PLAN_INVALID');
+          if (!payload.claims.length) throw issue('PLAN_INVALID');
           const digest = await sha256(bytes);
           const prefixes = await Promise.all(payload.claims.map((_, index) =>
             (payload.targets?.[index]?.provider ?? 'local') === 'local' && historyProof(bytes, mime, operationId + '-' + (index + 1))));
@@ -384,8 +397,10 @@ export function createOperations(storage, downloads, { extensionId, google, cloc
             const resolved = outputs.some(output => !output.authority) ? payload.resolveGoogle?.() : null;
             await Promise.all(outputs.map(async output => {
               if (output.authority) return dispatchGoogle(row, output, bytes);
-              const target = (await resolved)?.find(target => target.provider === 'google' && target.id === output.position);
-              if (!target?.authority) return settle(row.id, output.index, { state: 'failed', code: output.code });
+              // Re-evaluate the same immutable capture plan in its original
+              // order. Different actors can select the same location.
+              const target = (await resolved)?.[output.index];
+              if (target?.provider !== 'google' || target.id !== output.position || !target.authority) return settle(row.id, output.index, { state: 'failed', code: output.code });
               const bound = await settle(row.id, output.index, { authority: target.authority, code: null });
               return dispatchGoogle(row, bound, bytes);
             }));

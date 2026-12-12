@@ -36,7 +36,7 @@ def build_index(catalog):
 
 
 def validate(catalog):
-    manifest = json.loads((ROOT / "redown-mini/src/manifest.json").read_bytes())
+    manifest = json.loads(git("show", catalog["product"]["revision"] + ":redown-mini/src/manifest.json"))
     if catalog["schemaVersion"] != 1 or catalog["product"]["chrome"] != manifest["version"]:
         raise ValueError("Invalid catalog version")
     records = build_index(catalog)

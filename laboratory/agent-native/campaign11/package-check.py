@@ -49,9 +49,9 @@ def build(root, revision, negative=False):
             if raw != canonical:
                 mismatches.append(member)
             assert sha(raw) == row["sha256"] and archive.getinfo(member).external_attr >> 16 == 0o100644
-            if negative and member != "icon.png":
+            if negative and raw != canonical:
                 assert raw != canonical and raw.replace(b"\r\n", b"\n") == canonical, member
-    assert ("icon.png" not in mismatches) and bool(mismatches) == negative
+    assert bool(mismatches) == negative
     return {key: result[key] for key in ("sha256", "membersSha256", "bytes")} | {"noncanonical": mismatches}
 
 

@@ -1,9 +1,23 @@
+import { presenter } from './notifications.mjs';
 import { apiVersion, commandRequest } from './api.mjs';
 import { manifestLimit } from './contract.mjs';
 
 const $ = id => document.getElementById(id);
 const panels = [...document.querySelectorAll('.manifest')];
 const notice = $('notice');
+const { notify, dismiss } = presenter(row => {
+  notice.dataset.severity = row.severity;
+  notice.dataset.id = row.id;
+  $('notice-text').textContent = row.message;
+  notice.hidden = false;
+}, () => { notice.hidden = true; });
+$('dismiss').addEventListener('click', dismiss);
+document.addEventListener('keydown', event => { if (event.key === 'Escape') dismiss(); });
+function report(type, result = {}, started) {
+  notify({ type, folderError: Boolean(result.folderError), menuReady: result.menuReady,
+    unchanged: result.unchanged, omitted: Boolean(result.omitted?.length) }, started);
+}
+
 const errors = {
   CONFIG_REVISION_CHANGED: 'Configuration changed. Upload or preview the file again.',
   PREVIEW_UNAVAILABLE: 'The preview expired or was replaced. Upload or preview it again.',
@@ -11,7 +25,13 @@ const errors = {
   MANIFEST_SIZE: 'Choose a JSON document no larger than 2 MiB.',
   MANIFEST_INVALID: 'Check the selected Manifest format and field.',
   MANIFEST_ACTIVATION_UNAVAILABLE: 'The staged Manifest contains an unavailable capability.',
+  GOOGLE_ABOUT_NOT_FOUND: 'Drive account lookup returned 404. Check the signed-in Chrome profile and Drive availability.',
+  GOOGLE_OBJECT_NOT_FOUND: 'Drive could not find the requested file or folder. Check History and retry folder setup.',
+  GOOGLE_ACTOR_UNVERIFIED: 'Drive did not identify the account. Check Chrome sign-in and reconnect.',
   GOOGLE_REGISTRATION_REQUIRED: 'This experimental build has no registered Google Drive client.',
+  GOOGLE_CHROME_SIGN_IN: 'Sign in to the intended Chrome profile, then select Connect.',
+  GOOGLE_CLIENT_REJECTED: 'Chrome rejected the OAuth client. Check the installed ReDown extension ID.',
+  GOOGLE_CONSENT_CANCELLED: 'Google sign-in was cancelled. Select Connect to try again.',
   GOOGLE_AUTH_REQUIRED: 'Reconnect Google Drive to continue.',
   GOOGLE_AUTH_CHANGED: 'The Google account changed. Connect the intended account again.',
   GOOGLE_AUTH_TIMEOUT: 'Google sign-in timed out. Complete Chrome sign-in and retry.',
@@ -25,7 +45,7 @@ const errors = {
   GOOGLE_FOLDER_UNVERIFIED: 'ReDown could not verify its managed Drive folder. Check that it is in My Drive and writable.',
   GOOGLE_FOLDER_AMBIGUOUS: 'Multiple eligible folders or incomplete results. Review managed folders before retrying.',
   GOOGLE_DESTINATION_UNAVAILABLE: 'The selected Google Drive destination is unavailable. Check Providers.',
-  SCREENSHOT_DESTINATION_DISABLED: 'Enable a destination in Providers to save screenshots.',
+  SCREENSHOT_DESTINATION_DISABLED: 'Choose a destination in Screenshots.',
   SCREENSHOT_CAPTURE_BUSY: 'Use the shortcut again once the current capture finishes.',
   SCREENSHOT_DOCUMENT_CHANGED: 'The active page changed before capture. Use the shortcut again on the intended page.',
   SAVE_QUEUE_FULL: 'The save queue is full. Retry after pending saves finish.',
@@ -82,12 +102,12 @@ function renderManifests() {
     const kind = panel.dataset.kind;
     const { revision, preview, undo, activeRules } = state.config[kind];
     const assigned = state.assignments.map(item => item.shortcut).filter(Boolean);
-    const haveDestinations = state.positions.some(row => row.enabled && row.ready);
+    const haveDestinations = (kind === 'menu' ? state.positions : state.screenshotPositions).some(row => row.enabled && row.ready);
     const host = kind === 'menu' ? state.menuReady ? 'Ready · Chrome acknowledged' :
       haveDestinations ? 'Awaiting Chrome menu acknowledgment' : 'No enabled destinations are ready'
       : !assigned.length ? 'Assign a Chrome shortcut'
         : state.config.screenshot.providerDefaults && !haveDestinations ? 'No enabled destinations are ready'
-          : !state.config.screenshot.providerDefaults && !activeRules ? 'No active Screenshot rules' : 'Ready · ' + assigned.join(' or ');
+          : !state.config.screenshot.providerDefaults ? activeRules + ' active rules · ' + assigned.join(' or ') : 'Ready · ' + assigned.join(' or ');
     $(kind + '-status').textContent = host + (revision ? ' · revision ' + revision : '');
     const draft = panel.querySelector('.draft');
     draft.hidden = !preview;
@@ -137,7 +157,9 @@ function renderActivity() {
         'provider-checksum': 'Drive complete · provider checksum',
         'provider-content-readback': 'Drive complete · content readback'
       };
-      line.textContent = (output.actualBasename ?? output.filename) + ' · ' + (output.code ? errors[output.code] ?? output.code :
+      const label = { general: 'Downloads', redown: 'Downloads/ReDown', 'general-cloud': 'My Drive',
+        'redown-folder': 'Drive folder', legacy: 'Local' }[output.position] ?? output.provider;
+      line.textContent = label + ' · ' + (output.actualBasename ?? output.filename) + ' · ' + (output.code ? errors[output.code] ?? output.code :
         output.state === 'complete' ? evidence[output.evidence] ?? 'Browser complete' : output.state);
       item.append(line);
       if (output.sha256) {
@@ -165,18 +187,30 @@ function renderProviders() {
   $('drive-state').classList.toggle('ready', connected);
   $('drive-state').textContent = connected ? 'Connected' : state.google.state === 'connecting' ? 'Connecting' : 'Not connected';
   $('connect').textContent = connected ? 'Log out' : 'Connect';
-  const managed = state.positions.find(row => row.provider === 'google' && row.id === 'redown-folder');
-  const error = state.google.folderError ?? state.google.connectionError;
-  $('drive-note').textContent = error ? explain(Error(error)) : connected
-    ? 'Limited to files authorized for ReDown.' : 'Connect Google Drive to enable cloud saving.';
-  $('google-general-state').textContent = 'My Drive/ · ' + (connected ? 'Ready' : 'Not connected');
-  $('google-folder-state').textContent = 'My Drive/ · ' + (state.google.folderReady ? 'Folder ready' :
-    state.google.folderPending ? 'Preparing folder' : 'Folder unavailable');
-  $('prepare-folder').hidden = !connected || !managed?.enabled || state.google.folderReady || state.google.folderPending;
-  $('providers-status').textContent = state.positions.some(row => row.enabled && row.ready) ? '' : 'No save destinations are ready.';
-  for (const input of document.querySelectorAll('[data-provider]')) {
-    const row = state.positions.find(entry => entry.provider === input.dataset.provider && entry.id === input.dataset.id);
-    input.checked = row?.enabled === true;
+  const error = state.google.connectionError ?? (state.folderSelected && state.google.folderError);
+  $('drive-note').textContent = error ? explain(Error(error)) + ' (' + error + ')' : connected
+    ? state.google.folderPending ? 'Preparing the Drive folder…' : state.folderSelected && state.google.folderReady
+      ? 'My Drive/redown is ready.' : 'Choose Drive in Screenshots or Settings.'
+    : 'Connect to save files to Google Drive.';
+  $('prepare-folder').hidden = !connected || !state.folderSelected || state.google.folderReady || state.google.folderPending;
+  const { providerDefaults, hasManifest, activeRules } = state.config.screenshot;
+  $('toggle-rules').hidden = !hasManifest;
+  $('toggle-rules').textContent = providerDefaults ? 'Resume imported rules' : 'Use saved choices';
+  $('routing-note').textContent = !hasManifest ? '' : providerDefaults ? 'Imported rules paused.' :
+    'Screenshot Manifest in use · ' + activeRules + ' active rules. Your choices are saved separately.';
+  for (const [kind, positions] of [['menu', state.positions], ['screenshot', state.screenshotPositions]]) {
+    const card = $(kind + '-choices');
+    const advanced = kind === 'screenshot' && !providerDefaults;
+    for (const group of card.querySelectorAll('fieldset')) group.hidden = advanced;
+    for (const input of card.querySelectorAll('[data-provider]')) {
+      const row = positions.find(entry => entry.provider === input.dataset.provider && entry.id === input.dataset.id);
+      input.checked = row?.enabled === true;
+    }
+    const selected = positions.filter(row => row.enabled);
+    card.querySelector('.selection-status').textContent = advanced ? '' : !selected.length ?
+      kind === 'menu' ? 'No right-click items selected.' : 'No destinations selected. Capture is off.' :
+      selected.some(row => !row.ready) ? connected ? 'Check folder status in Providers.' : 'Connect Google Drive in Providers for cloud saves.' :
+        selected.length === 1 ? '1 destination selected' : selected.length + ' destinations selected';
   }
 }
 
@@ -203,19 +237,19 @@ async function refresh() {
   if (!state.debug) clearConsole();
   $('assignments').textContent = state.assignments.map((row, index) =>
     'Binding ' + (index + 1) + ' · ' + (row.shortcut || 'Unassigned')).join('  |  ');
+  $('capture-keys').textContent = $('assignments').textContent;
   const rejected = state.capacity?.rejected ?? 0;
   $('capacity').textContent = rejected ? rejected + ' saves were declined during this worker session. Retry when space is available.' : '';
 }
 
-async function perform(work) {
+async function perform(work, action) {
   if (busy) return;
   busy = true;
   renderLoading();
   try {
-    notice.textContent = '';
     await work();
   } catch (error) {
-    notice.textContent = explain(error);
+    notify({ type: 'error', action, code: error.message });
   } finally {
     busy = false;
     renderLoading();
@@ -248,8 +282,9 @@ for (const panel of panels) {
       catch { throw Error('MANIFEST_INVALID'); }
       const preview = await request('manifest.preview', { kind, text });
       await refresh();
+      report('manifest.preview');
       panel.querySelector('[data-action="' + (preview.ready ? 'apply' : 'discard') + '"]').focus();
-    });
+    }, 'manifest.preview');
   });
   for (const button of panel.querySelectorAll('[data-action]')) {
     button.addEventListener('click', () => void perform(async () => {
@@ -257,7 +292,7 @@ for (const panel of panels) {
       if (action === 'export' || action === 'export-staged') {
         const result = await request('manifest.export', { kind, view: action === 'export' ? 'active' : 'staged' });
         downloadManifest(kind, result.text);
-        if (result.omitted?.length) notice.textContent = 'Connect Google Drive to include the selected, account-bound destinations in this export.';
+        report('manifest.export', result);
         return;
       }
       const row = state.config[kind];
@@ -267,15 +302,13 @@ for (const panel of panels) {
         ...(action === 'apply' && row.preview?.unavailable.length && { allowPartial: true }),
         ...(action === 'discard' ? {} : { confirmed: true }) });
       await refresh();
-      notice.textContent = receipt.folderError ? explain(Error(receipt.folderError)) : receipt.menuReady === false ? 'Configuration saved. Chrome menu acknowledgment is pending.'
-        : receipt.unchanged ? 'Manifest already active.' : { apply: 'Manifest applied.', undo: 'Previous configuration restored.',
-          discard: 'Preview discarded.' }[action];
+      report('manifest.' + action, receipt);
       picker.focus();
     }));
   }
 }
 
-$('shortcuts').addEventListener('click', () => void perform(() => request('shortcuts.open', { confirmed: true })));
+for (const id of ['shortcuts', 'capture-shortcuts']) $(id).addEventListener('click', () => void perform(() => request('shortcuts.open', { confirmed: true })));
 for (const [id, step] of [['history-prev', -1], ['history-next', 1]]) {
   $(id).addEventListener('click', () => { historyPage += step; renderActivity(); });
 }
@@ -306,34 +339,43 @@ $('command-form').addEventListener('submit', event => {
 $('debug-mode').addEventListener('change', event => {
   const enabled = event.target.checked;
   if (!enabled) { $('advanced-tools').hidden = true; clearConsole(); }
-  request('debug.set', { enabled, confirmed: true }).then(refresh).catch(error => { notice.textContent = explain(error); });
+  void perform(async () => {
+    try { report('debug.set', await request('debug.set', { enabled, confirmed: true })); }
+    finally { await refresh(); }
+  });
 });
+
+$('toggle-rules').addEventListener('click', () => void perform(async () => {
+  const { providerDefaults, revision } = state.config.screenshot;
+  report('screenshot.rules', await request('screenshot.rules', { enabled: providerDefaults, revision }));
+  await refresh();
+}));
 
 for (const input of document.querySelectorAll('[data-provider]')) input.addEventListener('change', () => {
   if (!state || busy) { if (state) renderProviders(); return; }
+  const { kind, provider, id } = input.dataset;
+  const started = Date.now();
   void perform(async () => {
     try {
-      const result = await request('destinations.set', { provider: input.dataset.provider, id: input.dataset.id,
-        revision: state.config.menu.revision, enabled: input.checked, confirmed: true });
-      if (result.folderError) notice.textContent = explain(Error(result.folderError));
-      else if (result.menuReady === false) notice.textContent = 'Destination saved. Chrome menu acknowledgment is pending.';
+      const result = await request('destinations.set', { kind, provider, id,
+        revision: state.config[kind].revision, enabled: input.checked, confirmed: true });
+      report('destinations.set', result, started);
     } finally { await refresh(); }
   });
 });
 
-for (const [id, operation] of [['connect', () => state?.google.state === 'connected' ? 'google.disconnect' : 'google.connect'],
-  ['prepare-folder', () => 'google.folder']]) {
+for (const id of ['connect', 'prepare-folder']) {
   const button = $(id);
   button.addEventListener('click', async () => {
     if (connectionBusy) return;
+    const action = id === 'prepare-folder' ? 'google.folder' :
+      state?.google.state === 'connected' ? 'google.disconnect' : 'google.connect';
+    const started = Date.now();
     connectionBusy = true;
     button.disabled = true;
-    notice.textContent = '';
     renderLoading();
-    try {
-      const result = await request(operation(), { confirmed: true });
-      if (result.folderError) notice.textContent = explain(Error(result.folderError));
-    } catch (error) { notice.textContent = explain(error); }
+    try { report(action, await request(action, { confirmed: true }), started); }
+    catch (error) { notify({ type: 'error', action, code: error.message }, started); }
     finally {
       connectionBusy = false;
       button.disabled = false;
@@ -365,50 +407,15 @@ tabs.forEach((tab, index) => {
   });
 });
 
-const fine = matchMedia('(hover:hover) and (pointer:fine)');
-for (const card of document.querySelectorAll('.provider')) {
-  const toggle = card.querySelector('.expand');
-  const details = $(toggle.getAttribute('aria-controls'));
-  let hovering = false, pinned = false, suppressed = false, timer;
-  function paint() {
-    const focus = card.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
-    const expanded = !suppressed && (pinned || hovering || focus || details.contains(document.activeElement));
-    card.classList.toggle('expanded', expanded);
-    toggle.setAttribute('aria-expanded', String(expanded));
-    details.setAttribute('aria-hidden', String(!expanded));
-    details.inert = !expanded;
-  }
-  function intent(work, delay) { clearTimeout(timer); timer = setTimeout(work, delay); }
-  card.addEventListener('pointerenter', event => {
-    if (fine.matches && event.pointerType !== 'touch') intent(() => { hovering = true; suppressed = false; paint(); }, 75);
-  });
-  card.addEventListener('pointerleave', () => intent(() => { hovering = false; paint(); }, 120));
-  card.addEventListener('focusin', () => { suppressed = false; paint(); });
-  card.addEventListener('focusout', event => {
-    if (!card.contains(event.relatedTarget)) { pinned = false; suppressed = false; queueMicrotask(paint); }
-  });
-  toggle.addEventListener('click', () => {
-    clearTimeout(timer);
-    pinned = toggle.getAttribute('aria-expanded') !== 'true' || (hovering && !pinned);
-    suppressed = !pinned;
-    paint();
-  });
-  card.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
-    event.preventDefault();
-    clearTimeout(timer);
-    toggle.focus(); pinned = false; suppressed = true; paint();
-  });
-}
-
 let timer;
 chrome.runtime.onMessage?.addListener(message => {
+  if (message?.event === 'redown-outcome') notify(message.detail, message.started);
   if (message?.event === 'redown-google-status') refresh().catch(() => {});
 });
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local' || !(changes['redown-mini.operations.v1'] || changes['redown-mini.config.v1'])) return;
   clearTimeout(timer);
-  timer = setTimeout(() => { if (!busy) refresh().catch(error => { notice.textContent = explain(error); }); }, 150);
+  timer = setTimeout(() => { refresh().catch(() => notify({ type: 'error' })); }, 150);
 });
 
 void perform(async () => {

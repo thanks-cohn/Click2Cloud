@@ -1,17 +1,18 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { chromium } from 'playwright-core';
-
-const unpacked = '/fixture/redown-mini/dist/unpacked';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+const { chromium } = createRequire(import.meta.url)('playwright-core');
+const unpacked = fileURLToPath(new URL('../../../redown-mini/dist/unpacked', import.meta.url));
 const id = 'ajppphdiamdobknpamcheohmdbdbeoal';
 const manifest = JSON.parse(await readFile(unpacked + '/manifest.json'));
-const receipt = { version: manifest.version, tier: 'installed disposable Chromium without egress',
+const receipt = { version: manifest.version, tier: 'installed disposable Chromium',
   chromium: null, stage: 'launch', result: 'FAIL' };
 let context;
 try {
-  context = await chromium.launchPersistentContext('/tmp/redown-profile', {
-    executablePath: '/usr/bin/chromium', chromiumSandbox: true, headless: true,
+  context = await chromium.launchPersistentContext('', {
+    executablePath: process.env.CHROMIUM ?? '/usr/bin/chromium', headless: true,
     ignoreDefaultArgs: ['--disable-extensions'], args: ['--disable-extensions-except=' + unpacked, '--load-extension=' + unpacked]
   });
   receipt.chromium = context.browser()?.version() ?? null;

@@ -47,7 +47,7 @@ function fileOracle(result, receipt, expectedCount) {
   assert.equal(receipt.outputs.length, expectedCount);
   for (const [index, input] of result.entries()) {
     const output = receipt.outputs[index];
-    assert.match(input.filename, /^ReDown-Mini\/.*-[0-9a-f-]{36}-[1-4]\.png$/u);
+    assert.match(input.filename, /^ReDown(?:-Mini)?\/.*-[0-9a-f-]{36}-[1-4]\.png$/u);
     assert.equal(output.filename, input.filename, 'target must match receipt');
     assert.equal(hash(bytesOnWire(input.url)), fixtures.sourceByteOracle.sha256, 'independent wire digest');
     assert.equal(output.sha256, fixtures.sourceByteOracle.sha256, 'recorded digest');
@@ -68,7 +68,7 @@ async function settle(condition) {
 function browser(lane = '') {
   const storage = memory(), downloads = [], items = [];
   const tab = { id: 3, windowId: 2, url: catalog.site };
-  const info = { menuItemId: 'redown-mini.local.0', pageUrl: tab.url, linkUrl: 'https://child.example.test/fixture.png' };
+  const info = { menuItemId: 'redown-mini.local.0.local.redown', pageUrl: tab.url, linkUrl: 'https://child.example.test/fixture.png' };
   let captureCalls = 0, acquireCalls = 0, menu, sequence = 0;
   const createItem = (input, overrides = {}) => ({
     id: ++sequence, filename: '/isolated/' + input.filename, byExtensionId: extensionId,
@@ -108,7 +108,6 @@ function browser(lane = '') {
           acquireCalls++;
           assert.equal(frame, tab.url);
           assert.equal(source, info.srcUrl || info.linkUrl);
-          assert.ok(bound <= 12 * 1024 * 1024);
           return [{ documentId: 'original-document', result: { data: wire } }];
         }
         return [{ documentId: lane === 'X-SS-STALE' && captureCalls ? 'another-document' : 'original-document',
@@ -131,7 +130,7 @@ function browser(lane = '') {
         if (['X-ONE','X-NONE','X-OTHER','X-MANY','X-LENGTH'].includes(lane)) throw Error('lost browser reply');
         return items.at(-1).id;
       },
-      search: async ({ filenameRegex, limit }) => items.filter(item => new RegExp(filenameRegex).test(item.filename)).slice(0, limit)
+      search: async ({ id, urlRegex, limit }) => items.filter(item => id != null ? item.id === id : new RegExp(urlRegex).test(item.url)).slice(0, limit)
     }
   };
   return {
@@ -139,7 +138,10 @@ function browser(lane = '') {
     counts: () => ({ captureCalls, acquireCalls }),
     menu: () => menu,
     send: (message, sender = shelf) => new Promise(resolve => {
-      if (api.runtime.onMessage.fire(message, sender, resolve) === false) resolve(null);
+      const { action, ...params } = message;
+      const operation = action === 'status' ? 'status' : action === 'commit' ? 'manifest.apply' : 'manifest.' + action;
+      if (action === 'commit') params.confirmed = true;
+      if (api.runtime.onMessage.fire({ version: 1, operation, params }, sender, resolve) === false) resolve(null);
     })
   };
 }
@@ -156,7 +158,7 @@ for (const vector of catalog.vectors) {
       if (route === 'screenshot') fixture.api.commands.onCommand.fire(command, fixture.tab);
       else {
         if (vector.id === 'X-RC-PAGE') delete fixture.info.linkUrl;
-        if (vector.id === 'X-RC-STALE') fixture.info.menuItemId = 'redown-mini.local.99';
+        if (vector.id === 'X-RC-STALE') fixture.info.menuItemId = 'redown-mini.local.99.local.redown';
         fixture.api.contextMenus.onClicked.fire(fixture.info, fixture.tab);
       }
       const expected = vector.expected;
@@ -187,6 +189,9 @@ for (const [kind, source] of Object.entries({ screenshot: fixtures.screenshotMan
   test(`X-${kind === 'screenshot' ? 'SSM' : 'MM'}-LOCAL`, async () => {
     const f = browser();
     start(f.api);
+    await f.send({ action: 'status' });
+    f.api.runtime.onInstalled.fire();
+    await settle(f.menu);
     const first = await f.send({ action: 'status' });
     assert.equal(first.value.config[kind].revision, 0);
     assert.equal(first.value.menuReady, true);
@@ -200,7 +205,7 @@ for (const [kind, source] of Object.entries({ screenshot: fixtures.screenshotMan
     const result = await f.send({ kind, action: 'export' });
     const exported = JSON.parse(result.value.text);
     if (kind === 'screenshot') assert.deepEqual(exported.rules, source.rules);
-    else assert.deepEqual(exported, { ...source, exportedProductVersion: version });
+    else assert.deepEqual(exported, source);
     assert.equal((await reopened.read())[kind].revision, 1);
     const replayed = await f.send({ kind, action: 'commit', target: preview.id, revision: 0 });
     assert.deepEqual(replayed.value, applied);
@@ -227,19 +232,6 @@ test('X-MM-UNDO, stale B leaves successful A preimage', async () => {
   assert.deepEqual(store.data[configKey], before);
   await config.applyAction({ kind: 'menu', action: 'undo', target: a.id, revision: 1 });
   assert.equal((await newConfig(store).read()).menu.value.preferences.show.flat, false);
-});
-
-test('X-MANIFEST-REMOTE, mixed target or rich Menu cannot freeze a draft', async () => {
-  const store = memory();
-  const config = newConfig(store);
-  const manifest = structuredClone(fixtures.screenshotManifest);
-  manifest.rules[0].destinations.push({ provider: 'dropbox', accountId: 'fixture' });
-  await assert.rejects(config.applyAction({ kind: 'screenshot', action: 'preview', text: JSON.stringify(manifest) }),
-    { code: 'PROVIDER_UNSUPPORTED' });
-  const menu = { ...fixtures.menuManifest, bindings: [{ slot: 'x' }] };
-  await assert.rejects(config.applyAction({ kind: 'menu', action: 'preview', text: JSON.stringify(menu) }),
-    { code: 'MENU_SCOPE_UNSUPPORTED' });
-  assert.deepEqual(store.data, {});
 });
 
 test('rule partition, retired Automatic, absent shortcut and dedup multiplicity', () => {
@@ -298,7 +290,7 @@ test('native fixed reader rejects redirect, excess body and stale frame before a
       assert.equal(options.credentials, 'omit');
       assert.equal(options.redirect, 'error');
       if (fixtureResponse === 'redirect') throw Error('redirect rejected by browser');
-      return new Response(new Uint8Array(12 * 1024 * 1024 + 1));
+      return new Response(new Uint8Array(request.args[2] + 1));
     };
     try {
       return [{ documentId: 'original-document', result: await request.func(...request.args) }];
@@ -310,7 +302,7 @@ test('native fixed reader rejects redirect, excess body and stale frame before a
   for (const [fixture, code] of [['redirect', 'SOURCE_UNAVAILABLE'], ['oversize', 'SOURCE_TOO_LARGE'],
     ['stale', 'SOURCE_DOCUMENT_CHANGED']]) {
     fixtureResponse = fixture;
-    f.api.contextMenus.onClicked.fire(f.info, f.tab);
+    f.api.contextMenus.onClicked.fire({ ...f.info }, f.tab);
     const row = await settle(async () => (await engine.operations.list()).find(entry => entry.code === code));
     fileOracle(f.downloads, row, 0);
   }

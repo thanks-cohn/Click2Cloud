@@ -1,6 +1,6 @@
 import { equalData, initialMenu, initialScreenshot, issue, menuManifest, screenshotManifest } from './contract.mjs';
 import { inspectManifest } from './portable.mjs';
-import { defaultGoogleDrive, defaultLocalDownloads, providerPositions, usesDefaultScreenshot } from './destinations.mjs';
+import { defaultGoogleDrive, defaultLocalDownloads, googleDrive, localDownloads, providerPositions, usesDefaultScreenshot } from './destinations.mjs';
 
 export const configKey = 'redown-mini.config.v1';
 const draftLifetime = 15 * 60 * 1000;
@@ -11,17 +11,17 @@ const fingerprint = async text => {
 };
 const initialRecord = value => ({ revision: 0, value, preview: null, undo: null, receipt: null });
 
-function defaultScreenshot(menu, readiness) {
+function defaultScreenshot(choices, readiness) {
   const actor = readiness?.['general-cloud']?.accountId;
   const destinations = [];
   const omitted = [];
-  for (const target of providerPositions(menu).filter(target => target.enabled)) {
+  for (const target of providerPositions(choices).filter(target => target.enabled)) {
     if (target.provider === 'local') destinations.push({ provider: 'local', positionId: target.id });
     else if (actor) destinations.push({ provider: 'google', accountId: actor, location: target.id });
     else omitted.push(target.id);
   }
   return {
-    value: { ...initialScreenshot(), schemaVersion: 2, localDownloads: menu.localDownloads ?? defaultLocalDownloads(),
+    value: { ...initialScreenshot(), schemaVersion: 2, localDownloads: choices.localDownloads,
       rules: destinations.length ? [{ name: 'Default Screenshots', active: true, websites: [], destinations }] : [] },
     omitted
   };
@@ -48,7 +48,8 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
   async function read() {
     const stored = (await storage.get(configKey))[configKey];
     if (stored === undefined) {
-      return { schema: 1, screenshot: initialRecord(initialScreenshot()), menu: initialRecord(initialMenu(version)) };
+      return { schema: 1, screenshot: { ...initialRecord(initialScreenshot()),
+        choices: { localDownloads: defaultLocalDownloads(), googleDrive: defaultGoogleDrive() } }, menu: initialRecord(initialMenu(version)) };
     }
     try {
       if (stored.schema !== 1) throw issue('CONFIG_UNAVAILABLE');
@@ -64,6 +65,15 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
               row.intent !== undefined || !equalData(value, initialScreenshot()))) ||
           (row.revision === 0 && !equalData(value, initial))) throw issue('CONFIG_UNAVAILABLE');
       }
+      // Freeze the old shared choices *before* the first 0.1.9 edit. Never
+      // rebuild them from the menu once this separate record exists.
+      const { screenshot, menu } = stored;
+      screenshot.choices ??= {
+        localDownloads: structuredClone(menu.value.localDownloads ?? defaultLocalDownloads()),
+        googleDrive: structuredClone(menu.value.googleDrive ?? defaultGoogleDrive())
+      };
+      localDownloads(screenshot.choices.localDownloads);
+      googleDrive(screenshot.choices.googleDrive);
       return stored;
     } catch {
       throw issue('CONFIG_UNAVAILABLE');
@@ -82,9 +92,30 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
       if (!channels.includes(kind)) throw issue('INVALID_REQUEST');
       const state = await read();
       const row = state[kind];
+      if (kind === 'screenshot' && ['choose', 'mode'].includes(action)) {
+        if (revision !== row.revision) throw issue('CONFIG_REVISION_CHANGED');
+        if (action === 'mode') {
+          if (row.revision === 0 || row.usesProviderDefaults) throw issue('MANIFEST_ACTIVATION_UNAVAILABLE');
+          row.paused = !message.enabled;
+        } else {
+          if (!usesDefaultScreenshot(row)) throw issue('SCREENSHOT_RULES_ACTIVE');
+          const { provider, id, enabled } = message;
+          const local = provider === 'local';
+          const block = local ? row.choices.localDownloads : row.choices.googleDrive;
+          let position = block.positions.find(entry => entry.id === id);
+          if (!position) {
+            position = (local ? defaultLocalDownloads() : defaultGoogleDrive()).positions.find(entry => entry.id === id);
+            if (!position) throw issue('DESTINATION_INVALID');
+            block.positions.push(position);
+          }
+          position.enabled = enabled;
+        }
+        await write(state);
+        return { revision };
+      }
       if (action === 'export') {
         let value = kind === 'menu' ? { ...row.value, exportedProductVersion: version } : row.value;
-        const defaults = kind === 'screenshot' && usesDefaultScreenshot(row) ? defaultScreenshot(state.menu.value, message.readiness) : null;
+        const defaults = kind === 'screenshot' && usesDefaultScreenshot(row) ? defaultScreenshot(row.choices, message.readiness) : null;
         if (defaults) value = defaults.value;
         else if (row.revision === 0) value = {
           ...value, schemaVersion: 2, localDownloads: defaultLocalDownloads(), googleDrive: defaultGoogleDrive()
@@ -94,7 +125,7 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
           if (await fingerprint(row.preview.intent) !== row.preview.fingerprint) throw issue('PREVIEW_UNAVAILABLE');
           return { text: row.preview.intent, revision: row.revision };
         }
-        const exact = view !== 'effective' && row.intent;
+        const exact = !defaults && view !== 'effective' && row.intent;
         return { text: exact || JSON.stringify(value, null, 2) + '\n', revision: row.revision,
           ...(defaults && { usesProviderDefaults: true, omitted: defaults.omitted }) };
       }
@@ -149,8 +180,10 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
           return row.noop;
         }
         row.undo = { id: target, value: row.value, before: row.revision, ...(row.intent ? { intent: row.intent } : {}),
-          ...(kind === 'screenshot' && usesDefaultScreenshot(row) && { usesProviderDefaults: true }) };
+          ...(kind === 'screenshot' && (row.revision === 0 || row.usesProviderDefaults) && { usesProviderDefaults: true }),
+          ...(row.paused && { paused: true }) };
         delete row.usesProviderDefaults;
+        delete row.paused;
         row.value = value;
         if (intent !== undefined) row.intent = intent;
         else delete row.intent;
@@ -158,6 +191,8 @@ export function createConfig(storage, { version, clock = Date.now, id = crypto.r
         if (row.undo?.id !== target || row.receipt?.action !== 'commit' || row.receipt.after !== row.revision ||
             row.undo.before !== row.revision - 1) throw issue('UNDO_UNAVAILABLE');
         row.value = normalize(kind, JSON.stringify(row.undo.value), row.value);
+        if (row.undo.paused) row.paused = true;
+        else delete row.paused;
         if (kind === 'screenshot' && (row.undo.before === 0 || row.undo.usesProviderDefaults)) row.usesProviderDefaults = true;
         if (row.undo.intent !== undefined) row.intent = row.undo.intent;
         else delete row.intent;

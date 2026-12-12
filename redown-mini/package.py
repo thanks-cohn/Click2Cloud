@@ -19,7 +19,9 @@ def package():
     members = receipt["members"]
     expected = {row["path"]: row for row in members}
     source = DIST / "unpacked"
-    if len(expected) != len(members) or sorted(expected) != sorted(path.name for path in source.iterdir()):
+    paths = list(source.rglob("*"))
+    actual = {path.relative_to(source).as_posix() for path in paths if path.is_file()}
+    if any(path.is_symlink() for path in paths) or len(expected) != len(members) or set(expected) != actual:
         raise ValueError("Unexpected or missing member")
     target = DIST / ("redown-mini-" + receipt["version"] + "-unpacked.zip")
     with NamedTemporaryFile(dir=DIST, delete=False) as handle:

@@ -17,7 +17,7 @@ const quotaReasons = new Set(['rateLimitExceeded', 'userRateLimitExceeded', 'quo
   'dailyLimitExceeded', 'storageQuotaExceeded', 'sharingRateLimitExceeded', 'downloadQuotaExceeded']);
 const connectionKey = 'redown-mini.google.connection.v1';
 const foldersKey = 'redown-mini.google.folders.v1';
-const idPattern = /^[a-zA-Z0-9_-]{1,128}$/u;
+const idPattern = /^[a-zA-Z0-9_-]+$/u;
 const isId = value => typeof value === 'string' && idPattern.test(value);
 const stop = code => { throw issue(code); };
 
@@ -43,15 +43,14 @@ async function bounded(response, limit) {
 function endpoint(value) {
   try {
     const url = new URL(value);
-    if (url.origin === origin && url.pathname === upload && !url.username && !url.password && !url.hash &&
-        url.searchParams.get('upload_id')) return url.href;
+    if (url.origin === origin && url.pathname.startsWith('/upload/drive/') && !url.username && !url.password && !url.hash) return url.href;
   } catch { /* invalid redirect or session endpoint */ }
   stop('GOOGLE_SESSION_INVALID');
 }
 
 export function createGoogle({ registration, identity, storage, request = fetch, changed = () => {} }) {
-  const registered = Boolean(identity && /^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/u.test(registration?.client_id ?? '') &&
-    equalData(registration?.scopes, [scope]));
+  const registered = Boolean(identity?.getAuthToken && registration?.client_id &&
+    registration?.scopes?.includes(scope));
   let generation = 0;
   let current;
   let connecting;
@@ -119,21 +118,42 @@ export function createGoogle({ registration, identity, storage, request = fetch,
     const grant = await new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(issue('GOOGLE_AUTH_TIMEOUT')), interactive ? 120000 : 4000);
       Promise.resolve().then(() => identity.getAuthToken({ interactive, scopes: [scope], enableGranularPermissions: true }))
-        .then(resolve, () => reject(issue('GOOGLE_AUTH_REQUIRED'))).finally(() => clearTimeout(timer));
+        .then(resolve, error => {
+          // Translate Chrome's diagnostic without retaining its raw text.
+          const message = error?.message ?? '';
+          reject(issue(/not signed in|sign in to chrome/iu.test(message) ? 'GOOGLE_CHROME_SIGN_IN' :
+            /invalid.client|bad client/iu.test(message) ? 'GOOGLE_CLIENT_REJECTED' :
+            /cancel|did not approve/iu.test(message) ? 'GOOGLE_CONSENT_CANCELLED' : 'GOOGLE_AUTH_REQUIRED'));
+        }).finally(() => clearTimeout(timer));
     });
     // Regular accepts the Chrome callback string and the modern TokenDetails.
     const token = typeof grant === 'string' ? grant : grant?.token;
     if (!token) stop('GOOGLE_AUTH_REQUIRED');
-    if (typeof grant !== 'string' && !equalData(grant.grantedScopes, [scope])) stop('GOOGLE_SCOPE_REQUIRED');
+    if (typeof grant !== 'string' && Array.isArray(grant.grantedScopes) && !grant.grantedScopes.includes(scope)) stop('GOOGLE_SCOPE_REQUIRED');
     return token;
   }
 
   async function auth(interactive, expected, epoch) {
     if (!registered) stop('GOOGLE_REGISTRATION_REQUIRED');
-    let token = await browserGrant(interactive);
+    // Regular googleToken reuses a verified, memory-only grant. Chrome can
+    // temporarily miss its own cache immediately after interactive consent.
+    let token = current?.token;
+    if (!token) {
+      try { token = await browserGrant(interactive); }
+      catch (error) {
+        if (error.code !== 'GOOGLE_AUTH_REQUIRED' || interactive) throw error;
+        await new Promise(resolve => setTimeout(resolve, 300));
+        assertEpoch(epoch);
+        token = await browserGrant(false);
+      }
+    }
     assertEpoch(epoch);
     const signal = AbortSignal.timeout(12000);
-    const probe = () => json('/drive/v3/about?fields=user(permissionId)', token, epoch, signal);
+    const probe = () => json('/drive/v3/about?fields=user(permissionId)', token, epoch, signal)
+      .catch(error => {
+        if (error.code === 'GOOGLE_OBJECT_NOT_FOUND') stop('GOOGLE_ABOUT_NOT_FOUND');
+        throw error;
+      });
     let data;
     try { data = await probe(); }
     catch (error) {
@@ -150,14 +170,15 @@ export function createGoogle({ registration, identity, storage, request = fetch,
       invalidate();
       stop('GOOGLE_AUTH_CHANGED');
     }
+    if (current) current.token = token;
     return { token, accountId, signal };
   }
 
   function readiness() {
     if (!current) return {};
-    const { accountId, root, folder, epoch } = current;
+    const { accountId, folder, epoch } = current;
     return {
-      'general-cloud': { accountId, parentId: root, epoch },
+      'general-cloud': { accountId, parentId: 'root', epoch },
       ...(folder && { 'redown-folder': { accountId, parentId: folder, epoch } })
     };
   }
@@ -170,39 +191,32 @@ export function createGoogle({ registration, identity, storage, request = fetch,
   function invalidate() {
     generation++;
     current = undefined;
+    folderWork = undefined;
     changed();
   }
 
   function connect(interactive = true) {
     if (!registered) return Promise.reject(issue('GOOGLE_REGISTRATION_REQUIRED'));
     if (disconnecting) return Promise.reject(issue('GOOGLE_CONNECT_BUSY'));
-    if (connecting) return interactive ? Promise.reject(issue('GOOGLE_CONNECT_BUSY')) : connecting;
+    if (connecting) {
+      if (interactive && !connectingInteractive) return connecting.catch(() => {}).then(() => current ? status() : connect());
+      return connecting;
+    }
     connectingInteractive = interactive;
     connecting = (async () => {
       const operation = ++generation;
-      const saved = (await storage.get(connectionKey))[connectionKey];
+      const saved = interactive ? null : (await storage.get(connectionKey))[connectionKey];
       if (!interactive && !saved?.accountId) return status();
       current = undefined;
       folderError = undefined;
       connectionError = undefined;
-      const { token, accountId, signal } = await auth(interactive, interactive ? null : saved.accountId, operation);
-      const root = await json(files + '/root?fields=id,mimeType,trashed', token, operation, signal);
-      if (!isId(root.id) || root.mimeType !== folderType || root.trashed !== false) stop('GOOGLE_ROOT_UNVERIFIED');
+      const { token, accountId } = await auth(interactive, interactive ? null : saved.accountId, operation);
       assertEpoch(operation);
       const epoch = interactive ? crypto.randomUUID() : saved.epoch;
       if (typeof epoch !== 'string' || !/^[a-f0-9-]{36}$/u.test(epoch)) stop('GOOGLE_AUTH_CHANGED');
       if (interactive) await persist(connectionKey, { accountId, epoch });
       assertEpoch(operation);
-      current = { accountId, root: root.id, epoch, token };
-      const folder = (await storage.get(foldersKey))[foldersKey]?.[accountId];
-      if (isId(folder?.id)) {
-        const known = await readFolder(folder.id, current, { token, signal }, operation).catch(error => {
-          if (operation === generation) folderError = error.code ?? 'GOOGLE_FOLDER_UNVERIFIED';
-          return null;
-        });
-        if (known && operation === generation && current) current.folder = known.id;
-      }
-      assertEpoch(operation);
+      current = { accountId, epoch, token };
       return status();
     })().catch(error => {
       connectionError = error.code ?? 'GOOGLE_AUTH_REQUIRED';
@@ -237,99 +251,117 @@ export function createGoogle({ registration, identity, storage, request = fetch,
     return disconnecting;
   }
 
-  async function readFolder(id, entry, grant, epoch) {
-    const { token, signal } = grant;
-    const fields = 'id,name,mimeType,parents,trashed,appProperties,capabilities(canAddChildren)';
-    const metadata = await json(files + '/' + id + '?fields=' + fields, token, epoch, signal);
-    const marker = folderMarkers.some(({ name, key, value }) => metadata.name === name && metadata.appProperties?.[key] === value);
-    if (metadata.id !== id || !marker || metadata.trashed !== false || metadata.mimeType !== folderType ||
-        !equalData(metadata.parents, [entry.root]) || metadata.capabilities?.canAddChildren !== true) stop('GOOGLE_FOLDER_UNVERIFIED');
-    return metadata;
+  // Regular findDriveFolder / reserveDriveId / createDriveFolder. The list
+  // scopes discovery to My Drive. Metadata returns a real ID, never the alias.
+  const folderFields = 'id,name,mimeType,parents,trashed,appProperties,capabilities(canAddChildren)';
+  function writable(folder) {
+    return isId(folder?.id) && folder.trashed === false && folder.mimeType === folderType &&
+      folder.capabilities?.canAddChildren === true && folderMarkers.some(({ name, key, value }) =>
+        folder.name === name && folder.appProperties?.[key] === value);
   }
 
-  function prepareFolder() {
-    if (folderWork) return folderWork;
-    folderError = undefined;
-    folderWork = (async () => {
-      if (!current) stop('GOOGLE_AUTH_REQUIRED');
-      const entry = current;
-      const epoch = generation;
-      const grant = await auth(false, entry.accountId, epoch);
-      const prior = (await storage.get(foldersKey))[foldersKey] ?? {};
-      let id = prior[entry.accountId]?.id;
-      if (id) {
-        await readFolder(id, entry, grant, epoch);
-      } else {
-        const { token, signal } = grant;
-        const markers = folderMarkers.map(({ key, value }) => `appProperties has { key='${key}' and value='${value}' }`);
-        const query = new URLSearchParams({ q: `'${entry.root}' in parents and trashed = false and mimeType = '${folderType}' and (${markers.join(' or ')})`,
-          spaces: 'drive', pageSize: '2', fields: 'nextPageToken,incompleteSearch,files(id)' });
-        const result = await json(files + '?' + query, token, epoch, signal);
-        if (!Array.isArray(result.files) || result.files.length > 1 || result.nextPageToken || result.incompleteSearch) stop('GOOGLE_FOLDER_AMBIGUOUS');
-        if (result.files.length) {
-          id = result.files[0].id;
-          if (!isId(id)) stop('GOOGLE_FOLDER_UNVERIFIED');
-          await readFolder(id, entry, grant, epoch);
-          if (Object.keys(prior).length >= 16) stop('GOOGLE_FOLDER_LEDGER_FULL');
-          assertEpoch(epoch);
-          await persist(foldersKey, { ...prior, [entry.accountId]: { id } });
-        } else {
-          if (Object.keys(prior).length >= 16) stop('GOOGLE_FOLDER_LEDGER_FULL');
-          const reserved = await json(files + '/generateIds?count=1&space=drive', token, epoch, signal);
-          id = reserved.ids?.[0];
-          if (!isId(id)) stop('GOOGLE_FOLDER_UNVERIFIED');
-          assertEpoch(epoch);
-          await persist(foldersKey, { ...prior, [entry.accountId]: { id } });
-          try {
-            const created = await json(files + '?fields=id', token, epoch, signal, {
-              method: 'POST', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ id, name: regularFolder.name, mimeType: folderType, parents: [entry.root],
-                appProperties: { [regularFolder.key]: regularFolder.value } })
-            });
-            if (created.id !== id) stop('GOOGLE_FOLDER_UNVERIFIED');
-          } catch (error) {
-            if (error.code !== 'GOOGLE_OBJECT_CONFLICT') throw error;
-          }
-          await readFolder(id, entry, grant, epoch);
-        }
-      }
-      assertEpoch(epoch);
-      entry.folder = id;
-      return status();
-    })().catch(error => {
-      if (current) folderError = error.code ?? 'GOOGLE_FOLDER_UNVERIFIED';
+  async function lookup(id, { token, signal }, epoch) {
+    try {
+      const folder = await json(files + '/' + encodeURIComponent(id) + '?fields=' + folderFields, token, epoch, signal);
+      if (folder.id !== id) stop('GOOGLE_FOLDER_UNVERIFIED');
+      return folder;
+    } catch (error) {
+      if (error.code === 'GOOGLE_OBJECT_NOT_FOUND') return null;
       throw error;
-    }).finally(() => { folderWork = undefined; changed(); });
-    changed();
-    return folderWork;
+    }
   }
 
-  async function context(target) {
-    if (!current || !target || !Object.values(readiness()).some(value => equalData(value, target))) stop('GOOGLE_AUTH_CHANGED');
-    const entry = current;
-    const epoch = generation;
-    let grant;
-    try { grant = await auth(false, target.accountId, epoch); }
+  async function resolveFolder(entry, grant, epoch) {
+    const { token, signal } = grant;
+    const prior = (await storage.get(foldersKey))[foldersKey] ?? {};
+    const known = prior[entry.accountId];
+    const direct = isId(known?.id) ? await lookup(known.id, grant, epoch) : null;
+    if (direct && !direct.trashed && !writable(direct)) stop('GOOGLE_FOLDER_UNVERIFIED');
+    if (writable(direct) && known.parent && direct.parents?.includes(known.parent)) return direct.id;
+
+    const markers = folderMarkers.map(({ name, key, value }) =>
+      `(name = '${name}' and appProperties has { key='${key}' and value='${value}' })`);
+    const query = new URLSearchParams({ spaces: 'drive', corpora: 'user', pageSize: '100',
+      q: `'root' in parents and trashed = false and mimeType = '${folderType}' and (${markers.join(' or ')})`,
+      fields: 'nextPageToken,incompleteSearch,files(' + folderFields + ')' });
+    const result = await json(files + '?' + query, token, epoch, signal);
+    if (!Array.isArray(result.files) || result.nextPageToken || result.incompleteSearch) stop('GOOGLE_FOLDER_AMBIGUOUS');
+    const match = result.files.find(folder => folder.id === direct?.id);
+    if (!match && result.files.length > 1) stop('GOOGLE_FOLDER_AMBIGUOUS');
+    if (writable(direct) && !match && !known.pending) stop('GOOGLE_FOLDER_UNVERIFIED');
+    let folder = match ?? result.files[0];
+    if (folder) {
+      if (!isId(folder.id)) stop('GOOGLE_FOLDER_UNVERIFIED');
+      if (!writable(folder)) folder = await lookup(folder.id, grant, epoch);
+    } else if (writable(direct)) {
+      folder = direct; // delayed listing after a previously interrupted creation
+    } else {
+      // Reserve before POST. Retry an interrupted reservation with the same ID.
+      const id = known?.pending && isId(known.id) && !direct ? known.id :
+        (await json(files + '/generateIds?count=1&space=drive&type=files', token, epoch, signal)).ids?.[0];
+      if (!isId(id)) stop('GOOGLE_FOLDER_UNVERIFIED');
+      assertEpoch(epoch);
+      await persist(foldersKey, { ...prior, [entry.accountId]: { id, pending: true } });
+      try {
+        const created = await json(files + '?fields=id', token, epoch, signal, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, name: regularFolder.name, mimeType: folderType, parents: ['root'],
+            appProperties: { [regularFolder.key]: regularFolder.value } })
+        });
+        if (created.id !== id) stop('GOOGLE_FOLDER_UNVERIFIED');
+      } catch (error) {
+        if (!['GOOGLE_OBJECT_CONFLICT', 'GOOGLE_NETWORK', 'GOOGLE_PROVIDER_UNAVAILABLE'].includes(error.code)) throw error;
+      }
+      folder = await lookup(id, grant, epoch);
+    }
+    if (!writable(folder)) stop('GOOGLE_FOLDER_UNVERIFIED');
+    assertEpoch(epoch);
+    const parent = folder.parents?.[0];
+    await persist(foldersKey, { ...prior, [entry.accountId]: { id: folder.id, ...(parent && { parent }) } });
+    return folder.id;
+  }
+
+  async function authorized(entry, epoch) {
+    try { return await auth(false, entry.accountId, epoch); }
     catch (error) {
-      if (epoch === generation && ['GOOGLE_AUTH_REQUIRED', 'GOOGLE_SCOPE_REQUIRED', 'GOOGLE_TOKEN_EXPIRED'].includes(error.code)) {
+      if (epoch === generation && ['GOOGLE_AUTH_REQUIRED', 'GOOGLE_CHROME_SIGN_IN', 'GOOGLE_SCOPE_REQUIRED', 'GOOGLE_TOKEN_EXPIRED'].includes(error.code)) {
         connectionError = error.code;
         invalidate();
       }
       throw error;
     }
-    assertEpoch(epoch);
-    if (target.parentId !== entry.root) {
-      if (target.parentId !== entry.folder) stop('GOOGLE_AUTH_CHANGED');
-      try { await readFolder(target.parentId, entry, grant, epoch); }
-      catch (error) {
-        if (epoch === generation && current && !transient.has(error.code)) {
-          current.folder = undefined;
-          folderError = error.code;
-          changed();
-        }
-        throw error;
+  }
+
+  function prepareFolder(grant) {
+    if (folderWork) return folderWork;
+    const entry = current;
+    const epoch = generation;
+    folderError = undefined;
+    const work = (async () => {
+      if (!entry) stop('GOOGLE_AUTH_REQUIRED');
+      const id = await resolveFolder(entry, grant ?? await authorized(entry, epoch), epoch);
+      assertEpoch(epoch);
+      entry.folder = id;
+    })().catch(error => {
+      if (epoch === generation && current) {
+        folderError = error.code ?? 'GOOGLE_FOLDER_UNVERIFIED';
+        if (!transient.has(folderError)) delete current.folder;
       }
-    }
+      throw error;
+    }).finally(() => {
+      if (folderWork === work) { folderWork = undefined; changed(); }
+    }).then(status);
+    folderWork = work;
+    changed();
+    return work;
+  }
+
+  async function context(target) {
+    const entry = current;
+    const epoch = generation;
+    if (!entry || target?.accountId !== entry.accountId || target.epoch !== entry.epoch) stop('GOOGLE_AUTH_CHANGED');
+    const grant = await authorized(entry, epoch);
+    assertEpoch(epoch);
     return { ...grant, epoch, signal: AbortSignal.timeout(25000) };
   }
 
@@ -348,7 +380,7 @@ export function createGoogle({ registration, identity, storage, request = fetch,
     const resource = files + '/' + objectId;
     const data = await json(resource + '?fields=id,name,size,parents,trashed,sha256Checksum,appProperties', token, epoch, signal);
     if (data.id !== objectId || data.name !== output.filename || data.size !== String(output.bytes) || data.trashed !== false ||
-        !equalData(data.parents, [target.parentId]) || data.appProperties?.redownOutput !== output.id) stop('GOOGLE_OBJECT_MISMATCH');
+        (target.parentId !== 'root' && !data.parents?.includes(target.parentId)) || data.appProperties?.redownOutput !== output.id) stop('GOOGLE_OBJECT_MISMATCH');
     let evidence = 'provider-checksum';
     if (data.sha256Checksum == null) {
       const response = await send(resource + '?alt=media', token, epoch, signal);
@@ -363,21 +395,43 @@ export function createGoogle({ registration, identity, storage, request = fetch,
   }
 
   async function publish(output, bytes, checkpoint) {
-    const target = output.authority;
+    let target = output.authority;
     if (!/^[a-z0-9-]{1,80}$/u.test(output.id) || !(bytes instanceof Uint8Array) ||
         bytes.length !== output.bytes || bytes.length > byteLimit || !bytes.length) stop('GOOGLE_INTENT_INVALID');
     const grant = await context(target);
     const { token, epoch, signal } = grant;
-    const session = await send(upload + '?uploadType=resumable&fields=id', token, epoch, signal, {
+    // Re-check the managed destination on this click. A trashed folder can
+    // be replaced before submission, but never redirect a save to General.
+    const managed = output.position === 'redown-folder' || (!output.position && target.parentId !== 'root');
+    if (!managed && target.parentId !== 'root') stop('GOOGLE_INTENT_INVALID');
+    if (managed) {
+      await prepareFolder(grant);
+      assertEpoch(epoch);
+      target = readiness()['redown-folder'];
+    }
+    const startSession = () => send(upload + '?uploadType=resumable&fields=id', token, epoch, signal, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Upload-Content-Type': output.mime,
         'X-Upload-Content-Length': String(output.bytes) },
       body: JSON.stringify({ name: output.filename, mimeType: output.mime, parents: [target.parentId],
         appProperties: { redownOutput: output.id } })
     });
+    let session;
+    try { session = await startSession(); }
+    catch (error) {
+      // The folder may have vanished between lookup and initiation. Only
+      // retry a rejected session, never a possibly committed byte PUT.
+      if (target.parentId === 'root' || error.code !== 'GOOGLE_OBJECT_NOT_FOUND') throw error;
+      await prepareFolder(grant);
+      assertEpoch(epoch);
+      const replacement = readiness()['redown-folder'];
+      if (replacement.parentId === target.parentId) throw error;
+      target = replacement;
+      session = await startSession();
+    }
     let url;
     try { url = endpoint(session.headers.get('location')); }
     finally { await session.body?.cancel().catch(() => {}); }
-    await checkpoint({ providerStage: 'submitted' });
+    await checkpoint({ providerStage: 'submitted', authority: target });
     const result = await json(url, token, epoch, signal, {
       method: 'PUT', body: bytes, headers: { 'Content-Type': output.mime, 'Content-Range': `bytes 0-${output.bytes - 1}/${output.bytes}` }
     });
@@ -387,7 +441,10 @@ export function createGoogle({ registration, identity, storage, request = fetch,
   }
 
   async function reconcile(output) {
-    return verify(output.authority, output, output.objectId, await context(output.authority));
+    // Older receipts contain a concrete root ID. Never rewrite their evidence.
+    const target = output.authority;
+    if (!isId(target?.parentId) || !/^[a-z0-9-]+$/u.test(output.id)) stop('GOOGLE_INTENT_INVALID');
+    return verify(target, output, output.objectId, await context(target));
   }
 
   return { connect, restore, disconnect, invalidate, prepareFolder, publish, reconcile, readiness, status };

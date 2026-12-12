@@ -1,6 +1,6 @@
 import { commands, initialMenu, issue, manifestLimit, ordinaryPage, screenshotManifest } from './contract.mjs';
 import { inactivePreference, preferenceFields, validPreference } from './menu-preferences.mjs';
-import { googleDrive, localDownloads } from './destinations.mjs';
+import { defaultLocalDownloads, googleDrive, localDownloads } from './destinations.mjs';
 
 const text = (value, max = Infinity) =>
   typeof value === 'string' && Boolean(value) && value.length <= max && !/[\x00-\x1f\x7f]/u.test(value);
@@ -87,7 +87,7 @@ function screenshot(raw) {
   if (raw.defaultRule !== undefined) {
     requireField(raw.defaultRule !== raw.automaticRule && !Object.hasOwn(raw, 'defaultTarget'), '$.defaultRule');
   }
-  optional(raw, 'activeCardLimit', value => enumOf(value, [1, 2, 3, 4]), '$');
+  optional(raw, 'activeCardLimit', value => integer(value, 1), '$');
   if (raw.defaultTarget != null) screenshotTarget(raw.defaultTarget, '$.defaultTarget');
   for (const [index, rule] of raw.rules.entries()) {
     const path = '$.rules[' + index + ']';
@@ -239,6 +239,16 @@ function inspectLegacy(kind, raw, version, priorLimit) {
   const inactive = [];
   if (kind === 'screenshot') {
     screenshot(raw);
+    // Explicit Regular Google targets already carry a location and actor.
+    // Compile those rules for the same routing path, retaining the original
+    // v1 text as the active export and Undo source.
+    const targets = targetsOf(raw).map(([target]) => target);
+    if (targets.some(target => target.provider === 'google') &&
+        targets.every(target => target.provider === 'local' || (target.provider === 'google' && target.location))) {
+      const compiled = { ...structuredClone(raw), schemaVersion: 2, localDownloads: defaultLocalDownloads() };
+      for (const [target] of targetsOf(compiled)) if (target.provider === 'local') target.positionId = 'redown';
+      return extended(kind, compiled, version, priorLimit);
+    }
     for (const [index, rule] of raw.rules.entries()) {
       if (rule.destinations.some(target => target.provider !== 'local')) unavailable.push('$.rules[' + index + '].destinations');
     }
@@ -313,9 +323,9 @@ function extended(kind, raw, version, priorLimit) {
   const inactive = raw.localDownloads.positions.filter(row => !['general', 'redown'].includes(row.id))
     .map(row => '$.localDownloads.positions.' + row.id);
   if (kind === 'screenshot') {
-    requireField(Array.isArray(raw.rules) && raw.rules.length <= 256 && raw.rules.every(rule =>
-      plain(rule) && Array.isArray(rule.destinations) && rule.destinations.length <= 32 &&
-      Array.isArray(rule.websites) && rule.websites.length <= 64), '$.rules');
+    requireField(Array.isArray(raw.rules) && raw.rules.every(rule =>
+      plain(rule) && Array.isArray(rule.destinations) &&
+      Array.isArray(rule.websites)), '$.rules');
     for (const [target, path] of targetsOf(raw)) {
       const field = '$.' + path.join('.');
       if (target?.provider === 'local') {

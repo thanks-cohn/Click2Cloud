@@ -64,7 +64,6 @@
     },
     "rules": {
       "type": "array",
-      "maxItems": 256,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -84,7 +83,6 @@
           "destinations": {
             "type": "array",
             "minItems": 1,
-            "maxItems": 32,
             "items": {
               "$ref": "#/$defs/target"
             }
@@ -127,7 +125,7 @@
       "$ref": "urn:redown:campaign-viii:screenshot-manifest:v1:structure#/properties/defaultOrigin"
     },
     "activeCardLimit": {
-      "$ref": "urn:redown:campaign-viii:screenshot-manifest:v1:structure#/properties/activeCardLimit"
+      "type": "integer", "minimum": 1
     },
     "localDownloads": {
       "$ref": "urn:redown:campaign-xii:local-downloads:v1"
