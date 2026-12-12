@@ -1,0 +1,40 @@
+test_J24 (test_engine.Contracts.test_J24) ... ok
+test_J35 (test_engine.Contracts.test_J35) ... ok
+test_J39 (test_engine.Contracts.test_J39) ... ok
+test_J41 (test_engine.Contracts.test_J41) ... ok
+test_J36_J38_J40 (test_engine.Frontends.test_J36_J38_J40) ... ok
+test_J37 (test_engine.Frontends.test_J37) ... ok
+test_J03_J04_J05_discrepancy (test_engine.Witnesses.test_J03_J04_J05_discrepancy) ... ok
+test_cooldown (test_xiv.Cases.test_cooldown) ... ok
+test_distinct_rows (test_xiv.Cases.test_distinct_rows) ... ok
+test_flags_plan (test_xiv.Cases.test_flags_plan) ... ok
+test_focus (test_xiv.Cases.test_focus) ... ok
+test_fresh_row_scroll (test_xiv.Cases.test_fresh_row_scroll) ... ok
+test_installed_build (test_xiv.Cases.test_installed_build) ... ok
+test_mask_discards_background (test_xiv.Cases.test_mask_discards_background) ... ok
+test_menu (test_xiv.Cases.test_menu) ... ok
+test_no_blind_toggle (test_xiv.Cases.test_no_blind_toggle) ... ok
+test_plan_replay (test_xiv.Cases.test_plan_replay) ... ok
+test_provider_only_deadline (test_xiv.Cases.test_provider_only_deadline) ... ok
+test_readiness (test_xiv.Cases.test_readiness) ... ok
+test_slow_settle (test_xiv.Cases.test_slow_settle) ... ok
+test_drive (test_xiv.Proof.test_drive) ... ok
+test_local_pixels (test_xiv.Proof.test_local_pixels) ... ok
+test_session_batches (test_xiv.Proof.test_session_batches) ... ok
+test_smoke_two_complete (test_xiv.Proof.test_smoke_two_complete) ... ok
+test_synthetic_future_witness (test_xiv.Proof.test_synthetic_future_witness) ... ok
+test_align_or_block (test_xiv.RunLifecycle.test_align_or_block) ... ok
+test_failed_preflight_keeps_all_and_summary (test_xiv.RunLifecycle.test_failed_preflight_keeps_all_and_summary) ... ok
+test_gate_before_input (test_xiv.RunLifecycle.test_gate_before_input) ... ok
+test_stop_pending_no_replay (test_xiv.RunLifecycle.test_stop_pending_no_replay) ... ok
+test_bad_release (test_xiv.Site.test_bad_release) ... ok
+test_blind (test_xiv.Site.test_blind) ... ok
+test_geometry (test_xiv.Site.test_geometry) ... ok
+test_new_pin_and_migration (test_xiv.Site.test_new_pin_and_migration) ... ok
+test_title (test_xiv.Site.test_title) ... ok
+test_wrap_filtered (test_xiv.Site.test_wrap_filtered) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 3.290s
+
+OK

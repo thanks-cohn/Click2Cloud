@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "kit": "0.1.11",
+  "extension": "0.1.10",
+  "source": "18c00aaf2d3788fca9d66ef544801c9dd0bc5621",
+  "extensionMembers": 22,
+  "deployment": "partial Windows candidate",
+  "siteRevision": "3175e4142a7769fef17d4e58fbdebb2c469d565c",
+  "siteReleaseExpected": "f5252329f8cf21b42a5d63ebf62091736f864d42de9819ae202f4917de3f6e67",
+  "environment": {
+    "os": "Linux",
+    "python": "3.12.14",
+    "node": "v24.22.1",
+    "windowsWheelsChecked": [
+      "comtypes-1.5.0-py3-none-any.whl",
+      "pillow-11.3.0-cp314-cp314-win_amd64.whl",
+      "psutil-7.1.3-cp37-abi3-win_amd64.whl",
+      "rpds_py-2026.9.1-cp314-cp314-win_amd64.whl"
+    ]
+  },
+  "commands": {
+    "plan-local": {
+      "profile": "acquire",
+      "routes": [
+        "general"
+      ],
+      "kind": "all",
+      "count": 2,
+      "files": 6,
+      "maxBytes": 92274688,
+      "timing": {
+        "retry": "10s",
+        "readiness_timeout": "120s",
+        "max_retries": 2,
+        "sources": {
+          "retry": "default",
+          "readiness_timeout": "default",
+          "max_retries": "default"
+        }
+      },
+      "durationBudget": 4220,
+      "planned": 1
+    },
+    "plan-all": {
+      "profile": "all",
+      "routes": [
+        "general"
+      ],
+      "kind": "all",
+      "count": 2,
+      "files": 18,
+      "maxBytes": 369098752,
+      "timing": {
+        "retry": "10s",
+        "readiness_timeout": "120s",
+        "max_retries": 2,
+        "sources": {
+          "retry": "flag",
+          "readiness_timeout": "flag",
+          "max_retries": "flag"
+        }
+      },
+      "durationBudget": 11630,
+      "planned": 42
+    },
+    "plan-cloud": {
+      "profile": "acquire",
+      "routes": [
+        "general-cloud"
+      ],
+      "kind": "original",
+      "count": 2,
+      "files": 2,
+      "maxBytes": 20971520,
+      "timing": {
+        "retry": "1000ms",
+        "readiness_timeout": "120s",
+        "max_retries": 2,
+        "sources": {
+          "retry": "flag",
+          "readiness_timeout": "default",
+          "max_retries": "default"
+        }
+      },
+      "durationBudget": 2782,
+      "planned": 1
+    },
+    "plan-daily": {
+      "profile": "daily",
+      "routes": [
+        "general"
+      ],
+      "kind": "all",
+      "count": 2,
+      "files": 6,
+      "maxBytes": 92274688,
+      "timing": {
+        "retry": "10s",
+        "readiness_timeout": "120s",
+        "max_retries": 2,
+        "sources": {
+          "retry": "default",
+          "readiness_timeout": "default",
+          "max_retries": "default"
+        }
+      },
+      "durationBudget": 4565,
+      "planned": 6
+    }
+  },
+  "package": {
+    "installed": "Clean Linux venv",
+    "pipCheck": "PASS",
+    "GUI": "Xvfb Tk PASS",
+    "knowledge": "PASS",
+    "lookup": "J04",
+    "tamperCheck": "member SHA-256 and ZIP CRC",
+    "identicalBuilds": 2,
+    "files": 155,
+    "python": {
+      "passed": 35,
+      "total": 35
+    },
+    "node": {
+      "passed": 51,
+      "total": 51
+    },
+    "generated": {
+      "status": "PASS",
+      "tier": "controlled pure routing and policy functions",
+      "seed": 13,
+      "count": 1744
+    },
+    "reportChecks": [
+      "validate",
+      "sanitize",
+      "merge"
+    ]
+  },
+  "repository": {
+    "python": {
+      "passed": 35,
+      "total": 35
+    },
+    "node": {
+      "passed": 52,
+      "total": 52
+    }
+  },
+  "unqualified": [
+    "Windows 3.14.7 installation",
+    "OS accessibility and real Chrome event delivery",
+    "live deployment",
+    "external JPEG CORS",
+    "physical Local outputs",
+    "separate Drive read grant and real parent/file evidence",
+    "blind semantics",
+    "disruptive journeys",
+    "multiple days and machines"
+  ],
+  "physicalDays": {
+    "4GB": 0,
+    "8GB": 0,
+    "16GB": 0
+  }
+}

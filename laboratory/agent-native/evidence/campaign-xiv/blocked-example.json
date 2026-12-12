@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "kit": "0.1.11",
+  "extension": "0.1.10",
+  "machine": "464686ab052c4b6d9a5a2934cc3047c8",
+  "run": "20261212-161434-28f9ce0a",
+  "day": "2026-12-12",
+  "start": "2026-12-12T16:14:34.217156+00:00",
+  "profile": "all",
+  "site": "3175e4142a7769fef17d4e58fbdebb2c469d565c",
+  "hash": "644aae88bf0b2476f292fd00e1a56f3b8dd2a51313f2b0222f0f069bde806b91",
+  "restoration": "UNCHANGED",
+  "ramMiB": 9968,
+  "peakMiB": 0,
+  "elapsedMs": 1,
+  "verified": 0,
+  "timing": {
+    "retry": "10s",
+    "readiness_timeout": "120s",
+    "max_retries": 2,
+    "sources": {
+      "retry": "default",
+      "readiness_timeout": "default",
+      "max_retries": "default"
+    }
+  },
+  "cases": [
+    {
+      "id": "J00",
+      "status": "BLOCKED",
+      "reason": "CONFIRM_DEDICATED_INSTALL"
+    },
+    {
+      "id": "J01",
+      "status": "NOT_RUN",
+      "reason": "DISPOSABLE_CONSENT"
+    },
+    {
+      "id": "J02",
+      "status": "NOT_RUN",
+      "reason": "RESTART_OPERATOR"
+    },
+    {
+      "id": "J03",
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J04",
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J05",
+      "status": "NOT_RUN",
+      "reason": "FOUR_WAY_OPT_IN"
+    },
+    {
+      "id": "J06",
+      "status": "NOT_RUN",
+      "reason": "OFF_NEGATIVE_OPERATOR"
+    },
+    {
+      "id": "J07",
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J08",
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J09",
+      "status": "NOT_RUN",
+      "reason": "STRESS_ONLY"
+    },
+    {
+      "id": "J10",
+      "status": "NOT_RUN",
+      "reason": "STRESS_ONLY"
+    },
+    {
+      "id": "J11",
+      "status": "NOT_RUN",
+      "reason": "DISPOSABLE_MANIFEST"
+    },
+    {
+      "id": "J12",
+      "status": "NOT_RUN",
+      "reason": "FAULT_ONLY"
+    },
+    {
+      "id": "J13",
+      "status": "NOT_RUN",
+      "reason": "FAULT_ONLY"
+    },
+    {
+      "id": "J14",
+      "status": "NOT_RUN",
+      "reason": "STRESS_ONLY"
+    },
+    {
+      "id": "J15",
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J16",
+      "status": "NOT_RUN",
+      "reason": "RATE_RESET_OPERATOR"
+    },
+    {
+      "id": "J17",
+      "status": "NOT_RUN",
+      "reason": "STRESS_ONLY"
+    },
+    {
+      "id": "J18",
+      "status": "NOT_RUN",
+      "reason": "STRESS_ONLY"
+    },
+    {
+      "id": "J19",
+      "status": "NOT_RUN",
+      "reason": "STRESS_ONLY"
+    },
+    {
+      "id": "J20",
+      "status": "NOT_RUN",
+      "reason": "RECORDER_PERMISSION"
+    },
+    {
+      "id": "J21",
+      "status": "NOT_RUN",
+      "reason": "EXPIRY_OPERATOR"
+    },
+    {
+      "id": "J22",
+      "status": "NOT_RUN",
+      "reason": "PRESSURE_ONLY"
+    },
+    {
+      "id": "J23",
+      "status": "NOT_RUN",
+      "reason": "CONTROLLED_ONLY"
+    },
+    {
+      "id": "J24",
+      "status": "NOT_RUN",
+      "reason": "ATTACH_AFTER_RUN"
+    },
+    {
+      "id": "J25",
+      "status": "NOT_RUN",
+      "reason": "CONTROLLED_ONLY"
+    },
+    {
+      "id": "J26",
+      "status": "NOT_RUN",
+      "reason": "CONTROLLED_ONLY"
+    },
+    {
+      "id": "J27",
+      "status": "NOT_RUN",
+      "reason": "CONTROLLED_ONLY"
+    },
+    {
+      "id": "J28",
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J29",
+      "status": "NOT_RUN",
+      "reason": "CONTROLLED_ONLY"
+    },
+    {
+      "id": "J30",
+      "status": "NOT_RUN",
+      "reason": "BENCHMARK_ONLY"
+    },
+    {
+      "id": "J31",
+      "status": "NOT_RUN",
+      "reason": "RECORDER_PERMISSION"
+    },
+    {
+      "id": "J32",
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J33",
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J34",
+      "status": "NOT_RUN",
+      "reason": "DISPOSABLE_RECONNECT"
+    },
+    {
+      "id": "J35",
+      "status": "NOT_RUN",
+      "reason": "AUTH_FAULT_ONLY"
+    },
+    {
+      "id": "J36",
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J37",
+      "status": "NOT_RUN",
+      "reason": "CONTROLLED_ONLY"
+    },
+    {
+      "id": "J38",
+      "status": "NOT_RUN",
+      "reason": "UNSTARTED"
+    },
+    {
+      "id": "J39",
+      "status": "NOT_RUN",
+      "reason": "CONTROLLED_ONLY"
+    },
+    {
+      "id": "J40",
+      "status": "NOT_RUN",
+      "reason": "OWNER_EXPORT_REQUIRED"
+    },
+    {
+      "id": "J41",
+      "status": "NOT_RUN",
+      "reason": "CONTROLLED_ONLY"
+    }
+  ]
+}
